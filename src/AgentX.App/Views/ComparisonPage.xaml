@@ -148,14 +148,15 @@
                         </StackPanel>
 
                         <!-- Progress -->
-                        <controls:Tray Visibility="{x:Bind ViewModel.IsComparing, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                            <StackPanel Spacing="12" HorizontalAlignment="Center">
+                        <Border Style="{StaticResource WelcomeCardStyle}"
+                                Visibility="{x:Bind ViewModel.IsComparing, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Spacing="12" HorizontalAlignment="Left">
                                 <ProgressRing IsActive="True" Width="32" Height="32" />
                                 <TextBlock Text="{x:Bind ViewModel.ProgressMessage, Mode=OneWay}"
                                            Style="{StaticResource BodyStyle}"
                                            HorizontalAlignment="Center" />
                             </StackPanel>
-                        </controls:Tray>
+                        </Border>
 
                         <!-- Summary -->
                         <StackPanel Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="12">
@@ -290,7 +291,6 @@
 
                         <!-- Empty State -->
                         <TextBlock Margin="0,40,0,0"
-                                   HorizontalAlignment="Center"
                                    Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}"
                                    x:Uid="Comp_EmptyState" Text="Select documents and compare"
                                    Style="{StaticResource BodySecondaryStyle}" />

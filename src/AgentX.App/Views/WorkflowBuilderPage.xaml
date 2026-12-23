@@ -218,11 +218,7 @@
                                 </ItemsRepeater.Layout>
                                 <ItemsRepeater.ItemTemplate>
                                     <DataTemplate x:DataType="vm:WorkflowStepItem">
-                                        <Border Background="{ThemeResource CardGradientBrush}"
-                                                CornerRadius="{StaticResource RControl}"
-                                                BorderBrush="{ThemeResource BorderSubtleBrush}"
-                                                BorderThickness="1"
-                                                Padding="16">
+                                        <Border Style="{StaticResource CardInsetStyle}" >
                                             <StackPanel Spacing="12">
                                                 <!-- Step Header -->
                                                 <Grid>
@@ -328,11 +324,7 @@
                         <!-- === RUNNER SECTION === -->
                         <controls:Tray Visibility="{x:Bind ViewModel.ShowWorkflowRunnerSection, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                             <StackPanel Spacing="20">
-                                <Border Background="{ThemeResource AccentSubtleBrush}"
-                                        BorderBrush="{ThemeResource AccentPrimaryBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="{StaticResource RControl}"
-                                        Padding="16,12"
+                                <Border Style="{StaticResource CardAccentStyle}" 
                                         Visibility="{x:Bind ViewModel.HasFocusedWorkflowRunLanding, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                                     <Grid ColumnSpacing="16">
                                         <Grid.ColumnDefinitions>
@@ -381,69 +373,62 @@
                                 </Grid>
 
                                 <!-- Template Guide -->
-                                <Border Background="{ThemeResource CardGradientSubtleBrush}"
-                                        CornerRadius="{StaticResource RControl}"
-                                        BorderBrush="{ThemeResource BorderSubtleBrush}"
-                                        BorderThickness="1"
-                                        Padding="16"
-                                        Visibility="{x:Bind ViewModel.HasSelectedTemplateGuide, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                                    <StackPanel Spacing="12">
+                                <StackPanel Visibility="{x:Bind ViewModel.HasSelectedTemplateGuide, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="12">
+                                    <StackPanel Spacing="4">
+                                        <controls:EngravedLabel x:Uid="WfBuilder_TemplateGuide" Text="Template Guide"
+                                                   Style="{StaticResource SectionTitleStyle}" />
+                                        <TextBlock Text="{x:Bind ViewModel.SelectedTemplateGuideSummary, Mode=OneWay}"
+                                                   Style="{StaticResource BodySecondaryStyle}"
+                                                   TextWrapping="Wrap" />
+                                    </StackPanel>
+
+                                    <Grid ColumnSpacing="16">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+
                                         <StackPanel Spacing="4">
-                                            <controls:EngravedLabel x:Uid="WfBuilder_TemplateGuide" Text="Template Guide"
-                                                       Style="{StaticResource SectionTitleStyle}" />
-                                            <TextBlock Text="{x:Bind ViewModel.SelectedTemplateGuideSummary, Mode=OneWay}"
-                                                       Style="{StaticResource BodySecondaryStyle}"
+                                            <controls:EngravedLabel x:Uid="WfBuilder_BestFor" Text="Best For"
+                                                       Style="{StaticResource PlateLabelStyle}" />
+                                            <TextBlock Text="{x:Bind ViewModel.SelectedTemplateGuideBestFor, Mode=OneWay}"
+                                                       Style="{StaticResource BodyStyle}"
                                                        TextWrapping="Wrap" />
                                         </StackPanel>
 
-                                        <Grid ColumnSpacing="16">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-
-                                            <StackPanel Spacing="4">
-                                                <controls:EngravedLabel x:Uid="WfBuilder_BestFor" Text="Best For"
-                                                           Style="{StaticResource PlateLabelStyle}" />
-                                                <TextBlock Text="{x:Bind ViewModel.SelectedTemplateGuideBestFor, Mode=OneWay}"
-                                                           Style="{StaticResource BodyStyle}"
-                                                           TextWrapping="Wrap" />
-                                            </StackPanel>
-
-                                            <StackPanel Grid.Column="1" Spacing="4">
-                                                <controls:EngravedLabel x:Uid="WfBuilder_YouLlGet" Text="You'll Get"
-                                                           Style="{StaticResource PlateLabelStyle}" />
-                                                <TextBlock Text="{x:Bind ViewModel.SelectedTemplateGuideOutcome, Mode=OneWay}"
-                                                           Style="{StaticResource BodyStyle}"
-                                                           TextWrapping="Wrap" />
-                                            </StackPanel>
-                                        </Grid>
-
-                                        <StackPanel Spacing="8"
-                                                    Visibility="{x:Bind ViewModel.HasSelectedTemplateGuideExamples, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                                            <controls:EngravedLabel x:Uid="WfBuilder_TryItWith" Text="Try It With"
+                                        <StackPanel Grid.Column="1" Spacing="4">
+                                            <controls:EngravedLabel x:Uid="WfBuilder_YouLlGet" Text="You'll Get"
                                                        Style="{StaticResource PlateLabelStyle}" />
-                                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.SelectedTemplateGuideExamples, Mode=OneWay}">
-                                                <ItemsRepeater.Layout>
-                                                    <StackLayout Spacing="8" />
-                                                </ItemsRepeater.Layout>
-                                                <ItemsRepeater.ItemTemplate>
-                                                    <DataTemplate x:DataType="vm:WorkflowTemplateGuideExampleItem">
-                                                        <Border Style="{StaticResource SpecRowStyle}">
-                                                            <TextBlock Text="{x:Bind Text}"
-                                                                       Style="{StaticResource BodyStyle}"
-                                                                       TextWrapping="Wrap" />
-                                                        </Border>
-                                                    </DataTemplate>
-                                                </ItemsRepeater.ItemTemplate>
-                                            </ItemsRepeater>
+                                            <TextBlock Text="{x:Bind ViewModel.SelectedTemplateGuideOutcome, Mode=OneWay}"
+                                                       Style="{StaticResource BodyStyle}"
+                                                       TextWrapping="Wrap" />
                                         </StackPanel>
+                                    </Grid>
 
-                                        <TextBlock x:Uid="WfBuilder_RunTheTemplateAs" Text="Run the template as-is if it already fits. Use Template if you want to customize the steps before saving your own version."
-                                                   Style="{StaticResource CaptionStyle}"
-                                                   TextWrapping="Wrap" />
+                                    <StackPanel Spacing="8"
+                                                Visibility="{x:Bind ViewModel.HasSelectedTemplateGuideExamples, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                                        <controls:EngravedLabel x:Uid="WfBuilder_TryItWith" Text="Try It With"
+                                                   Style="{StaticResource PlateLabelStyle}" />
+                                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.SelectedTemplateGuideExamples, Mode=OneWay}">
+                                            <ItemsRepeater.Layout>
+                                                <StackLayout Spacing="8" />
+                                            </ItemsRepeater.Layout>
+                                            <ItemsRepeater.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:WorkflowTemplateGuideExampleItem">
+                                                    <Border Style="{StaticResource SpecRowStyle}">
+                                                        <TextBlock Text="{x:Bind Text}"
+                                                                   Style="{StaticResource BodyStyle}"
+                                                                   TextWrapping="Wrap" />
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsRepeater.ItemTemplate>
+                                        </ItemsRepeater>
                                     </StackPanel>
-                                </Border>
+
+                                    <TextBlock x:Uid="WfBuilder_RunTheTemplateAs" Text="Run the template as-is if it already fits. Use Template if you want to customize the steps before saving your own version."
+                                               Style="{StaticResource CaptionStyle}"
+                                               TextWrapping="Wrap" />
+                                </StackPanel>
 
                                 <!-- Input -->
                                 <StackPanel Spacing="4">
@@ -511,21 +496,10 @@
                                 </ItemsRepeater.Layout>
                                 <ItemsRepeater.ItemTemplate>
                                     <DataTemplate x:DataType="vm:WorkflowRunHistoryDisplayItem">
-                                        <Border Background="{ThemeResource CardGradientSubtleBrush}"
-                                                CornerRadius="{StaticResource RControl}"
-                                                Padding="16"
-                                                BorderBrush="{ThemeResource BorderSubtleBrush}"
-                                                BorderThickness="1">
+                                        <Border Style="{StaticResource CardInsetStyle}" >
                                             <StackPanel Spacing="8">
-                                                <Border Background="{ThemeResource CardElevatedBrush}"
-                                                        CornerRadius="{StaticResource RControl}"
-                                                        Padding="8,4"
-                                                        HorizontalAlignment="Left"
-                                                        Visibility="{x:Bind IsFocused, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                                                    <TextBlock x:Uid="WfBuilder_OpenedFromOperations" Text="Opened from Operations"
-                                                               Style="{StaticResource CaptionStrongStyle}"
-                                                               Foreground="{ThemeResource TextPrimaryBrush}" />
-                                                </Border>
+                                                <TextBlock Visibility="{x:Bind IsFocused, Mode=OneWay, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center" x:Uid="WfBuilder_OpenedFromOperations" Text="Opened from Operations"
+                                                               Style="{StaticResource CaptionStyle}" />
 
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
@@ -618,9 +592,7 @@
                                 </ItemsRepeater.Layout>
                                 <ItemsRepeater.ItemTemplate>
                                     <DataTemplate x:DataType="vm:StepOutputItem">
-                                        <Border Background="{ThemeResource CardGradientSubtleBrush}"
-                                                CornerRadius="{StaticResource RControl}"
-                                                Padding="16">
+                                        <Border Style="{StaticResource CardInsetStyle}" >
                                             <StackPanel Spacing="8">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
@@ -708,11 +680,7 @@
                                 </ItemsRepeater.Layout>
                                 <ItemsRepeater.ItemTemplate>
                                     <DataTemplate x:DataType="vm:WorkflowStarterTemplateDisplayItem">
-                                        <Border Background="{ThemeResource CardGradientSubtleBrush}"
-                                                BorderBrush="{ThemeResource BorderSubtleBrush}"
-                                                BorderThickness="1"
-                                                CornerRadius="{StaticResource RControl}"
-                                                Padding="16">
+                                        <Border Style="{StaticResource CardInsetStyle}" >
                                             <StackPanel Spacing="8">
                                                 <Grid ColumnSpacing="12">
                                                     <Grid.ColumnDefinitions>
@@ -724,13 +692,8 @@
                                                         <StackPanel Orientation="Horizontal" Spacing="8">
                                                             <TextBlock Text="{x:Bind Name}"
                                                                        Style="{StaticResource HeadingSmallStyle}" />
-                                                            <Border Background="{ThemeResource CardElevatedBrush}"
-                                                                    CornerRadius="{StaticResource RControl}"
-                                                                    Padding="8,2">
-                                                                <TextBlock Text="{x:Bind CategoryLabel}"
-                                                                           Style="{StaticResource CaptionStyle}"
-                                                                           Foreground="{ThemeResource TextSecondaryBrush}" />
-                                                            </Border>
+                                                            <TextBlock VerticalAlignment="Center" Text="{x:Bind CategoryLabel}"
+                                                                           Style="{StaticResource CaptionStyle}" />
                                                         </StackPanel>
                                                         <TextBlock Text="{x:Bind Summary}"
                                                                    Style="{StaticResource BodyStyle}"

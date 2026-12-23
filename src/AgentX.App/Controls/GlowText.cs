@@ -60,6 +60,11 @@ public sealed partial class GlowText : Control
         var compositor = ElementCompositionPreview.GetElementVisual(_host).Compositor;
         var stack = compositor.CreateContainerVisual();
         var mask = _text.GetAlphaMask();
+
+        // The mask is rounded up to whole pixels. Fitted uniformly it would shrink towards the
+        // middle, and the glow of a long line would drift away from its letters.
+        if (mask is CompositionSurfaceBrush surface) surface.Stretch = CompositionStretch.Fill;
+
         foreach (var (blur, opacity) in Spreads)
         {
             var shadow = compositor.CreateDropShadow();

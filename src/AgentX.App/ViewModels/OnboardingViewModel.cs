@@ -239,7 +239,7 @@ public partial class OnboardingViewModel : ObservableObject
         {
             // Load hardware info
             var hw = await _hardwareDetector.DetectAsync();
-            var maxModelSize = _localization.GetString("HwAdvisor_UpToModelSize", hw.RecommendedMaxModelParameters);
+            var maxModelSize = _localization.GetString("Onb_ModelSizeUpTo", hw.RecommendedMaxModelParameters);
             HardwareInfo = _localization.GetString("Onb_HardwareSummary", hw.GpuName, hw.TotalRamFormatted, maxModelSize);
         }
         catch (Exception ex)

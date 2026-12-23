@@ -57,12 +57,6 @@
                                            TextWrapping="Wrap" />
                             </StackPanel>
 
-                            <Border Grid.Column="1"
-                                    Style="{StaticResource BadgeDefaultStyle}"
-                                    VerticalAlignment="Top">
-                                <TextBlock Text="{x:Bind ViewModel.RecommendedActions.Count, Mode=OneWay}"
-                                           Style="{StaticResource TelemetryStyle}" />
-                            </Border>
                         </Grid>
 
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.RecommendedActions, Mode=OneWay}">
@@ -96,20 +90,10 @@
                                                            TextWrapping="WrapWholeWords"
                                                            VerticalAlignment="Center" />
 
-                                                <Border Grid.Column="1"
-                                                        Style="{StaticResource BadgeDefaultStyle}"
-                                                        VerticalAlignment="Center">
-                                                    <TextBlock Text="{x:Bind CategoryLabel, Converter={StaticResource UpperCase}}"
-                                                               Style="{StaticResource BadgeStyle}" />
-                                                </Border>
                                             </Grid>
 
-                                            <Border Grid.Row="1"
-                                                    Style="{StaticResource BadgeDefaultStyle}"
-                                                    HorizontalAlignment="Left">
-                                                <TextBlock Text="{x:Bind StatusLabel}"
-                                                           Style="{StaticResource CaptionStyle}" />
-                                            </Border>
+                                            <TextBlock Grid.Row="1" HorizontalAlignment="Left" VerticalAlignment="Center" Text="{x:Bind StatusLabel}"
+                                                       Style="{StaticResource CaptionStyle}" />
 
                                             <TextBlock Grid.Row="2"
                                                        Text="{x:Bind Detail}"
@@ -142,56 +126,36 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
 
-                            <RadioButton x:Name="TabSummarize"
+                            <RadioButton x:Uid="QuickAct_Summarize" Content="Summarize" x:Name="TabSummarize"
                                          Grid.Column="0"
                                          GroupName="QuickActionTabs"
                                          IsChecked="True"
                                          Checked="Tab_Summarize_Checked"
-                                         Style="{StaticResource TabRadioButtonStyle}"
-                                         AutomationProperties.LabeledBy="{x:Bind TabSummarizeLabel}">
-                                <TextBlock HorizontalAlignment="Center"
-                                           x:Name="TabSummarizeLabel" x:Uid="QuickAct_Summarize" Text="Summarize" />
-                            </RadioButton>
+                                         Style="{StaticResource TabRadioButtonStyle}" />
 
-                            <RadioButton x:Name="TabKeyPoints"
+                            <RadioButton x:Uid="QuickAct_KeyPoints" Content="Key Points" x:Name="TabKeyPoints"
                                          Grid.Column="1"
                                          GroupName="QuickActionTabs"
                                          Checked="Tab_KeyPoints_Checked"
-                                         Style="{StaticResource TabRadioButtonStyle}"
-                                         AutomationProperties.LabeledBy="{x:Bind TabKeyPointsLabel}">
-                                <TextBlock HorizontalAlignment="Center"
-                                           x:Name="TabKeyPointsLabel" x:Uid="QuickAct_KeyPoints" Text="Key Points" />
-                            </RadioButton>
+                                         Style="{StaticResource TabRadioButtonStyle}" />
 
-                            <RadioButton x:Name="TabTranslate"
+                            <RadioButton x:Uid="QuickAct_Translate" Content="Translate" x:Name="TabTranslate"
                                          Grid.Column="2"
                                          GroupName="QuickActionTabs"
                                          Checked="Tab_Translate_Checked"
-                                         Style="{StaticResource TabRadioButtonStyle}"
-                                         AutomationProperties.LabeledBy="{x:Bind TabTranslateLabel}">
-                                <TextBlock HorizontalAlignment="Center"
-                                           x:Name="TabTranslateLabel" x:Uid="QuickAct_Translate" Text="Translate" />
-                            </RadioButton>
+                                         Style="{StaticResource TabRadioButtonStyle}" />
 
-                            <RadioButton x:Name="TabDuplicates"
+                            <RadioButton x:Uid="QuickAct_Duplicates" Content="Duplicates" x:Name="TabDuplicates"
                                          Grid.Column="3"
                                          GroupName="QuickActionTabs"
                                          Checked="Tab_Duplicates_Checked"
-                                         Style="{StaticResource TabRadioButtonStyle}"
-                                         AutomationProperties.LabeledBy="{x:Bind TabDuplicatesLabel}">
-                                <TextBlock HorizontalAlignment="Center"
-                                           x:Name="TabDuplicatesLabel" x:Uid="QuickAct_Duplicates" Text="Duplicates" />
-                            </RadioButton>
+                                         Style="{StaticResource TabRadioButtonStyle}" />
 
-                            <RadioButton x:Name="TabOrganize"
+                            <RadioButton x:Uid="QuickAct_Organize" Content="Organize" x:Name="TabOrganize"
                                          Grid.Column="4"
                                          GroupName="QuickActionTabs"
                                          Checked="Tab_Organize_Checked"
-                                         Style="{StaticResource TabRadioButtonStyle}"
-                                         AutomationProperties.LabeledBy="{x:Bind TabOrganizeLabel}">
-                                <TextBlock HorizontalAlignment="Center"
-                                           x:Name="TabOrganizeLabel" x:Uid="QuickAct_Organize" Text="Organize" />
-                            </RadioButton>
+                                         Style="{StaticResource TabRadioButtonStyle}" />
                         </Grid>
                     </controls:Tray>
 
@@ -244,13 +208,7 @@
                                     </Grid.ColumnDefinitions>
                                     <controls:EngravedLabel x:Uid="QuickAct_Summary" Text="Summary"
                                                Style="{StaticResource SectionTitleStyle}" />
-                                    <Border Grid.Column="1"
-                                            Style="{StaticResource BadgeDefaultStyle}">
-                                        <TextBlock x:Uid="QuickAct_Layered" Text="LAYERED"
-                                                   Style="{StaticResource BadgeStyle}" />
-                                    </Border>
                                 </Grid>
-                                <Border Style="{StaticResource SeparatorStyle}" />
                                 <TextBlock x:Uid="QuickAct_SynthesizedFromIndexedSections" Text="Synthesized from indexed sections before final reduction."
                                            Style="{StaticResource CaptionStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.SummaryResult, Mode=OneWay}"
@@ -295,7 +253,6 @@
                             <StackPanel Visibility="{x:Bind ViewModel.HasKeyPoints, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="12">
                                 <controls:EngravedLabel x:Uid="QuickAct_KeyPoints2" Text="Key Points"
                                            Style="{StaticResource SectionTitleStyle}" />
-                                <Border Style="{StaticResource SeparatorStyle}" />
 
                                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.KeyPoints, Mode=OneWay}">
                                     <ItemsRepeater.Layout>
@@ -365,7 +322,6 @@
                             <StackPanel Visibility="{x:Bind ViewModel.HasTranslationOutput, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="12">
                                 <controls:EngravedLabel x:Uid="QuickAct_Translation" Text="Translation"
                                            Style="{StaticResource SectionTitleStyle}" />
-                                <Border Style="{StaticResource SeparatorStyle}" />
                                 <TextBox Text="{x:Bind ViewModel.TranslationOutput, Mode=OneWay}"
                                          Style="{StaticResource InputTextBoxStyle}"
                                          IsReadOnly="True"
@@ -439,27 +395,19 @@
 
                                                         <StackPanel Spacing="2">
                                                             <StackPanel Orientation="Horizontal"
-                                                                        Spacing="8">
+                                                                        Spacing="16">
                                                                 <TextBlock Text="{x:Bind GroupLabel}"
                                                                            Style="{StaticResource BodyStrongStyle}" />
-                                                                <Border Style="{StaticResource BadgeDefaultStyle}"
-                                                                        VerticalAlignment="Center">
-                                                                    <TextBlock Text="{x:Bind MatchLabel}"
-                                                                               Style="{StaticResource TelemetryStyle}" />
-                                                                </Border>
+                                                                <TextBlock VerticalAlignment="Center" Text="{x:Bind MatchLabel}"
+                                                                           Style="{StaticResource CaptionStyle}" />
                                                             </StackPanel>
                                                             <TextBlock Text="{x:Bind DetailLabel}"
                                                                        Style="{StaticResource CaptionStyle}" />
                                                         </StackPanel>
 
-                                                        <Border Grid.Column="1"
-                                                                Style="{StaticResource BadgeDefaultStyle}"
-                                                                VerticalAlignment="Center">
-                                                            <TextBlock Style="{StaticResource CaptionStyle}"
-                                                                       Foreground="{ThemeResource TextSecondaryBrush}">
-                                                                <Run Text="{x:Bind WastedStorage}" /><Run x:Uid="QuickAct_Wasted" Text=" wasted" />
-                                                            </TextBlock>
-                                                        </Border>
+                                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource CaptionStyle}">
+                                                            <Run Text="{x:Bind WastedStorage}" /><Run x:Uid="QuickAct_Wasted" Text=" wasted" />
+                                                        </TextBlock>
                                                     </Grid>
 
                                                     <Border Style="{StaticResource SeparatorStyle}" />
@@ -563,13 +511,9 @@
                                                                    TextTrimming="CharacterEllipsis" />
 
                                                         <!-- Confidence badge -->
-                                                        <Border Grid.Column="1"
-                                                                Style="{StaticResource BadgeDefaultStyle}"
-                                                                VerticalAlignment="Center">
-                                                            <TextBlock Style="{StaticResource CaptionStrongStyle}">
-                                                                <Run Text="{x:Bind ConfidenceLabel}" /><Run Text=" (" /><Run Text="{x:Bind ConfidencePercent}" /><Run Text="%)" />
-                                                            </TextBlock>
-                                                        </Border>
+                                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource CaptionStyle}">
+                                                            <Run Text="{x:Bind ConfidenceLabel}" /><Run Text=" (" /><Run Text="{x:Bind ConfidencePercent}" /><Run Text="%)" />
+                                                        </TextBlock>
                                                     </Grid>
 
                                                     <Border Style="{StaticResource SeparatorStyle}" />
@@ -583,13 +527,8 @@
                                                         <controls:EngravedLabel x:Uid="QuickAct_Collection" Text="Collection:"
                                                                    Style="{StaticResource PlateLabelStyle}"
                                                                    VerticalAlignment="Center" />
-                                                        <Border Grid.Column="1"
-                                                                Style="{StaticResource BadgeDefaultStyle}"
-                                                                HorizontalAlignment="Left">
-                                                            <TextBlock Text="{x:Bind SuggestedCollection}"
-                                                                       Style="{StaticResource CaptionStrongStyle}"
-                                                                       Foreground="{ThemeResource TextPrimaryBrush}" />
-                                                        </Border>
+                                                        <TextBlock Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center" Text="{x:Bind SuggestedCollection}"
+                                                                   Style="{StaticResource CaptionStyle}" />
                                                     </Grid>
 
                                                     <!-- Suggested tags -->
@@ -636,11 +575,7 @@
             <!-- ==========================================================
                  STATUS BAR (Bottom)
                  ========================================================== -->
-            <Border Grid.Row="1"
-                    Background="{ThemeResource CardBrush}"
-                    BorderBrush="{ThemeResource BorderSubtleBrush}"
-                    BorderThickness="0,1,0,0"
-                    Padding="24,8">
+            <Border Padding="36,12,36,0" Grid.Row="1">
                 <Grid ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
@@ -658,11 +593,6 @@
                                Style="{StaticResource BodySmallStyle}"
                                VerticalAlignment="Center" />
 
-                    <TextBlock Grid.Column="2"
-                               Style="{StaticResource CaptionStyle}"
-                               VerticalAlignment="Center">
-                        <Run Text="{x:Bind ViewModel.AvailableDocuments.Count, Mode=OneWay}" /><Run x:Uid="QuickAct_DocumentsAvailable" Text=" documents available" />
-                    </TextBlock>
                 </Grid>
             </Border>
         </Grid>

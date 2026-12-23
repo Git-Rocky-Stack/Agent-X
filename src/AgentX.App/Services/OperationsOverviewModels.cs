@@ -190,6 +190,9 @@ public sealed record OperationsConversationPreview
 
     /// <summary>The tone token the status badge is colored with.</summary>
     public string StatusToneToken => OperationsStatusTones.TokenFor(StatusKind, Status);
+
+    /// <summary>False for the row that stands in for an empty list: it has nothing to report.</summary>
+    public bool HasStatus => StatusKind != OperationsStatusKind.Placeholder;
 }
 
 public sealed record OperationsSyncPreview
@@ -202,6 +205,9 @@ public sealed record OperationsSyncPreview
 
     /// <summary>The tone token the status badge is colored with.</summary>
     public string StatusToneToken => OperationsStatusTones.TokenFor(StatusKind, Status);
+
+    /// <summary>False for the row that stands in for an empty list: it has nothing to report.</summary>
+    public bool HasStatus => StatusKind != OperationsStatusKind.Placeholder;
 }
 
 public sealed record OperationsInboxPreview
@@ -214,6 +220,9 @@ public sealed record OperationsInboxPreview
 
     /// <summary>The tone token the status badge is colored with.</summary>
     public string StatusToneToken => OperationsStatusTones.TokenFor(StatusKind, Status);
+
+    /// <summary>False for the row that stands in for an empty list: it has nothing to report.</summary>
+    public bool HasStatus => StatusKind != OperationsStatusKind.Placeholder;
 }
 
 public sealed record OperationsImportedDocumentPreview
@@ -230,6 +239,9 @@ public sealed record OperationsImportedDocumentPreview
 
     /// <summary>The tone token the status badge is colored with.</summary>
     public string StatusToneToken => OperationsStatusTones.TokenFor(StatusKind, Status);
+
+    /// <summary>False for the row that stands in for an empty list: it has nothing to report.</summary>
+    public bool HasStatus => StatusKind != OperationsStatusKind.Placeholder;
 
     /// <summary>The tone token the health badge is colored with.</summary>
     public string HealthToneToken => OperationsStatusTones.TokenFor(Health, HealthStatus);
@@ -251,6 +263,9 @@ public sealed record OperationsWorkflowRunPreview
     /// <summary>The tone token the status badge is colored with.</summary>
     public string StatusToneToken => OperationsStatusTones.TokenFor(StatusKind, Status);
 
+    /// <summary>False for the row that stands in for an empty list: it has nothing to report.</summary>
+    public bool HasStatus => StatusKind != OperationsStatusKind.Placeholder;
+
     /// <summary>The run failed or was cancelled, so it is worth reviewing.</summary>
     public bool NeedsReview =>
         StatusKind is OperationsStatusKind.RunFailed or OperationsStatusKind.RunCancelled;
@@ -268,4 +283,7 @@ public sealed record OperationsConnectorPreview
 
     /// <summary>The tone token the status badge is colored with.</summary>
     public string StatusToneToken => OperationsStatusTones.TokenFor(StatusKind, Status);
+
+    /// <summary>False for the row that stands in for an empty list: it has nothing to report.</summary>
+    public bool HasStatus => StatusKind != OperationsStatusKind.Placeholder;
 }

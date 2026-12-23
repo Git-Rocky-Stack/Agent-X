@@ -112,25 +112,17 @@
                                   SelectionChanged="OnCollectionSelectionChanged" />
 
                         <!-- Indexed chunk count badge -->
-                        <Border Grid.Column="2"
-                                Style="{StaticResource BadgeDefaultStyle}"
-                                Padding="8,4,8,4"
-                                VerticalAlignment="Center"
-                                Margin="8,0,0,0">
-                            <TextBlock Text="{x:Bind ViewModel.IndexStatusMessage, Mode=OneWay}"
-                                       Style="{StaticResource CaptionStyle}" />
-                        </Border>
+                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{x:Bind ViewModel.IndexStatusMessage, Mode=OneWay}"
+                                   Style="{StaticResource CaptionStyle}" />
 
                         <!-- Clear conversation button -->
-                        <Button Grid.Column="3"
+                        <Button Content="Clear" Grid.Column="3"
                                 Style="{StaticResource ToolbarButtonStyle}"
                                 Command="{x:Bind ViewModel.ClearConversationCommand}"
                                 x:Uid="AskFiles_ClearConvBtn" ToolTipService.ToolTip="Clear conversation"
                                 AutomationProperties.Name="Clear conversation"
                                 VerticalAlignment="Center"
-                                Margin="4,0,0,0">
-                            <TextBlock x:Uid="AskFiles_ClearLabel" Text="Clear" />
-                        </Button>
+                                Margin="4,0,0,0" />
                     </Grid>
                 </Border>
 
@@ -145,33 +137,24 @@
                          ====================================================== -->
                     <Border Style="{StaticResource WelcomeCardStyle}"
                             Visibility="{x:Bind ViewModel.ShowEmptyState, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                        <StackPanel Spacing="24" HorizontalAlignment="Center">
+                        <StackPanel Spacing="24" HorizontalAlignment="Left">
 
-                            <StackPanel Spacing="8" HorizontalAlignment="Center">
-                                <controls:EngravedLabel x:Uid="AskFiles_EmptyTitle" Text="Ask Questions About Your Documents"
-                                           Style="{StaticResource SectionTitleStyle}" />
+                            <StackPanel Spacing="8" HorizontalAlignment="Left">
+                                <TextBlock x:Uid="AskFiles_EmptyTitle" Text="Ask Questions About Your Documents"
+                                           Style="{StaticResource HeadingSmallStyle}" />
                                 <TextBlock Style="{StaticResource BodySecondaryStyle}"
                                            TextWrapping="Wrap"
-                                           TextAlignment="Center"
-                                           MaxWidth="440"
-                                           HorizontalAlignment="Center">
+                                           MaxWidth="440">
                                     <Run x:Uid="AskFiles_SearchPrefixRun" Text="Your AI will search through " /><Run FontFamily="{StaticResource FontPrimary}" Text="{x:Bind ViewModel.IndexedChunkCount, Mode=OneWay}" FontWeight="SemiBold" /><Run x:Uid="AskFiles_SearchSuffixRun" Text=" knowledge chunks to find answers, citing its sources." />
                                 </TextBlock>
                             </StackPanel>
 
                             <!-- Feature badge -->
-                            <Border Style="{StaticResource BadgeDefaultStyle}"
-                                    HorizontalAlignment="Center">
-                                <TextBlock x:Uid="AskFiles_RagBadge" Text="RAG-Powered Answers with Citations"
-                                           Style="{StaticResource CaptionStrongStyle}"
-                                           Foreground="{ThemeResource TextPrimaryBrush}" />
-                            </Border>
 
                             <!-- Example question cards -->
                             <StackPanel Spacing="8" MaxWidth="440">
                                 <controls:EngravedLabel x:Uid="AskFiles_TryAskingOverline" Text="TRY ASKING"
-                                           Style="{StaticResource PlateLabelStyle}"
-                                           HorizontalAlignment="Center" />
+                                           Style="{StaticResource PlateLabelStyle}" />
 
                                 <Border Style="{StaticResource CardInsetStyle}"
                                         Padding="12,8"
@@ -202,14 +185,6 @@
                             </StackPanel>
 
                             <!-- Keyboard hint -->
-                            <StackPanel Orientation="Horizontal"
-                                        Spacing="8"
-                                        HorizontalAlignment="Center">
-                                <Border Style="{StaticResource BadgeDefaultStyle}">
-                                    <TextBlock x:Uid="AskFiles_EnterToSend" Text="Enter to send"
-                                               Style="{StaticResource CaptionStyle}" />
-                                </Border>
-                            </StackPanel>
                         </StackPanel>
                     </Border>
 
@@ -287,10 +262,7 @@
                                                             </ItemsRepeater.Layout>
                                                             <ItemsRepeater.ItemTemplate>
                                                                 <DataTemplate x:DataType="vm:CitationItem">
-                                                                    <Border Style="{StaticResource BadgeDefaultStyle}"
-                                                                            Padding="4,2,4,2">
-                                                                        <TextBlock Style="{StaticResource BadgeStyle}" Text="{x:Bind Label, Converter={StaticResource UpperCase}}" />
-                                                                    </Border>
+                                                                    <TextBlock VerticalAlignment="Center" Style="{StaticResource CaptionStyle}" Text="{x:Bind Label}" />
                                                                 </DataTemplate>
                                                             </ItemsRepeater.ItemTemplate>
                                                         </ItemsRepeater>
@@ -372,21 +344,17 @@
 
                 <!-- Sidebar Header -->
                 <Border Grid.Row="0" Style="{StaticResource SidebarHeaderStyle}">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
                         <controls:EngravedLabel x:Uid="AskFiles_SourcesTitle" Text="Sources"
-                                   Style="{StaticResource SectionTitleStyle}"
-                                   VerticalAlignment="Center" />
-
-                        <!-- Citation count badge -->
-                        <Border Style="{StaticResource BadgeDefaultStyle}"
-                                Padding="4,2,4,2"
-                                Visibility="{x:Bind ViewModel.HasCitations, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Style="{StaticResource CaptionStrongStyle}"
-                                       Foreground="{ThemeResource TextPrimaryBrush}">
+                                   Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Margin="12,0,0,0" Grid.Column="1" Visibility="{x:Bind ViewModel.HasCitations, Mode=OneWay, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center" Style="{StaticResource CaptionStyle}">
                                 <Run Text="{x:Bind ViewModel.ActiveCitations.Count, Mode=OneWay}" />
                             </TextBlock>
-                        </Border>
-                    </StackPanel>
+                    </Grid>
                 </Border>
 
                 <!-- Citations List -->
@@ -399,19 +367,15 @@
 
                         <!-- Empty citations state -->
                         <StackPanel Spacing="12"
-                                    HorizontalAlignment="Center"
-                                    VerticalAlignment="Center"
-                                    Margin="24"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Top"
                                     Visibility="{x:Bind ViewModel.HasCitations, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
                             <TextBlock x:Uid="AskFiles_NoCitationsTitle" Text="No citations yet"
-                                       Style="{StaticResource BodySecondaryStyle}"
-                                       HorizontalAlignment="Center" />
+                                       Style="{StaticResource BodySecondaryStyle}" />
                             <TextBlock x:Uid="AskFiles_NoCitationsHint" Text="Ask a question and sources will appear here."
                                        Style="{StaticResource CaptionStyle}"
-                                       TextAlignment="Center"
                                        TextWrapping="Wrap"
-                                       MaxWidth="220"
-                                       HorizontalAlignment="Center" />
+                                       MaxWidth="220" />
                         </StackPanel>
 
                         <!-- Citations repeater -->
@@ -442,13 +406,9 @@
                                                 </Grid.ColumnDefinitions>
 
                                                 <!-- Citation number badge -->
-                                                <Border Style="{StaticResource BadgeDefaultStyle}"
-                                                        Padding="4,2,4,2"
-                                                        VerticalAlignment="Center">
-                                                    <TextBlock Style="{StaticResource TelemetryStyle}">
-                                                        <Run Text="[" /><Run Text="{x:Bind Number}" /><Run Text="]" />
-                                                    </TextBlock>
-                                                </Border>
+                                                <TextBlock VerticalAlignment="Center" Style="{StaticResource CaptionStyle}">
+                                                    <Run Text="[" /><Run Text="{x:Bind Number}" /><Run Text="]" />
+                                                </TextBlock>
 
                                                 <!-- Document name -->
                                                 <TextBlock Grid.Column="1"

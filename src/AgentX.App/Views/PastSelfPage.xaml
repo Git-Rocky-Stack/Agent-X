@@ -123,14 +123,15 @@
                 <!-- ==========================================================
                      ROW 3: LOADING STATE
                      ========================================================== -->
-                <controls:Tray x:Name="LoadingPanel" Padding="40" Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}">
-                    <StackPanel Spacing="12" HorizontalAlignment="Center">
-                        <ProgressRing IsActive="True" Width="40" Height="40"/>
-                        <TextBlock x:Uid="PastSelf_SearchingYourPast" Text="Searching your past..."
-                                   Style="{StaticResource BodySecondaryStyle}"
-                                   HorizontalAlignment="Center"/>
+                <Border Style="{StaticResource WelcomeCardStyle}"
+                        x:Name="LoadingPanel"
+                        Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}">
+                    <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Left">
+                        <ProgressRing IsActive="True" Width="20" Height="20"/>
+                        <TextBlock VerticalAlignment="Center" x:Uid="PastSelf_SearchingYourPast" Text="Searching your past..."
+                                   Style="{StaticResource BodySecondaryStyle}"/>
                     </StackPanel>
-                </controls:Tray>
+                </Border>
 
                 <!-- ==========================================================
                      ROW 4: ERROR STATE
@@ -167,13 +168,8 @@
                             <StackPanel Spacing="12">
                                 <!-- Evolution Badge: the view changed after the chosen time. A
                                      neutral tag: armed red is for live states and commands. -->
-                                <Border x:Name="EvolutionBadge"
-                                        Style="{StaticResource BadgeDefaultStyle}"
-                                        HorizontalAlignment="Left"
-                                        Visibility="{x:Bind ViewModel.CurrentResult.ShowsEvolution, Mode=OneWay}">
-                                    <TextBlock x:Uid="PastSelf_YourViewHasEvolved" Text="YOUR VIEW HAS EVOLVED"
-                                               Style="{StaticResource BadgeStyle}"/>
-                                </Border>
+                                <TextBlock x:Name="EvolutionBadge" HorizontalAlignment="Left" Visibility="{x:Bind ViewModel.CurrentResult.ShowsEvolution, Mode=OneWay}" VerticalAlignment="Center" x:Uid="PastSelf_YourViewHasEvolved" Text="YOUR VIEW HAS EVOLVED"
+                                           Style="{StaticResource CaptionStyle}"/>
 
                                 <TextBlock x:Name="StanceText"
                                            Text="{x:Bind ViewModel.CurrentResult.Stance, Mode=OneWay}"

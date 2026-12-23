@@ -55,7 +55,7 @@
                                AutomationProperties.HeadingLevel="Level2"/>
 
                     <!-- Gmail -->
-                    <Grid ColumnSpacing="16">
+                    <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
@@ -67,13 +67,13 @@
                             <TextBlock Text="{x:Bind ViewModel.GoogleStatusText, Mode=OneWay}"
                                        Style="{StaticResource BodySecondaryStyle}"/>
                         </StackPanel>
-                        <Button Grid.Column="1"
+                        <Button Margin="16,0,0,0" Grid.Column="1"
                                 x:Uid="EmailSet_Connect" Content="Connect"
                                 Command="{x:Bind ViewModel.ConnectGoogleCommand, Mode=OneWay}"
                                 Visibility="{x:Bind ViewModel.IsGoogleConnected, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 MinWidth="120"/>
-                        <Button Grid.Column="1"
+                        <Button Margin="16,0,0,0" Grid.Column="1"
                                 x:Uid="EmailSet_Disconnect" Content="Disconnect"
                                 Click="OnDisconnectGoogleClick"
                                 Visibility="{x:Bind ViewModel.IsGoogleConnected, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
@@ -82,7 +82,7 @@
                     </Grid>
 
                     <!-- Outlook Email -->
-                    <Grid ColumnSpacing="16">
+                    <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
@@ -94,13 +94,13 @@
                             <TextBlock Text="{x:Bind ViewModel.MicrosoftStatusText, Mode=OneWay}"
                                        Style="{StaticResource BodySecondaryStyle}"/>
                         </StackPanel>
-                        <Button Grid.Column="1"
+                        <Button Margin="16,0,0,0" Grid.Column="1"
                                 x:Uid="EmailSet_Connect2" Content="Connect"
                                 Command="{x:Bind ViewModel.ConnectMicrosoftCommand, Mode=OneWay}"
                                 Visibility="{x:Bind ViewModel.IsMicrosoftConnected, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 MinWidth="120"/>
-                        <Button Grid.Column="1"
+                        <Button Margin="16,0,0,0" Grid.Column="1"
                                 x:Uid="EmailSet_Disconnect2" Content="Disconnect"
                                 Click="OnDisconnectMicrosoftClick"
                                 Visibility="{x:Bind ViewModel.IsMicrosoftConnected, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"

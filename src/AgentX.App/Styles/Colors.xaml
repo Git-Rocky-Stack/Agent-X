@@ -55,8 +55,6 @@
             <SolidColorBrush x:Key="CardElevatedBrush" Color="#12FFFFFF" />
             <SolidColorBrush x:Key="CardHoverBrush" Color="#1FFFFFFF" />
             <SolidColorBrush x:Key="CardPressedBrush" Color="#47000000" />
-            <SolidColorBrush x:Key="CardGradientBrush" Color="#2E000000" />
-            <SolidColorBrush x:Key="CardGradientSubtleBrush" Color="#2E000000" />
 
             <!-- Milled lines -->
             <SolidColorBrush x:Key="BorderSubtleBrush" Color="#1FFFFFFF" />
@@ -82,7 +80,6 @@
             <SolidColorBrush x:Key="SuccessSubtleBrush" Color="#1F3BFF7A" />
             <SolidColorBrush x:Key="WarningSubtleBrush" Color="#1FFFB020" />
             <SolidColorBrush x:Key="ErrorSubtleBrush" Color="#24FF4242" />
-            <SolidColorBrush x:Key="InfoSubtleBrush" Color="#1F49C8FF" />
 
             <!-- The spinning LED of a ProgressRing. The other lamps are pictures: see Assets/Hardware. -->
             <SolidColorBrush x:Key="LedScopeLampBrush" Color="#FF49C8FF" />
@@ -232,8 +229,6 @@
             <SolidColorBrush x:Key="CardElevatedBrush" Color="#59FFFFFF" />
             <SolidColorBrush x:Key="CardHoverBrush" Color="#66FFFFFF" />
             <SolidColorBrush x:Key="CardPressedBrush" Color="#2E000000" />
-            <SolidColorBrush x:Key="CardGradientBrush" Color="#17000000" />
-            <SolidColorBrush x:Key="CardGradientSubtleBrush" Color="#17000000" />
 
             <!-- Milled lines -->
             <SolidColorBrush x:Key="BorderSubtleBrush" Color="#33000000" />
@@ -259,7 +254,6 @@
             <SolidColorBrush x:Key="SuccessSubtleBrush" Color="#2B0E7A35" />
             <SolidColorBrush x:Key="WarningSubtleBrush" Color="#2B7F4B00" />
             <SolidColorBrush x:Key="ErrorSubtleBrush" Color="#2B7A0E0E" />
-            <SolidColorBrush x:Key="InfoSubtleBrush" Color="#2B0B5578" />
 
             <!-- The spinning LED of a ProgressRing. The other lamps are pictures: see Assets/Hardware. -->
             <SolidColorBrush x:Key="LedScopeLampBrush" Color="#FF49C8FF" />
@@ -394,9 +388,6 @@
             <SolidColorBrush x:Key="CardHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="CardPressedBrush" Color="{ThemeResource SystemColorHighlightColor}" />
 
-            <!-- Legacy Card "Gradient" keys -->
-            <SolidColorBrush x:Key="CardGradientBrush" Color="{ThemeResource SystemColorWindowColor}" />
-            <SolidColorBrush x:Key="CardGradientSubtleBrush" Color="{ThemeResource SystemColorWindowColor}" />
 
             <!-- Accent Card -->
 
@@ -426,7 +417,6 @@
             <SolidColorBrush x:Key="SuccessSubtleBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="WarningSubtleBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="ErrorSubtleBrush" Color="{ThemeResource SystemColorWindowColor}" />
-            <SolidColorBrush x:Key="InfoSubtleBrush" Color="{ThemeResource SystemColorWindowColor}" />
 
             <!-- LED lamp brushes (HC: state is carried by the stencil
                  word; lamps render as window text, no color semantics) -->

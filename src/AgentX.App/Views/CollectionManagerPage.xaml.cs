@@ -3,7 +3,6 @@ using AgentX.App.ViewModels;
 using AgentX.Core.Services.Localization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Input;
 using Serilog;
 using Windows.Storage.Pickers;
 using WinRT.Interop;
@@ -34,9 +33,9 @@ public sealed partial class CollectionManagerPage : Page
     /// Handles click on a collection item in the tree.
     /// Selects the collection and loads its documents.
     /// </summary>
-    private void OnCollectionItemClick(object sender, PointerRoutedEventArgs e)
+    private void OnCollectionItemClick(object sender, RoutedEventArgs e)
     {
-        if (sender is Border border && border.Tag is CollectionDisplayItem collection)
+        if (sender is FrameworkElement { Tag: CollectionDisplayItem collection })
         {
             ViewModel.SelectCollectionCommand.Execute(collection);
         }

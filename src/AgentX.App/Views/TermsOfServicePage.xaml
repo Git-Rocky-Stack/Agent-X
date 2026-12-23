@@ -233,11 +233,7 @@
                 <!-- ==========================================================
                      ROW 8: DISCLAIMER OF WARRANTIES (Warning-style card)
                      ========================================================== -->
-                <Border Background="{ThemeResource CardElevatedBrush}"
-                        CornerRadius="{StaticResource ROverlay}"
-                        Padding="{StaticResource PaddingCard}"
-                        BorderThickness="1"
-                        BorderBrush="{ThemeResource WarningBrush}">
+                <Border Style="{StaticResource CardInsetStyle}" >
 
                     <StackPanel Spacing="12">
                         <controls:EngravedLabel x:Uid="Terms_8DisclaimerOfWarranties" Text="8. Disclaimer of Warranties"
@@ -245,15 +241,9 @@
                                    AutomationProperties.HeadingLevel="Level2" />
 
                         <!-- Uppercase legal disclaimer block -->
-                        <Border Background="{ThemeResource CardBrush}"
-                                CornerRadius="{StaticResource RControl}"
-                                Padding="16"
-                                BorderBrush="{ThemeResource BorderSubtleBrush}"
-                                BorderThickness="1">
-                            <TextBlock Style="{StaticResource BodyStrongStyle}"
-                                       Foreground="{ThemeResource TextSecondaryBrush}"
-                                       x:Uid="Terms_AgentXIsProvided" Text="AGENT-X IS PROVIDED &quot;AS IS&quot; AND &quot;AS AVAILABLE&quot; WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED. TO THE FULLEST EXTENT PERMITTED BY LAW, STRATEGIA-X DISCLAIMS ALL WARRANTIES INCLUDING, BUT NOT LIMITED TO, IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT." />
-                        </Border>
+                        <TextBlock Style="{StaticResource BodyStrongStyle}"
+                                   Foreground="{ThemeResource TextSecondaryBrush}"
+                                   x:Uid="Terms_AgentXIsProvided" Text="AGENT-X IS PROVIDED &quot;AS IS&quot; AND &quot;AS AVAILABLE&quot; WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED. TO THE FULLEST EXTENT PERMITTED BY LAW, STRATEGIA-X DISCLAIMS ALL WARRANTIES INCLUDING, BUT NOT LIMITED TO, IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT." />
 
                         <TextBlock Style="{StaticResource BodyStyle}"
                                    x:Uid="Terms_WeDoNotWarrant" Text="We do not warrant that:" />
@@ -283,11 +273,7 @@
                 <!-- ==========================================================
                      ROW 9: LIMITATION OF LIABILITY (Warning-style card)
                      ========================================================== -->
-                <Border Background="{ThemeResource CardElevatedBrush}"
-                        CornerRadius="{StaticResource ROverlay}"
-                        Padding="{StaticResource PaddingCard}"
-                        BorderThickness="1"
-                        BorderBrush="{ThemeResource WarningBrush}">
+                <Border Style="{StaticResource CardInsetStyle}" >
 
                     <StackPanel Spacing="12">
                         <controls:EngravedLabel x:Uid="Terms_9LimitationOfLiability" Text="9. Limitation of Liability"
@@ -295,15 +281,9 @@
                                    AutomationProperties.HeadingLevel="Level2" />
 
                         <!-- Uppercase legal disclaimer block -->
-                        <Border Background="{ThemeResource CardBrush}"
-                                CornerRadius="{StaticResource RControl}"
-                                Padding="16"
-                                BorderBrush="{ThemeResource BorderSubtleBrush}"
-                                BorderThickness="1">
-                            <TextBlock Style="{StaticResource BodyStrongStyle}"
-                                       Foreground="{ThemeResource TextSecondaryBrush}"
-                                       x:Uid="Terms_ToTheMaximumExtent" Text="TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, STRATEGIA-X SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING BUT NOT LIMITED TO LOSS OF DATA OR DOCUMENTS, LOSS OF PROFITS OR REVENUE, DAMAGE TO HARDWARE OR SOFTWARE, BUSINESS INTERRUPTION, OR ANY OTHER INTANGIBLE LOSSES ARISING FROM YOUR USE OF OR INABILITY TO USE AGENT-X." />
-                        </Border>
+                        <TextBlock Style="{StaticResource BodyStrongStyle}"
+                                   Foreground="{ThemeResource TextSecondaryBrush}"
+                                   x:Uid="Terms_ToTheMaximumExtent" Text="TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, STRATEGIA-X SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING BUT NOT LIMITED TO LOSS OF DATA OR DOCUMENTS, LOSS OF PROFITS OR REVENUE, DAMAGE TO HARDWARE OR SOFTWARE, BUSINESS INTERRUPTION, OR ANY OTHER INTANGIBLE LOSSES ARISING FROM YOUR USE OF OR INABILITY TO USE AGENT-X." />
 
                         <TextBlock Style="{StaticResource BodyStyle}"
                                    x:Uid="Terms_ThisLimitationAppliesRegardles" Text="This limitation applies regardless of the legal theory on which the claim is based, whether we have been advised of the possibility of such damages, and even if a remedy fails of its essential purpose." />
@@ -455,11 +435,7 @@
                                x:Uid="Terms_IfYouHaveAny" Text="If you have any questions, concerns, or requests regarding these Terms of Service, please contact us:" />
 
                     <!-- Contact details card -->
-                    <Border Background="{ThemeResource CardBrush}"
-                            CornerRadius="{StaticResource RControl}"
-                            Padding="20"
-                            BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1">
+                    <Border Style="{StaticResource CardInsetStyle}" >
                         <StackPanel Spacing="12">
                             <StackPanel Spacing="2">
                                 <controls:EngravedLabel x:Uid="Terms_Email" Text="Email"
@@ -485,13 +461,10 @@
                      ROW 18: FOOTER
                      ========================================================== -->
                 <StackPanel Spacing="4"
-                            HorizontalAlignment="Center"
-                            Margin="0,8,0,16">
+                            HorizontalAlignment="Left">
                     <TextBlock Style="{StaticResource CaptionStyle}"
-                               HorizontalAlignment="Center"
                                x:Uid="Terms_AgentXByStrategia" Text="Agent-X by Strategia-X" />
                     <TextBlock Style="{StaticResource CaptionStyle}"
-                               HorizontalAlignment="Center"
                                Foreground="{ThemeResource TextTertiaryBrush}"
                                x:Uid="Terms_TheseTermsOfService" Text="These Terms of Service were last updated on February 26, 2026." />
                 </StackPanel>

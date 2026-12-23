@@ -90,17 +90,17 @@
                         </Grid.ColumnDefinitions>
 
                         <!-- Title + plugin count badge -->
-                        <StackPanel Orientation="Horizontal" Spacing="8"
-                                    VerticalAlignment="Center">
+                        <Grid ColumnSpacing="12" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
                             <controls:EngravedLabel x:Uid="Plugin_Manager"
                                        Style="{StaticResource SectionTitleStyle}" />
-                            <Border Style="{StaticResource BadgeDefaultStyle}"
-                                    Padding="4,2,4,2">
-                                <TextBlock Style="{StaticResource TelemetryStyle}">
+                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource CaptionStyle}">
                                     <Run Text="{x:Bind ViewModel.PluginCount, Mode=OneWay}" />
                                 </TextBlock>
-                            </Border>
-                        </StackPanel>
+                        </Grid>
 
                         <!-- Install button -->
                         <Button Grid.Column="1"
@@ -171,16 +171,15 @@
                 <!-- =======================================================
                      SIDEBAR ROW 2: Loading indicator (centered overlay)
                      ======================================================= -->
-                <StackPanel Grid.Row="2"
+                <StackPanel Orientation="Horizontal" Grid.Row="2"
                             Spacing="12"
-                            HorizontalAlignment="Center"
+                            HorizontalAlignment="Left"
                             VerticalAlignment="Center"
                             Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                     <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
-                                  Width="32" Height="32" />
-                    <TextBlock x:Uid="Plugin_Loading"
-                               Style="{StaticResource CaptionStyle}"
-                               HorizontalAlignment="Center" />
+                                  Width="20" Height="20" />
+                    <TextBlock VerticalAlignment="Center" x:Uid="Plugin_Loading"
+                               Style="{StaticResource CaptionStyle}" />
                 </StackPanel>
 
                 <!-- =======================================================
@@ -245,11 +244,8 @@
                                                 <Run Text="v" /><Run Text="{x:Bind Version, Mode=OneWay}" />
                                             </TextBlock>
                                         </StackPanel>
-                                        <Border Style="{StaticResource BadgeDefaultStyle}"
-                                                Visibility="{x:Bind IsFocused, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                                            <TextBlock x:Uid="Plugin_OpenedFromOperations" Text="OPENED FROM OPERATIONS"
-                                                       Style="{StaticResource BadgeStyle}" />
-                                        </Border>
+                                        <TextBlock Visibility="{x:Bind IsFocused, Mode=OneWay, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center" x:Uid="Plugin_OpenedFromOperations" Text="OPENED FROM OPERATIONS"
+                                                   Style="{StaticResource CaptionStyle}" />
                                     </StackPanel>
 
                                     <!-- Status dot: green = active, grey = disabled -->
@@ -271,18 +267,15 @@
                         Visibility="{x:Bind HasNoPlugins(ViewModel.PluginCount), Mode=OneWay}"
                         Padding="0,0,0,0"
                         VerticalAlignment="Center"
-                        HorizontalAlignment="Center">
-                    <StackPanel Spacing="12" HorizontalAlignment="Center">
+                        HorizontalAlignment="Stretch">
+                    <StackPanel Spacing="12" HorizontalAlignment="Left">
                         <TextBlock x:Uid="Plugin_NoPlugins"
-                                   Style="{StaticResource BodySmallStyle}"
-                                   HorizontalAlignment="Center" />
+                                   Style="{StaticResource BodySmallStyle}" />
                         <TextBlock x:Uid="Plugin_NoPluginsHint"
                                    Style="{StaticResource CaptionStyle}"
-                                   TextAlignment="Center"
-                                   MaxWidth="200"
-                                   HorizontalAlignment="Center" />
+                                   MaxWidth="200" />
                         <Button Style="{StaticResource CompactButtonStyle}"
-                                HorizontalAlignment="Center"
+                                HorizontalAlignment="Left"
                                 Command="{x:Bind ViewModel.InstallPluginCommand}"
                                 AutomationProperties.LabeledBy="{x:Bind InstallButtonLabel}">
                             <TextBlock x:Name="InstallButtonLabel" x:Uid="Plugin_InstallButton" />
@@ -332,14 +325,13 @@
                 <Border x:Name="EmptyStatePanel"
                         Style="{StaticResource WelcomeCardStyle}"
                         Visibility="Visible">
-                    <StackPanel HorizontalAlignment="Center"
+                    <StackPanel HorizontalAlignment="Left"
                                 Spacing="8">
-                        <controls:EngravedLabel x:Uid="Plugin_SelectPlugin"
-                                   Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock x:Uid="Plugin_SelectPlugin"
+                                   Style="{StaticResource HeadingSmallStyle}" />
                         <TextBlock x:Uid="Plugin_SelectPluginHint"
                                    Style="{StaticResource BodySecondaryStyle}"
                                    TextWrapping="Wrap"
-                                   TextAlignment="Center"
                                    MaxWidth="380" />
                     </StackPanel>
                 </Border>
@@ -373,12 +365,7 @@
                                     <TextBlock x:Name="DetailAuthor"
                                                Style="{StaticResource BodyStrongStyle}" />
                                 </StackPanel>
-                                <Border x:Name="DetailOperationsBadge"
-                                        Background="{ThemeResource AccentSubtleBrush}"
-                                        BorderBrush="{ThemeResource AccentPrimaryBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="{StaticResource RControl}"
-                                        Padding="12,8"
+                                <Border Style="{StaticResource CardAccentStyle}" x:Name="DetailOperationsBadge"
                                         MaxWidth="520"
                                         Visibility="Collapsed">
                                     <Grid ColumnSpacing="12">
@@ -424,18 +411,14 @@
                              DETAIL ROW 1: METADATA BADGES
                              Version, Type, Status, Plugin ID
                              ======================================================= -->
-                        <StackPanel Orientation="Horizontal" Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="16">
                             <!-- Version badge -->
-                            <Border Style="{StaticResource BadgeDefaultStyle}">
-                                <TextBlock x:Name="DetailVersionBadge"
-                                           Style="{StaticResource TelemetryStyle}" />
-                            </Border>
+                            <TextBlock VerticalAlignment="Center" x:Name="DetailVersionBadge"
+                                       Style="{StaticResource CaptionStyle}" />
 
                             <!-- Type badge (accent-tinted) -->
-                            <Border Style="{StaticResource BadgeDefaultStyle}">
-                                <TextBlock x:Name="DetailTypeBadgeText"
-                                           Style="{StaticResource BadgeStyle}" />
-                            </Border>
+                            <TextBlock VerticalAlignment="Center" x:Name="DetailTypeBadgeText"
+                                       Style="{StaticResource CaptionStyle}" />
 
                             <!-- Status lamp: GO (steady green) while the plugin is
                                  enabled, STBY (unlit) while disabled. Stencil word
@@ -448,12 +431,10 @@
                                                VerticalAlignment="Center" />
 
                             <!-- Plugin ID badge (monospace) -->
-                            <Border Style="{StaticResource BadgeDefaultStyle}">
-                                <TextBlock x:Name="DetailPluginId"
-                                           Style="{StaticResource MonoSmallStyle}"
-                                           MaxWidth="180"
-                                           TextTrimming="CharacterEllipsis" />
-                            </Border>
+                            <TextBlock VerticalAlignment="Center" x:Name="DetailPluginId"
+                                       Style="{StaticResource CaptionStyle}"
+                                       MaxWidth="180"
+                                       TextTrimming="CharacterEllipsis" />
                         </StackPanel>
 
                         <!-- =======================================================
@@ -578,11 +559,7 @@
                              DETAIL ROW 6: DANGER ZONE
                              Prominent uninstall action with warning messaging
                              ======================================================= -->
-                        <Border Background="{ThemeResource ErrorSubtleBrush}"
-                                BorderBrush="{ThemeResource ErrorBrush}"
-                                BorderThickness="1"
-                                CornerRadius="{StaticResource ROverlay}"
-                                Padding="20">
+                        <Border Style="{StaticResource InlineErrorBarStyle}" >
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />

@@ -59,6 +59,7 @@ public partial class InboxViewModel : ObservableObject
         StatusFilters = new[] { "pending", "accepted", "rejected", "deferred", "all" }
             .Select(value => new InboxStatusFilterOption(value, DescribeStatus(value)))
             .ToList();
+        MarkSelectedFilter();
     }
 
     public async Task InitializeAsync()
@@ -460,13 +461,30 @@ public partial class InboxViewModel : ObservableObject
         };
     }
 
+    partial void OnStatusFilterChanged(string value) => MarkSelectedFilter();
+
+    private void MarkSelectedFilter()
+    {
+        foreach (var option in StatusFilters)
+        {
+            option.IsSelected = option.Value == StatusFilter;
+        }
+    }
+
     partial void OnFocusedInboxSourceLabelChanged(string value) =>
         OnPropertyChanged(nameof(HasFocusedInboxLanding));
 }
 
 /// <summary>A STATUS filter: the value the inbox is filtered by and the name shown for it.</summary>
-public sealed record InboxStatusFilterOption(string Value, string Label)
+public sealed partial class InboxStatusFilterOption(string value, string label) : ObservableObject
 {
+    public string Value { get; } = value;
+
+    public string Label { get; } = label;
+
+    /// <summary>True for the filter the list is showing.</summary>
+    [ObservableProperty] private bool _isSelected;
+
     public override string ToString() => Label;
 }
 

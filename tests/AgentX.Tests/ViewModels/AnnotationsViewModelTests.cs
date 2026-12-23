@@ -264,7 +264,7 @@ public sealed class AnnotationsViewModelTests
 
         vm.EditAnnotationCommand.Execute(new AnnotationDisplayItem { Id = 7, NoteText = "note", Color = "blue" });
 
-        vm.EditColorOption.Should().Be(new AnnotationColorOption("blue", "Bleu"));
+        vm.EditColorOption.Should().BeSameAs(vm.EditColorOptions.Single(option => option.Label == "Bleu"));
         changed.Should().Contain(nameof(AnnotationsViewModel.EditColorOption));
 
         vm.EditColorOption = vm.EditColorOptions.Single(option => option.Label == "Violet");

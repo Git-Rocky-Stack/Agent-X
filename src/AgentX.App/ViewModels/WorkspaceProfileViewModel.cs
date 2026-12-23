@@ -103,6 +103,11 @@ public partial class WorkspaceProfileViewModel : ObservableObject, IDisposable
     {
         OnPropertyChanged(nameof(HasSelectedProfile));
 
+        foreach (var profile in Profiles)
+        {
+            profile.IsCurrent = ReferenceEquals(profile, value);
+        }
+
         if (value is not null)
         {
             // Populate the editor fields with the selected profile's data
@@ -522,10 +527,6 @@ public partial class ProfileDisplayItem : ObservableObject
     [ObservableProperty] private string _createdAtFormatted = string.Empty;
     [ObservableProperty] private string _updatedAtFormatted = string.Empty;
 
-    /// <summary>
-    /// A short summary line for the sidebar: shows active model or a fallback.
-    /// </summary>
-    public string SummaryLine => string.IsNullOrWhiteSpace(ActiveModelId)
-        ? "No model configured"
-        : $"Model: {ActiveModelId}";
+    /// <summary>Whether this is the profile open beside the list.</summary>
+    [ObservableProperty] private bool _isCurrent;
 }

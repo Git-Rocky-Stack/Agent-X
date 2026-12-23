@@ -19,18 +19,9 @@ public sealed partial class ModelManagerPage : Page
         Loaded += async (_, _) => await ViewModel.InitializeAsync();
     }
 
-    /// <summary>
-    /// Stencil word of the speech-to-text lamp: HOLD while the model downloads, GO once it is
-    /// installed, STBY while it is not. Equipment vocabulary, not localized.
-    /// </summary>
-    private string SpeechLampCode(bool isInstalled, bool isDownloading) =>
-        isDownloading ? "HOLD" : isInstalled ? "GO" : "STBY";
-
-    /// <summary>LED state matching <see cref="SpeechLampCode"/>: amber, green, or unlit.</summary>
-    private Controls.LampState SpeechLampState(bool isInstalled, bool isDownloading) =>
-        isDownloading ? Controls.LampState.Hold
-        : isInstalled ? Controls.LampState.Go
-        : Controls.LampState.Off;
+    /// <summary>Lamp of the speech-to-text model: green installed, amber while it downloads, unlit when it is not here.</summary>
+    private string SpeechToken(bool isInstalled, bool isDownloading) =>
+        isDownloading ? "pending" : isInstalled ? "ready" : "idle";
 
     /// <summary>
     /// Helper for empty state visibility: returns Visible when model count is 0.

@@ -139,9 +139,6 @@ public sealed class OperationsViewModelTests
         viewModel.RecentWorkflowRuns.Should().ContainSingle();
         viewModel.Connectors.Status.Should().Be("2 connectors enabled");
         viewModel.ConnectorPreviews.Should().ContainSingle();
-        viewModel.OverviewStatusTiles.Should().HaveCount(5);
-        viewModel.OverviewStatusTiles.Select(tile => tile.Title)
-            .Should().Equal("Conversation", "Sync", "Backlog", "Workflows", "Connectors");
         viewModel.RecommendedActions.Should().HaveCount(3);
         viewModel.RecommendedActions.Select(action => action.Kind)
             .Should().Equal(
@@ -149,63 +146,6 @@ public sealed class OperationsViewModelTests
                 OperationsRecommendedActionKind.Navigate,
                 OperationsRecommendedActionKind.Navigate);
         viewModel.HasError.Should().BeFalse();
-    }
-
-    [Fact]
-    public async Task LoadAsync_builds_clickable_header_status_tiles_for_all_operations_surfaces()
-    {
-        _operationsOverviewService.Setup(service => service.GetSnapshotAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new OperationsOverviewSnapshot
-            {
-                ConversationIntelligence = new OperationsCardSnapshot
-                {
-                    Headline = "5",
-                    Status = "Durable recall current",
-                    StatusKind = OperationsStatusKind.RecallCurrent,
-                    Detail = "Ready"
-                },
-                SyncHealth = new OperationsCardSnapshot
-                {
-                    Headline = "Configured",
-                    Status = "Standing by",
-                    StatusKind = OperationsStatusKind.SyncStandingBy,
-                    Detail = "Ready"
-                },
-                IngestionBacklog = new OperationsCardSnapshot
-                {
-                    Headline = "2",
-                    Status = "2 items awaiting triage",
-                    StatusKind = OperationsStatusKind.BacklogWaiting,
-                    Detail = "Inbox"
-                },
-                WorkflowActivity = new OperationsCardSnapshot
-                {
-                    Headline = "7",
-                    Status = "86% success rate",
-                    StatusKind = OperationsStatusKind.WorkflowSuccessRate,
-                    Detail = "Healthy"
-                },
-                Connectors = new OperationsCardSnapshot
-                {
-                    Headline = "2",
-                    Status = "2 connectors enabled",
-                    StatusKind = OperationsStatusKind.ConnectorsEnabled,
-                    Detail = "Healthy"
-                }
-            });
-
-        var viewModel = CreateViewModel();
-
-        await viewModel.LoadAsync();
-
-        viewModel.OverviewStatusTiles.Should().HaveCount(5);
-        viewModel.OverviewStatusTiles[0].Route.Should().Be("Analytics");
-        viewModel.OverviewStatusTiles[1].Route.Should().Be("SyncSettings");
-        viewModel.OverviewStatusTiles[2].Route.Should().Be("Inbox");
-        viewModel.OverviewStatusTiles[3].Route.Should().Be("Workflows");
-        viewModel.OverviewStatusTiles[4].Route.Should().Be("PluginManager");
-        viewModel.OverviewStatusTiles[2].Status.Should().Be("2 items awaiting triage");
-        viewModel.OverviewStatusTiles[4].NavigationLabel.Should().Be("Open Plugins");
     }
 
     [Fact]
@@ -331,8 +271,8 @@ public sealed class OperationsViewModelTests
             OperationsRecommendedActionKind.RetryImportedDocumentIndexing,
             OperationsRecommendedActionKind.Navigate);
         viewModel.RecommendedActions[2].StatusToneToken.Should().Be("failed");
-        viewModel.OverviewStatusTiles[0].StatusToneToken.Should().Be("pending");
-        viewModel.OverviewStatusTiles[1].StatusToneToken.Should().Be("idle");
+        viewModel.ConversationIntelligence.StatusToneToken.Should().Be("pending");
+        viewModel.SyncHealth.StatusToneToken.Should().Be("idle");
     }
 
     [Fact]
@@ -667,8 +607,6 @@ public sealed class OperationsViewModelTests
         viewModel.SummaryDetail.Should().StartWith("Unified status for conversation intelligence");
         viewModel.SyncHealth.Headline.Should().Be("Not configured");
         viewModel.WorkflowActivity.SupportingSecondary.Should().Be("Avg duration unavailable");
-        viewModel.OverviewStatusTiles.Select(tile => tile.NavigationLabel)
-            .Should().Equal("Open Analytics", "Open Sync", "Open Inbox", "Open Workflows", "Open Plugins");
         viewModel.RecommendedActions.Should().BeEmpty();
     }
 
@@ -711,7 +649,6 @@ public sealed class OperationsViewModelTests
         var navigations = new List<string>();
         viewModel.NavigateRequested = (page, _) => navigations.Add(page);
 
-        viewModel.NavigateToDashboardCommand.Execute(null);
         viewModel.NavigateToAnalyticsCommand.Execute(null);
         viewModel.NavigateToSyncSettingsCommand.Execute(null);
         viewModel.NavigateToInboxCommand.Execute(null);
@@ -719,24 +656,7 @@ public sealed class OperationsViewModelTests
         viewModel.NavigateToWorkflowsCommand.Execute(null);
         viewModel.NavigateToPluginManagerCommand.Execute(null);
 
-        navigations.Should().Equal("Dashboard", "Analytics", "SyncSettings", "Inbox", "KnowledgeVault", "Workflows", "PluginManager");
-    }
-
-    [Fact]
-    public void OpenOverviewStatusTileCommand_routes_to_tile_destination()
-    {
-        var viewModel = CreateViewModel();
-        var navigations = new List<string>();
-        viewModel.NavigateRequested = (page, _) => navigations.Add(page);
-
-        viewModel.OpenOverviewStatusTileCommand.Execute(new OperationsOverviewStatusTile(
-            "Connectors",
-            "2",
-            "2 connectors enabled",
-            "PluginManager",
-            "Open Plugins"));
-
-        navigations.Should().Equal("PluginManager");
+        navigations.Should().Equal("Analytics", "SyncSettings", "Inbox", "KnowledgeVault", "Workflows", "PluginManager");
     }
 
     [Fact]

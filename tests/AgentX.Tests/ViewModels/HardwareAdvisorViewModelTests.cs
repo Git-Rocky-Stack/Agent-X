@@ -182,7 +182,7 @@ public sealed class HardwareAdvisorViewModelTests
 
         viewModel.GpuTier.Should().Be("Performance");
         viewModel.PerformanceTier.Should().Be("Performance");
-        viewModel.RecommendedModelSize.Should().Be("Up to 34B parameter models");
+        viewModel.RecommendedModelSize.Should().Be("Up to 34B");
     }
 
     private void Detect(HardwareCapability capability) =>

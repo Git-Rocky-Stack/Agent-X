@@ -1,13 +1,11 @@
 using AgentX.App.ViewModels;
 using AgentX.Core.Search.Models;
-using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using Serilog;
 using Windows.System;
-using Windows.UI;
 
 namespace AgentX.App.Views;
 
@@ -293,34 +291,9 @@ public sealed partial class SearchPage : Page
     // =================================================================
 
     /// <summary>
-    /// Formats a percentage value for display in the advanced filters panel.
+    /// Formats a percentage for the relevance readout and the advanced filters.
     /// </summary>
     public static string FormatPercent(double value) => $"{value:F0}%";
-
-    /// <summary>
-    /// Calculates the width of the relevance score bar based on percentage.
-    /// Max bar width is 150px.
-    /// </summary>
-    public static double GetScoreWidth(int relevancePercent)
-    {
-        return Math.Clamp(relevancePercent, 0, 100) / 100.0 * 150.0;
-    }
-
-    /// <summary>
-    /// Returns a Color for the relevance score bar based on score tier.
-    /// </summary>
-    public static Color GetScoreColorValue(int relevancePercent)
-    {
-        // Segment-meter cascade in LED hues (DESIGN.md): go, then hold, then the
-        // hot zone. Was the stock Material palette, which is off-system.
-        return relevancePercent switch
-        {
-            >= 80 => ColorHelper.FromArgb(255, 0x41, 0xE2, 0x5E),  // LedGo
-            >= 60 => ColorHelper.FromArgb(255, 0xFF, 0xB0, 0x00),  // LedHold
-            >= 40 => ColorHelper.FromArgb(255, 0xC8, 0x45, 0x3E),  // LedNoGo
-            _ => ColorHelper.FromArgb(255, 0x94, 0x1B, 0x1F)       // Red600, deepest tier
-        };
-    }
 
     /// <summary>
     /// Returns Visibility.Visible if pageNumber is not null, else Collapsed.

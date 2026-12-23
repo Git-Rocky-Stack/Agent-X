@@ -32,7 +32,6 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
     // constructor sets in the user's language.
     [ObservableProperty] private string _summaryHeadline = string.Empty;
     [ObservableProperty] private string _summaryDetail = string.Empty;
-    [ObservableProperty] private IReadOnlyList<OperationsOverviewStatusTile> _overviewStatusTiles = Array.Empty<OperationsOverviewStatusTile>();
     [ObservableProperty] private IReadOnlyList<OperationsRecommendedActionItem> _recommendedActions = Array.Empty<OperationsRecommendedActionItem>();
 
     [ObservableProperty] private OperationsCardSnapshot _conversationIntelligence = new();
@@ -70,7 +69,6 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
         IngestionBacklog = defaults.IngestionBacklog;
         WorkflowActivity = defaults.WorkflowActivity;
         Connectors = defaults.Connectors;
-        OverviewStatusTiles = BuildOverviewStatusTiles(defaults);
         SummaryHeadline = _localization.GetString("Ops_SummaryReady");
         SummaryDetail = _localization.GetString("Ops_SummaryReadyDetail");
     }
@@ -114,7 +112,6 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
         RecentImportedDocuments = snapshot.RecentImportedDocuments;
         RecentWorkflowRuns = snapshot.RecentWorkflowRuns;
         ConnectorPreviews = snapshot.ConnectorPreviews;
-        OverviewStatusTiles = BuildOverviewStatusTiles(snapshot);
         RecommendedActions = BuildRecommendedActions(snapshot);
 
         var attentionAreas = CountAttentionAreas(snapshot);
@@ -267,9 +264,6 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    private void NavigateToDashboard() => NavigateRequested?.Invoke("Dashboard");
-
-    [RelayCommand]
     private void NavigateToAnalytics() => NavigateRequested?.Invoke("Analytics");
 
     [RelayCommand]
@@ -286,17 +280,6 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
 
     [RelayCommand]
     private void NavigateToPluginManager() => NavigateRequested?.Invoke("PluginManager");
-
-    [RelayCommand]
-    private void OpenOverviewStatusTile(OperationsOverviewStatusTile? tile)
-    {
-        if (tile is null || string.IsNullOrWhiteSpace(tile.Route))
-        {
-            return;
-        }
-
-        NavigateRequested?.Invoke(tile.Route);
-    }
 
     [RelayCommand]
     private async Task ExecuteRecommendedActionAsync(OperationsRecommendedActionItem? action, CancellationToken ct = default)
@@ -617,40 +600,6 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
         StatusKind = OperationsStatusKind.NoPluginsInstalled,
         Detail = _localization.GetString("Ops_ConnectorsDetailInstall")
     };
-
-    private IReadOnlyList<OperationsOverviewStatusTile> BuildOverviewStatusTiles(OperationsOverviewSnapshot snapshot) =>
-    [
-        new OperationsOverviewStatusTile(
-            _localization.GetString("Ops_AreaConversation"),
-            snapshot.ConversationIntelligence.Headline,
-            snapshot.ConversationIntelligence.Status,
-            "Analytics",
-            _localization.GetString("Dash_ActionOpenAnalytics")) { StatusToneToken = snapshot.ConversationIntelligence.StatusToneToken },
-        new OperationsOverviewStatusTile(
-            _localization.GetString("Ops_AreaSync"),
-            snapshot.SyncHealth.Headline,
-            snapshot.SyncHealth.Status,
-            "SyncSettings",
-            _localization.GetString("Dash_ActionOpenSync")) { StatusToneToken = snapshot.SyncHealth.StatusToneToken },
-        new OperationsOverviewStatusTile(
-            _localization.GetString("Ops_AreaBacklog"),
-            snapshot.IngestionBacklog.Headline,
-            snapshot.IngestionBacklog.Status,
-            "Inbox",
-            _localization.GetString("Dash_ActionOpenInbox")) { StatusToneToken = snapshot.IngestionBacklog.StatusToneToken },
-        new OperationsOverviewStatusTile(
-            _localization.GetString("Ops_AreaWorkflows"),
-            snapshot.WorkflowActivity.Headline,
-            snapshot.WorkflowActivity.Status,
-            "Workflows",
-            _localization.GetString("Dash_ActionOpenWorkflows")) { StatusToneToken = snapshot.WorkflowActivity.StatusToneToken },
-        new OperationsOverviewStatusTile(
-            _localization.GetString("Ops_AreaConnectors"),
-            snapshot.Connectors.Headline,
-            snapshot.Connectors.Status,
-            "PluginManager",
-            _localization.GetString("Dash_ActionOpenPlugins")) { StatusToneToken = snapshot.Connectors.StatusToneToken }
-    ];
 
     private IReadOnlyList<OperationsRecommendedActionItem> BuildRecommendedActions(OperationsOverviewSnapshot snapshot)
     {
@@ -991,17 +940,6 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
                 ? (int)Math.Round(valueAsDouble)
                 : 0;
     }
-}
-
-public sealed record OperationsOverviewStatusTile(
-    string Title,
-    string Headline,
-    string Status,
-    string Route,
-    string NavigationLabel)
-{
-    /// <summary>The tone token the status is colored with; the status text is translated.</summary>
-    public string StatusToneToken { get; init; } = string.Empty;
 }
 
 public enum OperationsRecommendedActionKind

@@ -83,7 +83,7 @@
                           HorizontalScrollBarVisibility="Disabled"
                           Padding="0">
 
-                <Grid HorizontalAlignment="Center"
+                <Grid HorizontalAlignment="Stretch"
                       MaxWidth="700"
                       Padding="32,40,32,32">
 
@@ -92,17 +92,15 @@
                          ============================================ -->
                     <StackPanel Visibility="{x:Bind ViewModel.IsStep0Visible, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                                 Spacing="32"
-                                HorizontalAlignment="Center">
+                                HorizontalAlignment="Left">
 
                         <!-- Hero Text -->
-                        <StackPanel Spacing="12" HorizontalAlignment="Center">
+                        <StackPanel Spacing="12" HorizontalAlignment="Left">
                             <controls:EngravedLabel x:Uid="Onb_WelcomeTitle" Text="WELCOME TO AGENT-X"
                                        Style="{StaticResource PageTitleStyle}" />
                             <TextBlock x:Uid="Onb_WelcomeSubtitle" Text="Your Local-First AI Intelligence Hub"
                                        Style="{StaticResource BodySecondaryStyle}"
-                                       Foreground="{ThemeResource TextSecondaryBrush}"
-                                       HorizontalAlignment="Center"
-                                       TextAlignment="Center" />
+                                       Foreground="{ThemeResource TextSecondaryBrush}" />
                         </StackPanel>
 
                         <!-- Value Propositions -->
@@ -111,8 +109,8 @@
                             <!-- Private & Secure -->
                             <controls:Tray >
                                 <StackPanel VerticalAlignment="Center" Spacing="4">
-                                    <controls:EngravedLabel x:Uid="Onb_PrivateTitle" Text="Private &amp; Secure"
-                                               Style="{StaticResource SectionTitleStyle}" />
+                                    <TextBlock x:Uid="Onb_PrivateTitle" Text="Private &amp; Secure"
+                                               Style="{StaticResource HeadingSmallStyle}" />
                                     <TextBlock x:Uid="Onb_PrivateDesc" Text="Everything runs locally on your machine. Your data never leaves your device."
                                                Style="{StaticResource BodySecondaryStyle}" />
                                 </StackPanel>
@@ -121,8 +119,8 @@
                             <!-- Unlimited & Free -->
                             <controls:Tray >
                                 <StackPanel VerticalAlignment="Center" Spacing="4">
-                                    <controls:EngravedLabel x:Uid="Onb_FreeTitle" Text="Unlimited &amp; Free"
-                                               Style="{StaticResource SectionTitleStyle}" />
+                                    <TextBlock x:Uid="Onb_FreeTitle" Text="Unlimited &amp; Free"
+                                               Style="{StaticResource HeadingSmallStyle}" />
                                     <TextBlock x:Uid="Onb_FreeDesc" Text="Powered by local open-source AI models via Ollama. Optionally connect to OpenAI or Anthropic Claude for cloud-based models."
                                                Style="{StaticResource BodySecondaryStyle}" />
                                 </StackPanel>
@@ -131,8 +129,8 @@
                             <!-- Your Data, Your Rules -->
                             <controls:Tray >
                                 <StackPanel VerticalAlignment="Center" Spacing="4">
-                                    <controls:EngravedLabel x:Uid="Onb_DataTitle" Text="Your Data, Your Rules"
-                                               Style="{StaticResource SectionTitleStyle}" />
+                                    <TextBlock x:Uid="Onb_DataTitle" Text="Your Data, Your Rules"
+                                               Style="{StaticResource HeadingSmallStyle}" />
                                     <TextBlock x:Uid="Onb_DataDesc" Text="Index your documents, search semantically, and chat with your files. Use local AI for full privacy, or optional cloud providers for additional model choices."
                                                Style="{StaticResource BodySecondaryStyle}" />
                                 </StackPanel>
@@ -148,13 +146,11 @@
                                 HorizontalAlignment="Stretch">
 
                         <!-- Header -->
-                        <StackPanel Spacing="8" HorizontalAlignment="Center">
+                        <StackPanel Spacing="8" HorizontalAlignment="Left">
                             <controls:EngravedLabel x:Uid="Onb_OllamaTitle" Text="CONNECT TO OLLAMA"
                                        Style="{StaticResource PageTitleStyle}" />
                             <TextBlock x:Uid="Onb_OllamaDesc" Text="Agent-X uses Ollama to run AI models locally on your machine. Ollama is a free, open-source tool that manages and serves AI models. You can also configure OpenAI or Anthropic providers later in Settings."
                                        Style="{StaticResource BodySecondaryStyle}"
-                                       HorizontalAlignment="Center"
-                                       TextAlignment="Center"
                                        MaxWidth="560" />
                         </StackPanel>
 
@@ -168,7 +164,7 @@
                                          PlaceholderText="http://localhost:11434" />
 
                                 <!-- Test Connection Button & Spinner -->
-                                <Grid ColumnSpacing="16">
+                                <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="Auto" />
@@ -178,7 +174,7 @@
                                             Style="{StaticResource AccentButtonStyle}"
                                             Command="{x:Bind ViewModel.TestConnectionCommand}" />
 
-                                    <ProgressRing Grid.Column="1"
+                                    <ProgressRing Margin="16,0,0,0" Grid.Column="1"
                                                   IsActive="{x:Bind ViewModel.IsTestingConnection, Mode=OneWay}"
                                                   Visibility="{x:Bind ViewModel.IsTestingConnection, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                                                   Width="24" Height="24"
@@ -222,33 +218,26 @@
                                 HorizontalAlignment="Stretch">
 
                         <!-- Header -->
-                        <StackPanel Spacing="8" HorizontalAlignment="Center">
+                        <StackPanel Spacing="8" HorizontalAlignment="Left">
                             <controls:EngravedLabel x:Uid="Onb_ModelsTitle" Text="CHOOSE YOUR MODELS"
                                        Style="{StaticResource PageTitleStyle}" />
                             <TextBlock x:Uid="Onb_ModelsDesc" Text="Select a default chat model and an embedding model for semantic search."
                                        Style="{StaticResource BodySecondaryStyle}"
-                                       HorizontalAlignment="Center"
-                                       TextAlignment="Center"
                                        MaxWidth="560" />
                         </StackPanel>
 
                         <!-- Hardware Info Badge -->
-                        <Border Style="{StaticResource BadgeDefaultStyle}"
-                                HorizontalAlignment="Center"
-                                Visibility="{x:Bind ViewModel.HardwareInfo, Mode=OneWay, Converter={StaticResource StringToVis}}">
-                            <TextBlock Text="{x:Bind ViewModel.HardwareInfo, Mode=OneWay}"
-                                       Style="{StaticResource CaptionStyle}" />
-                        </Border>
+                        <TextBlock HorizontalAlignment="Center" Visibility="{x:Bind ViewModel.HardwareInfo, Mode=OneWay, Converter={StaticResource StringToVis}}" VerticalAlignment="Center" Text="{x:Bind ViewModel.HardwareInfo, Mode=OneWay}"
+                                   Style="{StaticResource CaptionStyle}" />
 
                         <!-- Loading Indicator -->
-                        <StackPanel Visibility="{x:Bind ViewModel.IsLoadingModels, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                    HorizontalAlignment="Center"
-                                    Spacing="12" Margin="0,24,0,0">
+                        <StackPanel Orientation="Horizontal" Visibility="{x:Bind ViewModel.IsLoadingModels, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                                    HorizontalAlignment="Left"
+                                    Spacing="12">
                             <ProgressRing IsActive="True"
-                                          Width="32" Height="32" />
-                            <TextBlock x:Uid="Onb_LoadingModels" Text="Loading available models..."
-                                       Style="{StaticResource BodySecondaryStyle}"
-                                       HorizontalAlignment="Center" />
+                                          Width="20" Height="20" />
+                            <TextBlock VerticalAlignment="Center" x:Uid="Onb_LoadingModels" Text="Loading available models..."
+                                       Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
 
                         <!-- Models Available State -->
@@ -288,16 +277,13 @@
 
                         <!-- No Models / Not Connected State -->
                         <controls:Tray Visibility="{x:Bind ViewModel.HasModels, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" Margin="0,8,0,0">
-                            <StackPanel Spacing="12" HorizontalAlignment="Center" Padding="20">
-                                <controls:EngravedLabel x:Uid="Onb_NoModelsTitle" Text="No models available"
-                                           Style="{StaticResource SectionTitleStyle}" />
+                            <StackPanel Spacing="12" HorizontalAlignment="Left">
+                                <TextBlock x:Uid="Onb_NoModelsTitle" Text="No models available"
+                                           Style="{StaticResource HeadingSmallStyle}" />
                                 <TextBlock x:Uid="Onb_NoModelsDesc" Text="No Ollama models could be listed: Ollama is not connected, or it has no models installed. You can configure models later in Settings or the Model Manager."
                                            Style="{StaticResource BodySecondaryStyle}"
-                                           HorizontalAlignment="Center"
-                                           TextAlignment="Center"
                                            MaxWidth="420" />
                                 <TextBlock Style="{StaticResource CaptionStyle}"
-                                           HorizontalAlignment="Center"
                                            Margin="0,8,0,0">
                                     <Run x:Uid="Onb_DefaultChatRun" Text="Default chat model:" />
                                     <Run FontFamily="{StaticResource FontPrimary}" Text="llama3.2" Foreground="{ThemeResource TextPrimaryBrush}" FontWeight="SemiBold" /><Run x:Uid="Onb_DefaultEmbRun" Text="  |  Default embedding model:" />
@@ -315,13 +301,11 @@
                                 HorizontalAlignment="Stretch">
 
                         <!-- Header -->
-                        <StackPanel Spacing="8" HorizontalAlignment="Center">
+                        <StackPanel Spacing="8" HorizontalAlignment="Left">
                             <controls:EngravedLabel x:Uid="Onb_ReadyTitle" Text="YOUR AI IS READY"
                                        Style="{StaticResource PageTitleStyle}" />
                             <TextBlock x:Uid="Onb_ReadyDesc" Text="Agent-X includes a built-in AI model for fully offline operation. Optionally add cloud API keys for additional models."
                                        Style="{StaticResource BodySecondaryStyle}"
-                                       HorizontalAlignment="Center"
-                                       TextAlignment="Center"
                                        MaxWidth="560" />
                         </StackPanel>
 
@@ -332,7 +316,7 @@
                                            Style="{StaticResource PlateLabelStyle}" />
 
                                 <!-- Model Name & Status -->
-                                <Grid ColumnSpacing="12">
+                                <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
@@ -344,7 +328,7 @@
                                                    Style="{StaticResource CaptionStyle}"
                                                    Foreground="{ThemeResource TextTertiaryBrush}" />
                                     </StackPanel>
-                                    <Border Grid.Column="1"
+                                    <Border Margin="12,0,0,0" Grid.Column="1"
                                             CornerRadius="{StaticResource RControl}"
                                             Padding="12,4"
                                             Background="{ThemeResource SuccessSubtleBrush}"
@@ -461,17 +445,15 @@
                          ============================================ -->
                     <StackPanel Visibility="{x:Bind ViewModel.IsStep4Visible, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                                 Spacing="32"
-                                HorizontalAlignment="Center">
+                                HorizontalAlignment="Left">
 
                         <!-- Hero Text -->
-                        <StackPanel Spacing="12" HorizontalAlignment="Center">
+                        <StackPanel Spacing="12" HorizontalAlignment="Left">
                             <controls:EngravedLabel x:Uid="Onb_AllSetTitle" Text="YOU'RE ALL SET!"
                                        Style="{StaticResource PageTitleStyle}" />
                             <TextBlock x:Uid="Onb_AllSetDesc" Text="Agent-X is configured and ready to use. All settings can be changed anytime from the Settings page."
                                        Style="{StaticResource BodySecondaryStyle}"
-                                       Foreground="{ThemeResource TextSecondaryBrush}"
-                                       HorizontalAlignment="Center"
-                                       TextAlignment="Center" />
+                                       Foreground="{ThemeResource TextSecondaryBrush}" />
                         </StackPanel>
 
                         <!-- Configuration Summary -->

@@ -619,7 +619,6 @@
 
   <!-- Page localization pass 2026-07: Smart Inbox / Comparison / Operations / Analytics / Collaborative Sync / Onboarding -->
   <data name="Inbox_Title.Text" xml:space="preserve"><value>Smart Inbox</value></data>
-  <data name="Inbox_PendingRun.Text" xml:space="preserve"><value>件が保留中</value></data>
   <data name="Inbox_StatusOverline.Text" xml:space="preserve"><value>ステータス</value></data>
   <data name="Vault_LoadFailed" xml:space="preserve"><value>ドキュメントを読み込めませんでした。更新してみてください。</value></data>
   <data name="Vault_ImportingFiles" xml:space="preserve"><value>{0} 個のファイルをインポートしています...</value></data>
@@ -905,7 +904,6 @@
   <data name="Inbox_GeneratePreviewsBtn.Content" xml:space="preserve"><value>AI プレビューを生成</value></data>
   <data name="Inbox_CleanupBtn.Content" xml:space="preserve"><value>処理済みを整理</value></data>
   <data name="Inbox_RefreshBtn.Content" xml:space="preserve"><value>更新</value></data>
-  <data name="Inbox_TriageTitle.Text" xml:space="preserve"><value>ドキュメントの仕分け</value></data>
   <data name="Inbox_TriageSubtitle.Text" xml:space="preserve"><value>ナレッジベースに取り込む前に新しいファイルを確認します。AI がコレクションとタグを提案します。</value></data>
   <data name="Inbox_FocusedTitle.Text" xml:space="preserve"><value>フォーカス中の受信アイテム</value></data>
   <data name="Inbox_FocusedDismissBtn.Content" xml:space="preserve"><value>閉じる</value></data>
@@ -917,8 +915,6 @@
   <data name="Inbox_DeferBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>延期</value></data>
   <data name="Inbox_RejectBtn.ToolTipService.ToolTip" xml:space="preserve"><value>却下</value></data>
   <data name="Inbox_RejectBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>却下</value></data>
-  <data name="Inbox_AiPreviewLabel.Text" xml:space="preserve"><value>AI プレビュー</value></data>
-  <data name="Inbox_SuggestedLabel.Text" xml:space="preserve"><value>候補:</value></data>
   <data name="Inbox_EmptyTitle.Text" xml:space="preserve"><value>受信トレイは空です</value></data>
   <data name="Inbox_EmptyHint.Text" xml:space="preserve"><value>Agent-X ブラウザー拡張機能でクリップしたページがここに表示され、仕分けできます。監視フォルダーのファイルは直接 Knowledge Vault に取り込まれます。</value></data>
   <data name="Comp_SelectTitle.Text" xml:space="preserve"><value>ドキュメントを選択</value></data>
@@ -973,10 +969,8 @@
   <data name="Ops_OpenPluginBtn.Content" xml:space="preserve"><value>プラグインを開く</value></data>
   <data name="Ops_Title.Text" xml:space="preserve"><value>Operations(運用状況)</value></data>
   <data name="Ops_Subtitle.Text" xml:space="preserve"><value>会話インテリジェンス、同期状態、取り込みバックログ、ワークフロー アクティビティ、コネクタの状態をまとめて表示します。</value></data>
-  <data name="Ops_DashboardBtn.Content" xml:space="preserve"><value>ダッシュボード</value></data>
   <data name="Ops_RefreshBtn.Content" xml:space="preserve"><value>更新</value></data>
   <data name="Ops_Loading.Text" xml:space="preserve"><value>運用状況を読み込んでいます...</value></data>
-  <data name="Ops_CurrentStatusOverline.Text" xml:space="preserve"><value>現在の運用状況</value></data>
   <data name="Ops_SuggestedFixesTitle.Text" xml:space="preserve"><value>推奨される修正</value></data>
   <data name="Ops_SuggestedFixesSubtitle.Text" xml:space="preserve"><value>現在の運用スナップショットに基づく、効果の高い修復手順です。</value></data>
   <data name="Ops_RecentSummariesLabel.Text" xml:space="preserve"><value>最近の要約</value></data>
@@ -1082,7 +1076,6 @@
   <data name="Ana_TotalInfCaption.Text" xml:space="preserve"><value>全セッションにわたる AI 生成時間の累計</value></data>
   <data name="Sync_Title.Text" xml:space="preserve"><value>Collaborative Sync(コラボ同期)</value></data>
   <data name="Sync_Subtitle.Text" xml:space="preserve"><value>Agent-X インストール間の暗号化同期を設定します。</value></data>
-  <data name="Sync_SyncNowLabel.Text" xml:space="preserve"><value>今すぐ同期</value></data>
   <data name="Sync_LoadingSettings.Text" xml:space="preserve"><value>同期設定を読み込んでいます...</value></data>
   <data name="Sync_NotConfiguredTitle.Text" xml:space="preserve"><value>同期は未設定です</value></data>
   <data name="Sync_NotConfiguredHint.Text" xml:space="preserve"><value>共有同期フォルダーと暗号化キーを設定すると、Agent-X インストール間でドキュメントの一覧、コレクション、タグ、注釈、会話、システム プロンプトを同期できます。ドキュメントのファイル、チャットのメッセージ、設定は同期されません。</value></data>
@@ -1091,7 +1084,6 @@
   <data name="Sync_ConfigSubtitle.Text" xml:space="preserve"><value>デバイス間のデータ同期に使用する共有フォルダーのパスと暗号化キーを設定します。</value></data>
   <data name="Sync_FolderLabel.Text" xml:space="preserve"><value>同期フォルダー</value></data>
   <data name="Sync_FolderBox.PlaceholderText" xml:space="preserve"><value>C:\Users\Shared\AgentX-Sync または \\NAS\AgentX</value></data>
-  <data name="Sync_BrowseLabel.Text" xml:space="preserve"><value>参照</value></data>
   <data name="Sync_FolderHint.Text" xml:space="preserve"><value>ネットワーク共有、クラウド同期フォルダー(OneDrive、Dropbox)、または任意の共有場所を選択します。</value></data>
   <data name="Sync_KeyLabel.Text" xml:space="preserve"><value>暗号化キー</value></data>
   <data name="Sync_KeyBox.PlaceholderText" xml:space="preserve"><value>AES-256 暗号化用の強力なパスフレーズを入力</value></data>
@@ -1106,7 +1098,6 @@
   <data name="Sync_CollectionsLabel.Text" xml:space="preserve"><value>同期するコレクション</value></data>
   <data name="Sync_ScopedNote.Text" xml:space="preserve"><value>選択したコレクションに割り当てられたドキュメントのみが同期エクスポートに含まれます。</value></data>
   <data name="Sync_NoCollections.Text" xml:space="preserve"><value>コレクションはまだありません。選択コレクション同期を使う前にコレクションを作成してください。</value></data>
-  <data name="Sync_SaveLabel.Text" xml:space="preserve"><value>構成を保存</value></data>
   <data name="Sync_SavingLabel.Text" xml:space="preserve"><value>保存しています...</value></data>
   <data name="Sync_StatusTitle.Text" xml:space="preserve"><value>同期ステータス</value></data>
   <data name="Sync_RefreshStatusBtn.ToolTipService.ToolTip" xml:space="preserve"><value>同期ステータスを更新</value></data>
@@ -1118,7 +1109,6 @@
   <data name="Sync_Synchronizing.Text" xml:space="preserve"><value>同期しています...</value></data>
   <data name="Sync_AutoBadgeRun.Text" xml:space="preserve"><value>自動同期オン</value></data>
   <data name="Sync_HistoryTitle.Text" xml:space="preserve"><value>同期履歴</value></data>
-  <data name="Sync_ClearHistoryLabel.Text" xml:space="preserve"><value>履歴をクリア</value></data>
   <data name="Sync_FocusedTitle.Text" xml:space="preserve"><value>フォーカス中の同期履歴エントリ</value></data>
   <data name="Sync_FocusedHint.Text" xml:space="preserve"><value>該当する同期レコードは、このフォーカス状態を閉じるまで固定・マークされたままになります。</value></data>
   <data name="Sync_DismissBtn.Content" xml:space="preserve"><value>閉じる</value></data>
@@ -1267,11 +1257,8 @@
   <data name="Ops_EnableConnectorError" xml:space="preserve"><value>コネクタを有効にできませんでした: {0}</value></data>
   <data name="Ops_ReindexDocumentError" xml:space="preserve"><value>ドキュメントの再インデックスに失敗しました: {0}</value></data>
   <data name="Ops_DefaultRecallDetail" xml:space="preserve"><value>Analytics を開いて、要約のカバー範囲と永続リコールの詳細を確認します。</value></data>
-  <data name="Ops_AreaConversation" xml:space="preserve"><value>会話</value></data>
   <data name="Ops_AreaSync" xml:space="preserve"><value>同期</value></data>
   <data name="Ops_AreaBacklog" xml:space="preserve"><value>バックログ</value></data>
-  <data name="Ops_AreaWorkflows" xml:space="preserve"><value>ワークフロー</value></data>
-  <data name="Ops_AreaConnectors" xml:space="preserve"><value>コネクタ</value></data>
   <data name="Ops_FixRecallTitle" xml:space="preserve"><value>永続リコールのカバレッジを更新</value></data>
   <data name="Ops_FixRecallDetail" xml:space="preserve"><value>会話の要約が古いか不完全です。更新すると、アプリの他の部分でも最新の記憶の状態を参照できます。</value></data>
   <data name="Ops_FixRefreshSummaries" xml:space="preserve"><value>要約を更新</value></data>
@@ -1491,10 +1478,6 @@
   <data name="Dash_ExplorePastSelfBtn.Content" xml:space="preserve"><value>Past Self を見る</value></data>
   <data name="Dash_NextStepsTitle.Text" xml:space="preserve"><value>推奨される次のステップ</value></data>
   <data name="Dash_NextStepsSubtitle.Text" xml:space="preserve"><value>現在の AI の準備状況、取り込み量、同期状態、ワークフローの勢いに基づく、効果の高いアクションです。</value></data>
-  <data name="Dash_NewChatLabel.Text" xml:space="preserve"><value>新しいチャット</value></data>
-  <data name="Dash_ImportFilesLabel.Text" xml:space="preserve"><value>ファイルをインポート</value></data>
-  <data name="Dash_SearchLabel.Text" xml:space="preserve"><value>検索</value></data>
-  <data name="Dash_AskFilesLabel.Text" xml:space="preserve"><value>ファイルに質問</value></data>
   <data name="Dash_AvailableRamLabel.Text" xml:space="preserve"><value>利用可能な RAM</value></data>
   <data name="Dash_VaultStorageLabel.Text" xml:space="preserve"><value>Vault ストレージ</value></data>
   <data name="Chat_MsgsLabel.Text" xml:space="preserve"><value>件</value></data>
@@ -1503,7 +1486,6 @@
   <data name="Chat_WebSourcesLabel.Text" xml:space="preserve"><value>Web ソース</value></data>
   <data name="Chat_ConversationsTitle.Text" xml:space="preserve"><value>会話</value></data>
   <data name="Chat_NewConversationTip.ToolTipService.ToolTip" xml:space="preserve"><value>新しい会話</value></data>
-  <data name="Chat_NewLabel.Text" xml:space="preserve"><value>新規</value></data>
   <data name="Chat_SearchConvBox.PlaceholderText" xml:space="preserve"><value>会話を検索...</value></data>
   <data name="Chat_AllFilterBtn.Content" xml:space="preserve"><value>すべて</value></data>
   <data name="Chat_MergeToMainTip.ToolTipService.ToolTip" xml:space="preserve"><value>メインにマージ</value></data>
@@ -1515,7 +1497,6 @@
   <data name="Chat_SystemPromptTip.ToolTipService.ToolTip" xml:space="preserve"><value>システム プロンプト</value></data>
   <data name="Chat_SystemPromptTitle.Text" xml:space="preserve"><value>システム プロンプト</value></data>
   <data name="Chat_SystemPromptHint.Text" xml:space="preserve"><value>この会話での AI の振る舞いと性格を設定します。</value></data>
-  <data name="Chat_NoSystemPrompt.Text" xml:space="preserve"><value>システム プロンプトなし</value></data>
   <data name="Chat_AssignFolderTip.ToolTipService.ToolTip" xml:space="preserve"><value>フォルダーを割り当て</value></data>
   <data name="Chat_MoveToFolderTitle.Text" xml:space="preserve"><value>フォルダーへ移動</value></data>
   <data name="Chat_NoFolderItem.Content" xml:space="preserve"><value>なし(フォルダーを解除)</value></data>
@@ -1533,11 +1514,7 @@
   <data name="Chat_ExportConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>会話をエクスポート</value></data>
   <data name="Chat_RefreshSummaryTip.ToolTipService.ToolTip" xml:space="preserve"><value>この会話の永続的な要約を更新</value></data>
   <data name="Chat_OpenInspectorTip.ToolTipService.ToolTip" xml:space="preserve"><value>コンテキスト インスペクターを開く</value></data>
-  <data name="Chat_InspectContextLabel.Text" xml:space="preserve"><value>コンテキストを確認</value></data>
   <data name="Chat_EmptyTitle.Text" xml:space="preserve"><value>会話を始めましょう</value></data>
-  <data name="Chat_PrivateBadge.Text" xml:space="preserve"><value>100% プライベート</value></data>
-  <data name="Chat_EnterToSend.Text" xml:space="preserve"><value>Enter で送信</value></data>
-  <data name="Chat_ShiftEnterNewLine.Text" xml:space="preserve"><value>Shift+Enter で改行</value></data>
   <data name="Chat_CancelEditBtn.Content" xml:space="preserve"><value>キャンセル</value></data>
   <data name="Chat_SaveResendBtn.Content" xml:space="preserve"><value>保存して再送信</value></data>
   <data name="Chat_EditMessageTip.ToolTipService.ToolTip" xml:space="preserve"><value>メッセージを編集</value></data>
@@ -1578,16 +1555,13 @@
   <data name="AskFiles_AllCollectionsBox.PlaceholderText" xml:space="preserve"><value>すべてのコレクション</value></data>
   <data name="AskFiles_ClearConvBtn.ToolTipService.ToolTip" xml:space="preserve"><value>会話をクリア</value></data>
   <data name="AskFiles_ClearConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>会話をクリア</value></data>
-  <data name="AskFiles_ClearLabel.Text" xml:space="preserve"><value>クリア</value></data>
   <data name="AskFiles_EmptyTitle.Text" xml:space="preserve"><value>ドキュメントについて質問しましょう</value></data>
   <data name="AskFiles_SearchPrefixRun.Text" xml:space="preserve"><value>AI が </value></data>
   <data name="AskFiles_SearchSuffixRun.Text" xml:space="preserve"><value> 件のナレッジ チャンクを検索し、出典を示しながら回答します。</value></data>
-  <data name="AskFiles_RagBadge.Text" xml:space="preserve"><value>出典付きの RAG 回答</value></data>
   <data name="AskFiles_TryAskingOverline.Text" xml:space="preserve"><value>質問の例</value></data>
   <data name="AskFiles_Example1.Text" xml:space="preserve"><value>私のリサーチの主要な発見は何ですか?</value></data>
   <data name="AskFiles_Example2.Text" xml:space="preserve"><value>会議メモの要点をまとめて</value></data>
   <data name="AskFiles_Example3.Text" xml:space="preserve"><value>論文で扱われているアプローチを比較して</value></data>
-  <data name="AskFiles_EnterToSend.Text" xml:space="preserve"><value>Enter で送信</value></data>
   <data name="AskFiles_QuestionBox.PlaceholderText" xml:space="preserve"><value>ドキュメントについて質問...</value></data>
   <data name="AskFiles_SendBtn.ToolTipService.ToolTip" xml:space="preserve"><value>質問を送信 (Enter)</value></data>
   <data name="AskFiles_SendBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>質問を送信</value></data>
@@ -1602,7 +1576,6 @@
   <data name="Search_Subtitle.Text" xml:space="preserve"><value>セマンティック AI、キーワード、またはその両方でドキュメント ライブラリ全体を検索します。</value></data>
   <data name="Search_InputBox.PlaceholderText" xml:space="preserve"><value>ドキュメントを検索...</value></data>
   <data name="Search_SearchBtn.ToolTipService.ToolTip" xml:space="preserve"><value>検索 (Enter)</value></data>
-  <data name="Search_SearchLabel.Text" xml:space="preserve"><value>検索</value></data>
   <data name="Search_ClearBtn.ToolTipService.ToolTip" xml:space="preserve"><value>検索をクリア</value></data>
   <data name="Search_ClearBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>検索をクリア</value></data>
   <data name="Search_SearchModeOverline.Text" xml:space="preserve"><value>検索モード</value></data>
@@ -1614,17 +1587,11 @@
   <data name="Search_ModeHybrid.ToolTipService.ToolTip" xml:space="preserve"><value>セマンティック検索とキーワード検索を組み合わせて最良の結果を取得</value></data>
   <data name="Search_CollectionOverline.Text" xml:space="preserve"><value>コレクション</value></data>
   <data name="Search_AdvancedBtn.ToolTipService.ToolTip" xml:space="preserve"><value>詳細検索フィルターの表示切り替え</value></data>
-  <data name="Search_AdvancedLabel.Text" xml:space="preserve"><value>詳細</value></data>
   <data name="Search_FileTypeOverline.Text" xml:space="preserve"><value>ファイルの種類</value></data>
   <data name="Search_FilterAllTypes.Content" xml:space="preserve"><value>すべての種類</value></data>
-  <data name="Search_FilterText.Text" xml:space="preserve"><value>テキスト</value></data>
-  <data name="Search_FilterCode.Text" xml:space="preserve"><value>コード</value></data>
-  <data name="Search_FilterCalendar.Text" xml:space="preserve"><value>カレンダー</value></data>
-  <data name="Search_FilterEmail.Text" xml:space="preserve"><value>メール</value></data>
   <data name="Search_MinRelevanceOverline.Text" xml:space="preserve"><value>最小関連度</value></data>
   <data name="Search_MaxResultsOverline.Text" xml:space="preserve"><value>最大結果数</value></data>
   <data name="Search_ResetBtn.ToolTipService.ToolTip" xml:space="preserve"><value>すべての詳細フィルターをリセット</value></data>
-  <data name="Search_ResetLabel.Text" xml:space="preserve"><value>リセット</value></data>
   <data name="Search_CreatedAfterOverline.Text" xml:space="preserve"><value>作成日 (以降)</value></data>
   <data name="Search_CreatedAfterPicker.PlaceholderText" xml:space="preserve"><value>任意の日付</value></data>
   <data name="Search_CreatedBeforeOverline.Text" xml:space="preserve"><value>作成日 (以前)</value></data>
@@ -1634,17 +1601,12 @@
   <data name="Search_SortOldest.Content" xml:space="preserve"><value>古い順</value></data>
   <data name="Search_SortFileName.Content" xml:space="preserve"><value>ファイル名</value></data>
   <data name="Search_SaveFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>現在の検索をフィルターとして保存</value></data>
-  <data name="Search_SaveLabel.Text" xml:space="preserve"><value>保存</value></data>
-  <data name="Search_ResultsRun.Text" xml:space="preserve"><value>件の結果</value></data>
   <data name="Search_EmptyTitle.Text" xml:space="preserve"><value>ドキュメントを検索しましょう</value></data>
   <data name="Search_EmptyBody.Text" xml:space="preserve"><value>自然言語でドキュメント ライブラリ全体を検索できます。ベクトル埋め込みにより、単語が完全に一致しなくても意味的に類似したコンテンツが見つかります。</value></data>
-  <data name="Search_EnterToSearch.Text" xml:space="preserve"><value>Enter で検索</value></data>
-  <data name="Search_SemanticAiBadge.Text" xml:space="preserve"><value>セマンティック AI 検索</value></data>
   <data name="Search_NoResultsTitle.Text" xml:space="preserve"><value>結果が見つかりません</value></data>
   <data name="Search_NoResultsPrefixRun.Text" xml:space="preserve"><value>「</value></data>
   <data name="Search_NoResultsSuffixRun.Text" xml:space="preserve"><value>」の結果は見つかりませんでした。キーワードを変更するか、フィルターを広げてください。</value></data>
   <data name="Search_ClearFiltersBtn.Content" xml:space="preserve"><value>フィルターをクリア</value></data>
-  <data name="Search_RelevanceLabel.Text" xml:space="preserve"><value>関連度</value></data>
   <data name="Search_PageRun.Text" xml:space="preserve"><value>ページ</value></data>
   <data name="OAuthApp_Title.Text" xml:space="preserve"><value>OAuth アプリの資格情報</value></data>
   <data name="OAuthApp_Intro.Text" xml:space="preserve"><value>Agent-X には OAuth クライアントの資格情報が含まれていないため、アカウントを接続するにはご自身の資格情報が必要です。カレンダー コネクタとメール コネクタで共有され、保存するとすぐに適用されます。</value></data>
@@ -1672,24 +1634,17 @@
   <data name="OAuthApp_MicrosoftNotSetUp" xml:space="preserve"><value>Microsoft サインインが設定されていません。このページの [OAuth アプリの資格情報] にアプリケーション (クライアント) ID を入力して保存してから、接続してください。</value></data>
   <data name="Search_ChunkRun.Text" xml:space="preserve"><value>チャンク</value></data>
   <data name="Search_OpenBtn.ToolTipService.ToolTip" xml:space="preserve"><value>エクスプローラーで開く</value></data>
-  <data name="Search_OpenLabel.Text" xml:space="preserve"><value>開く</value></data>
   <data name="Search_WorkflowBtn.ToolTipService.ToolTip" xml:space="preserve"><value>この結果をワークフローで使用</value></data>
-  <data name="Search_WorkflowLabel.Text" xml:space="preserve"><value>ワークフロー</value></data>
   <data name="Search_HistoryTitle.Text" xml:space="preserve"><value>検索履歴</value></data>
   <data name="Search_ClearHistoryBtn.ToolTipService.ToolTip" xml:space="preserve"><value>検索履歴をクリア</value></data>
-  <data name="Search_ClearHistoryLabel.Text" xml:space="preserve"><value>クリア</value></data>
   <data name="Search_HistoryResultsRun.Text" xml:space="preserve"><value>件の結果</value></data>
   <data name="Search_SavedFiltersTitle.Text" xml:space="preserve"><value>保存済みフィルター</value></data>
   <data name="Search_ApplyFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>このフィルターを適用</value></data>
   <data name="Search_ApplyFilterBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>このフィルターを適用</value></data>
   <data name="Search_RemoveFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>保存済みフィルターを削除</value></data>
   <data name="Search_RemoveFilterBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>保存済みフィルターを削除</value></data>
-  <data name="Search_RecentSearchesRun.Text" xml:space="preserve"><value>件の最近の検索</value></data>
   <data name="Vault_ImportOrganizeAndIndex.Text" xml:space="preserve"><value>ドキュメントをインポート・整理・インデックス化して、AI 検索に活用しましょう。</value></data>
-  <data name="Vault_ImportFiles.Text" xml:space="preserve"><value>ファイルをインポート</value></data>
-  <data name="Vault_ImportFolder.Text" xml:space="preserve"><value>フォルダーをインポート</value></data>
   <data name="Vault_ToggleMultiSelectModeTip.ToolTipService.ToolTip" xml:space="preserve"><value>複数選択モードの切り替え</value></data>
-  <data name="Vault_Select.Text" xml:space="preserve"><value>選択</value></data>
   <data name="Vault_RefreshDocumentsTip.ToolTipService.ToolTip" xml:space="preserve"><value>ドキュメントを更新</value></data>
   <data name="Vault_RefreshDocumentsTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>ドキュメントを更新</value></data>
   <data name="Vault_DuplicateDocumentsDetected.Text" xml:space="preserve"><value>重複ドキュメントを検出しました</value></data>
@@ -1697,16 +1652,8 @@
   <data name="Vault_ImportAll.Content" xml:space="preserve"><value>すべてインポート</value></data>
   <data name="Vault_FileType.Text" xml:space="preserve"><value>ファイルの種類</value></data>
   <data name="Vault_All.Content" xml:space="preserve"><value>すべて</value></data>
-  <data name="Vault_Documents2.Text" xml:space="preserve"><value>ドキュメント</value></data>
-  <data name="Vault_Text.Text" xml:space="preserve"><value>テキスト</value></data>
-  <data name="Vault_Code.Text" xml:space="preserve"><value>コード</value></data>
-  <data name="Vault_Images.Text" xml:space="preserve"><value>画像</value></data>
   <data name="Vault_Status.Text" xml:space="preserve"><value>状態</value></data>
   <data name="Vault_All2.Content" xml:space="preserve"><value>すべて</value></data>
-  <data name="Vault_Completed.Text" xml:space="preserve"><value>完了</value></data>
-  <data name="Vault_Processing.Text" xml:space="preserve"><value>処理中</value></data>
-  <data name="Vault_Pending.Text" xml:space="preserve"><value>保留中</value></data>
-  <data name="Vault_Failed.Text" xml:space="preserve"><value>失敗</value></data>
   <data name="Vault_Tags.Text" xml:space="preserve"><value>タグ</value></data>
   <data name="Vault_Collection.Text" xml:space="preserve"><value>コレクション</value></data>
   <data name="Vault_AllCollectionsPh.PlaceholderText" xml:space="preserve"><value>すべてのコレクション</value></data>
@@ -1723,23 +1670,16 @@
   <data name="Vault_SearchDocumentsByNamePh.PlaceholderText" xml:space="preserve"><value>ファイル名またはタグで絞り込み...</value></data>
   <data name="Vault_ClearAllFiltersTip.ToolTipService.ToolTip" xml:space="preserve"><value>すべてのフィルターをクリア</value></data>
   <data name="Vault_ClearAllFiltersTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>すべてのフィルターをクリア</value></data>
-  <data name="Vault_ClearAll.Text" xml:space="preserve"><value>すべてクリア</value></data>
   <data name="Vault_Selected.Text" xml:space="preserve"><value> 件選択中</value></data>
   <data name="Vault_SelectAll.Content" xml:space="preserve"><value>すべて選択</value></data>
-  <data name="Vault_ReIndex.Text" xml:space="preserve"><value>再インデックス</value></data>
-  <data name="Vault_Delete.Text" xml:space="preserve"><value>削除</value></data>
   <data name="Vault_DragAndDropFiles.Text" xml:space="preserve"><value>ここにファイルをドラッグ アンド ドロップ</value></data>
   <data name="Vault_OrClickImportTo.Text" xml:space="preserve"><value>または [インポート] をクリックしてファイルを選択</value></data>
   <data name="Vault_LoadingDocuments.Text" xml:space="preserve"><value>ドキュメントを読み込んでいます...</value></data>
   <data name="Vault_ViewDetailsTip.ToolTipService.ToolTip" xml:space="preserve"><value>詳細を表示</value></data>
-  <data name="Vault_Detail.Text" xml:space="preserve"><value>詳細</value></data>
   <data name="Vault_UseThisDocumentInTip.ToolTipService.ToolTip" xml:space="preserve"><value>このドキュメントをワークフローで使用</value></data>
-  <data name="Vault_Workflow.Text" xml:space="preserve"><value>ワークフロー</value></data>
   <data name="Vault_NoDocumentsYet.Text" xml:space="preserve"><value>ドキュメントはまだありません</value></data>
   <data name="Vault_ImportYourFirstDocuments.Text" xml:space="preserve"><value>最初のドキュメントをインポートして、Knowledge Vault の構築を始めましょう。PDF、Word ファイル、Markdown、テキスト ファイルなどに対応しています。</value></data>
-  <data name="Vault_ImportYourFirstFiles.Text" xml:space="preserve"><value>最初のファイルをインポート</value></data>
   <data name="Vault_IndexingInProgress.Text" xml:space="preserve"><value>インデックスを作成しています...</value></data>
-  <data name="Vault_Remaining.Text" xml:space="preserve"><value>件残り</value></data>
   <data name="Vault_DocumentPreview.Text" xml:space="preserve"><value>ドキュメント プレビュー</value></data>
   <data name="Vault_ClosePreviewTip.ToolTipService.ToolTip" xml:space="preserve"><value>プレビューを閉じる</value></data>
   <data name="Vault_ClosePreviewTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>プレビューを閉じる</value></data>
@@ -1755,24 +1695,16 @@
   <data name="Vault_DateImported.Text" xml:space="preserve"><value>インポート日</value></data>
   <data name="Vault_Tags2.Text" xml:space="preserve"><value>タグ</value></data>
   <data name="Vault_GenerateAnAiPoweredTip.ToolTipService.ToolTip" xml:space="preserve"><value>このドキュメントの AI タイトルを生成</value></data>
-  <data name="Vault_GenerateTitle.Text" xml:space="preserve"><value>タイトルを生成</value></data>
   <data name="Vault_OpenFileLocationInTip.ToolTipService.ToolTip" xml:space="preserve"><value>ファイルの場所をエクスプローラーで開く</value></data>
-  <data name="Vault_OpenInExplorer.Text" xml:space="preserve"><value>エクスプローラーで開く</value></data>
   <data name="Vault_ReIndexThisDocumentTip.ToolTipService.ToolTip" xml:space="preserve"><value>このドキュメントを再インデックス</value></data>
-  <data name="Vault_ReIndex2.Text" xml:space="preserve"><value>再インデックス</value></data>
   <data name="CollMgr_Collections.Text" xml:space="preserve"><value>コレクション</value></data>
   <data name="CollMgr_RefreshCollectionsTip.ToolTipService.ToolTip" xml:space="preserve"><value>コレクションを更新</value></data>
   <data name="CollMgr_RefreshCollectionsTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>コレクションを更新</value></data>
   <data name="CollMgr_NewCollectionNamePh.PlaceholderText" xml:space="preserve"><value>新しいコレクション名...</value></data>
   <data name="CollMgr_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>説明 (省略可)</value></data>
-  <data name="CollMgr_CreateCollection.Text" xml:space="preserve"><value>コレクションを作成</value></data>
   <data name="CollMgr_Loading.Text" xml:space="preserve"><value>読み込んでいます...</value></data>
-  <data name="CollMgr_DeleteCollectionTip2.ToolTipService.ToolTip" xml:space="preserve"><value>コレクションを削除</value></data>
-  <data name="CollMgr_DeleteCollectionTip2.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>コレクションを削除</value></data>
-  <data name="CollMgr_Collections2.Text" xml:space="preserve"><value>個のコレクション</value></data>
   <data name="CollMgr_SelectACollection.Text" xml:space="preserve"><value>コレクションを選択</value></data>
   <data name="CollMgr_ChooseACollectionFrom.Text" xml:space="preserve"><value>左側のパネルからコレクションを選択すると、そのドキュメントが表示されます。コレクションを使うと、Knowledge Vault をテーマごとのグループに整理できます。</value></data>
-  <data name="CollMgr_AddDocuments.Text" xml:space="preserve"><value>ドキュメントを追加</value></data>
   <data name="CollMgr_Documents.Text" xml:space="preserve"><value> 件のドキュメント</value></data>
   <data name="CollMgr_Updated.Text" xml:space="preserve"><value>更新: </value></data>
   <data name="CollMgr_DocumentsInThisCollection.Text" xml:space="preserve"><value>このコレクションのドキュメント</value></data>
@@ -1788,7 +1720,6 @@
   <data name="Graph_Tags.Text" xml:space="preserve"><value>タグ</value></data>
   <data name="Graph_Connections.Text" xml:space="preserve"><value>個の接続</value></data>
   <data name="Graph_RebuildTheKnowledgeGraphTip.ToolTipService.ToolTip" xml:space="preserve"><value>ナレッジ グラフを再構築</value></data>
-  <data name="Graph_Refresh.Text" xml:space="preserve"><value>更新</value></data>
   <data name="Graph_ZoomOutTip.ToolTipService.ToolTip" xml:space="preserve"><value>縮小</value></data>
   <data name="Graph_ZoomInTip.ToolTipService.ToolTip" xml:space="preserve"><value>拡大</value></data>
   <data name="Graph_ResetZoomTip.ToolTipService.ToolTip" xml:space="preserve"><value>ズームをリセット</value></data>
@@ -1809,13 +1740,11 @@
   <data name="Graph_Name.Text" xml:space="preserve"><value>名前</value></data>
   <data name="Graph_Type.Text" xml:space="preserve"><value>種類</value></data>
   <data name="Annot_Annotations.Text" xml:space="preserve"><value>注釈</value></data>
-  <data name="Annot_Highlights.Text" xml:space="preserve"><value>件のハイライト</value></data>
   <data name="Annot_SearchAnnotationsPh.PlaceholderText" xml:space="preserve"><value>注釈を検索...</value></data>
   <data name="Annot_Search.Content" xml:space="preserve"><value>検索</value></data>
   <data name="Annot_FilterByColor.Text" xml:space="preserve"><value>色でフィルター</value></data>
   <data name="Annot_Distribution.Text" xml:space="preserve"><value>分布</value></data>
   <data name="Annot_ExportAsMarkdown.Content" xml:space="preserve"><value>Markdown としてエクスポート</value></data>
-  <data name="Annot_AllAnnotations.Text" xml:space="preserve"><value>すべての注釈</value></data>
   <data name="Annot_YourHighlightsAndNotes.Text" xml:space="preserve"><value>すべてのドキュメントのハイライトとメモ。</value></data>
   <data name="Annot_DeleteAnnotationTip.ToolTipService.ToolTip" xml:space="preserve"><value>注釈を削除</value></data>
   <data name="Annot_DeleteAnnotationTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>注釈を削除</value></data>
@@ -1853,7 +1782,6 @@
   <data name="WebImport_ImportFromSitemap.Content" xml:space="preserve"><value>サイトマップからインポート</value></data>
   <data name="WebImport_ImportsUpTo100.Text" xml:space="preserve"><value>サイトマップから最大 100 ページをインポートします</value></data>
   <data name="Digest_WeeklyDigest.Text" xml:space="preserve"><value>週次ダイジェスト</value></data>
-  <data name="Digest_GenerateNewDigest.Text" xml:space="preserve"><value>新しいダイジェストを生成</value></data>
   <data name="Digest_LoadingDigestReports.Text" xml:space="preserve"><value>ダイジェスト レポートを読み込んでいます...</value></data>
   <data name="CollMgr_DeleteConfirmTitle" xml:space="preserve"><value>コレクションを削除しますか?</value></data>
   <data name="CollMgr_DeleteConfirmMessage" xml:space="preserve"><value>「{0}」を削除します。ドキュメントは Knowledge Vault に残り、サブコレクションは 1 つ上の階層に移動します。この操作は元に戻せません。</value></data>
@@ -1867,7 +1795,6 @@
   <data name="Plugin_BulkUninstallConfirmMessage" xml:space="preserve"><value>選択したプラグイン: {0} 件。各フォルダーは、プラグインがそこに保存しているデータと一緒に削除されます。この操作は元に戻せません。</value></data>
   <data name="Plugin_UninstallConfirmButton" xml:space="preserve"><value>アンインストール</value></data>
   <data name="Plugin_ConfirmCancelButton" xml:space="preserve"><value>キャンセル</value></data>
-  <data name="CollMgr_MoveInto.Text" xml:space="preserve"><value>移動先を選択...</value></data>
   <data name="CollMgr_MoveTitle.Text" xml:space="preserve"><value>コレクションを移動</value></data>
   <data name="CollMgr_MoveDestination.Text" xml:space="preserve"><value>移動先</value></data>
   <data name="CollMgr_MoveNowhere.Text" xml:space="preserve"><value>このコレクションの移動先はありません。コレクションは 1 階層までしか入れ子にできないため、サブコレクションを持つコレクションは最上位に置かれたままになります。</value></data>
@@ -1879,7 +1806,7 @@
   <data name="HwAdvisor_NoDedicatedGpu" xml:space="preserve"><value>専用 GPU なし</value></data>
   <data name="HwAdvisor_CpuNotDetected" xml:space="preserve"><value>CPU が検出されません</value></data>
   <data name="HwAdvisor_RamNotDetected" xml:space="preserve"><value>検出されません</value></data>
-  <data name="HwAdvisor_UpToModelSize" xml:space="preserve"><value>最大 {0} パラメーターのモデル</value></data>
+  <data name="HwAdvisor_UpToModelSize" xml:space="preserve"><value>最大 {0}</value></data>
   <data name="HwAdvisor_GpuTierEntry" xml:space="preserve"><value>エントリー</value></data>
   <data name="HwAdvisor_GpuTierMainstream" xml:space="preserve"><value>メインストリーム</value></data>
   <data name="HwAdvisor_GpuTierPerformance" xml:space="preserve"><value>パフォーマンス</value></data>
@@ -1904,32 +1831,31 @@
   <data name="HwAdvisor_UnableToDetermine" xml:space="preserve"><value>判定できません</value></data>
   <data name="HwAdvisor_DetectionFailedError" xml:space="preserve"><value>ハードウェアの検出に失敗しました。一部の情報を利用できない可能性があります。</value></data>
   <data name="HwAdvisor_InstallFailed" xml:space="preserve"><value>{0} をインストールできませんでした。ダウンロードの詳しい進行状況はモデル マネージャーで確認できます。</value></data>
-  <data name="HwAdvisor_ModelPhi3Mini" xml:space="preserve"><value>Microsoft Phi-3 Mini (3.8B) -- サイズの割に高性能。手早い質疑応答や要約に最適です。</value></data>
-  <data name="HwAdvisor_ModelQwen25Tiny" xml:space="preserve"><value>Alibaba Qwen 2.5 (0.5B) -- 超軽量モデル。基本的な推論で素早く応答します。</value></data>
-  <data name="HwAdvisor_ModelQwen25Coder1_5b" xml:space="preserve"><value>Qwen 2.5 Coder (1.5B) -- 軽量なコード補完とコード生成。</value></data>
-  <data name="HwAdvisor_ModelAllMiniLm" xml:space="preserve"><value>Sentence Transformers MiniLM -- セマンティック検索向けの高速で効率的なテキスト埋め込み。</value></data>
-  <data name="HwAdvisor_ModelLlama32" xml:space="preserve"><value>Meta Llama 3.2 (3B) -- 日常的な作業に最適な、品質と速度のバランスに優れたモデル。</value></data>
-  <data name="HwAdvisor_ModelMistral7b" xml:space="preserve"><value>Mistral 7B -- 高速で汎用性が高く、指示にもよく従います。</value></data>
-  <data name="HwAdvisor_ModelQwen25Coder7b" xml:space="preserve"><value>Qwen 2.5 Coder (7B) -- コードの生成、補完、レビュー、デバッグを堅実にこなします。</value></data>
-  <data name="HwAdvisor_ModelLlama31_8b" xml:space="preserve"><value>Meta Llama 3.1 (8B) -- トップクラスのオープン モデル。チャット、分析、文章作成に優れています。</value></data>
-  <data name="HwAdvisor_ModelMistralLatest" xml:space="preserve"><value>Mistral 7B v0.3 -- 高速で指示に合わせて調整済み。万能に使えるモデルです。</value></data>
-  <data name="HwAdvisor_ModelDeepSeekR1_8b" xml:space="preserve"><value>DeepSeek R1 (8B) -- 思考の連鎖 (Chain of Thought) による高い推論能力を持つモデル。</value></data>
-  <data name="HwAdvisor_ModelPhi3Medium" xml:space="preserve"><value>Microsoft Phi-3 Medium (14B, Q4) -- コンパクトながら高い推論能力。</value></data>
-  <data name="HwAdvisor_ModelDeepSeekCoderV2" xml:space="preserve"><value>DeepSeek Coder V2 (16B) -- 300 以上の言語に対応した高度なコード理解。</value></data>
-  <data name="HwAdvisor_ModelNomicEmbed" xml:space="preserve"><value>Nomic Embed Text -- 8K のコンテキスト ウィンドウを持つ高品質な埋め込み。</value></data>
-  <data name="HwAdvisor_ModelLlama31_70b" xml:space="preserve"><value>Meta Llama 3.1 (70B, Q4) -- フラッグシップのオープン モデル。複雑な作業で GPT-4 に迫る品質。</value></data>
-  <data name="HwAdvisor_ModelQwen25_32b" xml:space="preserve"><value>Alibaba Qwen 2.5 (32B) -- 高い推論能力を備えた優れた多言語モデル。</value></data>
-  <data name="HwAdvisor_ModelMistralLarge" xml:space="preserve"><value>Mistral Large -- 指示への追従性に優れたエンタープライズ向けモデル。</value></data>
-  <data name="HwAdvisor_ModelLlama32Latest" xml:space="preserve"><value>Meta Llama 3.2 (3B) -- 日常のちょっとした作業に向く、高速で効率的な選択肢。</value></data>
-  <data name="HwAdvisor_ModelQwen25Coder32b" xml:space="preserve"><value>Qwen 2.5 Coder (32B) -- 複数ファイルにまたがる複雑な作業に向くトップクラスのコード モデル。</value></data>
-  <data name="HwAdvisor_ModelMxbaiEmbedLarge" xml:space="preserve"><value>Mixedbread Embed Large -- RAG と検索向けの最先端の埋め込み。</value></data>
+  <data name="HwAdvisor_ModelPhi3Mini" xml:space="preserve"><value>Microsoft Phi-3 Mini (3.8B). サイズの割に高性能。手早い質疑応答や要約に最適です。</value></data>
+  <data name="HwAdvisor_ModelQwen25Tiny" xml:space="preserve"><value>Alibaba Qwen 2.5 (0.5B). 超軽量モデル。基本的な推論で素早く応答します。</value></data>
+  <data name="HwAdvisor_ModelQwen25Coder1_5b" xml:space="preserve"><value>Qwen 2.5 Coder (1.5B). 軽量なコード補完とコード生成。</value></data>
+  <data name="HwAdvisor_ModelAllMiniLm" xml:space="preserve"><value>Sentence Transformers MiniLM. セマンティック検索向けの高速で効率的なテキスト埋め込み。</value></data>
+  <data name="HwAdvisor_ModelLlama32" xml:space="preserve"><value>Meta Llama 3.2 (3B). 日常的な作業に最適な、品質と速度のバランスに優れたモデル。</value></data>
+  <data name="HwAdvisor_ModelMistral7b" xml:space="preserve"><value>Mistral 7B. 高速で汎用性が高く、指示にもよく従います。</value></data>
+  <data name="HwAdvisor_ModelQwen25Coder7b" xml:space="preserve"><value>Qwen 2.5 Coder (7B). コードの生成、補完、レビュー、デバッグを堅実にこなします。</value></data>
+  <data name="HwAdvisor_ModelLlama31_8b" xml:space="preserve"><value>Meta Llama 3.1 (8B). トップクラスのオープン モデル。チャット、分析、文章作成に優れています。</value></data>
+  <data name="HwAdvisor_ModelMistralLatest" xml:space="preserve"><value>Mistral 7B v0.3. 高速で指示に合わせて調整済み。万能に使えるモデルです。</value></data>
+  <data name="HwAdvisor_ModelDeepSeekR1_8b" xml:space="preserve"><value>DeepSeek R1 (8B). 思考の連鎖 (Chain of Thought) による高い推論能力を持つモデル。</value></data>
+  <data name="HwAdvisor_ModelPhi3Medium" xml:space="preserve"><value>Microsoft Phi-3 Medium (14B, Q4). コンパクトながら高い推論能力。</value></data>
+  <data name="HwAdvisor_ModelDeepSeekCoderV2" xml:space="preserve"><value>DeepSeek Coder V2 (16B). 300 以上の言語に対応した高度なコード理解。</value></data>
+  <data name="HwAdvisor_ModelNomicEmbed" xml:space="preserve"><value>Nomic Embed Text. 8K のコンテキスト ウィンドウを持つ高品質な埋め込み。</value></data>
+  <data name="HwAdvisor_ModelLlama31_70b" xml:space="preserve"><value>Meta Llama 3.1 (70B, Q4). フラッグシップのオープン モデル。複雑な作業で GPT-4 に迫る品質。</value></data>
+  <data name="HwAdvisor_ModelQwen25_32b" xml:space="preserve"><value>Alibaba Qwen 2.5 (32B). 高い推論能力を備えた優れた多言語モデル。</value></data>
+  <data name="HwAdvisor_ModelMistralLarge" xml:space="preserve"><value>Mistral Large. 指示への追従性に優れたエンタープライズ向けモデル。</value></data>
+  <data name="HwAdvisor_ModelLlama32Latest" xml:space="preserve"><value>Meta Llama 3.2 (3B). 日常のちょっとした作業に向く、高速で効率的な選択肢。</value></data>
+  <data name="HwAdvisor_ModelQwen25Coder32b" xml:space="preserve"><value>Qwen 2.5 Coder (32B). 複数ファイルにまたがる複雑な作業に向くトップクラスのコード モデル。</value></data>
+  <data name="HwAdvisor_ModelMxbaiEmbedLarge" xml:space="preserve"><value>Mixedbread Embed Large. RAG と検索向けの最先端の埋め込み。</value></data>
   <data name="Settings_BuiltInLlm.Text" xml:space="preserve"><value>組み込み LLM (ローカル)</value></data>
   <data name="Settings_GpuLayersAutomatic.Header" xml:space="preserve"><value>GPU レイヤーを自動設定</value></data>
   <data name="Settings_GpuLayers.Text" xml:space="preserve"><value>GPU レイヤー</value></data>
   <data name="Settings_GpuLayersHint.Text" xml:space="preserve"><value>自動では NVIDIA GPU のビデオ メモリに応じて 16 から 33 のレイヤーを選びます (2 GB 未満では 0)。0 にするとモデルは CPU で動作します。レイヤーが GPU で動作するのは NVIDIA CUDA 12 Toolkit がインストールされている場合だけです。保存すると組み込みモデルが再読み込みされます。</value></data>
   <data name="Digest_NoDigestReportsYet.Text" xml:space="preserve"><value>ダイジェスト レポートはまだありません</value></data>
   <data name="Digest_GenerateYourFirstWeekly.Text" xml:space="preserve"><value>最初の週次ダイジェストを生成すると、アクティビティの概要、検索トレンド、会話のハイライトが表示されます。</value></data>
-  <data name="Digest_GenerateFirstDigest.Text" xml:space="preserve"><value>最初のダイジェストを生成</value></data>
   <data name="Digest_TopSearches.Text" xml:space="preserve"><value>上位の検索</value></data>
   <data name="Digest_NoSearchesRecordedThis.Text" xml:space="preserve"><value>この期間に記録された検索はありません</value></data>
   <data name="Digest_TopCollections.Text" xml:space="preserve"><value>上位のコレクション</value></data>
@@ -1984,17 +1910,11 @@
   <data name="QuickAct_AiPoweredDocumentIntelligence.Text" xml:space="preserve"><value>AI によるドキュメント インテリジェンス ツール。要約、翻訳、重複検出、整理ができます。</value></data>
   <data name="QuickAct_RecommendedForThisContext.Text" xml:space="preserve"><value>このコンテキストへのおすすめ</value></data>
   <data name="QuickAct_UseTheSelectedDocument.Text" xml:space="preserve"><value>選択中のドキュメントと現在の取り込み状況から、最も有用な次のアクションに直接ジャンプします。</value></data>
-  <data name="QuickAct_Summarize.Text" xml:space="preserve"><value>要約</value></data>
-  <data name="QuickAct_KeyPoints.Text" xml:space="preserve"><value>要点</value></data>
-  <data name="QuickAct_Translate.Text" xml:space="preserve"><value>翻訳</value></data>
-  <data name="QuickAct_Duplicates.Text" xml:space="preserve"><value>重複</value></data>
-  <data name="QuickAct_Organize.Text" xml:space="preserve"><value>整理</value></data>
   <data name="QuickAct_GenerateASectionAware.Text" xml:space="preserve"><value>セクションを考慮した要約を生成</value></data>
   <data name="QuickAct_BuildsAConciseBrief.Text" xml:space="preserve"><value>インデックス済みチャンクをまずセクション要約に統合し、最後に全体概要へとまとめた簡潔なブリーフを作成します。</value></data>
   <data name="QuickAct_ChooseADocumentPh.PlaceholderText" xml:space="preserve"><value>ドキュメントを選択...</value></data>
   <data name="QuickAct_GenerateLayeredSummary.Content" xml:space="preserve"><value>階層要約を生成</value></data>
   <data name="QuickAct_Summary.Text" xml:space="preserve"><value>要約</value></data>
-  <data name="QuickAct_Layered.Text" xml:space="preserve"><value>階層</value></data>
   <data name="QuickAct_SynthesizedFromIndexedSections.Text" xml:space="preserve"><value>インデックス済みセクションから統合した後、最終要約を作成しています。</value></data>
   <data name="QuickAct_SelectADocumentTo.Text" xml:space="preserve"><value>要点を抽出するドキュメントを選択</value></data>
   <data name="QuickAct_ChooseADocumentPh2.PlaceholderText" xml:space="preserve"><value>ドキュメントを選択...</value></data>
@@ -2018,21 +1938,17 @@
   <data name="QuickAct_Collection.Text" xml:space="preserve"><value>コレクション:</value></data>
   <data name="QuickAct_Tags.Text" xml:space="preserve"><value>タグ:</value></data>
   <data name="QuickAct_Reasoning.Text" xml:space="preserve"><value>根拠</value></data>
-  <data name="QuickAct_DocumentsAvailable.Text" xml:space="preserve"><value> 件のドキュメントが利用可能</value></data>
   <data name="ModelMgr_ManageYourLocalAi.Text" xml:space="preserve"><value>このコンピューターで動作する AI モデル (Ollama モデルと音声テキスト変換モデル) を管理します。</value></data>
   <data name="ModelMgr_Refresh.Content" xml:space="preserve"><value>更新</value></data>
   <data name="ModelMgr_Models.Text" xml:space="preserve"><value> モデル</value></data>
-  <data name="ModelMgr_BrowseModels.Text" xml:space="preserve"><value>モデルを参照</value></data>
   <data name="ModelMgr_PullNewModel.Text" xml:space="preserve"><value>新しいモデルをプル</value></data>
   <data name="ModelMgr_EnterAModelName.Text" xml:space="preserve"><value>Ollama ライブラリのモデル名を入力すると、マシンにダウンロードできます。</value></data>
   <data name="ModelMgr_EGLlama32Ph.PlaceholderText" xml:space="preserve"><value>例: llama3.2、mistral、phi3、deepseek-r1</value></data>
-  <data name="ModelMgr_PullModel.Text" xml:space="preserve"><value>モデルをプル</value></data>
   <data name="ModelMgr_Cancel.Content" xml:space="preserve"><value>キャンセル</value></data>
-  <data name="ModelMgr_PopularModels.Text" xml:space="preserve"><value>人気のモデル:</value></data>
+  <data name="ModelMgr_PopularModels.Text" xml:space="preserve"><value>人気のモデル</value></data>
   <data name="ModelMgr_InstalledModels.Text" xml:space="preserve"><value>インストール済みモデル</value></data>
   <data name="ModelMgr_LoadingModels.Text" xml:space="preserve"><value>モデルを読み込んでいます...</value></data>
   <data name="ModelMgr_Active.Text" xml:space="preserve"><value>アクティブ</value></data>
-  <data name="ModelMgr_SetActive.Text" xml:space="preserve"><value>アクティブに設定</value></data>
   <data name="ModelMgr_CopyModelNameTip.ToolTipService.ToolTip" xml:space="preserve"><value>モデル名をコピー</value></data>
   <data name="ModelMgr_CopyModelNameTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>モデル名をコピー</value></data>
   <data name="ModelMgr_DeleteModelTip.ToolTipService.ToolTip" xml:space="preserve"><value>モデルを削除</value></data>
@@ -2043,7 +1959,6 @@
   <data name="ModelMgr_NoModelsInstalled.Text" xml:space="preserve"><value>モデルがインストールされていません</value></data>
   <data name="ModelMgr_PullAModelFrom.Text" xml:space="preserve"><value>まずは Ollama ライブラリからモデルをプルしましょう。人気の選択肢は llama3.2、mistral、phi3 などです。</value></data>
   <data name="HwAdvisor_AnalyzeYourSystemTo.Text" xml:space="preserve"><value>システムを分析して、ハードウェアに最適な AI モデルを見つけます。</value></data>
-  <data name="HwAdvisor_ReScan.Text" xml:space="preserve"><value>再スキャン</value></data>
   <data name="HwAdvisor_ScanningYourHardware.Text" xml:space="preserve"><value>ハードウェアをスキャンしています...</value></data>
   <data name="HwAdvisor_DetectingGpuCpuMemory.Text" xml:space="preserve"><value>GPU、CPU、メモリ、NPU の性能を検出しています。</value></data>
   <data name="HwAdvisor_SomeHardwareDetailsAre.Title" xml:space="preserve"><value>一部のハードウェア情報を取得できません</value></data>
@@ -2052,17 +1967,13 @@
   <data name="HwAdvisor_RecommendedModelsForYour.Text" xml:space="preserve"><value>お使いのシステムへの推奨モデル</value></data>
   <data name="HwAdvisor_TheseModelsAreOptimized.Text" xml:space="preserve"><value>これらのモデルは、検出されたハードウェア性能に合わせて最適化されています。</value></data>
   <data name="HwAdvisor_ChatModels.Text" xml:space="preserve"><value>チャット モデル</value></data>
-  <data name="HwAdvisor_Chat.Text" xml:space="preserve"><value>チャット</value></data>
   <data name="HwAdvisor_Installed.Text" xml:space="preserve"><value>インストール済み</value></data>
-  <data name="HwAdvisor_Install.Text" xml:space="preserve"><value>インストール</value></data>
   <data name="HwAdvisor_CodeModels.Text" xml:space="preserve"><value>コード モデル</value></data>
   <data name="HwAdvisor_Code.Text" xml:space="preserve"><value>コード</value></data>
   <data name="HwAdvisor_Installed2.Text" xml:space="preserve"><value>インストール済み</value></data>
-  <data name="HwAdvisor_Install2.Text" xml:space="preserve"><value>インストール</value></data>
   <data name="HwAdvisor_EmbeddingModels.Text" xml:space="preserve"><value>埋め込みモデル</value></data>
   <data name="HwAdvisor_Embedding.Text" xml:space="preserve"><value>埋め込み</value></data>
   <data name="HwAdvisor_Installed3.Text" xml:space="preserve"><value>インストール済み</value></data>
-  <data name="HwAdvisor_Install3.Text" xml:space="preserve"><value>インストール</value></data>
   <data name="HwAdvisor_LocalAiOnly.Text" xml:space="preserve"><value>ローカル AI のみ</value></data>
   <data name="HwAdvisor_AllModelsRunEntirely.Text" xml:space="preserve"><value> - すべてのモデルはお使いのハードウェア上でのみ動作します。外部サーバーにデータが送信されることはなく、ハードウェア情報がこのマシンの外に出ることもありません。</value></data>
   <data name="WfBuilder_Workflows.Text" xml:space="preserve"><value>ワークフロー</value></data>
@@ -2159,7 +2070,6 @@
   <data name="WebImport_ImportedSitemapUrlsMany" xml:space="preserve"><value>{1} 件中 {0} 件のサイトマップ URL をインポートしました</value></data>
   <data name="WebImport_SitemapImportCancelled" xml:space="preserve"><value>サイトマップのインポートをキャンセルしました</value></data>
   <data name="WebImport_RowFailed" xml:space="preserve"><value>失敗: {0}</value></data>
-  <data name="Search_ReadyToSearch" xml:space="preserve"><value>検索の準備ができました</value></data>
   <data name="Search_Searching" xml:space="preserve"><value>検索しています...</value></data>
   <data name="Search_NoResultsIn" xml:space="preserve"><value>結果は見つかりませんでした ({0} ms)</value></data>
   <data name="Search_FoundResultsOne" xml:space="preserve"><value>{0} 件の結果が見つかりました ({1} ms)</value></data>
@@ -2334,16 +2244,13 @@
   <data name="Workspace_RefreshProfilesTip.ToolTipService.ToolTip" xml:space="preserve"><value>プロファイルを更新</value></data>
   <data name="Workspace_NewProfileNamePh.PlaceholderText" xml:space="preserve"><value>新しいプロファイル名...</value></data>
   <data name="Workspace_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>説明 (省略可)</value></data>
-  <data name="Workspace_CreateProfile.Text" xml:space="preserve"><value>プロファイルを作成</value></data>
   <data name="Workspace_LoadingProfiles.Text" xml:space="preserve"><value>プロファイルを読み込んでいます...</value></data>
   <data name="Workspace_Default.Text" xml:space="preserve"><value>既定</value></data>
   <data name="Workspace_NoProfilesYet.Text" xml:space="preserve"><value>プロファイルはまだありません</value></data>
   <data name="Workspace_CreateOneAboveTo.Text" xml:space="preserve"><value>上でプロファイルを作成すると、ワークスペース構成を保存できます。</value></data>
-  <data name="Workspace_Profiles2.Text" xml:space="preserve"><value>個のプロファイル</value></data>
   <data name="Workspace_SelectAProfile.Text" xml:space="preserve"><value>プロファイルを選択</value></data>
   <data name="Workspace_ChooseAWorkspaceProfile.Text" xml:space="preserve"><value>左側のパネルからワークスペース プロファイルを選択すると、構成を表示・編集できます。プロファイルには、モデル、コレクション、設定のプリセットを保存できます。</value></data>
   <data name="Workspace_Default2.Text" xml:space="preserve"><value>既定</value></data>
-  <data name="Workspace_Duplicate.Text" xml:space="preserve"><value>複製</value></data>
   <data name="Workspace_Created.Text" xml:space="preserve"><value>作成: </value></data>
   <data name="Workspace_Updated.Text" xml:space="preserve"><value>更新: </value></data>
   <data name="Workspace_ProfileConfiguration.Text" xml:space="preserve"><value>プロファイル構成</value></data>
@@ -2363,9 +2270,6 @@
   <data name="Workspace_FreeFormSettingsStored.Text" xml:space="preserve"><value>このプロファイルと一緒に保存される自由形式の設定です。JSON などの構造化形式を使用してください。</value></data>
   <data name="Workspace_DefaultProfile.Text" xml:space="preserve"><value>既定のプロファイル</value></data>
   <data name="Workspace_ThisProfileWillBe.Text" xml:space="preserve"><value>このプロファイルを既定として設定します。プロファイルは保存されたプリセットで、Agent-X が自動的に適用することはありません。</value></data>
-  <data name="Workspace_SaveProfile.Text" xml:space="preserve"><value>プロファイルを保存</value></data>
-  <data name="Workspace_SetAsDefault.Text" xml:space="preserve"><value>既定に設定</value></data>
-  <data name="Workspace_DeleteProfile.Text" xml:space="preserve"><value>プロファイルを削除</value></data>
   <data name="Settings_Settings.Text" xml:space="preserve"><value>設定</value></data>
   <data name="Settings_ConfigureYourAiProviders.Text" xml:space="preserve"><value>AI プロバイダー、推論パラメーター、Knowledge Vault の設定を構成します。</value></data>
   <data name="Settings_AiProviders.Text" xml:space="preserve"><value>AI プロバイダー</value></data>
@@ -2954,7 +2858,6 @@
   <data name="Privacy_StrategiaXWeUs.Text" xml:space="preserve"><value>Strategia-X(以下「当社」)は Agent-X を運営しています。本プライバシー ポリシーは、当社のデスクトップ アプリケーションをご利用いただく際の情報の取り扱いについて説明するものです。</value></data>
   <data name="Privacy_LocalFirstPrivacy.Text" xml:space="preserve"><value>ローカルファーストのプライバシー</value></data>
   <data name="Privacy_YourDataNeverLeaves.Text" xml:space="preserve"><value>データがデバイスの外に出ることはありません。AI 処理、ドキュメント保存、会話はすべてお使いのマシン内で完結します。</value></data>
-  <data name="Privacy_Verified.Text" xml:space="preserve"><value>検証済み</value></data>
   <data name="Privacy_OurCommitmentToPrivacy.Text" xml:space="preserve"><value>プライバシーへの取り組み</value></data>
   <data name="TimeAgo_JustNow" xml:space="preserve"><value>たった今</value></data>
   <data name="TimeAgo_MinuteAgo" xml:space="preserve"><value>1 分前</value></data>
@@ -3261,7 +3164,6 @@
   <data name="CollMgr_AddDocumentsCounts" xml:space="preserve"><value>追加: {0} 件。このコレクションに既に存在: {1} 件。失敗: {2} 件。</value></data>
   <data name="Dash_AcknowledgeConflictTip.ToolTipService.ToolTip" xml:space="preserve"><value>矛盾を確認済みにする</value></data>
   <data name="Dash_AcknowledgeConflictTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>矛盾を確認済みにする</value></data>
-  <data name="Dash_QuickActionsLabel.Text" xml:space="preserve"><value>クイックアクション</value></data>
   <data name="ExportDlg_CopyAsMarkdown.Content" xml:space="preserve"><value>Markdown としてコピー</value></data>
   <data name="Plugin_MultiSelectTip.ToolTipService.ToolTip" xml:space="preserve"><value>複数のプラグインを選択</value></data>
   <data name="Plugin_MultiSelectTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>複数のプラグインを選択</value></data>
@@ -3271,7 +3173,6 @@
   <data name="Plugin_BulkDisable.Content" xml:space="preserve"><value>無効化</value></data>
   <data name="Plugin_BulkUninstall.Content" xml:space="preserve"><value>アンインストール</value></data>
   <data name="Plugin_SelectPluginBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>プラグインを選択</value></data>
-  <data name="Sync_ReloadHistoryLabel.Text" xml:space="preserve"><value>再読み込み</value></data>
   <data name="Chat_ResearchModeToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>リサーチモード</value></data>
   <data name="Vault_DismissDuplicateWarning.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>重複の警告を閉じる</value></data>
   <data name="Notification_Dismiss.ToolTipService.ToolTip" xml:space="preserve"><value>閉じる</value></data>
@@ -3652,7 +3553,6 @@
   <data name="Chat_StopGenBtn.Content" xml:space="preserve"><value>停止</value></data>
   <data name="CollMgr_MultiSelectTip.Content" xml:space="preserve"><value>選択</value></data>
   <data name="CollMgr_RefreshCollectionsTip.Content" xml:space="preserve"><value>更新</value></data>
-  <data name="CollMgr_DeleteCollectionTip2.Content" xml:space="preserve"><value>削除</value></data>
   <data name="CollMgr_RemoveFromCollectionTip.Content" xml:space="preserve"><value>外す</value></data>
   <data name="Graph_ZoomOutTip.Content" xml:space="preserve"><value>縮小</value></data>
   <data name="Graph_ZoomInTip.Content" xml:space="preserve"><value>拡大</value></data>
@@ -3792,4 +3692,79 @@
   <data name="HwAdvisor_ModelSize.Label" xml:space="preserve"><value>モデルサイズ</value></data>
   <data name="HwAdvisor_AvailableRun.Text" xml:space="preserve"><value>空き</value></data>
   <data name="HwAdvisor_RamMeter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>使用中のメモリ</value></data>
+  <data name="Inbox_PendingReadout.Label" xml:space="preserve"><value>待機中</value></data>
+  <data name="Annot_HighlightsReadout.Label" xml:space="preserve"><value>ハイライト</value></data>
+  <data name="Inbox_AiPreviewReadout.Label" xml:space="preserve"><value>AI プレビュー</value></data>
+  <data name="AskFiles_ClearConvBtn.Content" xml:space="preserve"><value>クリア</value></data>
+  <data name="Chat_NewConversationTip.Content" xml:space="preserve"><value>新規</value></data>
+  <data name="Chat_OpenInspectorTip.Content" xml:space="preserve"><value>コンテキストを確認</value></data>
+  <data name="Chat_NoSystemPrompt.Content" xml:space="preserve"><value>システム プロンプトなし</value></data>
+  <data name="CollMgr_CreateCollection.Content" xml:space="preserve"><value>コレクションを作成</value></data>
+  <data name="CollMgr_MoveInto.Content" xml:space="preserve"><value>移動先を選択...</value></data>
+  <data name="CollMgr_AddDocuments.Content" xml:space="preserve"><value>ドキュメントを追加</value></data>
+  <data name="Dash_NewChatLabel.Content" xml:space="preserve"><value>新しいチャット</value></data>
+  <data name="Dash_ImportFilesLabel.Content" xml:space="preserve"><value>ファイルをインポート</value></data>
+  <data name="Dash_SearchLabel.Content" xml:space="preserve"><value>検索</value></data>
+  <data name="Dash_AskFilesLabel.Content" xml:space="preserve"><value>ファイルに質問</value></data>
+  <data name="Dash_QuickActionsLabel.Content" xml:space="preserve"><value>クイックアクション</value></data>
+  <data name="Digest_GenerateFirstDigest.Content" xml:space="preserve"><value>最初のダイジェストを生成</value></data>
+  <data name="HwAdvisor_ReScan.Content" xml:space="preserve"><value>再スキャン</value></data>
+  <data name="HwAdvisor_Install.Content" xml:space="preserve"><value>インストール</value></data>
+  <data name="HwAdvisor_Install2.Content" xml:space="preserve"><value>インストール</value></data>
+  <data name="HwAdvisor_Install3.Content" xml:space="preserve"><value>インストール</value></data>
+  <data name="Graph_RebuildTheKnowledgeGraphTip.Content" xml:space="preserve"><value>更新</value></data>
+  <data name="Vault_ImportFiles.Content" xml:space="preserve"><value>ファイルをインポート</value></data>
+  <data name="Vault_ImportFolder.Content" xml:space="preserve"><value>フォルダーをインポート</value></data>
+  <data name="Vault_ToggleMultiSelectModeTip.Content" xml:space="preserve"><value>選択</value></data>
+  <data name="Vault_Documents2.Content" xml:space="preserve"><value>ドキュメント</value></data>
+  <data name="Vault_Text.Content" xml:space="preserve"><value>テキスト</value></data>
+  <data name="Vault_Code.Content" xml:space="preserve"><value>コード</value></data>
+  <data name="Vault_Images.Content" xml:space="preserve"><value>画像</value></data>
+  <data name="Vault_Completed.Content" xml:space="preserve"><value>完了</value></data>
+  <data name="Vault_Processing.Content" xml:space="preserve"><value>処理中</value></data>
+  <data name="Vault_Pending.Content" xml:space="preserve"><value>保留中</value></data>
+  <data name="Vault_Failed.Content" xml:space="preserve"><value>失敗</value></data>
+  <data name="Vault_ClearAllFiltersTip.Content" xml:space="preserve"><value>すべてクリア</value></data>
+  <data name="Vault_ReIndex.Content" xml:space="preserve"><value>再インデックス</value></data>
+  <data name="Vault_Delete.Content" xml:space="preserve"><value>削除</value></data>
+  <data name="Vault_UseThisDocumentInTip.Content" xml:space="preserve"><value>ワークフロー</value></data>
+  <data name="Vault_ImportYourFirstFiles.Content" xml:space="preserve"><value>最初のファイルをインポート</value></data>
+  <data name="Vault_GenerateAnAiPoweredTip.Content" xml:space="preserve"><value>タイトルを生成</value></data>
+  <data name="Vault_OpenFileLocationInTip.Content" xml:space="preserve"><value>エクスプローラーで開く</value></data>
+  <data name="Vault_ReIndexThisDocumentTip.Content" xml:space="preserve"><value>再インデックス</value></data>
+  <data name="ModelMgr_BrowseModels.Content" xml:space="preserve"><value>モデルを参照</value></data>
+  <data name="ModelMgr_PullModel.Content" xml:space="preserve"><value>モデルをプル</value></data>
+  <data name="ModelMgr_SetActive.Content" xml:space="preserve"><value>アクティブに設定</value></data>
+  <data name="QuickAct_Summarize.Content" xml:space="preserve"><value>要約</value></data>
+  <data name="QuickAct_KeyPoints.Content" xml:space="preserve"><value>要点</value></data>
+  <data name="QuickAct_Translate.Content" xml:space="preserve"><value>翻訳</value></data>
+  <data name="QuickAct_Duplicates.Content" xml:space="preserve"><value>重複</value></data>
+  <data name="QuickAct_Organize.Content" xml:space="preserve"><value>整理</value></data>
+  <data name="Search_SearchBtn.Content" xml:space="preserve"><value>検索</value></data>
+  <data name="Search_AdvancedBtn.Content" xml:space="preserve"><value>詳細</value></data>
+  <data name="Search_FilterText.Content" xml:space="preserve"><value>テキスト</value></data>
+  <data name="Search_FilterCode.Content" xml:space="preserve"><value>コード</value></data>
+  <data name="Search_FilterCalendar.Content" xml:space="preserve"><value>カレンダー</value></data>
+  <data name="Search_FilterEmail.Content" xml:space="preserve"><value>メール</value></data>
+  <data name="Search_ResetBtn.Content" xml:space="preserve"><value>リセット</value></data>
+  <data name="Search_SaveFilterBtn.Content" xml:space="preserve"><value>保存</value></data>
+  <data name="Search_OpenBtn.Content" xml:space="preserve"><value>開く</value></data>
+  <data name="Search_WorkflowBtn.Content" xml:space="preserve"><value>ワークフロー</value></data>
+  <data name="Search_ClearHistoryBtn.Content" xml:space="preserve"><value>クリア</value></data>
+  <data name="Sync_SyncNowLabel.Content" xml:space="preserve"><value>今すぐ同期</value></data>
+  <data name="Sync_BrowseLabel.Content" xml:space="preserve"><value>参照</value></data>
+  <data name="Sync_SaveLabel.Content" xml:space="preserve"><value>構成を保存</value></data>
+  <data name="Sync_ReloadHistoryLabel.Content" xml:space="preserve"><value>再読み込み</value></data>
+  <data name="Sync_ClearHistoryLabel.Content" xml:space="preserve"><value>履歴をクリア</value></data>
+  <data name="Workspace_CreateProfile.Content" xml:space="preserve"><value>プロファイルを作成</value></data>
+  <data name="Workspace_Duplicate.Content" xml:space="preserve"><value>複製</value></data>
+  <data name="Workspace_SaveProfile.Content" xml:space="preserve"><value>プロファイルを保存</value></data>
+  <data name="Workspace_SetAsDefault.Content" xml:space="preserve"><value>既定に設定</value></data>
+  <data name="Workspace_DeleteProfile.Content" xml:space="preserve"><value>プロファイルを削除</value></data>
+  <data name="Search_SortCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>結果の並べ替え</value></data>
+  <data name="Search_RelevanceReadout.Label" xml:space="preserve"><value>関連度</value></data>
+  <data name="Digest_GenerateNewDigest.Content" xml:space="preserve"><value>新しいダイジェストを生成</value></data>
+  <data name="Ops_CurrentStatusReadout.Label" xml:space="preserve"><value>現在の運用状況</value></data>
+  <data name="Onb_ModelSizeUpTo" xml:space="preserve"><value>最大 {0} パラメーターのモデル</value></data>
+  <data name="Vault_ViewDetailsTip.Content" xml:space="preserve"><value>詳細</value></data>
 </root>

@@ -49,16 +49,17 @@
                 <!-- ================================================================
                      ROW 1: LOADING INDICATOR
                      ================================================================ -->
-                <controls:Tray Visibility="{x:Bind ViewModel.IsLoading, Converter={StaticResource BoolToVis}, Mode=OneWay}">
+                <Border Style="{StaticResource WelcomeCardStyle}"
+                        Visibility="{x:Bind ViewModel.IsLoading, Converter={StaticResource BoolToVis}, Mode=OneWay}">
                     <StackPanel Orientation="Horizontal" Spacing="12"
-                                HorizontalAlignment="Center" Padding="8">
+                                HorizontalAlignment="Left">
                         <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
                                       Width="20" Height="20" />
                         <TextBlock x:Uid="Ana_Loading" Text="Loading analytics data..."
                                    Style="{StaticResource BodySecondaryStyle}"
                                    VerticalAlignment="Center" />
                     </StackPanel>
-                </controls:Tray>
+                </Border>
 
                 <!-- ================================================================
                      ROW 2: SUMMARY STAT CARDS (3 x 2 grid)
@@ -272,7 +273,6 @@
                             </ScrollViewer>
                         </StackPanel>
 
-                        <Border Style="{StaticResource SeparatorStyle}" />
 
                         <Grid ColumnSpacing="16">
                             <Grid.ColumnDefinitions>
@@ -299,11 +299,7 @@
                                     </ItemsRepeater.Layout>
                                     <ItemsRepeater.ItemTemplate>
                                         <DataTemplate x:DataType="vm:AnalyticsWorkflowTopItem">
-                                            <Border Background="{ThemeResource CardBrush}"
-                                                    BorderBrush="{ThemeResource BorderSubtleBrush}"
-                                                    BorderThickness="1"
-                                                    CornerRadius="{StaticResource RControl}"
-                                                    Padding="16">
+                                            <Border Style="{StaticResource CardInsetStyle}" >
                                                 <StackPanel Spacing="8">
                                                     <Grid ColumnSpacing="12">
                                                         <Grid.ColumnDefinitions>
@@ -358,11 +354,7 @@
                                     </ItemsRepeater.Layout>
                                     <ItemsRepeater.ItemTemplate>
                                         <DataTemplate x:DataType="vm:AnalyticsWorkflowRecentRunItem">
-                                            <Border Background="{ThemeResource CardBrush}"
-                                                    BorderBrush="{ThemeResource BorderSubtleBrush}"
-                                                    BorderThickness="1"
-                                                    CornerRadius="{StaticResource RControl}"
-                                                    Padding="16">
+                                            <Border Style="{StaticResource CardInsetStyle}" >
                                                 <StackPanel Spacing="8">
                                                     <Grid ColumnSpacing="12">
                                                         <Grid.ColumnDefinitions>
@@ -378,14 +370,8 @@
                                                                        Style="{StaticResource CaptionStyle}" />
                                                         </StackPanel>
 
-                                                        <Border Grid.Column="1"
-                                                                Style="{StaticResource BadgeDefaultStyle}"
-                                                                HorizontalAlignment="Right"
-                                                                VerticalAlignment="Top">
-                                                            <TextBlock Text="{x:Bind StatusLabel}"
-                                                                       Style="{StaticResource CaptionStyle}"
-                                                                       Foreground="{ThemeResource TextSecondaryBrush}" />
-                                                        </Border>
+                                                        <TextBlock Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Text="{x:Bind StatusLabel}"
+                                                                   Style="{StaticResource CaptionStyle}" />
                                                     </Grid>
 
                                         <TextBlock Text="{x:Bind PreviewText}"
@@ -450,11 +436,7 @@
 
                     <Border Style="{StaticResource SeparatorStyle}" />
 
-                    <Border Background="{ThemeResource AccentSubtleBrush}"
-                            BorderBrush="{ThemeResource AccentPrimaryBrush}"
-                            BorderThickness="1"
-                            CornerRadius="{StaticResource RControl}"
-                            Padding="16,12"
+                    <Border Style="{StaticResource CardAccentStyle}" 
                             Visibility="{x:Bind ViewModel.HasFocusedConversationLanding, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                         <Grid ColumnSpacing="16">
                             <Grid.ColumnDefinitions>
@@ -486,11 +468,7 @@
                         </Grid>
                     </Border>
 
-                    <Border Background="{ThemeResource CardBrush}"
-                            BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1"
-                            CornerRadius="{StaticResource RControl}"
-                            Padding="12,12"
+                    <Border Style="{StaticResource CardInsetStyle}" 
                             Visibility="{x:Bind ViewModel.HasConversationIntelligenceStatusMessage, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                         <TextBlock Text="{x:Bind ViewModel.ConversationIntelligenceStatusMessage, Mode=OneWay}"
                                    Style="{StaticResource BodySecondaryStyle}"
@@ -508,11 +486,7 @@
                         </ItemsRepeater.Layout>
                         <ItemsRepeater.ItemTemplate>
                             <DataTemplate x:DataType="vm:AnalyticsConversationSummaryItem">
-                                <Border Background="{ThemeResource CardBrush}"
-                                        BorderBrush="{ThemeResource BorderSubtleBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="{StaticResource RControl}"
-                                        Padding="16">
+                                <Border Style="{StaticResource CardInsetStyle}" >
                                     <StackPanel Spacing="8">
                                         <Grid ColumnSpacing="12">
                                             <Grid.ColumnDefinitions>
@@ -532,26 +506,16 @@
                                                 </StackPanel>
                                             </StackPanel>
 
-                                            <Border Grid.Column="1"
-                                                    Style="{StaticResource BadgeDefaultStyle}"
-                                                    HorizontalAlignment="Right"
-                                                    VerticalAlignment="Top">
-                                                <TextBlock Text="{x:Bind StatusLabel}"
-                                                           Style="{StaticResource CaptionStyle}"
-                                                           Foreground="{ThemeResource TextSecondaryBrush}" />
-                                            </Border>
+                                            <TextBlock Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Text="{x:Bind StatusLabel}"
+                                                       Style="{StaticResource CaptionStyle}" />
                                         </Grid>
 
                                                 <TextBlock Text="{x:Bind PreviewText}"
                                                    Style="{StaticResource BodyStyle}"
                                                    TextWrapping="WrapWholeWords" />
 
-                                        <Border Style="{StaticResource BadgeDefaultStyle}"
-                                                HorizontalAlignment="Left"
-                                                Visibility="{x:Bind HasSourceLabel, Converter={StaticResource BoolToVis}, Mode=OneWay}">
-                                            <TextBlock x:Uid="Ana_OpenedFromOpsBadge" Text="OPENED FROM OPERATIONS"
-                                                       Style="{StaticResource BadgeStyle}" />
-                                        </Border>
+                                        <TextBlock HorizontalAlignment="Left" Visibility="{x:Bind HasSourceLabel, Converter={StaticResource BoolToVis}, Mode=OneWay}" VerticalAlignment="Center" x:Uid="Ana_OpenedFromOpsBadge" Text="OPENED FROM OPERATIONS"
+                                                   Style="{StaticResource CaptionStyle}" />
 
                                         <TextBlock Text="{x:Bind KeyPointsPreview}"
                                                    Style="{StaticResource CaptionStyle}"
@@ -563,7 +527,6 @@
                         </ItemsRepeater.ItemTemplate>
                     </ItemsRepeater>
 
-                    <Border Style="{StaticResource SeparatorStyle}" />
 
                     <StackPanel Spacing="12">
                         <StackPanel Spacing="4">
@@ -632,18 +595,10 @@
                             </ItemsRepeater.Layout>
                             <ItemsRepeater.ItemTemplate>
                                 <DataTemplate x:DataType="vm:AnalyticsConversationRecallItem">
-                                    <Border Background="{ThemeResource CardBrush}"
-                                            BorderBrush="{ThemeResource BorderSubtleBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="16">
+                                    <Border Style="{StaticResource CardInsetStyle}" >
                                         <StackPanel Spacing="8">
-                                            <Border Style="{StaticResource BadgeDefaultStyle}"
-                                                    HorizontalAlignment="Left"
-                                                    Visibility="{Binding HasSourceLabel, Converter={StaticResource BoolToVis}}">
-                                                <TextBlock Text="{Binding SourceLabel, Converter={StaticResource UpperCase}}"
-                                                           Style="{StaticResource BadgeStyle}" />
-                                            </Border>
+                                            <TextBlock HorizontalAlignment="Left" Visibility="{Binding HasSourceLabel, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center" Text="{Binding SourceLabel}"
+                                                       Style="{StaticResource CaptionStyle}" />
 
                                             <Grid ColumnSpacing="12">
                                                 <Grid.ColumnDefinitions>
@@ -659,14 +614,8 @@
                                                                Style="{StaticResource CaptionStyle}" />
                                                 </StackPanel>
 
-                                                <Border Grid.Column="1"
-                                                        Style="{StaticResource BadgeDefaultStyle}"
-                                                        HorizontalAlignment="Right"
-                                                        VerticalAlignment="Top">
-                                                    <TextBlock Text="{x:Bind SimilarityLabel}"
-                                                               Style="{StaticResource CaptionStyle}"
-                                                               Foreground="{ThemeResource TextSecondaryBrush}" />
-                                                </Border>
+                                                <TextBlock Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Text="{x:Bind SimilarityLabel}"
+                                                           Style="{StaticResource CaptionStyle}" />
                                             </Grid>
 
                                             <TextBlock Text="{x:Bind PreviewText}"
@@ -678,7 +627,6 @@
                             </ItemsRepeater.ItemTemplate>
                         </ItemsRepeater>
 
-                        <Border Style="{StaticResource SeparatorStyle}" />
 
                         <StackPanel Spacing="12">
                             <StackPanel Spacing="4">
@@ -734,11 +682,7 @@
                                 </ItemsRepeater.Layout>
                                 <ItemsRepeater.ItemTemplate>
                                     <DataTemplate x:DataType="vm:AnalyticsConversationThemeItem">
-                                        <Border Background="{ThemeResource CardBrush}"
-                                                BorderBrush="{ThemeResource BorderSubtleBrush}"
-                                                BorderThickness="1"
-                                                CornerRadius="{StaticResource RControl}"
-                                                Padding="16">
+                                        <Border Style="{StaticResource CardInsetStyle}" >
                                             <StackPanel Spacing="8">
                                                 <Grid ColumnSpacing="12">
                                                     <Grid.ColumnDefinitions>
@@ -755,14 +699,8 @@
                                                                    TextWrapping="WrapWholeWords" />
                                                     </StackPanel>
 
-                                                    <Border Grid.Column="1"
-                                                            Style="{StaticResource BadgeDefaultStyle}"
-                                                            HorizontalAlignment="Right"
-                                                            VerticalAlignment="Top">
-                                                        <TextBlock Text="{x:Bind LastActiveAtLabel}"
-                                                                   Style="{StaticResource CaptionStyle}"
-                                                                   Foreground="{ThemeResource TextSecondaryBrush}" />
-                                                    </Border>
+                                                    <TextBlock Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Text="{x:Bind LastActiveAtLabel}"
+                                                               Style="{StaticResource CaptionStyle}" />
                                                 </Grid>
 
                                                 <TextBlock Text="{x:Bind PreviewText}"
@@ -784,7 +722,6 @@
                                 </ItemsRepeater.ItemTemplate>
                             </ItemsRepeater>
 
-                            <Border Style="{StaticResource SeparatorStyle}" />
 
                             <StackPanel Spacing="12">
                                 <StackPanel Spacing="4">
@@ -845,11 +782,7 @@
                                     </ItemsRepeater.Layout>
                                     <ItemsRepeater.ItemTemplate>
                                         <DataTemplate x:DataType="vm:AnalyticsConversationThemeTrendItem">
-                                            <Border Background="{ThemeResource CardBrush}"
-                                                    BorderBrush="{ThemeResource BorderSubtleBrush}"
-                                                    BorderThickness="1"
-                                                    CornerRadius="{StaticResource RControl}"
-                                                    Padding="16">
+                                            <Border Style="{StaticResource CardInsetStyle}" >
                                                 <StackPanel Spacing="12">
                                                     <Grid ColumnSpacing="12">
                                                         <Grid.ColumnDefinitions>
@@ -869,12 +802,8 @@
                                                         <StackPanel Grid.Column="1"
                                                                     Spacing="4"
                                                                     HorizontalAlignment="Right">
-                                                            <Border Style="{StaticResource BadgeDefaultStyle}"
-                                                                    HorizontalAlignment="Right">
-                                                                <TextBlock Text="{x:Bind MomentumLabel}"
-                                                                           Style="{StaticResource CaptionStyle}"
-                                                                           Foreground="{ThemeResource TextSecondaryBrush}" />
-                                                            </Border>
+                                                            <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center" Text="{x:Bind MomentumLabel}"
+                                                                       Style="{StaticResource CaptionStyle}" />
                                                             <TextBlock Text="{x:Bind LastActiveAtLabel}"
                                                                        Style="{StaticResource CaptionStyle}"
                                                                        HorizontalAlignment="Right" />
@@ -1149,14 +1078,8 @@
                                     </Grid.ColumnDefinitions>
 
                                     <!-- Type badge -->
-                                    <Border Grid.Column="0"
-                                            Style="{StaticResource BadgeDefaultStyle}"
-                                            HorizontalAlignment="Left"
-                                            VerticalAlignment="Center">
-                                        <TextBlock Text="{x:Bind FileType}"
-                                                   Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextSecondaryBrush}" />
-                                    </Border>
+                                    <TextBlock Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center" Text="{x:Bind FileType}"
+                                               Style="{StaticResource CaptionStyle}" />
 
                                     <!-- Bar track -->
                                     <Grid Grid.Column="1" Height="8" VerticalAlignment="Center">

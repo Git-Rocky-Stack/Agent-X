@@ -38,29 +38,26 @@
                                    Style="{StaticResource BodySecondaryStyle}" />
                     </StackPanel>
 
-                    <Button Grid.Column="1"
+                    <Button x:Uid="HwAdvisor_ReScan" Content="Re-scan" Grid.Column="1"
                             Style="{StaticResource SecondaryButtonStyle}"
                             Command="{x:Bind ViewModel.RefreshHardwareCommand}"
-                            VerticalAlignment="Center"
-                            AutomationProperties.LabeledBy="{x:Bind ReScanLabel}">
-                        <TextBlock x:Name="ReScanLabel" x:Uid="HwAdvisor_ReScan" Text="Re-scan" />
-                    </Button>
+                            VerticalAlignment="Center" />
                 </Grid>
 
                 <!-- =======================================================
                      ROW 1: DETECTING SPINNER (shown while scanning)
                      ======================================================= -->
-                <controls:Tray Visibility="{x:Bind ViewModel.IsDetecting, Mode=OneWay, Converter={StaticResource BoolToVis}}" Padding="40,48">
-                    <StackPanel Spacing="16" HorizontalAlignment="Center">
+                <Border Style="{StaticResource WelcomeCardStyle}"
+                        Visibility="{x:Bind ViewModel.IsDetecting, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Left">
                         <ProgressRing IsActive="{x:Bind ViewModel.IsDetecting, Mode=OneWay}"
-                                      Width="48" Height="48" />
-                        <controls:EngravedLabel x:Uid="HwAdvisor_ScanningYourHardware" Text="Scanning your hardware..."
-                                   Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock x:Uid="HwAdvisor_DetectingGpuCpuMemory" Text="Detecting GPU, CPU, memory, and NPU capabilities."
-                                   Style="{StaticResource BodySecondaryStyle}"
-                                   HorizontalAlignment="Center" />
+                                      Width="20" Height="20" />
+                        <TextBlock x:Uid="HwAdvisor_ScanningYourHardware" Text="Scanning your hardware..."
+                                   Style="{StaticResource HeadingSmallStyle}" />
+                        <TextBlock VerticalAlignment="Center" x:Uid="HwAdvisor_DetectingGpuCpuMemory" Text="Detecting GPU, CPU, memory, and NPU capabilities."
+                                   Style="{StaticResource BodySecondaryStyle}" />
                     </StackPanel>
-                </controls:Tray>
+                </Border>
 
                 <!-- =======================================================
                      ROW 1 (shared): ELEVATION HINT (UAC acknowledgement)
@@ -164,12 +161,7 @@
                 <!-- =======================================================
                      ROW 4: ERROR MESSAGE (conditional)
                      ======================================================= -->
-                <Border Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                        Background="{ThemeResource ErrorSubtleBrush}"
-                        BorderBrush="{ThemeResource ErrorBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource RControl}"
-                        Padding="16,12">
+                <Border Style="{StaticResource InlineErrorBarStyle}" Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                     <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
                                Style="{StaticResource BodySmallStyle}"
                                Foreground="{ThemeResource ErrorBrush}"
@@ -193,15 +185,16 @@
                     <!-- ========== Chat Models Section ========== -->
                     <StackPanel Spacing="12"
                                 Visibility="{x:Bind HasItems(ViewModel.ChatModels.Count), Mode=OneWay}">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
                             <controls:EngravedLabel x:Uid="HwAdvisor_ChatModels" Text="Chat Models"
                                        Style="{StaticResource SectionTitleStyle}" />
-                            <Border Style="{StaticResource BadgeDefaultStyle}"
-                                    VerticalAlignment="Center">
-                                <TextBlock Text="{x:Bind ViewModel.ChatModels.Count, Mode=OneWay}"
-                                           Style="{StaticResource TelemetryStyle}" />
-                            </Border>
-                        </StackPanel>
+                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{x:Bind ViewModel.ChatModels.Count, Mode=OneWay}"
+                                           Style="{StaticResource CaptionStyle}" />
+                        </Grid>
 
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.ChatModels, Mode=OneWay}">
                             <ItemsRepeater.Layout>
@@ -225,11 +218,6 @@
                                                 <TextBlock Text="{x:Bind Name, Mode=OneWay}"
                                                            Style="{StaticResource HeadingSmallStyle}" />
 
-                                                <Border Grid.Column="1"
-                                                        Style="{StaticResource BadgeDefaultStyle}">
-                                                    <TextBlock x:Uid="HwAdvisor_Chat" Text="CHAT"
-                                                               Style="{StaticResource BadgeStyle}" />
-                                                </Border>
                                             </Grid>
 
                                             <!-- Description -->
@@ -245,32 +233,17 @@
                                                     <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
 
-                                                <Border Style="{StaticResource BadgeDefaultStyle}"
-                                                        HorizontalAlignment="Left"
-                                                        VerticalAlignment="Center">
-                                                    <TextBlock Text="{x:Bind Size, Mode=OneWay}"
-                                                               Style="{StaticResource TelemetryStyle}" />
-                                                </Border>
+                                                <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" Text="{x:Bind Size, Mode=OneWay}"
+                                                           Style="{StaticResource CaptionStyle}" />
 
                                                 <!-- Install button or Installed badge -->
-                                                <Border Grid.Column="1"
-                                                        Visibility="{x:Bind IsInstalled, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                                        Background="{ThemeResource SuccessSubtleBrush}"
-                                                        CornerRadius="{StaticResource RControl}"
-                                                        Padding="12,4,12,4">
-                                                    <TextBlock x:Uid="HwAdvisor_Installed" Text="INSTALLED"
-                                                               Style="{StaticResource BadgeStyle}"
-                                                               Foreground="{ThemeResource SuccessBrush}" />
-                                                </Border>
+                                                <controls:StatusLamp Status="ready" x:Uid="HwAdvisor_Installed" Text="INSTALLED" Grid.Column="1" Visibility="{x:Bind IsInstalled, Mode=OneWay, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center" />
 
-                                                <Button Grid.Column="1"
+                                                <Button x:Uid="HwAdvisor_Install" Content="Install" Grid.Column="1"
                                                         Style="{StaticResource CompactButtonStyle}"
                                                         Visibility="{x:Bind IsInstalled, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}"
                                                         Tag="{x:Bind Name, Mode=OneWay}"
-                                                        Click="OnInstallModelClick"
-                                                        AutomationProperties.LabeledBy="{Binding ElementName=InstallLabel3}">
-                                                    <TextBlock x:Name="InstallLabel3" x:Uid="HwAdvisor_Install" Text="Install" />
-                                                </Button>
+                                                        Click="OnInstallModelClick" />
                                             </Grid>
                                         </StackPanel>
                                     </Border>
@@ -282,15 +255,16 @@
                     <!-- ========== Code Models Section ========== -->
                     <StackPanel Spacing="12"
                                 Visibility="{x:Bind HasItems(ViewModel.CodeModels.Count), Mode=OneWay}">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
                             <controls:EngravedLabel x:Uid="HwAdvisor_CodeModels" Text="Code Models"
                                        Style="{StaticResource SectionTitleStyle}" />
-                            <Border Style="{StaticResource BadgeDefaultStyle}"
-                                    VerticalAlignment="Center">
-                                <TextBlock Text="{x:Bind ViewModel.CodeModels.Count, Mode=OneWay}"
-                                           Style="{StaticResource TelemetryStyle}" />
-                            </Border>
-                        </StackPanel>
+                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{x:Bind ViewModel.CodeModels.Count, Mode=OneWay}"
+                                           Style="{StaticResource CaptionStyle}" />
+                        </Grid>
 
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.CodeModels, Mode=OneWay}">
                             <ItemsRepeater.Layout>
@@ -313,14 +287,8 @@
                                                 <TextBlock Text="{x:Bind Name, Mode=OneWay}"
                                                            Style="{StaticResource HeadingSmallStyle}" />
 
-                                                <Border Grid.Column="1"
-                                                        Background="{ThemeResource InfoSubtleBrush}"
-                                                        CornerRadius="{StaticResource RControl}"
-                                                        Padding="8,4,8,4">
-                                                    <TextBlock x:Uid="HwAdvisor_Code" Text="CODE"
-                                                               Style="{StaticResource BadgeStyle}"
-                                                               Foreground="{ThemeResource InfoBrush}" />
-                                                </Border>
+                                                <TextBlock Grid.Column="1" VerticalAlignment="Center" x:Uid="HwAdvisor_Code" Text="CODE"
+                                                               Style="{StaticResource CaptionStyle}" />
                                             </Grid>
 
                                             <TextBlock Text="{x:Bind Description, Mode=OneWay}"
@@ -334,31 +302,16 @@
                                                     <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
 
-                                                <Border Style="{StaticResource BadgeDefaultStyle}"
-                                                        HorizontalAlignment="Left"
-                                                        VerticalAlignment="Center">
-                                                    <TextBlock Text="{x:Bind Size, Mode=OneWay}"
-                                                               Style="{StaticResource TelemetryStyle}" />
-                                                </Border>
+                                                <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" Text="{x:Bind Size, Mode=OneWay}"
+                                                           Style="{StaticResource CaptionStyle}" />
 
-                                                <Border Grid.Column="1"
-                                                        Visibility="{x:Bind IsInstalled, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                                        Background="{ThemeResource SuccessSubtleBrush}"
-                                                        CornerRadius="{StaticResource RControl}"
-                                                        Padding="12,4,12,4">
-                                                    <TextBlock x:Uid="HwAdvisor_Installed2" Text="INSTALLED"
-                                                               Style="{StaticResource BadgeStyle}"
-                                                               Foreground="{ThemeResource SuccessBrush}" />
-                                                </Border>
+                                                <controls:StatusLamp Status="ready" x:Uid="HwAdvisor_Installed2" Text="INSTALLED" Grid.Column="1" Visibility="{x:Bind IsInstalled, Mode=OneWay, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center" />
 
-                                                <Button Grid.Column="1"
+                                                <Button x:Uid="HwAdvisor_Install2" Content="Install" Grid.Column="1"
                                                         Style="{StaticResource CompactButtonStyle}"
                                                         Visibility="{x:Bind IsInstalled, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}"
                                                         Tag="{x:Bind Name, Mode=OneWay}"
-                                                        Click="OnInstallModelClick"
-                                                        AutomationProperties.LabeledBy="{Binding ElementName=InstallLabel2}">
-                                                    <TextBlock x:Name="InstallLabel2" x:Uid="HwAdvisor_Install2" Text="Install" />
-                                                </Button>
+                                                        Click="OnInstallModelClick" />
                                             </Grid>
                                         </StackPanel>
                                     </Border>
@@ -370,15 +323,16 @@
                     <!-- ========== Embedding Models Section ========== -->
                     <StackPanel Spacing="12"
                                 Visibility="{x:Bind HasItems(ViewModel.EmbeddingModels.Count), Mode=OneWay}">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
                             <controls:EngravedLabel x:Uid="HwAdvisor_EmbeddingModels" Text="Embedding Models"
                                        Style="{StaticResource SectionTitleStyle}" />
-                            <Border Style="{StaticResource BadgeDefaultStyle}"
-                                    VerticalAlignment="Center">
-                                <TextBlock Text="{x:Bind ViewModel.EmbeddingModels.Count, Mode=OneWay}"
-                                           Style="{StaticResource TelemetryStyle}" />
-                            </Border>
-                        </StackPanel>
+                            <TextBlock Grid.Column="1" VerticalAlignment="Center" Text="{x:Bind ViewModel.EmbeddingModels.Count, Mode=OneWay}"
+                                           Style="{StaticResource CaptionStyle}" />
+                        </Grid>
 
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.EmbeddingModels, Mode=OneWay}">
                             <ItemsRepeater.Layout>
@@ -401,14 +355,7 @@
                                                 <TextBlock Text="{x:Bind Name, Mode=OneWay}"
                                                            Style="{StaticResource HeadingSmallStyle}" />
 
-                                                <Border Grid.Column="1"
-                                                        Background="{ThemeResource SuccessSubtleBrush}"
-                                                        CornerRadius="{StaticResource RControl}"
-                                                        Padding="8,4,8,4">
-                                                    <TextBlock x:Uid="HwAdvisor_Embedding" Text="EMBEDDING"
-                                                               Style="{StaticResource BadgeStyle}"
-                                                               Foreground="{ThemeResource SuccessBrush}" />
-                                                </Border>
+                                                <controls:StatusLamp Status="ready" x:Uid="HwAdvisor_Embedding" Text="EMBEDDING" Grid.Column="1" VerticalAlignment="Center" />
                                             </Grid>
 
                                             <TextBlock Text="{x:Bind Description, Mode=OneWay}"
@@ -422,31 +369,16 @@
                                                     <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
 
-                                                <Border Style="{StaticResource BadgeDefaultStyle}"
-                                                        HorizontalAlignment="Left"
-                                                        VerticalAlignment="Center">
-                                                    <TextBlock Text="{x:Bind Size, Mode=OneWay}"
-                                                               Style="{StaticResource TelemetryStyle}" />
-                                                </Border>
+                                                <TextBlock HorizontalAlignment="Left" VerticalAlignment="Center" Text="{x:Bind Size, Mode=OneWay}"
+                                                           Style="{StaticResource CaptionStyle}" />
 
-                                                <Border Grid.Column="1"
-                                                        Visibility="{x:Bind IsInstalled, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                                        Background="{ThemeResource SuccessSubtleBrush}"
-                                                        CornerRadius="{StaticResource RControl}"
-                                                        Padding="12,4,12,4">
-                                                    <TextBlock x:Uid="HwAdvisor_Installed3" Text="INSTALLED"
-                                                               Style="{StaticResource BadgeStyle}"
-                                                               Foreground="{ThemeResource SuccessBrush}" />
-                                                </Border>
+                                                <controls:StatusLamp Status="ready" x:Uid="HwAdvisor_Installed3" Text="INSTALLED" Grid.Column="1" Visibility="{x:Bind IsInstalled, Mode=OneWay, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center" />
 
-                                                <Button Grid.Column="1"
+                                                <Button x:Uid="HwAdvisor_Install3" Content="Install" Grid.Column="1"
                                                         Style="{StaticResource CompactButtonStyle}"
                                                         Visibility="{x:Bind IsInstalled, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}"
                                                         Tag="{x:Bind Name, Mode=OneWay}"
-                                                        Click="OnInstallModelClick"
-                                                        AutomationProperties.LabeledBy="{Binding ElementName=InstallLabel}">
-                                                    <TextBlock x:Name="InstallLabel" x:Uid="HwAdvisor_Install3" Text="Install" />
-                                                </Button>
+                                                        Click="OnInstallModelClick" />
                                             </Grid>
                                         </StackPanel>
                                     </Border>

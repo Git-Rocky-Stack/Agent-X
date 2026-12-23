@@ -62,12 +62,11 @@
         <Setter Property="Padding" Value="0,0,0,16" />
     </Style>
 
-    <!-- An empty pane: one tray, one sentence, what to do next -->
-    <Style x:Key="WelcomeCardStyle" TargetType="Border" BasedOn="{StaticResource TrayStyle}">
-        <Setter Property="Padding" Value="40,32,40,32" />
-        <Setter Property="MaxWidth" Value="560" />
-        <Setter Property="HorizontalAlignment" Value="Center" />
-        <Setter Property="VerticalAlignment" Value="Center" />
+    <!-- Nothing here yet: the words stand where the first row will be -->
+    <Style x:Key="WelcomeCardStyle" TargetType="Border">
+        <Setter Property="MaxWidth" Value="640" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Top" />
     </Style>
 
     <!-- Rows in a list that answer the pointer -->

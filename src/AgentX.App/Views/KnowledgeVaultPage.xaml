@@ -6,6 +6,7 @@
     xmlns:helpers="using:AgentX.App.Helpers"
     xmlns:vm="using:AgentX.App.ViewModels"
     xmlns:converters="using:AgentX.App.Converters"
+    x:Name="VaultRoot"
     Background="Transparent"
     NavigationCacheMode="Enabled">
 
@@ -64,28 +65,19 @@
                                 VerticalAlignment="Center">
 
                         <!-- Import Files button -->
-                        <Button Style="{StaticResource AccentButtonStyle}"
+                        <Button x:Uid="Vault_ImportFiles" Content="Import Files" Style="{StaticResource AccentButtonStyle}"
                                 Click="OnImportFilesClick"
-                                IsEnabled="{x:Bind ViewModel.IsImporting, Mode=OneWay, Converter={StaticResource InverseBool}}"
-                                AutomationProperties.LabeledBy="{x:Bind ImportFilesLabel}">
-                            <TextBlock x:Name="ImportFilesLabel" x:Uid="Vault_ImportFiles" Text="Import Files" />
-                        </Button>
+                                IsEnabled="{x:Bind ViewModel.IsImporting, Mode=OneWay, Converter={StaticResource InverseBool}}" />
 
                         <!-- Import Folder button -->
-                        <Button Style="{StaticResource SecondaryButtonStyle}"
+                        <Button x:Uid="Vault_ImportFolder" Content="Import Folder" Style="{StaticResource SecondaryButtonStyle}"
                                 Click="OnImportFolderClick"
-                                IsEnabled="{x:Bind ViewModel.IsImporting, Mode=OneWay, Converter={StaticResource InverseBool}}"
-                                AutomationProperties.LabeledBy="{x:Bind ImportFolderLabel}">
-                            <TextBlock x:Name="ImportFolderLabel" x:Uid="Vault_ImportFolder" Text="Import Folder" />
-                        </Button>
+                                IsEnabled="{x:Bind ViewModel.IsImporting, Mode=OneWay, Converter={StaticResource InverseBool}}" />
 
                         <!-- Multi-Select toggle button -->
-                        <Button Style="{StaticResource SecondaryButtonStyle}"
+                        <Button Content="Select" Style="{StaticResource SecondaryButtonStyle}"
                                 Command="{x:Bind ViewModel.ToggleMultiSelectCommand}"
-                                x:Uid="Vault_ToggleMultiSelectModeTip" ToolTipService.ToolTip="Toggle multi-select mode"
-                                AutomationProperties.LabeledBy="{x:Bind SelectLabel}">
-                            <TextBlock x:Name="SelectLabel" x:Uid="Vault_Select" Text="Select" />
-                        </Button>
+                                x:Uid="Vault_ToggleMultiSelectModeTip" ToolTipService.ToolTip="Toggle multi-select mode" />
 
                         <!-- Refresh button -->
                         <Button Style="{StaticResource SecondaryButtonStyle}"
@@ -132,29 +124,23 @@
                      ======================================================= -->
                 <StackPanel Spacing="12">
                     <controls:Display Padding="20,16">
-                        <StackPanel Orientation="Horizontal" Spacing="40">
-
-                            <!-- Document count stat -->
-                            <controls:Readout x:Uid="Vault_Documents" Label="Documents"
+                        <Grid ColumnSpacing="24">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <controls:Readout Grid.Column="0" x:Uid="Vault_Documents" Label="Documents"
                                               Value="{x:Bind ViewModel.TotalDocuments, Mode=OneWay}" />
-
-                            <!-- Storage size stat -->
-                            <controls:Readout x:Uid="Vault_StorageUsed" Label="Storage Used"
+                            <controls:Readout Grid.Column="1" x:Uid="Vault_StorageUsed" Label="Storage Used"
                                               Value="{x:Bind ViewModel.TotalStorageFormatted, Mode=OneWay}" />
-
-                            <!-- Indexing queue stat -->
-                            <controls:Readout x:Uid="Vault_InQueue" Label="In Queue"
+                            <controls:Readout Grid.Column="2" x:Uid="Vault_InQueue" Label="In Queue"
                                               Value="{x:Bind ViewModel.IndexingQueueLength, Mode=OneWay}" />
-                        </StackPanel>
+                        </Grid>
                     </controls:Display>
 
                     <!-- Import progress bar (visible during import) -->
-                    <Border Visibility="{x:Bind ViewModel.IsImporting, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                            Background="{ThemeResource CardGradientBrush}"
-                            BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1"
-                            CornerRadius="{StaticResource RControl}"
-                            Padding="20,12">
+                    <Border Style="{StaticResource CardInsetStyle}" Visibility="{x:Bind ViewModel.IsImporting, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                         <StackPanel Spacing="8">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <ProgressRing IsActive="True" Width="18" Height="18" />
@@ -173,78 +159,111 @@
                 <!-- =======================================================
                      ROW 3: TOOLBAR / FILTER BAR
                      ======================================================= -->
-                <Border Style="{StaticResource CardInsetStyle}">
-                    <StackPanel Spacing="12">
+                <StackPanel Spacing="20">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
 
-                        <!-- File type filter chips -->
-                        <StackPanel Spacing="4">
-                            <controls:EngravedLabel x:Uid="Vault_FileType" Text="FILE TYPE"
-                                       Style="{StaticResource PlateLabelStyle}" />
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <Button x:Uid="Vault_All" Content="All"
-                                        Click="OnFilterTypeClick" Tag=""
-                                        Style="{StaticResource FilterChipActiveStyle}" x:Name="FilterTypeAll" />
-                                <Button Click="OnFilterTypeClick" Tag="pdf"
-                                        Style="{StaticResource FilterChipStyle}" x:Name="FilterTypePdf"
-                                        AutomationProperties.LabeledBy="{x:Bind FilterTypePdfLabel}">
-                                    <TextBlock x:Name="FilterTypePdfLabel" Text="PDF" />
-                                </Button>
-                                <Button Click="OnFilterTypeClick" Tag="docx"
-                                        Style="{StaticResource FilterChipStyle}" x:Name="FilterTypeDocx"
-                                        AutomationProperties.LabeledBy="{x:Bind FilterTypeDocxLabel}">
-                                    <TextBlock x:Name="FilterTypeDocxLabel" x:Uid="Vault_Documents2" Text="Documents" />
-                                </Button>
-                                <Button Click="OnFilterTypeClick" Tag="txt"
-                                        Style="{StaticResource FilterChipStyle}" x:Name="FilterTypeTxt"
-                                        AutomationProperties.LabeledBy="{x:Bind FilterTypeTxtLabel}">
-                                    <TextBlock x:Name="FilterTypeTxtLabel" x:Uid="Vault_Text" Text="Text" />
-                                </Button>
-                                <Button Click="OnFilterTypeClick" Tag="code"
-                                        Style="{StaticResource FilterChipStyle}" x:Name="FilterTypeCode"
-                                        AutomationProperties.LabeledBy="{x:Bind FilterTypeCodeLabel}">
-                                    <TextBlock x:Name="FilterTypeCodeLabel" x:Uid="Vault_Code" Text="Code" />
-                                </Button>
-                                <Button Click="OnFilterTypeClick" Tag="image"
-                                        Style="{StaticResource FilterChipStyle}" x:Name="FilterTypeImage"
-                                        AutomationProperties.LabeledBy="{x:Bind FilterTypeImageLabel}">
-                                    <TextBlock x:Name="FilterTypeImageLabel" x:Uid="Vault_Images" Text="Images" />
-                                </Button>
+                            <TextBox Style="{StaticResource SearchInputStyle}"
+                                     x:Uid="Vault_SearchDocumentsByNamePh" PlaceholderText="Filter by file name or tag..."
+                                     Text="{x:Bind ViewModel.SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <Button Margin="12,0,0,0" Content="Clear All" Grid.Column="1"
+                                    Style="{StaticResource ToolbarButtonStyle}"
+                                    Command="{x:Bind ViewModel.ClearFiltersCommand}"
+                                    Visibility="{x:Bind ViewModel.HasActiveFilters, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                                    x:Uid="Vault_ClearAllFiltersTip" ToolTipService.ToolTip="Clear all filters"
+                                    AutomationProperties.Name="Clear all filters" />
+                        </Grid>
+                        <TextBlock x:Uid="Vault_SearchScopeHint"
+                        Text="Matches file names and tags. To search inside documents, use Semantic Search or Ask Your Files."
+                        Style="{StaticResource CaptionStyle}"
+                        TextWrapping="Wrap"
+                        Visibility="{x:Bind ViewModel.SearchQuery, Mode=OneWay, Converter={StaticResource StringToVis}}" />
+                        <controls:FlowPanel ColumnSpacing="32" RowSpacing="20">
+                            <StackPanel Spacing="8">
+                                <controls:EngravedLabel x:Uid="Vault_FileType" Text="FILE TYPE"
+                                           Style="{StaticResource PlateLabelStyle}" />
+                                <controls:FlowPanel ColumnSpacing="4" RowSpacing="4">
+                                    <Button x:Uid="Vault_All" Content="All"
+                                            Click="OnFilterTypeClick" Tag=""
+                                            Style="{StaticResource FilterChipActiveStyle}" x:Name="FilterTypeAll" />
+                                    <Button Content="PDF" Click="OnFilterTypeClick" Tag="pdf"
+                                            Style="{StaticResource FilterChipStyle}" x:Name="FilterTypePdf" />
+                                    <Button x:Uid="Vault_Documents2" Content="Documents" Click="OnFilterTypeClick" Tag="docx"
+                                            Style="{StaticResource FilterChipStyle}" x:Name="FilterTypeDocx" />
+                                    <Button x:Uid="Vault_Text" Content="Text" Click="OnFilterTypeClick" Tag="txt"
+                                            Style="{StaticResource FilterChipStyle}" x:Name="FilterTypeTxt" />
+                                    <Button x:Uid="Vault_Code" Content="Code" Click="OnFilterTypeClick" Tag="code"
+                                            Style="{StaticResource FilterChipStyle}" x:Name="FilterTypeCode" />
+                                    <Button x:Uid="Vault_Images" Content="Images" Click="OnFilterTypeClick" Tag="image"
+                                            Style="{StaticResource FilterChipStyle}" x:Name="FilterTypeImage" />
+                                </controls:FlowPanel>
                             </StackPanel>
-                        </StackPanel>
-
-                        <!-- Status filter chips -->
-                        <StackPanel Spacing="4">
-                            <controls:EngravedLabel x:Uid="Vault_Status" Text="STATUS"
-                                       Style="{StaticResource PlateLabelStyle}" />
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <Button x:Uid="Vault_All2" Content="All"
-                                        Click="OnFilterStatusClick" Tag=""
-                                        Style="{StaticResource FilterChipActiveStyle}" x:Name="FilterStatusAll" />
-                                <Button Click="OnFilterStatusClick" Tag="completed"
-                                        Style="{StaticResource FilterChipStyle}" x:Name="FilterStatusCompleted"
-                                        AutomationProperties.LabeledBy="{x:Bind FilterStatusCompletedLabel}">
-                                    <TextBlock x:Name="FilterStatusCompletedLabel" x:Uid="Vault_Completed" Text="Completed" />
-                                </Button>
-                                <Button Click="OnFilterStatusClick" Tag="processing"
-                                        Style="{StaticResource FilterChipStyle}" x:Name="FilterStatusProcessing"
-                                        AutomationProperties.LabeledBy="{x:Bind FilterStatusProcessingLabel}">
-                                    <TextBlock x:Name="FilterStatusProcessingLabel" x:Uid="Vault_Processing" Text="Processing" />
-                                </Button>
-                                <Button Click="OnFilterStatusClick" Tag="pending"
-                                        Style="{StaticResource FilterChipStyle}" x:Name="FilterStatusPending"
-                                        AutomationProperties.LabeledBy="{x:Bind FilterStatusPendingLabel}">
-                                    <TextBlock x:Name="FilterStatusPendingLabel" x:Uid="Vault_Pending" Text="Pending" />
-                                </Button>
-                                <Button Click="OnFilterStatusClick" Tag="failed"
-                                        Style="{StaticResource FilterChipStyle}" x:Name="FilterStatusFailed"
-                                        AutomationProperties.LabeledBy="{x:Bind FilterStatusFailedLabel}">
-                                    <TextBlock x:Name="FilterStatusFailedLabel" x:Uid="Vault_Failed" Text="Failed" />
-                                </Button>
+                            <StackPanel Spacing="8">
+                                <controls:EngravedLabel x:Uid="Vault_Status" Text="STATUS"
+                                           Style="{StaticResource PlateLabelStyle}" />
+                                <controls:FlowPanel ColumnSpacing="4" RowSpacing="4">
+                                    <Button x:Uid="Vault_All2" Content="All"
+                                            Click="OnFilterStatusClick" Tag=""
+                                            Style="{StaticResource FilterChipActiveStyle}" x:Name="FilterStatusAll" />
+                                    <Button x:Uid="Vault_Completed" Content="Completed" Click="OnFilterStatusClick" Tag="completed"
+                                            Style="{StaticResource FilterChipStyle}" x:Name="FilterStatusCompleted" />
+                                    <Button x:Uid="Vault_Processing" Content="Processing" Click="OnFilterStatusClick" Tag="processing"
+                                            Style="{StaticResource FilterChipStyle}" x:Name="FilterStatusProcessing" />
+                                    <Button x:Uid="Vault_Pending" Content="Pending" Click="OnFilterStatusClick" Tag="pending"
+                                            Style="{StaticResource FilterChipStyle}" x:Name="FilterStatusPending" />
+                                    <Button x:Uid="Vault_Failed" Content="Failed" Click="OnFilterStatusClick" Tag="failed"
+                                            Style="{StaticResource FilterChipStyle}" x:Name="FilterStatusFailed" />
+                                </controls:FlowPanel>
                             </StackPanel>
-                        </StackPanel>
-
-                        <!-- Tag filter chips (Feature 7) -->
-                        <StackPanel Spacing="4">
+                        </controls:FlowPanel>
+                        <controls:FlowPanel ColumnSpacing="12" RowSpacing="12">
+                            <StackPanel Spacing="8">
+                                <controls:EngravedLabel x:Uid="Vault_Collection" Text="COLLECTION"
+                                           Style="{StaticResource PlateLabelStyle}" />
+                                <ComboBox x:Name="CollectionFilterCombo"
+                                          ItemsSource="{x:Bind ViewModel.AvailableCollections, Mode=OneWay}"
+                                          x:Uid="Vault_AllCollectionsPh" PlaceholderText="All collections"
+                                          MinWidth="160"
+                                          SelectionChanged="OnCollectionFilterChanged" />
+                            </StackPanel>
+                            <StackPanel Spacing="8">
+                                <controls:EngravedLabel x:Name="ImportedAfterCaption" x:Uid="Vault_ImportedAfter" Text="IMPORTED AFTER"
+                                           Style="{StaticResource PlateLabelStyle}" />
+                                <CalendarDatePicker x:Name="DateAfterPicker"
+                                                    AutomationProperties.LabeledBy="{x:Bind ImportedAfterCaption}"
+                                                    x:Uid="Vault_StartDatePh" PlaceholderText="Start date"
+                                                    MinWidth="140"
+                                                    DateChanged="OnDateAfterChanged" />
+                            </StackPanel>
+                            <StackPanel Spacing="8">
+                                <controls:EngravedLabel x:Name="ImportedBeforeCaption" x:Uid="Vault_ImportedBefore" Text="IMPORTED BEFORE"
+                                           Style="{StaticResource PlateLabelStyle}" />
+                                <CalendarDatePicker x:Name="DateBeforePicker"
+                                                    AutomationProperties.LabeledBy="{x:Bind ImportedBeforeCaption}"
+                                                    x:Uid="Vault_EndDatePh" PlaceholderText="End date"
+                                                    MinWidth="140"
+                                                    DateChanged="OnDateBeforeChanged" />
+                            </StackPanel>
+                            <StackPanel Spacing="8">
+                                <controls:EngravedLabel x:Uid="Vault_SortBy" Text="SORT BY"
+                                           Style="{StaticResource PlateLabelStyle}" />
+                                <ComboBox x:Name="SortByCombo"
+                                          x:Uid="Vault_DatePh" PlaceholderText="Date"
+                                          SelectedIndex="0"
+                                          MinWidth="120"
+                                          SelectionChanged="OnSortByChanged">
+                                    <ComboBoxItem x:Uid="Vault_Date" Content="Date" Tag="date" />
+                                    <ComboBoxItem x:Uid="Vault_Name" Content="Name" Tag="name" />
+                                    <ComboBoxItem x:Uid="Vault_Size" Content="Size" Tag="size" />
+                                    <ComboBoxItem x:Uid="Vault_Type" Content="Type" Tag="type" />
+                                </ComboBox>
+                            </StackPanel>
+                        </controls:FlowPanel>
+                        <StackPanel Spacing="8">
                             <controls:EngravedLabel x:Uid="Vault_Tags" Text="TAGS"
                                        Style="{StaticResource PlateLabelStyle}" />
                             <ItemsRepeater ItemsSource="{x:Bind ViewModel.AllTags, Mode=OneWay}">
@@ -267,106 +286,14 @@
                                 </ItemsRepeater.ItemTemplate>
                             </ItemsRepeater>
                         </StackPanel>
-
-                        <!-- Advanced filters (Feature 9) -->
-                        <Grid ColumnSpacing="12" RowSpacing="8">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <!-- Collection filter -->
-                            <StackPanel Spacing="4">
-                                <controls:EngravedLabel x:Uid="Vault_Collection" Text="COLLECTION"
-                                           Style="{StaticResource PlateLabelStyle}" />
-                                <ComboBox x:Name="CollectionFilterCombo"
-                                          ItemsSource="{x:Bind ViewModel.AvailableCollections, Mode=OneWay}"
-                                          x:Uid="Vault_AllCollectionsPh" PlaceholderText="All collections"
-                                          MinWidth="160"
-                                          SelectionChanged="OnCollectionFilterChanged" />
-                            </StackPanel>
-
-                            <!-- Date After filter -->
-                            <StackPanel Grid.Column="1" Spacing="4">
-                                <controls:EngravedLabel x:Name="ImportedAfterCaption" x:Uid="Vault_ImportedAfter" Text="IMPORTED AFTER"
-                                           Style="{StaticResource PlateLabelStyle}" />
-                                <CalendarDatePicker x:Name="DateAfterPicker"
-                                                    AutomationProperties.LabeledBy="{x:Bind ImportedAfterCaption}"
-                                                    x:Uid="Vault_StartDatePh" PlaceholderText="Start date"
-                                                    MinWidth="140"
-                                                    DateChanged="OnDateAfterChanged" />
-                            </StackPanel>
-
-                            <!-- Date Before filter -->
-                            <StackPanel Grid.Column="2" Spacing="4">
-                                <controls:EngravedLabel x:Name="ImportedBeforeCaption" x:Uid="Vault_ImportedBefore" Text="IMPORTED BEFORE"
-                                           Style="{StaticResource PlateLabelStyle}" />
-                                <CalendarDatePicker x:Name="DateBeforePicker"
-                                                    AutomationProperties.LabeledBy="{x:Bind ImportedBeforeCaption}"
-                                                    x:Uid="Vault_EndDatePh" PlaceholderText="End date"
-                                                    MinWidth="140"
-                                                    DateChanged="OnDateBeforeChanged" />
-                            </StackPanel>
-
-                            <!-- Sort dropdown -->
-                            <StackPanel Grid.Column="3" Spacing="4">
-                                <controls:EngravedLabel x:Uid="Vault_SortBy" Text="SORT BY"
-                                           Style="{StaticResource PlateLabelStyle}" />
-                                <ComboBox x:Name="SortByCombo"
-                                          x:Uid="Vault_DatePh" PlaceholderText="Date"
-                                          SelectedIndex="0"
-                                          MinWidth="120"
-                                          SelectionChanged="OnSortByChanged">
-                                    <ComboBoxItem x:Uid="Vault_Date" Content="Date" Tag="date" />
-                                    <ComboBoxItem x:Uid="Vault_Name" Content="Name" Tag="name" />
-                                    <ComboBoxItem x:Uid="Vault_Size" Content="Size" Tag="size" />
-                                    <ComboBoxItem x:Uid="Vault_Type" Content="Type" Tag="type" />
-                                </ComboBox>
-                            </StackPanel>
-                        </Grid>
-
-                        <!-- Search + Clear row -->
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <TextBox Style="{StaticResource SearchInputStyle}"
-                                     x:Uid="Vault_SearchDocumentsByNamePh" PlaceholderText="Filter by file name or tag..."
-                                     Text="{x:Bind ViewModel.SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-
-                            <Button Grid.Column="1"
-                                    Style="{StaticResource ToolbarButtonStyle}"
-                                    Command="{x:Bind ViewModel.ClearFiltersCommand}"
-                                    Visibility="{x:Bind ViewModel.HasActiveFilters, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                    x:Uid="Vault_ClearAllFiltersTip" ToolTipService.ToolTip="Clear all filters"
-                                    AutomationProperties.Name="Clear all filters">
-                                <TextBlock x:Uid="Vault_ClearAll" Text="Clear All" />
-                            </Button>
-                        </Grid>
-
-                        <!-- What the box matches while a query is typed: names and tags, not text -->
-                        <TextBlock x:Uid="Vault_SearchScopeHint"
-                                   Text="Matches file names and tags. To search inside documents, use Semantic Search or Ask Your Files."
-                                   Style="{StaticResource CaptionStyle}"
-                                   TextWrapping="Wrap"
-                                   Visibility="{x:Bind ViewModel.SearchQuery, Mode=OneWay, Converter={StaticResource StringToVis}}" />
                     </StackPanel>
-                </Border>
 
                 <!-- =======================================================
                      ROW 4: BATCH ACTION BAR (Feature 8)
                      Visible only in multi-select mode.
                      ======================================================= -->
                 <Border Visibility="{x:Bind ViewModel.IsMultiSelectMode, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                        Background="{ThemeResource ErrorSubtleBrush}"
-                        BorderBrush="{ThemeResource BorderSubtleBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource RControl}"
-                        Padding="16,8">
+                        Style="{StaticResource CardAccentStyle}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -380,16 +307,10 @@
                                     Command="{x:Bind ViewModel.SelectAllDocumentsCommand}" />
                         </StackPanel>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                            <Button Style="{StaticResource CompactButtonStyle}"
-                                    Command="{x:Bind ViewModel.BulkReindexCommand}"
-                                    AutomationProperties.LabeledBy="{x:Bind ReIndexLabel}">
-                                <TextBlock x:Name="ReIndexLabel" x:Uid="Vault_ReIndex" Text="Re-index" />
-                            </Button>
-                            <Button Style="{StaticResource ToolbarButtonStyle}"
-                                    Command="{x:Bind ViewModel.BulkDeleteCommand}"
-                                    AutomationProperties.LabeledBy="{x:Bind DeleteLabel}">
-                                <TextBlock x:Name="DeleteLabel" x:Uid="Vault_Delete" Text="Delete" Foreground="{ThemeResource ErrorBrush}" />
-                            </Button>
+                            <Button x:Uid="Vault_ReIndex" Content="Re-index" Style="{StaticResource CompactButtonStyle}"
+                                    Command="{x:Bind ViewModel.BulkReindexCommand}" />
+                            <Button x:Uid="Vault_Delete" Content="Delete" Style="{StaticResource ToolbarButtonStyle}"
+                                    Command="{x:Bind ViewModel.BulkDeleteCommand}" />
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -397,12 +318,7 @@
                 <!-- =======================================================
                      ROW 5: ERROR MESSAGE (conditional)
                      ======================================================= -->
-                <Border Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                        Background="{ThemeResource ErrorSubtleBrush}"
-                        BorderBrush="{ThemeResource ErrorBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource RControl}"
-                        Padding="16,12">
+                <Border Style="{StaticResource InlineErrorBarStyle}" Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                     <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
                                Style="{StaticResource BodySmallStyle}"
                                Foreground="{ThemeResource ErrorBrush}"
@@ -421,40 +337,25 @@
                         DragOver="DropZone_DragOver"
                         DragLeave="DropZone_DragLeave"
                         Drop="DropZone_Drop">
-                    <StackPanel Spacing="16" HorizontalAlignment="Center">
-                        <StackPanel Spacing="4" HorizontalAlignment="Center">
-                            <controls:EngravedLabel x:Uid="Vault_DragAndDropFiles" Text="Drag and drop files here"
-                                       Style="{StaticResource SectionTitleStyle}" />
+                    <StackPanel Spacing="16" HorizontalAlignment="Left">
+                        <StackPanel Spacing="4" HorizontalAlignment="Left">
+                            <TextBlock x:Uid="Vault_DragAndDropFiles" Text="Drag and drop files here"
+                                       Style="{StaticResource HeadingSmallStyle}" />
                             <TextBlock x:Uid="Vault_OrClickImportTo" Text="or click Import to browse your files"
-                                       Style="{StaticResource BodySecondaryStyle}"
-                                       HorizontalAlignment="Center" />
+                                       Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
 
                         <!-- Supported formats -->
                         <StackPanel Orientation="Horizontal"
-                                    Spacing="4"
-                                    HorizontalAlignment="Center">
-                            <Border Style="{StaticResource BadgeDefaultStyle}">
-                                <TextBlock Text="PDF" Style="{StaticResource BadgeStyle}" />
-                            </Border>
-                            <Border Style="{StaticResource BadgeDefaultStyle}">
-                                <TextBlock Text="DOCX" Style="{StaticResource BadgeStyle}" />
-                            </Border>
-                            <Border Style="{StaticResource BadgeDefaultStyle}">
-                                <TextBlock Text="TXT" Style="{StaticResource BadgeStyle}" />
-                            </Border>
-                            <Border Style="{StaticResource BadgeDefaultStyle}">
-                                <TextBlock Text="MD" Style="{StaticResource BadgeStyle}" />
-                            </Border>
-                            <Border Style="{StaticResource BadgeDefaultStyle}">
-                                <TextBlock Text="CSV" Style="{StaticResource BadgeStyle}" />
-                            </Border>
-                            <Border Style="{StaticResource BadgeDefaultStyle}">
-                                <TextBlock Text="JSON" Style="{StaticResource BadgeStyle}" />
-                            </Border>
-                            <Border Style="{StaticResource BadgeDefaultStyle}">
-                                <TextBlock Text="HTML" Style="{StaticResource BadgeStyle}" />
-                            </Border>
+                                    Spacing="16"
+                                    HorizontalAlignment="Left">
+                            <TextBlock VerticalAlignment="Center" Text="PDF" Style="{StaticResource CaptionStyle}" />
+                            <TextBlock VerticalAlignment="Center" Text="DOCX" Style="{StaticResource CaptionStyle}" />
+                            <TextBlock VerticalAlignment="Center" Text="TXT" Style="{StaticResource CaptionStyle}" />
+                            <TextBlock VerticalAlignment="Center" Text="MD" Style="{StaticResource CaptionStyle}" />
+                            <TextBlock VerticalAlignment="Center" Text="CSV" Style="{StaticResource CaptionStyle}" />
+                            <TextBlock VerticalAlignment="Center" Text="JSON" Style="{StaticResource CaptionStyle}" />
+                            <TextBlock VerticalAlignment="Center" Text="HTML" Style="{StaticResource CaptionStyle}" />
                         </StackPanel>
                     </StackPanel>
                 </Border>
@@ -465,15 +366,13 @@
                 <StackPanel Spacing="16">
 
                     <!-- Loading indicator -->
-                    <StackPanel Spacing="12"
-                                HorizontalAlignment="Center"
-                                Margin="0,24,0,24"
+                    <StackPanel Orientation="Horizontal" Spacing="12"
+                                HorizontalAlignment="Left"
                                 Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                         <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
-                                      Width="40" Height="40" />
-                        <TextBlock x:Uid="Vault_LoadingDocuments" Text="Loading documents..."
-                                   Style="{StaticResource BodySecondaryStyle}"
-                                   HorizontalAlignment="Center" />
+                                      Width="20" Height="20" />
+                        <TextBlock VerticalAlignment="Center" x:Uid="Vault_LoadingDocuments" Text="Loading documents..."
+                                   Style="{StaticResource BodySecondaryStyle}" />
                     </StackPanel>
 
                     <!-- Documents grid -->
@@ -482,7 +381,7 @@
                                    Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
                         <ItemsRepeater.Layout>
                             <UniformGridLayout MinItemWidth="320"
-                                               MinItemHeight="280"
+                                               MinItemHeight="248"
                                                MinColumnSpacing="16"
                                                MinRowSpacing="16"
                                                ItemsStretch="Fill" />
@@ -495,152 +394,102 @@
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
                                             <RowDefinition Height="*" />
                                         </Grid.RowDefinitions>
 
-                                        <!-- Row 0: name, type and status badges, selection checkbox -->
-                                        <Grid Grid.Row="0" ColumnSpacing="12">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-
-                                            <!-- Selection checkbox (visible in multi-select mode) -->
-                                            <CheckBox Grid.Column="0"
-                                                      IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
-                                                      Tag="{x:Bind Id}"
-                                                      Click="OnDocumentCheckToggle"
-                                                      MinWidth="20" Margin="0,0,0,0"
-                                                      VerticalAlignment="Center"
-                                                      AutomationProperties.LabeledBy="{Binding ElementName=VaultRowFileNameLabel}" />
-
-                                            <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
-                                                <!-- File name -->
-                                                <TextBlock x:Name="VaultRowFileNameLabel" Text="{x:Bind FileName}"
-                                                           Style="{StaticResource HeadingSmallStyle}"
-                                                           MaxLines="1"
-                                                           TextTrimming="CharacterEllipsis" />
-
-                                                <!-- Type + Status badges -->
-                                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                                    <!-- File type badge -->
-                                                    <Border Style="{StaticResource FileTypeBadgeStyle}">
-                                                        <TextBlock Style="{StaticResource BadgeStyle}" Text="{x:Bind FileTypeLabel, Converter={StaticResource UpperCase}}"
-                                                                   CharacterSpacing="40" />
-                                                    </Border>
-
-                                                    <!-- Status badge - color bound to real indexing status
-                                                         (completed/processing/pending/failed) via the shared
-                                                         status->color converter instead of hardcoded green. -->
-                                                    <controls:StatusLamp Status="{x:Bind IndexingStatus, Mode=OneWay}"
-                                                                         Text="{x:Bind IndexingStatusLabel, Mode=OneWay}" />
-
-                                                    <Border Style="{StaticResource BadgeDefaultStyle}"
-                                                            Visibility="{x:Bind HasFocusedSourceLabel, Converter={StaticResource BoolToVis}}">
-                                                        <TextBlock Text="{x:Bind FocusedSourceLabel}"
-                                                                   Style="{StaticResource CaptionStyle}"
-                                                                   Foreground="{ThemeResource TextSecondaryBrush}" />
-                                                    </Border>
+                                        <!-- What the machine knows about the file -->
+                                        <controls:Display Padding="16,12">
+                                            <StackPanel Spacing="8">
+                                                <StackPanel Spacing="2">
+                                                    <TextBlock Text="{x:Bind FileName}"
+                                                               ToolTipService.ToolTip="{x:Bind FileName}"
+                                                               Style="{StaticResource StreamStyle}"
+                                                               MaxLines="1"
+                                                               TextWrapping="NoWrap"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{x:Bind ExtractedTitle}"
+                                                               Style="{StaticResource StreamDimStyle}"
+                                                               Visibility="{x:Bind ExtractedTitle, Converter={StaticResource StringToVis}}"
+                                                               MaxLines="1"
+                                                               TextWrapping="NoWrap"
+                                                               TextTrimming="CharacterEllipsis" />
                                                 </StackPanel>
+                                                <controls:FlowPanel ColumnSpacing="16" RowSpacing="8">
+                                                    <StackPanel>
+                                                        <TextBlock x:Uid="Vault_SpecPages" Text="Pages" Style="{StaticResource StreamDimStyle}" />
+                                                        <TextBlock Text="{x:Bind PageCount}" Style="{StaticResource LcdStyle}" />
+                                                    </StackPanel>
+                                                    <StackPanel>
+                                                        <TextBlock x:Uid="Vault_SpecWords" Text="Words" Style="{StaticResource StreamDimStyle}" />
+                                                        <TextBlock Text="{x:Bind WordCountFormatted}" Style="{StaticResource LcdStyle}" />
+                                                    </StackPanel>
+                                                    <StackPanel>
+                                                        <TextBlock x:Uid="Vault_SpecChunks" Text="Chunks" Style="{StaticResource StreamDimStyle}" />
+                                                        <TextBlock Text="{x:Bind ChunkCount}" Style="{StaticResource LcdStyle}" />
+                                                    </StackPanel>
+                                                    <StackPanel>
+                                                        <TextBlock x:Uid="Vault_SpecSize" Text="Size" Style="{StaticResource StreamDimStyle}" />
+                                                        <TextBlock Text="{x:Bind FileSizeFormatted}" Style="{StaticResource LcdStyle}" />
+                                                    </StackPanel>
+                                                    <StackPanel>
+                                                        <TextBlock x:Uid="Vault_SpecAdded" Text="Added" Style="{StaticResource StreamDimStyle}" />
+                                                        <TextBlock Text="{x:Bind ImportedAtFormatted}" Style="{StaticResource LcdStyle}" />
+                                                    </StackPanel>
+                                                </controls:FlowPanel>
+                                            </StackPanel>
+                                        </controls:Display>
 
-                                                <!-- Why indexing failed, as the pipeline stored it: one
-                                                     line here, the whole reason in the tooltip and the
-                                                     preview. Updates live with the status. -->
-                                                <TextBlock Text="{x:Bind IndexingFailureReason, Mode=OneWay}"
-                                                           Visibility="{x:Bind HasIndexingFailureReason, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                                           ToolTipService.ToolTip="{x:Bind IndexingFailureReason, Mode=OneWay}"
+                                        <!-- How far indexing got. When it failed: one line of the reason
+                                             here, the whole of it in the tooltip and the preview. -->
+                                        <StackPanel Grid.Row="1" Spacing="4">
+                                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                                <CheckBox IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
+                                                          Tag="{x:Bind Id}"
+                                                          Click="OnDocumentCheckToggle"
+                                                          MinWidth="0"
+                                                          VerticalAlignment="Center"
+                                                          AutomationProperties.Name="{x:Bind FileName}"
+                                                          Visibility="{Binding ViewModel.IsMultiSelectMode, ElementName=VaultRoot, Converter={StaticResource BoolToVis}}" />
+                                                <controls:StatusLamp Status="{x:Bind IndexingStatus, Mode=OneWay}"
+                                                                     Text="{x:Bind IndexingStatusLabel, Mode=OneWay}"
+                                                                     VerticalAlignment="Center" />
+                                                <TextBlock Text="{x:Bind FocusedSourceLabel}"
+                                                           Visibility="{x:Bind HasFocusedSourceLabel, Converter={StaticResource BoolToVis}}"
                                                            Style="{StaticResource CaptionStyle}"
-                                                           Foreground="{ThemeResource ErrorBrush}"
-                                                           MaxLines="1"
-                                                           TextTrimming="CharacterEllipsis" />
+                                                           VerticalAlignment="Center" />
                                             </StackPanel>
-                                        </Grid>
-
-                                        <!-- Row 1: Extracted title (if available) -->
-                                        <TextBlock Grid.Row="1"
-                                                   Text="{x:Bind ExtractedTitle, Mode=OneWay}"
-                                                   Style="{StaticResource BodySecondaryStyle}"
-                                                   Visibility="{x:Bind ExtractedTitle, Mode=OneWay, Converter={StaticResource StringToVis}}"
-                                                   MaxLines="2"
-                                                   TextTrimming="CharacterEllipsis" />
-
-                                        <!-- Row 2: the numbers, each under its own name -->
-                                        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="16">
-                                            <StackPanel>
-                                                <TextBlock x:Uid="Vault_SpecPages" Text="Pages"
-                                                           Style="{StaticResource CaptionStyle}" />
-                                                <TextBlock Text="{x:Bind PageCount, Mode=OneWay}"
-                                                           Style="{StaticResource TelemetryStyle}" />
-                                            </StackPanel>
-                                            <StackPanel>
-                                                <TextBlock x:Uid="Vault_SpecWords" Text="Words"
-                                                           Style="{StaticResource CaptionStyle}" />
-                                                <TextBlock Text="{x:Bind WordCountFormatted, Mode=OneWay}"
-                                                           Style="{StaticResource TelemetryStyle}" />
-                                            </StackPanel>
-                                            <StackPanel>
-                                                <TextBlock x:Uid="Vault_SpecChunks" Text="Chunks"
-                                                           Style="{StaticResource CaptionStyle}" />
-                                                <TextBlock Text="{x:Bind ChunkCount, Mode=OneWay}"
-                                                           Style="{StaticResource TelemetryStyle}" />
-                                            </StackPanel>
-                                            <StackPanel>
-                                                <TextBlock x:Uid="Vault_SpecSize" Text="Size"
-                                                           Style="{StaticResource CaptionStyle}" />
-                                                <TextBlock Text="{x:Bind FileSizeFormatted}"
-                                                           Style="{StaticResource TelemetryStyle}" />
-                                            </StackPanel>
-                                            <StackPanel>
-                                                <TextBlock x:Uid="Vault_SpecAdded" Text="Added"
-                                                           Style="{StaticResource CaptionStyle}" />
-                                                <TextBlock Text="{x:Bind ImportedAtFormatted}"
-                                                           Style="{StaticResource TelemetryStyle}" />
-                                            </StackPanel>
+                                            <TextBlock Text="{x:Bind IndexingFailureReason, Mode=OneWay}"
+                                                       Visibility="{x:Bind HasIndexingFailureReason, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                                                       ToolTipService.ToolTip="{x:Bind IndexingFailureReason, Mode=OneWay}"
+                                                       Style="{StaticResource CaptionStyle}"
+                                                       MaxLines="1"
+                                                       TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
 
-                                        <!-- Row 3: Tags row -->
-                                        <ItemsRepeater Grid.Row="3"
-                                                       VerticalAlignment="Top"
-                                                       ItemsSource="{x:Bind Tags}">
+                                        <ItemsRepeater Grid.Row="2" ItemsSource="{x:Bind Tags}">
                                             <ItemsRepeater.Layout>
-                                                <StackLayout Orientation="Horizontal" Spacing="4" />
+                                                <StackLayout Orientation="Horizontal" Spacing="12" />
                                             </ItemsRepeater.Layout>
                                             <ItemsRepeater.ItemTemplate>
                                                 <DataTemplate x:DataType="x:String">
-                                                    <Border Style="{StaticResource TagBadgeStyle}">
-                                                        <TextBlock Style="{StaticResource CaptionStyle}" Text="{x:Bind}"
-                                                                   TextWrapping="NoWrap"
-                                                                   Foreground="{ThemeResource TextSecondaryBrush}" />
-                                                    </Border>
+                                                    <TextBlock Text="{x:Bind}" Style="{StaticResource CaptionStyle}" />
                                                 </DataTemplate>
                                             </ItemsRepeater.ItemTemplate>
                                         </ItemsRepeater>
 
-                                        <!-- Row 4: the two everyday actions, the rest behind More -->
-                                        <StackPanel Grid.Row="4"
-                                                    Orientation="Horizontal"
-                                                    Spacing="8"
-                                                    VerticalAlignment="Bottom">
-                                            <Button Style="{StaticResource CompactButtonStyle}"
+                                        <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="8" VerticalAlignment="Bottom">
+                                            <Button x:Uid="Vault_ViewDetailsTip" Content="Detail"
+                                                    ToolTipService.ToolTip="View details"
+                                                    Style="{StaticResource CompactButtonStyle}"
                                                     Tag="{x:Bind Id}"
-                                                    Click="OnViewDetailClick"
-                                                    x:Uid="Vault_ViewDetailsTip" ToolTipService.ToolTip="View details"
-                                                    AutomationProperties.LabeledBy="{Binding ElementName=DetailLabel}">
-                                                <TextBlock x:Name="DetailLabel" x:Uid="Vault_Detail" Text="Detail" />
-                                            </Button>
-
-                                            <Button Style="{StaticResource CompactButtonStyle}"
+                                                    Click="OnViewDetailClick" />
+                                            <Button x:Uid="Vault_UseThisDocumentInTip" Content="Workflow"
+                                                    ToolTipService.ToolTip="Use this document in a workflow"
+                                                    Style="{StaticResource CompactButtonStyle}"
                                                     Tag="{x:Bind Id}"
-                                                    Click="OnLaunchDocumentInWorkflowClick"
-                                                    x:Uid="Vault_UseThisDocumentInTip" ToolTipService.ToolTip="Use this document in a workflow"
-                                                    AutomationProperties.LabeledBy="{Binding ElementName=WorkflowLabel}">
-                                                <TextBlock x:Name="WorkflowLabel" x:Uid="Vault_Workflow" Text="Workflow" />
-                                            </Button>
-
-                                            <Button Style="{StaticResource ToolbarButtonStyle}"
-                                                    x:Uid="Vault_MoreActionsBtn" Content="More"
-                                                    AutomationProperties.Name="More document actions">
+                                                    Click="OnLaunchDocumentInWorkflowClick" />
+                                            <Button x:Uid="Vault_MoreActionsBtn" Content="More"
+                                                    Style="{StaticResource ToolbarButtonStyle}">
                                                 <Button.Flyout>
                                                     <MenuFlyout>
                                                         <MenuFlyoutItem x:Uid="Vault_MenuAiTitle" Text="Generate AI title"
@@ -664,30 +513,25 @@
 
                     <!-- Empty state (visible when no documents and not loading) -->
                     <Border Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
-                        <Border Style="{StaticResource DropZoneStyle}"
+                        <Border Style="{StaticResource WelcomeCardStyle}"
                                 Visibility="{x:Bind HasNoDocumentsVisible(ViewModel.TotalDocuments, ViewModel.ShowDropZone), Mode=OneWay}"
                                 AllowDrop="True"
                                 DragOver="DropZone_DragOver"
                                 DragLeave="DropZone_DragLeave"
                                 Drop="DropZone_Drop">
-                            <StackPanel Spacing="20" HorizontalAlignment="Center">
-                                <StackPanel Spacing="8" HorizontalAlignment="Center">
-                                    <controls:EngravedLabel x:Uid="Vault_NoDocumentsYet" Text="No documents yet"
-                                               Style="{StaticResource SectionTitleStyle}" />
+                            <StackPanel Spacing="20" HorizontalAlignment="Left">
+                                <StackPanel Spacing="8" HorizontalAlignment="Left">
+                                    <TextBlock x:Uid="Vault_NoDocumentsYet" Text="No documents yet"
+                                               Style="{StaticResource HeadingSmallStyle}" />
                                     <TextBlock x:Uid="Vault_ImportYourFirstDocuments" Text="Import your first documents to start building your knowledge vault. PDFs, Word files, Markdown, text files, and more are supported."
                                                Style="{StaticResource BodySecondaryStyle}"
                                                TextWrapping="Wrap"
-                                               TextAlignment="Center"
-                                               MaxWidth="420"
-                                               HorizontalAlignment="Center" />
+                                               MaxWidth="420" />
                                 </StackPanel>
 
-                                <Button Style="{StaticResource AccentButtonStyle}"
+                                <Button x:Uid="Vault_ImportYourFirstFiles" Content="Import Your First Files" Style="{StaticResource AccentButtonStyle}"
                                         Click="OnImportFilesClick"
-                                        HorizontalAlignment="Center"
-                                        AutomationProperties.LabeledBy="{x:Bind ImportYourFirstFilesLabel}">
-                                    <TextBlock x:Name="ImportYourFirstFilesLabel" x:Uid="Vault_ImportYourFirstFiles" Text="Import Your First Files" />
-                                </Button>
+                                        HorizontalAlignment="Left" />
                             </StackPanel>
                         </Border>
                     </Border>
@@ -720,15 +564,6 @@
                                      VerticalAlignment="Center"
                                      Margin="16,0" />
 
-                        <Border Grid.Column="2"
-                                Style="{StaticResource BadgeDefaultStyle}"
-                                Padding="8,3,8,3">
-                            <TextBlock Style="{StaticResource MonoSmallStyle}"
-                                       Foreground="{ThemeResource TextTertiaryBrush}">
-                                <Run Text="{x:Bind ViewModel.IndexingQueueLength, Mode=OneWay}" />
-                                <Run x:Uid="Vault_Remaining" Text="remaining" />
-                            </TextBlock>
-                        </Border>
                     </Grid>
                 </Border>
 
@@ -766,13 +601,8 @@
                                     AutomationProperties.Name="Close preview" />
                         </Grid>
 
-                        <Border Style="{StaticResource SeparatorStyle}" Margin="0,0,0,20" />
 
-                        <Border Background="{ThemeResource AccentSubtleBrush}"
-                                BorderBrush="{ThemeResource AccentPrimaryBrush}"
-                                BorderThickness="1"
-                                CornerRadius="{StaticResource RControl}"
-                                Padding="16,12"
+                        <Border Style="{StaticResource CardAccentStyle}" 
                                 Margin="0,0,0,20"
                                 Visibility="{x:Bind ViewModel.SelectedDocument.HasFocusedSourceLabel, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                             <Grid ColumnSpacing="16">
@@ -810,17 +640,10 @@
                                        MaxLines="2"
                                        TextTrimming="CharacterEllipsis"
                                        TextWrapping="WrapWholeWords" />
-                            <Border Style="{StaticResource BadgeDefaultStyle}"
-                                    Visibility="{x:Bind ViewModel.SelectedDocument.HasFocusedSourceLabel, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Text="{x:Bind ViewModel.SelectedDocument.FocusedSourceLabel, Mode=OneWay}"
-                                           Style="{StaticResource CaptionStyle}"
-                                           Foreground="{ThemeResource TextSecondaryBrush}" />
-                            </Border>
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <Border Style="{StaticResource FileTypeBadgeStyle}">
-                                    <TextBlock Style="{StaticResource BadgeStyle}" Text="{x:Bind ViewModel.SelectedDocument.FileTypeLabel, Mode=OneWay, Converter={StaticResource UpperCase}}"
-                                           CharacterSpacing="40" />
-                            </Border>
+                            <TextBlock Visibility="{x:Bind ViewModel.SelectedDocument.HasFocusedSourceLabel, Mode=OneWay, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center" Text="{x:Bind ViewModel.SelectedDocument.FocusedSourceLabel, Mode=OneWay}"
+                                       Style="{StaticResource CaptionStyle}" />
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <TextBlock VerticalAlignment="Center" Style="{StaticResource CaptionStyle}" Text="{x:Bind ViewModel.SelectedDocument.FileTypeLabel, Mode=OneWay}" />
                             <!-- Status badge: the same status tones as the rows. It was
                                  hardcoded green, so a failed document read "Failed" in GO. -->
                             <controls:StatusLamp Status="{x:Bind ViewModel.SelectedDocument.IndexingStatus, Mode=OneWay}"
@@ -964,10 +787,7 @@
                                 </ItemsRepeater.Layout>
                                 <ItemsRepeater.ItemTemplate>
                                     <DataTemplate x:DataType="x:String">
-                                        <Border Style="{StaticResource TagBadgeStyle}">
-                                            <TextBlock Style="{StaticResource CaptionStyle}" Text="{x:Bind}"
-                                                       Foreground="{ThemeResource TextSecondaryBrush}" />
-                                        </Border>
+                                        <TextBlock VerticalAlignment="Center" Style="{StaticResource CaptionStyle}" Text="{x:Bind}" />
                                     </DataTemplate>
                                 </ItemsRepeater.ItemTemplate>
                             </ItemsRepeater>
@@ -980,37 +800,25 @@
                                     Visibility="{x:Bind ViewModel.SelectedDocument, Mode=OneWay, Converter={StaticResource NullToVis}}">
 
                             <!-- Generate Title (primary accent action) -->
-                            <Button Style="{StaticResource AccentButtonStyle}"
+                            <Button Content="Generate Title" Style="{StaticResource AccentButtonStyle}"
                                     HorizontalAlignment="Stretch"
                                     Tag="{x:Bind ViewModel.SelectedDocument.Id, Mode=OneWay}"
                                     Click="OnGenerateTitleClick"
-                                    x:Uid="Vault_GenerateAnAiPoweredTip" ToolTipService.ToolTip="Generate an AI-powered title for this document"
-                                    AutomationProperties.LabeledBy="{x:Bind GenerateTitleLabel}">
-                                <TextBlock HorizontalAlignment="Center"
-                                           x:Name="GenerateTitleLabel" x:Uid="Vault_GenerateTitle" Text="Generate Title" />
-                            </Button>
+                                    x:Uid="Vault_GenerateAnAiPoweredTip" ToolTipService.ToolTip="Generate an AI-powered title for this document" />
 
                             <!-- Open in Explorer (secondary) -->
-                            <Button Style="{StaticResource SecondaryButtonStyle}"
+                            <Button Content="Open in Explorer" Style="{StaticResource SecondaryButtonStyle}"
                                     HorizontalAlignment="Stretch"
                                     Tag="{x:Bind ViewModel.SelectedDocument.FilePath, Mode=OneWay}"
                                     Click="OnOpenInExplorerClick"
-                                    x:Uid="Vault_OpenFileLocationInTip" ToolTipService.ToolTip="Open file location in Explorer"
-                                    AutomationProperties.LabeledBy="{x:Bind OpenInExplorerLabel}">
-                                <TextBlock HorizontalAlignment="Center"
-                                           x:Name="OpenInExplorerLabel" x:Uid="Vault_OpenInExplorer" Text="Open in Explorer" />
-                            </Button>
+                                    x:Uid="Vault_OpenFileLocationInTip" ToolTipService.ToolTip="Open file location in Explorer" />
 
                             <!-- Re-index (ghost) -->
-                            <Button Style="{StaticResource ToolbarButtonStyle}"
+                            <Button Content="Re-index" Style="{StaticResource ToolbarButtonStyle}"
                                     HorizontalAlignment="Stretch"
                                     Tag="{x:Bind ViewModel.SelectedDocument.Id, Mode=OneWay}"
                                     Click="OnReindexClick"
-                                    x:Uid="Vault_ReIndexThisDocumentTip" ToolTipService.ToolTip="Re-index this document"
-                                    AutomationProperties.LabeledBy="{x:Bind ReIndexLabel2}">
-                                <TextBlock HorizontalAlignment="Center"
-                                           x:Name="ReIndexLabel2" x:Uid="Vault_ReIndex2" Text="Re-index" />
-                            </Button>
+                                    x:Uid="Vault_ReIndexThisDocumentTip" ToolTipService.ToolTip="Re-index this document" />
                         </StackPanel>
 
                         <!-- DOCUMENT TEXT AND ANNOTATIONS

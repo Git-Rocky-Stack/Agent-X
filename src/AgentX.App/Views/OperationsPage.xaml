@@ -34,215 +34,154 @@
         <DataTemplate x:Key="OperationsConversationPreviewTemplate">
             <Button Command="{Binding ViewModel.OpenConversationPreviewCommand, ElementName=OperationsRoot}"
                     CommandParameter="{Binding}"
-                    Style="{StaticResource GhostButtonStyle}"
-                    HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Stretch"
-                    Padding="0"
-                    Margin="0,0,0,8"
-                    AutomationProperties.LabeledBy="{Binding ElementName=OperationsConversationPreviewTemplateLabel}">
-                <Border Style="{StaticResource CardStyle}"
-                        Padding="12,8">
-                    <StackPanel Spacing="4">
-                        <TextBlock x:Name="OperationsConversationPreviewTemplateLabel" Text="{Binding Title}"
-                                   Style="{StaticResource BodyStrongStyle}"
-                                   TextWrapping="WrapWholeWords" />
-                        <controls:StatusLamp Status="{Binding StatusToneToken}"
-                                             Text="{Binding Status}" HorizontalAlignment="Left" />
-                        <TextBlock Text="{Binding Detail}"
-                                   Style="{StaticResource CaptionStyle}"
-                                   Foreground="{ThemeResource TextSecondaryBrush}"
-                                   TextWrapping="WrapWholeWords" />
-                    </StackPanel>
-                </Border>
+                    Style="{StaticResource RowButtonStyle}"
+                    Margin="-12,0,-12,0"
+                    AutomationProperties.Name="{Binding Title}">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Title}"
+                               Style="{StaticResource BodyStrongStyle}"
+                               TextWrapping="WrapWholeWords" />
+                    <controls:StatusLamp Status="{Binding StatusToneToken}"
+                                         Text="{Binding Status}"
+                                         HorizontalAlignment="Left"
+                                         Visibility="{Binding HasStatus, Converter={StaticResource BoolToVis}}" />
+                    <TextBlock Text="{Binding Detail}"
+                               Style="{StaticResource CaptionStyle}"
+                               TextWrapping="WrapWholeWords" />
+                </StackPanel>
             </Button>
         </DataTemplate>
         <DataTemplate x:Key="OperationsInboxPreviewTemplate">
             <Button Command="{Binding ViewModel.OpenInboxPreviewCommand, ElementName=OperationsRoot}"
                     CommandParameter="{Binding}"
-                    Style="{StaticResource GhostButtonStyle}"
-                    HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Stretch"
-                    Padding="0"
-                    Margin="0,0,0,8"
-                    AutomationProperties.LabeledBy="{Binding ElementName=OperationsInboxPreviewTemplateLabel}">
-                <Border Style="{StaticResource CardStyle}"
-                        Padding="12,8">
-                    <StackPanel Spacing="4">
-                        <TextBlock x:Name="OperationsInboxPreviewTemplateLabel" Text="{Binding Title}"
-                                   Style="{StaticResource BodyStrongStyle}"
-                                   TextWrapping="WrapWholeWords" />
-                        <controls:StatusLamp Status="{Binding StatusToneToken}"
-                                             Text="{Binding Status}" HorizontalAlignment="Left" />
-                        <TextBlock Text="{Binding Detail}"
-                                   Style="{StaticResource CaptionStyle}"
-                                   Foreground="{ThemeResource TextSecondaryBrush}"
-                                   TextWrapping="WrapWholeWords" />
-                    </StackPanel>
-                </Border>
+                    Style="{StaticResource RowButtonStyle}"
+                    Margin="-12,0,-12,0"
+                    AutomationProperties.Name="{Binding Title}">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Title}"
+                               Style="{StaticResource BodyStrongStyle}"
+                               TextWrapping="WrapWholeWords" />
+                    <controls:StatusLamp Status="{Binding StatusToneToken}"
+                                         Text="{Binding Status}"
+                                         HorizontalAlignment="Left"
+                                         Visibility="{Binding HasStatus, Converter={StaticResource BoolToVis}}" />
+                    <TextBlock Text="{Binding Detail}"
+                               Style="{StaticResource CaptionStyle}"
+                               TextWrapping="WrapWholeWords" />
+                </StackPanel>
             </Button>
         </DataTemplate>
         <DataTemplate x:Key="OperationsImportedDocumentPreviewTemplate">
-            <Border Style="{StaticResource CardStyle}"
-                    Padding="12,8"
-                    Margin="0,0,0,8">
-                <Grid ColumnSpacing="8">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
 
-                    <Button Command="{Binding ViewModel.OpenImportedDocumentPreviewCommand, ElementName=OperationsRoot}"
-                            CommandParameter="{Binding}"
-                            Style="{StaticResource GhostButtonStyle}"
-                            HorizontalAlignment="Stretch"
-                            HorizontalContentAlignment="Stretch"
-                            Padding="0"
-                            AutomationProperties.LabeledBy="{Binding ElementName=OperationsImportedDocumentPreviewTemplateLabel}">
-                        <StackPanel Spacing="4">
-                            <TextBlock x:Name="OperationsImportedDocumentPreviewTemplateLabel" Text="{Binding Title}"
-                                       Style="{StaticResource BodyStrongStyle}"
-                                       TextWrapping="WrapWholeWords" />
-                            <StackPanel Orientation="Horizontal"
-                                        Spacing="8">
-                                <TextBlock Text="{Binding Status}"
-                                           Style="{StaticResource CaptionStyle}"
-                                           Foreground="{ThemeResource TextSecondaryBrush}"
-                                           TextWrapping="WrapWholeWords"
-                                           VerticalAlignment="Center" />
-                                <controls:StatusLamp Status="{Binding HealthToneToken}"
-                                                     Text="{Binding HealthStatus}" Visibility="{Binding HasHealthStatus, Converter={StaticResource BoolToVis}}" />
-                            </StackPanel>
-                            <TextBlock Text="{Binding Detail}"
-                                       Style="{StaticResource CaptionStyle}"
-                                       Foreground="{ThemeResource TextSecondaryBrush}"
-                                       TextWrapping="WrapWholeWords" />
-                        </StackPanel>
-                    </Button>
+                <Button Command="{Binding ViewModel.OpenImportedDocumentPreviewCommand, ElementName=OperationsRoot}"
+                        CommandParameter="{Binding}"
+                        Style="{StaticResource RowButtonStyle}"
+                        Margin="-12,0,0,0"
+                        AutomationProperties.Name="{Binding Title}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding Title}"
+                                   Style="{StaticResource BodyStrongStyle}"
+                                   TextWrapping="WrapWholeWords" />
+                        <controls:StatusLamp Status="{Binding HealthToneToken}"
+                                             Text="{Binding HealthStatus}"
+                                             HorizontalAlignment="Left"
+                                             Visibility="{Binding HasHealthStatus, Converter={StaticResource BoolToVis}}" />
+                        <TextBlock Text="{Binding Status}"
+                                   Style="{StaticResource CaptionStyle}"
+                                   Visibility="{Binding HasStatus, Converter={StaticResource BoolToVis}}"
+                                   TextWrapping="WrapWholeWords" />
+                        <TextBlock Text="{Binding Detail}"
+                                   Style="{StaticResource CaptionStyle}"
+                                   TextWrapping="WrapWholeWords" />
+                    </StackPanel>
+                </Button>
 
-                    <Button Grid.Column="1"
-                            x:Uid="Ops_RetryIndexBtn" Content="Retry Index"
-                            Style="{StaticResource SecondaryButtonStyle}"
-                            Command="{Binding ViewModel.RetryImportedDocumentIndexingCommand, ElementName=OperationsRoot}"
-                            CommandParameter="{Binding}"
-                            Visibility="{Binding CanRetryIndexingFromOperations, Converter={StaticResource BoolToVis}}"
-                            VerticalAlignment="Center" />
-                </Grid>
-            </Border>
+                <Button Margin="8,0,0,0" Grid.Column="1"
+                        x:Uid="Ops_RetryIndexBtn" Content="Retry Index"
+                        Style="{StaticResource CompactButtonStyle}"
+                        Command="{Binding ViewModel.RetryImportedDocumentIndexingCommand, ElementName=OperationsRoot}"
+                        CommandParameter="{Binding}"
+                        Visibility="{Binding CanRetryIndexingFromOperations, Converter={StaticResource BoolToVis}}"
+                        VerticalAlignment="Center" />
+            </Grid>
         </DataTemplate>
         <DataTemplate x:Key="OperationsSyncPreviewTemplate">
             <Button Command="{Binding ViewModel.OpenSyncPreviewCommand, ElementName=OperationsRoot}"
                     CommandParameter="{Binding}"
-                    Style="{StaticResource GhostButtonStyle}"
-                    HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Stretch"
-                    Padding="0"
-                    Margin="0,0,0,8"
-                    AutomationProperties.LabeledBy="{Binding ElementName=OperationsSyncPreviewTemplateLabel}">
-                <Border Style="{StaticResource CardStyle}"
-                        Padding="12,8">
-                    <StackPanel Spacing="4">
-                        <TextBlock x:Name="OperationsSyncPreviewTemplateLabel" Text="{Binding Title}"
-                                   Style="{StaticResource BodyStrongStyle}"
-                                   TextWrapping="WrapWholeWords" />
-                        <controls:StatusLamp Status="{Binding StatusToneToken}"
-                                             Text="{Binding Status}" HorizontalAlignment="Left" />
-                        <TextBlock Text="{Binding Detail}"
-                                   Style="{StaticResource CaptionStyle}"
-                                   Foreground="{ThemeResource TextSecondaryBrush}"
-                                   TextWrapping="WrapWholeWords" />
-                    </StackPanel>
-                </Border>
+                    Style="{StaticResource RowButtonStyle}"
+                    Margin="-12,0,-12,0"
+                    AutomationProperties.Name="{Binding Title}">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Title}"
+                               Style="{StaticResource BodyStrongStyle}"
+                               TextWrapping="WrapWholeWords" />
+                    <controls:StatusLamp Status="{Binding StatusToneToken}"
+                                         Text="{Binding Status}"
+                                         HorizontalAlignment="Left"
+                                         Visibility="{Binding HasStatus, Converter={StaticResource BoolToVis}}" />
+                    <TextBlock Text="{Binding Detail}"
+                               Style="{StaticResource CaptionStyle}"
+                               TextWrapping="WrapWholeWords" />
+                </StackPanel>
             </Button>
         </DataTemplate>
         <DataTemplate x:Key="OperationsWorkflowPreviewTemplate">
             <Button Command="{Binding ViewModel.OpenWorkflowRunPreviewCommand, ElementName=OperationsRoot}"
                     CommandParameter="{Binding}"
-                    Style="{StaticResource GhostButtonStyle}"
-                    HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Stretch"
-                    Padding="0"
-                    Margin="0,0,0,8"
-                    AutomationProperties.LabeledBy="{Binding ElementName=OperationsWorkflowPreviewTemplateLabel}">
-                <Border Style="{StaticResource CardStyle}"
-                        Padding="12,8">
-                    <StackPanel Spacing="4">
-                        <TextBlock x:Name="OperationsWorkflowPreviewTemplateLabel" Text="{Binding Title}"
-                                   Style="{StaticResource BodyStrongStyle}"
-                                   TextWrapping="WrapWholeWords" />
-                        <controls:StatusLamp Status="{Binding StatusToneToken}"
-                                             Text="{Binding Status}" HorizontalAlignment="Left" />
-                        <TextBlock Text="{Binding Detail}"
-                                   Style="{StaticResource CaptionStyle}"
-                                   Foreground="{ThemeResource TextSecondaryBrush}"
-                                   TextWrapping="WrapWholeWords" />
-                    </StackPanel>
-                </Border>
+                    Style="{StaticResource RowButtonStyle}"
+                    Margin="-12,0,-12,0"
+                    AutomationProperties.Name="{Binding Title}">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Title}"
+                               Style="{StaticResource BodyStrongStyle}"
+                               TextWrapping="WrapWholeWords" />
+                    <controls:StatusLamp Status="{Binding StatusToneToken}"
+                                         Text="{Binding Status}"
+                                         HorizontalAlignment="Left"
+                                         Visibility="{Binding HasStatus, Converter={StaticResource BoolToVis}}" />
+                    <TextBlock Text="{Binding Detail}"
+                               Style="{StaticResource CaptionStyle}"
+                               TextWrapping="WrapWholeWords" />
+                </StackPanel>
             </Button>
         </DataTemplate>
         <DataTemplate x:Key="OperationsConnectorPreviewTemplate">
-            <Border Style="{StaticResource CardStyle}"
-                    Padding="12,8"
-                    Margin="0,0,0,8">
-                <StackPanel Spacing="8">
-                    <StackPanel Spacing="4">
-                        <TextBlock Text="{Binding Title}"
-                                   Style="{StaticResource BodyStrongStyle}"
-                                   TextWrapping="WrapWholeWords" />
-                        <controls:StatusLamp Status="{Binding StatusToneToken}"
-                                             Text="{Binding Status}" HorizontalAlignment="Left" />
-                        <TextBlock Text="{Binding Detail}"
-                                   Style="{StaticResource CaptionStyle}"
-                                   Foreground="{ThemeResource TextSecondaryBrush}"
-                                   TextWrapping="WrapWholeWords" />
-                    </StackPanel>
+            <Grid ColumnSpacing="16" Padding="0,8,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
 
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button x:Uid="Ops_EnableConnectorBtn" Content="Enable Connector"
-                                Style="{StaticResource SecondaryButtonStyle}"
-                                Visibility="{Binding CanEnableFromOperations, Converter={StaticResource BoolToVis}}"
-                                Command="{Binding ViewModel.EnableConnectorCommand, ElementName=OperationsRoot}"
-                                CommandParameter="{Binding}" />
-                        <Button x:Uid="Ops_OpenPluginBtn" Content="Open Plugin"
-                                Style="{StaticResource GhostButtonStyle}"
-                                Command="{Binding ViewModel.OpenConnectorPreviewCommand, ElementName=OperationsRoot}"
-                                CommandParameter="{Binding}" />
-                    </StackPanel>
+                <StackPanel Spacing="4">
+                    <TextBlock Text="{Binding Title}"
+                               Style="{StaticResource BodyStrongStyle}"
+                               TextWrapping="WrapWholeWords" />
+                    <controls:StatusLamp Status="{Binding StatusToneToken}"
+                                         Text="{Binding Status}"
+                                         HorizontalAlignment="Left"
+                                         Visibility="{Binding HasStatus, Converter={StaticResource BoolToVis}}" />
+                    <TextBlock Text="{Binding Detail}"
+                               Style="{StaticResource CaptionStyle}"
+                               TextWrapping="WrapWholeWords" />
                 </StackPanel>
-            </Border>
-        </DataTemplate>
-        <DataTemplate x:Key="OperationsHeaderStatusTileTemplate">
-            <Button Command="{Binding ViewModel.OpenOverviewStatusTileCommand, ElementName=OperationsRoot}"
-                    CommandParameter="{Binding}"
-                    Style="{StaticResource GhostButtonStyle}"
-                    HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Stretch"
-                    Padding="0"
-                    AutomationProperties.LabeledBy="{Binding ElementName=OperationsHeaderStatusTileTemplateLabel}">
-                <Border Style="{StaticResource CardStyle}">
-                    <Grid RowSpacing="8">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
 
-                        <controls:EngravedLabel x:Name="OperationsHeaderStatusTileTemplateLabel" Text="{Binding Title, Converter={StaticResource UpperCase}}"
-                                   Style="{StaticResource PlateLabelStyle}" />
-                        <TextBlock Grid.Row="1"
-                                   Text="{Binding Headline}"
-                                   Style="{StaticResource BodyStrongStyle}"
-                                   TextWrapping="WrapWholeWords" />
-                        <controls:StatusLamp Status="{Binding StatusToneToken}"
-                                             Text="{Binding Status}" Grid.Row="2" HorizontalAlignment="Left" />
-                        <TextBlock Grid.Row="3"
-                                   Text="{Binding NavigationLabel}"
-                                   Style="{StaticResource CaptionStyle}"
-                                   Foreground="{ThemeResource TextSecondaryBrush}"
-                                   TextWrapping="WrapWholeWords" />
-                    </Grid>
-                </Border>
-            </Button>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button x:Uid="Ops_EnableConnectorBtn" Content="Enable Connector"
+                            Style="{StaticResource CompactButtonStyle}"
+                            Visibility="{Binding CanEnableFromOperations, Converter={StaticResource BoolToVis}}"
+                            Command="{Binding ViewModel.EnableConnectorCommand, ElementName=OperationsRoot}"
+                            CommandParameter="{Binding}" />
+                    <Button x:Uid="Ops_OpenPluginBtn" Content="Open Plugin"
+                            Style="{StaticResource CompactButtonStyle}"
+                            Command="{Binding ViewModel.OpenConnectorPreviewCommand, ElementName=OperationsRoot}"
+                            CommandParameter="{Binding}" />
+                </StackPanel>
+            </Grid>
         </DataTemplate>
         <DataTemplate x:Key="OperationsRecommendedActionTemplate">
             <Border Style="{StaticResource CardInsetStyle}"
@@ -266,12 +205,6 @@
                                    TextWrapping="WrapWholeWords"
                                    VerticalAlignment="Center" />
 
-                        <Border Grid.Column="1"
-                                Style="{StaticResource BadgeDefaultStyle}"
-                                VerticalAlignment="Center">
-                            <TextBlock Text="{Binding CategoryLabel, Converter={StaticResource UpperCase}}"
-                                       Style="{StaticResource BadgeStyle}" />
-                        </Border>
                     </Grid>
 
                     <controls:StatusLamp Status="{Binding StatusToneToken}"
@@ -304,7 +237,6 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Spacing="4">
@@ -315,65 +247,34 @@
                                    TextWrapping="Wrap" />
                     </StackPanel>
 
-                    <Button Grid.Column="1"
-                            x:Uid="Ops_DashboardBtn" Content="Dashboard"
-                            Style="{StaticResource GhostButtonStyle}"
-                            Command="{x:Bind ViewModel.NavigateToDashboardCommand}"
-                            VerticalAlignment="Center"
-                            Margin="0,0,12,0" />
 
-                    <Button Grid.Column="2"
+                    <Button Grid.Column="1"
                             x:Uid="Ops_RefreshBtn" Content="Refresh"
                             Style="{StaticResource SecondaryButtonStyle}"
                             Command="{x:Bind ViewModel.RefreshCommand}"
                             VerticalAlignment="Center" />
                 </Grid>
 
-                <controls:Tray Visibility="{x:Bind ViewModel.IsLoading, Converter={StaticResource BoolToVis}, Mode=OneWay}">
+                <Border Style="{StaticResource WelcomeCardStyle}"
+                        Visibility="{x:Bind ViewModel.IsLoading, Converter={StaticResource BoolToVis}, Mode=OneWay}">
                     <StackPanel Orientation="Horizontal" Spacing="12"
-                                HorizontalAlignment="Center" Padding="8">
+                                HorizontalAlignment="Left">
                         <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
                                       Width="20" Height="20" />
                         <TextBlock x:Uid="Ops_Loading" Text="Loading operations status..."
                                    Style="{StaticResource BodySecondaryStyle}"
                                    VerticalAlignment="Center" />
                     </StackPanel>
-                </controls:Tray>
+                </Border>
 
-                <controls:Tray Visibility="{x:Bind ViewModel.IsLoading, Converter={StaticResource InverseBoolToVis}, Mode=OneWay}">
-                    <Grid RowSpacing="20">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-
-                        <StackPanel Spacing="8">
-                            <controls:EngravedLabel x:Uid="Ops_CurrentStatusOverline" Text="CURRENT OPERATIONS STATUS"
-                                       Style="{StaticResource PlateLabelStyle}" />
-                            <TextBlock Text="{x:Bind ViewModel.SummaryHeadline, Mode=OneWay}"
-                                       Style="{StaticResource HeadingLargeStyle}"
-                                       TextWrapping="Wrap" />
-                            <TextBlock HorizontalAlignment="Left" Text="{x:Bind ViewModel.SummaryDetail, Mode=OneWay}"
-                                       Style="{StaticResource BodySecondaryStyle}"
-                                       TextWrapping="Wrap"
-                                       MaxWidth="780" />
-                        </StackPanel>
-
-                        <ItemsRepeater Grid.Row="1"
-                                       ItemsSource="{x:Bind ViewModel.OverviewStatusTiles, Mode=OneWay}">
-                            <ItemsRepeater.Layout>
-                                <UniformGridLayout MinItemWidth="180"
-                                                   MinItemHeight="132"
-                                                   MinColumnSpacing="12"
-                                                   MinRowSpacing="12"
-                                                   ItemsStretch="Fill" />
-                            </ItemsRepeater.Layout>
-                            <ItemsRepeater.ItemTemplate>
-                                <StaticResource ResourceKey="OperationsHeaderStatusTileTemplate" />
-                            </ItemsRepeater.ItemTemplate>
-                        </ItemsRepeater>
-                    </Grid>
-                </controls:Tray>
+                <controls:Display Padding="20,16"
+                                  Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
+                    <controls:Readout x:Uid="Ops_CurrentStatusReadout" Label="Current operations status"
+                                      Value="{x:Bind ViewModel.SummaryHeadline, Mode=OneWay}">
+                        <TextBlock Text="{x:Bind ViewModel.SummaryDetail, Mode=OneWay}"
+                                   Style="{StaticResource StreamDimStyle}" />
+                    </controls:Readout>
+                </controls:Display>
 
                 <StackPanel Spacing="12">
                     <controls:Tray Visibility="{x:Bind ViewModel.HasError, Converter={StaticResource BoolToVis}, Mode=OneWay}">
@@ -409,12 +310,6 @@
                                            TextWrapping="Wrap" />
                             </StackPanel>
 
-                            <Border Grid.Column="1"
-                                    Style="{StaticResource BadgeDefaultStyle}"
-                                    VerticalAlignment="Top">
-                                <TextBlock Text="{x:Bind ViewModel.RecommendedActions.Count, Mode=OneWay}"
-                                           Style="{StaticResource TelemetryStyle}" />
-                            </Border>
                         </Grid>
 
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.RecommendedActions, Mode=OneWay}">
@@ -458,14 +353,14 @@
                                     <controls:Readout x:Uid="Ops_ConvIntelOverline" Label="CONVERSATION INTELLIGENCE"
                                                       Value="{x:Bind ViewModel.ConversationIntelligence.Headline, Mode=OneWay}">
                                         <StackPanel Spacing="2">
-                                            <TextBlock Text="{x:Bind ViewModel.ConversationIntelligence.Status, Mode=OneWay}"
-                                                       Style="{StaticResource LcdStyle}"
-                                                       TextWrapping="Wrap" />
                                             <TextBlock Text="{x:Bind ViewModel.ConversationIntelligence.Detail, Mode=OneWay}"
                                                        Style="{StaticResource StreamDimStyle}" />
                                         </StackPanel>
                                     </controls:Readout>
                                 </controls:Display>
+                                <controls:StatusLamp Status="{x:Bind ViewModel.ConversationIntelligence.StatusToneToken, Mode=OneWay}"
+                                                     Text="{x:Bind ViewModel.ConversationIntelligence.Status, Mode=OneWay}"
+                                                     HorizontalAlignment="Left" />
                                 <TextBlock x:Uid="Ops_RecentSummariesLabel" Text="Recent summaries"
                                            Style="{StaticResource CaptionStyle}"
                                            Margin="0,4,0,0" />
@@ -499,14 +394,14 @@
                                     <controls:Readout x:Uid="Ops_SyncHealthOverline" Label="SYNC HEALTH"
                                                       Value="{x:Bind ViewModel.SyncHealth.Headline, Mode=OneWay}">
                                         <StackPanel Spacing="2">
-                                            <TextBlock Text="{x:Bind ViewModel.SyncHealth.Status, Mode=OneWay}"
-                                                       Style="{StaticResource LcdStyle}"
-                                                       TextWrapping="Wrap" />
                                             <TextBlock Text="{x:Bind ViewModel.SyncHealth.Detail, Mode=OneWay}"
                                                        Style="{StaticResource StreamDimStyle}" />
                                         </StackPanel>
                                     </controls:Readout>
                                 </controls:Display>
+                                <controls:StatusLamp Status="{x:Bind ViewModel.SyncHealth.StatusToneToken, Mode=OneWay}"
+                                                     Text="{x:Bind ViewModel.SyncHealth.Status, Mode=OneWay}"
+                                                     HorizontalAlignment="Left" />
                                 <TextBlock x:Uid="Ops_RecentSyncPassesLabel" Text="Recent sync passes"
                                            Style="{StaticResource CaptionStyle}"
                                            Margin="0,4,0,0" />
@@ -540,14 +435,14 @@
                                     <controls:Readout x:Uid="Ops_IngestionOverline" Label="INGESTION BACKLOG"
                                                       Value="{x:Bind ViewModel.IngestionBacklog.Headline, Mode=OneWay}">
                                         <StackPanel Spacing="2">
-                                            <TextBlock Text="{x:Bind ViewModel.IngestionBacklog.Status, Mode=OneWay}"
-                                                       Style="{StaticResource LcdStyle}"
-                                                       TextWrapping="Wrap" />
                                             <TextBlock Text="{x:Bind ViewModel.IngestionBacklog.Detail, Mode=OneWay}"
                                                        Style="{StaticResource StreamDimStyle}" />
                                         </StackPanel>
                                     </controls:Readout>
                                 </controls:Display>
+                                <controls:StatusLamp Status="{x:Bind ViewModel.IngestionBacklog.StatusToneToken, Mode=OneWay}"
+                                                     Text="{x:Bind ViewModel.IngestionBacklog.Status, Mode=OneWay}"
+                                                     HorizontalAlignment="Left" />
                                 <TextBlock x:Uid="Ops_PendingItemsLabel" Text="Pending items"
                                            Style="{StaticResource CaptionStyle}"
                                            Margin="0,4,0,0" />
@@ -590,9 +485,6 @@
                                     <controls:Readout x:Uid="Ops_WorkflowOverline" Label="WORKFLOW ACTIVITY"
                                                       Value="{x:Bind ViewModel.WorkflowActivity.Headline, Mode=OneWay}">
                                         <StackPanel Spacing="2">
-                                            <TextBlock Text="{x:Bind ViewModel.WorkflowActivity.Status, Mode=OneWay}"
-                                                       Style="{StaticResource LcdStyle}"
-                                                       TextWrapping="Wrap" />
                                             <TextBlock Text="{x:Bind ViewModel.WorkflowActivity.SupportingPrimary, Mode=OneWay}"
                                                        Style="{StaticResource StreamDimStyle}" />
                                             <TextBlock Text="{x:Bind ViewModel.WorkflowActivity.SupportingSecondary, Mode=OneWay}"
@@ -602,6 +494,9 @@
                                         </StackPanel>
                                     </controls:Readout>
                                 </controls:Display>
+                                <controls:StatusLamp Status="{x:Bind ViewModel.WorkflowActivity.StatusToneToken, Mode=OneWay}"
+                                                     Text="{x:Bind ViewModel.WorkflowActivity.Status, Mode=OneWay}"
+                                                     HorizontalAlignment="Left" />
                                 <TextBlock x:Uid="Ops_RecentRunsLabel" Text="Recent runs"
                                            Style="{StaticResource CaptionStyle}"
                                            Margin="0,4,0,0" />
@@ -630,14 +525,14 @@
                                     <controls:Readout x:Uid="Ops_ConnectorsOverline" Label="CONNECTORS &amp; PLUGINS"
                                                       Value="{x:Bind ViewModel.Connectors.Headline, Mode=OneWay}">
                                         <StackPanel Spacing="2">
-                                            <TextBlock Text="{x:Bind ViewModel.Connectors.Status, Mode=OneWay}"
-                                                       Style="{StaticResource LcdStyle}"
-                                                       TextWrapping="Wrap" />
                                             <TextBlock Text="{x:Bind ViewModel.Connectors.Detail, Mode=OneWay}"
                                                        Style="{StaticResource StreamDimStyle}" />
                                         </StackPanel>
                                     </controls:Readout>
                                 </controls:Display>
+                                <controls:StatusLamp Status="{x:Bind ViewModel.Connectors.StatusToneToken, Mode=OneWay}"
+                                                     Text="{x:Bind ViewModel.Connectors.Status, Mode=OneWay}"
+                                                     HorizontalAlignment="Left" />
                                 <TextBlock x:Uid="Ops_ConnectorPreviewLabel" Text="Connector preview"
                                            Style="{StaticResource CaptionStyle}"
                                            Margin="0,4,0,0" />

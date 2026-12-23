@@ -84,6 +84,17 @@ public partial class AnnotationsViewModel : ObservableObject
         ColorOptions = EditColorOptions
             .Prepend(new AnnotationColorOption("All", DescribeColor("All")))
             .ToList();
+        MarkSelectedColor();
+    }
+
+    partial void OnSelectedColorFilterChanged(string value) => MarkSelectedColor();
+
+    private void MarkSelectedColor()
+    {
+        foreach (var option in ColorOptions)
+        {
+            option.IsSelected = option.Value == SelectedColorFilter;
+        }
     }
 
     public async Task InitializeAsync()
@@ -344,8 +355,15 @@ public partial class AnnotationsViewModel : ObservableObject
 }
 
 /// <summary>An annotation color choice: the stored color value and the name shown for it.</summary>
-public sealed record AnnotationColorOption(string Value, string Label)
+public sealed partial class AnnotationColorOption(string value, string label) : ObservableObject
 {
+    public string Value { get; } = value;
+
+    public string Label { get; } = label;
+
+    /// <summary>True for the color the list is filtered by.</summary>
+    [ObservableProperty] private bool _isSelected;
+
     public override string ToString() => Label;
 }
 

@@ -292,10 +292,7 @@
                     </StackPanel>
 
                     <!-- Restore Result -->
-                    <Border Visibility="{x:Bind ViewModel.RestoreCompleted, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                            Background="{ThemeResource CardElevatedBrush}"
-                            CornerRadius="{StaticResource RControl}"
-                            Padding="16">
+                    <Border Style="{StaticResource CardInsetStyle}" Visibility="{x:Bind ViewModel.RestoreCompleted, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                         <StackPanel Spacing="4">
                             <TextBlock x:Uid="Backup_RestoreComplete" Text="Restore Complete"
                                        Style="{StaticResource BodyStrongStyle}"
@@ -323,9 +320,7 @@
                         </ItemsRepeater.Layout>
                         <ItemsRepeater.ItemTemplate>
                             <DataTemplate x:DataType="vm:BackupHistoryItem">
-                                <Border Background="{ThemeResource CardGradientSubtleBrush}"
-                                        CornerRadius="{StaticResource RControl}"
-                                        Padding="16">
+                                <Border Style="{StaticResource CardInsetStyle}" >
                                     <Grid ColumnSpacing="16">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*" />

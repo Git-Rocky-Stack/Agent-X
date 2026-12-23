@@ -2,7 +2,6 @@ using AgentX.App.Helpers;
 using AgentX.App.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Input;
 
 namespace AgentX.App.Views;
 
@@ -33,11 +32,11 @@ public sealed partial class WorkspaceProfilePage : Page
     /// <summary>
     /// Handles click on a profile item in the sidebar list.
     /// Selects the profile and populates the editor panel.
-    /// The ProfileDisplayItem is passed via the Border's Tag property.
+    /// The ProfileDisplayItem is passed via the row's Tag property.
     /// </summary>
-    private void OnProfileItemClick(object sender, PointerRoutedEventArgs e)
+    private void OnProfileItemClick(object sender, RoutedEventArgs e)
     {
-        if (sender is Border border && border.Tag is ProfileDisplayItem profile)
+        if (sender is FrameworkElement { Tag: ProfileDisplayItem profile })
         {
             ViewModel.SelectProfileCommand.Execute(profile);
         }

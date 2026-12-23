@@ -55,7 +55,7 @@ public sealed class PastSelfPageXamlTests
         var badge = Named(page, "EvolutionBadge");
 
         badge.Attribute("Visibility")!.Value.Should().Be("{x:Bind ViewModel.CurrentResult.ShowsEvolution, Mode=OneWay}");
-        badge.Attribute("Style")!.Value.Should().Be("{StaticResource BadgeDefaultStyle}", "it informs; armed red is for commands and live states");
+        badge.Attribute("Style")!.Value.Should().Be("{StaticResource CaptionStyle}", "it informs; a lit colour is for commands and live states");
         ReadPastSelfPageXaml().Should()
             .Contain("Text=\"{x:Bind ViewModel.CurrentResult.CurrentStance, Mode=OneWay}\"")
             .And.Contain("Text=\"{x:Bind ViewModel.CurrentResult.CurrentStanceLabel, Mode=OneWay}\"");

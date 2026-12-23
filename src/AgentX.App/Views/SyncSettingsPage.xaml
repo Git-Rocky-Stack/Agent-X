@@ -66,14 +66,11 @@
                     </Border>
 
                     <!-- Sync Now button (only visible when configured) -->
-                    <Button Grid.Column="2"
+                    <Button x:Uid="Sync_SyncNowLabel" Content="Sync Now" Grid.Column="2"
                             Style="{StaticResource AccentButtonStyle}"
                             Command="{x:Bind ViewModel.SyncNowCommand}"
                             VerticalAlignment="Center"
-                            Visibility="{x:Bind ViewModel.IsConfigured, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                            AutomationProperties.LabeledBy="{x:Bind SyncNowLabel}">
-                        <TextBlock x:Name="SyncNowLabel" x:Uid="Sync_SyncNowLabel" Text="Sync Now" />
-                    </Button>
+                            Visibility="{x:Bind ViewModel.IsConfigured, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
                 </Grid>
 
 
@@ -83,12 +80,7 @@
                      Red-tinted bar showing error messages from sync
                      operations or configuration failures.
                      ======================================================= -->
-                <Border Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                        Background="{ThemeResource ErrorSubtleBrush}"
-                        BorderBrush="{ThemeResource ErrorBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource RControl}"
-                        Padding="16,12">
+                <Border Style="{StaticResource InlineErrorBarStyle}" Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                     <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
                                Style="{StaticResource BodySmallStyle}"
                                Foreground="{ThemeResource ErrorBrush}"
@@ -103,18 +95,7 @@
                      Green-tinted bar showing success messages after
                      operations complete successfully.
                      ======================================================= -->
-                <Border Visibility="{x:Bind ViewModel.HasSuccess, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                        Background="{ThemeResource SuccessSubtleBrush}"
-                        BorderBrush="{ThemeResource SuccessBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource RControl}"
-                        Padding="16,12">
-                    <TextBlock Text="{x:Bind ViewModel.SuccessMessage, Mode=OneWay}"
-                               Style="{StaticResource BodySmallStyle}"
-                               Foreground="{ThemeResource SuccessBrush}"
-                               VerticalAlignment="Center"
-                               TextWrapping="Wrap" />
-                </Border>
+                <controls:StatusLamp Status="ready" Text="{x:Bind ViewModel.SuccessMessage, Mode=OneWay}" Visibility="{x:Bind ViewModel.HasSuccess, Mode=OneWay, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center" />
 
 
                 <!-- =======================================================
@@ -123,12 +104,8 @@
                      Transient status bar (e.g. "Synchronizing...") with
                      an inline ProgressRing when syncing is active.
                      ======================================================= -->
-                <Border Visibility="{x:Bind ViewModel.StatusMessage, Mode=OneWay, Converter={StaticResource StringToVis}}"
-                        Background="{ThemeResource InfoSubtleBrush}"
-                        BorderBrush="{ThemeResource InfoBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource RControl}"
-                        Padding="16,12">
+                <Border Style="{StaticResource WelcomeCardStyle}"
+                        Visibility="{x:Bind ViewModel.StatusMessage, Mode=OneWay, Converter={StaticResource StringToVis}}">
                     <StackPanel Orientation="Horizontal" Spacing="12">
                         <ProgressRing IsActive="{x:Bind ViewModel.IsSyncing, Mode=OneWay}"
                                       Width="16" Height="16"
@@ -148,15 +125,13 @@
                      Centered ProgressRing shown during initial page load
                      or refresh operations.
                      ======================================================= -->
-                <StackPanel Spacing="12"
-                            HorizontalAlignment="Center"
-                            Margin="0,24,0,24"
+                <StackPanel Orientation="Horizontal" Spacing="12"
+                            HorizontalAlignment="Left"
                             Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                     <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
-                                  Width="40" Height="40" />
-                    <TextBlock x:Uid="Sync_LoadingSettings" Text="Loading sync settings..."
-                               Style="{StaticResource BodySecondaryStyle}"
-                               HorizontalAlignment="Center" />
+                                  Width="20" Height="20" />
+                    <TextBlock VerticalAlignment="Center" x:Uid="Sync_LoadingSettings" Text="Loading sync settings..."
+                               Style="{StaticResource BodySecondaryStyle}" />
                 </StackPanel>
 
 
@@ -167,19 +142,15 @@
                      the page is not loading. Guides the user with a
                      description and security note.
                      ======================================================= -->
-                <Border Style="{StaticResource CardInsetStyle}"
-                        Padding="40,48"
+                <Border Style="{StaticResource WelcomeCardStyle}"
                         Visibility="{x:Bind IsUnconfiguredAndNotLoading(ViewModel.IsConfigured, ViewModel.IsLoading), Mode=OneWay}">
-                    <StackPanel Spacing="16" HorizontalAlignment="Center">
-                        <controls:EngravedLabel x:Uid="Sync_NotConfiguredTitle" Text="Sync not configured"
-                                   Style="{StaticResource SectionTitleStyle}" />
+                    <StackPanel Spacing="16" HorizontalAlignment="Left">
+                        <TextBlock x:Uid="Sync_NotConfiguredTitle" Text="Sync not configured"
+                                   Style="{StaticResource HeadingSmallStyle}" />
                         <TextBlock x:Uid="Sync_NotConfiguredHint" Text="Set up a shared sync folder and encryption key to sync your document list, collections, tags, annotations, conversations and system prompts between Agent-X installations. Document files, chat messages and settings are not synced."
                                    Style="{StaticResource BodySecondaryStyle}"
-                                   TextAlignment="Center"
-                                   MaxWidth="460"
-                                   HorizontalAlignment="Center" />
+                                   MaxWidth="460" />
                         <TextBlock Margin="0,8,0,0"
-                                   HorizontalAlignment="Center"
                                    x:Uid="Sync_E2ENote" Text="All sync data is encrypted end-to-end with your key."
                                    Style="{StaticResource BodySmallStyle}"
                                    Foreground="{ThemeResource TextSecondaryBrush}" />
@@ -225,13 +196,10 @@
                                      x:Uid="Sync_FolderBox" PlaceholderText="C:\Users\Shared\AgentX-Sync or \\NAS\AgentX"
                                      IsEnabled="{x:Bind ViewModel.IsSyncing, Mode=OneWay, Converter={StaticResource InverseBool}}" />
 
-                            <Button Grid.Column="1"
+                            <Button x:Uid="Sync_BrowseLabel" Content="Browse" Grid.Column="1"
                                     Style="{StaticResource SecondaryButtonStyle}"
                                     Click="BrowseSyncFolder_Click"
-                                    IsEnabled="{x:Bind ViewModel.IsSyncing, Mode=OneWay, Converter={StaticResource InverseBool}}"
-                                    AutomationProperties.LabeledBy="{x:Bind BrowseLabel}">
-                                <TextBlock x:Name="BrowseLabel" x:Uid="Sync_BrowseLabel" Text="Browse" />
-                            </Button>
+                                    IsEnabled="{x:Bind ViewModel.IsSyncing, Mode=OneWay, Converter={StaticResource InverseBool}}" />
                         </Grid>
                         <TextBlock x:Uid="Sync_FolderHint" Text="Choose a network share, cloud-synced folder (OneDrive, Dropbox), or any shared location."
                                    Style="{StaticResource CaptionStyle}"
@@ -252,7 +220,6 @@
                                    Style="{StaticResource CaptionStyle}" />
                     </StackPanel>
 
-                    <Border Style="{StaticResource SeparatorStyle}" />
 
                     <!-- Auto-Sync Toggle -->
                     <Grid ColumnSpacing="24">
@@ -364,11 +331,8 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
 
-                    <Button Style="{StaticResource AccentButtonStyle}"
-                            Command="{x:Bind ViewModel.SaveConfigurationCommand}"
-                            AutomationProperties.LabeledBy="{x:Bind SaveConfigurationLabel}">
-                        <TextBlock x:Name="SaveConfigurationLabel" x:Uid="Sync_SaveLabel" Text="Save Configuration" />
-                    </Button>
+                    <Button x:Uid="Sync_SaveLabel" Content="Save Configuration" Style="{StaticResource AccentButtonStyle}"
+                            Command="{x:Bind ViewModel.SaveConfigurationCommand}" />
 
                     <!-- Saving indicator -->
                     <StackPanel Grid.Column="1"
@@ -478,13 +442,9 @@
                     </StackPanel>
 
                     <!-- Auto-sync badge (visible when auto-sync is enabled) -->
-                    <Border Style="{StaticResource BadgeDefaultStyle}"
-                            HorizontalAlignment="Left"
-                            Visibility="{x:Bind ViewModel.AutoSyncEnabled, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                        <TextBlock Style="{StaticResource BadgeStyle}">
-                            <Run x:Uid="Sync_AutoBadgeRun" Text="AUTO-SYNC ENABLED" />
-                        </TextBlock>
-                    </Border>
+                    <TextBlock HorizontalAlignment="Left" Visibility="{x:Bind ViewModel.AutoSyncEnabled, Mode=OneWay, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center" Style="{StaticResource CaptionStyle}">
+                        <Run x:Uid="Sync_AutoBadgeRun" Text="AUTO-SYNC ENABLED" />
+                    </TextBlock>
                 </StackPanel>
 
 
@@ -505,41 +465,31 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
                             <controls:EngravedLabel x:Uid="Sync_HistoryTitle" Text="Sync History"
                                        Style="{StaticResource SectionTitleStyle}" />
-                            <Border Style="{StaticResource BadgeDefaultStyle}"
-                                    VerticalAlignment="Center"
-                                    Visibility="{x:Bind ViewModel.HasSyncHistory, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Style="{StaticResource TelemetryStyle}">
+                            <TextBlock Margin="12,0,0,0" Grid.Column="1" Visibility="{x:Bind ViewModel.HasSyncHistory, Mode=OneWay, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center" Style="{StaticResource CaptionStyle}">
                                     <Run Text="{x:Bind ViewModel.SyncHistory.Count, Mode=OneWay}" />
                                 </TextBlock>
-                            </Border>
-                        </StackPanel>
+                        </Grid>
 
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                             <!-- History is loaded once on entry; a sync that runs while the
                                  page is open leaves the list behind until it is reloaded. -->
-                            <Button Style="{StaticResource ToolbarButtonStyle}"
-                                    Command="{x:Bind ViewModel.LoadHistoryCommand}"
-                                    AutomationProperties.LabeledBy="{x:Bind ReloadHistoryLabel}">
-                                <TextBlock x:Name="ReloadHistoryLabel" x:Uid="Sync_ReloadHistoryLabel" Text="Reload" />
-                            </Button>
+                            <Button x:Uid="Sync_ReloadHistoryLabel" Content="Reload" Style="{StaticResource ToolbarButtonStyle}"
+                                    Command="{x:Bind ViewModel.LoadHistoryCommand}" />
 
-                            <Button Style="{StaticResource ToolbarButtonStyle}"
+                            <Button x:Uid="Sync_ClearHistoryLabel" Content="Clear History" Style="{StaticResource ToolbarButtonStyle}"
                                     Command="{x:Bind ViewModel.ClearSyncHistoryCommand}"
-                                    AutomationProperties.LabeledBy="{x:Bind ClearHistoryLabel}"
-                                    Visibility="{x:Bind ViewModel.HasSyncHistory, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                                <TextBlock x:Name="ClearHistoryLabel" x:Uid="Sync_ClearHistoryLabel" Text="Clear History" />
-                            </Button>
+                                    Visibility="{x:Bind ViewModel.HasSyncHistory, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
                         </StackPanel>
                     </Grid>
 
-                    <Border Background="{ThemeResource AccentSubtleBrush}"
-                            BorderBrush="{ThemeResource AccentPrimaryBrush}"
-                            BorderThickness="1"
-                            CornerRadius="{StaticResource RControl}"
-                            Padding="16,12"
+                    <Border Style="{StaticResource CardAccentStyle}" 
                             Visibility="{x:Bind ViewModel.HasFocusedSyncLanding, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                         <Grid ColumnSpacing="16">
                             <Grid.ColumnDefinitions>
@@ -567,15 +517,13 @@
                     </Border>
 
                     <!-- Loading indicator for history -->
-                    <StackPanel Spacing="12"
-                                HorizontalAlignment="Center"
-                                Margin="0,24,0,24"
+                    <StackPanel Orientation="Horizontal" Spacing="12"
+                                HorizontalAlignment="Left"
                                 Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                         <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
-                                      Width="40" Height="40" />
-                        <TextBlock x:Uid="Sync_LoadingHistory" Text="Loading sync history..."
-                                   Style="{StaticResource BodySecondaryStyle}"
-                                   HorizontalAlignment="Center" />
+                                      Width="20" Height="20" />
+                        <TextBlock VerticalAlignment="Center" x:Uid="Sync_LoadingHistory" Text="Loading sync history..."
+                                   Style="{StaticResource BodySecondaryStyle}" />
                     </StackPanel>
 
                     <!-- History list (ItemsRepeater) -->
@@ -601,12 +549,10 @@
 
                                         <!-- Row 0, Col 1: Direction badge + status text -->
                                         <StackPanel Grid.Row="0" Grid.Column="1"
-                                                    Orientation="Horizontal" Spacing="8">
+                                                    Orientation="Horizontal" Spacing="16">
                                             <!-- Direction badge with glyph -->
-                                            <Border Style="{StaticResource BadgeDefaultStyle}">
-                                                <TextBlock Text="{x:Bind DirectionDisplay, Mode=OneWay, Converter={StaticResource UpperCase}}"
-                                                           Style="{StaticResource BadgeStyle}" />
-                                            </Border>
+                                            <TextBlock VerticalAlignment="Center" Text="{x:Bind DirectionDisplay, Mode=OneWay}"
+                                                       Style="{StaticResource CaptionStyle}" />
 
                                             <!-- Success/Fail status text -->
                                             <TextBlock Text="{x:Bind StatusText, Mode=OneWay}"
@@ -630,34 +576,23 @@
 
                                         <!-- Row 1, Col 1-2: Metadata badges -->
                                         <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
-                                                    Orientation="Horizontal" Spacing="8">
-                                            <Border Style="{StaticResource BadgeDefaultStyle}"
-                                                    Visibility="{x:Bind IsFocused, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                                                <TextBlock x:Uid="Sync_OpenedFromOpsBadge" Text="OPENED FROM OPERATIONS"
-                                                           Style="{StaticResource BadgeStyle}" />
-                                            </Border>
+                                                    Orientation="Horizontal" Spacing="16">
+                                            <TextBlock Visibility="{x:Bind IsFocused, Mode=OneWay, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center" x:Uid="Sync_OpenedFromOpsBadge" Text="OPENED FROM OPERATIONS"
+                                                       Style="{StaticResource CaptionStyle}" />
 
                                             <!-- Changes applied badge -->
-                                            <Border Style="{StaticResource BadgeDefaultStyle}">
-                                                <TextBlock Style="{StaticResource TelemetryStyle}">
-                                                    <Run Text="{x:Bind ChangesApplied, Mode=OneWay}" /><Run x:Uid="Sync_ChangesRun" Text=" changes" />
-                                                </TextBlock>
-                                            </Border>
+                                            <TextBlock VerticalAlignment="Center" Style="{StaticResource CaptionStyle}">
+                                                <Run Text="{x:Bind ChangesApplied, Mode=OneWay}" /><Run x:Uid="Sync_ChangesRun" Text=" changes" />
+                                            </TextBlock>
 
                                             <!-- Duration badge -->
-                                            <Border Style="{StaticResource BadgeDefaultStyle}">
-                                                <TextBlock Text="{x:Bind DurationFormatted, Mode=OneWay}"
-                                                           Style="{StaticResource TelemetryStyle}" />
-                                            </Border>
+                                            <TextBlock VerticalAlignment="Center" Text="{x:Bind DurationFormatted, Mode=OneWay}"
+                                                       Style="{StaticResource CaptionStyle}" />
 
                                             <!-- Conflicts badge (only visible when conflicts > 0) -->
-                                            <Border Style="{StaticResource BadgeDefaultStyle}"
-                                                    Visibility="{x:Bind HasConflicts, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                                                <TextBlock Style="{StaticResource TelemetryStyle}"
-                                                           Foreground="{ThemeResource WarningBrush}">
-                                                    <Run Text="{x:Bind ConflictsDetected, Mode=OneWay}" /><Run x:Uid="Sync_ConflictsRun" Text=" conflicts" />
-                                                </TextBlock>
-                                            </Border>
+                                            <TextBlock Visibility="{x:Bind HasConflicts, Mode=OneWay, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center" Style="{StaticResource CaptionStyle}">
+                                                <Run Text="{x:Bind ConflictsDetected, Mode=OneWay}" /><Run x:Uid="Sync_ConflictsRun" Text=" conflicts" />
+                                            </TextBlock>
 
                                             <!-- Full timestamp -->
                                             <TextBlock Text="{x:Bind SyncedAtFull, Mode=OneWay}"
@@ -683,17 +618,14 @@
                     </ItemsRepeater>
 
                     <!-- Empty history state -->
-                    <Border Style="{StaticResource CardInsetStyle}"
-                            Padding="32,40"
+                    <Border Style="{StaticResource WelcomeCardStyle}"
                             Visibility="{x:Bind IsHistoryEmpty(ViewModel.HasSyncHistory, ViewModel.IsLoading), Mode=OneWay}">
-                        <StackPanel Spacing="12" HorizontalAlignment="Center">
-                            <controls:EngravedLabel x:Uid="Sync_EmptyHistoryTitle" Text="No sync history yet"
-                                       Style="{StaticResource SectionTitleStyle}" />
+                        <StackPanel Spacing="12" HorizontalAlignment="Left">
+                            <TextBlock x:Uid="Sync_EmptyHistoryTitle" Text="No sync history yet"
+                                       Style="{StaticResource HeadingSmallStyle}" />
                             <TextBlock x:Uid="Sync_EmptyHistoryHint" Text="Sync history will appear here after your first sync operation."
                                        Style="{StaticResource BodySecondaryStyle}"
-                                       TextAlignment="Center"
-                                       MaxWidth="360"
-                                       HorizontalAlignment="Center" />
+                                       MaxWidth="360" />
                         </StackPanel>
                     </Border>
                 </StackPanel>

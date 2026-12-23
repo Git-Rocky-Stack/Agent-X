@@ -20,9 +20,7 @@
         <Setter Property="BorderBrush" Value="{ThemeResource AccentPrimaryBrush}" />
     </Style>
 
-    <Style x:Key="FileTypeBadgeStyle" TargetType="Border" BasedOn="{StaticResource BadgeDefaultStyle}" />
 
-    <Style x:Key="TagBadgeStyle" TargetType="Border" BasedOn="{StaticResource BadgeDefaultStyle}" />
 
     <Style x:Key="CollectionTreeItemStyle" TargetType="Border">
         <Setter Property="Background" Value="Transparent" />
@@ -31,8 +29,7 @@
     </Style>
 
     <Style x:Key="DocumentGridItemStyle" TargetType="Border" BasedOn="{StaticResource TrayStyle}">
-        <Setter Property="Padding" Value="20" />
-        <Setter Property="MinHeight" Value="200" />
+        <Setter Property="Padding" Value="16" />
     </Style>
 
     <Style x:Key="DocumentSimpleCardStyle" TargetType="Border" BasedOn="{StaticResource TrayStyle}">

@@ -136,11 +136,7 @@
                     </Grid>
 
                     <!-- Content Preview -->
-                    <Border Background="{ThemeResource CardBrush}"
-                            CornerRadius="{StaticResource RControl}"
-                            Padding="16"
-                            BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1">
+                    <Border Style="{StaticResource CardInsetStyle}" >
                         <TextBlock Text="{x:Bind ViewModel.PreviewContent, Mode=OneWay}"
                                    Style="{StaticResource BodyStyle}"
                                    TextWrapping="Wrap"
@@ -159,25 +155,16 @@
                         <controls:EngravedLabel x:Uid="WebImport_ImportResults" Text="Import Results"
                                    Style="{StaticResource SectionTitleStyle}" />
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
-                            <Border CornerRadius="{StaticResource RControl}"
-                                    Background="{ThemeResource CardElevatedBrush}"
-                                    Padding="8,4">
-                                <TextBlock Foreground="{ThemeResource SuccessBrush}"
+                            <TextBlock VerticalAlignment="Center"
                                            Style="{StaticResource CaptionStyle}">
                                     <Run Text="{x:Bind ViewModel.SuccessCount, Mode=OneWay}" />
                                     <Run x:Uid="WebImport_Imported" Text="imported" />
                                 </TextBlock>
-                            </Border>
-                            <Border CornerRadius="{StaticResource RControl}"
-                                    Background="{ThemeResource CardElevatedBrush}"
-                                    Padding="8,4"
-                                    Visibility="{x:Bind views:WebImportPage.IntToVisibility(ViewModel.FailCount)}">
-                                <TextBlock Foreground="{ThemeResource ErrorBrush}"
+                            <TextBlock Visibility="{x:Bind views:WebImportPage.IntToVisibility(ViewModel.FailCount)}" VerticalAlignment="Center"
                                            Style="{StaticResource CaptionStyle}">
                                     <Run Text="{x:Bind ViewModel.FailCount, Mode=OneWay}" />
                                     <Run x:Uid="WebImport_Failed" Text="failed" />
                                 </TextBlock>
-                            </Border>
                         </StackPanel>
                     </Grid>
 

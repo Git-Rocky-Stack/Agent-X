@@ -78,7 +78,7 @@ public sealed class SearchViewModelTests
             .Setup(service => service.SearchAsync(It.IsAny<SearchQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Enumerable.Range(1, count).Select(id => Result(id, $"doc{id}.md", 0.9f)).ToArray());
         var viewModel = CreateViewModel();
-        viewModel.StatusMessage.Should().Be("Ready to search");
+        viewModel.StatusMessage.Should().BeEmpty("nothing has been searched, so there is nothing to report");
         viewModel.QueryText = "plan";
 
         await viewModel.SearchCommand.ExecuteAsync(null);

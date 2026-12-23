@@ -52,7 +52,6 @@
                     </StackPanel>
 
                     <!-- Separator -->
-                    <Border Style="{StaticResource SeparatorStyle}" />
 
                     <!-- Built-in LLM: GPU layers (BuiltInModelSettingsViewModel). Saved with the
                          page; saving reloads the built-in model with the new value. -->
@@ -80,20 +79,19 @@
                     </StackPanel>
 
                     <!-- Separator -->
-                    <Border Style="{StaticResource SeparatorStyle}" />
 
                     <!-- == Ollama (Local) =========================== -->
                     <StackPanel Spacing="12">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
                             <controls:EngravedLabel x:Uid="Settings_OllamaLocal" Text="Ollama (Local)"
-                                       Style="{StaticResource SectionTitleStyle}"
-                                       VerticalAlignment="Center" />
-                            <Border Style="{StaticResource BadgeSuccessStyle}">
-                                <TextBlock x:Uid="Settings_Free" Text="FREE"
-                                           Style="{StaticResource BadgeStyle}"
-                                           Foreground="{ThemeResource SuccessBrush}" />
-                            </Border>
-                        </StackPanel>
+                                       Style="{StaticResource SectionTitleStyle}" />
+                            <TextBlock Grid.Column="1" VerticalAlignment="Center" x:Uid="Settings_Free" Text="FREE"
+                                           Style="{StaticResource CaptionStyle}" />
+                        </Grid>
 
                         <StackPanel Spacing="4">
                             <controls:EngravedLabel x:Uid="Settings_Endpoint" Text="Endpoint"
@@ -138,20 +136,19 @@
                     </StackPanel>
 
                     <!-- Separator -->
-                    <Border Style="{StaticResource SeparatorStyle}" />
 
                     <!-- == OpenAI =================================== -->
                     <StackPanel Spacing="12">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
                             <controls:EngravedLabel Text="OpenAI"
-                                       Style="{StaticResource SectionTitleStyle}"
-                                       VerticalAlignment="Center" />
-                            <Border Style="{StaticResource BadgeDefaultStyle}">
-                                <TextBlock x:Uid="Settings_Cloud" Text="CLOUD"
-                                           Style="{StaticResource BadgeStyle}"
-                                           Foreground="{ThemeResource TextSecondaryBrush}" />
-                            </Border>
-                        </StackPanel>
+                                       Style="{StaticResource SectionTitleStyle}" />
+                            <TextBlock Grid.Column="1" VerticalAlignment="Center" x:Uid="Settings_Cloud" Text="CLOUD"
+                                           Style="{StaticResource CaptionStyle}" />
+                        </Grid>
 
                         <StackPanel Spacing="4">
                             <controls:EngravedLabel x:Uid="Settings_ApiKey" Text="API Key"
@@ -195,20 +192,19 @@
                     </StackPanel>
 
                     <!-- Separator -->
-                    <Border Style="{StaticResource SeparatorStyle}" />
 
                     <!-- == Anthropic Claude ========================== -->
                     <StackPanel Spacing="12">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
                             <controls:EngravedLabel Text="Anthropic Claude"
-                                       Style="{StaticResource SectionTitleStyle}"
-                                       VerticalAlignment="Center" />
-                            <Border Style="{StaticResource BadgeDefaultStyle}">
-                                <TextBlock x:Uid="Settings_Cloud2" Text="CLOUD"
-                                           Style="{StaticResource BadgeStyle}"
-                                           Foreground="{ThemeResource TextSecondaryBrush}" />
-                            </Border>
-                        </StackPanel>
+                                       Style="{StaticResource SectionTitleStyle}" />
+                            <TextBlock Grid.Column="1" VerticalAlignment="Center" x:Uid="Settings_Cloud2" Text="CLOUD"
+                                           Style="{StaticResource CaptionStyle}" />
+                        </Grid>
 
                         <StackPanel Spacing="4">
                             <controls:EngravedLabel x:Uid="Settings_ApiKey2" Text="API Key"

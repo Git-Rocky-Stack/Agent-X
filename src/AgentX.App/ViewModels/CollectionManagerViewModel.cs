@@ -200,6 +200,18 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
     {
         OnPropertyChanged(nameof(HasSelectedCollection));
         OnPropertyChanged(nameof(HasSelectedCollectionDocuments));
+        MarkCurrentCollection(Collections, value);
+    }
+
+    /// <summary>Lights the row of the collection that is open, and no other.</summary>
+    private static void MarkCurrentCollection(
+        IEnumerable<CollectionDisplayItem> items, CollectionDisplayItem? current)
+    {
+        foreach (var item in items)
+        {
+            item.IsCurrent = ReferenceEquals(item, current);
+            MarkCurrentCollection(item.Children, current);
+        }
     }
 
     partial void OnNewCollectionNameChanged(string value)
@@ -991,6 +1003,7 @@ public class CollectionDisplayItem : ObservableObject
     private int _documentCount;
     private bool _isExpanded;
     private bool _isSelected;
+    private bool _isCurrent;
 
     public long Id { get; set; }
 
@@ -1033,6 +1046,13 @@ public class CollectionDisplayItem : ObservableObject
     {
         get => _isSelected;
         set => SetProperty(ref _isSelected, value);
+    }
+
+    /// <summary>Whether this is the collection open beside the tree.</summary>
+    public bool IsCurrent
+    {
+        get => _isCurrent;
+        set => SetProperty(ref _isCurrent, value);
     }
 
     public ObservableCollection<CollectionDisplayItem> Children { get; set; } = new();

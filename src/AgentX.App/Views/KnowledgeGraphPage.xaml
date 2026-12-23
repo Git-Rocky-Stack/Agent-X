@@ -80,22 +80,14 @@
                                      Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      Padding="36,8,12,8" />
                             <!-- Search match count badge -->
-                            <Border Background="{ThemeResource CardElevatedBrush}"
-                                    CornerRadius="{StaticResource RControl}"
-                                    Padding="4,2,4,2"
-                                    HorizontalAlignment="Right" VerticalAlignment="Center"
-                                    Margin="0,0,8,0"
-                                    Visibility="{x:Bind ViewModel.HasSearchResults, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Style="{StaticResource MonoSmallStyle}"
-                                           Foreground="{ThemeResource TextPrimaryBrush}"
+                            <TextBlock Visibility="{x:Bind ViewModel.HasSearchResults, Mode=OneWay, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center" Style="{StaticResource CaptionStyle}"
                                            Text="{x:Bind local:KnowledgeGraphPage.FormatMatchCount(ViewModel.SearchMatchCount), Mode=OneWay}" />
-                            </Border>
                         </Grid>
 
                         <!-- Stats + Refresh -->
                         <StackPanel Grid.Column="2"
                                     Orientation="Horizontal"
-                                    Spacing="8"
+                                    Spacing="16"
                                     VerticalAlignment="Center">
 
                             <!-- Document count badge -->
@@ -135,21 +127,15 @@
                             </Border>
 
                             <!-- Connections count badge -->
-                            <Border Style="{StaticResource BadgeDefaultStyle}">
-                                <TextBlock Style="{StaticResource MonoSmallStyle}"
-                                           Foreground="{ThemeResource TextTertiaryBrush}">
-                                    <Run Text="{x:Bind ViewModel.EdgeCount, Mode=OneWay}" />
-                                    <Run x:Uid="Graph_Connections" Text="connections" />
-                                </TextBlock>
-                            </Border>
+                            <TextBlock VerticalAlignment="Center" Style="{StaticResource CaptionStyle}">
+                                <Run Text="{x:Bind ViewModel.EdgeCount, Mode=OneWay}" />
+                                <Run x:Uid="Graph_Connections" Text="connections" />
+                            </TextBlock>
 
                             <!-- Refresh button -->
-                            <Button Style="{StaticResource CompactButtonStyle}"
+                            <Button Content="Refresh" Style="{StaticResource CompactButtonStyle}"
                                     Command="{x:Bind ViewModel.RefreshGraphCommand}"
-                                    x:Uid="Graph_RebuildTheKnowledgeGraphTip" ToolTipService.ToolTip="Rebuild the knowledge graph"
-                                    AutomationProperties.LabeledBy="{x:Bind RefreshLabel}">
-                                <TextBlock x:Name="RefreshLabel" x:Uid="Graph_Refresh" Text="Refresh" />
-                            </Button>
+                                    x:Uid="Graph_RebuildTheKnowledgeGraphTip" ToolTipService.ToolTip="Rebuild the knowledge graph" />
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -174,11 +160,10 @@
                     </Border>
 
                     <!-- Loading overlay -->
-                    <Border Background="{ThemeResource PageBackgroundBrush}"
+                    <Border Style="{StaticResource WelcomeCardStyle}"
                             Opacity="0.85"
-                            CornerRadius="{StaticResource ROverlay}"
                             Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                        <StackPanel HorizontalAlignment="Center"
+                        <StackPanel HorizontalAlignment="Left"
                                     VerticalAlignment="Center"
                                     Spacing="16">
                             <ProgressRing IsActive="True"
@@ -222,13 +207,8 @@
                     </Border>
 
                     <!-- Hover Tooltip -->
-                    <Border x:Name="NodeTooltip"
+                    <Border Style="{StaticResource CardInsetStyle}" x:Name="NodeTooltip"
                             Visibility="Collapsed"
-                            Background="{ThemeResource CardBrush}"
-                            CornerRadius="{StaticResource RControl}"
-                            BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1"
-                            Padding="12,8,12,8"
                             HorizontalAlignment="Left"
                             VerticalAlignment="Top"
                             IsHitTestVisible="False">
@@ -250,16 +230,15 @@
 
                     <!-- Empty state overlay (no nodes) -->
                     <Border Visibility="{x:Bind ShowEmptyState(ViewModel.IsLoading, ViewModel.GraphData), Mode=OneWay}"
-                            HorizontalAlignment="Center"
+                            HorizontalAlignment="Stretch"
                             VerticalAlignment="Center">
-                        <StackPanel HorizontalAlignment="Center"
+                        <StackPanel HorizontalAlignment="Left"
                                     Spacing="8">
-                            <controls:EngravedLabel x:Uid="Graph_NoGraphData" Text="No Graph Data"
-                                       Style="{StaticResource SectionTitleStyle}" />
+                            <TextBlock x:Uid="Graph_NoGraphData" Text="No Graph Data"
+                                       Style="{StaticResource HeadingSmallStyle}" />
                             <TextBlock x:Uid="Graph_ImportDocumentsAndOrganize" Text="Import documents and organize them into collections to see relationships visualized here."
                                        Style="{StaticResource BodySecondaryStyle}"
                                        TextWrapping="Wrap"
-                                       TextAlignment="Center"
                                        MaxWidth="380" />
                         </StackPanel>
                     </Border>
@@ -314,13 +293,8 @@
                             </StackPanel>
 
                             <!-- Status message -->
-                            <Border Style="{StaticResource BadgeDefaultStyle}"
-                                    Padding="8,3,8,3"
-                                    Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
-                                <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                                           Style="{StaticResource MonoSmallStyle}"
-                                           Foreground="{ThemeResource TextTertiaryBrush}" />
-                            </Border>
+                            <TextBlock Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" VerticalAlignment="Center" Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                                       Style="{StaticResource CaptionStyle}" />
 
                             <!-- Cluster highlight indicator -->
                             <Border Background="{ThemeResource AccentSubtleBrush}"

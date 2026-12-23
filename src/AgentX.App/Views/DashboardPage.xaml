@@ -315,17 +315,11 @@
                                     <TextBlock Text="{x:Bind ViewModel.WorkflowStatus, Mode=OneWay}"
                                                Style="{StaticResource BodyStrongStyle}"
                                                TextWrapping="Wrap" />
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <Border Style="{StaticResource BadgeDefaultStyle}">
-                                            <TextBlock Text="{x:Bind ViewModel.WorkflowRecentActivity, Mode=OneWay}"
-                                                       Style="{StaticResource CaptionStyle}"
-                                                       Foreground="{ThemeResource TextSecondaryBrush}" />
-                                        </Border>
-                                        <Border Style="{StaticResource BadgeDefaultStyle}">
-                                            <TextBlock Text="{x:Bind ViewModel.WorkflowAverageDuration, Mode=OneWay}"
-                                                       Style="{StaticResource CaptionStyle}"
-                                                       Foreground="{ThemeResource TextSecondaryBrush}" />
-                                        </Border>
+                                    <StackPanel Orientation="Horizontal" Spacing="16">
+                                        <TextBlock VerticalAlignment="Center" Text="{x:Bind ViewModel.WorkflowRecentActivity, Mode=OneWay}"
+                                                   Style="{StaticResource CaptionStyle}" />
+                                        <TextBlock VerticalAlignment="Center" Text="{x:Bind ViewModel.WorkflowAverageDuration, Mode=OneWay}"
+                                                   Style="{StaticResource CaptionStyle}" />
                                     </StackPanel>
                                     <TextBlock Text="{x:Bind ViewModel.WorkflowDetail, Mode=OneWay}"
                                                Style="{StaticResource CaptionStyle}"
@@ -371,14 +365,11 @@
                         <!-- Empty state -->
                         <StackPanel Visibility="{x:Bind ViewModel.HasRecentDocuments, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}"
                                     Spacing="8"
-                                    HorizontalAlignment="Center"
-                                    Padding="0,16">
+                                    HorizontalAlignment="Left">
                             <TextBlock x:Uid="Dash_NoDocsTitle" Text="No documents imported yet"
-                                       Style="{StaticResource BodySecondaryStyle}"
-                                       HorizontalAlignment="Center" />
+                                       Style="{StaticResource BodySecondaryStyle}" />
                             <TextBlock x:Uid="Dash_NoDocsHint" Text="Import files to start building your knowledge vault"
-                                       Style="{StaticResource CaptionStyle}"
-                                       HorizontalAlignment="Center" />
+                                       Style="{StaticResource CaptionStyle}" />
                         </StackPanel>
 
                         <!-- Document list -->
@@ -439,14 +430,11 @@
                         <!-- Empty state -->
                         <StackPanel Visibility="{x:Bind ViewModel.HasRecentConversations, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}"
                                     Spacing="8"
-                                    HorizontalAlignment="Center"
-                                    Padding="0,16">
+                                    HorizontalAlignment="Left">
                             <TextBlock x:Uid="Dash_NoConvTitle" Text="No conversations yet"
-                                       Style="{StaticResource BodySecondaryStyle}"
-                                       HorizontalAlignment="Center" />
+                                       Style="{StaticResource BodySecondaryStyle}" />
                             <TextBlock x:Uid="Dash_NoConvHint" Text="Start a chat to see your conversations here"
-                                       Style="{StaticResource CaptionStyle}"
-                                       HorizontalAlignment="Center" />
+                                       Style="{StaticResource CaptionStyle}" />
                         </StackPanel>
 
                         <!-- Conversation list -->
@@ -510,11 +498,9 @@
                         <!-- Empty state -->
                         <StackPanel Visibility="{x:Bind ViewModel.HasFileTypeData, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}"
                                     Spacing="8"
-                                    HorizontalAlignment="Center"
-                                    Padding="0,16">
+                                    HorizontalAlignment="Left">
                             <TextBlock x:Uid="Dash_NoDataYet" Text="No data yet"
-                                       Style="{StaticResource BodySecondaryStyle}"
-                                       HorizontalAlignment="Center" />
+                                       Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
 
                         <!-- File type bars -->
@@ -566,11 +552,9 @@
                         <!-- Empty state -->
                         <StackPanel Visibility="{x:Bind ViewModel.HasCollectionData, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}"
                                     Spacing="8"
-                                    HorizontalAlignment="Center"
-                                    Padding="0,16">
+                                    HorizontalAlignment="Left">
                             <TextBlock x:Uid="Dash_NoCollectionsYet" Text="No collections yet"
-                                       Style="{StaticResource BodySecondaryStyle}"
-                                       HorizontalAlignment="Center" />
+                                       Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
 
                         <!-- Collection bars -->
@@ -642,9 +626,7 @@
                         </ItemsRepeater.Layout>
                         <ItemsRepeater.ItemTemplate>
                             <DataTemplate x:DataType="vm:BeliefConflictDisplayItem">
-                                <Border Background="{ThemeResource CardBrush}"
-                                        CornerRadius="{StaticResource RControl}"
-                                        Padding="16">
+                                <Border Style="{StaticResource CardInsetStyle}" >
                                     <Grid RowSpacing="8">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto" />
@@ -737,13 +719,6 @@
                                            TextWrapping="Wrap" />
                             </StackPanel>
 
-                            <Border Grid.Column="1"
-                                    Style="{StaticResource BadgeDefaultStyle}"
-                                    VerticalAlignment="Top"
-                                    Visibility="{x:Bind ViewModel.HasRecommendedActions, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Text="{x:Bind ViewModel.RecommendedActions.Count, Mode=OneWay}"
-                                           Style="{StaticResource TelemetryStyle}" />
-                            </Border>
                         </Grid>
 
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.RecommendedActions, Mode=OneWay}">
@@ -776,12 +751,6 @@
                                                            VerticalAlignment="Center"
                                                            TextWrapping="WrapWholeWords" />
 
-                                                <Border Grid.Column="1"
-                                                        Style="{StaticResource BadgeDefaultStyle}"
-                                                        VerticalAlignment="Center">
-                                                    <TextBlock Text="{x:Bind CategoryLabel, Converter={StaticResource UpperCase}}"
-                                                               Style="{StaticResource BadgeStyle}" />
-                                                </Border>
                                             </Grid>
 
                                             <TextBlock Grid.Row="1"
@@ -812,59 +781,34 @@
                         </Grid.ColumnDefinitions>
 
                         <!-- New Chat: starts a conversation, like Ctrl+N -->
-                        <Button Grid.Column="0"
+                        <Button x:Uid="Dash_NewChatLabel" Content="New Chat" Grid.Column="0"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 HorizontalAlignment="Stretch"
-                                Command="{x:Bind ViewModel.StartNewChatCommand}"
-                                AutomationProperties.LabeledBy="{x:Bind NewChatTileLabel}">
-                            <TextBlock HorizontalAlignment="Center"
-                                       x:Name="NewChatTileLabel" x:Uid="Dash_NewChatLabel" Text="New Chat"
-                                       VerticalAlignment="Center" />
-                        </Button>
+                                Command="{x:Bind ViewModel.StartNewChatCommand}" />
 
                         <!-- Import Files -->
-                        <Button Grid.Column="1"
+                        <Button x:Uid="Dash_ImportFilesLabel" Content="Import Files" Grid.Column="1"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 HorizontalAlignment="Stretch"
-                                Command="{x:Bind ViewModel.NavigateToVaultCommand}"
-                                AutomationProperties.LabeledBy="{x:Bind ImportFilesTileLabel}">
-                            <TextBlock HorizontalAlignment="Center"
-                                       x:Name="ImportFilesTileLabel" x:Uid="Dash_ImportFilesLabel" Text="Import Files"
-                                       VerticalAlignment="Center" />
-                        </Button>
+                                Command="{x:Bind ViewModel.NavigateToVaultCommand}" />
 
                         <!-- Search -->
-                        <Button Grid.Column="2"
+                        <Button x:Uid="Dash_SearchLabel" Content="Search" Grid.Column="2"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 HorizontalAlignment="Stretch"
-                                Command="{x:Bind ViewModel.NavigateToSearchCommand}"
-                                AutomationProperties.LabeledBy="{x:Bind SearchTileLabel}">
-                            <TextBlock HorizontalAlignment="Center"
-                                       x:Name="SearchTileLabel" x:Uid="Dash_SearchLabel" Text="Search"
-                                       VerticalAlignment="Center" />
-                        </Button>
+                                Command="{x:Bind ViewModel.NavigateToSearchCommand}" />
 
                         <!-- Ask Files -->
-                        <Button Grid.Column="3"
+                        <Button x:Uid="Dash_AskFilesLabel" Content="Ask Files" Grid.Column="3"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 HorizontalAlignment="Stretch"
-                                Command="{x:Bind ViewModel.NavigateToAskFilesCommand}"
-                                AutomationProperties.LabeledBy="{x:Bind AskFilesTileLabel}">
-                            <TextBlock HorizontalAlignment="Center"
-                                       x:Name="AskFilesTileLabel" x:Uid="Dash_AskFilesLabel" Text="Ask Files"
-                                       VerticalAlignment="Center" />
-                        </Button>
+                                Command="{x:Bind ViewModel.NavigateToAskFilesCommand}" />
 
                         <!-- Quick Actions -->
-                        <Button Grid.Column="4"
+                        <Button x:Uid="Dash_QuickActionsLabel" Content="Quick Actions" Grid.Column="4"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 HorizontalAlignment="Stretch"
-                                Command="{x:Bind ViewModel.NavigateToQuickActionsCommand}"
-                                AutomationProperties.LabeledBy="{x:Bind QuickActionsTileLabel}">
-                            <TextBlock HorizontalAlignment="Center"
-                                       x:Name="QuickActionsTileLabel" x:Uid="Dash_QuickActionsLabel" Text="Quick Actions"
-                                       VerticalAlignment="Center" />
-                        </Button>
+                                Command="{x:Bind ViewModel.NavigateToQuickActionsCommand}" />
                     </Grid>
                 </StackPanel>
 

@@ -619,7 +619,6 @@
 
   <!-- Page localization pass 2026-07: Smart Inbox / Comparison / Operations / Analytics / Collaborative Sync / Onboarding -->
   <data name="Inbox_Title.Text" xml:space="preserve"><value>Smart Inbox(智能收件箱)</value></data>
-  <data name="Inbox_PendingRun.Text" xml:space="preserve"><value>个待处理</value></data>
   <data name="Inbox_StatusOverline.Text" xml:space="preserve"><value>状态</value></data>
   <data name="Vault_LoadFailed" xml:space="preserve"><value>无法加载文档。请尝试刷新。</value></data>
   <data name="Vault_ImportingFiles" xml:space="preserve"><value>正在导入 {0} 个文件...</value></data>
@@ -905,20 +904,17 @@
   <data name="Inbox_GeneratePreviewsBtn.Content" xml:space="preserve"><value>生成 AI 预览</value></data>
   <data name="Inbox_CleanupBtn.Content" xml:space="preserve"><value>清理已处理项</value></data>
   <data name="Inbox_RefreshBtn.Content" xml:space="preserve"><value>刷新</value></data>
-  <data name="Inbox_TriageTitle.Text" xml:space="preserve"><value>文档分拣</value></data>
   <data name="Inbox_TriageSubtitle.Text" xml:space="preserve"><value>在新文件进入知识库之前先行审阅。AI 会推荐合集与标签。</value></data>
   <data name="Inbox_FocusedTitle.Text" xml:space="preserve"><value>聚焦的收件项</value></data>
   <data name="Inbox_FocusedDismissBtn.Content" xml:space="preserve"><value>关闭</value></data>
   <data name="Inbox_OpenedFromOpsBadge.Text" xml:space="preserve"><value>从 Operations 打开</value></data>
-  <data name="Inbox_WebClipBadge.Text" xml:space="preserve"><value>网页剪藏</value></data>
+  <data name="Inbox_WebClipBadge.Text" xml:space="preserve"><value>网页剪辑</value></data>
   <data name="Inbox_AcceptBtn.ToolTipService.ToolTip" xml:space="preserve"><value>接受</value></data>
   <data name="Inbox_AcceptBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>接受</value></data>
   <data name="Inbox_DeferBtn.ToolTipService.ToolTip" xml:space="preserve"><value>推迟</value></data>
   <data name="Inbox_DeferBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>推迟</value></data>
   <data name="Inbox_RejectBtn.ToolTipService.ToolTip" xml:space="preserve"><value>拒绝</value></data>
   <data name="Inbox_RejectBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>拒绝</value></data>
-  <data name="Inbox_AiPreviewLabel.Text" xml:space="preserve"><value>AI 预览</value></data>
-  <data name="Inbox_SuggestedLabel.Text" xml:space="preserve"><value>建议:</value></data>
   <data name="Inbox_EmptyTitle.Text" xml:space="preserve"><value>收件箱为空</value></data>
   <data name="Inbox_EmptyHint.Text" xml:space="preserve"><value>使用 Agent-X 浏览器扩展剪藏的页面将显示在此处以供分拣。监视文件夹中的文件会直接进入 Knowledge Vault。</value></data>
   <data name="Comp_SelectTitle.Text" xml:space="preserve"><value>选择文档</value></data>
@@ -973,10 +969,8 @@
   <data name="Ops_OpenPluginBtn.Content" xml:space="preserve"><value>打开插件</value></data>
   <data name="Ops_Title.Text" xml:space="preserve"><value>Operations(运行状况)</value></data>
   <data name="Ops_Subtitle.Text" xml:space="preserve"><value>统一显示会话智能、同步状态、摄取积压、工作流活动与连接器的状况。</value></data>
-  <data name="Ops_DashboardBtn.Content" xml:space="preserve"><value>仪表板</value></data>
   <data name="Ops_RefreshBtn.Content" xml:space="preserve"><value>刷新</value></data>
   <data name="Ops_Loading.Text" xml:space="preserve"><value>正在加载运行状况...</value></data>
-  <data name="Ops_CurrentStatusOverline.Text" xml:space="preserve"><value>当前运行状况</value></data>
   <data name="Ops_SuggestedFixesTitle.Text" xml:space="preserve"><value>建议修复</value></data>
   <data name="Ops_SuggestedFixesSubtitle.Text" xml:space="preserve"><value>基于当前运行快照、影响最大的修复步骤。</value></data>
   <data name="Ops_RecentSummariesLabel.Text" xml:space="preserve"><value>最近的摘要</value></data>
@@ -1082,7 +1076,6 @@
   <data name="Ana_TotalInfCaption.Text" xml:space="preserve"><value>所有会话累计的 AI 生成时间</value></data>
   <data name="Sync_Title.Text" xml:space="preserve"><value>Collaborative Sync(协作同步)</value></data>
   <data name="Sync_Subtitle.Text" xml:space="preserve"><value>配置 Agent-X 安装实例之间的加密同步。</value></data>
-  <data name="Sync_SyncNowLabel.Text" xml:space="preserve"><value>立即同步</value></data>
   <data name="Sync_LoadingSettings.Text" xml:space="preserve"><value>正在加载同步设置...</value></data>
   <data name="Sync_NotConfiguredTitle.Text" xml:space="preserve"><value>尚未配置同步</value></data>
   <data name="Sync_NotConfiguredHint.Text" xml:space="preserve"><value>设置共享同步文件夹和加密密钥，即可在 Agent-X 安装实例之间同步文档列表、合集、标签、注释、对话和系统提示词。文档文件、聊天消息和设置不会同步。</value></data>
@@ -1091,7 +1084,6 @@
   <data name="Sync_ConfigSubtitle.Text" xml:space="preserve"><value>设置用于在设备间同步数据的共享文件夹路径和加密密钥。</value></data>
   <data name="Sync_FolderLabel.Text" xml:space="preserve"><value>同步文件夹</value></data>
   <data name="Sync_FolderBox.PlaceholderText" xml:space="preserve"><value>C:\Users\Shared\AgentX-Sync 或 \\NAS\AgentX</value></data>
-  <data name="Sync_BrowseLabel.Text" xml:space="preserve"><value>浏览</value></data>
   <data name="Sync_FolderHint.Text" xml:space="preserve"><value>选择网络共享、云同步文件夹(OneDrive、Dropbox)或任意共享位置。</value></data>
   <data name="Sync_KeyLabel.Text" xml:space="preserve"><value>加密密钥</value></data>
   <data name="Sync_KeyBox.PlaceholderText" xml:space="preserve"><value>输入用于 AES-256 加密的强密码短语</value></data>
@@ -1106,7 +1098,6 @@
   <data name="Sync_CollectionsLabel.Text" xml:space="preserve"><value>要同步的合集</value></data>
   <data name="Sync_ScopedNote.Text" xml:space="preserve"><value>只有分配到所选合集的文档才会包含在同步导出中。</value></data>
   <data name="Sync_NoCollections.Text" xml:space="preserve"><value>尚无可用合集。使用所选合集同步前请先创建合集。</value></data>
-  <data name="Sync_SaveLabel.Text" xml:space="preserve"><value>保存配置</value></data>
   <data name="Sync_SavingLabel.Text" xml:space="preserve"><value>正在保存...</value></data>
   <data name="Sync_StatusTitle.Text" xml:space="preserve"><value>同步状态</value></data>
   <data name="Sync_RefreshStatusBtn.ToolTipService.ToolTip" xml:space="preserve"><value>刷新同步状态</value></data>
@@ -1118,7 +1109,6 @@
   <data name="Sync_Synchronizing.Text" xml:space="preserve"><value>正在同步...</value></data>
   <data name="Sync_AutoBadgeRun.Text" xml:space="preserve"><value>自动同步已启用</value></data>
   <data name="Sync_HistoryTitle.Text" xml:space="preserve"><value>同步历史</value></data>
-  <data name="Sync_ClearHistoryLabel.Text" xml:space="preserve"><value>清除历史</value></data>
   <data name="Sync_FocusedTitle.Text" xml:space="preserve"><value>聚焦的同步历史条目</value></data>
   <data name="Sync_FocusedHint.Text" xml:space="preserve"><value>匹配的同步记录将保持置顶并标记,直到您关闭此聚焦状态。</value></data>
   <data name="Sync_DismissBtn.Content" xml:space="preserve"><value>关闭</value></data>
@@ -1267,11 +1257,8 @@
   <data name="Ops_EnableConnectorError" xml:space="preserve"><value>启用连接器失败：{0}</value></data>
   <data name="Ops_ReindexDocumentError" xml:space="preserve"><value>重新索引文档失败：{0}</value></data>
   <data name="Ops_DefaultRecallDetail" xml:space="preserve"><value>打开 Analytics 查看摘要覆盖范围和持久回忆详情。</value></data>
-  <data name="Ops_AreaConversation" xml:space="preserve"><value>会话</value></data>
   <data name="Ops_AreaSync" xml:space="preserve"><value>同步</value></data>
   <data name="Ops_AreaBacklog" xml:space="preserve"><value>积压</value></data>
-  <data name="Ops_AreaWorkflows" xml:space="preserve"><value>工作流</value></data>
-  <data name="Ops_AreaConnectors" xml:space="preserve"><value>连接器</value></data>
   <data name="Ops_FixRecallTitle" xml:space="preserve"><value>刷新持久回忆覆盖范围</value></data>
   <data name="Ops_FixRecallDetail" xml:space="preserve"><value>会话摘要已过时或不完整。请刷新摘要，让应用的其他部分看到最新的记忆状态。</value></data>
   <data name="Ops_FixRefreshSummaries" xml:space="preserve"><value>刷新摘要</value></data>
@@ -1491,10 +1478,6 @@
   <data name="Dash_ExplorePastSelfBtn.Content" xml:space="preserve"><value>探索过往的自己</value></data>
   <data name="Dash_NextStepsTitle.Text" xml:space="preserve"><value>建议的后续步骤</value></data>
   <data name="Dash_NextStepsSubtitle.Text" xml:space="preserve"><value>基于当前 AI 就绪度、摄取压力、同步状态与工作流势头的最高杠杆行动。</value></data>
-  <data name="Dash_NewChatLabel.Text" xml:space="preserve"><value>新建聊天</value></data>
-  <data name="Dash_ImportFilesLabel.Text" xml:space="preserve"><value>导入文件</value></data>
-  <data name="Dash_SearchLabel.Text" xml:space="preserve"><value>搜索</value></data>
-  <data name="Dash_AskFilesLabel.Text" xml:space="preserve"><value>文件问答</value></data>
   <data name="Dash_AvailableRamLabel.Text" xml:space="preserve"><value>可用内存</value></data>
   <data name="Dash_VaultStorageLabel.Text" xml:space="preserve"><value>Vault 存储</value></data>
   <data name="Chat_MsgsLabel.Text" xml:space="preserve"><value>条</value></data>
@@ -1503,7 +1486,6 @@
   <data name="Chat_WebSourcesLabel.Text" xml:space="preserve"><value>网页来源</value></data>
   <data name="Chat_ConversationsTitle.Text" xml:space="preserve"><value>会话</value></data>
   <data name="Chat_NewConversationTip.ToolTipService.ToolTip" xml:space="preserve"><value>新建会话</value></data>
-  <data name="Chat_NewLabel.Text" xml:space="preserve"><value>新建</value></data>
   <data name="Chat_SearchConvBox.PlaceholderText" xml:space="preserve"><value>搜索会话...</value></data>
   <data name="Chat_AllFilterBtn.Content" xml:space="preserve"><value>全部</value></data>
   <data name="Chat_MergeToMainTip.ToolTipService.ToolTip" xml:space="preserve"><value>合并到主线</value></data>
@@ -1515,7 +1497,6 @@
   <data name="Chat_SystemPromptTip.ToolTipService.ToolTip" xml:space="preserve"><value>系统提示词</value></data>
   <data name="Chat_SystemPromptTitle.Text" xml:space="preserve"><value>系统提示词</value></data>
   <data name="Chat_SystemPromptHint.Text" xml:space="preserve"><value>为此会话设置 AI 的行为与个性。</value></data>
-  <data name="Chat_NoSystemPrompt.Text" xml:space="preserve"><value>无系统提示词</value></data>
   <data name="Chat_AssignFolderTip.ToolTipService.ToolTip" xml:space="preserve"><value>分配文件夹</value></data>
   <data name="Chat_MoveToFolderTitle.Text" xml:space="preserve"><value>移动到文件夹</value></data>
   <data name="Chat_NoFolderItem.Content" xml:space="preserve"><value>无(移除文件夹)</value></data>
@@ -1533,11 +1514,7 @@
   <data name="Chat_ExportConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>导出会话</value></data>
   <data name="Chat_RefreshSummaryTip.ToolTipService.ToolTip" xml:space="preserve"><value>刷新此会话的持久摘要</value></data>
   <data name="Chat_OpenInspectorTip.ToolTipService.ToolTip" xml:space="preserve"><value>打开完整上下文检查器</value></data>
-  <data name="Chat_InspectContextLabel.Text" xml:space="preserve"><value>检查上下文</value></data>
   <data name="Chat_EmptyTitle.Text" xml:space="preserve"><value>开始会话</value></data>
-  <data name="Chat_PrivateBadge.Text" xml:space="preserve"><value>100% 私密</value></data>
-  <data name="Chat_EnterToSend.Text" xml:space="preserve"><value>Enter 发送</value></data>
-  <data name="Chat_ShiftEnterNewLine.Text" xml:space="preserve"><value>Shift+Enter 换行</value></data>
   <data name="Chat_CancelEditBtn.Content" xml:space="preserve"><value>取消</value></data>
   <data name="Chat_SaveResendBtn.Content" xml:space="preserve"><value>保存并重新发送</value></data>
   <data name="Chat_EditMessageTip.ToolTipService.ToolTip" xml:space="preserve"><value>编辑消息</value></data>
@@ -1578,16 +1555,13 @@
   <data name="AskFiles_AllCollectionsBox.PlaceholderText" xml:space="preserve"><value>全部合集</value></data>
   <data name="AskFiles_ClearConvBtn.ToolTipService.ToolTip" xml:space="preserve"><value>清空会话</value></data>
   <data name="AskFiles_ClearConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>清空会话</value></data>
-  <data name="AskFiles_ClearLabel.Text" xml:space="preserve"><value>清空</value></data>
   <data name="AskFiles_EmptyTitle.Text" xml:space="preserve"><value>就您的文档提问</value></data>
   <data name="AskFiles_SearchPrefixRun.Text" xml:space="preserve"><value>AI 将搜索 </value></data>
   <data name="AskFiles_SearchSuffixRun.Text" xml:space="preserve"><value> 个知识块以寻找答案,并引用其来源。</value></data>
-  <data name="AskFiles_RagBadge.Text" xml:space="preserve"><value>带引用的 RAG 回答</value></data>
   <data name="AskFiles_TryAskingOverline.Text" xml:space="preserve"><value>试试这样问</value></data>
   <data name="AskFiles_Example1.Text" xml:space="preserve"><value>我的研究中有哪些关键发现?</value></data>
   <data name="AskFiles_Example2.Text" xml:space="preserve"><value>总结我会议记录中的要点</value></data>
   <data name="AskFiles_Example3.Text" xml:space="preserve"><value>比较我论文中讨论的方法</value></data>
-  <data name="AskFiles_EnterToSend.Text" xml:space="preserve"><value>Enter 发送</value></data>
   <data name="AskFiles_QuestionBox.PlaceholderText" xml:space="preserve"><value>就您的文档提问...</value></data>
   <data name="AskFiles_SendBtn.ToolTipService.ToolTip" xml:space="preserve"><value>发送问题 (Enter)</value></data>
   <data name="AskFiles_SendBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>发送问题</value></data>
@@ -1602,7 +1576,6 @@
   <data name="Search_Subtitle.Text" xml:space="preserve"><value>使用语义 AI、关键词或两者结合搜索整个文档库。</value></data>
   <data name="Search_InputBox.PlaceholderText" xml:space="preserve"><value>搜索您的文档...</value></data>
   <data name="Search_SearchBtn.ToolTipService.ToolTip" xml:space="preserve"><value>搜索 (Enter)</value></data>
-  <data name="Search_SearchLabel.Text" xml:space="preserve"><value>搜索</value></data>
   <data name="Search_ClearBtn.ToolTipService.ToolTip" xml:space="preserve"><value>清空搜索</value></data>
   <data name="Search_ClearBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>清空搜索</value></data>
   <data name="Search_SearchModeOverline.Text" xml:space="preserve"><value>搜索模式</value></data>
@@ -1614,17 +1587,11 @@
   <data name="Search_ModeHybrid.ToolTipService.ToolTip" xml:space="preserve"><value>语义 + 关键词组合搜索,获得最佳结果</value></data>
   <data name="Search_CollectionOverline.Text" xml:space="preserve"><value>合集</value></data>
   <data name="Search_AdvancedBtn.ToolTipService.ToolTip" xml:space="preserve"><value>切换高级搜索筛选器</value></data>
-  <data name="Search_AdvancedLabel.Text" xml:space="preserve"><value>高级</value></data>
   <data name="Search_FileTypeOverline.Text" xml:space="preserve"><value>文件类型</value></data>
   <data name="Search_FilterAllTypes.Content" xml:space="preserve"><value>全部类型</value></data>
-  <data name="Search_FilterText.Text" xml:space="preserve"><value>文本</value></data>
-  <data name="Search_FilterCode.Text" xml:space="preserve"><value>代码</value></data>
-  <data name="Search_FilterCalendar.Text" xml:space="preserve"><value>日历</value></data>
-  <data name="Search_FilterEmail.Text" xml:space="preserve"><value>邮件</value></data>
   <data name="Search_MinRelevanceOverline.Text" xml:space="preserve"><value>最低相关性</value></data>
   <data name="Search_MaxResultsOverline.Text" xml:space="preserve"><value>最多结果数</value></data>
   <data name="Search_ResetBtn.ToolTipService.ToolTip" xml:space="preserve"><value>重置所有高级筛选器</value></data>
-  <data name="Search_ResetLabel.Text" xml:space="preserve"><value>重置</value></data>
   <data name="Search_CreatedAfterOverline.Text" xml:space="preserve"><value>创建于之后</value></data>
   <data name="Search_CreatedAfterPicker.PlaceholderText" xml:space="preserve"><value>任意日期</value></data>
   <data name="Search_CreatedBeforeOverline.Text" xml:space="preserve"><value>创建于之前</value></data>
@@ -1634,17 +1601,12 @@
   <data name="Search_SortOldest.Content" xml:space="preserve"><value>最早优先</value></data>
   <data name="Search_SortFileName.Content" xml:space="preserve"><value>文件名</value></data>
   <data name="Search_SaveFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>将当前搜索保存为筛选器</value></data>
-  <data name="Search_SaveLabel.Text" xml:space="preserve"><value>保存</value></data>
-  <data name="Search_ResultsRun.Text" xml:space="preserve"><value>条结果</value></data>
   <data name="Search_EmptyTitle.Text" xml:space="preserve"><value>搜索您的文档</value></data>
   <data name="Search_EmptyBody.Text" xml:space="preserve"><value>使用自然语言搜索整个文档库。即使措辞不同,向量嵌入也能找到语义相似的内容。</value></data>
-  <data name="Search_EnterToSearch.Text" xml:space="preserve"><value>Enter 搜索</value></data>
-  <data name="Search_SemanticAiBadge.Text" xml:space="preserve"><value>语义 AI 搜索</value></data>
   <data name="Search_NoResultsTitle.Text" xml:space="preserve"><value>未找到结果</value></data>
   <data name="Search_NoResultsPrefixRun.Text" xml:space="preserve"><value>未找到“</value></data>
   <data name="Search_NoResultsSuffixRun.Text" xml:space="preserve"><value>”的相关结果。请尝试其他关键词或放宽筛选条件。</value></data>
   <data name="Search_ClearFiltersBtn.Content" xml:space="preserve"><value>清除筛选器</value></data>
-  <data name="Search_RelevanceLabel.Text" xml:space="preserve"><value>相关性</value></data>
   <data name="Search_PageRun.Text" xml:space="preserve"><value>页</value></data>
   <data name="OAuthApp_Title.Text" xml:space="preserve"><value>OAuth 应用凭据</value></data>
   <data name="OAuthApp_Intro.Text" xml:space="preserve"><value>Agent-X 不附带 OAuth 客户端凭据，因此连接账户需要使用您自己的凭据。日历连接器和邮件连接器共用这些凭据，保存后立即生效。</value></data>
@@ -1672,24 +1634,17 @@
   <data name="OAuthApp_MicrosoftNotSetUp" xml:space="preserve"><value>尚未设置 Microsoft 登录。请在此页面的“OAuth 应用凭据”中输入应用程序（客户端）ID，保存后再连接。</value></data>
   <data name="Search_ChunkRun.Text" xml:space="preserve"><value>块</value></data>
   <data name="Search_OpenBtn.ToolTipService.ToolTip" xml:space="preserve"><value>在文件资源管理器中打开</value></data>
-  <data name="Search_OpenLabel.Text" xml:space="preserve"><value>打开</value></data>
   <data name="Search_WorkflowBtn.ToolTipService.ToolTip" xml:space="preserve"><value>在工作流中使用此结果</value></data>
-  <data name="Search_WorkflowLabel.Text" xml:space="preserve"><value>工作流</value></data>
   <data name="Search_HistoryTitle.Text" xml:space="preserve"><value>搜索历史</value></data>
   <data name="Search_ClearHistoryBtn.ToolTipService.ToolTip" xml:space="preserve"><value>清空搜索历史</value></data>
-  <data name="Search_ClearHistoryLabel.Text" xml:space="preserve"><value>清空</value></data>
   <data name="Search_HistoryResultsRun.Text" xml:space="preserve"><value>条结果</value></data>
   <data name="Search_SavedFiltersTitle.Text" xml:space="preserve"><value>已保存的筛选器</value></data>
   <data name="Search_ApplyFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>应用此筛选器</value></data>
   <data name="Search_ApplyFilterBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>应用此筛选器</value></data>
   <data name="Search_RemoveFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>删除已保存的筛选器</value></data>
   <data name="Search_RemoveFilterBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>删除已保存的筛选器</value></data>
-  <data name="Search_RecentSearchesRun.Text" xml:space="preserve"><value>条最近搜索</value></data>
   <data name="Vault_ImportOrganizeAndIndex.Text" xml:space="preserve"><value>导入、整理并索引您的文档,用于 AI 搜索。</value></data>
-  <data name="Vault_ImportFiles.Text" xml:space="preserve"><value>导入文件</value></data>
-  <data name="Vault_ImportFolder.Text" xml:space="preserve"><value>导入文件夹</value></data>
   <data name="Vault_ToggleMultiSelectModeTip.ToolTipService.ToolTip" xml:space="preserve"><value>切换多选模式</value></data>
-  <data name="Vault_Select.Text" xml:space="preserve"><value>选择</value></data>
   <data name="Vault_RefreshDocumentsTip.ToolTipService.ToolTip" xml:space="preserve"><value>刷新文档</value></data>
   <data name="Vault_RefreshDocumentsTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>刷新文档</value></data>
   <data name="Vault_DuplicateDocumentsDetected.Text" xml:space="preserve"><value>检测到重复文档</value></data>
@@ -1697,16 +1652,8 @@
   <data name="Vault_ImportAll.Content" xml:space="preserve"><value>全部导入</value></data>
   <data name="Vault_FileType.Text" xml:space="preserve"><value>文件类型</value></data>
   <data name="Vault_All.Content" xml:space="preserve"><value>全部</value></data>
-  <data name="Vault_Documents2.Text" xml:space="preserve"><value>文档</value></data>
-  <data name="Vault_Text.Text" xml:space="preserve"><value>文本</value></data>
-  <data name="Vault_Code.Text" xml:space="preserve"><value>代码</value></data>
-  <data name="Vault_Images.Text" xml:space="preserve"><value>图片</value></data>
   <data name="Vault_Status.Text" xml:space="preserve"><value>状态</value></data>
   <data name="Vault_All2.Content" xml:space="preserve"><value>全部</value></data>
-  <data name="Vault_Completed.Text" xml:space="preserve"><value>已完成</value></data>
-  <data name="Vault_Processing.Text" xml:space="preserve"><value>处理中</value></data>
-  <data name="Vault_Pending.Text" xml:space="preserve"><value>待处理</value></data>
-  <data name="Vault_Failed.Text" xml:space="preserve"><value>失败</value></data>
   <data name="Vault_Tags.Text" xml:space="preserve"><value>标签</value></data>
   <data name="Vault_Collection.Text" xml:space="preserve"><value>合集</value></data>
   <data name="Vault_AllCollectionsPh.PlaceholderText" xml:space="preserve"><value>全部合集</value></data>
@@ -1723,23 +1670,16 @@
   <data name="Vault_SearchDocumentsByNamePh.PlaceholderText" xml:space="preserve"><value>按文件名或标签筛选...</value></data>
   <data name="Vault_ClearAllFiltersTip.ToolTipService.ToolTip" xml:space="preserve"><value>清除所有筛选器</value></data>
   <data name="Vault_ClearAllFiltersTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>清除所有筛选器</value></data>
-  <data name="Vault_ClearAll.Text" xml:space="preserve"><value>全部清除</value></data>
   <data name="Vault_Selected.Text" xml:space="preserve"><value> 项已选择</value></data>
   <data name="Vault_SelectAll.Content" xml:space="preserve"><value>全选</value></data>
-  <data name="Vault_ReIndex.Text" xml:space="preserve"><value>重新索引</value></data>
-  <data name="Vault_Delete.Text" xml:space="preserve"><value>删除</value></data>
   <data name="Vault_DragAndDropFiles.Text" xml:space="preserve"><value>将文件拖放到此处</value></data>
   <data name="Vault_OrClickImportTo.Text" xml:space="preserve"><value>或点击“导入”浏览文件</value></data>
   <data name="Vault_LoadingDocuments.Text" xml:space="preserve"><value>正在加载文档...</value></data>
   <data name="Vault_ViewDetailsTip.ToolTipService.ToolTip" xml:space="preserve"><value>查看详情</value></data>
-  <data name="Vault_Detail.Text" xml:space="preserve"><value>详情</value></data>
   <data name="Vault_UseThisDocumentInTip.ToolTipService.ToolTip" xml:space="preserve"><value>在工作流中使用此文档</value></data>
-  <data name="Vault_Workflow.Text" xml:space="preserve"><value>工作流</value></data>
   <data name="Vault_NoDocumentsYet.Text" xml:space="preserve"><value>暂无文档</value></data>
   <data name="Vault_ImportYourFirstDocuments.Text" xml:space="preserve"><value>导入您的第一批文档,开始构建 Knowledge Vault。支持 PDF、Word 文件、Markdown、文本文件等。</value></data>
-  <data name="Vault_ImportYourFirstFiles.Text" xml:space="preserve"><value>导入您的第一批文件</value></data>
   <data name="Vault_IndexingInProgress.Text" xml:space="preserve"><value>正在建立索引...</value></data>
-  <data name="Vault_Remaining.Text" xml:space="preserve"><value>个剩余</value></data>
   <data name="Vault_DocumentPreview.Text" xml:space="preserve"><value>文档预览</value></data>
   <data name="Vault_ClosePreviewTip.ToolTipService.ToolTip" xml:space="preserve"><value>关闭预览</value></data>
   <data name="Vault_ClosePreviewTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>关闭预览</value></data>
@@ -1755,24 +1695,16 @@
   <data name="Vault_DateImported.Text" xml:space="preserve"><value>导入日期</value></data>
   <data name="Vault_Tags2.Text" xml:space="preserve"><value>标签</value></data>
   <data name="Vault_GenerateAnAiPoweredTip.ToolTipService.ToolTip" xml:space="preserve"><value>为此文档生成 AI 标题</value></data>
-  <data name="Vault_GenerateTitle.Text" xml:space="preserve"><value>生成标题</value></data>
   <data name="Vault_OpenFileLocationInTip.ToolTipService.ToolTip" xml:space="preserve"><value>在文件资源管理器中打开文件位置</value></data>
-  <data name="Vault_OpenInExplorer.Text" xml:space="preserve"><value>在文件资源管理器中打开</value></data>
   <data name="Vault_ReIndexThisDocumentTip.ToolTipService.ToolTip" xml:space="preserve"><value>重新索引此文档</value></data>
-  <data name="Vault_ReIndex2.Text" xml:space="preserve"><value>重新索引</value></data>
   <data name="CollMgr_Collections.Text" xml:space="preserve"><value>合集</value></data>
   <data name="CollMgr_RefreshCollectionsTip.ToolTipService.ToolTip" xml:space="preserve"><value>刷新合集</value></data>
   <data name="CollMgr_RefreshCollectionsTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>刷新合集</value></data>
   <data name="CollMgr_NewCollectionNamePh.PlaceholderText" xml:space="preserve"><value>新合集名称...</value></data>
   <data name="CollMgr_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>描述(可选)</value></data>
-  <data name="CollMgr_CreateCollection.Text" xml:space="preserve"><value>创建合集</value></data>
   <data name="CollMgr_Loading.Text" xml:space="preserve"><value>正在加载...</value></data>
-  <data name="CollMgr_DeleteCollectionTip2.ToolTipService.ToolTip" xml:space="preserve"><value>删除合集</value></data>
-  <data name="CollMgr_DeleteCollectionTip2.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>删除合集</value></data>
-  <data name="CollMgr_Collections2.Text" xml:space="preserve"><value>个合集</value></data>
   <data name="CollMgr_SelectACollection.Text" xml:space="preserve"><value>选择一个合集</value></data>
   <data name="CollMgr_ChooseACollectionFrom.Text" xml:space="preserve"><value>在左侧面板中选择一个合集以查看其文档。合集可帮助您将 Knowledge Vault 整理为主题分组。</value></data>
-  <data name="CollMgr_AddDocuments.Text" xml:space="preserve"><value>添加文档</value></data>
   <data name="CollMgr_Documents.Text" xml:space="preserve"><value> 个文档</value></data>
   <data name="CollMgr_Updated.Text" xml:space="preserve"><value>更新于 </value></data>
   <data name="CollMgr_DocumentsInThisCollection.Text" xml:space="preserve"><value>此合集中的文档</value></data>
@@ -1788,7 +1720,6 @@
   <data name="Graph_Tags.Text" xml:space="preserve"><value>标签</value></data>
   <data name="Graph_Connections.Text" xml:space="preserve"><value>个连接</value></data>
   <data name="Graph_RebuildTheKnowledgeGraphTip.ToolTipService.ToolTip" xml:space="preserve"><value>重建知识图谱</value></data>
-  <data name="Graph_Refresh.Text" xml:space="preserve"><value>刷新</value></data>
   <data name="Graph_ZoomOutTip.ToolTipService.ToolTip" xml:space="preserve"><value>缩小</value></data>
   <data name="Graph_ZoomInTip.ToolTipService.ToolTip" xml:space="preserve"><value>放大</value></data>
   <data name="Graph_ResetZoomTip.ToolTipService.ToolTip" xml:space="preserve"><value>重置缩放</value></data>
@@ -1809,13 +1740,11 @@
   <data name="Graph_Name.Text" xml:space="preserve"><value>名称</value></data>
   <data name="Graph_Type.Text" xml:space="preserve"><value>类型</value></data>
   <data name="Annot_Annotations.Text" xml:space="preserve"><value>注释</value></data>
-  <data name="Annot_Highlights.Text" xml:space="preserve"><value>条高亮</value></data>
   <data name="Annot_SearchAnnotationsPh.PlaceholderText" xml:space="preserve"><value>搜索注释...</value></data>
   <data name="Annot_Search.Content" xml:space="preserve"><value>搜索</value></data>
   <data name="Annot_FilterByColor.Text" xml:space="preserve"><value>按颜色筛选</value></data>
   <data name="Annot_Distribution.Text" xml:space="preserve"><value>分布</value></data>
   <data name="Annot_ExportAsMarkdown.Content" xml:space="preserve"><value>导出为 Markdown</value></data>
-  <data name="Annot_AllAnnotations.Text" xml:space="preserve"><value>全部注释</value></data>
   <data name="Annot_YourHighlightsAndNotes.Text" xml:space="preserve"><value>您在所有文档中的高亮和笔记。</value></data>
   <data name="Annot_DeleteAnnotationTip.ToolTipService.ToolTip" xml:space="preserve"><value>删除注释</value></data>
   <data name="Annot_DeleteAnnotationTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>删除注释</value></data>
@@ -1853,7 +1782,6 @@
   <data name="WebImport_ImportFromSitemap.Content" xml:space="preserve"><value>从站点地图导入</value></data>
   <data name="WebImport_ImportsUpTo100.Text" xml:space="preserve"><value>从站点地图最多导入 100 个页面</value></data>
   <data name="Digest_WeeklyDigest.Text" xml:space="preserve"><value>每周摘要</value></data>
-  <data name="Digest_GenerateNewDigest.Text" xml:space="preserve"><value>生成新摘要</value></data>
   <data name="Digest_LoadingDigestReports.Text" xml:space="preserve"><value>正在加载摘要报告...</value></data>
   <data name="CollMgr_DeleteConfirmTitle" xml:space="preserve"><value>删除合集？</value></data>
   <data name="CollMgr_DeleteConfirmMessage" xml:space="preserve"><value>“{0}”将被删除。其中的文档会保留在 Knowledge Vault 中，其子合集会上移一级。此操作无法撤消。</value></data>
@@ -1867,7 +1795,6 @@
   <data name="Plugin_BulkUninstallConfirmMessage" xml:space="preserve"><value>已选插件：{0} 个。它们的文件夹及插件保存在其中的所有数据都会被删除。此操作无法撤消。</value></data>
   <data name="Plugin_UninstallConfirmButton" xml:space="preserve"><value>卸载</value></data>
   <data name="Plugin_ConfirmCancelButton" xml:space="preserve"><value>取消</value></data>
-  <data name="CollMgr_MoveInto.Text" xml:space="preserve"><value>移动到...</value></data>
   <data name="CollMgr_MoveTitle.Text" xml:space="preserve"><value>移动合集</value></data>
   <data name="CollMgr_MoveDestination.Text" xml:space="preserve"><value>目标位置</value></data>
   <data name="CollMgr_MoveNowhere.Text" xml:space="preserve"><value>此合集无处可移动。合集只能嵌套一层，因此包含子合集的合集会保留在顶层。</value></data>
@@ -1879,7 +1806,7 @@
   <data name="HwAdvisor_NoDedicatedGpu" xml:space="preserve"><value>无独立显卡</value></data>
   <data name="HwAdvisor_CpuNotDetected" xml:space="preserve"><value>未检测到 CPU</value></data>
   <data name="HwAdvisor_RamNotDetected" xml:space="preserve"><value>未检测到</value></data>
-  <data name="HwAdvisor_UpToModelSize" xml:space="preserve"><value>最多 {0} 参数的模型</value></data>
+  <data name="HwAdvisor_UpToModelSize" xml:space="preserve"><value>最高 {0}</value></data>
   <data name="HwAdvisor_GpuTierEntry" xml:space="preserve"><value>入门级</value></data>
   <data name="HwAdvisor_GpuTierMainstream" xml:space="preserve"><value>主流级</value></data>
   <data name="HwAdvisor_GpuTierPerformance" xml:space="preserve"><value>性能级</value></data>
@@ -1904,32 +1831,31 @@
   <data name="HwAdvisor_UnableToDetermine" xml:space="preserve"><value>无法确定</value></data>
   <data name="HwAdvisor_DetectionFailedError" xml:space="preserve"><value>硬件检测失败。部分信息可能不可用。</value></data>
   <data name="HwAdvisor_InstallFailed" xml:space="preserve"><value>无法安装 {0}。打开模型管理器可查看详细的下载进度。</value></data>
-  <data name="HwAdvisor_ModelPhi3Mini" xml:space="preserve"><value>Microsoft Phi-3 Mini (3.8B) -- 以其体量而言能力出众。非常适合快速问答和摘要。</value></data>
-  <data name="HwAdvisor_ModelQwen25Tiny" xml:space="preserve"><value>Alibaba Qwen 2.5 (0.5B) -- 超轻量模型，响应迅速，具备基础推理能力。</value></data>
-  <data name="HwAdvisor_ModelQwen25Coder1_5b" xml:space="preserve"><value>Qwen 2.5 Coder (1.5B) -- 轻量级代码补全与生成。</value></data>
-  <data name="HwAdvisor_ModelAllMiniLm" xml:space="preserve"><value>Sentence Transformers MiniLM -- 快速高效的文本嵌入，适用于语义搜索。</value></data>
-  <data name="HwAdvisor_ModelLlama32" xml:space="preserve"><value>Meta Llama 3.2 (3B) -- 在日常任务中兼顾质量与速度。</value></data>
-  <data name="HwAdvisor_ModelMistral7b" xml:space="preserve"><value>Mistral 7B -- 速度快、用途广，能很好地遵循指令。</value></data>
-  <data name="HwAdvisor_ModelQwen25Coder7b" xml:space="preserve"><value>Qwen 2.5 Coder (7B) -- 可靠的代码生成、补全、审查与调试。</value></data>
-  <data name="HwAdvisor_ModelLlama31_8b" xml:space="preserve"><value>Meta Llama 3.1 (8B) -- 顶级开放模型。非常适合聊天、分析和写作。</value></data>
-  <data name="HwAdvisor_ModelMistralLatest" xml:space="preserve"><value>Mistral 7B v0.3 -- 速度快，经过指令微调。出色的全能型模型。</value></data>
-  <data name="HwAdvisor_ModelDeepSeekR1_8b" xml:space="preserve"><value>DeepSeek R1 (8B) -- 具备思维链能力的强推理模型。</value></data>
-  <data name="HwAdvisor_ModelPhi3Medium" xml:space="preserve"><value>Microsoft Phi-3 Medium (14B, Q4) -- 体积紧凑，推理能力强。</value></data>
-  <data name="HwAdvisor_ModelDeepSeekCoderV2" xml:space="preserve"><value>DeepSeek Coder V2 (16B) -- 支持 300 多种语言的高级代码理解。</value></data>
-  <data name="HwAdvisor_ModelNomicEmbed" xml:space="preserve"><value>Nomic Embed Text -- 高质量嵌入，上下文窗口为 8K。</value></data>
-  <data name="HwAdvisor_ModelLlama31_70b" xml:space="preserve"><value>Meta Llama 3.1 (70B, Q4) -- 旗舰级开放模型。复杂任务接近 GPT-4 水平。</value></data>
-  <data name="HwAdvisor_ModelQwen25_32b" xml:space="preserve"><value>Alibaba Qwen 2.5 (32B) -- 出色的多语言模型，推理能力强。</value></data>
-  <data name="HwAdvisor_ModelMistralLarge" xml:space="preserve"><value>Mistral Large -- 企业级模型，指令遵循能力出色。</value></data>
-  <data name="HwAdvisor_ModelLlama32Latest" xml:space="preserve"><value>Meta Llama 3.2 (3B) -- 快速高效，适合处理日常小任务。</value></data>
-  <data name="HwAdvisor_ModelQwen25Coder32b" xml:space="preserve"><value>Qwen 2.5 Coder (32B) -- 顶级代码模型，适合复杂的多文件任务。</value></data>
-  <data name="HwAdvisor_ModelMxbaiEmbedLarge" xml:space="preserve"><value>Mixedbread Embed Large -- 用于 RAG 和搜索的先进嵌入模型。</value></data>
+  <data name="HwAdvisor_ModelPhi3Mini" xml:space="preserve"><value>Microsoft Phi-3 Mini (3.8B). 以其体量而言能力出众。非常适合快速问答和摘要。</value></data>
+  <data name="HwAdvisor_ModelQwen25Tiny" xml:space="preserve"><value>Alibaba Qwen 2.5 (0.5B). 超轻量模型，响应迅速，具备基础推理能力。</value></data>
+  <data name="HwAdvisor_ModelQwen25Coder1_5b" xml:space="preserve"><value>Qwen 2.5 Coder (1.5B). 轻量级代码补全与生成。</value></data>
+  <data name="HwAdvisor_ModelAllMiniLm" xml:space="preserve"><value>Sentence Transformers MiniLM. 快速高效的文本嵌入，适用于语义搜索。</value></data>
+  <data name="HwAdvisor_ModelLlama32" xml:space="preserve"><value>Meta Llama 3.2 (3B). 在日常任务中兼顾质量与速度。</value></data>
+  <data name="HwAdvisor_ModelMistral7b" xml:space="preserve"><value>Mistral 7B. 速度快、用途广，能很好地遵循指令。</value></data>
+  <data name="HwAdvisor_ModelQwen25Coder7b" xml:space="preserve"><value>Qwen 2.5 Coder (7B). 可靠的代码生成、补全、审查与调试。</value></data>
+  <data name="HwAdvisor_ModelLlama31_8b" xml:space="preserve"><value>Meta Llama 3.1 (8B). 顶级开放模型。非常适合聊天、分析和写作。</value></data>
+  <data name="HwAdvisor_ModelMistralLatest" xml:space="preserve"><value>Mistral 7B v0.3. 速度快，经过指令微调。出色的全能型模型。</value></data>
+  <data name="HwAdvisor_ModelDeepSeekR1_8b" xml:space="preserve"><value>DeepSeek R1 (8B). 具备思维链能力的强推理模型。</value></data>
+  <data name="HwAdvisor_ModelPhi3Medium" xml:space="preserve"><value>Microsoft Phi-3 Medium (14B, Q4). 体积紧凑，推理能力强。</value></data>
+  <data name="HwAdvisor_ModelDeepSeekCoderV2" xml:space="preserve"><value>DeepSeek Coder V2 (16B). 支持 300 多种语言的高级代码理解。</value></data>
+  <data name="HwAdvisor_ModelNomicEmbed" xml:space="preserve"><value>Nomic Embed Text. 高质量嵌入，上下文窗口为 8K。</value></data>
+  <data name="HwAdvisor_ModelLlama31_70b" xml:space="preserve"><value>Meta Llama 3.1 (70B, Q4). 旗舰级开放模型。复杂任务接近 GPT-4 水平。</value></data>
+  <data name="HwAdvisor_ModelQwen25_32b" xml:space="preserve"><value>Alibaba Qwen 2.5 (32B). 出色的多语言模型，推理能力强。</value></data>
+  <data name="HwAdvisor_ModelMistralLarge" xml:space="preserve"><value>Mistral Large. 企业级模型，指令遵循能力出色。</value></data>
+  <data name="HwAdvisor_ModelLlama32Latest" xml:space="preserve"><value>Meta Llama 3.2 (3B). 快速高效，适合处理日常小任务。</value></data>
+  <data name="HwAdvisor_ModelQwen25Coder32b" xml:space="preserve"><value>Qwen 2.5 Coder (32B). 顶级代码模型，适合复杂的多文件任务。</value></data>
+  <data name="HwAdvisor_ModelMxbaiEmbedLarge" xml:space="preserve"><value>Mixedbread Embed Large. 用于 RAG 和搜索的先进嵌入模型。</value></data>
   <data name="Settings_BuiltInLlm.Text" xml:space="preserve"><value>内置 LLM(本地)</value></data>
   <data name="Settings_GpuLayersAutomatic.Header" xml:space="preserve"><value>自动设置 GPU 层</value></data>
   <data name="Settings_GpuLayers.Text" xml:space="preserve"><value>GPU 层数</value></data>
   <data name="Settings_GpuLayersHint.Text" xml:space="preserve"><value>自动模式会根据 NVIDIA GPU 的显存选择 16 到 33 层（低于 2 GB 时为 0）；设为 0 则模型在 CPU 上运行。仅当安装了 NVIDIA CUDA 12 Toolkit 时，这些层才会在 GPU 上运行。保存后会重新加载内置模型。</value></data>
   <data name="Digest_NoDigestReportsYet.Text" xml:space="preserve"><value>暂无摘要报告</value></data>
   <data name="Digest_GenerateYourFirstWeekly.Text" xml:space="preserve"><value>生成您的第一份每周摘要,查看活动汇总、搜索趋势和会话亮点。</value></data>
-  <data name="Digest_GenerateFirstDigest.Text" xml:space="preserve"><value>生成第一份摘要</value></data>
   <data name="Digest_TopSearches.Text" xml:space="preserve"><value>热门搜索</value></data>
   <data name="Digest_NoSearchesRecordedThis.Text" xml:space="preserve"><value>本时段未记录任何搜索</value></data>
   <data name="Digest_TopCollections.Text" xml:space="preserve"><value>热门合集</value></data>
@@ -1984,17 +1910,11 @@
   <data name="QuickAct_AiPoweredDocumentIntelligence.Text" xml:space="preserve"><value>AI 驱动的文档智能工具。可总结、翻译、检测重复并进行整理。</value></data>
   <data name="QuickAct_RecommendedForThisContext.Text" xml:space="preserve"><value>针对当前上下文的推荐</value></data>
   <data name="QuickAct_UseTheSelectedDocument.Text" xml:space="preserve"><value>根据所选文档和当前摄取状态,直接跳转到最有用的下一步操作。</value></data>
-  <data name="QuickAct_Summarize.Text" xml:space="preserve"><value>总结</value></data>
-  <data name="QuickAct_KeyPoints.Text" xml:space="preserve"><value>要点</value></data>
-  <data name="QuickAct_Translate.Text" xml:space="preserve"><value>翻译</value></data>
-  <data name="QuickAct_Duplicates.Text" xml:space="preserve"><value>重复项</value></data>
-  <data name="QuickAct_Organize.Text" xml:space="preserve"><value>整理</value></data>
   <data name="QuickAct_GenerateASectionAware.Text" xml:space="preserve"><value>生成分节感知的摘要</value></data>
   <data name="QuickAct_BuildsAConciseBrief.Text" xml:space="preserve"><value>先将已索引的知识块合成为分节摘要,再生成最终总览,形成简明的简报。</value></data>
   <data name="QuickAct_ChooseADocumentPh.PlaceholderText" xml:space="preserve"><value>选择文档...</value></data>
   <data name="QuickAct_GenerateLayeredSummary.Content" xml:space="preserve"><value>生成分层摘要</value></data>
   <data name="QuickAct_Summary.Text" xml:space="preserve"><value>摘要</value></data>
-  <data name="QuickAct_Layered.Text" xml:space="preserve"><value>分层</value></data>
   <data name="QuickAct_SynthesizedFromIndexedSections.Text" xml:space="preserve"><value>先由已索引的章节合成,再进行最终归纳。</value></data>
   <data name="QuickAct_SelectADocumentTo.Text" xml:space="preserve"><value>选择文档以提取要点</value></data>
   <data name="QuickAct_ChooseADocumentPh2.PlaceholderText" xml:space="preserve"><value>选择文档...</value></data>
@@ -2018,21 +1938,17 @@
   <data name="QuickAct_Collection.Text" xml:space="preserve"><value>合集:</value></data>
   <data name="QuickAct_Tags.Text" xml:space="preserve"><value>标签:</value></data>
   <data name="QuickAct_Reasoning.Text" xml:space="preserve"><value>推理依据</value></data>
-  <data name="QuickAct_DocumentsAvailable.Text" xml:space="preserve"><value> 个文档可用</value></data>
   <data name="ModelMgr_ManageYourLocalAi.Text" xml:space="preserve"><value>管理在此计算机上运行的 AI 模型：Ollama 模型和语音转文字模型。</value></data>
   <data name="ModelMgr_Refresh.Content" xml:space="preserve"><value>刷新</value></data>
   <data name="ModelMgr_Models.Text" xml:space="preserve"><value> 个模型</value></data>
-  <data name="ModelMgr_BrowseModels.Text" xml:space="preserve"><value>浏览模型</value></data>
   <data name="ModelMgr_PullNewModel.Text" xml:space="preserve"><value>拉取新模型</value></data>
   <data name="ModelMgr_EnterAModelName.Text" xml:space="preserve"><value>输入 Ollama 库中的模型名称,即可下载到本机。</value></data>
   <data name="ModelMgr_EGLlama32Ph.PlaceholderText" xml:space="preserve"><value>例如 llama3.2、mistral、phi3、deepseek-r1</value></data>
-  <data name="ModelMgr_PullModel.Text" xml:space="preserve"><value>拉取模型</value></data>
   <data name="ModelMgr_Cancel.Content" xml:space="preserve"><value>取消</value></data>
-  <data name="ModelMgr_PopularModels.Text" xml:space="preserve"><value>热门模型:</value></data>
+  <data name="ModelMgr_PopularModels.Text" xml:space="preserve"><value>热门模型</value></data>
   <data name="ModelMgr_InstalledModels.Text" xml:space="preserve"><value>已安装的模型</value></data>
   <data name="ModelMgr_LoadingModels.Text" xml:space="preserve"><value>正在加载模型...</value></data>
   <data name="ModelMgr_Active.Text" xml:space="preserve"><value>当前使用</value></data>
-  <data name="ModelMgr_SetActive.Text" xml:space="preserve"><value>设为当前</value></data>
   <data name="ModelMgr_CopyModelNameTip.ToolTipService.ToolTip" xml:space="preserve"><value>复制模型名称</value></data>
   <data name="ModelMgr_CopyModelNameTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>复制模型名称</value></data>
   <data name="ModelMgr_DeleteModelTip.ToolTipService.ToolTip" xml:space="preserve"><value>删除模型</value></data>
@@ -2043,7 +1959,6 @@
   <data name="ModelMgr_NoModelsInstalled.Text" xml:space="preserve"><value>未安装任何模型</value></data>
   <data name="ModelMgr_PullAModelFrom.Text" xml:space="preserve"><value>从 Ollama 库拉取一个模型即可开始。热门选择包括 llama3.2、mistral 和 phi3。</value></data>
   <data name="HwAdvisor_AnalyzeYourSystemTo.Text" xml:space="preserve"><value>分析您的系统,为您的硬件找到最合适的 AI 模型。</value></data>
-  <data name="HwAdvisor_ReScan.Text" xml:space="preserve"><value>重新扫描</value></data>
   <data name="HwAdvisor_ScanningYourHardware.Text" xml:space="preserve"><value>正在扫描您的硬件...</value></data>
   <data name="HwAdvisor_DetectingGpuCpuMemory.Text" xml:space="preserve"><value>正在检测 GPU、CPU、内存和 NPU 能力。</value></data>
   <data name="HwAdvisor_SomeHardwareDetailsAre.Title" xml:space="preserve"><value>部分硬件信息不可用</value></data>
@@ -2052,17 +1967,13 @@
   <data name="HwAdvisor_RecommendedModelsForYour.Text" xml:space="preserve"><value>适合您系统的推荐模型</value></data>
   <data name="HwAdvisor_TheseModelsAreOptimized.Text" xml:space="preserve"><value>这些模型已针对检测到的硬件能力进行优化。</value></data>
   <data name="HwAdvisor_ChatModels.Text" xml:space="preserve"><value>聊天模型</value></data>
-  <data name="HwAdvisor_Chat.Text" xml:space="preserve"><value>聊天</value></data>
   <data name="HwAdvisor_Installed.Text" xml:space="preserve"><value>已安装</value></data>
-  <data name="HwAdvisor_Install.Text" xml:space="preserve"><value>安装</value></data>
   <data name="HwAdvisor_CodeModels.Text" xml:space="preserve"><value>代码模型</value></data>
   <data name="HwAdvisor_Code.Text" xml:space="preserve"><value>代码</value></data>
   <data name="HwAdvisor_Installed2.Text" xml:space="preserve"><value>已安装</value></data>
-  <data name="HwAdvisor_Install2.Text" xml:space="preserve"><value>安装</value></data>
   <data name="HwAdvisor_EmbeddingModels.Text" xml:space="preserve"><value>嵌入模型</value></data>
   <data name="HwAdvisor_Embedding.Text" xml:space="preserve"><value>嵌入</value></data>
   <data name="HwAdvisor_Installed3.Text" xml:space="preserve"><value>已安装</value></data>
-  <data name="HwAdvisor_Install3.Text" xml:space="preserve"><value>安装</value></data>
   <data name="HwAdvisor_LocalAiOnly.Text" xml:space="preserve"><value>仅本地 AI</value></data>
   <data name="HwAdvisor_AllModelsRunEntirely.Text" xml:space="preserve"><value> - 所有模型完全在您的硬件上运行。不会向外部服务器发送任何数据,您的硬件信息也绝不会离开本机。</value></data>
   <data name="WfBuilder_Workflows.Text" xml:space="preserve"><value>工作流</value></data>
@@ -2159,7 +2070,6 @@
   <data name="WebImport_ImportedSitemapUrlsMany" xml:space="preserve"><value>已导入 {0}/{1} 个站点地图 URL</value></data>
   <data name="WebImport_SitemapImportCancelled" xml:space="preserve"><value>站点地图导入已取消</value></data>
   <data name="WebImport_RowFailed" xml:space="preserve"><value>失败：{0}</value></data>
-  <data name="Search_ReadyToSearch" xml:space="preserve"><value>可以开始搜索</value></data>
   <data name="Search_Searching" xml:space="preserve"><value>正在搜索...</value></data>
   <data name="Search_NoResultsIn" xml:space="preserve"><value>未找到结果（{0} ms）</value></data>
   <data name="Search_FoundResultsOne" xml:space="preserve"><value>找到 {0} 条结果（{1} ms）</value></data>
@@ -2334,16 +2244,13 @@
   <data name="Workspace_RefreshProfilesTip.ToolTipService.ToolTip" xml:space="preserve"><value>刷新配置文件</value></data>
   <data name="Workspace_NewProfileNamePh.PlaceholderText" xml:space="preserve"><value>新配置文件名称...</value></data>
   <data name="Workspace_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>描述(可选)</value></data>
-  <data name="Workspace_CreateProfile.Text" xml:space="preserve"><value>创建配置文件</value></data>
   <data name="Workspace_LoadingProfiles.Text" xml:space="preserve"><value>正在加载配置文件...</value></data>
   <data name="Workspace_Default.Text" xml:space="preserve"><value>默认</value></data>
   <data name="Workspace_NoProfilesYet.Text" xml:space="preserve"><value>暂无配置文件</value></data>
   <data name="Workspace_CreateOneAboveTo.Text" xml:space="preserve"><value>在上方创建一个配置文件,即可保存您的工作区配置。</value></data>
-  <data name="Workspace_Profiles2.Text" xml:space="preserve"><value>个配置文件</value></data>
   <data name="Workspace_SelectAProfile.Text" xml:space="preserve"><value>选择一个配置文件</value></data>
   <data name="Workspace_ChooseAWorkspaceProfile.Text" xml:space="preserve"><value>在左侧面板中选择一个工作区配置文件以查看和编辑其配置。配置文件可保存模型、合集和设置预设。</value></data>
   <data name="Workspace_Default2.Text" xml:space="preserve"><value>默认</value></data>
-  <data name="Workspace_Duplicate.Text" xml:space="preserve"><value>复制</value></data>
   <data name="Workspace_Created.Text" xml:space="preserve"><value>创建于 </value></data>
   <data name="Workspace_Updated.Text" xml:space="preserve"><value>更新于 </value></data>
   <data name="Workspace_ProfileConfiguration.Text" xml:space="preserve"><value>配置文件设置</value></data>
@@ -2363,9 +2270,6 @@
   <data name="Workspace_FreeFormSettingsStored.Text" xml:space="preserve"><value>与此配置文件一起保存的自由格式设置。可使用 JSON 或任意结构化格式。</value></data>
   <data name="Workspace_DefaultProfile.Text" xml:space="preserve"><value>默认配置文件</value></data>
   <data name="Workspace_ThisProfileWillBe.Text" xml:space="preserve"><value>将此配置文件设为默认。配置文件是已保存的预设，Agent-X 不会自动应用它们。</value></data>
-  <data name="Workspace_SaveProfile.Text" xml:space="preserve"><value>保存配置文件</value></data>
-  <data name="Workspace_SetAsDefault.Text" xml:space="preserve"><value>设为默认</value></data>
-  <data name="Workspace_DeleteProfile.Text" xml:space="preserve"><value>删除配置文件</value></data>
   <data name="Settings_Settings.Text" xml:space="preserve"><value>设置</value></data>
   <data name="Settings_ConfigureYourAiProviders.Text" xml:space="preserve"><value>配置您的 AI 提供商、推理参数和 Knowledge Vault 设置。</value></data>
   <data name="Settings_AiProviders.Text" xml:space="preserve"><value>AI 提供商</value></data>
@@ -2954,7 +2858,6 @@
   <data name="Privacy_StrategiaXWeUs.Text" xml:space="preserve"><value>Strategia-X(以下称“我们”)运营 Agent-X。本隐私政策说明您使用我们的桌面应用程序时,我们如何处理您的信息。</value></data>
   <data name="Privacy_LocalFirstPrivacy.Text" xml:space="preserve"><value>本地优先的隐私保护</value></data>
   <data name="Privacy_YourDataNeverLeaves.Text" xml:space="preserve"><value>您的数据绝不会离开您的设备。所有 AI 处理、文档存储和会话完全保留在您的计算机上。</value></data>
-  <data name="Privacy_Verified.Text" xml:space="preserve"><value>已验证</value></data>
   <data name="Privacy_OurCommitmentToPrivacy.Text" xml:space="preserve"><value>我们的隐私承诺</value></data>
   <data name="TimeAgo_JustNow" xml:space="preserve"><value>刚刚</value></data>
   <data name="TimeAgo_MinuteAgo" xml:space="preserve"><value>1 分钟前</value></data>
@@ -3261,7 +3164,6 @@
   <data name="CollMgr_AddDocumentsCounts" xml:space="preserve"><value>已添加：{0} 个。已在此合集中：{1} 个。失败：{2} 个。</value></data>
   <data name="Dash_AcknowledgeConflictTip.ToolTipService.ToolTip" xml:space="preserve"><value>确认冲突</value></data>
   <data name="Dash_AcknowledgeConflictTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>确认冲突</value></data>
-  <data name="Dash_QuickActionsLabel.Text" xml:space="preserve"><value>快捷操作</value></data>
   <data name="ExportDlg_CopyAsMarkdown.Content" xml:space="preserve"><value>复制为 Markdown</value></data>
   <data name="Plugin_MultiSelectTip.ToolTipService.ToolTip" xml:space="preserve"><value>选择多个插件</value></data>
   <data name="Plugin_MultiSelectTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>选择多个插件</value></data>
@@ -3271,7 +3173,6 @@
   <data name="Plugin_BulkDisable.Content" xml:space="preserve"><value>禁用</value></data>
   <data name="Plugin_BulkUninstall.Content" xml:space="preserve"><value>卸载</value></data>
   <data name="Plugin_SelectPluginBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>选择插件</value></data>
-  <data name="Sync_ReloadHistoryLabel.Text" xml:space="preserve"><value>重新加载</value></data>
   <data name="Chat_ResearchModeToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>研究模式</value></data>
   <data name="Vault_DismissDuplicateWarning.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>关闭重复项警告</value></data>
   <data name="Notification_Dismiss.ToolTipService.ToolTip" xml:space="preserve"><value>关闭</value></data>
@@ -3652,7 +3553,6 @@
   <data name="Chat_StopGenBtn.Content" xml:space="preserve"><value>停止</value></data>
   <data name="CollMgr_MultiSelectTip.Content" xml:space="preserve"><value>选择</value></data>
   <data name="CollMgr_RefreshCollectionsTip.Content" xml:space="preserve"><value>刷新</value></data>
-  <data name="CollMgr_DeleteCollectionTip2.Content" xml:space="preserve"><value>删除</value></data>
   <data name="CollMgr_RemoveFromCollectionTip.Content" xml:space="preserve"><value>移除</value></data>
   <data name="Graph_ZoomOutTip.Content" xml:space="preserve"><value>缩小</value></data>
   <data name="Graph_ZoomInTip.Content" xml:space="preserve"><value>放大</value></data>
@@ -3792,4 +3692,79 @@
   <data name="HwAdvisor_ModelSize.Label" xml:space="preserve"><value>模型大小</value></data>
   <data name="HwAdvisor_AvailableRun.Text" xml:space="preserve"><value>可用</value></data>
   <data name="HwAdvisor_RamMeter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>已用内存</value></data>
+  <data name="Inbox_PendingReadout.Label" xml:space="preserve"><value>待处理</value></data>
+  <data name="Annot_HighlightsReadout.Label" xml:space="preserve"><value>高亮</value></data>
+  <data name="Inbox_AiPreviewReadout.Label" xml:space="preserve"><value>AI 预览</value></data>
+  <data name="AskFiles_ClearConvBtn.Content" xml:space="preserve"><value>清空</value></data>
+  <data name="Chat_NewConversationTip.Content" xml:space="preserve"><value>新建</value></data>
+  <data name="Chat_OpenInspectorTip.Content" xml:space="preserve"><value>检查上下文</value></data>
+  <data name="Chat_NoSystemPrompt.Content" xml:space="preserve"><value>无系统提示词</value></data>
+  <data name="CollMgr_CreateCollection.Content" xml:space="preserve"><value>创建合集</value></data>
+  <data name="CollMgr_MoveInto.Content" xml:space="preserve"><value>移动到...</value></data>
+  <data name="CollMgr_AddDocuments.Content" xml:space="preserve"><value>添加文档</value></data>
+  <data name="Dash_NewChatLabel.Content" xml:space="preserve"><value>新建聊天</value></data>
+  <data name="Dash_ImportFilesLabel.Content" xml:space="preserve"><value>导入文件</value></data>
+  <data name="Dash_SearchLabel.Content" xml:space="preserve"><value>搜索</value></data>
+  <data name="Dash_AskFilesLabel.Content" xml:space="preserve"><value>文件问答</value></data>
+  <data name="Dash_QuickActionsLabel.Content" xml:space="preserve"><value>快捷操作</value></data>
+  <data name="Digest_GenerateFirstDigest.Content" xml:space="preserve"><value>生成第一份摘要</value></data>
+  <data name="HwAdvisor_ReScan.Content" xml:space="preserve"><value>重新扫描</value></data>
+  <data name="HwAdvisor_Install.Content" xml:space="preserve"><value>安装</value></data>
+  <data name="HwAdvisor_Install2.Content" xml:space="preserve"><value>安装</value></data>
+  <data name="HwAdvisor_Install3.Content" xml:space="preserve"><value>安装</value></data>
+  <data name="Graph_RebuildTheKnowledgeGraphTip.Content" xml:space="preserve"><value>刷新</value></data>
+  <data name="Vault_ImportFiles.Content" xml:space="preserve"><value>导入文件</value></data>
+  <data name="Vault_ImportFolder.Content" xml:space="preserve"><value>导入文件夹</value></data>
+  <data name="Vault_ToggleMultiSelectModeTip.Content" xml:space="preserve"><value>选择</value></data>
+  <data name="Vault_Documents2.Content" xml:space="preserve"><value>文档</value></data>
+  <data name="Vault_Text.Content" xml:space="preserve"><value>文本</value></data>
+  <data name="Vault_Code.Content" xml:space="preserve"><value>代码</value></data>
+  <data name="Vault_Images.Content" xml:space="preserve"><value>图片</value></data>
+  <data name="Vault_Completed.Content" xml:space="preserve"><value>已完成</value></data>
+  <data name="Vault_Processing.Content" xml:space="preserve"><value>处理中</value></data>
+  <data name="Vault_Pending.Content" xml:space="preserve"><value>待处理</value></data>
+  <data name="Vault_Failed.Content" xml:space="preserve"><value>失败</value></data>
+  <data name="Vault_ClearAllFiltersTip.Content" xml:space="preserve"><value>全部清除</value></data>
+  <data name="Vault_ReIndex.Content" xml:space="preserve"><value>重新索引</value></data>
+  <data name="Vault_Delete.Content" xml:space="preserve"><value>删除</value></data>
+  <data name="Vault_UseThisDocumentInTip.Content" xml:space="preserve"><value>工作流</value></data>
+  <data name="Vault_ImportYourFirstFiles.Content" xml:space="preserve"><value>导入您的第一批文件</value></data>
+  <data name="Vault_GenerateAnAiPoweredTip.Content" xml:space="preserve"><value>生成标题</value></data>
+  <data name="Vault_OpenFileLocationInTip.Content" xml:space="preserve"><value>在文件资源管理器中打开</value></data>
+  <data name="Vault_ReIndexThisDocumentTip.Content" xml:space="preserve"><value>重新索引</value></data>
+  <data name="ModelMgr_BrowseModels.Content" xml:space="preserve"><value>浏览模型</value></data>
+  <data name="ModelMgr_PullModel.Content" xml:space="preserve"><value>拉取模型</value></data>
+  <data name="ModelMgr_SetActive.Content" xml:space="preserve"><value>设为当前</value></data>
+  <data name="QuickAct_Summarize.Content" xml:space="preserve"><value>总结</value></data>
+  <data name="QuickAct_KeyPoints.Content" xml:space="preserve"><value>要点</value></data>
+  <data name="QuickAct_Translate.Content" xml:space="preserve"><value>翻译</value></data>
+  <data name="QuickAct_Duplicates.Content" xml:space="preserve"><value>重复项</value></data>
+  <data name="QuickAct_Organize.Content" xml:space="preserve"><value>整理</value></data>
+  <data name="Search_SearchBtn.Content" xml:space="preserve"><value>搜索</value></data>
+  <data name="Search_AdvancedBtn.Content" xml:space="preserve"><value>高级</value></data>
+  <data name="Search_FilterText.Content" xml:space="preserve"><value>文本</value></data>
+  <data name="Search_FilterCode.Content" xml:space="preserve"><value>代码</value></data>
+  <data name="Search_FilterCalendar.Content" xml:space="preserve"><value>日历</value></data>
+  <data name="Search_FilterEmail.Content" xml:space="preserve"><value>邮件</value></data>
+  <data name="Search_ResetBtn.Content" xml:space="preserve"><value>重置</value></data>
+  <data name="Search_SaveFilterBtn.Content" xml:space="preserve"><value>保存</value></data>
+  <data name="Search_OpenBtn.Content" xml:space="preserve"><value>打开</value></data>
+  <data name="Search_WorkflowBtn.Content" xml:space="preserve"><value>工作流</value></data>
+  <data name="Search_ClearHistoryBtn.Content" xml:space="preserve"><value>清空</value></data>
+  <data name="Sync_SyncNowLabel.Content" xml:space="preserve"><value>立即同步</value></data>
+  <data name="Sync_BrowseLabel.Content" xml:space="preserve"><value>浏览</value></data>
+  <data name="Sync_SaveLabel.Content" xml:space="preserve"><value>保存配置</value></data>
+  <data name="Sync_ReloadHistoryLabel.Content" xml:space="preserve"><value>重新加载</value></data>
+  <data name="Sync_ClearHistoryLabel.Content" xml:space="preserve"><value>清除历史</value></data>
+  <data name="Workspace_CreateProfile.Content" xml:space="preserve"><value>创建配置文件</value></data>
+  <data name="Workspace_Duplicate.Content" xml:space="preserve"><value>复制</value></data>
+  <data name="Workspace_SaveProfile.Content" xml:space="preserve"><value>保存配置文件</value></data>
+  <data name="Workspace_SetAsDefault.Content" xml:space="preserve"><value>设为默认</value></data>
+  <data name="Workspace_DeleteProfile.Content" xml:space="preserve"><value>删除配置文件</value></data>
+  <data name="Search_SortCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>结果排序</value></data>
+  <data name="Search_RelevanceReadout.Label" xml:space="preserve"><value>相关性</value></data>
+  <data name="Digest_GenerateNewDigest.Content" xml:space="preserve"><value>生成新摘要</value></data>
+  <data name="Ops_CurrentStatusReadout.Label" xml:space="preserve"><value>当前运行状况</value></data>
+  <data name="Onb_ModelSizeUpTo" xml:space="preserve"><value>最多 {0} 参数的模型</value></data>
+  <data name="Vault_ViewDetailsTip.Content" xml:space="preserve"><value>详情</value></data>
 </root>

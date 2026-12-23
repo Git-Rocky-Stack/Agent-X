@@ -52,12 +52,6 @@
                     </StackPanel>
 
                     <!-- Badge -->
-                    <Border Grid.Column="1"
-                            Style="{StaticResource BadgeDefaultStyle}"
-                            VerticalAlignment="Center">
-                        <TextBlock x:Uid="Privacy_Verified" Text="VERIFIED"
-                                   Style="{StaticResource BadgeStyle}" />
-                    </Border>
                 </Grid>
 
 
@@ -118,7 +112,6 @@
                     </StackPanel>
 
                     <!-- Separator -->
-                    <Border Style="{StaticResource SeparatorStyle}" />
 
                     <!-- Sub-section: Automatically Collected Information -->
                     <StackPanel Spacing="8">
@@ -143,7 +136,6 @@
                     </StackPanel>
 
                     <!-- Separator -->
-                    <Border Style="{StaticResource SeparatorStyle}" />
 
                     <!-- Sub-section: Information We Do NOT Collect -->
                     <StackPanel Spacing="8">
@@ -389,7 +381,6 @@
                     </StackPanel>
 
                     <!-- Separator -->
-                    <Border Style="{StaticResource SeparatorStyle}" />
 
                     <!-- Categories of Personal Information -->
                     <StackPanel Spacing="8">
@@ -573,16 +564,13 @@
                 <!-- ==========================================================
                      ROW 12: FOOTER
                      ========================================================== -->
-                <StackPanel HorizontalAlignment="Center"
-                            Spacing="4"
-                            Margin="0,8,0,24">
-                    <TextBlock Style="{StaticResource CaptionStyle}"
-                               HorizontalAlignment="Center">
+                <StackPanel HorizontalAlignment="Left"
+                            Spacing="4">
+                    <TextBlock Style="{StaticResource CaptionStyle}">
                         <Run x:Uid="Privacy_2026RockyElsalaymehFree" Text="&#x00A9; 2026 Rocky Elsalaymeh. Free and open-source under the MIT License." />
                     </TextBlock>
                     <TextBlock x:Uid="Privacy_AgentXLocalFirst" Text="Agent-X - Local-First AI Personal Intelligence Hub"
-                               Style="{StaticResource CaptionStyle}"
-                               HorizontalAlignment="Center" />
+                               Style="{StaticResource CaptionStyle}" />
                 </StackPanel>
 
             </StackPanel>

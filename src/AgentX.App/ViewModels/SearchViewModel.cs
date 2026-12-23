@@ -98,7 +98,7 @@ public partial class SearchViewModel : ObservableObject
         _logger = logger;
         _localization = localization;
         _workflowLaunchService = workflowLaunchService;
-        StatusMessage = _localization.GetString("Search_ReadyToSearch");
+        StatusMessage = string.Empty;
         _logger.Debug("SearchViewModel created with services");
     }
 
@@ -126,12 +126,12 @@ public partial class SearchViewModel : ObservableObject
             await LoadSearchHistoryAsync();
             await LoadSavedFiltersAsync();
             await LoadCollectionFiltersAsync();
-            StatusMessage = _localization.GetString("Search_ReadyToSearch");
+            StatusMessage = string.Empty;
         }
         catch (Exception ex)
         {
             _logger.Warning(ex, "Failed to initialize SearchViewModel");
-            StatusMessage = _localization.GetString("Search_ReadyToSearch");
+            StatusMessage = string.Empty;
         }
     }
 
@@ -360,7 +360,7 @@ public partial class SearchViewModel : ObservableObject
         ShowNoResults = false;
         TotalResults = 0;
         SearchLatencyMs = 0;
-        StatusMessage = _localization.GetString("Search_ReadyToSearch");
+        StatusMessage = string.Empty;
     }
 
     /// <summary>
