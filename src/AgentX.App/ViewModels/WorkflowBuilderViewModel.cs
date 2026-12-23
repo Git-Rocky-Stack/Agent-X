@@ -1277,9 +1277,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
     });
 }
 
-// ===================================================================
-// VIEW MODELS for list items and step display
-// ===================================================================
+// -- VIEW MODELS for list items and step display --
 
 public partial class WorkflowListItem : ObservableObject
 {

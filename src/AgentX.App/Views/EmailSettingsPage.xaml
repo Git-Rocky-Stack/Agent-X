@@ -28,9 +28,7 @@
                   MaxWidth="880"
                   HorizontalAlignment="Left"
                         MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
-                <!-- ==========================================================
-                     PAGE HEADER
-                     ========================================================== -->
+                <!-- Page header -->
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -49,9 +47,7 @@
                             VerticalAlignment="Top"/>
                 </Grid>
 
-                <!-- ==========================================================
-                     WHAT THE LAST SYNC DID, AND WHEN THE NEXT ONE RUNS
-                     ========================================================== -->
+                <!-- What the last sync did, and when the next one runs -->
                 <StackPanel Spacing="12">
                     <controls:Display Padding="20,16">
                         <Grid ColumnSpacing="24">
@@ -73,9 +69,7 @@
                     <controls:OutcomeNote Outcome="{x:Bind ViewModel.SyncOutcome, Mode=OneWay}"/>
                 </StackPanel>
 
-                <!-- ==========================================================
-                     CONNECTED ACCOUNTS
-                     ========================================================== -->
+                <!-- Connected accounts -->
                 <StackPanel Spacing="16">
                     <controls:EngravedLabel x:Uid="EmailSet_ConnectedAccounts" Text="Connected Accounts"
                                Style="{StaticResource SectionTitleStyle}"
@@ -138,14 +132,10 @@
                     <controls:OutcomeNote Outcome="{x:Bind ViewModel.AccountOutcome, Mode=OneWay}"/>
                 </StackPanel>
 
-                <!-- ==========================================================
-                     OAUTH APP CREDENTIALS (the same form as on the Calendar page)
-                     ========================================================== -->
+                <!-- OAuth app credentials (the same form as on the Calendar page) -->
                 <controls:OAuthAppCredentialsPanel/>
 
-                <!-- ==========================================================
-                     SYNC SETTINGS
-                     ========================================================== -->
+                <!-- Sync settings -->
                 <StackPanel Spacing="20">
                     <controls:EngravedLabel x:Uid="EmailSet_SyncSettings" Text="Sync Settings"
                                Style="{StaticResource SectionTitleStyle}"
@@ -250,9 +240,7 @@
                     </StackPanel>
                 </StackPanel>
 
-                <!-- ==========================================================
-                     ACTIONS
-                     ========================================================== -->
+                <!-- Actions -->
                 <StackPanel Spacing="12">
                     <StackPanel Orientation="Horizontal" Spacing="12">
                         <Button x:Uid="EmailSet_SaveSettings" Content="Save Settings"

@@ -118,9 +118,7 @@ public sealed class TokenCounter : ITokenCounter
         return Math.Max(0, remaining);
     }
 
-    // ===================================================================
-    //  Private helpers
-    // ===================================================================
+    // -- Private helpers --
 
     private ModelInfo GetModelInfo(string modelId)
     {

@@ -12,9 +12,7 @@
 
     <Page.Resources>
 
-        <!-- =============================================================
-             CONVERTERS
-             ============================================================= -->
+        <!-- Converters -->
 
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
         <converters:BoolToVisibilityConverter x:Key="InverseBoolToVis" IsInverted="True" />
@@ -24,13 +22,11 @@
         <converters:CountToVisibilityConverter x:Key="CountToVis" />
     </Page.Resources>
 
-    <!-- =============================================================
-         ROOT LAYOUT: 2-column grid (results + history sidebar)
-         ============================================================= -->
+    <!-- Root layout: 2-column grid (results + history sidebar) -->
 
     <Grid>
 
-        <!-- ======= ADAPTIVE LAYOUT (Tier 3) - see Colors.xaml breakpoints =======
+        <!-- Adaptive layout
              Narrow (<960):  history pane 240   |  Medium (>=960): 260
              Wide (>=1280):  280 (markup default) -->
         <VisualStateManager.VisualStateGroups>
@@ -66,11 +62,9 @@
             <ColumnDefinition x:Name="SidebarColumn" Width="280" />
         </Grid.ColumnDefinitions>
 
-        <!-- =============================================================
-             COLUMN 0: MAIN SEARCH AREA
-             ============================================================= -->
+        <!-- Column 0: main search area -->
 
-        <!-- The column is capped and centered by its own grid column: the side stars
+        <!-- The column is capped by its own grid column: the side stars
              take what is left over once the middle star has reached its MaxWidth, so
              header, filters, status and results share one left edge. -->
         <controls:Faceplate Grid.Column="0">
@@ -433,9 +427,7 @@
             </Grid>
         </controls:Faceplate>
 
-        <!-- =============================================================
-             COLUMN 1: WHAT WAS ASKED BEFORE
-             ============================================================= -->
+        <!-- Column 1: what was asked before -->
         <controls:Faceplate Grid.Column="1" Style="{StaticResource RightPlateStyle}">
             <!-- The plate's edge is 12 further out than its text, so a row can light up past its words -->
             <ScrollViewer Margin="-12,0,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">

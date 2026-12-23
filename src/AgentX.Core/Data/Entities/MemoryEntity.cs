@@ -44,9 +44,7 @@ public class MemoryEntity
     /// <summary>Soft delete - user can dismiss memories</summary>
     public bool IsActive { get; set; } = true;
 
-    // ===================================================================
-    //  Semantic Memory 2.0 additions
-    // ===================================================================
+    // -- Semantic Memory 2.0 additions --
 
     /// <summary>
     /// Embedding vector for semantic similarity search.
@@ -78,9 +76,7 @@ public class MemoryEntity
     /// </summary>
     public string? Tags { get; set; }
 
-    // ===================================================================
-    //  Embedding Model Versioning (Added: Phase 1)
-    // ===================================================================
+    // -- Embedding Model Versioning --
 
     /// <summary>
     /// The embedding model version used to generate the embedding.

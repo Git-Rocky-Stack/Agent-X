@@ -41,9 +41,7 @@ public sealed class CollectionServiceTests : IDisposable
         return new CollectionService(db, _loggerMock.Object);
     }
 
-    // ======================================================================
-    //  CreateCollectionAsync
-    // ======================================================================
+    // -- CreateCollectionAsync --
 
     [Fact]
     public async Task CreateCollectionAsync_WithValidName_CreatesCollectionWithCorrectName()
@@ -140,9 +138,7 @@ public sealed class CollectionServiceTests : IDisposable
         third.SortOrder.Should().Be(2);
     }
 
-    // ======================================================================
-    //  GetAllCollectionsAsync
-    // ======================================================================
+    // -- GetAllCollectionsAsync --
 
     [Fact]
     public async Task GetAllCollectionsAsync_WhenEmpty_ReturnsEmptyList()
@@ -175,9 +171,7 @@ public sealed class CollectionServiceTests : IDisposable
         collections.Select(c => c.Name).Should().Contain(new[] { "Alpha", "Beta", "Gamma" });
     }
 
-    // ======================================================================
-    //  GetRootCollectionsAsync
-    // ======================================================================
+    // -- GetRootCollectionsAsync --
 
     [Fact]
     public async Task GetRootCollectionsAsync_OnlyReturnsRootLevelCollections()
@@ -200,9 +194,7 @@ public sealed class CollectionServiceTests : IDisposable
         rootCollections.Should().OnlyContain(c => c.ParentCollectionId == null);
     }
 
-    // ======================================================================
-    //  UpdateCollectionAsync
-    // ======================================================================
+    // -- UpdateCollectionAsync --
 
     [Fact]
     public async Task UpdateCollectionAsync_UpdatesNameAndDescription()
@@ -254,9 +246,7 @@ public sealed class CollectionServiceTests : IDisposable
             .WithMessage("*not found*");
     }
 
-    // ======================================================================
-    //  DeleteCollectionAsync
-    // ======================================================================
+    // -- DeleteCollectionAsync --
 
     [Fact]
     public async Task DeleteCollectionAsync_RemovesCollection()
@@ -307,9 +297,7 @@ public sealed class CollectionServiceTests : IDisposable
         await act.Should().NotThrowAsync();
     }
 
-    // ======================================================================
-    //  MoveCollectionAsync - circular reference and self-parenting guards
-    // ======================================================================
+    // -- MoveCollectionAsync: circular reference and self-parenting guards --
 
     [Fact]
     public async Task MoveCollectionAsync_PreventsCircularReference()
@@ -379,9 +367,7 @@ public sealed class CollectionServiceTests : IDisposable
         moved!.ParentCollectionId.Should().BeNull();
     }
 
-    // ======================================================================
-    //  AddDocumentToCollectionAsync
-    // ======================================================================
+    // -- AddDocumentToCollectionAsync --
 
     [Fact]
     public async Task AddDocumentToCollectionAsync_CreatesAssociation()
@@ -497,9 +483,7 @@ public sealed class CollectionServiceTests : IDisposable
             .WithMessage("*Collection*not found*");
     }
 
-    // ======================================================================
-    //  GetCollectionCountAsync
-    // ======================================================================
+    // -- GetCollectionCountAsync --
 
     [Fact]
     public async Task GetCollectionCountAsync_WhenEmpty_ReturnsZero()
@@ -548,9 +532,7 @@ public sealed class CollectionServiceTests : IDisposable
         count.Should().Be(3);
     }
 
-    // ======================================================================
-    //  Document counts
-    // ======================================================================
+    // -- Document counts --
 
     [Fact]
     public async Task GetAllCollectionsAsync_CorrectsADocumentCountThatDrifted()

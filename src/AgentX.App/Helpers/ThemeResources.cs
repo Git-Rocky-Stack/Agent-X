@@ -4,33 +4,32 @@ using Microsoft.UI.Xaml.Media;
 namespace AgentX.App.Helpers;
 
 /// <summary>
-/// Resolves theme-varying resources against the window root's shift.
+/// Resolves theme-varying resources against the window root's theme.
 ///
-/// ThemeService applies the shift by setting RequestedTheme on the window root
+/// ThemeService applies the theme by setting RequestedTheme on the window root
 /// element. An Application.Current.Resources lookup resolves ThemeDictionaries
 /// against the application's own theme, which the root never updates, so a
-/// code-behind lookup keeps returning Night Ops values after the operator
-/// switches to Day Shift - light-on-silver text, and the hardware skin leaking
-/// into HighContrast. This resolver reads the root's ActualTheme (and the
+/// code-behind lookup keeps returning the dark values after the user switches to the
+/// light finish: light text on silver, and the hardware skin leaking into HighContrast. This resolver reads the root's ActualTheme (and the
 /// system high-contrast flag) and selects the matching ThemeDictionary, which is
 /// the same technique StatusLamp uses for LED tones.
 ///
 /// Prefer a XAML Style with {ThemeResource} setters where the element has one:
-/// ThemeResource re-evaluates on a live shift change, whereas a resolved brush
+/// ThemeResource re-evaluates on a live theme change, whereas a resolved brush
 /// is a snapshot taken when the element was built. Use this resolver for
 /// elements constructed in code that carry no style.
 /// </summary>
 public static class ThemeResources
 {
     /// <summary>
-    /// Looks up a resource in the ThemeDictionary matching the current shift,
+    /// Looks up a resource in the ThemeDictionary matching the current theme,
     /// falling back to the application-level value when no theme-scoped
-    /// definition exists (shift-invariant tokens such as the Red ramp).
+    /// definition exists (tokens that are the same in every theme).
     /// </summary>
     public static object? Get(string key) => Get(key, RootActualTheme());
 
     /// <summary>
-    /// Same lookup against an explicit shift, for callers that hold the element whose
+    /// Same lookup against an explicit theme, for callers that hold the element whose
     /// theme matters (the window chrome resolves against its own root while the window
     /// is still being constructed, before App.MainWindow is assigned).
     /// </summary>
@@ -60,7 +59,7 @@ public static class ThemeResources
     public static Brush? Brush(string key) => Get(key) as Brush;
 
     /// <summary>
-    /// Names the ThemeDictionary that matches a shift.
+    /// Names the ThemeDictionary that matches a theme.
     /// HighContrast wins outright: it is exempt from the hardware skin.
     /// </summary>
     private static string ThemeKeyFor(ElementTheme actualTheme)
@@ -73,7 +72,7 @@ public static class ThemeResources
         return actualTheme == ElementTheme.Light ? "Light" : "Default";
     }
 
-    /// <summary>The window root's current shift, or Night Ops before the root exists.</summary>
+    /// <summary>The window root's current theme, or dark before the root exists.</summary>
     private static ElementTheme RootActualTheme()
     {
         try
@@ -85,7 +84,7 @@ public static class ThemeResources
         }
         catch
         {
-            // Root not yet built - fall through to the Night Ops default.
+            // The root is not built yet: dark, the default
         }
 
         return ElementTheme.Dark;

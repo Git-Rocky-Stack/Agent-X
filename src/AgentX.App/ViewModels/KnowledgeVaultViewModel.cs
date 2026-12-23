@@ -20,15 +20,13 @@ using Serilog;
 
 namespace AgentX.App.ViewModels;
 
-// ===========================================================================
-// KNOWLEDGE VAULT VIEW MODEL
+// Knowledge vault view model
 //
 // Comprehensive ViewModel for the document management experience.
 // Handles document import, filtering, indexing status, and file management.
 //
 // Accepts IDocumentService and IIndexingService via DI and calls real
 // services with graceful error handling.
-// ===========================================================================
 
 public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
 {
@@ -247,9 +245,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         Log.Debug("KnowledgeVaultViewModel created with services");
     }
 
-    // ===============================================================
-    // INITIALIZATION
-    // ===============================================================
+    // -- Initialization --
 
     public async Task InitializeAsync()
     {
@@ -594,9 +590,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         item.ExtractedTitle = entity.ExtractedTitle;
     }
 
-    // ===============================================================
-    // PROPERTY CHANGE HOOKS
-    // ===============================================================
+    // -- Property change hooks --
 
     partial void OnFileTypeFilterChanged(string? value) => OnFilterChanged();
 
@@ -660,9 +654,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         }
     }
 
-    // ===============================================================
-    // COMMANDS
-    // ===============================================================
+    // -- Commands --
 
     /// <summary>
     /// Imports a batch of files and reports what actually happened. The file picker lives in
@@ -1099,9 +1091,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         Log.Debug("Filters cleared");
     }
 
-    // ===============================================================
-    // MULTI-SELECT & BULK OPERATIONS (Feature 8)
-    // ===============================================================
+    // -- Multi-select & bulk operations --
 
     [RelayCommand]
     private void ToggleMultiSelect()
@@ -1220,9 +1210,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         }
     }
 
-    // ===============================================================
-    // DRAG AND DROP SUPPORT
-    // ===============================================================
+    // -- Drag and drop support --
 
     /// <summary>
     /// Called by the code-behind when items are dropped onto the drop zone. Dropped folders
@@ -1269,9 +1257,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         }
     }
 
-    // ===============================================================
-    // DUPLICATE DETECTION (Feature 14)
-    // ===============================================================
+    // -- Duplicate detection --
 
     /// <summary>
     /// Checks each file for duplicates before importing. If any duplicates are
@@ -1392,9 +1378,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         Log.Debug("Duplicate warning dismissed");
     }
 
-    // ===============================================================
-    // PRIVATE HELPERS
-    // ===============================================================
+    // -- Private helpers --
 
     /// <summary>
     /// The file name the deletion confirmation names: from the row or the preview when the
@@ -1663,9 +1647,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         };
     }
 
-    // ===============================================================
-    // DISPOSAL
-    // ===============================================================
+    // -- Disposal --
 
     /// <summary>
     /// The vault page left the screen: the previewed document stops counting as read, and the
@@ -1714,9 +1696,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
 /// <param name="DocumentName">The file name when exactly one document would be deleted.</param>
 public sealed record DocumentDeletionRequest(int Count, string? DocumentName);
 
-// ===========================================================================
-// DOCUMENT DISPLAY ITEM
-// ===========================================================================
+// -- Document display item --
 
 /// <summary>
 /// Represents a document displayed in the Knowledge Vault UI.

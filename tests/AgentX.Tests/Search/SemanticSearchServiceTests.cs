@@ -219,9 +219,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
         return cts.Token;
     }
 
-    // ==============================================================================
-    //  Constructor guards
-    // ==============================================================================
+    // -- Constructor guards --
 
     [Fact]
     public void Ctor_NullEmbeddingService_Throws()
@@ -273,9 +271,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
         act.Should().NotThrow();
     }
 
-    // ==============================================================================
-    //  SearchAsync - guards & short-circuits
-    // ==============================================================================
+    // -- SearchAsync: guards & short-circuits --
 
     [Fact]
     public async Task SearchAsync_NullQuery_Throws()
@@ -378,9 +374,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
         results.Should().BeEmpty();
     }
 
-    // ==============================================================================
-    //  SearchAsync - embedding-model version compatibility gate
-    // ==============================================================================
+    // -- SearchAsync: embedding-model version compatibility gate --
 
     [Fact]
     public async Task SearchAsync_MismatchedVersionChunk_IsExcluded()
@@ -439,9 +433,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
         second.Should().ContainSingle();
     }
 
-    // ==============================================================================
-    //  SearchAsync - happy path & result mapping
-    // ==============================================================================
+    // -- SearchAsync: happy path & result mapping --
 
     [Fact]
     public async Task SearchAsync_HappyPath_MapsAllResultFields()
@@ -513,9 +505,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
         results[1].ChunkId.Should().Be(mid);
     }
 
-    // ==============================================================================
-    //  SearchAsync - metadata filters
-    // ==============================================================================
+    // -- SearchAsync: metadata filters --
 
     [Fact]
     public async Task SearchAsync_CollectionFilter_ExcludesNonMembers()
@@ -608,9 +598,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
         results.Should().ContainSingle().Which.ChunkId.Should().Be(matchChunk);
     }
 
-    // ==============================================================================
-    //  SearchAsync - excerpt building
-    // ==============================================================================
+    // -- SearchAsync: excerpt building --
 
     [Fact]
     public async Task SearchAsync_ShortContent_ExcerptIsWhitespaceNormalizedContent()
@@ -694,9 +682,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
         results.Should().ContainSingle().Which.Excerpt.Should().EndWith("...");
     }
 
-    // ==============================================================================
-    //  SearchAsync - retrieval sizing (multiplier / cap)
-    // ==============================================================================
+    // -- SearchAsync: retrieval sizing (multiplier / cap) --
 
     [Fact]
     public async Task SearchAsync_WithoutRagConfig_UsesFallbackMultiplierOfThree()
@@ -803,9 +789,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
         capturedTopK.Should().Be(1);
     }
 
-    // ==============================================================================
-    //  SaveSearchHistoryAsync
-    // ==============================================================================
+    // -- SaveSearchHistoryAsync --
 
     [Theory]
     [InlineData("")]
@@ -871,9 +855,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
         await act.Should().NotThrowAsync();
     }
 
-    // ==============================================================================
-    //  GetSearchHistoryAsync
-    // ==============================================================================
+    // -- GetSearchHistoryAsync --
 
     [Theory]
     [InlineData(0)]
@@ -928,9 +910,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
         entries.Should().BeEmpty();
     }
 
-    // ==============================================================================
-    //  ClearSearchHistoryAsync
-    // ==============================================================================
+    // -- ClearSearchHistoryAsync --
 
     [Fact]
     public async Task ClearSearchHistory_DeletesAllEntries()
@@ -956,9 +936,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
         await act.Should().ThrowAsync<Exception>();
     }
 
-    // ==============================================================================
-    //  SaveSearchFilterAsync / UnsaveSearchFilterAsync
-    // ==============================================================================
+    // -- SaveSearchFilterAsync / UnsaveSearchFilterAsync --
 
     [Fact]
     public async Task SaveSearchFilter_ExistingEntry_SetsIsSavedTrue()
@@ -1004,9 +982,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
         await act.Should().NotThrowAsync();
     }
 
-    // ==============================================================================
-    //  GetSavedFiltersAsync
-    // ==============================================================================
+    // -- GetSavedFiltersAsync --
 
     [Fact]
     public async Task GetSavedFilters_ReturnsOnlySaved_NewestFirst()
@@ -1046,9 +1022,7 @@ public sealed class SemanticSearchServiceTests : IDisposable
         entries.Should().BeEmpty();
     }
 
-    // ==============================================================================
-    //  SearchAsync - cancellation propagation
-    // ==============================================================================
+    // -- SearchAsync: cancellation propagation --
 
     [Fact]
     public async Task SearchAsync_CanceledTokenDuringChunkLoad_Rethrows()

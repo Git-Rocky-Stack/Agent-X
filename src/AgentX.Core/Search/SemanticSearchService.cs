@@ -515,9 +515,7 @@ public sealed class SemanticSearchService : ISemanticSearchService
         }
     }
 
-    // ===================================================================
-    //  Private helpers
-    // ===================================================================
+    // -- Private helpers --
 
     /// <summary>
     /// Extracts meaningful words from the query text for keyword matching.

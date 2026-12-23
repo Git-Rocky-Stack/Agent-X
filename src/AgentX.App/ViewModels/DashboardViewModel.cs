@@ -693,9 +693,7 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
     }
 }
 
-// ===================================================================
-//  TEMPORAL IDENTITY DISPLAY ITEMS
-// ===================================================================
+// -- Temporal identity display items --
 
 /// <summary>A view that changed: the topic, what was said first and what is said now.</summary>
 public sealed record BeliefConflictDisplayItem(long Id, string Topic, string PreviousStance, string CurrentStance)
@@ -704,9 +702,7 @@ public sealed record BeliefConflictDisplayItem(long Id, string Topic, string Pre
     public override string ToString() => Topic;
 }
 
-// ===================================================================
-//  DISPLAY ITEM CLASSES (top-level for x:Bind DataTemplate support)
-// ===================================================================
+// -- Display item classes --
 
 /// <summary>
 /// A single privacy disclosure (a feature that sends data off the machine) for display in the

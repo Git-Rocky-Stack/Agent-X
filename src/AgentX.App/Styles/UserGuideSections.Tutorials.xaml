@@ -10,9 +10,7 @@
     +==================================================================+
     -->
 
-    <!-- ===============================================================
-         FIRST CHAT TUTORIAL
-         =============================================================== -->
+    <!-- First chat tutorial -->
     <DataTemplate x:Key="FirstChatTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->
@@ -73,9 +71,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         FIRST DOCUMENT TUTORIAL
-         =============================================================== -->
+    <!-- First document tutorial -->
     <DataTemplate x:Key="FirstDocumentTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->

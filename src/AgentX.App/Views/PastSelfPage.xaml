@@ -19,7 +19,7 @@
 
     <Grid>
 
-        <!-- ======= ADAPTIVE LAYOUT (Tier 3) - see Colors.xaml breakpoints ======= -->
+        <!-- Adaptive layout -->
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="LayoutStates">
                 <VisualState x:Name="NarrowState">
@@ -51,11 +51,9 @@
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <!-- ==========================================================
-             THE RECORDED TOPICS
+        <!-- The recorded topics
              A view is found only under the wording it was recorded in,
-             so the topics are here to pick instead of being guessed.
-             ========================================================== -->
+             so the topics are here to pick instead of being guessed. -->
         <controls:Faceplate Grid.Column="0" Style="{StaticResource LeftPlateStyle}">
             <Grid RowSpacing="20">
                 <Grid.RowDefinitions>
@@ -137,9 +135,7 @@
             </Grid>
         </controls:Faceplate>
 
-        <!-- ==========================================================
-             THE VIEW HELD THEN, AND DRAFTS IN THE USER'S VOICE
-             ========================================================== -->
+        <!-- The view held then, and drafts in the user's voice -->
         <controls:Faceplate Grid.Column="1">
             <ScrollViewer x:Name="PageScroller"
                           VerticalScrollBarVisibility="Auto"
@@ -318,9 +314,7 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <!-- ==================================================
-                         DRAFT AS ME
-                         ================================================== -->
+                    <!-- Draft as me -->
                     <StackPanel Spacing="16">
                         <controls:EngravedLabel x:Uid="PastSelf_DraftAsMe" Text="Draft as Me"
                                                 Style="{StaticResource SectionTitleStyle}"

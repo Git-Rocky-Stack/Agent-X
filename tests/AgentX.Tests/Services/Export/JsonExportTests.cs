@@ -20,9 +20,7 @@ public sealed class JsonExportTests
         _exporter = new JsonExport();
     }
 
-    // ======================================================================
-    //  Format and Extension Properties
-    // ======================================================================
+    // -- Format and Extension Properties --
 
     [Fact]
     public void Format_ReturnsJson()
@@ -44,9 +42,7 @@ public sealed class JsonExportTests
         extension.Should().Be(".json");
     }
 
-    // ======================================================================
-    //  Supports<T>() Method
-    // ======================================================================
+    // -- Supports<T>() Method --
 
     [Fact]
     public void Supports_ConversationEntity_ReturnsTrue()
@@ -98,9 +94,7 @@ public sealed class JsonExportTests
         supports.Should().BeFalse();
     }
 
-    // ======================================================================
-    //  RenderAsync - Conversation
-    // ======================================================================
+    // -- RenderAsync: Conversation --
 
     [Fact]
     public async Task RenderAsync_Conversation_ProducesValidJson()
@@ -346,9 +340,7 @@ public sealed class JsonExportTests
         messages[2].GetProperty("content").GetString().Should().Be("Third");
     }
 
-    // ======================================================================
-    //  RenderAsync - Multiple Conversations
-    // ======================================================================
+    // -- RenderAsync: Multiple Conversations --
 
     [Fact]
     public async Task RenderAsync_MultipleConversations_IncludesCorrectCount()
@@ -375,9 +367,7 @@ public sealed class JsonExportTests
             .Should().Be(3);
     }
 
-    // ======================================================================
-    //  RenderAsync - Search Results
-    // ======================================================================
+    // -- RenderAsync: Search Results --
 
     [Fact]
     public async Task RenderAsync_SearchResult_ProducesValidJson()
@@ -463,9 +453,7 @@ public sealed class JsonExportTests
         score.Should().Be(0.85f);
     }
 
-    // ======================================================================
-    //  JSON Formatting
-    // ======================================================================
+    // -- JSON Formatting --
 
     [Fact]
     public async Task RenderAsync_ProducesIndentedJson()
@@ -488,9 +476,7 @@ public sealed class JsonExportTests
         json.Should().Contain("\n"); // Indented JSON has newlines
     }
 
-    // ======================================================================
-    //  Cancellation Support
-    // ======================================================================
+    // -- Cancellation Support --
 
     [Fact]
     public async Task RenderAsync_WithCancelledToken_ThrowsOperationCanceledException()

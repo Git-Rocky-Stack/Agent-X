@@ -28,9 +28,7 @@ public sealed class ApiHostServiceTests
 
     private static readonly JsonSerializerOptions ReadOptions = new() { PropertyNameCaseInsensitive = true };
 
-    // ======================================================================
-    //  Lifecycle
-    // ======================================================================
+    // -- Lifecycle --
 
     [Fact]
     public async Task StartAsync_SetsRunningStatePortAndBaseUrl()
@@ -106,9 +104,7 @@ public sealed class ApiHostServiceTests
         second.Service.Port.Should().Be(freePort);
     }
 
-    // ======================================================================
-    //  Authentication
-    // ======================================================================
+    // -- Authentication --
 
     [Fact]
     public async Task ProtectedRoute_WithoutAuthorizationHeader_Returns401WithBearerChallenge()
@@ -202,9 +198,7 @@ public sealed class ApiHostServiceTests
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
 
-    // ----------------------------------------------------------------------
-    //  GET /api/auth/check
-    // ----------------------------------------------------------------------
+    // -- GET /api/auth/check --
 
     [Fact]
     public async Task GetAuthCheck_WithValidToken_ConfirmsAuthentication()
@@ -236,9 +230,7 @@ public sealed class ApiHostServiceTests
         response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
     }
 
-    // ======================================================================
-    //  CORS
-    // ======================================================================
+    // -- CORS --
 
     [Fact]
     public async Task OptionsPreflight_FromExtensionOrigin_Returns204WithCorsGrant()
@@ -299,9 +291,7 @@ public sealed class ApiHostServiceTests
             .Should().BeFalse("a non-extension web origin must never receive a CORS grant");
     }
 
-    // ======================================================================
-    //  GET /api/health
-    // ======================================================================
+    // -- GET /api/health --
 
     [Fact]
     public async Task GetHealth_ReturnsOkStatusAndCountsFromServices()
@@ -374,9 +364,7 @@ public sealed class ApiHostServiceTests
         response.StatusCode.Should().Be(HttpStatusCode.OK);
     }
 
-    // ======================================================================
-    //  GET /api/documents
-    // ======================================================================
+    // -- GET /api/documents --
 
     [Fact]
     public async Task GetDocuments_MapsEntitiesToDtos()
@@ -461,9 +449,7 @@ public sealed class ApiHostServiceTests
         body.Error.Should().Contain("internal server error");
     }
 
-    // ======================================================================
-    //  GET /api/conversations
-    // ======================================================================
+    // -- GET /api/conversations --
 
     [Fact]
     public async Task GetConversations_MapsEntitiesToDtos()
@@ -527,9 +513,7 @@ public sealed class ApiHostServiceTests
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
-    // ======================================================================
-    //  GET /api/collections
-    // ======================================================================
+    // -- GET /api/collections --
 
     [Fact]
     public async Task GetCollections_MapsEntitiesToDtos()
@@ -552,9 +536,7 @@ public sealed class ApiHostServiceTests
         body.Data[0].DocumentCount.Should().Be(4);
     }
 
-    // ======================================================================
-    //  POST /api/search
-    // ======================================================================
+    // -- POST /api/search --
 
     [Fact]
     public async Task PostSearch_WithValidQuery_ReturnsMappedResults()
@@ -638,9 +620,7 @@ public sealed class ApiHostServiceTests
         harness.Search.Verify(s => s.SearchAsync(It.IsAny<SearchQuery>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    // ======================================================================
-    //  POST /api/inbox/clip
-    // ======================================================================
+    // -- POST /api/inbox/clip --
 
     [Fact]
     public async Task PostClip_WithValidPayload_Returns201AndWritesFrontmatterFileToInbox()
@@ -1068,9 +1048,7 @@ public sealed class ApiHostServiceTests
     public void ParsePublishedDate_ReturnsNullForValuesThatAreNotDates(string? raw)
         => ApiHostService.ParsePublishedDate(raw).Should().BeNull();
 
-    // ======================================================================
-    //  GET /api/extension/health
-    // ======================================================================
+    // -- GET /api/extension/health --
 
     [Fact]
     public async Task GetExtensionHealth_ReturnsConnectedPayload()
@@ -1103,9 +1081,7 @@ public sealed class ApiHostServiceTests
         body.Data.Provider.Should().Be("ollama");
     }
 
-    // ======================================================================
-    //  Routing fallbacks
-    // ======================================================================
+    // -- Routing fallbacks --
 
     [Fact]
     public async Task UnknownRoute_Returns404()
@@ -1131,9 +1107,7 @@ public sealed class ApiHostServiceTests
         response.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
 
-    // ======================================================================
-    //  Helpers
-    // ======================================================================
+    // -- Helpers --
 
     private static async Task<ApiResponse<T>?> ReadAsync<T>(HttpResponseMessage response)
     {

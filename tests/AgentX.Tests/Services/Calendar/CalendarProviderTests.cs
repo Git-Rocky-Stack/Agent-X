@@ -33,9 +33,7 @@ public sealed class CalendarProviderTests : IDisposable
         (_logger as IDisposable)?.Dispose();
     }
 
-    // ======================================================================
-    //  GoogleCalendarProvider
-    // ======================================================================
+    // -- GoogleCalendarProvider --
 
     [Fact]
     public void GoogleCalendarProvider_ProviderId_ReturnsGoogle()
@@ -58,9 +56,7 @@ public sealed class CalendarProviderTests : IDisposable
         act.Should().Throw<ArgumentNullException>();
     }
 
-    // ======================================================================
-    //  OutlookCalendarProvider
-    // ======================================================================
+    // -- OutlookCalendarProvider --
 
     [Fact]
     public void OutlookCalendarProvider_ProviderId_ReturnsMicrosoft()
@@ -83,9 +79,7 @@ public sealed class CalendarProviderTests : IDisposable
         act.Should().Throw<ArgumentNullException>();
     }
 
-    // ======================================================================
-    //  CalendarPlugin:RegisterProvidersAsync integration
-    // ======================================================================
+    // -- CalendarPlugin:RegisterProvidersAsync integration --
 
     [Fact]
     public async Task CalendarPlugin_RegisterProvidersAsync_WithGoogleCredentials_RegistersGoogleProvider()

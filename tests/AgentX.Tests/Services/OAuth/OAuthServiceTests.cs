@@ -64,9 +64,7 @@ public sealed class OAuthServiceTests : IDisposable
         });
     }
 
-    // ======================================================================
-    //  Constructor argument guards
-    // ======================================================================
+    // -- Constructor argument guards --
 
     [Fact]
     public void Constructor_Throws_WhenDbIsNull()
@@ -96,9 +94,7 @@ public sealed class OAuthServiceTests : IDisposable
         act.Should().Throw<ArgumentNullException>().WithParameterName("logger");
     }
 
-    // ======================================================================
-    //  GetCredentialAsync
-    // ======================================================================
+    // -- GetCredentialAsync --
 
     [Fact]
     public async Task GetCredentialAsync_ReturnsNull_WhenNoCredentialExists()
@@ -183,9 +179,7 @@ public sealed class OAuthServiceTests : IDisposable
         await act.Should().ThrowAsync<ArgumentException>();
     }
 
-    // ======================================================================
-    //  GetAccessTokenAsync
-    // ======================================================================
+    // -- GetAccessTokenAsync --
 
     [Fact]
     public async Task GetAccessTokenAsync_ThrowsInvalidOperationException_WhenNoCredentialExists()
@@ -266,9 +260,7 @@ public sealed class OAuthServiceTests : IDisposable
             .WithMessage("*Failed to refresh*");
     }
 
-    // ======================================================================
-    //  RefreshTokenAsync
-    // ======================================================================
+    // -- RefreshTokenAsync --
 
     [Fact]
     public async Task RefreshTokenAsync_ReturnsFalse_WhenNoCredentialExists()
@@ -329,9 +321,7 @@ public sealed class OAuthServiceTests : IDisposable
             .WithParameterName("provider");
     }
 
-    // ======================================================================
-    //  RevokeAsync
-    // ======================================================================
+    // -- RevokeAsync --
 
     [Fact]
     public async Task RevokeAsync_RemovesCredentialFromDatabase_EvenIfServerRevocationFails()
@@ -398,9 +388,7 @@ public sealed class OAuthServiceTests : IDisposable
             .WithParameterName("provider");
     }
 
-    // ======================================================================
-    //  RegisterProvider / GetRegisteredProviders
-    // ======================================================================
+    // -- RegisterProvider / GetRegisteredProviders --
 
     [Fact]
     public void RegisterProvider_AddsProviderToRegistry()

@@ -726,7 +726,7 @@ public partial class App : Application
         services.AddSingleton<IResourceLoaderAdapter, WinUIResourceLoaderAdapter>();
         services.AddSingleton<ILocalizationService, LocalizationService>();
 
-        // -- Inbox (Smart Triage) ------------------------------
+        // -- Smart Inbox ------------------------------
         services.AddSingleton<IInboxService, InboxService>();
 
         // -- Comparison (Comparative Analysis) -----------------

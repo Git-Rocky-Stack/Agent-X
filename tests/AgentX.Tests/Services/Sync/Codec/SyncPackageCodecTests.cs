@@ -20,9 +20,7 @@ public sealed class SyncPackageCodecTests
         _sut = new SyncPackageCodec(Log.Logger);
     }
 
-    // ==========================================================================
-    //  Constructor
-    // ==========================================================================
+    // -- Constructor --
 
     [Fact]
     public void Constructor_NullLogger_Throws()
@@ -30,9 +28,7 @@ public sealed class SyncPackageCodecTests
         Assert.Throws<ArgumentNullException>(() => new SyncPackageCodec(null!));
     }
 
-    // ==========================================================================
-    //  Serialise / Deserialise round-trip
-    // ==========================================================================
+    // -- Serialise / Deserialise round-trip --
 
     [Fact]
     public void Serialise_Deserialise_RoundTrips()
@@ -69,9 +65,7 @@ public sealed class SyncPackageCodecTests
         Assert.Throws<System.Text.Json.JsonException>(() => _sut.Deserialise(invalidJson));
     }
 
-    // ==========================================================================
-    //  Encrypt / Decrypt round-trip
-    // ==========================================================================
+    // -- Encrypt / Decrypt round-trip --
 
     [Fact]
     public void Encrypt_Decrypt_RoundTrips()
@@ -167,9 +161,7 @@ public sealed class SyncPackageCodecTests
         Assert.Throws<ArgumentNullException>(() => _sut.Decrypt(null!, "password"));
     }
 
-    // ==========================================================================
-    //  IsValidHeader
-    // ==========================================================================
+    // -- IsValidHeader --
 
     [Fact]
     public void IsValidHeader_ValidEncryptedData_ReturnsTrue()
@@ -203,9 +195,7 @@ public sealed class SyncPackageCodecTests
         Assert.Throws<ArgumentNullException>(() => _sut.IsValidHeader(null!));
     }
 
-    // ==========================================================================
-    //  Full pipeline: Serialise -> Encrypt -> Decrypt -> Deserialise
-    // ==========================================================================
+    // -- Full pipeline: Serialise -> Encrypt -> Decrypt -> Deserialise --
 
     [Fact]
     public void FullPipeline_RoundTripsCorrectly()

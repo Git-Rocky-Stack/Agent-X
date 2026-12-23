@@ -27,9 +27,7 @@ public sealed class TranscriptionServiceTests : IDisposable
         // TranscriptionService has no disposable resources
     }
 
-    // ======================================================================
-    //  Constructor
-    // ======================================================================
+    // -- Constructor --
 
     [Fact]
     public void Constructor_CreatesInstanceSuccessfully()
@@ -41,9 +39,7 @@ public sealed class TranscriptionServiceTests : IDisposable
         service.Should().NotBeNull();
     }
 
-    // ======================================================================
-    //  SupportedFormats
-    // ======================================================================
+    // -- SupportedFormats --
 
     [Fact]
     public void SupportedFormats_ContainsExpectedAudioFormats()
@@ -58,9 +54,7 @@ public sealed class TranscriptionServiceTests : IDisposable
         _sut.SupportedFormats.Should().HaveCount(6);
     }
 
-    // ======================================================================
-    //  IsModelAvailableAsync
-    // ======================================================================
+    // -- IsModelAvailableAsync --
 
     [Fact]
     public async Task IsModelAvailableAsync_ExecutesWithoutThrowing()
@@ -82,9 +76,7 @@ public sealed class TranscriptionServiceTests : IDisposable
         Assert.True(result || !result);
     }
 
-    // ======================================================================
-    //  DownloadModelAsync - Validation
-    // ======================================================================
+    // -- DownloadModelAsync: Validation --
 
     [Theory]
     [InlineData("invalid")]
@@ -133,9 +125,7 @@ public sealed class TranscriptionServiceTests : IDisposable
         }
     }
 
-    // ======================================================================
-    //  TranscribeFileAsync - Input Validation
-    // ======================================================================
+    // -- TranscribeFileAsync: Input Validation --
 
     [Fact]
     public async Task TranscribeFileAsync_WithNullPath_ThrowsArgumentException()
@@ -227,9 +217,7 @@ public sealed class TranscriptionServiceTests : IDisposable
         }
     }
 
-    // ======================================================================
-    //  TranscriptionOptions defaults
-    // ======================================================================
+    // -- TranscriptionOptions defaults --
 
     [Fact]
     public void TranscriptionOptions_DefaultModelSize_IsBase()
@@ -259,9 +247,7 @@ public sealed class TranscriptionServiceTests : IDisposable
         options.EnableSpeakerDiarization.Should().BeFalse();
     }
 
-    // ======================================================================
-    //  TranscriptionResult / TranscriptionSegment / TranscriptionProgress
-    // ======================================================================
+    // -- TranscriptionResult / TranscriptionSegment / TranscriptionProgress --
 
     [Fact]
     public void TranscriptionResult_DefaultProperties_AreInitialized()

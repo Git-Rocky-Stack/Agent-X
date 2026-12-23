@@ -63,9 +63,7 @@ public sealed class CsvFormatterTests
         };
     }
 
-    // ======================================================================
-    //  Properties
-    // ======================================================================
+    // -- Properties --
 
     [Fact]
     public void Format_ShouldBeCsv()
@@ -85,9 +83,7 @@ public sealed class CsvFormatterTests
         _sut.MimeType.Should().Be("text/csv");
     }
 
-    // ======================================================================
-    //  ExportConversationAsync (single - no ConversationTitle column)
-    // ======================================================================
+    // -- ExportConversationAsync (single - no ConversationTitle column) --
 
     [Fact]
     public async Task ExportConversationAsync_StartsWithHeaderRow()
@@ -261,9 +257,7 @@ public sealed class CsvFormatterTests
         lines[1].TrimEnd('\r').Should().EndWith("5");
     }
 
-    // ======================================================================
-    //  ExportConversationsAsync (batch - includes ConversationTitle column)
-    // ======================================================================
+    // -- ExportConversationsAsync (batch - includes ConversationTitle column) --
 
     [Fact]
     public async Task ExportConversationsAsync_StartsWithHeaderRowIncludingConversationTitle()

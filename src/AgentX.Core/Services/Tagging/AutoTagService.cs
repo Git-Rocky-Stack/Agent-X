@@ -522,9 +522,7 @@ public class AutoTagService : IAutoTagService
         }
     }
 
-    // ----------------------------------------------------------------
-    // Private helpers
-    // ----------------------------------------------------------------
+    // -- Private helpers --
 
     /// <summary>
     /// Gathers document text content for tag generation. Prefers already-extracted

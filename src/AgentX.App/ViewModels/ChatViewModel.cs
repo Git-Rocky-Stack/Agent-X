@@ -28,8 +28,7 @@ using Serilog;
 
 namespace AgentX.App.ViewModels;
 
-// ===========================================================================
-// CHAT VIEW MODEL - Thin orchestrator that delegates to 4 coordinators.
+// Chat view model - Thin orchestrator that delegates to 4 coordinators.
 //
 // ConversationCoordinator - CRUD, pinning, folders, search
 // MessagingCoordinator - send, stream, stop, feedback, delete messages
@@ -38,7 +37,6 @@ namespace AgentX.App.ViewModels;
 //
 // The ViewModel retains UI state (ObservableProperties, Collections) and
 // subscribes to coordinator events for synchronization.
-// ===========================================================================
 
 public partial class ChatViewModel : ObservableObject, IDisposable
 {
@@ -444,9 +442,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         Log.Debug("ChatViewModel created with coordinators");
     }
 
-    // ===============================================================
-    // COORDINATOR EVENT SUBSCRIPTIONS
-    // ===============================================================
+    // -- Coordinator event subscriptions --
 
     private void SubscribeToCoordinatorEvents()
     {
@@ -553,9 +549,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         }
     }
 
-    // ===============================================================
-    // INITIALIZATION
-    // ===============================================================
+    // -- Initialization --
 
     public async Task InitializeAsync()
     {
@@ -886,9 +880,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         catch (Exception ex) { Log.Warning(ex, "Failed to load suggested questions"); }
     }
 
-    // ===============================================================
-    // PROPERTY CHANGE HOOKS
-    // ===============================================================
+    // -- Property change hooks --
 
     partial void OnUserInputChanged(string value)
     {
@@ -973,9 +965,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     partial void OnConversationSearchQueryChanged(string value)
         => _ = SearchConversationsSoonAsync();
 
-    // ===============================================================
-    // COMMANDS - Messaging
-    // ===============================================================
+    // -- Commands: Messaging --
 
     [RelayCommand(CanExecute = nameof(CanSend))]
     private async Task SendMessageAsync()
@@ -1368,9 +1358,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     private async Task StopGenerationAsync()
         => await _messagingCoordinator.StopGenerationAsync();
 
-    // ===============================================================
-    // COMMANDS - Conversation
-    // ===============================================================
+    // -- Commands: Conversation --
 
     [RelayCommand]
     private async Task NewConversationAsync()
@@ -1551,9 +1539,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         }
     }
 
-    // ===============================================================
-    // COMMANDS - Model & Prompt Selection
-    // ===============================================================
+    // -- Commands: Model & Prompt Selection --
 
     /// <summary>
     /// Opens the conversation handed over by whatever navigated here (Jump-To, the
@@ -1625,9 +1611,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         catch (Exception ex) { Log.Warning(ex, "Failed to increment system prompt usage"); }
     }
 
-    // ===============================================================
-    // COMMANDS - Per-Message Actions
-    // ===============================================================
+    // -- Commands: Per-Message Actions --
 
     [RelayCommand]
     private async Task DeleteMessageAsync(ChatMessageItem? message)
@@ -1816,9 +1800,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         await SendContentAsync(newContent);
     }
 
-    // ===============================================================
-    // COMMANDS - Voice
-    // ===============================================================
+    // -- Commands: Voice --
 
     [RelayCommand]
     private async Task ToggleVoiceRecordingAsync()
@@ -1846,9 +1828,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             UserInput = transcription;
     }
 
-    // ===============================================================
-    // COMMANDS - Branching
-    // ===============================================================
+    // -- Commands: Branching --
 
     [RelayCommand]
     private async Task BranchFromMessageAsync(long messageId)
@@ -2053,9 +2033,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         MarkFromNode(BranchTree);
     }
 
-    // ===============================================================
-    // COMMANDS - UI Helpers
-    // ===============================================================
+    // -- Commands: UI Helpers --
 
     [RelayCommand]
     private void ToggleConversationPane()
@@ -2146,12 +2124,12 @@ public partial class ChatViewModel : ObservableObject, IDisposable
 
     /// <summary>
     /// Opens a web source listed under an answer. Only http and https addresses are links
-    /// (<see cref="WebCitationChip.Link"/>), so nothing else a search result carries is launched.
+    /// (<see cref="WebSourceLink.Link"/>), so nothing else a search result carries is launched.
     /// </summary>
     [RelayCommand]
-    private void OpenWebCitation(WebCitationChip? chip)
+    private void OpenWebCitation(WebSourceLink? source)
     {
-        if (chip?.Link is not { } link)
+        if (source?.Link is not { } link)
         {
             return;
         }
@@ -2181,9 +2159,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         if (!string.IsNullOrWhiteSpace(question)) { UserInput = question; SuggestedQuestions.Clear(); }
     }
 
-    // ===============================================================
-    // MAPPING HELPERS
-    // ===============================================================
+    // -- Mapping helpers --
 
     private static ConversationListItem MapToConversationListItem(ConversationSummary s) => new()
     {
@@ -2381,9 +2357,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         RefreshConversationSummaryCommand.NotifyCanExecuteChanged();
     }
 
-    // ===============================================================
-    // DISPOSAL
-    // ===============================================================
+    // -- Disposal --
 
     /// <summary>
     /// Detaches this view model from the singleton coordinators. The coordinators themselves

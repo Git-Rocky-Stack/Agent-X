@@ -90,9 +90,7 @@ public sealed partial class KnowledgeVaultPage : Page
         }
     }
 
-    // ===============================================================
-    // FILE IMPORT HANDLERS
-    // ===============================================================
+    // -- File import handlers --
 
     /// <summary>
     /// Opens a file picker for selecting individual files to import.
@@ -158,16 +156,14 @@ public sealed partial class KnowledgeVaultPage : Page
         }
     }
 
-    // ===============================================================
-    // DRAG AND DROP HANDLERS
-    // ===============================================================
+    // -- Drag and drop handlers --
 
     private void DropZone_DragOver(object sender, DragEventArgs e)
     {
         e.AcceptedOperation = Windows.ApplicationModel.DataTransfer.DataPackageOperation.Copy;
         e.DragUIOverride.Caption = App.GetService<ILocalizationService>().GetString("Vault_DropToImport");
         e.DragUIOverride.IsCaptionVisible = true;
-        e.DragUIOverride.IsGlyphVisible = true;
+        e.DragUIOverride.IsGlyphVisible = false;
 
         // Visual feedback: apply the active drop zone style. This style already
         // existed and described exactly this state; the hand-rolled brushes that
@@ -225,9 +221,7 @@ public sealed partial class KnowledgeVaultPage : Page
         }
     }
 
-    // ===============================================================
-    // FILTERS
-    // ===============================================================
+    // -- Filters --
 
     private void OnFileTypeKeyChecked(object sender, RoutedEventArgs e) =>
         ViewModel.FilterByTypeCommand.Execute(FilterKey.ValueOf(sender));
@@ -262,9 +256,7 @@ public sealed partial class KnowledgeVaultPage : Page
         _ => 0,
     };
 
-    // ===============================================================
-    // MULTI-SELECT HANDLER (Feature 8)
-    // ===============================================================
+    // -- Multi-select handler --
 
     private void OnDocumentCheckToggle(object sender, RoutedEventArgs e)
     {
@@ -274,12 +266,10 @@ public sealed partial class KnowledgeVaultPage : Page
         }
     }
 
-    // ===============================================================
-    // DOCUMENT ACTION BUTTON HANDLERS
+    // Document action button handlers
     // These bridge the DataTemplate button clicks to ViewModel commands,
     // since x:Bind with CommandParameter inside ItemsRepeater DataTemplates
     // does not support binding to ViewModel commands directly.
-    // ===============================================================
 
     private void OnViewDetailClick(object sender, RoutedEventArgs e)
     {

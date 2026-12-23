@@ -22,7 +22,7 @@
 
     <Grid>
 
-        <!-- ======= ADAPTIVE LAYOUT (Tier 3) - see Colors.xaml breakpoints =======
+        <!-- Adaptive layout
              Narrow (<960):  sidebar 260   |  Medium (>=960): sidebar 300
              Wide (>=1280):  sidebar 320 (markup default) -->
         <VisualStateManager.VisualStateGroups>
@@ -56,9 +56,7 @@
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <!-- ==========================================================
-             LEFT PANEL: Workflow List
-             ========================================================== -->
+        <!-- Left panel: Workflow List -->
         <controls:Faceplate Grid.Column="0" Style="{StaticResource LeftPlateStyle}">
             <Grid RowSpacing="20">
                 <Grid.RowDefinitions>
@@ -135,9 +133,7 @@
             </Grid>
         </controls:Faceplate>
 
-        <!-- ==========================================================
-             RIGHT PANEL: Editor / Runner
-             ========================================================== -->
+        <!-- Right panel: Editor / Runner -->
         <controls:Faceplate Grid.Column="1">
             <Grid>
                 <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto"
@@ -216,7 +212,7 @@
                                                         <ColumnDefinition Width="Auto" />
                                                     </Grid.ColumnDefinitions>
 
-                                                    <!-- Step Number Badge -->
+                                                    <!-- Its number -->
                                                     <TextBlock Text="{x:Bind StepOrder, Mode=OneWay}" Style="{StaticResource StepNumberStyle}" />
 
                                                     <!-- Step Name -->
@@ -284,7 +280,7 @@
                                                                  PlaceholderText="{x:Bind ConfigExample, Mode=OneWay}"
                                                                  MaxHeight="160"
                                                                  Style="{StaticResource InputTextAreaStyle}" />
-                                                        <!-- NO-GO edge while the settings cannot be used -->
+                                                        <!-- Red edge while the settings cannot be used -->
                                                         <Border BorderBrush="{ThemeResource ErrorBrush}"
                                                                 BorderThickness="1"
                                                                 CornerRadius="{StaticResource RCard}"

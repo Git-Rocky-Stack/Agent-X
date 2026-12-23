@@ -2,14 +2,9 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="using:AgentX.App.Controls">
 
-    <!--
-    ====================================================================
-      CONVERSATION
-    ====================================================================
-    What you wrote is on an amber display, what the machine answered is on
-    a cyan one: the same rule as every other field and reading (DESIGN.md).
-    ====================================================================
-    -->
+    <!-- Conversation
+         What you wrote is on an amber display, what the machine answered is on
+         a cyan one: the same rule as every other field and reading (DESIGN.md). -->
 
     <Style x:Key="UserMessageStyle" TargetType="controls:Display" BasedOn="{StaticResource AmberDisplayStyle}">
         <Setter Property="MaxWidth" Value="640" />

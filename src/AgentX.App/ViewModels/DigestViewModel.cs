@@ -13,12 +13,10 @@ using Serilog;
 
 namespace AgentX.App.ViewModels;
 
-// ===========================================================================
-// DIGEST VIEW MODEL
+// Digest view model
 //
 // Manages the weekly digest report page. Loads existing reports, generates
 // new ones on demand, and presents parsed report data for display.
-// ===========================================================================
 
 public partial class DigestViewModel : ObservableObject
 {
@@ -41,9 +39,7 @@ public partial class DigestViewModel : ObservableObject
         _localization = localization ?? throw new ArgumentNullException(nameof(localization));
     }
 
-    // ===============================================================
-    // INITIALIZATION
-    // ===============================================================
+    // -- Initialization --
 
     public async Task InitializeAsync()
     {
@@ -84,9 +80,7 @@ public partial class DigestViewModel : ObservableObject
         }
     }
 
-    // ===============================================================
-    // COMMANDS
-    // ===============================================================
+    // -- Commands --
 
     /// <summary>
     /// Generates a new weekly digest report covering the past 7 days.
@@ -136,9 +130,7 @@ public partial class DigestViewModel : ObservableObject
         StatusMessage = _localization.GetString("Digest_GeneratedAt", report.GeneratedAt);
     }
 
-    // ===============================================================
-    // MAPPING
-    // ===============================================================
+    // -- Mapping --
 
     private static readonly JsonSerializerOptions _jsonOptions = new()
     {

@@ -28,9 +28,7 @@ public sealed class SyncTransportTests : IDisposable
         try { Directory.Delete(_tempFolder, true); } catch { }
     }
 
-    // ==========================================================================
-    //  Constructor
-    // ==========================================================================
+    // -- Constructor --
 
     [Fact]
     public void Constructor_NullLogger_Throws()
@@ -48,9 +46,7 @@ public sealed class SyncTransportTests : IDisposable
         Assert.True(ex is InvalidOperationException or ArgumentException);
     }
 
-    // ==========================================================================
-    //  WriteSyncFileAsync
-    // ==========================================================================
+    // -- WriteSyncFileAsync --
 
     [Fact]
     public async Task WriteSyncFileAsync_WritesFileToDisk()
@@ -77,9 +73,7 @@ public sealed class SyncTransportTests : IDisposable
         File.Exists(result).Should().BeTrue();
     }
 
-    // ==========================================================================
-    //  BuildSyncFileName
-    // ==========================================================================
+    // -- BuildSyncFileName --
 
     [Fact]
     public void BuildSyncFileName_ProducesCanonicalFormat()
@@ -94,9 +88,7 @@ public sealed class SyncTransportTests : IDisposable
         name.Should().Contain("20260419");
     }
 
-    // ==========================================================================
-    //  ReadPeerFilesAsync
-    // ==========================================================================
+    // -- ReadPeerFilesAsync --
 
     [Fact]
     public async Task ReadPeerFilesAsync_SkipsOwnFiles()
@@ -152,9 +144,7 @@ public sealed class SyncTransportTests : IDisposable
         result.Should().HaveCount(3);
     }
 
-    // ==========================================================================
-    //  MarkFileImportedAsync
-    // ==========================================================================
+    // -- MarkFileImportedAsync --
 
     [Fact]
     public async Task MarkFileImportedAsync_RenamesToImported()
@@ -175,9 +165,7 @@ public sealed class SyncTransportTests : IDisposable
             () => _sut.MarkFileImportedAsync(""));
     }
 
-    // ==========================================================================
-    //  EnsureFolderExists
-    // ==========================================================================
+    // -- EnsureFolderExists --
 
     [Fact]
     public void EnsureFolderExists_CreatesDirectory()

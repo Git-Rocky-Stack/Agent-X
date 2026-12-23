@@ -1,28 +1,23 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!--
-    ====================================================================
-      AGENT-X COLOUR TOKENS - solid state console
-    ====================================================================
+    <!-- Agent-x colour tokens - solid state console
 
-    Source of truth: DESIGN.md. The same metals, displays and LEDs as
-    STX-Downloader, so the two apps read as one family.
+         Source of truth: DESIGN.md. The same metals, displays and LEDs as
+         STX-Downloader, so the two apps read as one family.
 
-      Default       black anodized plates
-      Light         silver anodized plates. Displays, pads and LEDs stay
-                    exactly as they are in the dark.
-      HighContrast  exempt from the hardware look. Bound to the system's
-                    own SystemColor* tokens; do not restyle it.
+         Default       black anodized plates
+         Light         silver anodized plates. Displays, pads and LEDs stay
+         exactly as they are in the dark.
+         HighContrast  exempt from the hardware look. Bound to the system's
+         own SystemColor* tokens; do not restyle it.
 
-    What the colours mean:
-      Blue   the lit pad and the current selection
-      Cyan   a display: what the machine reports
-      Amber  a field: what you typed or set. Also the "waiting" LED.
-      Green  the "on" and "healthy" LED
-      Red    the fault LED, and nothing else
-    ====================================================================
-    -->
+         What the colours mean:
+         Blue   the lit pad and the current selection
+         Cyan   a display: what the machine reports
+         Amber  a field: what you typed or set. Also the "waiting" LED.
+         Green  the "on" and "healthy" LED
+         Red    the fault LED, and nothing else -->
 
     <ResourceDictionary.ThemeDictionaries>
 

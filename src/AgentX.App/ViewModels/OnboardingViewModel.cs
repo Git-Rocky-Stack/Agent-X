@@ -136,9 +136,7 @@ public partial class OnboardingViewModel : ObservableObject
 
     public string DataFolder => PathHelper.GetAppDataPath();
 
-    // ===========================================================
-    //  Steps
-    // ===========================================================
+    // -- Steps --
 
     /// <summary>Starts from what is saved. Call it once, when the page opens.</summary>
     public async Task InitializeAsync()
@@ -188,9 +186,7 @@ public partial class OnboardingViewModel : ObservableObject
         if (CanGoBack) CurrentStep--;
     }
 
-    // ===========================================================
-    //  Built-in model
-    // ===========================================================
+    // -- Built-in model --
 
     private async Task CheckBuiltInModelAsync()
     {
@@ -333,9 +329,7 @@ public partial class OnboardingViewModel : ObservableObject
             && File.Exists(Path.Combine(cudaPath, "bin", "cudart64_12.dll"));
     }
 
-    // ===========================================================
-    //  Ollama
-    // ===========================================================
+    // -- Ollama --
 
     /// <summary>A result belongs to the address it was read from.</summary>
     partial void OnOllamaEndpointChanged(string value)
@@ -422,9 +416,7 @@ public partial class OnboardingViewModel : ObservableObject
 
     private void ShowConnection(string status, string text) => (ConnectionStatus, ConnectionStatusText) = (status, text);
 
-    // ===========================================================
-    //  Summary
-    // ===========================================================
+    // -- Summary --
 
     private void Summarize()
     {

@@ -12,7 +12,7 @@ namespace AgentX.Tests.CodeQuality;
 /// The rail is the app's table of contents, and three things had quietly drifted from
 /// it: two pairs of items shared an icon (the rail has none now, which
 /// <see cref="NoIconsAnywhereTests"/> guards for the whole app), one item sat
-/// between two separators with no group placard above it, and the Ctrl+K palette carried
+/// between two separators with no group heading above it, and the Ctrl+K palette carried
 /// its own hardcoded list of nine pages while the rail had twenty-nine. Each of these is a
 /// fact about MainWindow.xaml that can be checked without launching the app.
 /// </para>
@@ -61,8 +61,8 @@ public sealed class NavRailParityTests
         AssertTheWalkReachedTheWholeRail(menu, walked);
 
         orphans.Should().BeEmpty(
-            "DESIGN.md gives every rail group an Archivo stencil placard; an item with no " +
-            "placard above it belongs to no group. Orphans:\n  " + string.Join("\n  ", orphans));
+            "DESIGN.md gives every rail group a heading; an item with no " +
+            "heading above it belongs to no group. Orphans:\n  " + string.Join("\n  ", orphans));
     }
 
     [Fact]
@@ -97,7 +97,7 @@ public sealed class NavRailParityTests
         AssertTheWalkReachedTheWholeRail(menu, walked);
 
         offenders.Should().BeEmpty(
-            "a separator opens a new group, and a group opens with its placard, never with " +
+            "a separator opens a new group, and a group opens with its heading, never with " +
             "an item. Items directly after a separator:\n  " + string.Join("\n  ", offenders));
     }
 
@@ -303,9 +303,9 @@ public sealed class NavRailParityTests
 
         walked.Should().Be(all,
             $"the walk reads direct children only, so it saw {walked} of the {all} rail items " +
-            "under MenuItems. An item nested inside another is invisible to the placard and " +
+            "under MenuItems. An item nested inside another is invisible to the heading and " +
             "separator rules. Either lift it back to the top level, or extend this walk and " +
-            "decide there what a placard means for a sub-item.");
+            "decide there what a heading means for a sub-item.");
     }
 
     private sealed record RailItem(string Name, string? Tag, string? Uid);

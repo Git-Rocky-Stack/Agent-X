@@ -192,9 +192,7 @@ public class KnowledgeGraphService : IKnowledgeGraphService
         };
     }
 
-    // ===================================================================
-    //  PRIVATE HELPERS
-    // ===================================================================
+    // -- Private helpers --
 
     /// <summary>
     /// Builds document-to-document edges for all pairs of documents that

@@ -138,7 +138,7 @@ public partial class SettingsViewModel : ObservableObject
     public string LocalApiTokenDisplay =>
         IsApiTokenRevealed || string.IsNullOrEmpty(LocalApiToken) ? LocalApiToken : ApiTokenMask;
 
-    /// <summary>Mask glyph matches the PasswordBox default (U+25CF BLACK CIRCLE).</summary>
+    /// <summary>The same sign a PasswordBox hides its text with (U+25CF BLACK CIRCLE).</summary>
     private static readonly string ApiTokenMask = new((char)0x25CF, 24);
 
     // -- App Info --------------------------------------------

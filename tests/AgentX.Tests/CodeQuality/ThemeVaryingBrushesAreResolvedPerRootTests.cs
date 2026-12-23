@@ -11,15 +11,15 @@ namespace AgentX.Tests.CodeQuality;
 /// ThemeService applies the shift by setting <c>RequestedTheme</c> on the window
 /// root element. An <c>Application.Current.Resources["Key"]</c> lookup resolves
 /// ThemeDictionaries against the APPLICATION's theme, which the root never
-/// updates. So any brush pulled that way in code-behind is frozen at the Night
-/// Ops value: on Day Shift the silver faceplates get Night text (near-white on
+/// updates. So any brush pulled that way in code-behind is frozen at the dark
+/// value: in the light finish the silver faceplates get light text (near-white on
 /// silver), and the hardware skin leaks into HighContrast, which DESIGN.md
 /// declares untouchable.
 /// </para>
 /// <para>
 /// This is not hypothetical. The command palette once built its rows in code and pulled
 /// TextPrimary/Secondary/Tertiary that way, so every command in the Ctrl+K palette
-/// rendered Night-white on a Day-silver faceplate. DESIGN.md already records the
+/// rendered in white on a silver faceplate. DESIGN.md already records the
 /// same trap being fixed once for StatusToColorConverter; this guard stops the
 /// third occurrence.
 /// </para>
@@ -77,7 +77,7 @@ public sealed class ThemeVaryingBrushesAreResolvedPerRootTests
 
         offenders.Should().BeEmpty(
             "these keys are redefined in every ThemeDictionary, so an application-level " +
-            "lookup freezes them at the Night Ops value and breaks Day Shift and " +
+            "lookup freezes them at the dark value and breaks the light finish and " +
             "HighContrast. Use ThemeResources.Brush(key) or a {ThemeResource} style " +
             "setter instead. Offenders:\n  " + string.Join("\n  ", offenders));
     }

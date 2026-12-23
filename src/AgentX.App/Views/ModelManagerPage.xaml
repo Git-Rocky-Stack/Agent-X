@@ -25,9 +25,7 @@
             <!-- Content column: fills up to the cap and centers (see Helpers/ContentColumn.cs) -->
             <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1640" HorizontalAlignment="Left"
                         MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1640), Mode=OneWay}">
-                <!-- =======================================================
-                     PAGE HEADER
-                     ======================================================= -->
+                <!-- Page header -->
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -51,9 +49,7 @@
                     </StackPanel>
                 </Grid>
 
-                <!-- =======================================================
-                     PULL A NEW MODEL
-                     ======================================================= -->
+                <!-- Pull a new model -->
                 <StackPanel Spacing="20">
                     <!-- Section heading -->
                     <StackPanel Spacing="8">
@@ -113,9 +109,7 @@
                     </StackPanel>
                 </StackPanel>
 
-                <!-- =======================================================
-                     INSTALLED MODELS
-                     ======================================================= -->
+                <!-- Installed models -->
                 <StackPanel Spacing="16">
                     <!-- Section heading with count -->
                     <Grid ColumnSpacing="12">
@@ -225,11 +219,9 @@
                                Visibility="{x:Bind ShowNoModels(ViewModel.IsLoading, ViewModel.TotalModels, ViewModel.ListOutcome), Mode=OneWay}" />
                 </StackPanel>
 
-                <!-- =======================================================
-                     SPEECH-TO-TEXT MODEL (SpeechModelViewModel)
+                <!-- Speech-to-text model (SpeechModelViewModel)
                      The Whisper model behind audio import and voice input. It is
-                     downloaded only when the user presses Download.
-                     ======================================================= -->
+                     downloaded only when the user presses Download. -->
                 <StackPanel Spacing="20">
                     <StackPanel Spacing="8">
                         <Grid ColumnSpacing="12">

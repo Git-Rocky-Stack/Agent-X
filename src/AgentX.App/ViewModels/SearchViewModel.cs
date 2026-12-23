@@ -14,13 +14,11 @@ using Serilog;
 
 namespace AgentX.App.ViewModels;
 
-// =============================================================================
-// SEARCH VIEW MODEL
+// Search view model
 //
 // Drives the Semantic Search page: accepts user queries, performs vector
 // similarity search via ISemanticSearchService, manages results display,
 // search history, file-type filtering, saved filters, and latency reporting.
-// =============================================================================
 
 public partial class SearchViewModel : ObservableObject
 {
@@ -145,9 +143,7 @@ public partial class SearchViewModel : ObservableObject
         OnPropertyChanged(nameof(IsHybridMode));
     }
 
-    // =================================================================
-    // INITIALIZATION
-    // =================================================================
+    // -- Initialization --
 
     public async Task InitializeAsync()
     {
@@ -195,9 +191,7 @@ public partial class SearchViewModel : ObservableObject
         }
     }
 
-    // =================================================================
-    // COMMANDS
-    // =================================================================
+    // -- Commands --
 
     /// <summary>
     /// Applies a query handed over by whatever navigated here (the dashboard search box,
@@ -450,9 +444,7 @@ public partial class SearchViewModel : ObservableObject
     private Task SearchAgainAsync() =>
         string.IsNullOrWhiteSpace(QueryText) ? Task.CompletedTask : SearchAsync();
 
-    // =================================================================
-    // SAVED FILTER COMMANDS
-    // =================================================================
+    // -- Saved filter commands --
 
     /// <summary>
     /// Saves the current query and search mode as a reusable saved filter.
@@ -565,9 +557,7 @@ public partial class SearchViewModel : ObservableObject
         await SearchAsync();
     }
 
-    // =================================================================
-    // ADVANCED FILTER COMMANDS
-    // =================================================================
+    // -- Advanced filter commands --
 
     [RelayCommand]
     private void ToggleAdvancedFilters()
@@ -585,9 +575,7 @@ public partial class SearchViewModel : ObservableObject
         SelectedCollectionId = null;
     }
 
-    // =================================================================
-    // SORT
-    // =================================================================
+    // -- Sort --
 
     partial void OnSelectedSortIndexChanged(int value)
     {
@@ -617,9 +605,7 @@ public partial class SearchViewModel : ObservableObject
         _ => items.OrderByDescending(r => r.RelevancePercent).ToList(),
     };
 
-    // =================================================================
-    // DOCUMENT ACTIONS
-    // =================================================================
+    // -- Document actions --
 
     /// <summary>Shows a result's file in its folder, or says that it is gone.</summary>
     [RelayCommand]
@@ -676,9 +662,7 @@ public partial class SearchViewModel : ObservableObject
         NavigateRequested?.Invoke("Workflows");
     }
 
-    // =================================================================
-    // PRIVATE HELPERS
-    // =================================================================
+    // -- Private helpers --
 
     /// <summary>
     /// The name stored with history entries and saved filters, which
@@ -699,7 +683,7 @@ public partial class SearchViewModel : ObservableObject
         _ => SearchMode.Semantic
     };
 
-    /// <summary>The mode's name as a saved filter's badge shows it.</summary>
+    /// <summary>The mode's name as a saved filter's row shows it.</summary>
     private string SearchModeLabel(SearchMode mode) => mode switch
     {
         SearchMode.Keyword => _localization.GetString("Search_SavedFilterModeKeyword"),
@@ -708,19 +692,19 @@ public partial class SearchViewModel : ObservableObject
     };
 
     /// <summary>
-    /// The file type the search services filter on before the top-K cut. A chip that stands
-    /// for one stored file type is passed through; a category chip such as "code" spans
+    /// The file type the search services filter on before the top-K cut. A key that stands
+    /// for one stored file type is passed through; a category such as "code" spans
     /// several stored types, so it is not sent (an exact match on "code" finds nothing) and
     /// <see cref="MatchesFileTypeFilter"/> applies it to the results instead.
     /// </summary>
-    internal static string? ToServiceFileTypeFilter(string? chip)
+    internal static string? ToServiceFileTypeFilter(string? fileType)
     {
-        if (string.IsNullOrWhiteSpace(chip))
+        if (string.IsNullOrWhiteSpace(fileType))
         {
             return null;
         }
 
-        return chip.Equals("code", StringComparison.OrdinalIgnoreCase) ? null : chip;
+        return fileType.Equals("code", StringComparison.OrdinalIgnoreCase) ? null : fileType;
     }
 
     private static string ExtractFileType(string fileName)
@@ -848,9 +832,7 @@ public partial class SearchViewModel : ObservableObject
     }
 }
 
-// =============================================================================
-// SEARCH RESULT ITEM - Display model for a single search result
-// =============================================================================
+// -- Search result item: Display model for a single search result --
 
 public partial class SearchResultItem : ObservableObject
 {
@@ -866,9 +848,7 @@ public partial class SearchResultItem : ObservableObject
     public List<string> CollectionNames { get; init; } = new();
 }
 
-// =============================================================================
-// SEARCH HISTORY ITEM - Display model for a recent search entry
-// =============================================================================
+// -- Search history item: Display model for a recent search entry --
 
 public class SearchHistoryItem
 {
@@ -881,9 +861,7 @@ public class SearchHistoryItem
     public override string ToString() => QueryText;
 }
 
-// =============================================================================
-// SAVED FILTER ITEM - Display model for a bookmarked search filter
-// =============================================================================
+// -- Saved filter item: Display model for a bookmarked search filter --
 
 public class SavedFilterItem
 {
@@ -893,7 +871,7 @@ public class SavedFilterItem
     /// <summary>The search mode the filter restores.</summary>
     public SearchMode Mode { get; init; } = SearchMode.Semantic;
 
-    /// <summary>The name of <see cref="Mode"/> shown on the filter's badge, in the UI language.</summary>
+    /// <summary>The name of <see cref="Mode"/> shown in the filter's row, in the UI language.</summary>
     public string SearchType { get; init; } = string.Empty;
 
     public string SavedAt { get; init; } = string.Empty;

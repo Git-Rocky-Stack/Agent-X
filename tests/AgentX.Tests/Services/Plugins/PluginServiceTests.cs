@@ -41,9 +41,7 @@ namespace AgentX.Tests.Services.Plugins;
 /// </summary>
 public sealed class PluginServiceTests
 {
-    // ---------------------------------------------------------------------
-    // Harness
-    // ---------------------------------------------------------------------
+    // -- Harness --
 
     private sealed class PluginHarness : IDisposable
     {
@@ -248,9 +246,7 @@ public sealed class PluginServiceTests
         }
     }
 
-    // ---------------------------------------------------------------------
-    // Helpers
-    // ---------------------------------------------------------------------
+    // -- Helpers --
 
     /// <summary>A reference type satisfying <c>where T : class, IPlugin</c> that no test plugin implements.</summary>
     private interface ITestMarkerPlugin : IPlugin { }
@@ -273,9 +269,7 @@ public sealed class PluginServiceTests
     private static string ManifestJson(string id, string entryAssembly = "plugin.dll")
         => JsonSerializer.Serialize(ValidManifest(id, entryAssembly));
 
-    // ---------------------------------------------------------------------
-    // Constructor guards
-    // ---------------------------------------------------------------------
+    // -- Constructor guards --
 
     [Fact]
     public void Constructor_NullDbContext_ThrowsArgumentNullException()
@@ -315,9 +309,7 @@ public sealed class PluginServiceTests
         act.Should().Throw<ArgumentNullException>().WithParameterName("logger");
     }
 
-    // ---------------------------------------------------------------------
-    // GetInstalledPluginsAsync
-    // ---------------------------------------------------------------------
+    // -- GetInstalledPluginsAsync --
 
     [Fact]
     public async Task GetInstalledPluginsAsync_NoPlugins_ReturnsEmpty()
@@ -359,9 +351,7 @@ public sealed class PluginServiceTests
         };
     }
 
-    // ---------------------------------------------------------------------
-    // InstallPluginAsync - validation and guard branches
-    // ---------------------------------------------------------------------
+    // -- InstallPluginAsync: validation and guard branches --
 
     [Theory]
     [InlineData(null)]
@@ -484,9 +474,7 @@ public sealed class PluginServiceTests
         await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*Failed to extract*");
     }
 
-    // ---------------------------------------------------------------------
-    // InstallPluginAsync - happy path and README handling
-    // ---------------------------------------------------------------------
+    // -- InstallPluginAsync: happy path and README handling --
 
     [Fact]
     public async Task InstallPluginAsync_Valid_CreatesDisabledRecordWithReadmeFile()
@@ -570,9 +558,7 @@ public sealed class PluginServiceTests
         entity.ReadmeContent.Should().BeNull();
     }
 
-    // ---------------------------------------------------------------------
-    // UninstallPluginAsync
-    // ---------------------------------------------------------------------
+    // -- UninstallPluginAsync --
 
     [Fact]
     public async Task UninstallPluginAsync_NotFound_DoesNotThrow()
@@ -631,9 +617,7 @@ public sealed class PluginServiceTests
         verify.Plugins.Any(p => p.Id == entityId).Should().BeFalse();
     }
 
-    // ---------------------------------------------------------------------
-    // EnablePluginAsync - guard / load-failure branches
-    // ---------------------------------------------------------------------
+    // -- EnablePluginAsync: guard / load-failure branches --
 
     [Fact]
     public async Task EnablePluginAsync_NotFound_Throws()
@@ -780,9 +764,7 @@ public sealed class PluginServiceTests
         await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*ActivateAsync*");
     }
 
-    // ---------------------------------------------------------------------
-    // DisablePluginAsync
-    // ---------------------------------------------------------------------
+    // -- DisablePluginAsync --
 
     [Fact]
     public async Task DisablePluginAsync_NotFound_DoesNotThrow()
@@ -808,9 +790,7 @@ public sealed class PluginServiceTests
         verify.Plugins.Single(p => p.Id == entityId).IsEnabled.Should().BeFalse();
     }
 
-    // ---------------------------------------------------------------------
-    // Active-plugin queries with nothing loaded
-    // ---------------------------------------------------------------------
+    // -- Active-plugin queries with nothing loaded --
 
     [Fact]
     public async Task GetActivePluginsAsync_NoneLoaded_ReturnsEmpty()
@@ -845,9 +825,7 @@ public sealed class PluginServiceTests
         instance.Should().BeNull();
     }
 
-    // ---------------------------------------------------------------------
-    // Full lifecycle against real, loadable plugin assemblies
-    // ---------------------------------------------------------------------
+    // -- Full lifecycle against real, loadable plugin assemblies --
 
     [Fact]
     public async Task Lifecycle_InstallEnableQueryDisable_GoodPlugin()
@@ -931,9 +909,7 @@ public sealed class PluginServiceTests
         verify.Plugins.Single(p => p.Id == installed.Id).IsEnabled.Should().BeFalse();
     }
 
-    // ---------------------------------------------------------------------
-    // Private dependencies and host type identity (PL5)
-    // ---------------------------------------------------------------------
+    // -- Private dependencies and host type identity --
 
     [Fact]
     public async Task EnablePluginAsync_PluginWithPrivateDependency_LoadsTheDependencyFromItsFolder()
@@ -977,9 +953,7 @@ public sealed class PluginServiceTests
         instance.Should().NotBeNull("the plugin's IPlugin must be the host's IPlugin, not a second copy");
     }
 
-    // ---------------------------------------------------------------------
-    // Manifest contract: minAppVersion and dependencies (CE15)
-    // ---------------------------------------------------------------------
+    // -- Manifest contract: minAppVersion and dependencies --
 
     [Theory]
     [InlineData("2.2.0", true, "2.2.0")]
@@ -1134,9 +1108,7 @@ public sealed class PluginServiceTests
         verify.Plugins.Single(p => p.Id == entityId).IsEnabled.Should().BeFalse();
     }
 
-    // ---------------------------------------------------------------------
-    // Unload and uninstall (CE16)
-    // ---------------------------------------------------------------------
+    // -- Unload and uninstall --
 
     [Fact]
     public async Task EnablePluginAsync_TypeDiscoveryFails_UnloadsTheLoadContext()
@@ -1197,9 +1169,7 @@ public sealed class PluginServiceTests
         return !AssemblyLoadContext.All.Any(c => c.Name == contextName);
     }
 
-    // ---------------------------------------------------------------------
-    // Startup activation, shutdown, and the document-processor seam (PL6)
-    // ---------------------------------------------------------------------
+    // -- Startup activation, shutdown, and the document-processor seam --
 
     [Fact]
     public async Task ActivateEnabledPluginsAsync_ActivatesEnabledPlugins_AndLeavesDisabledOnesAlone()
@@ -1312,9 +1282,7 @@ public sealed class PluginServiceTests
         processor.SupportedExtensions.Should().BeEmpty();
     }
 
-    // ---------------------------------------------------------------------
-    // The shipped sample plugin (PL20)
-    // ---------------------------------------------------------------------
+    // -- The shipped sample plugin --
 
     [Fact]
     public async Task SamplePlugin_BuildsAgainstTheHost_AndServesTextFilesAsADocumentProcessor()
@@ -1381,9 +1349,7 @@ public sealed class PluginServiceTests
     }
 }
 
-// ---------------------------------------------------------------------------
-// Roslyn-compiled plugin fixtures
-// ---------------------------------------------------------------------------
+// -- Roslyn-compiled plugin fixtures --
 
 /// <summary>
 /// Compiles minimal plugin assemblies in-process and caches the emitted bytes per variant, so the

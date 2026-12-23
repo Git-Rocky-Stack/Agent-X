@@ -1,29 +1,24 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!--
-    ====================================================================
-      THE METALWORK - materials for plates, trays, displays and pads
-    ====================================================================
-    Source of truth: DESIGN.md. Every part of the console is drawn from
-    the materials below; the parts themselves are templates in
-    Themes/Generic.xaml and Styles/Controls.xaml.
+    <!-- The metalwork - materials for plates, trays, displays and pads
+         Source of truth: DESIGN.md. Every part of the console is drawn from
+         the materials below; the parts themselves are templates in
+         Themes/Generic.xaml and Styles/Controls.xaml.
 
-      Plate    brushed aluminium with a socket screw in each corner
-      Tray     a shallow recess milled into a plate; groups things
-      Display  dark glass in a black bezel; cyan reports, amber accepts
-      Pad      a rubber key standing in a well; the blue one is lit
+         Plate    brushed aluminium with a socket screw in each corner
+         Tray     a shallow recess milled into a plate; groups things
+         Display  dark glass in a black bezel; cyan reports, amber accepts
+         Pad      a rubber key standing in a well; the blue one is lit
 
-    The light comes from above and a little to the left. A raised part
-    is bright along its top edge and dark along the bottom; a recessed
-    one is the other way round. The PNGs in Assets/Hardware hold only
-    what gradients cannot draw: grain, screws, LEDs and digits.
-    ====================================================================
-    -->
+         The light comes from above and a little to the left. A raised part
+         is bright along its top edge and dark along the bottom; a recessed
+         one is the other way round. The PNGs in Assets/Hardware hold only
+         what gradients cannot draw: grain, screws, LEDs and digits. -->
 
     <ResourceDictionary.ThemeDictionaries>
 
-        <!-- ================= BLACK ANODIZED ================= -->
+        <!-- Black anodized -->
         <ResourceDictionary x:Key="Default">
 
             <!-- 1 where the metalwork is drawn, 0 in HighContrast -->
@@ -136,7 +131,7 @@
 
         </ResourceDictionary>
 
-        <!-- ================= SILVER ANODIZED =================
+        <!-- Silver anodized
              Displays, pads and LEDs repeat the dark values: glass, rubber
              and light do not change with the finish of the plate. -->
         <ResourceDictionary x:Key="Light">
@@ -240,7 +235,7 @@
 
         </ResourceDictionary>
 
-        <!-- ================= HIGH CONTRAST =================
+        <!-- High contrast
              No metal, no glass, no light: flat system surfaces. -->
         <ResourceDictionary x:Key="HighContrast">
 

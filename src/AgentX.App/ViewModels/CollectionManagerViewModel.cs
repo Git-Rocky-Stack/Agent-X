@@ -12,15 +12,13 @@ using Serilog;
 
 namespace AgentX.App.ViewModels;
 
-// ===========================================================================
-// COLLECTION MANAGER VIEW MODEL
+// Collection manager view model
 //
 // Comprehensive ViewModel for the Collection Manager experience.
 // Handles collection CRUD, document assignment, and tree navigation.
 //
 // Accepts ICollectionService and IDocumentService via DI and calls real
 // services with graceful error handling.
-// ===========================================================================
 
 public partial class CollectionManagerViewModel : ObservableObject, IDisposable
 {
@@ -110,9 +108,7 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
         Log.Debug("CollectionManagerViewModel created with services");
     }
 
-    // ===============================================================
-    // INITIALIZATION
-    // ===============================================================
+    // -- Initialization --
 
     public async Task InitializeAsync()
     {
@@ -205,9 +201,7 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
         return item;
     }
 
-    // ===============================================================
-    // PROPERTY CHANGE HOOKS
-    // ===============================================================
+    // -- Property change hooks --
 
     partial void OnSelectedCollectionChanged(CollectionDisplayItem? oldValue, CollectionDisplayItem? newValue)
     {
@@ -237,9 +231,7 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(CanCreateCollection));
     }
 
-    // ===============================================================
-    // COMMANDS
-    // ===============================================================
+    // -- Commands --
 
     [RelayCommand(CanExecute = nameof(CanCreateCollection))]
     private async Task CreateCollectionAsync()
@@ -599,9 +591,7 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
         await InitializeAsync();
     }
 
-    // ===============================================================
-    // MULTI-SELECT / BATCH COMMANDS
-    // ===============================================================
+    // -- Multi-select / batch commands --
 
     /// <summary>
     /// Toggles multi-select mode on or off. When toggled off, all selections are cleared.
@@ -739,9 +729,7 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
         IsLoading = false;
     }
 
-    // ===============================================================
-    // PRIVATE HELPERS
-    // ===============================================================
+    // -- Private helpers --
 
     /// <summary>
     /// Reads the open collection's documents. When they cannot be read, the rows on screen stay
@@ -849,9 +837,7 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
         return null;
     }
 
-    // ===============================================================
-    // DISPOSAL
-    // ===============================================================
+    // -- Disposal --
 
     public void Dispose()
     {
@@ -872,9 +858,7 @@ public sealed record CollectionMoveDestination(long? ParentId, string Name)
     public override string ToString() => Name;
 }
 
-// ===========================================================================
-// COLLECTION DISPLAY ITEM
-// ===========================================================================
+// -- Collection display item --
 
 /// <summary>
 /// Represents a collection displayed in the Collection Manager UI.

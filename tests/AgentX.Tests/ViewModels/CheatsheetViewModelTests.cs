@@ -17,7 +17,7 @@ public class CheatsheetViewModelTests
         registry.Register(Descriptor("cmd.open", "Open", ShortcutScope.Global, VirtualKeyCode.O, KeyModifiers.Ctrl, "Commands"));
         registry.Register(Descriptor("nav.settings", "Settings", ShortcutScope.Global, VirtualKeyCode.OemComma, KeyModifiers.Ctrl, "All pages"));
         registry.Register(Descriptor("docs.refresh", "Refresh", new ShortcutScope("DocumentsPage"), VirtualKeyCode.F5, KeyModifiers.None, "Documents"));
-        registry.Register(Descriptor("chat.new", "New Chat", new ShortcutScope("ChatPage"), VirtualKeyCode.N, KeyModifiers.Ctrl, "Chat"));
+        registry.Register(Descriptor("chat.new", "New Conversation", new ShortcutScope("ChatPage"), VirtualKeyCode.N, KeyModifiers.Ctrl, "Chat"));
 
         var sut = new CheatsheetViewModel(registry, "DocumentsPage", ReswLocalization.For());
 

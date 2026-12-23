@@ -61,9 +61,7 @@ public sealed class HtmlFormatterTests
         };
     }
 
-    // ====================================================================
-    //  Properties
-    // ====================================================================
+    // -- Properties --
 
     [Fact]
     public void Format_ShouldBeHtml()
@@ -83,9 +81,7 @@ public sealed class HtmlFormatterTests
         _sut.MimeType.Should().Be("text/html");
     }
 
-    // ====================================================================
-    //  ExportConversationAsync (single)
-    // ====================================================================
+    // -- ExportConversationAsync (single) --
 
     [Fact]
     public async Task ExportConversationAsync_ProducesHtmlDocument()
@@ -274,9 +270,7 @@ public sealed class HtmlFormatterTests
         result.Should().Contain("Exported from Agent-X");
     }
 
-    // ====================================================================
-    //  ExportConversationsAsync (batch)
-    // ====================================================================
+    // -- ExportConversationsAsync (batch) --
 
     [Fact]
     public async Task ExportConversationsAsync_ProducesHtmlDocument()
@@ -334,9 +328,7 @@ public sealed class HtmlFormatterTests
         result.Should().Contain("section-divider");
     }
 
-    // ====================================================================
-    //  Cancellation
-    // ====================================================================
+    // -- Cancellation --
 
     [Fact]
     public async Task ExportConversationAsync_CancelledToken_ThrowsOperationCanceledException()

@@ -1,14 +1,8 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!--
-    ====================================================================
-      DOCUMENTS - drop zone, tags, tiles
-    ====================================================================
-    Source of truth: DESIGN.md. Tags are riveted plates with two-pixel
-    corners; nothing here is a pill.
-    ====================================================================
-    -->
+    <!-- Documents - drop zone, tags, tiles
+         Source of truth: DESIGN.md -->
 
     <Style x:Key="DropZoneStyle" TargetType="Border" BasedOn="{StaticResource TrayStyle}">
         <Setter Property="Padding" Value="40,32,40,32" />

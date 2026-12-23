@@ -52,7 +52,7 @@ public interface IInboxService
 
     /// <summary>
     /// Returns the count of items currently in "pending" status.
-    /// Used to drive inbox badge counters in the UI without loading entities.
+    /// Counts in the database, without loading the items.
     /// </summary>
     Task<int> GetPendingCountAsync();
 

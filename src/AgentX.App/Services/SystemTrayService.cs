@@ -225,9 +225,7 @@ public sealed class SystemTrayService : IDisposable
     /// </summary>
     public void InvokeSettingsRequested() => SettingsRequested?.Invoke();
 
-    // ===================================================================
-    //  WINDOW LIFECYCLE (minimize-to-tray, restore, close)
-    // ===================================================================
+    // -- Window lifecycle (minimize-to-tray, restore, close) --
 
     /// <summary>
     /// Configures the system tray for a specific window. Wires up the tray icon,
@@ -369,9 +367,7 @@ public sealed class SystemTrayService : IDisposable
         }
     }
 
-    // ===================================================================
-    //  PRIVATE: WINDOW SUBCLASS FOR GLOBAL HOTKEY
-    // ===================================================================
+    // -- Private: window subclass for global hotkey --
 
     private void InstallSubclass()
     {
@@ -395,9 +391,7 @@ public sealed class SystemTrayService : IDisposable
         return CallWindowProc(_oldWndProc, hWnd, msg, wParam, lParam);
     }
 
-    // ===================================================================
-    //  P/INVOKE DECLARATIONS
-    // ===================================================================
+    // -- P/invoke declarations --
 
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]

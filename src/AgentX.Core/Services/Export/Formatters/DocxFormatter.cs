@@ -109,9 +109,7 @@ public sealed class DocxFormatter : IExportFormatter
         return Convert.ToBase64String(bytes);
     }
 
-    // ================================================================
-    //  Private helpers
-    // ================================================================
+    // -- Private helpers --
 
     /// <summary>
     /// Appends a single conversation's content to a Word document body.

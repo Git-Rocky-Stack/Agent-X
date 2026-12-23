@@ -57,9 +57,7 @@ public sealed partial class PluginManagerPage : Page
         };
     }
 
-    // ===============================================================
-    // FILE PICKER
-    // ===============================================================
+    // -- File picker --
 
     /// <summary>
     /// Shows a file picker for .agentx-plugin / .zip files and returns the
@@ -97,9 +95,7 @@ public sealed partial class PluginManagerPage : Page
         }
     }
 
-    // ===============================================================
-    // SELECTION - MASTER/DETAIL BINDING
-    // ===============================================================
+    // -- Selection: master/detail binding --
 
     /// <summary>
     /// Uninstalls the selected plugins. Uninstall removes files from disk and cannot be undone,
@@ -242,9 +238,7 @@ public sealed partial class PluginManagerPage : Page
         ShowArrival(currentPlugin);
     }
 
-    // ===============================================================
-    // PLUGIN ACTIONS - EVENT HANDLERS FOR DATA-TEMPLATE ITEMS
-    // ===============================================================
+    // -- Plugin actions: event handlers for data-template items --
 
     /// <summary>
     /// Handles the ToggleSwitch Toggled event. The plugin ID is stored in the Tag property so
@@ -321,9 +315,7 @@ public sealed partial class PluginManagerPage : Page
         }
     }
 
-    // ===============================================================
-    // HELPER - EMPTY STATE VISIBILITY
-    // ===============================================================
+    // -- Helper: empty state visibility --
 
     /// <summary>Visible when the list was read and no plugin is installed.</summary>
     private Visibility HasNoPlugins(int pluginCount, bool isLoading, Outcome? outcome) =>

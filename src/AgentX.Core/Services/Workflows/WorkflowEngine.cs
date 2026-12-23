@@ -384,9 +384,7 @@ public class WorkflowEngine : IWorkflowEngine
         }
     }
 
-    // ---------------------------------------------------------------------
-    // Step execution dispatching
-    // ---------------------------------------------------------------------
+    // -- Step execution dispatching --
 
     /// <summary>
     /// Executes a single workflow step based on its <see cref="WorkflowStepEntity.StepType"/>.
@@ -463,9 +461,7 @@ public class WorkflowEngine : IWorkflowEngine
         }
     }
 
-    // ---------------------------------------------------------------------
-    // AiPrompt step
-    // ---------------------------------------------------------------------
+    // -- AiPrompt step --
 
     /// <summary>
     /// Executes an AI prompt step by resolving the template placeholders
@@ -536,9 +532,7 @@ public class WorkflowEngine : IWorkflowEngine
         };
     }
 
-    // ---------------------------------------------------------------------
-    // DocumentLookup step
-    // ---------------------------------------------------------------------
+    // -- DocumentLookup step --
 
     /// <summary>
     /// Executes a document lookup step by querying the RAG pipeline
@@ -609,9 +603,7 @@ public class WorkflowEngine : IWorkflowEngine
         };
     }
 
-    // ---------------------------------------------------------------------
-    // TextTransform step
-    // ---------------------------------------------------------------------
+    // -- TextTransform step --
 
     /// <summary>
     /// Executes a text transform step by applying a deterministic text
@@ -749,9 +741,7 @@ public class WorkflowEngine : IWorkflowEngine
         return string.Join(Environment.NewLine, lines);
     }
 
-    // ---------------------------------------------------------------------
-    // ConditionalBranch step
-    // ---------------------------------------------------------------------
+    // -- ConditionalBranch step --
 
     /// <summary>
     /// Executes a conditional branch step that checks the previous output
@@ -870,9 +860,7 @@ public class WorkflowEngine : IWorkflowEngine
         }
     }
 
-    // ---------------------------------------------------------------------
-    // OutputFormat step
-    // ---------------------------------------------------------------------
+    // -- OutputFormat step --
 
     /// <summary>
     /// Executes an output formatting step that wraps the previous output
@@ -995,9 +983,7 @@ public class WorkflowEngine : IWorkflowEngine
         return string.Join(Environment.NewLine, lines);
     }
 
-    // ---------------------------------------------------------------------
-    // Template resolution
-    // ---------------------------------------------------------------------
+    // -- Template resolution --
 
     /// <summary>
     /// Replaces <c>{{input}}</c> and <c>{{previous_output}}</c> placeholders
@@ -1018,9 +1004,7 @@ public class WorkflowEngine : IWorkflowEngine
             match => match.Groups[1].Value == "input" ? input : previousOutput);
     }
 
-    // ---------------------------------------------------------------------
-    // Serialization
-    // ---------------------------------------------------------------------
+    // -- Serialization --
 
     /// <summary>
     /// Serializes a list of step results to a JSON string for persistence

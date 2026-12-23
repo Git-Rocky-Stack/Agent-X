@@ -8,8 +8,8 @@ namespace AgentX.Tests.Helpers;
 
 /// <summary>
 /// Caption buttons (SH25): they used to be hardcoded near-white, which nearly vanished on
-/// Day Shift silver. They are now painted from theme tokens, so these tests pin down
-/// that every token exists as a solid color in both shifts, that each shift's glyphs
+/// the silver of the light finish. They are now painted from theme tokens, so these tests pin down
+/// that every token exists as a solid color in both themes, that each theme's signs
 /// read against its own chassis, that HighContrast is left to the system, and that
 /// ChromeService does not drift back to literal colors.
 /// </summary>
@@ -53,8 +53,8 @@ public sealed class CaptionButtonPaletteTests
         {
             var contrast = ContrastRatio(Composite(brushes[key], chassis), chassis);
             contrast.Should().BeGreaterThanOrEqualTo(3.0,
-                $"{key} is a caption glyph on the {shift} chassis and must stay legible " +
-                "(WCAG 1.4.11 non-text contrast); the old white-on-silver glyphs measured about 1.6:1");
+                $"{key} is a caption sign on the {shift} chassis and must stay legible " +
+                "(WCAG 1.4.11 non-text contrast); the old white-on-silver signs measured about 1.6:1");
         }
     }
 

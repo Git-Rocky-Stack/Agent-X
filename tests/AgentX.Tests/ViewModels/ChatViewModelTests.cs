@@ -1816,15 +1816,15 @@ public sealed class ChatViewModelTests
         [
             nameof(ChatMessageItem.WebCitations),
             nameof(ChatMessageItem.HasWebCitations),
-            nameof(ChatMessageItem.WebCitationChips)
+            nameof(ChatMessageItem.WebSourceLinks)
         ]);
         item.HasWebCitations.Should().BeTrue();
     }
 
     [Fact]
-    public void WebCitationChip_NumbersSourcesInOrder_NamesTheSite_AndLinksOnlyWebAddresses()
+    public void WebSourceLink_NumbersSourcesInOrder_NamesTheSite_AndLinksOnlyWebAddresses()
     {
-        var chips = WebCitationChip.From(
+        var links = WebSourceLink.From(
         [
             new WebCitation { Title = "Release notes", Url = "https://www.example.org/notes" },
             new WebCitation { Title = "", Url = "http://docs.example.net/v2" },
@@ -1832,13 +1832,13 @@ public sealed class ChatViewModelTests
             new WebCitation { Title = "Script", Url = "javascript:alert(1)" }
         ]);
 
-        chips.Select(chip => chip.Label).Should().Equal(
+        links.Select(link => link.Label).Should().Equal(
             "[1] Release notes (example.org)",
             "[2] docs.example.net",
             "[3] Local file",
             "[4] Script");
-        chips.Select(chip => chip.HasLink).Should().Equal(true, true, false, false);
-        chips[0].Link.Should().Be(new Uri("https://www.example.org/notes"));
+        links.Select(link => link.HasLink).Should().Equal(true, true, false, false);
+        links[0].Link.Should().Be(new Uri("https://www.example.org/notes"));
     }
 
     [Fact]
@@ -1856,7 +1856,7 @@ public sealed class ChatViewModelTests
 
         await viewModel.SendMessageCommand.ExecuteAsync(null);
 
-        viewModel.Messages[1].WebCitationChips.Should().ContainSingle()
+        viewModel.Messages[1].WebSourceLinks.Should().ContainSingle()
             .Which.Label.Should().Be("[1] Release notes (example.org)");
     }
 
@@ -1885,7 +1885,7 @@ public sealed class ChatViewModelTests
         await viewModel.SelectConversationCommand.ExecuteAsync(42L);
 
         viewModel.Messages.Single(message => message.IsUser).HasWebCitations.Should().BeFalse();
-        viewModel.Messages.Single(message => message.IsAssistant).WebCitationChips.Should().ContainSingle()
+        viewModel.Messages.Single(message => message.IsAssistant).WebSourceLinks.Should().ContainSingle()
             .Which.Url.Should().Be("https://example.org/notes");
     }
 
@@ -1895,16 +1895,16 @@ public sealed class ChatViewModelTests
         var viewModel = CreateViewModel();
         var opened = new List<Uri>();
         viewModel.OpenExternalLink = opened.Add;
-        var chips = WebCitationChip.From(
+        var links = WebSourceLink.From(
         [
             new WebCitation { Title = "Notes", Url = "https://example.org/notes" },
             new WebCitation { Title = "Local", Url = "file:///C:/secrets.txt" },
             new WebCitation { Title = "Script", Url = "javascript:alert(1)" }
         ]);
 
-        foreach (var chip in chips)
+        foreach (var link in links)
         {
-            viewModel.OpenWebCitationCommand.Execute(chip);
+            viewModel.OpenWebCitationCommand.Execute(link);
         }
 
         opened.Should().Equal(new Uri("https://example.org/notes"));
@@ -1915,9 +1915,9 @@ public sealed class ChatViewModelTests
     {
         var viewModel = CreateViewModel();
         viewModel.OpenExternalLink = _ => throw new InvalidOperationException("No browser.");
-        var chip = WebCitationChip.From([new WebCitation { Title = "Notes", Url = "https://example.org/notes" }])[0];
+        var link = WebSourceLink.From([new WebCitation { Title = "Notes", Url = "https://example.org/notes" }])[0];
 
-        viewModel.Invoking(vm => vm.OpenWebCitationCommand.Execute(chip)).Should().NotThrow();
+        viewModel.Invoking(vm => vm.OpenWebCitationCommand.Execute(link)).Should().NotThrow();
     }
 
     [Fact]

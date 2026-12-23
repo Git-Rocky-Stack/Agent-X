@@ -1,17 +1,12 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <!--
-    ====================================================================
-      THE RAIL - one tall cyan display in a screwed plate
-    ====================================================================
-    Source of truth: DESIGN.md. NavigationView draws the list; the plate,
-    the display behind it and the glass in front are in MainWindow.xaml, so
-    everything NavigationView paints itself is clear. A display is dark in
-    both modes, which is why the two halves below are the same. The page you
-    are on is lit solid, the way a chosen line is on any display here.
-    ====================================================================
-    -->
+    <!-- The rail - one tall cyan display in a screwed plate
+         Source of truth: DESIGN.md. NavigationView draws the list; the plate,
+         the display behind it and the glass in front are in MainWindow.xaml, so
+         everything NavigationView paints itself is clear. A display is dark in
+         both modes, which is why the two halves below are the same. The page you
+         are on is lit solid, the way a chosen line is on any display here. -->
     <ResourceDictionary.ThemeDictionaries>
         <ResourceDictionary x:Key="Default">
             <SolidColorBrush x:Key="NavigationViewDefaultPaneBackground" Color="Transparent" />

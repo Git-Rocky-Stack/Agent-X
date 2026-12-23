@@ -10,18 +10,14 @@
 
     <Page.Resources>
 
-        <!-- ===========================================================
-             CONVERTERS
-             =========================================================== -->
+        <!-- Converters -->
 
         <converters:BoolToVisibilityConverter x:Key="BoolToVisibility" />
         <converters:BoolToVisibilityConverter x:Key="InverseBoolToVisibility" IsInverted="True" />
         <converters:StringToVisibilityConverter x:Key="StringToVisibility" />
         <converters:CountToVisibilityConverter x:Key="CountToVisibility" />
 
-        <!-- ===========================================================
-             CONVERSATION LIST ITEM TEMPLATE
-             =========================================================== -->
+        <!-- Conversation list item template -->
 
         <DataTemplate x:Key="ConversationItemTemplate" x:DataType="vm:ConversationListItem">
             <Border Style="{StaticResource ConversationItemStyle}">
@@ -71,9 +67,7 @@
                             Click="OnDeleteConversationClick" />
         </MenuFlyout>
 
-        <!-- ===========================================================
-             LISTS OF ONE CHOICE: the blue lamp marks what the conversation has
-             =========================================================== -->
+        <!-- Lists of one choice: the blue lamp marks what the conversation has -->
 
         <DataTemplate x:Key="FolderChoiceTemplate" x:DataType="vm:FolderChoice">
             <RadioButton Content="{x:Bind Name}"
@@ -94,9 +88,7 @@
 
     </Page.Resources>
 
-    <!-- ===============================================================
-         ROOT LAYOUT: the conversation list, the conversation, and what an answer was built from
-         =============================================================== -->
+    <!-- Root layout: the conversation list, the conversation, and what an answer was built from -->
 
     <Grid>
 
@@ -134,9 +126,7 @@
             <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
-        <!-- ===========================================================
-             COLUMN 0: CONVERSATION SIDEBAR
-             =========================================================== -->
+        <!-- Column 0: conversation sidebar -->
 
         <controls:Faceplate x:Name="ConversationPlate" Grid.Column="0" Width="280" Visibility="{x:Bind ViewModel.IsConversationPaneOpen, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource LeftPlateStyle}">
             <Grid RowSpacing="20">
@@ -265,9 +255,7 @@
             </Grid>
         </controls:Faceplate>
 
-        <!-- ===========================================================
-             COLUMN 1: CHAT AREA
-             =========================================================== -->
+        <!-- Column 1: chat area -->
 
         <controls:Faceplate Grid.Column="1" Style="{StaticResource MainPlateStyle}">
             <Grid>
@@ -280,9 +268,7 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <!-- ===================================================
-                     TOP BAR: Model selector, status, controls
-                     =================================================== -->
+                <!-- Top bar: Model selector, status, controls -->
 
                 <Border Grid.Row="0" Style="{StaticResource ChatTopBarStyle}" Margin="0,0,0,20">
                     <Grid>
@@ -372,9 +358,7 @@
                     </Grid>
                 </Border>
 
-                <!-- ===================================================
-                     CENTER: Messages ScrollViewer
-                     =================================================== -->
+                <!-- Center: Messages ScrollViewer -->
 
                 <Grid Grid.Row="1">
 
@@ -410,9 +394,7 @@
                             <ItemsRepeater.ItemTemplate>
                                 <DataTemplate x:DataType="vm:ChatMessageItem">
                                     <Grid>
-                                        <!-- ===========================================
-                                             USER MESSAGE LAYOUT
-                                             =========================================== -->
+                                        <!-- User message layout -->
                                         <StackPanel Visibility="{x:Bind IsUser, Converter={StaticResource BoolToVisibility}}"
                                                     HorizontalAlignment="Right"
                                                     Margin="64,4,0,4"
@@ -496,9 +478,7 @@
                                             </StackPanel>
                                         </StackPanel>
 
-                                        <!-- ===========================================
-                                             ASSISTANT MESSAGE LAYOUT
-                                             =========================================== -->
+                                        <!-- Assistant message layout -->
                                         <StackPanel Visibility="{x:Bind IsAssistant, Converter={StaticResource BoolToVisibility}}"
                                                     HorizontalAlignment="Left"
                                                     Margin="0,4,64,4"
@@ -550,14 +530,14 @@
                                                            x:Uid="Chat_WebSourcesLabel" Text="Web sources"
                                                            Style="{StaticResource CaptionStyle}"
                                                            Foreground="{ThemeResource TextSecondaryBrush}" />
-                                                <ItemsRepeater ItemsSource="{x:Bind WebCitationChips, Mode=OneWay}"
+                                                <ItemsRepeater ItemsSource="{x:Bind WebSourceLinks, Mode=OneWay}"
                                                                Margin="-12,0,0,0"
                                                                AutomationProperties.LabeledBy="{Binding ElementName=WebSourcesLabel}">
                                                     <ItemsRepeater.Layout>
                                                         <StackLayout Orientation="Vertical" Spacing="4" />
                                                     </ItemsRepeater.Layout>
                                                     <ItemsRepeater.ItemTemplate>
-                                                        <DataTemplate x:DataType="vm:WebCitationChip">
+                                                        <DataTemplate x:DataType="vm:WebSourceLink">
                                                             <Button Style="{StaticResource RowButtonStyle}"
                                                                     HorizontalAlignment="Left"
                                                                     Click="OnOpenWebCitationClick"
@@ -670,9 +650,7 @@
                     </ScrollViewer>
                 </Grid>
 
-                <!-- ===================================================
-                     BOTTOM: Input bar
-                     =================================================== -->
+                <!-- Bottom: Input bar -->
 
                 <Border Grid.Row="2" Style="{StaticResource ChatInputBarStyle}">
                     <Grid>
@@ -798,9 +776,7 @@
             </Grid>
         </controls:Faceplate>
 
-        <!-- ===========================================================
-             COLUMN 2: WHAT AN ANSWER WAS BUILT FROM
-             =========================================================== -->
+        <!-- Column 2: what an answer was built from -->
         <controls:Faceplate Grid.Column="2" Width="340" Style="{StaticResource DetailPlateStyle}"
                             Visibility="{x:Bind ViewModel.IsContextInspectorOpen, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
             <Grid RowSpacing="20">

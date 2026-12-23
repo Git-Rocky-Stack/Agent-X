@@ -13,9 +13,7 @@
     +==================================================================+
     -->
 
-    <!-- ===============================================================
-         DOCUMENT COMPARISON
-         =============================================================== -->
+    <!-- Document comparison -->
     <DataTemplate x:Key="ComparisonTemplate">
         <StackPanel Spacing="16">
             <controls:EngravedLabel x:Uid="UserGuide_Comparison_Title"
@@ -50,9 +48,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         SMART INBOX
-         =============================================================== -->
+    <!-- Smart inbox -->
     <DataTemplate x:Key="InboxTemplate">
         <StackPanel Spacing="16">
             <controls:EngravedLabel x:Uid="UserGuide_Inbox_Title"
@@ -87,9 +83,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         ANALYTICS
-         =============================================================== -->
+    <!-- Analytics -->
     <DataTemplate x:Key="AnalyticsTemplate">
         <StackPanel Spacing="16">
             <controls:EngravedLabel x:Uid="UserGuide_Analytics_Title"
@@ -124,9 +118,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         OPERATIONS
-         =============================================================== -->
+    <!-- Operations -->
     <DataTemplate x:Key="OperationsTemplate">
         <StackPanel Spacing="16">
             <controls:EngravedLabel x:Uid="UserGuide_Operations_Title"
@@ -161,9 +153,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         COLLABORATIVE SYNC
-         =============================================================== -->
+    <!-- Collaborative sync -->
     <DataTemplate x:Key="SyncTemplate">
         <StackPanel Spacing="16">
             <controls:EngravedLabel x:Uid="UserGuide_Sync_Title"

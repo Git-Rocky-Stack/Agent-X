@@ -494,9 +494,7 @@ public sealed class SemanticMemoryService : ISemanticMemoryService
         return await _db.Memories.CountAsync(m => m.IsActive, ct);
     }
 
-    // ===================================================================
-    //  Private helpers
-    // ===================================================================
+    // -- Private helpers --
 
     /// <summary>
     /// Keeps the newest <paramref name="maxLength"/> characters of a transcript. Extraction runs

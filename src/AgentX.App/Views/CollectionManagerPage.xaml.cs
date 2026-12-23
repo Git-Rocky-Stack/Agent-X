@@ -28,9 +28,7 @@ public sealed partial class CollectionManagerPage : Page
         Loaded += async (_, _) => await ViewModel.InitializeAsync();
     }
 
-    // ===============================================================
-    // COLLECTION TREE EVENT HANDLERS
-    // ===============================================================
+    // -- Collection tree event handlers --
 
     /// <summary>
     /// Handles click on a collection item in the tree.
@@ -101,9 +99,7 @@ public sealed partial class CollectionManagerPage : Page
         ViewModel.ListOutcome = await App.GetService<ExportViewModel>().ExportCollectionAsync(collectionId);
     }
 
-    // ===============================================================
-    // DOCUMENT MANAGEMENT HANDLERS
-    // ===============================================================
+    // -- Document management handlers --
 
     /// <summary>
     /// Opens a file picker and hands the picked files to the view model, which imports them,

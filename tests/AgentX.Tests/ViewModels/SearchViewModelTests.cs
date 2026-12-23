@@ -342,7 +342,7 @@ public sealed class SearchViewModelTests
     public async Task SearchAsync_ConnectorItemsMatchTheirChipByStoredType()
     {
         // Calendar and email items carry a display name, not a file name with an extension,
-        // so matching the chip against the extension dropped every one of them.
+        // so matching the filter against the extension dropped every one of them.
         _hybridSearch
             .Setup(service => service.SearchAsync(It.IsAny<SearchQuery>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new[] { Result(1, "Quarterly planning sync", 0.9f, "CalendarEvent") });

@@ -48,12 +48,10 @@
                                         VerticalAlignment="Top" />
             </NavigationView.PaneHeader>
 
-            <!-- ===================================================
-                 NAVIGATION MENU ITEMS
-                 =================================================== -->
+            <!-- Navigation menu items -->
             <NavigationView.MenuItems>
 
-                <!-- PRIMARY SECTION -->
+                <!-- Intelligence -->
                 <NavigationViewItemHeader x:Uid="Main_Intelligence" Content="INTELLIGENCE"
                                           Style="{StaticResource NavHeaderStyle}" />
 
@@ -104,7 +102,7 @@
                                     Style="{StaticResource AgentXNavItemStyle}" />
 
 
-                <!-- KNOWLEDGE SECTION -->
+                <!-- Knowledge -->
                 <NavigationViewItemHeader x:Uid="Main_Knowledge" Content="KNOWLEDGE"
                                           Style="{StaticResource NavHeaderStyle}" />
 
@@ -145,14 +143,14 @@
 
                 <!-- Annotations are highlights on vault documents: knowledge, not a
                      group of their own. A headerless item between two separators
-                     was the one entry the stencil placards did not account for. -->
+                     was the one entry the group headings did not account for. -->
                 <NavigationViewItem x:Name="NavAnnotations"
                                     x:Uid="Main_Annotations" Content="Annotations"
                                     Tag="Annotations"
                                     Style="{StaticResource AgentXNavItemStyle}" />
 
 
-                <!-- SYSTEM SECTION -->
+                <!-- System -->
                 <NavigationViewItemHeader x:Name="NavSystemHeader"
                                           x:Uid="Main_System" Content="SYSTEM"
                                           Style="{StaticResource NavHeaderStyle}" />
@@ -198,7 +196,7 @@
                                     Style="{StaticResource AgentXNavItemStyle}" />
 
 
-                <!-- SUPPORT SECTION -->
+                <!-- Support -->
                 <NavigationViewItemHeader x:Uid="Main_Support" Content="SUPPORT"
                                           Style="{StaticResource NavHeaderStyle}" />
 
@@ -219,9 +217,7 @@
 
             </NavigationView.MenuItems>
 
-            <!-- ===================================================
-                 SETTINGS - the last line of the display
-                 =================================================== -->
+            <!-- Settings - the last line of the display -->
             <NavigationView.FooterMenuItems>
                 <NavigationViewItem x:Name="NavSettings"
                                     x:Uid="Main_Settings" Content="Settings"
@@ -305,19 +301,15 @@
             </Grid>
         </Border>
 
-        <!-- =======================================================
-             TOAST NOTIFICATION OVERLAY (#21)
-             Renders above all content in top-right corner.
-             ======================================================= -->
+        <!-- Toast notification overlay
+             Renders above all content in top-right corner. -->
         <controls:NotificationOverlay Grid.RowSpan="3"
                                        HorizontalAlignment="Right"
                                        VerticalAlignment="Top"
                                        Margin="0,48,0,0" />
 
-        <!-- =======================================================
-             SYSTEM TRAY ICON (H.NotifyIcon)
-             Manages minimize-to-tray, context menu, and tray interactions.
-             ======================================================= -->
+        <!-- System tray icon (H.NotifyIcon)
+             Manages minimize-to-tray, context menu, and tray interactions. -->
         <tb:TaskbarIcon
             x:Name="TrayIcon"
             Grid.RowSpan="3"

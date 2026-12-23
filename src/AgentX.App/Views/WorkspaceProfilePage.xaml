@@ -19,7 +19,7 @@
 
     <Grid>
 
-        <!-- ======= ADAPTIVE LAYOUT (Tier 3) - see Colors.xaml breakpoints =======
+        <!-- Adaptive layout
              Narrow (<960):  sidebar 260   |  Medium (>=960): sidebar 300
              Wide (>=1280):  sidebar 320 (markup default) -->
         <VisualStateManager.VisualStateGroups>

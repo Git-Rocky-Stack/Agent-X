@@ -129,9 +129,7 @@ public sealed partial class MainWindow : Window
         QueueInitialNavigation();
     }
 
-    // ===================================================================
-    //  KEYBOARD SHORTCUTS
-    // ===================================================================
+    // -- Keyboard shortcuts --
 
     /// <summary>
     /// Clips the content host to its own bounds. WinUI panels do not clip

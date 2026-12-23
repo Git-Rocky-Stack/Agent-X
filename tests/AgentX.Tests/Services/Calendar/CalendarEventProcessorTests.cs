@@ -28,9 +28,7 @@ public sealed class CalendarEventProcessorTests : IDisposable
         (_logger as IDisposable)?.Dispose();
     }
 
-    // ======================================================================
-    //  Construction
-    // ======================================================================
+    // -- Construction --
 
     [Fact]
     public void Constructor_ThrowsOnNullLogger()
@@ -39,9 +37,7 @@ public sealed class CalendarEventProcessorTests : IDisposable
         act.Should().Throw<ArgumentNullException>();
     }
 
-    // ======================================================================
-    //  Constants
-    // ======================================================================
+    // -- Constants --
 
     [Fact]
     public void PluginId_IsComAgentXCalendar()
@@ -61,9 +57,7 @@ public sealed class CalendarEventProcessorTests : IDisposable
         CalendarEventProcessor.SourceType.Should().Be("calendar-connector");
     }
 
-    // ======================================================================
-    //  ConvertToInboxParameters
-    // ======================================================================
+    // -- ConvertToInboxParameters --
 
     [Fact]
     public void ConvertToInboxParameters_ThrowsOnNullEvent()
@@ -144,9 +138,7 @@ public sealed class CalendarEventProcessorTests : IDisposable
         result.ContentText.Should().NotBeEmpty();
     }
 
-    // ======================================================================
-    //  ExtractSearchableContent
-    // ======================================================================
+    // -- ExtractSearchableContent --
 
     [Fact]
     public void ExtractSearchableContent_ThrowsOnNullEvent()
@@ -371,9 +363,7 @@ public sealed class CalendarEventProcessorTests : IDisposable
         cancelled.ExternalId.Should().Be(active.ExternalId);
     }
 
-    // ======================================================================
-    //  Helper
-    // ======================================================================
+    // -- Helper --
 
     private static CalEvent CreateSampleEvent(bool isCancelled = false) => new()
     {

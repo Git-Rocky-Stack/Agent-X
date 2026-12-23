@@ -27,9 +27,7 @@ public sealed partial class SearchPage : Page
         Loaded += OnPageLoaded;
     }
 
-    // =================================================================
-    // LIFECYCLE
-    // =================================================================
+    // -- Lifecycle --
 
     /// <summary>
     /// Runs the query handed over by whatever navigated here (the dashboard search box,
@@ -59,9 +57,7 @@ public sealed partial class SearchPage : Page
         }
     }
 
-    // =================================================================
-    // KEYBOARD INPUT HANDLING
-    // =================================================================
+    // -- Keyboard input handling --
 
     /// <summary>
     /// Handles Enter key in the search TextBox to trigger search.
@@ -86,9 +82,7 @@ public sealed partial class SearchPage : Page
     private void OnSearchOrClearClick(object sender, RoutedEventArgs e) =>
         SearchInputBox.Focus(FocusState.Programmatic);
 
-    // =================================================================
-    // FILE TYPE KEYS
-    // =================================================================
+    // -- File type keys --
 
     /// <summary>
     /// Filters by the key that was just latched. A key also reports in when the page lights it to
@@ -103,9 +97,7 @@ public sealed partial class SearchPage : Page
         }
     }
 
-    // =================================================================
-    // SEARCH MODE TOGGLE
-    // =================================================================
+    // -- Search mode toggle --
 
     /// <summary>
     /// Handles the search mode RadioButton toggle. Parses the Tag string
@@ -126,9 +118,7 @@ public sealed partial class SearchPage : Page
         }
     }
 
-    // =================================================================
-    // HISTORY ITEM CLICK
-    // =================================================================
+    // -- History item click --
 
     /// <summary>
     /// Handles clicks on search history items to re-execute that query.
@@ -144,9 +134,7 @@ public sealed partial class SearchPage : Page
         }
     }
 
-    // =================================================================
-    // RESULT ACTIONS
-    // =================================================================
+    // -- Result actions --
 
     private void OnShowInFolderClick(object sender, RoutedEventArgs e)
     {
@@ -167,9 +155,7 @@ public sealed partial class SearchPage : Page
         }
     }
 
-    // =================================================================
-    // SAVED FILTER ACTIONS
-    // =================================================================
+    // -- Saved filter actions --
 
     private void OnApplySavedFilterClick(object sender, RoutedEventArgs e)
     {
@@ -189,9 +175,7 @@ public sealed partial class SearchPage : Page
         }
     }
 
-    // =================================================================
-    // STATIC HELPERS for x:Bind in DataTemplate
-    // =================================================================
+    // -- STATIC HELPERS for x:Bind in DataTemplate --
 
     /// <summary>
     /// Formats a percentage for the relevance readout and the advanced filters.

@@ -64,9 +64,7 @@ public sealed class CalendarPluginTests : IDisposable
         }
     }
 
-    // ======================================================================
-    //  IPlugin metadata
-    // ======================================================================
+    // -- IPlugin metadata --
 
     [Fact]
     public void Id_ReturnsComAgentXCalendar()
@@ -104,9 +102,7 @@ public sealed class CalendarPluginTests : IDisposable
         _plugin.Type.Should().Be(PluginType.DataConnector);
     }
 
-    // ======================================================================
-    //  InitializeAsync
-    // ======================================================================
+    // -- InitializeAsync --
 
     [Fact]
     public async Task InitializeAsync_WithValidContext_ResolvesOAuthService()
@@ -192,9 +188,7 @@ public sealed class CalendarPluginTests : IDisposable
         _mockOAuth.Verify(o => o.GetCredentialAsync("microsoft"), Times.Once);
     }
 
-    // ======================================================================
-    //  ActivateAsync / DeactivateAsync
-    // ======================================================================
+    // -- ActivateAsync / DeactivateAsync --
 
     [Fact]
     public async Task ActivateAsync_AfterInitialize_Succeeds()
@@ -257,9 +251,7 @@ public sealed class CalendarPluginTests : IDisposable
         // Assert - no exception means full lifecycle works
     }
 
-    // ======================================================================
-    //  Dispose
-    // ======================================================================
+    // -- Dispose --
 
     [Fact]
     public void Dispose_IsIdempotent()
@@ -285,9 +277,7 @@ public sealed class CalendarPluginTests : IDisposable
         // Assert - no exception means success
     }
 
-    // ======================================================================
-    //  Provider management
-    // ======================================================================
+    // -- Provider management --
 
     [Fact]
     public async Task AddProvider_AddsToProviderList()
@@ -365,9 +355,7 @@ public sealed class CalendarPluginTests : IDisposable
         _plugin.GetProviders().Should().BeEmpty();
     }
 
-    // ======================================================================
-    //  Settings management
-    // ======================================================================
+    // -- Settings management --
 
     [Fact]
     public async Task UpdateSettingsAsync_UpdatesSettingsAndPersists()
@@ -431,9 +419,7 @@ public sealed class CalendarPluginTests : IDisposable
         plugin2.Dispose();
     }
 
-    // ======================================================================
-    //  SyncCompleted event
-    // ======================================================================
+    // -- SyncCompleted event --
 
     [Fact]
     public async Task TriggerSyncAsync_WithNoProviders_ReturnsZeroResult()
@@ -536,9 +522,7 @@ public sealed class CalendarPluginTests : IDisposable
         again!.ItemsFailed.Should().Be(0);
     }
 
-    // ======================================================================
-    //  CalendarService (ICalendarService implementation)
-    // ======================================================================
+    // -- CalendarService (ICalendarService implementation) --
 
 
     [Fact]

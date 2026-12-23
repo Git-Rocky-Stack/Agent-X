@@ -234,9 +234,7 @@ public sealed class InboxServiceTests : IDisposable
         return item.Id;
     }
 
-    // ===========================================================================
-    //  Constructor guards
-    // ===========================================================================
+    // -- Constructor guards --
 
     [Fact]
     public void Ctor_NullDb_Throws()
@@ -276,9 +274,7 @@ public sealed class InboxServiceTests : IDisposable
         act.Should().Throw<ArgumentNullException>().WithParameterName("aiService");
     }
 
-    // ===========================================================================
-    //  AddToInboxAsync
-    // ===========================================================================
+    // -- AddToInboxAsync --
 
     [Theory]
     [InlineData("")]
@@ -334,9 +330,7 @@ public sealed class InboxServiceTests : IDisposable
         (await fresh.InboxItems.CountAsync()).Should().Be(1);
     }
 
-    // ===========================================================================
-    //  Queries
-    // ===========================================================================
+    // -- Queries --
 
     [Fact]
     public async Task GetPendingItemsAsync_ReturnsPendingOldestFirst()
@@ -466,9 +460,7 @@ public sealed class InboxServiceTests : IDisposable
         await act.Should().ThrowAsync<ObjectDisposedException>();
     }
 
-    // ===========================================================================
-    //  Single-item triage
-    // ===========================================================================
+    // -- Single-item triage --
 
     [Fact]
     public async Task AcceptItemAsync_NoCollection_ImportsCopyIntoVaultAndLinksDocument()
@@ -783,9 +775,7 @@ public sealed class InboxServiceTests : IDisposable
         await act.Should().ThrowAsync<InvalidOperationException>();
     }
 
-    // ===========================================================================
-    //  Batch triage
-    // ===========================================================================
+    // -- Batch triage --
 
     [Fact]
     public async Task AcceptSelectedAsync_NullIds_Throws()
@@ -921,9 +911,7 @@ public sealed class InboxServiceTests : IDisposable
         await act.Should().ThrowAsync<ObjectDisposedException>();
     }
 
-    // ===========================================================================
-    //  AI preview generation
-    // ===========================================================================
+    // -- AI preview generation --
 
     [Fact]
     public async Task GeneratePreviewAsync_Missing_Throws()
@@ -1146,9 +1134,7 @@ public sealed class InboxServiceTests : IDisposable
         return (await fresh.InboxItems.OrderBy(i => i.Id).FirstAsync()).Id;
     }
 
-    // ===========================================================================
-    //  Maintenance
-    // ===========================================================================
+    // -- Maintenance --
 
     [Fact]
     public async Task DeleteProcessedItemsAsync_RemovesAcceptedAndRejected_KeepsPendingAndDeferred()
@@ -1191,9 +1177,7 @@ public sealed class InboxServiceTests : IDisposable
         await act.Should().ThrowAsync<ObjectDisposedException>();
     }
 
-    // ===========================================================================
-    //  TriageExternalAsync
-    // ===========================================================================
+    // -- TriageExternalAsync --
 
     [Fact]
     public async Task TriageExternalAsync_BlankFileName_Throws()

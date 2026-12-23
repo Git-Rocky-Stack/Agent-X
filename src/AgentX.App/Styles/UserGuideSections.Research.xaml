@@ -11,9 +11,7 @@
     +==================================================================+
     -->
 
-    <!-- ===============================================================
-         WEB SEARCH & RESEARCH
-         =============================================================== -->
+    <!-- Web search & research -->
     <DataTemplate x:Key="WebSearchTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->
@@ -111,9 +109,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         WEB CONTENT IMPORT
-         =============================================================== -->
+    <!-- Web content import -->
     <DataTemplate x:Key="WebImportTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->
@@ -206,9 +202,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         CITATIONS & SOURCES
-         =============================================================== -->
+    <!-- Citations & sources -->
     <DataTemplate x:Key="CitationsTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->
@@ -273,9 +267,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         BROWSER EXTENSION
-         =============================================================== -->
+    <!-- Browser extension -->
     <DataTemplate x:Key="BrowserExtensionTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->
@@ -363,9 +355,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         MOBILE COMPANION APP
-         =============================================================== -->
+    <!-- Mobile companion app -->
     <DataTemplate x:Key="MobileCompanionTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->

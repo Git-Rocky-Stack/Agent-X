@@ -57,11 +57,10 @@ public sealed partial class MainWindow
             return;
         }
 
-        // INBOX: queued triage work holds amber; an empty queue stays unlit.
+        // Inbox: amber while something waits to be sorted, dark when nothing does
         InboxLamp.State = state.InboxPendingCount > 0 ? LampState.Hold : LampState.Off;
 
-        // SYNC: unconfigured stays unlit; error is a steady terminal NO-GO;
-        // an active pass reads scope; configured-and-idle is GO.
+        // Sync: dark until it is set up, red after an error, blue while it runs, green otherwise
         SyncLamp.State = !state.SyncConfigured
             ? LampState.Off
             : state.SyncState switch
@@ -71,8 +70,7 @@ public sealed partial class MainWindow
                 _ => LampState.Go,
             };
 
-        // JOBS: a running workflow reads scope; a failed latest run holds
-        // steady NO-GO until a newer run succeeds; otherwise unlit.
+        // Jobs: blue while a workflow runs, red while the latest run is a failed one
         JobsLamp.State = state.JobsRunning
             ? LampState.Scope
             : state.JobsLastRunFailed ? LampState.NoGo : LampState.Off;

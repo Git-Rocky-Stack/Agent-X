@@ -72,9 +72,7 @@ public sealed class MarkdownFormatterTests
         };
     }
 
-    // ======================================================================
-    //  Properties
-    // ======================================================================
+    // -- Properties --
 
     [Fact]
     public void Format_ShouldBeMarkdown()
@@ -94,9 +92,7 @@ public sealed class MarkdownFormatterTests
         _sut.MimeType.Should().Be("text/markdown");
     }
 
-    // ======================================================================
-    //  ExportConversationAsync
-    // ======================================================================
+    // -- ExportConversationAsync --
 
     [Fact]
     public async Task ExportConversationAsync_WithMetadata_IncludesHeaderAndMeta()
@@ -330,9 +326,7 @@ public sealed class MarkdownFormatterTests
         await act.Should().ThrowAsync<OperationCanceledException>();
     }
 
-    // ======================================================================
-    //  ExportConversationsAsync (batch)
-    // ======================================================================
+    // -- ExportConversationsAsync (batch) --
 
     [Fact]
     public async Task ExportConversationsAsync_WithMultipleConversations_IncludesBatchHeader()

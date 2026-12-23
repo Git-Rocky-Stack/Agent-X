@@ -77,9 +77,7 @@ public sealed class SemanticMemoryServiceTests : IDisposable
             CreatedAt = new DateTime(2026, 6, 1, 0, 0, 0, DateTimeKind.Utc),
         };
 
-    // ---------------------------------------------------------------------
-    //  RetrieveRelevantMemoriesAsync
-    // ---------------------------------------------------------------------
+    // -- RetrieveRelevantMemoriesAsync --
 
     [Theory]
     [InlineData("")]
@@ -186,9 +184,7 @@ public sealed class SemanticMemoryServiceTests : IDisposable
         await act.Should().ThrowAsync<OperationCanceledException>();
     }
 
-    // ---------------------------------------------------------------------
-    //  RetrieveAssociativeMemoriesAsync
-    // ---------------------------------------------------------------------
+    // -- RetrieveAssociativeMemoriesAsync --
 
     [Fact]
     public async Task RetrieveAssociative_traverses_forward_and_reverse_links()
@@ -230,9 +226,7 @@ public sealed class SemanticMemoryServiceTests : IDisposable
         result.Should().BeEmpty();
     }
 
-    // ---------------------------------------------------------------------
-    //  ExtractMemoriesAsync
-    // ---------------------------------------------------------------------
+    // -- ExtractMemoriesAsync --
 
     private async Task<long> SeedConversationWithMessagesAsync(params string[] contents)
     {
@@ -503,9 +497,7 @@ public sealed class SemanticMemoryServiceTests : IDisposable
         SemanticMemoryService.TakeNewestExcerpt(transcript, maxLength).Should().Be(expected);
     }
 
-    // ---------------------------------------------------------------------
-    //  LinkMemoriesAsync
-    // ---------------------------------------------------------------------
+    // -- LinkMemoriesAsync --
 
     [Fact]
     public async Task LinkMemories_sets_link_when_both_exist()
@@ -534,9 +526,7 @@ public sealed class SemanticMemoryServiceTests : IDisposable
         reloaded.LinkedMemoryId.Should().BeNull();
     }
 
-    // ---------------------------------------------------------------------
-    //  ApplyFeedbackAsync
-    // ---------------------------------------------------------------------
+    // -- ApplyFeedbackAsync --
 
     [Fact]
     public async Task ApplyFeedback_positive_reinforces_importance_and_slows_decay()
@@ -589,9 +579,7 @@ public sealed class SemanticMemoryServiceTests : IDisposable
         await act.Should().NotThrowAsync();
     }
 
-    // ---------------------------------------------------------------------
-    //  GetEffectiveImportance
-    // ---------------------------------------------------------------------
+    // -- GetEffectiveImportance --
 
     [Fact]
     public void GetEffectiveImportance_null_returns_zero()
@@ -620,10 +608,8 @@ public sealed class SemanticMemoryServiceTests : IDisposable
         CreateSut().GetEffectiveImportance(m).Should().BeApproximately(expected, 0.01);
     }
 
-    // ---------------------------------------------------------------------
-    //  GetAllMemoriesAsync - see note: the OrderBy uses the un-translatable
+    // GetAllMemoriesAsync - see note: the OrderBy uses the un-translatable
     //  instance method GetEffectiveImportance, so EF cannot build SQL for it.
-    // ---------------------------------------------------------------------
 
     [Fact]
     public async Task GetAllMemoriesAsync_orders_active_memories_by_effective_importance()
@@ -642,9 +628,7 @@ public sealed class SemanticMemoryServiceTests : IDisposable
         all.Should().NotContain(m => m.Content == "dismissed");
     }
 
-    // ---------------------------------------------------------------------
-    //  DismissMemoryAsync / GetMemoryCountAsync
-    // ---------------------------------------------------------------------
+    // -- DismissMemoryAsync / GetMemoryCountAsync --
 
     [Fact]
     public async Task DismissMemory_soft_deletes_existing_memory()
@@ -678,9 +662,7 @@ public sealed class SemanticMemoryServiceTests : IDisposable
         (await CreateSut().GetMemoryCountAsync()).Should().Be(2);
     }
 
-    // ---------------------------------------------------------------------
-    //  Resilience - the warn-and-continue catch arms in the swallowing methods.
-    // ---------------------------------------------------------------------
+    // -- Resilience: the warn-and-continue catch arms in the swallowing methods. --
 
     [Fact]
     public async Task Swallowing_methods_do_not_throw_when_context_is_disposed()

@@ -96,9 +96,7 @@ public sealed partial class ChatPage : Page
         _ = ViewModel.PauseConversationEngagementAsync();
     }
 
-    // ===============================================================
-    // LIFECYCLE
-    // ===============================================================
+    // -- Lifecycle --
 
     private async void OnPageLoaded(object sender, RoutedEventArgs e)
     {
@@ -166,9 +164,7 @@ public sealed partial class ChatPage : Page
     private string PromptKeyText(string? prompt) =>
         string.IsNullOrEmpty(prompt) ? App.GetService<ILocalizationService>().GetString("Chat_PromptKey") : prompt;
 
-    // ===============================================================
-    // KEYBOARD INPUT HANDLING
-    // ===============================================================
+    // -- Keyboard input handling --
 
     /// <summary>Enter sends the message; Shift+Enter begins a new line.</summary>
     private void ChatInputBox_KeyDown(object sender, KeyRoutedEventArgs e)
@@ -194,9 +190,7 @@ public sealed partial class ChatPage : Page
     private void OnGenerationKeyClick(object sender, RoutedEventArgs e) =>
         ChatInputBox.Focus(FocusState.Programmatic);
 
-    // ===============================================================
-    // SUGGESTED QUESTIONS
-    // ===============================================================
+    // -- Suggested questions --
 
     /// <summary>
     /// Handles click events on suggested follow-up question buttons,
@@ -212,9 +206,7 @@ public sealed partial class ChatPage : Page
         }
     }
 
-    // ===============================================================
-    // PER-MESSAGE ACTION HANDLERS (#18, #19)
-    // ===============================================================
+    // -- Per-message action handlers --
 
     private void OnDeleteMessageClick(object sender, RoutedEventArgs e)
     {
@@ -247,9 +239,9 @@ public sealed partial class ChatPage : Page
 
     private void OnOpenWebCitationClick(object sender, RoutedEventArgs e)
     {
-        if (sender is Button btn && btn.Tag is WebCitationChip chip)
+        if (sender is Button btn && btn.Tag is WebSourceLink source)
         {
-            ViewModel.OpenWebCitationCommand.Execute(chip);
+            ViewModel.OpenWebCitationCommand.Execute(source);
         }
     }
 
@@ -344,9 +336,7 @@ public sealed partial class ChatPage : Page
         }
     }
 
-    // ===============================================================
-    // VOICE INPUT
-    // ===============================================================
+    // -- Voice input --
 
     /// <summary>
     /// Right-click on mic button opens the audio file picker for transcribing
@@ -358,9 +348,7 @@ public sealed partial class ChatPage : Page
         ViewModel.PickAudioFileCommand.Execute(null);
     }
 
-    // ===============================================================
-    // FOLDER ORGANIZATION
-    // ===============================================================
+    // -- Folder organization --
 
     private void OnFolderChosen(object sender, RoutedEventArgs e) =>
         MoveToFolder((sender as RadioButton)?.Tag as string);
@@ -394,9 +382,7 @@ public sealed partial class ChatPage : Page
         ViewModel.MoveToFolderCommand.Execute(folder);
     }
 
-    // ===============================================================
-    // CONVERSATION BRANCHING
-    // ===============================================================
+    // -- Conversation branching --
 
     private async void BranchFromMessage_Click(object sender, RoutedEventArgs e)
     {
@@ -428,9 +414,7 @@ public sealed partial class ChatPage : Page
         }
     }
 
-    // ===============================================================
-    // EXPORT
-    // ===============================================================
+    // -- Export --
 
     /// <summary>
     /// Opens the ExportDialog for the active conversation.
@@ -487,9 +471,7 @@ public sealed partial class ChatPage : Page
         ViewModel.SelectSystemPromptCommand.Execute((sender as RadioButton)?.Tag as SystemPromptItem);
     }
 
-    // ===============================================================
-    // CONVERSATION LIST SELECTION
-    // ===============================================================
+    // -- Conversation list selection --
 
     /// <summary>
     /// Opens the conversation clicked (or invoked with Enter) in the sidebar.

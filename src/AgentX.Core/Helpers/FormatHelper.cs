@@ -6,7 +6,7 @@ public static class FormatHelper
 {
     /// <summary>
     /// Words the text Core builds for the user in the user's language: <see cref="FormatDuration(double)"/>, <see cref="TimeAgo(DateTime)"/>,
-    /// <see cref="TimeAgoWithMonths(DateTime)"/>, the chat context inspector's story, chips and
+    /// <see cref="TimeAgoWithMonths(DateTime)"/>, the chat context inspector's story, facts and
     /// explanations, and the dashboard's privacy disclosures. Given a resource key such as
     /// "TimeAgo_MinutesAgo" it returns that resource, or null, an empty string or the key itself
     /// when there is none. Core cannot read the app's resources, so the app sets this at startup

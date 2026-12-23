@@ -72,9 +72,7 @@ public sealed class PlainTextFormatterTests
         };
     }
 
-    // ======================================================================
-    //  Properties
-    // ======================================================================
+    // -- Properties --
 
     [Fact]
     public void Format_ShouldBePlainText()
@@ -94,9 +92,7 @@ public sealed class PlainTextFormatterTests
         _sut.MimeType.Should().Be("text/plain");
     }
 
-    // ======================================================================
-    //  ExportConversationAsync
-    // ======================================================================
+    // -- ExportConversationAsync --
 
     [Fact]
     public async Task ExportConversationAsync_IncludesTitleWithEqualsUnderline()
@@ -317,9 +313,7 @@ public sealed class PlainTextFormatterTests
         await act.Should().ThrowAsync<OperationCanceledException>();
     }
 
-    // ======================================================================
-    //  ExportConversationsAsync (batch)
-    // ======================================================================
+    // -- ExportConversationsAsync (batch) --
 
     [Fact]
     public async Task ExportConversationsAsync_WithMultipleConversations_IncludesBatchHeader()

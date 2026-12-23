@@ -102,7 +102,7 @@ public sealed class ChromeService : IChromeService
 
         if (window.Content is FrameworkElement root && App.MainWindow?.Content is FrameworkElement main)
         {
-            // ThemeService sets the shift on the main window's root only
+            // ThemeService sets the theme on the main window's root only
             void Follow(FrameworkElement sender, object args) => root.RequestedTheme = sender.ActualTheme;
 
             root.RequestedTheme = main.ActualTheme;
@@ -173,7 +173,7 @@ public sealed class ChromeService : IChromeService
     }
 
     /// <summary>
-    /// Paints the caption buttons from the theme tokens of the root's current shift.
+    /// Paints the caption buttons from the theme tokens of the root's current theme.
     /// Under HighContrast every color is reset to null so the system draws them.
     /// </summary>
     private static void ApplyCaptionColors(AppWindowTitleBar titleBar, FrameworkElement? root)

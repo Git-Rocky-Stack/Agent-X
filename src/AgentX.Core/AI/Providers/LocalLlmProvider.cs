@@ -466,9 +466,7 @@ public sealed class LocalLlmProvider : IAiProvider
         _logger.Information("LocalLlmProvider disposed");
     }
 
-    // ===================================================================
-    //  Model Lifecycle
-    // ===================================================================
+    // -- Model Lifecycle --
 
     /// <summary>Loaded weights for one GGUF file plus the chat parameters built for it.</summary>
     private sealed class LoadedModel : IDisposable
@@ -828,9 +826,7 @@ public sealed class LocalLlmProvider : IAiProvider
         _embeddingLock.Dispose();
     }
 
-    // ===================================================================
-    //  Prompt Formatting (Llama 3 Instruct Template)
-    // ===================================================================
+    // -- Prompt Formatting (Llama 3 Instruct Template) --
 
     /// <summary>
     /// Formats the messages and, when the prompt would not leave room for the answer inside the

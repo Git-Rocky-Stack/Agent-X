@@ -11,9 +11,7 @@
     +==================================================================+
     -->
 
-    <!-- ===============================================================
-         ADVANCED QUERIES
-         =============================================================== -->
+    <!-- Advanced queries -->
     <DataTemplate x:Key="AdvancedQueriesTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->
@@ -62,9 +60,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         PERFORMANCE TUNING
-         =============================================================== -->
+    <!-- Performance tuning -->
     <DataTemplate x:Key="PerformanceTuningTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->
@@ -104,9 +100,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         EXPORT & DATA PORTABILITY
-         =============================================================== -->
+    <!-- Export & data portability -->
     <DataTemplate x:Key="ExportTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->

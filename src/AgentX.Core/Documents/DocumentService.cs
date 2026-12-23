@@ -508,7 +508,7 @@ public sealed class DocumentService : IDocumentService
     {
         IQueryable<DocumentEntity> query = _db.Documents.AsNoTracking();
 
-        // File type filter: one type, or a category chip ("code", "image") that covers every
+        // File type filter: one type, or a category ("code", "image") that covers every
         // extension its processor reads. FileType holds the extension without the dot, so the
         // categories never matched anything when compared as a type.
         if (!string.IsNullOrWhiteSpace(fileTypeFilter))

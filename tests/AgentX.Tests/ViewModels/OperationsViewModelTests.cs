@@ -204,7 +204,7 @@ public sealed class OperationsViewModelTests
     public async Task LoadAsync_reads_the_kinds_so_translated_text_keeps_the_attention_logic()
     {
         // The snapshot text is in the user's language. Attention, the guided actions, Sync Now
-        // and the badge colors used to key off English words in it.
+        // and the lamp colors used to key off English words in it.
         _operationsOverviewService.Setup(service => service.GetSnapshotAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new OperationsOverviewSnapshot
             {

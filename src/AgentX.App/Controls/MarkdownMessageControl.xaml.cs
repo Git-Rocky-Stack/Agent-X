@@ -41,9 +41,7 @@ public sealed partial class MarkdownMessageControl : UserControl
         InitializeComponent();
     }
 
-    // ===================================================================
-    // PROPERTY CHANGE CALLBACK
-    // ===================================================================
+    // -- Property change callback --
 
     private static void OnSegmentsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
@@ -53,9 +51,7 @@ public sealed partial class MarkdownMessageControl : UserControl
         }
     }
 
-    // ===================================================================
-    // SEGMENT RENDERING
-    // ===================================================================
+    // -- Segment rendering --
 
     private void RenderSegments()
     {
@@ -94,9 +90,7 @@ public sealed partial class MarkdownMessageControl : UserControl
         _ => 12
     };
 
-    // ===================================================================
-    // CODE BLOCK RENDERING
-    // ===================================================================
+    // -- Code block rendering --
 
     /// <summary>
     /// Creates a complete code block element with:
@@ -221,9 +215,7 @@ public sealed partial class MarkdownMessageControl : UserControl
         _ => "WellTextBrush",
     };
 
-    // ===================================================================
-    // HEADING RENDERING
-    // ===================================================================
+    // -- Heading rendering --
 
     private static FrameworkElement CreateHeading(MarkdownSegment segment)
     {
@@ -238,9 +230,7 @@ public sealed partial class MarkdownMessageControl : UserControl
         };
     }
 
-    // ===================================================================
-    // LIST ITEM RENDERING
-    // ===================================================================
+    // -- List item rendering --
 
     private static FrameworkElement CreateListItem(MarkdownSegment segment)
     {
@@ -273,9 +263,7 @@ public sealed partial class MarkdownMessageControl : UserControl
         return row;
     }
 
-    // ===================================================================
-    // PLAIN TEXT RENDERING
-    // ===================================================================
+    // -- Plain text rendering --
 
     private static FrameworkElement CreateTextBlock(MarkdownSegment segment)
     {

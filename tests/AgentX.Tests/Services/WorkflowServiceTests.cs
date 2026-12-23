@@ -139,9 +139,7 @@ public sealed class WorkflowServiceTests : IDisposable
         runs[0].StepResults.Should().BeEmpty();
     }
 
-    // ---------------------------------------------------------------------
-    //  CreateWorkflowAsync
-    // ---------------------------------------------------------------------
+    // -- CreateWorkflowAsync --
 
     [Fact]
     public async Task CreateWorkflowAsync_persists_trimmed_metadata()
@@ -180,9 +178,7 @@ public sealed class WorkflowServiceTests : IDisposable
         await act.Should().ThrowAsync<ArgumentException>();
     }
 
-    // ---------------------------------------------------------------------
-    //  GetWorkflowAsync / GetAllWorkflowsAsync
-    // ---------------------------------------------------------------------
+    // -- GetWorkflowAsync / GetAllWorkflowsAsync --
 
     [Fact]
     public async Task GetWorkflowAsync_returns_workflow_with_steps_ordered()
@@ -238,9 +234,7 @@ public sealed class WorkflowServiceTests : IDisposable
         all.Should().ContainSingle().Which.Name.Should().Be("Custom");
     }
 
-    // ---------------------------------------------------------------------
-    //  GetRecentRunsAsync - argument guards, clamping, null step JSON
-    // ---------------------------------------------------------------------
+    // -- GetRecentRunsAsync: argument guards, clamping, null step JSON --
 
     [Theory]
     [InlineData(0)]
@@ -299,9 +293,7 @@ public sealed class WorkflowServiceTests : IDisposable
         runs[0].DurationMs.Should().BeNull(); // no CompletedAt
     }
 
-    // ---------------------------------------------------------------------
-    //  UpdateWorkflowAsync
-    // ---------------------------------------------------------------------
+    // -- UpdateWorkflowAsync --
 
     [Fact]
     public async Task UpdateWorkflowAsync_rejects_null()
@@ -345,9 +337,7 @@ public sealed class WorkflowServiceTests : IDisposable
         reloaded.UpdatedAt.Should().BeAfter(new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
     }
 
-    // ---------------------------------------------------------------------
-    //  DeleteWorkflowAsync
-    // ---------------------------------------------------------------------
+    // -- DeleteWorkflowAsync --
 
     [Fact]
     public async Task DeleteWorkflowAsync_missing_is_no_op()
@@ -394,9 +384,7 @@ public sealed class WorkflowServiceTests : IDisposable
         (await verify.WorkflowRuns.CountAsync()).Should().Be(0);
     }
 
-    // ---------------------------------------------------------------------
-    //  AddStepAsync / UpdateStepAsync / RemoveStepAsync
-    // ---------------------------------------------------------------------
+    // -- AddStepAsync / UpdateStepAsync / RemoveStepAsync --
 
     [Fact]
     public async Task AddStepAsync_rejects_null_step()
@@ -516,9 +504,7 @@ public sealed class WorkflowServiceTests : IDisposable
         (await _dbFactory.CreateContext().WorkflowSteps.CountAsync()).Should().Be(0);
     }
 
-    // ---------------------------------------------------------------------
-    //  ReorderStepsAsync
-    // ---------------------------------------------------------------------
+    // -- ReorderStepsAsync --
 
     [Fact]
     public async Task ReorderStepsAsync_rejects_empty_list()
@@ -578,9 +564,7 @@ public sealed class WorkflowServiceTests : IDisposable
         steps.First(s => s.Id == s2.Id).StepOrder.Should().Be(2);
     }
 
-    // ---------------------------------------------------------------------
-    //  Export / Import
-    // ---------------------------------------------------------------------
+    // -- Export / Import --
 
     [Fact]
     public async Task ExportWorkflowAsJsonAsync_throws_when_missing()
@@ -667,9 +651,7 @@ public sealed class WorkflowServiceTests : IDisposable
         ordered[1].Name.Should().Be("Named Step");
     }
 
-    // ---------------------------------------------------------------------
-    //  SeedBuiltInWorkflowsAsync
-    // ---------------------------------------------------------------------
+    // -- SeedBuiltInWorkflowsAsync --
 
     [Fact]
     public async Task SeedBuiltInWorkflowsAsync_seeds_four_templates_when_empty()

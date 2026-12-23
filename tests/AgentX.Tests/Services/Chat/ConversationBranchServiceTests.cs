@@ -168,9 +168,7 @@ public sealed class ConversationBranchServiceTests : IDisposable
         return cts.Token;
     }
 
-    // ==============================================================================
-    //  Constructor guards
-    // ==============================================================================
+    // -- Constructor guards --
 
     [Fact]
     public void Ctor_NullDb_Throws()
@@ -207,9 +205,7 @@ public sealed class ConversationBranchServiceTests : IDisposable
         h.Service.Should().NotBeNull();
     }
 
-    // ==============================================================================
-    //  BranchAtMessageAsync
-    // ==============================================================================
+    // -- BranchAtMessageAsync --
 
     [Fact]
     public async Task BranchAtMessage_SourceConversationNotFound_Throws()
@@ -413,9 +409,7 @@ public sealed class ConversationBranchServiceTests : IDisposable
         await act.Should().ThrowAsync<OperationCanceledException>();
     }
 
-    // ==============================================================================
-    //  GetBranchesAsync
-    // ==============================================================================
+    // -- GetBranchesAsync --
 
     [Fact]
     public async Task GetBranches_ReturnsDirectChildren_OrderedByCreatedAtDescending()
@@ -467,9 +461,7 @@ public sealed class ConversationBranchServiceTests : IDisposable
         await act.Should().ThrowAsync<OperationCanceledException>();
     }
 
-    // ==============================================================================
-    //  GetBranchTreeAsync
-    // ==============================================================================
+    // -- GetBranchTreeAsync --
 
     [Fact]
     public async Task GetBranchTree_ConversationNotFound_Throws()
@@ -567,9 +559,7 @@ public sealed class ConversationBranchServiceTests : IDisposable
         await act.Should().ThrowAsync<OperationCanceledException>();
     }
 
-    // ==============================================================================
-    //  GetRootConversationAsync
-    // ==============================================================================
+    // -- GetRootConversationAsync --
 
     [Fact]
     public async Task GetRootConversation_NotFound_Throws()
@@ -657,9 +647,7 @@ public sealed class ConversationBranchServiceTests : IDisposable
         await act.Should().ThrowAsync<OperationCanceledException>();
     }
 
-    // ==============================================================================
-    //  MergeMessagesAsync
-    // ==============================================================================
+    // -- MergeMessagesAsync --
 
     [Fact]
     public async Task MergeMessages_NullIds_NoOp()
@@ -852,9 +840,7 @@ public sealed class ConversationBranchServiceTests : IDisposable
         await act.Should().ThrowAsync<OperationCanceledException>();
     }
 
-    // ==============================================================================
-    //  GetBranchCountAsync
-    // ==============================================================================
+    // -- GetBranchCountAsync --
 
     [Fact]
     public async Task GetBranchCount_CountsDirectChildrenOnly()
@@ -890,9 +876,7 @@ public sealed class ConversationBranchServiceTests : IDisposable
         await act.Should().ThrowAsync<OperationCanceledException>();
     }
 
-    // ==============================================================================
-    //  HasBranchesAtMessageAsync
-    // ==============================================================================
+    // -- HasBranchesAtMessageAsync --
 
     [Fact]
     public async Task HasBranchesAtMessage_True_WhenABranchForksFromThatMessage()
@@ -924,9 +908,7 @@ public sealed class ConversationBranchServiceTests : IDisposable
         await act.Should().ThrowAsync<OperationCanceledException>();
     }
 
-    // ==============================================================================
-    //  DeleteBranchAsync
-    // ==============================================================================
+    // -- DeleteBranchAsync --
 
     [Fact]
     public async Task DeleteBranch_NotFound_NoOp()

@@ -2,27 +2,22 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:controls="using:AgentX.App.Controls">
 
-    <!--
-    ====================================================================
-      TYPE - two faces, one job each
-    ====================================================================
-    Source of truth: DESIGN.md.
+    <!-- Type - two faces, one job each
+         Source of truth: DESIGN.md.
 
-      Segoe UI   everything lettered on metal: titles, legends, prose
-      Consolas   everything lit on a display: values, fields, code
+         Segoe UI   everything lettered on metal: titles, legends, prose
+         Consolas   everything lit on a display: values, fields, code
 
-    Both ship with Windows, so nothing is bundled and nothing is
-    downloaded. Two kinds of lettering sit on a plate:
+         Both ship with Windows, so nothing is bundled and nothing is
+         downloaded. Two kinds of lettering sit on a plate:
 
-      Engraved   titles, labels and pad legends. Tracked capitals, set
-                 with controls:EngravedLabel, which does the upper-casing
-                 so the words in the resource files stay as written and
-                 a screen reader hears them that way.
-      Printed    prose and names: the TextBlock styles below, in
-                 sentence case. A name the user chose is never put in
-                 capitals.
-    ====================================================================
-    -->
+         Engraved   titles, labels and pad legends. Tracked capitals, set
+         with controls:EngravedLabel, which does the upper-casing
+         so the words in the resource files stay as written and
+         a screen reader hears them that way.
+         Printed    prose and names: the TextBlock styles below, in
+         sentence case. A name the user chose is never put in
+         capitals. -->
 
     <FontFamily x:Key="FontPrimary">Segoe UI</FontFamily>
     <FontFamily x:Key="FontMono">Consolas</FontFamily>
@@ -30,7 +25,7 @@
     <!-- What Fluent's own templates use where a page has not said -->
     <FontFamily x:Key="ContentControlThemeFontFamily">Segoe UI</FontFamily>
 
-    <!-- ================= ENGRAVED LETTERING ================= -->
+    <!-- Engraved lettering -->
 
     <!-- The name of the page, once, at the top of its plate -->
     <Style x:Key="PageTitleStyle" TargetType="controls:EngravedLabel">
@@ -88,7 +83,7 @@
         <Setter Property="HasRule" Value="False" />
     </Style>
 
-    <!-- ================= PRINTED LETTERING ================= -->
+    <!-- Printed lettering -->
 
     <!-- Names and headings in sentence case, largest first -->
     <Style x:Key="HeadingLargeStyle" TargetType="TextBlock">
@@ -181,7 +176,7 @@
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
-    <!-- ================= FIGURES AND CODE ON THE PLATE ================= -->
+    <!-- Figures and code on the plate -->
 
     <Style x:Key="MonoStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
@@ -229,7 +224,7 @@
         <Setter Property="VerticalAlignment" Value="Top" />
     </Style>
 
-    <!-- ================= LIT LETTERING, INSIDE A DISPLAY ================= -->
+    <!-- Lit lettering, inside a display -->
 
     <!-- A line of a readout -->
     <Style x:Key="LcdStyle" TargetType="TextBlock">

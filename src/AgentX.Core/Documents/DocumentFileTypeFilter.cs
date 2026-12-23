@@ -6,17 +6,17 @@ namespace AgentX.Core.Documents;
 /// <summary>
 /// Turns a file type filter into the <see cref="DocumentEntity.FileType"/> values it matches.
 /// A document's file type is its extension without the dot ("cs", "png"), so a filter naming a
-/// single type matches that type, and the vault's category chips match every extension their
+/// single type matches that type, and the vault's category keys match every extension their
 /// processor reads: <see cref="Code"/> the extensions of the code processor
 /// (<see cref="SupportedFileTypes.Code"/>), <see cref="Image"/> those of the image processor
 /// (<see cref="SupportedFileTypes.Image"/>).
 /// </summary>
 public static class DocumentFileTypeFilter
 {
-    /// <summary>Filter value of the Code chip.</summary>
+    /// <summary>Filter value of the Code key.</summary>
     public const string Code = "code";
 
-    /// <summary>Filter value of the Images chip.</summary>
+    /// <summary>Filter value of the Images key.</summary>
     public const string Image = "image";
 
     private static readonly IReadOnlyList<string> CodeFileTypes = ToFileTypes(SupportedFileTypes.Code);

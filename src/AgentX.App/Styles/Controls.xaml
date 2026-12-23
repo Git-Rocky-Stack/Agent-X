@@ -3,35 +3,30 @@
                     xmlns:controls="using:AgentX.App.Controls"
                     xmlns:helpers="using:AgentX.App.Helpers">
 
-    <!--
-    ====================================================================
-      CONTROLS - what a hand touches
-    ====================================================================
-    Source of truth: DESIGN.md. Every control Agent-X uses is drawn here
-    from the materials in Hardware.xaml, so nothing falls back to a stock
-    Windows shape or to a symbol font.
+    <!-- Controls - what a hand touches
+         Source of truth: DESIGN.md. Every control Agent-X uses is drawn here
+         from the materials in Hardware.xaml, so nothing falls back to a stock
+         Windows shape or to a symbol font.
 
-      Pads       Accent (lit blue, one per plate) and Secondary, 44 tall;
-                 CompactAccent and Compact, 36 tall
-      Keys       Ghost (44) and Toolbar (36): a legend in a milled outline,
-                 for actions that should not compete with the pads
-      Latches    TabRadioButton and FilterKey: a bank of square keys. The
-                 one that is on sits lower and its slit is lit.
-      Switch     ToggleSwitch, CheckBox: a push switch with a lit slit
-      Lamp       RadioButton, ProgressRing: an LED
-      Fields     TextBox, PasswordBox, NumberBox, ComboBox, dates: amber
-                 displays, 44 tall
+         Pads       Accent (lit blue, one per plate) and Secondary, 44 tall;
+         CompactAccent and Compact, 36 tall
+         Keys       Ghost (44) and Toolbar (36): a legend in a milled outline,
+         for actions that should not compete with the pads
+         Latches    TabRadioButton and FilterKey: a bank of square keys. The
+         one that is on sits lower and its slit is lit.
+         Switch     ToggleSwitch, CheckBox: a push switch with a lit slit
+         Lamp       RadioButton, ProgressRing: an LED
+         Fields     TextBox, PasswordBox, NumberBox, ComboBox, dates: amber
+         displays, 44 tall
 
-    A page picks a style and leaves its height, padding and type alone.
-    ====================================================================
-    -->
+         A page picks a style and leaves its height, padding and type alone. -->
 
     <!-- The name above a field that brings its own Header -->
     <DataTemplate x:Key="FieldHeaderTemplate">
         <controls:EngravedLabel Style="{StaticResource PlateLabelStyle}" Text="{Binding}" />
     </DataTemplate>
 
-    <!-- ================= PADS ================= -->
+    <!-- Pads -->
 
     <!-- A dark rubber pad standing in its well -->
     <Style x:Key="SecondaryButtonStyle" TargetType="Button">
@@ -235,7 +230,7 @@
     <!-- A button that names no style is a pad too -->
     <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}" />
 
-    <!-- ================= KEYS ================= -->
+    <!-- Keys -->
 
     <!-- A legend in a milled outline -->
     <Style x:Key="GhostButtonStyle" TargetType="Button">
@@ -431,7 +426,7 @@
 
     <Style TargetType="ToggleButton" BasedOn="{StaticResource GhostToggleButtonStyle}" />
 
-    <!-- ================= LATCHES ================= -->
+    <!-- Latches -->
 
     <!-- One key of a bank. Pressing it releases the others. -->
     <Style x:Key="TabRadioButtonStyle" TargetType="RadioButton">
@@ -542,7 +537,7 @@
         <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
-    <!-- ================= SWITCHES ================= -->
+    <!-- Switches -->
 
     <!-- A latching push switch. The slit is lit while it is on, and the cap stays down. -->
     <Style TargetType="ToggleSwitch">
@@ -833,7 +828,7 @@
         </Setter>
     </Style>
 
-    <!-- ================= LAMPS ================= -->
+    <!-- Lamps -->
 
     <!-- One of several: the blue LED marks the choice -->
     <Style TargetType="RadioButton">
@@ -1021,7 +1016,7 @@
 
     <Style TargetType="ProgressBar" BasedOn="{StaticResource AccentProgressBarStyle}" />
 
-    <!-- ================= FIELDS =================
+    <!-- Fields
          What you type is lit in amber; what the machine answers is cyan. -->
 
     <Style x:Key="InputTextBoxStyle" TargetType="TextBox">
@@ -1876,7 +1871,7 @@
         </Setter>
     </Style>
 
-    <!-- ================= DISPLAYS AND TRAYS ================= -->
+    <!-- Displays and trays -->
 
     <!-- The user's own words and settings, read back -->
     <Style x:Key="AmberDisplayStyle" TargetType="controls:Display">
@@ -2236,10 +2231,8 @@
         </Setter>
     </Style>
 
-    <!-- ================================================================
-         SIDE PLATES: a page's second pane. Six pixels of chassis show between
-         two plates, and the first line of both sits at the same height.
-         ================================================================ -->
+    <!-- Side plates: a page's second pane. Six pixels of chassis show between
+         two plates, and the first line of both sits at the same height. -->
     <!-- The main plate of a page that fills its window instead of scrolling: same margins as PaddingPage -->
     <Style x:Key="MainPlateStyle" TargetType="controls:Faceplate">
         <Setter Property="Padding" Value="36,28,36,28" />

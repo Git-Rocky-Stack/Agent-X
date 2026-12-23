@@ -14,9 +14,7 @@
     +==================================================================+
     -->
 
-    <!-- ===============================================================
-         ROW 11: SEMANTIC SEARCH
-         =============================================================== -->
+    <!-- Semantic search -->
     <DataTemplate x:Key="SemanticSearchTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->
@@ -76,9 +74,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         ROW 12: MODEL MANAGER
-         =============================================================== -->
+    <!-- Model manager -->
     <DataTemplate x:Key="ModelManagerTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->
@@ -124,9 +120,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         ROW 13: HARDWARE ADVISOR
-         =============================================================== -->
+    <!-- Hardware advisor -->
     <DataTemplate x:Key="HardwareAdvisorTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->
@@ -167,9 +161,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         ROW 14: SETTINGS
-         =============================================================== -->
+    <!-- Settings -->
     <DataTemplate x:Key="SettingsTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->
@@ -225,9 +217,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         ROW 15: KEYBOARD SHORTCUTS
-         =============================================================== -->
+    <!-- Keyboard shortcuts -->
     <DataTemplate x:Key="KeyboardShortcutsTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->
@@ -470,9 +460,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         ROW 16: COMMAND PALETTE
-         =============================================================== -->
+    <!-- Command palette -->
     <DataTemplate x:Key="CommandPaletteTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->
@@ -525,9 +513,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         ROW 17: SUPPORTED FILE FORMATS
-         =============================================================== -->
+    <!-- Supported file formats -->
     <DataTemplate x:Key="SupportedFileFormatsTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->
@@ -662,9 +648,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         ROW 18: TROUBLESHOOTING
-         =============================================================== -->
+    <!-- Troubleshooting -->
     <DataTemplate x:Key="TroubleshootingTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->
@@ -722,9 +706,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         ROW 19: PRIVACY & SECURITY
-         =============================================================== -->
+    <!-- Privacy & security -->
     <DataTemplate x:Key="PrivacyAndSecurityTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->
@@ -764,9 +746,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         ROW 20: GETTING HELP
-         =============================================================== -->
+    <!-- Getting help -->
     <DataTemplate x:Key="GettingHelpTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->

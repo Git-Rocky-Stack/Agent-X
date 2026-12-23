@@ -19,9 +19,7 @@ public partial class UserGuideViewModel : ObservableObject
     {
         Sections = new ObservableCollection<UserGuideSection>
         {
-            // ===============================================================
-            // WELCOME & OVERVIEW
-            // ===============================================================
+            // -- Welcome & overview --
 
             new UserGuideSection(
                 TitleKey: "UserGuide_Welcome_Title",
@@ -41,9 +39,7 @@ public partial class UserGuideViewModel : ObservableObject
                 DisplayOrder: 3
             ),
 
-            // ===============================================================
-            // GETTING STARTED TUTORIALS (NEW)
-            // ===============================================================
+            // -- Getting started tutorials (NEW) --
 
             new UserGuideSection(
                 TitleKey: "UserGuide_FirstChat_Title",
@@ -57,9 +53,7 @@ public partial class UserGuideViewModel : ObservableObject
                 DisplayOrder: 5
             ),
 
-            // ===============================================================
-            // CORE FEATURES
-            // ===============================================================
+            // -- Core features --
 
             new UserGuideSection(
                 TitleKey: "UserGuide_AiChat_Title",
@@ -109,9 +103,7 @@ public partial class UserGuideViewModel : ObservableObject
                 DisplayOrder: 13
             ),
 
-            // ===============================================================
-            // RESEARCH & WEB (NEW SECTIONS)
-            // ===============================================================
+            // -- Research & web --
 
             new UserGuideSection(
                 TitleKey: "UserGuide_WebSearch_Title",
@@ -149,9 +141,7 @@ public partial class UserGuideViewModel : ObservableObject
                 DisplayOrder: 19
             ),
 
-            // ===============================================================
-            // DOCUMENT MANAGEMENT (NEW)
-            // ===============================================================
+            // -- Document management (NEW) --
 
             new UserGuideSection(
                 TitleKey: "UserGuide_Annotations_Title",
@@ -165,9 +155,7 @@ public partial class UserGuideViewModel : ObservableObject
                 DisplayOrder: 21
             ),
 
-            // ===============================================================
-            // PAST SELF AND REPORTS
-            // ===============================================================
+            // -- Past self and reports --
 
             new UserGuideSection(
                 TitleKey: "UserGuide_PastSelf_Title",
@@ -187,9 +175,7 @@ public partial class UserGuideViewModel : ObservableObject
                 DisplayOrder: 24
             ),
 
-            // ===============================================================
-            // AUTOMATION (NEW SECTIONS)
-            // ===============================================================
+            // -- Automation --
 
             new UserGuideSection(
                 TitleKey: "UserGuide_Workflows_Title",
@@ -197,9 +183,7 @@ public partial class UserGuideViewModel : ObservableObject
                 DisplayOrder: 25
             ),
 
-            // ===============================================================
-            // CONFIGURATION
-            // ===============================================================
+            // -- Configuration --
 
             new UserGuideSection(
                 TitleKey: "UserGuide_ModelManager_Title",
@@ -249,9 +233,7 @@ public partial class UserGuideViewModel : ObservableObject
                 DisplayOrder: 33
             ),
 
-            // ===============================================================
-            // POWER USER
-            // ===============================================================
+            // -- Power user --
 
             new UserGuideSection(
                 TitleKey: "UserGuide_CommandPalette_Title",
@@ -277,9 +259,7 @@ public partial class UserGuideViewModel : ObservableObject
                 DisplayOrder: 37
             ),
 
-            // ===============================================================
-            // REFERENCE
-            // ===============================================================
+            // -- Reference --
 
             new UserGuideSection(
                 TitleKey: "UserGuide_FileFormats_Title",

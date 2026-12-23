@@ -134,9 +134,7 @@ public sealed class RagPipelineTests
         CollectionNames = new List<string>()
     };
 
-    // ====================================================================
-    //  HyDE gating
-    // ====================================================================
+    // -- HyDE gating --
 
     [Fact]
     public async Task AskAsync_HydeDisabled_DoesNotInvokeHyde()
@@ -233,9 +231,7 @@ public sealed class RagPipelineTests
             Times.Once);
     }
 
-    // ====================================================================
-    //  PII redaction
-    // ====================================================================
+    // -- PII redaction --
 
     [Fact]
     public async Task AskAsync_PiiEnabled_RedactsContextBeforeLlmCall()
@@ -444,9 +440,7 @@ public sealed class RagPipelineTests
         pii.Verify(p => p.RedactPii(It.IsAny<string>(), It.IsAny<string>()), Times.Never);
     }
 
-    // ====================================================================
-    //  Search-mode routing
-    // ====================================================================
+    // -- Search-mode routing --
 
     [Fact]
     public async Task AskAsync_SemanticSearchMode_RoutesToSemantic()
@@ -493,9 +487,7 @@ public sealed class RagPipelineTests
             Times.AtLeastOnce);
     }
 
-    // ====================================================================
-    //  Eval sample-rate gating
-    // ====================================================================
+    // -- Eval sample-rate gating --
 
     [Fact]
     public async Task AskAsync_EvalSampleRateZero_DoesNotInvokeEvaluator()
@@ -551,9 +543,7 @@ public sealed class RagPipelineTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    // ====================================================================
-    //  Multi-block system prompt
-    // ====================================================================
+    // -- Multi-block system prompt --
 
     [Fact]
     public async Task AskAsync_AlwaysSetsSystemPromptBlocks()
@@ -586,9 +576,7 @@ public sealed class RagPipelineTests
         capturedOptions.SystemPromptBlocks![1].Cacheable.Should().BeFalse("the per-question context is not cacheable");
     }
 
-    // ====================================================================
-    //  No-results path
-    // ====================================================================
+    // -- No-results path --
 
     [Fact]
     public async Task AskAsync_NoSearchResults_ReturnsNoResultsMessageAndDoesNotCallLlm()
@@ -608,9 +596,7 @@ public sealed class RagPipelineTests
             It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    // ====================================================================
-    //  Fail-open on optional services
-    // ====================================================================
+    // -- Fail-open on optional services --
 
     [Fact]
     public async Task AskAsync_MultiQueryThrows_FailsOpenWithOriginalQueryOnly()

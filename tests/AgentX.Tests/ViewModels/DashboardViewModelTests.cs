@@ -380,8 +380,8 @@ public sealed class DashboardViewModelTests
             "Prüfen Sie, ob Ollama läuft und ein Modell heruntergeladen ist und ob die Adresse in den Einstellungen stimmt.");
     }
 
-    // --- New Chat ---
-    // The New Chat tile was a plain navigation to Chat, so the cached Chat page reopened the last
+    // --- New Conversation ---
+    // The New Conversation key was a plain navigation to Chat, so the cached Chat page reopened the last
     // conversation. It now carries the intent Ctrl+N and the palette's New Conversation use.
 
     [Fact]

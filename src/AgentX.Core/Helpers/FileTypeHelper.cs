@@ -4,7 +4,7 @@ using AgentX.Core.Documents.Models;
 namespace AgentX.Core.Helpers;
 
 /// <summary>
-/// Provides file type classification, MIME type mapping, icon glyph resolution, and
+/// Provides file type classification, MIME type mapping, and
 /// human-readable display names for document file extensions used throughout Agent-X.
 /// </summary>
 public static partial class FileTypeHelper

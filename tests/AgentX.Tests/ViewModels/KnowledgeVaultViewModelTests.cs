@@ -826,12 +826,12 @@ public sealed class KnowledgeVaultViewModelTests
         viewModel.SelectedCount.Should().Be(1);
     }
 
-    // Status badge
+    // Indexing state
 
     [Fact]
-    public void DocumentDisplayItem_StatusChange_NotifiesTheBadgeLabel()
+    public void DocumentDisplayItem_StatusChange_NotifiesTheLabel()
     {
-        // The badge binds IndexingStatusLabel, which never reported a change, so it kept
+        // The card binds IndexingStatusLabel, which never reported a change, so it kept
         // showing the old status after a re-index.
         var item = new DocumentDisplayItem { Localization = ReswLocalization.For(), IndexingStatus = "completed" };
         var changed = new List<string?>();
@@ -844,7 +844,7 @@ public sealed class KnowledgeVaultViewModelTests
     }
 
     [Fact]
-    public void DocumentDisplayItem_BadgeLabel_ComesFromTheResources()
+    public void DocumentDisplayItem_Label_ComesFromTheResources()
     {
         var localization = new Mock<ILocalizationService>();
         localization.Setup(l => l.GetString("Vault_StatusPending")).Returns("Ausstehend");

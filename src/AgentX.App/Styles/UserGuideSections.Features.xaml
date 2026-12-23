@@ -12,9 +12,7 @@
     +==================================================================+
     -->
 
-    <!-- ===============================================================
-         ROW 4: AI CHAT
-         =============================================================== -->
+    <!-- AI chat -->
     <DataTemplate x:Key="AiChatTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->
@@ -114,9 +112,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         ROW 5: ASK YOUR FILES (RAG)
-         =============================================================== -->
+    <!-- Ask your files (RAG) -->
     <DataTemplate x:Key="AskYourFilesTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->
@@ -186,9 +182,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         ROW 6: QUICK ACTIONS
-         =============================================================== -->
+    <!-- Quick actions -->
     <DataTemplate x:Key="QuickActionsTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->
@@ -247,9 +241,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         ROW 7: KNOWLEDGE VAULT
-         =============================================================== -->
+    <!-- Knowledge vault -->
     <DataTemplate x:Key="KnowledgeVaultTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->
@@ -352,9 +344,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         ROW 8: COLLECTIONS
-         =============================================================== -->
+    <!-- Collections -->
     <DataTemplate x:Key="CollectionsTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->
@@ -395,9 +385,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         ROW 9: KNOWLEDGE GRAPH
-         =============================================================== -->
+    <!-- Knowledge graph -->
     <DataTemplate x:Key="KnowledgeGraphTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->
@@ -460,9 +448,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         ROW 10: WEEKLY DIGEST
-         =============================================================== -->
+    <!-- Weekly digest -->
     <DataTemplate x:Key="WeeklyDigestTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->
@@ -508,9 +494,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         PAST SELF: recorded views, insights and Draft as Me
-         =============================================================== -->
+    <!-- Past self: recorded views, insights and Draft as Me -->
     <DataTemplate x:Key="PastSelfTemplate">
         <StackPanel Spacing="16">
             <controls:EngravedLabel x:Uid="UserGuide_PastSelf_Title"

@@ -12,9 +12,7 @@
 
     <Page.Resources>
 
-        <!-- ===========================================================
-             CONVERTERS
-             =========================================================== -->
+        <!-- Converters -->
 
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
         <converters:CountToVisibilityConverter x:Key="CountToVis" />
@@ -96,7 +94,7 @@
 
     <Grid>
 
-        <!-- ======= ADAPTIVE LAYOUT (Tier 3) - see Colors.xaml breakpoints =======
+        <!-- Adaptive layout
              Narrow (<960):  sidebar 260   |  Medium (>=960): sidebar 300
              Wide (>=1280):  sidebar 320 (markup default) -->
         <VisualStateManager.VisualStateGroups>
@@ -132,9 +130,7 @@
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <!-- ===========================================================
-             LEFT PANEL: COLLECTION TREE
-             =========================================================== -->
+        <!-- Left panel: collection tree -->
         <controls:Faceplate Grid.Column="0" Style="{StaticResource LeftPlateStyle}">
             <Grid RowSpacing="20">
                 <Grid.RowDefinitions>
@@ -236,9 +232,7 @@
             </Grid>
         </controls:Faceplate>
 
-        <!-- ===========================================================
-             RIGHT PANEL: SELECTED COLLECTION DETAIL
-             =========================================================== -->
+        <!-- Right panel: selected collection detail -->
         <controls:Faceplate Grid.Column="1">
             <Grid>
 

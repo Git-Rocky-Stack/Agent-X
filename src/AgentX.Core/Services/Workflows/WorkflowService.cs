@@ -818,9 +818,7 @@ public class WorkflowService : IWorkflowService
         }
     }
 
-    // ---------------------------------------------------------------------
-    // Internal DTOs for JSON import/export (keep internal IDs out of JSON)
-    // ---------------------------------------------------------------------
+    // -- Internal DTOs for JSON import/export (keep internal IDs out of JSON) --
 
     private sealed class WorkflowExportDto
     {

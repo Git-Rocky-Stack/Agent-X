@@ -9,7 +9,7 @@ public sealed partial class ModelManagerPage : Page
 {
     public ModelManagerViewModel ViewModel { get; }
 
-    /// <summary>The Speech-to-Text Model section (row 5), bound by the XAML.</summary>
+    /// <summary>The Speech-to-Text Model section.</summary>
     public SpeechModelViewModel SpeechModel => ViewModel.SpeechModel;
 
     public ModelManagerPage()
@@ -31,9 +31,8 @@ public sealed partial class ModelManagerPage : Page
     private Visibility HasModels(int totalModels) => totalModels > 0 ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>
-    /// LED tone for the connection dot: GO when linked to Ollama, HOLD amber
-    /// when not detected. Mirrors the MDL lamp on the instrument strip so the
-    /// page indicator can never contradict the annunciator.
+    /// The connection lamp: green when Ollama answers, amber when it was not found, like the
+    /// Model lamp on the strip.
     /// </summary>
     private string ConnectionToken(bool isConnected) => isConnected ? "connected" : "pending";
 

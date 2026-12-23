@@ -220,7 +220,7 @@ public class ChatMessageItem : ObservableObject
             if (SetProperty(ref _webCitations, value))
             {
                 OnPropertyChanged(nameof(HasWebCitations));
-                OnPropertyChanged(nameof(WebCitationChips));
+                OnPropertyChanged(nameof(WebSourceLinks));
             }
         }
     }
@@ -228,8 +228,8 @@ public class ChatMessageItem : ObservableObject
     /// <summary>Whether this message has web citations to display.</summary>
     public bool HasWebCitations => WebCitations?.Count > 0;
 
-    /// <summary>The web sources as numbered chips for the bubble.</summary>
-    public IReadOnlyList<WebCitationChip> WebCitationChips => WebCitationChip.From(WebCitations);
+    /// <summary>The web sources as numbered links for the bubble.</summary>
+    public IReadOnlyList<WebSourceLink> WebSourceLinks => WebSourceLink.From(WebCitations);
 }
 
 /// <summary>
@@ -237,7 +237,7 @@ public class ChatMessageItem : ObservableObject
 /// Mode listed the results in), its title and site, and the link that opens it. Only http and
 /// https addresses become links; anything else is shown but cannot be opened.
 /// </summary>
-public sealed class WebCitationChip
+public sealed class WebSourceLink
 {
     public int Number { get; init; }
     public string Title { get; init; } = string.Empty;
@@ -248,7 +248,7 @@ public sealed class WebCitationChip
     public bool HasLink => Link is not null;
     public bool HasNoLink => Link is null;
 
-    /// <summary>The chip text, for example "[1] Release notes (example.org)".</summary>
+    /// <summary>The link text, for example "[1] Release notes (example.org)".</summary>
     public string Label
     {
         get
@@ -265,14 +265,14 @@ public sealed class WebCitationChip
         }
     }
 
-    public static IReadOnlyList<WebCitationChip> From(IReadOnlyList<WebCitation>? citations)
+    public static IReadOnlyList<WebSourceLink> From(IReadOnlyList<WebCitation>? citations)
     {
         if (citations is not { Count: > 0 })
         {
-            return Array.Empty<WebCitationChip>();
+            return Array.Empty<WebSourceLink>();
         }
 
-        var chips = new List<WebCitationChip>(citations.Count);
+        var sources = new List<WebSourceLink>(citations.Count);
         for (var i = 0; i < citations.Count; i++)
         {
             var citation = citations[i];
@@ -286,7 +286,7 @@ public sealed class WebCitationChip
                 site = uri.Host.StartsWith("www.", StringComparison.OrdinalIgnoreCase) ? uri.Host[4..] : uri.Host;
             }
 
-            chips.Add(new WebCitationChip
+            sources.Add(new WebSourceLink
             {
                 Number = i + 1,
                 Title = citation.Title?.Trim() ?? string.Empty,
@@ -296,6 +296,6 @@ public sealed class WebCitationChip
             });
         }
 
-        return chips;
+        return sources;
     }
 }

@@ -160,9 +160,7 @@ public sealed class ComparisonServiceTests : IDisposable
         MatchedText = text,
     };
 
-    // ==========================================================================
-    //  Constructor validation
-    // ==========================================================================
+    // -- Constructor validation --
 
     [Fact]
     public void Constructor_NullAiService_Throws()
@@ -207,9 +205,7 @@ public sealed class ComparisonServiceTests : IDisposable
         act.Should().NotThrow();
     }
 
-    // ==========================================================================
-    //  CompareDocumentsAsync - input validation
-    // ==========================================================================
+    // -- CompareDocumentsAsync: input validation --
 
     [Fact]
     public async Task CompareDocumentsAsync_NullIds_ThrowsArgumentException()
@@ -235,9 +231,7 @@ public sealed class ComparisonServiceTests : IDisposable
         await act.Should().ThrowAsync<ArgumentException>().WithParameterName("documentIds");
     }
 
-    // ==========================================================================
-    //  CompareDocumentsAsync - document resolution
-    // ==========================================================================
+    // -- CompareDocumentsAsync: document resolution --
 
     [Fact]
     public async Task CompareDocumentsAsync_FewerThanTwoResolvable_ThrowsInvalidOperation()
@@ -268,9 +262,7 @@ public sealed class ComparisonServiceTests : IDisposable
         h.Docs.Verify(d => d.GetDocumentAsync(2L), Times.Once);
     }
 
-    // ==========================================================================
-    //  CompareDocumentsAsync - chunk retrieval, filtering, query selection
-    // ==========================================================================
+    // -- CompareDocumentsAsync: chunk retrieval, filtering, query selection --
 
     [Fact]
     public async Task CompareDocumentsAsync_ScopesChunksToOwningDocument_AndOrdersByChunkIndex()
@@ -486,9 +478,7 @@ public sealed class ComparisonServiceTests : IDisposable
         await act.Should().ThrowAsync<ArgumentException>().WithMessage("*two different documents*");
     }
 
-    // ==========================================================================
-    //  CompareDocumentsAsync - synthesis failure handling
-    // ==========================================================================
+    // -- CompareDocumentsAsync: synthesis failure handling --
 
     [Fact]
     public async Task CompareDocumentsAsync_SynthesisCancelled_RethrowsOperationCanceled()
@@ -524,9 +514,7 @@ public sealed class ComparisonServiceTests : IDisposable
         assertion.Which.InnerException.Should().BeSameAs(inner);
     }
 
-    // ==========================================================================
-    //  CompareDocumentsAsync - JSON parsing (happy path)
-    // ==========================================================================
+    // -- CompareDocumentsAsync: JSON parsing (happy path) --
 
     [Fact]
     public async Task CompareDocumentsAsync_ValidJson_MapsEveryField()
@@ -664,9 +652,7 @@ public sealed class ComparisonServiceTests : IDisposable
         report.UniquePoints.Should().ContainKeys("a.txt", "b.txt");
     }
 
-    // ==========================================================================
-    //  CompareDocumentsAsync - plain-text fallback
-    // ==========================================================================
+    // -- CompareDocumentsAsync: plain-text fallback --
 
     [Fact]
     public async Task CompareDocumentsAsync_NoJsonDelimiters_UsesPlainTextFallbackAndExtractsSections()
@@ -761,9 +747,7 @@ public sealed class ComparisonServiceTests : IDisposable
         report.Summary.Should().EndWith("...");
     }
 
-    // ==========================================================================
-    //  CompareDocumentsAsync - cancellation
-    // ==========================================================================
+    // -- CompareDocumentsAsync: cancellation --
 
     [Fact]
     public async Task CompareDocumentsAsync_TokenCancelledBeforeResolution_ThrowsOperationCanceled()
@@ -799,9 +783,7 @@ public sealed class ComparisonServiceTests : IDisposable
         h.Search.Verify(s => s.SearchAsync(It.IsAny<SearchQuery>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    // ==========================================================================
-    //  CompareDocumentsAsync - progress reporting & default synthesis integration
-    // ==========================================================================
+    // -- CompareDocumentsAsync: progress reporting & default synthesis integration --
 
     [Fact]
     public async Task CompareDocumentsAsync_ReportsEachDocumentItReads_ThenTheModel()
@@ -865,9 +847,7 @@ public sealed class ComparisonServiceTests : IDisposable
         h.LastSynthesisRequest!.Options.DetailLevel.Should().Be("summary");
     }
 
-    // ==========================================================================
-    //  ExportComparisonAsMarkdownAsync
-    // ==========================================================================
+    // -- ExportComparisonAsMarkdownAsync --
 
     [Fact]
     public async Task ExportComparisonAsMarkdownAsync_NullReport_Throws()

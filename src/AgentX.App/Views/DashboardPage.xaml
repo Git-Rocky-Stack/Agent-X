@@ -30,9 +30,7 @@
 
             <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1640" HorizontalAlignment="Left"
                         MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1640), Mode=OneWay}">
-                <!-- ==========================================================
-                     ROW 0: PAGE HEADER
-                     ========================================================== -->
+                <!-- Page header -->
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -49,9 +47,7 @@
                             VerticalAlignment="Top" />
                 </Grid>
 
-                <!-- ==========================================================
-                     ROW 1: AI CONNECTION STATUS (Hero Card)
-                     ========================================================== -->
+                <!-- AI connection status -->
                 <controls:Tray>
                     <Grid ColumnSpacing="24">
                         <Grid.ColumnDefinitions>
@@ -61,8 +57,8 @@
 
                         <StackPanel Spacing="12">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <!-- Connection lamp, bound to the provider's state like the MDL lamp
-                                     on the instrument strip: steady GO while it answers, steady HOLD
+                                <!-- Connection lamp, bound to the provider's state like the Model lamp
+                                     on the strip: green while it answers, amber
                                      while it is being checked, is starting or cannot be reached. Both
                                      are theme brushes, so HighContrast draws them in system colors. -->
                                 <Grid VerticalAlignment="Center">
@@ -101,9 +97,7 @@
                     </Grid>
                 </controls:Tray>
 
-                <!-- ==========================================================
-                     ROW 2: QUICK SEARCH BAR
-                     ========================================================== -->
+                <!-- Quick search bar -->
                 <!-- Quick search: a recessed dark well carved into the chassis. Enter searches; it has
                      no shortcut of its own (Ctrl+K opens the Command Palette, which the instrument
                      strip hints at). -->
@@ -258,9 +252,7 @@
                     </Grid>
                 </StackPanel>
 
-                <!-- ==========================================================
-                     ROW 5: RECENT ACTIVITY (2 columns)
-                     ========================================================== -->
+                <!-- Recent activity (2 columns) -->
                 <Grid ColumnSpacing="36">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />

@@ -32,9 +32,7 @@
                                    Style="{StaticResource BodySecondaryStyle}" />
                     </StackPanel>
 
-                    <!-- ========================================================
-                         AI PROVIDERS
-                         ======================================================== -->
+                    <!-- AI providers -->
                     <StackPanel Spacing="20">
                         <StackPanel Spacing="8">
                             <controls:EngravedLabel x:Uid="Settings_AiProviders" Text="AI Providers"
@@ -228,9 +226,7 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <!-- ========================================================
-                         APPEARANCE
-                         ======================================================== -->
+                    <!-- Appearance -->
                     <StackPanel Spacing="20">
                         <controls:EngravedLabel x:Uid="Settings_Appearance" Text="Appearance"
                                    Style="{StaticResource SectionTitleStyle}" />
@@ -327,9 +323,7 @@
                         </controls:Display>
                     </StackPanel>
 
-                    <!-- ========================================================
-                         INFERENCE PARAMETERS
-                         ======================================================== -->
+                    <!-- Inference parameters -->
                     <StackPanel Spacing="20">
                         <controls:EngravedLabel x:Uid="Settings_Inference" Text="Inference"
                                    Style="{StaticResource SectionTitleStyle}" />
@@ -368,9 +362,7 @@
                         </Grid>
                     </StackPanel>
 
-                    <!-- ========================================================
-                         KNOWLEDGE VAULT
-                         ======================================================== -->
+                    <!-- Knowledge vault -->
                     <StackPanel Spacing="20">
                         <controls:EngravedLabel x:Uid="Settings_KnowledgeVault" Text="Knowledge Vault"
                                    Style="{StaticResource SectionTitleStyle}" />
@@ -467,9 +459,7 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <!-- ========================================================
-                         RESEARCH MODE AND SCREEN AWARENESS
-                         ======================================================== -->
+                    <!-- Research mode and screen awareness -->
                     <StackPanel Spacing="20">
                         <StackPanel Spacing="8">
                             <controls:EngravedLabel x:Uid="Settings_ResearchMode" Text="Research Mode"
@@ -546,9 +536,7 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <!-- ========================================================
-                         STORAGE
-                         ======================================================== -->
+                    <!-- Storage -->
                     <StackPanel Spacing="20">
                         <controls:EngravedLabel x:Uid="Settings_Storage" Text="Storage"
                                    Style="{StaticResource SectionTitleStyle}" />
@@ -561,9 +549,7 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <!-- ========================================================
-                         DATABASE ENCRYPTION
-                         ======================================================== -->
+                    <!-- Database encryption -->
                     <StackPanel Spacing="20">
                         <StackPanel Spacing="8">
                             <controls:EngravedLabel x:Name="EncryptionSectionHeader"
@@ -589,9 +575,7 @@
                         <controls:OutcomeNote Outcome="{x:Bind ViewModel.EncryptionOutcome, Mode=OneWay}" />
                     </StackPanel>
 
-                    <!-- ========================================================
-                         CONNECTIONS (Local REST API / Browser Extension)
-                         ======================================================== -->
+                    <!-- Connections (Local REST API / Browser Extension) -->
                     <StackPanel Spacing="20">
                         <StackPanel Spacing="8">
                             <controls:EngravedLabel x:Uid="Settings_Connections" Text="Connections"

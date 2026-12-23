@@ -89,9 +89,7 @@ public sealed class ExportServiceTests : IDisposable
         CreateFormatters()
     );
 
-    // ====================================================================
-    //  ExportConversationAsync - Basic Functionality
-    // ====================================================================
+    // -- ExportConversationAsync: Basic Functionality --
 
     [Fact]
     public async Task ExportConversationAsync_WithValidData_ReturnsSuccessResult()
@@ -432,9 +430,7 @@ public sealed class ExportServiceTests : IDisposable
         result.ErrorMessage.Should().Contain("Unsupported export format");
     }
 
-    // ====================================================================
-    //  Export Always Allowed (no license gating)
-    // ====================================================================
+    // -- Export Always Allowed (no license gating) --
 
     [Theory]
     [InlineData(ExportFormat.Markdown, "always_md.md")]
@@ -518,9 +514,7 @@ public sealed class ExportServiceTests : IDisposable
         File.Exists(result.FilePath).Should().BeTrue();
     }
 
-    // ====================================================================
-    //  ExportConversationsAsync - Batch Export
-    // ====================================================================
+    // -- ExportConversationsAsync: Batch Export --
 
     [Fact]
     public async Task ExportConversationsAsync_WithEmptyList_ReturnsFailureResult()
@@ -616,9 +610,7 @@ public sealed class ExportServiceTests : IDisposable
         File.Exists(result.FilePath).Should().BeTrue();
     }
 
-    // ====================================================================
-    //  ExportSearchResultsAsync
-    // ====================================================================
+    // -- ExportSearchResultsAsync --
 
     [Fact]
     public async Task ExportSearchResultsAsync_WithEmptyQuery_ReturnsFailureResult()
@@ -688,9 +680,7 @@ public sealed class ExportServiceTests : IDisposable
         File.Exists(result.FilePath).Should().BeTrue();
     }
 
-    // ====================================================================
-    //  ExportCollectionAsync
-    // ====================================================================
+    // -- ExportCollectionAsync --
 
     [Fact]
     public async Task ExportCollectionAsync_WithNotFoundCollection_ReturnsFailureResult()
@@ -795,9 +785,7 @@ public sealed class ExportServiceTests : IDisposable
         File.Exists(result.FilePath).Should().BeTrue();
     }
 
-    // ====================================================================
-    //  Format As Markdown/Html (In-Memory)
-    // ====================================================================
+    // -- Format As Markdown/Html (In-Memory) --
 
     [Fact]
     public async Task FormatConversationAsMarkdownAsync_WithValidConversation_ReturnsMarkdownString()
@@ -905,9 +893,7 @@ public sealed class ExportServiceTests : IDisposable
         html.Should().BeNullOrEmpty();
     }
 
-    // ====================================================================
-    //  Cancellation Support
-    // ====================================================================
+    // -- Cancellation Support --
 
     [Fact]
     public async Task ExportConversationAsync_WithCancelledToken_ReturnsFailureResult()
@@ -939,9 +925,7 @@ public sealed class ExportServiceTests : IDisposable
         result.ErrorMessage.Should().Contain("cancelled");
     }
 
-    // ====================================================================
-    //  Templates, failure propagation, untracked reads
-    // ====================================================================
+    // -- Templates, failure propagation, untracked reads --
 
     private static ConversationEntity CreateTwoTurnConversation(long id = 1) => new()
     {

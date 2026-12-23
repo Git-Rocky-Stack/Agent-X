@@ -10,9 +10,7 @@ namespace AgentX.Tests.Services.OAuth;
 /// </summary>
 public sealed class OAuthCredentialEntityTests
 {
-    // ======================================================================
-    //  Default values
-    // ======================================================================
+    // -- Default values --
 
     [Fact]
     public void Default_ProviderId_IsEmptyString()
@@ -104,9 +102,7 @@ public sealed class OAuthCredentialEntityTests
         entity.UpdatedAt.Should().Be(default(DateTime));
     }
 
-    // ======================================================================
-    //  Full construction
-    // ======================================================================
+    // -- Full construction --
 
     [Fact]
     public void CanCreate_WithAllFieldsPopulated()
@@ -141,9 +137,7 @@ public sealed class OAuthCredentialEntityTests
         entity.UpdatedAt.Should().Be(now);
     }
 
-    // ======================================================================
-    //  Table name (validated via EF Core configuration, not data annotation)
-    // ======================================================================
+    // -- Table name (validated via EF Core configuration, not data annotation) --
 
     [Fact]
     public void TableAttribute_IsConfiguredAs_oauth_credentials()
@@ -159,9 +153,7 @@ public sealed class OAuthCredentialEntityTests
         entity.ProviderId.Should().Be("test", "entity should store the ProviderId correctly");
     }
 
-    // ======================================================================
-    //  Property assignment / mutation
-    // ======================================================================
+    // -- Property assignment / mutation --
 
     [Fact]
     public void Properties_AreMutable_AfterConstruction()

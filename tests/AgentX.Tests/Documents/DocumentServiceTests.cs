@@ -195,9 +195,7 @@ public sealed class DocumentServiceTests : IDisposable
         };
     }
 
-    // ===========================================================================
-    //  Constructor guards
-    // ===========================================================================
+    // -- Constructor guards --
 
     [Fact]
     public void Ctor_NullDb_Throws()
@@ -244,9 +242,7 @@ public sealed class DocumentServiceTests : IDisposable
         act.Should().Throw<ArgumentNullException>().WithParameterName("logger");
     }
 
-    // ===========================================================================
-    //  ImportFileAsync
-    // ===========================================================================
+    // -- ImportFileAsync --
 
     [Fact]
     public async Task ImportFileAsync_FileMissing_ThrowsFileNotFound()
@@ -585,9 +581,7 @@ public sealed class DocumentServiceTests : IDisposable
         h.Db.ChangeTracker.Entries().Should().BeEmpty();
     }
 
-    // ===========================================================================
-    //  ImportExternalContentAsync
-    // ===========================================================================
+    // -- ImportExternalContentAsync --
 
     [Theory]
     [InlineData("", "CalendarEvent", "My Event")]
@@ -697,9 +691,7 @@ public sealed class DocumentServiceTests : IDisposable
         (await fresh.DocumentCollections.CountAsync()).Should().Be(0);
     }
 
-    // ===========================================================================
-    //  ImportFilesAsync (batch)
-    // ===========================================================================
+    // -- ImportFilesAsync (batch) --
 
     [Fact]
     public async Task ImportFilesAsync_NullList_ReturnsEmpty()
@@ -856,9 +848,7 @@ public sealed class DocumentServiceTests : IDisposable
         thrown.ExistingFileName.Should().Be("first.txt");
     }
 
-    // ===========================================================================
-    //  GetDocumentAsync / GetDocumentByHashAsync
-    // ===========================================================================
+    // -- GetDocumentAsync / GetDocumentByHashAsync --
 
     [Fact]
     public async Task GetDocumentAsync_Existing_ReturnsWithIncludes()
@@ -914,9 +904,7 @@ public sealed class DocumentServiceTests : IDisposable
         (await h.Service.GetDocumentByHashAsync("nomatch")).Should().BeNull();
     }
 
-    // ===========================================================================
-    //  GetDocumentPreviewTextAsync
-    // ===========================================================================
+    // -- GetDocumentPreviewTextAsync --
 
     [Fact]
     public async Task GetDocumentPreviewTextAsync_ShortSummary_ReturnsTrimmed()
@@ -1036,9 +1024,7 @@ public sealed class DocumentServiceTests : IDisposable
         (await h.Service.GetDocumentPreviewTextAsync(id)).Should().BeNull();
     }
 
-    // ===========================================================================
-    //  GetAllDocumentsAsync (filters + sorting)
-    // ===========================================================================
+    // -- GetAllDocumentsAsync (filters + sorting) --
 
     [Fact]
     public async Task GetAllDocumentsAsync_NoFilters_ReturnsAllNewestFirst()
@@ -1242,9 +1228,7 @@ public sealed class DocumentServiceTests : IDisposable
         result[0].FileName.Should().Be(expectedFirst);
     }
 
-    // ===========================================================================
-    //  GetRecentDocumentsAsync
-    // ===========================================================================
+    // -- GetRecentDocumentsAsync --
 
     [Fact]
     public async Task GetRecentDocumentsAsync_RespectsLimitAndOrder()
@@ -1283,9 +1267,7 @@ public sealed class DocumentServiceTests : IDisposable
         result.Should().ContainSingle();
     }
 
-    // ===========================================================================
-    //  DeleteDocumentAsync
-    // ===========================================================================
+    // -- DeleteDocumentAsync --
 
     [Fact]
     public async Task DeleteDocumentAsync_Missing_NoThrow()
@@ -1508,9 +1490,7 @@ public sealed class DocumentServiceTests : IDisposable
         (await fresh.Collections.CountAsync()).Should().Be(1, "only the document goes, not the collection");
     }
 
-    // ===========================================================================
-    //  ReindexDocumentAsync
-    // ===========================================================================
+    // -- ReindexDocumentAsync --
 
     [Fact]
     public async Task ReindexDocumentAsync_Missing_ThrowsInvalidOperation()
@@ -1689,9 +1669,7 @@ public sealed class DocumentServiceTests : IDisposable
         (await fresh.Documents.FindAsync(id))!.IndexingStatus.Should().Be("pending");
     }
 
-    // ===========================================================================
-    //  Statistics
-    // ===========================================================================
+    // -- Statistics --
 
     [Fact]
     public async Task GetTotalDocumentCountAsync_ReturnsCount()
@@ -1746,9 +1724,7 @@ public sealed class DocumentServiceTests : IDisposable
         dist["txt"].Should().Be(1);
     }
 
-    // ===========================================================================
-    //  CanProcess / GetSupportedExtensions
-    // ===========================================================================
+    // -- CanProcess / GetSupportedExtensions --
 
     [Theory]
     [InlineData(null)]
@@ -1788,9 +1764,7 @@ public sealed class DocumentServiceTests : IDisposable
         h.Service.GetSupportedExtensions().Should().BeSameAs(exts);
     }
 
-    // ===========================================================================
-    //  CheckForDuplicateAsync
-    // ===========================================================================
+    // -- CheckForDuplicateAsync --
 
     [Fact]
     public async Task CheckForDuplicateAsync_FileMissing_NotDuplicate()
@@ -1848,9 +1822,7 @@ public sealed class DocumentServiceTests : IDisposable
         result.IsDuplicate.Should().BeFalse();
     }
 
-    // ===========================================================================
-    //  Bulk operations
-    // ===========================================================================
+    // -- Bulk operations --
 
     [Fact]
     public async Task BulkDeleteAsync_NullOrEmpty_NoOp()

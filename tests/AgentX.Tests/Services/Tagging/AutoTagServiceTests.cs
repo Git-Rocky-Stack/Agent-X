@@ -111,9 +111,7 @@ public sealed class AutoTagServiceTests : IDisposable
         return doc;
     }
 
-    // ---------------------------------------------------------------------
-    //  GenerateTagsAsync
-    // ---------------------------------------------------------------------
+    // -- GenerateTagsAsync --
 
     [Fact]
     public async Task GenerateTags_returns_empty_when_feature_flag_disabled()
@@ -238,9 +236,7 @@ public sealed class AutoTagServiceTests : IDisposable
         tags.Should().BeEmpty();
     }
 
-    // ---------------------------------------------------------------------
-    //  ApplyAutoTagsAsync
-    // ---------------------------------------------------------------------
+    // -- ApplyAutoTagsAsync --
 
     [Fact]
     public async Task ApplyAutoTags_returns_early_when_feature_flag_disabled()
@@ -414,9 +410,7 @@ public sealed class AutoTagServiceTests : IDisposable
         await act.Should().ThrowAsync<OperationCanceledException>();
     }
 
-    // ---------------------------------------------------------------------
-    //  Tag CRUD
-    // ---------------------------------------------------------------------
+    // -- Tag CRUD --
 
     [Fact]
     public async Task GetAllTags_returns_tags_ordered_by_name()
@@ -492,9 +486,7 @@ public sealed class AutoTagServiceTests : IDisposable
         await act.Should().NotThrowAsync();
     }
 
-    // ---------------------------------------------------------------------
-    //  Manual assignment
-    // ---------------------------------------------------------------------
+    // -- Manual assignment --
 
     [Fact]
     public async Task AssignTag_creates_association_with_full_confidence()
@@ -580,9 +572,7 @@ public sealed class AutoTagServiceTests : IDisposable
         await act.Should().NotThrowAsync();
     }
 
-    // ---------------------------------------------------------------------
-    //  Tag lookups
-    // ---------------------------------------------------------------------
+    // -- Tag lookups --
 
     [Fact]
     public async Task GetTagsForDocument_returns_assigned_tags_ordered_by_name()

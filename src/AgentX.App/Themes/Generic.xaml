@@ -3,10 +3,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:AgentX.App.Controls">
 
-    <!--
-    ====================================================================
-      DEFAULT TEMPLATES FOR THE HARDWARE PARTS (DESIGN.md)
-    ====================================================================
+    <!-- Default templates for the hardware parts (DESIGN.md)
     Materials are ThemeResources from Styles/Hardware.xaml, so each part
     follows the mode it sits in. A StaticResource from the app cannot be
     reached from here; sizes and radii are therefore written out.

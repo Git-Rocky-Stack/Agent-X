@@ -10,9 +10,7 @@
     +==================================================================+
     -->
 
-    <!-- ===============================================================
-         ROW 1: WELCOME TO AGENT-X
-         =============================================================== -->
+    <!-- Welcome to agent-x -->
     <DataTemplate x:Key="WelcomeTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->
@@ -31,9 +29,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         ROW 2: GETTING STARTED
-         =============================================================== -->
+    <!-- Getting started -->
     <DataTemplate x:Key="GettingStartedTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->
@@ -113,9 +109,7 @@
         </StackPanel>
     </DataTemplate>
 
-    <!-- ===============================================================
-         ROW 3: DASHBOARD
-         =============================================================== -->
+    <!-- Dashboard -->
     <DataTemplate x:Key="DashboardTemplate">
         <StackPanel Spacing="16">
             <!-- Section Header -->

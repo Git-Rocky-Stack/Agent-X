@@ -46,9 +46,7 @@ public sealed class WorkspaceProfileService : IWorkspaceProfileService
         Log.Information("WorkspaceProfileService initialised");
     }
 
-    // ------------------------------------------------------------------
-    // Reads
-    // ------------------------------------------------------------------
+    // -- Reads --
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<WorkspaceProfileEntity>> GetAllProfilesAsync()
@@ -102,9 +100,7 @@ public sealed class WorkspaceProfileService : IWorkspaceProfileService
         return profile;
     }
 
-    // ------------------------------------------------------------------
-    // Writes
-    // ------------------------------------------------------------------
+    // -- Writes --
 
     /// <inheritdoc />
     public async Task<WorkspaceProfileEntity> CreateProfileAsync(
@@ -349,9 +345,7 @@ public sealed class WorkspaceProfileService : IWorkspaceProfileService
         }
     }
 
-    // ------------------------------------------------------------------
-    // Helpers
-    // ------------------------------------------------------------------
+    // -- Helpers --
 
     private async Task EnsureExistsAsync(long id)
     {
