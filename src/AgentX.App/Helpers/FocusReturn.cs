@@ -25,16 +25,11 @@ internal static class FocusReturn
     /// <summary>Where focus went when the stand-in was taken off the page.</summary>
     private static DependencyObject? _afterStandIn;
 
-    private static long _standInSince;
-
     /// <summary>
     /// The focused key was switched off and kept focus, as the framework sometimes lets it. When it
     /// does move focus on, it does so before it reports that the key is off.
     /// </summary>
     private static bool _keptWhileOff;
-
-    /// <summary>Quicker than anyone presses a key: focus moved on because the element went away.</summary>
-    private const int PassedOverWithinMs = 100;
 
     /// <summary>Watches every window of the calling thread. Called once, at startup.</summary>
     public static void Attach()
@@ -82,7 +77,7 @@ internal static class FocusReturn
             var owner = Waiting[^1];
             owner.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => WaitBeside(owner));
         }
-        else if (e.OldFocusedElement is Control { Visibility: Visibility.Collapsed } || StandInWasPassedOver(e))
+        else if (Waiting.Count > 0 && ReferenceEquals(e.OldFocusedElement, _standIn) && !IsOnThePage(_standIn))
         {
             StandIn(e.NewFocusedElement);
         }
@@ -118,16 +113,32 @@ internal static class FocusReturn
     {
         _standIn = element;
         _afterStandIn = null;
-        _standInSince = Environment.TickCount64;
     }
 
     /// <summary>
-    /// True when a list was filled anew under the stand-in. Its row is recycled, so it neither
-    /// counts as unloaded nor as hidden, and the event names the keyboard whoever moved focus.
+    /// False when the element, or something it is part of, was hidden, or when its list was filled
+    /// anew: a repeater keeps the rows it no longer shows, so they do not count as unloaded.
     /// </summary>
-    private static bool StandInWasPassedOver(LosingFocusEventArgs e) =>
-        Waiting.Count > 0 && ReferenceEquals(e.OldFocusedElement, _standIn) &&
-        Environment.TickCount64 - _standInSince < PassedOverWithinMs;
+    private static bool IsOnThePage(DependencyObject? element)
+    {
+        for (var current = element as UIElement; current is not null;)
+        {
+            if (current.Visibility == Visibility.Collapsed)
+            {
+                return false;
+            }
+
+            var parent = VisualTreeHelper.GetParent(current) as UIElement;
+            if (parent is ItemsRepeater repeater && repeater.GetElementIndex(current) < 0)
+            {
+                return false;
+            }
+
+            current = parent;
+        }
+
+        return true;
+    }
 
     /// <summary>Moves focus from wherever the framework sent it to the next key in the row, when there is one.</summary>
     private static void WaitBeside(Control control)
