@@ -129,17 +129,15 @@
   <data name="UserGuide_QuickActions_Description.Text" xml:space="preserve"><value>Quick Actions では、Vault に対する AI 処理やメンテナンス作業を 1 つのページで実行できます。一覧からドキュメントを 1 つずつ選んで要約したり要点を抽出したりできるほか、貼り付けたテキストの翻訳、Vault 全体の重複のスキャン、まだどのコレクションにも入っていないドキュメントに対するコレクションとタグの提案を行えます。結果はページに表示されるだけで、ドキュメントに保存されたり自動的に適用されたりはしません。</value></data>
   <data name="UserGuide_QuickActions_Available_Title.Text" xml:space="preserve"><value>利用可能なアクション</value></data>
   <data name="UserGuide_QuickActions_Action1_Title.Text" xml:space="preserve"><value>要約</value></data>
-  <data name="UserGuide_QuickActions_Action1_Description.Text" xml:space="preserve"><value>[階層要約を生成] は、選択したドキュメントをインデックス済みのチャンクから要約します。まずセクションごとに要約し、それらを最終的な概要にまとめるため、長いドキュメントでも巨大なプロンプトを使わずに全体をカバーできます。ドキュメントはインデックス済みである必要があります。</value></data>
+  <data name="UserGuide_QuickActions_Action1_Description.Text" xml:space="preserve"><value>選択したドキュメントの短い概要を作成します。長いドキュメントはまずセクションごとに、次に全体として要約されるため、抜け落ちがありません。ドキュメントはインデックス済みである必要があります。</value></data>
   <data name="UserGuide_QuickActions_Action2_Title.Text" xml:space="preserve"><value>要点の抽出</value></data>
-  <data name="UserGuide_QuickActions_Action2_Description.Text" xml:space="preserve"><value>選択したドキュメントの主な事実、数値、要点を、インデックス済みのチャンクに対する同じ階層処理から箇条書きにまとめます。各項目は選択してコピーできる通常のテキストです。</value></data>
+  <data name="UserGuide_QuickActions_Action2_Description.Text" xml:space="preserve"><value>選択したドキュメントの主な事実、数値、結論を、選択してコピーできる通常のテキストで一覧にします。ドキュメントはインデックス済みである必要があります。</value></data>
   <data name="UserGuide_QuickActions_Action3_Title.Text" xml:space="preserve"><value>翻訳</value></data>
-  <data name="UserGuide_QuickActions_Action3_Description.Text" xml:space="preserve"><value>[入力テキスト] ボックスに貼り付けたテキストを、スペイン語、フランス語、ドイツ語、中国語、日本語、韓国語、ポルトガル語、イタリア語、ロシア語、アラビア語の 10 言語のいずれかに翻訳します。長いテキストは段落、行、文の区切りで分割して部分ごとに翻訳され、元の順序でつなぎ合わされます。アクティブなチャット モデルを使い、Vault のドキュメントは翻訳しません。</value></data>
+  <data name="UserGuide_QuickActions_Action3_Description.Text" xml:space="preserve"><value>[テキスト] ボックスに貼り付けたテキストを、スペイン語、フランス語、ドイツ語、中国語、日本語、韓国語、ポルトガル語、イタリア語、ロシア語、アラビア語の 10 言語のいずれかに翻訳します。長いテキストは段落、行、文の区切りで分割して部分ごとに翻訳され、元の順序でつなぎ合わされます。アクティブなチャット モデルを使い、Vault のドキュメントは翻訳しません。</value></data>
   <data name="UserGuide_QuickActions_Action4_Title.Text" xml:space="preserve"><value>重複の検出</value></data>
-  <data name="UserGuide_QuickActions_Action4_Description.Text" xml:space="preserve"><value>[完全一致の重複をスキャン] は、ファイルの内容が同一 (SHA-256 ハッシュが同じ) のドキュメントをグループにまとめ、コピーが占める容量を表示します。[セマンティックな類似重複をスキャン] は、保存済みの埋め込みを比較して、ほぼ同じ内容のドキュメントを信頼度付きでグループにまとめます。どちらのスキャンも報告するだけで、削除や統合は行いません。</value></data>
+  <data name="UserGuide_QuickActions_Action4_Description.Text" xml:space="preserve"><value>[同一のファイルを検索] は、ファイルが完全なコピーであるドキュメントをグループにまとめ、コピーが占める容量を表示します。[類似したドキュメントを検索] は、ほぼ同じ内容のドキュメントをグループにまとめ、どの程度近いかを表示します。削除や統合は行いません。[Knowledge Vault で表示] を選ぶと、そのドキュメントを Vault で開きます。</value></data>
   <data name="UserGuide_QuickActions_Action5_Title.Text" xml:space="preserve"><value>整理</value></data>
-  <data name="UserGuide_QuickActions_Action5_Description.Text" xml:space="preserve"><value>[分析して提案] は、どのコレクションにも入っていないドキュメントを最大 20 件調べ、それぞれにコレクション名とタグを、信頼度と理由とともに提案します。提案は表示されるだけなので、同意する場合はコレクションの作成とタグの追加をご自身で行ってください。</value></data>
-  <data name="UserGuide_QuickActions_Action6_Title.Text" xml:space="preserve"><value>おすすめのアクション</value></data>
-  <data name="UserGuide_QuickActions_Action6_Description.Text" xml:space="preserve"><value>上部の「このコンテキストへのおすすめ」パネルには、選択したドキュメントとアプリの状態に基づいて、インデックスの完了、要約、Smart Inbox の新しいアイテムの確認、ライブ ソースの接続、類似重複のスキャンなど、次の手順が最大 4 つ提案されます。各ボタンはそのアクションを実行するか、対応するページを開きます。</value></data>
+  <data name="UserGuide_QuickActions_Action5_Description.Text" xml:space="preserve"><value>[コレクションとタグを提案] は、どのコレクションにも入っていないドキュメントを最大 20 件読み、それぞれにコレクション名とタグを、信頼度と理由とともに提案します。変更は行われません。同意する場合は、Vault でコレクションを作成し、タグを追加してください。</value></data>
   <data name="UserGuide_QuickActions_Usage.Text" xml:space="preserve"><value>ナビゲーション レールから Quick Actions を開き、一覧でドキュメントを選び、タブを選んでそのボタンをクリックします。[要約] と [要点] にはインデックス済みのドキュメントが必要で、[翻訳] は貼り付けたテキストを対象とし、[重複] と [整理] は Vault 全体を調べます。結果はページに表示されます。エクスポート、注釈としての保存、チャットでの続行はできません。</value></data>
   <data name="UserGuide_KnowledgeVault_Title.Text" xml:space="preserve"><value>Knowledge Vault</value></data>
   <data name="UserGuide_KnowledgeVault_Description.Text" xml:space="preserve"><value>Knowledge Vault には、インポートしたすべてのドキュメントが一覧表示されます。Agent-X はファイルごとにテキストを抽出してチャンクに分割し、ベクトル インデックス (HNSW) に埋め込み、テキストをキーワード インデックス (FTS5) に追加したうえで、AI モデルに最大 5 個のタグを提案させます。セマンティック検索、「ファイルに質問する」、Quick Actions、ナレッジ グラフ、ワークフローはすべて Vault の内容を使います。Vault に保存されるのは抽出したテキストと元のファイルのパスで、ファイル自体はコピーされず元の場所に残ります。</value></data>
@@ -1706,35 +1704,12 @@
   <data name="PastSelf_GeneratedDraft.Text" xml:space="preserve"><value>生成された下書き</value></data>
   <data name="PastSelf_Copy.Content" xml:space="preserve"><value>コピー</value></data>
   <data name="QuickAct_QuickActions.Text" xml:space="preserve"><value>Quick Actions</value></data>
-  <data name="QuickAct_AiPoweredDocumentIntelligence.Text" xml:space="preserve"><value>AI によるドキュメント インテリジェンス ツール。要約、翻訳、重複検出、整理ができます。</value></data>
-  <data name="QuickAct_RecommendedForThisContext.Text" xml:space="preserve"><value>このコンテキストへのおすすめ</value></data>
-  <data name="QuickAct_GenerateASectionAware.Text" xml:space="preserve"><value>セクションを考慮した要約を生成</value></data>
-  <data name="QuickAct_BuildsAConciseBrief.Text" xml:space="preserve"><value>インデックス済みチャンクをまずセクション要約に統合し、最後に全体概要へとまとめた簡潔なブリーフを作成します。</value></data>
-  <data name="QuickAct_ChooseADocumentPh.PlaceholderText" xml:space="preserve"><value>ドキュメントを選択...</value></data>
-  <data name="QuickAct_GenerateLayeredSummary.Content" xml:space="preserve"><value>階層要約を生成</value></data>
-  <data name="QuickAct_Summary.Text" xml:space="preserve"><value>要約</value></data>
-  <data name="QuickAct_SelectADocumentTo.Text" xml:space="preserve"><value>要点を抽出するドキュメントを選択</value></data>
-  <data name="QuickAct_ChooseADocumentPh2.PlaceholderText" xml:space="preserve"><value>ドキュメントを選択...</value></data>
   <data name="QuickAct_ExtractKeyPoints.Content" xml:space="preserve"><value>要点を抽出</value></data>
-  <data name="QuickAct_KeyPoints2.Text" xml:space="preserve"><value>要点</value></data>
-  <data name="QuickAct_TranslateTextWithAi.Text" xml:space="preserve"><value>AI でテキストを翻訳</value></data>
-  <data name="QuickAct_InputText.Text" xml:space="preserve"><value>入力テキスト</value></data>
-  <data name="QuickAct_EnterOrPasteTextPh.PlaceholderText" xml:space="preserve"><value>翻訳するテキストを入力または貼り付け...</value></data>
-  <data name="QuickAct_TargetLanguage.Text" xml:space="preserve"><value>翻訳先の言語</value></data>
-  <data name="QuickAct_Translate2.Content" xml:space="preserve"><value>翻訳</value></data>
-  <data name="QuickAct_Translation.Text" xml:space="preserve"><value>翻訳結果</value></data>
-  <data name="QuickAct_DuplicateDetection.Text" xml:space="preserve"><value>重複検出</value></data>
-  <data name="QuickAct_RunExactHashScans.Text" xml:space="preserve"><value>同一ファイルには正確なハッシュ スキャンを、類似ファイルには保存済み埋め込みを使ったセマンティック スキャンを実行します。</value></data>
-  <data name="QuickAct_ScanExactDuplicates.Content" xml:space="preserve"><value>完全一致の重複をスキャン</value></data>
-  <data name="QuickAct_ScanSemanticNearDuplicates.Content" xml:space="preserve"><value>セマンティックな類似重複をスキャン</value></data>
-  <data name="QuickAct_Wasted.Text" xml:space="preserve"><value> の無駄</value></data>
-  <data name="QuickAct_Imported.Text" xml:space="preserve"><value>インポート: </value></data>
-  <data name="QuickAct_AiOrganizationAssistant.Text" xml:space="preserve"><value>AI 整理アシスタント</value></data>
-  <data name="QuickAct_AnalyzesUncategorizedDocuments.Text" xml:space="preserve"><value>未分類のドキュメントを分析し、内容に基づいてコレクションとタグを提案します。</value></data>
-  <data name="QuickAct_AnalyzeSuggest.Content" xml:space="preserve"><value>分析して提案</value></data>
+  <data name="QuickAct_InputText.Text" xml:space="preserve"><value>テキスト</value></data>
+  <data name="QuickAct_EnterOrPasteTextPh.PlaceholderText" xml:space="preserve"><value>翻訳するテキストを入力または貼り付け</value></data>
+  <data name="QuickAct_TargetLanguage.Text" xml:space="preserve"><value>翻訳先</value></data>
   <data name="QuickAct_Collection.Text" xml:space="preserve"><value>コレクション</value></data>
   <data name="QuickAct_Tags.Text" xml:space="preserve"><value>タグ</value></data>
-  <data name="QuickAct_Reasoning.Text" xml:space="preserve"><value>根拠</value></data>
   <data name="ModelMgr_ManageYourLocalAi.Text" xml:space="preserve"><value>このコンピューターで動作する AI モデル (Ollama モデルと音声テキスト変換モデル) を管理します。</value></data>
   <data name="ModelMgr_Refresh.Content" xml:space="preserve"><value>更新</value></data>
   <data name="ModelMgr_PullNewModel.Text" xml:space="preserve"><value>新しいモデルをプル</value></data>
@@ -2085,7 +2060,6 @@
   <data name="CollMgr_AddDocumentsFirstFailure" xml:space="preserve"><value>{0} {1}: {2}</value></data>
   <data name="CollMgr_RemoveDocumentFailed" xml:space="preserve"><value>ドキュメントをコレクションから外せませんでした: {0}</value></data>
   <data name="CollMgr_BulkDeleteFailed" xml:space="preserve"><value>コレクションを削除できませんでした: {0}</value></data>
-  <data name="QuickAct_StatusReady" xml:space="preserve"><value>準備完了</value></data>
   <data name="QuickAct_LanguageSpanish" xml:space="preserve"><value>スペイン語</value></data>
   <data name="QuickAct_LanguageFrench" xml:space="preserve"><value>フランス語</value></data>
   <data name="QuickAct_LanguageGerman" xml:space="preserve"><value>ドイツ語</value></data>
@@ -2096,97 +2070,20 @@
   <data name="QuickAct_LanguageItalian" xml:space="preserve"><value>イタリア語</value></data>
   <data name="QuickAct_LanguageRussian" xml:space="preserve"><value>ロシア語</value></data>
   <data name="QuickAct_LanguageArabic" xml:space="preserve"><value>アラビア語</value></data>
-  <data name="QuickAct_LoadingDocuments" xml:space="preserve"><value>ドキュメントを読み込んでいます...</value></data>
-  <data name="QuickAct_DocumentCountOne" xml:space="preserve"><value>1 件のドキュメントが利用可能</value></data>
-  <data name="QuickAct_DocumentCountMany" xml:space="preserve"><value>{0} 件のドキュメントが利用可能</value></data>
-  <data name="QuickAct_LoadDocumentsFailed" xml:space="preserve"><value>ドキュメントを読み込めませんでした</value></data>
-  <data name="QuickAct_CategorySetup" xml:space="preserve"><value>セットアップ</value></data>
-  <data name="QuickAct_ActionImportTitle" xml:space="preserve"><value>価値の高い資料をインポート</value></data>
-  <data name="QuickAct_ActionImportDetail" xml:space="preserve"><value>要約、比較、整理したいドキュメントが Knowledge Vault に入っていると、Quick Actions はずっと便利になります。</value></data>
-  <data name="QuickAct_StatusNoDocument" xml:space="preserve"><value>ドキュメントが選択されていません</value></data>
-  <data name="QuickAct_CommandOpenVault" xml:space="preserve"><value>Knowledge Vault を開く</value></data>
-  <data name="QuickAct_CategoryReadiness" xml:space="preserve"><value>準備状況</value></data>
-  <data name="QuickAct_ActionFinishIndexingTitle" xml:space="preserve"><value>{0} のインデックス作成を完了</value></data>
-  <data name="QuickAct_ActionFinishIndexingDetail" xml:space="preserve"><value>選択したドキュメントは、高度なコンテンツ アクションの準備がまだ整っていません。先に Knowledge Vault または Operations で確認してください。</value></data>
-  <data name="QuickAct_CommandReviewDocument" xml:space="preserve"><value>ドキュメントを確認</value></data>
-  <data name="QuickAct_CategoryDocument" xml:space="preserve"><value>ドキュメント</value></data>
-  <data name="QuickAct_ActionSummarizeTitle" xml:space="preserve"><value>{0} を要約</value></data>
-  <data name="QuickAct_ActionSummarizeDetail" xml:space="preserve"><value>選択したドキュメントは検索可能で要約の準備ができているので、階層要約を生成できます。</value></data>
-  <data name="QuickAct_StatusSearchable" xml:space="preserve"><value>検索可能</value></data>
-  <data name="QuickAct_CommandRunSummary" xml:space="preserve"><value>要約を実行</value></data>
-  <data name="QuickAct_CategoryInbox" xml:space="preserve"><value>受信トレイ</value></data>
-  <data name="QuickAct_ActionTriageTitle" xml:space="preserve"><value>新しい受信コンテンツを仕分け</value></data>
-  <data name="QuickAct_ActionTriageDetail" xml:space="preserve"><value>現在の取り込みバックログは、信頼できる知識やワークフローの入力になる前に、振り分けと確認が必要です。</value></data>
-  <data name="QuickAct_CommandOpenInbox" xml:space="preserve"><value>受信トレイを開く</value></data>
-  <data name="QuickAct_CommandOpenItem" xml:space="preserve"><value>項目を開く</value></data>
-  <data name="QuickAct_ActionExtractTitle" xml:space="preserve"><value>{0} から要点を抽出</value></data>
-  <data name="QuickAct_ActionExtractDetail" xml:space="preserve"><value>選択中のドキュメントから、主なポイントと行動につながる要点を抜き出します。</value></data>
-  <data name="QuickAct_CommandExtractKeyPoints" xml:space="preserve"><value>要点を抽出</value></data>
-  <data name="QuickAct_CategoryExpansion" xml:space="preserve"><value>拡張</value></data>
-  <data name="QuickAct_ActionConnectTitle" xml:space="preserve"><value>ライブ ソースを接続</value></data>
-  <data name="QuickAct_ActionConnectDetail" xml:space="preserve"><value>新しいメール、カレンダー、外部コンテンツを取り込むと、Quick Actions で扱える実データが増えます。</value></data>
-  <data name="QuickAct_StatusNoConnectors" xml:space="preserve"><value>有効なコネクタはありません</value></data>
-  <data name="QuickAct_CommandOpenPlugins" xml:space="preserve"><value>プラグインを開く</value></data>
-  <data name="QuickAct_CommandOpenConnector" xml:space="preserve"><value>コネクタを開く</value></data>
-  <data name="QuickAct_CategoryReview" xml:space="preserve"><value>確認</value></data>
-  <data name="QuickAct_ActionScanTitle" xml:space="preserve"><value>セマンティックな類似重複をスキャン</value></data>
-  <data name="QuickAct_ActionScanDetail" xml:space="preserve"><value>現在のドキュメント群から、統合すべき冗長なコンテンツや重なり合うコンテンツを見つけます。</value></data>
-  <data name="QuickAct_CommandRunDuplicateScan" xml:space="preserve"><value>重複スキャンを実行</value></data>
-  <data name="QuickAct_CategoryOrganize" xml:space="preserve"><value>整理</value></data>
-  <data name="QuickAct_ActionOrganizeTitle" xml:space="preserve"><value>整理の提案を生成</value></data>
-  <data name="QuickAct_ActionOrganizeDetail" xml:space="preserve"><value>未分類またはゆるく整理されたコンテンツに、コレクションとタグを提案させます。</value></data>
-  <data name="QuickAct_CommandSuggestOrganization" xml:space="preserve"><value>整理を提案</value></data>
-  <data name="QuickAct_CategoryExplore" xml:space="preserve"><value>探索</value></data>
-  <data name="QuickAct_ActionTranslateTitle" xml:space="preserve"><value>選んだ抜粋を翻訳</value></data>
-  <data name="QuickAct_ActionTranslateDetail" xml:space="preserve"><value>Quick Actions を使えば、ページを離れずに短いコンテンツを別の言語に翻訳できます。</value></data>
-  <data name="QuickAct_CommandOpenTranslate" xml:space="preserve"><value>翻訳を開く</value></data>
-  <data name="QuickAct_SelectDocumentFirst" xml:space="preserve"><value>先にドキュメントを選択してください</value></data>
-  <data name="QuickAct_Summarizing" xml:space="preserve"><value>{0} を要約しています...</value></data>
-  <data name="QuickAct_SummaryDone" xml:space="preserve"><value>要約を生成しました</value></data>
-  <data name="QuickAct_SummaryFailed" xml:space="preserve"><value>要約に失敗しました: {0}</value></data>
-  <data name="QuickAct_Extracting" xml:space="preserve"><value>{0} から要点を抽出しています...</value></data>
-  <data name="QuickAct_ExtractedOne" xml:space="preserve"><value>要点を 1 件抽出しました</value></data>
-  <data name="QuickAct_ExtractedMany" xml:space="preserve"><value>要点を {0} 件抽出しました</value></data>
-  <data name="QuickAct_ExtractFailed" xml:space="preserve"><value>抽出に失敗しました: {0}</value></data>
-  <data name="QuickAct_EnterTextFirst" xml:space="preserve"><value>翻訳するテキストを入力してください</value></data>
-  <data name="QuickAct_SelectLanguageFirst" xml:space="preserve"><value>翻訳先の言語を選択してください</value></data>
-  <data name="QuickAct_Translating" xml:space="preserve"><value>{0}に翻訳しています...</value></data>
-  <data name="QuickAct_TranslationDone" xml:space="preserve"><value>{0}への翻訳が完了しました</value></data>
-  <data name="QuickAct_TranslationFailed" xml:space="preserve"><value>翻訳に失敗しました: {0}</value></data>
-  <data name="QuickAct_ScanningExact" xml:space="preserve"><value>完全一致の重複ドキュメントをスキャンしています...</value></data>
-  <data name="QuickAct_NoExact" xml:space="preserve"><value>完全一致の重複は見つかりませんでした</value></data>
-  <data name="QuickAct_FoundExactOne" xml:space="preserve"><value>完全一致の重複グループが 1 件見つかりました ({0} の無駄)</value></data>
-  <data name="QuickAct_FoundExactMany" xml:space="preserve"><value>完全一致の重複グループが {0} 件見つかりました ({1} の無駄)</value></data>
-  <data name="QuickAct_ScanExactFailed" xml:space="preserve"><value>重複スキャンに失敗しました: {0}</value></data>
-  <data name="QuickAct_ScanningSemantic" xml:space="preserve"><value>セマンティックな類似重複ドキュメントをスキャンしています...</value></data>
-  <data name="QuickAct_NoSemantic" xml:space="preserve"><value>セマンティックな類似重複は見つかりませんでした</value></data>
-  <data name="QuickAct_FoundSemanticOne" xml:space="preserve"><value>セマンティックな類似重複グループが 1 件見つかりました ({0} が冗長の可能性)</value></data>
-  <data name="QuickAct_FoundSemanticMany" xml:space="preserve"><value>セマンティックな類似重複グループが {0} 件見つかりました ({1} が冗長の可能性)</value></data>
-  <data name="QuickAct_ScanSemanticFailed" xml:space="preserve"><value>類似重複のスキャンに失敗しました: {0}</value></data>
-  <data name="QuickAct_Analyzing" xml:space="preserve"><value>整理の提案のためにドキュメントを分析しています...</value></data>
+  <data name="QuickAct_LoadDocumentsFailed" xml:space="preserve"><value>ドキュメントを読み込めませんでした。このページを開き直して、もう一度お試しください。</value></data>
+  <data name="QuickAct_Summarizing" xml:space="preserve"><value>{0} を要約しています</value></data>
+  <data name="QuickAct_Extracting" xml:space="preserve"><value>{0} から要点を抽出しています</value></data>
+  <data name="QuickAct_Translating" xml:space="preserve"><value>翻訳しています ({0})</value></data>
+  <data name="QuickAct_ScanningExact" xml:space="preserve"><value>ファイルを比較しています</value></data>
+  <data name="QuickAct_NoExact" xml:space="preserve"><value>Vault に同じファイルはありません。</value></data>
+  <data name="QuickAct_ScanningSemantic" xml:space="preserve"><value>ドキュメントを比較しています</value></data>
+  <data name="QuickAct_NoSemantic" xml:space="preserve"><value>ほぼ同じ内容のドキュメントはありません。</value></data>
+  <data name="QuickAct_Analyzing" xml:space="preserve"><value>どのコレクションにも入っていないドキュメントを読み込んでいます</value></data>
   <data name="QuickAct_NoTagsSuggested" xml:space="preserve"><value>提案されたタグはありません</value></data>
-  <data name="QuickAct_ConfidenceHigh" xml:space="preserve"><value>高</value></data>
-  <data name="QuickAct_ConfidenceMedium" xml:space="preserve"><value>中</value></data>
-  <data name="QuickAct_ConfidenceLow" xml:space="preserve"><value>低</value></data>
-  <data name="QuickAct_AllOrganized" xml:space="preserve"><value>すべてのドキュメントはすでに整理されています</value></data>
-  <data name="QuickAct_SuggestionsOne" xml:space="preserve"><value>整理の提案を 1 件生成しました</value></data>
-  <data name="QuickAct_SuggestionsMany" xml:space="preserve"><value>整理の提案を {0} 件生成しました</value></data>
-  <data name="QuickAct_AnalysisFailed" xml:space="preserve"><value>分析に失敗しました: {0}</value></data>
-  <data name="QuickAct_GroupSemantic" xml:space="preserve"><value>{0} 件のファイルが意味的に類似しています</value></data>
-  <data name="QuickAct_GroupExact" xml:space="preserve"><value>{0} 件のファイルが同一の内容です</value></data>
-  <data name="QuickAct_MatchSemantic" xml:space="preserve"><value>セマンティック</value></data>
-  <data name="QuickAct_MatchExact" xml:space="preserve"><value>完全一致</value></data>
-  <data name="QuickAct_DetailHash" xml:space="preserve"><value>ハッシュ: {0}</value></data>
-  <data name="QuickAct_DetailSemanticConfidence" xml:space="preserve"><value>埋め込みによる根拠 (信頼度最大 {0}%)</value></data>
-  <data name="QuickAct_DetailSemantic" xml:space="preserve"><value>埋め込みに基づく類似重複グループ</value></data>
-  <data name="QuickAct_HashUnavailable" xml:space="preserve"><value>なし</value></data>
-  <data name="QuickAct_EvidenceOne" xml:space="preserve"><value>一致するチャンク 1 件から信頼度 {0}%</value></data>
-  <data name="QuickAct_EvidenceMany" xml:space="preserve"><value>一致するチャンク {1} 件から信頼度 {0}%</value></data>
-  <data name="QuickAct_StatusQueued" xml:space="preserve"><value>キュー待ち</value></data>
-  <data name="QuickAct_StatusProcessing" xml:space="preserve"><value>処理中</value></data>
-  <data name="QuickAct_StatusNeedsAttention" xml:space="preserve"><value>要対応</value></data>
-  <data name="QuickAct_StatusNeedsReview" xml:space="preserve"><value>要確認</value></data>
-  <data name="QuickAct_DrillInSourceLabel" xml:space="preserve"><value>Quick Actions のおすすめ「{0}」を開きました</value></data>
+  <data name="QuickAct_AllOrganized" xml:space="preserve"><value>すべてのドキュメントがすでにコレクションに入っています。</value></data>
+  <data name="QuickAct_GroupSemantic" xml:space="preserve"><value>類似したドキュメント：{0}</value></data>
+  <data name="QuickAct_GroupExact" xml:space="preserve"><value>同一のファイル：{0}</value></data>
+  <data name="QuickAct_DrillInSourceLabel" xml:space="preserve"><value>Quick Actions から開きました：{0}</value></data>
   <data name="Dash_NoModelLoaded" xml:space="preserve"><value>モデルが読み込まれていません</value></data>
   <data name="Dash_CheckingConnection" xml:space="preserve"><value>接続を確認しています...</value></data>
   <data name="Dash_Detecting" xml:space="preserve"><value>検出しています...</value></data>
@@ -3511,4 +3408,24 @@
   <data name="Ana_RecallFromAssistant" xml:space="preserve"><value>アシスタント、{0}</value></data>
   <data name="Ana_OpenChatBtn.Content" xml:space="preserve"><value>チャットを開く</value></data>
   <data name="Ana_OtherShares" xml:space="preserve"><value>その他</value></data>
+  <data name="QuickAct_Document.Text" xml:space="preserve"><value>ドキュメント</value></data>
+  <data name="QuickAct_ChooseDocument.PlaceholderText" xml:space="preserve"><value>ドキュメントを選択</value></data>
+  <data name="QuickAct_OpenVaultBtn.Content" xml:space="preserve"><value>Knowledge Vault を開く</value></data>
+  <data name="QuickAct_ShowInVaultBtn.Content" xml:space="preserve"><value>Knowledge Vault で表示</value></data>
+  <data name="QuickAct_NoDocuments" xml:space="preserve"><value>Vault にはまだドキュメントがありません。</value></data>
+  <data name="QuickAct_NotIndexed" xml:space="preserve"><value>このドキュメントはまだインデックスされていません。先にインデックスしてから、もう一度お試しください。</value></data>
+  <data name="QuickAct_IndexingFailed" xml:space="preserve"><value>このドキュメントのインデックスに失敗しました。Vault で確認してください。</value></data>
+  <data name="QuickAct_NothingWritten" xml:space="preserve"><value>AI モデルから空の応答が返されました。もう一度お試しください。</value></data>
+  <data name="QuickAct_DuplicatesIntro.Text" xml:space="preserve"><value>Vault 内のすべてのドキュメントを比較します。削除は行いません。</value></data>
+  <data name="QuickAct_FindIdenticalBtn.Content" xml:space="preserve"><value>同一のファイルを検索</value></data>
+  <data name="QuickAct_FindSimilarBtn.Content" xml:space="preserve"><value>類似したドキュメントを検索</value></data>
+  <data name="QuickAct_ScanFailed" xml:space="preserve"><value>ドキュメントを比較できませんでした。詳細はログを参照してください。</value></data>
+  <data name="QuickAct_SpaceTaken" xml:space="preserve"><value>コピーが占める容量：{0}</value></data>
+  <data name="QuickAct_SimilarityUpTo" xml:space="preserve"><value>類似度：最大 {0}</value></data>
+  <data name="QuickAct_DuplicateDetail" xml:space="preserve"><value>{0}、インポート日時 {1}</value></data>
+  <data name="QuickAct_Evidence" xml:space="preserve"><value>類似度：{0}、一致する箇所：{1}</value></data>
+  <data name="QuickAct_OrganizeIntro.Text" xml:space="preserve"><value>どのコレクションにも入っていないドキュメントを最大 20 件選び、コレクションとタグを提案します。変更は行いません。</value></data>
+  <data name="QuickAct_SuggestBtn.Content" xml:space="preserve"><value>コレクションとタグを提案</value></data>
+  <data name="QuickAct_Confidence" xml:space="preserve"><value>信頼度：{0}</value></data>
+  <data name="QuickAct_JobFailed" xml:space="preserve"><value>完了できませんでした。AI モデルが接続されているか確認してください。詳細はログを参照してください。</value></data>
 </root>

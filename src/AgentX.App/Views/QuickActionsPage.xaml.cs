@@ -1,4 +1,5 @@
-using System.ComponentModel;
+using System.Collections;
+using System.Globalization;
 using AgentX.App.Helpers;
 using AgentX.App.ViewModels;
 using Microsoft.UI.Xaml;
@@ -8,6 +9,9 @@ namespace AgentX.App.Views;
 
 public sealed partial class QuickActionsPage : Page
 {
+    private const int SummarizeTab = 0;
+    private const int KeyPointsTab = 1;
+
     public QuickActionsViewModel ViewModel { get; }
 
     public QuickActionsPage()
@@ -15,131 +19,43 @@ public sealed partial class QuickActionsPage : Page
         ViewModel = PageViewModelFactory.Create<QuickActionsViewModel>();
         ViewModel.NavigateRequested = NavigateToPage;
         InitializeComponent();
-        ViewModel.PropertyChanged += ViewModelOnPropertyChanged;
-        Loaded += async (_, _) =>
+        Loaded += async (_, _) => await ViewModel.InitializeAsync();
+    }
+
+    // -- What the open tab shows ------------------------------
+
+    public static bool? IsTab(int open, int tab) => open == tab;
+
+    public static Visibility WhenTab(int open, int tab) => Shown(open == tab);
+
+    public static Visibility WhenDocumentTab(int open) => Shown(open is SummarizeTab or KeyPointsTab);
+
+    public static Visibility WhenWritten(int open, int tab, string text) =>
+        Shown(open == tab && !string.IsNullOrWhiteSpace(text));
+
+    public static Visibility WhenListed(int open, int tab, object? rows) =>
+        Shown(open == tab && rows is ICollection { Count: > 0 });
+
+    private static Visibility Shown(bool isShown) => isShown ? Visibility.Visible : Visibility.Collapsed;
+
+    private void OnTabChecked(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string tab })
         {
-            await ViewModel.InitializeAsync();
-            ApplySelectedTab(ViewModel.SelectedTabIndex);
-        };
-    }
-
-    // -- Tab switching via RadioButton Checked events ---------
-
-    private void Tab_Summarize_Checked(object sender, RoutedEventArgs e)
-    {
-        SetActivePanel(PanelSummarize);
-        ViewModel.SelectedTabIndex = 0;
-    }
-
-    private void Tab_KeyPoints_Checked(object sender, RoutedEventArgs e)
-    {
-        SetActivePanel(PanelKeyPoints);
-        ViewModel.SelectedTabIndex = 1;
-    }
-
-    private void Tab_Translate_Checked(object sender, RoutedEventArgs e)
-    {
-        SetActivePanel(PanelTranslate);
-        ViewModel.SelectedTabIndex = 2;
-    }
-
-    private void Tab_Duplicates_Checked(object sender, RoutedEventArgs e)
-    {
-        SetActivePanel(PanelDuplicates);
-        ViewModel.SelectedTabIndex = 3;
-    }
-
-    private void Tab_Organize_Checked(object sender, RoutedEventArgs e)
-    {
-        SetActivePanel(PanelOrganize);
-        ViewModel.SelectedTabIndex = 4;
-    }
-
-    private void ViewModelOnPropertyChanged(object? sender, PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName != nameof(QuickActionsViewModel.SelectedTabIndex))
-        {
-            return;
+            ViewModel.SelectedTabIndex = int.Parse(tab, CultureInfo.InvariantCulture);
         }
-
-        DispatcherQueue.TryEnqueue(() => ApplySelectedTab(ViewModel.SelectedTabIndex));
     }
 
-    /// <summary>
-    /// Shows the specified panel and hides all others.
-    /// </summary>
-    private void SetActivePanel(StackPanel activePanel)
+    // -- The way to the vault ---------------------------------
+
+    private void OnOpenVault(object sender, RoutedEventArgs e) =>
+        ViewModel.OpenInVault(ViewModel.SelectedDocument?.Id ?? 0);
+
+    private void OnShowInVault(object sender, RoutedEventArgs e)
     {
-        // IsChecked="True" on TabSummarize raises Checked mid-parse, before the
-        // panel fields below are connected; bail out until Loaded re-applies the tab.
-        if (PanelSummarize is null || PanelKeyPoints is null || PanelTranslate is null ||
-            PanelDuplicates is null || PanelOrganize is null)
+        if (sender is FrameworkElement { Tag: long documentId })
         {
-            return;
-        }
-
-        PanelSummarize.Visibility = Visibility.Collapsed;
-        PanelKeyPoints.Visibility = Visibility.Collapsed;
-        PanelTranslate.Visibility = Visibility.Collapsed;
-        PanelDuplicates.Visibility = Visibility.Collapsed;
-        PanelOrganize.Visibility = Visibility.Collapsed;
-
-        activePanel.Visibility = Visibility.Visible;
-    }
-
-    private void ApplySelectedTab(int tabIndex)
-    {
-        switch (tabIndex)
-        {
-            case 1:
-                if (TabKeyPoints.IsChecked != true)
-                {
-                    TabKeyPoints.IsChecked = true;
-                    return;
-                }
-
-                SetActivePanel(PanelKeyPoints);
-                break;
-
-            case 2:
-                if (TabTranslate.IsChecked != true)
-                {
-                    TabTranslate.IsChecked = true;
-                    return;
-                }
-
-                SetActivePanel(PanelTranslate);
-                break;
-
-            case 3:
-                if (TabDuplicates.IsChecked != true)
-                {
-                    TabDuplicates.IsChecked = true;
-                    return;
-                }
-
-                SetActivePanel(PanelDuplicates);
-                break;
-
-            case 4:
-                if (TabOrganize.IsChecked != true)
-                {
-                    TabOrganize.IsChecked = true;
-                    return;
-                }
-
-                SetActivePanel(PanelOrganize);
-                break;
-
-            default:
-                if (TabSummarize.IsChecked != true)
-                {
-                    TabSummarize.IsChecked = true;
-                    return;
-                }
-
-                SetActivePanel(PanelSummarize);
-                break;
+            ViewModel.OpenInVault(documentId);
         }
     }
 

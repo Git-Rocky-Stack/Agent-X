@@ -327,17 +327,15 @@
   <data name="UserGuide_QuickActions_Description.Text" xml:space="preserve"><value>Quick Actions runs AI and maintenance tasks on your vault from one page. Pick a document from the list (one at a time) to summarize it or extract its key points, translate text you paste in, scan the whole vault for duplicates, or get Collection and tag suggestions for documents that are not in a Collection yet. Results appear on the page; nothing is saved to the document or applied automatically.</value></data>
   <data name="UserGuide_QuickActions_Available_Title.Text" xml:space="preserve"><value>Available Actions</value></data>
   <data name="UserGuide_QuickActions_Action1_Title.Text" xml:space="preserve"><value>Summarize</value></data>
-  <data name="UserGuide_QuickActions_Action1_Description.Text" xml:space="preserve"><value>Generate Layered Summary summarizes the selected document from its indexed chunks: the sections are summarized first, then combined into a final overview, so long documents are covered without one oversized prompt. The document must be indexed.</value></data>
+  <data name="UserGuide_QuickActions_Action1_Description.Text" xml:space="preserve"><value>Writes a short brief of the selected document. A long document is summarized section by section first, then as a whole, so nothing is skipped. The document must be indexed.</value></data>
   <data name="UserGuide_QuickActions_Action2_Title.Text" xml:space="preserve"><value>Extract Key Points</value></data>
-  <data name="UserGuide_QuickActions_Action2_Description.Text" xml:space="preserve"><value>Pulls the main facts, figures and takeaways of the selected document into a bullet list, from the same layered pass over its indexed chunks. The points are plain text you can select and copy.</value></data>
+  <data name="UserGuide_QuickActions_Action2_Description.Text" xml:space="preserve"><value>Lists the main facts, figures and conclusions of the selected document as plain text that you can select and copy. The document must be indexed.</value></data>
   <data name="UserGuide_QuickActions_Action3_Title.Text" xml:space="preserve"><value>Translate</value></data>
-  <data name="UserGuide_QuickActions_Action3_Description.Text" xml:space="preserve"><value>Translates text you paste into the Input Text box into one of ten languages: Spanish, French, German, Chinese, Japanese, Korean, Portuguese, Italian, Russian or Arabic. Longer text is translated in parts split at paragraph, line or sentence breaks, and the parts are joined in order. It uses the active chat model and does not translate documents from the vault.</value></data>
+  <data name="UserGuide_QuickActions_Action3_Description.Text" xml:space="preserve"><value>Translates text you paste into the Text box into one of ten languages: Spanish, French, German, Chinese, Japanese, Korean, Portuguese, Italian, Russian or Arabic. Longer text is translated in parts split at paragraph, line or sentence breaks, and the parts are joined in order. It uses the active chat model and does not translate documents from the vault.</value></data>
   <data name="UserGuide_QuickActions_Action4_Title.Text" xml:space="preserve"><value>Find Duplicates</value></data>
-  <data name="UserGuide_QuickActions_Action4_Description.Text" xml:space="preserve"><value>Scan Exact Duplicates groups documents whose files have identical content (the same SHA-256 hash) and shows how much space the copies take. Scan Semantic Near-Duplicates compares stored embeddings to group documents that say nearly the same thing, with a confidence score. Both scans only report; nothing is deleted or merged.</value></data>
+  <data name="UserGuide_QuickActions_Action4_Description.Text" xml:space="preserve"><value>Find Identical Files groups documents whose files are exact copies and shows how much space the copies take. Find Similar Documents groups documents that say nearly the same thing and shows how close they are. Nothing is deleted or merged; Show in Vault opens a document in the vault.</value></data>
   <data name="UserGuide_QuickActions_Action5_Title.Text" xml:space="preserve"><value>Organize</value></data>
-  <data name="UserGuide_QuickActions_Action5_Description.Text" xml:space="preserve"><value>Analyze &amp; Suggest looks at up to 20 documents that are not in any Collection and suggests a Collection name and tags for each, with a confidence level and the reasoning. Suggestions are only shown; if you agree, create the Collection and add the tags yourself.</value></data>
-  <data name="UserGuide_QuickActions_Action6_Title.Text" xml:space="preserve"><value>Recommended Actions</value></data>
-  <data name="UserGuide_QuickActions_Action6_Description.Text" xml:space="preserve"><value>The Recommended For This Context panel at the top suggests up to four next steps from the selected document and the state of the app, such as finishing indexing, summarizing, triaging new Smart Inbox items, connecting a live source or scanning for near-duplicates. Each button runs the action or opens the page that handles it.</value></data>
+  <data name="UserGuide_QuickActions_Action5_Description.Text" xml:space="preserve"><value>Suggest Collections and Tags reads up to 20 documents that are in no Collection and proposes a Collection name and tags for each, with its confidence and its reason. Nothing is changed: if you agree, create the Collection and add the tags in the vault.</value></data>
   <data name="UserGuide_QuickActions_Usage.Text" xml:space="preserve"><value>Open Quick Actions from the navigation rail, pick a document in the list, choose a tab and click its button. Summarize and Key Points need an indexed document, Translate works on pasted text, and Duplicates and Organize look at the whole vault. Results appear on the page; there is no export, save-as-annotation or Continue in Chat.</value></data>
 
   <!-- UserGuide: Knowledge Vault (Row 7) -->
@@ -1996,36 +1994,13 @@
   <data name="PastSelf_GenerateDraft.Content" xml:space="preserve"><value>Generate Draft</value></data>
   <data name="PastSelf_GeneratedDraft.Text" xml:space="preserve"><value>Generated Draft</value></data>
   <data name="PastSelf_Copy.Content" xml:space="preserve"><value>Copy</value></data>
-  <data name="QuickAct_QuickActions.Text" xml:space="preserve"><value>QUICK ACTIONS</value></data>
-  <data name="QuickAct_AiPoweredDocumentIntelligence.Text" xml:space="preserve"><value>AI-powered document intelligence tools. Summarize, translate, detect duplicates, and organize.</value></data>
-  <data name="QuickAct_RecommendedForThisContext.Text" xml:space="preserve"><value>Recommended For This Context</value></data>
-  <data name="QuickAct_GenerateASectionAware.Text" xml:space="preserve"><value>Generate a section-aware summary</value></data>
-  <data name="QuickAct_BuildsAConciseBrief.Text" xml:space="preserve"><value>Builds a concise brief by synthesizing indexed chunks into section summaries first, then a final overview.</value></data>
-  <data name="QuickAct_ChooseADocumentPh.PlaceholderText" xml:space="preserve"><value>Choose a document...</value></data>
-  <data name="QuickAct_GenerateLayeredSummary.Content" xml:space="preserve"><value>Generate Layered Summary</value></data>
-  <data name="QuickAct_Summary.Text" xml:space="preserve"><value>Summary</value></data>
-  <data name="QuickAct_SelectADocumentTo.Text" xml:space="preserve"><value>Select a document to extract key points</value></data>
-  <data name="QuickAct_ChooseADocumentPh2.PlaceholderText" xml:space="preserve"><value>Choose a document...</value></data>
+  <data name="QuickAct_QuickActions.Text" xml:space="preserve"><value>Quick Actions</value></data>
   <data name="QuickAct_ExtractKeyPoints.Content" xml:space="preserve"><value>Extract Key Points</value></data>
-  <data name="QuickAct_KeyPoints2.Text" xml:space="preserve"><value>Key Points</value></data>
-  <data name="QuickAct_TranslateTextWithAi.Text" xml:space="preserve"><value>Translate text with AI</value></data>
-  <data name="QuickAct_InputText.Text" xml:space="preserve"><value>Input Text</value></data>
-  <data name="QuickAct_EnterOrPasteTextPh.PlaceholderText" xml:space="preserve"><value>Enter or paste text to translate...</value></data>
-  <data name="QuickAct_TargetLanguage.Text" xml:space="preserve"><value>Target Language</value></data>
-  <data name="QuickAct_Translate2.Content" xml:space="preserve"><value>Translate</value></data>
-  <data name="QuickAct_Translation.Text" xml:space="preserve"><value>Translation</value></data>
-  <data name="QuickAct_DuplicateDetection.Text" xml:space="preserve"><value>Duplicate Detection</value></data>
-  <data name="QuickAct_RunExactHashScans.Text" xml:space="preserve"><value>Run exact hash scans for identical files or semantic scans for near-duplicates using stored embeddings.</value></data>
-  <data name="QuickAct_ScanExactDuplicates.Content" xml:space="preserve"><value>Scan Exact Duplicates</value></data>
-  <data name="QuickAct_ScanSemanticNearDuplicates.Content" xml:space="preserve"><value>Scan Semantic Near-Duplicates</value></data>
-  <data name="QuickAct_Wasted.Text" xml:space="preserve"><value> wasted</value></data>
-  <data name="QuickAct_Imported.Text" xml:space="preserve"><value>Imported </value></data>
-  <data name="QuickAct_AiOrganizationAssistant.Text" xml:space="preserve"><value>AI Organization Assistant</value></data>
-  <data name="QuickAct_AnalyzesUncategorizedDocuments.Text" xml:space="preserve"><value>Analyzes uncategorized documents and suggests collections and tags based on content.</value></data>
-  <data name="QuickAct_AnalyzeSuggest.Content" xml:space="preserve"><value>Analyze &amp; Suggest</value></data>
+  <data name="QuickAct_InputText.Text" xml:space="preserve"><value>Text</value></data>
+  <data name="QuickAct_EnterOrPasteTextPh.PlaceholderText" xml:space="preserve"><value>Enter or paste the text to translate</value></data>
+  <data name="QuickAct_TargetLanguage.Text" xml:space="preserve"><value>Translate to</value></data>
   <data name="QuickAct_Collection.Text" xml:space="preserve"><value>Collection</value></data>
   <data name="QuickAct_Tags.Text" xml:space="preserve"><value>Tags</value></data>
-  <data name="QuickAct_Reasoning.Text" xml:space="preserve"><value>Reasoning</value></data>
   <data name="ModelMgr_ManageYourLocalAi.Text" xml:space="preserve"><value>Manage the AI models that run on this computer: Ollama models and the speech-to-text model.</value></data>
   <data name="ModelMgr_Refresh.Content" xml:space="preserve"><value>Refresh</value></data>
   <data name="ModelMgr_PullNewModel.Text" xml:space="preserve"><value>Pull New Model</value></data>
@@ -2376,7 +2351,6 @@
   <data name="CollMgr_AddDocumentsFirstFailure" xml:space="preserve"><value>{0} {1}: {2}</value></data>
   <data name="CollMgr_RemoveDocumentFailed" xml:space="preserve"><value>Failed to remove document: {0}</value></data>
   <data name="CollMgr_BulkDeleteFailed" xml:space="preserve"><value>Failed to delete collections: {0}</value></data>
-  <data name="QuickAct_StatusReady" xml:space="preserve"><value>Ready</value></data>
   <data name="QuickAct_LanguageSpanish" xml:space="preserve"><value>Spanish</value></data>
   <data name="QuickAct_LanguageFrench" xml:space="preserve"><value>French</value></data>
   <data name="QuickAct_LanguageGerman" xml:space="preserve"><value>German</value></data>
@@ -2387,97 +2361,20 @@
   <data name="QuickAct_LanguageItalian" xml:space="preserve"><value>Italian</value></data>
   <data name="QuickAct_LanguageRussian" xml:space="preserve"><value>Russian</value></data>
   <data name="QuickAct_LanguageArabic" xml:space="preserve"><value>Arabic</value></data>
-  <data name="QuickAct_LoadingDocuments" xml:space="preserve"><value>Loading documents...</value></data>
-  <data name="QuickAct_DocumentCountOne" xml:space="preserve"><value>1 document available</value></data>
-  <data name="QuickAct_DocumentCountMany" xml:space="preserve"><value>{0} documents available</value></data>
-  <data name="QuickAct_LoadDocumentsFailed" xml:space="preserve"><value>Failed to load documents</value></data>
-  <data name="QuickAct_CategorySetup" xml:space="preserve"><value>Setup</value></data>
-  <data name="QuickAct_ActionImportTitle" xml:space="preserve"><value>Import high-value source material</value></data>
-  <data name="QuickAct_ActionImportDetail" xml:space="preserve"><value>Quick Actions becomes much more useful once the vault contains the documents you want to summarize, compare, and organize.</value></data>
-  <data name="QuickAct_StatusNoDocument" xml:space="preserve"><value>No document selected</value></data>
-  <data name="QuickAct_CommandOpenVault" xml:space="preserve"><value>Open Vault</value></data>
-  <data name="QuickAct_CategoryReadiness" xml:space="preserve"><value>Readiness</value></data>
-  <data name="QuickAct_ActionFinishIndexingTitle" xml:space="preserve"><value>Finish indexing {0}</value></data>
-  <data name="QuickAct_ActionFinishIndexingDetail" xml:space="preserve"><value>The selected document is not fully ready for the strongest content actions yet. Review it in the vault or operations surfaces first.</value></data>
-  <data name="QuickAct_CommandReviewDocument" xml:space="preserve"><value>Review Document</value></data>
-  <data name="QuickAct_CategoryDocument" xml:space="preserve"><value>Document</value></data>
-  <data name="QuickAct_ActionSummarizeTitle" xml:space="preserve"><value>Summarize {0}</value></data>
-  <data name="QuickAct_ActionSummarizeDetail" xml:space="preserve"><value>Generate a layered summary while the selected document is already searchable and ready for reduction.</value></data>
-  <data name="QuickAct_StatusSearchable" xml:space="preserve"><value>Searchable</value></data>
-  <data name="QuickAct_CommandRunSummary" xml:space="preserve"><value>Run Summary</value></data>
-  <data name="QuickAct_CategoryInbox" xml:space="preserve"><value>Inbox</value></data>
-  <data name="QuickAct_ActionTriageTitle" xml:space="preserve"><value>Triage new incoming content</value></data>
-  <data name="QuickAct_ActionTriageDetail" xml:space="preserve"><value>The current intake backlog needs routing and review before it can turn into reliable knowledge or workflow input.</value></data>
-  <data name="QuickAct_CommandOpenInbox" xml:space="preserve"><value>Open Inbox</value></data>
-  <data name="QuickAct_CommandOpenItem" xml:space="preserve"><value>Open Item</value></data>
-  <data name="QuickAct_ActionExtractTitle" xml:space="preserve"><value>Extract key points from {0}</value></data>
-  <data name="QuickAct_ActionExtractDetail" xml:space="preserve"><value>Pull out the main points and action-oriented takeaways from the currently selected document.</value></data>
-  <data name="QuickAct_CommandExtractKeyPoints" xml:space="preserve"><value>Extract Key Points</value></data>
-  <data name="QuickAct_CategoryExpansion" xml:space="preserve"><value>Expansion</value></data>
-  <data name="QuickAct_ActionConnectTitle" xml:space="preserve"><value>Connect a live source</value></data>
-  <data name="QuickAct_ActionConnectDetail" xml:space="preserve"><value>Bring in fresh email, calendar, or external content so Quick Actions has more real intake to work with.</value></data>
-  <data name="QuickAct_StatusNoConnectors" xml:space="preserve"><value>No connectors enabled</value></data>
-  <data name="QuickAct_CommandOpenPlugins" xml:space="preserve"><value>Open Plugins</value></data>
-  <data name="QuickAct_CommandOpenConnector" xml:space="preserve"><value>Open Connector</value></data>
-  <data name="QuickAct_CategoryReview" xml:space="preserve"><value>Review</value></data>
-  <data name="QuickAct_ActionScanTitle" xml:space="preserve"><value>Scan for semantic near-duplicates</value></data>
-  <data name="QuickAct_ActionScanDetail" xml:space="preserve"><value>Use the current document set to find redundant or overlapping content that should be consolidated.</value></data>
-  <data name="QuickAct_CommandRunDuplicateScan" xml:space="preserve"><value>Run Duplicate Scan</value></data>
-  <data name="QuickAct_CategoryOrganize" xml:space="preserve"><value>Organize</value></data>
-  <data name="QuickAct_ActionOrganizeTitle" xml:space="preserve"><value>Generate organization suggestions</value></data>
-  <data name="QuickAct_ActionOrganizeDetail" xml:space="preserve"><value>Ask the app to suggest collections and tags for uncategorized or loosely organized content.</value></data>
-  <data name="QuickAct_CommandSuggestOrganization" xml:space="preserve"><value>Suggest Organization</value></data>
-  <data name="QuickAct_CategoryExplore" xml:space="preserve"><value>Explore</value></data>
-  <data name="QuickAct_ActionTranslateTitle" xml:space="preserve"><value>Translate a selected excerpt</value></data>
-  <data name="QuickAct_ActionTranslateDetail" xml:space="preserve"><value>Use Quick Actions to adapt short content for another language without leaving the page.</value></data>
-  <data name="QuickAct_CommandOpenTranslate" xml:space="preserve"><value>Open Translate</value></data>
-  <data name="QuickAct_SelectDocumentFirst" xml:space="preserve"><value>Please select a document first</value></data>
-  <data name="QuickAct_Summarizing" xml:space="preserve"><value>Summarizing {0}...</value></data>
-  <data name="QuickAct_SummaryDone" xml:space="preserve"><value>Summary generated successfully</value></data>
-  <data name="QuickAct_SummaryFailed" xml:space="preserve"><value>Summarization failed: {0}</value></data>
-  <data name="QuickAct_Extracting" xml:space="preserve"><value>Extracting key points from {0}...</value></data>
-  <data name="QuickAct_ExtractedOne" xml:space="preserve"><value>Extracted 1 key point</value></data>
-  <data name="QuickAct_ExtractedMany" xml:space="preserve"><value>Extracted {0} key points</value></data>
-  <data name="QuickAct_ExtractFailed" xml:space="preserve"><value>Extraction failed: {0}</value></data>
-  <data name="QuickAct_EnterTextFirst" xml:space="preserve"><value>Please enter text to translate</value></data>
-  <data name="QuickAct_SelectLanguageFirst" xml:space="preserve"><value>Please select a target language</value></data>
-  <data name="QuickAct_Translating" xml:space="preserve"><value>Translating to {0}...</value></data>
-  <data name="QuickAct_TranslationDone" xml:space="preserve"><value>Translation to {0} complete</value></data>
-  <data name="QuickAct_TranslationFailed" xml:space="preserve"><value>Translation failed: {0}</value></data>
-  <data name="QuickAct_ScanningExact" xml:space="preserve"><value>Scanning for exact duplicate documents...</value></data>
-  <data name="QuickAct_NoExact" xml:space="preserve"><value>No exact duplicates found</value></data>
-  <data name="QuickAct_FoundExactOne" xml:space="preserve"><value>Found 1 exact duplicate group ({0} wasted)</value></data>
-  <data name="QuickAct_FoundExactMany" xml:space="preserve"><value>Found {0} exact duplicate groups ({1} wasted)</value></data>
-  <data name="QuickAct_ScanExactFailed" xml:space="preserve"><value>Duplicate scan failed: {0}</value></data>
-  <data name="QuickAct_ScanningSemantic" xml:space="preserve"><value>Scanning for semantic near-duplicate documents...</value></data>
-  <data name="QuickAct_NoSemantic" xml:space="preserve"><value>No semantic near-duplicates found</value></data>
-  <data name="QuickAct_FoundSemanticOne" xml:space="preserve"><value>Found 1 semantic near-duplicate group ({0} potentially redundant)</value></data>
-  <data name="QuickAct_FoundSemanticMany" xml:space="preserve"><value>Found {0} semantic near-duplicate groups ({1} potentially redundant)</value></data>
-  <data name="QuickAct_ScanSemanticFailed" xml:space="preserve"><value>Near-duplicate scan failed: {0}</value></data>
-  <data name="QuickAct_Analyzing" xml:space="preserve"><value>Analyzing documents for organization suggestions...</value></data>
+  <data name="QuickAct_LoadDocumentsFailed" xml:space="preserve"><value>The documents could not be read. Open this page again to retry.</value></data>
+  <data name="QuickAct_Summarizing" xml:space="preserve"><value>Summarizing {0}</value></data>
+  <data name="QuickAct_Extracting" xml:space="preserve"><value>Extracting key points from {0}</value></data>
+  <data name="QuickAct_Translating" xml:space="preserve"><value>Translating to {0}</value></data>
+  <data name="QuickAct_ScanningExact" xml:space="preserve"><value>Comparing files</value></data>
+  <data name="QuickAct_NoExact" xml:space="preserve"><value>No file is in the vault twice.</value></data>
+  <data name="QuickAct_ScanningSemantic" xml:space="preserve"><value>Comparing documents</value></data>
+  <data name="QuickAct_NoSemantic" xml:space="preserve"><value>No two documents say nearly the same thing.</value></data>
+  <data name="QuickAct_Analyzing" xml:space="preserve"><value>Reading the documents that are in no collection</value></data>
   <data name="QuickAct_NoTagsSuggested" xml:space="preserve"><value>No tags suggested</value></data>
-  <data name="QuickAct_ConfidenceHigh" xml:space="preserve"><value>High</value></data>
-  <data name="QuickAct_ConfidenceMedium" xml:space="preserve"><value>Medium</value></data>
-  <data name="QuickAct_ConfidenceLow" xml:space="preserve"><value>Low</value></data>
-  <data name="QuickAct_AllOrganized" xml:space="preserve"><value>All documents are already organized</value></data>
-  <data name="QuickAct_SuggestionsOne" xml:space="preserve"><value>Generated 1 organization suggestion</value></data>
-  <data name="QuickAct_SuggestionsMany" xml:space="preserve"><value>Generated {0} organization suggestions</value></data>
-  <data name="QuickAct_AnalysisFailed" xml:space="preserve"><value>Analysis failed: {0}</value></data>
-  <data name="QuickAct_GroupSemantic" xml:space="preserve"><value>{0} files are semantically similar</value></data>
-  <data name="QuickAct_GroupExact" xml:space="preserve"><value>{0} files share identical content</value></data>
-  <data name="QuickAct_MatchSemantic" xml:space="preserve"><value>Semantic</value></data>
-  <data name="QuickAct_MatchExact" xml:space="preserve"><value>Exact</value></data>
-  <data name="QuickAct_DetailHash" xml:space="preserve"><value>Hash: {0}</value></data>
-  <data name="QuickAct_DetailSemanticConfidence" xml:space="preserve"><value>Embedding evidence up to {0}% confidence</value></data>
-  <data name="QuickAct_DetailSemantic" xml:space="preserve"><value>Embedding-based near-duplicate group</value></data>
-  <data name="QuickAct_HashUnavailable" xml:space="preserve"><value>n/a</value></data>
-  <data name="QuickAct_EvidenceOne" xml:space="preserve"><value>{0}% confidence from 1 matching chunk</value></data>
-  <data name="QuickAct_EvidenceMany" xml:space="preserve"><value>{0}% confidence from {1} matching chunks</value></data>
-  <data name="QuickAct_StatusQueued" xml:space="preserve"><value>Queued</value></data>
-  <data name="QuickAct_StatusProcessing" xml:space="preserve"><value>Processing</value></data>
-  <data name="QuickAct_StatusNeedsAttention" xml:space="preserve"><value>Needs Attention</value></data>
-  <data name="QuickAct_StatusNeedsReview" xml:space="preserve"><value>Needs Review</value></data>
-  <data name="QuickAct_DrillInSourceLabel" xml:space="preserve"><value>Opened Quick Actions recommendation "{0}"</value></data>
+  <data name="QuickAct_AllOrganized" xml:space="preserve"><value>Every document is in a collection already.</value></data>
+  <data name="QuickAct_GroupSemantic" xml:space="preserve"><value>Similar documents: {0}</value></data>
+  <data name="QuickAct_GroupExact" xml:space="preserve"><value>Identical files: {0}</value></data>
+  <data name="QuickAct_DrillInSourceLabel" xml:space="preserve"><value>Opened from Quick Actions: {0}</value></data>
   <data name="Dash_NoModelLoaded" xml:space="preserve"><value>No model loaded</value></data>
   <data name="Dash_CheckingConnection" xml:space="preserve"><value>Checking connection...</value></data>
   <data name="Dash_Detecting" xml:space="preserve"><value>Detecting...</value></data>
@@ -3621,4 +3518,24 @@
   <data name="Ana_RecallFromAssistant" xml:space="preserve"><value>Assistant, {0}</value></data>
   <data name="Ana_OpenChatBtn.Content" xml:space="preserve"><value>Open Chat</value></data>
   <data name="Ana_OtherShares" xml:space="preserve"><value>Other</value></data>
+  <data name="QuickAct_Document.Text" xml:space="preserve"><value>Document</value></data>
+  <data name="QuickAct_ChooseDocument.PlaceholderText" xml:space="preserve"><value>Choose a document</value></data>
+  <data name="QuickAct_OpenVaultBtn.Content" xml:space="preserve"><value>Open Vault</value></data>
+  <data name="QuickAct_ShowInVaultBtn.Content" xml:space="preserve"><value>Show in Vault</value></data>
+  <data name="QuickAct_NoDocuments" xml:space="preserve"><value>The vault has no documents yet.</value></data>
+  <data name="QuickAct_NotIndexed" xml:space="preserve"><value>This document is not indexed yet. Index it first, then try again.</value></data>
+  <data name="QuickAct_IndexingFailed" xml:space="preserve"><value>Indexing this document failed. Check it in the vault.</value></data>
+  <data name="QuickAct_NothingWritten" xml:space="preserve"><value>The AI model returned an empty answer. Try again.</value></data>
+  <data name="QuickAct_DuplicatesIntro.Text" xml:space="preserve"><value>Compares every document in the vault. Nothing is deleted.</value></data>
+  <data name="QuickAct_FindIdenticalBtn.Content" xml:space="preserve"><value>Find Identical Files</value></data>
+  <data name="QuickAct_FindSimilarBtn.Content" xml:space="preserve"><value>Find Similar Documents</value></data>
+  <data name="QuickAct_ScanFailed" xml:space="preserve"><value>The documents could not be compared. The log has the details.</value></data>
+  <data name="QuickAct_SpaceTaken" xml:space="preserve"><value>Space taken by copies: {0}</value></data>
+  <data name="QuickAct_SimilarityUpTo" xml:space="preserve"><value>Similarity: up to {0}</value></data>
+  <data name="QuickAct_DuplicateDetail" xml:space="preserve"><value>{0}, imported {1}</value></data>
+  <data name="QuickAct_Evidence" xml:space="preserve"><value>Similarity: {0}, matching passages: {1}</value></data>
+  <data name="QuickAct_OrganizeIntro.Text" xml:space="preserve"><value>Suggests a collection and tags for up to 20 documents that are in no collection. Nothing is changed.</value></data>
+  <data name="QuickAct_SuggestBtn.Content" xml:space="preserve"><value>Suggest Collections and Tags</value></data>
+  <data name="QuickAct_Confidence" xml:space="preserve"><value>Confidence: {0}</value></data>
+  <data name="QuickAct_JobFailed" xml:space="preserve"><value>This could not be finished. Check that an AI model is connected. The log has the details.</value></data>
 </root>

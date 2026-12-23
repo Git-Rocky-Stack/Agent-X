@@ -1,3 +1,4 @@
+using AgentX.App.Helpers;
 using AgentX.App.Services;
 using AgentX.App.ViewModels;
 using AgentX.Core.Data.Entities;
@@ -19,296 +20,336 @@ public sealed class QuickActionsViewModelTests
     private readonly Mock<IDuplicateDetectionService> _duplicateDetectionService = new();
     private readonly Mock<IOrganizationSuggestionService> _organizationSuggestionService = new();
     private readonly Mock<IDocumentService> _documentService = new();
-    private readonly Mock<IOperationsOverviewService> _operationsOverviewService = new();
     private readonly Mock<IOperationsDrillInService> _operationsDrillInService = new();
 
-    public QuickActionsViewModelTests()
-    {
-        _documentService.Setup(service => service.GetAllDocumentsAsync(
-                It.IsAny<string?>(),
-                It.IsAny<string?>(),
-                It.IsAny<string?>(),
-                It.IsAny<long?>(),
-                It.IsAny<DateTime?>(),
-                It.IsAny<DateTime?>(),
-                It.IsAny<string?>(),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(
-            [
-                new DocumentEntity
-                {
-                    Id = 101,
-                    FileName = "Board Brief.pdf",
-                    FileType = "pdf",
-                    FileSizeBytes = 4096,
-                    IndexingStatus = "completed"
-                },
-                new DocumentEntity
-                {
-                    Id = 102,
-                    FileName = "Connector Intake.msg",
-                    FileType = "msg",
-                    FileSizeBytes = 2048,
-                    IndexingStatus = "pending"
-                }
-            ]);
+    public QuickActionsViewModelTests() => GivenDocuments(Indexed(101, "Board Brief.pdf"), Document(102, "Intake.msg", "pending"));
 
-        _operationsOverviewService.Setup(service => service.GetSnapshotAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new OperationsOverviewSnapshot
-            {
-                IngestionBacklog = new OperationsCardSnapshot
-                {
-                    Headline = "3",
-                    Status = "3 items awaiting triage",
-                    Detail = "Open Smart Inbox to triage imports."
-                },
-                Connectors = new OperationsCardSnapshot
-                {
-                    Headline = "0",
-                    Status = "No plugins installed",
-                    Detail = "Install or enable plugins."
-                }
-            });
-
-        _summaryService.Setup(service => service.SummarizeDocumentAsync(101, It.IsAny<CancellationToken>()))
-            .ReturnsAsync("Board brief summary");
-        _summaryService.Setup(service => service.ExtractKeyPointsAsync(101, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(["Point A", "Point B"]);
-        _duplicateDetectionService.Setup(service => service.FindNearDuplicatesAsync(It.IsAny<float>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<DuplicateGroup>());
-        _organizationSuggestionService.Setup(service => service.SuggestOrganizationAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<OrganizationSuggestion>());
-    }
+    // -- The document -----------------------------------------
 
     [Fact]
-    public async Task InitializeAsync_builds_contextual_actions_from_selected_document_and_intake_state()
+    public async Task InitializeAsync_PicksTheFirstDocumentThatCanBeRead()
     {
+        GivenDocuments(Document(1, "Waiting.md", "pending"), Indexed(2, "Ready.md"));
         var viewModel = CreateViewModel();
 
         await viewModel.InitializeAsync();
 
-        viewModel.SelectedDocument.Should().NotBeNull();
-        viewModel.SelectedDocument!.Id.Should().Be(101);
-        viewModel.RecommendedActions.Should().HaveCount(4);
-        viewModel.RecommendedActions.Select(action => action.Kind)
-            .Should().Equal(
-                QuickActionRecommendedActionKind.SummarizeSelectedDocument,
-                QuickActionRecommendedActionKind.Navigate,
-                QuickActionRecommendedActionKind.ExtractKeyPointsSelectedDocument,
-                QuickActionRecommendedActionKind.Navigate);
-        viewModel.RecommendedActions[1].Route.Should().Be("Inbox");
-        viewModel.RecommendedActions[3].Route.Should().Be("PluginManager");
-        viewModel.HasRecommendedActions.Should().BeTrue();
+        viewModel.SelectedDocument!.Id.Should().Be(2);
+        viewModel.DocumentNotice.Should().BeEmpty();
+        viewModel.StatusMessage.Should().BeEmpty("nothing has been done yet, so there is nothing to report");
+        viewModel.SummarizeCommand.CanExecute(null).Should().BeTrue();
+        viewModel.ExtractKeyPointsCommand.CanExecute(null).Should().BeTrue();
     }
 
     [Fact]
-    public async Task SelectedDocumentChanged_rebuilds_actions_for_unready_document()
+    public async Task InitializeAsync_OnTheNextVisit_KeepsTheDocumentTheUserPicked()
     {
+        GivenDocuments(Indexed(1, "One.md"), Indexed(2, "Two.md"));
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        viewModel.SelectedDocument = viewModel.AvailableDocuments.Single(document => document.Id == 2);
+
+        await viewModel.InitializeAsync();
+
+        viewModel.SelectedDocument!.Id.Should().Be(2);
+    }
+
+    [Fact]
+    public async Task InitializeAsync_WithAnEmptyVault_SaysSo_AndOffersNoReading()
+    {
+        GivenDocuments();
         var viewModel = CreateViewModel();
 
         await viewModel.InitializeAsync();
 
-        viewModel.SelectedDocument = viewModel.AvailableDocuments.Single(item => item.Id == 102);
-
-        viewModel.RecommendedActions[0].Kind.Should().Be(QuickActionRecommendedActionKind.Navigate);
-        viewModel.RecommendedActions[0].Route.Should().Be("KnowledgeVault");
-        viewModel.RecommendedActions[0].StatusLabel.Should().Be("Queued");
+        viewModel.DocumentNotice.Should().Be("The vault has no documents yet.");
+        viewModel.SummarizeCommand.CanExecute(null).Should().BeFalse();
+        viewModel.FindDuplicatesCommand.CanExecute(null).Should().BeTrue();
     }
 
     [Fact]
-    public async Task ExecuteRecommendedActionAsync_runs_selected_document_summary()
+    public async Task InitializeAsync_WhenTheDocumentsCannotBeRead_DoesNotCallTheVaultEmpty()
     {
+        SetupDocuments().ThrowsAsync(new InvalidOperationException("database is locked"));
         var viewModel = CreateViewModel();
 
         await viewModel.InitializeAsync();
 
-        var action = viewModel.RecommendedActions.First(item =>
-            item.Kind == QuickActionRecommendedActionKind.SummarizeSelectedDocument);
-
-        await viewModel.ExecuteRecommendedActionCommand.ExecuteAsync(action);
-
-        viewModel.SelectedTabIndex.Should().Be(0);
-        viewModel.SummaryResult.Should().Be("Board brief summary");
-        viewModel.HasSummaryResult.Should().BeTrue();
+        viewModel.DocumentNotice.Should().BeEmpty();
+        viewModel.Status.Should().Be("failed");
+        viewModel.StatusMessage.Should().Be("The documents could not be read. Open this page again to retry.");
     }
 
-    [Fact]
-    public async Task ExecuteRecommendedActionAsync_navigates_to_requested_page()
+    [Theory]
+    [InlineData("pending", "This document is not indexed yet. Index it first, then try again.")]
+    [InlineData("processing", "This document is not indexed yet. Index it first, then try again.")]
+    [InlineData("failed", "Indexing this document failed. Check it in the vault.")]
+    public async Task ADocumentThatIsNotIndexed_CannotBeRead_AndThePageSaysWhy(string indexingStatus, string notice)
     {
+        GivenDocuments(Document(102, "Intake.msg", indexingStatus));
         var viewModel = CreateViewModel();
-        var navigations = new List<string>();
-        viewModel.NavigateRequested = (page, _) => navigations.Add(page);
 
         await viewModel.InitializeAsync();
 
-        var action = viewModel.RecommendedActions.First(item => item.Route == "Inbox");
-        await viewModel.ExecuteRecommendedActionCommand.ExecuteAsync(action);
-
-        navigations.Should().Equal("Inbox");
+        viewModel.DocumentNotice.Should().Be(notice);
+        viewModel.DocumentNoticeStatus.Should().Be(indexingStatus);
+        viewModel.SummarizeCommand.CanExecute(null).Should().BeFalse();
+        viewModel.ExtractKeyPointsCommand.CanExecute(null).Should().BeFalse();
     }
 
     [Fact]
-    public async Task ExecuteRecommendedActionAsync_stages_pending_inbox_item_before_navigation()
-    {
-        _operationsOverviewService.Setup(service => service.GetSnapshotAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new OperationsOverviewSnapshot
-            {
-                IngestionBacklog = new OperationsCardSnapshot
-                {
-                    Headline = "3",
-                    Status = "3 items awaiting triage",
-                    Detail = "Open Smart Inbox to triage imports."
-                },
-                PendingInboxItems =
-                [
-                    new OperationsInboxPreview
-                    {
-                        ItemId = 901,
-                        Title = "Research intake.msg",
-                        Status = "Email Connector",
-                        Detail = "Awaiting preview"
-                    }
-                ],
-                Connectors = new OperationsCardSnapshot
-                {
-                    Headline = "1",
-                    Status = "1 connector enabled",
-                    Detail = "Email Connector"
-                }
-            });
-
-        var viewModel = CreateViewModel();
-        var navigations = new List<string>();
-        viewModel.NavigateRequested = (page, _) => navigations.Add(page);
-
-        await viewModel.InitializeAsync();
-
-        var action = viewModel.RecommendedActions.First(item => item.Route == "Inbox");
-        await viewModel.ExecuteRecommendedActionCommand.ExecuteAsync(action);
-
-        _operationsDrillInService.Verify(service => service.StageInboxRequest(
-            It.Is<OperationsInboxDrillInRequest>(request =>
-                request.ItemId == 901 &&
-                request.SourceLabel.Contains("Triage new incoming content"))), Times.Once);
-        navigations.Should().Equal("Inbox");
-    }
-
-    [Fact]
-    public async Task ExecuteRecommendedActionAsync_stages_selected_document_before_vault_navigation()
+    public async Task OpenInVault_OpensTheVaultAtTheDocument()
     {
         var viewModel = CreateViewModel();
-        var navigations = new List<string>();
-        viewModel.NavigateRequested = (page, _) => navigations.Add(page);
-
+        var pages = new List<string>();
+        viewModel.NavigateRequested = (page, _) => pages.Add(page);
         await viewModel.InitializeAsync();
-        viewModel.SelectedDocument = viewModel.AvailableDocuments.Single(item => item.Id == 102);
 
-        var action = viewModel.RecommendedActions.First(item => item.Route == "KnowledgeVault");
-        await viewModel.ExecuteRecommendedActionCommand.ExecuteAsync(action);
+        viewModel.OpenInVault(102);
 
         _operationsDrillInService.Verify(service => service.StageDocumentRequest(
             It.Is<OperationsDocumentDrillInRequest>(request =>
                 request.DocumentId == 102 &&
-                request.SourceLabel.Contains("Finish indexing Connector Intake.msg"))), Times.Once);
-        navigations.Should().Equal("KnowledgeVault");
+                request.SourceLabel == "Opened from Quick Actions: Intake.msg")), Times.Once);
+        pages.Should().Equal("KnowledgeVault");
     }
 
-    // -- Texts in the user's language --
-    // Status lines, recommendations, duplicate labels and the language list were English.
+    [Fact]
+    public void OpenInVault_WithoutADocument_JustOpensTheVault()
+    {
+        var viewModel = CreateViewModel();
+        var pages = new List<string>();
+        viewModel.NavigateRequested = (page, _) => pages.Add(page);
+
+        viewModel.OpenInVault(0);
+
+        _operationsDrillInService.VerifyNoOtherCalls();
+        pages.Should().Equal("KnowledgeVault");
+    }
+
+    // -- Jobs -------------------------------------------------
 
     [Fact]
-    public async Task TranslateCommand_ListsLanguagesInTheUsersLanguage_AndAsksForTheEnglishName()
+    public async Task Summarize_ShowsTheSummary_AndTheLampGoesOut()
+    {
+        _summaryService.Setup(service => service.SummarizeDocumentAsync(101, It.IsAny<CancellationToken>()))
+            .ReturnsAsync("Board brief summary");
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+
+        await viewModel.SummarizeCommand.ExecuteAsync(null);
+
+        viewModel.SummaryResult.Should().Be("Board brief summary");
+        viewModel.StatusMessage.Should().BeEmpty("the summary itself is the report");
+        viewModel.IsProcessing.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task WhileAJobRuns_TheLampNamesIt_AndNoOtherJobStarts()
+    {
+        var answer = new TaskCompletionSource<string>();
+        _summaryService.Setup(service => service.SummarizeDocumentAsync(101, It.IsAny<CancellationToken>()))
+            .Returns(answer.Task);
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        viewModel.TranslationInput = "Hello";
+
+        var running = viewModel.SummarizeCommand.ExecuteAsync(null);
+
+        viewModel.Status.Should().Be("running");
+        viewModel.StatusMessage.Should().Be("Summarizing Board Brief.pdf");
+        viewModel.TranslateCommand.CanExecute(null).Should().BeFalse();
+        viewModel.FindDuplicatesCommand.CanExecute(null).Should().BeFalse();
+        viewModel.SuggestOrganizationCommand.CanExecute(null).Should().BeFalse();
+
+        viewModel.SelectedTabIndex = 3;
+        viewModel.StatusMessage.Should().Be("Summarizing Board Brief.pdf", "the job goes on when the user looks at another tab");
+
+        answer.SetResult("Done");
+        await running;
+        viewModel.TranslateCommand.CanExecute(null).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task AJobThatFails_SaysWhatToCheck_AndLeavesNoOldResult()
+    {
+        _summaryService.SetupSequence(service => service.ExtractKeyPointsAsync(101, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(["Point A", "Point B"])
+            .ThrowsAsync(new HttpRequestException("connection refused"));
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        await viewModel.ExtractKeyPointsCommand.ExecuteAsync(null);
+        viewModel.KeyPoints.Should().Equal("Point A", "Point B");
+
+        await viewModel.ExtractKeyPointsCommand.ExecuteAsync(null);
+
+        viewModel.KeyPoints.Should().BeEmpty();
+        viewModel.Status.Should().Be("failed");
+        viewModel.StatusMessage.Should().Be("This could not be finished. Check that an AI model is connected. The log has the details.");
+        viewModel.IsProcessing.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task ASummary_StaysOnTheNextVisit_AndGoesWhenAnotherDocumentIsPicked()
+    {
+        _summaryService.Setup(service => service.SummarizeDocumentAsync(101, It.IsAny<CancellationToken>()))
+            .ReturnsAsync("Board brief summary");
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        await viewModel.SummarizeCommand.ExecuteAsync(null);
+
+        viewModel.SelectedDocument = null;
+        await viewModel.InitializeAsync();
+        viewModel.SummaryResult.Should().Be("Board brief summary");
+
+        viewModel.SelectedDocument = viewModel.AvailableDocuments.Single(document => document.Id == 102);
+        viewModel.SummaryResult.Should().BeEmpty("it was not read from this document");
+    }
+
+    [Fact]
+    public async Task AnEmptyAnswer_IsReported()
+    {
+        _summaryService.Setup(service => service.SummarizeDocumentAsync(101, It.IsAny<CancellationToken>()))
+            .ReturnsAsync("  ");
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+
+        await viewModel.SummarizeCommand.ExecuteAsync(null);
+
+        viewModel.StatusMessage.Should().Be("The AI model returned an empty answer. Try again.");
+    }
+
+    [Fact]
+    public async Task OpeningAnotherTab_TakesTheReportAway_ButKeepsTheResult()
+    {
+        _duplicateDetectionService.Setup(service => service.FindDuplicatesAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync([]);
+        _summaryService.Setup(service => service.SummarizeDocumentAsync(101, It.IsAny<CancellationToken>()))
+            .ReturnsAsync("Board brief summary");
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        await viewModel.SummarizeCommand.ExecuteAsync(null);
+        viewModel.SelectedTabIndex = 3;
+        await viewModel.FindDuplicatesCommand.ExecuteAsync(null);
+        viewModel.StatusMessage.Should().Be("No file is in the vault twice.");
+
+        viewModel.SelectedTabIndex = 0;
+
+        viewModel.StatusMessage.Should().BeEmpty();
+        viewModel.SummaryResult.Should().Be("Board brief summary");
+    }
+
+    [Fact]
+    public async Task Translate_ListsLanguagesInTheUsersLanguage_AndAsksForTheEnglishName()
     {
         _summaryService.Setup(service => service.TranslateTextAsync("Hallo", "French", It.IsAny<CancellationToken>()))
             .ReturnsAsync("Bonjour");
         var viewModel = CreateViewModel(ReswLocalization.For("de"));
-        await viewModel.InitializeAsync();
-
         viewModel.AvailableLanguages.Select(language => language.DisplayName)
             .Should().Contain(["Spanisch", "Französisch", "Japanisch"]);
-        viewModel.SelectedLanguage!.PromptName.Should().Be("Spanish");
+        viewModel.TranslateCommand.CanExecute(null).Should().BeFalse("there is no text yet");
 
         viewModel.TranslationInput = "Hallo";
         viewModel.SelectedLanguage = viewModel.AvailableLanguages.Single(language => language.PromptName == "French");
         await viewModel.TranslateCommand.ExecuteAsync(null);
 
         viewModel.TranslationOutput.Should().Be("Bonjour");
-        viewModel.StatusMessage.Should().Be("Übersetzung (Französisch) abgeschlossen");
         viewModel.SelectedLanguage.ToString().Should().Be("Französisch", "the list shows the item's text");
     }
 
-    [Fact]
-    public async Task InitializeAsync_ShowsTheRecommendationsInTheUsersLanguage()
-    {
-        var viewModel = CreateViewModel(ReswLocalization.For("fr"));
-
-        await viewModel.InitializeAsync();
-
-        viewModel.StatusMessage.Should().BeEmpty("nothing has been done yet, so there is nothing to report");
-        var summarize = viewModel.RecommendedActions[0];
-        summarize.Title.Should().Be("Résumez Board Brief.pdf");
-        summarize.StatusLabel.Should().Be("Consultable");
-        summarize.CommandText.Should().Be("Générer le résumé");
-    }
+    // -- Rows -------------------------------------------------
 
     [Fact]
-    public async Task InitializeAsync_WithOneDocument_SelectsIt()
+    public async Task IdenticalFiles_ShowTheSpaceTheCopiesTake()
     {
-        _documentService.Setup(service => service.GetAllDocumentsAsync(
-                It.IsAny<string?>(),
-                It.IsAny<string?>(),
-                It.IsAny<string?>(),
-                It.IsAny<long?>(),
-                It.IsAny<DateTime?>(),
-                It.IsAny<DateTime?>(),
-                It.IsAny<string?>(),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(
-            [
-                new DocumentEntity { Id = 101, FileName = "Board Brief.pdf", FileType = "pdf", IndexingStatus = "completed" }
-            ]);
+        _duplicateDetectionService.Setup(service => service.FindDuplicatesAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync([Group(DuplicateMatchKind.Exact, evidence: null)]);
         var viewModel = CreateViewModel();
 
-        await viewModel.InitializeAsync();
+        await viewModel.FindDuplicatesCommand.ExecuteAsync(null);
 
-        viewModel.SelectedDocument!.FileName.Should().Be("Board Brief.pdf");
+        var shown = viewModel.DuplicateGroups.Should().ContainSingle().Subject;
+        shown.Title.Should().Be("Identical files: 2");
+        shown.Detail.Should().StartWith("Space taken by copies: 1");
+        shown.Documents.Should().OnlyContain(document => document.Evidence.Length == 0);
     }
 
     [Fact]
-    public async Task FindNearDuplicatesCommand_LabelsTheGroupsInTheUsersLanguage_AndShowsLocalImportTimes()
+    public async Task SimilarDocuments_ShowHowCloseTheyAre_InTheUsersLanguage_WithLocalImportTimes()
     {
-        var imported = new DateTime(2026, 9, 27, 14, 30, 0, DateTimeKind.Utc);
-        var group = new DuplicateGroup
-        {
-            ContentHash = "0123456789abcdef",
-            MatchKind = DuplicateMatchKind.Semantic,
-            Documents =
-            [
-                new DuplicateDocument
-                {
-                    DocumentId = 1,
-                    FileName = "a.md",
-                    FileSizeBytes = 1024,
-                    ImportedAt = imported,
-                    Evidence = new DuplicateEvidence { Confidence = 0.91, SupportingChunkCount = 3 }
-                },
-                new DuplicateDocument { DocumentId = 2, FileName = "b.md", FileSizeBytes = 1024, ImportedAt = imported }
-            ]
-        };
+        var evidence = new DuplicateEvidence { Confidence = 0.91, SupportingChunkCount = 3 };
+        var group = Group(DuplicateMatchKind.Semantic, evidence);
         _duplicateDetectionService.Setup(service => service.FindNearDuplicatesAsync(It.IsAny<float>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([group]);
         var viewModel = CreateViewModel(ReswLocalization.For("es"));
-        await viewModel.InitializeAsync();
 
         await viewModel.FindNearDuplicatesCommand.ExecuteAsync(null);
 
         var shown = viewModel.DuplicateGroups.Should().ContainSingle().Subject;
-        shown.GroupLabel.Should().Be("2 archivos son semánticamente similares");
-        shown.MatchLabel.Should().Be("Semántico");
-        shown.DetailLabel.Should().Be("Evidencia de embeddings con hasta un 91 % de confianza");
-        shown.Documents[0].EvidenceLabel.Should().Be("91 % de confianza a partir de 3 fragmentos coincidentes");
-        shown.Documents[0].ImportedAt.Should().Be(imported.ToLocalTime().ToString("yyyy-MM-dd HH:mm"));
-        viewModel.StatusMessage.Should().StartWith("Se encontró 1 grupo de casi duplicados semánticos");
+        shown.Title.Should().Be("Documentos similares: 2");
+        shown.Detail.Should().Be($"Similitud: hasta {Figures.Percent(91)}");
+        shown.Documents[0].Evidence.Should().BeEmpty();
+        shown.Documents[1].Evidence.Should().Be($"Similitud: {Figures.Percent(91)}, pasajes coincidentes: 3");
+        shown.Documents[1].Detail.Should().EndWith(group.Documents[1].ImportedAt.ToLocalTime().ToString("g"));
+    }
+
+    [Fact]
+    public async Task ASuggestion_ShowsItsTagsAndConfidence()
+    {
+        _organizationSuggestionService.Setup(service => service.SuggestOrganizationAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(
+            [
+                new OrganizationSuggestion { DocumentId = 1, FileName = "a.md", SuggestedCollection = "Finance", SuggestedTags = ["q3", "board"], Confidence = 0.8f },
+                new OrganizationSuggestion { DocumentId = 2, FileName = "b.md", SuggestedCollection = "Legal", Confidence = 0.4f }
+            ]);
+        var viewModel = CreateViewModel();
+
+        await viewModel.SuggestOrganizationCommand.ExecuteAsync(null);
+
+        viewModel.Suggestions.Select(suggestion => suggestion.Tags).Should().Equal("q3, board", "No tags suggested");
+        viewModel.Suggestions[0].Confidence.Should().Be($"Confidence: {Figures.Percent(80)}");
+    }
+
+    // -- Setup ------------------------------------------------
+
+    private Moq.Language.Flow.ISetup<IDocumentService, Task<IReadOnlyList<DocumentEntity>>> SetupDocuments() =>
+        _documentService.Setup(service => service.GetAllDocumentsAsync(
+            It.IsAny<string?>(),
+            It.IsAny<string?>(),
+            It.IsAny<string?>(),
+            It.IsAny<long?>(),
+            It.IsAny<DateTime?>(),
+            It.IsAny<DateTime?>(),
+            It.IsAny<string?>(),
+            It.IsAny<CancellationToken>()));
+
+    private void GivenDocuments(params DocumentEntity[] documents) => SetupDocuments().ReturnsAsync(documents);
+
+    private static DocumentEntity Indexed(long id, string name) => Document(id, name, "completed");
+
+    private static DocumentEntity Document(long id, string name, string indexingStatus) => new()
+    {
+        Id = id,
+        FileName = name,
+        FileType = Path.GetExtension(name).TrimStart('.'),
+        FileSizeBytes = 2048,
+        IndexingStatus = indexingStatus
+    };
+
+    /// <summary>Two documents, the second one compared with the first.</summary>
+    private static DuplicateGroup Group(DuplicateMatchKind kind, DuplicateEvidence? evidence)
+    {
+        var imported = new DateTime(2026, 9, 27, 14, 30, 0, DateTimeKind.Utc);
+        return new DuplicateGroup
+        {
+            ContentHash = "0123456789abcdef",
+            MatchKind = kind,
+            Documents =
+            [
+                new DuplicateDocument { DocumentId = 1, FileName = "a.md", FileSizeBytes = 1024, ImportedAt = imported },
+                new DuplicateDocument { DocumentId = 2, FileName = "b.md", FileSizeBytes = 1024, ImportedAt = imported, Evidence = evidence }
+            ]
+        };
     }
 
     private QuickActionsViewModel CreateViewModel(ILocalizationService? localization = null) =>
@@ -317,8 +358,7 @@ public sealed class QuickActionsViewModelTests
             _duplicateDetectionService.Object,
             _organizationSuggestionService.Object,
             _documentService.Object,
-            _operationsOverviewService.Object,
+            _operationsDrillInService.Object,
             Log.ForContext<QuickActionsViewModelTests>(),
-            localization ?? EnglishResources.Create(),
-            _operationsDrillInService.Object);
+            localization ?? ReswLocalization.For("en-US"));
 }

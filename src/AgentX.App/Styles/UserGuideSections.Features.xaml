@@ -240,13 +240,6 @@
                     <TextBlock x:Uid="UserGuide_QuickActions_Action5_Description"
                                Style="{StaticResource BodySecondaryStyle}" />
                 </StackPanel>
-
-                <StackPanel Spacing="4">
-                    <TextBlock x:Uid="UserGuide_QuickActions_Action6_Title"
-                               Style="{StaticResource BodyStrongStyle}" />
-                    <TextBlock x:Uid="UserGuide_QuickActions_Action6_Description"
-                               Style="{StaticResource BodySecondaryStyle}" />
-                </StackPanel>
             </StackPanel>
 
             <TextBlock Style="{StaticResource BodySecondaryStyle}"

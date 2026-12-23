@@ -129,17 +129,15 @@
   <data name="UserGuide_QuickActions_Description.Text" xml:space="preserve"><value>Quick Actions 在一个页面上对您的 Vault 执行 AI 和维护任务。从列表中选择一个文档（每次一个）进行总结或提取要点，翻译您粘贴的文本，扫描整个 Vault 中的重复项，或为尚未加入任何合集的文档获取合集和标签建议。结果显示在页面上；不会保存到文档中，也不会自动应用。</value></data>
   <data name="UserGuide_QuickActions_Available_Title.Text" xml:space="preserve"><value>可用操作</value></data>
   <data name="UserGuide_QuickActions_Action1_Title.Text" xml:space="preserve"><value>总结</value></data>
-  <data name="UserGuide_QuickActions_Action1_Description.Text" xml:space="preserve"><value>“生成分层摘要”根据所选文档已编入索引的块生成摘要：先分别总结各部分，再合并为最终概述，因此长文档也能被完整覆盖，而无需超大的提示。文档必须已编入索引。</value></data>
+  <data name="UserGuide_QuickActions_Action1_Description.Text" xml:space="preserve"><value>为所选文档撰写简短概述。长文档会先逐节总结，再整体总结，因此不会遗漏内容。文档必须已编入索引。</value></data>
   <data name="UserGuide_QuickActions_Action2_Title.Text" xml:space="preserve"><value>提取要点</value></data>
-  <data name="UserGuide_QuickActions_Action2_Description.Text" xml:space="preserve"><value>基于对已编入索引的块进行的同一分层处理，将所选文档的主要事实、数字和要点整理成项目符号列表。这些要点是可以选择和复制的普通文本。</value></data>
+  <data name="UserGuide_QuickActions_Action2_Description.Text" xml:space="preserve"><value>以可选择和复制的普通文本列出所选文档的主要事实、数字和结论。文档必须已编入索引。</value></data>
   <data name="UserGuide_QuickActions_Action3_Title.Text" xml:space="preserve"><value>翻译</value></data>
-  <data name="UserGuide_QuickActions_Action3_Description.Text" xml:space="preserve"><value>将您粘贴到“输入文本”框中的文本翻译为十种语言之一：西班牙语、法语、德语、中文、日语、韩语、葡萄牙语、意大利语、俄语或阿拉伯语。较长的文本会在段落、换行或句子处拆分后分段翻译，再按原顺序拼接。翻译使用当前的聊天模型，不会翻译 Vault 中的文档。</value></data>
+  <data name="UserGuide_QuickActions_Action3_Description.Text" xml:space="preserve"><value>将您粘贴到“文本”框中的文本翻译为十种语言之一：西班牙语、法语、德语、中文、日语、韩语、葡萄牙语、意大利语、俄语或阿拉伯语。较长的文本会在段落、换行或句子处拆分后分段翻译，再按原顺序拼接。翻译使用当前的聊天模型，不会翻译 Vault 中的文档。</value></data>
   <data name="UserGuide_QuickActions_Action4_Title.Text" xml:space="preserve"><value>查找重复项</value></data>
-  <data name="UserGuide_QuickActions_Action4_Description.Text" xml:space="preserve"><value>“扫描完全重复项”会把文件内容完全相同（SHA-256 哈希相同）的文档归为一组，并显示副本占用的空间。“扫描语义近似重复项”会比较已存储的嵌入，把内容几乎相同的文档归为一组，并给出置信度。两种扫描都只报告结果，不会删除或合并任何内容。</value></data>
+  <data name="UserGuide_QuickActions_Action4_Description.Text" xml:space="preserve"><value>“查找相同文件”会把文件完全相同的文档归为一组，并显示副本占用的空间。“查找相似文档”会把内容几乎相同的文档归为一组，并显示它们的接近程度。不会删除或合并任何内容；“在 Knowledge Vault 中显示”会在 Vault 中打开文档。</value></data>
   <data name="UserGuide_QuickActions_Action5_Title.Text" xml:space="preserve"><value>整理</value></data>
-  <data name="UserGuide_QuickActions_Action5_Description.Text" xml:space="preserve"><value>“分析并推荐”会检查最多 20 个未加入任何合集的文档，并为每个文档推荐一个合集名称和标签，同时给出置信度和理由。建议仅作显示；如果您认可，请自行创建合集并添加标签。</value></data>
-  <data name="UserGuide_QuickActions_Action6_Title.Text" xml:space="preserve"><value>推荐操作</value></data>
-  <data name="UserGuide_QuickActions_Action6_Description.Text" xml:space="preserve"><value>顶部的“针对当前上下文的推荐”面板会根据所选文档和应用状态，推荐最多四个后续步骤，例如完成索引、生成摘要、处理 Smart Inbox 中的新条目、连接实时来源或扫描近似重复项。每个按钮都会执行相应操作或打开负责该操作的页面。</value></data>
+  <data name="UserGuide_QuickActions_Action5_Description.Text" xml:space="preserve"><value>“建议合集和标签”会读取最多 20 个不在任何合集中的文档，并为每个文档建议合集名称和标签，同时给出置信度和理由。不会更改任何内容；如果您认可，请在 Vault 中创建合集并添加标签。</value></data>
   <data name="UserGuide_QuickActions_Usage.Text" xml:space="preserve"><value>从导航栏打开 Quick Actions，在列表中选择一个文档，选择一个选项卡并单击其按钮。“总结”和“要点”需要已编入索引的文档，“翻译”处理粘贴的文本，“重复项”和“整理”则检查整个 Vault。结果显示在页面上；不支持导出、另存为注释或在聊天中继续。</value></data>
   <data name="UserGuide_KnowledgeVault_Title.Text" xml:space="preserve"><value>Knowledge Vault</value></data>
   <data name="UserGuide_KnowledgeVault_Description.Text" xml:space="preserve"><value>Knowledge Vault 列出您导入的所有文档。对于每个文件，Agent-X 会提取文本、将其拆分为分块、嵌入到向量索引（HNSW）中、将文本加入关键词索引（FTS5），然后让 AI 模型生成最多五个标签。语义搜索、“向您的文件提问”、Quick Actions、知识图谱和工作流都从 Vault 读取内容。Vault 保存的是提取的文本和原始文件的路径；文件本身不会被复制，仍保留在原处。</value></data>
@@ -1706,35 +1704,12 @@
   <data name="PastSelf_GeneratedDraft.Text" xml:space="preserve"><value>已生成的草稿</value></data>
   <data name="PastSelf_Copy.Content" xml:space="preserve"><value>复制</value></data>
   <data name="QuickAct_QuickActions.Text" xml:space="preserve"><value>Quick Actions</value></data>
-  <data name="QuickAct_AiPoweredDocumentIntelligence.Text" xml:space="preserve"><value>AI 驱动的文档智能工具。可总结、翻译、检测重复并进行整理。</value></data>
-  <data name="QuickAct_RecommendedForThisContext.Text" xml:space="preserve"><value>针对当前上下文的推荐</value></data>
-  <data name="QuickAct_GenerateASectionAware.Text" xml:space="preserve"><value>生成分节感知的摘要</value></data>
-  <data name="QuickAct_BuildsAConciseBrief.Text" xml:space="preserve"><value>先将已索引的知识块合成为分节摘要,再生成最终总览,形成简明的简报。</value></data>
-  <data name="QuickAct_ChooseADocumentPh.PlaceholderText" xml:space="preserve"><value>选择文档...</value></data>
-  <data name="QuickAct_GenerateLayeredSummary.Content" xml:space="preserve"><value>生成分层摘要</value></data>
-  <data name="QuickAct_Summary.Text" xml:space="preserve"><value>摘要</value></data>
-  <data name="QuickAct_SelectADocumentTo.Text" xml:space="preserve"><value>选择文档以提取要点</value></data>
-  <data name="QuickAct_ChooseADocumentPh2.PlaceholderText" xml:space="preserve"><value>选择文档...</value></data>
   <data name="QuickAct_ExtractKeyPoints.Content" xml:space="preserve"><value>提取要点</value></data>
-  <data name="QuickAct_KeyPoints2.Text" xml:space="preserve"><value>要点</value></data>
-  <data name="QuickAct_TranslateTextWithAi.Text" xml:space="preserve"><value>使用 AI 翻译文本</value></data>
-  <data name="QuickAct_InputText.Text" xml:space="preserve"><value>输入文本</value></data>
-  <data name="QuickAct_EnterOrPasteTextPh.PlaceholderText" xml:space="preserve"><value>输入或粘贴要翻译的文本...</value></data>
-  <data name="QuickAct_TargetLanguage.Text" xml:space="preserve"><value>目标语言</value></data>
-  <data name="QuickAct_Translate2.Content" xml:space="preserve"><value>翻译</value></data>
-  <data name="QuickAct_Translation.Text" xml:space="preserve"><value>译文</value></data>
-  <data name="QuickAct_DuplicateDetection.Text" xml:space="preserve"><value>重复检测</value></data>
-  <data name="QuickAct_RunExactHashScans.Text" xml:space="preserve"><value>对完全相同的文件运行精确哈希扫描,或利用已存储的嵌入对近似重复项运行语义扫描。</value></data>
-  <data name="QuickAct_ScanExactDuplicates.Content" xml:space="preserve"><value>扫描完全重复项</value></data>
-  <data name="QuickAct_ScanSemanticNearDuplicates.Content" xml:space="preserve"><value>扫描语义近似重复项</value></data>
-  <data name="QuickAct_Wasted.Text" xml:space="preserve"><value> 被浪费</value></data>
-  <data name="QuickAct_Imported.Text" xml:space="preserve"><value>导入于 </value></data>
-  <data name="QuickAct_AiOrganizationAssistant.Text" xml:space="preserve"><value>AI 整理助手</value></data>
-  <data name="QuickAct_AnalyzesUncategorizedDocuments.Text" xml:space="preserve"><value>分析未分类的文档,并根据内容推荐合集和标签。</value></data>
-  <data name="QuickAct_AnalyzeSuggest.Content" xml:space="preserve"><value>分析并推荐</value></data>
+  <data name="QuickAct_InputText.Text" xml:space="preserve"><value>文本</value></data>
+  <data name="QuickAct_EnterOrPasteTextPh.PlaceholderText" xml:space="preserve"><value>输入或粘贴要翻译的文本</value></data>
+  <data name="QuickAct_TargetLanguage.Text" xml:space="preserve"><value>翻译为</value></data>
   <data name="QuickAct_Collection.Text" xml:space="preserve"><value>合集</value></data>
   <data name="QuickAct_Tags.Text" xml:space="preserve"><value>标签</value></data>
-  <data name="QuickAct_Reasoning.Text" xml:space="preserve"><value>推理依据</value></data>
   <data name="ModelMgr_ManageYourLocalAi.Text" xml:space="preserve"><value>管理在此计算机上运行的 AI 模型：Ollama 模型和语音转文字模型。</value></data>
   <data name="ModelMgr_Refresh.Content" xml:space="preserve"><value>刷新</value></data>
   <data name="ModelMgr_PullNewModel.Text" xml:space="preserve"><value>拉取新模型</value></data>
@@ -2085,7 +2060,6 @@
   <data name="CollMgr_AddDocumentsFirstFailure" xml:space="preserve"><value>{0}{1}：{2}</value></data>
   <data name="CollMgr_RemoveDocumentFailed" xml:space="preserve"><value>无法移除文档：{0}</value></data>
   <data name="CollMgr_BulkDeleteFailed" xml:space="preserve"><value>无法删除合集：{0}</value></data>
-  <data name="QuickAct_StatusReady" xml:space="preserve"><value>就绪</value></data>
   <data name="QuickAct_LanguageSpanish" xml:space="preserve"><value>西班牙语</value></data>
   <data name="QuickAct_LanguageFrench" xml:space="preserve"><value>法语</value></data>
   <data name="QuickAct_LanguageGerman" xml:space="preserve"><value>德语</value></data>
@@ -2096,97 +2070,20 @@
   <data name="QuickAct_LanguageItalian" xml:space="preserve"><value>意大利语</value></data>
   <data name="QuickAct_LanguageRussian" xml:space="preserve"><value>俄语</value></data>
   <data name="QuickAct_LanguageArabic" xml:space="preserve"><value>阿拉伯语</value></data>
-  <data name="QuickAct_LoadingDocuments" xml:space="preserve"><value>正在加载文档...</value></data>
-  <data name="QuickAct_DocumentCountOne" xml:space="preserve"><value>1 个文档可用</value></data>
-  <data name="QuickAct_DocumentCountMany" xml:space="preserve"><value>{0} 个文档可用</value></data>
-  <data name="QuickAct_LoadDocumentsFailed" xml:space="preserve"><value>无法加载文档</value></data>
-  <data name="QuickAct_CategorySetup" xml:space="preserve"><value>设置</value></data>
-  <data name="QuickAct_ActionImportTitle" xml:space="preserve"><value>导入高价值的源资料</value></data>
-  <data name="QuickAct_ActionImportDetail" xml:space="preserve"><value>当 Knowledge Vault 中有您想要总结、比较和整理的文档时，Quick Actions 会有用得多。</value></data>
-  <data name="QuickAct_StatusNoDocument" xml:space="preserve"><value>未选择文档</value></data>
-  <data name="QuickAct_CommandOpenVault" xml:space="preserve"><value>打开 Knowledge Vault</value></data>
-  <data name="QuickAct_CategoryReadiness" xml:space="preserve"><value>就绪情况</value></data>
-  <data name="QuickAct_ActionFinishIndexingTitle" xml:space="preserve"><value>完成 {0} 的索引</value></data>
-  <data name="QuickAct_ActionFinishIndexingDetail" xml:space="preserve"><value>所选文档尚未完全准备好用于最强大的内容操作。请先在 Knowledge Vault 或 Operations 中查看。</value></data>
-  <data name="QuickAct_CommandReviewDocument" xml:space="preserve"><value>查看文档</value></data>
-  <data name="QuickAct_CategoryDocument" xml:space="preserve"><value>文档</value></data>
-  <data name="QuickAct_ActionSummarizeTitle" xml:space="preserve"><value>总结 {0}</value></data>
-  <data name="QuickAct_ActionSummarizeDetail" xml:space="preserve"><value>所选文档已可搜索并可以归纳，现在即可生成分层摘要。</value></data>
-  <data name="QuickAct_StatusSearchable" xml:space="preserve"><value>可搜索</value></data>
-  <data name="QuickAct_CommandRunSummary" xml:space="preserve"><value>生成摘要</value></data>
-  <data name="QuickAct_CategoryInbox" xml:space="preserve"><value>收件箱</value></data>
-  <data name="QuickAct_ActionTriageTitle" xml:space="preserve"><value>分拣新的传入内容</value></data>
-  <data name="QuickAct_ActionTriageDetail" xml:space="preserve"><value>当前的摄取积压需要先分派和审核，才能成为可靠的知识或工作流输入。</value></data>
-  <data name="QuickAct_CommandOpenInbox" xml:space="preserve"><value>打开收件箱</value></data>
-  <data name="QuickAct_CommandOpenItem" xml:space="preserve"><value>打开项目</value></data>
-  <data name="QuickAct_ActionExtractTitle" xml:space="preserve"><value>从 {0} 提取要点</value></data>
-  <data name="QuickAct_ActionExtractDetail" xml:space="preserve"><value>从当前所选文档中提取要点和可执行的结论。</value></data>
-  <data name="QuickAct_CommandExtractKeyPoints" xml:space="preserve"><value>提取要点</value></data>
-  <data name="QuickAct_CategoryExpansion" xml:space="preserve"><value>扩展</value></data>
-  <data name="QuickAct_ActionConnectTitle" xml:space="preserve"><value>连接实时来源</value></data>
-  <data name="QuickAct_ActionConnectDetail" xml:space="preserve"><value>引入新的电子邮件、日历或外部内容，让 Quick Actions 有更多真实输入可用。</value></data>
-  <data name="QuickAct_StatusNoConnectors" xml:space="preserve"><value>未启用连接器</value></data>
-  <data name="QuickAct_CommandOpenPlugins" xml:space="preserve"><value>打开插件</value></data>
-  <data name="QuickAct_CommandOpenConnector" xml:space="preserve"><value>打开连接器</value></data>
-  <data name="QuickAct_CategoryReview" xml:space="preserve"><value>审查</value></data>
-  <data name="QuickAct_ActionScanTitle" xml:space="preserve"><value>扫描语义近似重复项</value></data>
-  <data name="QuickAct_ActionScanDetail" xml:space="preserve"><value>在当前文档集中查找应合并的冗余或重叠内容。</value></data>
-  <data name="QuickAct_CommandRunDuplicateScan" xml:space="preserve"><value>运行重复扫描</value></data>
-  <data name="QuickAct_CategoryOrganize" xml:space="preserve"><value>整理</value></data>
-  <data name="QuickAct_ActionOrganizeTitle" xml:space="preserve"><value>生成整理建议</value></data>
-  <data name="QuickAct_ActionOrganizeDetail" xml:space="preserve"><value>让应用为未分类或整理松散的内容推荐合集和标签。</value></data>
-  <data name="QuickAct_CommandSuggestOrganization" xml:space="preserve"><value>推荐整理方式</value></data>
-  <data name="QuickAct_CategoryExplore" xml:space="preserve"><value>探索</value></data>
-  <data name="QuickAct_ActionTranslateTitle" xml:space="preserve"><value>翻译所选摘录</value></data>
-  <data name="QuickAct_ActionTranslateDetail" xml:space="preserve"><value>使用 Quick Actions 将简短内容翻译成另一种语言，无需离开此页面。</value></data>
-  <data name="QuickAct_CommandOpenTranslate" xml:space="preserve"><value>打开翻译</value></data>
-  <data name="QuickAct_SelectDocumentFirst" xml:space="preserve"><value>请先选择文档</value></data>
-  <data name="QuickAct_Summarizing" xml:space="preserve"><value>正在总结 {0}...</value></data>
-  <data name="QuickAct_SummaryDone" xml:space="preserve"><value>已成功生成摘要</value></data>
-  <data name="QuickAct_SummaryFailed" xml:space="preserve"><value>总结失败：{0}</value></data>
-  <data name="QuickAct_Extracting" xml:space="preserve"><value>正在从 {0} 提取要点...</value></data>
-  <data name="QuickAct_ExtractedOne" xml:space="preserve"><value>已提取 1 个要点</value></data>
-  <data name="QuickAct_ExtractedMany" xml:space="preserve"><value>已提取 {0} 个要点</value></data>
-  <data name="QuickAct_ExtractFailed" xml:space="preserve"><value>提取失败：{0}</value></data>
-  <data name="QuickAct_EnterTextFirst" xml:space="preserve"><value>请输入要翻译的文本</value></data>
-  <data name="QuickAct_SelectLanguageFirst" xml:space="preserve"><value>请选择目标语言</value></data>
-  <data name="QuickAct_Translating" xml:space="preserve"><value>正在翻译为{0}...</value></data>
-  <data name="QuickAct_TranslationDone" xml:space="preserve"><value>已翻译为{0}</value></data>
-  <data name="QuickAct_TranslationFailed" xml:space="preserve"><value>翻译失败：{0}</value></data>
-  <data name="QuickAct_ScanningExact" xml:space="preserve"><value>正在扫描完全重复的文档...</value></data>
-  <data name="QuickAct_NoExact" xml:space="preserve"><value>未发现完全重复项</value></data>
-  <data name="QuickAct_FoundExactOne" xml:space="preserve"><value>发现 1 组完全重复项（浪费 {0}）</value></data>
-  <data name="QuickAct_FoundExactMany" xml:space="preserve"><value>发现 {0} 组完全重复项（浪费 {1}）</value></data>
-  <data name="QuickAct_ScanExactFailed" xml:space="preserve"><value>重复扫描失败：{0}</value></data>
-  <data name="QuickAct_ScanningSemantic" xml:space="preserve"><value>正在扫描语义近似重复的文档...</value></data>
-  <data name="QuickAct_NoSemantic" xml:space="preserve"><value>未发现语义近似重复项</value></data>
-  <data name="QuickAct_FoundSemanticOne" xml:space="preserve"><value>发现 1 组语义近似重复项（{0} 可能冗余）</value></data>
-  <data name="QuickAct_FoundSemanticMany" xml:space="preserve"><value>发现 {0} 组语义近似重复项（{1} 可能冗余）</value></data>
-  <data name="QuickAct_ScanSemanticFailed" xml:space="preserve"><value>近似重复扫描失败：{0}</value></data>
-  <data name="QuickAct_Analyzing" xml:space="preserve"><value>正在分析文档以生成整理建议...</value></data>
+  <data name="QuickAct_LoadDocumentsFailed" xml:space="preserve"><value>无法读取文档。请重新打开此页面重试。</value></data>
+  <data name="QuickAct_Summarizing" xml:space="preserve"><value>正在总结 {0}</value></data>
+  <data name="QuickAct_Extracting" xml:space="preserve"><value>正在从 {0} 提取要点</value></data>
+  <data name="QuickAct_Translating" xml:space="preserve"><value>正在翻译（{0}）</value></data>
+  <data name="QuickAct_ScanningExact" xml:space="preserve"><value>正在比较文件</value></data>
+  <data name="QuickAct_NoExact" xml:space="preserve"><value>Vault 中没有相同的文件。</value></data>
+  <data name="QuickAct_ScanningSemantic" xml:space="preserve"><value>正在比较文档</value></data>
+  <data name="QuickAct_NoSemantic" xml:space="preserve"><value>没有内容几乎相同的文档。</value></data>
+  <data name="QuickAct_Analyzing" xml:space="preserve"><value>正在读取不在任何合集中的文档</value></data>
   <data name="QuickAct_NoTagsSuggested" xml:space="preserve"><value>没有推荐的标签</value></data>
-  <data name="QuickAct_ConfidenceHigh" xml:space="preserve"><value>高</value></data>
-  <data name="QuickAct_ConfidenceMedium" xml:space="preserve"><value>中</value></data>
-  <data name="QuickAct_ConfidenceLow" xml:space="preserve"><value>低</value></data>
-  <data name="QuickAct_AllOrganized" xml:space="preserve"><value>所有文档均已整理</value></data>
-  <data name="QuickAct_SuggestionsOne" xml:space="preserve"><value>已生成 1 条整理建议</value></data>
-  <data name="QuickAct_SuggestionsMany" xml:space="preserve"><value>已生成 {0} 条整理建议</value></data>
-  <data name="QuickAct_AnalysisFailed" xml:space="preserve"><value>分析失败：{0}</value></data>
-  <data name="QuickAct_GroupSemantic" xml:space="preserve"><value>{0} 个文件语义相似</value></data>
-  <data name="QuickAct_GroupExact" xml:space="preserve"><value>{0} 个文件内容完全相同</value></data>
-  <data name="QuickAct_MatchSemantic" xml:space="preserve"><value>语义</value></data>
-  <data name="QuickAct_MatchExact" xml:space="preserve"><value>完全一致</value></data>
-  <data name="QuickAct_DetailHash" xml:space="preserve"><value>哈希：{0}</value></data>
-  <data name="QuickAct_DetailSemanticConfidence" xml:space="preserve"><value>嵌入证据，置信度最高 {0}%</value></data>
-  <data name="QuickAct_DetailSemantic" xml:space="preserve"><value>基于嵌入的近似重复组</value></data>
-  <data name="QuickAct_HashUnavailable" xml:space="preserve"><value>无</value></data>
-  <data name="QuickAct_EvidenceOne" xml:space="preserve"><value>来自 1 个匹配知识块，置信度 {0}%</value></data>
-  <data name="QuickAct_EvidenceMany" xml:space="preserve"><value>来自 {1} 个匹配知识块，置信度 {0}%</value></data>
-  <data name="QuickAct_StatusQueued" xml:space="preserve"><value>已排队</value></data>
-  <data name="QuickAct_StatusProcessing" xml:space="preserve"><value>处理中</value></data>
-  <data name="QuickAct_StatusNeedsAttention" xml:space="preserve"><value>需要处理</value></data>
-  <data name="QuickAct_StatusNeedsReview" xml:space="preserve"><value>需要审核</value></data>
-  <data name="QuickAct_DrillInSourceLabel" xml:space="preserve"><value>已打开 Quick Actions 推荐“{0}”</value></data>
+  <data name="QuickAct_AllOrganized" xml:space="preserve"><value>所有文档都已在合集中。</value></data>
+  <data name="QuickAct_GroupSemantic" xml:space="preserve"><value>相似文档：{0}</value></data>
+  <data name="QuickAct_GroupExact" xml:space="preserve"><value>相同文件：{0}</value></data>
+  <data name="QuickAct_DrillInSourceLabel" xml:space="preserve"><value>从 Quick Actions 打开：{0}</value></data>
   <data name="Dash_NoModelLoaded" xml:space="preserve"><value>未加载模型</value></data>
   <data name="Dash_CheckingConnection" xml:space="preserve"><value>正在检查连接...</value></data>
   <data name="Dash_Detecting" xml:space="preserve"><value>正在检测...</value></data>
@@ -3511,4 +3408,24 @@
   <data name="Ana_RecallFromAssistant" xml:space="preserve"><value>助手，{0}</value></data>
   <data name="Ana_OpenChatBtn.Content" xml:space="preserve"><value>打开聊天</value></data>
   <data name="Ana_OtherShares" xml:space="preserve"><value>其他</value></data>
+  <data name="QuickAct_Document.Text" xml:space="preserve"><value>文档</value></data>
+  <data name="QuickAct_ChooseDocument.PlaceholderText" xml:space="preserve"><value>选择文档</value></data>
+  <data name="QuickAct_OpenVaultBtn.Content" xml:space="preserve"><value>打开 Knowledge Vault</value></data>
+  <data name="QuickAct_ShowInVaultBtn.Content" xml:space="preserve"><value>在 Knowledge Vault 中显示</value></data>
+  <data name="QuickAct_NoDocuments" xml:space="preserve"><value>Vault 中还没有文档。</value></data>
+  <data name="QuickAct_NotIndexed" xml:space="preserve"><value>此文档尚未编入索引。请先编入索引，然后重试。</value></data>
+  <data name="QuickAct_IndexingFailed" xml:space="preserve"><value>此文档编入索引失败。请在 Vault 中检查。</value></data>
+  <data name="QuickAct_NothingWritten" xml:space="preserve"><value>AI 模型返回了空答复。请重试。</value></data>
+  <data name="QuickAct_DuplicatesIntro.Text" xml:space="preserve"><value>比较 Vault 中的所有文档。不会删除任何内容。</value></data>
+  <data name="QuickAct_FindIdenticalBtn.Content" xml:space="preserve"><value>查找相同文件</value></data>
+  <data name="QuickAct_FindSimilarBtn.Content" xml:space="preserve"><value>查找相似文档</value></data>
+  <data name="QuickAct_ScanFailed" xml:space="preserve"><value>无法比较文档。详细信息请查看日志。</value></data>
+  <data name="QuickAct_SpaceTaken" xml:space="preserve"><value>副本占用空间：{0}</value></data>
+  <data name="QuickAct_SimilarityUpTo" xml:space="preserve"><value>相似度：最高 {0}</value></data>
+  <data name="QuickAct_DuplicateDetail" xml:space="preserve"><value>{0}，导入于 {1}</value></data>
+  <data name="QuickAct_Evidence" xml:space="preserve"><value>相似度：{0}，匹配段落：{1}</value></data>
+  <data name="QuickAct_OrganizeIntro.Text" xml:space="preserve"><value>为最多 20 个不在任何合集中的文档建议合集和标签。不会更改任何内容。</value></data>
+  <data name="QuickAct_SuggestBtn.Content" xml:space="preserve"><value>建议合集和标签</value></data>
+  <data name="QuickAct_Confidence" xml:space="preserve"><value>置信度：{0}</value></data>
+  <data name="QuickAct_JobFailed" xml:space="preserve"><value>未能完成。请检查是否已连接 AI 模型。详细信息请查看日志。</value></data>
 </root>
