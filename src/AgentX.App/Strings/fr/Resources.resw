@@ -2784,7 +2784,7 @@
   <data name="Sync_StateUnknown" xml:space="preserve"><value>Inconnu</value></data>
   <data name="Sync_FocusedEntryMissing" xml:space="preserve"><value>L'entrée d'historique de synchronisation demandée n'est plus disponible.</value></data>
   <data name="Sync_FocusedEntryResolved" xml:space="preserve"><value>L'entrée d'historique ciblée a été résolue en lançant une nouvelle synchronisation.</value></data>
-  <data name="EmailSet_NotSyncedYet" xml:space="preserve"><value>Pas encore synchronisé</value></data>
+  <data name="EmailSet_NotSyncedYet" xml:space="preserve"><value>Pas depuis le démarrage d'Agent-X</value></data>
   <data name="EmailSet_LoadFailed" xml:space="preserve"><value>Impossible de charger les paramètres : {0}</value></data>
   <data name="EmailSet_ConnectionCancelled" xml:space="preserve"><value>Connexion annulée.</value></data>
   <data name="EmailSet_ConnectFailed" xml:space="preserve"><value>Échec de la connexion : {0}</value></data>
@@ -2798,7 +2798,7 @@
   <data name="EmailSet_StatusConnected" xml:space="preserve"><value>Connecté</value></data>
   <data name="EmailSet_EveryMinutes" xml:space="preserve"><value>Toutes les {0} min</value></data>
   <data name="EmailSet_SyncResult" xml:space="preserve"><value>{0} ajouté(s), {1} mis à jour, {2} ignoré(s), {3} en échec</value></data>
-  <data name="CalSet_NotSyncedYet" xml:space="preserve"><value>Pas encore synchronisé</value></data>
+  <data name="CalSet_NotSyncedYet" xml:space="preserve"><value>Pas depuis le démarrage d'Agent-X</value></data>
   <data name="CalSet_LoadFailed" xml:space="preserve"><value>Impossible de charger les paramètres : {0}</value></data>
   <data name="CalSet_ConnectionCancelled" xml:space="preserve"><value>Connexion annulée.</value></data>
   <data name="CalSet_ConnectFailed" xml:space="preserve"><value>Échec de la connexion : {0}</value></data>
@@ -2863,7 +2863,7 @@
   <data name="Ana_DurationMilliseconds" xml:space="preserve"><value>{0} ms</value></data>
   <data name="Ana_DurationSeconds" xml:space="preserve"><value>{0} s</value></data>
   <data name="Ana_DurationMinutes" xml:space="preserve"><value>{0} min</value></data>
-  <data name="Ana_NotAvailable" xml:space="preserve"><value>N/D</value></data>
+  <data name="Ana_NotAvailable" xml:space="preserve"><value>Pas encore de données</value></data>
   <data name="Ana_TokensPerSecond" xml:space="preserve"><value>{0} tok/s</value></data>
   <data name="Ana_UnknownModel" xml:space="preserve"><value>Inconnu</value></data>
   <data name="Ana_SummaryRefreshFailed" xml:space="preserve"><value>Le résumé n'a pas pu être mis à jour. Vérifiez la connexion au fournisseur d'IA et réessayez.</value></data>
@@ -3408,4 +3408,5 @@
   <data name="Onb_Next" xml:space="preserve"><value>Suivant</value></data>
   <data name="Onb_Finish" xml:space="preserve"><value>Terminer la configuration</value></data>
   <data name="Terms_MitLicense.Text" xml:space="preserve"><value>Agent-X est un logiciel libre et open source publié sous licence MIT. Vous disposez d'un droit perpétuel, mondial et gratuit d'utiliser, de copier, de modifier, de fusionner, de publier, de distribuer, de concéder en sous-licence et même de vendre des copies du logiciel, sous réserve uniquement des termes de la licence MIT. Le code source complet et la licence MIT sont disponibles à l'adresse https://github.com/Git-Rocky-Stack/Agent-X.</value></data>
+  <data name="ModelMgr_NotReported" xml:space="preserve"><value>Non indiqué</value></data>
 </root>

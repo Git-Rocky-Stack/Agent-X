@@ -117,9 +117,26 @@ public sealed class CalendarSettingsViewModelTests
         calendar.Verify(c => c.UpdateSyncSettingsAsync(It.Is<CalendarSyncSettings>(sync =>
             sync.EnabledCalendars["primary"])), Times.Once);
         calendar.Verify(c => c.SyncEventsAsync(It.IsAny<CancellationToken>()), Times.Once);
-        vm.LastSyncTime.Should().NotBe("-");
+        vm.LastSyncTime.Should().NotBe(ReswLocalization.For().GetString("CalSet_NotSyncedYet"));
         vm.SyncStatusText.Should().Contain("Added 2");
         vm.SyncStatusText.Should().Contain("updated 1");
+    }
+
+    [Fact]
+    public async Task A_scheduled_sync_is_shown_when_the_page_opens()
+    {
+        var settings = new Mock<ISettingsService>();
+        settings.Setup(s => s.GetSettingsAsync()).ReturnsAsync(new AppSettings());
+        var service = new Mock<ICalendarService>();
+        service.Setup(s => s.LastSyncResult).Returns(new SyncResult { ItemsAdded = 7, CompletedAt = DateTime.UtcNow });
+        var vm = new CalendarSettingsViewModel(
+            settings.Object, Mock.Of<IOAuthService>(), service.Object,
+            Mock.Of<IBuiltinConnectorLifecycleService>(), Logger.None, ReswLocalization.For());
+
+        await vm.InitializeAsync();
+
+        vm.LastSyncTime.Should().NotBe(ReswLocalization.For().GetString("CalSet_NotSyncedYet"));
+        vm.SyncStatusText.Should().Contain("Added 7");
     }
 
     [Theory]

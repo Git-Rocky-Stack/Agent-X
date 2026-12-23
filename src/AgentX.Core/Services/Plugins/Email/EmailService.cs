@@ -45,6 +45,9 @@ public sealed class EmailService : IEmailService
             .ToList();
     }
 
+    /// <inheritdoc />
+    public SyncResult? LastSyncResult => _plugin.LastSyncResult;
+
     public async Task<SyncResult> SyncMessagesAsync(CancellationToken cancellationToken = default)
     {
         return await _plugin.TriggerSyncAsync(cancellationToken).ConfigureAwait(false);

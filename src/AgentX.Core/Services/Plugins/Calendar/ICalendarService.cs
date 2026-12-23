@@ -32,6 +32,11 @@ public interface ICalendarService
     Task<SyncResult> SyncEventsAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// The last sync since the app started, scheduled or asked for; null when there was none.
+    /// </summary>
+    SyncResult? LastSyncResult { get; }
+
+    /// <summary>
     /// Retrieves the full details of a specific calendar event by its provider-specific
     /// event ID and source provider.
     /// </summary>

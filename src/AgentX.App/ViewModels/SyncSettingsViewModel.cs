@@ -111,7 +111,7 @@ public partial class SyncSettingsViewModel : ObservableObject, IDisposable
     [ObservableProperty] private int _pendingChanges;
 
     /// <summary>Formatted wall-clock duration of the most recent sync pass, e.g. "1.4s".</summary>
-    [ObservableProperty] private string _lastSyncDurationMs = "--";
+    [ObservableProperty] private string _lastSyncDurationMs = string.Empty;
 
     // -- Interval Options ----------------------------------------------------
 
@@ -394,7 +394,7 @@ public partial class SyncSettingsViewModel : ObservableObject, IDisposable
 
             LastSyncDurationMs = status.LastSyncDurationMs > 0
                 ? FormatHelper.FormatDuration(status.LastSyncDurationMs)
-                : "--";
+                : string.Empty;
 
             IsSyncing = status.SyncState == AgentX.Core.Services.Sync.Models.SyncState.Syncing;
 

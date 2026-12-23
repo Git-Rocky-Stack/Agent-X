@@ -275,10 +275,10 @@ public sealed class CalendarEventProcessorTests : IDisposable
         };
 
         var content = _processor.ExtractSearchableContent(calEvent);
-        content.Should().Contain("[+] Alice");
-        content.Should().Contain("[-] Bob");
-        content.Should().Contain("[~] Carol");
-        content.Should().Contain("[?] Dave");
+        content.Should().Contain("Alice (alice@test.com): accepted");
+        content.Should().Contain("Bob (bob@test.com): declined");
+        content.Should().Contain("Carol (carol@test.com): tentative");
+        content.Should().Contain("Dave (dave@test.com): no answer");
     }
 
     // -- Connector settings, culture, cancellation --------------------------

@@ -16,6 +16,7 @@
     <Page.Resources>
         <c:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
         <c:BoolToVisibilityConverter x:Key="InverseBoolToVisibility" IsInverted="True"/>
+        <c:StringToVisibilityConverter x:Key="StringToVis"/>
     </Page.Resources>
 
     <controls:Faceplate>
@@ -71,7 +72,8 @@
                                           Value="{x:Bind ViewModel.LastSyncTime, Mode=OneWay}">
                             <TextBlock Text="{x:Bind ViewModel.SyncStatusText, Mode=OneWay}"
                                        Style="{StaticResource StreamDimStyle}"
-                                       TextWrapping="Wrap"/>
+                                       TextWrapping="Wrap"
+                                       Visibility="{x:Bind ViewModel.SyncStatusText, Mode=OneWay, Converter={StaticResource StringToVis}}"/>
                         </controls:Readout>
                         <controls:Readout Grid.Column="1" x:Uid="EmailSet_Schedule" Label="Schedule"
                                           Value="{x:Bind ViewModel.NextSyncTime, Mode=OneWay}"/>

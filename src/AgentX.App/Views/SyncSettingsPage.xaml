@@ -336,7 +336,8 @@
                             <controls:Readout Grid.Column="1" x:Uid="Sync_PendingOverline" Label="PENDING CHANGES"
                                               Value="{x:Bind ViewModel.PendingChanges, Mode=OneWay}" />
                             <controls:Readout Grid.Column="2" x:Uid="Sync_DurationOverline" Label="DURATION"
-                                              Value="{x:Bind ViewModel.LastSyncDuration, Mode=OneWay}" />
+                                              Value="{x:Bind ViewModel.LastSyncDuration, Mode=OneWay}"
+                                              Visibility="{x:Bind ViewModel.LastSyncDuration, Mode=OneWay, Converter={StaticResource StringToVis}}" />
                         </Grid>
                     </controls:Display>
 

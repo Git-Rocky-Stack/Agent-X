@@ -20,6 +20,11 @@ public interface IEmailService
     Task<SyncResult> SyncMessagesAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// The last sync since the app started, scheduled or asked for; null when there was none.
+    /// </summary>
+    SyncResult? LastSyncResult { get; }
+
+    /// <summary>
     /// Lists the mail folders of every connected account, whether or not sync is on. A provider
     /// that cannot be reached is left out (and logged) rather than failing the whole list.
     /// </summary>

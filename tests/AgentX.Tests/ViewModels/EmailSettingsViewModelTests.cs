@@ -104,7 +104,7 @@ public sealed class EmailSettingsViewModelTests
         await vm.SyncNowCommand.ExecuteAsync(null);
 
         email.Verify(e => e.SyncMessagesAsync(It.IsAny<CancellationToken>()), Times.Once);
-        vm.LastSyncTime.Should().NotBe("-");
+        vm.LastSyncTime.Should().NotBe(ReswLocalization.For().GetString("EmailSet_NotSyncedYet"));
         vm.SyncStatusText.Should().Contain("Added 4");
         vm.SyncStatusText.Should().Contain("skipped 2");
     }
@@ -192,6 +192,23 @@ public sealed class EmailSettingsViewModelTests
     }
 
     [Fact]
+    public async Task A_scheduled_sync_is_shown_when_the_page_opens()
+    {
+        var settings = new Mock<ISettingsService>();
+        settings.Setup(s => s.GetSettingsAsync()).ReturnsAsync(new AppSettings());
+        var service = new Mock<IEmailService>();
+        service.Setup(s => s.LastSyncResult).Returns(new SyncResult { ItemsAdded = 7, CompletedAt = DateTime.UtcNow });
+        var vm = new EmailSettingsViewModel(
+            settings.Object, Mock.Of<IOAuthService>(), service.Object,
+            Mock.Of<IBuiltinConnectorLifecycleService>(), Logger.None, ReswLocalization.For());
+
+        await vm.InitializeAsync();
+
+        vm.LastSyncTime.Should().NotBe(ReswLocalization.For().GetString("EmailSet_NotSyncedYet"));
+        vm.SyncStatusText.Should().Contain("Added 7");
+    }
+
+    [Fact]
     public async Task StatusTexts_AreShownInTheUsersLanguage()
     {
         var german = ReswLocalization.For("de");
@@ -206,7 +223,7 @@ public sealed class EmailSettingsViewModelTests
             Mock.Of<IBuiltinConnectorLifecycleService>(), Logger.None, german);
 
         vm.GoogleStatusText.Should().Be(german.GetString("EmailSet_StatusNotConnected")).And.NotBe("Not connected");
-        vm.SyncStatusText.Should().Be(german.GetString("EmailSet_NotSyncedYet"));
+        vm.LastSyncTime.Should().Be(german.GetString("EmailSet_NotSyncedYet"));
 
         vm.SyncIntervalMinutes = 30;
         await vm.SyncNowCommand.ExecuteAsync(null);

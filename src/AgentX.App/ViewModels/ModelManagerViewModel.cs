@@ -132,7 +132,8 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
         try
         {
             var models = await _modelManager.GetInstalledModelsAsync();
-            var activeModelId = _aiService.ActiveModelId ?? string.Empty;
+            var activeModelId = _aiService.ActiveModelId;
+            var notReported = _localization.GetString("ModelMgr_NotReported");
 
             InstalledModels.Clear();
             long totalSize = 0;
@@ -140,19 +141,10 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
             foreach (var model in models)
             {
                 totalSize += model.SizeBytes;
-                InstalledModels.Add(new ModelDisplayItem
-                {
-                    Id = model.Id,
-                    Name = model.Name,
-                    Family = model.Family,
-                    SizeFormatted = model.SizeFormatted,
-                    QuantizationLevel = model.QuantizationLevel,
-                    ParameterCount = model.ParameterCount,
-                    ContextLength = model.ContextLength,
-                    Digest = model.Digest,
-                    ModifiedAtFormatted = FormatHelper.TimeAgoWithMonths(model.ModifiedAt),
-                    IsActive = string.Equals(model.Id, activeModelId, StringComparison.OrdinalIgnoreCase)
-                });
+                InstalledModels.Add(new ModelDisplayItem(
+                    model,
+                    isActive: model.IsNamed(activeModelId),
+                    notReported));
             }
 
             TotalModels = InstalledModels.Count;
@@ -282,18 +274,9 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
             // Persist the active model selection via the AI service
             await _aiService.SetActiveModelAsync(modelId);
 
-            // Update the UI immediately
             foreach (var model in InstalledModels)
             {
-                model.IsActive = string.Equals(model.Id, modelId, StringComparison.OrdinalIgnoreCase);
-            }
-
-            // Force collection refresh to update UI bindings
-            var items = InstalledModels.ToList();
-            InstalledModels.Clear();
-            foreach (var item in items)
-            {
-                InstalledModels.Add(item);
+                model.IsActive = AiModel.IsSameName(model.Id, modelId);
             }
         }
         catch (Exception ex)
@@ -384,45 +367,35 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
 }
 
 // -- Display Item -----------------------------------------------
-public partial class ModelDisplayItem : ObservableObject
+/// <summary>An installed model as its card shows it; a figure the provider leaves out says so.</summary>
+public sealed partial class ModelDisplayItem(AiModel model, bool isActive, string notReported) : ObservableObject
 {
-    [ObservableProperty] private string _id = string.Empty;
-    [ObservableProperty] private string _name = string.Empty;
-    [ObservableProperty] private string _family = string.Empty;
-    [ObservableProperty] private string _sizeFormatted = string.Empty;
-    [ObservableProperty] private string _quantizationLevel = string.Empty;
-    [ObservableProperty] private int _parameterCount;
-    [ObservableProperty] private int _contextLength;
-    [ObservableProperty] private string _digest = string.Empty;
-    [ObservableProperty] private string _modifiedAtFormatted = string.Empty;
-    [ObservableProperty] private bool _isActive;
+    [ObservableProperty] private bool _isActive = isActive;
 
-    /// <summary>
-    /// Formatted parameter count for display (e.g. "7B", "13B", "70B").
-    /// </summary>
-    public string ParameterCountFormatted => ParameterCount switch
+    public string Id { get; } = model.Id;
+    public string Name { get; } = model.Name;
+    public string Family { get; } = model.Family;
+    public string Size { get; } = model.SizeFormatted;
+    public string ModifiedAt { get; } = FormatHelper.TimeAgoWithMonths(model.ModifiedAt);
+
+    /// <summary>In millions or billions: 137M, 7.0B.</summary>
+    public string Parameters { get; } = model.ParameterCount switch
     {
-        0 => "--",
-        < 1000 => $"{ParameterCount}M",
-        _ => $"{ParameterCount / 1000.0:F1}B"
+        0 => notReported,
+        < 1000 => $"{model.ParameterCount}M",
+        _ => $"{model.ParameterCount / 1000.0:F1}B"
     };
 
-    /// <summary>The quantization for display; some providers do not report one.</summary>
-    public string QuantizationShown => string.IsNullOrEmpty(QuantizationLevel) ? "--" : QuantizationLevel;
-
-    /// <summary>
-    /// Short digest for display (first 12 characters).
-    /// </summary>
-    public string DigestShort => string.IsNullOrEmpty(Digest) ? "--" :
-        Digest.Length > 12 ? Digest[..12] : Digest;
-
-    /// <summary>
-    /// Formatted context length (e.g. "4K", "8K", "128K").
-    /// </summary>
-    public string ContextLengthFormatted => ContextLength switch
+    /// <summary>In thousands of tokens: 8K, 128K.</summary>
+    public string Context { get; } = model.ContextLength switch
     {
-        0 => "--",
-        < 1000 => $"{ContextLength}",
-        _ => $"{ContextLength / 1000}K"
+        0 => notReported,
+        < 1000 => $"{model.ContextLength}",
+        _ => $"{model.ContextLength / 1000}K"
     };
+
+    public string Quantization { get; } = string.IsNullOrEmpty(model.QuantizationLevel) ? notReported : model.QuantizationLevel;
+
+    /// <summary>The first 12 characters, enough to tell two builds of a model apart.</summary>
+    public string Digest { get; } = model.Digest is { Length: > 12 } digest ? digest[..12] : model.Digest ?? string.Empty;
 }

@@ -43,7 +43,8 @@ public sealed partial class EmailSettingsViewModel : ObservableObject
         var notConnected = DescribeConnection(null, _localization).StatusText;
         _googleStatusText = notConnected;
         _microsoftStatusText = notConnected;
-        _syncStatusText = _localization.GetString("EmailSet_NotSyncedYet");
+        _lastSyncTime = _localization.GetString("EmailSet_NotSyncedYet");
+        _nextSyncTime = _localization.GetString("EmailSet_ScheduleOff");
 
         Folders.CollectionChanged += (_, _) =>
         {
@@ -71,13 +72,13 @@ public sealed partial class EmailSettingsViewModel : ObservableObject
     private bool _isSyncing;
 
     [ObservableProperty]
-    private string _syncStatusText;
+    private string _syncStatusText = string.Empty;
 
     [ObservableProperty]
-    private string _lastSyncTime = "-";
+    private string _lastSyncTime;
 
     [ObservableProperty]
-    private string _nextSyncTime = "-";
+    private string _nextSyncTime;
 
     [ObservableProperty]
     private bool _enableEmailSync;
@@ -157,6 +158,10 @@ public sealed partial class EmailSettingsViewModel : ObservableObject
             SyncIntervalIndex = SyncIntervalOptions.IndexOf(SyncIntervalMinutes);
             if (SyncIntervalIndex < 0) SyncIntervalIndex = 1;
             UpdateNextSyncTime();
+            if (_emailService.LastSyncResult is { } last)
+            {
+                ShowSyncResult(last);
+            }
 
             await CheckConnectionStatusAsync();
             await RefreshFoldersAsync();
@@ -347,8 +352,7 @@ public sealed partial class EmailSettingsViewModel : ObservableObject
             await PersistConnectorSettingsAsync(refreshLifecycle: true);
 
             var result = await _emailService.SyncMessagesAsync();
-            LastSyncTime = FormatSyncTime(result.CompletedAt);
-            SyncStatusText = FormatSyncResult(result);
+            ShowSyncResult(result);
             _log.Information(
                 "Email manual sync completed. Added={Added} Updated={Updated} Skipped={Skipped} Failed={Failed}",
                 result.ItemsAdded,
@@ -537,6 +541,12 @@ public sealed partial class EmailSettingsViewModel : ObservableObject
         NextSyncTime = EnableEmailSync
             ? _localization.GetString("EmailSet_EveryMinutes", SyncIntervalMinutes)
             : _localization.GetString("EmailSet_ScheduleOff");
+    }
+
+    private void ShowSyncResult(SyncResult result)
+    {
+        LastSyncTime = FormatSyncTime(result.CompletedAt);
+        SyncStatusText = FormatSyncResult(result);
     }
 
     private static string FormatSyncTime(DateTime completedAt)

@@ -193,10 +193,6 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
             _localization?.GetString("Dash_Detecting"), "Dash_Detecting", "Detecting...");
         GpuName = detecting;
         AvailableRam = detecting;
-        TotalRamInfo = ProviderStatusText.Resolve(
-            _localization?.GetString("Dash_TotalRam", "-- GB"), "Dash_TotalRam", "{0} RAM", "-- GB");
-        GpuVramInfo = ProviderStatusText.Resolve(
-            _localization?.GetString("Dash_GpuVram", "--"), "Dash_GpuVram", "{0} VRAM", "--");
 
         ShowFullyLocalPrivacy();
     }

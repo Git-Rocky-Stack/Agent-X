@@ -135,18 +135,23 @@ public sealed class DocxFormatter : IExportFormatter
         // -- Metadata
         if (options.IncludeMetadata)
         {
-            body.AppendChild(new W.Paragraph(
-                new W.Run(
+            var lines = new List<string>
+            {
+                $"Exported: {DateTime.Now:yyyy-MM-dd HH:mm:ss}",
+                $"Messages: {conversation.MessageCount}",
+            };
+            if (!string.IsNullOrEmpty(conversation.ModelId))
+            {
+                lines.Add($"Model: {conversation.ModelId}");
+            }
+
+            body.AppendChild(new W.Paragraph(lines.SelectMany((line, index) =>
+            {
+                var run = new W.Run(
                     new W.RunProperties(new W.Color { Val = "6C757D" }, new W.FontSize { Val = "18" }),
-                    new W.Text($"Exported: {DateTime.Now:yyyy-MM-dd HH:mm:ss}")),
-                new W.Break(),
-                new W.Run(
-                    new W.RunProperties(new W.Color { Val = "6C757D" }, new W.FontSize { Val = "18" }),
-                    new W.Text($"Messages: {conversation.MessageCount}")),
-                new W.Break(),
-                new W.Run(
-                    new W.RunProperties(new W.Color { Val = "6C757D" }, new W.FontSize { Val = "18" }),
-                    new W.Text($"Model: {conversation.ModelId ?? "N/A"}"))));
+                    new W.Text(line));
+                return index == 0 ? new OpenXmlElement[] { run } : [new W.Run(new W.Break()), run];
+            })));
         }
 
         // -- System prompt

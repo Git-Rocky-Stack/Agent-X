@@ -369,13 +369,13 @@ public sealed class CalendarIntegrationTests : IDisposable
     }
 
     [Fact]
-    public void Processor_ContentIncludesAttendeeStatusSymbols()
+    public void Processor_ContentSaysWhatEachAttendeeAnswered()
     {
         var evt = CreateEvent();
         var (_, _, _, _, _, _, _, _, contentText) = _processor.ConvertToInboxParameters(evt);
 
-        contentText.Should().Contain("[+]");
-        contentText.Should().Contain("[-]");
+        contentText.Should().Contain(": accepted");
+        contentText.Should().Contain(": declined");
     }
 
     // -- CalendarPlugin integration tests -----------------------------------------

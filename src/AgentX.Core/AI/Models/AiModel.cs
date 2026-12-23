@@ -20,6 +20,17 @@ public class AiModel
         _ => $"{SizeBytes / 1_000_000_000.0:F1} GB"
     };
 
+    /// <summary>
+    /// True when <paramref name="name"/> names this model. Ollama lists a model with its tag,
+    /// "llama3.2:latest", and accepts it without, so settings may hold either form.
+    /// </summary>
+    public bool IsNamed(string? name) => IsSameName(Id, name);
+
+    /// <inheritdoc cref="IsNamed"/>
+    public static bool IsSameName(string id, string? name) =>
+        string.Equals(id, name, StringComparison.OrdinalIgnoreCase)
+        || (!string.IsNullOrEmpty(name) && string.Equals(id, name + ":latest", StringComparison.OrdinalIgnoreCase));
+
     /// <summary>What a list shows and a screen reader says for this model.</summary>
     public override string ToString() => Name;
 }

@@ -41,7 +41,8 @@ public sealed partial class CalendarSettingsViewModel : ObservableObject
         var notConnected = DescribeConnection(null, _localization).StatusText;
         _googleStatusText = notConnected;
         _microsoftStatusText = notConnected;
-        _syncStatusText = _localization.GetString("CalSet_NotSyncedYet");
+        _lastSyncTime = _localization.GetString("CalSet_NotSyncedYet");
+        _nextSyncTime = _localization.GetString("CalSet_ScheduleOff");
     }
 
     // -- Observable properties --------------------------------------------------
@@ -62,13 +63,13 @@ public sealed partial class CalendarSettingsViewModel : ObservableObject
     private bool _isSyncing;
 
     [ObservableProperty]
-    private string _syncStatusText;
+    private string _syncStatusText = string.Empty;
 
     [ObservableProperty]
-    private string _lastSyncTime = "-";
+    private string _lastSyncTime;
 
     [ObservableProperty]
-    private string _nextSyncTime = "-";
+    private string _nextSyncTime;
 
     [ObservableProperty]
     private bool _enableCalendarSync;
@@ -136,6 +137,10 @@ public sealed partial class CalendarSettingsViewModel : ObservableObject
             if (SyncIntervalIndex < 0) SyncIntervalIndex = 2; // default to 15 min
 
             UpdateNextSyncTime();
+            if (_calendarService.LastSyncResult is { } last)
+            {
+                ShowSyncResult(last);
+            }
             await CheckConnectionStatusAsync();
         }
         catch (Exception ex)
@@ -320,8 +325,7 @@ public sealed partial class CalendarSettingsViewModel : ObservableObject
             await PersistConnectorSettingsAsync(refreshLifecycle: true);
 
             var result = await _calendarService.SyncEventsAsync();
-            LastSyncTime = FormatSyncTime(result.CompletedAt);
-            SyncStatusText = FormatSyncResult(result);
+            ShowSyncResult(result);
             _log.Information(
                 "Calendar manual sync completed. Added={Added} Updated={Updated} Skipped={Skipped} Failed={Failed}",
                 result.ItemsAdded,
@@ -429,6 +433,12 @@ public sealed partial class CalendarSettingsViewModel : ObservableObject
         NextSyncTime = EnableCalendarSync
             ? _localization.GetString("CalSet_EveryMinutes", SyncIntervalMinutes)
             : _localization.GetString("CalSet_ScheduleOff");
+    }
+
+    private void ShowSyncResult(SyncResult result)
+    {
+        LastSyncTime = FormatSyncTime(result.CompletedAt);
+        SyncStatusText = FormatSyncResult(result);
     }
 
     private static string FormatSyncTime(DateTime completedAt)

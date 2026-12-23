@@ -296,17 +296,15 @@ public sealed class CalendarEventProcessor
             sb.AppendLine("Attendees:");
             foreach (var attendee in calEvent.Attendees)
             {
-                var status = attendee.ResponseStatus switch
+                var answer = attendee.ResponseStatus switch
                 {
-                    "accepted" => "+",
-                    "declined" => "-",
-                    "tentative" => "~",
-                    _ => "?",
+                    "accepted" or "declined" or "tentative" => attendee.ResponseStatus,
+                    _ => "no answer",
                 };
-                var name = !string.IsNullOrWhiteSpace(attendee.DisplayName)
-                    ? attendee.DisplayName
-                    : attendee.Email;
-                sb.AppendLine($"  [{status}] {name} ({attendee.Email})");
+                var name = string.IsNullOrWhiteSpace(attendee.DisplayName)
+                    ? attendee.Email
+                    : $"{attendee.DisplayName} ({attendee.Email})";
+                sb.AppendLine($"  {name}: {answer}");
             }
         }
 

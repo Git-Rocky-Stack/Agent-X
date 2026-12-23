@@ -408,10 +408,8 @@ public partial class OnboardingViewModel : ObservableObject
         SelectedEmbeddingModel = Installed(embedding)
             ?? AvailableModels.FirstOrDefault(model => model.IsForEmbeddings)?.ModelId;
 
-        // Ollama names a model with its tag, "llama3.2:latest", and accepts it without.
-        string? Installed(string? name) => string.IsNullOrEmpty(name)
-            ? null
-            : AvailableModels.FirstOrDefault(model => model.ModelId == name || model.ModelId == name + ":latest")?.ModelId;
+        string? Installed(string? name) =>
+            AvailableModels.FirstOrDefault(model => AiModel.IsSameName(model.ModelId, name))?.ModelId;
     }
 
     private bool IsOllamaAddressUsable()

@@ -137,7 +137,7 @@ public sealed partial class KnowledgeGraphPage : Page
 
         NodeTypeText.Text = NodeTypeName(node.NodeType);
         NodeLabelText.Text = node.Label;
-        NodeSubtitleText.Text = node.Subtitle ?? "--";
+        NodeSubtitleText.Text = node.Subtitle ?? string.Empty;
         SubtitlePanel.Visibility = !string.IsNullOrEmpty(node.Subtitle)
             ? Visibility.Visible : Visibility.Collapsed;
 

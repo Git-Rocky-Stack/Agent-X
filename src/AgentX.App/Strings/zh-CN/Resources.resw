@@ -2784,7 +2784,7 @@
   <data name="Sync_StateUnknown" xml:space="preserve"><value>未知</value></data>
   <data name="Sync_FocusedEntryMissing" xml:space="preserve"><value>请求的同步历史条目已不存在。</value></data>
   <data name="Sync_FocusedEntryResolved" xml:space="preserve"><value>已通过重新运行一次同步解决了聚焦的同步历史条目。</value></data>
-  <data name="EmailSet_NotSyncedYet" xml:space="preserve"><value>尚未同步</value></data>
+  <data name="EmailSet_NotSyncedYet" xml:space="preserve"><value>Agent-X 启动后尚未同步</value></data>
   <data name="EmailSet_LoadFailed" xml:space="preserve"><value>无法加载设置：{0}</value></data>
   <data name="EmailSet_ConnectionCancelled" xml:space="preserve"><value>连接已取消。</value></data>
   <data name="EmailSet_ConnectFailed" xml:space="preserve"><value>连接失败：{0}</value></data>
@@ -2798,7 +2798,7 @@
   <data name="EmailSet_StatusConnected" xml:space="preserve"><value>已连接</value></data>
   <data name="EmailSet_EveryMinutes" xml:space="preserve"><value>每 {0} 分钟</value></data>
   <data name="EmailSet_SyncResult" xml:space="preserve"><value>新增 {0}，更新 {1}，跳过 {2}，失败 {3}</value></data>
-  <data name="CalSet_NotSyncedYet" xml:space="preserve"><value>尚未同步</value></data>
+  <data name="CalSet_NotSyncedYet" xml:space="preserve"><value>Agent-X 启动后尚未同步</value></data>
   <data name="CalSet_LoadFailed" xml:space="preserve"><value>无法加载设置：{0}</value></data>
   <data name="CalSet_ConnectionCancelled" xml:space="preserve"><value>连接已取消。</value></data>
   <data name="CalSet_ConnectFailed" xml:space="preserve"><value>连接失败：{0}</value></data>
@@ -3408,4 +3408,5 @@
   <data name="Onb_Next" xml:space="preserve"><value>下一步</value></data>
   <data name="Onb_Finish" xml:space="preserve"><value>完成设置</value></data>
   <data name="Terms_MitLicense.Text" xml:space="preserve"><value>Agent-X 是依据 MIT 许可证发布的免费开源软件。您被授予永久、全球范围、免版税的权利，可以使用、复制、修改、合并、发布、分发、再许可，乃至销售本软件的副本，仅需遵守 MIT 许可证的条款。完整的源代码和 MIT 许可证可在 https://github.com/Git-Rocky-Stack/Agent-X 获取。</value></data>
+  <data name="ModelMgr_NotReported" xml:space="preserve"><value>未报告</value></data>
 </root>

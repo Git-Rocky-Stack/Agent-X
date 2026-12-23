@@ -43,6 +43,40 @@ public sealed class ModelManagerViewModelTests
         CreateSut().ConnectionStatus.Should().Be("Checking...");
     }
 
+    [Fact]
+    public async Task The_active_model_is_known_with_or_without_its_tag()
+    {
+        _modelManager.Setup(m => m.GetInstalledModelsAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new AiModel { Id = "llama3.2:1b" }, new AiModel { Id = "llama3.2:latest" }]);
+        var sut = CreateSut();
+
+        await sut.InitializeAsync();
+        sut.InstalledModels.Where(m => m.IsActive).Select(m => m.Id).Should().Equal("llama3.2:latest");
+
+        await sut.SetActiveModelCommand.ExecuteAsync("llama3.2:1b");
+        sut.InstalledModels.Where(m => m.IsActive).Select(m => m.Id).Should().Equal("llama3.2:1b");
+    }
+
+    [Fact]
+    public async Task A_figure_the_provider_leaves_out_is_said_in_words()
+    {
+        _modelManager.Setup(m => m.GetInstalledModelsAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(
+            [
+                new AiModel { Id = "bare" },
+                new AiModel { Id = "full", ParameterCount = 7000, ContextLength = 128_000, QuantizationLevel = "Q4_K_M", Digest = "0123456789abcdef" },
+            ]);
+        var sut = CreateSut();
+
+        await sut.InitializeAsync();
+
+        var (bare, full) = (sut.InstalledModels[0], sut.InstalledModels[1]);
+        new[] { bare.Parameters, bare.Context, bare.Quantization }.Should().AllBe("Not reported");
+        bare.Digest.Should().BeEmpty();
+        new[] { full.Parameters, full.Context, full.Quantization, full.Digest }
+            .Should().Equal("7.0B", "128K", "Q4_K_M", "0123456789ab");
+    }
+
     [Theory]
     [InlineData(true, "Connected to Ollama")]
     [InlineData(false, "Ollama not available")]

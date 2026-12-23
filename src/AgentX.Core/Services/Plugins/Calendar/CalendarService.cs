@@ -78,6 +78,9 @@ public sealed class CalendarService : ICalendarService
     }
 
     /// <inheritdoc />
+    public SyncResult? LastSyncResult => _plugin.LastSyncResult;
+
+    /// <inheritdoc />
     public async Task<SyncResult> SyncEventsAsync(CancellationToken cancellationToken = default)
     {
         _log.Information("Manual calendar sync triggered");
