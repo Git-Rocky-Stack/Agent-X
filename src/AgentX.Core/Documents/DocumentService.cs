@@ -690,6 +690,22 @@ public sealed class DocumentService : IDocumentService
     }
 
     /// <inheritdoc />
+    public async Task<bool> SetExtractedTitleAsync(long documentId, string title, CancellationToken ct = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(title);
+
+        var document = await _db.Documents.FirstOrDefaultAsync(d => d.Id == documentId, ct);
+        if (document is null)
+        {
+            return false;
+        }
+
+        document.ExtractedTitle = title.Trim();
+        await _db.SaveChangesAsync(ct);
+        return true;
+    }
+
+    /// <inheritdoc />
     public async Task ReindexDocumentAsync(long documentId, CancellationToken ct = default)
     {
         var document = await _db.Documents

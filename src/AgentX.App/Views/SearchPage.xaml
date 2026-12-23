@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:AgentX.App.Controls"
+    xmlns:helpers="using:AgentX.App.Helpers"
     xmlns:vm="using:AgentX.App.ViewModels"
     xmlns:converters="using:AgentX.App.Converters"
     xmlns:local="using:AgentX.App.Views"
@@ -171,12 +172,10 @@
                             <StackPanel Grid.Column="1" Spacing="8">
                                 <controls:EngravedLabel x:Name="CollectionLabel" x:Uid="Search_CollectionOverline" Text="COLLECTION"
                                            Style="{StaticResource PlateLabelStyle}" />
-                                <ComboBox AutomationProperties.LabeledBy="{x:Bind CollectionLabel}" x:Name="CollectionFilterCombo"
-                                          ItemsSource="{x:Bind ViewModel.CollectionFilters, Mode=OneWay}"
-                                          SelectedIndex="0"
-                                          DisplayMemberPath="Name"
-                                          MinWidth="200"
-                                          SelectionChanged="OnCollectionFilterChanged" />
+                                <ComboBox AutomationProperties.LabeledBy="{x:Bind CollectionLabel}"
+                                          ItemsSource="{x:Bind ViewModel.CollectionOptions}"
+                                          SelectedItem="{x:Bind ViewModel.SelectedCollectionOption, Mode=TwoWay}"
+                                          MinWidth="200" />
                             </StackPanel>
 
                             <ToggleButton Grid.Column="2"
@@ -190,35 +189,41 @@
                         </Grid>
 
                         <StackPanel Spacing="8">
-                            <controls:EngravedLabel x:Uid="Search_FileTypeOverline" Text="FILE TYPE"
+                            <controls:EngravedLabel x:Uid="Search_FileTypeOverline" Text="File Type"
                                        Style="{StaticResource PlateLabelStyle}" />
                             <controls:FlowPanel ColumnSpacing="4" RowSpacing="4">
-                                <!-- All Types filter -->
-                                <Button x:Uid="Search_FilterAllTypes" Content="All Types"
-                                        Click="OnFilterChipClick" Tag=""
-                                        Style="{StaticResource FilterChipActiveStyle}"
-                                        x:Name="FilterAll" />
-                                <Button Content="PDF" Click="OnFilterChipClick" Tag="pdf"
-                                        Style="{StaticResource FilterChipStyle}"
-                                        x:Name="FilterPdf" />
-                                <Button Content="DOCX" Click="OnFilterChipClick" Tag="docx"
-                                        Style="{StaticResource FilterChipStyle}"
-                                        x:Name="FilterDocx" />
-                                <Button x:Uid="Search_FilterText" Content="Text" Click="OnFilterChipClick" Tag="txt"
-                                        Style="{StaticResource FilterChipStyle}"
-                                        x:Name="FilterTxt" />
-                                <Button x:Uid="Search_FilterCode" Content="Code" Click="OnFilterChipClick" Tag="code"
-                                        Style="{StaticResource FilterChipStyle}"
-                                        x:Name="FilterCode" />
-                                <Button Content="Markdown" Click="OnFilterChipClick" Tag="md"
-                                        Style="{StaticResource FilterChipStyle}"
-                                        x:Name="FilterMd" />
-                                <Button x:Uid="Search_FilterCalendar" Content="Calendar" Click="OnFilterChipClick" Tag="CalendarEvent"
-                                        Style="{StaticResource FilterChipStyle}"
-                                        x:Name="FilterCalendar" />
-                                <Button x:Uid="Search_FilterEmail" Content="Email" Click="OnFilterChipClick" Tag="EmailMessage"
-                                        Style="{StaticResource FilterChipStyle}"
-                                        x:Name="FilterEmail" />
+                                <RadioButton x:Uid="Search_FilterAllTypes" Content="All Types" Tag=""
+                                             Style="{StaticResource FilterKeyStyle}" GroupName="SearchFileType"
+                                             IsChecked="{x:Bind helpers:FilterKey.IsOpen(ViewModel.SelectedFileTypeFilter), Mode=OneWay}"
+                                             Checked="OnFileTypeKeyChecked" />
+                                <RadioButton Content="PDF" Tag="pdf"
+                                             Style="{StaticResource FilterKeyStyle}" GroupName="SearchFileType"
+                                             IsChecked="{x:Bind helpers:FilterKey.IsLit(ViewModel.SelectedFileTypeFilter, 'pdf'), Mode=OneWay}"
+                                             Checked="OnFileTypeKeyChecked" />
+                                <RadioButton Content="Word" Tag="docx"
+                                             Style="{StaticResource FilterKeyStyle}" GroupName="SearchFileType"
+                                             IsChecked="{x:Bind helpers:FilterKey.IsLit(ViewModel.SelectedFileTypeFilter, 'docx'), Mode=OneWay}"
+                                             Checked="OnFileTypeKeyChecked" />
+                                <RadioButton x:Uid="Search_FilterText" Content="Text" Tag="txt"
+                                             Style="{StaticResource FilterKeyStyle}" GroupName="SearchFileType"
+                                             IsChecked="{x:Bind helpers:FilterKey.IsLit(ViewModel.SelectedFileTypeFilter, 'txt'), Mode=OneWay}"
+                                             Checked="OnFileTypeKeyChecked" />
+                                <RadioButton x:Uid="Search_FilterCode" Content="Code" Tag="code"
+                                             Style="{StaticResource FilterKeyStyle}" GroupName="SearchFileType"
+                                             IsChecked="{x:Bind helpers:FilterKey.IsLit(ViewModel.SelectedFileTypeFilter, 'code'), Mode=OneWay}"
+                                             Checked="OnFileTypeKeyChecked" />
+                                <RadioButton Content="Markdown" Tag="md"
+                                             Style="{StaticResource FilterKeyStyle}" GroupName="SearchFileType"
+                                             IsChecked="{x:Bind helpers:FilterKey.IsLit(ViewModel.SelectedFileTypeFilter, 'md'), Mode=OneWay}"
+                                             Checked="OnFileTypeKeyChecked" />
+                                <RadioButton x:Uid="Search_FilterCalendar" Content="Calendar" Tag="CalendarEvent"
+                                             Style="{StaticResource FilterKeyStyle}" GroupName="SearchFileType"
+                                             IsChecked="{x:Bind helpers:FilterKey.IsLit(ViewModel.SelectedFileTypeFilter, 'CalendarEvent'), Mode=OneWay}"
+                                             Checked="OnFileTypeKeyChecked" />
+                                <RadioButton x:Uid="Search_FilterEmail" Content="Email" Tag="EmailMessage"
+                                             Style="{StaticResource FilterKeyStyle}" GroupName="SearchFileType"
+                                             IsChecked="{x:Bind helpers:FilterKey.IsLit(ViewModel.SelectedFileTypeFilter, 'EmailMessage'), Mode=OneWay}"
+                                             Checked="OnFileTypeKeyChecked" />
                             </controls:FlowPanel>
                         </StackPanel>
 
@@ -340,7 +345,7 @@
                                         Style="{StaticResource SecondaryButtonStyle}"
                                         HorizontalAlignment="Left"
                                         Margin="0,12,0,0"
-                                        Click="OnClearFiltersClick" />
+                                        Command="{x:Bind ViewModel.ClearFiltersCommand}" />
                             </StackPanel>
                         </Border>
 

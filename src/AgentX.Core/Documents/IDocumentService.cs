@@ -201,6 +201,12 @@ public interface IDocumentService
     /// <returns>A <see cref="DuplicateCheckResult"/> indicating whether a duplicate exists.</returns>
     Task<DuplicateCheckResult> CheckForDuplicateAsync(string filePath, CancellationToken ct = default);
 
+    /// <summary>
+    /// Stores <paramref name="title"/> as the document's extracted title, without surrounding
+    /// white space. The file name does not change. Returns false when the document no longer exists.
+    /// </summary>
+    Task<bool> SetExtractedTitleAsync(long documentId, string title, CancellationToken ct = default);
+
     // -- Bulk Operations ------------------------------------------
 
     /// <summary>

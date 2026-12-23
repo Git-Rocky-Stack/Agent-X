@@ -34,16 +34,18 @@ public sealed class DocumentFileTypeFilterTests
     }
 
     [Fact]
-    public void VaultTypeChips_UseTheCategoriesTheFilterUnderstands()
+    public void VaultTypeKeys_UseTheCategoriesTheFilterUnderstands()
     {
-        // The chips carry their filter in Tag; the category names must stay in step with the
-        // filter or the chips silently match nothing again.
+        // The keys carry their filter in Tag, and light up when the filter has that value; the
+        // category names must stay in step with the filter or a key silently matches nothing.
         var xaml = File.ReadAllText(Path.Combine(ResolveSourceRoot(), "AgentX.App", "Views", "KnowledgeVaultPage.xaml"));
-        var tags = Regex.Matches(xaml, @"Click=""OnFilterTypeClick""\s+Tag=""(?<tag>[^""]*)""")
-            .Select(match => match.Groups["tag"].Value)
-            .ToList();
+        var keys = Regex.Matches(xaml, @"<RadioButton\b[^>]*GroupName=""VaultFileType""[^>]*>").Select(match => match.Value).ToList();
+        var tags = keys.Select(key => Regex.Match(key, @"\bTag=""(?<tag>[^""]*)""").Groups["tag"].Value).ToList();
 
         tags.Should().Contain(DocumentFileTypeFilter.Code).And.Contain(DocumentFileTypeFilter.Image);
+        keys.Zip(tags).Where(key => key.Second.Length > 0).Should().OnlyContain(
+            key => key.First.Contains($"IsLit(ViewModel.FileTypeFilter, '{key.Second}')"),
+            "a key lights for the same value it filters by");
     }
 
     private static string ResolveSourceRoot()

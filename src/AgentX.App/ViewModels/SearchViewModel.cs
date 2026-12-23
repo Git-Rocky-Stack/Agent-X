@@ -39,7 +39,6 @@ public partial class SearchViewModel : ObservableObject
     [ObservableProperty] private int _totalResults;
     [ObservableProperty] private double _searchLatencyMs;
     [ObservableProperty] private string? _selectedFileTypeFilter;
-    [ObservableProperty] private long? _selectedCollectionId;
     [ObservableProperty] private string _statusMessage = string.Empty;
     [ObservableProperty] private SearchMode _searchMode = SearchMode.Semantic;
 
@@ -49,7 +48,7 @@ public partial class SearchViewModel : ObservableObject
     [ObservableProperty] private int _topKFilter = 20;
     [ObservableProperty] private DateTimeOffset? _createdAfterDate;
     [ObservableProperty] private DateTimeOffset? _createdBeforeDate;
-    [ObservableProperty] private long _selectedCollectionFilterId;
+    [ObservableProperty] private long? _selectedCollectionId;
 
     // -- Sort -----------------------------------------------------
     [ObservableProperty] private int _selectedSortIndex;
@@ -61,7 +60,26 @@ public partial class SearchViewModel : ObservableObject
     public ObservableCollection<SearchResultItem> Results { get; } = new();
     public ObservableCollection<SearchHistoryItem> SearchHistory { get; } = new();
     public ObservableCollection<SavedFilterItem> SavedFilters { get; } = new();
-    public ObservableCollection<CollectionFilterItem> CollectionFilters { get; } = new();
+
+    /// <summary>The collections to search in, after the entry that searches everything.</summary>
+    public ObservableCollection<FilterOption<long?>> CollectionOptions { get; } = new();
+
+    /// <summary>
+    /// The entry <see cref="SelectedCollectionId"/> stands on. Choosing another one searches
+    /// again. The drop-down sets null while its entries are being replaced, which is ignored.
+    /// </summary>
+    public FilterOption<long?>? SelectedCollectionOption
+    {
+        get => CollectionOptions.FirstOrDefault(option => option.Value == SelectedCollectionId);
+        set
+        {
+            if (value is not null && value.Value != SelectedCollectionId)
+            {
+                SelectedCollectionId = value.Value;
+                _ = SearchAgainAsync();
+            }
+        }
+    }
 
     // -- Internal history storage ---------------------------------
     private readonly List<SearchHistoryItem> _historyStore = new();
@@ -213,10 +231,6 @@ public partial class SearchViewModel : ObservableObject
             var stopwatch = Stopwatch.StartNew();
 
             // Execute search via the hybrid orchestrator (handles Semantic, Keyword, and Hybrid modes)
-            var effectiveCollectionId = SelectedCollectionFilterId > 0
-                ? SelectedCollectionFilterId
-                : SelectedCollectionId;
-
             // The date pickers yield local calendar days while ImportedAt is stored in UTC;
             // the "before" day is inclusive, so its bound is the end of that day.
             var searchQuery = new SearchQuery
@@ -224,7 +238,7 @@ public partial class SearchViewModel : ObservableObject
                 QueryText = query,
                 TopK = TopKFilter,
                 MinScore = (float)(MinScoreFilter / 100.0),
-                CollectionId = effectiveCollectionId,
+                CollectionId = SelectedCollectionId,
                 FileTypeFilter = ToServiceFileTypeFilter(SelectedFileTypeFilter),
                 CreatedAfter = CreatedAfterDate.HasValue ? LocalDayRange.StartUtc(CreatedAfterDate.Value.DateTime) : null,
                 CreatedBefore = CreatedBeforeDate.HasValue ? LocalDayRange.EndUtc(CreatedBeforeDate.Value.DateTime) : null,
@@ -403,13 +417,24 @@ public partial class SearchViewModel : ObservableObject
     private async Task FilterByFileType(string? fileType)
     {
         SelectedFileTypeFilter = fileType;
-
-        // Re-execute search with new filter if we have a query
-        if (!string.IsNullOrWhiteSpace(QueryText))
-        {
-            await SearchAsync();
-        }
+        await SearchAgainAsync();
     }
+
+    /// <summary>Lifts every filter, the ones behind Advanced included, and searches again.</summary>
+    [RelayCommand]
+    private async Task ClearFiltersAsync()
+    {
+        SelectedFileTypeFilter = null;
+        ClearAdvancedFilters();
+        await SearchAgainAsync();
+    }
+
+    partial void OnSelectedCollectionIdChanged(long? value) =>
+        OnPropertyChanged(nameof(SelectedCollectionOption));
+
+    /// <summary>Repeats the search after a filter changed; without a question there is nothing to do.</summary>
+    private Task SearchAgainAsync() =>
+        string.IsNullOrWhiteSpace(QueryText) ? Task.CompletedTask : SearchAsync();
 
     // =================================================================
     // SAVED FILTER COMMANDS
@@ -543,7 +568,7 @@ public partial class SearchViewModel : ObservableObject
         TopKFilter = 20;
         CreatedAfterDate = null;
         CreatedBeforeDate = null;
-        SelectedCollectionFilterId = 0;
+        SelectedCollectionId = null;
     }
 
     // =================================================================
@@ -837,12 +862,19 @@ public partial class SearchViewModel : ObservableObject
         {
             var collections = await _collectionService.GetAllCollectionsAsync();
 
-            CollectionFilters.Clear();
-            CollectionFilters.Add(new CollectionFilterItem { Id = 0, Name = _localization.GetString("Search_AllCollections"), DocumentCount = 0 });
-            foreach (var col in collections.OrderBy(c => c.Name))
+            CollectionOptions.Clear();
+            CollectionOptions.Add(new FilterOption<long?>(null, _localization.GetString("Search_AllCollections")));
+            foreach (var collection in collections.OrderBy(c => c.Name))
             {
-                CollectionFilters.Add(new CollectionFilterItem { Id = col.Id, Name = col.Name, DocumentCount = col.DocumentCount });
+                CollectionOptions.Add(new FilterOption<long?>(collection.Id, collection.Name, collection.DocumentCount));
             }
+
+            if (SelectedCollectionOption is null)
+            {
+                SelectedCollectionId = null;
+            }
+
+            OnPropertyChanged(nameof(SelectedCollectionOption));
         }
         catch (Exception ex)
         {
@@ -907,5 +939,3 @@ public class SavedFilterItem
     public DateTime? DateBefore { get; init; }
     public string? SortOrder { get; init; }
 }
-
-// NOTE: CollectionFilterItem is defined in KnowledgeVaultViewModel.cs

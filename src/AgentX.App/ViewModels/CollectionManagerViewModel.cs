@@ -825,7 +825,6 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
                     WordCount = doc.WordCount,
                     PageCount = doc.PageCount,
                     IndexingStatus = doc.IndexingStatus,
-                    StatusColor = GetStatusColor(doc.IndexingStatus),
                     Tags = new ObservableCollection<string>()
                 });
             }
@@ -860,15 +859,6 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
             return date.ToString(EnglishPattern, CultureInfo.CurrentCulture);
         }
     }
-
-    private static string GetStatusColor(string status) => status switch
-    {
-        "completed" => "#41E25E",
-        "processing" => "#FFB000",
-        "pending" => "#58C4BC",
-        "failed" => "#C8453E",
-        _ => "#6B7280"
-    };
 
     /// <summary>
     /// Recursively finds a collection by ID in the tree.

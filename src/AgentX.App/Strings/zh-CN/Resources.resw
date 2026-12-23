@@ -147,17 +147,17 @@
   <data name="UserGuide_KnowledgeVault_Import2.Text" xml:space="preserve"><value>导入文件：点击“导入文件”并选择一个或多个文件，同样会进行重复检查。选择器提供 Agent-X 能读取的所有格式，包括图片、音频以及已启用插件添加的格式。网页则通过“网页导入”页面或浏览器扩展导入。</value></data>
   <data name="UserGuide_KnowledgeVault_Import3.Text" xml:space="preserve"><value>文件夹导入: 单击“导入文件夹”，一次性导入文件夹及其子文件夹中所有受支持的文件。若要持续从某个文件夹导入，请在“设置”&gt;“Knowledge Vault”的“监视文件夹”中添加它：“自动索引监视文件夹”打开时，Agent-X 会导入其中已有的受支持文件，并在运行期间导入新增和更改的文件。</value></data>
   <data name="UserGuide_KnowledgeVault_Managing_Title.Text" xml:space="preserve"><value>管理文档</value></data>
-  <data name="UserGuide_KnowledgeVault_Managing_Description.Text" xml:space="preserve"><value>每一行显示文件名、类型、索引状态、提取或生成的标题、页数、字数和分块数、大小、导入日期以及标签；失败的行还会显示索引失败的原因（将指针悬停其上可查看全文）。搜索框按文件名或标签的一部分筛选，不区分大小写；它不搜索文档内容，内容搜索由语义搜索和“向您的文件提问”完成。您还可以按文件类型、状态、标签、合集或导入日期筛选，并按名称、日期、大小或类型排序。对每个文档，您可以：</value></data>
-  <data name="UserGuide_KnowledgeVault_Manage1.Text" xml:space="preserve"><value>查看详情：选择一行或点击“详情”，即可打开“文档预览”面板，其中显示文件类型和索引状态、索引失败的原因（在“索引失败原因”下）、标题、页数、字数和分块数、大小、导入日期以及标签。“在文件资源管理器中打开”会显示原始文件，“工作流”会带着该文档打开工作流页面。</value></data>
+  <data name="UserGuide_KnowledgeVault_Managing_Description.Text" xml:space="preserve"><value>每张卡片显示文件名、提取或生成的标题、页数和字数、大小、导入日期、索引状态以及标签；失败的卡片还会显示索引失败的原因（将指针悬停其上可查看全文）。搜索框按文件名或标签的一部分筛选，不区分大小写；它不搜索文档内容，内容搜索由语义搜索和“向您的文件提问”完成。您还可以按文件类型、状态、标签、合集或导入日期筛选，并按名称、日期、大小或类型排序。对每个文档，您可以：</value></data>
+  <data name="UserGuide_KnowledgeVault_Manage1.Text" xml:space="preserve"><value>查看详情：点击文档上的“详情”，即可打开“文档预览”面板，其中显示文件类型和索引状态、索引失败的原因、标题、页数、字数和分块数、大小、导入日期以及标签。“在文件夹中显示”会显示原始文件，“工作流”会带着该文档打开工作流页面。</value></data>
   <data name="UserGuide_KnowledgeVault_Manage2.Text" xml:space="preserve"><value>重新索引：“重新索引”（可在行中、预览面板中或对多个所选文档使用）会删除文档的分块、嵌入和关键词条目，并从原始文件重新建立索引；原始文件必须仍位于导入时的路径。在“设置”中更改嵌入模型、分块大小或重叠后，请重新索引。</value></data>
   <data name="UserGuide_KnowledgeVault_Manage3.Text" xml:space="preserve"><value>删除：行中的“删除文档”或对多个所选文档使用的“删除”会先请求确认，并说明文档名称或数量；默认选中“取消”。删除会将文档连同其文本、分块、嵌入、关键词条目、标签、合集归属和注释一起从 Vault 中移除，且无法撤消；磁盘上的原始文件不受影响。删除预览中显示的文档会关闭预览。要一起重新索引或删除多个文档，请开启多选模式或使用“全选”。</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced_Title.Text" xml:space="preserve"><value>进阶功能</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced1.Text" xml:space="preserve"><value>自动打标签：文档索引完成后，系统会请当前的 AI 模型给出最多五个描述该文档的标签；标签显示在文档行和预览中，“标签”筛选器和搜索框都能找到它们。每个文档因此多一次模型调用，云提供商会对此计费。标签无法手动添加或编辑。</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced2.Text" xml:space="preserve"><value>重复检测：导入前，内容与 Vault 中已有文档完全相同的文件会被标出，以便您跳过。导入时不会检查近似重复；可在 Quick Actions &gt;“重复项”中查找，它只会报告结果。</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced3.Text" xml:space="preserve"><value>批量操作：开启多选模式选择多个文档，或使用“全选”，然后一步完成重新索引或删除。没有批量打标签的功能；标签来自自动打标签。</value></data>
-  <data name="UserGuide_KnowledgeVault_Advanced4.Text" xml:space="preserve"><value>筛选：可按文件类型（PDF、文档、文本、代码或图片）、状态、标签、合集和导入日期（“导入于之后”“导入于之前”）筛选，并按日期、名称、大小或类型排序；“全部清除”会重置筛选条件。</value></data>
+  <data name="UserGuide_KnowledgeVault_Advanced4.Text" xml:space="preserve"><value>筛选：可按文件类型（PDF、Word、文本、代码或图片）、状态、标签、合集和导入日期（“导入时间（起）”“导入时间（止）”）筛选，并按日期、名称、大小或类型排序；“全部清除”会重置筛选条件。</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced5.Text" xml:space="preserve"><value>文档文本与注释：在文档预览中，“文档文本”逐段显示已索引的文本（“段落 N / M”，并有“上一段”和“下一段”）。在段落中选择文本即可打开包含所选内容的“新注释”，根据需要添加备注，然后点击“保存注释”；注释以黄色保存，切换到其他段落或文档时，未保存的选择会被丢弃。“注释”按从新到旧的顺序列出该文档的注释，每条都有删除按钮，点击后不经确认直接删除。尚未索引的文档没有可供注释的文本。</value></data>
-  <data name="UserGuide_KnowledgeVault_Advanced6.Text" xml:space="preserve"><value>AI 生成标题：“AI 标题”（预览面板中为“生成标题”）会让模型根据文档开头生成一个简短标题，并显示在文件名下方。文件名本身不会改变。</value></data>
+  <data name="UserGuide_KnowledgeVault_Advanced6.Text" xml:space="preserve"><value>AI 生成标题：文档的“更多”菜单和预览面板中的“生成标题”会让模型根据文档开头生成一个简短标题，并显示在文件名下方。文件名本身不会改变。</value></data>
   <data name="UserGuide_Collections_Title.Text" xml:space="preserve"><value>合集</value></data>
   <data name="UserGuide_Collections_Description.Text" xml:space="preserve"><value>合集用于将 Knowledge Vault 中的文档分组。一个文档可以同时属于多个合集，合集可以包含一层子合集，删除合集绝不会删除其中的文档。语义搜索和“向您的文件提问”可以限定在一个合集内，Knowledge Vault 可以按合集筛选，知识图谱则将每个合集显示为连接其文档的中心节点。</value></data>
   <data name="UserGuide_Collections_Working_Title.Text" xml:space="preserve"><value>使用合集</value></data>
@@ -610,40 +610,29 @@
   <!-- Page localization pass 2026-07: Smart Inbox / Comparison / Operations / Analytics / Collaborative Sync / Onboarding -->
   <data name="Inbox_Title.Text" xml:space="preserve"><value>Smart Inbox(智能收件箱)</value></data>
   <data name="Inbox_StatusOverline.Text" xml:space="preserve"><value>状态</value></data>
-  <data name="Vault_LoadFailed" xml:space="preserve"><value>无法加载文档。请尝试刷新。</value></data>
-  <data name="Vault_ImportingFiles" xml:space="preserve"><value>正在导入 {0} 个文件...</value></data>
-  <data name="Vault_ImportingFileProgress" xml:space="preserve"><value>正在导入文件 {0}/{1}...</value></data>
+  <data name="Vault_LoadFailed" xml:space="preserve"><value>无法读取文档。请刷新后重试。</value></data>
+  <data name="Vault_ImportingFiles" xml:space="preserve"><value>正在导入文件：{0}</value></data>
+  <data name="Vault_ImportingFileProgress" xml:space="preserve"><value>正在导入文件：{0}/{1}</value></data>
   <data name="Vault_ImportSummaryWithFailure" xml:space="preserve"><value>{0}。{1}：{2}</value></data>
-  <data name="Vault_ImportFailedStatus" xml:space="preserve"><value>导入失败</value></data>
-  <data name="Vault_ImportFilesFailed" xml:space="preserve"><value>无法导入文件：{0}</value></data>
-  <data name="Vault_ImportSucceeded" xml:space="preserve"><value>已成功导入 {0} 个文件</value></data>
-  <data name="Vault_ImportSucceededFromFolder" xml:space="preserve"><value>已成功从文件夹导入 {0} 个文件</value></data>
-  <data name="Vault_ImportPartial" xml:space="preserve"><value>已导入 {0} 个文件（共 {1} 个）</value></data>
-  <data name="Vault_ImportPartialFromFolder" xml:space="preserve"><value>已从文件夹导入 {0} 个文件（共 {1} 个）</value></data>
-  <data name="Vault_ImportUnreadableOne" xml:space="preserve"><value>其中 1 个无法读取，已标记为“失败”</value></data>
-  <data name="Vault_ImportUnreadableMany" xml:space="preserve"><value>其中 {0} 个无法读取，已标记为“失败”</value></data>
-  <data name="Vault_ImportDuplicateOne" xml:space="preserve"><value>1 个因重复而跳过</value></data>
-  <data name="Vault_ImportDuplicateMany" xml:space="preserve"><value>{0} 个因重复而跳过</value></data>
-  <data name="Vault_ImportNotImportedOne" xml:space="preserve"><value>1 个无法导入</value></data>
-  <data name="Vault_ImportNotImportedMany" xml:space="preserve"><value>{0} 个无法导入</value></data>
-  <data name="Vault_ScanningFolder" xml:space="preserve"><value>正在扫描文件夹...</value></data>
-  <data name="Vault_FolderImportFailedStatus" xml:space="preserve"><value>文件夹导入失败</value></data>
-  <data name="Vault_ImportFolderFailed" xml:space="preserve"><value>无法导入文件夹：{0}</value></data>
-  <data name="Vault_NoSupportedFilesStatus" xml:space="preserve"><value>文件夹中未找到支持的文件</value></data>
-  <data name="Vault_NoSupportedFilesInFolder" xml:space="preserve"><value>所选文件夹中未找到支持的文件。</value></data>
-  <data name="Vault_DeleteFailed" xml:space="preserve"><value>无法删除文档：{0}</value></data>
-  <data name="Vault_ReindexFailed" xml:space="preserve"><value>无法重新索引文档：{0}</value></data>
+  <data name="Vault_ImportFilesFailed" xml:space="preserve"><value>无法导入文件。请重试。</value></data>
+  <data name="Vault_ImportSucceeded" xml:space="preserve"><value>已导入文件：{0}</value></data>
+  <data name="Vault_ImportSucceededFromFolder" xml:space="preserve"><value>从文件夹导入的文件：{0}</value></data>
+  <data name="Vault_ImportPartial" xml:space="preserve"><value>已导入文件：{0}/{1}</value></data>
+  <data name="Vault_ImportPartialFromFolder" xml:space="preserve"><value>从文件夹导入的文件：{0}/{1}</value></data>
+  <data name="Vault_ScanningFolder" xml:space="preserve"><value>正在查找文件夹中的文件</value></data>
+  <data name="Vault_ImportFolderFailed" xml:space="preserve"><value>无法读取文件夹。请检查它是否仍然存在以及您能否打开它。</value></data>
+  <data name="Vault_NoSupportedFilesInFolder" xml:space="preserve"><value>文件夹中没有 Agent-X 可以读取的文件。</value></data>
+  <data name="Vault_DeleteFailed" xml:space="preserve"><value>无法删除文档。请重试。</value></data>
+  <data name="Vault_ReindexFailed" xml:space="preserve"><value>无法重新索引文档。请检查其文件是否仍然存在。</value></data>
   <data name="Vault_WorkflowLaunchUnavailable" xml:space="preserve"><value>工作流启动服务不可用。</value></data>
   <data name="Vault_WorkflowDocumentMissing" xml:space="preserve"><value>无法为工作流准备所选文档。</value></data>
   <data name="Vault_WorkflowNotEnoughText" xml:space="preserve"><value>此文档的已索引文本还不足以在工作流中使用。</value></data>
   <data name="Vault_WorkflowPrepareFailed" xml:space="preserve"><value>无法为工作流准备文档。</value></data>
-  <data name="Vault_BulkDeleteFailed" xml:space="preserve"><value>批量删除失败</value></data>
-  <data name="Vault_BulkReindexFailed" xml:space="preserve"><value>批量重新索引失败</value></data>
+  <data name="Vault_BulkDeleteFailed" xml:space="preserve"><value>无法删除所选文档。请重试。</value></data>
+  <data name="Vault_BulkReindexFailed" xml:space="preserve"><value>无法重新索引所选文档。请重试。</value></data>
   <data name="Vault_DroppedFolderUnreadable" xml:space="preserve"><value>无法读取拖放的文件夹 {0}，其中的文件未导入。</value></data>
-  <data name="Vault_NoSupportedFilesDropped" xml:space="preserve"><value>拖放的文件夹中未找到支持的文件。</value></data>
-  <data name="Vault_DuplicateMatch" xml:space="preserve"><value>“{0}”与“{1}”相同</value></data>
-  <data name="Vault_DuplicateWarningOne" xml:space="preserve"><value>1 个文件重复，将被跳过</value></data>
-  <data name="Vault_DuplicateWarningMany" xml:space="preserve"><value>{0} 个文件重复，将被跳过</value></data>
+  <data name="Vault_NoSupportedFilesDropped" xml:space="preserve"><value>拖放的内容中没有 Agent-X 可以读取的文件。</value></data>
+  <data name="Vault_DuplicateMatch" xml:space="preserve"><value>{0} 与 {1} 相同</value></data>
   <data name="Vault_FiltersWidened" xml:space="preserve"><value>已放宽筛选条件以显示所请求的文档。</value></data>
   <data name="Vault_WorkflowSourceLine" xml:space="preserve"><value>来源：Knowledge Vault 文档</value></data>
   <data name="Vault_WorkflowDocumentLine" xml:space="preserve"><value>文档：{0}</value></data>
@@ -1467,11 +1456,9 @@
   <data name="Search_ApplyFilterBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>应用此筛选器</value></data>
   <data name="Search_RemoveFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>删除已保存的筛选器</value></data>
   <data name="Search_RemoveFilterBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>删除已保存的筛选器</value></data>
-  <data name="Vault_ImportOrganizeAndIndex.Text" xml:space="preserve"><value>导入、整理并索引您的文档,用于 AI 搜索。</value></data>
-  <data name="Vault_ToggleMultiSelectModeTip.ToolTipService.ToolTip" xml:space="preserve"><value>切换多选模式</value></data>
+  <data name="Vault_ToggleMultiSelectModeTip.ToolTipService.ToolTip" xml:space="preserve"><value>选择多个文档</value></data>
   <data name="Vault_RefreshDocumentsTip.ToolTipService.ToolTip" xml:space="preserve"><value>刷新文档</value></data>
   <data name="Vault_RefreshDocumentsTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>刷新文档</value></data>
-  <data name="Vault_DuplicateDocumentsDetected.Text" xml:space="preserve"><value>检测到重复文档</value></data>
   <data name="Vault_SkipDuplicates.Content" xml:space="preserve"><value>跳过重复项</value></data>
   <data name="Vault_ImportAll.Content" xml:space="preserve"><value>全部导入</value></data>
   <data name="Vault_FileType.Text" xml:space="preserve"><value>文件类型</value></data>
@@ -1480,46 +1467,31 @@
   <data name="Vault_All2.Content" xml:space="preserve"><value>全部</value></data>
   <data name="Vault_Tags.Text" xml:space="preserve"><value>标签</value></data>
   <data name="Vault_Collection.Text" xml:space="preserve"><value>合集</value></data>
-  <data name="Vault_AllCollectionsPh.PlaceholderText" xml:space="preserve"><value>全部合集</value></data>
-  <data name="Vault_ImportedAfter.Text" xml:space="preserve"><value>导入于之后</value></data>
+  <data name="Vault_ImportedAfter.Text" xml:space="preserve"><value>导入时间（起）</value></data>
   <data name="Vault_StartDatePh.PlaceholderText" xml:space="preserve"><value>开始日期</value></data>
-  <data name="Vault_ImportedBefore.Text" xml:space="preserve"><value>导入于之前</value></data>
+  <data name="Vault_ImportedBefore.Text" xml:space="preserve"><value>导入时间（止）</value></data>
   <data name="Vault_EndDatePh.PlaceholderText" xml:space="preserve"><value>结束日期</value></data>
   <data name="Vault_SortBy.Text" xml:space="preserve"><value>排序方式</value></data>
-  <data name="Vault_DatePh.PlaceholderText" xml:space="preserve"><value>日期</value></data>
   <data name="Vault_Date.Content" xml:space="preserve"><value>日期</value></data>
   <data name="Vault_Name.Content" xml:space="preserve"><value>名称</value></data>
   <data name="Vault_Size.Content" xml:space="preserve"><value>大小</value></data>
   <data name="Vault_Type.Content" xml:space="preserve"><value>类型</value></data>
-  <data name="Vault_SearchDocumentsByNamePh.PlaceholderText" xml:space="preserve"><value>按文件名或标签筛选...</value></data>
+  <data name="Vault_SearchDocumentsByNamePh.PlaceholderText" xml:space="preserve"><value>按文件名或标签筛选</value></data>
   <data name="Vault_ClearAllFiltersTip.ToolTipService.ToolTip" xml:space="preserve"><value>清除所有筛选器</value></data>
   <data name="Vault_ClearAllFiltersTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>清除所有筛选器</value></data>
-  <data name="Vault_Selected.Text" xml:space="preserve"><value> 项已选择</value></data>
   <data name="Vault_SelectAll.Content" xml:space="preserve"><value>全选</value></data>
-  <data name="Vault_DragAndDropFiles.Text" xml:space="preserve"><value>将文件拖放到此处</value></data>
-  <data name="Vault_OrClickImportTo.Text" xml:space="preserve"><value>或点击“导入”浏览文件</value></data>
-  <data name="Vault_LoadingDocuments.Text" xml:space="preserve"><value>正在加载文档...</value></data>
-  <data name="Vault_ViewDetailsTip.ToolTipService.ToolTip" xml:space="preserve"><value>查看详情</value></data>
+  <data name="Vault_LoadingDocuments.Text" xml:space="preserve"><value>正在加载文档</value></data>
+  <data name="Vault_ViewDetailsTip.ToolTipService.ToolTip" xml:space="preserve"><value>显示此文档的详情、文本和注释</value></data>
   <data name="Vault_UseThisDocumentInTip.ToolTipService.ToolTip" xml:space="preserve"><value>在工作流中使用此文档</value></data>
   <data name="Vault_NoDocumentsYet.Text" xml:space="preserve"><value>暂无文档</value></data>
-  <data name="Vault_ImportYourFirstDocuments.Text" xml:space="preserve"><value>导入您的第一批文档,开始构建 Knowledge Vault。支持 PDF、Word 文件、Markdown、文本文件等。</value></data>
-  <data name="Vault_IndexingInProgress.Text" xml:space="preserve"><value>正在建立索引...</value></data>
+  <data name="Vault_IndexingInProgress.Text" xml:space="preserve"><value>正在建立索引</value></data>
   <data name="Vault_DocumentPreview.Text" xml:space="preserve"><value>文档预览</value></data>
   <data name="Vault_ClosePreviewTip.ToolTipService.ToolTip" xml:space="preserve"><value>关闭预览</value></data>
   <data name="Vault_ClosePreviewTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>关闭预览</value></data>
-  <data name="Vault_FocusedDocument.Text" xml:space="preserve"><value>聚焦文档</value></data>
-  <data name="Vault_Dismiss.Content" xml:space="preserve"><value>关闭</value></data>
-  <data name="Vault_ExtractedTitle.Text" xml:space="preserve"><value>提取的标题</value></data>
   <data name="Vault_AiSummary.Text" xml:space="preserve"><value>AI 摘要</value></data>
-  <data name="Vault_Details.Text" xml:space="preserve"><value>详细信息</value></data>
-  <data name="Vault_Pages2.Text" xml:space="preserve"><value>页</value></data>
-  <data name="Vault_Words2.Text" xml:space="preserve"><value>词</value></data>
-  <data name="Vault_Chunks2.Text" xml:space="preserve"><value>块</value></data>
-  <data name="Vault_Size2.Text" xml:space="preserve"><value>大小</value></data>
-  <data name="Vault_DateImported.Text" xml:space="preserve"><value>导入日期</value></data>
   <data name="Vault_Tags2.Text" xml:space="preserve"><value>标签</value></data>
-  <data name="Vault_GenerateAnAiPoweredTip.ToolTipService.ToolTip" xml:space="preserve"><value>为此文档生成 AI 标题</value></data>
-  <data name="Vault_OpenFileLocationInTip.ToolTipService.ToolTip" xml:space="preserve"><value>在文件资源管理器中打开文件位置</value></data>
+  <data name="Vault_GenerateAnAiPoweredTip.ToolTipService.ToolTip" xml:space="preserve"><value>让当前模型为此文档写一个简短标题</value></data>
+  <data name="Vault_OpenFileLocationInTip.ToolTipService.ToolTip" xml:space="preserve"><value>在文件资源管理器中显示原始文件</value></data>
   <data name="Vault_ReIndexThisDocumentTip.ToolTipService.ToolTip" xml:space="preserve"><value>重新索引此文档</value></data>
   <data name="CollMgr_Collections.Text" xml:space="preserve"><value>合集</value></data>
   <data name="CollMgr_RefreshCollectionsTip.ToolTipService.ToolTip" xml:space="preserve"><value>刷新合集</value></data>
@@ -2669,22 +2641,19 @@
   <data name="Graph_MatchCountMany" xml:space="preserve"><value>找到 {0} 个</value></data>
   <data name="Plugin_NoDescription" xml:space="preserve"><value>未提供描述。</value></data>
   <data name="Vault_SearchScopeHint.Text" xml:space="preserve"><value>匹配文件名和标签。要搜索文档内容，请使用“语义搜索”或“向您的文件提问”。</value></data>
-  <data name="Vault_IndexingFailedReason.Text" xml:space="preserve"><value>索引失败原因</value></data>
   <data name="Vault_DocumentText.Text" xml:space="preserve"><value>文档文本</value></data>
-  <data name="Vault_Passage.Text" xml:space="preserve"><value>段落</value></data>
   <data name="Vault_PreviousPassageTip.ToolTipService.ToolTip" xml:space="preserve"><value>上一段</value></data>
   <data name="Vault_PreviousPassageTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>上一段</value></data>
   <data name="Vault_NextPassageTip.ToolTipService.ToolTip" xml:space="preserve"><value>下一段</value></data>
   <data name="Vault_NextPassageTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>下一段</value></data>
-  <data name="Vault_SelectTextToAnnotate.Text" xml:space="preserve"><value>在段落中选择文本即可为其添加注释。</value></data>
-  <data name="Vault_NoTextToAnnotate.Text" xml:space="preserve"><value>此文档没有可添加注释的已索引文本。文档完成索引后，文本会显示在这里。</value></data>
+  <data name="Vault_SelectTextToAnnotate.Text" xml:space="preserve"><value>选择上方的文本即可为其添加注释。</value></data>
+  <data name="Vault_NoTextToAnnotate.Text" xml:space="preserve"><value>文档完成索引后，文本会显示在这里。</value></data>
   <data name="Vault_NewAnnotation.Text" xml:space="preserve"><value>新注释</value></data>
   <data name="Vault_AnnotationNote.PlaceholderText" xml:space="preserve"><value>添加备注（可选）</value></data>
   <data name="Vault_AnnotationNote.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>注释备注</value></data>
   <data name="Vault_CancelAnnotation.Content" xml:space="preserve"><value>取消</value></data>
   <data name="Vault_SaveAnnotation.Content" xml:space="preserve"><value>保存注释</value></data>
   <data name="Vault_DocumentAnnotations.Text" xml:space="preserve"><value>注释</value></data>
-  <data name="Vault_NoAnnotationsYet.Text" xml:space="preserve"><value>此文档还没有注释。</value></data>
   <data name="Vault_DeleteAnnotationTip.ToolTipService.ToolTip" xml:space="preserve"><value>删除注释</value></data>
   <data name="Vault_DeleteAnnotationTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>删除注释</value></data>
   <data name="Vault_AnnotationsLoadFailed" xml:space="preserve"><value>无法加载此文档的文本和注释。</value></data>
@@ -2757,7 +2726,7 @@
   <data name="Plugin_BulkUninstall.Content" xml:space="preserve"><value>卸载</value></data>
   <data name="Plugin_SelectPluginBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>选择插件</value></data>
   <data name="Chat_ResearchModeToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>研究模式</value></data>
-  <data name="Vault_DismissDuplicateWarning.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>关闭重复项警告</value></data>
+  <data name="Vault_DismissDuplicateWarning.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>取消导入</value></data>
   <data name="Notification_Dismiss.ToolTipService.ToolTip" xml:space="preserve"><value>关闭</value></data>
   <data name="Notification_Dismiss.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>关闭</value></data>
   <data name="Chat_MergeToMainTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>合并到主线</value></data>
@@ -3097,7 +3066,7 @@
   <data name="Graph_ClearClusterHighlightTip.Content" xml:space="preserve"><value>清除高亮</value></data>
   <data name="Graph_CloseDetailsPanelTip.Content" xml:space="preserve"><value>关闭</value></data>
   <data name="Vault_RefreshDocumentsTip.Content" xml:space="preserve"><value>刷新</value></data>
-  <data name="Vault_DismissDuplicateWarning.Content" xml:space="preserve"><value>关闭</value></data>
+  <data name="Vault_DismissDuplicateWarning.Content" xml:space="preserve"><value>取消导入</value></data>
   <data name="Vault_ClosePreviewTip.Content" xml:space="preserve"><value>关闭</value></data>
   <data name="Vault_PreviousPassageTip.Content" xml:space="preserve"><value>上一个</value></data>
   <data name="Vault_NextPassageTip.Content" xml:space="preserve"><value>下一个</value></data>
@@ -3133,7 +3102,7 @@
   <data name="WfBuilder_RemoveStepTip.Content" xml:space="preserve"><value>删除</value></data>
   <data name="Chat_StopRecordingTip.Content" xml:space="preserve"><value>停止</value></data>
   <data name="StatusBar_Close.Content" xml:space="preserve"><value>关闭</value></data>
-  <data name="Vault_MenuAiTitle.Text" xml:space="preserve"><value>生成 AI 标题</value></data>
+  <data name="Vault_MenuAiTitle.Text" xml:space="preserve"><value>生成标题</value></data>
   <data name="Vault_MenuReindex.Text" xml:space="preserve"><value>重新索引</value></data>
   <data name="Vault_MenuShowInFolder.Text" xml:space="preserve"><value>在文件夹中显示</value></data>
   <data name="Vault_MenuDelete.Text" xml:space="preserve"><value>删除</value></data>
@@ -3146,7 +3115,6 @@
   <data name="CollMgr_MoreActionsBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>更多集合操作</value></data>
   <data name="Vault_SpecPages.Text" xml:space="preserve"><value>页数</value></data>
   <data name="Vault_SpecWords.Text" xml:space="preserve"><value>字数</value></data>
-  <data name="Vault_SpecChunks.Text" xml:space="preserve"><value>分块</value></data>
   <data name="Vault_SpecSize.Text" xml:space="preserve"><value>大小</value></data>
   <data name="Vault_SpecAdded.Text" xml:space="preserve"><value>添加</value></data>
   <data name="Main_LampModel.Code" xml:space="preserve"><value>模型</value></data>
@@ -3226,11 +3194,11 @@
   <data name="Vault_ImportFiles.Content" xml:space="preserve"><value>导入文件</value></data>
   <data name="Vault_ImportFolder.Content" xml:space="preserve"><value>导入文件夹</value></data>
   <data name="Vault_ToggleMultiSelectModeTip.Content" xml:space="preserve"><value>选择</value></data>
-  <data name="Vault_Documents2.Content" xml:space="preserve"><value>文档</value></data>
+  <data name="Vault_Documents2.Content" xml:space="preserve"><value>Word</value></data>
   <data name="Vault_Text.Content" xml:space="preserve"><value>文本</value></data>
   <data name="Vault_Code.Content" xml:space="preserve"><value>代码</value></data>
   <data name="Vault_Images.Content" xml:space="preserve"><value>图片</value></data>
-  <data name="Vault_Completed.Content" xml:space="preserve"><value>已完成</value></data>
+  <data name="Vault_Completed.Content" xml:space="preserve"><value>已索引</value></data>
   <data name="Vault_Processing.Content" xml:space="preserve"><value>处理中</value></data>
   <data name="Vault_Pending.Content" xml:space="preserve"><value>待处理</value></data>
   <data name="Vault_Failed.Content" xml:space="preserve"><value>失败</value></data>
@@ -3238,9 +3206,8 @@
   <data name="Vault_ReIndex.Content" xml:space="preserve"><value>重新索引</value></data>
   <data name="Vault_Delete.Content" xml:space="preserve"><value>删除</value></data>
   <data name="Vault_UseThisDocumentInTip.Content" xml:space="preserve"><value>工作流</value></data>
-  <data name="Vault_ImportYourFirstFiles.Content" xml:space="preserve"><value>导入您的第一批文件</value></data>
   <data name="Vault_GenerateAnAiPoweredTip.Content" xml:space="preserve"><value>生成标题</value></data>
-  <data name="Vault_OpenFileLocationInTip.Content" xml:space="preserve"><value>在文件资源管理器中打开</value></data>
+  <data name="Vault_OpenFileLocationInTip.Content" xml:space="preserve"><value>在文件夹中显示</value></data>
   <data name="Vault_ReIndexThisDocumentTip.Content" xml:space="preserve"><value>重新索引</value></data>
   <data name="ModelMgr_BrowseModels.Content" xml:space="preserve"><value>浏览模型</value></data>
   <data name="ModelMgr_PullModel.Content" xml:space="preserve"><value>拉取模型</value></data>
@@ -3428,4 +3395,26 @@
   <data name="QuickAct_SuggestBtn.Content" xml:space="preserve"><value>建议合集和标签</value></data>
   <data name="QuickAct_Confidence" xml:space="preserve"><value>置信度：{0}</value></data>
   <data name="QuickAct_JobFailed" xml:space="preserve"><value>未能完成。请检查是否已连接 AI 模型。详细信息请查看日志。</value></data>
+  <data name="Vault_AllCollections" xml:space="preserve"><value>全部合集</value></data>
+  <data name="Vault_AllTags" xml:space="preserve"><value>全部标签</value></data>
+  <data name="Vault_All.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>全部文件类型</value></data>
+  <data name="Vault_All2.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>全部状态</value></data>
+  <data name="Vault_DropFiles.Text" xml:space="preserve"><value>将文件或文件夹拖放到此处，或使用“导入文件”。可读取 PDF、Word、Markdown、文本、网页、代码、图片和音频。</value></data>
+  <data name="Vault_NoMatches.Text" xml:space="preserve"><value>没有符合这些筛选条件的文档。</value></data>
+  <data name="Vault_ClearFiltersBtn.Content" xml:space="preserve"><value>全部清除</value></data>
+  <data name="Vault_ImportUnreadable" xml:space="preserve"><value>已导入但无法读取，标记为“失败”：{0}</value></data>
+  <data name="Vault_ImportDuplicates" xml:space="preserve"><value>作为重复项跳过：{0}</value></data>
+  <data name="Vault_ImportNotImported" xml:space="preserve"><value>未导入：{0}</value></data>
+  <data name="Vault_FileMissing" xml:space="preserve"><value>原始文件已不在导入时的位置。</value></data>
+  <data name="Vault_WritingTitle" xml:space="preserve"><value>正在撰写标题</value></data>
+  <data name="Vault_TitleNeedsText" xml:space="preserve"><value>生成标题需要已索引的文本。请在文档完成索引后重试。</value></data>
+  <data name="Vault_TitleFailed" xml:space="preserve"><value>无法撰写标题。请检查是否有已启用的模型。</value></data>
+  <data name="Vault_DuplicateWarning" xml:space="preserve"><value>Vault 中已有：{0}</value></data>
+  <data name="Vault_SelectedCount" xml:space="preserve"><value>已选择：{0}</value></data>
+  <data name="Vault_DetailPages.Label" xml:space="preserve"><value>页数</value></data>
+  <data name="Vault_DetailWords.Label" xml:space="preserve"><value>字数</value></data>
+  <data name="Vault_DetailChunks.Label" xml:space="preserve"><value>分块</value></data>
+  <data name="Vault_DetailSize.Label" xml:space="preserve"><value>大小</value></data>
+  <data name="Vault_DetailAdded.Label" xml:space="preserve"><value>添加</value></data>
+  <data name="Vault_DetailType.Label" xml:space="preserve"><value>类型</value></data>
 </root>

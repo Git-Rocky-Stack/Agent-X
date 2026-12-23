@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using AgentX.App.Services;
 using AgentX.App.ViewModels;
 using AgentX.Core.AI;
+using AgentX.Core.AI.Models;
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Documents;
 using AgentX.Core.Search.Models;
@@ -100,10 +101,12 @@ public sealed class KnowledgeVaultViewModelTests
         viewModel.Documents.Should().HaveCount(2);
         viewModel.Documents[0].Tags.Should().Equal("research");
         viewModel.Documents[1].Tags.Should().Equal("policy", "urgent");
-        viewModel.AllTags.Should().HaveCount(3);
-        viewModel.AllTags.Single(tag => tag.Name == "research").DocumentCount.Should().Be(1);
-        viewModel.AllTags.Single(tag => tag.Name == "policy").DocumentCount.Should().Be(1);
-        viewModel.AllTags.Single(tag => tag.Name == "urgent").DocumentCount.Should().Be(1);
+        viewModel.TagOptions.Should().Equal(
+            new FilterOption<string>(null, "All tags"),
+            new FilterOption<string>("research", "research"),
+            new FilterOption<string>("policy", "policy"),
+            new FilterOption<string>("urgent", "urgent"));
+        viewModel.SelectedTagOption.Should().Be(viewModel.TagOptions[0]);
     }
 
     [Fact]
@@ -390,7 +393,7 @@ public sealed class KnowledgeVaultViewModelTests
     }
 
     [Fact]
-    public async Task DismissFocusedDocumentLandingCommand_clears_banner_and_row_focus_labels()
+    public async Task ClosePreviewCommand_takes_the_note_about_where_the_document_came_from_with_it()
     {
         _documentService
             .Setup(service => service.GetAllDocumentsAsync(
@@ -435,11 +438,10 @@ public sealed class KnowledgeVaultViewModelTests
             _operationsDrillInService.Object);
 
         await viewModel.InitializeAsync();
-        viewModel.DismissFocusedDocumentLandingCommand.Execute(null);
+        viewModel.ClosePreviewCommand.Execute(null);
 
-        viewModel.SelectedDocument.Should().NotBeNull();
-        viewModel.SelectedDocument!.Id.Should().Be(2);
-        viewModel.SelectedDocument.HasFocusedSourceLabel.Should().BeFalse();
+        viewModel.IsPreviewOpen.Should().BeFalse();
+        viewModel.SelectedDocument.Should().BeNull();
         viewModel.FocusedDocumentVisibilityHint.Should().BeEmpty();
         viewModel.Documents.Should().OnlyContain(document => !document.HasFocusedSourceLabel);
     }
@@ -522,9 +524,10 @@ public sealed class KnowledgeVaultViewModelTests
         var viewModel = CreateViewModel();
         await viewModel.ImportWithDedupCommand.ExecuteAsync(new[] { good, bad });
 
-        viewModel.ImportStatus.Should().Be("Imported 1 of 2 file(s); 1 could not be imported");
+        viewModel.ImportStatus.Should().Be("Files imported: 1 of 2; not imported: 1");
         viewModel.HasError.Should().BeTrue();
-        viewModel.ErrorMessage.Should().Contain("Imported 1 of 2 file(s)").And.Contain("bad.pdf: The file does not exist.");
+        viewModel.ShowImportStatus.Should().BeFalse("the error line already says how the import went");
+        viewModel.ErrorMessage.Should().Contain("Files imported: 1 of 2").And.Contain("bad.pdf: The file does not exist.");
     }
 
     [Fact]
@@ -568,7 +571,7 @@ public sealed class KnowledgeVaultViewModelTests
         report.Imported.Add(CreateDocument(2, "b.md"));
 
         KnowledgeVaultViewModel.FormatImportSummary(EnglishResources.Create(), report, 2)
-            .Should().Be("Successfully imported 2 file(s)");
+            .Should().Be("Files imported: 2");
     }
 
     [Fact]
@@ -584,8 +587,8 @@ public sealed class KnowledgeVaultViewModelTests
         report.Failed.Add(new DocumentImportFailure("e.zzz", "No processor"));
 
         KnowledgeVaultViewModel.FormatImportSummary(EnglishResources.Create(), report, 5, fromFolder: true).Should().Be(
-            "Imported 2 of 5 file(s) from folder; 1 of them could not be read and is marked Failed; " +
-            "2 skipped as duplicates; 1 could not be imported");
+            "Files imported from the folder: 2 of 5; imported but not readable, marked Failed: 1; " +
+            "skipped as duplicates: 2; not imported: 1");
     }
 
     [Fact]
@@ -603,7 +606,7 @@ public sealed class KnowledgeVaultViewModelTests
         report.Failed.Add(new DocumentImportFailure("f.zzz", "No processor"));
 
         KnowledgeVaultViewModel.FormatImportSummary(EnglishResources.Create(), report, 5).Should().Be(
-            "Imported 3 of 5 file(s); 3 of them could not be read and are marked Failed; 2 could not be imported");
+            "Files imported: 3 of 5; imported but not readable, marked Failed: 3; not imported: 2");
     }
 
     [Fact]
@@ -621,7 +624,7 @@ public sealed class KnowledgeVaultViewModelTests
         report.Duplicates.Add(new DocumentImportDuplicate("c.md", 30, "c-original.md"));
 
         KnowledgeVaultViewModel.FormatImportSummary(localization.Object, report, 3).Should().Be(
-            "<Vault_ImportPartial:1,3>; <Vault_ImportDuplicateOne>");
+            "<Vault_ImportPartial:1,3>; <Vault_ImportDuplicates:1>");
     }
 
     // Drag and drop
@@ -841,7 +844,6 @@ public sealed class KnowledgeVaultViewModelTests
 
         row.IndexingStatus.Should().Be("completed");
         row.IndexingStatusLabel.Should().Be("Indexed");
-        row.StatusColor.Should().Be("#41E25E");
         row.ChunkCount.Should().Be(7);
         viewModel.IndexingQueueLength.Should().Be(0);
     }
@@ -872,7 +874,6 @@ public sealed class KnowledgeVaultViewModelTests
         row.IndexingError.Should().Be("The vector store is not available (disk full).");
         row.HasIndexingFailureReason.Should().BeTrue();
         row.IndexingFailureReason.Should().Be("The vector store is not available (disk full).");
-        row.StatusColor.Should().Be("#C8453E");
     }
 
     [Fact]
@@ -1257,7 +1258,6 @@ public sealed class KnowledgeVaultViewModelTests
 
         viewModel.SelectedDocument!.IndexingStatusLabel.Should().Be("Failed");
         viewModel.SelectedDocument.IndexingFailureReason.Should().Be("No text could be extracted from this file.");
-        viewModel.SelectedDocument.StatusColor.Should().Be("#C8453E");
     }
 
     // Annotations in the preview
@@ -1290,6 +1290,193 @@ public sealed class KnowledgeVaultViewModelTests
         viewModel.Notes.HasPassage.Should().BeFalse();
         viewModel.Notes.Annotations.Should().BeEmpty();
     }
+
+    // What an empty grid means
+
+    [Fact]
+    public async Task AFailedReload_KeepsTheRowsAndDoesNotClaimAnEmptyVault()
+    {
+        SetupVault(CreateDocument(1, "alpha.md"));
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        SetupVaultRead(() => throw new InvalidOperationException("database is locked"));
+
+        await viewModel.RefreshCommand.ExecuteAsync(null);
+
+        viewModel.Documents.Should().ContainSingle();
+        viewModel.IsVaultEmpty.Should().BeFalse();
+        viewModel.ErrorMessage.Should().Be("The documents could not be read. Refresh to try again.");
+    }
+
+    [Fact]
+    public async Task AVaultThatCouldNotBeRead_IsNotCalledEmpty()
+    {
+        SetupVault();
+        SetupVaultRead(() => throw new InvalidOperationException("database is locked"));
+        var viewModel = CreateViewModel();
+
+        await viewModel.InitializeAsync();
+
+        viewModel.HasError.Should().BeTrue();
+        viewModel.IsVaultEmpty.Should().BeFalse("nobody knows whether it is");
+        viewModel.HasNoMatches.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task AnEmptyGrid_IsEitherAnEmptyVaultOrFiltersWithoutAMatch()
+    {
+        SetupVault();
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        viewModel.IsVaultEmpty.Should().BeTrue();
+        viewModel.HasNoMatches.Should().BeFalse();
+
+        _documentService.Setup(service => service.GetTotalDocumentCountAsync()).ReturnsAsync(12L);
+        await viewModel.RefreshCommand.ExecuteAsync(null);
+
+        viewModel.IsVaultEmpty.Should().BeFalse();
+        viewModel.HasNoMatches.Should().BeTrue("the vault holds documents, the filters show none");
+    }
+
+    // Filters
+
+    [Fact]
+    public async Task CollectionOptions_StartWithAllAndCanGoBackToIt()
+    {
+        SetupVault(CreateDocument(1, "alpha.md"));
+        _collectionService.Setup(service => service.GetAllCollectionsAsync())
+            .ReturnsAsync([new CollectionEntity { Id = 7, Name = "Research", DocumentCount = 3 }]);
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        viewModel.CollectionOptions.Select(option => option.ToString()).Should().Equal("All collections", "Research (3)");
+        viewModel.SelectedCollectionOption.Should().Be(viewModel.CollectionOptions[0]);
+
+        viewModel.SelectedCollectionOption = viewModel.CollectionOptions[1];
+        viewModel.CollectionFilter.Should().Be(7);
+
+        viewModel.SelectedCollectionOption = null;
+        viewModel.CollectionFilter.Should().Be(7, "a drop-down reports null while its entries are replaced");
+
+        viewModel.SelectedCollectionOption = viewModel.CollectionOptions[0];
+        viewModel.CollectionFilter.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task ClearFiltersCommand_LiftsEveryFilterWithOneReload()
+    {
+        SetupVault(CreateDocument(1, "alpha.md"));
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        viewModel.FileTypeFilter = "pdf";
+        viewModel.StatusFilter = "failed";
+        viewModel.TagFilter = "policy";
+        viewModel.CollectionFilter = 7;
+        viewModel.DateAfterFilter = new DateTime(2026, 1, 1);
+        viewModel.HasActiveFilters.Should().BeTrue();
+        _documentService.Invocations.Clear();
+
+        viewModel.ClearFiltersCommand.Execute(null);
+
+        viewModel.HasActiveFilters.Should().BeFalse();
+        viewModel.FileTypeFilter.Should().BeNull();
+        viewModel.StatusFilter.Should().BeNull();
+        viewModel.TagFilter.Should().BeNull();
+        viewModel.CollectionFilter.Should().BeNull();
+        viewModel.DateAfterFilter.Should().BeNull();
+        _documentService.Invocations.Count(call => call.Method.Name == nameof(IDocumentService.GetAllDocumentsAsync))
+            .Should().Be(1);
+    }
+
+    // Duplicates
+
+    [Fact]
+    public async Task ImportWithDedupCommand_NamesEveryFileTheVaultAlreadyHolds()
+    {
+        SetupVault();
+        _documentService.Setup(service => service.CheckForDuplicateAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((string path, CancellationToken _) => new DuplicateCheckResult
+            {
+                IsDuplicate = true,
+                ExistingFileName = "stored-" + Path.GetFileName(path)
+            });
+        var viewModel = CreateViewModel();
+
+        await viewModel.ImportWithDedupCommand.ExecuteAsync(new[] { @"C:\in\one.md", @"C:\in\two.md" });
+
+        viewModel.DuplicateWarningMessage.Should().Be("Already in the vault: 2");
+        viewModel.DuplicateMatches.Should().Equal(
+            "one.md is the same as stored-one.md", "two.md is the same as stored-two.md");
+    }
+
+    // Titles
+
+    [Fact]
+    public async Task GenerateTitleCommand_WritesTheTitleFromTheIndexedTextAndStoresIt()
+    {
+        // The text used to be read from the document's chunks, which that query does not load,
+        // so every document was "without text" and no title was ever written.
+        SetupVault(CreateDocument(3, "minutes.md"));
+        _documentService.Setup(service => service.GetDocumentPreviewTextAsync(3, It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync("The board met to agree on the budget.");
+        _documentService.Setup(service => service.SetExtractedTitleAsync(3, "Board Budget Meeting", It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+        SetupTitleAnswer("\"Board Budget Meeting\"\n");
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+
+        await viewModel.GenerateTitleCommand.ExecuteAsync(3L);
+
+        viewModel.HasError.Should().BeFalse();
+        viewModel.Documents[0].TitleLine.Should().Be("Board Budget Meeting");
+        viewModel.Documents[0].IsWritingTitle.Should().BeFalse();
+        _documentService.Verify(service => service.SetExtractedTitleAsync(3, "Board Budget Meeting", It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task GenerateTitleCommand_WithoutIndexedText_SaysSoAndAsksNoModel()
+    {
+        SetupVault(CreateDocument(3, "scan.pdf"));
+        _documentService.Setup(service => service.GetDocumentPreviewTextAsync(3, It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((string?)null);
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+
+        await viewModel.GenerateTitleCommand.ExecuteAsync(3L);
+
+        viewModel.ErrorMessage.Should().Be("A title needs indexed text. Try again once the document is indexed.");
+        _aiService.Invocations.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("A Title For A Deleted Document")]
+    public async Task GenerateTitleCommand_WhenNothingWasStored_ReportsItAndKeepsTheOldTitle(string answer)
+    {
+        SetupVault(CreateDocument(3, "minutes.md"));
+        _documentService.Setup(service => service.GetDocumentPreviewTextAsync(3, It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync("The board met.");
+        SetupTitleAnswer(answer);
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+
+        await viewModel.GenerateTitleCommand.ExecuteAsync(3L);
+
+        viewModel.ErrorMessage.Should().Be("The title could not be written. Check that a model is active.");
+        viewModel.Documents[0].TitleLine.Should().BeNullOrEmpty();
+    }
+
+    private void SetupTitleAnswer(string answer) =>
+        _aiService.Setup(service => service.ChatAsync(
+                It.IsAny<IReadOnlyList<ChatMessage>>(), It.IsAny<string?>(), It.IsAny<ChatOptions?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(answer);
+
+    /// <summary>Replaces what reading the documents does, for a vault set up before.</summary>
+    private void SetupVaultRead(Func<IReadOnlyList<DocumentEntity>> read) =>
+        _documentService
+            .Setup(service => service.GetAllDocumentsAsync(
+                It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<long?>(),
+                It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .Returns(() => Task.FromResult(read()));
 
     private KnowledgeVaultViewModel CreateViewModel(
         ITemporalIdentityService? temporalIdentity = null,

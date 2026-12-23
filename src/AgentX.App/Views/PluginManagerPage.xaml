@@ -240,7 +240,7 @@
                      Empty state: No plugin selected (WelcomeCard)
                      ======================================================= -->
                 <Border x:Name="EmptyStatePanel"
-                        Margin="36,12,36,8"
+                        Margin="36,24,36,8"
                         Style="{StaticResource WelcomeCardStyle}"
                         Visibility="Visible">
                     <StackPanel HorizontalAlignment="Left"

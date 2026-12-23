@@ -347,17 +347,17 @@
   <data name="UserGuide_KnowledgeVault_Import2.Text" xml:space="preserve"><value>Import Files: Click Import Files and pick one or more files; the same duplicate check runs. The picker offers every format Agent-X can read, including images, audio and formats added by active plugins. Web pages come in through the Web Import page or the browser extension.</value></data>
   <data name="UserGuide_KnowledgeVault_Import3.Text" xml:space="preserve"><value>Folder import: Click Import Folder to import every supported file in a folder and its subfolders in one pass. To keep importing from a folder, add it under Watch Folders in Settings &gt; Knowledge Vault: while Auto-index watch folders is on, Agent-X imports the supported files already there, then new and changed ones while it runs.</value></data>
   <data name="UserGuide_KnowledgeVault_Managing_Title.Text" xml:space="preserve"><value>Managing Documents</value></data>
-  <data name="UserGuide_KnowledgeVault_Managing_Description.Text" xml:space="preserve"><value>Each row shows the file name, type, indexing status, the extracted or generated title, page, word and chunk counts, size, import date and tags; a Failed row also shows why indexing failed (hover for the full text). The search box filters by part of a file name or tag, ignoring case; it does not search document content, which Semantic Search and Ask Your Files do. You can also filter by file type, status, tag, Collection or import date, and sort by name, date, size or type. For each document you can:</value></data>
-  <data name="UserGuide_KnowledgeVault_Manage1.Text" xml:space="preserve"><value>View details: Select a row or click Detail to open the Document Preview panel with the file type and indexing status, the reason indexing failed (under WHY INDEXING FAILED), the title, page, word and chunk counts, size, import date and tags. Open in Explorer shows the original file, and Workflow opens the Workflows page with the document.</value></data>
+  <data name="UserGuide_KnowledgeVault_Managing_Description.Text" xml:space="preserve"><value>Each card shows the file name, the extracted or generated title, page and word counts, size, import date, indexing status and tags; a Failed card also shows why indexing failed (hover for the full text). The search box filters by part of a file name or tag, ignoring case; it does not search document content, which Semantic Search and Ask Your Files do. You can also filter by file type, status, tag, Collection or import date, and sort by name, date, size or type. For each document you can:</value></data>
+  <data name="UserGuide_KnowledgeVault_Manage1.Text" xml:space="preserve"><value>View details: Click Details on a document to open the Document Preview panel with the file type and indexing status, the reason indexing failed, the title, page, word and chunk counts, size, import date and tags. Show in Folder shows the original file, and Workflow opens the Workflows page with the document.</value></data>
   <data name="UserGuide_KnowledgeVault_Manage2.Text" xml:space="preserve"><value>Re-index: Re-index (on a row, in the preview panel, or for several selected documents) removes the document's chunks, embeddings and keyword entries and indexes it again from the original file, which must still be at the path it was imported from. Re-index after changing the embedding model or the chunk size or overlap in Settings.</value></data>
   <data name="UserGuide_KnowledgeVault_Manage3.Text" xml:space="preserve"><value>Delete: Delete document on a row, or Delete for several selected documents, asks first, naming the document or giving the count; Cancel is the default. Deleting removes the document from the vault together with its text, chunks, embeddings, keyword entries, tags, Collection memberships and annotations, and cannot be undone; the original file on disk is not touched. Deleting the document shown in the preview closes the preview. Turn on multi-select mode, or use Select All, to re-index or delete several documents together.</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced_Title.Text" xml:space="preserve"><value>Advanced Features</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced1.Text" xml:space="preserve"><value>Auto-Tagging: After a document is indexed, the active AI model is asked for up to five tags that describe it; they appear on its row and in the preview, and the TAGS filter and the search box can find them. That is one more model call per document, which cloud providers bill. Tags cannot be added or edited by hand.</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced2.Text" xml:space="preserve"><value>Duplicate Detection: Before an import, files whose content is identical to a document already in the vault are flagged so you can skip them. Near-duplicates are not checked at import; look for them with Quick Actions &gt; Duplicates, which only reports them.</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced3.Text" xml:space="preserve"><value>Batch Operations: Turn on multi-select mode to pick several documents, or use Select All, then Re-index or Delete them in one step. There is no bulk tagging; tags come from auto-tagging.</value></data>
-  <data name="UserGuide_KnowledgeVault_Advanced4.Text" xml:space="preserve"><value>Filtering: Filter by file type (PDF, Documents, Text, Code or Images), status, tag, Collection and import date (IMPORTED AFTER, IMPORTED BEFORE), and sort by date, name, size or type; Clear All resets the filters.</value></data>
+  <data name="UserGuide_KnowledgeVault_Advanced4.Text" xml:space="preserve"><value>Filtering: Filter by file type (PDF, Word, Text, Code or Images), status, tag, Collection and import date (Imported After, Imported Before), and sort by date, name, size or type; Clear All resets the filters.</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced5.Text" xml:space="preserve"><value>Document Text and Annotations: In the Document Preview, DOCUMENT TEXT shows the indexed text one passage at a time (Passage N / M, with Previous passage and Next passage). Select text in the passage to open NEW ANNOTATION with the selection, add a note if you like and click Save Annotation; annotations are saved in yellow, and moving to another passage or document drops an unsaved selection. ANNOTATIONS lists the document's annotations, newest first, each with a delete button that acts without asking. A document that is not indexed yet has no text to annotate.</value></data>
-  <data name="UserGuide_KnowledgeVault_Advanced6.Text" xml:space="preserve"><value>AI-Generated Titles: AI Title (Generate Title in the preview panel) asks the model for a short title based on the start of the document and shows it under the file name. The file name itself does not change.</value></data>
+  <data name="UserGuide_KnowledgeVault_Advanced6.Text" xml:space="preserve"><value>AI-Generated Titles: Generate title, under More on a document and in the preview panel, asks the model for a short title based on the start of the document and shows it under the file name. The file name itself does not change.</value></data>
 
   <!-- UserGuide: Collections (Row 8) -->
   <data name="UserGuide_Collections_Title.Text" xml:space="preserve"><value>Collections</value></data>
@@ -766,7 +766,7 @@
 
   <!-- UserGuide: Annotations & Highlights -->
   <data name="UserGuide_Annotations_Title.Text" xml:space="preserve"><value>Annotations &amp; Highlights</value></data>
-  <data name="UserGuide_Annotations_Description.Text" xml:space="preserve"><value>Annotations are highlights and notes on the text of vault documents. To add one, open a document's preview in the Knowledge Vault with Detail, select text in the passage shown under DOCUMENT TEXT, add a note if you like and click Save Annotation. The Annotations page lists every annotation and lets you search, edit, delete and export them.</value></data>
+  <data name="UserGuide_Annotations_Description.Text" xml:space="preserve"><value>Annotations are highlights and notes on the text of vault documents. To add one, open a document's preview in the Knowledge Vault with Details, select text in the passage shown under Document Text, add a note if you like and click Save Annotation. The Annotations page lists every annotation and lets you search, edit, delete and export them.</value></data>
   <data name="UserGuide_Annotations_Creating_Title.Text" xml:space="preserve"><value>Working with Annotations</value></data>
   <data name="UserGuide_Annotations_Create1.Text" xml:space="preserve"><value>Search and filter: Type in the search box to find annotations whose highlighted text or note contains your words, or pick a color under FILTER BY COLOR; DISTRIBUTION shows how many annotations each color has.</value></data>
   <data name="UserGuide_Annotations_Create2.Text" xml:space="preserve"><value>Edit and delete: Edit an annotation to change its note and color. Delete asks for confirmation first; the document itself is not changed. Tags, Markdown in notes and links between annotations are not supported.</value></data>
@@ -901,40 +901,29 @@
   <!-- Page localization pass 2026-07: Smart Inbox / Comparison / Operations / Analytics / Collaborative Sync / Onboarding -->
   <data name="Inbox_Title.Text" xml:space="preserve"><value>Smart Inbox</value></data>
   <data name="Inbox_StatusOverline.Text" xml:space="preserve"><value>STATUS</value></data>
-  <data name="Vault_LoadFailed" xml:space="preserve"><value>Failed to load documents. Please try refreshing.</value></data>
-  <data name="Vault_ImportingFiles" xml:space="preserve"><value>Importing {0} file(s)...</value></data>
-  <data name="Vault_ImportingFileProgress" xml:space="preserve"><value>Importing file {0}/{1}...</value></data>
+  <data name="Vault_LoadFailed" xml:space="preserve"><value>The documents could not be read. Refresh to try again.</value></data>
+  <data name="Vault_ImportingFiles" xml:space="preserve"><value>Importing files: {0}</value></data>
+  <data name="Vault_ImportingFileProgress" xml:space="preserve"><value>Importing files: {0} of {1}</value></data>
   <data name="Vault_ImportSummaryWithFailure" xml:space="preserve"><value>{0}. {1}: {2}</value></data>
-  <data name="Vault_ImportFailedStatus" xml:space="preserve"><value>Import failed</value></data>
-  <data name="Vault_ImportFilesFailed" xml:space="preserve"><value>Failed to import files: {0}</value></data>
-  <data name="Vault_ImportSucceeded" xml:space="preserve"><value>Successfully imported {0} file(s)</value></data>
-  <data name="Vault_ImportSucceededFromFolder" xml:space="preserve"><value>Successfully imported {0} file(s) from folder</value></data>
-  <data name="Vault_ImportPartial" xml:space="preserve"><value>Imported {0} of {1} file(s)</value></data>
-  <data name="Vault_ImportPartialFromFolder" xml:space="preserve"><value>Imported {0} of {1} file(s) from folder</value></data>
-  <data name="Vault_ImportUnreadableOne" xml:space="preserve"><value>1 of them could not be read and is marked Failed</value></data>
-  <data name="Vault_ImportUnreadableMany" xml:space="preserve"><value>{0} of them could not be read and are marked Failed</value></data>
-  <data name="Vault_ImportDuplicateOne" xml:space="preserve"><value>1 skipped as a duplicate</value></data>
-  <data name="Vault_ImportDuplicateMany" xml:space="preserve"><value>{0} skipped as duplicates</value></data>
-  <data name="Vault_ImportNotImportedOne" xml:space="preserve"><value>1 could not be imported</value></data>
-  <data name="Vault_ImportNotImportedMany" xml:space="preserve"><value>{0} could not be imported</value></data>
-  <data name="Vault_ScanningFolder" xml:space="preserve"><value>Scanning folder...</value></data>
-  <data name="Vault_FolderImportFailedStatus" xml:space="preserve"><value>Folder import failed</value></data>
-  <data name="Vault_ImportFolderFailed" xml:space="preserve"><value>Failed to import folder: {0}</value></data>
-  <data name="Vault_NoSupportedFilesStatus" xml:space="preserve"><value>No supported files found in folder</value></data>
-  <data name="Vault_NoSupportedFilesInFolder" xml:space="preserve"><value>No supported files found in the selected folder.</value></data>
-  <data name="Vault_DeleteFailed" xml:space="preserve"><value>Failed to delete document: {0}</value></data>
-  <data name="Vault_ReindexFailed" xml:space="preserve"><value>Failed to re-index document: {0}</value></data>
+  <data name="Vault_ImportFilesFailed" xml:space="preserve"><value>The files could not be imported. Try again.</value></data>
+  <data name="Vault_ImportSucceeded" xml:space="preserve"><value>Files imported: {0}</value></data>
+  <data name="Vault_ImportSucceededFromFolder" xml:space="preserve"><value>Files imported from the folder: {0}</value></data>
+  <data name="Vault_ImportPartial" xml:space="preserve"><value>Files imported: {0} of {1}</value></data>
+  <data name="Vault_ImportPartialFromFolder" xml:space="preserve"><value>Files imported from the folder: {0} of {1}</value></data>
+  <data name="Vault_ScanningFolder" xml:space="preserve"><value>Looking for files in the folder</value></data>
+  <data name="Vault_ImportFolderFailed" xml:space="preserve"><value>The folder could not be read. Check that it still exists and that you can open it.</value></data>
+  <data name="Vault_NoSupportedFilesInFolder" xml:space="preserve"><value>The folder holds no files Agent-X can read.</value></data>
+  <data name="Vault_DeleteFailed" xml:space="preserve"><value>The document could not be deleted. Try again.</value></data>
+  <data name="Vault_ReindexFailed" xml:space="preserve"><value>The document could not be re-indexed. Check that its file still exists.</value></data>
   <data name="Vault_WorkflowLaunchUnavailable" xml:space="preserve"><value>Workflow launch service unavailable.</value></data>
   <data name="Vault_WorkflowDocumentMissing" xml:space="preserve"><value>Unable to prepare the selected document for workflows.</value></data>
   <data name="Vault_WorkflowNotEnoughText" xml:space="preserve"><value>This document does not have enough indexed text to launch into a workflow yet.</value></data>
   <data name="Vault_WorkflowPrepareFailed" xml:space="preserve"><value>Failed to prepare the document for workflows.</value></data>
-  <data name="Vault_BulkDeleteFailed" xml:space="preserve"><value>Bulk delete failed</value></data>
-  <data name="Vault_BulkReindexFailed" xml:space="preserve"><value>Bulk reindex failed</value></data>
+  <data name="Vault_BulkDeleteFailed" xml:space="preserve"><value>The selected documents could not be deleted. Try again.</value></data>
+  <data name="Vault_BulkReindexFailed" xml:space="preserve"><value>The selected documents could not be re-indexed. Try again.</value></data>
   <data name="Vault_DroppedFolderUnreadable" xml:space="preserve"><value>Could not read the dropped folder {0}; its files were not imported.</value></data>
-  <data name="Vault_NoSupportedFilesDropped" xml:space="preserve"><value>No supported files found in the dropped folder(s).</value></data>
-  <data name="Vault_DuplicateMatch" xml:space="preserve"><value>'{0}' matches '{1}'</value></data>
-  <data name="Vault_DuplicateWarningOne" xml:space="preserve"><value>1 file is a duplicate and will be skipped</value></data>
-  <data name="Vault_DuplicateWarningMany" xml:space="preserve"><value>{0} files are duplicates and will be skipped</value></data>
+  <data name="Vault_NoSupportedFilesDropped" xml:space="preserve"><value>What you dropped holds no files Agent-X can read.</value></data>
+  <data name="Vault_DuplicateMatch" xml:space="preserve"><value>{0} is the same as {1}</value></data>
   <data name="Vault_FiltersWidened" xml:space="preserve"><value>Filters were widened to show the requested document.</value></data>
   <data name="Vault_WorkflowSourceLine" xml:space="preserve"><value>Source: Knowledge Vault document</value></data>
   <data name="Vault_WorkflowDocumentLine" xml:space="preserve"><value>Document: {0}</value></data>
@@ -1709,7 +1698,7 @@
   <data name="Search_ModeHybrid.ToolTipService.ToolTip" xml:space="preserve"><value>Combined semantic + keyword search for best results</value></data>
   <data name="Search_CollectionOverline.Text" xml:space="preserve"><value>COLLECTION</value></data>
   <data name="Search_AdvancedBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Toggle advanced search filters</value></data>
-  <data name="Search_FileTypeOverline.Text" xml:space="preserve"><value>FILE TYPE</value></data>
+  <data name="Search_FileTypeOverline.Text" xml:space="preserve"><value>File Type</value></data>
   <data name="Search_FilterAllTypes.Content" xml:space="preserve"><value>All Types</value></data>
   <data name="Search_MinRelevanceOverline.Text" xml:space="preserve"><value>MIN RELEVANCE</value></data>
   <data name="Search_MaxResultsOverline.Text" xml:space="preserve"><value>MAX RESULTS</value></data>
@@ -1758,59 +1747,42 @@
   <data name="Search_ApplyFilterBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Apply this filter</value></data>
   <data name="Search_RemoveFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Remove saved filter</value></data>
   <data name="Search_RemoveFilterBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Remove saved filter</value></data>
-  <data name="Vault_ImportOrganizeAndIndex.Text" xml:space="preserve"><value>Import, organize, and index your documents for AI-powered search.</value></data>
-  <data name="Vault_ToggleMultiSelectModeTip.ToolTipService.ToolTip" xml:space="preserve"><value>Toggle multi-select mode</value></data>
+  <data name="Vault_ToggleMultiSelectModeTip.ToolTipService.ToolTip" xml:space="preserve"><value>Select several documents</value></data>
   <data name="Vault_RefreshDocumentsTip.ToolTipService.ToolTip" xml:space="preserve"><value>Refresh documents</value></data>
   <data name="Vault_RefreshDocumentsTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Refresh documents</value></data>
-  <data name="Vault_DuplicateDocumentsDetected.Text" xml:space="preserve"><value>Duplicate Documents Detected</value></data>
   <data name="Vault_SkipDuplicates.Content" xml:space="preserve"><value>Skip Duplicates</value></data>
   <data name="Vault_ImportAll.Content" xml:space="preserve"><value>Import All</value></data>
-  <data name="Vault_FileType.Text" xml:space="preserve"><value>FILE TYPE</value></data>
+  <data name="Vault_FileType.Text" xml:space="preserve"><value>File Type</value></data>
   <data name="Vault_All.Content" xml:space="preserve"><value>All</value></data>
-  <data name="Vault_Status.Text" xml:space="preserve"><value>STATUS</value></data>
+  <data name="Vault_Status.Text" xml:space="preserve"><value>Status</value></data>
   <data name="Vault_All2.Content" xml:space="preserve"><value>All</value></data>
-  <data name="Vault_Tags.Text" xml:space="preserve"><value>TAGS</value></data>
-  <data name="Vault_Collection.Text" xml:space="preserve"><value>COLLECTION</value></data>
-  <data name="Vault_AllCollectionsPh.PlaceholderText" xml:space="preserve"><value>All collections</value></data>
-  <data name="Vault_ImportedAfter.Text" xml:space="preserve"><value>IMPORTED AFTER</value></data>
+  <data name="Vault_Tags.Text" xml:space="preserve"><value>Tag</value></data>
+  <data name="Vault_Collection.Text" xml:space="preserve"><value>Collection</value></data>
+  <data name="Vault_ImportedAfter.Text" xml:space="preserve"><value>Imported After</value></data>
   <data name="Vault_StartDatePh.PlaceholderText" xml:space="preserve"><value>Start date</value></data>
-  <data name="Vault_ImportedBefore.Text" xml:space="preserve"><value>IMPORTED BEFORE</value></data>
+  <data name="Vault_ImportedBefore.Text" xml:space="preserve"><value>Imported Before</value></data>
   <data name="Vault_EndDatePh.PlaceholderText" xml:space="preserve"><value>End date</value></data>
-  <data name="Vault_SortBy.Text" xml:space="preserve"><value>SORT BY</value></data>
-  <data name="Vault_DatePh.PlaceholderText" xml:space="preserve"><value>Date</value></data>
+  <data name="Vault_SortBy.Text" xml:space="preserve"><value>Sort By</value></data>
   <data name="Vault_Date.Content" xml:space="preserve"><value>Date</value></data>
   <data name="Vault_Name.Content" xml:space="preserve"><value>Name</value></data>
   <data name="Vault_Size.Content" xml:space="preserve"><value>Size</value></data>
   <data name="Vault_Type.Content" xml:space="preserve"><value>Type</value></data>
-  <data name="Vault_SearchDocumentsByNamePh.PlaceholderText" xml:space="preserve"><value>Filter by file name or tag...</value></data>
+  <data name="Vault_SearchDocumentsByNamePh.PlaceholderText" xml:space="preserve"><value>Filter by file name or tag</value></data>
   <data name="Vault_ClearAllFiltersTip.ToolTipService.ToolTip" xml:space="preserve"><value>Clear all filters</value></data>
   <data name="Vault_ClearAllFiltersTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Clear all filters</value></data>
-  <data name="Vault_Selected.Text" xml:space="preserve"><value> selected</value></data>
   <data name="Vault_SelectAll.Content" xml:space="preserve"><value>Select All</value></data>
-  <data name="Vault_DragAndDropFiles.Text" xml:space="preserve"><value>Drag and drop files here</value></data>
-  <data name="Vault_OrClickImportTo.Text" xml:space="preserve"><value>or click Import to browse your files</value></data>
-  <data name="Vault_LoadingDocuments.Text" xml:space="preserve"><value>Loading documents...</value></data>
-  <data name="Vault_ViewDetailsTip.ToolTipService.ToolTip" xml:space="preserve"><value>View details</value></data>
+  <data name="Vault_LoadingDocuments.Text" xml:space="preserve"><value>Loading documents</value></data>
+  <data name="Vault_ViewDetailsTip.ToolTipService.ToolTip" xml:space="preserve"><value>Show this document's details, text and annotations</value></data>
   <data name="Vault_UseThisDocumentInTip.ToolTipService.ToolTip" xml:space="preserve"><value>Use this document in a workflow</value></data>
   <data name="Vault_NoDocumentsYet.Text" xml:space="preserve"><value>No documents yet</value></data>
-  <data name="Vault_ImportYourFirstDocuments.Text" xml:space="preserve"><value>Import your first documents to start building your knowledge vault. PDFs, Word files, Markdown, text files, and more are supported.</value></data>
-  <data name="Vault_IndexingInProgress.Text" xml:space="preserve"><value>Indexing in progress...</value></data>
+  <data name="Vault_IndexingInProgress.Text" xml:space="preserve"><value>Indexing</value></data>
   <data name="Vault_DocumentPreview.Text" xml:space="preserve"><value>Document Preview</value></data>
   <data name="Vault_ClosePreviewTip.ToolTipService.ToolTip" xml:space="preserve"><value>Close preview</value></data>
   <data name="Vault_ClosePreviewTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Close preview</value></data>
-  <data name="Vault_FocusedDocument.Text" xml:space="preserve"><value>Focused Document</value></data>
-  <data name="Vault_Dismiss.Content" xml:space="preserve"><value>Dismiss</value></data>
-  <data name="Vault_ExtractedTitle.Text" xml:space="preserve"><value>EXTRACTED TITLE</value></data>
-  <data name="Vault_AiSummary.Text" xml:space="preserve"><value>AI SUMMARY</value></data>
-  <data name="Vault_Details.Text" xml:space="preserve"><value>DETAILS</value></data>
-  <data name="Vault_Pages2.Text" xml:space="preserve"><value>Pages</value></data>
-  <data name="Vault_Words2.Text" xml:space="preserve"><value>Words</value></data>
-  <data name="Vault_Chunks2.Text" xml:space="preserve"><value>Chunks</value></data>
-  <data name="Vault_Size2.Text" xml:space="preserve"><value>Size</value></data>
-  <data name="Vault_DateImported.Text" xml:space="preserve"><value>Date Imported</value></data>
-  <data name="Vault_Tags2.Text" xml:space="preserve"><value>TAGS</value></data>
-  <data name="Vault_GenerateAnAiPoweredTip.ToolTipService.ToolTip" xml:space="preserve"><value>Generate an AI-powered title for this document</value></data>
-  <data name="Vault_OpenFileLocationInTip.ToolTipService.ToolTip" xml:space="preserve"><value>Open file location in Explorer</value></data>
+  <data name="Vault_AiSummary.Text" xml:space="preserve"><value>AI Summary</value></data>
+  <data name="Vault_Tags2.Text" xml:space="preserve"><value>Tags</value></data>
+  <data name="Vault_GenerateAnAiPoweredTip.ToolTipService.ToolTip" xml:space="preserve"><value>Let the active model write a short title for this document</value></data>
+  <data name="Vault_OpenFileLocationInTip.ToolTipService.ToolTip" xml:space="preserve"><value>Show the original file in File Explorer</value></data>
   <data name="Vault_ReIndexThisDocumentTip.ToolTipService.ToolTip" xml:space="preserve"><value>Re-index this document</value></data>
   <data name="CollMgr_Collections.Text" xml:space="preserve"><value>Collections</value></data>
   <data name="CollMgr_RefreshCollectionsTip.ToolTipService.ToolTip" xml:space="preserve"><value>Refresh collections</value></data>
@@ -2960,22 +2932,19 @@
   <data name="Graph_MatchCountMany" xml:space="preserve"><value>{0} found</value></data>
   <data name="Plugin_NoDescription" xml:space="preserve"><value>No description provided.</value></data>
   <data name="Vault_SearchScopeHint.Text" xml:space="preserve"><value>Matches file names and tags. To search inside documents, use Semantic Search or Ask Your Files.</value></data>
-  <data name="Vault_IndexingFailedReason.Text" xml:space="preserve"><value>WHY INDEXING FAILED</value></data>
-  <data name="Vault_DocumentText.Text" xml:space="preserve"><value>DOCUMENT TEXT</value></data>
-  <data name="Vault_Passage.Text" xml:space="preserve"><value>Passage</value></data>
+  <data name="Vault_DocumentText.Text" xml:space="preserve"><value>Document Text</value></data>
   <data name="Vault_PreviousPassageTip.ToolTipService.ToolTip" xml:space="preserve"><value>Previous passage</value></data>
   <data name="Vault_PreviousPassageTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Previous passage</value></data>
   <data name="Vault_NextPassageTip.ToolTipService.ToolTip" xml:space="preserve"><value>Next passage</value></data>
   <data name="Vault_NextPassageTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Next passage</value></data>
-  <data name="Vault_SelectTextToAnnotate.Text" xml:space="preserve"><value>Select text in the passage to annotate it.</value></data>
-  <data name="Vault_NoTextToAnnotate.Text" xml:space="preserve"><value>This document has no indexed text to annotate. Its text appears here once the document is indexed.</value></data>
-  <data name="Vault_NewAnnotation.Text" xml:space="preserve"><value>NEW ANNOTATION</value></data>
+  <data name="Vault_SelectTextToAnnotate.Text" xml:space="preserve"><value>Select text above to annotate it.</value></data>
+  <data name="Vault_NoTextToAnnotate.Text" xml:space="preserve"><value>The text appears here once the document is indexed.</value></data>
+  <data name="Vault_NewAnnotation.Text" xml:space="preserve"><value>New Annotation</value></data>
   <data name="Vault_AnnotationNote.PlaceholderText" xml:space="preserve"><value>Add a note (optional)</value></data>
   <data name="Vault_AnnotationNote.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Annotation note</value></data>
   <data name="Vault_CancelAnnotation.Content" xml:space="preserve"><value>Cancel</value></data>
   <data name="Vault_SaveAnnotation.Content" xml:space="preserve"><value>Save Annotation</value></data>
-  <data name="Vault_DocumentAnnotations.Text" xml:space="preserve"><value>ANNOTATIONS</value></data>
-  <data name="Vault_NoAnnotationsYet.Text" xml:space="preserve"><value>No annotations on this document yet.</value></data>
+  <data name="Vault_DocumentAnnotations.Text" xml:space="preserve"><value>Annotations</value></data>
   <data name="Vault_DeleteAnnotationTip.ToolTipService.ToolTip" xml:space="preserve"><value>Delete annotation</value></data>
   <data name="Vault_DeleteAnnotationTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Delete annotation</value></data>
   <data name="Vault_AnnotationsLoadFailed" xml:space="preserve"><value>The text and annotations of this document could not be loaded.</value></data>
@@ -3009,7 +2978,7 @@
   <data name="Terms_TheseTermsOfService.Text" xml:space="preserve"><value>These Terms of Service were last updated on February 26, 2026.</value></data>
   <data name="ModelMgr_PageTitle.Text" xml:space="preserve"><value>MODEL MANAGER</value></data>
   <data name="HwAdvisor_PageTitle.Text" xml:space="preserve"><value>HARDWARE ADVISOR</value></data>
-  <data name="Vault_PageTitle.Text" xml:space="preserve"><value>KNOWLEDGE VAULT</value></data>
+  <data name="Vault_PageTitle.Text" xml:space="preserve"><value>Knowledge Vault</value></data>
   <data name="Annot_EditAnnotationTip.ToolTipService.ToolTip" xml:space="preserve"><value>Edit annotation</value></data>
   <data name="Annot_EditAnnotationTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Edit annotation</value></data>
   <data name="Annot_EditTitle.Text" xml:space="preserve"><value>Edit Annotation</value></data>
@@ -3048,7 +3017,7 @@
   <data name="Plugin_BulkUninstall.Content" xml:space="preserve"><value>Uninstall</value></data>
   <data name="Plugin_SelectPluginBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Select plugin</value></data>
   <data name="Chat_ResearchModeToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Research mode</value></data>
-  <data name="Vault_DismissDuplicateWarning.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Dismiss duplicate warning</value></data>
+  <data name="Vault_DismissDuplicateWarning.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Cancel the import</value></data>
   <data name="Notification_Dismiss.ToolTipService.ToolTip" xml:space="preserve"><value>Dismiss</value></data>
   <data name="Notification_Dismiss.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Dismiss</value></data>
   <data name="Chat_MergeToMainTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Merge to main</value></data>
@@ -3207,7 +3176,7 @@
   <data name="Graph_ClearClusterHighlightTip.Content" xml:space="preserve"><value>Clear highlight</value></data>
   <data name="Graph_CloseDetailsPanelTip.Content" xml:space="preserve"><value>Close</value></data>
   <data name="Vault_RefreshDocumentsTip.Content" xml:space="preserve"><value>Refresh</value></data>
-  <data name="Vault_DismissDuplicateWarning.Content" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="Vault_DismissDuplicateWarning.Content" xml:space="preserve"><value>Cancel Import</value></data>
   <data name="Vault_ClosePreviewTip.Content" xml:space="preserve"><value>Close</value></data>
   <data name="Vault_PreviousPassageTip.Content" xml:space="preserve"><value>Previous</value></data>
   <data name="Vault_NextPassageTip.Content" xml:space="preserve"><value>Next</value></data>
@@ -3243,7 +3212,7 @@
   <data name="WfBuilder_RemoveStepTip.Content" xml:space="preserve"><value>Delete</value></data>
   <data name="Chat_StopRecordingTip.Content" xml:space="preserve"><value>Stop</value></data>
   <data name="StatusBar_Close.Content" xml:space="preserve"><value>Dismiss</value></data>
-  <data name="Vault_MenuAiTitle.Text" xml:space="preserve"><value>Generate AI title</value></data>
+  <data name="Vault_MenuAiTitle.Text" xml:space="preserve"><value>Generate title</value></data>
   <data name="Vault_MenuReindex.Text" xml:space="preserve"><value>Re-index</value></data>
   <data name="Vault_MenuShowInFolder.Text" xml:space="preserve"><value>Show in folder</value></data>
   <data name="Vault_MenuDelete.Text" xml:space="preserve"><value>Delete</value></data>
@@ -3256,7 +3225,6 @@
   <data name="CollMgr_MoreActionsBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>More collection actions</value></data>
   <data name="Vault_SpecPages.Text" xml:space="preserve"><value>Pages</value></data>
   <data name="Vault_SpecWords.Text" xml:space="preserve"><value>Words</value></data>
-  <data name="Vault_SpecChunks.Text" xml:space="preserve"><value>Chunks</value></data>
   <data name="Vault_SpecSize.Text" xml:space="preserve"><value>Size</value></data>
   <data name="Vault_SpecAdded.Text" xml:space="preserve"><value>Added</value></data>
   <data name="Main_LampModel.Code" xml:space="preserve"><value>Model</value></data>
@@ -3336,11 +3304,11 @@
   <data name="Vault_ImportFiles.Content" xml:space="preserve"><value>Import Files</value></data>
   <data name="Vault_ImportFolder.Content" xml:space="preserve"><value>Import Folder</value></data>
   <data name="Vault_ToggleMultiSelectModeTip.Content" xml:space="preserve"><value>Select</value></data>
-  <data name="Vault_Documents2.Content" xml:space="preserve"><value>Documents</value></data>
+  <data name="Vault_Documents2.Content" xml:space="preserve"><value>Word</value></data>
   <data name="Vault_Text.Content" xml:space="preserve"><value>Text</value></data>
   <data name="Vault_Code.Content" xml:space="preserve"><value>Code</value></data>
   <data name="Vault_Images.Content" xml:space="preserve"><value>Images</value></data>
-  <data name="Vault_Completed.Content" xml:space="preserve"><value>Completed</value></data>
+  <data name="Vault_Completed.Content" xml:space="preserve"><value>Indexed</value></data>
   <data name="Vault_Processing.Content" xml:space="preserve"><value>Processing</value></data>
   <data name="Vault_Pending.Content" xml:space="preserve"><value>Pending</value></data>
   <data name="Vault_Failed.Content" xml:space="preserve"><value>Failed</value></data>
@@ -3348,9 +3316,8 @@
   <data name="Vault_ReIndex.Content" xml:space="preserve"><value>Re-index</value></data>
   <data name="Vault_Delete.Content" xml:space="preserve"><value>Delete</value></data>
   <data name="Vault_UseThisDocumentInTip.Content" xml:space="preserve"><value>Workflow</value></data>
-  <data name="Vault_ImportYourFirstFiles.Content" xml:space="preserve"><value>Import Your First Files</value></data>
   <data name="Vault_GenerateAnAiPoweredTip.Content" xml:space="preserve"><value>Generate Title</value></data>
-  <data name="Vault_OpenFileLocationInTip.Content" xml:space="preserve"><value>Open in Explorer</value></data>
+  <data name="Vault_OpenFileLocationInTip.Content" xml:space="preserve"><value>Show in Folder</value></data>
   <data name="Vault_ReIndexThisDocumentTip.Content" xml:space="preserve"><value>Re-index</value></data>
   <data name="ModelMgr_BrowseModels.Content" xml:space="preserve"><value>Browse Models</value></data>
   <data name="ModelMgr_PullModel.Content" xml:space="preserve"><value>Pull Model</value></data>
@@ -3385,7 +3352,7 @@
   <data name="Search_RelevanceReadout.Label" xml:space="preserve"><value>Relevance</value></data>
   <data name="Ops_CurrentStatusReadout.Label" xml:space="preserve"><value>Current operations status</value></data>
   <data name="Onb_ModelSizeUpTo" xml:space="preserve"><value>Up to {0} parameter models</value></data>
-  <data name="Vault_ViewDetailsTip.Content" xml:space="preserve"><value>Detail</value></data>
+  <data name="Vault_ViewDetailsTip.Content" xml:space="preserve"><value>Details</value></data>
   <data name="Plugin_UninstallButton.Content" xml:space="preserve"><value>Uninstall Plugin</value></data>
   <data name="Plugin_RowDisabled.Text" xml:space="preserve"><value>Disabled</value></data>
   <data name="AskFiles_Example1.Content" xml:space="preserve"><value>What are the key findings in my research?</value></data>
@@ -3538,4 +3505,26 @@
   <data name="QuickAct_SuggestBtn.Content" xml:space="preserve"><value>Suggest Collections and Tags</value></data>
   <data name="QuickAct_Confidence" xml:space="preserve"><value>Confidence: {0}</value></data>
   <data name="QuickAct_JobFailed" xml:space="preserve"><value>This could not be finished. Check that an AI model is connected. The log has the details.</value></data>
+  <data name="Vault_AllCollections" xml:space="preserve"><value>All collections</value></data>
+  <data name="Vault_AllTags" xml:space="preserve"><value>All tags</value></data>
+  <data name="Vault_All.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>All file types</value></data>
+  <data name="Vault_All2.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Any status</value></data>
+  <data name="Vault_DropFiles.Text" xml:space="preserve"><value>Drop files or folders here, or use Import Files. PDF, Word, Markdown, text, web pages, code, images and audio can be read.</value></data>
+  <data name="Vault_NoMatches.Text" xml:space="preserve"><value>No document matches these filters.</value></data>
+  <data name="Vault_ClearFiltersBtn.Content" xml:space="preserve"><value>Clear All</value></data>
+  <data name="Vault_ImportUnreadable" xml:space="preserve"><value>imported but not readable, marked Failed: {0}</value></data>
+  <data name="Vault_ImportDuplicates" xml:space="preserve"><value>skipped as duplicates: {0}</value></data>
+  <data name="Vault_ImportNotImported" xml:space="preserve"><value>not imported: {0}</value></data>
+  <data name="Vault_FileMissing" xml:space="preserve"><value>The original file is no longer where it was imported from.</value></data>
+  <data name="Vault_WritingTitle" xml:space="preserve"><value>Writing a title</value></data>
+  <data name="Vault_TitleNeedsText" xml:space="preserve"><value>A title needs indexed text. Try again once the document is indexed.</value></data>
+  <data name="Vault_TitleFailed" xml:space="preserve"><value>The title could not be written. Check that a model is active.</value></data>
+  <data name="Vault_DuplicateWarning" xml:space="preserve"><value>Already in the vault: {0}</value></data>
+  <data name="Vault_SelectedCount" xml:space="preserve"><value>Selected: {0}</value></data>
+  <data name="Vault_DetailPages.Label" xml:space="preserve"><value>Pages</value></data>
+  <data name="Vault_DetailWords.Label" xml:space="preserve"><value>Words</value></data>
+  <data name="Vault_DetailChunks.Label" xml:space="preserve"><value>Chunks</value></data>
+  <data name="Vault_DetailSize.Label" xml:space="preserve"><value>Size</value></data>
+  <data name="Vault_DetailAdded.Label" xml:space="preserve"><value>Added</value></data>
+  <data name="Vault_DetailType.Label" xml:space="preserve"><value>Type</value></data>
 </root>

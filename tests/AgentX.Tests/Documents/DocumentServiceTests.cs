@@ -2080,6 +2080,23 @@ public sealed class DocumentServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task SetExtractedTitle_StoresTheTrimmedTitleAndReportsAMissingDocument()
+    {
+        var h = NewHarness();
+        h.Seed(ctx => ctx.Documents.Add(NewDoc(fileName: "minutes.md", fileType: "md")));
+        await using var read = h.Fresh();
+        var id = read.Documents.Single().Id;
+
+        (await h.Service.SetExtractedTitleAsync(id, "  Board Budget Meeting ")).Should().BeTrue();
+        (await h.Service.SetExtractedTitleAsync(id + 1, "Nobody")).Should().BeFalse();
+
+        await using var after = h.Fresh();
+        var stored = after.Documents.Single();
+        stored.ExtractedTitle.Should().Be("Board Budget Meeting");
+        stored.FileName.Should().Be("minutes.md");
+    }
+
+    [Fact]
     public async Task RequeueAudioAwaitingSpeechModel_WithNothingWaiting_ReturnsZeroAndRaisesNothing()
     {
         var h = NewHarness();

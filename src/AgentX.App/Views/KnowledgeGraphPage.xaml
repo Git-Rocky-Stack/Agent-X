@@ -220,7 +220,7 @@
              COLUMN 1: NODE DETAIL SIDEBAR
              ============================================================= -->
 
-        <controls:Faceplate Grid.Column="1" Visibility="{x:Bind ViewModel.SelectedNode, Mode=OneWay, Converter={StaticResource NullToVis}}" Style="{StaticResource RightPlateStyle}">
+        <controls:Faceplate Grid.Column="1" Visibility="{x:Bind ViewModel.SelectedNode, Mode=OneWay, Converter={StaticResource NullToVis}}" Style="{StaticResource DetailPlateStyle}">
             <Grid x:Name="DetailSidebar">
 
                 <Grid.RowDefinitions>

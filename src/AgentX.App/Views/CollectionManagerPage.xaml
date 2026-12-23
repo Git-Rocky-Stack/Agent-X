@@ -243,7 +243,7 @@
             <Grid>
 
                 <!-- Empty state: No collection selected -->
-                <Border Margin="36,12,36,8" Visibility="{x:Bind ViewModel.SelectedCollection, Mode=OneWay, Converter={StaticResource InverseNullToVis}}"
+                <Border Margin="36,24,36,8" Visibility="{x:Bind ViewModel.SelectedCollection, Mode=OneWay, Converter={StaticResource InverseNullToVis}}"
                         Style="{StaticResource WelcomeCardStyle}">
                     <StackPanel HorizontalAlignment="Left"
                                 Spacing="8">

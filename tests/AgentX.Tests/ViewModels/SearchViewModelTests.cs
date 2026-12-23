@@ -1,5 +1,6 @@
 using AgentX.App.Services;
 using AgentX.App.ViewModels;
+using AgentX.Core.Data.Entities;
 using AgentX.Core.Documents;
 using AgentX.Core.Search;
 using AgentX.Core.Search.Models;
@@ -112,7 +113,38 @@ public sealed class SearchViewModelTests
         await viewModel.ApplySavedFilterCommand.ExecuteAsync(filter);
 
         viewModel.SearchMode.Should().Be(SearchMode.Hybrid);
-        viewModel.CollectionFilters.First().Name.Should().Be("All Collections");
+        viewModel.CollectionOptions.First().Name.Should().Be("All Collections");
+    }
+
+    // -- Filters --------------------------------------------------------------
+
+    [Fact]
+    public async Task ClearFiltersCommand_LiftsTheHiddenFiltersTooAndSearchesOnce()
+    {
+        // Only the file type used to be cleared: a collection or a date set behind Advanced kept
+        // hiding results, and the drop-down kept showing the collection.
+        var queries = new List<SearchQuery>();
+        _hybridSearch
+            .Setup(service => service.SearchAsync(It.IsAny<SearchQuery>(), It.IsAny<CancellationToken>()))
+            .Callback((SearchQuery query, CancellationToken _) => queries.Add(query))
+            .ReturnsAsync(Array.Empty<SearchResult>());
+        _collectionService.Setup(service => service.GetAllCollectionsAsync())
+            .ReturnsAsync([new CollectionEntity { Id = 7, Name = "Research", DocumentCount = 3 }]);
+        _searchService.Setup(service => service.GetSavedFiltersAsync()).ReturnsAsync(Array.Empty<SearchHistoryEntry>());
+        _searchService.Setup(service => service.GetSearchHistoryAsync(It.IsAny<int>())).ReturnsAsync(Array.Empty<SearchHistoryEntry>());
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        viewModel.QueryText = "plan";
+        viewModel.SelectedFileTypeFilter = "pdf";
+        viewModel.SelectedCollectionOption = viewModel.CollectionOptions[1];
+        queries.Should().ContainSingle().Which.CollectionId.Should().Be(7);
+        queries.Clear();
+
+        await viewModel.ClearFiltersCommand.ExecuteAsync(null);
+
+        viewModel.SelectedFileTypeFilter.Should().BeNull();
+        viewModel.SelectedCollectionOption.Should().Be(viewModel.CollectionOptions[0]);
+        queries.Should().ContainSingle().Which.CollectionId.Should().BeNull();
     }
 
     // -- Navigation payload ---------------------------------------------------

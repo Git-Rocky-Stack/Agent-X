@@ -184,7 +184,7 @@
 
                 <!-- Empty state: No profile selected -->
                 <Border Visibility="{x:Bind ViewModel.SelectedProfile, Mode=OneWay, Converter={StaticResource InverseNullToVis}}"
-                        Margin="36,12,36,8"
+                        Margin="36,24,36,8"
                         Style="{StaticResource WelcomeCardStyle}">
                     <StackPanel HorizontalAlignment="Left"
                                 Spacing="8">

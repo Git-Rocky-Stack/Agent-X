@@ -1,3 +1,4 @@
+using AgentX.App.Helpers;
 using AgentX.App.ViewModels;
 using AgentX.Core.Search.Models;
 using Microsoft.UI.Xaml;
@@ -10,23 +11,11 @@ using Windows.System;
 namespace AgentX.App.Views;
 
 /// <summary>
-/// Premium Semantic Search page with search bar, filter chips, results list,
-/// and search history sidebar. Integrates with SearchViewModel for all
-/// data binding and command execution.
+/// Search inside the documents: a question, its filters, the results and the questions asked
+/// before.
 /// </summary>
 public sealed partial class SearchPage : Page
 {
-    /// <summary>
-    /// All filter chip buttons, keyed by their Tag value.
-    /// Used to swap active/inactive styles when a chip is clicked.
-    /// </summary>
-    private readonly Dictionary<string, Button> _filterChips = new();
-
-    /// <summary>
-    /// The currently active filter tag. Empty string means "All Types".
-    /// </summary>
-    private string _activeFilterTag = "";
-
     public SearchViewModel ViewModel { get; }
 
     public SearchPage()
@@ -55,16 +44,6 @@ public sealed partial class SearchPage : Page
     private async void OnPageLoaded(object sender, RoutedEventArgs e)
     {
         Log.Debug("SearchPage loaded");
-
-        // Register filter chip buttons for style toggling
-        _filterChips[""] = FilterAll;
-        _filterChips["pdf"] = FilterPdf;
-        _filterChips["docx"] = FilterDocx;
-        _filterChips["txt"] = FilterTxt;
-        _filterChips["code"] = FilterCode;
-        _filterChips["md"] = FilterMd;
-        _filterChips["CalendarEvent"] = FilterCalendar;
-        _filterChips["EmailMessage"] = FilterEmail;
 
         await ViewModel.InitializeAsync();
 
@@ -101,58 +80,19 @@ public sealed partial class SearchPage : Page
     }
 
     // =================================================================
-    // FILTER CHIP HANDLING
+    // FILE TYPE KEYS
     // =================================================================
 
     /// <summary>
-    /// Handles filter chip clicks. Swaps the active style between chips
-    /// and triggers the FilterByFileType command.
+    /// Filters by the key that was just latched. A key also reports in when the page lights it to
+    /// match the filter, which needs no new search.
     /// </summary>
-    private void OnFilterChipClick(object sender, RoutedEventArgs e)
+    private void OnFileTypeKeyChecked(object sender, RoutedEventArgs e)
     {
-        if (sender is not Button button)
-            return;
-
-        var tag = button.Tag?.ToString() ?? "";
-
-        // Skip if already active
-        if (tag == _activeFilterTag)
-            return;
-
-        // Deactivate the previously active chip
-        if (_filterChips.TryGetValue(_activeFilterTag, out var previousChip))
+        var filter = FilterKey.ValueOf(sender);
+        if (filter != ViewModel.SelectedFileTypeFilter)
         {
-            SetChipStyle(previousChip, "FilterChipStyle");
-        }
-
-        // Activate the new chip
-        SetChipStyle(button, "FilterChipActiveStyle");
-
-        _activeFilterTag = tag;
-
-        // Execute filter command
-        var filterValue = string.IsNullOrEmpty(tag) ? null : tag;
-        if (ViewModel.FilterByFileTypeCommand.CanExecute(filterValue))
-        {
-            ViewModel.FilterByFileTypeCommand.Execute(filterValue);
-        }
-    }
-
-    /// <summary>
-    /// Applies a chip style found in the page's resources, then the application's. The chip
-    /// styles live in the application dictionary, and the ResourceDictionary indexer throws
-    /// for a key it does not hold, so an indexer lookup with a null fallback never reached
-    /// the application dictionary and the click handler failed before applying the filter.
-    /// </summary>
-    private void SetChipStyle(Button chip, string key)
-    {
-        if (Resources.TryGetValue(key, out var pageValue) && pageValue is Style pageStyle)
-        {
-            chip.Style = pageStyle;
-        }
-        else if (Application.Current.Resources.TryGetValue(key, out var appValue) && appValue is Style appStyle)
-        {
-            chip.Style = appStyle;
+            ViewModel.FilterByFileTypeCommand.Execute(filter);
         }
     }
 
@@ -222,44 +162,6 @@ public sealed partial class SearchPage : Page
             if (ViewModel.LaunchResultIntoWorkflowCommand.CanExecute(result))
             {
                 ViewModel.LaunchResultIntoWorkflowCommand.Execute(result);
-            }
-        }
-    }
-
-    /// <summary>
-    /// Clears filters and resets to "All Types".
-    /// </summary>
-    private void OnClearFiltersClick(object sender, RoutedEventArgs e)
-    {
-        // Reset active filter to "All"
-        if (_filterChips.TryGetValue(_activeFilterTag, out var previousChip))
-        {
-            SetChipStyle(previousChip, "FilterChipStyle");
-        }
-
-        _activeFilterTag = "";
-        SetChipStyle(FilterAll, "FilterChipActiveStyle");
-
-        if (ViewModel.FilterByFileTypeCommand.CanExecute(null))
-        {
-            ViewModel.FilterByFileTypeCommand.Execute(null);
-        }
-    }
-
-    // =================================================================
-    // COLLECTION FILTER HANDLING
-    // =================================================================
-
-    private void OnCollectionFilterChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (sender is ComboBox combo && combo.SelectedItem is CollectionFilterItem item)
-        {
-            ViewModel.SelectedCollectionFilterId = item.Id;
-
-            if (!string.IsNullOrWhiteSpace(ViewModel.QueryText))
-            {
-                if (ViewModel.SearchCommand.CanExecute(null))
-                    ViewModel.SearchCommand.Execute(null);
             }
         }
     }

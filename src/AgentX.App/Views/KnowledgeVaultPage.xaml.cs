@@ -14,9 +14,9 @@ using WinRT.Interop;
 namespace AgentX.App.Views;
 
 /// <summary>
-/// Knowledge Vault page: Premium document management UI.
-/// Handles file import (file picker, folder picker, drag-and-drop),
-/// filter chip toggling, and document action button clicks.
+/// The Knowledge Vault: every imported document, the filters over them and one document's
+/// details. The page itself only handles what needs a window or an element: the file and folder
+/// pickers, drag and drop, and the keys inside the document cards.
 /// </summary>
 public sealed partial class KnowledgeVaultPage : Page
 {
@@ -41,7 +41,21 @@ public sealed partial class KnowledgeVaultPage : Page
         ViewModel.ConfirmDeleteAsync = ConfirmDeleteAsync;
         _shortcutRegistry = App.GetService<IShortcutRegistry>();
         InitializeComponent();
+        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
         Loaded += async (_, _) => await ViewModel.InitializeAsync();
+    }
+
+    /// <summary>
+    /// Shows an error where it is, at the top of the page: the key that caused it can be on a
+    /// card far below.
+    /// </summary>
+    private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(KnowledgeVaultViewModel.HasError) && ViewModel.HasError)
+        {
+            // Once the bar has been laid out; until then there is nothing to bring into view.
+            DispatcherQueue.TryEnqueue(() => ErrorBar.StartBringIntoView());
+        }
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -226,41 +240,41 @@ public sealed partial class KnowledgeVaultPage : Page
     }
 
     // ===============================================================
-    // FILTER CHIP HANDLERS
+    // FILTERS
     // ===============================================================
 
-    private void OnFilterTypeClick(object sender, RoutedEventArgs e)
+    private void OnFileTypeKeyChecked(object sender, RoutedEventArgs e) =>
+        ViewModel.FilterByTypeCommand.Execute(FilterKey.ValueOf(sender));
+
+    private void OnStatusKeyChecked(object sender, RoutedEventArgs e) =>
+        ViewModel.FilterByStatusCommand.Execute(FilterKey.ValueOf(sender));
+
+    private void OnDateAfterChanged(CalendarDatePicker sender, CalendarDatePickerDateChangedEventArgs args) =>
+        ViewModel.DateAfterFilter = args.NewDate?.DateTime;
+
+    private void OnDateBeforeChanged(CalendarDatePicker sender, CalendarDatePickerDateChangedEventArgs args) =>
+        ViewModel.DateBeforeFilter = args.NewDate?.DateTime;
+
+    private void OnSortByChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (sender is Button button)
+        if (sender is ComboBox { SelectedItem: ComboBoxItem { Tag: string sort } })
         {
-            var type = button.Tag as string;
-            var filter = string.IsNullOrEmpty(type) ? null : type;
-            ViewModel.FilterByTypeCommand.Execute(filter);
+            ViewModel.SortBy = sort;
         }
     }
 
-    private void OnFilterStatusClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is Button button)
-        {
-            var status = button.Tag as string;
-            var filter = string.IsNullOrEmpty(status) ? null : status;
-            ViewModel.FilterByStatusCommand.Execute(filter);
-        }
-    }
+    /// <summary>The day a date filter stands on, as the date field shows it.</summary>
+    public static DateTimeOffset? PickerDate(DateTime? day) =>
+        day is { } date ? new DateTimeOffset(DateTime.SpecifyKind(date, DateTimeKind.Unspecified)) : null;
 
-    // ===============================================================
-    // TAG FILTER HANDLER (Feature 7)
-    // ===============================================================
-
-    private void OnFilterTagClick(object sender, RoutedEventArgs e)
+    /// <summary>The entry of the sort list that stands for <paramref name="sortBy"/>.</summary>
+    public static int SortIndex(string sortBy) => sortBy switch
     {
-        if (sender is Button button)
-        {
-            var tagName = button.Tag as string;
-            ViewModel.FilterByTagCommand.Execute(tagName);
-        }
-    }
+        "name" => 1,
+        "size" => 2,
+        "type" => 3,
+        _ => 0,
+    };
 
     // ===============================================================
     // MULTI-SELECT HANDLER (Feature 8)
@@ -271,58 +285,6 @@ public sealed partial class KnowledgeVaultPage : Page
         if (sender is CheckBox checkBox && checkBox.Tag is long id)
         {
             ViewModel.ToggleDocumentSelectionCommand.Execute(id);
-        }
-    }
-
-    // ===============================================================
-    // ADVANCED FILTER HANDLERS (Feature 9)
-    // ===============================================================
-
-    private void OnCollectionFilterChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (sender is ComboBox comboBox)
-        {
-            if (comboBox.SelectedItem is ViewModels.CollectionFilterItem item)
-            {
-                ViewModel.CollectionFilter = item.Id;
-            }
-            else
-            {
-                ViewModel.CollectionFilter = null;
-            }
-        }
-    }
-
-    private void OnDateAfterChanged(CalendarDatePicker sender, CalendarDatePickerDateChangedEventArgs args)
-    {
-        if (args.NewDate.HasValue)
-        {
-            ViewModel.DateAfterFilter = args.NewDate.Value.DateTime;
-        }
-        else
-        {
-            ViewModel.DateAfterFilter = null;
-        }
-    }
-
-    private void OnDateBeforeChanged(CalendarDatePicker sender, CalendarDatePickerDateChangedEventArgs args)
-    {
-        if (args.NewDate.HasValue)
-        {
-            ViewModel.DateBeforeFilter = args.NewDate.Value.DateTime;
-        }
-        else
-        {
-            ViewModel.DateBeforeFilter = null;
-        }
-    }
-
-    private void OnSortByChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (sender is ComboBox comboBox && comboBox.SelectedItem is ComboBoxItem item)
-        {
-            var sort = item.Tag as string ?? "date";
-            ViewModel.SortBy = sort;
         }
     }
 
@@ -428,18 +390,5 @@ public sealed partial class KnowledgeVaultPage : Page
         {
             await Notes.DeleteAnnotationCommand.ExecuteAsync(annotationId);
         }
-    }
-
-    // ===============================================================
-    // VISIBILITY HELPERS
-    // ===============================================================
-
-    /// <summary>
-    /// Returns Visible when there are no documents and the drop zone is not
-    /// already shown (to avoid duplicate empty states).
-    /// </summary>
-    private Visibility HasNoDocumentsVisible(long totalDocuments, bool showDropZone)
-    {
-        return totalDocuments == 0 && !showDropZone ? Visibility.Visible : Visibility.Collapsed;
     }
 }

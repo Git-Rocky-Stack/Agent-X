@@ -15,7 +15,9 @@
     <!-- Plate: metal, grain, sheen, a bright top edge and a dark bottom one, four screws -->
     <Style TargetType="controls:Faceplate">
         <!-- Clear of the screws: a page scrolls between them, never under them -->
-        <Setter Property="Padding" Value="0,28,0,28" />
+        <!-- A page adds 12 at the top (PaddingPage), inside its scroller: a lit key glows past its
+             edge, and a scroller cuts off whatever leaves it -->
+        <Setter Property="Padding" Value="0,16,0,28" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Stretch" />
         <Setter Property="IsTabStop" Value="False" />
