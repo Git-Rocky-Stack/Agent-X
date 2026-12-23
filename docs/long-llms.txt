@@ -146,7 +146,7 @@ Pipeline for each question:
 6. The passages go into the prompt as numbered context; the model is told to answer only from
    them and to cite them.
 7. The answer streams in; each `[n]` that matches a passage becomes a card in the Sources panel
-   (document, page when available, match percentage, excerpt). Unmatched numbers are ignored.
+   (document, page when available, excerpt). Unmatched numbers are ignored.
 
 The number of passages is set by Settings > Knowledge Vault > Top-K Results (5 by default).
 Questions and answers on this page are not saved as conversations.

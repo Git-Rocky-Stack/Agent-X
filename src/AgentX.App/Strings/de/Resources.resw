@@ -119,7 +119,7 @@
   <data name="UserGuide_AskYourFiles_Step3.Text" xml:space="preserve"><value>Hybride Suche: Jede Variante führt eine semantische Suche (Kosinus-Ähnlichkeit über den Vektorindex) und eine FTS5-Stichwortsuche aus, zusammengeführt per Reciprocal Rank Fusion (k=60). Die Passagen werden dann dedupliziert, neu gewichtet (ein heuristischer Durchgang, der die Treffer auf mehrere Dokumente verteilt, dann ein modellgestützter Durchgang), um benachbarten Text erweitert und verdichtet; behalten werden so viele, wie „Top-K-Ergebnisse“ unter Einstellungen &gt; Wissens-Tresor zulässt (standardmäßig 5).</value></data>
   <data name="UserGuide_AskYourFiles_Step4.Text" xml:space="preserve"><value>Fundierte Antwort: Die Passagen gehen als nummerierte Kontextblöcke in den Prompt, und das Modell ist angewiesen, sie per Nummer zu zitieren. Die Antwort wird gestreamt; danach wird jedes [N], das zu einer Passage passt, zu einer Karte im Bereich „Quellen“, und Nummern ohne passende Passage werden ignoriert.</value></data>
   <data name="UserGuide_AskYourFiles_Citations_Title.Text" xml:space="preserve"><value>Das Zitatsystem</value></data>
-  <data name="UserGuide_AskYourFiles_Citations_Description.Text" xml:space="preserve"><value>Der Bereich „Quellen“ listet jede zitierte Passage mit Nummer, Dokumentname, Seitenzahl (sofern das Format Seiten hat), Übereinstimmung in Prozent und einem kurzen Auszug auf. „Quelldokument öffnen“ zeigt die Datei im Datei-Explorer; zur zitierten Stelle springt es nicht.</value></data>
+  <data name="UserGuide_AskYourFiles_Citations_Description.Text" xml:space="preserve"><value>Der Bereich „Quellen“ listet jede zitierte Passage mit Nummer, Dokumentname, Seitenzahl (sofern das Format Seiten hat) und einem kurzen Auszug auf. „Im Ordner anzeigen“ zeigt die Datei im Datei-Explorer; zur zitierten Stelle springt es nicht.</value></data>
   <data name="UserGuide_QuickActions_Title.Text" xml:space="preserve"><value>Quick Actions</value></data>
   <data name="UserGuide_QuickActions_Description.Text" xml:space="preserve"><value>Quick Actions führt KI- und Pflegeaufgaben für Ihren Tresor auf einer Seite aus. Wählen Sie ein Dokument aus der Liste (jeweils eines), um es zusammenzufassen oder seine Kernpunkte zu extrahieren, übersetzen Sie eingefügten Text, durchsuchen Sie den gesamten Tresor nach Duplikaten, oder lassen Sie sich Sammlungen und Tags für Dokumente vorschlagen, die noch in keiner Sammlung sind. Die Ergebnisse erscheinen auf der Seite; nichts wird am Dokument gespeichert oder automatisch angewendet.</value></data>
   <data name="UserGuide_QuickActions_Available_Title.Text" xml:space="preserve"><value>Verfügbare Aktionen</value></data>
@@ -187,7 +187,7 @@
   <data name="UserGuide_SemanticSearch_Using1.Text" xml:space="preserve"><value>Anfragen in natürlicher Sprache: Geben Sie eine Frage, ein Thema oder eine Wendung ein: „Wie funktioniert das Authentifizierungssystem?“, „Umsatzzahlen Q3 nach Region“, „Passagen, in denen ich gegen Monorepos argumentiert habe“. Der semantische Modus vergleicht Bedeutungen, nicht nur Stichwörter.</value></data>
   <data name="UserGuide_SemanticSearch_Using2.Text" xml:space="preserve"><value>Relevanz: Jedes Ergebnis zeigt einen Relevanzbalken und einen Prozentwert: die Kosinus-Ähnlichkeit im semantischen Modus, den BM25-Wert relativ zum besten Treffer im Stichwortmodus und den fusionierten Rangwert im Hybridmodus. Teilwerte werden nicht angezeigt. „MIN. RELEVANZ“ unter „Erweitert“ (standardmäßig 30 %) blendet schwächere Treffer aus.</value></data>
   <data name="UserGuide_SemanticSearch_Using3.Text" xml:space="preserve"><value>Filter: Grenzen Sie Ergebnisse nach Sammlung und nach Dateityp ein (PDF, DOCX, Text, Code, Markdown, Kalenderereignisse oder E-Mail). Unter „Erweitert“ legen Sie die Mindestrelevanz, die maximale Anzahl an Ergebnissen (standardmäßig 20, höchstens 100) und einen Importzeitraum („Importiert nach“ und „Importiert vor“) fest und sortieren nach Relevanz, Datum oder Dateiname. „Suche speichern“ legt die aktuelle Anfrage mit Modus, erweiterten Einstellungen und Sortierung unter „Gespeicherte Suchen“ ab.</value></data>
-  <data name="UserGuide_SemanticSearch_Using4.Text" xml:space="preserve"><value>Ergebnisse: Jedes Ergebnis zeigt Dateiname und Typ, den Relevanzbalken, einen Auszug aus dem passenden Chunk, die Seitenzahl, sofern das Format Seiten hat, die Chunk-Nummer und die Sammlungen des Dokuments. „Öffnen“ zeigt die Datei im Datei-Explorer, und „Workflow“ öffnet die Workflows-Seite mit dem Ergebnis als Eingabe.</value></data>
+  <data name="UserGuide_SemanticSearch_Using4.Text" xml:space="preserve"><value>Ergebnisse: Jedes Ergebnis zeigt Dateiname und Typ, den Relevanzbalken, einen Auszug aus dem passenden Chunk, die Seitenzahl, sofern das Format Seiten hat, die Chunk-Nummer und die Sammlungen des Dokuments. „Im Ordner anzeigen“ zeigt die Datei im Datei-Explorer, und „Workflow“ öffnet die Workflows-Seite mit dem Ergebnis als Eingabe.</value></data>
   <data name="UserGuide_SemanticSearch_Using5.Text" xml:space="preserve"><value>Drei Suchmodi: Semantisch (Vektorähnlichkeit, am besten für Konzepte), Stichwort (FTS5-Volltext, am besten für exakte Begriffe, Namen, IDs und Code) und Hybrid (beides, zusammengeführt per Reciprocal Rank Fusion, k=60). Wählen Sie einen unter „SUCHMODUS“; die Seite öffnet sich im semantischen Modus. „Fragen Sie Ihre Dateien“ verwendet die hybride Suche.</value></data>
   <data name="UserGuide_SemanticSearch_Using6.Text" xml:space="preserve"><value>Verlauf und Cache: Suchanfragen werden in einem Verlauf gespeichert, der über Sitzungen hinweg erhalten bleibt. Die Liste „Suchverlauf“ zeigt die letzten Anfragen (ein Klick führt eine erneut aus), und „Löschen“ leert sie. Ergebnisse werden fünf Minuten zwischengespeichert, und der Cache wird geleert, sobald Dokumente indexiert, neu indexiert oder gelöscht werden.</value></data>
   <data name="UserGuide_ModelManager_Title.Text" xml:space="preserve"><value>Modellverwaltung</value></data>
@@ -351,14 +351,14 @@
   <data name="UserGuide_Citations_Description.Text" xml:space="preserve"><value>Antworten, die auf Quellen beruhen, nennen ihre Herkunft. In „Fragen Sie Ihre Dateien“ werden die Abschnitte, die das Modell erhält, nummeriert, und das Modell soll sie als [1], [2] usw. zitieren; jede Nummer, die zu einem Abschnitt passt, wird zu einer Karte im Bereich „Quellen“, und Nummern ohne passenden Abschnitt fehlen dort. Im AI Chat listet eine Antwort im Recherchemodus die Webergebnisse, die sie erhalten hat, als nummerierte Chips unter „Webquellen“. Das Modell schreibt die Nummern selbst; prüfen Sie daher die zitierte Quelle, bevor Sie sich auf eine Aussage verlassen.</value></data>
   <data name="UserGuide_Citations_Types_Title.Text" xml:space="preserve"><value>Zitatarten</value></data>
   <data name="UserGuide_Citations_Type1_Title.Text" xml:space="preserve"><value>Dokumentzitate</value></data>
-  <data name="UserGuide_Citations_Type1_Description.Text" xml:space="preserve"><value>In „Fragen Sie Ihre Dateien“ zeigt jede Quellenkarte ihre Nummer, den Dokumentnamen, die Seitenzahl bei Formaten mit Seiten, den Übereinstimmungsgrad in Prozent und einen kurzen Auszug. „Quelldokument öffnen“ zeigt die Datei im Datei-Explorer; die Datei wird nicht an der zitierten Stelle geöffnet, und die Karten haben kein Kontextmenü.</value></data>
+  <data name="UserGuide_Citations_Type1_Description.Text" xml:space="preserve"><value>In „Fragen Sie Ihre Dateien“ zeigt jede Quellenkarte ihre Nummer, den Dokumentnamen, die Seitenzahl bei Formaten mit Seiten und einen kurzen Auszug. „Im Ordner anzeigen“ zeigt die Datei im Datei-Explorer; die Datei wird nicht an der zitierten Stelle geöffnet, und die Karten haben kein Kontextmenü.</value></data>
   <data name="UserGuide_Citations_Type2_Title.Text" xml:space="preserve"><value>Web-Zitate</value></data>
   <data name="UserGuide_Citations_Type2_Description.Text" xml:space="preserve"><value>Im AI Chat zeigt jeder Chip unter „Webquellen“ bei einer Antwort im Recherchemodus seine Nummer, den Seitentitel und die Website; beim Darüberfahren sehen Sie die Adresse, und ein Klick öffnet die Seite im Standardbrowser (nur http- und https-Adressen werden geöffnet). Die Chips werden mit der Nachricht gespeichert. Um eine Seite zu behalten, importieren Sie sie mit dem Web-Import; die Chips haben kein Kontextmenü.</value></data>
   <data name="UserGuide_Citations_Type3_Title.Text" xml:space="preserve"><value>Zitate in Exporten</value></data>
   <data name="UserGuide_Citations_Type3_Description.Text" xml:space="preserve"><value>Ist im Exportdialog „Quellenangaben einschließen“ eingeschaltet, führt ein Unterhaltungsexport unter jeder Antwort deren Webquellen auf, nummeriert wie ihre [n]-Marker. Keine Antwort mischt Tresor- und Webquellen: AI Chat durchsucht den Wissens-Tresor nicht, und „Fragen Sie Ihre Dateien“ durchsucht nicht das Web. Antworten aus „Fragen Sie Ihre Dateien“ werden nicht mit Ihren Unterhaltungen gespeichert und lassen sich nicht exportieren.</value></data>
   <data name="UserGuide_Citations_Using_Title.Text" xml:space="preserve"><value>Zitate verwenden</value></data>
   <data name="UserGuide_Citations_Using1.Text" xml:space="preserve"><value>Eine Aussage prüfen: Vergleichen Sie den Satz mit dem Auszug auf seiner Quellenkarte und suchen Sie die Stelle dann mit „Quelldokument öffnen“ selbst in der Datei. Einen Befehl, der einen Abschnitt samt Quellenangabe kopiert, gibt es nicht.</value></data>
-  <data name="UserGuide_Citations_Using2.Text" xml:space="preserve"><value>Nummern im Text: Die [n]-Marker in einer Antwort sind reiner Text: Sie sind keine Links und zeigen beim Darüberfahren nichts an. In „Fragen Sie Ihre Dateien“ nennen Abzeichen unter der Antwort jede zitierte Nummer mit dem Dokumentnamen (und der Seite), und die Karte mit derselben Nummer im Bereich „Quellen“ zeigt den Abschnitt; im AI Chat ist die Quelle der Chip mit dieser Nummer unter der Antwort.</value></data>
+  <data name="UserGuide_Citations_Using2.Text" xml:space="preserve"><value>Nummern im Text: Die [n]-Marker in einer Antwort sind reiner Text: Sie sind keine Links und zeigen beim Darüberfahren nichts an. In „Fragen Sie Ihre Dateien“ nennen die Zeilen unter der Antwort jede zitierte Nummer mit dem Dokumentnamen (und der Seite), und die Karte mit derselben Nummer im Bereich „Quellen“ zeigt den Abschnitt; im AI Chat ist die Quelle die Zeile mit dieser Nummer unter der Antwort.</value></data>
   <data name="UserGuide_Citations_Using3.Text" xml:space="preserve"><value>Quellen eingrenzen: Wenn Antworten immer wieder die falschen Dokumente zitieren, legen Sie die passenden in eine Sammlung und wählen Sie diese in „Fragen Sie Ihre Dateien“ als Umfang. Der Wissens-Tresor zählt keine Zitate; Sortieren oder Filtern danach, wie oft ein Dokument zitiert wird, ist daher nicht möglich.</value></data>
   <data name="UserGuide_BrowserExtension_Title.Text" xml:space="preserve"><value>Browser-Erweiterung</value></data>
   <data name="UserGuide_BrowserExtension_Description.Text" xml:space="preserve"><value>Die Agent-X-Browser-Erweiterung, der Agent-X Web Clipper, ist Ihre Brücke vom Browser zur Desktop-App. Erfassen Sie die Seite, die Sie lesen, nur den markierten Text oder eine bereinigte Leseansicht, oder erfassen Sie alle geöffneten Tabs auf einmal; jede Erfassung landet zur Prüfung in der Smart Inbox. Die Erweiterung spricht über die lokale API unter http://localhost:9846 mit der Desktop-App und authentifiziert sich mit einem Token, das Sie einmal einfügen: keine Cloud, kein Proxy, keine Drittanbieter.</value></data>
@@ -1096,18 +1096,11 @@
   <data name="AskFiles_Title.Text" xml:space="preserve"><value>Fragen Sie Ihre Dateien</value></data>
   <data name="AskFiles_ClearConvBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Konversation leeren</value></data>
   <data name="AskFiles_ClearConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Konversation leeren</value></data>
-  <data name="AskFiles_EmptyTitle.Text" xml:space="preserve"><value>Stellen Sie Fragen zu Ihren Dokumenten</value></data>
   <data name="AskFiles_TryAskingOverline.Text" xml:space="preserve"><value>Fragen Sie zum Beispiel</value></data>
   <data name="AskFiles_QuestionBox.PlaceholderText" xml:space="preserve"><value>Stellen Sie eine Frage zu Ihren Dokumenten</value></data>
   <data name="AskFiles_SendBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Frage senden (Enter)</value></data>
   <data name="AskFiles_SendBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Frage senden</value></data>
   <data name="AskFiles_SourcesTitle.Text" xml:space="preserve"><value>Quellen</value></data>
-  <data name="AskFiles_NoCitationsTitle.Text" xml:space="preserve"><value>Noch keine Quellenangaben</value></data>
-  <data name="AskFiles_NoCitationsHint.Text" xml:space="preserve"><value>Stellen Sie eine Frage, und die Quellen erscheinen hier.</value></data>
-  <data name="AskFiles_OpenSourceBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Quelldokument öffnen</value></data>
-  <data name="AskFiles_OpenSourceBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Quelldokument öffnen</value></data>
-  <data name="AskFiles_PageLabel.Text" xml:space="preserve"><value>Seite</value></data>
-  <data name="AskFiles_GroundedNote.Text" xml:space="preserve"><value>Alle Antworten basieren auf Ihren Dokumenten.</value></data>
   <data name="Search_Title.Text" xml:space="preserve"><value>Semantische Suche</value></data>
   <data name="Search_InputBox.PlaceholderText" xml:space="preserve"><value>Dokumente durchsuchen</value></data>
   <data name="Search_SearchBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Suchen (Enter)</value></data>
@@ -1162,7 +1155,6 @@
   <data name="OAuthApp_DisconnectMicrosoftFirst" xml:space="preserve"><value>Trennen Sie das Microsoft-Konto, bevor Sie diese Client-ID ändern oder entfernen: Das Konto ist über sie angemeldet.</value></data>
   <data name="OAuthApp_GoogleNotSetUp" xml:space="preserve"><value>Die Google-Anmeldung ist nicht eingerichtet. Geben Sie Ihre Client-ID und Ihren Clientschlüssel auf dieser Seite unter „OAuth-App-Anmeldedaten“ ein, speichern Sie sie und verbinden Sie dann.</value></data>
   <data name="OAuthApp_MicrosoftNotSetUp" xml:space="preserve"><value>Die Microsoft-Anmeldung ist nicht eingerichtet. Geben Sie Ihre Anwendungs-ID (Client) auf dieser Seite unter „OAuth-App-Anmeldedaten“ ein, speichern Sie sie und verbinden Sie dann.</value></data>
-  <data name="Search_OpenBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Im Explorer öffnen</value></data>
   <data name="Search_WorkflowBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Dieses Ergebnis in einem Workflow verwenden</value></data>
   <data name="Search_HistoryTitle.Text" xml:space="preserve"><value>Suchverlauf</value></data>
   <data name="Search_ClearHistoryBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Suchverlauf löschen</value></data>
@@ -1206,7 +1198,6 @@
   <data name="Vault_AiSummary.Text" xml:space="preserve"><value>KI-Zusammenfassung</value></data>
   <data name="Vault_Tags2.Text" xml:space="preserve"><value>Tags</value></data>
   <data name="Vault_GenerateAnAiPoweredTip.ToolTipService.ToolTip" xml:space="preserve"><value>Das aktive Modell einen kurzen Titel für dieses Dokument schreiben lassen</value></data>
-  <data name="Vault_OpenFileLocationInTip.ToolTipService.ToolTip" xml:space="preserve"><value>Die Originaldatei im Explorer anzeigen</value></data>
   <data name="Vault_ReIndexThisDocumentTip.ToolTipService.ToolTip" xml:space="preserve"><value>Dieses Dokument neu indexieren</value></data>
   <data name="CollMgr_Collections.Text" xml:space="preserve"><value>Sammlungen</value></data>
   <data name="CollMgr_RefreshCollectionsTip.ToolTipService.ToolTip" xml:space="preserve"><value>Sammlungen aktualisieren</value></data>
@@ -1489,15 +1480,9 @@
   <data name="Comp_MarkdownFile" xml:space="preserve"><value>Markdown-Datei</value></data>
   <data name="Comp_ReportSavedTo" xml:space="preserve"><value>Vergleichsbericht gespeichert unter {0}</value></data>
   <data name="Comp_ExportFailed" xml:space="preserve"><value>Export fehlgeschlagen</value></data>
-  <data name="AskFiles_IndexStatusLoading" xml:space="preserve"><value>Wird geladen...</value></data>
-  <data name="AskFiles_KnowledgeBaseStatusUnavailable" xml:space="preserve"><value>Status der Wissensbasis nicht verfügbar</value></data>
   <data name="AskFiles_CitationLabelWithPage" xml:space="preserve"><value>[{0}] {1}, S. {2}</value></data>
-  <data name="AskFiles_GenerationStoppedMarker" xml:space="preserve"><value>[Generierung angehalten]</value></data>
-  <data name="AskFiles_GenerationStopped" xml:space="preserve"><value>Die Generierung wurde angehalten.</value></data>
-  <data name="AskFiles_AnswerFailed" xml:space="preserve"><value>Beim Durchsuchen Ihrer Dokumente ist ein Fehler aufgetreten. Versuchen Sie es erneut, oder prüfen Sie, ob Ihre Dokumente indiziert wurden.</value></data>
-  <data name="AskFiles_DocumentsBeingIndexed" xml:space="preserve"><value>Dokumente werden indiziert...</value></data>
-  <data name="AskFiles_ImportToGetStarted" xml:space="preserve"><value>Importieren Sie Dokumente, um loszulegen</value></data>
-  <data name="AskFiles_StatusUnavailable" xml:space="preserve"><value>Status nicht verfügbar</value></data>
+  <data name="AskFiles_AnswerFailed" xml:space="preserve"><value>Die Antwort konnte nicht geschrieben werden. Prüfen Sie in der Modellverwaltung, ob ein Chat-Modell bereit ist, und fragen Sie erneut; der Grund steht im Protokoll.</value></data>
+  <data name="AskFiles_StatusUnavailable" xml:space="preserve"><value>Wie viel durchsuchbar ist, konnte nicht gelesen werden; der Grund steht im Protokoll.</value></data>
   <data name="Graph_LoadingGraph" xml:space="preserve"><value>Graph wird geladen...</value></data>
   <data name="Graph_BuildingGraph" xml:space="preserve"><value>Wissensgraph wird aufgebaut...</value></data>
   <data name="Graph_GraphSummary" xml:space="preserve"><value>Knoten: {0}, Verbindungen: {1}</value></data>
@@ -2540,7 +2525,6 @@
   <data name="WebImport_RowAlreadyInVault" xml:space="preserve"><value>Bereits im Wissens-Tresor als "{0}"</value></data>
   <data name="Notification_Dismiss.Content" xml:space="preserve"><value>Schließen</value></data>
   <data name="AskFiles_SendBtn.Content" xml:space="preserve"><value>Senden</value></data>
-  <data name="AskFiles_OpenSourceBtn.Content" xml:space="preserve"><value>Öffnen</value></data>
   <data name="Chat_MergeToMainTip.Content" xml:space="preserve"><value>Zusammenführen</value></data>
   <data name="Chat_DeleteBranchTip.Content" xml:space="preserve"><value>Löschen</value></data>
   <data name="Chat_ExportAllTip.Content" xml:space="preserve"><value>Alle exportieren</value></data>
@@ -2712,7 +2696,6 @@
   <data name="Vault_Delete.Content" xml:space="preserve"><value>Löschen</value></data>
   <data name="Vault_UseThisDocumentInTip.Content" xml:space="preserve"><value>Workflow</value></data>
   <data name="Vault_GenerateAnAiPoweredTip.Content" xml:space="preserve"><value>Titel generieren</value></data>
-  <data name="Vault_OpenFileLocationInTip.Content" xml:space="preserve"><value>Im Ordner anzeigen</value></data>
   <data name="Vault_ReIndexThisDocumentTip.Content" xml:space="preserve"><value>Neu indexieren</value></data>
   <data name="ModelMgr_BrowseModels.Content" xml:space="preserve"><value>Modelle durchsuchen</value></data>
   <data name="ModelMgr_PullModel.Content" xml:space="preserve"><value>Modell laden</value></data>
@@ -2730,7 +2713,6 @@
   <data name="Search_FilterEmail.Content" xml:space="preserve"><value>E-Mail</value></data>
   <data name="Search_ResetBtn.Content" xml:space="preserve"><value>Zurücksetzen</value></data>
   <data name="Search_SaveFilterBtn.Content" xml:space="preserve"><value>Suche speichern</value></data>
-  <data name="Search_OpenBtn.Content" xml:space="preserve"><value>Öffnen</value></data>
   <data name="Search_WorkflowBtn.Content" xml:space="preserve"><value>Workflow</value></data>
   <data name="Search_ClearHistoryBtn.Content" xml:space="preserve"><value>Löschen</value></data>
   <data name="Sync_SyncNowLabel.Content" xml:space="preserve"><value>Jetzt synchronisieren</value></data>
@@ -2867,7 +2849,6 @@
   <data name="Ana_OtherShares" xml:space="preserve"><value>Andere</value></data>
   <data name="QuickAct_Document.Text" xml:space="preserve"><value>Dokument</value></data>
   <data name="QuickAct_ChooseDocument.PlaceholderText" xml:space="preserve"><value>Dokument auswählen</value></data>
-  <data name="QuickAct_OpenVaultBtn.Content" xml:space="preserve"><value>Tresor öffnen</value></data>
   <data name="QuickAct_ShowInVaultBtn.Content" xml:space="preserve"><value>Im Tresor anzeigen</value></data>
   <data name="QuickAct_NoDocuments" xml:space="preserve"><value>Der Tresor enthält noch keine Dokumente.</value></data>
   <data name="QuickAct_NotIndexed" xml:space="preserve"><value>Dieses Dokument ist noch nicht indexiert. Indexieren Sie es zuerst und versuchen Sie es dann erneut.</value></data>
@@ -2894,7 +2875,6 @@
   <data name="Vault_ImportUnreadable" xml:space="preserve"><value>importiert, aber nicht lesbar und als „Fehlgeschlagen“ markiert: {0}</value></data>
   <data name="Vault_ImportDuplicates" xml:space="preserve"><value>als Duplikate übersprungen: {0}</value></data>
   <data name="Vault_ImportNotImported" xml:space="preserve"><value>nicht importiert: {0}</value></data>
-  <data name="Vault_FileMissing" xml:space="preserve"><value>Die Originaldatei liegt nicht mehr dort, von wo sie importiert wurde.</value></data>
   <data name="Vault_WritingTitle" xml:space="preserve"><value>Titel wird geschrieben</value></data>
   <data name="Vault_TitleNeedsText" xml:space="preserve"><value>Ein Titel braucht indexierten Text. Versuchen Sie es erneut, sobald das Dokument indexiert ist.</value></data>
   <data name="Vault_TitleFailed" xml:space="preserve"><value>Der Titel konnte nicht geschrieben werden. Prüfen Sie, ob ein Modell aktiv ist.</value></data>
@@ -3099,4 +3079,13 @@
   <data name="Inbox_AsSuggested" xml:space="preserve"><value>Wie vorgeschlagen</value></data>
   <data name="WebImport_NoCollection" xml:space="preserve"><value>Keine Sammlung</value></data>
   <data name="AskFiles_ScopeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Zu befragende Sammlung</value></data>
+  <data name="OpenVaultBtn.Content" xml:space="preserve"><value>Tresor öffnen</value></data>
+  <data name="ShowInFolderBtn.Content" xml:space="preserve"><value>Im Ordner anzeigen</value></data>
+  <data name="OriginalFileMissing" xml:space="preserve"><value>Die Originaldatei liegt nicht mehr dort, von wo sie importiert wurde.</value></data>
+  <data name="AskFiles_NothingReady" xml:space="preserve"><value>Noch ist kein Dokument durchsuchbar. Der Wissens-Tresor zeigt, wie weit jedes ist.</value></data>
+  <data name="AskFiles_NoDocuments" xml:space="preserve"><value>Es gibt noch keine Dokumente, zu denen Sie Fragen stellen können. Fügen Sie im Wissens-Tresor welche hinzu.</value></data>
+  <data name="AskFiles_SourcesNote" xml:space="preserve"><value>Hier stehen die Abschnitte, auf die sich eine Antwort beruft.</value></data>
+  <data name="AskFiles_SourcesNone" xml:space="preserve"><value>Diese Antwort beruft sich auf keinen Abschnitt.</value></data>
+  <data name="AskFiles_SourcePage" xml:space="preserve"><value>Seite {0}</value></data>
+  <data name="Rag_NothingMatches" xml:space="preserve"><value>In den durchsuchten Dokumenten passt nichts zu dieser Frage. Stellen Sie sie mit anderen Worten.</value></data>
 </root>

@@ -114,7 +114,7 @@ question and press Enter.
 
 Agent-X finds the passages that match the question best, gives them to the AI model, and the
 answer comes back with numbered citations. The Sources panel on the right shows each cited
-passage with its document and page. Open source document shows the file in File Explorer."
+passage with its document and page. Show in Folder shows the file in File Explorer."
 
 ---
 
@@ -194,9 +194,8 @@ Thanks for watching."
 - The chat model answering the question is the active provider's model
 
 **[8:00-10:30] Reading citations**
-- The **Sources** panel: number, document, page (for formats with pages), match percentage,
-  excerpt
-- **Open source document** opens File Explorer at the file; it does not jump to the passage
+- The **Sources** panel: number, document, page (for formats with pages), excerpt
+- **Show in Folder** opens File Explorer at the file; it does not jump to the passage
 - Numbers in the answer with no matching passage are ignored
 - Demonstrate checking an answer against the cited page
 

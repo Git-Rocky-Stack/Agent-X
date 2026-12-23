@@ -119,7 +119,7 @@
   <data name="UserGuide_AskYourFiles_Step3.Text" xml:space="preserve"><value>混合检索：每个版本都会运行语义搜索（在向量索引上计算余弦相似度）和 FTS5 关键词搜索，并以 Reciprocal Rank Fusion（k=60）合并。随后对段落去重、重新排序（先用启发式方法把结果分散到不同文档，再由模型排序）、用相邻文本扩展并压缩，最终保留的数量不超过“设置 &gt; Knowledge Vault”中的“Top-K 结果数”（默认 5）。</value></data>
   <data name="UserGuide_AskYourFiles_Step4.Text" xml:space="preserve"><value>有依据的回答：这些段落以编号的上下文块放入提示中，模型被要求按编号引用。回答以流式方式显示；之后，每个与段落对应的 [N] 都会成为“来源”面板中的一张卡片，没有对应段落的编号则被忽略。</value></data>
   <data name="UserGuide_AskYourFiles_Citations_Title.Text" xml:space="preserve"><value>引用系统</value></data>
-  <data name="UserGuide_AskYourFiles_Citations_Description.Text" xml:space="preserve"><value>“来源”面板列出每个被引用的段落，包括编号、文档名称、页码（如果格式有页）、匹配百分比和一段简短摘录。“打开源文档”会在文件资源管理器中显示该文件，但不会跳转到被引用的段落。</value></data>
+  <data name="UserGuide_AskYourFiles_Citations_Description.Text" xml:space="preserve"><value>“来源”面板列出每个被引用的段落，包括编号、文档名称、页码（如果格式有页）和一段简短摘录。“在文件夹中显示”会在文件资源管理器中显示该文件，但不会跳转到被引用的段落。</value></data>
   <data name="UserGuide_QuickActions_Title.Text" xml:space="preserve"><value>Quick Actions</value></data>
   <data name="UserGuide_QuickActions_Description.Text" xml:space="preserve"><value>Quick Actions 在一个页面上对您的 Vault 执行 AI 和维护任务。从列表中选择一个文档（每次一个）进行总结或提取要点，翻译您粘贴的文本，扫描整个 Vault 中的重复项，或为尚未加入任何合集的文档获取合集和标签建议。结果显示在页面上；不会保存到文档中，也不会自动应用。</value></data>
   <data name="UserGuide_QuickActions_Available_Title.Text" xml:space="preserve"><value>可用操作</value></data>
@@ -187,7 +187,7 @@
   <data name="UserGuide_SemanticSearch_Using1.Text" xml:space="preserve"><value>自然语言查询：输入问题、主题或短语，例如“身份验证系统是如何工作的？”“按地区划分的第三季度收入”“我反对单体仓库的段落”。语义模式按含义匹配，而不仅仅是关键词。</value></data>
   <data name="UserGuide_SemanticSearch_Using2.Text" xml:space="preserve"><value>相关性：每个结果都会显示相关性条和百分比：语义模式下为余弦相似度，关键词模式下为相对于最佳结果的 BM25 分数，混合模式下为融合后的排名分数。不显示分项分数。“高级”中的“最低相关性”（默认 30%）会排除较弱的匹配。</value></data>
   <data name="UserGuide_SemanticSearch_Using3.Text" xml:space="preserve"><value>筛选：可按合集和文件类型（PDF、DOCX、文本、代码、Markdown、日历事件或邮件）缩小结果范围。在“高级”中可设置最低相关性、最多结果数（默认 20，最多 100）和导入日期范围（“导入时间（晚于）”和“导入时间（早于）”），并按相关性、日期或文件名排序。“保存搜索”会将当前查询连同其模式、高级设置和排序方式保存到“已保存的搜索”中。</value></data>
-  <data name="UserGuide_SemanticSearch_Using4.Text" xml:space="preserve"><value>结果：每个结果显示文件名和类型、相关性条、匹配块的摘录、页码（如果格式有页）、块编号以及文档所属的合集。“打开”会在文件资源管理器中显示该文件，“工作流”会打开工作流页面并将该结果作为输入载入。</value></data>
+  <data name="UserGuide_SemanticSearch_Using4.Text" xml:space="preserve"><value>结果：每个结果显示文件名和类型、相关性条、匹配块的摘录、页码（如果格式有页）、块编号以及文档所属的合集。“在文件夹中显示”会在文件资源管理器中显示该文件，“工作流”会打开工作流页面并将该结果作为输入载入。</value></data>
   <data name="UserGuide_SemanticSearch_Using5.Text" xml:space="preserve"><value>三种搜索模式：语义（向量相似度，最适合概念）、关键词（FTS5 全文检索，最适合精确词语、名称、ID 和代码）和混合（两者结合，以 Reciprocal Rank Fusion 合并，k=60）。在“搜索模式”下选择；页面打开时为语义模式。“向您的文件提问”使用混合检索。</value></data>
   <data name="UserGuide_SemanticSearch_Using6.Text" xml:space="preserve"><value>历史记录和缓存：搜索会保存在跨会话保留的历史记录中。“搜索历史”列表显示最近的查询（单击即可重新运行），“清空”会清除它。结果会缓存五分钟，每当文档被编入索引、重新索引或删除时，缓存都会被清除。</value></data>
   <data name="UserGuide_ModelManager_Title.Text" xml:space="preserve"><value>模型管理器</value></data>
@@ -351,14 +351,14 @@
   <data name="UserGuide_Citations_Description.Text" xml:space="preserve"><value>基于来源的回答会注明出处。在“向您的文件提问”中，提供给模型的段落会被编号，并要求模型以 [1]、[2] 等形式引用；与段落匹配的每个编号都会成为“来源”面板中的一张卡片，没有对应段落的编号则不会出现在其中。在 AI Chat 中，研究模式的回答会在“网页来源”下以带编号的标签列出它获得的网页结果。编号由模型自己写出，因此在采信某个说法之前，请先核对所引用的来源。</value></data>
   <data name="UserGuide_Citations_Types_Title.Text" xml:space="preserve"><value>引用类型</value></data>
   <data name="UserGuide_Citations_Type1_Title.Text" xml:space="preserve"><value>文档引用</value></data>
-  <data name="UserGuide_Citations_Type1_Description.Text" xml:space="preserve"><value>在“向您的文件提问”中，每张来源卡片显示其编号、文档名称、页码（对于有页面的格式）、匹配百分比和一段简短摘录。“打开源文档”会在文件资源管理器中显示该文件，但不会定位到被引用的段落；卡片没有右键菜单。</value></data>
+  <data name="UserGuide_Citations_Type1_Description.Text" xml:space="preserve"><value>在“向您的文件提问”中，每张来源卡片显示其编号、文档名称、页码（对于有页面的格式）和一段简短摘录。“在文件夹中显示”会在文件资源管理器中显示该文件，但不会定位到被引用的段落；卡片没有右键菜单。</value></data>
   <data name="UserGuide_Citations_Type2_Title.Text" xml:space="preserve"><value>网页引用</value></data>
   <data name="UserGuide_Citations_Type2_Description.Text" xml:space="preserve"><value>在 AI Chat 中，研究模式回答下方“网页来源”中的每个标签都显示其编号、页面标题和站点；将指针悬停其上可查看地址，点击即可在默认浏览器中打开该页面（只打开 http 和 https 地址）。这些标签会随消息一起保存。要保留某个页面，请用“网页导入”导入；标签没有右键菜单。</value></data>
   <data name="UserGuide_Citations_Type3_Title.Text" xml:space="preserve"><value>导出中的引用</value></data>
   <data name="UserGuide_Citations_Type3_Description.Text" xml:space="preserve"><value>在导出对话框中开启“包含引用”后，对话导出会在每个回答下方列出其网页来源，编号与回答中的 [n] 标记一致。任何回答都不会混合 Vault 和网页来源：AI Chat 不搜索 Knowledge Vault，“向您的文件提问”也不搜索网页。“向您的文件提问”的回答不会随您的对话保存，也无法导出。</value></data>
   <data name="UserGuide_Citations_Using_Title.Text" xml:space="preserve"><value>使用引用</value></data>
   <data name="UserGuide_Citations_Using1.Text" xml:space="preserve"><value>核对说法：将句子与其来源卡片上的摘录进行比较，然后使用“打开源文档”自行在文件中查找该段落。没有连同出处一起复制段落的命令。</value></data>
-  <data name="UserGuide_Citations_Using2.Text" xml:space="preserve"><value>正文中的编号：回答中的 [n] 标记只是普通文本，不是链接，悬停也不会显示任何内容。在“向您的文件提问”中，回答下方的徽章会列出每个被引用的编号及其文档名称（和页码），“来源”面板中编号相同的卡片显示该段落；在 AI Chat 中，来源是回答下方带有该编号的标签。</value></data>
+  <data name="UserGuide_Citations_Using2.Text" xml:space="preserve"><value>正文中的编号：回答中的 [n] 标记只是普通文本，不是链接，悬停也不会显示任何内容。在“向您的文件提问”中，回答下方的各行会列出每个被引用的编号及其文档名称（和页码），“来源”面板中编号相同的卡片显示该段落；在 AI Chat 中，来源是回答下方带有该编号的一行。</value></data>
   <data name="UserGuide_Citations_Using3.Text" xml:space="preserve"><value>缩小来源范围：如果回答总是引用不相关的文档，请把相关文档放进一个合集，并在“向您的文件提问”中选择该合集作为范围。Knowledge Vault 不统计引用次数，因此无法按文档被引用的频率排序或筛选。</value></data>
   <data name="UserGuide_BrowserExtension_Title.Text" xml:space="preserve"><value>浏览器扩展</value></data>
   <data name="UserGuide_BrowserExtension_Description.Text" xml:space="preserve"><value>Agent-X 浏览器扩展 Agent-X Web Clipper 是浏览器与桌面应用之间的桥梁。您可以剪藏正在阅读的页面、仅剪藏所选文本或剪藏整洁的阅读视图，也可以一次剪藏所有打开的标签页；每条剪藏都会进入 Smart Inbox 等待您查看。扩展通过位于 http://localhost:9846 的本地 API 与桌面应用通信，并使用您粘贴一次的令牌进行身份验证：不经过云端、代理或任何第三方。</value></data>
@@ -1096,18 +1096,11 @@
   <data name="AskFiles_Title.Text" xml:space="preserve"><value>向您的文件提问</value></data>
   <data name="AskFiles_ClearConvBtn.ToolTipService.ToolTip" xml:space="preserve"><value>清空会话</value></data>
   <data name="AskFiles_ClearConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>清空会话</value></data>
-  <data name="AskFiles_EmptyTitle.Text" xml:space="preserve"><value>就您的文档提问</value></data>
   <data name="AskFiles_TryAskingOverline.Text" xml:space="preserve"><value>试试这样问</value></data>
   <data name="AskFiles_QuestionBox.PlaceholderText" xml:space="preserve"><value>就您的文档提问</value></data>
   <data name="AskFiles_SendBtn.ToolTipService.ToolTip" xml:space="preserve"><value>发送问题 (Enter)</value></data>
   <data name="AskFiles_SendBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>发送问题</value></data>
   <data name="AskFiles_SourcesTitle.Text" xml:space="preserve"><value>来源</value></data>
-  <data name="AskFiles_NoCitationsTitle.Text" xml:space="preserve"><value>暂无引用</value></data>
-  <data name="AskFiles_NoCitationsHint.Text" xml:space="preserve"><value>提问后,来源将显示在此处。</value></data>
-  <data name="AskFiles_OpenSourceBtn.ToolTipService.ToolTip" xml:space="preserve"><value>打开源文档</value></data>
-  <data name="AskFiles_OpenSourceBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>打开源文档</value></data>
-  <data name="AskFiles_PageLabel.Text" xml:space="preserve"><value>页</value></data>
-  <data name="AskFiles_GroundedNote.Text" xml:space="preserve"><value>所有回答均以您的文档为依据。</value></data>
   <data name="Search_Title.Text" xml:space="preserve"><value>语义搜索</value></data>
   <data name="Search_InputBox.PlaceholderText" xml:space="preserve"><value>搜索您的文档</value></data>
   <data name="Search_SearchBtn.ToolTipService.ToolTip" xml:space="preserve"><value>搜索 (Enter)</value></data>
@@ -1162,7 +1155,6 @@
   <data name="OAuthApp_DisconnectMicrosoftFirst" xml:space="preserve"><value>更改或删除此客户端 ID 之前，请先断开 Microsoft 账户的连接：该账户是通过此客户端 ID 登录的。</value></data>
   <data name="OAuthApp_GoogleNotSetUp" xml:space="preserve"><value>尚未设置 Google 登录。请在此页面的“OAuth 应用凭据”中输入客户端 ID 和密钥，保存后再连接。</value></data>
   <data name="OAuthApp_MicrosoftNotSetUp" xml:space="preserve"><value>尚未设置 Microsoft 登录。请在此页面的“OAuth 应用凭据”中输入应用程序（客户端）ID，保存后再连接。</value></data>
-  <data name="Search_OpenBtn.ToolTipService.ToolTip" xml:space="preserve"><value>在文件资源管理器中打开</value></data>
   <data name="Search_WorkflowBtn.ToolTipService.ToolTip" xml:space="preserve"><value>在工作流中使用此结果</value></data>
   <data name="Search_HistoryTitle.Text" xml:space="preserve"><value>搜索历史</value></data>
   <data name="Search_ClearHistoryBtn.ToolTipService.ToolTip" xml:space="preserve"><value>清空搜索历史</value></data>
@@ -1206,7 +1198,6 @@
   <data name="Vault_AiSummary.Text" xml:space="preserve"><value>AI 摘要</value></data>
   <data name="Vault_Tags2.Text" xml:space="preserve"><value>标签</value></data>
   <data name="Vault_GenerateAnAiPoweredTip.ToolTipService.ToolTip" xml:space="preserve"><value>让当前模型为此文档写一个简短标题</value></data>
-  <data name="Vault_OpenFileLocationInTip.ToolTipService.ToolTip" xml:space="preserve"><value>在文件资源管理器中显示原始文件</value></data>
   <data name="Vault_ReIndexThisDocumentTip.ToolTipService.ToolTip" xml:space="preserve"><value>重新索引此文档</value></data>
   <data name="CollMgr_Collections.Text" xml:space="preserve"><value>合集</value></data>
   <data name="CollMgr_RefreshCollectionsTip.ToolTipService.ToolTip" xml:space="preserve"><value>刷新合集</value></data>
@@ -1489,15 +1480,9 @@
   <data name="Comp_MarkdownFile" xml:space="preserve"><value>Markdown 文件</value></data>
   <data name="Comp_ReportSavedTo" xml:space="preserve"><value>对比报告已保存到 {0}</value></data>
   <data name="Comp_ExportFailed" xml:space="preserve"><value>导出失败</value></data>
-  <data name="AskFiles_IndexStatusLoading" xml:space="preserve"><value>正在加载...</value></data>
-  <data name="AskFiles_KnowledgeBaseStatusUnavailable" xml:space="preserve"><value>无法获取知识库状态</value></data>
   <data name="AskFiles_CitationLabelWithPage" xml:space="preserve"><value>[{0}] {1}，第 {2} 页</value></data>
-  <data name="AskFiles_GenerationStoppedMarker" xml:space="preserve"><value>[已停止生成]</value></data>
-  <data name="AskFiles_GenerationStopped" xml:space="preserve"><value>已停止生成。</value></data>
-  <data name="AskFiles_AnswerFailed" xml:space="preserve"><value>搜索您的文档时出错。请重试，或检查您的文档是否已完成索引。</value></data>
-  <data name="AskFiles_DocumentsBeingIndexed" xml:space="preserve"><value>正在为文档建立索引...</value></data>
-  <data name="AskFiles_ImportToGetStarted" xml:space="preserve"><value>导入文档即可开始</value></data>
-  <data name="AskFiles_StatusUnavailable" xml:space="preserve"><value>状态不可用</value></data>
+  <data name="AskFiles_AnswerFailed" xml:space="preserve"><value>无法写出回答。请在模型管理器中确认聊天模型已就绪，然后重新提问；原因见日志。</value></data>
+  <data name="AskFiles_StatusUnavailable" xml:space="preserve"><value>无法读取可搜索的范围；原因见日志。</value></data>
   <data name="Graph_LoadingGraph" xml:space="preserve"><value>正在加载图谱...</value></data>
   <data name="Graph_BuildingGraph" xml:space="preserve"><value>正在构建知识图谱...</value></data>
   <data name="Graph_GraphSummary" xml:space="preserve"><value>节点：{0}，连接：{1}</value></data>
@@ -2540,7 +2525,6 @@
   <data name="WebImport_RowAlreadyInVault" xml:space="preserve"><value>已作为“{0}”存在于 Knowledge Vault 中</value></data>
   <data name="Notification_Dismiss.Content" xml:space="preserve"><value>关闭</value></data>
   <data name="AskFiles_SendBtn.Content" xml:space="preserve"><value>发送</value></data>
-  <data name="AskFiles_OpenSourceBtn.Content" xml:space="preserve"><value>打开</value></data>
   <data name="Chat_MergeToMainTip.Content" xml:space="preserve"><value>合并</value></data>
   <data name="Chat_DeleteBranchTip.Content" xml:space="preserve"><value>删除</value></data>
   <data name="Chat_ExportAllTip.Content" xml:space="preserve"><value>全部导出</value></data>
@@ -2712,7 +2696,6 @@
   <data name="Vault_Delete.Content" xml:space="preserve"><value>删除</value></data>
   <data name="Vault_UseThisDocumentInTip.Content" xml:space="preserve"><value>工作流</value></data>
   <data name="Vault_GenerateAnAiPoweredTip.Content" xml:space="preserve"><value>生成标题</value></data>
-  <data name="Vault_OpenFileLocationInTip.Content" xml:space="preserve"><value>在文件夹中显示</value></data>
   <data name="Vault_ReIndexThisDocumentTip.Content" xml:space="preserve"><value>重新索引</value></data>
   <data name="ModelMgr_BrowseModels.Content" xml:space="preserve"><value>浏览模型</value></data>
   <data name="ModelMgr_PullModel.Content" xml:space="preserve"><value>拉取模型</value></data>
@@ -2730,7 +2713,6 @@
   <data name="Search_FilterEmail.Content" xml:space="preserve"><value>邮件</value></data>
   <data name="Search_ResetBtn.Content" xml:space="preserve"><value>重置</value></data>
   <data name="Search_SaveFilterBtn.Content" xml:space="preserve"><value>保存搜索</value></data>
-  <data name="Search_OpenBtn.Content" xml:space="preserve"><value>打开</value></data>
   <data name="Search_WorkflowBtn.Content" xml:space="preserve"><value>工作流</value></data>
   <data name="Search_ClearHistoryBtn.Content" xml:space="preserve"><value>清空</value></data>
   <data name="Sync_SyncNowLabel.Content" xml:space="preserve"><value>立即同步</value></data>
@@ -2867,7 +2849,6 @@
   <data name="Ana_OtherShares" xml:space="preserve"><value>其他</value></data>
   <data name="QuickAct_Document.Text" xml:space="preserve"><value>文档</value></data>
   <data name="QuickAct_ChooseDocument.PlaceholderText" xml:space="preserve"><value>选择文档</value></data>
-  <data name="QuickAct_OpenVaultBtn.Content" xml:space="preserve"><value>打开 Knowledge Vault</value></data>
   <data name="QuickAct_ShowInVaultBtn.Content" xml:space="preserve"><value>在 Knowledge Vault 中显示</value></data>
   <data name="QuickAct_NoDocuments" xml:space="preserve"><value>Vault 中还没有文档。</value></data>
   <data name="QuickAct_NotIndexed" xml:space="preserve"><value>此文档尚未编入索引。请先编入索引，然后重试。</value></data>
@@ -2894,7 +2875,6 @@
   <data name="Vault_ImportUnreadable" xml:space="preserve"><value>已导入但无法读取，标记为“失败”：{0}</value></data>
   <data name="Vault_ImportDuplicates" xml:space="preserve"><value>作为重复项跳过：{0}</value></data>
   <data name="Vault_ImportNotImported" xml:space="preserve"><value>未导入：{0}</value></data>
-  <data name="Vault_FileMissing" xml:space="preserve"><value>原始文件已不在导入时的位置。</value></data>
   <data name="Vault_WritingTitle" xml:space="preserve"><value>正在撰写标题</value></data>
   <data name="Vault_TitleNeedsText" xml:space="preserve"><value>生成标题需要已索引的文本。请在文档完成索引后重试。</value></data>
   <data name="Vault_TitleFailed" xml:space="preserve"><value>无法撰写标题。请检查是否有已启用的模型。</value></data>
@@ -3099,4 +3079,13 @@
   <data name="Inbox_AsSuggested" xml:space="preserve"><value>按建议</value></data>
   <data name="WebImport_NoCollection" xml:space="preserve"><value>无合集</value></data>
   <data name="AskFiles_ScopeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>要提问的集合</value></data>
+  <data name="OpenVaultBtn.Content" xml:space="preserve"><value>打开 Knowledge Vault</value></data>
+  <data name="ShowInFolderBtn.Content" xml:space="preserve"><value>在文件夹中显示</value></data>
+  <data name="OriginalFileMissing" xml:space="preserve"><value>原始文件已不在导入时的位置。</value></data>
+  <data name="AskFiles_NothingReady" xml:space="preserve"><value>目前还没有可搜索的文档。Knowledge Vault 会显示每个文档的进度。</value></data>
+  <data name="AskFiles_NoDocuments" xml:space="preserve"><value>还没有可提问的文档。请在 Knowledge Vault 中添加。</value></data>
+  <data name="AskFiles_SourcesNote" xml:space="preserve"><value>回答引用的段落会列在这里。</value></data>
+  <data name="AskFiles_SourcesNone" xml:space="preserve"><value>此回答未引用任何段落。</value></data>
+  <data name="AskFiles_SourcePage" xml:space="preserve"><value>第 {0} 页</value></data>
+  <data name="Rag_NothingMatches" xml:space="preserve"><value>搜索的文档中没有与此问题相符的内容。请换个说法再问。</value></data>
 </root>

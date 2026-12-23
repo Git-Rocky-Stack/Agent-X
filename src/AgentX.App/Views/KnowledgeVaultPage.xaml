@@ -434,7 +434,7 @@
                                                         <MenuFlyoutItem x:Uid="Vault_MenuReindex" Text="Re-index"
                                                                         Tag="{x:Bind Id}" Click="OnReindexClick" />
                                                         <MenuFlyoutItem x:Uid="Vault_MenuShowInFolder" Text="Show in folder"
-                                                                        Tag="{x:Bind FilePath}" Click="OnOpenInExplorerClick" />
+                                                                        Tag="{x:Bind FilePath}" Click="OnShowInFolderClick" />
                                                         <MenuFlyoutSeparator />
                                                         <MenuFlyoutItem x:Uid="Vault_MenuDelete" Text="Delete"
                                                                         Tag="{x:Bind Id}" Click="OnDeleteDocumentClick" />
@@ -547,9 +547,9 @@
                                         ToolTipService.ToolTip="Let the active model write a short title for this document"
                                         Command="{x:Bind ViewModel.GenerateTitleCommand}"
                                         CommandParameter="{x:Bind ViewModel.SelectedDocument.Id, Mode=OneWay}" />
-                                <Button x:Uid="Vault_OpenFileLocationInTip" Content="Show in Folder" Style="{StaticResource CompactButtonStyle}"
+                                <Button x:Uid="ShowInFolderBtn" Content="Show in Folder" Style="{StaticResource CompactButtonStyle}"
                                         ToolTipService.ToolTip="Show the original file in File Explorer"
-                                        Command="{x:Bind ViewModel.OpenInExplorerCommand}"
+                                        Command="{x:Bind ViewModel.ShowInFolderCommand}"
                                         CommandParameter="{x:Bind ViewModel.SelectedDocument.FilePath, Mode=OneWay}" />
                                 <Button x:Uid="Vault_ReIndexThisDocumentTip" Content="Re-index" Style="{StaticResource CompactButtonStyle}"
                                         ToolTipService.ToolTip="Re-index this document"

@@ -598,7 +598,7 @@ public sealed class RagPipelineTests
 
         var response = await pipeline.AskAsync("question");
 
-        response.AnswerText.Should().Contain("couldn't find any relevant information");
+        response.AnswerText.Should().Be("Nothing in the searched documents matches this question. Ask it in other words.");
         response.ContextChunksUsed.Should().Be(0);
         response.Citations.Should().BeEmpty();
         _aiService.Verify(a => a.StreamChatAsync(

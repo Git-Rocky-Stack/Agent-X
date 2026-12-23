@@ -273,7 +273,7 @@
   <data name="UserGuide_AskYourFiles_Step3.Text" xml:space="preserve"><value>Hybrid retrieval: Each version runs a semantic search (cosine similarity over the vector index) and an FTS5 keyword search, merged with Reciprocal Rank Fusion (k=60). The passages are then deduplicated, reranked (a heuristic pass that spreads results across documents, then a model-based pass), widened with neighboring text and compressed, keeping as many as Top-K Results in Settings &gt; Knowledge Vault allows (5 by default).</value></data>
   <data name="UserGuide_AskYourFiles_Step4.Text" xml:space="preserve"><value>Grounded answer: The passages go into the prompt as numbered context blocks, and the model is told to cite them by number. The answer streams in; afterwards each [N] that matches a passage becomes a card in the Sources panel, and numbers with no matching passage are ignored.</value></data>
   <data name="UserGuide_AskYourFiles_Citations_Title.Text" xml:space="preserve"><value>The Citation System</value></data>
-  <data name="UserGuide_AskYourFiles_Citations_Description.Text" xml:space="preserve"><value>The Sources panel lists each cited passage with its number, document name, page number when the format has pages, match percentage and a short excerpt. Open source document shows the file in File Explorer; it does not jump to the cited passage.</value></data>
+  <data name="UserGuide_AskYourFiles_Citations_Description.Text" xml:space="preserve"><value>The Sources panel lists each cited passage with its number, document name, page number when the format has pages and a short excerpt. Show in Folder shows the file in File Explorer; it does not jump to the cited passage.</value></data>
 
   <!-- UserGuide: Quick Actions (Row 6) -->
   <data name="UserGuide_QuickActions_Title.Text" xml:space="preserve"><value>Quick Actions</value></data>
@@ -353,7 +353,7 @@
   <data name="UserGuide_SemanticSearch_Using1.Text" xml:space="preserve"><value>Natural-language queries: Type a question, a topic or a phrase: "how does the authentication system work?", "Q3 revenue figures by region", "passages where I argued against monorepos". Semantic mode matches meaning, not just keywords.</value></data>
   <data name="UserGuide_SemanticSearch_Using2.Text" xml:space="preserve"><value>Relevance: Each result shows a relevance bar and percentage: cosine similarity in Semantic mode, the BM25 score relative to the best hit in Keyword mode, and the fused rank score in Hybrid mode. Sub-scores are not shown. MIN RELEVANCE under Advanced (30% by default) drops weaker matches.</value></data>
   <data name="UserGuide_SemanticSearch_Using3.Text" xml:space="preserve"><value>Filters: Narrow results by Collection and by file type (PDF, DOCX, text, code, Markdown, calendar events or email). Under Advanced, set the minimum relevance, the maximum number of results (20 by default, up to 100) and an import date range (Imported after and Imported before), and sort by relevance, date or file name. Save Search stores the current query with its mode, advanced settings and sort order under Saved Searches.</value></data>
-  <data name="UserGuide_SemanticSearch_Using4.Text" xml:space="preserve"><value>Results: Each result shows the file name and type, the relevance bar, an excerpt of the matching chunk, its page number when the format has pages, the chunk number and the document's Collections. Open shows the file in File Explorer, and Workflow opens the Workflows page with the result loaded as input.</value></data>
+  <data name="UserGuide_SemanticSearch_Using4.Text" xml:space="preserve"><value>Results: Each result shows the file name and type, the relevance bar, an excerpt of the matching chunk, its page number when the format has pages, the chunk number and the document's Collections. Show in Folder shows the file in File Explorer, and Workflow opens the Workflows page with the result loaded as input.</value></data>
   <data name="UserGuide_SemanticSearch_Using5.Text" xml:space="preserve"><value>Three search modes: Semantic (vector similarity, best for concepts), Keyword (FTS5 full-text, best for exact terms, names, IDs and code) and Hybrid (both, merged with Reciprocal Rank Fusion, k=60). Choose one under SEARCH MODE; the page opens in Semantic mode. Ask Your Files uses hybrid retrieval.</value></data>
   <data name="UserGuide_SemanticSearch_Using6.Text" xml:space="preserve"><value>History and cache: Searches are kept in a history that persists across sessions. The Search History list shows recent queries (click one to run it again), and Clear empties it. Results are cached for five minutes, and the cache is cleared whenever documents are indexed, re-indexed or deleted.</value></data>
 
@@ -558,14 +558,14 @@
   <data name="UserGuide_Citations_Description.Text" xml:space="preserve"><value>Answers that draw on sources say where they come from. In Ask Your Files, the passages given to the model are numbered and the model is asked to cite them as [1], [2] and so on; each number that matches a passage becomes a card in the Sources panel, and numbers with no matching passage are left out of it. In AI Chat, a Research Mode answer lists the web results it was given as numbered Web sources chips. The model writes the numbers itself, so check a cited source before you rely on a claim.</value></data>
   <data name="UserGuide_Citations_Types_Title.Text" xml:space="preserve"><value>Citation Types</value></data>
   <data name="UserGuide_Citations_Type1_Title.Text" xml:space="preserve"><value>Document Citations</value></data>
-  <data name="UserGuide_Citations_Type1_Description.Text" xml:space="preserve"><value>In Ask Your Files, each source card shows its number, the document name, the page number when the format has pages, the match percentage and a short excerpt. Open source document shows the file in File Explorer; it does not open the file at the cited passage, and cards have no right-click menu.</value></data>
+  <data name="UserGuide_Citations_Type1_Description.Text" xml:space="preserve"><value>In Ask Your Files, each source card shows its number, the document name, the page number when the format has pages and a short excerpt. Show in Folder shows the file in File Explorer; it does not open the file at the cited passage, and cards have no right-click menu.</value></data>
   <data name="UserGuide_Citations_Type2_Title.Text" xml:space="preserve"><value>Web Citations</value></data>
   <data name="UserGuide_Citations_Type2_Description.Text" xml:space="preserve"><value>In AI Chat, each Web sources chip under a Research Mode answer shows its number, the page title and the site; hover it to see the address, and click it to open the page in your default browser (only http and https addresses open). The chips are saved with the message. To keep a page, import it with Web Import; chips have no right-click menu.</value></data>
   <data name="UserGuide_Citations_Type3_Title.Text" xml:space="preserve"><value>Citations in Exports</value></data>
   <data name="UserGuide_Citations_Type3_Description.Text" xml:space="preserve"><value>When Include citations is on in the export dialog, a conversation export lists each answer's web sources under it, numbered as its [n] markers. No answer mixes vault and web sources: AI Chat does not search the Knowledge Vault, and Ask Your Files does not search the web. Ask Your Files answers are not saved with your conversations and cannot be exported.</value></data>
   <data name="UserGuide_Citations_Using_Title.Text" xml:space="preserve"><value>Using Citations</value></data>
   <data name="UserGuide_Citations_Using1.Text" xml:space="preserve"><value>Check a claim: Compare the sentence with the excerpt on its source card, then use Open source document to find the passage in the file yourself. There is no command that copies a passage with its attribution.</value></data>
-  <data name="UserGuide_Citations_Using2.Text" xml:space="preserve"><value>Numbers in the text: The [n] markers in an answer are plain text: they are not links and have no hover popup. In Ask Your Files, badges under the answer list each cited number with its document name (and page), and the card with the same number in the Sources panel shows the passage; in AI Chat, the source is the chip with that number under the answer.</value></data>
+  <data name="UserGuide_Citations_Using2.Text" xml:space="preserve"><value>Numbers in the text: The [n] markers in an answer are plain text: they are not links and have no hover popup. In Ask Your Files, the lines under the answer list each cited number with its document name (and page), and the card with the same number in the Sources panel shows the passage; in AI Chat, the source is the line with that number under the answer.</value></data>
   <data name="UserGuide_Citations_Using3.Text" xml:space="preserve"><value>Narrow the sources: If answers keep citing the wrong documents, put the relevant ones in a Collection and pick it as the scope in Ask Your Files. The Knowledge Vault does not count citations, so there is no sort or filter by how often a document is cited.</value></data>
 
   <!-- UserGuide: Browser Extension (Row 16) -->
@@ -1345,18 +1345,11 @@
   <data name="AskFiles_Title.Text" xml:space="preserve"><value>Ask Your Files</value></data>
   <data name="AskFiles_ClearConvBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Clear conversation</value></data>
   <data name="AskFiles_ClearConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Clear conversation</value></data>
-  <data name="AskFiles_EmptyTitle.Text" xml:space="preserve"><value>Ask Questions About Your Documents</value></data>
   <data name="AskFiles_TryAskingOverline.Text" xml:space="preserve"><value>Try asking</value></data>
   <data name="AskFiles_QuestionBox.PlaceholderText" xml:space="preserve"><value>Ask a question about your documents</value></data>
   <data name="AskFiles_SendBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Send question (Enter)</value></data>
   <data name="AskFiles_SendBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Send question</value></data>
   <data name="AskFiles_SourcesTitle.Text" xml:space="preserve"><value>Sources</value></data>
-  <data name="AskFiles_NoCitationsTitle.Text" xml:space="preserve"><value>No citations yet</value></data>
-  <data name="AskFiles_NoCitationsHint.Text" xml:space="preserve"><value>Ask a question and sources will appear here.</value></data>
-  <data name="AskFiles_OpenSourceBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Open source document</value></data>
-  <data name="AskFiles_OpenSourceBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Open source document</value></data>
-  <data name="AskFiles_PageLabel.Text" xml:space="preserve"><value>Page</value></data>
-  <data name="AskFiles_GroundedNote.Text" xml:space="preserve"><value>All answers are grounded in your documents.</value></data>
   <data name="Search_Title.Text" xml:space="preserve"><value>Semantic Search</value></data>
   <data name="Search_InputBox.PlaceholderText" xml:space="preserve"><value>Search your documents</value></data>
   <data name="Search_SearchBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Search (Enter)</value></data>
@@ -1411,7 +1404,6 @@
   <data name="OAuthApp_DisconnectMicrosoftFirst" xml:space="preserve"><value>Disconnect the Microsoft account before changing or removing this client ID: the account is signed in through it.</value></data>
   <data name="OAuthApp_GoogleNotSetUp" xml:space="preserve"><value>Google sign-in is not set up. Enter your client ID and secret under OAuth App Credentials on this page, save them, then connect.</value></data>
   <data name="OAuthApp_MicrosoftNotSetUp" xml:space="preserve"><value>Microsoft sign-in is not set up. Enter your Application (client) ID under OAuth App Credentials on this page, save it, then connect.</value></data>
-  <data name="Search_OpenBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Open in Explorer</value></data>
   <data name="Search_WorkflowBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Use this result in a workflow</value></data>
   <data name="Search_HistoryTitle.Text" xml:space="preserve"><value>Search History</value></data>
   <data name="Search_ClearHistoryBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Clear search history</value></data>
@@ -1455,7 +1447,6 @@
   <data name="Vault_AiSummary.Text" xml:space="preserve"><value>AI Summary</value></data>
   <data name="Vault_Tags2.Text" xml:space="preserve"><value>Tags</value></data>
   <data name="Vault_GenerateAnAiPoweredTip.ToolTipService.ToolTip" xml:space="preserve"><value>Let the active model write a short title for this document</value></data>
-  <data name="Vault_OpenFileLocationInTip.ToolTipService.ToolTip" xml:space="preserve"><value>Show the original file in File Explorer</value></data>
   <data name="Vault_ReIndexThisDocumentTip.ToolTipService.ToolTip" xml:space="preserve"><value>Re-index this document</value></data>
   <data name="CollMgr_Collections.Text" xml:space="preserve"><value>Collections</value></data>
   <data name="CollMgr_RefreshCollectionsTip.ToolTipService.ToolTip" xml:space="preserve"><value>Refresh collections</value></data>
@@ -1738,15 +1729,9 @@
   <data name="Comp_MarkdownFile" xml:space="preserve"><value>Markdown file</value></data>
   <data name="Comp_ReportSavedTo" xml:space="preserve"><value>Comparison report saved to {0}</value></data>
   <data name="Comp_ExportFailed" xml:space="preserve"><value>Export failed</value></data>
-  <data name="AskFiles_IndexStatusLoading" xml:space="preserve"><value>Loading...</value></data>
-  <data name="AskFiles_KnowledgeBaseStatusUnavailable" xml:space="preserve"><value>Knowledge base status unavailable</value></data>
   <data name="AskFiles_CitationLabelWithPage" xml:space="preserve"><value>[{0}] {1}, p.{2}</value></data>
-  <data name="AskFiles_GenerationStoppedMarker" xml:space="preserve"><value>[Generation stopped]</value></data>
-  <data name="AskFiles_GenerationStopped" xml:space="preserve"><value>Generation was stopped.</value></data>
-  <data name="AskFiles_AnswerFailed" xml:space="preserve"><value>I encountered an error while searching your documents. Please try again, or check that your documents have been indexed.</value></data>
-  <data name="AskFiles_DocumentsBeingIndexed" xml:space="preserve"><value>Documents are being indexed...</value></data>
-  <data name="AskFiles_ImportToGetStarted" xml:space="preserve"><value>Import documents to get started</value></data>
-  <data name="AskFiles_StatusUnavailable" xml:space="preserve"><value>Status unavailable</value></data>
+  <data name="AskFiles_AnswerFailed" xml:space="preserve"><value>The answer could not be written. Check in the Model Manager that a chat model is ready, then ask again; the log has the reason.</value></data>
+  <data name="AskFiles_StatusUnavailable" xml:space="preserve"><value>How much can be searched could not be read; the log has the reason.</value></data>
   <data name="Graph_LoadingGraph" xml:space="preserve"><value>Loading graph...</value></data>
   <data name="Graph_BuildingGraph" xml:space="preserve"><value>Building knowledge graph...</value></data>
   <data name="Graph_GraphSummary" xml:space="preserve"><value>Nodes: {0}, connections: {1}</value></data>
@@ -2650,7 +2635,6 @@
   <data name="WebImport_RowAlreadyInVault" xml:space="preserve"><value>Already in the Knowledge Vault as "{0}"</value></data>
   <data name="Notification_Dismiss.Content" xml:space="preserve"><value>Dismiss</value></data>
   <data name="AskFiles_SendBtn.Content" xml:space="preserve"><value>Send</value></data>
-  <data name="AskFiles_OpenSourceBtn.Content" xml:space="preserve"><value>Open</value></data>
   <data name="Chat_MergeToMainTip.Content" xml:space="preserve"><value>Merge</value></data>
   <data name="Chat_DeleteBranchTip.Content" xml:space="preserve"><value>Delete</value></data>
   <data name="Chat_ExportAllTip.Content" xml:space="preserve"><value>Export all</value></data>
@@ -2822,7 +2806,6 @@
   <data name="Vault_Delete.Content" xml:space="preserve"><value>Delete</value></data>
   <data name="Vault_UseThisDocumentInTip.Content" xml:space="preserve"><value>Workflow</value></data>
   <data name="Vault_GenerateAnAiPoweredTip.Content" xml:space="preserve"><value>Generate Title</value></data>
-  <data name="Vault_OpenFileLocationInTip.Content" xml:space="preserve"><value>Show in Folder</value></data>
   <data name="Vault_ReIndexThisDocumentTip.Content" xml:space="preserve"><value>Re-index</value></data>
   <data name="ModelMgr_BrowseModels.Content" xml:space="preserve"><value>Browse Models</value></data>
   <data name="ModelMgr_PullModel.Content" xml:space="preserve"><value>Pull Model</value></data>
@@ -2840,7 +2823,6 @@
   <data name="Search_FilterEmail.Content" xml:space="preserve"><value>Email</value></data>
   <data name="Search_ResetBtn.Content" xml:space="preserve"><value>Reset</value></data>
   <data name="Search_SaveFilterBtn.Content" xml:space="preserve"><value>Save Search</value></data>
-  <data name="Search_OpenBtn.Content" xml:space="preserve"><value>Open</value></data>
   <data name="Search_WorkflowBtn.Content" xml:space="preserve"><value>Workflow</value></data>
   <data name="Search_ClearHistoryBtn.Content" xml:space="preserve"><value>Clear</value></data>
   <data name="Sync_SyncNowLabel.Content" xml:space="preserve"><value>Sync Now</value></data>
@@ -2977,7 +2959,6 @@
   <data name="Ana_OtherShares" xml:space="preserve"><value>Other</value></data>
   <data name="QuickAct_Document.Text" xml:space="preserve"><value>Document</value></data>
   <data name="QuickAct_ChooseDocument.PlaceholderText" xml:space="preserve"><value>Choose a document</value></data>
-  <data name="QuickAct_OpenVaultBtn.Content" xml:space="preserve"><value>Open Vault</value></data>
   <data name="QuickAct_ShowInVaultBtn.Content" xml:space="preserve"><value>Show in Vault</value></data>
   <data name="QuickAct_NoDocuments" xml:space="preserve"><value>The vault has no documents yet.</value></data>
   <data name="QuickAct_NotIndexed" xml:space="preserve"><value>This document is not indexed yet. Index it first, then try again.</value></data>
@@ -3004,7 +2985,6 @@
   <data name="Vault_ImportUnreadable" xml:space="preserve"><value>imported but not readable, marked Failed: {0}</value></data>
   <data name="Vault_ImportDuplicates" xml:space="preserve"><value>skipped as duplicates: {0}</value></data>
   <data name="Vault_ImportNotImported" xml:space="preserve"><value>not imported: {0}</value></data>
-  <data name="Vault_FileMissing" xml:space="preserve"><value>The original file is no longer where it was imported from.</value></data>
   <data name="Vault_WritingTitle" xml:space="preserve"><value>Writing a title</value></data>
   <data name="Vault_TitleNeedsText" xml:space="preserve"><value>A title needs indexed text. Try again once the document is indexed.</value></data>
   <data name="Vault_TitleFailed" xml:space="preserve"><value>The title could not be written. Check that a model is active.</value></data>
@@ -3209,4 +3189,13 @@
   <data name="Inbox_AsSuggested" xml:space="preserve"><value>As suggested</value></data>
   <data name="WebImport_NoCollection" xml:space="preserve"><value>No collection</value></data>
   <data name="AskFiles_ScopeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Collection to ask</value></data>
+  <data name="OpenVaultBtn.Content" xml:space="preserve"><value>Open Vault</value></data>
+  <data name="ShowInFolderBtn.Content" xml:space="preserve"><value>Show in Folder</value></data>
+  <data name="OriginalFileMissing" xml:space="preserve"><value>The original file is no longer where it was imported from.</value></data>
+  <data name="AskFiles_NothingReady" xml:space="preserve"><value>No document can be searched yet. The Knowledge Vault shows how far each one is.</value></data>
+  <data name="AskFiles_NoDocuments" xml:space="preserve"><value>There are no documents to ask about yet. Add some in the Knowledge Vault.</value></data>
+  <data name="AskFiles_SourcesNote" xml:space="preserve"><value>The passages an answer cites are listed here.</value></data>
+  <data name="AskFiles_SourcesNone" xml:space="preserve"><value>This answer cites no passage.</value></data>
+  <data name="AskFiles_SourcePage" xml:space="preserve"><value>Page {0}</value></data>
+  <data name="Rag_NothingMatches" xml:space="preserve"><value>Nothing in the searched documents matches this question. Ask it in other words.</value></data>
 </root>

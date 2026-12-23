@@ -1,5 +1,5 @@
 using System.Collections.ObjectModel;
-using System.Diagnostics;
+using AgentX.App.Helpers;
 using AgentX.App.Services;
 using AgentX.Core.AI;
 using AgentX.Core.AI.Models;
@@ -1070,31 +1070,14 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>Shows a document's file in its folder, or says that it is gone.</summary>
     [RelayCommand]
-    private void OpenInExplorer(string? filePath)
+    private void ShowInFolder(string? filePath)
     {
-        if (string.IsNullOrWhiteSpace(filePath)) return;
-
         ClearError();
-        try
+        if (!FileExplorer.Show(filePath))
         {
-            if (!File.Exists(filePath))
-            {
-                Log.Warning("File to show in its folder not found: {FilePath}", filePath);
-                SetError(_localization.GetString("Vault_FileMissing"));
-                return;
-            }
-
-            Process.Start(new ProcessStartInfo
-            {
-                FileName = "explorer.exe",
-                Arguments = $"/select,\"{filePath}\"",
-                UseShellExecute = true
-            });
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to open explorer for: {FilePath}", filePath);
+            SetError(_localization.GetString("OriginalFileMissing"));
         }
     }
 

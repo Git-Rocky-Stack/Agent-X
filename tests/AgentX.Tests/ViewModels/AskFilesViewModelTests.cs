@@ -164,12 +164,12 @@ public sealed class AskFilesViewModelTests
         viewModel.Messages.Last().Content.Should().Be("Revenue grew.");
     }
 
-    // Inline citation badges
+    // The lines under an answer
 
     [Fact]
     public async Task AskAsync_AssigningCitationsNotifiesTheMessageOnScreen()
     {
-        // The badges bound Citations one-time, and Citations did not notify, so citations
+        // The lines bound Citations one-time, and Citations did not notify, so citations
         // assigned after the message appeared never rendered.
         _ragPipeline
             .Setup(pipeline => pipeline.AskAsync(
@@ -200,7 +200,7 @@ public sealed class AskFilesViewModelTests
         await viewModel.AskCommand.ExecuteAsync(null);
 
         notified.Should().Contain(nameof(AskFilesMessage.Citations));
-        viewModel.Messages.Last().Citations.Should().ContainSingle().Which.FileName.Should().Be("a.pdf");
+        viewModel.Messages.Last().Citations.Should().ContainSingle().Which.Title.Should().Be("[1] a.pdf");
     }
 
     /// <summary>
@@ -292,6 +292,8 @@ public sealed class AskFilesViewModelTests
         await viewModel.AskCommand.ExecuteAsync(null);
 
         viewModel.ActiveCitations.Select(citation => citation.Label).Should().Equal("[1] a.pdf, p.12", "[2] b.md");
+        viewModel.ActiveCitations.Select(citation => (citation.Title, citation.Page))
+            .Should().Equal(("[1] a.pdf", "Page 12"), ("[2] b.md", string.Empty));
     }
 
     [Fact]
@@ -310,27 +312,148 @@ public sealed class AskFilesViewModelTests
 
         await viewModel.AskCommand.ExecuteAsync(null);
 
-        viewModel.Messages.Last().Content.Should().StartWith("I encountered an error while searching your documents.");
+        viewModel.Messages.Last().Content.Should().StartWith("The answer could not be written.").And.NotContain("index offline");
     }
 
-    [Fact]
-    public async Task InitializeAsync_ReportsTheIndexedChunksAndOffersAllCollections()
+    [Theory]
+    [InlineData(1042L, 2, "Passages ready to search: 1,042", false)]
+    [InlineData(0L, 2, "No document can be searched yet. The Knowledge Vault shows how far each one is.", true)]
+    [InlineData(0L, 0, "There are no documents to ask about yet. Add some in the Knowledge Vault.", true)]
+    public async Task InitializeAsync_SaysWhatCanBeAsked(long passages, int documents, string message, bool needsDocuments)
     {
-        _documentService.Setup(service => service.GetTotalDocumentCountAsync()).ReturnsAsync(2);
-        _documentService
-            .Setup(service => service.GetAllDocumentsAsync(
-                It.IsAny<string?>(), "completed", It.IsAny<string?>(), It.IsAny<long?>(),
-                It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new DocumentEntity { Id = 1, ChunkCount = 20 }, new DocumentEntity { Id = 2, ChunkCount = 22 }]);
+        _ragPipeline.Setup(pipeline => pipeline.GetIndexedChunkCountAsync(It.IsAny<CancellationToken>())).ReturnsAsync(passages);
+        _documentService.Setup(service => service.GetTotalDocumentCountAsync()).ReturnsAsync(documents);
         _collectionService.Setup(service => service.GetAllCollectionsAsync()).ReturnsAsync(Array.Empty<CollectionEntity>());
         var viewModel = CreateViewModel();
-        viewModel.IndexStatusMessage.Should().Be("Loading...");
 
         await viewModel.InitializeAsync();
 
-        viewModel.IndexStatusMessage.Should().Be("Passages ready to search: 42");
+        viewModel.IndexStatusMessage.Should().Be(message);
+        viewModel.NeedsDocuments.Should().Be(needsDocuments);
         viewModel.Scope.Options.Should().ContainSingle().Which.Name.Should().Be("All collections");
     }
+
+    [Fact]
+    public async Task InitializeAsync_DoesNotCallTheVaultEmptyWhenItCannotBeRead()
+    {
+        _ragPipeline.Setup(pipeline => pipeline.GetIndexedChunkCountAsync(It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("locked"));
+        var viewModel = CreateViewModel();
+
+        await viewModel.InitializeAsync();
+
+        viewModel.NeedsDocuments.Should().BeFalse();
+        viewModel.IndexStatusMessage.Should().Be("How much can be searched could not be read; the log has the reason.");
+    }
+
+    // Sending, stopping and clearing
+
+    [Theory]
+    [InlineData("", false)]
+    [InlineData("   ", false)]
+    [InlineData("What changed?", true)]
+    public void Ask_WaitsForAQuestion(string question, bool canAsk)
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.QuestionText = question;
+
+        viewModel.AskCommand.CanExecute(null).Should().Be(canAsk);
+    }
+
+    [Fact]
+    public async Task Stop_KeepsWhatHasArrivedAndSaysThatItEndsThere()
+    {
+        var viewModel = CreateViewModel();
+        AnswerUntilStopped("Revenue grew");
+        viewModel.QuestionText = "How did revenue move?";
+        var asking = viewModel.AskCommand.ExecuteAsync(null);
+        viewModel.IsGenerating.Should().BeTrue();
+
+        viewModel.AskCancelCommand.Execute(null);
+        await asking;
+
+        viewModel.Messages.Last().Content.Should().Be("Revenue grew\n\n[Generation stopped]");
+        viewModel.Messages.Last().IsStreaming.Should().BeFalse();
+        viewModel.IsGenerating.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Clear_StopsTheAnswerAndLeavesNothingBehind()
+    {
+        var viewModel = CreateViewModel();
+        AnswerUntilStopped("Revenue grew");
+        viewModel.QuestionText = "How did revenue move?";
+        var asking = viewModel.AskCommand.ExecuteAsync(null);
+
+        viewModel.ClearConversationCommand.Execute(null);
+        await asking;
+
+        viewModel.Messages.Should().BeEmpty();
+        viewModel.HasCitations.Should().BeFalse();
+        viewModel.ShowEmptyState.Should().BeTrue();
+        viewModel.IsGenerating.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Ask_ATimeoutIsAFailureAndKeepsWhatHasArrived()
+    {
+        _ragPipeline
+            .Setup(pipeline => pipeline.AskAsync(
+                It.IsAny<string>(), It.IsAny<long?>(), It.IsAny<Action<string>?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            .Returns((string _, long? _, Action<string>? onToken, bool _, CancellationToken _) =>
+            {
+                onToken!("Revenue grew");
+                return Task.FromException<RagResponse>(new TaskCanceledException("The model did not answer in time."));
+            });
+        var viewModel = CreateViewModel();
+        viewModel.QuestionText = "How did revenue move?";
+
+        await viewModel.AskCommand.ExecuteAsync(null);
+
+        viewModel.Messages.Last().Content.Should().StartWith("Revenue grew\n\nThe answer could not be written.");
+    }
+
+    // Sources
+
+    [Fact]
+    public async Task Ask_SaysWhenAnAnswerCitesNothing()
+    {
+        _ragPipeline
+            .Setup(pipeline => pipeline.AskAsync(
+                It.IsAny<string>(), It.IsAny<long?>(), It.IsAny<Action<string>?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new RagResponse { AnswerText = "The passages do not say." });
+        var viewModel = CreateViewModel();
+        viewModel.SourcesNote.Should().Be("The passages an answer cites are listed here.");
+        viewModel.QuestionText = "Question";
+
+        await viewModel.AskCommand.ExecuteAsync(null);
+
+        viewModel.HasCitations.Should().BeFalse();
+        viewModel.SourcesNote.Should().Be("This answer cites no passage.");
+    }
+
+    [Fact]
+    public void ShowSource_SaysWhenTheFileIsGone()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.ShowSourceCommand.Execute(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "gone.pdf"));
+
+        viewModel.SourceError.Should().Be("The original file is no longer where it was imported from.");
+    }
+
+    /// <summary>Sends <paramref name="start"/> and then waits, as a slow model does.</summary>
+    private void AnswerUntilStopped(string start) =>
+        _ragPipeline
+            .Setup(pipeline => pipeline.AskAsync(
+                It.IsAny<string>(), It.IsAny<long?>(), It.IsAny<Action<string>?>(), It.IsAny<bool>(), It.IsAny<CancellationToken>()))
+            .Returns(async (string _, long? _, Action<string>? onToken, bool _, CancellationToken ct) =>
+            {
+                onToken!(start);
+                await Task.Delay(Timeout.Infinite, ct);
+                return new RagResponse();
+            });
 
     private AskFilesViewModel CreateViewModel() =>
         new(

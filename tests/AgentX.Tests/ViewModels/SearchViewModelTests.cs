@@ -23,6 +23,16 @@ public sealed class SearchViewModelTests
     private readonly Mock<IWorkflowLaunchService> _workflowLaunchService = new();
 
     [Fact]
+    public void ShowInFolder_SaysWhenTheFileIsGone()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.ShowInFolderCommand.Execute(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"), "gone.pdf"));
+
+        viewModel.StatusMessage.Should().Be("The original file is no longer where it was imported from.");
+    }
+
+    [Fact]
     public void LaunchResultIntoWorkflow_stages_request_and_navigates()
     {
         WorkflowLaunchRequest? stagedRequest = null;

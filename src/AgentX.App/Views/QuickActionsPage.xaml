@@ -109,7 +109,7 @@
                             <controls:StatusLamp Status="{x:Bind ViewModel.DocumentNoticeStatus, Mode=OneWay}"
                                                  Text="{x:Bind ViewModel.DocumentNotice, Mode=OneWay}"
                                                  VerticalAlignment="Center" />
-                            <Button x:Uid="QuickAct_OpenVaultBtn" Content="Open Vault"
+                            <Button x:Uid="OpenVaultBtn" Content="Open Vault"
                                     Click="OnOpenVault"
                                     Style="{StaticResource CompactButtonStyle}" />
                         </StackPanel>

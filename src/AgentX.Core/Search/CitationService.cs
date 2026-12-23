@@ -13,7 +13,7 @@ public sealed partial class CitationService : ICitationService
     /// <summary>
     /// Maximum character length for the excerpt extracted from each cited chunk.
     /// </summary>
-    private const int ExcerptMaxLength = 100;
+    private const int ExcerptMaxLength = 200;
 
     private readonly ILogger _logger;
 

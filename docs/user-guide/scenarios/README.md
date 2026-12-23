@@ -70,7 +70,7 @@ Where do the papers disagree about the results, and what reasons do they give?
 ```
 
 Each answer cites passages as `[1]`, `[2]` and so on. The **Sources** panel shows the paper,
-the page and an excerpt for each; **Open source document** shows the file in File Explorer.
+the page and an excerpt for each; **Show in Folder** shows the file in File Explorer.
 
 **Step 4: Compare two papers side by side**
 

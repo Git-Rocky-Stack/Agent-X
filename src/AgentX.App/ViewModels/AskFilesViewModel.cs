@@ -12,14 +12,10 @@ using Serilog;
 
 namespace AgentX.App.ViewModels;
 
-// =============================================================================
-// ASK FILES VIEW MODEL
-//
-// Drives the "Ask Your Files" RAG page: accepts user questions, retrieves
-// relevant chunks via the RAG pipeline, streams AI-generated answers with
-// citations, and manages collection scope selection.
-// =============================================================================
-
+/// <summary>
+/// Ask Your Files: a question goes through the RAG pipeline, the answer streams in, and the
+/// passages it cites are listed beside it.
+/// </summary>
 public partial class AskFilesViewModel : ObservableObject
 {
     private readonly IRagPipeline _ragPipeline;
@@ -27,19 +23,31 @@ public partial class AskFilesViewModel : ObservableObject
     private readonly ILogger _logger;
     private readonly ILocalizationService _localization;
 
-    private CancellationTokenSource? _generationCts;
+    // -- The question -----------------------------------------
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AskCommand))]
+    private string _questionText = string.Empty;
 
-    // -- Question Input & State -----------------------------------
-    [ObservableProperty] private string _questionText = string.Empty;
     [ObservableProperty] private bool _isGenerating;
-    [ObservableProperty] private bool _hasCitations;
+
+    // -- The conversation -------------------------------------
     [ObservableProperty] private bool _showEmptyState = true;
 
-    // -- Index Status ---------------------------------------------
-    [ObservableProperty] private long _indexedChunkCount;
+    // -- What can be asked ------------------------------------
     [ObservableProperty] private string _indexStatusMessage = string.Empty;
 
-    // -- Collections ----------------------------------------------
+    /// <summary>True when nothing can be searched yet, so there is nothing to ask about.</summary>
+    [ObservableProperty] private bool _needsDocuments;
+
+    // -- The sources of the last answer -----------------------
+    [ObservableProperty] private bool _hasCitations;
+
+    /// <summary>What stands in place of the sources while there are none.</summary>
+    [ObservableProperty] private string _sourcesNote;
+
+    /// <summary>Why a source could not be shown in its folder.</summary>
+    [ObservableProperty] private string _sourceError = string.Empty;
+
     public ObservableCollection<AskFilesMessage> Messages { get; } = new();
     public ObservableCollection<CitationItem> ActiveCitations { get; } = new();
 
@@ -57,76 +65,36 @@ public partial class AskFilesViewModel : ObservableObject
         _documentService = documentService;
         _logger = logger;
         _localization = localization;
+        _sourcesNote = localization.GetString("AskFiles_SourcesNote");
         Scope = new CollectionPicker(collectionService, localization.GetString("Collections_All"));
-        IndexStatusMessage = _localization.GetString("AskFiles_IndexStatusLoading");
-        _logger.Debug("AskFilesViewModel created with services");
     }
-
-    // =================================================================
-    // INITIALIZATION
-    // =================================================================
 
     public async Task InitializeAsync()
     {
-        _logger.Information("AskFilesViewModel initializing...");
-
-        try
-        {
-            await Scope.LoadAsync();
-
-            // Load chunk count for the status badge
-            await LoadIndexStatusAsync();
-        }
-        catch (Exception ex)
-        {
-            _logger.Warning(ex, "Failed to initialize AskFilesViewModel");
-            IndexStatusMessage = _localization.GetString("AskFiles_KnowledgeBaseStatusUnavailable");
-        }
+        await Scope.LoadAsync();
+        await LoadIndexStatusAsync();
     }
 
-    // =================================================================
-    // COMMANDS
-    // =================================================================
+    // -- Commands ---------------------------------------------
+
+    private bool CanAsk => !string.IsNullOrWhiteSpace(QuestionText);
 
     /// <summary>
-    /// Sends the user's question through the RAG pipeline.
-    /// Adds a user message bubble, creates an assistant message,
-    /// streams tokens into it, and populates citations on completion.
+    /// Asks the question. The answer streams into the conversation; its sources follow when it
+    /// is complete.
     /// </summary>
-    [RelayCommand]
-    private async Task AskAsync()
+    [RelayCommand(CanExecute = nameof(CanAsk), IncludeCancelCommand = true)]
+    private async Task AskAsync(CancellationToken ct)
     {
-        var question = QuestionText?.Trim();
-        if (string.IsNullOrWhiteSpace(question))
-            return;
-
-        // Clear the input and empty state
-        var questionCopy = question;
+        var question = QuestionText.Trim();
         QuestionText = string.Empty;
         ShowEmptyState = false;
         IsGenerating = true;
+        ShowSources([], _localization.GetString("AskFiles_SourcesNote"));
 
-        // Add user message
-        var userMessage = new AskFilesMessage
-        {
-            IsUser = true,
-            Content = questionCopy,
-            Timestamp = DateTime.UtcNow
-        };
-        Messages.Add(userMessage);
-
-        // Add empty assistant message (will stream into)
-        var assistantMessage = new AskFilesMessage
-        {
-            IsUser = false,
-            Content = string.Empty,
-            Timestamp = DateTime.UtcNow,
-            IsStreaming = true
-        };
-        Messages.Add(assistantMessage);
-
-        _generationCts?.Cancel();
-        _generationCts = new CancellationTokenSource();
+        var answer = new AskFilesMessage { IsStreaming = true };
+        Messages.Add(new AskFilesMessage { IsUser = true, Content = question });
+        Messages.Add(answer);
 
         // The pipeline streams tokens from a thread-pool thread (its loop awaits with
         // ConfigureAwait(false)), but Content is bound to the view and must only change on
@@ -135,124 +103,52 @@ public partial class AskFilesViewModel : ObservableObject
 
         try
         {
-            // Clear previous citations
-            ActiveCitations.Clear();
-            HasCitations = false;
-
-            // Use AskAsync with an onToken callback for real-time streaming.
-            // This returns the complete RagResponse with citations after streaming finishes.
-            var ragResponse = await _ragPipeline.AskAsync(
-                questionCopy,
+            var response = await _ragPipeline.AskAsync(
+                question,
                 collectionId: Scope.SelectedId,
-                onToken: token => AppendToken(assistantMessage, token, uiContext),
-                ct: _generationCts.Token);
+                onToken: token => AppendToken(answer, token, uiContext),
+                ct: ct);
+            var citations = await DescribeAsync(response.Citations);
 
-            // Streaming complete
-            assistantMessage.IsStreaming = false;
-            assistantMessage.Content = ragResponse.AnswerText;
+            // The conversation can be cleared while the last lines are being read.
+            ct.ThrowIfCancellationRequested();
 
-            // Populate citations from the RAG response
-            var citationItems = new List<CitationItem>();
-            foreach (var citation in ragResponse.Citations)
-            {
-                var item = new CitationItem
-                {
-                    Number = citation.Number,
-                    DocumentId = citation.DocumentId,
-                    FileName = citation.FileName,
-                    FilePath = citation.FilePath.Length > 0
-                        ? citation.FilePath
-                        : await GetFilePathForDocumentAsync(citation.DocumentId),
-                    PageNumber = citation.PageNumber,
-                    Excerpt = TruncateExcerpt(citation.Excerpt, 200),
-                    RelevancePercent = (int)Math.Round(citation.RelevanceScore * 100),
-                    Label = citation.PageNumber.HasValue
-                        ? _localization.GetString("AskFiles_CitationLabelWithPage", citation.Number, citation.FileName, citation.PageNumber.Value)
-                        : $"[{citation.Number}] {citation.FileName}"
-                };
-                citationItems.Add(item);
-            }
-
-            // Update the assistant message with citations
-            assistantMessage.Citations = citationItems;
-
-            // Update active citations panel
-            ActiveCitations.Clear();
-            foreach (var c in citationItems)
-                ActiveCitations.Add(c);
-
-            HasCitations = ActiveCitations.Count > 0;
+            answer.Content = response.AnswerText;
+            answer.Citations = citations;
+            ShowSources(citations, _localization.GetString("AskFiles_SourcesNone"));
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            _logger.Information("RAG generation was cancelled by user");
-            assistantMessage.Content = assistantMessage.Content.Length > 0
-                ? assistantMessage.Content + "\n\n" + _localization.GetString("AskFiles_GenerationStoppedMarker")
-                : _localization.GetString("AskFiles_GenerationStopped");
-            assistantMessage.IsStreaming = false;
+            _logger.Information("An answer was stopped by the user");
+            answer.EndWith(_localization.GetString("Chat_GenerationStopped"));
         }
         catch (Exception ex)
         {
-            _logger.Error(ex, "RAG pipeline failed for question: {Question}", questionCopy);
-            assistantMessage.Content = _localization.GetString("AskFiles_AnswerFailed");
-            assistantMessage.IsStreaming = false;
+            _logger.Error(ex, "Failed to answer the question: {Question}", question);
+            answer.EndWith(_localization.GetString("AskFiles_AnswerFailed"));
         }
         finally
         {
+            answer.IsStreaming = false;
             IsGenerating = false;
         }
     }
 
-    /// <summary>
-    /// Clears all conversation messages and active citations.
-    /// </summary>
     [RelayCommand]
     private void ClearConversation()
     {
-        _generationCts?.Cancel();
+        AskCommand.Cancel();
         Messages.Clear();
-        ActiveCitations.Clear();
-        HasCitations = false;
+        ShowSources([], _localization.GetString("AskFiles_SourcesNote"));
         ShowEmptyState = true;
     }
 
-    /// <summary>
-    /// Opens a citation's source document in Windows Explorer.
-    /// </summary>
+    /// <summary>Shows a source's file in its folder, or says that it is gone.</summary>
     [RelayCommand]
-    private void OpenCitation(string filePath)
-    {
-        try
-        {
-            if (string.IsNullOrWhiteSpace(filePath))
-            {
-                _logger.Warning("Cannot open citation: empty file path");
-                return;
-            }
+    private void ShowSource(string filePath) =>
+        SourceError = FileExplorer.Show(filePath) ? string.Empty : _localization.GetString("OriginalFileMissing");
 
-            if (File.Exists(filePath))
-            {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-                {
-                    FileName = "explorer.exe",
-                    Arguments = $"/select,\"{filePath}\"",
-                    UseShellExecute = true
-                });
-            }
-            else
-            {
-                _logger.Warning("Citation file not found at path: {Path}", filePath);
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.Error(ex, "Failed to open citation file: {Path}", filePath);
-        }
-    }
-
-    // =================================================================
-    // PRIVATE HELPERS
-    // =================================================================
+    // -- Helpers ----------------------------------------------
 
     /// <summary>
     /// Appends a streamed token on the UI thread. Posts to <paramref name="uiContext"/> when
@@ -270,36 +166,61 @@ public partial class AskFilesViewModel : ObservableObject
         uiContext.Post(_ => message.Content += token, null);
     }
 
+    private void ShowSources(IReadOnlyList<CitationItem> citations, string noteWithoutAny)
+    {
+        SourceError = string.Empty;
+        SourcesNote = noteWithoutAny;
+        ActiveCitations.Clear();
+        foreach (var citation in citations)
+        {
+            ActiveCitations.Add(citation);
+        }
+
+        HasCitations = ActiveCitations.Count > 0;
+    }
+
+    private async Task<IReadOnlyList<CitationItem>> DescribeAsync(IEnumerable<Citation> citations)
+    {
+        var items = new List<CitationItem>();
+        foreach (var citation in citations)
+        {
+            var title = $"[{citation.Number}] {citation.FileName}";
+            items.Add(new CitationItem
+            {
+                Title = title,
+                Label = citation.PageNumber is { } page
+                    ? _localization.GetString("AskFiles_CitationLabelWithPage", citation.Number, citation.FileName, page)
+                    : title,
+                Page = citation.PageNumber is { } number
+                    ? _localization.GetString("AskFiles_SourcePage", number)
+                    : string.Empty,
+                Excerpt = citation.Excerpt,
+                FilePath = citation.FilePath.Length > 0
+                    ? citation.FilePath
+                    : await GetFilePathForDocumentAsync(citation.DocumentId)
+            });
+        }
+
+        return items;
+    }
+
     private async Task LoadIndexStatusAsync()
     {
         try
         {
-            // Get total documents and calculate approximate chunk count
-            var totalDocs = await _documentService.GetTotalDocumentCountAsync();
-            var allDocs = await _documentService.GetAllDocumentsAsync(statusFilter: "completed");
-            long totalChunks = 0;
-            foreach (var doc in allDocs)
-                totalChunks += doc.ChunkCount;
-
-            IndexedChunkCount = totalChunks;
-
-            if (totalChunks > 0)
-            {
-                IndexStatusMessage = _localization.GetString("AskFiles_PassagesReady", Figures.Grouped(totalChunks));
-            }
-            else if (totalDocs > 0)
-            {
-                IndexStatusMessage = _localization.GetString("AskFiles_DocumentsBeingIndexed");
-            }
-            else
-            {
-                IndexStatusMessage = _localization.GetString("AskFiles_ImportToGetStarted");
-            }
+            var passages = await _ragPipeline.GetIndexedChunkCountAsync();
+            IndexStatusMessage = passages > 0
+                ? _localization.GetString("AskFiles_PassagesReady", Figures.Grouped(passages))
+                : await _documentService.GetTotalDocumentCountAsync() > 0
+                    ? _localization.GetString("AskFiles_NothingReady")
+                    : _localization.GetString("AskFiles_NoDocuments");
+            NeedsDocuments = passages == 0;
         }
         catch (Exception ex)
         {
-            _logger.Warning(ex, "Failed to load index status");
+            _logger.Warning(ex, "Failed to read how much can be searched");
             IndexStatusMessage = _localization.GetString("AskFiles_StatusUnavailable");
+            NeedsDocuments = false;
         }
     }
 
@@ -324,75 +245,50 @@ public partial class AskFilesViewModel : ObservableObject
             return string.Empty;
         }
     }
-
-    private static string TruncateExcerpt(string text, int maxLength)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-            return string.Empty;
-
-        var cleaned = text.Replace("\r\n", " ").Replace("\n", " ").Replace("\r", " ");
-        while (cleaned.Contains("  "))
-            cleaned = cleaned.Replace("  ", " ");
-
-        cleaned = cleaned.Trim();
-
-        if (cleaned.Length <= maxLength)
-            return cleaned;
-
-        var truncated = cleaned[..maxLength];
-        var lastSpace = truncated.LastIndexOf(' ');
-        if (lastSpace > maxLength * 0.6)
-            truncated = truncated[..lastSpace];
-
-        return truncated + "...";
-    }
 }
 
-// =============================================================================
-// ASK FILES MESSAGE - Display model for a chat message in the RAG conversation
-// =============================================================================
-
+/// <summary>A question or an answer in the conversation.</summary>
 public partial class AskFilesMessage : ObservableObject
 {
     public bool IsUser { get; init; }
-    [ObservableProperty] private string _content = string.Empty;
+    public bool IsAssistant => !IsUser;
     public DateTime Timestamp { get; init; } = DateTime.UtcNow;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ContentSegments))]
+    private string _content = string.Empty;
 
     [ObservableProperty] private bool _isStreaming;
 
     /// <summary>
     /// Sources of the answer. Assigned when the answer completes, after the message is
-    /// already on screen, so it notifies the inline citation badges bound to it.
+    /// already on screen, so it notifies the lines bound to it.
     /// </summary>
-    [ObservableProperty] private List<CitationItem> _citations = new();
+    [ObservableProperty] private IReadOnlyList<CitationItem> _citations = [];
 
-    /// <summary>
-    /// Returns true if this is an AI response (not a user question).
-    /// Used in XAML binding for template selection.
-    /// </summary>
-    public bool IsAssistant => !IsUser;
+    /// <summary>The answer's text as headings, lists, code and paragraphs.</summary>
+    public List<MarkdownSegment> ContentSegments => MarkdownParser.Parse(Content);
 
     /// <summary>The time of day the message was sent, in the user's short time format.</summary>
     public string FormattedTime => Timestamp.ToLocalTime().ToString("t", CultureInfo.CurrentCulture);
+
+    /// <summary>Says why the answer ends here, under what has arrived of it.</summary>
+    public void EndWith(string reason) =>
+        Content = Content.Length > 0 ? $"{Content}\n\n{reason}" : reason;
 }
 
-// =============================================================================
-// CITATION ITEM - Display model for a source citation
-// =============================================================================
-
-public class CitationItem
+/// <summary>A passage an answer cites, in the words the page shows.</summary>
+public sealed class CitationItem
 {
-    public int Number { get; init; }
-    public long DocumentId { get; init; }
-    public string FileName { get; init; } = string.Empty;
-    public string FilePath { get; init; } = string.Empty;
-    public int? PageNumber { get; init; }
-    public string Excerpt { get; init; } = string.Empty;
-    public int RelevancePercent { get; init; }
+    /// <summary>The number the answer cites it by and its document, for example "[1] report.pdf".</summary>
+    public required string Title { get; init; }
 
-    /// <summary>
-    /// Short display label for inline citation badges, e.g. "[1] report.pdf, p.12", set by the
-    /// view model in the UI language.
-    /// </summary>
-    public string Label { get; init; } = string.Empty;
+    /// <summary>The same with its page, for the line under the answer: "[1] report.pdf, p.12".</summary>
+    public required string Label { get; init; }
+
+    /// <summary>"Page 12", or empty when the format has no pages.</summary>
+    public required string Page { get; init; }
+
+    public required string Excerpt { get; init; }
+    public required string FilePath { get; init; }
 }

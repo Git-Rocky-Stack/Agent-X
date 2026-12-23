@@ -10,28 +10,14 @@
     NavigationCacheMode="Enabled">
 
     <Page.Resources>
-
-        <!-- =============================================================
-             CONVERTERS
-             ============================================================= -->
-
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
         <converters:BoolToVisibilityConverter x:Key="InverseBoolToVis" IsInverted="True" />
-        <converters:InverseBoolConverter x:Key="InverseBool" />
         <converters:StringToVisibilityConverter x:Key="StringToVis" />
-        <converters:NullToVisibilityConverter x:Key="NullToVis" />
-
     </Page.Resources>
-
-    <!-- =============================================================
-         ROOT LAYOUT: 2-column grid (chat area + citations sidebar)
-         ============================================================= -->
 
     <Grid>
 
-        <!-- ======= ADAPTIVE LAYOUT (Tier 3) - see Colors.xaml breakpoints =======
-             Narrow (<960):  citations 260   |  Medium (>=960): citations 300
-             Wide (>=1280):  citations 320 (markup default) -->
+        <!-- The side plate: 260 wide, 300 from 960, 320 from 1280 (breakpoints in Colors.xaml) -->
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="LayoutStates">
                 <VisualState x:Name="NarrowState">
@@ -39,7 +25,7 @@
                         <AdaptiveTrigger MinWindowWidth="0" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="CitationsSidebarColumn.Width" Value="260" />
+                        <Setter Target="SourcesColumn.Width" Value="260" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="MediumState">
@@ -47,7 +33,7 @@
                         <AdaptiveTrigger MinWindowWidth="960" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="CitationsSidebarColumn.Width" Value="300" />
+                        <Setter Target="SourcesColumn.Width" Value="300" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="WideState">
@@ -59,32 +45,20 @@
         </VisualStateManager.VisualStateGroups>
 
         <Grid.ColumnDefinitions>
-            <!-- Chat area -->
             <ColumnDefinition Width="*" />
-            <!-- Citations sidebar (adaptive width - 260/300/320) -->
-            <ColumnDefinition x:Name="CitationsSidebarColumn" Width="320" />
+            <ColumnDefinition x:Name="SourcesColumn" Width="320" />
         </Grid.ColumnDefinitions>
 
-        <!-- =============================================================
-             COLUMN 0: MAIN CHAT AREA
-             ============================================================= -->
-
-        <controls:Faceplate Grid.Column="0" Style="{StaticResource MainPlateStyle}">
+        <!-- The conversation -->
+        <controls:Faceplate Style="{StaticResource MainPlateStyle}">
             <Grid>
                 <Grid.RowDefinitions>
-                    <!-- Header bar -->
                     <RowDefinition Height="Auto" />
-                    <!-- Chat messages / Empty state -->
                     <RowDefinition Height="*" />
-                    <!-- Input bar -->
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <!-- ==========================================================
-                     ROW 0: HEADER BAR
-                     ========================================================== -->
-
-                <Grid Grid.Row="0" Margin="0,0,0,20">
+                <Grid Margin="0,0,0,20" ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -92,175 +66,127 @@
 
                     <StackPanel>
                         <controls:EngravedLabel x:Uid="AskFiles_Title" Text="Ask Your Files"
-                                   Style="{StaticResource PageTitleStyle}" />
+                                                Style="{StaticResource PageTitleStyle}" />
                         <TextBlock Text="{x:Bind ViewModel.IndexStatusMessage, Mode=OneWay}"
                                    Style="{StaticResource BodySecondaryStyle}" />
                     </StackPanel>
 
-                    <!-- Which files to ask, and starting over -->
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0" VerticalAlignment="Top">
+                    <!-- What to ask about, and starting over -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Top">
                         <ComboBox ItemsSource="{x:Bind ViewModel.Scope.Options}"
                                   SelectedItem="{x:Bind ViewModel.Scope.Selected, Mode=TwoWay}"
                                   x:Uid="AskFiles_ScopeBox"
                                   AutomationProperties.Name="Collection to ask"
-                                  MinWidth="200"
-                                  VerticalAlignment="Center" />
-                        <Button Content="Clear"
-                                Style="{StaticResource GhostButtonStyle}"
-                                Command="{x:Bind ViewModel.ClearConversationCommand}"
-                                x:Uid="AskFiles_ClearConvBtn" ToolTipService.ToolTip="Clear conversation"
+                                  MinWidth="200" />
+                        <Button x:Uid="AskFiles_ClearConvBtn" Content="Clear" ToolTipService.ToolTip="Clear conversation"
                                 AutomationProperties.Name="Clear conversation"
-                                VerticalAlignment="Center" />
+                                Command="{x:Bind ViewModel.ClearConversationCommand}"
+                                Click="OnConversationKeyClick"
+                                Style="{StaticResource GhostButtonStyle}"
+                                Visibility="{x:Bind ViewModel.ShowEmptyState, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
                     </StackPanel>
                 </Grid>
 
-                <!-- ==========================================================
-                     ROW 1: CHAT MESSAGES / EMPTY STATE
-                     ========================================================== -->
+                <!-- Nothing asked yet -->
+                <Border Grid.Row="1"
+                        Style="{StaticResource WelcomeCardStyle}"
+                        Visibility="{x:Bind ViewModel.ShowEmptyState, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <StackPanel Spacing="24">
+                        <TextBlock x:Uid="AskFiles_EmptyBody" Text="Answers come from your documents and cite their sources."
+                                   Style="{StaticResource BodyStyle}" />
 
-                <Grid Grid.Row="1">
-
-                    <!-- ======================================================
-                         EMPTY STATE
-                         ====================================================== -->
-                    <Border Style="{StaticResource WelcomeCardStyle}"
-                            Visibility="{x:Bind ViewModel.ShowEmptyState, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                        <StackPanel Spacing="24" HorizontalAlignment="Left">
-
-                            <StackPanel Spacing="8" HorizontalAlignment="Left">
-                                <TextBlock x:Uid="AskFiles_EmptyTitle" Text="Ask Questions About Your Documents"
-                                           Style="{StaticResource HeadingSmallStyle}" />
-                                <TextBlock x:Uid="AskFiles_EmptyBody" Text="Answers come from your documents and cite their sources."
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-
-                            <!-- Feature badge -->
-
-                            <!-- Example question cards -->
-                            <StackPanel Spacing="8" MaxWidth="440">
-                                <controls:EngravedLabel x:Uid="AskFiles_TryAskingOverline" Text="Try asking"
-                                           Style="{StaticResource PlateLabelStyle}" />
-
+                        <StackPanel Spacing="4"
+                                    Visibility="{x:Bind ViewModel.NeedsDocuments, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
+                            <controls:EngravedLabel x:Uid="AskFiles_TryAskingOverline" Text="Try asking"
+                                                    Style="{StaticResource PlateLabelStyle}" />
+                            <StackPanel Margin="-12,0,0,0">
                                 <Button x:Uid="AskFiles_Example1" Content="What are the key findings in my research?"
-                                        Style="{StaticResource RowButtonStyle}"
-                                        Margin="-12,0,0,0"
-                                        Click="OnExampleQuestionClick" />
-
+                                        Click="OnExampleQuestionClick"
+                                        Style="{StaticResource RowButtonStyle}" />
                                 <Button x:Uid="AskFiles_Example2" Content="Summarize the main points from my meeting notes"
-                                        Style="{StaticResource RowButtonStyle}"
-                                        Margin="-12,0,0,0"
-                                        Click="OnExampleQuestionClick" />
-
+                                        Click="OnExampleQuestionClick"
+                                        Style="{StaticResource RowButtonStyle}" />
                                 <Button x:Uid="AskFiles_Example3" Content="Compare the approaches discussed in my papers"
-                                        Style="{StaticResource RowButtonStyle}"
-                                        Margin="-12,0,0,0"
-                                        Click="OnExampleQuestionClick" />
+                                        Click="OnExampleQuestionClick"
+                                        Style="{StaticResource RowButtonStyle}" />
                             </StackPanel>
-
-                            <!-- Keyboard hint -->
                         </StackPanel>
-                    </Border>
 
-                    <!-- ======================================================
-                         CHAT MESSAGES ScrollViewer
-                         ====================================================== -->
-                    <ScrollViewer x:Name="MessagesScrollViewer"
-                                  VerticalScrollBarVisibility="Auto"
-                                  HorizontalScrollBarVisibility="Disabled"
-                                  Visibility="{x:Bind ViewModel.ShowEmptyState, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
-                        <ItemsRepeater x:Name="MessagesRepeater"
-                                       ItemsSource="{x:Bind ViewModel.Messages, Mode=OneWay}"
-                                       Margin="24,16,24,16">
+                        <Button x:Uid="OpenVaultBtn" Content="Open Vault"
+                                Click="OnOpenVaultClick"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Visibility="{x:Bind ViewModel.NeedsDocuments, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Questions at the right, answers at the left -->
+                <ScrollViewer x:Name="MessagesScrollViewer"
+                              Grid.Row="1"
+                              Margin="-12,0,-16,0"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              Visibility="{x:Bind ViewModel.ShowEmptyState, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
+                    <StackPanel x:Name="Transcript" Padding="12,0,16,20">
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Messages}">
                             <ItemsRepeater.Layout>
-                                <StackLayout Spacing="4" />
+                                <StackLayout Spacing="16" />
                             </ItemsRepeater.Layout>
                             <ItemsRepeater.ItemTemplate>
                                 <DataTemplate x:DataType="vm:AskFilesMessage">
                                     <Grid>
-
-                                        <!-- ==========================================
-                                             USER MESSAGE (right-aligned)
-                                             ========================================== -->
-                                        <StackPanel Visibility="{x:Bind IsUser, Converter={StaticResource BoolToVis}}"
+                                        <StackPanel Margin="64,4,0,4"
+                                                    MaxWidth="680"
+                                                    Spacing="8"
                                                     HorizontalAlignment="Right"
-                                                    Margin="64,4,0,4"
-                                                    MaxWidth="680">
+                                                    Visibility="{x:Bind IsUser, Converter={StaticResource BoolToVis}}">
                                             <controls:Display Style="{StaticResource UserMessageStyle}">
-                                                <TextBlock Foreground="{ThemeResource LcdAmberBrush}" Text="{x:Bind Content, Mode=OneWay}"
+                                                <TextBlock Text="{x:Bind Content, Mode=OneWay}"
                                                            Style="{StaticResource StreamStyle}"
-                                                           TextWrapping="Wrap"
+                                                           Foreground="{ThemeResource LcdAmberBrush}"
                                                            IsTextSelectionEnabled="True" />
                                             </controls:Display>
                                             <TextBlock Text="{x:Bind FormattedTime}"
                                                        Style="{StaticResource ChatTimestampStyle}"
-                                                       HorizontalAlignment="Right"
-                                                       Margin="0,4,4,0" />
+                                                       HorizontalAlignment="Right" />
                                         </StackPanel>
 
-                                        <!-- ==========================================
-                                             AI ASSISTANT MESSAGE (left-aligned)
-                                             ========================================== -->
-                                        <StackPanel Visibility="{x:Bind IsAssistant, Converter={StaticResource BoolToVis}}"
+                                        <StackPanel Margin="0,4,64,4"
+                                                    MaxWidth="720"
+                                                    Spacing="8"
                                                     HorizontalAlignment="Left"
-                                                    Margin="0,4,64,4"
-                                                    MaxWidth="720">
-
-                                            <!-- Message bubble with accent left border -->
+                                                    Visibility="{x:Bind IsAssistant, Converter={StaticResource BoolToVis}}">
                                             <controls:Display Style="{StaticResource AssistantMessageStyle}">
-                                                <Grid ColumnSpacing="0">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="Auto" />
-                                                        <ColumnDefinition Width="*" />
-                                                    </Grid.ColumnDefinitions>
-
-
-                                                    <!-- Content area -->
-                                                    <StackPanel Grid.Column="1" Spacing="8">
-                                                        <TextBlock Foreground="{ThemeResource WellTextBrush}" Text="{x:Bind Content, Mode=OneWay}"
-                                                                   Style="{StaticResource StreamStyle}"
-                                                                   TextWrapping="Wrap"
-                                                                   IsTextSelectionEnabled="True" />
-
-                                                        <!-- Streaming cursor (visible while generating) -->
+                                                <StackPanel Spacing="16">
+                                                    <StackPanel Spacing="4">
+                                                        <controls:MarkdownMessageControl Segments="{x:Bind ContentSegments, Mode=OneWay}" />
                                                         <Border Style="{StaticResource StreamingCursorStyle}"
-                                                                Visibility="{x:Bind IsStreaming, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                                                HorizontalAlignment="Left" />
-
-                                                        <!-- Inline citation badges (visible after generation).
-                                                             OneWay: citations arrive after the message is shown. -->
-                                                        <ItemsRepeater ItemsSource="{x:Bind Citations, Mode=OneWay}"
-                                                                       Visibility="{x:Bind local:AskFilesPage.HasCitationsVisibility(Citations), Mode=OneWay}">
-                                                            <ItemsRepeater.Layout>
-                                                                <StackLayout Orientation="Horizontal" Spacing="4" />
-                                                            </ItemsRepeater.Layout>
-                                                            <ItemsRepeater.ItemTemplate>
-                                                                <DataTemplate x:DataType="vm:CitationItem">
-                                                                    <TextBlock VerticalAlignment="Center" Style="{StaticResource CaptionStyle}" Text="{x:Bind Label}" />
-                                                                </DataTemplate>
-                                                            </ItemsRepeater.ItemTemplate>
-                                                        </ItemsRepeater>
+                                                                HorizontalAlignment="Left"
+                                                                Visibility="{x:Bind IsStreaming, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
                                                     </StackPanel>
-                                                </Grid>
+
+                                                    <!-- What the numbers in the answer stand for. They arrive
+                                                         after the answer is on screen. -->
+                                                    <ItemsRepeater ItemsSource="{x:Bind Citations, Mode=OneWay}"
+                                                                   Visibility="{x:Bind local:AskFilesPage.WhenAny(Citations), Mode=OneWay}">
+                                                        <ItemsRepeater.ItemTemplate>
+                                                            <DataTemplate x:DataType="vm:CitationItem">
+                                                                <TextBlock Text="{x:Bind Label}" Style="{StaticResource StreamDimStyle}" />
+                                                            </DataTemplate>
+                                                        </ItemsRepeater.ItemTemplate>
+                                                    </ItemsRepeater>
+                                                </StackPanel>
                                             </controls:Display>
-
-                                            <!-- Timestamp -->
                                             <TextBlock Text="{x:Bind FormattedTime}"
-                                                       Style="{StaticResource ChatTimestampStyle}"
-                                                       Margin="4,4,0,0" />
+                                                       Style="{StaticResource ChatTimestampStyle}" />
                                         </StackPanel>
-
                                     </Grid>
                                 </DataTemplate>
                             </ItemsRepeater.ItemTemplate>
                         </ItemsRepeater>
-                    </ScrollViewer>
+                    </StackPanel>
+                </ScrollViewer>
 
-                </Grid>
-
-                <!-- ==========================================================
-                     ROW 2: INPUT BAR
-                     ========================================================== -->
-
+                <!-- The question -->
                 <Border Grid.Row="2" Style="{StaticResource ChatInputBarStyle}">
                     <Grid ColumnSpacing="16">
                         <Grid.ColumnDefinitions>
@@ -268,172 +194,107 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <!-- Question TextBox -->
                         <TextBox x:Name="QuestionInputBox"
-                                 Style="{StaticResource ChatInputStyle}"
                                  x:Uid="AskFiles_QuestionBox" PlaceholderText="Ask a question about your documents"
                                  Text="{x:Bind ViewModel.QuestionText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  KeyDown="QuestionInputBox_KeyDown"
-                                 AcceptsReturn="False"
-                                 MaxHeight="120"
-                                 VerticalAlignment="Bottom" />
+                                 Style="{StaticResource ChatInputStyle}"
+                                 MaxHeight="120" />
 
-                        <!-- Send / Stop button stack -->
+                        <!-- Send, or Stop while an answer arrives -->
                         <Grid Grid.Column="1" VerticalAlignment="Center">
-<!-- Send button (visible when NOT generating) -->
-                            <Button Style="{StaticResource AccentButtonStyle}"
+                            <Button x:Uid="AskFiles_SendBtn" Content="Send" ToolTipService.ToolTip="Send question (Enter)"
+                                    AutomationProperties.Name="Send question"
                                     Command="{x:Bind ViewModel.AskCommand}"
-                                    Visibility="{x:Bind ViewModel.IsGenerating, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}"
-                                    x:Uid="AskFiles_SendBtn" Content="Send" ToolTipService.ToolTip="Send question (Enter)"
-                                    AutomationProperties.Name="Send question" />
-
-                            <!-- Generating indicator (visible during generation) -->
-                            <Border Visibility="{x:Bind ViewModel.IsGenerating, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                    Padding="8">
-                                <ProgressRing IsActive="True" Width="24" Height="24" />
-                            </Border>
+                                    Click="OnConversationKeyClick"
+                                    Style="{StaticResource AccentButtonStyle}"
+                                    Visibility="{x:Bind ViewModel.IsGenerating, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
+                            <Button x:Uid="Chat_StopGenBtn" Content="Stop" ToolTipService.ToolTip="Stop generation"
+                                    AutomationProperties.Name="Stop generation"
+                                    Command="{x:Bind ViewModel.AskCancelCommand}"
+                                    Click="OnConversationKeyClick"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Visibility="{x:Bind ViewModel.IsGenerating, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
                         </Grid>
                     </Grid>
                 </Border>
-
             </Grid>
         </controls:Faceplate>
 
-        <!-- =============================================================
-             COLUMN 1: CITATIONS SIDEBAR
-             ============================================================= -->
-
+        <!-- The passages the last answer cites -->
         <controls:Faceplate Grid.Column="1" Style="{StaticResource RightPlateStyle}">
-            <Grid>
+            <Grid RowSpacing="20">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <!-- Sidebar Header -->
-                <Border Grid.Row="0" Style="{StaticResource SidebarHeaderStyle}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <controls:EngravedLabel x:Uid="AskFiles_SourcesTitle" Text="Sources"
-                                   Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock Margin="12,0,0,0" Grid.Column="1" Visibility="{x:Bind ViewModel.HasCitations, Mode=OneWay, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center" Style="{StaticResource CaptionStyle}">
-                                <Run Text="{x:Bind ViewModel.ActiveCitations.Count, Mode=OneWay}" />
-                            </TextBlock>
-                    </Grid>
-                </Border>
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <controls:EngravedLabel x:Uid="AskFiles_SourcesTitle" Text="Sources"
+                                            Style="{StaticResource SectionTitleStyle}" />
+                    <TextBlock Grid.Column="1"
+                               Text="{x:Bind ViewModel.ActiveCitations.Count, Mode=OneWay}"
+                               Style="{StaticResource CaptionStyle}"
+                               VerticalAlignment="Center"
+                               Visibility="{x:Bind ViewModel.HasCitations, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                </Grid>
 
-                <!-- Citations List -->
                 <ScrollViewer Grid.Row="1"
+                              Margin="0,0,-16,0"
                               VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Disabled"
-                              Padding="0">
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Padding="0,0,16,0" Spacing="12">
+                        <TextBlock Text="{x:Bind ViewModel.SourcesNote, Mode=OneWay}"
+                                   Style="{StaticResource BodySecondaryStyle}"
+                                   Visibility="{x:Bind ViewModel.HasCitations, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
 
-                    <Grid>
+                        <Border Style="{StaticResource InlineErrorBarStyle}"
+                                Visibility="{x:Bind ViewModel.SourceError, Mode=OneWay, Converter={StaticResource StringToVis}}">
+                            <TextBlock Text="{x:Bind ViewModel.SourceError, Mode=OneWay}"
+                                       Style="{StaticResource BodySmallStyle}"
+                                       Foreground="{ThemeResource ErrorBrush}" />
+                        </Border>
 
-                        <!-- Empty citations state -->
-                        <StackPanel Spacing="12"
-                                    HorizontalAlignment="Left"
-                                    VerticalAlignment="Top"
-                                    Visibility="{x:Bind ViewModel.HasCitations, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
-                            <TextBlock x:Uid="AskFiles_NoCitationsTitle" Text="No citations yet"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                            <TextBlock x:Uid="AskFiles_NoCitationsHint" Text="Ask a question and sources will appear here."
-                                       Style="{StaticResource CaptionStyle}"
-                                       TextWrapping="Wrap"
-                                       MaxWidth="220" />
-                        </StackPanel>
-
-                        <!-- Citations repeater -->
-                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.ActiveCitations, Mode=OneWay}"
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.ActiveCitations}"
                                        Visibility="{x:Bind ViewModel.HasCitations, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                             <ItemsRepeater.Layout>
-                                <StackLayout Spacing="8" />
+                                <StackLayout Spacing="12" />
                             </ItemsRepeater.Layout>
                             <ItemsRepeater.ItemTemplate>
                                 <DataTemplate x:DataType="vm:CitationItem">
                                     <Border Style="{StaticResource CardInsetStyle}">
-                                        <Grid RowSpacing="8">
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
-                                            </Grid.RowDefinitions>
-
-                                            <!-- Citation number + file name -->
-                                            <Grid Grid.Row="0" ColumnSpacing="8">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-
-                                                <!-- Citation number badge -->
-                                                <TextBlock VerticalAlignment="Center" Style="{StaticResource CaptionStyle}">
-                                                    <Run Text="[" /><Run Text="{x:Bind Number}" /><Run Text="]" />
-                                                </TextBlock>
-
-                                                <!-- Document name -->
-                                                <TextBlock Grid.Column="1"
-                                                           Text="{x:Bind FileName}"
-                                                           Style="{StaticResource BodySmallStrongStyle}"
-                                                           Foreground="{ThemeResource TextPrimaryBrush}"
-                                                           MaxLines="1"
+                                        <StackPanel Spacing="12">
+                                            <StackPanel Spacing="4">
+                                                <TextBlock Text="{x:Bind Title}"
+                                                           ToolTipService.ToolTip="{x:Bind Title}"
+                                                           Style="{StaticResource BodyStrongStyle}"
+                                                           TextWrapping="Wrap"
                                                            TextTrimming="CharacterEllipsis"
-                                                           VerticalAlignment="Center" />
-
-                                                <!-- Open button -->
-                                                <Button Grid.Column="2"
-                                                        Style="{StaticResource ToolbarButtonStyle}"
-                                                        Tag="{x:Bind FilePath}"
-                                                        Click="OnOpenCitationClick"
-                                                        x:Uid="AskFiles_OpenSourceBtn" Content="Open" ToolTipService.ToolTip="Open source document"
-                                                        AutomationProperties.Name="Open source document" />
-                                            </Grid>
-
-                                            <!-- Page / relevance info -->
-                                            <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="12">
-                                                <TextBlock Visibility="{x:Bind local:AskFilesPage.PageNumberToVisibility(PageNumber)}"
-                                                           Style="{StaticResource CaptionStyle}">
-                                                    <Run x:Uid="AskFiles_PageLabel" Text="Page" />
-                                                    <Run Text="{x:Bind PageNumber}" />
-                                                </TextBlock>
-
-                                                <TextBlock Style="{StaticResource CaptionStyle}">
-                                                    <Run Text="{x:Bind RelevancePercent}" /><Run Text="% match" />
-                                                </TextBlock>
+                                                           MaxLines="2" />
+                                                <TextBlock Text="{x:Bind Page}"
+                                                           Style="{StaticResource CaptionStyle}"
+                                                           Visibility="{x:Bind Page, Converter={StaticResource StringToVis}}" />
                                             </StackPanel>
-
-                                            <!-- Excerpt -->
-                                            <TextBlock Grid.Row="2"
-                                                       Text="{x:Bind Excerpt}"
-                                                       Style="{StaticResource CaptionStyle}"
-                                                       Foreground="{ThemeResource TextSecondaryBrush}"
-                                                       MaxLines="3"
-                                                       TextTrimming="CharacterEllipsis" />
-
-                                        </Grid>
+                                            <TextBlock Text="{x:Bind Excerpt}"
+                                                       Style="{StaticResource BodySmallStyle}"
+                                                       TextWrapping="Wrap"
+                                                       Visibility="{x:Bind Excerpt, Converter={StaticResource StringToVis}}" />
+                                            <Button x:Uid="ShowInFolderBtn" Content="Show in Folder"
+                                                    Tag="{x:Bind FilePath}"
+                                                    Click="OnShowSourceClick"
+                                                    Style="{StaticResource CompactButtonStyle}" />
+                                        </StackPanel>
                                     </Border>
                                 </DataTemplate>
                             </ItemsRepeater.ItemTemplate>
                         </ItemsRepeater>
-
-                    </Grid>
-
+                    </StackPanel>
                 </ScrollViewer>
-
-                <!-- Sidebar Footer -->
-                <Border Grid.Row="2"
-                        Padding="0,8,0,8">
-                    <TextBlock x:Uid="AskFiles_GroundedNote" Text="All answers are grounded in your documents."
-                               Style="{StaticResource CaptionStyle}" />
-                </Border>
             </Grid>
         </controls:Faceplate>
-
     </Grid>
 </Page>

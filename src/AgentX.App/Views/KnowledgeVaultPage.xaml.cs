@@ -311,11 +311,11 @@ public sealed partial class KnowledgeVaultPage : Page
         }
     }
 
-    private void OnOpenInExplorerClick(object sender, RoutedEventArgs e)
+    private void OnShowInFolderClick(object sender, RoutedEventArgs e)
     {
         if (sender is FrameworkElement { Tag: string filePath })
         {
-            ViewModel.OpenInExplorerCommand.Execute(filePath);
+            ViewModel.ShowInFolderCommand.Execute(filePath);
         }
     }
 

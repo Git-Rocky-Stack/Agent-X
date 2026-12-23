@@ -464,7 +464,7 @@ Page view models, with the page each one serves:
 | `AnalyticsViewModel` | Analytics | Usage, file type, indexing, workflow and conversation-intelligence metrics |
 | `PastSelfViewModel` | Past Self | The recorded topics, the view held on one at a chosen time, insights, Draft as Me |
 | `ChatViewModel` | AI Chat | Conversation list, streaming messages, branches, memories, context inspector (with the coordinators) |
-| `AskFilesViewModel` | Ask Your Files | RAG questions with streamed answers and citation badges |
+| `AskFilesViewModel` | Ask Your Files | RAG questions with streamed answers and cited sources |
 | `QuickActionsViewModel` | Quick Actions | Summarize, extract key points, translate, find duplicates and near-duplicates, suggest organization, recommended actions |
 | `WorkflowBuilderViewModel` | Workflows | Build, edit, run and inspect workflows |
 | `KnowledgeVaultViewModel` | Knowledge Vault | Document list, import, filters, preview, delete with confirmation, engagement timing |
@@ -1303,7 +1303,7 @@ AskFilesViewModel -> RagPipeline.AskAsync(question, collectionId, onToken)
     |
     v
 RagResponse {answer, citations, web citations, chunks used, latencies}
-    -> answer with citation badges
+    -> answer with cited sources
 ```
 
 ### 8.4 Search Mode Routing and Hybrid Search

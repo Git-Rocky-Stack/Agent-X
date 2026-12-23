@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using AgentX.App.Helpers;
 using AgentX.App.Services;
 using AgentX.Core.Documents;
 using AgentX.Core.Helpers;
@@ -620,38 +621,13 @@ public partial class SearchViewModel : ObservableObject
     // DOCUMENT ACTIONS
     // =================================================================
 
-    /// <summary>
-    /// Opens the source document in Windows Explorer, selecting the file.
-    /// </summary>
+    /// <summary>Shows a result's file in its folder, or says that it is gone.</summary>
     [RelayCommand]
-    private void OpenDocument(long documentId)
+    private void ShowInFolder(string? filePath)
     {
-        try
+        if (!FileExplorer.Show(filePath))
         {
-            var result = Results.FirstOrDefault(r => r.DocumentId == documentId);
-            if (result is null || string.IsNullOrWhiteSpace(result.FilePath))
-            {
-                _logger.Warning("Cannot open document {Id}: not found in results", documentId);
-                return;
-            }
-
-            if (File.Exists(result.FilePath))
-            {
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = "explorer.exe",
-                    Arguments = $"/select,\"{result.FilePath}\"",
-                    UseShellExecute = true
-                });
-            }
-            else
-            {
-                _logger.Warning("File not found at path: {Path}", result.FilePath);
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.Error(ex, "Failed to open document {Id}", documentId);
+            StatusMessage = _localization.GetString("OriginalFileMissing");
         }
     }
 

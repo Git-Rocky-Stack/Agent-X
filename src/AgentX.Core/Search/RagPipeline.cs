@@ -4,6 +4,7 @@ using AgentX.Core.AI;
 using AgentX.Core.AI.Models;
 using AgentX.Core.Configuration;
 using AgentX.Core.Data;
+using AgentX.Core.Helpers;
 using AgentX.Core.Observability;
 using AgentX.Core.Search.Models;
 using AgentX.Core.Services.Search;
@@ -39,10 +40,6 @@ public sealed class RagPipeline : IRagPipeline
     // Anthropic prompt caching can fire (>=1024 tokens for Sonnet/Opus,
     // >=2048 for Haiku). Edits to either location MUST keep both paths byte-
     // identical or caching breaks - RagPromptCatalogTests asserts equivalence.
-
-    private const string NoResultsMessage =
-        "I couldn't find any relevant information in your documents. " +
-        "Try rephrasing your question or ensure that relevant documents have been indexed.";
 
     private readonly IHybridSearchOrchestrator _searchOrchestrator;
     private readonly IAiService _aiService;
@@ -300,7 +297,9 @@ public sealed class RagPipeline : IRagPipeline
 
             return new RagResponse
             {
-                AnswerText = NoResultsMessage,
+                AnswerText = LocalizedWords.Current.GetString(
+                    "Rag_NothingMatches",
+                    "Nothing in the searched documents matches this question. Ask it in other words."),
                 Question = question,
                 Citations = new List<Citation>(),
                 ContextChunksUsed = 0,

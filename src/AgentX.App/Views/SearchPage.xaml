@@ -396,10 +396,9 @@
                                                     </StackPanel>
 
                                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
-                                                        <Button Content="Open" Style="{StaticResource CompactButtonStyle}"
-                                                                Tag="{x:Bind DocumentId}"
-                                                                Click="OnOpenDocumentClick"
-                                                                x:Uid="Search_OpenBtn" ToolTipService.ToolTip="Open in Explorer" />
+                                                        <Button x:Uid="ShowInFolderBtn" Content="Show in Folder" Style="{StaticResource CompactButtonStyle}"
+                                                                Tag="{x:Bind FilePath}"
+                                                                Click="OnShowInFolderClick" />
                                                         <Button Content="Workflow" Style="{StaticResource CompactButtonStyle}"
                                                                 Tag="{x:Bind}"
                                                                 Click="OnLaunchResultInWorkflowClick"

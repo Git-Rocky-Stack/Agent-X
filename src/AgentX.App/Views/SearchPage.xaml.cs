@@ -148,17 +148,11 @@ public sealed partial class SearchPage : Page
     // RESULT ACTIONS
     // =================================================================
 
-    /// <summary>
-    /// Opens the document in Windows Explorer.
-    /// </summary>
-    private void OnOpenDocumentClick(object sender, RoutedEventArgs e)
+    private void OnShowInFolderClick(object sender, RoutedEventArgs e)
     {
-        if (sender is Button { Tag: long documentId })
+        if (sender is Button { Tag: string filePath })
         {
-            if (ViewModel.OpenDocumentCommand.CanExecute(documentId))
-            {
-                ViewModel.OpenDocumentCommand.Execute(documentId);
-            }
+            ViewModel.ShowInFolderCommand.Execute(filePath);
         }
     }
 

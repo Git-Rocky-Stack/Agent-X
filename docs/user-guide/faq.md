@@ -298,7 +298,7 @@ Each of these is an extra model call.
 
 Citations link an answer to its sources:
 
-- **Ask Your Files**: each [n] in the answer that matches a retrieved passage becomes a card in the Sources panel, with the document name, the page number when the format has pages, the match percentage and an excerpt. Open source document shows the file in File Explorer; it does not jump to the passage.
+- **Ask Your Files**: each [n] in the answer that matches a retrieved passage becomes a card in the Sources panel, with the document name, the page number when the format has pages and an excerpt. Show in Folder shows the file in File Explorer; it does not jump to the passage.
 - **Research Mode in AI Chat**: the web results the answer used are listed as numbered **Web sources** chips; a click opens the page in your browser.
 
 ---

@@ -383,11 +383,11 @@ Ask Your Files is Agent-X's retrieval-augmented question answering. It searches 
 2. Type a question and press Enter.
 3. Agent-X asks the model for a few rephrasings of the question and, for questions of 80 characters or more, drafts a hypothetical answer (HyDE); each version is searched with semantic and keyword retrieval, merged with Reciprocal Rank Fusion.
 4. The passages are deduplicated, reranked (a pass that spreads results across documents, then a model-based pass), widened with neighboring text, and compressed, keeping as many as **Top-K Results** in Settings allows (5 by default).
-5. The model writes the answer from the passages, citing them as [1], [2], and so on.
+5. The model writes the answer from the passages, citing them as [1], [2], and so on. **Stop** ends it early and keeps the text written so far; **Clear** starts over.
 
 ### Reading citations
 
-The **Sources** panel lists each cited passage with its number, document name, page number when the format has pages, match percentage, and an excerpt; badges under the answer repeat the cited numbers with the document names. **Open source document** shows the file in File Explorer; it does not jump to the passage. Numbers with no matching passage are left out of the panel, and the [n] markers in the answer text are plain text. If a citation looks weak, rephrase the question, narrow the collection, or re-index the document. Answers are not saved with your conversations and cannot be exported.
+The **Sources** panel lists each cited passage with its number, document name, page number when the format has pages, and an excerpt; the lines under the answer repeat the cited numbers with the document names. **Show in Folder** shows the file in File Explorer; it does not jump to the passage. Numbers with no matching passage are left out of the panel, and the [n] markers in the answer text are plain text. If a citation looks weak, rephrase the question, narrow the collection, or re-index the document. Answers are not saved with your conversations and cannot be exported.
 
 ---
 

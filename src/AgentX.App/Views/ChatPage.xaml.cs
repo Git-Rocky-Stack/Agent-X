@@ -30,11 +30,7 @@ public sealed partial class ChatPage : Page
     private readonly IShortcutRegistry _shortcutRegistry;
     private IDisposable? _shortcutScope;
 
-    // The transcript follows an arriving answer while its end is in view, and stays put for a
-    // reader who has scrolled back.
-    private const double FollowTolerance = 80;
     private const double ThreePlateWidth = 1160;
-    private bool _followTranscript = true;
 
     // The sidebar row whose context menu is open.
     private ConversationListItem? _contextConversation;
@@ -48,6 +44,7 @@ public sealed partial class ChatPage : Page
         ViewModel.ConfirmClearMemoriesAsync = ConfirmClearMemoriesAsync;
         _shortcutRegistry = App.GetService<IShortcutRegistry>();
         InitializeComponent();
+        _ = new TranscriptFollower(MessagesScrollViewer, Transcript, ViewModel.Messages);
 
         Loaded += OnPageLoaded;
         Unloaded += OnPageUnloaded;
@@ -109,9 +106,6 @@ public sealed partial class ChatPage : Page
         await ViewModel.InitializeAsync();
         SyncConversationSelection();
 
-        // Subscribe to collection changes for auto-scroll
-        ViewModel.Messages.CollectionChanged += OnMessagesCollectionChanged;
-
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
 
         // Focus the input box for immediate typing
@@ -128,7 +122,6 @@ public sealed partial class ChatPage : Page
             ViewModel.ToggleVoiceRecordingCommand.Execute(null);
         }
 
-        ViewModel.Messages.CollectionChanged -= OnMessagesCollectionChanged;
         ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
     }
 
@@ -203,39 +196,6 @@ public sealed partial class ChatPage : Page
     /// </summary>
     private void OnGenerationKeyClick(object sender, RoutedEventArgs e) =>
         ChatInputBox.Focus(FocusState.Programmatic);
-
-    // ===============================================================
-    // AUTO-SCROLL
-    // ===============================================================
-
-    /// <summary>A message just sent, or a conversation just opened, is shown from its end.</summary>
-    private void OnMessagesCollectionChanged(object? sender,
-        System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
-    {
-        if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Add)
-        {
-            _followTranscript = true;
-        }
-    }
-
-    private void OnMessagesViewChanged(object? sender, ScrollViewerViewChangedEventArgs e)
-    {
-        if (!e.IsIntermediate)
-        {
-            _followTranscript =
-                MessagesScrollViewer.ScrollableHeight - MessagesScrollViewer.VerticalOffset <= FollowTolerance;
-        }
-    }
-
-    private void OnTranscriptSizeChanged(object sender, SizeChangedEventArgs e)
-    {
-        if (_followTranscript && e.NewSize.Height > e.PreviousSize.Height)
-        {
-            // The new height reaches the scroll viewer after this layout pass
-            DispatcherQueue.TryEnqueue(() =>
-                MessagesScrollViewer.ChangeView(null, MessagesScrollViewer.ScrollableHeight, null, disableAnimation: true));
-        }
-    }
 
     // ===============================================================
     // SUGGESTED QUESTIONS

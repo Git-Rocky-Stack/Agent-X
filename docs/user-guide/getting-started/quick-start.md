@@ -237,8 +237,8 @@ Dashboard.
 4. Agent-X retrieves the most relevant passages (semantic and keyword search combined), gives
    them to the active AI model, and streams the answer with numbered citations such as `[1]`.
 5. The **Sources** panel on the right lists each cited passage with the document name, the
-   page when the format has pages, a match percentage and an excerpt. **Open source document**
-   shows the file in File Explorer.
+   page when the format has pages and an excerpt. **Show in Folder** shows the file in File
+   Explorer.
 
 The model is told to answer only from the retrieved passages, but check the cited sources for
 anything that matters. **Clear** empties the page and stops an answer that is still being
@@ -282,7 +282,7 @@ and with it on your questions are sent to the search provider.
 3. Narrow the results with **COLLECTION** and **FILE TYPE**, or open **Advanced** for
    **MIN RELEVANCE** (30% by default), **MAX RESULTS** (20 by default) and a date range.
 4. Each result shows its relevance, an excerpt, and the page and chunk it came from.
-   **Open** shows the file in File Explorer; **Workflow** sends the result to the Workflows
+   **Show in Folder** shows the file in File Explorer; **Workflow** sends the result to the Workflows
    page.
 
 **Save** keeps the current search under **Saved Filters**, and **Search History** lists your

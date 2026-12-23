@@ -783,7 +783,7 @@ Answers a question from the Knowledge Vault (Ask Your Files, and `DocumentLookup
 1. `IMultiQueryGenerator` adds 3 alternative phrasings;
 2. `IHydeService` adds a hypothetical answer as another query when `EnableHyde` is on and the question has at least `HydeMinQueryLength` (80) characters;
 3. every query is searched through [IHybridSearchOrchestrator](#ihybridsearchorchestrator) in `DefaultSearchMode` (Hybrid) with the Top-K Results setting as Top-K (capped at `MaxTopK`) and `DefaultMinScore`; results are merged by chunk;
-4. with no results, the answer is a fixed "I couldn't find any relevant information in your documents..." message and no model is called;
+4. with no results, the answer says that nothing in the searched documents matches (`Rag_NothingMatches`, in the user's language) and no model is called;
 5. personal data (emails, phone numbers, SSNs, credit cards, API keys, IP addresses) is redacted from the chunks when `EnablePiiRedaction` is on, before any model sees them;
 6. `IRagReranker` removes near-duplicates and balances documents; `ILlmReranker` reorders with the model when `EnableLlmReranking` is on and more than 2 chunks remain;
 7. `IParentDocumentRetriever` adds neighbouring chunks (redacted again); `IContextualCompressor` keeps the relevant sentences;

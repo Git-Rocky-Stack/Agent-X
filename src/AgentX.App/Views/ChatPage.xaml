@@ -436,9 +436,8 @@
                                   VerticalScrollBarVisibility="Auto"
                                   HorizontalScrollBarVisibility="Disabled"
                                   Margin="-12,0,-16,0"
-                                  ViewChanged="OnMessagesViewChanged"
                                   Visibility="{x:Bind ViewModel.HasNoMessages, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}">
-                        <StackPanel Padding="12,0,16,20" Spacing="20" SizeChanged="OnTranscriptSizeChanged">
+                        <StackPanel x:Name="Transcript" Padding="12,0,16,20" Spacing="20">
                         <ItemsRepeater x:Name="MessagesRepeater"
                                        ItemsSource="{x:Bind ViewModel.Messages, Mode=OneWay}">
                             <ItemsRepeater.Layout>
