@@ -175,9 +175,9 @@
   <data name="UserGuide_WeeklyDigest_Description.Text" xml:space="preserve"><value>週次ダイジェストは、Agent-X での直近 7 日間の統計レポートで、Knowledge Vault、会話、検索履歴から計算されます。インポート、会話、検索の件数を数え、その週をさらに前の 7 日間と比較し、各レポートを保存するので後から振り返れます。AI モデルが書くものではなく、すべての数値はデータベースから直接取得されます。</value></data>
   <data name="UserGuide_WeeklyDigest_Features_Title.Text" xml:space="preserve"><value>ダイジェストの機能</value></data>
   <data name="UserGuide_WeeklyDigest_Feature1.Text" xml:space="preserve"><value>アクティビティの合計：各レポートには、その週の新規ドキュメント、新規会話、検索、チャット メッセージで使われたトークン、そして新規ドキュメントによって増えたストレージ容量が表示されます。</value></data>
-  <data name="UserGuide_WeeklyDigest_Feature2.Text" xml:space="preserve"><value>傾向付きの上位リスト：最も多く繰り返された検索、ドキュメントが最も増えたコレクション、最も多くインポートされたファイルの種類をそれぞれ最大 5 件表示し、直前の 7 日間と比べて新規、増加、減少、横ばいのいずれかを示します。</value></data>
-  <data name="UserGuide_WeeklyDigest_Feature3.Text" xml:space="preserve"><value>オンデマンド レポート：Weekly Digest ページで [新しいダイジェストを生成] をクリックすると、直近 7 日間を対象とするレポートが作成されます。各レポートはダイジェスト履歴に保存されるため、以前の週をもう一度開けます。ダイジェストはスケジュールでは作成されず、7 日間という期間は固定です。</value></data>
-  <data name="UserGuide_WeeklyDigest_Feature4.Text" xml:space="preserve"><value>会話のハイライト：その週に最も活発だった 3 つの会話を、メッセージ数とトークン数とともに表示します。レポートはこのページにしかなく、エクスポート、共有、メール送信はできません。</value></data>
+  <data name="UserGuide_WeeklyDigest_Feature2.Text" xml:space="preserve"><value>傾向付きの上位リスト：最も多く繰り返された検索、ドキュメントが最も増えたコレクション、最も多くインポートされたファイルの種類をそれぞれ最大 5 件表示し、比較できるものがある場合は直前の 7 日間からの変化も示します。</value></data>
+  <data name="UserGuide_WeeklyDigest_Feature3.Text" xml:space="preserve"><value>オンデマンド レポート：週次ダイジェスト ページで [ダイジェストを生成] をクリックすると、直近 7 日間を対象とするレポートが作成されます。各レポートはダイジェスト履歴に保存されるため、以前の週をもう一度開けます。ダイジェストはスケジュールでは作成されず、7 日間という期間は固定です。</value></data>
+  <data name="UserGuide_WeeklyDigest_Feature4.Text" xml:space="preserve"><value>最も活発な会話：その週に最も活発だった 3 つの会話を、メッセージ数とトークン数とともに表示します。レポートはこのページにしかなく、エクスポート、共有、メール送信はできません。</value></data>
   <data name="UserGuide_WeeklyDigest_Feature5.Text" xml:space="preserve"><value>レポート履歴：以前のレポートが期間、ドキュメント数、検索数とともに一覧表示され、選択するともう一度開けます。ダイジェストは、使われていないドキュメント、考えの矛盾、知識の不足を指摘しません。</value></data>
   <data name="UserGuide_SemanticSearch_Title.Text" xml:space="preserve"><value>セマンティック検索</value></data>
   <data name="UserGuide_SemanticSearch_Description.Text" xml:space="preserve"><value>セマンティック検索は、クエリの単語だけでなく意味をとらえます。「ログインの処理は期限切れのセッションをどう扱っている?」と尋ねると、「期限切れ」や「ログイン」という語が使われていなくても、トークンの更新、セッションのタイムアウト、再認証について書かれた箇所が見つかります。ハイブリッド モードでは FTS5 のキーワード検索が加わり、2 つの結果リストが Reciprocal Rank Fusion で統合されるため、完全に一致する語句と意味の両方が 1 つの順位に反映されます。</value></data>
@@ -1352,10 +1352,9 @@
   <data name="Digest_TopSearches.Text" xml:space="preserve"><value>上位の検索</value></data>
   <data name="Digest_NoSearchesRecordedThis.Text" xml:space="preserve"><value>この期間に記録された検索はありません</value></data>
   <data name="Digest_TopCollections.Text" xml:space="preserve"><value>上位のコレクション</value></data>
-  <data name="Digest_NoCollectionsConfiguredYet.Text" xml:space="preserve"><value>コレクションはまだ設定されていません</value></data>
   <data name="Digest_FileTypesImported.Text" xml:space="preserve"><value>インポートされたファイルの種類</value></data>
   <data name="Digest_NoFilesImportedThis.Text" xml:space="preserve"><value>この期間にインポートされたファイルはありません</value></data>
-  <data name="Digest_ConversationHighlights.Text" xml:space="preserve"><value>会話のハイライト</value></data>
+  <data name="Digest_ConversationHighlights.Text" xml:space="preserve"><value>最も活発な会話</value></data>
   <data name="Digest_NoConversationsThisPeriod.Text" xml:space="preserve"><value>この期間の会話はありません</value></data>
   <data name="Digest_ReportHistory.Text" xml:space="preserve"><value>レポート履歴</value></data>
   <data name="PastSelf_PastSelf.Text" xml:space="preserve"><value>Past Self</value></data>
@@ -1508,14 +1507,13 @@
   <data name="Graph_BuildingGraph" xml:space="preserve"><value>ナレッジ グラフを構築しています...</value></data>
   <data name="Graph_GraphSummary" xml:space="preserve"><value>ノード: {0}、接続: {1}</value></data>
   <data name="Graph_BuildFailed" xml:space="preserve"><value>グラフを構築できませんでした</value></data>
-  <data name="Digest_NoReportsYetGenerateOne" xml:space="preserve"><value>ダイジェスト レポートはまだありません。生成すると週次のまとめを確認できます。</value></data>
-  <data name="Digest_LoadReportsFailed" xml:space="preserve"><value>レポートを読み込めませんでした</value></data>
+  <data name="Digest_NoReportsYetGenerateOne" xml:space="preserve"><value>レポートはまだありません。ダイジェストは、過去 7 日間のインポート、会話、検索を集計します。</value></data>
+  <data name="Digest_LoadReportsFailed" xml:space="preserve"><value>レポートを読み込めませんでした。このページを開き直してください。理由はログに記録されています。</value></data>
   <data name="Digest_GeneratingDigest" xml:space="preserve"><value>週次ダイジェストを生成しています...</value></data>
-  <data name="Digest_GenerateDigestFailed" xml:space="preserve"><value>ダイジェストを生成できませんでした</value></data>
+  <data name="Digest_GenerateDigestFailed" xml:space="preserve"><value>ダイジェストを作成できませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Digest_GeneratedAtFormat" xml:space="preserve"><value>{0:yyyy年M月d日} {0:H:mm}</value></data>
   <data name="Digest_PeriodFormat" xml:space="preserve"><value>{0:M月d日} から {1:yyyy年M月d日}</value></data>
   <data name="Digest_ShortPeriodFormat" xml:space="preserve"><value>{0:M月d日} から {1:M月d日}</value></data>
-  <data name="Digest_TrendNew" xml:space="preserve"><value>前の期間は 0</value></data>
   <data name="Digest_TrendChange" xml:space="preserve"><value>前の期間から {0}</value></data>
   <data name="Digest_TrendFlat" xml:space="preserve"><value>前の期間と同じ</value></data>
   <data name="WfBuilder_NoResultToSave" xml:space="preserve"><value>保存できるワークフローの結果がありません</value></data>
@@ -3102,4 +3100,6 @@
   <data name="Workspace_ProfileList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>保存済みのプロファイル</value></data>
   <data name="Workspace_DeleteConfirmButton" xml:space="preserve"><value>削除</value></data>
   <data name="Workspace_ConfirmCancelButton" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="Digest_NothingAddedToCollections.Text" xml:space="preserve"><value>この期間にコレクションへ追加されたドキュメントはありません</value></data>
+  <data name="Digest_SearchesHead.Text" xml:space="preserve"><value>検索</value></data>
 </root>

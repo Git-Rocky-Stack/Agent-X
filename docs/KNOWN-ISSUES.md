@@ -204,7 +204,7 @@ texts are still English whatever the language:
 - The Knowledge Graph zooms but cannot be panned.
 - Workflows run only when you start them; there are no schedules or triggers.
 - Web Import reads a feed once, when you import it, and takes up to 100 pages from a sitemap.
-- The Weekly Digest covers a fixed seven-day window and is built only when you click Generate New
+- The Weekly Digest covers a fixed seven-day window and is built only when you click Generate
   Digest.
 - `storagePath` in `settings.json` does not move the data folder. The database, settings, logs and
   encryption key always stay in `%LOCALAPPDATA%\AgentX`, while models, Web Import pages, exports

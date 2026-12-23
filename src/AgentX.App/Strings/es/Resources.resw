@@ -175,9 +175,9 @@
   <data name="UserGuide_WeeklyDigest_Description.Text" xml:space="preserve"><value>El Resumen semanal es un informe estadístico de los últimos siete días en Agent-X, calculado a partir de su bóveda, sus conversaciones y su historial de búsqueda. Cuenta lo que importó, conversó y buscó, compara la semana con los siete días anteriores y conserva cada informe para que pueda mirar atrás. Ningún modelo de IA lo redacta: cada cifra sale directamente de la base de datos.</value></data>
   <data name="UserGuide_WeeklyDigest_Features_Title.Text" xml:space="preserve"><value>Funciones del resumen</value></data>
   <data name="UserGuide_WeeklyDigest_Feature1.Text" xml:space="preserve"><value>Totales de actividad: Cada informe muestra los documentos nuevos, las conversaciones nuevas, las búsquedas y los tokens usados en mensajes de chat durante la semana, y el almacenamiento que añadieron los documentos nuevos.</value></data>
-  <data name="UserGuide_WeeklyDigest_Feature2.Text" xml:space="preserve"><value>Listas principales con tendencias: Hasta cinco de las búsquedas más repetidas, de las colecciones que más documentos ganaron y de los tipos de archivo más importados, cada uno marcado como nuevo, al alza, a la baja o estable frente a los siete días anteriores.</value></data>
-  <data name="UserGuide_WeeklyDigest_Feature3.Text" xml:space="preserve"><value>Informes bajo demanda: Haga clic en Generar nuevo resumen en la página Weekly Digest para crear un informe de los últimos siete días. Cada informe se conserva en el historial de resúmenes, para que pueda volver a abrir semanas anteriores. Los resúmenes no se generan según una programación y el periodo de siete días es fijo.</value></data>
-  <data name="UserGuide_WeeklyDigest_Feature4.Text" xml:space="preserve"><value>Momentos destacados de conversaciones: Las tres conversaciones más activas de la semana, con su número de mensajes y de tokens. Un informe solo existe en esta página: no hay exportación, uso compartido ni envío por correo.</value></data>
+  <data name="UserGuide_WeeklyDigest_Feature2.Text" xml:space="preserve"><value>Listas principales con tendencias: Hasta cinco de las búsquedas más repetidas, de las colecciones que más documentos ganaron y de los tipos de archivo más importados, cada uno con su cambio respecto a los siete días anteriores, si hay algo que comparar.</value></data>
+  <data name="UserGuide_WeeklyDigest_Feature3.Text" xml:space="preserve"><value>Informes bajo demanda: Haga clic en Generar resumen en la página Resumen semanal para crear un informe de los últimos siete días. Cada informe se conserva en el historial de resúmenes, para que pueda volver a abrir semanas anteriores. Los resúmenes no se generan según una programación y el periodo de siete días es fijo.</value></data>
+  <data name="UserGuide_WeeklyDigest_Feature4.Text" xml:space="preserve"><value>Conversaciones más activas: Las tres conversaciones más activas de la semana, con su número de mensajes y de tokens. Un informe solo existe en esta página: no hay exportación, uso compartido ni envío por correo.</value></data>
   <data name="UserGuide_WeeklyDigest_Feature5.Text" xml:space="preserve"><value>Historial de informes: Los informes anteriores aparecen con su intervalo de fechas y su número de documentos y búsquedas; seleccione uno para volver a abrirlo. El resumen no señala documentos sin usar, conflictos de creencias ni lagunas de conocimiento.</value></data>
   <data name="UserGuide_SemanticSearch_Title.Text" xml:space="preserve"><value>Búsqueda semántica</value></data>
   <data name="UserGuide_SemanticSearch_Description.Text" xml:space="preserve"><value>La búsqueda semántica tiene en cuenta el significado de su consulta, no solo sus palabras. Pregunte «¿cómo gestiona nuestro flujo de inicio de sesión las sesiones caducadas?» y Agent-X encuentra pasajes sobre la renovación de tokens, los tiempos de espera de sesión y la reautenticación, aunque nunca usen las palabras «caducada» o «inicio de sesión». El modo híbrido añade la búsqueda por palabras clave FTS5 y combina ambas listas de resultados con Reciprocal Rank Fusion, de modo que los términos exactos y el significado cuentan en una sola clasificación.</value></data>
@@ -1352,10 +1352,9 @@
   <data name="Digest_TopSearches.Text" xml:space="preserve"><value>Búsquedas principales</value></data>
   <data name="Digest_NoSearchesRecordedThis.Text" xml:space="preserve"><value>No se registraron búsquedas en este período</value></data>
   <data name="Digest_TopCollections.Text" xml:space="preserve"><value>Colecciones principales</value></data>
-  <data name="Digest_NoCollectionsConfiguredYet.Text" xml:space="preserve"><value>Aún no hay colecciones configuradas</value></data>
   <data name="Digest_FileTypesImported.Text" xml:space="preserve"><value>Tipos de archivo importados</value></data>
   <data name="Digest_NoFilesImportedThis.Text" xml:space="preserve"><value>No se importaron archivos en este período</value></data>
-  <data name="Digest_ConversationHighlights.Text" xml:space="preserve"><value>Momentos destacados de conversaciones</value></data>
+  <data name="Digest_ConversationHighlights.Text" xml:space="preserve"><value>Conversaciones más activas</value></data>
   <data name="Digest_NoConversationsThisPeriod.Text" xml:space="preserve"><value>No hubo conversaciones en este período</value></data>
   <data name="Digest_ReportHistory.Text" xml:space="preserve"><value>Historial de informes</value></data>
   <data name="PastSelf_PastSelf.Text" xml:space="preserve"><value>Tu yo del pasado</value></data>
@@ -1508,14 +1507,13 @@
   <data name="Graph_BuildingGraph" xml:space="preserve"><value>Construyendo el grafo de conocimiento...</value></data>
   <data name="Graph_GraphSummary" xml:space="preserve"><value>Nodos: {0}, conexiones: {1}</value></data>
   <data name="Graph_BuildFailed" xml:space="preserve"><value>No se pudo construir el grafo</value></data>
-  <data name="Digest_NoReportsYetGenerateOne" xml:space="preserve"><value>Aún no hay informes de resumen. Genere uno para ver su resumen semanal.</value></data>
-  <data name="Digest_LoadReportsFailed" xml:space="preserve"><value>No se pudieron cargar los informes</value></data>
+  <data name="Digest_NoReportsYetGenerateOne" xml:space="preserve"><value>Aún no hay informes. Un resumen cuenta lo que importó, conversó y buscó en los últimos siete días.</value></data>
+  <data name="Digest_LoadReportsFailed" xml:space="preserve"><value>No se pudieron cargar los informes. Abra esta página de nuevo; el motivo está en el registro.</value></data>
   <data name="Digest_GeneratingDigest" xml:space="preserve"><value>Generando el resumen semanal...</value></data>
-  <data name="Digest_GenerateDigestFailed" xml:space="preserve"><value>No se pudo generar el resumen</value></data>
+  <data name="Digest_GenerateDigestFailed" xml:space="preserve"><value>No se generó el resumen. Inténtelo de nuevo; el motivo está en el registro.</value></data>
   <data name="Digest_GeneratedAtFormat" xml:space="preserve"><value>{0:d 'de' MMM 'de' yyyy} a las {0:H:mm}</value></data>
   <data name="Digest_PeriodFormat" xml:space="preserve"><value>{0:d 'de' MMM} al {1:d 'de' MMM 'de' yyyy}</value></data>
   <data name="Digest_ShortPeriodFormat" xml:space="preserve"><value>{0:d 'de' MMM} al {1:d 'de' MMM}</value></data>
-  <data name="Digest_TrendNew" xml:space="preserve"><value>Ninguno en el período anterior</value></data>
   <data name="Digest_TrendChange" xml:space="preserve"><value>{0} respecto al período anterior</value></data>
   <data name="Digest_TrendFlat" xml:space="preserve"><value>Igual que en el período anterior</value></data>
   <data name="WfBuilder_NoResultToSave" xml:space="preserve"><value>No hay ningún resultado del flujo de trabajo para guardar</value></data>
@@ -3102,4 +3100,6 @@
   <data name="Workspace_ProfileList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Perfiles guardados</value></data>
   <data name="Workspace_DeleteConfirmButton" xml:space="preserve"><value>Eliminar</value></data>
   <data name="Workspace_ConfirmCancelButton" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="Digest_NothingAddedToCollections.Text" xml:space="preserve"><value>No se añadieron documentos a ninguna colección en este período</value></data>
+  <data name="Digest_SearchesHead.Text" xml:space="preserve"><value>Búsquedas</value></data>
 </root>

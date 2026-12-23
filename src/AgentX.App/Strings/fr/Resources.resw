@@ -175,9 +175,9 @@
   <data name="UserGuide_WeeklyDigest_Description.Text" xml:space="preserve"><value>Le Résumé hebdomadaire est un rapport statistique sur les sept derniers jours dans Agent-X, calculé à partir de votre coffre-fort, de vos conversations et de votre historique de recherche. Il compte ce que vous avez importé, discuté et recherché, compare la semaine aux sept jours précédents et conserve chaque rapport pour que vous puissiez revenir en arrière. Aucun modèle d'IA ne le rédige : chaque chiffre vient directement de la base de données.</value></data>
   <data name="UserGuide_WeeklyDigest_Features_Title.Text" xml:space="preserve"><value>Fonctionnalités du résumé</value></data>
   <data name="UserGuide_WeeklyDigest_Feature1.Text" xml:space="preserve"><value>Totaux d'activité : Chaque rapport montre les nouveaux documents, les nouvelles conversations, les recherches et les tokens utilisés dans les messages de chat de la semaine, ainsi que l'espace de stockage ajouté par les nouveaux documents.</value></data>
-  <data name="UserGuide_WeeklyDigest_Feature2.Text" xml:space="preserve"><value>Classements avec tendances : Jusqu'à cinq des recherches les plus répétées, des collections qui ont gagné le plus de documents et des types de fichiers les plus importés, chacun marqué comme nouveau, en hausse, en baisse ou stable par rapport aux sept jours précédents.</value></data>
-  <data name="UserGuide_WeeklyDigest_Feature3.Text" xml:space="preserve"><value>Rapports à la demande : Cliquez sur Générer un nouveau résumé dans la page Weekly Digest pour produire un rapport couvrant les sept derniers jours. Chaque rapport est conservé dans l'historique des résumés, ce qui vous permet de rouvrir les semaines précédentes. Les résumés ne sont pas générés selon une planification, et la période de sept jours est fixe.</value></data>
-  <data name="UserGuide_WeeklyDigest_Feature4.Text" xml:space="preserve"><value>Temps forts des conversations : Les trois conversations les plus actives de la semaine, avec leur nombre de messages et de tokens. Un rapport n'existe que sur cette page : il n'y a ni export, ni partage, ni envoi par e-mail.</value></data>
+  <data name="UserGuide_WeeklyDigest_Feature2.Text" xml:space="preserve"><value>Classements avec tendances : Jusqu'à cinq des recherches les plus répétées, des collections qui ont gagné le plus de documents et des types de fichiers les plus importés, chacun avec son évolution par rapport aux sept jours précédents, s'il y a de quoi comparer.</value></data>
+  <data name="UserGuide_WeeklyDigest_Feature3.Text" xml:space="preserve"><value>Rapports à la demande : Cliquez sur Générer un résumé dans la page Résumé hebdomadaire pour produire un rapport couvrant les sept derniers jours. Chaque rapport est conservé dans l'historique des résumés, ce qui vous permet de rouvrir les semaines précédentes. Les résumés ne sont pas générés selon une planification, et la période de sept jours est fixe.</value></data>
+  <data name="UserGuide_WeeklyDigest_Feature4.Text" xml:space="preserve"><value>Conversations les plus actives : Les trois conversations les plus actives de la semaine, avec leur nombre de messages et de tokens. Un rapport n'existe que sur cette page : il n'y a ni export, ni partage, ni envoi par e-mail.</value></data>
   <data name="UserGuide_WeeklyDigest_Feature5.Text" xml:space="preserve"><value>Historique des rapports : Les rapports précédents sont listés avec leur période et leurs nombres de documents et de recherches ; sélectionnez-en un pour le rouvrir. Le résumé ne signale ni documents inutilisés, ni conflits de convictions, ni lacunes de connaissances.</value></data>
   <data name="UserGuide_SemanticSearch_Title.Text" xml:space="preserve"><value>Recherche sémantique</value></data>
   <data name="UserGuide_SemanticSearch_Description.Text" xml:space="preserve"><value>La recherche sémantique tient compte du sens de votre requête, pas seulement de ses mots. Demandez « comment notre processus de connexion gère-t-il les sessions expirées ? » et Agent-X trouve des passages sur le renouvellement des jetons, les délais d'expiration de session et la réauthentification, même s'ils n'emploient jamais les mots « expirée » ou « connexion ». Le mode hybride ajoute la recherche par mots-clés FTS5 et fusionne les deux listes de résultats par Reciprocal Rank Fusion, afin que les termes exacts et le sens comptent dans un seul classement.</value></data>
@@ -1352,10 +1352,9 @@
   <data name="Digest_TopSearches.Text" xml:space="preserve"><value>Recherches principales</value></data>
   <data name="Digest_NoSearchesRecordedThis.Text" xml:space="preserve"><value>Aucune recherche enregistrée sur cette période</value></data>
   <data name="Digest_TopCollections.Text" xml:space="preserve"><value>Collections principales</value></data>
-  <data name="Digest_NoCollectionsConfiguredYet.Text" xml:space="preserve"><value>Aucune collection configurée pour l'instant</value></data>
   <data name="Digest_FileTypesImported.Text" xml:space="preserve"><value>Types de fichiers importés</value></data>
   <data name="Digest_NoFilesImportedThis.Text" xml:space="preserve"><value>Aucun fichier importé sur cette période</value></data>
-  <data name="Digest_ConversationHighlights.Text" xml:space="preserve"><value>Temps forts des conversations</value></data>
+  <data name="Digest_ConversationHighlights.Text" xml:space="preserve"><value>Conversations les plus actives</value></data>
   <data name="Digest_NoConversationsThisPeriod.Text" xml:space="preserve"><value>Aucune conversation sur cette période</value></data>
   <data name="Digest_ReportHistory.Text" xml:space="preserve"><value>Historique des rapports</value></data>
   <data name="PastSelf_PastSelf.Text" xml:space="preserve"><value>Moi d'avant</value></data>
@@ -1508,14 +1507,13 @@
   <data name="Graph_BuildingGraph" xml:space="preserve"><value>Construction du graphe de connaissances...</value></data>
   <data name="Graph_GraphSummary" xml:space="preserve"><value>Nœuds : {0}, connexions : {1}</value></data>
   <data name="Graph_BuildFailed" xml:space="preserve"><value>Impossible de construire le graphe</value></data>
-  <data name="Digest_NoReportsYetGenerateOne" xml:space="preserve"><value>Pas encore de rapports de résumé. Générez-en un pour voir votre synthèse hebdomadaire.</value></data>
-  <data name="Digest_LoadReportsFailed" xml:space="preserve"><value>Impossible de charger les rapports</value></data>
+  <data name="Digest_NoReportsYetGenerateOne" xml:space="preserve"><value>Pas encore de rapports. Un résumé compte ce que vous avez importé, discuté et recherché ces sept derniers jours.</value></data>
+  <data name="Digest_LoadReportsFailed" xml:space="preserve"><value>Impossible de charger les rapports. Rouvrez cette page ; le journal en donne la raison.</value></data>
   <data name="Digest_GeneratingDigest" xml:space="preserve"><value>Génération du résumé hebdomadaire...</value></data>
-  <data name="Digest_GenerateDigestFailed" xml:space="preserve"><value>Impossible de générer le résumé</value></data>
+  <data name="Digest_GenerateDigestFailed" xml:space="preserve"><value>Le résumé n'a pas été créé. Réessayez ; le journal en donne la raison.</value></data>
   <data name="Digest_GeneratedAtFormat" xml:space="preserve"><value>{0:d MMM yyyy} à {0:HH:mm}</value></data>
   <data name="Digest_PeriodFormat" xml:space="preserve"><value>{0:d MMM} au {1:d MMM yyyy}</value></data>
   <data name="Digest_ShortPeriodFormat" xml:space="preserve"><value>{0:d MMM} au {1:d MMM}</value></data>
-  <data name="Digest_TrendNew" xml:space="preserve"><value>Aucun sur la période précédente</value></data>
   <data name="Digest_TrendChange" xml:space="preserve"><value>{0} par rapport à la période précédente</value></data>
   <data name="Digest_TrendFlat" xml:space="preserve"><value>Identique à la période précédente</value></data>
   <data name="WfBuilder_NoResultToSave" xml:space="preserve"><value>Aucun résultat de flux de travail à enregistrer</value></data>
@@ -3102,4 +3100,6 @@
   <data name="Workspace_ProfileList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Profils enregistrés</value></data>
   <data name="Workspace_DeleteConfirmButton" xml:space="preserve"><value>Supprimer</value></data>
   <data name="Workspace_ConfirmCancelButton" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Digest_NothingAddedToCollections.Text" xml:space="preserve"><value>Aucun document ajouté à une collection sur cette période</value></data>
+  <data name="Digest_SearchesHead.Text" xml:space="preserve"><value>Recherches</value></data>
 </root>

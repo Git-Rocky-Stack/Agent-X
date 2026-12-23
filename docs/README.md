@@ -397,7 +397,7 @@ The rail in `MainWindow.xaml` has 29 pages: 28 in four groups and Settings in it
 |---|---|---|---|
 | INTELLIGENCE | Dashboard | `Dashboard` | Counts of documents, collections, storage, AI sessions and tokens; the privacy line; Operations overview cards; recent documents and conversations; file type distribution; top collections; Your Belief Evolution; Recommended Next Steps; a search box that opens Semantic Search with the query |
 | | Operations | `Operations` | One view of conversation summaries (**Refresh Summaries**), sync (**Sync Now**), the ingestion backlog (**Retry Index**, **Generate Previews**), workflow runs and connectors (**Enable Connector**), with Suggested Fixes |
-| | Weekly Digest | `Digest` | **Generate New Digest** builds a report of the last seven days: new documents, conversations, searches, tokens used and the storage change. Reports are kept; there is no schedule |
+| | Weekly Digest | `Digest` | **Generate Digest** builds a report of the last seven days: new documents, conversations, searches, tokens used and the storage change. Reports are kept; there is no schedule |
 | | Analytics | `Analytics` | Usage counters, Workflow Intelligence, Conversation Intelligence (durable summaries and their freshness), the Semantic Recall Probe and Conversation Themes |
 | | Past Self | `PastSelf` | The recorded topics, the view held on the picked one (First recorded, A week ago, A month ago, A year ago or On a date), and Draft as Me |
 | | AI Chat | `Chat` | Conversations with the active provider (see [Conversation and AI](#conversation-and-ai)) |

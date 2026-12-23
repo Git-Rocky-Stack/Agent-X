@@ -1,5 +1,6 @@
 using AgentX.App.ViewModels;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.Intelligence;
 using AgentX.Tests.Helpers;
 using FluentAssertions;
@@ -22,7 +23,7 @@ public sealed class DigestViewModelTests
         await viewModel.InitializeAsync();
 
         viewModel.HasReport.Should().BeFalse();
-        viewModel.StatusMessage.Should().Be("No digest reports yet. Generate one to see your weekly summary.");
+        viewModel.StatusMessage.Should().Be("No reports yet. A digest counts what you imported, discussed and searched in the last seven days.");
     }
 
     [Fact]
@@ -51,16 +52,44 @@ public sealed class DigestViewModelTests
         await viewModel.InitializeAsync();
 
         var shown = viewModel.CurrentReport!;
-        shown.GeneratedAtFormatted.Should().Be(generatedAt.ToLocalTime().ToString("MMM d, yyyy 'at' h:mm tt"));
-        shown.PeriodFormatted.Should().Be(
+        shown.GeneratedAt.Should().Be(generatedAt.ToLocalTime().ToString("MMM d, yyyy 'at' h:mm tt"));
+        shown.Period.Should().Be(
             $"{report.PeriodStart.ToLocalTime():MMM d} to {report.PeriodEnd.ToLocalTime():MMM d, yyyy}");
-        shown.ShortPeriodFormatted.Should().Be(
+        shown.ShortPeriod.Should().Be(
             $"{report.PeriodStart.ToLocalTime():MMM d} to {report.PeriodEnd.ToLocalTime():MMM d}");
-        viewModel.StatusMessage.Should().Be($"Generated {shown.GeneratedAtFormatted}");
-        shown.TopSearches.Select(item => item.TrendLabel).Should().Equal("+3 from the period before", "-2 from the period before");
-        shown.TopCollections.Single().TrendLabel.Should().Be("None in the period before");
-        shown.FileTypeBreakdown.Single().TrendLabel.Should().Be("Same as the period before");
+        viewModel.StatusMessage.Should().Be($"Generated {shown.GeneratedAt}");
+        shown.TopSearches.Should().Equal(
+            new DigestRow("budget", "5", "+3 from the period before"),
+            new DigestRow("hiring", "1", "-2 from the period before"));
+        shown.TopCollections.Should().Equal([new DigestRow("Research", "4", string.Empty)], "there is nothing to compare with");
+        shown.FileTypes.Should().Equal(new DigestRow("PDF", "2", "Same as the period before"));
         viewModel.ReportHistory.Single().Should().BeSameAs(shown, "the history marks the report that is open");
+    }
+
+    [Fact]
+    public async Task InitializeAsync_groups_the_figures_and_shows_what_it_can_of_a_damaged_report()
+    {
+        var report = new DigestReportEntity
+        {
+            Id = 4,
+            IsRead = true,
+            TotalTokensUsed = 13870,
+            StorageDeltaBytes = 5 * 1024 * 1024,
+            TopSearchesJson = "[{\"query\":",
+            HighlightsJson = "[{\"title\":\"Site survey\",\"messageCount\":4,\"tokensUsed\":3091}]"
+        };
+        _digestService.Setup(service => service.GetLatestReportAsync(It.IsAny<CancellationToken>())).ReturnsAsync(report);
+        _digestService.Setup(service => service.GetReportHistoryAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { report });
+        var viewModel = CreateViewModel();
+
+        await viewModel.InitializeAsync();
+
+        var shown = viewModel.CurrentReport!;
+        shown.Tokens.Should().Be(13870.ToString("N0"));
+        shown.StorageAdded.Should().Be(FormatHelper.FormatBytes(5 * 1024 * 1024));
+        shown.TopSearches.Should().BeEmpty();
+        shown.Conversations.Should().Equal(new DigestConversationRow("Site survey", "4", 3091.ToString("N0")));
     }
 
     [Fact]
@@ -77,7 +106,7 @@ public sealed class DigestViewModelTests
         viewModel.SelectReportCommand.Execute(viewModel.ReportHistory[1]);
 
         viewModel.CurrentReport!.Id.Should().Be(1);
-        viewModel.StatusMessage.Should().Be($"Generated {viewModel.CurrentReport.GeneratedAtFormatted}");
+        viewModel.StatusMessage.Should().Be($"Generated {viewModel.CurrentReport.GeneratedAt}");
     }
 
     [Fact]
@@ -89,7 +118,7 @@ public sealed class DigestViewModelTests
 
         await viewModel.GenerateDigestCommand.ExecuteAsync(null);
 
-        viewModel.StatusMessage.Should().Be("Failed to generate digest");
+        viewModel.StatusMessage.Should().Be("The digest was not made. Try again; the log has the reason.");
         viewModel.IsGenerating.Should().BeFalse();
     }
 

@@ -687,7 +687,7 @@ Weekly Digest is a statistical report on the last seven days, computed from the 
 
 ### Actions
 
-- Generate New Digest builds a report for the last seven days; the window is fixed and nothing runs on a schedule.
+- Generate Digest builds a report for the last seven days; the window is fixed and nothing runs on a schedule.
 - Review earlier reports in the report history.
 - Reports stay in the app: there is no export or email delivery.
 

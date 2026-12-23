@@ -339,9 +339,9 @@
   <data name="UserGuide_WeeklyDigest_Description.Text" xml:space="preserve"><value>The Weekly Digest is a statistical report on the last seven days in Agent-X, computed from your vault, conversations and search history. It counts what you imported, discussed and searched, compares the week with the seven days before it, and keeps each report so you can look back. No AI model writes it: every figure comes straight from the database.</value></data>
   <data name="UserGuide_WeeklyDigest_Features_Title.Text" xml:space="preserve"><value>Digest Features</value></data>
   <data name="UserGuide_WeeklyDigest_Feature1.Text" xml:space="preserve"><value>Activity Totals: Each report shows the week's new documents, new conversations, searches, tokens used in chat messages, and the storage the new documents added.</value></data>
-  <data name="UserGuide_WeeklyDigest_Feature2.Text" xml:space="preserve"><value>Top Lists with Trends: Up to five of the most repeated searches, the Collections that gained the most documents, and the most imported file types, each marked as new, up, down or flat against the previous seven days.</value></data>
-  <data name="UserGuide_WeeklyDigest_Feature3.Text" xml:space="preserve"><value>On-Demand Reports: Click Generate New Digest on the Weekly Digest page to build a report covering the last seven days. Every report is kept in the digest history, so you can reopen earlier weeks. Digests are not produced on a schedule, and the seven-day window is fixed.</value></data>
-  <data name="UserGuide_WeeklyDigest_Feature4.Text" xml:space="preserve"><value>Conversation Highlights: The three most active conversations of the week, with their message and token counts. A report lives only on this page: there is no export, sharing or email delivery.</value></data>
+  <data name="UserGuide_WeeklyDigest_Feature2.Text" xml:space="preserve"><value>Top Lists with Trends: Up to five of the most repeated searches, the Collections that gained the most documents, and the most imported file types, each with how it changed against the seven days before, when there is something to compare.</value></data>
+  <data name="UserGuide_WeeklyDigest_Feature3.Text" xml:space="preserve"><value>On-Demand Reports: Click Generate Digest on the Weekly Digest page to build a report covering the last seven days. Every report is kept in the digest history, so you can reopen earlier weeks. Digests are not produced on a schedule, and the seven-day window is fixed.</value></data>
+  <data name="UserGuide_WeeklyDigest_Feature4.Text" xml:space="preserve"><value>Most Active Conversations: The three most active conversations of the week, with their message and token counts. A report lives only on this page: there is no export, sharing or email delivery.</value></data>
   <data name="UserGuide_WeeklyDigest_Feature5.Text" xml:space="preserve"><value>Report History: Earlier reports are listed with their date range and document and search counts; select one to reopen it. The digest does not flag unused documents, belief conflicts or knowledge gaps.</value></data>
 
   <!-- UserGuide: Semantic Search (Row 11) -->
@@ -1601,10 +1601,9 @@
   <data name="Digest_TopSearches.Text" xml:space="preserve"><value>Top Searches</value></data>
   <data name="Digest_NoSearchesRecordedThis.Text" xml:space="preserve"><value>No searches recorded this period</value></data>
   <data name="Digest_TopCollections.Text" xml:space="preserve"><value>Top Collections</value></data>
-  <data name="Digest_NoCollectionsConfiguredYet.Text" xml:space="preserve"><value>No collections configured yet</value></data>
   <data name="Digest_FileTypesImported.Text" xml:space="preserve"><value>File Types Imported</value></data>
   <data name="Digest_NoFilesImportedThis.Text" xml:space="preserve"><value>No files imported this period</value></data>
-  <data name="Digest_ConversationHighlights.Text" xml:space="preserve"><value>Conversation Highlights</value></data>
+  <data name="Digest_ConversationHighlights.Text" xml:space="preserve"><value>Most Active Conversations</value></data>
   <data name="Digest_NoConversationsThisPeriod.Text" xml:space="preserve"><value>No conversations this period</value></data>
   <data name="Digest_ReportHistory.Text" xml:space="preserve"><value>Report History</value></data>
   <data name="PastSelf_PastSelf.Text" xml:space="preserve"><value>Past Self</value></data>
@@ -1757,14 +1756,13 @@
   <data name="Graph_BuildingGraph" xml:space="preserve"><value>Building knowledge graph...</value></data>
   <data name="Graph_GraphSummary" xml:space="preserve"><value>Nodes: {0}, connections: {1}</value></data>
   <data name="Graph_BuildFailed" xml:space="preserve"><value>Failed to build graph</value></data>
-  <data name="Digest_NoReportsYetGenerateOne" xml:space="preserve"><value>No digest reports yet. Generate one to see your weekly summary.</value></data>
-  <data name="Digest_LoadReportsFailed" xml:space="preserve"><value>Failed to load reports</value></data>
+  <data name="Digest_NoReportsYetGenerateOne" xml:space="preserve"><value>No reports yet. A digest counts what you imported, discussed and searched in the last seven days.</value></data>
+  <data name="Digest_LoadReportsFailed" xml:space="preserve"><value>The reports could not be loaded. Open this page again; the log has the reason.</value></data>
   <data name="Digest_GeneratingDigest" xml:space="preserve"><value>Generating weekly digest...</value></data>
-  <data name="Digest_GenerateDigestFailed" xml:space="preserve"><value>Failed to generate digest</value></data>
+  <data name="Digest_GenerateDigestFailed" xml:space="preserve"><value>The digest was not made. Try again; the log has the reason.</value></data>
   <data name="Digest_GeneratedAtFormat" xml:space="preserve"><value>{0:MMM d, yyyy} at {0:h:mm tt}</value></data>
   <data name="Digest_PeriodFormat" xml:space="preserve"><value>{0:MMM d} to {1:MMM d, yyyy}</value></data>
   <data name="Digest_ShortPeriodFormat" xml:space="preserve"><value>{0:MMM d} to {1:MMM d}</value></data>
-  <data name="Digest_TrendNew" xml:space="preserve"><value>None in the period before</value></data>
   <data name="Digest_TrendChange" xml:space="preserve"><value>{0} from the period before</value></data>
   <data name="Digest_TrendFlat" xml:space="preserve"><value>Same as the period before</value></data>
   <data name="WfBuilder_NoResultToSave" xml:space="preserve"><value>No workflow result available to save</value></data>
@@ -3212,4 +3210,6 @@
   <data name="Workspace_ProfileList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Saved profiles</value></data>
   <data name="Workspace_DeleteConfirmButton" xml:space="preserve"><value>Delete</value></data>
   <data name="Workspace_ConfirmCancelButton" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Digest_NothingAddedToCollections.Text" xml:space="preserve"><value>No documents were added to a collection this period</value></data>
+  <data name="Digest_SearchesHead.Text" xml:space="preserve"><value>Searches</value></data>
 </root>

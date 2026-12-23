@@ -175,9 +175,9 @@
   <data name="UserGuide_WeeklyDigest_Description.Text" xml:space="preserve"><value>每周摘要是 Agent-X 最近七天的统计报告，根据您的 Knowledge Vault、会话和搜索历史计算得出。它统计您导入、讨论和搜索的内容，将本周与之前的七天进行比较，并保存每份报告供您回顾。报告不是由 AI 模型撰写的：每个数字都直接来自数据库。</value></data>
   <data name="UserGuide_WeeklyDigest_Features_Title.Text" xml:space="preserve"><value>摘要功能</value></data>
   <data name="UserGuide_WeeklyDigest_Feature1.Text" xml:space="preserve"><value>活动总计：每份报告显示本周新增的文档、新增的会话、搜索次数、聊天消息使用的 Token，以及新文档增加的存储空间。</value></data>
-  <data name="UserGuide_WeeklyDigest_Feature2.Text" xml:space="preserve"><value>带趋势的排行榜：列出最多五个重复最多的搜索、新增文档最多的合集以及导入最多的文件类型，并与之前七天相比，分别标注为新增、上升、下降或持平。</value></data>
-  <data name="UserGuide_WeeklyDigest_Feature3.Text" xml:space="preserve"><value>按需报告：在 Weekly Digest 页面点击“生成新摘要”，即可生成涵盖最近七天的报告。每份报告都会保存在摘要历史中，您可以重新打开之前各周的报告。摘要不会按计划自动生成，七天的时间范围也是固定的。</value></data>
-  <data name="UserGuide_WeeklyDigest_Feature4.Text" xml:space="preserve"><value>会话亮点：本周最活跃的三个会话，以及它们的消息数和 Token 数。报告只存在于此页面：不支持导出、共享或通过电子邮件发送。</value></data>
+  <data name="UserGuide_WeeklyDigest_Feature2.Text" xml:space="preserve"><value>带趋势的排行榜：列出最多五个重复最多的搜索、新增文档最多的合集以及导入最多的文件类型，若有可比数据，还会显示与之前七天相比的变化。</value></data>
+  <data name="UserGuide_WeeklyDigest_Feature3.Text" xml:space="preserve"><value>按需报告：在 每周摘要 页面点击“生成摘要”，即可生成涵盖最近七天的报告。每份报告都会保存在摘要历史中，您可以重新打开之前各周的报告。摘要不会按计划自动生成，七天的时间范围也是固定的。</value></data>
+  <data name="UserGuide_WeeklyDigest_Feature4.Text" xml:space="preserve"><value>最活跃的会话：本周最活跃的三个会话，以及它们的消息数和 Token 数。报告只存在于此页面：不支持导出、共享或通过电子邮件发送。</value></data>
   <data name="UserGuide_WeeklyDigest_Feature5.Text" xml:space="preserve"><value>报告历史：之前的报告会连同日期范围、文档数和搜索次数一起列出；选择其中一份即可重新打开。摘要不会标出未使用的文档、观点冲突或知识空白。</value></data>
   <data name="UserGuide_SemanticSearch_Title.Text" xml:space="preserve"><value>语义搜索</value></data>
   <data name="UserGuide_SemanticSearch_Description.Text" xml:space="preserve"><value>语义搜索匹配的是查询的含义，而不只是字词。输入“我们的登录流程如何处理过期会话？”，即使相关段落从未使用“过期”或“登录”这些词，Agent-X 也能找到有关令牌刷新、会话超时和重新认证的段落。混合模式会加入 FTS5 关键词搜索，并用 Reciprocal Rank Fusion 合并两个结果列表，让精确词语和含义都体现在同一个排名中。</value></data>
@@ -1352,10 +1352,9 @@
   <data name="Digest_TopSearches.Text" xml:space="preserve"><value>热门搜索</value></data>
   <data name="Digest_NoSearchesRecordedThis.Text" xml:space="preserve"><value>本时段未记录任何搜索</value></data>
   <data name="Digest_TopCollections.Text" xml:space="preserve"><value>热门合集</value></data>
-  <data name="Digest_NoCollectionsConfiguredYet.Text" xml:space="preserve"><value>尚未配置任何合集</value></data>
   <data name="Digest_FileTypesImported.Text" xml:space="preserve"><value>已导入的文件类型</value></data>
   <data name="Digest_NoFilesImportedThis.Text" xml:space="preserve"><value>本时段未导入任何文件</value></data>
-  <data name="Digest_ConversationHighlights.Text" xml:space="preserve"><value>会话亮点</value></data>
+  <data name="Digest_ConversationHighlights.Text" xml:space="preserve"><value>最活跃的会话</value></data>
   <data name="Digest_NoConversationsThisPeriod.Text" xml:space="preserve"><value>本时段没有会话</value></data>
   <data name="Digest_ReportHistory.Text" xml:space="preserve"><value>报告历史</value></data>
   <data name="PastSelf_PastSelf.Text" xml:space="preserve"><value>过往的自己</value></data>
@@ -1508,14 +1507,13 @@
   <data name="Graph_BuildingGraph" xml:space="preserve"><value>正在构建知识图谱...</value></data>
   <data name="Graph_GraphSummary" xml:space="preserve"><value>节点：{0}，连接：{1}</value></data>
   <data name="Graph_BuildFailed" xml:space="preserve"><value>无法构建图谱</value></data>
-  <data name="Digest_NoReportsYetGenerateOne" xml:space="preserve"><value>暂无摘要报告。生成一份即可查看您的每周总结。</value></data>
-  <data name="Digest_LoadReportsFailed" xml:space="preserve"><value>无法加载报告</value></data>
+  <data name="Digest_NoReportsYetGenerateOne" xml:space="preserve"><value>暂无报告。摘要会统计您过去七天导入、讨论和搜索的内容。</value></data>
+  <data name="Digest_LoadReportsFailed" xml:space="preserve"><value>无法加载报告。请重新打开此页面；原因见日志。</value></data>
   <data name="Digest_GeneratingDigest" xml:space="preserve"><value>正在生成每周摘要...</value></data>
-  <data name="Digest_GenerateDigestFailed" xml:space="preserve"><value>无法生成摘要</value></data>
+  <data name="Digest_GenerateDigestFailed" xml:space="preserve"><value>未生成摘要。请重试；原因见日志。</value></data>
   <data name="Digest_GeneratedAtFormat" xml:space="preserve"><value>{0:yyyy年M月d日} {0:HH:mm}</value></data>
   <data name="Digest_PeriodFormat" xml:space="preserve"><value>{0:M月d日} 至 {1:yyyy年M月d日}</value></data>
   <data name="Digest_ShortPeriodFormat" xml:space="preserve"><value>{0:M月d日} 至 {1:M月d日}</value></data>
-  <data name="Digest_TrendNew" xml:space="preserve"><value>上一时段为 0</value></data>
   <data name="Digest_TrendChange" xml:space="preserve"><value>与上一时段相比 {0}</value></data>
   <data name="Digest_TrendFlat" xml:space="preserve"><value>与上一时段相同</value></data>
   <data name="WfBuilder_NoResultToSave" xml:space="preserve"><value>没有可保存的工作流结果</value></data>
@@ -3102,4 +3100,6 @@
   <data name="Workspace_ProfileList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>已保存的配置文件</value></data>
   <data name="Workspace_DeleteConfirmButton" xml:space="preserve"><value>删除</value></data>
   <data name="Workspace_ConfirmCancelButton" xml:space="preserve"><value>取消</value></data>
+  <data name="Digest_NothingAddedToCollections.Text" xml:space="preserve"><value>本时段没有文档加入合集</value></data>
+  <data name="Digest_SearchesHead.Text" xml:space="preserve"><value>搜索</value></data>
 </root>
