@@ -1237,7 +1237,6 @@ Turns a URL into a vault document. For each URL: the page is extracted with [IWe
 |--------|-------------|
 | `Task<WebContent> ExtractContentAsync(string url, CancellationToken ct = default)` | Fetches the page and extracts the main article text and metadata (title, author, publish date, site name, description, image, canonical URL, language, word count). A YouTube URL is sent to `ExtractYouTubeTranscriptAsync`. Failures come back with `Success` false and an `ErrorMessage` instead of an exception. Used by "Preview First URL", by `IWebImportService` and by the `.url` / `.webloc` document processor. |
 | `Task<WebContent> ExtractYouTubeTranscriptAsync(string youtubeUrl, CancellationToken ct = default)` | Reads the video's caption track from its watch page (no API key); fails when the video has no captions. |
-| `Task<IReadOnlyList<WebContent>> ExtractBatchAsync(IReadOnlyList<string> urls, IProgress<int>? progress = null, CancellationToken ct = default)` | Extracts several URLs in turn with 500 ms between requests. No caller in the app. |
 | `bool IsYouTubeUrl(string url)` | Matches `youtube.com/watch?v=`, `youtu.be/`, `youtube.com/embed/` and `youtube.com/shorts/`. |
 | `bool IsValidUrl(string url)` | Whether the text is an absolute HTTP or HTTPS URL. |
 
@@ -1276,14 +1275,12 @@ The page fetcher, the feed reader and the sitemap parser send their requests thr
 
 **Implementations**: `FeedService`, `SitemapParser`
 
-"Subscribe & Import" on the Web Import page reads the feed once and imports the items it lists at that moment; no subscription is stored. "Import from Sitemap" imports the first 100 URLs a sitemap lists. Both import through `ImportDiscoveredUrlsAsync`.
+"Import Feed" on the Web Import page reads the feed once and imports the items it lists at that moment; no subscription is stored. "Import from Sitemap" imports the first 100 URLs a sitemap lists. Both import through `ImportDiscoveredUrlsAsync`.
 
 | Member | Description |
 |--------|-------------|
 | `Task<FeedInfo> IFeedService.ParseFeedAsync(string feedUrl, CancellationToken ct = default)` | Reads an RSS 2.0, RSS 1.0 (RDF) or Atom 1.0 feed (up to 10 MB, 30-second timeout). `FeedInfo`: `Title`, `Url`, `Description`, `LastUpdated`, `Items`; each `FeedItem` has `Title`, `Content`, `Url`, `Author`, `PublishedDate`, `Description`, `Category`. Throws `InvalidOperationException` for an unrecognized format. |
-| `Task<IReadOnlyList<FeedItem>> IFeedService.GetNewItemsAsync(string feedUrl, DateTime since, CancellationToken ct = default)` | Items published after `since`. No caller in the app. |
 | `Task<IReadOnlyList<string>> ISitemapParser.ParseSitemapAsync(string sitemapUrl, CancellationToken ct = default)` | All page URLs of a sitemap, following sitemap indexes (at most 10 levels deep, 100 child sitemaps per index, 500 sitemap fetches, 50,000 URLs and 50 MB per sitemap). |
-| `Task<IReadOnlyList<string>> ISitemapParser.ParseSitemapIndexAsync(string sitemapIndexUrl, CancellationToken ct = default)` | Only the child sitemap URLs of an index. No caller in the app. |
 
 ---
 

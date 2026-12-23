@@ -48,7 +48,7 @@
   "UserGuide_WebSearch_Tip1.Text": "打开来源：点击回答下方的编号标签，即可在默认浏览器中阅读该网页。要保留网页，请使用网页导入；引用不支持右键导入。",
   "UserGuide_WebSearch_Tip2.Text": "获取最新结果：在缓存时长（默认 60 分钟）内重复相同的查询会重用缓存的结果，因此对于变化较快的话题，请在“设置”中缩短时长。“截至今天”之类的措辞本身不会触发搜索，必须打开研究模式。",
   "UserGuide_WebImport_Title.Text": "网页内容导入",
-  "UserGuide_WebImport_Description.Text": "除了本地文件，Agent-X 还能把网页导入 Knowledge Vault：通过 URL 导入文章及其他页面、RSS 或 Atom 源中的条目、站点地图中列出的页面，以及 YouTube 视频的字幕。每个页面都会以 Markdown 文件保存在数据文件夹的 WebImports 文件夹中，然后像本地文件一样建立索引（分块、嵌入、关键词索引以及最多五个 AI 标签），供语义搜索、向您的文件提问、Quick Actions 和工作流使用。文本已在 Vault 中的页面会被报告为重复项，不会再次导入。",
+  "UserGuide_WebImport_Description.Text": "除了本地文件，Agent-X 还能把网页导入 Knowledge Vault：通过 URL 导入文章及其他页面、RSS 或 Atom 源中的条目、站点地图中列出的页面，以及 YouTube 视频的字幕。每个页面都会以 Markdown 文件保存在数据文件夹的 WebImports 文件夹中，然后像本地文件一样建立索引（分块、嵌入、关键词索引以及最多五个 AI 标签），供语义搜索、向您的文件提问、Quick Actions 和工作流使用。文本已在 Vault 中的页面会显示为已存在，不会再次导入。",
   "UserGuide_WebImport_Methods_Title.Text": "导入方式",
   "UserGuide_WebImport_Method1.Text": "输入 URL：在“网页导入”页面（Ctrl+Shift+E）的“输入 URL”中粘贴一个或多个 URL（每行一个），如有需要，在“添加到合集(可选)”中选择一个合集。“预览第一个 URL”会显示第一个页面的标题、站点、作者和字数，但不导入。“全部导入”会依次抓取、提取并导入每个 URL，并列出每个结果：保存的文件名或失败原因。没有标签字段；标签在建立索引时生成。",
   "UserGuide_WebImport_Method2.Text": "浏览器扩展：在 Chrome 或 Edge 中加载 Agent-X Web Clipper，将“设置 > 连接”中的 API 令牌粘贴到其弹出窗口中，然后剪藏您正在阅读的页面：整页、所选内容或阅读视图。剪藏内容会先进入 Smart Inbox 等待您查看，而不是直接进入知识库。扩展通过本机上的本地 API 与桌面应用通信，因此不会经过云端。",

@@ -108,28 +108,6 @@ public class FeedService : IFeedService
         return ParseFeed(doc, feedUrl);
     }
 
-    /// <inheritdoc />
-    public async Task<IReadOnlyList<FeedItem>> GetNewItemsAsync(string feedUrl, DateTime since, CancellationToken ct = default)
-    {
-        if (string.IsNullOrWhiteSpace(feedUrl))
-            throw new ArgumentException("Feed URL must not be empty.", nameof(feedUrl));
-
-        _log.Debug("Fetching new items from {FeedUrl} since {Since}", feedUrl, since);
-
-        var feedInfo = await ParseFeedAsync(feedUrl, ct);
-
-        var newItems = feedInfo.Items
-            .Where(item => item.PublishedDate.HasValue && item.PublishedDate.Value > since)
-            .ToList()
-            .AsReadOnly();
-
-        _log.Information(
-            "Found {NewCount} new items (out of {TotalCount}) from {FeedUrl} since {Since}",
-            newItems.Count, feedInfo.Items.Count, feedUrl, since);
-
-        return newItems;
-    }
-
     // --- Internal Parsing Methods (testable without network) ---------------
 
     /// <summary>

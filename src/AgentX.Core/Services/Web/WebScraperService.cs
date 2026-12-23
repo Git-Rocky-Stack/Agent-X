@@ -21,11 +21,6 @@ public class WebScraperService : IWebScraperService
     private readonly ILogger _log;
 
     /// <summary>
-    /// Delay between batch requests to be polite to servers.
-    /// </summary>
-    private static readonly TimeSpan BatchRequestDelay = TimeSpan.FromMilliseconds(500);
-
-    /// <summary>
     /// Initializes a new instance of <see cref="WebScraperService"/>.
     /// </summary>
     /// <param name="fetcher">The content fetcher for HTTP requests and JS rendering fallback.</param>
@@ -190,57 +185,6 @@ public class WebScraperService : IWebScraperService
             _log.Error(ex, "Failed to extract YouTube transcript for: {Url}", youtubeUrl);
             return CreateFailureResult(youtubeUrl, WebImportException.ProblemOf(ex), $"YouTube transcript extraction failed: {ex.Message}");
         }
-    }
-
-    /// <inheritdoc />
-    public async Task<IReadOnlyList<WebContent>> ExtractBatchAsync(
-        IReadOnlyList<string> urls,
-        IProgress<int>? progress = null,
-        CancellationToken ct = default)
-    {
-        if (urls is null || urls.Count == 0)
-            return Array.Empty<WebContent>();
-
-        _log.Information("Starting batch extraction of {Count} URLs", urls.Count);
-
-        var results = new List<WebContent>(urls.Count);
-        var completed = 0;
-
-        foreach (var url in urls)
-        {
-            ct.ThrowIfCancellationRequested();
-
-            try
-            {
-                var result = await ExtractContentAsync(url, ct).ConfigureAwait(false);
-                results.Add(result);
-            }
-            catch (OperationCanceledException)
-            {
-                throw;
-            }
-            catch (Exception ex)
-            {
-                _log.Warning(ex, "Batch extraction failed for URL: {Url}", url);
-                results.Add(CreateFailureResult(url, WebImportException.ProblemOf(ex), $"Extraction failed: {ex.Message}"));
-            }
-
-            completed++;
-            progress?.Report(completed);
-
-            // Politeness delay between requests (skip after the last one)
-            if (completed < urls.Count)
-            {
-                await Task.Delay(BatchRequestDelay, ct).ConfigureAwait(false);
-            }
-        }
-
-        var successCount = results.Count(r => r.Success);
-        _log.Information(
-            "Batch extraction completed: {Success}/{Total} URLs succeeded",
-            successCount, urls.Count);
-
-        return results.AsReadOnly();
     }
 
     /// <inheritdoc />

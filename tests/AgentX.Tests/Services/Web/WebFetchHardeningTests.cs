@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
 using AgentX.Core.Services.Web;
+using AgentX.Core.Services.Web.Models;
 using FluentAssertions;
 using Moq;
 using Serilog.Core;
@@ -200,6 +201,23 @@ public sealed class WebFetchHardeningTests
         var feed = await service.ParseFeedAsync("https://example.com/feed.xml");
 
         feed.Title.Should().Be("Caf\u00E9 \u2013 news");
+    }
+
+    // ---- An address that holds no sitemap ----
+
+    [Theory]
+    [InlineData("<html><body><p>Not found</p></body></html>")]
+    [InlineData("<rss version=\"2.0\"><channel><title>News</title></channel></rss>")]
+    [InlineData("")]
+    public async Task ParseSitemapAsync_says_that_the_address_holds_no_sitemap(string body)
+    {
+        // These were read as a sitemap that lists no pages.
+        var parser = new SitemapParser(Logger.None, new HttpClient(new RoutingHandler(_ => Xml(body))));
+
+        var parse = () => parser.ParseSitemapAsync("https://example.com/news");
+
+        (await parse.Should().ThrowAsync<WebImportException>())
+            .Which.Problem.Should().Be(WebImportProblem.UnexpectedFormat);
     }
 
     // ---- Sitemap cycles and cancellation ----

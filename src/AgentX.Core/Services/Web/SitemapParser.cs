@@ -1,4 +1,5 @@
 using System.Xml.Linq;
+using AgentX.Core.Services.Web.Models;
 using Serilog;
 
 namespace AgentX.Core.Services.Web;
@@ -127,33 +128,12 @@ public sealed class SitemapParser : ISitemapParser
 
         if (string.IsNullOrWhiteSpace(xml))
         {
-            _log.Warning("Sitemap at '{SitemapUrl}' returned empty content.", sitemapUrl);
-            return Array.Empty<string>();
+            throw new WebImportException(
+                WebImportProblem.UnexpectedFormat, $"Sitemap at '{sitemapUrl}' returned empty content.");
         }
 
         var doc = XDocument.Parse(xml);
         return await ParseFromDocumentAsync(doc, depth: 0, crawl, ct);
-    }
-
-    /// <inheritdoc />
-    public async Task<IReadOnlyList<string>> ParseSitemapIndexAsync(string sitemapIndexUrl, CancellationToken ct = default)
-    {
-        if (string.IsNullOrWhiteSpace(sitemapIndexUrl))
-            throw new ArgumentException("Sitemap index URL must not be empty.", nameof(sitemapIndexUrl));
-
-        _log.Debug("Fetching sitemap index from: {SitemapIndexUrl}", sitemapIndexUrl);
-
-        var xml = await FetchSitemapXmlAsync(
-            sitemapIndexUrl, ParseHttpUrl(sitemapIndexUrl, nameof(sitemapIndexUrl)), ct);
-
-        if (string.IsNullOrWhiteSpace(xml))
-        {
-            _log.Warning("Sitemap index at '{SitemapIndexUrl}' returned empty content.", sitemapIndexUrl);
-            return Array.Empty<string>();
-        }
-
-        var doc = XDocument.Parse(xml);
-        return ParseSitemapIndex(doc);
     }
 
     // --- Internal Parsing Methods (testable without network) ----------------
@@ -264,8 +244,10 @@ public sealed class SitemapParser : ISitemapParser
             return urls;
         }
 
-        _log.Warning("Unrecognized sitemap root element: '{RootLocalName}'. Expected 'urlset' or 'sitemapindex'.", rootLocalName);
-        return Array.Empty<string>();
+        // A web page or a feed is well-formed XML as well: "no pages listed" would hide the wrong address
+        throw new WebImportException(
+            WebImportProblem.UnexpectedFormat,
+            $"Unrecognized sitemap root element '{rootLocalName}'. Expected 'urlset' or 'sitemapindex'.");
     }
 
     /// <summary>

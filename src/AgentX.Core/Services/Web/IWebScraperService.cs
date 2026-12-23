@@ -36,21 +36,6 @@ public interface IWebScraperService
     Task<WebContent> ExtractYouTubeTranscriptAsync(string youtubeUrl, CancellationToken ct = default);
 
     /// <summary>
-    /// Extracts content from multiple URLs sequentially, reporting progress after each URL.
-    /// Individual failures do not abort the batch; failed URLs produce <see cref="WebContent"/>
-    /// entries with <see cref="WebContent.Success"/> set to <c>false</c>.
-    /// A 500ms delay is inserted between requests for politeness.
-    /// </summary>
-    /// <param name="urls">The list of URLs to scrape.</param>
-    /// <param name="progress">Optional progress reporter (number of URLs completed).</param>
-    /// <param name="ct">Cancellation token.</param>
-    /// <returns>A list of <see cref="WebContent"/> results, one per input URL.</returns>
-    Task<IReadOnlyList<WebContent>> ExtractBatchAsync(
-        IReadOnlyList<string> urls,
-        IProgress<int>? progress = null,
-        CancellationToken ct = default);
-
-    /// <summary>
     /// Determines whether the given URL points to a YouTube video.
     /// Matches <c>youtube.com/watch?v=</c>, <c>youtu.be/</c>, <c>youtube.com/embed/</c>,
     /// and <c>youtube.com/shorts/</c> patterns.
