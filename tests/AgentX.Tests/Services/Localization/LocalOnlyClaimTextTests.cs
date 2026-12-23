@@ -28,20 +28,6 @@ public sealed class LocalOnlyClaimTextTests
             .And.Contain("conversation");
     }
 
-    [Theory]
-    [InlineData("Chat_ResearchNoWebSearch")]
-    [InlineData("Chat_ResearchNoResults")]
-    [InlineData("Chat_ResearchTimedOut")]
-    [InlineData("Chat_ResearchFailed")]
-    public void The_chat_notices_english_fallback_is_the_english_resource(string key)
-    {
-        // Without a localization service the coordinator shows its English fallback instead.
-        var coordinator = File.ReadAllText(Path.Combine(
-            ResolveSourceRoot(), "AgentX.App", "ViewModels", "Coordinators", "MessagingCoordinator.cs"));
-
-        coordinator.Should().Contain($"\"{ReswLocalization.For("en-US").GetString(key)}\"");
-    }
-
     [Fact]
     public void The_dashboard_claims_only_what_the_settings_can_tell()
     {

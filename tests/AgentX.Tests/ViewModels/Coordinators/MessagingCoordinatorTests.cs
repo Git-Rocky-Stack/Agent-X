@@ -48,6 +48,7 @@ public class MessagingCoordinatorTests
             _conversationService.Object,
             _aiService.Object,
             _feedbackService.Object,
+            ReswLocalization.For(),
             _multiAgentOrchestrator.Object);
     }
 
@@ -322,8 +323,8 @@ public class MessagingCoordinatorTests
             _conversationService.Object,
             _aiService.Object,
             _feedbackService.Object,
-            _multiAgentOrchestrator.Object,
-            localization: ReswLocalization.For(locale));
+            ReswLocalization.For(locale),
+            _multiAgentOrchestrator.Object);
 
     // -- Events -----------------------------------------------------
 
@@ -1201,10 +1202,10 @@ public class MessagingCoordinatorTests
             _conversationService.Object,
             _aiService.Object,
             _feedbackService.Object,
+            localization ?? ReswLocalization.For(),
             _multiAgentOrchestrator.Object,
             webSearch.Object,
-            settings.Object,
-            localization);
+            settings.Object);
         return (coordinator, webSearch, settings);
     }
 

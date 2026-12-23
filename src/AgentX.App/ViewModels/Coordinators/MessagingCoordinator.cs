@@ -36,7 +36,7 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
     private readonly IMultiAgentOrchestrator? _multiAgentOrchestrator;
     private readonly IWebSearchService? _webSearchService;
     private readonly ISettingsService? _settingsService;
-    private readonly ILocalizationService? _localization;
+    private readonly ILocalizationService _localization;
 
     // The source of the generation currently running. Every generation owns its own source,
     // so a newer one never shares or disposes an older one's, and Stop reaches the newest.
@@ -60,10 +60,10 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
         IConversationService conversationService,
         IAiService aiService,
         IFeedbackService feedbackService,
+        ILocalizationService localization,
         IMultiAgentOrchestrator? multiAgentOrchestrator = null,
         IWebSearchService? webSearchService = null,
-        ISettingsService? settingsService = null,
-        ILocalizationService? localization = null)
+        ISettingsService? settingsService = null)
     {
         _chatService = chatService;
         _conversationService = conversationService;
@@ -201,15 +201,8 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
                 exchange,
                 knownUserMessageId: null,
                 ex,
-                ProviderStatusText.Resolve(
-                    _localization?.GetString("Chat_GenerationFailedHint", hint),
-                    "Chat_GenerationFailedHint",
-                    "An error occurred while generating a response. {0}",
-                    hint),
-                ProviderStatusText.Resolve(
-                    _localization?.GetString("Chat_GenerationFailedToast"),
-                    "Chat_GenerationFailedToast",
-                    "Could not generate a response. Check your AI connection in Settings."),
+                _localization.GetString("Chat_GenerationFailedHint", hint),
+                _localization.GetString("Chat_GenerationFailedToast"),
                 generation);
         }
         finally
@@ -280,14 +273,8 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
                 exchange,
                 userMessageId,
                 ex,
-                ProviderStatusText.Resolve(
-                    _localization?.GetString("Chat_RegenerateFailedHint"),
-                    "Chat_RegenerateFailedHint",
-                    "An error occurred while generating a new response. The previous response was kept."),
-                ProviderStatusText.Resolve(
-                    _localization?.GetString("Chat_RegenerateFailedToast"),
-                    "Chat_RegenerateFailedToast",
-                    "Could not generate a new response, so the previous one was kept. Check your AI connection in Settings."),
+                _localization.GetString("Chat_RegenerateFailedHint"),
+                _localization.GetString("Chat_RegenerateFailedToast"),
                 generation);
         }
         finally
@@ -380,10 +367,7 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
         // it. Reporting its id lets the chat act on that row instead of treating it as unsaved.
         var (user, _) = await ResolvePersistedExchangeAsync(exchange);
         var partial = exchange.Response.ToString();
-        var stopMarker = ProviderStatusText.Resolve(
-            _localization?.GetString("Chat_GenerationStopped"),
-            "Chat_GenerationStopped",
-            "[Generation stopped]");
+        var stopMarker = _localization.GetString("Chat_GenerationStopped");
 
         return new SendMessageResult
         {
@@ -418,10 +402,7 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
         NotificationRequested?.Invoke(this, new NotificationRequestEventArgs
         {
             Level = "error",
-            Title = ProviderStatusText.Resolve(
-                _localization?.GetString("Chat_GenerationFailedTitle"),
-                "Chat_GenerationFailedTitle",
-                "Generation Failed"),
+            Title = _localization.GetString("Chat_GenerationFailedTitle"),
             Message = notificationMessage
         });
 
@@ -733,16 +714,10 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
     {
         if (orchestration.Errors.Count == 0)
         {
-            return ProviderStatusText.Resolve(
-                _localization?.GetString("Chat_OrchestrationNoAnswerRetry"),
-                "Chat_OrchestrationNoAnswerRetry",
-                "Multi-agent orchestration did not return a usable answer. Check the active AI provider and try again.");
+            return _localization.GetString("Chat_OrchestrationNoAnswerRetry");
         }
 
-        var noAnswer = ProviderStatusText.Resolve(
-            _localization?.GetString("Chat_OrchestrationNoAnswer"),
-            "Chat_OrchestrationNoAnswer",
-            "Multi-agent orchestration did not return a usable answer.");
+        var noAnswer = _localization.GetString("Chat_OrchestrationNoAnswer");
         return noAnswer + "\n\n" +
                string.Join("\n", orchestration.Errors.Select(error => $"- {error}"));
     }
@@ -853,10 +828,7 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
 
             if (results.Count == 0)
             {
-                NotifyNoWebSources(ProviderStatusText.Resolve(
-                    _localization?.GetString("Chat_ResearchNoResults"),
-                    "Chat_ResearchNoResults",
-                    "The web search returned no results, so this answer comes from the AI model and the conversation only."));
+                NotifyNoWebSources(_localization.GetString("Chat_ResearchNoResults"));
                 return null;
             }
 
@@ -874,19 +846,13 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
-            NotifyNoWebSources(ProviderStatusText.Resolve(
-                _localization?.GetString("Chat_ResearchTimedOut"),
-                "Chat_ResearchTimedOut",
-                "The web search timed out, so this answer comes from the AI model and the conversation only."));
+            NotifyNoWebSources(_localization.GetString("Chat_ResearchTimedOut"));
             return null;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
             Log.Warning(ex, "Research Mode web search failed");
-            NotifyNoWebSources(ProviderStatusText.Resolve(
-                _localization?.GetString("Chat_ResearchFailed"),
-                "Chat_ResearchFailed",
-                "The web search failed, so this answer comes from the AI model and the conversation only."));
+            NotifyNoWebSources(_localization.GetString("Chat_ResearchFailed"));
             return null;
         }
     }
@@ -948,18 +914,9 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
         _researchUnavailableNotice = reason;
         NotifyNoWebSources(reason switch
         {
-            ResearchUnavailableReason.TurnedOff => ProviderStatusText.Resolve(
-                _localization?.GetString("Chat_ResearchTurnedOff"),
-                "Chat_ResearchTurnedOff",
-                "Research Mode is turned off in Settings, so no web search was made. Turn it on in Settings to add web sources to answers."),
-            ResearchUnavailableReason.NoProvider => ProviderStatusText.Resolve(
-                _localization?.GetString("Chat_ResearchNoProvider"),
-                "Chat_ResearchNoProvider",
-                "No web search provider is configured. Add a Brave or Serper API key, or a SearXNG address, in Settings to add web sources to answers."),
-            _ => ProviderStatusText.Resolve(
-                _localization?.GetString("Chat_ResearchNoWebSearch"),
-                "Chat_ResearchNoWebSearch",
-                "Web search is not available in this session, so answers come from the AI model and the conversation only.")
+            ResearchUnavailableReason.TurnedOff => _localization.GetString("Chat_ResearchTurnedOff"),
+            ResearchUnavailableReason.NoProvider => _localization.GetString("Chat_ResearchNoProvider"),
+            _ => _localization.GetString("Chat_ResearchNoWebSearch")
         });
     }
 
@@ -967,10 +924,7 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
         NotificationRequested?.Invoke(this, new NotificationRequestEventArgs
         {
             Level = "info",
-            Title = ProviderStatusText.Resolve(
-                _localization?.GetString("Chat_NoWebSourcesTitle"),
-                "Chat_NoWebSourcesTitle",
-                "No web sources"),
+            Title = _localization.GetString("Chat_NoWebSourcesTitle"),
             Message = message
         });
 
@@ -1103,15 +1057,8 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
                     ? null
                     : ProviderStatusText.NameOf(_localization, providerId, displayName);
                 responseBuilder.AppendLine(providerName is null
-                    ? ProviderStatusText.Resolve(
-                        _localization?.GetString("Chat_OfflineNoProvider"),
-                        "Chat_OfflineNoProvider",
-                        "Unable to generate a response: the AI provider is not available.")
-                    : ProviderStatusText.Resolve(
-                        _localization?.GetString("Chat_OfflineProviderUnavailable", providerName),
-                        "Chat_OfflineProviderUnavailable",
-                        "Unable to generate a response: {0} is not available.",
-                        providerName));
+                    ? _localization.GetString("Chat_OfflineNoProvider")
+                    : _localization.GetString("Chat_OfflineProviderUnavailable", providerName));
                 responseBuilder.AppendLine();
                 responseBuilder.AppendLine(ActiveProviderCheckHint());
             }

@@ -74,7 +74,7 @@ public sealed class VaultAnnotationPathTests : IDisposable
         using var db = _factory.CreateContext();
         var (documentId, chunkIds) = await SeedDocumentAsync(db, "Latency budgets matter.", "Budgets beat heroics.");
         var service = new AnnotationService(db, _logger, new TemporalIdentityService(db));
-        var preview = new DocumentNotesViewModel(service);
+        var preview = new DocumentNotesViewModel(service, ReswLocalization.For());
 
         await preview.ShowDocumentAsync(documentId);
         await preview.NextPassageCommand.ExecuteAsync(null);

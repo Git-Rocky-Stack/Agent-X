@@ -1224,8 +1224,8 @@ public sealed class ChatViewModelTests
     public async Task RegenerateMessageAsync_OnAnEarlierResponse_ExplainsInsteadOfRegenerating()
     {
         var viewModel = await SendFirstExchangeAsync();
-        viewModel.Messages.Add(new ChatMessageItem { Role = "user", IsUser = true, Content = "Follow-up", MessageId = 1005 });
-        viewModel.Messages.Add(new ChatMessageItem { Role = "assistant", IsAssistant = true, Content = "Later", MessageId = 1006 });
+        viewModel.Messages.Add(new ChatMessageItem { Localization = _localization, Role = "user", IsUser = true, Content = "Follow-up", MessageId = 1005 });
+        viewModel.Messages.Add(new ChatMessageItem { Localization = _localization, Role = "assistant", IsAssistant = true, Content = "Later", MessageId = 1006 });
 
         await viewModel.RegenerateMessageCommand.ExecuteAsync(viewModel.Messages[1]);
 
@@ -1414,7 +1414,7 @@ public sealed class ChatViewModelTests
     public void ChatMessageItem_StatsSetAfterTheBubbleIsShown_NotifyTheirDisplayText()
     {
         // The stats arrive when streaming completes, after the bubble is already bound.
-        var item = new ChatMessageItem { IsAssistant = true };
+        var item = new ChatMessageItem { Localization = _localization, IsAssistant = true };
         var changed = new List<string?>();
         item.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 
@@ -1497,11 +1497,10 @@ public sealed class ChatViewModelTests
     }
 
     [Fact]
-    public void ChatMessageItem_FormattedTokens_read_the_same_with_and_without_a_localization_service()
+    public void ChatMessageItem_FormattedTokens_are_shown_only_once_they_are_known()
     {
-        new ChatMessageItem { TokenCount = 1234 }.FormattedTokens.Should().Be("Tokens: 1234");
         new ChatMessageItem { TokenCount = 1234, Localization = _localization }.FormattedTokens.Should().Be("Tokens: 1234");
-        new ChatMessageItem().FormattedTokens.Should().BeEmpty();
+        new ChatMessageItem { Localization = _localization }.FormattedTokens.Should().BeEmpty();
     }
 
     [Fact]
@@ -1541,7 +1540,7 @@ public sealed class ChatViewModelTests
     public void ChatMessageItem_FormattedTime_UsesTheUsersShortTimeFormat()
     {
         // The time was always "h:mm tt", so a German user read "2:05 PM" instead of "14:05".
-        var item = new ChatMessageItem { Timestamp = new DateTime(2026, 9, 27, 14, 5, 0, DateTimeKind.Local) };
+        var item = new ChatMessageItem { Localization = _localization, Timestamp = new DateTime(2026, 9, 27, 14, 5, 0, DateTimeKind.Local) };
         var previous = System.Globalization.CultureInfo.CurrentCulture;
         try
         {
@@ -1564,7 +1563,7 @@ public sealed class ChatViewModelTests
     public void ChatMessageItem_WebSourcesSetAfterTheBubbleIsShown_NotifyTheChips()
     {
         // The sources arrive with the completion, after the bubble is already bound.
-        var item = new ChatMessageItem { IsAssistant = true };
+        var item = new ChatMessageItem { Localization = _localization, IsAssistant = true };
         var changed = new List<string?>();
         item.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 
@@ -1906,7 +1905,7 @@ public sealed class ChatViewModelTests
         var viewModel = CreateViewModel();
         viewModel.Conversations.Add(new ConversationListItem { Id = 42, Title = "Startup Investigation" });
         viewModel.ActiveConversationId = 42;
-        viewModel.Messages.Add(new ChatMessageItem { Role = "user", IsUser = true, Content = "Why?" });
+        viewModel.Messages.Add(new ChatMessageItem { Localization = _localization, Role = "user", IsUser = true, Content = "Why?" });
 
         await viewModel.DeleteConversationCommand.ExecuteAsync(42L);
 

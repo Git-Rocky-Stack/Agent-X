@@ -56,10 +56,9 @@ public class ChatMessageItem : ObservableObject
     public bool IsSystem { get; set; }
 
     /// <summary>
-    /// Words the response stats in the user's language. The chat view model sets it on every
-    /// bubble it builds; a bubble without it words them in English.
+    /// Words the response stats in the user's language.
     /// </summary>
-    public ILocalizationService? Localization { get; init; }
+    public required ILocalizationService Localization { get; init; }
 
     /// <summary>
     /// Token count of the response. Set when a streamed reply completes, after the bubble is
@@ -166,7 +165,7 @@ public class ChatMessageItem : ObservableObject
 
     /// <summary>The response's token count, for example "Tokens: 12".</summary>
     public string FormattedTokens => TokenCount > 0
-        ? Wording(Localization?.GetString("Chat_MessageTokens", TokenCount), "Chat_MessageTokens", $"Tokens: {TokenCount}")
+        ? Localization.GetString("Chat_MessageTokens", TokenCount)
         : string.Empty;
 
     /// <summary>How fast the response was generated, for example "24.5 tok/s".</summary>
@@ -180,17 +179,9 @@ public class ChatMessageItem : ObservableObject
             }
 
             var speed = (TokenCount / (GenerationTimeMs / 1000.0)).ToString("F1", CultureInfo.CurrentCulture);
-            return Wording(
-                Localization?.GetString("Chat_MessageTokenSpeed", speed), "Chat_MessageTokenSpeed", $"{speed} tok/s");
+            return Localization.GetString("Chat_MessageTokenSpeed", speed);
         }
     }
-
-    /// <summary>
-    /// The resource read for <paramref name="key"/>, or <paramref name="english"/> without a
-    /// localization service or when the resource is missing, which the service answers with the key.
-    /// </summary>
-    private static string Wording(string? localized, string key, string english) =>
-        string.IsNullOrEmpty(localized) || localized == key ? english : localized;
 
     /// <summary>Whether this message is a point where one or more branches diverge.</summary>
     private bool _isBranchPoint;

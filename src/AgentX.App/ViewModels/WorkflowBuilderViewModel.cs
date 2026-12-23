@@ -46,7 +46,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
     private readonly IWorkflowLaunchService? _workflowLaunchService;
     private readonly IOperationsDrillInService? _operationsDrillInService;
     private readonly IAppPathService _appPaths;
-    private readonly ILocalizationService? _localization;
+    private readonly ILocalizationService _localization;
 
     // -- Page State -------------------------------------------
     [ObservableProperty] private bool _isLoading;
@@ -178,11 +178,11 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         IWorkflowEngine workflowEngine,
         IModelManager modelManager,
         IDocumentService documentService,
+        ILocalizationService localization,
         IExportService? exportService = null,
         IWorkflowLaunchService? workflowLaunchService = null,
         IOperationsDrillInService? operationsDrillInService = null,
-        IAppPathService? appPathService = null,
-        ILocalizationService? localization = null)
+        IAppPathService? appPathService = null)
     {
         _workflowService = workflowService;
         _workflowEngine = workflowEngine;
@@ -194,8 +194,6 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         // Falls back to the real %LOCALAPPDATA%/AgentX paths when not supplied; tests inject a
         // disposable temp root so workflow-result artifacts never land in the real profile (AX-QA-011).
         _appPaths = appPathService ?? new AppPathService();
-        // Translates the page's messages and the step settings texts; without it they are
-        // shown in English.
         _localization = localization;
         CategoryOptions = Categories.Select(category => CategoryName(localization, category)).ToList();
         StepTypeOptions = StepTypes.Select(stepType => StepTypeName(localization, stepType)).ToList();
@@ -219,10 +217,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         var resultText = GetCurrentResultText();
         if (string.IsNullOrWhiteSpace(resultText))
         {
-            StatusMessage = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_NoResultToSave"),
-                "WfBuilder_NoResultToSave",
-                "No workflow result available to save");
+            StatusMessage = _localization.GetString("WfBuilder_NoResultToSave");
             return;
         }
 
@@ -237,11 +232,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
             LastSavedWorkflowDocumentName = document.FileName;
             LeaveFocusedWorkflowRunOnScreen();
 
-            StatusMessage = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_SavedResultToVault", document.FileName),
-                "WfBuilder_SavedResultToVault",
-                "Saved workflow result to Knowledge Vault as \"{0}\"",
-                document.FileName);
+            StatusMessage = _localization.GetString("WfBuilder_SavedResultToVault", document.FileName);
         }
     }
 
@@ -256,10 +247,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         var resultText = run.GetSaveableContent();
         if (string.IsNullOrWhiteSpace(resultText))
         {
-            StatusMessage = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_StoredRunNothingToSave"),
-                "WfBuilder_StoredRunNothingToSave",
-                "This stored run does not have result content to save");
+            StatusMessage = _localization.GetString("WfBuilder_StoredRunNothingToSave");
             return;
         }
 
@@ -279,11 +267,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
             LastSavedWorkflowDocumentName = document.FileName;
             LeaveFocusedWorkflowRun(run);
 
-            StatusMessage = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_SavedStoredResultToVault", document.FileName),
-                "WfBuilder_SavedStoredResultToVault",
-                "Saved stored workflow result to Knowledge Vault as \"{0}\"",
-                document.FileName);
+            StatusMessage = _localization.GetString("WfBuilder_SavedStoredResultToVault", document.FileName);
         }
     }
 
@@ -298,10 +282,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         var artifact = BuildCurrentResultArtifact();
         if (artifact is null)
         {
-            return ExportResult.Fail(WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_NoResultToExport"),
-                "WfBuilder_NoResultToExport",
-                "No workflow result available to export."));
+            return ExportResult.Fail(_localization.GetString("WfBuilder_NoResultToExport"));
         }
 
         var result = await ExportWorkflowResultAsync(artifact, options);
@@ -310,11 +291,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
             var fileName = Path.GetFileName(result.FilePath) ?? string.Empty;
             LeaveFocusedWorkflowRunOnScreen();
 
-            StatusMessage = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_ExportedResult", fileName),
-                "WfBuilder_ExportedResult",
-                "Exported workflow result to {0}",
-                fileName);
+            StatusMessage = _localization.GetString("WfBuilder_ExportedResult", fileName);
         }
         else if (!string.IsNullOrWhiteSpace(result.ErrorMessage))
         {
@@ -330,19 +307,13 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
     {
         if (run is null)
         {
-            return ExportResult.Fail(WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_NoRunSelectedToExport"),
-                "WfBuilder_NoRunSelectedToExport",
-                "No workflow run selected for export."));
+            return ExportResult.Fail(_localization.GetString("WfBuilder_NoRunSelectedToExport"));
         }
 
         var artifact = BuildHistoricalRunArtifact(run);
         if (artifact is null)
         {
-            return ExportResult.Fail(WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_StoredRunNothingToExport"),
-                "WfBuilder_StoredRunNothingToExport",
-                "This stored run does not have result content to export."));
+            return ExportResult.Fail(_localization.GetString("WfBuilder_StoredRunNothingToExport"));
         }
 
         var result = await ExportWorkflowResultAsync(artifact, options);
@@ -351,11 +322,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
             var fileName = Path.GetFileName(result.FilePath) ?? string.Empty;
             LeaveFocusedWorkflowRun(run);
 
-            StatusMessage = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_ExportedStoredResult", fileName),
-                "WfBuilder_ExportedStoredResult",
-                "Exported stored workflow result to {0}",
-                fileName);
+            StatusMessage = _localization.GetString("WfBuilder_ExportedStoredResult", fileName);
         }
         else if (!string.IsNullOrWhiteSpace(result.ErrorMessage))
         {
@@ -385,10 +352,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to initialize WorkflowBuilderViewModel");
-            StatusMessage = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_LoadWorkflowsFailed"),
-                "WfBuilder_LoadWorkflowsFailed",
-                "Failed to load workflows");
+            StatusMessage = _localization.GetString("WfBuilder_LoadWorkflowsFailed");
         }
         finally
         {
@@ -458,10 +422,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         {
             // The default names are what the new workflow and step are saved as, so they are
             // in the UI language. The category is a stored value and stays as it is.
-            EditName = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_NewWorkflowName"),
-                "WfBuilder_NewWorkflowName",
-                "New Workflow");
+            EditName = _localization.GetString("WfBuilder_NewWorkflowName");
             EditDescription = string.Empty;
             EditCategory = "Custom";
             EditSteps.Clear();
@@ -495,10 +456,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
 
             if (workflow.IsBuiltIn)
             {
-                StatusMessage = WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_UseTemplateToCustomize"),
-                    "WfBuilder_UseTemplateToCustomize",
-                    "Built-in workflows cannot be changed. Customize a copy instead.");
+                StatusMessage = _localization.GetString("WfBuilder_UseTemplateToCustomize");
                 return;
             }
 
@@ -524,10 +482,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to export workflow {Id}", workflowId);
-            StatusMessage = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_ExportWorkflowFailed"),
-                "WfBuilder_ExportWorkflowFailed",
-                "Export failed");
+            StatusMessage = _localization.GetString("WfBuilder_ExportWorkflowFailed");
             return null;
         }
     }
@@ -554,19 +509,12 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
             _editingWorkflowId = null;
             IsEditing = true;
             SelectedWorkflow = null;
-            StatusMessage = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_CopyOfTemplate", workflow.Name),
-                "WfBuilder_CopyOfTemplate",
-                "This is your copy of \"{0}\". Save it to keep it.",
-                workflow.Name);
+            StatusMessage = _localization.GetString("WfBuilder_CopyOfTemplate", workflow.Name);
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to use workflow template {Id}", workflowId);
-            StatusMessage = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_CreateFromTemplateFailed"),
-                "WfBuilder_CreateFromTemplateFailed",
-                "Failed to create workflow from template");
+            StatusMessage = _localization.GetString("WfBuilder_CreateFromTemplateFailed");
         }
     }
 
@@ -599,20 +547,11 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
     /// <summary>A name for a copy that no listed workflow has yet: "X Copy", then "X Copy 2" and so on.</summary>
     private string CopyName(string sourceName)
     {
-        var name = WorkflowBuilderText.Resolve(
-            _localization?.GetString("WfBuilder_CopyName", sourceName),
-            "WfBuilder_CopyName",
-            "{0} Copy",
-            sourceName);
+        var name = _localization.GetString("WfBuilder_CopyName", sourceName);
 
         for (var number = 2; Workflows.Any(workflow => string.Equals(workflow.Name, name, StringComparison.OrdinalIgnoreCase)); number++)
         {
-            name = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_CopyNameNumbered", sourceName, number),
-                "WfBuilder_CopyNameNumbered",
-                "{0} Copy {1}",
-                sourceName,
-                number);
+            name = _localization.GetString("WfBuilder_CopyNameNumbered", sourceName, number);
         }
 
         return name;
@@ -629,11 +568,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         if (stepWithBadSettings is not null)
         {
             var stepNumber = stepWithBadSettings.StepOrder;
-            StatusMessage = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_FixStepSettings", stepNumber),
-                "WfBuilder_FixStepSettings",
-                "Step {0} has settings that cannot be used. Fix them before saving the workflow.",
-                stepNumber);
+            StatusMessage = _localization.GetString("WfBuilder_FixStepSettings", stepNumber);
             return;
         }
 
@@ -710,24 +645,13 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
             IsEditing = false;
             await LoadWorkflowsAsync();
             StatusMessage = savedAsCopyOf is null
-                ? WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_WorkflowSaved", EditName),
-                    "WfBuilder_WorkflowSaved",
-                    "Workflow \"{0}\" saved",
-                    EditName)
-                : WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_SavedAsNewWorkflow", savedAsCopyOf, EditName),
-                    "WfBuilder_SavedAsNewWorkflow",
-                    "Built-in workflow \"{0}\" was not changed; your edits were saved as the new workflow \"{1}\"",
-                    savedAsCopyOf, EditName);
+                ? _localization.GetString("WfBuilder_WorkflowSaved", EditName)
+                : _localization.GetString("WfBuilder_SavedAsNewWorkflow", savedAsCopyOf, EditName);
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to save workflow");
-            StatusMessage = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_SaveWorkflowFailed"),
-                "WfBuilder_SaveWorkflowFailed",
-                "Failed to save workflow");
+            StatusMessage = _localization.GetString("WfBuilder_SaveWorkflowFailed");
         }
     }
 
@@ -757,11 +681,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>The name a new step starts with.</summary>
-    private string DefaultStepName(int stepNumber) => WorkflowBuilderText.Resolve(
-        _localization?.GetString("WfBuilder_DefaultStepName", stepNumber),
-        "WfBuilder_DefaultStepName",
-        "Step {0}",
-        stepNumber);
+    private string DefaultStepName(int stepNumber) => _localization.GetString("WfBuilder_DefaultStepName", stepNumber);
 
     [RelayCommand]
     private void RemoveStep(WorkflowStepItem step)
@@ -805,18 +725,12 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         {
             await _workflowService.DeleteWorkflowAsync(workflowId);
             await LoadWorkflowsAsync();
-            StatusMessage = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_WorkflowDeleted"),
-                "WfBuilder_WorkflowDeleted",
-                "Workflow deleted");
+            StatusMessage = _localization.GetString("WfBuilder_WorkflowDeleted");
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to delete workflow {Id}", workflowId);
-            StatusMessage = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_DeleteWorkflowFailed"),
-                "WfBuilder_DeleteWorkflowFailed",
-                "Failed to delete workflow");
+            StatusMessage = _localization.GetString("WfBuilder_DeleteWorkflowFailed");
         }
     }
 
@@ -825,10 +739,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
     {
         if (string.IsNullOrWhiteSpace(RunInput))
         {
-            StatusMessage = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_EnterInputToProcess"),
-                "WfBuilder_EnterInputToProcess",
-                "Please enter input text to process");
+            StatusMessage = _localization.GetString("WfBuilder_EnterInputToProcess");
             return;
         }
 
@@ -888,30 +799,17 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
             }
             else
             {
-                RunResultContextText = WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_ShowingLatestResult"),
-                    "WfBuilder_ShowingLatestResult",
-                    "Showing latest execution result");
+                RunResultContextText = _localization.GetString("WfBuilder_ShowingLatestResult");
 
                 if (!result.Success)
                 {
-                    RunErrorMessage = WorkflowBuilderText.Resolve(
-                        _localization?.GetString("WfBuilder_StepsFailed"),
-                        "WfBuilder_StepsFailed",
-                        "One or more steps failed. Check step outputs for details.");
+                    RunErrorMessage = _localization.GetString("WfBuilder_StepsFailed");
                 }
 
                 var duration = FormatHelper.FormatDuration(result.TotalDurationMs);
                 StatusMessage = result.Success
-                    ? WorkflowBuilderText.Resolve(
-                        _localization?.GetString("WfBuilder_WorkflowCompleted", duration),
-                        "WfBuilder_WorkflowCompleted",
-                        "Workflow finished in {0}",
-                        duration)
-                    : WorkflowBuilderText.Resolve(
-                        _localization?.GetString("WfBuilder_WorkflowFailed"),
-                        "WfBuilder_WorkflowFailed",
-                        "Workflow failed");
+                    ? _localization.GetString("WfBuilder_WorkflowCompleted", duration)
+                    : _localization.GetString("WfBuilder_WorkflowFailed");
             }
 
             await LoadWorkflowsAsync();
@@ -927,16 +825,10 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error(ex, "Workflow execution failed");
-            StatusMessage = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_ExecutionFailed"),
-                "WfBuilder_ExecutionFailed",
-                "Workflow execution failed");
+            StatusMessage = _localization.GetString("WfBuilder_ExecutionFailed");
             RunFailed = true;
             RunErrorMessage = ex.Message;
-            RunResultContextText = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_ShowingFailedResult"),
-                "WfBuilder_ShowingFailedResult",
-                "Showing the failed execution result");
+            RunResultContextText = _localization.GetString("WfBuilder_ShowingFailedResult");
             await LoadWorkflowsAsync();
         }
         finally
@@ -947,20 +839,11 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         }
     }
 
-    private string CancelledByUserText() => WorkflowBuilderText.Resolve(
-        _localization?.GetString("WfBuilder_RunCancelledByUser"),
-        "WfBuilder_RunCancelledByUser",
-        "Cancelled by user");
+    private string CancelledByUserText() => _localization.GetString("WfBuilder_RunCancelledByUser");
 
-    private string ShowingCancelledResultText() => WorkflowBuilderText.Resolve(
-        _localization?.GetString("WfBuilder_ShowingCancelledResult"),
-        "WfBuilder_ShowingCancelledResult",
-        "Showing the cancelled execution result");
+    private string ShowingCancelledResultText() => _localization.GetString("WfBuilder_ShowingCancelledResult");
 
-    private string WorkflowCancelledText() => WorkflowBuilderText.Resolve(
-        _localization?.GetString("WfBuilder_WorkflowCancelled"),
-        "WfBuilder_WorkflowCancelled",
-        "Workflow cancelled");
+    private string WorkflowCancelledText() => _localization.GetString("WfBuilder_WorkflowCancelled");
 
     [RelayCommand]
     private async Task CancelRunAsync()
@@ -980,19 +863,12 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
             await LoadWorkflowsAsync();
             SelectedWorkflow = Workflows.FirstOrDefault(item => item.Id == workflow.Id);
             IsEditing = false;
-            StatusMessage = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_ImportedWorkflow", workflow.Name),
-                "WfBuilder_ImportedWorkflow",
-                "Imported workflow \"{0}\"",
-                workflow.Name);
+            StatusMessage = _localization.GetString("WfBuilder_ImportedWorkflow", workflow.Name);
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to import workflow");
-            StatusMessage = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_ImportInvalidJson"),
-                "WfBuilder_ImportInvalidJson",
-                "Import failed: invalid workflow JSON");
+            StatusMessage = _localization.GetString("WfBuilder_ImportInvalidJson");
         }
     }
 
@@ -1106,10 +982,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to load recent runs for workflow {WorkflowId}", workflow.Id);
-            StatusMessage = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_LoadRecentRunsFailed"),
-                "WfBuilder_LoadRecentRunsFailed",
-                "Failed to load recent workflow runs");
+            StatusMessage = _localization.GetString("WfBuilder_LoadRecentRunsFailed");
         }
     }
 
@@ -1183,10 +1056,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         var workflow = Workflows.FirstOrDefault(item => item.Id == request.WorkflowId);
         if (workflow is null)
         {
-            StatusMessage = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_RequestedRunUnavailable"),
-                "WfBuilder_RequestedRunUnavailable",
-                "The requested workflow run is no longer available.");
+            StatusMessage = _localization.GetString("WfBuilder_RequestedRunUnavailable");
             _pendingOperationsRunRequest = null;
             return;
         }
@@ -1210,10 +1080,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         if (focusedRun is null)
         {
             ClearFocusedWorkflowRunLanding();
-            StatusMessage = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_RequestedRunNotInHistory"),
-                "WfBuilder_RequestedRunNotInHistory",
-                "The requested workflow run is no longer in recent history.");
+            StatusMessage = _localization.GetString("WfBuilder_RequestedRunNotInHistory");
             _pendingOperationsRunRequest = null;
             return;
         }
@@ -1276,115 +1143,43 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
     private WorkflowTemplateGuideContent BuildTemplateGuide(TemplateGuideId id) => id switch
     {
         TemplateGuideId.SummarizeAndAct => new(
-            WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_GuideSummarizeActSummary"),
-                "WfBuilder_GuideSummarizeActSummary",
-                "Turn notes, transcripts, or rough source material into a short summary, key points, and actionable next steps."),
-            WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_GuideSummarizeActBestFor"),
-                "WfBuilder_GuideSummarizeActBestFor",
-                "Meeting notes, call transcripts, brainstorm dumps, and long documents you need to turn into clear follow-up work."),
-            WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_GuideSummarizeActOutcome"),
-                "WfBuilder_GuideSummarizeActOutcome",
-                "A concise overview, a distilled list of the main points, and a practical action-item list you can execute or share."),
+            _localization.GetString("WfBuilder_GuideSummarizeActSummary"),
+            _localization.GetString("WfBuilder_GuideSummarizeActBestFor"),
+            _localization.GetString("WfBuilder_GuideSummarizeActOutcome"),
             [
-                new WorkflowTemplateGuideExampleItem(WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_GuideSummarizeActExample1"),
-                    "WfBuilder_GuideSummarizeActExample1",
-                    "Paste a meeting transcript and extract the follow-up actions.")),
-                new WorkflowTemplateGuideExampleItem(WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_GuideSummarizeActExample2"),
-                    "WfBuilder_GuideSummarizeActExample2",
-                    "Drop in a long memo and turn it into key points for your team.")),
-                new WorkflowTemplateGuideExampleItem(WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_GuideSummarizeActExample3"),
-                    "WfBuilder_GuideSummarizeActExample3",
-                    "Use rough brainstorming notes to produce a prioritized action list."))
+                new WorkflowTemplateGuideExampleItem(_localization.GetString("WfBuilder_GuideSummarizeActExample1")),
+                new WorkflowTemplateGuideExampleItem(_localization.GetString("WfBuilder_GuideSummarizeActExample2")),
+                new WorkflowTemplateGuideExampleItem(_localization.GetString("WfBuilder_GuideSummarizeActExample3"))
             ]),
 
         TemplateGuideId.ResearchBrief => new(
-            WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_GuideResearchBriefSummary"),
-                "WfBuilder_GuideResearchBriefSummary",
-                "Take a topic, question, or early research dump and turn it into a structured brief with balanced findings."),
-            WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_GuideResearchBriefBestFor"),
-                "WfBuilder_GuideResearchBriefBestFor",
-                "Exploring a new topic, preparing for a strategy discussion, or organizing a rough set of research notes."),
-            WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_GuideResearchBriefOutcome"),
-                "WfBuilder_GuideResearchBriefOutcome",
-                "An executive summary, background, key findings, opposing views, and a final synthesis you can build from."),
+            _localization.GetString("WfBuilder_GuideResearchBriefSummary"),
+            _localization.GetString("WfBuilder_GuideResearchBriefBestFor"),
+            _localization.GetString("WfBuilder_GuideResearchBriefOutcome"),
             [
-                new WorkflowTemplateGuideExampleItem(WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_GuideResearchBriefExample1"),
-                    "WfBuilder_GuideResearchBriefExample1",
-                    "Paste a research question and ask for a balanced briefing.")),
-                new WorkflowTemplateGuideExampleItem(WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_GuideResearchBriefExample2"),
-                    "WfBuilder_GuideResearchBriefExample2",
-                    "Use article notes to create a decision-ready summary.")),
-                new WorkflowTemplateGuideExampleItem(WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_GuideResearchBriefExample3"),
-                    "WfBuilder_GuideResearchBriefExample3",
-                    "Turn a rough topic outline into a structured brief for review."))
+                new WorkflowTemplateGuideExampleItem(_localization.GetString("WfBuilder_GuideResearchBriefExample1")),
+                new WorkflowTemplateGuideExampleItem(_localization.GetString("WfBuilder_GuideResearchBriefExample2")),
+                new WorkflowTemplateGuideExampleItem(_localization.GetString("WfBuilder_GuideResearchBriefExample3"))
             ]),
 
         TemplateGuideId.DocumentReview => new(
-            WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_GuideDocumentReviewSummary"),
-                "WfBuilder_GuideDocumentReviewSummary",
-                "Review a document, surface what is working, and identify concrete improvements for the next draft."),
-            WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_GuideDocumentReviewBestFor"),
-                "WfBuilder_GuideDocumentReviewBestFor",
-                "Draft proposals, client documents, internal memos, landing-page copy, and other writing that needs critique."),
-            WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_GuideDocumentReviewOutcome"),
-                "WfBuilder_GuideDocumentReviewOutcome",
-                "A document summary, clear strengths and weaknesses, and a prioritized improvement list."),
+            _localization.GetString("WfBuilder_GuideDocumentReviewSummary"),
+            _localization.GetString("WfBuilder_GuideDocumentReviewBestFor"),
+            _localization.GetString("WfBuilder_GuideDocumentReviewOutcome"),
             [
-                new WorkflowTemplateGuideExampleItem(WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_GuideDocumentReviewExample1"),
-                    "WfBuilder_GuideDocumentReviewExample1",
-                    "Paste a proposal draft and get actionable revision guidance.")),
-                new WorkflowTemplateGuideExampleItem(WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_GuideDocumentReviewExample2"),
-                    "WfBuilder_GuideDocumentReviewExample2",
-                    "Review internal documentation before sharing it widely.")),
-                new WorkflowTemplateGuideExampleItem(WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_GuideDocumentReviewExample3"),
-                    "WfBuilder_GuideDocumentReviewExample3",
-                    "Use on marketing copy to find weak spots and tighten the message."))
+                new WorkflowTemplateGuideExampleItem(_localization.GetString("WfBuilder_GuideDocumentReviewExample1")),
+                new WorkflowTemplateGuideExampleItem(_localization.GetString("WfBuilder_GuideDocumentReviewExample2")),
+                new WorkflowTemplateGuideExampleItem(_localization.GetString("WfBuilder_GuideDocumentReviewExample3"))
             ]),
 
         TemplateGuideId.ContentRepurpose => new(
-            WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_GuideContentRepurposeSummary"),
-                "WfBuilder_GuideContentRepurposeSummary",
-                "Start from one core piece of content and reshape it into multiple publishable formats."),
-            WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_GuideContentRepurposeBestFor"),
-                "WfBuilder_GuideContentRepurposeBestFor",
-                "Source material you want to turn into social posts, email copy, and a longer written version."),
-            WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_GuideContentRepurposeOutcome"),
-                "WfBuilder_GuideContentRepurposeOutcome",
-                "A core-message extraction plus adapted outputs for a thread, a professional email, and a blog-style post."),
+            _localization.GetString("WfBuilder_GuideContentRepurposeSummary"),
+            _localization.GetString("WfBuilder_GuideContentRepurposeBestFor"),
+            _localization.GetString("WfBuilder_GuideContentRepurposeOutcome"),
             [
-                new WorkflowTemplateGuideExampleItem(WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_GuideContentRepurposeExample1"),
-                    "WfBuilder_GuideContentRepurposeExample1",
-                    "Paste a webinar transcript and generate multiple distribution formats.")),
-                new WorkflowTemplateGuideExampleItem(WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_GuideContentRepurposeExample2"),
-                    "WfBuilder_GuideContentRepurposeExample2",
-                    "Turn a founder note into social, email, and blog content.")),
-                new WorkflowTemplateGuideExampleItem(WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_GuideContentRepurposeExample3"),
-                    "WfBuilder_GuideContentRepurposeExample3",
-                    "Use a long-form write-up as the base for a repurposing pass."))
+                new WorkflowTemplateGuideExampleItem(_localization.GetString("WfBuilder_GuideContentRepurposeExample1")),
+                new WorkflowTemplateGuideExampleItem(_localization.GetString("WfBuilder_GuideContentRepurposeExample2")),
+                new WorkflowTemplateGuideExampleItem(_localization.GetString("WfBuilder_GuideContentRepurposeExample3"))
             ]),
 
         _ => throw new ArgumentOutOfRangeException(nameof(id), id, null)
@@ -1444,51 +1239,35 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>Says a stored run is on screen, for the status line and the result context.</summary>
-    private string ShowingStoredRunText(WorkflowRunHistoryDisplayItem run) => WorkflowBuilderText.Resolve(
-        _localization?.GetString("WfBuilder_ShowingStoredRun", run.StartedAtText),
-        "WfBuilder_ShowingStoredRun",
-        "Showing stored run from {0}",
-        run.StartedAtText);
+    private string ShowingStoredRunText(WorkflowRunHistoryDisplayItem run) =>
+        _localization.GetString("WfBuilder_ShowingStoredRun", run.StartedAtText);
 
     /// <summary>The context line a saved or exported stored run carries.</summary>
-    private string StoredRunCaptureLabel(WorkflowRunHistoryDisplayItem run) => WorkflowBuilderText.Resolve(
-        _localization?.GetString("WfBuilder_StoredRunCaptureLabel", run.StartedAtText),
-        "WfBuilder_StoredRunCaptureLabel",
-        "Stored run from {0}",
-        run.StartedAtText);
+    private string StoredRunCaptureLabel(WorkflowRunHistoryDisplayItem run) =>
+        _localization.GetString("WfBuilder_StoredRunCaptureLabel", run.StartedAtText);
 
     /// <summary>
     /// The name shown for a stored workflow category. The categories the editor offers are
     /// translated; any other category (an imported workflow can bring its own) is shown as stored.
     /// </summary>
-    internal static string CategoryName(ILocalizationService? localization, string category) => category switch
+    internal static string CategoryName(ILocalizationService localization, string category) => category switch
     {
-        "Custom" => WorkflowBuilderText.Resolve(
-            localization?.GetString("WfBuilder_CategoryCustom"), "WfBuilder_CategoryCustom", "Custom"),
-        "Research" => WorkflowBuilderText.Resolve(
-            localization?.GetString("WfBuilder_CategoryResearch"), "WfBuilder_CategoryResearch", "Research"),
-        "Writing" => WorkflowBuilderText.Resolve(
-            localization?.GetString("WfBuilder_CategoryWriting"), "WfBuilder_CategoryWriting", "Writing"),
-        "Analysis" => WorkflowBuilderText.Resolve(
-            localization?.GetString("WfBuilder_CategoryAnalysis"), "WfBuilder_CategoryAnalysis", "Analysis"),
-        "Productivity" => WorkflowBuilderText.Resolve(
-            localization?.GetString("WfBuilder_CategoryProductivity"), "WfBuilder_CategoryProductivity", "Productivity"),
+        "Custom" => localization.GetString("WfBuilder_CategoryCustom"),
+        "Research" => localization.GetString("WfBuilder_CategoryResearch"),
+        "Writing" => localization.GetString("WfBuilder_CategoryWriting"),
+        "Analysis" => localization.GetString("WfBuilder_CategoryAnalysis"),
+        "Productivity" => localization.GetString("WfBuilder_CategoryProductivity"),
         _ => category
     };
 
     /// <summary>The step type as the editor names it, in the UI language.</summary>
-    internal static string StepTypeName(ILocalizationService? localization, string stepType) => stepType switch
+    internal static string StepTypeName(ILocalizationService localization, string stepType) => stepType switch
     {
-        WorkflowStepSettings.AiPrompt => WorkflowBuilderText.Resolve(
-            localization?.GetString("WfBuilder_StepTypeAiPrompt"), "WfBuilder_StepTypeAiPrompt", "AI prompt"),
-        WorkflowStepSettings.DocumentLookup => WorkflowBuilderText.Resolve(
-            localization?.GetString("WfBuilder_StepTypeDocumentLookup"), "WfBuilder_StepTypeDocumentLookup", "Document lookup"),
-        WorkflowStepSettings.TextTransform => WorkflowBuilderText.Resolve(
-            localization?.GetString("WfBuilder_StepTypeTextTransform"), "WfBuilder_StepTypeTextTransform", "Text transform"),
-        WorkflowStepSettings.ConditionalBranch => WorkflowBuilderText.Resolve(
-            localization?.GetString("WfBuilder_StepTypeConditionalBranch"), "WfBuilder_StepTypeConditionalBranch", "Condition"),
-        WorkflowStepSettings.OutputFormat => WorkflowBuilderText.Resolve(
-            localization?.GetString("WfBuilder_StepTypeOutputFormat"), "WfBuilder_StepTypeOutputFormat", "Output format"),
+        WorkflowStepSettings.AiPrompt => localization.GetString("WfBuilder_StepTypeAiPrompt"),
+        WorkflowStepSettings.DocumentLookup => localization.GetString("WfBuilder_StepTypeDocumentLookup"),
+        WorkflowStepSettings.TextTransform => localization.GetString("WfBuilder_StepTypeTextTransform"),
+        WorkflowStepSettings.ConditionalBranch => localization.GetString("WfBuilder_StepTypeConditionalBranch"),
+        WorkflowStepSettings.OutputFormat => localization.GetString("WfBuilder_StepTypeOutputFormat"),
         _ => stepType
     };
 
@@ -1515,10 +1294,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
             ["Workflow"] = normalizedWorkflowName,
             ["Captured"] = capturedAt.ToLocalTime().ToString("yyyy-MM-dd h:mm tt"),
             ["Context"] = string.IsNullOrWhiteSpace(captureLabel)
-                ? WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_DefaultCaptureLabel"),
-                    "WfBuilder_DefaultCaptureLabel",
-                    "Workflow result")
+                ? _localization.GetString("WfBuilder_DefaultCaptureLabel")
                 : captureLabel,
             ["Status"] = status
         };
@@ -1557,10 +1333,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
                 captureLabel,
                 resultText,
                 capturedAt,
-                status: WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_RunStatusSaved"),
-                    "WfBuilder_RunStatusSaved",
-                    "Saved"),
+                status: _localization.GetString("WfBuilder_RunStatusSaved"),
                 totalTokensUsed: 0,
                 durationMs: null);
 
@@ -1585,10 +1358,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to save workflow result to vault");
-            StatusMessage = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_SaveResultToVaultFailed"),
-                "WfBuilder_SaveResultToVaultFailed",
-                "Failed to save workflow result to Knowledge Vault");
+            StatusMessage = _localization.GetString("WfBuilder_SaveResultToVaultFailed");
             return null;
         }
     }
@@ -1599,10 +1369,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
     {
         if (_exportService is null)
         {
-            return ExportResult.Fail(WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_ExportServiceUnavailable"),
-                "WfBuilder_ExportServiceUnavailable",
-                "Export service unavailable."));
+            return ExportResult.Fail(_localization.GetString("WfBuilder_ExportServiceUnavailable"));
         }
 
         return await _exportService.ExportTextArtifactAsync(artifact, options);
@@ -1687,12 +1454,12 @@ public partial class WorkflowListItem : ObservableObject
 
 public partial class WorkflowStepItem : ObservableObject
 {
-    private readonly ILocalizationService? _localization;
+    private readonly ILocalizationService _localization;
     private WorkflowStepSettingsProblem? _configProblem;
     private string _configError = string.Empty;
 
-    /// <param name="localization">Translates the settings hint and error; without it they are in English.</param>
-    public WorkflowStepItem(ILocalizationService? localization = null)
+    /// <param name="localization">Translates the settings hint and error.</param>
+    public WorkflowStepItem(ILocalizationService localization)
     {
         _localization = localization;
     }
@@ -1786,34 +1553,19 @@ public partial class WorkflowStepItem : ObservableObject
         switch (stepType)
         {
             case WorkflowStepSettings.DocumentLookup:
-                return WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_StepSettingsHintDocumentLookup"),
-                    "WfBuilder_StepSettingsHintDocumentLookup",
-                    "Optional. {\"collectionId\": 3} searches only the collection with that ID; without settings, every document is searched. The prompt template is the search query.");
+                return _localization.GetString("WfBuilder_StepSettingsHintDocumentLookup");
 
             case WorkflowStepSettings.TextTransform:
                 var transforms = string.Join(", ", WorkflowStepSettings.TextTransforms);
-                return WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_StepSettingsHintTextTransform", transforms),
-                    "WfBuilder_StepSettingsHintTextTransform",
-                    "Optional. \"transform\" is one of: {0}. Without settings, the text is made uppercase.",
-                    transforms);
+                return _localization.GetString("WfBuilder_StepSettingsHintTextTransform", transforms);
 
             case WorkflowStepSettings.ConditionalBranch:
                 var conditions = string.Join(", ", WorkflowStepSettings.Conditions);
-                return WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_StepSettingsHintConditionalBranch", conditions),
-                    "WfBuilder_StepSettingsHintConditionalBranch",
-                    "Required. \"condition\" is one of: {0}. It tests the previous step's output against \"value\", and the step outputs \"trueBranch\" or \"falseBranch\" (the previous output when that one is left out).",
-                    conditions);
+                return _localization.GetString("WfBuilder_StepSettingsHintConditionalBranch", conditions);
 
             case WorkflowStepSettings.OutputFormat:
                 var formats = string.Join(", ", WorkflowStepSettings.OutputFormats);
-                return WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_StepSettingsHintOutputFormat", formats),
-                    "WfBuilder_StepSettingsHintOutputFormat",
-                    "Optional. \"format\" is one of: {0}. \"prefix\" and \"suffix\" add text before and after the output.",
-                    formats);
+                return _localization.GetString("WfBuilder_StepSettingsHintOutputFormat", formats);
 
             default:
                 return string.Empty;
@@ -1829,74 +1581,24 @@ public partial class WorkflowStepItem : ObservableObject
 
         return problem.Kind switch
         {
-            WorkflowStepSettingsProblemKind.Required => WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_StepSettingsRequired"),
-                "WfBuilder_StepSettingsRequired",
-                "This step type needs settings. The empty box shows an example to start from."),
+            WorkflowStepSettingsProblemKind.Required => _localization.GetString("WfBuilder_StepSettingsRequired"),
 
-            WorkflowStepSettingsProblemKind.InvalidJson => WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_StepSettingsInvalidJson", problem.Line, problem.Position),
-                "WfBuilder_StepSettingsInvalidJson",
-                "The settings are not valid JSON. Check line {0}, near position {1}.",
-                problem.Line, problem.Position),
+            WorkflowStepSettingsProblemKind.InvalidJson => _localization.GetString("WfBuilder_StepSettingsInvalidJson", problem.Line, problem.Position),
 
-            WorkflowStepSettingsProblemKind.NotAnObject => WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_StepSettingsNotAnObject", example),
-                "WfBuilder_StepSettingsNotAnObject",
-                "The settings must be one JSON object in braces, for example: {0}",
-                example),
+            WorkflowStepSettingsProblemKind.NotAnObject => _localization.GetString("WfBuilder_StepSettingsNotAnObject", example),
 
-            WorkflowStepSettingsProblemKind.UnknownSetting => WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_StepSettingsUnknownSetting", setting, choices),
-                "WfBuilder_StepSettingsUnknownSetting",
-                "This step type has no setting named \"{0}\" (names are case-sensitive). Its settings are: {1}.",
-                setting, choices),
+            WorkflowStepSettingsProblemKind.UnknownSetting => _localization.GetString("WfBuilder_StepSettingsUnknownSetting", setting, choices),
 
-            WorkflowStepSettingsProblemKind.NotText => WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_StepSettingsNotText", setting),
-                "WfBuilder_StepSettingsNotText",
-                "\"{0}\" must be text in double quotes.",
-                setting),
+            WorkflowStepSettingsProblemKind.NotText => _localization.GetString("WfBuilder_StepSettingsNotText", setting),
 
-            WorkflowStepSettingsProblemKind.NotAWholeNumber => WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_StepSettingsNotAWholeNumber", setting, example),
-                "WfBuilder_StepSettingsNotAWholeNumber",
-                "\"{0}\" must be a whole number, for example {1}.",
-                setting, example),
+            WorkflowStepSettingsProblemKind.NotAWholeNumber => _localization.GetString("WfBuilder_StepSettingsNotAWholeNumber", setting, example),
 
-            WorkflowStepSettingsProblemKind.UnknownChoice => WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_StepSettingsUnknownChoice", setting, value, choices),
-                "WfBuilder_StepSettingsUnknownChoice",
-                "\"{0}\" cannot be \"{1}\". Use one of: {2}.",
-                setting, value, choices),
+            WorkflowStepSettingsProblemKind.UnknownChoice => _localization.GetString("WfBuilder_StepSettingsUnknownChoice", setting, value, choices),
 
-            WorkflowStepSettingsProblemKind.InvalidPattern => WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_StepSettingsInvalidPattern", setting),
-                "WfBuilder_StepSettingsInvalidPattern",
-                "\"{0}\" is not a valid regular expression for the matches condition.",
-                setting),
+            WorkflowStepSettingsProblemKind.InvalidPattern => _localization.GetString("WfBuilder_StepSettingsInvalidPattern", setting),
 
             _ => string.Empty,
         };
-    }
-}
-
-/// <summary>Picks the text of a workflow builder message.</summary>
-internal static class WorkflowBuilderText
-{
-    /// <summary>
-    /// Returns <paramref name="localized"/>, the text the localization service found, unless
-    /// there was no service or it found no resource (it then answers with the key itself); in
-    /// that case returns <paramref name="english"/>, formatted with <paramref name="args"/>.
-    /// </summary>
-    public static string Resolve(string? localized, string key, string english, params object[] args)
-    {
-        if (!string.IsNullOrEmpty(localized) && !string.Equals(localized, key, StringComparison.Ordinal))
-        {
-            return localized;
-        }
-
-        return args.Length == 0 ? english : string.Format(CultureInfo.CurrentCulture, english, args);
     }
 }
 
@@ -1914,11 +1616,11 @@ public partial class StepOutputItem : ObservableObject
 
 public sealed partial class WorkflowRunHistoryDisplayItem : ObservableObject
 {
-    private readonly ILocalizationService? _localization;
+    private readonly ILocalizationService _localization;
 
     /// <param name="run">The stored run.</param>
-    /// <param name="localization">Translates the status and details; without it they are in English.</param>
-    public WorkflowRunHistoryDisplayItem(WorkflowRunHistoryItem run, ILocalizationService? localization = null)
+    /// <param name="localization">Translates the status and details.</param>
+    public WorkflowRunHistoryDisplayItem(WorkflowRunHistoryItem run, ILocalizationService localization)
     {
         _localization = localization;
         RunId = run.RunId;
@@ -1950,18 +1652,13 @@ public sealed partial class WorkflowRunHistoryDisplayItem : ObservableObject
     public string StatusText => StatusName(_localization, Status);
 
     /// <summary>The name shown for a stored run status ("completed", "failed" and so on).</summary>
-    internal static string StatusName(ILocalizationService? localization, string status) => status switch
+    internal static string StatusName(ILocalizationService localization, string status) => status switch
     {
-        "completed" => WorkflowBuilderText.Resolve(
-            localization?.GetString("WfBuilder_RunStatusCompleted"), "WfBuilder_RunStatusCompleted", "Completed"),
-        "failed" => WorkflowBuilderText.Resolve(
-            localization?.GetString("WfBuilder_RunStatusFailed"), "WfBuilder_RunStatusFailed", "Failed"),
-        "cancelled" => WorkflowBuilderText.Resolve(
-            localization?.GetString("WfBuilder_RunStatusCancelled"), "WfBuilder_RunStatusCancelled", "Cancelled"),
-        "running" => WorkflowBuilderText.Resolve(
-            localization?.GetString("WfBuilder_RunStatusRunning"), "WfBuilder_RunStatusRunning", "Running"),
-        _ => WorkflowBuilderText.Resolve(
-            localization?.GetString("WfBuilder_RunStatusPending"), "WfBuilder_RunStatusPending", "Pending")
+        "completed" => localization.GetString("WfBuilder_RunStatusCompleted"),
+        "failed" => localization.GetString("WfBuilder_RunStatusFailed"),
+        "cancelled" => localization.GetString("WfBuilder_RunStatusCancelled"),
+        "running" => localization.GetString("WfBuilder_RunStatusRunning"),
+        _ => localization.GetString("WfBuilder_RunStatusPending")
     };
 
     public string DetailText
@@ -1969,16 +1666,8 @@ public sealed partial class WorkflowRunHistoryDisplayItem : ObservableObject
         get
         {
             var detail = TotalTokensUsed > 0
-                ? WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_RunDetailTokens", StepsCompleted, TotalSteps, TotalTokensUsed),
-                    "WfBuilder_RunDetailTokens",
-                    "Steps: {0} of {1}, tokens: {2}",
-                    StepsCompleted, TotalSteps, TotalTokensUsed)
-                : WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_RunDetailSteps", StepsCompleted, TotalSteps),
-                    "WfBuilder_RunDetailSteps",
-                    "Steps: {0} of {1}",
-                    StepsCompleted, TotalSteps);
+                ? _localization.GetString("WfBuilder_RunDetailTokens", StepsCompleted, TotalSteps, TotalTokensUsed)
+                : _localization.GetString("WfBuilder_RunDetailSteps", StepsCompleted, TotalSteps);
 
             return DurationMs is > 0 ? $"{detail}, {FormatHelper.FormatDuration(DurationMs.Value)}" : detail;
         }

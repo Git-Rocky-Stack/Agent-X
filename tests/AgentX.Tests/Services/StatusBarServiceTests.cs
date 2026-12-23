@@ -21,6 +21,7 @@ public class StatusBarServiceTests
     private readonly Mock<IDocumentService> _documentServiceMock;
     private readonly Mock<IAiProvider> _providerMock;
     private readonly Mock<IServiceProvider> _serviceProviderMock;
+    private ILocalizationService _localization = ReswLocalization.For();
 
     public StatusBarServiceTests()
     {
@@ -46,7 +47,7 @@ public class StatusBarServiceTests
     [Fact]
     public void Constructor_ThrowsOnNullServiceProvider()
     {
-        var act = () => new StatusBarService(null!);
+        var act = () => new StatusBarService(null!, _localization);
         act.Should().Throw<ArgumentNullException>().WithParameterName("serviceProvider");
     }
 
@@ -154,9 +155,7 @@ public class StatusBarServiceTests
     [InlineData(false, null, "Integriertes Modell nicht verfügbar")]
     public async Task PollAsync_ReadsTheStatusFromTheUsersLanguage(bool connected, string? modelId, string expected)
     {
-        _serviceProviderMock
-            .Setup(sp => sp.GetService(typeof(ILocalizationService)))
-            .Returns(ReswLocalization.For("de"));
+        _localization = ReswLocalization.For("de");
         _providerMock.SetupGet(p => p.ProviderId).Returns("local");
         _providerMock.SetupGet(p => p.DisplayName).Returns("Built-in model");
         _providerMock.Setup(p => p.CheckConnectionAsync(It.IsAny<CancellationToken>())).ReturnsAsync(connected);
@@ -175,9 +174,7 @@ public class StatusBarServiceTests
     [Fact]
     public async Task PollAsync_WithoutAProvider_NamesTheGenericProviderInTheUsersLanguage()
     {
-        _serviceProviderMock
-            .Setup(sp => sp.GetService(typeof(ILocalizationService)))
-            .Returns(ReswLocalization.For("de"));
+        _localization = ReswLocalization.For("de");
         _serviceProviderMock
             .Setup(sp => sp.GetService(typeof(IAiService)))
             .Throws(new InvalidOperationException("Service unavailable"));
@@ -322,6 +319,6 @@ public class StatusBarServiceTests
         Volatile.Read(ref eventCount).Should().BeGreaterThanOrEqualTo(2);
     }
 
-    private StatusBarService CreateService() => new(_serviceProviderMock.Object);
+    private StatusBarService CreateService() => new(_serviceProviderMock.Object, _localization);
 }
 

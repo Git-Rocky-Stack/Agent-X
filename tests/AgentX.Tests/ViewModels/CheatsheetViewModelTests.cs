@@ -18,7 +18,7 @@ public class CheatsheetViewModelTests
         registry.Register(Descriptor("docs.refresh", "Refresh Documents", new ShortcutScope("DocumentsPage"), VirtualKeyCode.F5, KeyModifiers.None, "Documents"));
         registry.Register(Descriptor("chat.new", "New Chat", new ShortcutScope("ChatPage"), VirtualKeyCode.N, KeyModifiers.Ctrl, "Chat"));
 
-        var sut = new CheatsheetViewModel(registry, "DocumentsPage");
+        var sut = new CheatsheetViewModel(registry, "DocumentsPage", ReswLocalization.For());
 
         sut.Groups.Select(g => g.Header).Should().Equal("Documents", "Global");
         sut.Groups.SelectMany(g => g.Items).Select(i => i.Id)
@@ -32,7 +32,7 @@ public class CheatsheetViewModelTests
         registry.Register(Descriptor("settings.open", "Open Settings", ShortcutScope.Global, VirtualKeyCode.OemComma, KeyModifiers.Ctrl));
         registry.Register(Descriptor("docs.refresh", "Refresh Documents", new ShortcutScope("DocumentsPage"), VirtualKeyCode.F5, KeyModifiers.None));
 
-        var sut = new CheatsheetViewModel(registry, "DocumentsPage");
+        var sut = new CheatsheetViewModel(registry, "DocumentsPage", ReswLocalization.For());
 
         sut.Groups.Select(g => g.Header).Should().Equal("DocumentsPage", "Global");
     }
@@ -44,7 +44,7 @@ public class CheatsheetViewModelTests
         registry.Register(Descriptor("settings.open", "Open Settings", ShortcutScope.Global, VirtualKeyCode.OemComma, KeyModifiers.Ctrl, "Global"));
         registry.Register(Descriptor("docs.refresh", "Refresh Documents", new ShortcutScope("DocumentsPage"), VirtualKeyCode.F5, KeyModifiers.None, "Documents"));
 
-        var sut = new CheatsheetViewModel(registry, "DocumentsPage");
+        var sut = new CheatsheetViewModel(registry, "DocumentsPage", ReswLocalization.For());
 
         sut.Groups.Single(g => g.Header == "Documents").IsCurrentScope.Should().BeTrue();
         sut.Groups.Single(g => g.Header == "Global").IsCurrentScope.Should().BeFalse();
@@ -71,7 +71,7 @@ public class CheatsheetViewModelTests
         var registry = new ShortcutRegistry();
         registry.Register(Descriptor("docs.refresh", "Refresh Documents", new ShortcutScope("DocumentsPage"), VirtualKeyCode.F5, KeyModifiers.None, "Documents"));
 
-        var sut = new CheatsheetViewModel(registry, "DocumentsPage");
+        var sut = new CheatsheetViewModel(registry, "DocumentsPage", ReswLocalization.For());
 
         sut.Groups.Single().CurrentScopeLabel.Should().Be("Current page");
     }
@@ -84,7 +84,7 @@ public class CheatsheetViewModelTests
         registry.Register(Descriptor("docs.a", "Archive Document", new ShortcutScope("DocumentsPage"), VirtualKeyCode.A, KeyModifiers.Ctrl, "Documents"));
         registry.Register(Descriptor("global.find", "Find", ShortcutScope.Global, VirtualKeyCode.F, KeyModifiers.Ctrl, "Global"));
 
-        var sut = new CheatsheetViewModel(registry, "DocumentsPage");
+        var sut = new CheatsheetViewModel(registry, "DocumentsPage", ReswLocalization.For());
 
         sut.Groups.Select(g => g.Header).Should().Equal("Documents", "Global");
         sut.Groups.Single(g => g.Header == "Documents").Items.Select(i => i.Label)

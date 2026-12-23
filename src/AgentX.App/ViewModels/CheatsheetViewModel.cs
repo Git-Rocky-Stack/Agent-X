@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using AgentX.App.Services;
 using AgentX.Core.Services.Localization;
 using AgentX.Core.Services.Shortcuts;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -20,20 +19,16 @@ public sealed class CheatsheetGroup
 
 public partial class CheatsheetViewModel : ObservableObject
 {
-    /// <param name="localization">
-    /// Words the "Current page" marker. Without it (or without the resource) the marker is English.
-    /// </param>
     public CheatsheetViewModel(
         IShortcutRegistry registry,
         string? activeScopeName,
-        ILocalizationService? localization = null)
+        ILocalizationService localization)
     {
         var available = string.IsNullOrWhiteSpace(activeScopeName)
             ? registry.All().Where(d => d.Scope.IsGlobal)
             : registry.ForScope(activeScopeName);
 
-        var currentPage = ProviderStatusText.Resolve(
-            localization?.GetString("Cheatsheet_CurrentPage"), "Cheatsheet_CurrentPage", "Current page");
+        var currentPage = localization.GetString("Cheatsheet_CurrentPage");
 
         Groups = new ObservableCollection<CheatsheetGroup>(
             available

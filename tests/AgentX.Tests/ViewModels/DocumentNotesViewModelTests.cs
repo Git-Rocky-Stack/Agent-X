@@ -1,6 +1,7 @@
 using AgentX.App.ViewModels;
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Services.Annotations;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Moq;
 using Xunit;
@@ -337,7 +338,7 @@ public sealed class DocumentNotesViewModelTests
     [Fact]
     public async Task WithoutTheAnnotationService_ThePanelIsUnavailable()
     {
-        var viewModel = new DocumentNotesViewModel(annotations: null);
+        var viewModel = new DocumentNotesViewModel(annotations: null, ReswLocalization.For());
 
         await viewModel.ShowDocumentAsync(7);
         viewModel.CaptureSelection("anything", positionHint: 0);
@@ -347,7 +348,7 @@ public sealed class DocumentNotesViewModelTests
         viewModel.HasDraft.Should().BeFalse();
     }
 
-    private DocumentNotesViewModel CreateViewModel() => new(_annotations.Object);
+    private DocumentNotesViewModel CreateViewModel() => new(_annotations.Object, ReswLocalization.For());
 
     /// <summary>
     /// Serves <paramref name="texts"/> as the passages of <paramref name="documentId"/>, with

@@ -25,7 +25,7 @@ public partial class DocumentNotesViewModel : ObservableObject
     public const string DefaultColor = "yellow";
 
     private readonly IAnnotationService? _annotations;
-    private readonly ILocalizationService? _localization;
+    private readonly ILocalizationService _localization;
 
     // A document switch claims the next document generation and every passage load the next
     // passage generation. A load that is no longer the newest when its data arrives belongs to
@@ -36,7 +36,7 @@ public partial class DocumentNotesViewModel : ObservableObject
     private AnnotationPassage? _passage;
     private AnnotationRange? _draftRange;
 
-    public DocumentNotesViewModel(IAnnotationService? annotations, ILocalizationService? localization = null)
+    public DocumentNotesViewModel(IAnnotationService? annotations, ILocalizationService localization)
     {
         _annotations = annotations;
         _localization = localization;
@@ -166,10 +166,7 @@ public partial class DocumentNotesViewModel : ObservableObject
             Log.Warning(ex, "Failed to load the text and annotations of document {DocumentId}", id);
             if (documentGeneration == _documentGeneration)
             {
-                StatusMessage = Text(
-                    _localization?.GetString("Vault_AnnotationsLoadFailed"),
-                    "Vault_AnnotationsLoadFailed",
-                    "The text and annotations of this document could not be loaded.");
+                StatusMessage = _localization.GetString("Vault_AnnotationsLoadFailed");
             }
         }
         finally
@@ -248,10 +245,7 @@ public partial class DocumentNotesViewModel : ObservableObject
             Log.Warning(ex, "Failed to load passage {Position} of document {DocumentId}", position, id);
             if (documentGeneration == _documentGeneration && passageGeneration == _passageGeneration)
             {
-                StatusMessage = Text(
-                    _localization?.GetString("Vault_AnnotationsLoadFailed"),
-                    "Vault_AnnotationsLoadFailed",
-                    "The text and annotations of this document could not be loaded.");
+                StatusMessage = _localization.GetString("Vault_AnnotationsLoadFailed");
             }
         }
     }
@@ -302,10 +296,7 @@ public partial class DocumentNotesViewModel : ObservableObject
             Log.Warning(ex, "Failed to save an annotation on document {DocumentId}", id);
             if (documentGeneration == _documentGeneration)
             {
-                StatusMessage = Text(
-                    _localization?.GetString("Vault_AnnotationSaveFailed"),
-                    "Vault_AnnotationSaveFailed",
-                    "The annotation could not be saved.");
+                StatusMessage = _localization.GetString("Vault_AnnotationSaveFailed");
             }
         }
     }
@@ -341,10 +332,7 @@ public partial class DocumentNotesViewModel : ObservableObject
         catch (Exception ex)
         {
             Log.Warning(ex, "Failed to delete annotation {AnnotationId}", annotationId);
-            StatusMessage = Text(
-                _localization?.GetString("Vault_AnnotationDeleteFailed"),
-                "Vault_AnnotationDeleteFailed",
-                "The annotation could not be deleted.");
+            StatusMessage = _localization.GetString("Vault_AnnotationDeleteFailed");
         }
     }
 
@@ -376,13 +364,4 @@ public partial class DocumentNotesViewModel : ObservableObject
         CreatedAt = annotation.CreatedAt,
         UpdatedAt = annotation.UpdatedAt,
     };
-
-    /// <summary>
-    /// The localized text, or <paramref name="english"/> when there is no localization service
-    /// or it has no resource (it then answers with the key itself).
-    /// </summary>
-    private static string Text(string? localized, string key, string english) =>
-        !string.IsNullOrEmpty(localized) && !string.Equals(localized, key, StringComparison.Ordinal)
-            ? localized
-            : english;
 }

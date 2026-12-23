@@ -99,7 +99,8 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             _workflowService.Object,
             _workflowEngine.Object,
             _modelManager.Object,
-            _documentService.Object);
+            _documentService.Object,
+            ReswLocalization.For());
 
         await viewModel.InitializeAsync();
 
@@ -129,7 +130,8 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             _workflowService.Object,
             _workflowEngine.Object,
             _modelManager.Object,
-            _documentService.Object);
+            _documentService.Object,
+            ReswLocalization.For());
 
         viewModel.CreateWorkflowCommand.Execute(null);
         viewModel.EditSteps.Should().ContainSingle();
@@ -228,7 +230,8 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             _workflowService.Object,
             _workflowEngine.Object,
             _modelManager.Object,
-            _documentService.Object)
+            _documentService.Object,
+            ReswLocalization.For())
         {
             RunInput = "Review this document",
             SelectedWorkflow = new WorkflowListItem
@@ -307,7 +310,8 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             _workflowService.Object,
             _workflowEngine.Object,
             _modelManager.Object,
-            _documentService.Object)
+            _documentService.Object,
+            ReswLocalization.For())
         {
             SelectedWorkflow = new WorkflowListItem
             {
@@ -335,7 +339,8 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             _workflowService.Object,
             _workflowEngine.Object,
             _modelManager.Object,
-            _documentService.Object);
+            _documentService.Object,
+            ReswLocalization.For());
 
         var startedAt = new DateTime(2026, 4, 23, 16, 0, 0, DateTimeKind.Utc);
         var historicalRun = new WorkflowRunHistoryDisplayItem(
@@ -364,7 +369,8 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
                         Success = true
                     }
                 ]
-            });
+            },
+            ReswLocalization.For());
 
         viewModel.OpenHistoricalRunCommand.Execute(historicalRun);
 
@@ -401,7 +407,8 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             _workflowService.Object,
             _workflowEngine.Object,
             _modelManager.Object,
-            _documentService.Object);
+            _documentService.Object,
+            ReswLocalization.For());
         viewModel.Workflows.Add(new WorkflowListItem { Id = 42, Name = "Research Brief", IsBuiltIn = true });
         viewModel.Workflows.Add(new WorkflowListItem { Id = 43, Name = "Research Brief Copy" });
 
@@ -431,7 +438,8 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             _workflowService.Object,
             _workflowEngine.Object,
             _modelManager.Object,
-            _documentService.Object);
+            _documentService.Object,
+            ReswLocalization.For());
 
         var json = await viewModel.GetWorkflowExportJsonAsync(42);
 
@@ -471,7 +479,8 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             _workflowService.Object,
             _workflowEngine.Object,
             _modelManager.Object,
-            _documentService.Object);
+            _documentService.Object,
+            ReswLocalization.For());
 
         await viewModel.ImportWorkflowCommand.ExecuteAsync(workflowJson);
         await Task.Delay(50);
@@ -494,7 +503,8 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             _workflowService.Object,
             _workflowEngine.Object,
             _modelManager.Object,
-            _documentService.Object)
+            _documentService.Object,
+            ReswLocalization.For())
         {
             SelectedWorkflow = new WorkflowListItem
             {
@@ -518,7 +528,8 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             _workflowService.Object,
             _workflowEngine.Object,
             _modelManager.Object,
-            _documentService.Object);
+            _documentService.Object,
+            ReswLocalization.For());
 
         viewModel.Workflows.Add(new WorkflowListItem
         {
@@ -587,6 +598,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             _workflowEngine.Object,
             _modelManager.Object,
             _documentService.Object,
+            ReswLocalization.For(),
             appPathService: _appPaths)
         {
             SelectedWorkflow = new WorkflowListItem
@@ -645,7 +657,8 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
                 Status = "completed",
                 StartedAt = new DateTime(2026, 4, 24, 10, 30, 0, DateTimeKind.Utc),
                 FinalOutput = "stored result"
-            })
+            },
+            ReswLocalization.For())
         {
             IsFocused = true
         };
@@ -655,6 +668,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             _workflowEngine.Object,
             _modelManager.Object,
             _documentService.Object,
+            ReswLocalization.For(),
             appPathService: _appPaths)
         {
             SelectedWorkflow = new WorkflowListItem
@@ -713,13 +727,15 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
                 StepsCompleted = 2,
                 TotalSteps = 2,
                 FinalOutput = "brief summary"
-            });
+            },
+            ReswLocalization.For());
 
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
             _modelManager.Object,
             _documentService.Object,
+            ReswLocalization.For(),
             appPathService: _appPaths)
         {
             SelectedWorkflow = new WorkflowListItem
@@ -757,6 +773,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             _workflowEngine.Object,
             _modelManager.Object,
             _documentService.Object,
+            ReswLocalization.For(),
             _exportService.Object)
         {
             SelectedWorkflow = new WorkflowListItem
@@ -813,13 +830,15 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
                 TotalTokensUsed = 180,
                 DurationMs = 42000,
                 FinalOutput = "brief summary"
-            });
+            },
+            ReswLocalization.For());
 
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
             _modelManager.Object,
             _documentService.Object,
+            ReswLocalization.For(),
             _exportService.Object)
         {
             SelectedWorkflow = new WorkflowListItem
@@ -863,7 +882,8 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
                 StepsCompleted = 2,
                 TotalSteps = 2,
                 FinalOutput = "brief summary"
-            })
+            },
+            ReswLocalization.For())
         {
             IsFocused = true
         };
@@ -873,6 +893,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             _workflowEngine.Object,
             _modelManager.Object,
             _documentService.Object,
+            ReswLocalization.For(),
             _exportService.Object)
         {
             SelectedWorkflow = new WorkflowListItem
@@ -930,6 +951,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             _workflowEngine.Object,
             _modelManager.Object,
             _documentService.Object,
+            ReswLocalization.For(),
             exportService: null,
             workflowLaunchService: _workflowLaunchService.Object);
 
@@ -951,7 +973,8 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             _workflowService.Object,
             _workflowEngine.Object,
             _modelManager.Object,
-            _documentService.Object)
+            _documentService.Object,
+            ReswLocalization.For())
         {
             NavigateRequested = (page, _) => navigatedPage = page
         };
@@ -1014,6 +1037,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             _workflowEngine.Object,
             _modelManager.Object,
             _documentService.Object,
+            ReswLocalization.For(),
             exportService: null,
             workflowLaunchService: null,
             operationsDrillInService: _operationsDrillInService.Object);
@@ -1084,6 +1108,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             _workflowEngine.Object,
             _modelManager.Object,
             _documentService.Object,
+            ReswLocalization.For(),
             exportService: null,
             workflowLaunchService: null,
             operationsDrillInService: _operationsDrillInService.Object);
@@ -1166,7 +1191,8 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             _workflowService.Object,
             _workflowEngine.Object,
             _modelManager.Object,
-            _documentService.Object);
+            _documentService.Object,
+            ReswLocalization.For());
     }
 
     [Fact]
@@ -1244,7 +1270,8 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             _workflowService.Object,
             _workflowEngine.Object,
             _modelManager.Object,
-            _documentService.Object)
+            _documentService.Object,
+            ReswLocalization.For())
         {
             RunInput = "in",
         };
@@ -1265,7 +1292,8 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             _workflowService.Object,
             _workflowEngine.Object,
             _modelManager.Object,
-            _documentService.Object);
+            _documentService.Object,
+            ReswLocalization.For());
 
         viewModel.StepTypes.Should().Equal("AiPrompt", "DocumentLookup", "TextTransform", "ConditionalBranch", "OutputFormat");
     }
@@ -1273,7 +1301,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
     [Fact]
     public void The_settings_box_is_offered_for_the_step_types_that_read_settings()
     {
-        var step = new WorkflowStepItem();
+        var step = new WorkflowStepItem(ReswLocalization.For());
         var changed = new List<string?>();
         step.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 
@@ -1298,7 +1326,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
     [Fact]
     public void Settings_are_checked_as_they_are_typed()
     {
-        var step = new WorkflowStepItem { StepType = "TextTransform" };
+        var step = new WorkflowStepItem(ReswLocalization.For()) { StepType = "TextTransform" };
         var changed = new List<string?>();
         step.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 
@@ -1324,7 +1352,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
     [Fact]
     public void Changing_the_step_type_checks_the_settings_again()
     {
-        var step = new WorkflowStepItem { StepType = "TextTransform", ConfigJson = "{\"transform\": \"lowercase\"}" };
+        var step = new WorkflowStepItem(ReswLocalization.For()) { StepType = "TextTransform", ConfigJson = "{\"transform\": \"lowercase\"}" };
         step.HasConfigError.Should().BeFalse();
 
         step.StepType = "ConditionalBranch";
@@ -1343,7 +1371,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
     [Fact]
     public void A_new_conditional_branch_says_it_needs_settings()
     {
-        var step = new WorkflowStepItem { StepType = "ConditionalBranch" };
+        var step = new WorkflowStepItem(ReswLocalization.For()) { StepType = "ConditionalBranch" };
 
         step.ConfigText.Should().BeEmpty();
         step.HasConfigError.Should().BeTrue();
@@ -1359,34 +1387,25 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
     [InlineData("DocumentLookup", "{\"collectionId\": \"3\"}")]
     [InlineData("OutputFormat", "{\"format\": \"table\"}")]
     [InlineData("ConditionalBranch", "{\"condition\": \"matches\", \"value\": \"(\"}")]
-    public void Settings_texts_without_a_localization_service_match_the_English_resources(string stepType, string configJson)
+    public void Settings_that_cannot_be_used_say_what_is_wrong_with_them(string stepType, string configJson)
     {
-        var fallback = new WorkflowStepItem { StepType = stepType, ConfigJson = configJson };
-        var resources = new WorkflowStepItem(ReswLocalization.For()) { StepType = stepType, ConfigJson = configJson };
+        var step = new WorkflowStepItem(ReswLocalization.For()) { StepType = stepType, ConfigJson = configJson };
 
-        fallback.HasConfigError.Should().BeTrue();
-        fallback.ConfigError.Should().NotBeEmpty().And.Be(resources.ConfigError);
-        fallback.ConfigHint.Should().NotBeEmpty().And.Be(resources.ConfigHint);
+        step.HasConfigError.Should().BeTrue();
+        step.ConfigError.Should().NotBeEmpty().And.NotContain("WfBuilder_");
+        step.ConfigHint.Should().NotBeEmpty().And.NotContain("WfBuilder_");
     }
 
     [Fact]
-    public void Steps_use_the_view_models_localization_and_fall_back_to_English_for_a_missing_resource()
+    public void Steps_use_the_view_models_language()
     {
-        var localization = new Mock<ILocalizationService>();
-        // The service answers a resource it does not have with the key itself.
-        localization.Setup(service => service.GetString(It.IsAny<string>()))
-            .Returns((string key) => key);
-        localization.Setup(service => service.GetString(It.IsAny<string>(), It.IsAny<object[]>()))
-            .Returns((string key, object[] _) => key);
-        localization.Setup(service => service.GetString("WfBuilder_StepSettingsNotText", It.IsAny<object[]>()))
-            .Returns((string _, object[] args) => $"L10N {args[0]}");
-
+        var german = ReswLocalization.For("de");
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
             _modelManager.Object,
             _documentService.Object,
-            localization: localization.Object);
+            german);
         viewModel.CreateWorkflowCommand.Execute(null);
         viewModel.AddStepCommand.Execute(null);
 
@@ -1394,8 +1413,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         step.StepType = "OutputFormat";
         step.ConfigText = "{\"suffix\": 2}";
 
-        step.ConfigError.Should().Be("L10N suffix");
-        step.ConfigHint.Should().StartWith("Optional. \"format\" is one of: json,");
+        step.ConfigError.Should().Be(german.GetString("WfBuilder_StepSettingsNotText", "suffix"));
     }
 
     [Fact]
@@ -1421,44 +1439,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         viewModel.IsEditing.Should().BeFalse();
     }
 
-    [Fact]
-    public void The_save_refusal_matches_its_English_resource()
-    {
-        var english = ReswLocalization.For().GetString("WfBuilder_FixStepSettings", 1);
-
-        english.Should().Be("Step 1 has settings that cannot be used. Fix them before saving the workflow.");
-    }
-
     // ---- Page messages in the UI language ----
-
-    /// <summary>
-    /// A resource lookup followed by the resource key and the English the view model shows
-    /// when it has no localization service.
-    /// </summary>
-    private static readonly Regex FallbackPair = new(
-        @"Resolve\(\s*_?localization\?\.GetString\(\s*""(?<key>\w+)""(?:[^()]|\([^()]*\))*\)\s*,\s*""(?<key2>\w+)""\s*,\s*""(?<english>(?:[^""\\]|\\.)*)""");
-
-    [Fact]
-    public void Every_English_fallback_matches_its_en_US_resource()
-    {
-        // Without a localization service the page shows the English written next to each
-        // resource key. That text must be the en-US resource, or the page would read
-        // differently depending on whether the service was supplied.
-        var source = File.ReadAllText(
-            Path.Combine(ReswLocalization.SourceRoot(), "AgentX.App", "ViewModels", "WorkflowBuilderViewModel.cs"));
-        var english = ReswLocalization.For();
-
-        var pairs = FallbackPair.Matches(source);
-
-        pairs.Count.Should().Be(Regex.Matches(source, @"GetString\(\s*""WfBuilder_").Count,
-            "every workflow builder resource lookup has an English fallback");
-        foreach (System.Text.RegularExpressions.Match pair in pairs)
-        {
-            var key = pair.Groups["key"].Value;
-            pair.Groups["key2"].Value.Should().Be(key, "a fallback belongs to the resource it replaces");
-            english.GetString(key).Should().Be(Regex.Unescape(pair.Groups["english"].Value), $"{key} falls back to its en-US text");
-        }
-    }
 
     [Fact]
     public void Run_history_items_name_the_status_and_counts_in_the_UI_language()
@@ -1467,7 +1448,8 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             new WorkflowRunHistoryItem { RunId = 1, Status = "cancelled", StepsCompleted = 0, TotalSteps = 1, TotalTokensUsed = 1 },
             ReswLocalization.For());
         var several = new WorkflowRunHistoryDisplayItem(
-            new WorkflowRunHistoryItem { RunId = 2, Status = "completed", StepsCompleted = 2, TotalSteps = 3, TotalTokensUsed = 180, DurationMs = 42 });
+            new WorkflowRunHistoryItem { RunId = 2, Status = "completed", StepsCompleted = 2, TotalSteps = 3, TotalTokensUsed = 180, DurationMs = 42 },
+            ReswLocalization.For());
 
         single.StatusText.Should().Be("Cancelled");
         single.DetailText.Should().Be("Steps: 0 of 1, tokens: 1");
@@ -1478,25 +1460,20 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
     [Fact]
     public void A_new_workflow_and_its_steps_take_their_default_names_from_the_resources()
     {
-        var localization = new Mock<ILocalizationService>();
-        localization.Setup(service => service.GetString(It.IsAny<string>())).Returns((string key) => key);
-        localization.Setup(service => service.GetString(It.IsAny<string>(), It.IsAny<object[]>()))
-            .Returns((string key, object[] _) => key);
-        localization.Setup(service => service.GetString("WfBuilder_NewWorkflowName")).Returns("Neuer Workflow");
-        localization.Setup(service => service.GetString("WfBuilder_DefaultStepName", It.IsAny<object[]>()))
-            .Returns((string _, object[] args) => $"Schritt {args[0]}");
+        var german = ReswLocalization.For("de");
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
             _modelManager.Object,
             _documentService.Object,
-            localization: localization.Object);
+            german);
 
         viewModel.CreateWorkflowCommand.Execute(null);
         viewModel.AddStepCommand.Execute(null);
 
-        viewModel.EditName.Should().Be("Neuer Workflow");
-        viewModel.EditSteps.Select(step => step.Name).Should().Equal("Schritt 1", "Schritt 2");
+        viewModel.EditName.Should().Be(german.GetString("WfBuilder_NewWorkflowName"));
+        viewModel.EditSteps.Select(step => step.Name).Should().Equal(
+            german.GetString("WfBuilder_DefaultStepName", 1), german.GetString("WfBuilder_DefaultStepName", 2));
         viewModel.EditCategory.Should().Be("Custom", "the category is a stored value, not display text");
     }
 
@@ -1510,7 +1487,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             _workflowEngine.Object,
             _modelManager.Object,
             _documentService.Object,
-            localization: ReswLocalization.For());
+            ReswLocalization.For());
         viewModel.Workflows.Add(new WorkflowListItem { Id = 1, Name = "Document Review", Category = "Writing", IsBuiltIn = true });
 
         viewModel.SelectedWorkflow = viewModel.Workflows[0];
@@ -1542,7 +1519,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             _workflowEngine.Object,
             _modelManager.Object,
             _documentService.Object,
-            localization: german);
+            german);
 
         await viewModel.InitializeAsync();
 
@@ -1567,7 +1544,8 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             _workflowService.Object,
             _workflowEngine.Object,
             _modelManager.Object,
-            _documentService.Object);
+            _documentService.Object,
+            ReswLocalization.For());
         var changed = new List<string?>();
         viewModel.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 
