@@ -35,6 +35,10 @@ public class ConversationBranchTree
     /// </summary>
     public int TotalBranchCount => Children.Count + Children.Sum(c => c.TotalBranchCount);
 
+    /// <summary>The branch's label, or its conversation's title when it was given none.</summary>
+    public string Name =>
+        !string.IsNullOrWhiteSpace(BranchLabel) ? BranchLabel : Conversation?.Title ?? string.Empty;
+
     /// <summary>What a screen reader says for this branch.</summary>
-    public override string ToString() => BranchLabel ?? Conversation?.Title ?? string.Empty;
+    public override string ToString() => Name;
 }

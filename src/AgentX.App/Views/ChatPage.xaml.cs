@@ -42,6 +42,7 @@ public sealed partial class ChatPage : Page
         ViewModel = PageViewModelFactory.Create<ChatViewModel>();
         Interlocked.Exchange(ref s_liveViewModel, ViewModel)?.Dispose();
         ViewModel.ConfirmClearMemoriesAsync = ConfirmClearMemoriesAsync;
+        ViewModel.ConfirmBranchActionAsync = request => ConfirmationDialog.ShowAsync(XamlRoot, request);
         _shortcutRegistry = App.GetService<IShortcutRegistry>();
         InitializeComponent();
         _ = new TranscriptFollower(MessagesScrollViewer, Transcript, ViewModel.Messages);
@@ -249,17 +250,11 @@ public sealed partial class ChatPage : Page
     private async Task<bool> ConfirmClearMemoriesAsync()
     {
         var localization = App.GetService<ILocalizationService>();
-        var dialog = new ContentDialog
-        {
-            Title = localization.GetString("Chat_ClearMemoriesTitle"),
-            Content = localization.GetString("Chat_ClearMemoriesBody"),
-            PrimaryButtonText = localization.GetString("Chat_ClearMemoriesConfirm"),
-            CloseButtonText = localization.GetString("Chat_ClearMemoriesCancel"),
-            DefaultButton = ContentDialogButton.Close,
-            XamlRoot = this.XamlRoot
-        };
-
-        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+        return await ConfirmationDialog.ShowAsync(XamlRoot, new ConfirmationRequest(
+            localization.GetString("Chat_ClearMemoriesTitle"),
+            localization.GetString("Chat_ClearMemoriesBody"),
+            localization.GetString("Chat_ClearMemoriesConfirm"),
+            localization.GetString("Chat_ClearMemoriesCancel")));
     }
 
     private void OnOpenWebCitationClick(object sender, RoutedEventArgs e)
@@ -387,28 +382,17 @@ public sealed partial class ChatPage : Page
         if (sender is Button btn && btn.Tag is ChatMessageItem msg)
         {
             var localization = App.GetService<ILocalizationService>();
-            var input = new TextBox { PlaceholderText = localization.GetString("Chat_CreateBranchPlaceholder"), Width = 300 };
-            var dialog = new ContentDialog
+            var name = await TextPromptDialog.ShowAsync(
+                XamlRoot,
+                localization.GetString("Chat_CreateBranchTitle"),
+                localization.GetString("Chat_CreateBranchPrompt"),
+                localization.GetString("Chat_CreateBranchName"),
+                localization.GetString("Chat_CreateBranchPlaceholder"),
+                localization.GetString("Chat_CreateBranchConfirm"),
+                localization.GetString("Chat_DeleteConversationCancel"));
+            if (name is not null)
             {
-                Title = localization.GetString("Chat_CreateBranchTitle"),
-                Content = new StackPanel
-                {
-                    Children =
-                    {
-                        new TextBlock { Text = localization.GetString("Chat_CreateBranchPrompt"), Margin = new(0, 0, 0, 8) },
-                        input
-                    }
-                },
-                PrimaryButtonText = localization.GetString("Chat_CreateBranchConfirm"),
-                CloseButtonText = localization.GetString("Chat_DeleteConversationCancel"),
-                DefaultButton = ContentDialogButton.Primary,
-                XamlRoot = this.XamlRoot
-            };
-
-            var result = await dialog.ShowAsync();
-            if (result == ContentDialogResult.Primary)
-            {
-                ViewModel.PendingBranchLabel = string.IsNullOrWhiteSpace(input.Text) ? null : input.Text;
+                ViewModel.PendingBranchLabel = name.Length > 0 ? name : null;
                 await ViewModel.BranchFromMessageCommand.ExecuteAsync(msg.MessageId);
             }
         }
@@ -416,57 +400,9 @@ public sealed partial class ChatPage : Page
 
     private async void OnBranchClick(object sender, ItemClickEventArgs e)
     {
-        if (e.ClickedItem is ConversationBranchTree node)
+        if (e.ClickedItem is BranchRow row)
         {
-            await ViewModel.SwitchToBranchCommand.ExecuteAsync(node.Conversation.Id);
-        }
-    }
-
-    private async void DeleteBranch_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is FrameworkElement fe && fe.Tag is long branchId)
-        {
-            var localization = App.GetService<ILocalizationService>();
-            var dialog = new ContentDialog
-            {
-                Title = localization.GetString("Chat_DeleteBranchTitle"),
-                Content = localization.GetString("Chat_DeleteBranchBody"),
-                PrimaryButtonText = localization.GetString("Chat_DeleteConversationConfirm"),
-                CloseButtonText = localization.GetString("Chat_DeleteConversationCancel"),
-                DefaultButton = ContentDialogButton.Close,
-                XamlRoot = this.XamlRoot
-            };
-
-            if (await dialog.ShowAsync() == ContentDialogResult.Primary)
-            {
-                await ViewModel.DeleteBranchCommand.ExecuteAsync(branchId);
-            }
-        }
-    }
-
-    private async void MergeBranch_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is FrameworkElement fe && fe.Tag is long branchId)
-        {
-            var rootId = ViewModel.BranchTree?.Conversation.Id;
-            if (rootId == null) return;
-
-            var localization = App.GetService<ILocalizationService>();
-            var dialog = new ContentDialog
-            {
-                Title = localization.GetString("Chat_MergeBranchTitle"),
-                Content = localization.GetString("Chat_MergeBranchBody"),
-                PrimaryButtonText = localization.GetString("Chat_MergeBranchConfirm"),
-                CloseButtonText = localization.GetString("Chat_DeleteConversationCancel"),
-                DefaultButton = ContentDialogButton.Primary,
-                XamlRoot = this.XamlRoot
-            };
-
-            if (await dialog.ShowAsync() == ContentDialogResult.Primary)
-            {
-                var request = new MergeBranchRequest(branchId, rootId.Value);
-                await ViewModel.MergeToMainCommand.ExecuteAsync(request);
-            }
+            await ViewModel.SwitchToBranchCommand.ExecuteAsync(row.ConversationId);
         }
     }
 
@@ -625,17 +561,12 @@ public sealed partial class ChatPage : Page
         }
 
         var localization = App.GetService<ILocalizationService>();
-        var dialog = new ContentDialog
-        {
-            Title = localization.GetString("Chat_DeleteConversationTitle"),
-            Content = localization.GetString("Chat_DeleteConversationBody", conversation.Title),
-            PrimaryButtonText = localization.GetString("Chat_DeleteConversationConfirm"),
-            CloseButtonText = localization.GetString("Chat_DeleteConversationCancel"),
-            DefaultButton = ContentDialogButton.Close,
-            XamlRoot = this.XamlRoot
-        };
-
-        if (await dialog.ShowAsync() == ContentDialogResult.Primary)
+        var request = new ConfirmationRequest(
+            localization.GetString("Chat_DeleteConversationTitle"),
+            localization.GetString("Chat_DeleteConversationBody", conversation.Title),
+            localization.GetString("Chat_DeleteConversationConfirm"),
+            localization.GetString("Chat_DeleteConversationCancel"));
+        if (await ConfirmationDialog.ShowAsync(XamlRoot, request))
         {
             await ViewModel.DeleteConversationCommand.ExecuteAsync(conversation.Id);
         }

@@ -195,7 +195,7 @@ src/AgentX.App/
   appsettings.json              "Rag" options
   RagPrompts.json               RAG prompt texts (reloaded when the file changes)
   Views/                        30 pages; Dialogs/ (Jump-To, Cheatsheet), ExportDialog,
-                                QuickChatWindow, BranchCompareWindow
+                                QuickChatWindow and BranchCompareWindow (each shows a view)
   ViewModels/                   Page and support view models; ChatMessageItem,
                                 ConversationListItem, SystemPromptItem; Coordinators/ (chat);
                                 Sync/ (sync history rows)

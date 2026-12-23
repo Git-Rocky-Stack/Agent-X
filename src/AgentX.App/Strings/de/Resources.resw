@@ -107,7 +107,7 @@
   <data name="UserGuide_AiChat_Conversation2.Text" xml:space="preserve"><value>Drücken Sie Strg+N an beliebiger Stelle oder Strg+Umschalt+N auf der Chatseite, um eine neue Unterhaltung zu beginnen, und Strg+B, um die Unterhaltungsliste ein- oder auszublenden. Jede Unterhaltung hat ihren eigenen Verlauf, sodass sich das Modell auf früher darin Gesagtes beziehen kann.</value></data>
   <data name="UserGuide_AiChat_Conversation3.Text" xml:space="preserve"><value>Klicken Sie mit der rechten Maustaste auf eine Unterhaltung in der Liste, um sie anzuheften, loszulösen oder zu löschen; vor dem Löschen fragt Agent-X nach. Die Ordner-Schaltfläche in der oberen Leiste verschiebt die geöffnete Unterhaltung nach „Arbeit“, „Forschung“, „Privat“, „Archiv“ oder in einen selbst benannten Ordner. „Konversation exportieren“ in der oberen Leiste und „Alle Unterhaltungen exportieren“ in der Seitenleiste speichern Unterhaltungen in einer Datei (siehe Export &amp; Datenportabilität). Unterhaltungen lassen sich nicht umbenennen, und es gibt keinen Befehl, der den gesamten Verlauf löscht.</value></data>
   <data name="UserGuide_AiChat_Advanced_Title.Text" xml:space="preserve"><value>Erweiterte Chat-Funktionen</value></data>
-  <data name="UserGuide_AiChat_Advanced1.Text" xml:space="preserve"><value>Verzweigen von Unterhaltungen: Wählen Sie bei einer Ihrer eigenen Nachrichten „Ab hier verzweigen“, um an dieser Stelle in einem eigenen Zweig weiterzumachen; der ursprüngliche Verlauf bleibt unverändert. Hat eine Unterhaltung Zweige, erscheint unter der Unterhaltungsliste die Liste „Zweige“: Wählen Sie einen Zweig aus, um ihn zu öffnen, oder führen Sie ihn mit seinen Schaltflächen in den Hauptzweig zusammen (Agent-X fragt vorher nach) bzw. löschen Sie ihn. „Zweige vergleichen“ in der oberen Leiste öffnet ein Fenster mit dem angezeigten Zweig neben dem Verlauf, aus dem er abgezweigt wurde; es zeigt für beide Titel, Bezeichnung, Verzweigungspunkt und Anzahl der Unterzweige, nicht ihre Nachrichten. Im Hauptverlauf mit mehreren Zweigen öffnen Sie den zu vergleichenden Zweig zuerst über die Liste „Zweige“.</value></data>
+  <data name="UserGuide_AiChat_Advanced1.Text" xml:space="preserve"><value>Verzweigen von Unterhaltungen: Wählen Sie bei einer Ihrer eigenen Nachrichten „Ab hier verzweigen“, um an dieser Stelle in einem eigenen Zweig weiterzumachen, der sofort geöffnet wird; die ursprüngliche Unterhaltung bleibt unverändert. Hat eine Unterhaltung Zweige, erscheint unter der Unterhaltungsliste die Liste „Zweige“ mit der Hauptunterhaltung an erster Stelle. Wählen Sie eine Zeile aus, um sie zu öffnen. Ist ein Zweig geöffnet, können Sie ihn mit den Tasten unter der Liste mit der ursprünglichen Unterhaltung vergleichen (ein Fenster zeigt die letzte gemeinsame Nachricht und was jede danach sagt), in die Hauptunterhaltung zusammenführen oder löschen. Vor dem Zusammenführen und Löschen fragt Agent-X nach.</value></data>
   <data name="UserGuide_AiChat_Advanced2.Text" xml:space="preserve"><value>Systemprompts und Codeblöcke: Die Prompt-Schaltfläche in der oberen Leiste wendet einen von zehn integrierten Systemprompts, etwa „Code Helper“, „Summarizer“ oder „Socratic Teacher“, auf die Nachrichten an, die Sie senden; eine neue Unterhaltung beginnt ohne Systemprompt, und eigene Prompts können Sie noch nicht hinzufügen. Codeblöcke in Antworten zeigen ihre Sprache, Syntaxhervorhebung und eine Schaltfläche „Copy“.</value></data>
   <data name="UserGuide_AiChat_Advanced3.Text" xml:space="preserve"><value>Gedächtnis und Kontext: Nach jeder Antwort bittet Agent-X das Modell im Hintergrund, festhaltenswerte Fakten (Vorlieben, Projektdetails, Anweisungen) zu notieren, und speichert sie auf Ihrem Computer. Wenn Sie eine Nachricht senden, werden bis zu acht gespeicherte Fakten, die eng zu ihr passen, dem Kontext des Modells hinzugefügt, egal aus welcher Unterhaltung sie stammen. Bei einem Cloud-Anbieter ist das ein zusätzlicher kostenpflichtiger Aufruf pro Antwort. „Kontext einsehen“ zeigt, was für eine Antwort zusammengestellt wurde, darunter die „Dauerhafte Zusammenfassung“ der Unterhaltung (die Sie dort aktualisieren können) und aus früheren Unterhaltungen abgerufene Nachrichten. Die Karte „Erinnerungen“ listet dort alle notierten Fakten und ihre Anzahl auf: Die Schaltfläche zum Löschen entfernt einen endgültig, und „Alle löschen“ fragt zuerst nach und löscht dann alle. Ihre Unterhaltungen bleiben erhalten, sodass aus neuen Nachrichten wieder Fakten notiert werden können.</value></data>
   <data name="UserGuide_AiChat_Advanced4.Text" xml:space="preserve"><value>Vorgeschlagene Folgefragen und Token-Zähler: Nach jeder Antwort bittet Agent-X das Modell um bis zu drei Folgefragen und zeigt sie als Chips an; ein Klick setzt eine davon ins Nachrichtenfeld. Das ist ein zusätzlicher Modellaufruf, den Cloud-Anbieter wie jeden anderen abrechnen. Ein Zähler in der Kopfzeile des Chats summiert die Tokens der erzeugten Antworten, und die Karte „Kostenverfolgung“ in den Einstellungen schätzt die Ausgaben für OpenAI und Anthropic (gesamt und heute) anhand der integrierten Preistabelle der App und behält sie über Neustarts hinweg; lokale Modelle kosten nichts.</value></data>
@@ -608,13 +608,7 @@
   <data name="Annot_ExportCancelled" xml:space="preserve"><value>Export abgebrochen</value></data>
   <data name="Annot_MarkdownFile" xml:space="preserve"><value>Markdown-Datei</value></data>
   <data name="Annot_ExportFailed" xml:space="preserve"><value>Export fehlgeschlagen</value></data>
-  <data name="QuickChat_Ready" xml:space="preserve"><value>Bereit</value></data>
   <data name="QuickChat_Thinking" xml:space="preserve"><value>Denkt nach...</value></data>
-  <data name="QuickChat_NoResponse" xml:space="preserve"><value>Keine Antwort erhalten</value></data>
-  <data name="QuickChat_Done" xml:space="preserve"><value>Fertig</value></data>
-  <data name="QuickChat_Cancelled" xml:space="preserve"><value>Abgebrochen</value></data>
-  <data name="QuickChat_Error" xml:space="preserve"><value>Fehler</value></data>
-  <data name="QuickChat_ResponseFailed" xml:space="preserve"><value>Es konnte keine Antwort abgerufen werden: {0}</value></data>
   <data name="ModelMgr_CheckingConnection" xml:space="preserve"><value>Wird geprüft...</value></data>
   <data name="ModelMgr_ConnectionFailed" xml:space="preserve"><value>Verbindung fehlgeschlagen</value></data>
   <data name="ModelMgr_ConnectFailed" xml:space="preserve"><value>Die Verbindung zu {0} ist fehlgeschlagen. Prüfen Sie den KI-Anbieter in den Einstellungen.</value></data>
@@ -882,22 +876,18 @@
   <data name="Chat_ShortcutToggleConversationPane" xml:space="preserve"><value>Unterhaltungsbereich ein- oder ausblenden</value></data>
   <data name="Chat_ShortcutCategory" xml:space="preserve"><value>Chat</value></data>
   <data name="Chat_CreateBranchTitle" xml:space="preserve"><value>Zweig erstellen</value></data>
-  <data name="Chat_CreateBranchPrompt" xml:space="preserve"><value>Geben Sie diesem Zweig optional eine Bezeichnung:</value></data>
-  <data name="Chat_CreateBranchPlaceholder" xml:space="preserve"><value>Bezeichnung des Zweigs (optional)</value></data>
-  <data name="Chat_CreateBranchConfirm" xml:space="preserve"><value>Verzweigen</value></data>
-  <data name="Chat_DeleteBranchTitle" xml:space="preserve"><value>Zweig löschen</value></data>
-  <data name="Chat_DeleteBranchBody" xml:space="preserve"><value>Diesen Zweig und alle seine Unterzweige löschen?</value></data>
-  <data name="Chat_MergeBranchTitle" xml:space="preserve"><value>In Hauptzweig zusammenführen</value></data>
-  <data name="Chat_MergeBranchBody" xml:space="preserve"><value>Alle Nachrichten dieses Zweigs mit der Hauptunterhaltung zusammenführen?</value></data>
+  <data name="Chat_CreateBranchPrompt" xml:space="preserve"><value>Der Zweig beginnt mit allem bis zu dieser Nachricht und geht von da an eigene Wege. Diese Unterhaltung bleibt unverändert.</value></data>
+  <data name="Chat_CreateBranchPlaceholder" xml:space="preserve"><value>Optional</value></data>
+  <data name="Chat_CreateBranchConfirm" xml:space="preserve"><value>Erstellen</value></data>
+  <data name="Chat_DeleteBranchTitle" xml:space="preserve"><value>Zweig löschen?</value></data>
+  <data name="Chat_DeleteBranchBody" xml:space="preserve"><value>"{0}" und alle zugehörigen Nachrichten werden endgültig gelöscht, ebenso alle daraus erstellten Zweige. Die ursprüngliche Unterhaltung bleibt erhalten.</value></data>
+  <data name="Chat_MergeBranchTitle" xml:space="preserve"><value>Zweig zusammenführen?</value></data>
+  <data name="Chat_MergeBranchBody" xml:space="preserve"><value>Was dieser Zweig über die Hauptunterhaltung hinaus enthält, wird an deren Ende angefügt. Der Zweig selbst bleibt unverändert.</value></data>
   <data name="Chat_MergeBranchConfirm" xml:space="preserve"><value>Zusammenführen</value></data>
   <data name="Chat_ExportUntitledConversation" xml:space="preserve"><value>Unterhaltung</value></data>
   <data name="Export_CompleteTitle" xml:space="preserve"><value>Export abgeschlossen</value></data>
   <data name="Export_FailedTitle" xml:space="preserve"><value>Export fehlgeschlagen</value></data>
   <data name="Export_CollectionSaved" xml:space="preserve"><value>Sammlung exportiert nach {0}. Gespeichert unter {1}</value></data>
-  <data name="QuickChat_Title" xml:space="preserve"><value>Quick Chat</value></data>
-  <data name="QuickChat_Placeholder" xml:space="preserve"><value>Stellen Sie eine beliebige Frage</value></data>
-  <data name="QuickChat_Clear" xml:space="preserve"><value>Leeren</value></data>
-  <data name="QuickChat_Ask" xml:space="preserve"><value>Fragen</value></data>
   <data name="Voice_Recording" xml:space="preserve"><value>Aufnahme läuft...</value></data>
   <data name="Voice_Transcribing" xml:space="preserve"><value>Wird transkribiert...</value></data>
   <data name="Voice_PhaseValidatingFile" xml:space="preserve"><value>Datei wird geprüft...</value></data>
@@ -952,8 +942,6 @@
   <data name="Chat_PrivacyWebSearch" xml:space="preserve"><value>Bei aktivem Recherchemodus werden Ihre Fragen an {0} gesendet.</value></data>
   <data name="Chat_PrivacySearXng" xml:space="preserve"><value>Bei aktivem Recherchemodus werden Ihre Fragen an die SearXNG-Instanz unter {0} gesendet, die sie an öffentliche Suchmaschinen weiterleitet.</value></data>
   <data name="Chat_PrivacyUnknown" xml:space="preserve"><value>Agent-X konnte nicht bestätigen, wohin Ihre Nachrichten gesendet werden. Prüfen Sie den KI-Anbieter in den Einstellungen.</value></data>
-  <data name="Chat_CompareOpenBranchTitle" xml:space="preserve"><value>Zweig zum Vergleichen öffnen</value></data>
-  <data name="Chat_CompareOpenBranchBody" xml:space="preserve"><value>Diese Unterhaltung hat mehrere Zweige. Öffnen Sie den zu vergleichenden Zweig in der Liste „Zweige“ und wählen Sie dann erneut „Zweige vergleichen“.</value></data>
   <data name="Provider_GenericName" xml:space="preserve"><value>KI-Anbieter</value></data>
   <data name="Provider_ConnectedModel" xml:space="preserve"><value>Verbunden: {0}</value></data>
   <data name="Provider_NotAvailable" xml:space="preserve"><value>{0} nicht verfügbar</value></data>
@@ -1738,9 +1726,7 @@
   <data name="Chat_EditNotSentBody" xml:space="preserve"><value>Die Unterhaltung konnte nicht aktualisiert werden, daher wurde die bearbeitete Nachricht nicht gesendet. Versuchen Sie es erneut.</value></data>
   <data name="Chat_CannotBranchTitle" xml:space="preserve"><value>Hier kann nicht verzweigt werden</value></data>
   <data name="Chat_CannotBranchBody" xml:space="preserve"><value>Diese Nachricht wurde nie gespeichert, daher kann von ihr kein Zweig ausgehen.</value></data>
-  <data name="Chat_BranchCreatedTitle" xml:space="preserve"><value>Zweig erstellt</value></data>
-  <data name="Chat_BranchCreatedBody" xml:space="preserve"><value>Zweig erstellt: {0}</value></data>
-  <data name="Chat_MainThread" xml:space="preserve"><value>Hauptzweig</value></data>
+  <data name="Chat_MainThread" xml:space="preserve"><value>Hauptunterhaltung</value></data>
   <data name="Chat_BranchFallbackTitle" xml:space="preserve"><value>Zweig</value></data>
   <data name="Chat_SummaryRefreshFailed" xml:space="preserve"><value>Die Zusammenfassung konnte nicht aktualisiert werden. Die alte bleibt.</value></data>
   <data name="Chat_SummaryRefreshUnavailable" xml:space="preserve"><value>Zusammenfassungen können gerade nicht aktualisiert werden.</value></data>
@@ -1768,22 +1754,15 @@
   <data name="Chat_NoWebSourcesTitle" xml:space="preserve"><value>Keine Webquellen</value></data>
   <data name="Chat_OrchestrationNoAnswerRetry" xml:space="preserve"><value>Die Multi-Agent-Orchestrierung hat keine brauchbare Antwort geliefert. Prüfen Sie den aktiven KI-Anbieter und versuchen Sie es erneut.</value></data>
   <data name="Chat_OrchestrationNoAnswer" xml:space="preserve"><value>Die Multi-Agent-Orchestrierung hat keine brauchbare Antwort geliefert.</value></data>
-  <data name="Chat_BranchFailedTitle" xml:space="preserve"><value>Verzweigen fehlgeschlagen</value></data>
-  <data name="Chat_BranchLoadFailedTitle" xml:space="preserve"><value>Zweige konnten nicht geladen werden</value></data>
-  <data name="Chat_BranchLoadFailedBody" xml:space="preserve"><value>Die Zweige konnten nicht geladen werden: {0}</value></data>
-  <data name="Chat_MergeCompleteTitle" xml:space="preserve"><value>Zusammenführung abgeschlossen</value></data>
-  <data name="Chat_MergeCompleteBody" xml:space="preserve"><value>Erkenntnisse in den Hauptzweig übernommen</value></data>
-  <data name="Chat_MergeFailedTitle" xml:space="preserve"><value>Zusammenführung fehlgeschlagen</value></data>
+  <data name="Chat_BranchFailedTitle" xml:space="preserve"><value>Zweig nicht erstellt</value></data>
+  <data name="Chat_BranchLoadFailedTitle" xml:space="preserve"><value>Zweige nicht geladen</value></data>
+  <data name="Chat_BranchLoadFailedBody" xml:space="preserve"><value>Die Zweige dieser Unterhaltung konnten nicht gelesen werden; der Grund steht im Protokoll.</value></data>
+  <data name="Chat_MergeCompleteTitle" xml:space="preserve"><value>Zweig zusammengeführt</value></data>
+  <data name="Chat_MergeCompleteBody" xml:space="preserve"><value>Seine Nachrichten stehen jetzt am Ende der Hauptunterhaltung.</value></data>
+  <data name="Chat_MergeFailedTitle" xml:space="preserve"><value>Zweig nicht zusammengeführt</value></data>
   <data name="Chat_BranchDeletedTitle" xml:space="preserve"><value>Zweig gelöscht</value></data>
   <data name="Chat_BranchDeletedBody" xml:space="preserve"><value>Der Zweig wurde entfernt.</value></data>
-  <data name="Chat_BranchDeleteFailedTitle" xml:space="preserve"><value>Löschen fehlgeschlagen</value></data>
-  <data name="BranchCompare_WindowTitle" xml:space="preserve"><value>Zweigvergleich</value></data>
-  <data name="BranchCompare_BranchLabel" xml:space="preserve"><value>Zweig: {0}</value></data>
-  <data name="BranchCompare_Untitled" xml:space="preserve"><value>Unbenannt</value></data>
-  <data name="BranchCompare_UntitledConversation" xml:space="preserve"><value>Unbenannte Unterhaltung</value></data>
-  <data name="BranchCompare_Label" xml:space="preserve"><value>Bezeichnung: {0}</value></data>
-  <data name="BranchCompare_BranchedFrom" xml:space="preserve"><value>Abgezweigt von Nachricht #{0}</value></data>
-  <data name="BranchCompare_BranchAtMessage" xml:space="preserve"><value>Zweig bei Nachricht #{0}</value></data>
+  <data name="Chat_BranchDeleteFailedTitle" xml:space="preserve"><value>Zweig nicht gelöscht</value></data>
   <data name="Main_JumpToKindPage" xml:space="preserve"><value>Seite</value></data>
   <data name="Main_JumpToKindDocument" xml:space="preserve"><value>Dokument</value></data>
   <data name="Main_JumpToKindConversation" xml:space="preserve"><value>Unterhaltung</value></data>
@@ -2996,8 +2975,6 @@
   <data name="WebImport_ImportedFeedItems" xml:space="preserve"><value>Importierte Feed-Einträge: {0} von {1}</value></data>
   <data name="WebImport_SitemapFound" xml:space="preserve"><value>URLs in der Sitemap: {0}, davon werden importiert: {1}</value></data>
   <data name="WebImport_ImportedSitemapUrls" xml:space="preserve"><value>Importierte Sitemap-URLs: {0} von {1}</value></data>
-  <data name="BranchCompare_HeaderSummary" xml:space="preserve"><value>{0}, Unterzweige: {1}</value></data>
-  <data name="BranchCompare_SubBranches" xml:space="preserve"><value>Unterzweige: {0}</value></data>
   <data name="Duration_Milliseconds" xml:space="preserve"><value>{0} ms</value></data>
   <data name="Duration_Seconds" xml:space="preserve"><value>{0} s</value></data>
   <data name="Duration_Minutes" xml:space="preserve"><value>{0} Min.</value></data>
@@ -3080,4 +3057,30 @@
   <data name="Graph_RowDetail" xml:space="preserve"><value>{0}, Verbindungen: {1}</value></data>
   <data name="Graph_InCommon" xml:space="preserve"><value>Gemeinsam: {0}</value></data>
   <data name="Graph_OpenInVaultBtn.Content" xml:space="preserve"><value>Im Tresor öffnen</value></data>
+  <data name="QuickChat_Heading.Text" xml:space="preserve"><value>Quick Chat</value></data>
+  <data name="QuickChat_QuestionBox.PlaceholderText" xml:space="preserve"><value>Stellen Sie eine beliebige Frage</value></data>
+  <data name="QuickChat_ClearBtn.Content" xml:space="preserve"><value>Leeren</value></data>
+  <data name="QuickChat_AskBtn.Content" xml:space="preserve"><value>Fragen</value></data>
+  <data name="BranchCompare_Heading.Text" xml:space="preserve"><value>Zweigvergleich</value></data>
+  <data name="QuickChat_Purpose.Text" xml:space="preserve"><value>Kurze Antworten des KI-Modells. Jede Frage steht für sich, und Ihre Dokumente werden hier nicht gelesen.</value></data>
+  <data name="QuickChat_NoAnswer" xml:space="preserve"><value>Es kam keine Antwort zurück.</value></data>
+  <data name="QuickChat_Stopped" xml:space="preserve"><value>Angehalten.</value></data>
+  <data name="QuickChat_Failed" xml:space="preserve"><value>Die Frage konnte nicht beantwortet werden. {0}</value></data>
+  <data name="QuickChat_ScreenRead" xml:space="preserve"><value>Mit der Frage gesendet: der Text des Fensters, das im Vordergrund war.</value></data>
+  <data name="QuickChat_ScreenReadFrom" xml:space="preserve"><value>Mit der Frage gesendet: der Text des Fensters {0}</value></data>
+  <data name="BranchCompare_Shared" xml:space="preserve"><value>Beide Unterhaltungen sind bis zu dieser Nachricht gleich. Darunter steht, was jede danach sagt.</value></data>
+  <data name="BranchCompare_NothingShared" xml:space="preserve"><value>Diese beiden Unterhaltungen haben keine gemeinsamen Nachrichten.</value></data>
+  <data name="BranchCompare_SharedCount" xml:space="preserve"><value>Gemeinsame Nachrichten: {0}</value></data>
+  <data name="BranchCompare_MessageCount" xml:space="preserve"><value>Nachrichten: {0}</value></data>
+  <data name="BranchCompare_NothingAfter.Text" xml:space="preserve"><value>Danach wurde hier nichts mehr geschrieben.</value></data>
+  <data name="BranchCompare_LoadFailed" xml:space="preserve"><value>Die beiden Unterhaltungen konnten nicht gelesen werden; der Grund steht im Protokoll.</value></data>
+  <data name="Branch_DefaultTitle" xml:space="preserve"><value>{0} (Zweig)</value></data>
+  <data name="Chat_BranchFailedBody" xml:space="preserve"><value>Die Unterhaltung konnte hier nicht verzweigt werden. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
+  <data name="Chat_NothingToMergeTitle" xml:space="preserve"><value>Nichts zusammenzuführen</value></data>
+  <data name="Chat_NothingToMergeBody" xml:space="preserve"><value>Dieser Zweig enthält noch nichts über die Hauptunterhaltung hinaus.</value></data>
+  <data name="Chat_MergeFailedBody" xml:space="preserve"><value>Die Nachrichten konnten nicht an die Hauptunterhaltung angefügt werden. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
+  <data name="Chat_BranchDeleteFailedBody" xml:space="preserve"><value>Der Zweig konnte nicht gelöscht werden. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
+  <data name="Chat_BranchOrigin" xml:space="preserve"><value>Aus: {0}</value></data>
+  <data name="Chat_BranchesAtMessage" xml:space="preserve"><value>Zweige: {0}</value></data>
+  <data name="Chat_CreateBranchName" xml:space="preserve"><value>Name</value></data>
 </root>

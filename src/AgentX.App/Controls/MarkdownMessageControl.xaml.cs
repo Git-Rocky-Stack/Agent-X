@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using AgentX.App.Helpers;
 using AgentX.Core.Services.Localization;
 using Microsoft.UI;
@@ -9,24 +8,19 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Media;
 using Windows.UI;
+using Windows.UI.Text;
 
 namespace AgentX.App.Controls;
 
 /// <summary>
 /// A UserControl that renders a list of <see cref="MarkdownSegment"/> instances
 /// into rich visual elements: code blocks with copy buttons, headings, list items,
-/// and text with inline bold/code formatting.
+/// and text with strong, emphasized and code stretches.
 ///
 /// It is drawn inside a display, so every ink here is a display ink.
 /// </summary>
 public sealed partial class MarkdownMessageControl : UserControl
 {
-    // -- Inline formatting regex --------------------------------------
-    // Matches **bold** and `inline code` patterns for rich text rendering.
-    private static readonly Regex InlineFormattingRegex = new(
-        @"(\*\*(.+?)\*\*)|(`([^`]+)`)",
-        RegexOptions.Compiled);
-
     // -- Dependency Property ------------------------------------------
 
     public static readonly DependencyProperty SegmentsProperty =
@@ -328,16 +322,7 @@ public sealed partial class MarkdownMessageControl : UserControl
         return CreateInlineFormattedText(segment.Content);
     }
 
-    // ===================================================================
-    // INLINE FORMATTING (bold + inline code)
-    // ===================================================================
-
-    /// <summary>
-    /// Creates a TextBlock that renders inline formatting:
-    /// - **bold text** becomes a Bold inline
-    /// - `inline code` becomes a brighter Run
-    /// - All other text is rendered as normal Runs
-    /// </summary>
+    /// <summary>A line of text with its strong, emphasized and code stretches set apart.</summary>
     private static TextBlock CreateInlineFormattedText(string text)
     {
         var textBlock = new TextBlock
@@ -347,61 +332,24 @@ public sealed partial class MarkdownMessageControl : UserControl
             IsTextSelectionEnabled = true,
         };
 
-        var lastIndex = 0;
-        var hasInlineFormatting = false;
-
-        foreach (Match match in InlineFormattingRegex.Matches(text))
+        foreach (var (stretch, style) in InlineMarkdown.Parse(text))
         {
-            hasInlineFormatting = true;
-
-            // Add plain text before this match
-            if (match.Index > lastIndex)
+            var run = new Run { Text = stretch };
+            switch (style)
             {
-                textBlock.Inlines.Add(new Run
-                {
-                    Text = text[lastIndex..match.Index]
-                });
+                case InlineStyle.Strong:
+                    run.FontWeight = FontWeights.Bold;
+                    break;
+                case InlineStyle.Emphasis:
+                    run.FontStyle = FontStyle.Italic;
+                    break;
+                case InlineStyle.Code:
+                    // A Run has no background of its own, so the brightest ink sets it apart
+                    run.Foreground = ThemeResources.Brush("LcdHotBrush");
+                    break;
             }
 
-            if (match.Groups[2].Success)
-            {
-                // Bold text: **content**
-                var bold = new Bold();
-                bold.Inlines.Add(new Run
-                {
-                    Text = match.Groups[2].Value
-                });
-                textBlock.Inlines.Add(bold);
-            }
-            else if (match.Groups[4].Success)
-            {
-                // Inline code: `content`
-                // Note: WinUI 3 does not support Background on Run, so we use
-                // the brightest ink to set it apart.
-                var codeRun = new Run
-                {
-                    Text = match.Groups[4].Value,
-                    Foreground = ThemeResources.Brush("LcdHotBrush")
-                };
-                textBlock.Inlines.Add(codeRun);
-            }
-
-            lastIndex = match.Index + match.Length;
-        }
-
-        // Add remaining text after the last match
-        if (lastIndex < text.Length && hasInlineFormatting)
-        {
-            textBlock.Inlines.Add(new Run
-            {
-                Text = text[lastIndex..]
-            });
-        }
-
-        // If no inline formatting was found, set Text directly for simplicity
-        if (!hasInlineFormatting)
-        {
-            textBlock.Text = text;
+            textBlock.Inlines.Add(run);
         }
 
         return textBlock;

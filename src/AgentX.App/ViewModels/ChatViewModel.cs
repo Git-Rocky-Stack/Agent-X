@@ -139,6 +139,9 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     /// </summary>
     public Func<Task<bool>>? ConfirmClearMemoriesAsync { get; set; }
 
+    /// <summary>Asks the user before a branch is merged or deleted. The page shows the dialog.</summary>
+    public Func<ConfirmationRequest, Task<bool>>? ConfirmBranchActionAsync { get; set; }
+
     // --- Privacy claim (empty chat) ---
     // The empty chat claims "100% Private" only while nothing a message sends leaves this
     // computer; otherwise its hint names where messages go instead.
@@ -213,7 +216,19 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     }
 
     public bool HasBranches => _branchTree?.TotalBranchCount > 0;
-    public ObservableCollection<ConversationBranchTree> ActiveBranches { get; } = new();
+
+    /// <summary>The main conversation and every branch of it, each branch below the one it was made from.</summary>
+    public ObservableCollection<BranchRow> BranchRows { get; } = new();
+
+    /// <summary>The row of the conversation on screen.</summary>
+    [ObservableProperty] private BranchRow? _openBranchRow;
+
+    /// <summary>The conversation on screen is a branch, so it can be compared, merged or deleted as one.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CompareBranchesCommand))]
+    [NotifyCanExecuteChangedFor(nameof(MergeBranchCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DeleteBranchCommand))]
+    private bool _isBranchOpen;
 
     // -- Computed Properties ------------------------------------
     public bool HasNoConversations => Conversations.Count == 0;
@@ -398,7 +413,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         _voiceCoordinator.NotificationRequested += OnVoiceNotification;
 
         // -- BranchingCoordinator ---------------------------------
-        _branchingCoordinator.BranchTreeChanged += OnBranchTreeChanged;
         _branchingCoordinator.NotificationRequested += OnBranchingNotification;
     }
 
@@ -418,7 +432,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         _voiceCoordinator.StatusChanged -= OnVoiceStatusChanged;
         _voiceCoordinator.NotificationRequested -= OnVoiceNotification;
 
-        _branchingCoordinator.BranchTreeChanged -= OnBranchTreeChanged;
         _branchingCoordinator.NotificationRequested -= OnBranchingNotification;
     }
 
@@ -473,12 +486,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
 
     private void OnBranchingNotification(object? sender, NotificationRequestEventArgs e)
         => ForwardNotification(e);
-
-    private void OnBranchTreeChanged(object? sender, long conversationId)
-    {
-        if (ActiveConversationId == conversationId || ActiveConversationId.HasValue)
-            _ = RefreshBranchTreeAsync();
-    }
 
     private void ForwardNotification(NotificationRequestEventArgs e)
     {
@@ -686,7 +693,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     private async Task RefreshPrivacyClaimAsync()
     {
         var version = ++_privacyClaimVersion;
-        var (providerId, providerName) = ActiveProviderIdentity();
+        var (providerId, providerName) = ProviderStatusText.IdentityOf(_aiService);
 
         IReadOnlyList<PromptRecipient>? recipients;
         try
@@ -736,20 +743,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             PromptRecipientKind.SearXng => _localization.GetString("Chat_PrivacySearXng", name),
             _ => _localization.GetString("Chat_PrivacyWebSearch", name),
         };
-    }
-
-    /// <summary>The active provider's id and display name, or nulls before the AI service is ready.</summary>
-    private (string? ProviderId, string? DisplayName) ActiveProviderIdentity()
-    {
-        try
-        {
-            var provider = _aiService.ActiveProvider;
-            return (provider?.ProviderId, string.IsNullOrWhiteSpace(provider?.DisplayName) ? null : provider.DisplayName);
-        }
-        catch (InvalidOperationException)
-        {
-            return (null, null); // not initialized yet
-        }
     }
 
     private async Task RefreshFolderNamesAsync()
@@ -1297,6 +1290,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         ConversationSummaryRefreshError = string.Empty;
         ResetContextInspection();
         OnPropertyChanged(nameof(HasNoMessages));
+        ShowBranchTree(null);
     }
 
     [RelayCommand]
@@ -1746,70 +1740,89 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         }
 
         var result = await _branchingCoordinator.BranchFromMessageAsync(ActiveConversationId.Value, messageId, label);
-        if (result is not null)
+        if (result is null) return;
+
+        // The branch was made to be continued, so it is what comes on screen
+        if (await _conversationCoordinator.LoadConversationSummaryAsync(result.BranchConversationId) is { } summary)
         {
-            await RefreshBranchTreeAsync();
-            _notificationService.ShowInfo(
-                _localization.GetString("Chat_BranchCreatedTitle"),
-                _localization.GetString("Chat_BranchCreatedBody", result.Title));
+            Conversations.Insert(Conversations.Count(c => c.IsPinned), MapToConversationListItem(summary));
         }
+
+        await SelectConversationAsync(result.BranchConversationId);
     }
 
     [RelayCommand]
     private async Task SwitchToBranchAsync(long branchConversationId)
-        => await SelectConversationCommand.ExecuteAsync(branchConversationId);
-
-    [RelayCommand]
-    private async Task MergeToMainAsync(MergeBranchRequest request)
     {
-        await _branchingCoordinator.MergeToMainAsync(request);
-        if (request is not null)
-            await SelectConversationCommand.ExecuteAsync(request.TargetConversationId);
-    }
-
-    [RelayCommand]
-    private async Task DeleteBranchAsync(long branchConversationId)
-    {
-        await _branchingCoordinator.DeleteBranchAsync(branchConversationId);
-        await RefreshBranchTreeAsync();
-    }
-
-    /// <summary>
-    /// Compares the branch on screen with the thread it was branched from. On the main thread no
-    /// branch is on screen, so its only branch is compared, or, when there are several, the operator
-    /// is asked to open the one to compare. This used to compare the main thread with the first
-    /// branch whichever thread was open.
-    /// </summary>
-    [RelayCommand]
-    private void CompareBranches()
-    {
-        if (BranchTree is not { } tree || tree.Children.Count < 1) return;
-
-        var (branch, thread) = ActiveConversationId is long activeId
-            ? FindBranchNode(tree, activeId, parent: null)
-            : (null, null);
-
-        if (branch is null || thread is null)
+        if (branchConversationId != ActiveConversationId)
         {
-            // The main thread is on screen.
-            if (tree.Children.Count > 1)
-            {
-                _notificationService.ShowInfo(
-                    _localization.GetString("Chat_CompareOpenBranchTitle"),
-                    _localization.GetString("Chat_CompareOpenBranchBody"));
-                return;
-            }
+            await SelectConversationAsync(branchConversationId);
+        }
+    }
 
-            thread = tree;
-            branch = tree.Children[0];
+    /// <summary>Adds what the branch on screen says to the end of the main conversation, and opens that.</summary>
+    [RelayCommand(CanExecute = nameof(IsBranchOpen))]
+    private async Task MergeBranchAsync()
+    {
+        if (BranchTree is not { } tree || OpenBranch() is not { Node: { } branch }) return;
+
+        var request = new ConfirmationRequest(
+            _localization.GetString("Chat_MergeBranchTitle"),
+            _localization.GetString("Chat_MergeBranchBody"),
+            _localization.GetString("Chat_MergeBranchConfirm"),
+            _localization.GetString("Chat_DeleteConversationCancel"));
+        if (!await request.IsConfirmedByAsync(ConfirmBranchActionAsync)) return;
+
+        await _branchingCoordinator.MergeToMainAsync(
+            new MergeBranchRequest(branch.Conversation.Id, tree.Conversation.Id));
+        await SelectConversationAsync(tree.Conversation.Id);
+    }
+
+    /// <summary>Deletes the branch on screen and opens the conversation it was made from.</summary>
+    [RelayCommand(CanExecute = nameof(IsBranchOpen))]
+    private async Task DeleteBranchAsync()
+    {
+        if (OpenBranch() is not { Node: { } branch, Parent: { } origin }) return;
+
+        var request = new ConfirmationRequest(
+            _localization.GetString("Chat_DeleteBranchTitle"),
+            _localization.GetString("Chat_DeleteBranchBody", BranchTitle(branch)),
+            _localization.GetString("Chat_DeleteConversationConfirm"),
+            _localization.GetString("Chat_DeleteConversationCancel"));
+        if (!await request.IsConfirmedByAsync(ConfirmBranchActionAsync)) return;
+
+        // Nothing may still be writing into the thread being deleted
+        await LeaveActiveGenerationAsync();
+        if (!await _branchingCoordinator.DeleteBranchAsync(branch.Conversation.Id)) return;
+
+        // Time spent in a conversation that no longer exists is not recorded against it
+        _conversationEngagement.Discard();
+        foreach (var id in WithDescendants(branch).Select(node => node.Conversation.Id).ToList())
+        {
+            if (Conversations.FirstOrDefault(c => c.Id == id) is { } row)
+            {
+                Conversations.Remove(row);
+            }
         }
 
-        ShowBranchComparison(
-            thread,
-            branch,
-            ReferenceEquals(thread, tree) ? _localization.GetString("Chat_MainThread") : BranchTitle(thread),
-            BranchTitle(branch));
+        await SelectConversationAsync(origin.Conversation.Id);
     }
+
+    /// <summary>Shows the branch on screen beside the conversation it was made from.</summary>
+    [RelayCommand(CanExecute = nameof(IsBranchOpen))]
+    private void CompareBranches()
+    {
+        if (OpenBranch() is { Node: { } branch, Parent: { } origin })
+        {
+            ShowBranchComparison(origin, branch, BranchTitle(origin), BranchTitle(branch));
+        }
+    }
+
+    /// <summary>The branch on screen and the conversation it was made from; both null on the main one.</summary>
+    private (ConversationBranchTree? Node, ConversationBranchTree? Parent) OpenBranch() =>
+        BranchTree is { } tree && ActiveConversationId is long open && FindBranchNode(tree, open, parent: null) is { Parent: not null } found
+            ? found
+            : (null, null);
 
     /// <summary>Opens the side-by-side comparison window (a test seam).</summary>
     internal Action<ConversationBranchTree, ConversationBranchTree, string, string> ShowBranchComparison { get; set; } =
@@ -1837,22 +1850,62 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         return (null, null);
     }
 
-    private string BranchTitle(ConversationBranchTree branch) =>
-        !string.IsNullOrWhiteSpace(branch.BranchLabel) ? branch.BranchLabel
-        : !string.IsNullOrWhiteSpace(branch.Conversation?.Title) ? branch.Conversation.Title
-        : _localization.GetString("Chat_BranchFallbackTitle");
+    private static IEnumerable<ConversationBranchTree> WithDescendants(ConversationBranchTree node) =>
+        node.Children.SelectMany(WithDescendants).Prepend(node);
+
+    /// <summary>The main conversation is called that wherever its branches are listed beside it.</summary>
+    private string BranchTitle(ConversationBranchTree node)
+    {
+        if (ReferenceEquals(node, BranchTree))
+        {
+            return _localization.GetString("Chat_MainThread");
+        }
+
+        return node.Name.Length > 0 ? node.Name : _localization.GetString("Chat_BranchFallbackTitle");
+    }
 
     private async Task RefreshBranchTreeAsync()
     {
-        if (ActiveConversationId is null) return;
-        BranchTree = await _branchingCoordinator.LoadBranchTreeAsync(ActiveConversationId.Value);
-        OnPropertyChanged(nameof(HasBranches));
-        ActiveBranches.Clear();
-        if (BranchTree is not null)
+        if (ActiveConversationId is not long open) return;
+
+        var tree = await _branchingCoordinator.LoadBranchTreeAsync(open);
+        if (ActiveConversationId == open)
         {
-            foreach (var child in BranchTree.Children) ActiveBranches.Add(child);
+            ShowBranchTree(tree);
         }
+    }
+
+    private void ShowBranchTree(ConversationBranchTree? tree)
+    {
+        BranchTree = tree;
+
+        // The list lets go of its lit row while it is refilled, so the row is set again after it
+        OpenBranchRow = null;
+        BranchRows.Clear();
+        if (tree is { Children.Count: > 0 })
+        {
+            AddBranchRows(tree, parent: null);
+        }
+
+        OpenBranchRow = BranchRows.FirstOrDefault(row => row.ConversationId == ActiveConversationId);
+        IsBranchOpen = OpenBranch().Node is not null;
+        OnPropertyChanged(nameof(HasBranches));
         MarkBranchPoints();
+    }
+
+    private void AddBranchRows(ConversationBranchTree node, ConversationBranchTree? parent)
+    {
+        BranchRows.Add(new BranchRow(
+            node.Conversation.Id,
+            BranchTitle(node),
+            _localization.GetString("BranchCompare_MessageCount", node.Conversation.MessageCount),
+            parent is null || ReferenceEquals(parent, BranchTree)
+                ? string.Empty
+                : _localization.GetString("Chat_BranchOrigin", BranchTitle(parent))));
+        foreach (var child in node.Children)
+        {
+            AddBranchRows(child, node);
+        }
     }
 
     private void MarkBranchPoints()

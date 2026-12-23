@@ -28,4 +28,11 @@ public static class WindowPlacement
 
         return new PixelRect(x, y, width, height);
     }
+
+    /// <summary>The same, near the upper edge of <paramref name="workArea"/> where there is room.</summary>
+    public static PixelRect TopCenterWithin(PixelRect workArea, int preferredWidth, int preferredHeight, int gap)
+    {
+        var centered = CenterWithin(workArea, preferredWidth, preferredHeight);
+        return centered with { Y = Math.Min(workArea.Y + gap, workArea.Y + workArea.Height - centered.Height) };
+    }
 }

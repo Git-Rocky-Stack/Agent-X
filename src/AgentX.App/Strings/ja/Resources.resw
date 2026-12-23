@@ -107,7 +107,7 @@
   <data name="UserGuide_AiChat_Conversation2.Text" xml:space="preserve"><value>新しい会話を始めるには、どこからでも Ctrl+N、チャット ページでは Ctrl+Shift+N を押します。Ctrl+B で会話一覧の表示と非表示を切り替えます。会話ごとに履歴が保持されるため、モデルはその会話で前に話した内容を踏まえて応答できます。</value></data>
   <data name="UserGuide_AiChat_Conversation3.Text" xml:space="preserve"><value>一覧の会話を右クリックすると、ピン留め、ピン留めの解除、削除ができます。削除の前には確認が表示されます。上部バーのフォルダー ボタンで、開いている会話を「仕事」「リサーチ」「プライベート」「アーカイブ」または自分で名前を付けたフォルダーに移動できます。上部バーの [会話をエクスポート] とサイドバーの [すべての会話をエクスポート] で会話をファイルに保存できます (「エクスポートとデータ ポータビリティ」を参照)。会話の名前は変更できず、履歴全体を消去するコマンドもありません。</value></data>
   <data name="UserGuide_AiChat_Advanced_Title.Text" xml:space="preserve"><value>高度なチャット機能</value></data>
-  <data name="UserGuide_AiChat_Advanced1.Text" xml:space="preserve"><value>会話の分岐：自分のメッセージで [ここから分岐] を選ぶと、その時点から別のブランチで続けられます。元のスレッドはそのまま残ります。会話にブランチがあると、会話一覧の下に「ブランチ」一覧が表示されます。ブランチを選ぶと開き、各ブランチのボタンでメインにマージ (事前に確認があります) または削除できます。上部バーの [ブランチを比較] は、表示中のブランチと分岐元のスレッドを並べたウィンドウを開き、それぞれのタイトル、ラベル、分岐点、サブブランチの数を表示します。メッセージは表示されません。ブランチが複数あるメイン スレッドでは、まず「ブランチ」一覧から比較したいブランチを開いてください。</value></data>
+  <data name="UserGuide_AiChat_Advanced1.Text" xml:space="preserve"><value>会話の分岐：自分のメッセージで [ここから分岐] を選ぶと、その時点から別のブランチで続けられ、そのブランチがすぐに開きます。元の会話はそのまま残ります。会話にブランチがあると、会話一覧の下に「ブランチ」一覧が表示され、先頭にメインの会話が並びます。行を選ぶと開きます。ブランチを開いている間は、一覧の下のキーで分岐元の会話と比較 (共通の最後のメッセージと、その後のそれぞれの内容をウィンドウに表示)、メインの会話へのマージ、または削除ができます。マージと削除の前には確認があります。</value></data>
   <data name="UserGuide_AiChat_Advanced2.Text" xml:space="preserve"><value>システム プロンプトとコード ブロック：上部バーのプロンプト ボタンで、Code Helper、Summarizer、Socratic Teacher など 10 種類の組み込みシステム プロンプトから 1 つを選び、送信するメッセージに適用できます。新しい会話はプロンプトなしで始まり、独自のプロンプトはまだ追加できません。応答内のコード ブロックには、言語名、構文の強調表示、[Copy] ボタンが表示されます。</value></data>
   <data name="UserGuide_AiChat_Advanced3.Text" xml:space="preserve"><value>記憶とコンテキスト：Agent-X は応答のたびに、残しておく価値のある事実 (好み、プロジェクトの詳細、指示など) をバックグラウンドでモデルに抽出させ、PC に保存します。メッセージを送信すると、それに近い保存済みの事実が最大 8 件、どの会話で得られたものかに関係なくモデルのコンテキストに追加されます。クラウド プロバイダーでは、応答ごとに課金対象の呼び出しが 1 回増えます。[コンテキストを確認] では、応答のために組み立てられた内容を確認できます。会話の「永続的な要約」(ここで更新できます) や、以前の会話から呼び出されたメッセージも含まれます。その「記憶」カードには、記録されたすべての事実と保存件数が表示されます。削除ボタンで 1 件ずつ完全に削除でき、[すべて消去] は確認のうえですべて削除します。会話は残るため、新しいメッセージから再び事実が記録されることがあります。</value></data>
   <data name="UserGuide_AiChat_Advanced4.Text" xml:space="preserve"><value>フォローアップの提案とトークン数：各回答の後、Agent-X はモデルに最大 3 つのフォローアップの質問を作成させ、チップとして表示します。チップをクリックすると、その質問がメッセージ ボックスに入ります。これはモデルの追加の呼び出しで、クラウド プロバイダーでは通常どおり課金されます。チャットのヘッダーのカウンターは生成した回答のトークンを合計し、設定の「コスト追跡」カードは、アプリに組み込まれた価格表から OpenAI と Anthropic の支出 (合計と今日) を見積もり、アプリを再起動しても保持します。ローカル モデルは無料です。</value></data>
@@ -608,13 +608,7 @@
   <data name="Annot_ExportCancelled" xml:space="preserve"><value>エクスポートをキャンセルしました</value></data>
   <data name="Annot_MarkdownFile" xml:space="preserve"><value>Markdown ファイル</value></data>
   <data name="Annot_ExportFailed" xml:space="preserve"><value>エクスポートに失敗しました</value></data>
-  <data name="QuickChat_Ready" xml:space="preserve"><value>準備完了</value></data>
   <data name="QuickChat_Thinking" xml:space="preserve"><value>考えています...</value></data>
-  <data name="QuickChat_NoResponse" xml:space="preserve"><value>応答がありませんでした</value></data>
-  <data name="QuickChat_Done" xml:space="preserve"><value>完了</value></data>
-  <data name="QuickChat_Cancelled" xml:space="preserve"><value>キャンセルしました</value></data>
-  <data name="QuickChat_Error" xml:space="preserve"><value>エラー</value></data>
-  <data name="QuickChat_ResponseFailed" xml:space="preserve"><value>応答を取得できませんでした: {0}</value></data>
   <data name="ModelMgr_CheckingConnection" xml:space="preserve"><value>確認しています...</value></data>
   <data name="ModelMgr_ConnectionFailed" xml:space="preserve"><value>接続に失敗しました</value></data>
   <data name="ModelMgr_ConnectFailed" xml:space="preserve"><value>{0} に接続できませんでした。設定で AI プロバイダーを確認してください。</value></data>
@@ -882,22 +876,18 @@
   <data name="Chat_ShortcutToggleConversationPane" xml:space="preserve"><value>会話ペインの表示/非表示を切り替え</value></data>
   <data name="Chat_ShortcutCategory" xml:space="preserve"><value>チャット</value></data>
   <data name="Chat_CreateBranchTitle" xml:space="preserve"><value>ブランチを作成</value></data>
-  <data name="Chat_CreateBranchPrompt" xml:space="preserve"><value>このブランチに付けるラベルを入力します (省略可):</value></data>
-  <data name="Chat_CreateBranchPlaceholder" xml:space="preserve"><value>ブランチのラベル (省略可)</value></data>
-  <data name="Chat_CreateBranchConfirm" xml:space="preserve"><value>分岐</value></data>
-  <data name="Chat_DeleteBranchTitle" xml:space="preserve"><value>ブランチを削除</value></data>
-  <data name="Chat_DeleteBranchBody" xml:space="preserve"><value>このブランチとそのすべてのサブブランチを削除しますか?</value></data>
-  <data name="Chat_MergeBranchTitle" xml:space="preserve"><value>メイン スレッドにマージ</value></data>
-  <data name="Chat_MergeBranchBody" xml:space="preserve"><value>このブランチのすべてのメッセージをメインの会話にマージしますか?</value></data>
+  <data name="Chat_CreateBranchPrompt" xml:space="preserve"><value>ブランチはこのメッセージまでの内容から始まり、その先は別々に進みます。この会話はそのまま残ります。</value></data>
+  <data name="Chat_CreateBranchPlaceholder" xml:space="preserve"><value>省略可</value></data>
+  <data name="Chat_CreateBranchConfirm" xml:space="preserve"><value>作成</value></data>
+  <data name="Chat_DeleteBranchTitle" xml:space="preserve"><value>ブランチを削除しますか?</value></data>
+  <data name="Chat_DeleteBranchBody" xml:space="preserve"><value>「{0}」とそのすべてのメッセージは、このブランチから作成したブランチとともに完全に削除されます。分岐元の会話は残ります。</value></data>
+  <data name="Chat_MergeBranchTitle" xml:space="preserve"><value>ブランチをマージしますか?</value></data>
+  <data name="Chat_MergeBranchBody" xml:space="preserve"><value>このブランチだけにある内容が、メインの会話の最後に追加されます。ブランチ自体はそのまま残ります。</value></data>
   <data name="Chat_MergeBranchConfirm" xml:space="preserve"><value>マージ</value></data>
   <data name="Chat_ExportUntitledConversation" xml:space="preserve"><value>会話</value></data>
   <data name="Export_CompleteTitle" xml:space="preserve"><value>エクスポートが完了しました</value></data>
   <data name="Export_FailedTitle" xml:space="preserve"><value>エクスポートに失敗しました</value></data>
   <data name="Export_CollectionSaved" xml:space="preserve"><value>コレクションを {0} にエクスポートしました。保存先: {1}</value></data>
-  <data name="QuickChat_Title" xml:space="preserve"><value>クイック チャット</value></data>
-  <data name="QuickChat_Placeholder" xml:space="preserve"><value>何でも質問してください</value></data>
-  <data name="QuickChat_Clear" xml:space="preserve"><value>クリア</value></data>
-  <data name="QuickChat_Ask" xml:space="preserve"><value>質問</value></data>
   <data name="Voice_Recording" xml:space="preserve"><value>録音しています...</value></data>
   <data name="Voice_Transcribing" xml:space="preserve"><value>文字起こししています...</value></data>
   <data name="Voice_PhaseValidatingFile" xml:space="preserve"><value>ファイルを検証しています...</value></data>
@@ -952,8 +942,6 @@
   <data name="Chat_PrivacyWebSearch" xml:space="preserve"><value>リサーチ モードがオンの間は、質問が {0} に送信されます。</value></data>
   <data name="Chat_PrivacySearXng" xml:space="preserve"><value>リサーチ モードがオンの間は、質問が {0} の SearXNG インスタンスに送信され、そこから公開検索エンジンに転送されます。</value></data>
   <data name="Chat_PrivacyUnknown" xml:space="preserve"><value>Agent-X はメッセージの送信先を確認できませんでした。設定で AI プロバイダーを確認してください。</value></data>
-  <data name="Chat_CompareOpenBranchTitle" xml:space="preserve"><value>比較するブランチを開いてください</value></data>
-  <data name="Chat_CompareOpenBranchBody" xml:space="preserve"><value>この会話には複数のブランチがあります。[ブランチ] の一覧から比較するブランチを開き、もう一度 [ブランチを比較] を選んでください。</value></data>
   <data name="Provider_GenericName" xml:space="preserve"><value>AI プロバイダー</value></data>
   <data name="Provider_ConnectedModel" xml:space="preserve"><value>接続済み: {0}</value></data>
   <data name="Provider_NotAvailable" xml:space="preserve"><value>{0} は利用できません</value></data>
@@ -1738,9 +1726,7 @@
   <data name="Chat_EditNotSentBody" xml:space="preserve"><value>会話を更新できなかったため、編集したメッセージは送信されませんでした。もう一度お試しください。</value></data>
   <data name="Chat_CannotBranchTitle" xml:space="preserve"><value>ここからは分岐できません</value></data>
   <data name="Chat_CannotBranchBody" xml:space="preserve"><value>このメッセージは保存されていないため、ここから分岐できません。</value></data>
-  <data name="Chat_BranchCreatedTitle" xml:space="preserve"><value>ブランチを作成しました</value></data>
-  <data name="Chat_BranchCreatedBody" xml:space="preserve"><value>ブランチを作成しました: {0}</value></data>
-  <data name="Chat_MainThread" xml:space="preserve"><value>メイン スレッド</value></data>
+  <data name="Chat_MainThread" xml:space="preserve"><value>メインの会話</value></data>
   <data name="Chat_BranchFallbackTitle" xml:space="preserve"><value>ブランチ</value></data>
   <data name="Chat_SummaryRefreshFailed" xml:space="preserve"><value>要約を更新できませんでした。以前の要約はそのままです。</value></data>
   <data name="Chat_SummaryRefreshUnavailable" xml:space="preserve"><value>現在、要約を更新できません。</value></data>
@@ -1770,20 +1756,13 @@
   <data name="Chat_OrchestrationNoAnswer" xml:space="preserve"><value>マルチエージェント オーケストレーションから使用できる回答が返されませんでした。</value></data>
   <data name="Chat_BranchFailedTitle" xml:space="preserve"><value>ブランチを作成できませんでした</value></data>
   <data name="Chat_BranchLoadFailedTitle" xml:space="preserve"><value>ブランチを読み込めませんでした</value></data>
-  <data name="Chat_BranchLoadFailedBody" xml:space="preserve"><value>ブランチを読み込めませんでした: {0}</value></data>
-  <data name="Chat_MergeCompleteTitle" xml:space="preserve"><value>マージが完了しました</value></data>
-  <data name="Chat_MergeCompleteBody" xml:space="preserve"><value>インサイトをメイン スレッドにマージしました</value></data>
-  <data name="Chat_MergeFailedTitle" xml:space="preserve"><value>マージに失敗しました</value></data>
+  <data name="Chat_BranchLoadFailedBody" xml:space="preserve"><value>この会話のブランチを読み込めませんでした。理由はログに記録されています。</value></data>
+  <data name="Chat_MergeCompleteTitle" xml:space="preserve"><value>ブランチをマージしました</value></data>
+  <data name="Chat_MergeCompleteBody" xml:space="preserve"><value>そのメッセージはメインの会話の最後に追加されました。</value></data>
+  <data name="Chat_MergeFailedTitle" xml:space="preserve"><value>ブランチをマージできませんでした</value></data>
   <data name="Chat_BranchDeletedTitle" xml:space="preserve"><value>ブランチを削除しました</value></data>
   <data name="Chat_BranchDeletedBody" xml:space="preserve"><value>このブランチは削除されました。</value></data>
-  <data name="Chat_BranchDeleteFailedTitle" xml:space="preserve"><value>削除に失敗しました</value></data>
-  <data name="BranchCompare_WindowTitle" xml:space="preserve"><value>ブランチの比較</value></data>
-  <data name="BranchCompare_BranchLabel" xml:space="preserve"><value>ブランチ: {0}</value></data>
-  <data name="BranchCompare_Untitled" xml:space="preserve"><value>無題</value></data>
-  <data name="BranchCompare_UntitledConversation" xml:space="preserve"><value>無題の会話</value></data>
-  <data name="BranchCompare_Label" xml:space="preserve"><value>ラベル: {0}</value></data>
-  <data name="BranchCompare_BranchedFrom" xml:space="preserve"><value>メッセージ #{0} から分岐</value></data>
-  <data name="BranchCompare_BranchAtMessage" xml:space="preserve"><value>メッセージ #{0} のブランチ</value></data>
+  <data name="Chat_BranchDeleteFailedTitle" xml:space="preserve"><value>ブランチを削除できませんでした</value></data>
   <data name="Main_JumpToKindPage" xml:space="preserve"><value>ページ</value></data>
   <data name="Main_JumpToKindDocument" xml:space="preserve"><value>ドキュメント</value></data>
   <data name="Main_JumpToKindConversation" xml:space="preserve"><value>会話</value></data>
@@ -2996,8 +2975,6 @@
   <data name="WebImport_ImportedFeedItems" xml:space="preserve"><value>インポートしたフィード アイテム: {1} 件中 {0} 件</value></data>
   <data name="WebImport_SitemapFound" xml:space="preserve"><value>サイトマップの URL: {0}、インポート中: {1}</value></data>
   <data name="WebImport_ImportedSitemapUrls" xml:space="preserve"><value>インポートしたサイトマップ URL: {1} 件中 {0} 件</value></data>
-  <data name="BranchCompare_HeaderSummary" xml:space="preserve"><value>{0}、サブブランチ: {1}</value></data>
-  <data name="BranchCompare_SubBranches" xml:space="preserve"><value>サブブランチ: {0}</value></data>
   <data name="Duration_Milliseconds" xml:space="preserve"><value>{0} ms</value></data>
   <data name="Duration_Seconds" xml:space="preserve"><value>{0} 秒</value></data>
   <data name="Duration_Minutes" xml:space="preserve"><value>{0} 分</value></data>
@@ -3080,4 +3057,30 @@
   <data name="Graph_RowDetail" xml:space="preserve"><value>{0}、接続: {1}</value></data>
   <data name="Graph_InCommon" xml:space="preserve"><value>共通: {0}</value></data>
   <data name="Graph_OpenInVaultBtn.Content" xml:space="preserve"><value>Knowledge Vault で開く</value></data>
+  <data name="QuickChat_Heading.Text" xml:space="preserve"><value>クイック チャット</value></data>
+  <data name="QuickChat_QuestionBox.PlaceholderText" xml:space="preserve"><value>何でも質問してください</value></data>
+  <data name="QuickChat_ClearBtn.Content" xml:space="preserve"><value>クリア</value></data>
+  <data name="QuickChat_AskBtn.Content" xml:space="preserve"><value>質問</value></data>
+  <data name="BranchCompare_Heading.Text" xml:space="preserve"><value>ブランチの比較</value></data>
+  <data name="QuickChat_Purpose.Text" xml:space="preserve"><value>AI モデルからの短い回答です。質問はそれぞれ独立しており、ここではドキュメントは読み込まれません。</value></data>
+  <data name="QuickChat_NoAnswer" xml:space="preserve"><value>回答がありませんでした。</value></data>
+  <data name="QuickChat_Stopped" xml:space="preserve"><value>停止しました。</value></data>
+  <data name="QuickChat_Failed" xml:space="preserve"><value>質問に回答できませんでした。{0}</value></data>
+  <data name="QuickChat_ScreenRead" xml:space="preserve"><value>質問と一緒に送信: 手前にあったウィンドウのテキスト。</value></data>
+  <data name="QuickChat_ScreenReadFrom" xml:space="preserve"><value>質問と一緒に送信: ウィンドウ {0} のテキスト</value></data>
+  <data name="BranchCompare_Shared" xml:space="preserve"><value>2 つの会話はこのメッセージまで同じです。その後の内容を下に並べて表示します。</value></data>
+  <data name="BranchCompare_NothingShared" xml:space="preserve"><value>この 2 つの会話に共通のメッセージはありません。</value></data>
+  <data name="BranchCompare_SharedCount" xml:space="preserve"><value>共通のメッセージ: {0}</value></data>
+  <data name="BranchCompare_MessageCount" xml:space="preserve"><value>メッセージ: {0}</value></data>
+  <data name="BranchCompare_NothingAfter.Text" xml:space="preserve"><value>その後、ここには何も書かれていません。</value></data>
+  <data name="BranchCompare_LoadFailed" xml:space="preserve"><value>2 つの会話を読み込めませんでした。理由はログに記録されています。</value></data>
+  <data name="Branch_DefaultTitle" xml:space="preserve"><value>{0} (ブランチ)</value></data>
+  <data name="Chat_BranchFailedBody" xml:space="preserve"><value>ここから会話を分岐できませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Chat_NothingToMergeTitle" xml:space="preserve"><value>マージする内容がありません</value></data>
+  <data name="Chat_NothingToMergeBody" xml:space="preserve"><value>このブランチには、メインの会話にない内容はまだありません。</value></data>
+  <data name="Chat_MergeFailedBody" xml:space="preserve"><value>メッセージをメインの会話に追加できませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Chat_BranchDeleteFailedBody" xml:space="preserve"><value>ブランチを削除できませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Chat_BranchOrigin" xml:space="preserve"><value>分岐元: {0}</value></data>
+  <data name="Chat_BranchesAtMessage" xml:space="preserve"><value>ブランチ: {0}</value></data>
+  <data name="Chat_CreateBranchName" xml:space="preserve"><value>名前</value></data>
 </root>

@@ -93,15 +93,8 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
     /// </summary>
     private string ActiveProviderName()
     {
-        try
-        {
-            var provider = _aiService.ActiveProvider;
-            return ProviderStatusText.NameOf(_localization, provider.ProviderId, provider.DisplayName);
-        }
-        catch (InvalidOperationException)
-        {
-            return ProviderStatusText.GenericName(_localization); // not initialized yet
-        }
+        var (providerId, displayName) = ProviderStatusText.IdentityOf(_aiService);
+        return ProviderStatusText.NameOf(_localization, providerId, displayName);
     }
 
     // -- Connection Check ---------------------------------------

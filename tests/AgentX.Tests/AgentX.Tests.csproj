@@ -58,6 +58,8 @@
     <!-- QuickChatViewModel is linked from AgentX.App because the WinUI 3 app project
          cannot be referenced directly (WindowsAppSDKSelfContained requires a RID). -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\QuickChatViewModel.cs" Link="ViewModels\QuickChatViewModel.cs" />
+    <Compile Include="..\..\src\AgentX.App\ViewModels\BranchRow.cs" Link="ViewModels\BranchRow.cs" />
+    <Compile Include="..\..\src\AgentX.App\ViewModels\BranchComparisonViewModel.cs" Link="ViewModels\BranchComparisonViewModel.cs" />
     <!-- LocalizationService is linked (same WinUI 3 RID constraint). The A1
          IResourceLoaderAdapter seam means the service itself has no Windows.*
          dependencies, so linking compiles cleanly against AgentX.Core alone. -->
@@ -180,6 +182,7 @@
     <Compile Include="..\..\src\AgentX.App\Services\OperationsOverviewService.cs" Link="Services\OperationsOverviewService.cs" />
     <Compile Include="..\..\src\AgentX.App\Services\IWorkflowLaunchService.cs" Link="Services\IWorkflowLaunchService.cs" />
     <Compile Include="..\..\src\AgentX.App\Services\WorkflowLaunchRequest.cs" Link="Services\WorkflowLaunchRequest.cs" />
+    <Compile Include="..\..\src\AgentX.App\Helpers\InlineMarkdown.cs" Link="Helpers\InlineMarkdown.cs" />
     <Compile Include="..\..\src\AgentX.App\Helpers\MarkdownParser.cs" Link="Helpers\MarkdownParser.cs" />
     <Compile Include="..\..\src\AgentX.App\Helpers\StatusToneResolver.cs" Link="Helpers\StatusToneResolver.cs" />
     <!-- UserGuideViewModel is pure (no WinUI deps) - only ObservableCollection and Models. -->

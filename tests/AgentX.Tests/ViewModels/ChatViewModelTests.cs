@@ -1148,6 +1148,26 @@ public sealed class ChatViewModelTests
     }
 
     [Fact]
+    public async Task BranchFromMessageAsync_OpensTheNewBranch_BelowThePinnedConversations()
+    {
+        var viewModel = await OpenBranchFamilyAsync(openConversationId: 42);
+        viewModel.Conversations[0].IsPinned = true;
+        _branchingCoordinator
+            .Setup(coordinator => coordinator.BranchFromMessageAsync(42, 5, "Shorter"))
+            .ReturnsAsync(new BranchResult { BranchConversationId = 78, Title = "Shorter" });
+        _conversationCoordinator
+            .Setup(coordinator => coordinator.LoadConversationSummaryAsync(78))
+            .ReturnsAsync(new ConversationSummary { Id = 78, Title = "Shorter" });
+        viewModel.PendingBranchLabel = "Shorter";
+
+        await viewModel.BranchFromMessageCommand.ExecuteAsync(5L);
+
+        viewModel.ActiveConversationId.Should().Be(78);
+        viewModel.Conversations.Select(c => c.Id).Should().Equal(42, 78);
+        viewModel.IsBranchOpen.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task BranchFromMessageAsync_OnAMessageThatWasNeverSaved_DoesNotAskTheCoordinator()
     {
         var viewModel = CreateViewModel();
@@ -2304,7 +2324,7 @@ public sealed class ChatViewModelTests
         comparisons.Should().ContainSingle();
         comparisons[0].Thread.Conversation.Id.Should().Be(42);
         comparisons[0].Branch.Conversation.Id.Should().Be(78);
-        comparisons[0].ThreadTitle.Should().Be("Main Thread");
+        comparisons[0].ThreadTitle.Should().Be("Main conversation");
         comparisons[0].BranchTitle.Should().Be("Plan B");
     }
 
@@ -2324,35 +2344,97 @@ public sealed class ChatViewModelTests
     }
 
     [Fact]
-    public async Task CompareBranches_OnTheMainThreadWithSeveralBranches_AsksWhichBranchToOpen()
+    public async Task OnTheMainConversation_NothingIsOfferedThatNeedsABranch()
     {
         var viewModel = await OpenBranchFamilyAsync(openConversationId: 42);
-        var comparisons = CaptureComparisons(viewModel);
 
-        viewModel.CompareBranchesCommand.Execute(null);
+        viewModel.IsBranchOpen.Should().BeFalse();
+        viewModel.CompareBranchesCommand.CanExecute(null).Should().BeFalse();
+        viewModel.MergeBranchCommand.CanExecute(null).Should().BeFalse();
+        viewModel.DeleteBranchCommand.CanExecute(null).Should().BeFalse();
+    }
 
-        comparisons.Should().BeEmpty();
-        _notificationService.Verify(
-            service => service.ShowInfo(
-                "Open a branch to compare",
-                "This conversation has several branches. Open the one to compare from the Branches list, then choose Compare branches again.",
-                It.IsAny<int>()),
-            Times.Once);
+    // --- The Branches list ---
+    // It listed only the direct branches of the main conversation, so a branch of a branch could
+    // not be reached, and nothing showed which one was open.
+
+    [Fact]
+    public async Task BranchRows_ListTheWholeFamily_WithTheOpenOneLit()
+    {
+        var viewModel = await OpenBranchFamilyAsync(openConversationId: 90);
+
+        viewModel.HasBranches.Should().BeTrue();
+        viewModel.BranchRows.Select(row => (row.ConversationId, row.Name, row.Origin)).Should().Equal(
+            (42, "Main conversation", ""),
+            (77, "Plan A", ""),
+            (78, "Plan B", ""),
+            (90, "Main (Branch)", "From: Plan B"));
+        viewModel.OpenBranchRow!.ConversationId.Should().Be(90);
+        viewModel.IsBranchOpen.Should().BeTrue();
     }
 
     [Fact]
-    public async Task CompareBranches_OnTheMainThreadWithOneBranch_ComparesThatBranch()
+    public async Task ANewConversation_HasNoBranchesList()
     {
-        var tree = BranchNode(42, "Main", label: null, BranchNode(77, "Plan A", "Plan A"));
-        var viewModel = await OpenBranchFamilyAsync(openConversationId: 42, tree);
-        var comparisons = CaptureComparisons(viewModel);
+        var viewModel = await OpenBranchFamilyAsync(openConversationId: 78);
 
-        viewModel.CompareBranchesCommand.Execute(null);
+        await viewModel.NewConversationCommand.ExecuteAsync(null);
 
-        comparisons.Should().ContainSingle();
-        comparisons[0].Thread.Should().BeSameAs(tree);
-        comparisons[0].Branch.Conversation.Id.Should().Be(77);
-        comparisons[0].BranchTitle.Should().Be("Plan A");
+        viewModel.HasBranches.Should().BeFalse("the list belonged to the conversation that was left");
+        viewModel.BranchRows.Should().BeEmpty();
+        viewModel.IsBranchOpen.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task DeletingTheOpenBranch_AsksFirst_ThenOpensWhereItCameFrom()
+    {
+        var viewModel = await OpenBranchFamilyAsync(openConversationId: 78);
+        viewModel.Conversations.Add(new ConversationListItem { Id = 42, Title = "Main" });
+        viewModel.Conversations.Add(new ConversationListItem { Id = 90, Title = "Main (Branch)" });
+        _branchingCoordinator.Setup(coordinator => coordinator.DeleteBranchAsync(78)).ReturnsAsync(true);
+        ConfirmationRequest? asked = null;
+        viewModel.ConfirmBranchActionAsync = request =>
+        {
+            asked = request;
+            return Task.FromResult(true);
+        };
+
+        await viewModel.DeleteBranchCommand.ExecuteAsync(null);
+
+        asked!.Message.Should().StartWith("\"Plan B\"");
+        viewModel.ActiveConversationId.Should().Be(42);
+        viewModel.Conversations.Select(c => c.Id).Should().Equal([42L], "the branch and the one made from it are gone");
+    }
+
+    [Fact]
+    public async Task ABranchThatWasNotDeleted_StaysOpen()
+    {
+        var viewModel = await OpenBranchFamilyAsync(openConversationId: 78);
+
+        viewModel.ConfirmBranchActionAsync = _ => Task.FromResult(false);
+        await viewModel.DeleteBranchCommand.ExecuteAsync(null);
+        _branchingCoordinator.Verify(coordinator => coordinator.DeleteBranchAsync(It.IsAny<long>()), Times.Never);
+
+        viewModel.ConfirmBranchActionAsync = _ => Task.FromResult(true);
+        _branchingCoordinator.Setup(coordinator => coordinator.DeleteBranchAsync(78)).ReturnsAsync(false);
+        await viewModel.DeleteBranchCommand.ExecuteAsync(null);
+
+        viewModel.ActiveConversationId.Should().Be(78);
+        viewModel.Conversations.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task MergingTheOpenBranch_AddsItToTheMainConversation_AndOpensThat()
+    {
+        var viewModel = await OpenBranchFamilyAsync(openConversationId: 90);
+        viewModel.Conversations.Add(new ConversationListItem { Id = 42, Title = "Main" });
+        viewModel.ConfirmBranchActionAsync = _ => Task.FromResult(true);
+
+        await viewModel.MergeBranchCommand.ExecuteAsync(null);
+
+        _branchingCoordinator.Verify(
+            coordinator => coordinator.MergeToMainAsync(new MergeBranchRequest(90, 42, null)), Times.Once);
+        viewModel.ActiveConversationId.Should().Be(42);
     }
 
     /// <summary>

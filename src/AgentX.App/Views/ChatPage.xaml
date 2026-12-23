@@ -2,7 +2,6 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:AgentX.App.ViewModels"
-    xmlns:chat="using:AgentX.Core.Services.Chat.Models"
     xmlns:controls="using:AgentX.App.Controls"
     xmlns:converters="using:AgentX.App.Converters"
     Background="Transparent"
@@ -237,40 +236,57 @@
                 </ListView>
 
                 <StackPanel Grid.Row="3" Spacing="20">
-                    <!-- Branch Tree Panel -->
-                    <StackPanel
-                                Spacing="8"
+                    <!-- The open conversation's family: the lit row is the one on screen, and the
+                         keys below act on it when it is a branch -->
+                    <StackPanel Spacing="8"
                                 Visibility="{x:Bind ViewModel.HasBranches, Mode=OneWay}">
                         <controls:EngravedLabel x:Uid="Chat_BranchesHeader" Text="Branches"
                                                 Style="{StaticResource PlateLabelStyle}" />
-                        <ListView ItemsSource="{x:Bind ViewModel.ActiveBranches, Mode=OneWay}"
-                                  SelectionMode="None"
+                        <ListView ItemsSource="{x:Bind ViewModel.BranchRows, Mode=OneWay}"
+                                  SelectedItem="{x:Bind ViewModel.OpenBranchRow, Mode=OneWay}"
+                                  ItemContainerStyle="{StaticResource PlateListItemStyle}"
+                                  SelectionMode="Single"
                                   IsItemClickEnabled="True"
                                   ItemClick="OnBranchClick"
-                                  MaxHeight="200">
+                                  Margin="-12,0,-12,0"
+                                  MaxHeight="216">
                             <ListView.ItemTemplate>
-                                <DataTemplate x:DataType="chat:ConversationBranchTree">
-                                    <Grid ColumnSpacing="8">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Text="{x:Bind BranchLabel}"
-                                                       VerticalAlignment="Center"
-                                                       Style="{StaticResource BodySmallStyle}" />
-                                            <Button Style="{StaticResource ToolbarButtonStyle}" Grid.Column="1"
-                                                    x:Uid="Chat_MergeToMainTip" Content="Merge" ToolTipService.ToolTip="Merge to main"
-                                                    Click="MergeBranch_Click"
-                                                    Tag="{x:Bind Conversation.Id}" />
-                                            <Button Style="{StaticResource ToolbarButtonStyle}" Grid.Column="2"
-                                                    x:Uid="Chat_DeleteBranchTip" Content="Delete" ToolTipService.ToolTip="Delete branch"
-                                                    Click="DeleteBranch_Click"
-                                                    Tag="{x:Bind Conversation.Id}" />
-                                        </Grid>
+                                <DataTemplate x:DataType="vm:BranchRow">
+                                    <Border Style="{StaticResource ConversationItemStyle}">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock Text="{x:Bind Name}"
+                                                       Style="{StaticResource BodyStrongStyle}"
+                                                       ToolTipService.ToolTip="{x:Bind Name}"
+                                                       MaxLines="1"
+                                                       TextWrapping="NoWrap"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <controls:FlowPanel ColumnSpacing="12" RowSpacing="2">
+                                                <TextBlock Text="{x:Bind Messages}"
+                                                           Style="{StaticResource CaptionStyle}" />
+                                                <TextBlock Text="{x:Bind Origin}"
+                                                           Style="{StaticResource CaptionStyle}"
+                                                           Visibility="{x:Bind Origin, Converter={StaticResource StringToVisibility}}"
+                                                           MaxLines="1"
+                                                           TextTrimming="CharacterEllipsis" />
+                                            </controls:FlowPanel>
+                                        </StackPanel>
+                                    </Border>
                                 </DataTemplate>
                             </ListView.ItemTemplate>
                         </ListView>
+                        <controls:FlowPanel ColumnSpacing="8" RowSpacing="8"
+                                            Visibility="{x:Bind ViewModel.IsBranchOpen, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                            <Button x:Uid="Chat_CompareBranchesBtn" Content="Compare" ToolTipService.ToolTip="Compare branches"
+                                    AutomationProperties.Name="Compare branches"
+                                    Command="{x:Bind ViewModel.CompareBranchesCommand}"
+                                    Style="{StaticResource ToolbarButtonStyle}" />
+                            <Button x:Uid="Chat_MergeToMainTip" Content="Merge" ToolTipService.ToolTip="Merge to main"
+                                    Command="{x:Bind ViewModel.MergeBranchCommand}"
+                                    Style="{StaticResource ToolbarButtonStyle}" />
+                            <Button x:Uid="Chat_DeleteBranchTip" Content="Delete" ToolTipService.ToolTip="Delete branch"
+                                    Command="{x:Bind ViewModel.DeleteBranchCommand}"
+                                    Style="{StaticResource ToolbarButtonStyle}" />
+                        </controls:FlowPanel>
                     </StackPanel>
 
                     <!-- Exports every listed conversation in one pass; the per-conversation
@@ -394,13 +410,6 @@
 
                             <Button
                                 Style="{StaticResource GhostButtonStyle}"
-                                Command="{x:Bind ViewModel.CompareBranchesCommand}"
-                                x:Uid="Chat_CompareBranchesBtn" Content="Compare" ToolTipService.ToolTip="Compare branches"
-                                AutomationProperties.Name="Compare branches"
-                                Visibility="{x:Bind ViewModel.HasBranches, Mode=OneWay}" />
-
-                            <Button
-                                Style="{StaticResource GhostButtonStyle}"
                                 x:Uid="Chat_ExportConvBtn" Content="Export" ToolTipService.ToolTip="Export conversation"
                                 AutomationProperties.Name="Export conversation"
                                 Click="ExportButton_Click" />
@@ -498,10 +507,10 @@
                                                            VerticalAlignment="Center"
                                                            Margin="0,0,4,0" />
 
-                                                <!-- Branch indicator badge (visible when message has branches) -->
-                                                <TextBlock Text="{x:Bind BranchCountAtPoint, Mode=OneWay}"
+                                                <TextBlock Text="{x:Bind BranchesText, Mode=OneWay}"
                                                            Style="{StaticResource ChatTimestampStyle}"
                                                            VerticalAlignment="Center"
+                                                           Margin="0,0,4,0"
                                                            Visibility="{x:Bind IsBranchPoint, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
 
                                                 <!-- Edit button -->

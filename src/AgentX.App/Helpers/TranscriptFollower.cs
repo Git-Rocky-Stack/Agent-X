@@ -18,13 +18,16 @@ public sealed class TranscriptFollower
 
     /// <param name="viewer">The scroll viewer around the transcript.</param>
     /// <param name="transcript">What grows inside it.</param>
-    /// <param name="messages">A message added here is shown from its end.</param>
-    public TranscriptFollower(ScrollViewer viewer, FrameworkElement transcript, INotifyCollectionChanged messages)
+    /// <param name="messages">A message added here is shown from its end. Null for a single text.</param>
+    public TranscriptFollower(ScrollViewer viewer, FrameworkElement transcript, INotifyCollectionChanged? messages = null)
     {
         _viewer = viewer;
         viewer.ViewChanged += OnViewChanged;
         transcript.SizeChanged += OnTranscriptSizeChanged;
-        messages.CollectionChanged += OnMessagesChanged;
+        if (messages is not null)
+        {
+            messages.CollectionChanged += OnMessagesChanged;
+        }
     }
 
     private void OnMessagesChanged(object? sender, NotifyCollectionChangedEventArgs e)

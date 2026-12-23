@@ -16,7 +16,6 @@ public sealed class BranchingCoordinator : IBranchingCoordinator
     private readonly IConversationService _conversationService;
     private readonly ILocalizationService _localization;
 
-    public event EventHandler<long>? BranchTreeChanged;
     public event EventHandler<NotificationRequestEventArgs>? NotificationRequested;
 
     public BranchingCoordinator(
@@ -40,8 +39,6 @@ public sealed class BranchingCoordinator : IBranchingCoordinator
             var branch = await _branchService.BranchAtMessageAsync(
                 conversationId, messageId, label);
 
-            BranchTreeChanged?.Invoke(this, conversationId);
-
             return new BranchResult
             {
                 BranchConversationId = branch.Id,
@@ -55,7 +52,7 @@ public sealed class BranchingCoordinator : IBranchingCoordinator
             {
                 Level = "error",
                 Title = _localization.GetString("Chat_BranchFailedTitle"),
-                Message = ex.Message
+                Message = _localization.GetString("Chat_BranchFailedBody")
             });
             return null;
         }
@@ -76,7 +73,7 @@ public sealed class BranchingCoordinator : IBranchingCoordinator
             {
                 Level = "error",
                 Title = _localization.GetString("Chat_BranchLoadFailedTitle"),
-                Message = _localization.GetString("Chat_BranchLoadFailedBody", ex.Message)
+                Message = _localization.GetString("Chat_BranchLoadFailedBody")
             });
             return null;
         }
@@ -92,9 +89,20 @@ public sealed class BranchingCoordinator : IBranchingCoordinator
             var messageIds = request.MessageIds;
             if (messageIds is null || messageIds.Count == 0)
             {
-                // Load all messages from the source branch when no specific IDs provided
+                // The branch began as a copy of the conversation: only what it says beyond that is new
                 var messages = await _conversationService.GetMessagesAsync(request.SourceConversationId);
-                messageIds = messages.Select(m => m.Id).ToList();
+                var target = await _conversationService.GetMessagesAsync(request.TargetConversationId);
+                messageIds = ConversationOverlap.OnlyIn(messages, target).Select(m => m.Id).ToList();
+                if (messageIds.Count == 0)
+                {
+                    NotificationRequested?.Invoke(this, new NotificationRequestEventArgs
+                    {
+                        Level = "info",
+                        Title = _localization.GetString("Chat_NothingToMergeTitle"),
+                        Message = _localization.GetString("Chat_NothingToMergeBody")
+                    });
+                    return;
+                }
             }
 
             await _branchService.MergeMessagesAsync(
@@ -106,8 +114,6 @@ public sealed class BranchingCoordinator : IBranchingCoordinator
                 Title = _localization.GetString("Chat_MergeCompleteTitle"),
                 Message = _localization.GetString("Chat_MergeCompleteBody")
             });
-
-            BranchTreeChanged?.Invoke(this, request.TargetConversationId);
         }
         catch (Exception ex)
         {
@@ -117,13 +123,13 @@ public sealed class BranchingCoordinator : IBranchingCoordinator
             {
                 Level = "error",
                 Title = _localization.GetString("Chat_MergeFailedTitle"),
-                Message = ex.Message
+                Message = _localization.GetString("Chat_MergeFailedBody")
             });
         }
     }
 
     /// <inheritdoc />
-    public async Task DeleteBranchAsync(long branchConversationId)
+    public async Task<bool> DeleteBranchAsync(long branchConversationId)
     {
         try
         {
@@ -135,10 +141,7 @@ public sealed class BranchingCoordinator : IBranchingCoordinator
                 Title = _localization.GetString("Chat_BranchDeletedTitle"),
                 Message = _localization.GetString("Chat_BranchDeletedBody")
             });
-
-            // Note: we don't know the root conversation ID here, so the ViewModel
-            // should reload the branch tree for the active conversation after this event.
-            BranchTreeChanged?.Invoke(this, branchConversationId);
+            return true;
         }
         catch (Exception ex)
         {
@@ -147,8 +150,9 @@ public sealed class BranchingCoordinator : IBranchingCoordinator
             {
                 Level = "error",
                 Title = _localization.GetString("Chat_BranchDeleteFailedTitle"),
-                Message = ex.Message
+                Message = _localization.GetString("Chat_BranchDeleteFailedBody")
             });
+            return false;
         }
     }
 }

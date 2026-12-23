@@ -55,8 +55,6 @@
             <SolidColorBrush x:Key="CardHoverBrush" Color="#1FFFFFFF" />
 
             <!-- Milled lines -->
-            <SolidColorBrush x:Key="BorderSubtleBrush" Color="#1FFFFFFF" />
-            <SolidColorBrush x:Key="BorderMediumBrush" Color="#3DFFFFFF" />
             <SolidColorBrush x:Key="HairlineBrush" Color="#1FFFFFFF" />
 
             <!-- Lettering on the plate -->
@@ -224,8 +222,6 @@
             <SolidColorBrush x:Key="CardHoverBrush" Color="#66FFFFFF" />
 
             <!-- Milled lines -->
-            <SolidColorBrush x:Key="BorderSubtleBrush" Color="#33000000" />
-            <SolidColorBrush x:Key="BorderMediumBrush" Color="#59000000" />
             <SolidColorBrush x:Key="HairlineBrush" Color="#33000000" />
 
             <!-- Lettering on the plate -->
@@ -380,8 +376,6 @@
             <!-- Accent Card -->
 
             <!-- Border Brushes (HC requires full-opacity, no transparency) -->
-            <SolidColorBrush x:Key="BorderSubtleBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <SolidColorBrush x:Key="BorderMediumBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 
             <!-- Legacy Border "Gradient" keys -->
 
@@ -458,6 +452,11 @@
 
     <Thickness x:Key="PaddingCard">20</Thickness>
     <Thickness x:Key="PaddingPage">36,12,36,8</Thickness>
+
+    <!-- Plates stand 6 from the edge of a window and 6 from each other; the caption strip
+         above them takes the place of the upper edge. -->
+    <Thickness x:Key="ChassisEdge">6,0,6,6</Thickness>
+    <x:Double x:Key="PlateGap">6</x:Double>
 
     <!-- ===============================================================
          ADAPTIVE BREAKPOINTS  (Tier 3 - adaptive layout)

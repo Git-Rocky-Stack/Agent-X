@@ -53,31 +53,6 @@ public class BranchingCoordinatorTests
     }
 
     [Fact]
-    public async Task BranchFromMessageAsync_RaisesBranchTreeChanged_OnSuccess()
-    {
-        // Arrange
-        long? changedConvId = null;
-        _coordinator.BranchTreeChanged += (s, id) => changedConvId = id;
-
-        var branchEntity = new ConversationEntity
-        {
-            Id = 200,
-            Title = "New Branch",
-            CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow
-        };
-        _branchService
-            .Setup(s => s.BranchAtMessageAsync(It.IsAny<long>(), It.IsAny<long>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(branchEntity);
-
-        // Act
-        await _coordinator.BranchFromMessageAsync(10, 5, null);
-
-        // Assert
-        changedConvId.Should().Be(10);
-    }
-
-    [Fact]
     public async Task BranchFromMessageAsync_ReturnsNull_OnFailure()
     {
         // Arrange
@@ -109,7 +84,7 @@ public class BranchingCoordinatorTests
         // Assert
         notification.Should().NotBeNull();
         notification!.Level.Should().Be("error");
-        notification.Title.Should().Be("Branch Failed");
+        notification.Title.Should().Be("Branch not created");
     }
 
     // -- LoadBranchTreeAsync -----------------------------------------
@@ -174,7 +149,7 @@ public class BranchingCoordinatorTests
 
         // Assert
         notification.Should().NotBeNull();
-        notification!.Title.Should().Be("Branch Load Failed");
+        notification!.Title.Should().Be("Branches not loaded");
     }
 
     // -- MergeToMainAsync --------------------------------------------
@@ -195,43 +170,43 @@ public class BranchingCoordinatorTests
     }
 
     [Fact]
-    public async Task MergeToMainAsync_LoadsAllMessageIds_WhenNoneProvided()
+    public async Task MergeToMainAsync_AddsOnlyWhatTheBranchSaysBeyondTheConversation()
     {
-        // Arrange
-        var request = new MergeBranchRequest(20, 10, null);
-        var messages = new List<MessageEntity>
-        {
-            new() { Id = 100 },
-            new() { Id = 101 }
-        };
-        _conversationService
-            .Setup(s => s.GetMessagesAsync(20))
-            .ReturnsAsync(messages);
+        // The branch is a copy of the conversation up to message 2; merging the copy as well
+        // would repeat the conversation at its own end.
+        HasMessages(10, (1, "user", "Question"), (2, "assistant", "Answer"), (3, "user", "Main goes on"));
+        HasMessages(20, (100, "user", "Question"), (101, "assistant", "Answer"),
+            (102, "user", "The branch goes on"), (103, "assistant", "Its answer"));
 
-        // Act
-        await _coordinator.MergeToMainAsync(request);
+        await _coordinator.MergeToMainAsync(new MergeBranchRequest(20, 10, null));
 
-        // Assert
         _branchService.Verify(
-            s => s.MergeMessagesAsync(20, It.Is<IReadOnlyList<long>>(ids => ids.Count == 2 && ids.Contains(100) && ids.Contains(101)), 10, default),
+            s => s.MergeMessagesAsync(20, It.Is<IReadOnlyList<long>>(ids => ids.SequenceEqual(new long[] { 102, 103 })), 10, default),
             Times.Once);
     }
 
     [Fact]
-    public async Task MergeToMainAsync_RaisesBranchTreeChanged_OnSuccess()
+    public async Task MergeToMainAsync_SaysSo_WhenTheBranchHasNothingOfItsOwn()
     {
-        // Arrange
-        long? changedConvId = null;
-        _coordinator.BranchTreeChanged += (s, id) => changedConvId = id;
+        HasMessages(10, (1, "user", "Question"), (2, "assistant", "Answer"));
+        HasMessages(20, (100, "user", "Question"), (101, "assistant", "Answer"));
+        NotificationRequestEventArgs? notification = null;
+        _coordinator.NotificationRequested += (_, e) => notification = e;
 
-        var request = new MergeBranchRequest(20, 10, new List<long> { 1 });
+        await _coordinator.MergeToMainAsync(new MergeBranchRequest(20, 10, null));
 
-        // Act
-        await _coordinator.MergeToMainAsync(request);
-
-        // Assert
-        changedConvId.Should().Be(10);
+        notification!.Title.Should().Be("Nothing to merge");
+        _branchService.Verify(
+            s => s.MergeMessagesAsync(It.IsAny<long>(), It.IsAny<IReadOnlyList<long>>(), It.IsAny<long>(), default),
+            Times.Never);
     }
+
+    private void HasMessages(long conversationId, params (long Id, string Role, string Content)[] messages) =>
+        _conversationService
+            .Setup(s => s.GetMessagesAsync(conversationId))
+            .ReturnsAsync(messages
+                .Select(m => new MessageEntity { Id = m.Id, Role = m.Role, Content = m.Content })
+                .ToList());
 
     [Fact]
     public async Task MergeToMainAsync_RaisesNotification_OnSuccess()
@@ -248,7 +223,7 @@ public class BranchingCoordinatorTests
         // Assert
         notification.Should().NotBeNull();
         notification!.Level.Should().Be("info");
-        notification.Title.Should().Be("Merge Complete");
+        notification.Title.Should().Be("Branch merged");
     }
 
     [Fact]
@@ -270,7 +245,7 @@ public class BranchingCoordinatorTests
         // Assert
         notification.Should().NotBeNull();
         notification!.Level.Should().Be("error");
-        notification.Title.Should().Be("Merge Failed");
+        notification.Title.Should().Be("Branch not merged");
     }
 
     [Fact]
@@ -291,24 +266,11 @@ public class BranchingCoordinatorTests
     public async Task DeleteBranchAsync_CallsService()
     {
         // Act
-        await _coordinator.DeleteBranchAsync(42);
+        var deleted = await _coordinator.DeleteBranchAsync(42);
 
         // Assert
+        deleted.Should().BeTrue();
         _branchService.Verify(s => s.DeleteBranchAsync(42, true, default), Times.Once);
-    }
-
-    [Fact]
-    public async Task DeleteBranchAsync_RaisesBranchTreeChanged_OnSuccess()
-    {
-        // Arrange
-        long? changedConvId = null;
-        _coordinator.BranchTreeChanged += (s, id) => changedConvId = id;
-
-        // Act
-        await _coordinator.DeleteBranchAsync(42);
-
-        // Assert
-        changedConvId.Should().Be(42);
     }
 
     [Fact]
@@ -324,7 +286,7 @@ public class BranchingCoordinatorTests
         // Assert
         notification.Should().NotBeNull();
         notification!.Level.Should().Be("info");
-        notification.Title.Should().Be("Branch Deleted");
+        notification.Title.Should().Be("Branch deleted");
     }
 
     [Fact]
@@ -344,7 +306,7 @@ public class BranchingCoordinatorTests
         // Assert
         notification.Should().NotBeNull();
         notification!.Level.Should().Be("error");
-        notification.Title.Should().Be("Delete Failed");
+        notification.Title.Should().Be("Branch not deleted");
     }
 
     // --- Localization ---
@@ -361,8 +323,10 @@ public class BranchingCoordinatorTests
 
         await coordinator.LoadBranchTreeAsync(10);
 
-        notification!.Title.Should().Be("Zweige konnten nicht geladen werden");
-        notification.Message.Should().Be("Die Zweige konnten nicht geladen werden: DB error");
+        notification!.Title.Should().Be("Zweige nicht geladen");
+        notification.Message.Should().Be(
+            "Die Zweige dieser Unterhaltung konnten nicht gelesen werden; der Grund steht im Protokoll.",
+            "the reason is for the log, not for the reader");
     }
 
     [Fact]
@@ -374,8 +338,9 @@ public class BranchingCoordinatorTests
 
         await coordinator.MergeToMainAsync(new MergeBranchRequest(20, 10, new List<long> { 1 }));
 
-        notification!.Title.Should().Be("Fusion terminée");
-        notification.Message.Should().Be("Idées fusionnées dans le fil principal");
+        notification!.Title.Should().Be("Branche fusionnée");
+        notification.Message.Should().Be(
+            "Ses messages se trouvent maintenant à la fin de la conversation principale.");
     }
 
     [Fact]
@@ -403,7 +368,7 @@ public class BranchingCoordinatorTests
 
         await coordinator.BranchFromMessageAsync(10, 5, null);
 
-        notification!.Title.Should().Be("No se pudo crear la rama");
-        notification.Message.Should().Be("DB error");
+        notification!.Title.Should().Be("Rama no creada");
+        notification.Message.Should().StartWith("No se pudo crear una rama aquí.").And.NotContain("DB error");
     }
 }

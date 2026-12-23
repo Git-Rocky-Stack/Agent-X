@@ -103,7 +103,7 @@ Agent-X/
       App.xaml / App.xaml.cs        Entry point, DI host, startup and shutdown
       MainWindow.xaml/.cs           Shell (plus MainWindow.JumpTo.cs, MainWindow.StatusTrayOnboarding.cs)
       Views/                        30 pages, Dialogs/ (Jump-To, Cheatsheet), ExportDialog,
-                                    QuickChatWindow, BranchCompareWindow
+                                    QuickChatWindow and BranchCompareWindow (each shows a view)
       ViewModels/                   Page and support view models; Coordinators/ for chat
       Controls/                     CommandPalette, Faceplate, LampTile, MarkdownMessageControl,
                                     NotificationOverlay, OAuthAppCredentialsPanel, SegmentMeter
@@ -444,7 +444,10 @@ skipped: the rail comes back and the wizard does not return at the next launch.
 
 **Tray and Quick Chat:** `SystemTrayService` (H.NotifyIcon) keeps a tray icon with Open, Quick
 Chat, Settings and Exit, supports minimizing to the tray, and registers the global hotkey
-**Win+Shift+A**, which opens the Quick Chat window.
+**Win+Shift+A**, which opens the Quick Chat window. Quick Chat and the branch comparison are
+windows without markup of their own: each hosts a view (`QuickChatView`, `BranchCompareView`),
+and `IChromeService.ConfigureCompanion` gives it the caption strip, the size at the display's
+scale and the main window's theme.
 
 **Relevant files:**
 - `src/AgentX.App/MainWindow.xaml`
@@ -489,7 +492,7 @@ Page view models, with the page each one serves:
 | `UserGuideViewModel` | User Guide | Guide sections |
 
 Support view models: `CommandPaletteViewModel`, `JumpToViewModel`, `CheatsheetViewModel`,
-`QuickChatViewModel` (Quick Chat window), `ExportViewModel` (export dialog, used from Chat and
+`QuickChatViewModel` (Quick Chat window), `BranchComparisonViewModel` (branch comparison window), `ExportViewModel` (export dialog, used from Chat and
 Collections), `OAuthAppCredentialsViewModel` (the credentials form on the Calendar and Email
 pages), and item types such as `ChatMessageItem`, `ConversationListItem` and `SystemPromptItem`.
 

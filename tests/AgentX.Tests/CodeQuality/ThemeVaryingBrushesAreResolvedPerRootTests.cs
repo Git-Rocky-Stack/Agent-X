@@ -83,25 +83,17 @@ public sealed class ThemeVaryingBrushesAreResolvedPerRootTests
     }
 
     /// <summary>
-    /// The branch comparison window is built in code. It painted its dividers and secondary text
-    /// Colors.Gray and its cards with white overlays, which ignored Day Shift and HighContrast.
-    /// It now takes the operator's shift and paints with the DESIGN.md tokens for those surfaces.
+    /// ThemeService sets the shift on the main window's root only. A second window that does not
+    /// follow it stays in the system's shift, so its text and plates come from the wrong side.
     /// </summary>
-    [Fact]
-    public void BranchCompareWindow_PaintsWithTheThemeTokens()
+    [Theory]
+    [InlineData("QuickChatWindow.cs")]
+    [InlineData("BranchCompareWindow.cs")]
+    public void ASecondWindow_FollowsTheShiftOfTheMainOne(string window)
     {
-        var source = File.ReadAllText(
-            Path.Combine(ResolveSourceRoot(), "AgentX.App", "Views", "BranchCompareWindow.xaml.cs"));
+        var source = File.ReadAllText(Path.Combine(ResolveSourceRoot(), "AgentX.App", "Views", window));
 
-        source.Should().NotContain("Colors.", "a named color ignores the shift and HighContrast");
-        source.Should().NotContain("Color.FromArgb", "an overlay color ignores the shift and HighContrast");
-        source.Should().Contain("ThemeResources.Get(key, _shift)");
-        source.Should().Contain("RequestedTheme = _shift", "the window's own text must follow the same shift");
-
-        foreach (var token in new[] { "WindowBackgroundBrush", "CardBrush", "BorderSubtleBrush", "BorderMediumBrush", "TextSecondaryBrush" })
-        {
-            source.Should().Contain($"ThemeBrush(\"{token}\")");
-        }
+        source.Should().Contain(".ConfigureCompanion(", "that is where a window is tied to the main window's shift");
     }
 
     // -- Helpers --------------------------------------------------------------

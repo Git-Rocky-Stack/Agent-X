@@ -1,4 +1,6 @@
 using System.Text;
+using AgentX.App.Helpers;
+using AgentX.App.Services;
 using AgentX.Core.AI;
 using AgentX.Core.AI.Models;
 using AgentX.Core.Services.Localization;
@@ -10,35 +12,42 @@ using Serilog;
 namespace AgentX.App.ViewModels;
 
 /// <summary>
-/// ViewModel for the Quick Chat overlay window. Provides lightweight Q&A
-/// against the knowledge vault with streaming AI responses.
-/// When screen awareness is enabled, captures the screen at query time
-/// and injects OCR text as context into the system prompt.
+/// The Quick Chat window: one question to the active AI model and its answer, which arrives as it
+/// is written. With screen awareness switched on, the text of the window that was in front goes
+/// along with the question, and the window says so.
 /// </summary>
 public partial class QuickChatViewModel : ObservableObject
 {
     private readonly IAiService _aiService;
     private readonly IScreenCaptureService? _screenCaptureService;
     private readonly ILocalizationService _localization;
-    private CancellationTokenSource? _queryCts;
-
-    // -- Observable Properties -------------------------------------
 
     [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SubmitQueryCommand))]
     private string _queryText = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ResponseSegments))]
+    [NotifyPropertyChangedFor(nameof(HasResult))]
     private string _responseText = string.Empty;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasResult))]
     private bool _isProcessing;
 
-    // "Ready" in the user's language, set by the constructor.
+    /// <summary>What the model is doing, or why the answer ends where it does. Empty for a complete answer.</summary>
     [ObservableProperty]
-    private string _statusMessage;
+    [NotifyPropertyChangedFor(nameof(HasResult))]
+    private string _statusMessage = string.Empty;
 
+    /// <summary>What to check when there is no answer.</summary>
     [ObservableProperty]
-    private bool _screenContextCaptured;
+    [NotifyPropertyChangedFor(nameof(HasResult))]
+    private string _errorMessage = string.Empty;
+
+    /// <summary>Which window's text went to the model with the question. Empty when none did.</summary>
+    [ObservableProperty]
+    private string _screenNote = string.Empty;
 
     /// <summary>
     /// The window that was in front when Quick Chat was summoned; screen context is read from
@@ -47,11 +56,17 @@ public partial class QuickChatViewModel : ObservableObject
     /// </summary>
     public IntPtr TargetWindowHandle { get; set; }
 
+    /// <summary>The answer's text as headings, lists, code and paragraphs.</summary>
+    public List<MarkdownSegment> ResponseSegments => MarkdownParser.Parse(ResponseText);
+
+    /// <summary>There is something to clear.</summary>
+    public bool HasResult =>
+        !IsProcessing && (ResponseText.Length > 0 || StatusMessage.Length > 0 || ErrorMessage.Length > 0);
+
     public QuickChatViewModel(IAiService aiService, ILocalizationService localization)
     {
         _aiService = aiService ?? throw new ArgumentNullException(nameof(aiService));
         _localization = localization ?? throw new ArgumentNullException(nameof(localization));
-        _statusMessage = _localization.GetString("QuickChat_Ready");
     }
 
     public QuickChatViewModel(
@@ -63,46 +78,20 @@ public partial class QuickChatViewModel : ObservableObject
         _screenCaptureService = screenCaptureService;
     }
 
-    // -- Commands -------------------------------------------------
-
-    /// <summary>
-    /// Submits the query to the AI service and streams the response token-by-token.
-    /// Builds a brief system prompt that contextualizes the query against the
-    /// user's knowledge vault.
-    /// </summary>
-    [RelayCommand(CanExecute = nameof(CanSubmitQuery))]
-    private async Task SubmitQueryAsync()
+    /// <summary>Asks the question and shows the answer as it arrives.</summary>
+    [RelayCommand(CanExecute = nameof(CanSubmitQuery), IncludeCancelCommand = true)]
+    private async Task SubmitQueryAsync(CancellationToken ct)
     {
         var query = QueryText.Trim();
-        if (string.IsNullOrWhiteSpace(query)) return;
-
         IsProcessing = true;
         StatusMessage = _localization.GetString("QuickChat_Thinking");
+        ErrorMessage = string.Empty;
         ResponseText = string.Empty;
-        ScreenContextCaptured = false;
-
-        _queryCts?.Cancel();
-        _queryCts = new CancellationTokenSource();
-        var ct = _queryCts.Token;
+        ScreenNote = string.Empty;
 
         try
         {
-            // Capture screen context if screen awareness service is available.
-            ScreenContextResult? screenContext = null;
-            if (_screenCaptureService is not null)
-            {
-                try
-                {
-                    screenContext = TargetWindowHandle != IntPtr.Zero
-                        ? await _screenCaptureService.CaptureWindowAndOcrAsync(TargetWindowHandle, ct).ConfigureAwait(false)
-                        : await _screenCaptureService.CaptureActiveWindowAndOcrAsync(ct).ConfigureAwait(false);
-                    ScreenContextCaptured = !screenContext.IsEmpty;
-                }
-                catch (Exception ex)
-                {
-                    Log.Warning(ex, "Screen capture failed; continuing without screen context");
-                }
-            }
+            var screenContext = await ReadScreenAsync(ct);
 
             var messages = new List<ChatMessage>
             {
@@ -117,7 +106,7 @@ public partial class QuickChatViewModel : ObservableObject
                                "If you don't know the answer, say so clearly.";
 
             // Append IDE context and screen context to the system prompt if available.
-            if (screenContext is not null && !screenContext.IsEmpty)
+            if (screenContext is not null)
             {
                 var contextSection = new StringBuilder();
                 contextSection.AppendLine();
@@ -162,52 +151,78 @@ public partial class QuickChatViewModel : ObservableObject
             {
                 sb.Append(token);
                 ResponseText = sb.ToString();
+                StatusMessage = string.Empty;
             }
 
-            StatusMessage = string.IsNullOrEmpty(ResponseText)
-                ? _localization.GetString("QuickChat_NoResponse")
-                : _localization.GetString("QuickChat_Done");
+            if (sb.Length == 0)
+            {
+                StatusMessage = _localization.GetString("QuickChat_NoAnswer");
+            }
         }
         catch (OperationCanceledException)
         {
-            StatusMessage = _localization.GetString("QuickChat_Cancelled");
-            Log.Debug("Quick Chat query cancelled");
+            StatusMessage = _localization.GetString("QuickChat_Stopped");
+            Log.Debug("Quick Chat query stopped");
         }
         catch (Exception ex)
         {
-            StatusMessage = _localization.GetString("QuickChat_Error");
-            ResponseText = _localization.GetString("QuickChat_ResponseFailed", ex.Message);
             Log.Warning(ex, "Quick Chat query failed");
+            StatusMessage = string.Empty;
+            ErrorMessage = _localization.GetString(
+                "QuickChat_Failed", ProviderStatusText.CheckHint(_localization, _aiService));
         }
         finally
         {
             IsProcessing = false;
-            SubmitQueryCommand.NotifyCanExecuteChanged();
         }
     }
 
-    private bool CanSubmitQuery() => !IsProcessing && !string.IsNullOrWhiteSpace(QueryText);
+    private bool CanSubmitQuery() => !string.IsNullOrWhiteSpace(QueryText);
 
     /// <summary>
-    /// Clears the query input, response text, and resets the status message.
-    /// Cancels any in-progress query.
+    /// The text of the window Quick Chat was summoned over, or null without screen awareness.
+    /// A failed reading does not hold up the question.
     /// </summary>
+    private async Task<ScreenContextResult?> ReadScreenAsync(CancellationToken ct)
+    {
+        if (_screenCaptureService is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            var context = TargetWindowHandle != IntPtr.Zero
+                ? await _screenCaptureService.CaptureWindowAndOcrAsync(TargetWindowHandle, ct)
+                : await _screenCaptureService.CaptureActiveWindowAndOcrAsync(ct);
+            if (context.IsEmpty)
+            {
+                return null;
+            }
+
+            ScreenNote = string.IsNullOrWhiteSpace(context.ActiveWindowTitle)
+                ? _localization.GetString("QuickChat_ScreenRead")
+                : _localization.GetString("QuickChat_ScreenReadFrom", context.ActiveWindowTitle);
+            return context;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Log.Warning(ex, "Screen capture failed; continuing without screen context");
+            return null;
+        }
+    }
+
+    /// <summary>Empties the window for the next question.</summary>
     [RelayCommand]
     private void Clear()
     {
-        _queryCts?.Cancel();
         QueryText = string.Empty;
         ResponseText = string.Empty;
-        StatusMessage = _localization.GetString("QuickChat_Ready");
-        IsProcessing = false;
-        ScreenContextCaptured = false;
+        StatusMessage = string.Empty;
+        ErrorMessage = string.Empty;
+        ScreenNote = string.Empty;
     }
 
-    /// <summary>
-    /// Cancels any in-progress streaming query without clearing the existing response.
-    /// </summary>
-    public void CancelQuery()
-    {
-        _queryCts?.Cancel();
-    }
+    /// <summary>Stops an answer that is still arriving; what has arrived stays.</summary>
+    public void CancelQuery() => SubmitQueryCancelCommand.Execute(null);
 }

@@ -1,3 +1,4 @@
+using AgentX.Core.AI;
 using AgentX.Core.Services.Localization;
 
 namespace AgentX.App.Services;
@@ -56,6 +57,27 @@ public static class ProviderStatusText
 
             default:
                 return localization.GetString("Provider_CheckGeneric");
+        }
+    }
+
+    /// <summary>What to check when the active provider cannot answer.</summary>
+    public static string CheckHint(ILocalizationService localization, IAiService aiService)
+    {
+        var (providerId, displayName) = IdentityOf(aiService);
+        return CheckHint(localization, providerId, displayName);
+    }
+
+    /// <summary>The active provider's id and product name, or nulls before the AI service is ready.</summary>
+    public static (string? ProviderId, string? DisplayName) IdentityOf(IAiService aiService)
+    {
+        try
+        {
+            var provider = aiService.ActiveProvider;
+            return (provider?.ProviderId, string.IsNullOrWhiteSpace(provider?.DisplayName) ? null : provider.DisplayName);
+        }
+        catch (InvalidOperationException)
+        {
+            return (null, null); // not initialized yet
         }
     }
 

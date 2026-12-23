@@ -107,7 +107,7 @@
   <data name="UserGuide_AiChat_Conversation2.Text" xml:space="preserve"><value>Appuyez sur Ctrl+N n'importe où, ou sur Ctrl+Maj+N dans la page du chat, pour commencer une nouvelle conversation, et sur Ctrl+B pour afficher ou masquer la liste des conversations. Chaque conversation conserve son propre historique, si bien que le modèle peut se référer à ce qui y a été dit plus tôt.</value></data>
   <data name="UserGuide_AiChat_Conversation3.Text" xml:space="preserve"><value>Faites un clic droit sur une conversation de la liste pour l'épingler, la désépingler ou la supprimer ; Agent-X demande confirmation avant la suppression. Le bouton de dossier de la barre supérieure déplace la conversation ouverte vers Travail, Recherche, Personnel, Archives ou un dossier que vous nommez. Exporter la conversation, dans la barre supérieure, et Exporter toutes les conversations, dans la barre latérale, enregistrent des conversations dans un fichier (voir Export et portabilité des données). Les conversations ne peuvent pas être renommées, et aucune commande n'efface tout l'historique.</value></data>
   <data name="UserGuide_AiChat_Advanced_Title.Text" xml:space="preserve"><value>Fonctionnalités de chat avancées</value></data>
-  <data name="UserGuide_AiChat_Advanced1.Text" xml:space="preserve"><value>Branches de conversation : Choisissez Créer une branche ici sur l'un de vos propres messages pour continuer à partir de ce point dans une branche distincte ; le fil d'origine reste tel quel. Lorsqu'une conversation a des branches, une liste Branches apparaît sous la liste des conversations : sélectionnez une branche pour l'ouvrir, ou utilisez ses boutons pour la fusionner dans la principale (Agent-X demande confirmation) ou la supprimer. Comparer les branches, dans la barre supérieure, ouvre une fenêtre avec la branche affichée à côté du fil dont elle est issue, en montrant pour chacun le titre, le libellé, le point de branchement et le nombre de sous-branches, pas leurs messages. Sur le fil principal qui a plusieurs branches, ouvrez d'abord la branche à comparer depuis la liste Branches.</value></data>
+  <data name="UserGuide_AiChat_Advanced1.Text" xml:space="preserve"><value>Branches de conversation : Choisissez Créer une branche ici sur l'un de vos propres messages pour continuer à partir de ce point dans une branche distincte, qui s'ouvre aussitôt ; la conversation d'origine reste telle quelle. Lorsqu'une conversation a des branches, une liste Branches apparaît sous la liste des conversations, avec la conversation principale en premier. Sélectionnez une ligne pour l'ouvrir. Quand une branche est ouverte, les touches sous la liste permettent de la comparer à la conversation dont elle est issue (une fenêtre montre le dernier message commun et ce que chacune dit ensuite), de la fusionner dans la conversation principale ou de la supprimer. Agent-X demande confirmation avant de fusionner ou de supprimer.</value></data>
   <data name="UserGuide_AiChat_Advanced2.Text" xml:space="preserve"><value>Prompts système et blocs de code : Le bouton de prompt de la barre supérieure applique l'un des dix prompts système intégrés, par exemple Code Helper, Summarizer ou Socratic Teacher, aux messages que vous envoyez ; une nouvelle conversation commence sans prompt, et vous ne pouvez pas encore ajouter vos propres prompts. Les blocs de code des réponses affichent leur langage, une coloration syntaxique et un bouton Copy.</value></data>
   <data name="UserGuide_AiChat_Advanced3.Text" xml:space="preserve"><value>Mémoire et contexte : Après chaque réponse, Agent-X demande au modèle, en arrière-plan, de noter les faits à retenir (préférences, détails de projets, consignes) et les enregistre sur votre ordinateur. Quand vous envoyez un message, jusqu'à huit faits enregistrés qui lui correspondent étroitement sont ajoutés au contexte du modèle, quelle que soit la conversation d'où ils viennent. Avec un fournisseur cloud, cela représente un appel facturé de plus par réponse. Inspecter le contexte montre ce qui a été assemblé pour une réponse, dont le Résumé durable de la conversation (que vous pouvez y actualiser) et les messages rappelés depuis des conversations antérieures. Sa carte Mémoires liste tous les faits notés et leur nombre : le bouton de suppression en efface un définitivement, et Tout effacer demande confirmation puis les supprime tous. Vos conversations sont conservées, si bien que des faits peuvent être notés de nouveau à partir de nouveaux messages.</value></data>
   <data name="UserGuide_AiChat_Advanced4.Text" xml:space="preserve"><value>Relances suggérées et compteur de tokens : Après chaque réponse, Agent-X demande au modèle jusqu'à trois questions de relance et les affiche sous forme de puces ; un clic en place une dans la zone de message. C'est un appel supplémentaire au modèle, que les fournisseurs cloud facturent comme les autres. Un compteur dans l'en-tête du chat additionne les tokens des réponses générées, et la carte Suivi des coûts des Paramètres estime les dépenses OpenAI et Anthropic (au total et aujourd'hui) à partir de la grille tarifaire intégrée à l'application, et les conserve d'un redémarrage à l'autre ; les modèles locaux ne coûtent rien.</value></data>
@@ -608,13 +608,7 @@
   <data name="Annot_ExportCancelled" xml:space="preserve"><value>Exportation annulée</value></data>
   <data name="Annot_MarkdownFile" xml:space="preserve"><value>fichier Markdown</value></data>
   <data name="Annot_ExportFailed" xml:space="preserve"><value>Échec de l'exportation</value></data>
-  <data name="QuickChat_Ready" xml:space="preserve"><value>Prêt</value></data>
   <data name="QuickChat_Thinking" xml:space="preserve"><value>Réflexion en cours...</value></data>
-  <data name="QuickChat_NoResponse" xml:space="preserve"><value>Aucune réponse reçue</value></data>
-  <data name="QuickChat_Done" xml:space="preserve"><value>Terminé</value></data>
-  <data name="QuickChat_Cancelled" xml:space="preserve"><value>Annulé</value></data>
-  <data name="QuickChat_Error" xml:space="preserve"><value>Erreur</value></data>
-  <data name="QuickChat_ResponseFailed" xml:space="preserve"><value>Impossible d'obtenir une réponse : {0}</value></data>
   <data name="ModelMgr_CheckingConnection" xml:space="preserve"><value>Vérification...</value></data>
   <data name="ModelMgr_ConnectionFailed" xml:space="preserve"><value>Échec de la connexion</value></data>
   <data name="ModelMgr_ConnectFailed" xml:space="preserve"><value>Impossible de se connecter à {0}. Vérifiez le fournisseur d'IA dans les Paramètres.</value></data>
@@ -882,22 +876,18 @@
   <data name="Chat_ShortcutToggleConversationPane" xml:space="preserve"><value>Afficher ou masquer le volet des conversations</value></data>
   <data name="Chat_ShortcutCategory" xml:space="preserve"><value>Chat</value></data>
   <data name="Chat_CreateBranchTitle" xml:space="preserve"><value>Créer une branche</value></data>
-  <data name="Chat_CreateBranchPrompt" xml:space="preserve"><value>Donnez à cette branche un libellé facultatif :</value></data>
-  <data name="Chat_CreateBranchPlaceholder" xml:space="preserve"><value>Libellé de la branche (facultatif)</value></data>
-  <data name="Chat_CreateBranchConfirm" xml:space="preserve"><value>Créer la branche</value></data>
-  <data name="Chat_DeleteBranchTitle" xml:space="preserve"><value>Supprimer la branche</value></data>
-  <data name="Chat_DeleteBranchBody" xml:space="preserve"><value>Supprimer cette branche et toutes ses sous-branches ?</value></data>
-  <data name="Chat_MergeBranchTitle" xml:space="preserve"><value>Fusionner dans le fil principal</value></data>
-  <data name="Chat_MergeBranchBody" xml:space="preserve"><value>Fusionner tous les messages de cette branche dans la conversation principale ?</value></data>
+  <data name="Chat_CreateBranchPrompt" xml:space="preserve"><value>La branche commence par tout ce qui précède, ce message compris, puis suit son propre cours. Cette conversation reste inchangée.</value></data>
+  <data name="Chat_CreateBranchPlaceholder" xml:space="preserve"><value>Facultatif</value></data>
+  <data name="Chat_CreateBranchConfirm" xml:space="preserve"><value>Créer</value></data>
+  <data name="Chat_DeleteBranchTitle" xml:space="preserve"><value>Supprimer la branche ?</value></data>
+  <data name="Chat_DeleteBranchBody" xml:space="preserve"><value>« {0} » et tous ses messages seront définitivement supprimés, ainsi que toutes les branches créées à partir de celle-ci. La conversation d'origine est conservée.</value></data>
+  <data name="Chat_MergeBranchTitle" xml:space="preserve"><value>Fusionner la branche ?</value></data>
+  <data name="Chat_MergeBranchBody" xml:space="preserve"><value>Ce que cette branche contient en plus est ajouté à la fin de la conversation principale. La branche elle-même reste inchangée.</value></data>
   <data name="Chat_MergeBranchConfirm" xml:space="preserve"><value>Fusionner</value></data>
   <data name="Chat_ExportUntitledConversation" xml:space="preserve"><value>Conversation</value></data>
   <data name="Export_CompleteTitle" xml:space="preserve"><value>Exportation terminée</value></data>
   <data name="Export_FailedTitle" xml:space="preserve"><value>Échec de l'exportation</value></data>
   <data name="Export_CollectionSaved" xml:space="preserve"><value>Collection exportée vers {0}. Fichier enregistré dans {1}</value></data>
-  <data name="QuickChat_Title" xml:space="preserve"><value>Chat rapide</value></data>
-  <data name="QuickChat_Placeholder" xml:space="preserve"><value>Posez votre question</value></data>
-  <data name="QuickChat_Clear" xml:space="preserve"><value>Effacer</value></data>
-  <data name="QuickChat_Ask" xml:space="preserve"><value>Demander</value></data>
   <data name="Voice_Recording" xml:space="preserve"><value>Enregistrement...</value></data>
   <data name="Voice_Transcribing" xml:space="preserve"><value>Transcription...</value></data>
   <data name="Voice_PhaseValidatingFile" xml:space="preserve"><value>Vérification du fichier...</value></data>
@@ -952,8 +942,6 @@
   <data name="Chat_PrivacyWebSearch" xml:space="preserve"><value>Lorsque le mode recherche est activé, vos questions sont envoyées à {0}.</value></data>
   <data name="Chat_PrivacySearXng" xml:space="preserve"><value>Lorsque le mode recherche est activé, vos questions sont envoyées à l'instance SearXNG à l'adresse {0}, qui les transmet à des moteurs de recherche publics.</value></data>
   <data name="Chat_PrivacyUnknown" xml:space="preserve"><value>Agent-X n'a pas pu confirmer où vos messages sont envoyés. Vérifiez le fournisseur d'IA dans les Paramètres.</value></data>
-  <data name="Chat_CompareOpenBranchTitle" xml:space="preserve"><value>Ouvrez une branche à comparer</value></data>
-  <data name="Chat_CompareOpenBranchBody" xml:space="preserve"><value>Cette conversation a plusieurs branches. Ouvrez celle à comparer depuis la liste Branches, puis choisissez à nouveau Comparer les branches.</value></data>
   <data name="Provider_GenericName" xml:space="preserve"><value>Fournisseur d'IA</value></data>
   <data name="Provider_ConnectedModel" xml:space="preserve"><value>Connecté : {0}</value></data>
   <data name="Provider_NotAvailable" xml:space="preserve"><value>{0} non disponible</value></data>
@@ -1738,9 +1726,7 @@
   <data name="Chat_EditNotSentBody" xml:space="preserve"><value>La conversation n'a pas pu être mise à jour : le message modifié n'a donc pas été envoyé. Réessayez.</value></data>
   <data name="Chat_CannotBranchTitle" xml:space="preserve"><value>Impossible de créer une branche ici</value></data>
   <data name="Chat_CannotBranchBody" xml:space="preserve"><value>Ce message n'a jamais été enregistré : aucune branche ne peut donc en partir.</value></data>
-  <data name="Chat_BranchCreatedTitle" xml:space="preserve"><value>Branche créée</value></data>
-  <data name="Chat_BranchCreatedBody" xml:space="preserve"><value>Branche créée : {0}</value></data>
-  <data name="Chat_MainThread" xml:space="preserve"><value>Fil principal</value></data>
+  <data name="Chat_MainThread" xml:space="preserve"><value>Conversation principale</value></data>
   <data name="Chat_BranchFallbackTitle" xml:space="preserve"><value>Branche</value></data>
   <data name="Chat_SummaryRefreshFailed" xml:space="preserve"><value>Le résumé n'a pas pu être mis à jour. L'ancien reste.</value></data>
   <data name="Chat_SummaryRefreshUnavailable" xml:space="preserve"><value>Les résumés ne peuvent pas être mis à jour pour le moment.</value></data>
@@ -1768,22 +1754,15 @@
   <data name="Chat_NoWebSourcesTitle" xml:space="preserve"><value>Aucune source web</value></data>
   <data name="Chat_OrchestrationNoAnswerRetry" xml:space="preserve"><value>L'orchestration multi-agent n'a pas renvoyé de réponse exploitable. Vérifiez le fournisseur d'IA actif, puis réessayez.</value></data>
   <data name="Chat_OrchestrationNoAnswer" xml:space="preserve"><value>L'orchestration multi-agent n'a pas renvoyé de réponse exploitable.</value></data>
-  <data name="Chat_BranchFailedTitle" xml:space="preserve"><value>Échec de la création de la branche</value></data>
-  <data name="Chat_BranchLoadFailedTitle" xml:space="preserve"><value>Échec du chargement des branches</value></data>
-  <data name="Chat_BranchLoadFailedBody" xml:space="preserve"><value>Impossible de charger les branches : {0}</value></data>
-  <data name="Chat_MergeCompleteTitle" xml:space="preserve"><value>Fusion terminée</value></data>
-  <data name="Chat_MergeCompleteBody" xml:space="preserve"><value>Idées fusionnées dans le fil principal</value></data>
-  <data name="Chat_MergeFailedTitle" xml:space="preserve"><value>Échec de la fusion</value></data>
+  <data name="Chat_BranchFailedTitle" xml:space="preserve"><value>Branche non créée</value></data>
+  <data name="Chat_BranchLoadFailedTitle" xml:space="preserve"><value>Branches non chargées</value></data>
+  <data name="Chat_BranchLoadFailedBody" xml:space="preserve"><value>Les branches de cette conversation n'ont pas pu être lues ; le journal en donne la raison.</value></data>
+  <data name="Chat_MergeCompleteTitle" xml:space="preserve"><value>Branche fusionnée</value></data>
+  <data name="Chat_MergeCompleteBody" xml:space="preserve"><value>Ses messages se trouvent maintenant à la fin de la conversation principale.</value></data>
+  <data name="Chat_MergeFailedTitle" xml:space="preserve"><value>Branche non fusionnée</value></data>
   <data name="Chat_BranchDeletedTitle" xml:space="preserve"><value>Branche supprimée</value></data>
   <data name="Chat_BranchDeletedBody" xml:space="preserve"><value>La branche a été supprimée.</value></data>
-  <data name="Chat_BranchDeleteFailedTitle" xml:space="preserve"><value>Échec de la suppression</value></data>
-  <data name="BranchCompare_WindowTitle" xml:space="preserve"><value>Comparaison des branches</value></data>
-  <data name="BranchCompare_BranchLabel" xml:space="preserve"><value>Branche : {0}</value></data>
-  <data name="BranchCompare_Untitled" xml:space="preserve"><value>Sans titre</value></data>
-  <data name="BranchCompare_UntitledConversation" xml:space="preserve"><value>Conversation sans titre</value></data>
-  <data name="BranchCompare_Label" xml:space="preserve"><value>Libellé : {0}</value></data>
-  <data name="BranchCompare_BranchedFrom" xml:space="preserve"><value>Branche créée à partir du message n° {0}</value></data>
-  <data name="BranchCompare_BranchAtMessage" xml:space="preserve"><value>Branche au message n° {0}</value></data>
+  <data name="Chat_BranchDeleteFailedTitle" xml:space="preserve"><value>Branche non supprimée</value></data>
   <data name="Main_JumpToKindPage" xml:space="preserve"><value>Page</value></data>
   <data name="Main_JumpToKindDocument" xml:space="preserve"><value>Document</value></data>
   <data name="Main_JumpToKindConversation" xml:space="preserve"><value>Conversation</value></data>
@@ -2996,8 +2975,6 @@
   <data name="WebImport_ImportedFeedItems" xml:space="preserve"><value>Éléments du flux importés : {0} sur {1}</value></data>
   <data name="WebImport_SitemapFound" xml:space="preserve"><value>URL dans le sitemap : {0}, en cours d'importation : {1}</value></data>
   <data name="WebImport_ImportedSitemapUrls" xml:space="preserve"><value>URL du sitemap importées : {0} sur {1}</value></data>
-  <data name="BranchCompare_HeaderSummary" xml:space="preserve"><value>{0}, sous-branches : {1}</value></data>
-  <data name="BranchCompare_SubBranches" xml:space="preserve"><value>Sous-branches : {0}</value></data>
   <data name="Duration_Milliseconds" xml:space="preserve"><value>{0} ms</value></data>
   <data name="Duration_Seconds" xml:space="preserve"><value>{0} s</value></data>
   <data name="Duration_Minutes" xml:space="preserve"><value>{0} min</value></data>
@@ -3080,4 +3057,30 @@
   <data name="Graph_RowDetail" xml:space="preserve"><value>{0}, connexions : {1}</value></data>
   <data name="Graph_InCommon" xml:space="preserve"><value>En commun : {0}</value></data>
   <data name="Graph_OpenInVaultBtn.Content" xml:space="preserve"><value>Ouvrir dans le Coffre-fort</value></data>
+  <data name="QuickChat_Heading.Text" xml:space="preserve"><value>Chat rapide</value></data>
+  <data name="QuickChat_QuestionBox.PlaceholderText" xml:space="preserve"><value>Posez votre question</value></data>
+  <data name="QuickChat_ClearBtn.Content" xml:space="preserve"><value>Effacer</value></data>
+  <data name="QuickChat_AskBtn.Content" xml:space="preserve"><value>Demander</value></data>
+  <data name="BranchCompare_Heading.Text" xml:space="preserve"><value>Comparaison des branches</value></data>
+  <data name="QuickChat_Purpose.Text" xml:space="preserve"><value>Réponses courtes du modèle d'IA. Chaque question est indépendante et vos documents ne sont pas lus ici.</value></data>
+  <data name="QuickChat_NoAnswer" xml:space="preserve"><value>Aucune réponse n'est arrivée.</value></data>
+  <data name="QuickChat_Stopped" xml:space="preserve"><value>Arrêté.</value></data>
+  <data name="QuickChat_Failed" xml:space="preserve"><value>La question n'a pas pu recevoir de réponse. {0}</value></data>
+  <data name="QuickChat_ScreenRead" xml:space="preserve"><value>Envoyé avec la question : le texte de la fenêtre qui était au premier plan.</value></data>
+  <data name="QuickChat_ScreenReadFrom" xml:space="preserve"><value>Envoyé avec la question : le texte de la fenêtre {0}</value></data>
+  <data name="BranchCompare_Shared" xml:space="preserve"><value>Les deux conversations sont identiques jusqu'à ce message. Ce que chacune dit ensuite se trouve en dessous.</value></data>
+  <data name="BranchCompare_NothingShared" xml:space="preserve"><value>Ces deux conversations n'ont aucun message en commun.</value></data>
+  <data name="BranchCompare_SharedCount" xml:space="preserve"><value>Messages communs : {0}</value></data>
+  <data name="BranchCompare_MessageCount" xml:space="preserve"><value>Messages : {0}</value></data>
+  <data name="BranchCompare_NothingAfter.Text" xml:space="preserve"><value>Rien n'a été écrit ici après cela.</value></data>
+  <data name="BranchCompare_LoadFailed" xml:space="preserve"><value>Les deux conversations n'ont pas pu être lues ; le journal en donne la raison.</value></data>
+  <data name="Branch_DefaultTitle" xml:space="preserve"><value>{0} (branche)</value></data>
+  <data name="Chat_BranchFailedBody" xml:space="preserve"><value>La conversation n'a pas pu être divisée ici. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Chat_NothingToMergeTitle" xml:space="preserve"><value>Rien à fusionner</value></data>
+  <data name="Chat_NothingToMergeBody" xml:space="preserve"><value>Cette branche ne contient encore rien de plus que la conversation principale.</value></data>
+  <data name="Chat_MergeFailedBody" xml:space="preserve"><value>Les messages n'ont pas pu être ajoutés à la conversation principale. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Chat_BranchDeleteFailedBody" xml:space="preserve"><value>La branche n'a pas pu être supprimée. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Chat_BranchOrigin" xml:space="preserve"><value>De : {0}</value></data>
+  <data name="Chat_BranchesAtMessage" xml:space="preserve"><value>Branches : {0}</value></data>
+  <data name="Chat_CreateBranchName" xml:space="preserve"><value>Nom</value></data>
 </root>

@@ -122,7 +122,7 @@ public sealed class MachinedRadiusStopsTests
     /// <summary>
     /// Code-behind builds elements too, and a literal there bypasses the token layer
     /// exactly as a XAML literal does. The first sweep only read XAML, and a 6 lived on
-    /// in BranchCompareWindow for that reason.
+    /// in a window built in code for that reason.
     /// </summary>
     [Fact]
     public void NoCodeBehind_ConstructsARadiusOffTheMachinedScale()

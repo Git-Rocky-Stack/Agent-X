@@ -107,7 +107,7 @@
   <data name="UserGuide_AiChat_Conversation2.Text" xml:space="preserve"><value>在任意位置按 Ctrl+N，或在聊天页面按 Ctrl+Shift+N，即可开始新对话；按 Ctrl+B 可显示或隐藏对话列表。每个对话都保留自己的历史记录，因此模型可以引用该对话中之前说过的内容。</value></data>
   <data name="UserGuide_AiChat_Conversation3.Text" xml:space="preserve"><value>在列表中右键点击对话，可将其固定、取消固定或删除；删除前 Agent-X 会先确认。顶部栏的文件夹按钮可将当前对话移到“工作”“研究”“个人”“归档”或您命名的文件夹。顶部栏的“导出会话”和侧边栏的“导出所有对话”可将对话保存为文件（参见“导出与数据可携性”）。对话无法重命名，也没有清除全部历史记录的命令。</value></data>
   <data name="UserGuide_AiChat_Advanced_Title.Text" xml:space="preserve"><value>进阶对话功能</value></data>
-  <data name="UserGuide_AiChat_Advanced1.Text" xml:space="preserve"><value>对话分支：在您自己的某条消息上选择“从此处创建分支”，即可从该处在单独的分支中继续；原始对话保持不变。当对话有分支时，对话列表下方会出现“分支”列表：选择某个分支即可打开，也可以用它的按钮将其合并到主线（Agent-X 会先确认）或删除。顶部栏的“对比分支”会打开一个窗口，将当前显示的分支与其所分出的对话并排显示，列出两者的标题、标签、分支点和子分支数量，但不显示消息。在有多个分支的主线上，请先从“分支”列表打开要对比的分支。</value></data>
+  <data name="UserGuide_AiChat_Advanced1.Text" xml:space="preserve"><value>对话分支：在您自己的某条消息上选择“从此处创建分支”，即可从该处在单独的分支中继续，新分支会立即打开；原对话保持不变。当对话有分支时，对话列表下方会出现“分支”列表，主对话排在第一位。选择某一行即可打开。打开分支后，可用列表下方的按键将其与原对话对比（窗口会显示两者最后一条共同消息以及各自之后的内容）、合并到主对话或删除。合并和删除前 Agent-X 会先确认。</value></data>
   <data name="UserGuide_AiChat_Advanced2.Text" xml:space="preserve"><value>系统提示词与代码块：顶部栏的提示词按钮可将十个内置系统提示词之一（例如 Code Helper、Summarizer 或 Socratic Teacher）应用于您发送的消息；新对话开始时不使用任何提示词，目前也无法添加您自己的提示词。回复中的代码块会显示语言名称、语法高亮和“Copy”按钮。</value></data>
   <data name="UserGuide_AiChat_Advanced3.Text" xml:space="preserve"><value>记忆与上下文：每次回复后，Agent-X 都会在后台让模型记下值得保留的事实（偏好、项目细节、指示），并将其保存在您的电脑上。当您发送消息时，最多八条与之高度相关的已保存事实会被加入模型的上下文，无论它们来自哪个对话。使用云提供商时，这意味着每次回复多一次计费调用。“检查上下文”会显示为某条回复组装的内容，包括该对话的“持久摘要”（可在此处刷新）以及从之前的对话中召回的消息。其中的“记忆”卡片列出所有已记下的事实及其数量：删除按钮会永久删除一条，“全部清除”会先确认，然后全部删除。您的对话会保留，因此之后仍可能从新消息中重新记下事实。</value></data>
   <data name="UserGuide_AiChat_Advanced4.Text" xml:space="preserve"><value>建议的追问与 Token 计数：每次回复后，Agent-X 会让模型生成最多三个追问，并以标签形式显示；单击其中一个即可将其放入消息框。这是一次额外的模型调用，云提供商会像其他调用一样计费。聊天标题栏中的计数器会累计您生成的回复所用的 Token，“设置”中的“成本跟踪”卡片会根据应用内置的价格表估算 OpenAI 和 Anthropic 的花费（总计和今日），并在重启后保留；本地模型不产生费用。</value></data>
@@ -608,13 +608,7 @@
   <data name="Annot_ExportCancelled" xml:space="preserve"><value>已取消导出</value></data>
   <data name="Annot_MarkdownFile" xml:space="preserve"><value>Markdown 文件</value></data>
   <data name="Annot_ExportFailed" xml:space="preserve"><value>导出失败</value></data>
-  <data name="QuickChat_Ready" xml:space="preserve"><value>就绪</value></data>
   <data name="QuickChat_Thinking" xml:space="preserve"><value>正在思考...</value></data>
-  <data name="QuickChat_NoResponse" xml:space="preserve"><value>未收到回复</value></data>
-  <data name="QuickChat_Done" xml:space="preserve"><value>完成</value></data>
-  <data name="QuickChat_Cancelled" xml:space="preserve"><value>已取消</value></data>
-  <data name="QuickChat_Error" xml:space="preserve"><value>错误</value></data>
-  <data name="QuickChat_ResponseFailed" xml:space="preserve"><value>无法获取回复：{0}</value></data>
   <data name="ModelMgr_CheckingConnection" xml:space="preserve"><value>正在检查...</value></data>
   <data name="ModelMgr_ConnectionFailed" xml:space="preserve"><value>连接失败</value></data>
   <data name="ModelMgr_ConnectFailed" xml:space="preserve"><value>无法连接到 {0}。请在“设置”中检查 AI 提供商。</value></data>
@@ -882,22 +876,18 @@
   <data name="Chat_ShortcutToggleConversationPane" xml:space="preserve"><value>显示或隐藏对话窗格</value></data>
   <data name="Chat_ShortcutCategory" xml:space="preserve"><value>聊天</value></data>
   <data name="Chat_CreateBranchTitle" xml:space="preserve"><value>创建分支</value></data>
-  <data name="Chat_CreateBranchPrompt" xml:space="preserve"><value>为此分支添加一个可选标签：</value></data>
-  <data name="Chat_CreateBranchPlaceholder" xml:space="preserve"><value>分支标签（可选）</value></data>
-  <data name="Chat_CreateBranchConfirm" xml:space="preserve"><value>创建分支</value></data>
-  <data name="Chat_DeleteBranchTitle" xml:space="preserve"><value>删除分支</value></data>
-  <data name="Chat_DeleteBranchBody" xml:space="preserve"><value>要删除此分支及其所有子分支吗？</value></data>
-  <data name="Chat_MergeBranchTitle" xml:space="preserve"><value>合并到主线</value></data>
-  <data name="Chat_MergeBranchBody" xml:space="preserve"><value>要将此分支中的所有消息合并到主对话吗？</value></data>
+  <data name="Chat_CreateBranchPrompt" xml:space="preserve"><value>分支包含到此消息为止的全部内容，之后各自独立。此对话保持不变。</value></data>
+  <data name="Chat_CreateBranchPlaceholder" xml:space="preserve"><value>可选</value></data>
+  <data name="Chat_CreateBranchConfirm" xml:space="preserve"><value>创建</value></data>
+  <data name="Chat_DeleteBranchTitle" xml:space="preserve"><value>删除分支？</value></data>
+  <data name="Chat_DeleteBranchBody" xml:space="preserve"><value>“{0}”及其所有消息将被永久删除，从中创建的所有分支也会一并删除。原对话会保留。</value></data>
+  <data name="Chat_MergeBranchTitle" xml:space="preserve"><value>合并分支？</value></data>
+  <data name="Chat_MergeBranchBody" xml:space="preserve"><value>此分支中主对话没有的内容会添加到主对话末尾。分支本身保持不变。</value></data>
   <data name="Chat_MergeBranchConfirm" xml:space="preserve"><value>合并</value></data>
   <data name="Chat_ExportUntitledConversation" xml:space="preserve"><value>对话</value></data>
   <data name="Export_CompleteTitle" xml:space="preserve"><value>导出完成</value></data>
   <data name="Export_FailedTitle" xml:space="preserve"><value>导出失败</value></data>
   <data name="Export_CollectionSaved" xml:space="preserve"><value>合集已导出到 {0}。已保存到 {1}</value></data>
-  <data name="QuickChat_Title" xml:space="preserve"><value>快速聊天</value></data>
-  <data name="QuickChat_Placeholder" xml:space="preserve"><value>输入您的问题</value></data>
-  <data name="QuickChat_Clear" xml:space="preserve"><value>清空</value></data>
-  <data name="QuickChat_Ask" xml:space="preserve"><value>提问</value></data>
   <data name="Voice_Recording" xml:space="preserve"><value>正在录音...</value></data>
   <data name="Voice_Transcribing" xml:space="preserve"><value>正在转录...</value></data>
   <data name="Voice_PhaseValidatingFile" xml:space="preserve"><value>正在验证文件...</value></data>
@@ -952,8 +942,6 @@
   <data name="Chat_PrivacyWebSearch" xml:space="preserve"><value>开启研究模式后，您的问题会发送到 {0}。</value></data>
   <data name="Chat_PrivacySearXng" xml:space="preserve"><value>开启研究模式后，您的问题会发送到位于 {0} 的 SearXNG 实例，并由其转发给公共搜索引擎。</value></data>
   <data name="Chat_PrivacyUnknown" xml:space="preserve"><value>Agent-X 无法确认您的消息会发送到哪里。请在“设置”中检查 AI 提供商。</value></data>
-  <data name="Chat_CompareOpenBranchTitle" xml:space="preserve"><value>打开要对比的分支</value></data>
-  <data name="Chat_CompareOpenBranchBody" xml:space="preserve"><value>此对话有多个分支。请从“分支”列表中打开要对比的分支，然后再次选择“对比分支”。</value></data>
   <data name="Provider_GenericName" xml:space="preserve"><value>AI 提供商</value></data>
   <data name="Provider_ConnectedModel" xml:space="preserve"><value>已连接：{0}</value></data>
   <data name="Provider_NotAvailable" xml:space="preserve"><value>{0} 不可用</value></data>
@@ -1738,9 +1726,7 @@
   <data name="Chat_EditNotSentBody" xml:space="preserve"><value>无法更新该对话，因此未发送编辑后的消息。请重试。</value></data>
   <data name="Chat_CannotBranchTitle" xml:space="preserve"><value>无法在此处创建分支</value></data>
   <data name="Chat_CannotBranchBody" xml:space="preserve"><value>此消息从未保存，因此无法从它创建分支。</value></data>
-  <data name="Chat_BranchCreatedTitle" xml:space="preserve"><value>已创建分支</value></data>
-  <data name="Chat_BranchCreatedBody" xml:space="preserve"><value>已创建分支：{0}</value></data>
-  <data name="Chat_MainThread" xml:space="preserve"><value>主线</value></data>
+  <data name="Chat_MainThread" xml:space="preserve"><value>主对话</value></data>
   <data name="Chat_BranchFallbackTitle" xml:space="preserve"><value>分支</value></data>
   <data name="Chat_SummaryRefreshFailed" xml:space="preserve"><value>无法更新摘要。旧摘要保持不变。</value></data>
   <data name="Chat_SummaryRefreshUnavailable" xml:space="preserve"><value>现在无法更新摘要。</value></data>
@@ -1768,22 +1754,15 @@
   <data name="Chat_NoWebSourcesTitle" xml:space="preserve"><value>没有网页来源</value></data>
   <data name="Chat_OrchestrationNoAnswerRetry" xml:space="preserve"><value>多智能体编排未返回可用的回答。请检查当前的 AI 提供商，然后重试。</value></data>
   <data name="Chat_OrchestrationNoAnswer" xml:space="preserve"><value>多智能体编排未返回可用的回答。</value></data>
-  <data name="Chat_BranchFailedTitle" xml:space="preserve"><value>创建分支失败</value></data>
-  <data name="Chat_BranchLoadFailedTitle" xml:space="preserve"><value>加载分支失败</value></data>
-  <data name="Chat_BranchLoadFailedBody" xml:space="preserve"><value>无法加载分支：{0}</value></data>
-  <data name="Chat_MergeCompleteTitle" xml:space="preserve"><value>合并完成</value></data>
-  <data name="Chat_MergeCompleteBody" xml:space="preserve"><value>已将洞见合并到主线</value></data>
-  <data name="Chat_MergeFailedTitle" xml:space="preserve"><value>合并失败</value></data>
-  <data name="Chat_BranchDeletedTitle" xml:space="preserve"><value>分支已删除</value></data>
+  <data name="Chat_BranchFailedTitle" xml:space="preserve"><value>未创建分支</value></data>
+  <data name="Chat_BranchLoadFailedTitle" xml:space="preserve"><value>未加载分支</value></data>
+  <data name="Chat_BranchLoadFailedBody" xml:space="preserve"><value>无法读取此对话的分支；原因见日志。</value></data>
+  <data name="Chat_MergeCompleteTitle" xml:space="preserve"><value>已合并分支</value></data>
+  <data name="Chat_MergeCompleteBody" xml:space="preserve"><value>其消息现位于主对话末尾。</value></data>
+  <data name="Chat_MergeFailedTitle" xml:space="preserve"><value>未合并分支</value></data>
+  <data name="Chat_BranchDeletedTitle" xml:space="preserve"><value>已删除分支</value></data>
   <data name="Chat_BranchDeletedBody" xml:space="preserve"><value>该分支已被移除。</value></data>
-  <data name="Chat_BranchDeleteFailedTitle" xml:space="preserve"><value>删除失败</value></data>
-  <data name="BranchCompare_WindowTitle" xml:space="preserve"><value>分支对比</value></data>
-  <data name="BranchCompare_BranchLabel" xml:space="preserve"><value>分支：{0}</value></data>
-  <data name="BranchCompare_Untitled" xml:space="preserve"><value>未命名</value></data>
-  <data name="BranchCompare_UntitledConversation" xml:space="preserve"><value>未命名对话</value></data>
-  <data name="BranchCompare_Label" xml:space="preserve"><value>标签：{0}</value></data>
-  <data name="BranchCompare_BranchedFrom" xml:space="preserve"><value>从消息 #{0} 分支</value></data>
-  <data name="BranchCompare_BranchAtMessage" xml:space="preserve"><value>消息 #{0} 处的分支</value></data>
+  <data name="Chat_BranchDeleteFailedTitle" xml:space="preserve"><value>未删除分支</value></data>
   <data name="Main_JumpToKindPage" xml:space="preserve"><value>页面</value></data>
   <data name="Main_JumpToKindDocument" xml:space="preserve"><value>文档</value></data>
   <data name="Main_JumpToKindConversation" xml:space="preserve"><value>对话</value></data>
@@ -2996,8 +2975,6 @@
   <data name="WebImport_ImportedFeedItems" xml:space="preserve"><value>已导入的源条目：{0}/{1}</value></data>
   <data name="WebImport_SitemapFound" xml:space="preserve"><value>站点地图中的 URL：{0}，正在导入：{1}</value></data>
   <data name="WebImport_ImportedSitemapUrls" xml:space="preserve"><value>已导入的站点地图 URL：{0}/{1}</value></data>
-  <data name="BranchCompare_HeaderSummary" xml:space="preserve"><value>{0}，子分支：{1}</value></data>
-  <data name="BranchCompare_SubBranches" xml:space="preserve"><value>子分支：{0}</value></data>
   <data name="Duration_Milliseconds" xml:space="preserve"><value>{0} 毫秒</value></data>
   <data name="Duration_Seconds" xml:space="preserve"><value>{0} 秒</value></data>
   <data name="Duration_Minutes" xml:space="preserve"><value>{0} 分钟</value></data>
@@ -3080,4 +3057,30 @@
   <data name="Graph_RowDetail" xml:space="preserve"><value>{0}，连接：{1}</value></data>
   <data name="Graph_InCommon" xml:space="preserve"><value>共同项：{0}</value></data>
   <data name="Graph_OpenInVaultBtn.Content" xml:space="preserve"><value>在 Knowledge Vault 中打开</value></data>
+  <data name="QuickChat_Heading.Text" xml:space="preserve"><value>快速聊天</value></data>
+  <data name="QuickChat_QuestionBox.PlaceholderText" xml:space="preserve"><value>输入您的问题</value></data>
+  <data name="QuickChat_ClearBtn.Content" xml:space="preserve"><value>清空</value></data>
+  <data name="QuickChat_AskBtn.Content" xml:space="preserve"><value>提问</value></data>
+  <data name="BranchCompare_Heading.Text" xml:space="preserve"><value>分支对比</value></data>
+  <data name="QuickChat_Purpose.Text" xml:space="preserve"><value>来自 AI 模型的简短回答。每个问题相互独立，此处不会读取您的文档。</value></data>
+  <data name="QuickChat_NoAnswer" xml:space="preserve"><value>没有收到回答。</value></data>
+  <data name="QuickChat_Stopped" xml:space="preserve"><value>已停止。</value></data>
+  <data name="QuickChat_Failed" xml:space="preserve"><value>无法回答该问题。{0}</value></data>
+  <data name="QuickChat_ScreenRead" xml:space="preserve"><value>随问题一起发送：位于最前的窗口中的文字。</value></data>
+  <data name="QuickChat_ScreenReadFrom" xml:space="preserve"><value>随问题一起发送：窗口 {0} 中的文字</value></data>
+  <data name="BranchCompare_Shared" xml:space="preserve"><value>两个对话到此消息为止完全相同。下方是各自之后的内容。</value></data>
+  <data name="BranchCompare_NothingShared" xml:space="preserve"><value>这两个对话没有共同的消息。</value></data>
+  <data name="BranchCompare_SharedCount" xml:space="preserve"><value>共同消息：{0}</value></data>
+  <data name="BranchCompare_MessageCount" xml:space="preserve"><value>消息：{0}</value></data>
+  <data name="BranchCompare_NothingAfter.Text" xml:space="preserve"><value>此后这里没有写入任何内容。</value></data>
+  <data name="BranchCompare_LoadFailed" xml:space="preserve"><value>无法读取这两个对话；原因见日志。</value></data>
+  <data name="Branch_DefaultTitle" xml:space="preserve"><value>{0}（分支）</value></data>
+  <data name="Chat_BranchFailedBody" xml:space="preserve"><value>无法在此处创建分支。请重试；原因见日志。</value></data>
+  <data name="Chat_NothingToMergeTitle" xml:space="preserve"><value>没有可合并的内容</value></data>
+  <data name="Chat_NothingToMergeBody" xml:space="preserve"><value>此分支目前没有主对话之外的内容。</value></data>
+  <data name="Chat_MergeFailedBody" xml:space="preserve"><value>无法将消息添加到主对话。请重试；原因见日志。</value></data>
+  <data name="Chat_BranchDeleteFailedBody" xml:space="preserve"><value>无法删除分支。请重试；原因见日志。</value></data>
+  <data name="Chat_BranchOrigin" xml:space="preserve"><value>来自：{0}</value></data>
+  <data name="Chat_BranchesAtMessage" xml:space="preserve"><value>分支：{0}</value></data>
+  <data name="Chat_CreateBranchName" xml:space="preserve"><value>名称</value></data>
 </root>

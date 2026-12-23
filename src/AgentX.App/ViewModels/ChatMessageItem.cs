@@ -196,8 +196,17 @@ public class ChatMessageItem : ObservableObject
     public int BranchCountAtPoint
     {
         get => _branchCountAtPoint;
-        set => SetProperty(ref _branchCountAtPoint, value);
+        set
+        {
+            if (SetProperty(ref _branchCountAtPoint, value))
+            {
+                OnPropertyChanged(nameof(BranchesText));
+            }
+        }
     }
+
+    /// <summary>How many branches start at this message, in words.</summary>
+    public string BranchesText => Localization.GetString("Chat_BranchesAtMessage", BranchCountAtPoint);
 
     /// <summary>
     /// The web sources Research Mode added to this answer. A streamed reply gets them when it

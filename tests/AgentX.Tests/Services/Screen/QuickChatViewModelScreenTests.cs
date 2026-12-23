@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+using AgentX.App.Services;
 using AgentX.App.ViewModels;
 using AgentX.Core.AI;
 using AgentX.Core.AI.Models;
@@ -49,10 +51,10 @@ public sealed class QuickChatViewModelScreenTests
         vm.Should().NotBeNull();
     }
 
-    // -- Screen context captured flag --------------------------------------------
+    // -- What the window says about the screen -----------------------------------
 
     [Fact]
-    public async Task SubmitQueryAsync_WithScreenContext_SetsScreenContextCapturedTrue()
+    public async Task SubmitQueryAsync_WithScreenContext_NamesTheWindowThatWasRead()
     {
         // Arrange
         SetupStreamingResponse("AI response");
@@ -73,7 +75,7 @@ public sealed class QuickChatViewModelScreenTests
         await vm.SubmitQueryCommand.ExecuteAsync(null);
 
         // Assert
-        vm.ScreenContextCaptured.Should().BeTrue();
+        vm.ScreenNote.Should().Be("Sent with the question: the text of the window Test Window");
     }
 
     [Fact]
@@ -98,7 +100,7 @@ public sealed class QuickChatViewModelScreenTests
 
         await vm.SubmitQueryCommand.ExecuteAsync(null);
 
-        vm.ScreenContextCaptured.Should().BeTrue();
+        vm.ScreenNote.Should().EndWith("Editor");
         _mockScreenCapture.Verify(
             s => s.CaptureWindowAndOcrAsync(target, It.IsAny<CancellationToken>()), Times.Once);
         _mockScreenCapture.Verify(
@@ -106,7 +108,7 @@ public sealed class QuickChatViewModelScreenTests
     }
 
     [Fact]
-    public async Task SubmitQueryAsync_WithEmptyScreenContext_SetsScreenContextCapturedFalse()
+    public async Task SubmitQueryAsync_WithEmptyScreenContext_ClaimsNoScreen()
     {
         // Arrange
         SetupStreamingResponse("AI response");
@@ -122,11 +124,11 @@ public sealed class QuickChatViewModelScreenTests
         await vm.SubmitQueryCommand.ExecuteAsync(null);
 
         // Assert
-        vm.ScreenContextCaptured.Should().BeFalse();
+        vm.ScreenNote.Should().BeEmpty();
     }
 
     [Fact]
-    public async Task SubmitQueryAsync_WhenScreenCaptureFails_SetsScreenContextCapturedFalse()
+    public async Task SubmitQueryAsync_WhenScreenCaptureFails_AnswersAndClaimsNoScreen()
     {
         // Arrange
         SetupStreamingResponse("AI response");
@@ -142,7 +144,7 @@ public sealed class QuickChatViewModelScreenTests
         await vm.SubmitQueryCommand.ExecuteAsync(null);
 
         // Assert - failure should be caught gracefully, query still proceeds
-        vm.ScreenContextCaptured.Should().BeFalse();
+        vm.ScreenNote.Should().BeEmpty();
         vm.ResponseText.Should().Be("AI response");
     }
 
@@ -225,17 +227,17 @@ public sealed class QuickChatViewModelScreenTests
     // -- Clear resets screen context ---------------------------------------------
 
     [Fact]
-    public void Clear_ResetsScreenContextCaptured()
+    public void Clear_ForgetsWhichWindowWasRead()
     {
         // Arrange
         var vm = CreateViewModel();
-        vm.ScreenContextCaptured = true;
+        vm.ScreenNote = "Sent with the question: the text of the window Editor";
 
         // Act
         vm.ClearCommand.Execute(null);
 
         // Assert
-        vm.ScreenContextCaptured.Should().BeFalse();
+        vm.ScreenNote.Should().BeEmpty();
     }
 
     // -- Query still works without screen capture service ------------------------
@@ -254,13 +256,13 @@ public sealed class QuickChatViewModelScreenTests
 
         // Assert
         vm.ResponseText.Should().Be("AI response without screen context");
-        vm.ScreenContextCaptured.Should().BeFalse();
+        vm.ScreenNote.Should().BeEmpty();
     }
 
     // -- Status message ----------------------------------------------------------
 
     [Fact]
-    public async Task SubmitQueryAsync_WhenProcessingComplete_StatusIsDone()
+    public async Task SubmitQueryAsync_WhenTheAnswerIsComplete_ThereIsNothingToReport()
     {
         // Arrange
         SetupStreamingResponse("Response text");
@@ -276,11 +278,12 @@ public sealed class QuickChatViewModelScreenTests
         await vm.SubmitQueryCommand.ExecuteAsync(null);
 
         // Assert
-        vm.StatusMessage.Should().Be("Done");
+        vm.StatusMessage.Should().BeEmpty();
+        vm.ErrorMessage.Should().BeEmpty();
     }
 
     [Fact]
-    public async Task SubmitQueryAsync_WhenScreenCaptureFails_StatusStillDone()
+    public async Task SubmitQueryAsync_WhenScreenCaptureFails_ReportsNoFault()
     {
         // Arrange
         SetupStreamingResponse("Response text");
@@ -296,30 +299,64 @@ public sealed class QuickChatViewModelScreenTests
         await vm.SubmitQueryCommand.ExecuteAsync(null);
 
         // Assert - should still succeed with AI response
-        vm.StatusMessage.Should().Be("Done");
+        vm.StatusMessage.Should().BeEmpty();
+        vm.ErrorMessage.Should().BeEmpty();
         vm.ResponseText.Should().Be("Response text");
     }
 
     [Fact]
-    public void NewViewModel_IsReady_AndClearReturnsToReady()
+    public void NewViewModel_ReportsNothing_AndHasNothingToAskOrClear()
     {
         var vm = CreateViewModel();
-        vm.StatusMessage.Should().Be("Ready");
 
-        vm.QueryText = "Test query";
-        vm.ClearCommand.Execute(null);
-
-        vm.StatusMessage.Should().Be("Ready");
+        vm.StatusMessage.Should().BeEmpty();
+        vm.HasResult.Should().BeFalse();
+        vm.SubmitQueryCommand.CanExecute(null).Should().BeFalse();
+        vm.QueryText = "   ";
+        vm.SubmitQueryCommand.CanExecute(null).Should().BeFalse("blanks are not a question");
     }
 
     [Fact]
-    public async Task SubmitQueryAsync_WhenTheProviderFails_ReportsItInTheUsersLanguage()
+    public async Task Clear_EmptiesTheWindow()
     {
-        var localization = new Mock<ILocalizationService>();
-        localization.Setup(l => l.GetString("QuickChat_Ready")).Returns("Bereit");
-        localization.Setup(l => l.GetString("QuickChat_Error")).Returns("Fehler");
-        localization.Setup(l => l.GetString("QuickChat_ResponseFailed", It.IsAny<object[]>()))
-            .Returns((string _, object[] args) => $"Keine Antwort erhalten: {args[0]}");
+        SetupStreamingResponse("Response text");
+        var vm = CreateViewModel();
+        vm.QueryText = "Test query";
+        await vm.SubmitQueryCommand.ExecuteAsync(null);
+        vm.HasResult.Should().BeTrue();
+
+        vm.ClearCommand.Execute(null);
+
+        vm.QueryText.Should().BeEmpty();
+        vm.ResponseText.Should().BeEmpty();
+        vm.HasResult.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task SubmitQueryAsync_WhenNothingComesBack_SaysSo()
+    {
+        _mockAiService
+            .Setup(s => s.StreamChatAsync(
+                It.IsAny<IReadOnlyList<ChatMessage>>(),
+                It.IsAny<string?>(),
+                It.IsAny<ChatOptions?>(),
+                It.IsAny<CancellationToken>()))
+            .Returns(() => StreamTokensAsync());
+        var vm = CreateViewModel();
+        vm.QueryText = "Test query";
+
+        await vm.SubmitQueryCommand.ExecuteAsync(null);
+
+        vm.StatusMessage.Should().Be("No answer came back.");
+    }
+
+    [Fact]
+    public async Task SubmitQueryAsync_WhenTheProviderFails_SaysWhatToCheckInTheUsersLanguage()
+    {
+        var provider = new Mock<IAiProvider>();
+        provider.SetupGet(p => p.ProviderId).Returns("ollama");
+        provider.SetupGet(p => p.DisplayName).Returns("Ollama");
+        _mockAiService.SetupGet(s => s.ActiveProvider).Returns(provider.Object);
         _mockAiService
             .Setup(s => s.StreamChatAsync(
                 It.IsAny<IReadOnlyList<ChatMessage>>(),
@@ -327,29 +364,61 @@ public sealed class QuickChatViewModelScreenTests
                 It.IsAny<ChatOptions?>(),
                 It.IsAny<CancellationToken>()))
             .Throws(new InvalidOperationException("provider offline"));
-        var vm = new QuickChatViewModel(_mockAiService.Object, localization.Object);
-        vm.StatusMessage.Should().Be("Bereit");
-        vm.QueryText = "Test query";
+        var localization = ReswLocalization.For("de");
+        var vm = new QuickChatViewModel(_mockAiService.Object, localization) { QueryText = "Test query" };
 
         await vm.SubmitQueryCommand.ExecuteAsync(null);
 
-        vm.StatusMessage.Should().Be("Fehler");
-        vm.ResponseText.Should().Be("Keine Antwort erhalten: provider offline");
+        vm.StatusMessage.Should().BeEmpty();
+        vm.ResponseText.Should().BeEmpty("a fault is not an answer");
+        vm.ErrorMessage.Should().Be(
+            "Die Frage konnte nicht beantwortet werden. " + ProviderStatusText.CheckHint(localization, "ollama", "Ollama"));
+        vm.ErrorMessage.Should().NotContain("provider offline");
     }
 
     // -- Cancellation ------------------------------------------------------------
 
     [Fact]
-    public void CancelQuery_StopsProcessing()
+    public void CancelQuery_WithNothingRunning_DoesNothing()
     {
-        // Arrange
         var vm = CreateViewModel();
 
-        // Act - should not throw even when nothing is in progress
         vm.CancelQuery();
 
-        // Assert
         vm.IsProcessing.Should().BeFalse();
+        vm.StatusMessage.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task CancelQuery_KeepsWhatHasArrived_AndSaysTheAnswerWasStopped()
+    {
+        var firstWord = new TaskCompletionSource();
+        _mockAiService
+            .Setup(s => s.StreamChatAsync(
+                It.IsAny<IReadOnlyList<ChatMessage>>(),
+                It.IsAny<string?>(),
+                It.IsAny<ChatOptions?>(),
+                It.IsAny<CancellationToken>()))
+            .Returns((IReadOnlyList<ChatMessage> _, string? _, ChatOptions? _, CancellationToken ct) =>
+                EndlessAnswerAsync(firstWord, ct));
+        var vm = new QuickChatViewModel(_mockAiService.Object, ReswLocalization.For()) { QueryText = "Test query" };
+
+        var run = vm.SubmitQueryCommand.ExecuteAsync(null);
+        await firstWord.Task;
+        vm.CancelQuery();
+        await run;
+
+        vm.ResponseText.Should().Be("Partial");
+        vm.StatusMessage.Should().Be("Stopped.");
+        vm.IsProcessing.Should().BeFalse();
+    }
+
+    private static async IAsyncEnumerable<string> EndlessAnswerAsync(
+        TaskCompletionSource firstWordRead, [EnumeratorCancellation] CancellationToken ct)
+    {
+        yield return "Partial";
+        firstWordRead.SetResult();
+        await Task.Delay(Timeout.Infinite, ct);
     }
 
     // -- Helpers -----------------------------------------------------------------

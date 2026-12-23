@@ -994,35 +994,13 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
         }
     }
 
-    /// <summary>
-    /// What to check when no reply could be generated, for the provider that is active. The
-    /// advice used to name Ollama whatever the provider was, so someone on the built-in model or
-    /// a cloud provider was told to start Ollama.
-    /// </summary>
-    private string ActiveProviderCheckHint()
-    {
-        var (providerId, providerName) = ActiveProviderIdentity();
-        return ProviderStatusText.CheckHint(_localization, providerId, providerName);
-    }
+    /// <summary>What to check when no reply could be generated, for the provider that is active.</summary>
+    private string ActiveProviderCheckHint() => ProviderStatusText.CheckHint(_localization, _aiService);
 
     private string? ActiveModelIdOrNull()
     {
         var modelId = _aiService.ActiveModelId;
         return string.IsNullOrWhiteSpace(modelId) ? null : modelId;
-    }
-
-    /// <summary>The active provider's id and display name, or nulls before the AI service is ready.</summary>
-    private (string? ProviderId, string? DisplayName) ActiveProviderIdentity()
-    {
-        try
-        {
-            var provider = _aiService.ActiveProvider;
-            return (provider?.ProviderId, string.IsNullOrWhiteSpace(provider?.DisplayName) ? null : provider.DisplayName);
-        }
-        catch (InvalidOperationException)
-        {
-            return (null, null); // not initialized yet
-        }
     }
 
     /// <summary>
@@ -1052,7 +1030,7 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
         {
             if (responseBuilder.Length == 0)
             {
-                var (providerId, displayName) = ActiveProviderIdentity();
+                var (providerId, displayName) = ProviderStatusText.IdentityOf(_aiService);
                 var providerName = displayName is null
                     ? null
                     : ProviderStatusText.NameOf(_localization, providerId, displayName);

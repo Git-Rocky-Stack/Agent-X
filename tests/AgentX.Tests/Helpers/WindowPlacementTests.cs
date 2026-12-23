@@ -56,4 +56,22 @@ public sealed class WindowPlacementTests
 
         bounds.Should().Be(new PixelRect(10, 20, 1, 1));
     }
+
+    [Fact]
+    public void TopCenterWithin_OpensBelowTheUpperEdgeOfItsOwnDisplay()
+    {
+        var workArea = new PixelRect(-1920, 48, 1920, 1032);
+
+        var bounds = WindowPlacement.TopCenterWithin(workArea, 600, 520, gap: 40);
+
+        bounds.Should().Be(new PixelRect(-1260, 88, 600, 520));
+    }
+
+    [Fact]
+    public void TopCenterWithin_GivesUpTheGapBeforeItLeavesTheWorkArea()
+    {
+        var bounds = WindowPlacement.TopCenterWithin(new PixelRect(0, 0, 1366, 540), 600, 520, gap: 40);
+
+        bounds.Should().Be(new PixelRect(383, 20, 600, 520));
+    }
 }

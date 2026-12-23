@@ -11,12 +11,6 @@ namespace AgentX.App.ViewModels.Coordinators;
 public interface IBranchingCoordinator
 {
     /// <summary>
-    /// Raised when the branch tree has changed (branch created, deleted, or merged).
-    /// The event argument is the conversation ID whose tree changed.
-    /// </summary>
-    event EventHandler<long>? BranchTreeChanged;
-
-    /// <summary>
     /// Raised when a notification should be shown to the user.
     /// </summary>
     event EventHandler<NotificationRequestEventArgs>? NotificationRequested;
@@ -44,10 +38,10 @@ public interface IBranchingCoordinator
     Task MergeToMainAsync(MergeBranchRequest request);
 
     /// <summary>
-    /// Deletes a branch conversation.
+    /// Deletes a branch with its messages and every branch made from it.
     /// </summary>
-    /// <param name="branchConversationId">The branch conversation to delete.</param>
-    Task DeleteBranchAsync(long branchConversationId);
+    /// <returns>False when it could not be deleted; the user has been told.</returns>
+    Task<bool> DeleteBranchAsync(long branchConversationId);
 }
 
 /// <summary>
