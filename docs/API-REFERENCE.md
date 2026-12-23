@@ -881,8 +881,8 @@ Returns documents with optional filters. The documents are not tracked by the da
 | `bool CanProcess(string filePath)` | Whether a built-in processor, or a processor of an active plugin, claims the file. |
 | `IReadOnlySet<string> GetSupportedExtensions()` | Extensions of the built-in processors, plus those of active plugin processors (computed on each call, because plugins activate and deactivate at run time). |
 | `Task<DuplicateCheckResult> CheckForDuplicateAsync(string filePath, CancellationToken ct = default)` | Compares the file's SHA-256 hash with the vault. |
-| `Task BulkDeleteAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default)` | Deletes several documents; a failure is logged and the batch continues. |
-| `Task BulkReindexAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default)` | Calls `ReindexDocumentAsync` for each document; a failure is logged and the batch continues. |
+| `Task<IReadOnlyList<long>> BulkDeleteAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default)` | Deletes several documents and returns the IDs of those that were not deleted. |
+| `Task<IReadOnlyList<long>> BulkReindexAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default)` | Calls `ReindexDocumentAsync` for each document and returns the IDs of those that were not queued. |
 | `Task BulkAssignToCollectionAsync(IReadOnlyList<long> documentIds, long collectionId, CancellationToken ct = default)` | Adds several documents to a collection; a failure is logged and the batch continues. |
 | `Task<int> RequeueAudioAwaitingSpeechModelAsync(CancellationToken ct = default)` | Queues again the audio documents that have no transcript because the speech-to-text model was missing when they were read. Call it once the model is installed. Returns the number of documents queued. |
 
@@ -1089,7 +1089,7 @@ public sealed class DocumentImportReport
 |--------|------|-------------|
 | `Imported` | `List<DocumentEntity>` | Documents created, including those recorded as `"failed"` because no text could be extracted. |
 | `Duplicates` | `List<DocumentImportDuplicate>` | Files skipped because a document with the same content exists: `DocumentImportDuplicate(string FilePath, long ExistingDocumentId, string ExistingFileName)`. |
-| `Failed` | `List<DocumentImportFailure>` | Files that could not be imported: `DocumentImportFailure(string FilePath, string Reason)`. |
+| `Failed` | `List<DocumentImportFailure>` | Files that could not be imported: `DocumentImportFailure(string FilePath, DocumentImportProblem Problem)`, where the problem is `FileMissing`, `UnsupportedType`, `Unreadable` or `Other`. The log has the exact reason. |
 | `ExtractionFailedCount` | `int` | Imported documents in `"failed"` status. |
 
 #### DuplicateCheckResult

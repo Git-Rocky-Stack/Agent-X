@@ -97,22 +97,8 @@ public sealed partial class CollectionManagerPage : Page
             return;
         }
 
-        var exportViewModel = App.GetService<ExportViewModel>();
-        var savedPath = await exportViewModel.ExportCollectionAsync(collectionId);
-
-        var notifications = App.GetService<AgentX.App.Services.INotificationService>();
-        var localization = App.GetService<ILocalizationService>();
-        if (savedPath is not null)
-        {
-            notifications.ShowSuccess(
-                localization.GetString("Export_CompleteTitle"),
-                localization.GetString("Export_CollectionSaved", Path.GetFileName(savedPath), savedPath),
-                durationMs: 8000);
-        }
-        else
-        {
-            notifications.ShowError(localization.GetString("Export_FailedTitle"), exportViewModel.ErrorMessage);
-        }
+        ViewModel.ListOutcome = null;
+        ViewModel.ListOutcome = await App.GetService<ExportViewModel>().ExportCollectionAsync(collectionId);
     }
 
     // ===============================================================
@@ -132,14 +118,11 @@ public sealed partial class CollectionManagerPage : Page
             picker.ViewMode = PickerViewMode.List;
             picker.SuggestedStartLocation = PickerLocationId.DocumentsLibrary;
 
-            // No legacy binary Word files: the OpenXml reader behind DocxProcessor cannot open them.
-            picker.FileTypeFilter.Add(".pdf");
-            picker.FileTypeFilter.Add(".docx");
-            picker.FileTypeFilter.Add(".txt");
-            picker.FileTypeFilter.Add(".md");
-            picker.FileTypeFilter.Add(".csv");
-            picker.FileTypeFilter.Add(".json");
-            picker.FileTypeFilter.Add(".html");
+            // What the document processors read, so nothing is offered that the import would reject.
+            foreach (var fileType in ViewModel.GetImportFileTypes())
+            {
+                picker.FileTypeFilter.Add(fileType);
+            }
 
             var hwnd = WindowNative.GetWindowHandle(App.MainWindow);
             InitializeWithWindow.Initialize(picker, hwnd);

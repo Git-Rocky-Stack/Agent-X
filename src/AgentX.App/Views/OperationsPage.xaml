@@ -241,7 +241,7 @@
                                 HorizontalAlignment="Left">
                         <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
                                       Width="20" Height="20" />
-                        <TextBlock x:Uid="Ops_Loading" Text="Reading the status..."
+                        <TextBlock x:Uid="Ops_Loading" Text="Reading the status"
                                    Style="{StaticResource BodySecondaryStyle}"
                                    VerticalAlignment="Center" />
                     </StackPanel>

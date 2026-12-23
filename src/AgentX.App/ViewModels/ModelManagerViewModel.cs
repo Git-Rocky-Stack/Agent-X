@@ -32,7 +32,7 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
     /// <summary>How the last download ended.</summary>
     [ObservableProperty] private Outcome? _downloadOutcome;
 
-    // "Checking..." in the user's language, set by the constructor.
+    // "Checking" in the user's language, set by the constructor.
     [ObservableProperty] private string _connectionStatus;
     [ObservableProperty] private bool _isConnected;
     [ObservableProperty] private int _totalModels;

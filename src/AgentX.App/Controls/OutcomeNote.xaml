@@ -8,7 +8,7 @@
 
     <Grid>
         <StackPanel x:Name="Result" Spacing="4">
-            <controls:StatusLamp x:Name="Lamp" />
+            <controls:StatusLamp x:Name="Lamp" TextWrapping="Wrap" VerticalContentAlignment="Top" />
             <!-- Starts under the words, not under the lamp -->
             <TextBlock x:Name="Detail"
                        Margin="24,0,0,0"

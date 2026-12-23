@@ -269,6 +269,7 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="VerticalAlignment" Value="Center" />
         <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="controls:StatusLamp">
@@ -277,7 +278,7 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <controls:Led x:Name="PART_Lamp" VerticalAlignment="Center" />
+                        <controls:Led x:Name="PART_Lamp" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                         <TextBlock Grid.Column="1"
                                    Text="{TemplateBinding Text}"
                                    FontFamily="{TemplateBinding FontFamily}"
@@ -285,6 +286,7 @@
                                    FontWeight="{TemplateBinding FontWeight}"
                                    Foreground="{TemplateBinding Foreground}"
                                    TextTrimming="CharacterEllipsis"
+                                   TextWrapping="{TemplateBinding TextWrapping}"
                                    VerticalAlignment="Center" />
                     </Grid>
                 </ControlTemplate>

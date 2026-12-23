@@ -61,9 +61,17 @@ public partial class ExportViewModel : ObservableObject
         });
 
     /// <summary>Saves what is known about a collection and its documents.</summary>
-    /// <returns>The file, or null when nothing was saved; <see cref="ErrorMessage"/> then says so.</returns>
-    public Task<string?> ExportCollectionAsync(long collectionId) =>
-        ExportAsync(options => _exportService.ExportCollectionAsync(collectionId, options, CancellationToken.None));
+    /// <returns>The file's name with its folder, or that nothing was saved.</returns>
+    public async Task<Outcome> ExportCollectionAsync(long collectionId)
+    {
+        var path = await ExportAsync(
+            options => _exportService.ExportCollectionAsync(collectionId, options, CancellationToken.None));
+        return path is null
+            ? Outcome.Failed(ErrorMessage)
+            : Outcome.Done(
+                _localization.GetString("Export_ExportedTo", Path.GetFileName(path)),
+                Path.GetDirectoryName(path) ?? string.Empty);
+    }
 
     /// <summary>Puts a conversation on the clipboard as Markdown.</summary>
     public async Task CopyConversationAsync(long conversationId)

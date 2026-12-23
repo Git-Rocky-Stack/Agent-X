@@ -40,7 +40,7 @@ public sealed class ModelManagerViewModelTests
     [Fact]
     public void A_new_page_says_it_is_checking_the_connection()
     {
-        CreateSut().ConnectionStatus.Should().Be("Checking...");
+        CreateSut().ConnectionStatus.Should().Be("Checking");
     }
 
     [Fact]

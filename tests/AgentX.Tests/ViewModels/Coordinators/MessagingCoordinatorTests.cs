@@ -314,7 +314,8 @@ public class MessagingCoordinatorTests
 
         result.HadError.Should().BeTrue();
         result.ResponseContent.Should().Be(
-            "Beim Erstellen einer neuen Antwort ist ein Fehler aufgetreten. Die vorherige Antwort wurde beibehalten.");
+            "Es wurde keine neue Antwort geschrieben; die vorherige bleibt erhalten. " +
+            "Versuchen Sie es erneut; der Grund steht im Protokoll.");
     }
 
     private MessagingCoordinator CreateLocalizedCoordinator(string locale) =>

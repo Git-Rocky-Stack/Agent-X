@@ -29,12 +29,14 @@ namespace AgentX.Tests.CodeQuality;
 /// </summary>
 public sealed class ImportPickerOffersOnlyProcessableTypesTests
 {
-    [Fact]
-    public void TheImportPicker_OffersTheProcessorsFormats_NotAFixedList()
+    [Theory]
+    [InlineData("KnowledgeVaultPage.xaml.cs", "private async void OnImportFilesClick(")]
+    [InlineData("CollectionManagerPage.xaml.cs", "private async void OnAddDocumentsClick(")]
+    public void EveryImportPicker_OffersTheProcessorsFormats_NotAFixedList(string page, string handler)
     {
         var source = File.ReadAllText(Path.Combine(
-            ResolveSourceRoot(), "AgentX.App", "Views", "KnowledgeVaultPage.xaml.cs"));
-        var picker = ExtractMethod(source, "private async void OnImportFilesClick(");
+            ResolveSourceRoot(), "AgentX.App", "Views", page));
+        var picker = ExtractMethod(source, handler);
 
         picker.Should().Contain("ViewModel.GetImportFileTypes()");
         Regex.IsMatch(picker, @"FileTypeFilter\.Add\(""").Should().BeFalse(

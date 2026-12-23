@@ -41,21 +41,7 @@ public sealed partial class KnowledgeVaultPage : Page
         ViewModel.ConfirmDeleteAsync = ConfirmDeleteAsync;
         _shortcutRegistry = App.GetService<IShortcutRegistry>();
         InitializeComponent();
-        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
         Loaded += async (_, _) => await ViewModel.InitializeAsync();
-    }
-
-    /// <summary>
-    /// Shows an error where it is, at the top of the page: the key that caused it can be on a
-    /// card far below.
-    /// </summary>
-    private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(KnowledgeVaultViewModel.HasError) && ViewModel.HasError)
-        {
-            // Once the bar has been laid out; until then there is nothing to bring into view.
-            DispatcherQueue.TryEnqueue(() => ErrorBar.StartBringIntoView());
-        }
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)

@@ -162,7 +162,7 @@
                                         HorizontalAlignment="Left" VerticalAlignment="Top"
                                         Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                                 <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" Width="20" Height="20" />
-                                <TextBlock x:Uid="Graph_Drawing" Text="Drawing the graph..."
+                                <TextBlock x:Uid="Graph_Drawing" Text="Drawing the graph"
                                            Style="{StaticResource StreamStyle}" VerticalAlignment="Center" />
                             </StackPanel>
 

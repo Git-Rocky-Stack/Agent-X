@@ -193,7 +193,7 @@ public sealed class DocumentNotesViewModelTests
         viewModel.DraftNote.Should().Be("check");
         viewModel.Annotations.Should().BeEmpty();
         viewModel.HasStatusMessage.Should().BeTrue();
-        viewModel.StatusMessage.Should().Be("The annotation could not be saved.");
+        viewModel.StatusMessage.Should().Be("The annotation was not saved. Try again; the log has the reason.");
     }
 
     [Fact]
@@ -279,7 +279,7 @@ public sealed class DocumentNotesViewModelTests
         await viewModel.DeleteAnnotationCommand.ExecuteAsync(1L);
 
         viewModel.Annotations.Should().ContainSingle();
-        viewModel.StatusMessage.Should().Be("The annotation could not be deleted.");
+        viewModel.StatusMessage.Should().Be("The annotation was not deleted. Try again; the log has the reason.");
     }
 
     [Fact]
@@ -331,7 +331,7 @@ public sealed class DocumentNotesViewModelTests
         await viewModel.ShowDocumentAsync(7);
 
         viewModel.IsLoading.Should().BeFalse();
-        viewModel.StatusMessage.Should().Be("The text and annotations of this document could not be loaded.");
+        viewModel.StatusMessage.Should().Be("The text and annotations of this document could not be loaded. Open the document again; the log has the reason.");
         viewModel.ShowNoTextHint.Should().BeFalse("the text may exist; it only could not be read");
     }
 

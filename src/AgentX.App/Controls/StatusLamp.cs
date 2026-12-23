@@ -39,6 +39,19 @@ public sealed partial class StatusLamp : Control
         set => SetValue(TextProperty, value);
     }
 
+    public static readonly DependencyProperty TextWrappingProperty = DependencyProperty.Register(
+        nameof(TextWrapping), typeof(TextWrapping), typeof(StatusLamp), new PropertyMetadata(TextWrapping.NoWrap));
+
+    /// <summary>
+    /// Whether words that do not fit go on below or are cut. Words that wrap want the lamp beside
+    /// their first line: set <see cref="Control.VerticalContentAlignment"/> to Top as well.
+    /// </summary>
+    public TextWrapping TextWrapping
+    {
+        get => (TextWrapping)GetValue(TextWrappingProperty);
+        set => SetValue(TextWrappingProperty, value);
+    }
+
     protected override void OnApplyTemplate()
     {
         base.OnApplyTemplate();

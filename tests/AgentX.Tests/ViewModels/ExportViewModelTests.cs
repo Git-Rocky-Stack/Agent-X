@@ -52,7 +52,7 @@ public sealed class ExportViewModelTests
             .ThrowsAsync(new IOException("locked"));
         var viewModel = CreateViewModel();
 
-        (await viewModel.ExportCollectionAsync(4)).Should().BeNull();
+        (await viewModel.ExportCollectionAsync(4)).IsFailure.Should().BeTrue();
 
         viewModel.ErrorMessage.Should().NotBeEmpty().And.NotContain("locked");
     }

@@ -39,7 +39,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     private readonly IAutoTagService _autoTagService;
     private readonly ICollectionService _collectionService;
     private readonly ILocalizationService _localization;
-    private readonly IWorkflowLaunchService? _workflowLaunchService;
+    private readonly IWorkflowLaunchService _workflowLaunchService;
     private readonly IOperationsDrillInService? _operationsDrillInService;
     private bool _suppressFilterRefresh;
 
@@ -78,16 +78,12 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     [NotifyPropertyChangedFor(nameof(HasNoMatches))]
     private bool _isLoading;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowImportStatus))]
-    [NotifyPropertyChangedFor(nameof(ImportTone))]
-    private bool _isImporting;
+    [ObservableProperty] private bool _isImporting;
 
     [ObservableProperty] private int _importProgress;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowImportStatus))]
-    private string _importStatus = string.Empty;
+    /// <summary>How far a running import is; how it went is the <see cref="Outcome"/>.</summary>
+    [ObservableProperty] private string _importStatus = string.Empty;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsVaultEmpty))]
@@ -97,11 +93,9 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string _totalStorageFormatted = "0 B";
     [ObservableProperty] private int _indexingQueueLength;
     [ObservableProperty] private bool _isIndexing;
-    [ObservableProperty] private string _errorMessage = string.Empty;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowImportStatus))]
-    private bool _hasError;
+    /// <summary>How the last thing done on this page went, when there is something to say about it.</summary>
+    [ObservableProperty] private Outcome? _outcome;
 
     [ObservableProperty] private string _focusedDocumentVisibilityHint = string.Empty;
 
@@ -196,15 +190,6 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     /// <summary>True when the vault holds documents and the filters show none of them.</summary>
     public bool HasNoMatches => !IsLoading && _documentsWereRead && Documents.Count == 0 && TotalDocuments > 0;
 
-    /// <summary>
-    /// The import line shows while files are imported, and how it went once it is over. An import
-    /// that lost files reports that in the error line instead.
-    /// </summary>
-    public bool ShowImportStatus => !string.IsNullOrEmpty(ImportStatus) && (IsImporting || !HasError);
-
-    /// <summary>The status word the import line's lamp shows.</summary>
-    public string ImportTone => IsImporting ? "running" : "completed";
-
     public bool HasActiveFilters =>
         FileTypeFilter is not null
         || StatusFilter is not null
@@ -234,7 +219,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         IAutoTagService autoTagService,
         ICollectionService collectionService,
         ILocalizationService localization,
-        IWorkflowLaunchService? workflowLaunchService = null,
+        IWorkflowLaunchService workflowLaunchService,
         IOperationsDrillInService? operationsDrillInService = null,
         ITemporalIdentityService? temporalIdentity = null,
         IAnnotationService? annotationService = null)
@@ -273,7 +258,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         try
         {
             IsLoading = true;
-            ClearError();
+            Outcome = null;
 
             await LoadDocumentsAsync();
             await Task.WhenAll(
@@ -286,7 +271,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to initialize KnowledgeVaultViewModel");
-            SetError(_localization.GetString("Vault_LoadFailed"));
+            Outcome = Outcome.Failed(_localization.GetString("Vault_LoadFailed"));
         }
         finally
         {
@@ -370,7 +355,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         // page does not pretend that there are no documents.
         if (loaded is null)
         {
-            SetError(_localization.GetString("Vault_LoadFailed"));
+            Outcome = Outcome.Failed(_localization.GetString("Vault_LoadFailed"));
             return;
         }
 
@@ -689,8 +674,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     /// True when the user chose "Import all anyway", so files matching an existing document
     /// are imported as separate documents instead of being skipped.
     /// </param>
-    /// <param name="fromFolder">Whether the files came from a folder scan (wording only).</param>
-    private async Task ImportBatchAsync(IReadOnlyList<string> filePaths, bool allowDuplicates, bool fromFolder = false)
+    private async Task ImportBatchAsync(IReadOnlyList<string> filePaths, bool allowDuplicates)
     {
         if (filePaths.Count == 0) return;
 
@@ -699,7 +683,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         IsImporting = true;
         ImportProgress = 0;
         ImportStatus = _localization.GetString("Vault_ImportingFiles", filePaths.Count);
-        ClearError();
+        Outcome = null;
 
         try
         {
@@ -712,25 +696,10 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
             var report = await _documentService.ImportFilesWithReportAsync(
                 filePaths, allowDuplicates: allowDuplicates, progress: progressReporter);
 
-            var summary = FormatImportSummary(_localization, report, filePaths.Count, fromFolder);
-            ImportStatus = summary;
+            Outcome = DescribeImport(_localization, report);
             Log.Information(
                 "Import completed: {Imported}/{Total} imported, {ExtractionFailed} unreadable, {Duplicates} duplicates skipped, {Failed} failed",
                 report.Imported.Count, filePaths.Count, report.ExtractionFailedCount, report.Duplicates.Count, report.Failed.Count);
-
-            // The progress panel disappears when the import ends, so anything short of a
-            // clean import is also raised on the page's message banner.
-            if (report.Failed.Count > 0 || report.Duplicates.Count > 0 || report.ExtractionFailedCount > 0)
-            {
-                var firstFailure = report.Failed.FirstOrDefault();
-                SetError(firstFailure is null
-                    ? summary
-                    : _localization.GetString(
-                        "Vault_ImportSummaryWithFailure",
-                        summary,
-                        Path.GetFileName(firstFailure.FilePath),
-                        firstFailure.Reason));
-            }
 
             // Refresh the document list
             await LoadDocumentsAsync();
@@ -740,7 +709,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to import files");
-            SetError(_localization.GetString("Vault_ImportFilesFailed"));
+            Outcome = Outcome.Failed(_localization.GetString("Vault_ImportFilesFailed"));
         }
         finally
         {
@@ -749,48 +718,21 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// One-line outcome of an import, in the user's language: a plain success message when
-    /// every file was imported and readable, otherwise the real counts of what was imported,
-    /// unreadable, skipped as a duplicate, or not imported.
+    /// What an import did: the real counts of what was imported, was in the vault before, holds no
+    /// readable text or was not imported, and the files that were not, by name.
     /// </summary>
-    internal static string FormatImportSummary(
-        ILocalizationService localization, DocumentImportReport report, int totalFiles, bool fromFolder = false)
-    {
-        var imported = report.Imported.Count;
-        var unreadable = report.ExtractionFailedCount;
-        var duplicates = report.Duplicates.Count;
-        var failed = report.Failed.Count;
-
-        if (unreadable == 0 && duplicates == 0 && failed == 0)
-        {
-            return fromFolder
-                ? localization.GetString("Vault_ImportSucceededFromFolder", imported)
-                : localization.GetString("Vault_ImportSucceeded", imported);
-        }
-
-        var parts = new List<string>
-        {
-            fromFolder
-                ? localization.GetString("Vault_ImportPartialFromFolder", imported, totalFiles)
-                : localization.GetString("Vault_ImportPartial", imported, totalFiles)
-        };
-        if (unreadable > 0)
-        {
-            parts.Add(localization.GetString("Vault_ImportUnreadable", unreadable));
-        }
-
-        if (duplicates > 0)
-        {
-            parts.Add(localization.GetString("Vault_ImportDuplicates", duplicates));
-        }
-
-        if (failed > 0)
-        {
-            parts.Add(localization.GetString("Vault_ImportNotImported", failed));
-        }
-
-        return string.Join("; ", parts);
-    }
+    internal static Outcome DescribeImport(ILocalizationService localization, DocumentImportReport report) =>
+        DocumentImportText.Describe(
+            localization,
+            done: report.Imported.Count > 0
+                ? localization.GetString("Vault_ImportSucceeded", report.Imported.Count)
+                : null,
+            alreadyThere: report.Duplicates.Count > 0
+                ? localization.GetString("Vault_AlreadyThereCount", report.Duplicates.Count)
+                : null,
+            withoutText: report.ExtractionFailedCount,
+            notDone: localization.GetString("Vault_ImportNotImported", report.Failed.Count),
+            problems: report.Failed.Select(failure => DocumentImportText.Problem(localization, failure)).ToList());
 
     /// <summary>
     /// Opens a folder picker and imports all supported files from the folder.
@@ -807,7 +749,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         IsImporting = true;
         ImportProgress = 0;
         ImportStatus = _localization.GetString("Vault_ScanningFolder");
-        ClearError();
+        Outcome = null;
 
         List<string> filePaths;
         try
@@ -817,19 +759,19 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to scan folder: {FolderPath}", folderPath);
-            SetError(_localization.GetString("Vault_ImportFolderFailed"));
+            Outcome = Outcome.Failed(_localization.GetString("Vault_ImportFolderFailed"));
             IsImporting = false;
             return;
         }
 
         if (filePaths.Count == 0)
         {
-            SetError(_localization.GetString("Vault_NoSupportedFilesInFolder"));
+            Outcome = Outcome.Failed(_localization.GetString("Vault_NoSupportedFilesInFolder"));
             IsImporting = false;
             return;
         }
 
-        await ImportBatchAsync(filePaths, allowDuplicates: false, fromFolder: true);
+        await ImportBatchAsync(filePaths, allowDuplicates: false);
     }
 
     /// <summary>
@@ -907,7 +849,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     private async Task DeleteDocumentAsync(long id)
     {
         Log.Information("Delete document requested: {DocumentId}", id);
-        ClearError();
+        Outcome = null;
 
         var name = await GetDocumentNameAsync(id);
         if (name is null)
@@ -945,7 +887,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to delete document: {DocumentId}", id);
-            SetError(_localization.GetString("Vault_DeleteFailed"));
+            Outcome = Outcome.Failed(_localization.GetString("Vault_DeleteFailed"));
         }
     }
 
@@ -953,7 +895,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     private async Task ReindexDocumentAsync(long id)
     {
         Log.Information("Re-index document requested: {DocumentId}", id);
-        ClearError();
+        Outcome = null;
 
         try
         {
@@ -972,7 +914,30 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to re-index document: {DocumentId}", id);
-            SetError(_localization.GetString("Vault_ReindexFailed"));
+            Outcome = Outcome.Failed(_localization.GetString("Vault_ReindexFailed"));
+            await ReadIndexingStatesAgainAsync([id]);
+        }
+    }
+
+    /// <summary>
+    /// Shows what is stored for documents whose rows already said that they are being indexed,
+    /// and then were not taken on.
+    /// </summary>
+    private async Task ReadIndexingStatesAgainAsync(IReadOnlyCollection<long> ids)
+    {
+        foreach (var item in Documents.Where(document => ids.Contains(document.Id)).ToList())
+        {
+            try
+            {
+                if (await _documentService.GetDocumentAsync(item.Id) is { } entity)
+                {
+                    ApplyIndexingState(item, entity);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "Failed to read the state of document {DocumentId} again", item.Id);
+            }
         }
     }
 
@@ -1029,14 +994,14 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
             return;
         }
 
-        ClearError();
+        Outcome = null;
         item.IsWritingTitle = true;
         try
         {
             var opening = await _documentService.GetDocumentPreviewTextAsync(id, TitleSourceLength);
             if (string.IsNullOrWhiteSpace(opening))
             {
-                SetError(_localization.GetString("Vault_TitleNeedsText"));
+                Outcome = Outcome.Failed(_localization.GetString("Vault_TitleNeedsText"));
                 return;
             }
 
@@ -1052,7 +1017,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
             if (string.IsNullOrWhiteSpace(title) || !await _documentService.SetExtractedTitleAsync(id, title))
             {
                 Log.Warning("No title was stored for document {DocumentId}", id);
-                SetError(_localization.GetString("Vault_TitleFailed"));
+                Outcome = Outcome.Failed(_localization.GetString("Vault_TitleFailed"));
                 return;
             }
 
@@ -1062,7 +1027,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to generate a title for document {DocumentId}", id);
-            SetError(_localization.GetString("Vault_TitleFailed"));
+            Outcome = Outcome.Failed(_localization.GetString("Vault_TitleFailed"));
         }
         finally
         {
@@ -1074,35 +1039,31 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void ShowInFolder(string? filePath)
     {
-        ClearError();
+        Outcome = null;
         if (!FileExplorer.Show(filePath))
         {
-            SetError(_localization.GetString("OriginalFileMissing"));
+            Outcome = Outcome.Failed(_localization.GetString("OriginalFileMissing"));
         }
     }
 
     [RelayCommand]
     private async Task LaunchDocumentInWorkflowAsync(long id)
     {
-        if (_workflowLaunchService is null)
-        {
-            SetError(_localization.GetString("Vault_WorkflowLaunchUnavailable"));
-            return;
-        }
+        Outcome = null;
 
         try
         {
             var document = await _documentService.GetDocumentAsync(id);
             if (document is null)
             {
-                SetError(_localization.GetString("Vault_WorkflowDocumentMissing"));
+                Outcome = Outcome.Failed(_localization.GetString("Vault_WorkflowDocumentMissing"));
                 return;
             }
 
             var previewText = await _documentService.GetDocumentPreviewTextAsync(id);
             if (string.IsNullOrWhiteSpace(previewText) && string.IsNullOrWhiteSpace(document.Summary))
             {
-                SetError(_localization.GetString("Vault_WorkflowNotEnoughText"));
+                Outcome = Outcome.Failed(_localization.GetString("Vault_WorkflowNotEnoughText"));
                 return;
             }
 
@@ -1112,7 +1073,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to launch document {DocumentId} into workflow", id);
-            SetError(_localization.GetString("Vault_WorkflowPrepareFailed"));
+            Outcome = Outcome.Failed(_localization.GetString("Vault_WorkflowPrepareFailed"));
         }
     }
 
@@ -1192,7 +1153,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     {
         if (SelectedDocumentIds.Count == 0) return;
         var ids = SelectedDocumentIds.ToList();
-        ClearError();
+        Outcome = null;
 
         // A single document is named in the confirmation; several are counted.
         var name = ids.Count == 1 ? await GetDocumentNameAsync(ids[0]) : null;
@@ -1206,8 +1167,13 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
 
         try
         {
-            await _documentService.BulkDeleteAsync(ids);
-            ForgetDeletedDocuments(ids);
+            var kept = await _documentService.BulkDeleteAsync(ids);
+            ForgetDeletedDocuments(ids.Except(kept).ToList());
+            if (kept.Count > 0)
+            {
+                Outcome = Outcome.Failed(_localization.GetString("Vault_BulkDeleteIncomplete", kept.Count));
+            }
+
             await LoadDocumentsAsync();
             await LoadStatsAsync();
             ClearSelection();
@@ -1215,7 +1181,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error(ex, "Bulk delete failed");
-            SetError(_localization.GetString("Vault_BulkDeleteFailed"));
+            Outcome = Outcome.Failed(_localization.GetString("Vault_BulkDeleteFailed"));
         }
     }
 
@@ -1225,18 +1191,32 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         if (SelectedDocumentIds.Count == 0) return;
         var ids = SelectedDocumentIds.ToList();
         Log.Information("Bulk reindex: {Count} documents", ids.Count);
-        ClearError();
+        Outcome = null;
 
         try
         {
-            await _documentService.BulkReindexAsync(ids);
+            // Before the call: the first document can be done before the last one is queued
+            foreach (var item in Documents.Where(document => ids.Contains(document.Id)))
+            {
+                item.IndexingStatus = "pending";
+                item.IndexingError = null;
+            }
+
+            var notQueued = await _documentService.BulkReindexAsync(ids);
+            if (notQueued.Count > 0)
+            {
+                Outcome = Outcome.Failed(_localization.GetString("Vault_BulkReindexIncomplete", notQueued.Count));
+                await ReadIndexingStatesAgainAsync(notQueued);
+            }
+
             await CheckIndexingStatusAsync();
             ClearSelection();
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Bulk reindex failed");
-            SetError(_localization.GetString("Vault_BulkReindexFailed"));
+            Outcome = Outcome.Failed(_localization.GetString("Vault_BulkReindexFailed"));
+            await ReadIndexingStatesAgainAsync(ids);
         }
     }
 
@@ -1254,7 +1234,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         if (filePaths.Count == 0 && folderPaths.Count == 0) return;
 
         Log.Information("Items dropped: {FileCount} file(s), {FolderCount} folder(s)", filePaths.Count, folderPaths.Count);
-        ClearError();
+        Outcome = null;
 
         var toImport = new List<string>(filePaths);
         var unreadableFolders = new List<string>();
@@ -1277,14 +1257,15 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
             await ImportWithDedupAsync(distinct);
         }
 
-        // Import errors take precedence on the banner; otherwise say what was left out.
-        if (!HasError && unreadableFolders.Count > 0)
+        foreach (var folderPath in unreadableFolders)
         {
-            SetError(_localization.GetString("Vault_DroppedFolderUnreadable", unreadableFolders[0]));
+            Outcome = DocumentImportText.WithProblem(
+                Outcome, _localization.GetString("Vault_DroppedFolderUnreadable", folderPath));
         }
-        else if (distinct.Count == 0 && unreadableFolders.Count == 0)
+
+        if (distinct.Count == 0 && unreadableFolders.Count == 0)
         {
-            SetError(_localization.GetString("Vault_NoSupportedFilesDropped"));
+            Outcome = Outcome.Failed(_localization.GetString("Vault_NoSupportedFilesDropped"));
         }
     }
 
@@ -1675,18 +1656,6 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
             SourceLabel = _localization.GetString("Vault_WorkflowSourceLabel", document.FileName),
             RecommendedWorkflowName = "Summarize & Act"
         };
-    }
-
-    private void SetError(string message)
-    {
-        ErrorMessage = message;
-        HasError = true;
-    }
-
-    private void ClearError()
-    {
-        ErrorMessage = string.Empty;
-        HasError = false;
     }
 
     // ===============================================================

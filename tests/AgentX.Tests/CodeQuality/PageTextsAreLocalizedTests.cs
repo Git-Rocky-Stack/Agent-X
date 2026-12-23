@@ -61,13 +61,11 @@ public sealed class PageTextsAreLocalizedTests
             .And.NotContain("\"Conversation\")");
     }
 
-    [Theory]
-    [InlineData("ChatPage.xaml.cs")]
-    [InlineData("CollectionManagerPage.xaml.cs")]
-    public void Export_notices_are_one_sentence_from_the_resources(string codeBehind)
+    [Fact]
+    public void Export_notices_are_one_sentence_from_the_resources()
     {
         // They appended an English ". Saved to {path}" to the translated export status.
-        ReadView(codeBehind).Should().NotContain("Saved to")
+        ReadView("ChatPage.xaml.cs").Should().NotContain("Saved to")
             .And.NotContain("\"Export complete\"")
             .And.NotContain("\"Export failed\"")
             .And.Contain("GetString(\"Export_CompleteTitle\")")
@@ -171,7 +169,6 @@ public sealed class PageTextsAreLocalizedTests
     [InlineData("ModelMgr_DownloadedSoFar")]
     [InlineData("Plugin_ProblemNeedsNewerApp")]
     [InlineData("Export_ConversationsSaved")]
-    [InlineData("Export_CollectionSaved")]
     [InlineData("Inbox_PreviewsPartly")]
     [InlineData("Ops_FixRetryIndexingTitle")]
     [InlineData("Ops_FixEnableConnectorTitle")]

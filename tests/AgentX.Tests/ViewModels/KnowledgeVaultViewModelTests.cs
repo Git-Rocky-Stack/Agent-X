@@ -87,7 +87,8 @@ public sealed class KnowledgeVaultViewModelTests
             _aiService.Object,
             _autoTagService.Object,
             _collectionService.Object,
-            ReswLocalization.For());
+            ReswLocalization.For(),
+            _workflowLaunchService.Object);
 
         await viewModel.InitializeAsync();
 
@@ -516,7 +517,7 @@ public sealed class KnowledgeVaultViewModelTests
             .ReturnsAsync(new DuplicateCheckResult { IsDuplicate = false });
         var report = new DocumentImportReport();
         report.Imported.Add(CreateDocument(1, "good.md"));
-        report.Failed.Add(new DocumentImportFailure(bad, "The file does not exist."));
+        report.Failed.Add(new DocumentImportFailure(bad, DocumentImportProblem.FileMissing));
         _documentService.Setup(service => service.ImportFilesWithReportAsync(
                 It.IsAny<IReadOnlyList<string>>(), It.IsAny<long?>(), false, It.IsAny<IProgress<int>?>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(report);
@@ -524,10 +525,9 @@ public sealed class KnowledgeVaultViewModelTests
         var viewModel = CreateViewModel();
         await viewModel.ImportWithDedupCommand.ExecuteAsync(new[] { good, bad });
 
-        viewModel.ImportStatus.Should().Be("Files imported: 1 of 2; not imported: 1");
-        viewModel.HasError.Should().BeTrue();
-        viewModel.ShowImportStatus.Should().BeFalse("the error line already says how the import went");
-        viewModel.ErrorMessage.Should().Contain("Files imported: 1 of 2").And.Contain("bad.pdf: The file does not exist.");
+        viewModel.IsImporting.Should().BeFalse();
+        viewModel.Outcome.Should().Be(Outcome.Partly(
+            "Files imported: 1", "Not imported: 1\nbad.pdf: The file is no longer there."));
     }
 
     [Fact]
@@ -564,18 +564,24 @@ public sealed class KnowledgeVaultViewModelTests
     }
 
     [Fact]
-    public void FormatImportSummary_CleanBatch_ReportsSuccess()
+    public void DescribeImport_ReadsFromAFolderTheVaultHeldBefore_AsDone()
     {
+        // Importing the same folder again was shown as an error.
         var report = new DocumentImportReport();
-        report.Imported.Add(CreateDocument(1, "a.md"));
-        report.Imported.Add(CreateDocument(2, "b.md"));
+        report.Duplicates.Add(new DocumentImportDuplicate("c.md", 30, "c-original.md"));
+        report.Duplicates.Add(new DocumentImportDuplicate("d.md", 40, "d-original.md"));
 
-        KnowledgeVaultViewModel.FormatImportSummary(ReswLocalization.For(), report, 2)
-            .Should().Be("Files imported: 2");
+        KnowledgeVaultViewModel.DescribeImport(ReswLocalization.For(), report)
+            .Should().Be(Outcome.Done("Already in the Knowledge Vault: 2"));
+
+        report.Imported.Add(CreateDocument(1, "a.md"));
+
+        KnowledgeVaultViewModel.DescribeImport(ReswLocalization.For(), report)
+            .Should().Be(Outcome.Done("Files imported: 1", "Already in the Knowledge Vault: 2"));
     }
 
     [Fact]
-    public void FormatImportSummary_MixedBatch_GivesTheRealCounts()
+    public void DescribeImport_MixedBatch_GivesEveryCountAndNamesTheFiles()
     {
         var report = new DocumentImportReport();
         report.Imported.Add(CreateDocument(1, "a.md"));
@@ -583,48 +589,94 @@ public sealed class KnowledgeVaultViewModelTests
         unreadable.IndexingStatus = "failed";
         report.Imported.Add(unreadable);
         report.Duplicates.Add(new DocumentImportDuplicate("c.md", 30, "c-original.md"));
-        report.Duplicates.Add(new DocumentImportDuplicate("d.md", 40, "d-original.md"));
-        report.Failed.Add(new DocumentImportFailure("e.zzz", "No processor"));
+        report.Failed.Add(new DocumentImportFailure("e.zzz", DocumentImportProblem.UnsupportedType));
 
-        KnowledgeVaultViewModel.FormatImportSummary(ReswLocalization.For(), report, 5, fromFolder: true).Should().Be(
-            "Files imported from the folder: 2 of 5; imported but not readable, marked Failed: 1; " +
-            "skipped as duplicates: 2; not imported: 1");
+        KnowledgeVaultViewModel.DescribeImport(ReswLocalization.For(), report).Should().Be(Outcome.Partly(
+            "Files imported: 2",
+            "Already in the Knowledge Vault: 1\n" +
+            "No readable text, marked Failed in the Knowledge Vault: 1\n" +
+            "Not imported: 1\n" +
+            "e.zzz: Agent-X cannot read this type of file."));
     }
 
     [Fact]
-    public void FormatImportSummary_CountsSeveralUnreadableAndFailedFiles()
+    public async Task HandleDroppedItemsAsync_NamesAFolderThatCouldNotBeRead_NextToWhatWasImported()
     {
+        SetupVault();
+        _documentService.Setup(service => service.GetSupportedExtensions()).Returns(new HashSet<string> { ".md" });
+        _documentService.Setup(service => service.CheckForDuplicateAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new DuplicateCheckResult { IsDuplicate = false });
         var report = new DocumentImportReport();
-        foreach (var id in new long[] { 1, 2, 3 })
-        {
-            var unreadable = CreateDocument(id, $"scan-{id}.pdf");
-            unreadable.IndexingStatus = "failed";
-            report.Imported.Add(unreadable);
-        }
+        report.Imported.Add(CreateDocument(1, "loose.md"));
+        _documentService.Setup(service => service.ImportFilesWithReportAsync(
+                It.IsAny<IReadOnlyList<string>>(), It.IsAny<long?>(), false, It.IsAny<IProgress<int>?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(report);
+        var gone = Path.Combine(Path.GetTempPath(), "agentx-gone-" + Guid.NewGuid().ToString("N"));
 
-        report.Failed.Add(new DocumentImportFailure("e.zzz", "No processor"));
-        report.Failed.Add(new DocumentImportFailure("f.zzz", "No processor"));
+        var viewModel = CreateViewModel();
+        await viewModel.HandleDroppedItemsAsync(["loose.md"], [gone]);
 
-        KnowledgeVaultViewModel.FormatImportSummary(ReswLocalization.For(), report, 5).Should().Be(
-            "Files imported: 3 of 5; imported but not readable, marked Failed: 3; not imported: 2");
+        viewModel.Outcome!.Text.Should().Be("Files imported: 1");
+        viewModel.Outcome.IsDone.Should().BeFalse();
+        viewModel.Outcome.Detail.Should().Contain(gone);
+    }
+
+    // Bulk operations
+    // The service skipped a document it could not delete or re-index and only logged it, so the
+    // page looked as if all of them had been dealt with.
+
+    [Fact]
+    public async Task BulkDeleteCommand_SaysHowManyDocumentsWereKept()
+    {
+        SetupVault(CreateDocument(1, "alpha.md"), CreateDocument(2, "beta.pdf"));
+        _documentService.Setup(service => service.BulkDeleteAsync(It.IsAny<IReadOnlyList<long>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([2L]);
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        viewModel.ConfirmDeleteAsync = _ => Task.FromResult(true);
+        viewModel.SelectAllDocumentsCommand.Execute(null);
+
+        await viewModel.BulkDeleteCommand.ExecuteAsync(null);
+
+        viewModel.Outcome.Should().Be(Outcome.Failed("Not deleted: 1. Try again; the log has the reason."));
     }
 
     [Fact]
-    public void FormatImportSummary_ReadsEveryPartFromTheResources()
+    public async Task BulkReindexCommand_ShowsQueuedRowsAsPending_AndReadsAgainThoseThatWereNot()
     {
-        // A translated summary must come entirely from the resources: every part is asked
-        // for by key, so no English is left in another language's summary.
-        var localization = new Mock<ILocalizationService>();
-        localization.Setup(l => l.GetString(It.IsAny<string>()))
-            .Returns((string key) => $"<{key}>");
-        localization.Setup(l => l.GetString(It.IsAny<string>(), It.IsAny<object[]>()))
-            .Returns((string key, object[] args) => $"<{key}:{string.Join(",", args)}>");
-        var report = new DocumentImportReport();
-        report.Imported.Add(CreateDocument(1, "a.md"));
-        report.Duplicates.Add(new DocumentImportDuplicate("c.md", 30, "c-original.md"));
+        SetupVault(CreateDocument(1, "alpha.md"), CreateDocument(2, "beta.pdf"));
+        var failed = CreateDocument(2, "beta.pdf");
+        failed.IndexingStatus = "failed";
+        failed.IndexingError = "Source file no longer exists";
+        _documentService.Setup(service => service.GetDocumentAsync(2)).ReturnsAsync(failed);
+        _documentService.Setup(service => service.BulkReindexAsync(It.IsAny<IReadOnlyList<long>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([2L]);
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        viewModel.SelectAllDocumentsCommand.Execute(null);
 
-        KnowledgeVaultViewModel.FormatImportSummary(localization.Object, report, 3).Should().Be(
-            "<Vault_ImportPartial:1,3>; <Vault_ImportDuplicates:1>");
+        await viewModel.BulkReindexCommand.ExecuteAsync(null);
+
+        viewModel.Documents.Select(document => document.IndexingStatus).Should().Equal("pending", "failed");
+        viewModel.Outcome!.IsFailure.Should().BeTrue();
+        viewModel.Outcome.Text.Should().StartWith("Not indexed again: 1.");
+    }
+
+    [Fact]
+    public async Task ReindexDocumentCommand_WhenItFails_DoesNotLeaveTheRowBeingIndexed()
+    {
+        SetupVault(CreateDocument(1, "alpha.md"));
+        _documentService.Setup(service => service.GetDocumentAsync(1)).ReturnsAsync(CreateDocument(1, "alpha.md"));
+        _indexingService.Setup(service => service.IndexDocumentAsync(1, It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new FileNotFoundException());
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        var before = viewModel.Documents[0].IndexingStatus;
+
+        await viewModel.ReindexDocumentCommand.ExecuteAsync(1L);
+
+        viewModel.Documents[0].IndexingStatus.Should().Be(before).And.NotBe("processing");
+        viewModel.Outcome!.IsFailure.Should().BeTrue();
     }
 
     // Drag and drop
@@ -1305,7 +1357,8 @@ public sealed class KnowledgeVaultViewModelTests
 
         viewModel.Documents.Should().ContainSingle();
         viewModel.IsVaultEmpty.Should().BeFalse();
-        viewModel.ErrorMessage.Should().Be("The documents could not be read. Refresh to try again.");
+        viewModel.Outcome.Should().Be(
+            Outcome.Failed("The documents could not be loaded. Choose Refresh to try again; the log has the reason."));
     }
 
     [Fact]
@@ -1317,7 +1370,7 @@ public sealed class KnowledgeVaultViewModelTests
 
         await viewModel.InitializeAsync();
 
-        viewModel.HasError.Should().BeTrue();
+        viewModel.Outcome!.IsFailure.Should().BeTrue();
         viewModel.IsVaultEmpty.Should().BeFalse("nobody knows whether it is");
         viewModel.HasNoMatches.Should().BeFalse();
     }
@@ -1426,7 +1479,7 @@ public sealed class KnowledgeVaultViewModelTests
 
         await viewModel.GenerateTitleCommand.ExecuteAsync(3L);
 
-        viewModel.HasError.Should().BeFalse();
+        viewModel.Outcome.Should().BeNull();
         viewModel.Documents[0].TitleLine.Should().Be("Board Budget Meeting");
         viewModel.Documents[0].IsWritingTitle.Should().BeFalse();
         _documentService.Verify(service => service.SetExtractedTitleAsync(3, "Board Budget Meeting", It.IsAny<CancellationToken>()), Times.Once);
@@ -1443,7 +1496,7 @@ public sealed class KnowledgeVaultViewModelTests
 
         await viewModel.GenerateTitleCommand.ExecuteAsync(3L);
 
-        viewModel.ErrorMessage.Should().Be("A title needs indexed text. Try again once the document is indexed.");
+        viewModel.Outcome.Should().Be(Outcome.Failed("A title needs indexed text. Try again once the document is indexed."));
         _aiService.Invocations.Should().BeEmpty();
     }
 
@@ -1461,7 +1514,7 @@ public sealed class KnowledgeVaultViewModelTests
 
         await viewModel.GenerateTitleCommand.ExecuteAsync(3L);
 
-        viewModel.ErrorMessage.Should().Be("The title could not be written. Check that a model is active.");
+        viewModel.Outcome.Should().Be(Outcome.Failed("The title could not be written. Check that a model is active."));
         viewModel.Documents[0].TitleLine.Should().BeNullOrEmpty();
     }
 
@@ -1540,6 +1593,10 @@ public sealed class KnowledgeVaultViewModelTests
     /// <summary>Configures the services a vault load touches, returning the given documents.</summary>
     private void SetupVault(params DocumentEntity[] documents)
     {
+        _documentService.Setup(service => service.BulkDeleteAsync(It.IsAny<IReadOnlyList<long>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([]);
+        _documentService.Setup(service => service.BulkReindexAsync(It.IsAny<IReadOnlyList<long>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([]);
         _documentService
             .Setup(service => service.GetAllDocumentsAsync(
                 It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<long?>(),

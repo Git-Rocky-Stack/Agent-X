@@ -210,17 +210,19 @@ public interface IDocumentService
     // -- Bulk Operations ------------------------------------------
 
     /// <summary>
-    /// Deletes multiple documents by their IDs. Failures for individual documents
-    /// are logged but do not abort the batch.
+    /// Deletes multiple documents by their IDs. A document that cannot be deleted is logged
+    /// and does not stop the others.
     /// </summary>
-    Task BulkDeleteAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default);
+    /// <returns>The IDs of the documents that were not deleted; empty when all were.</returns>
+    Task<IReadOnlyList<long>> BulkDeleteAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default);
 
     /// <summary>
     /// Re-indexes multiple documents by their IDs through <see cref="ReindexDocumentAsync"/>,
-    /// so each one is queued for the indexing pipeline. Failures for individual documents are
-    /// logged but do not abort the batch.
+    /// so each one is queued for the indexing pipeline. A document that cannot be re-indexed is
+    /// logged and does not stop the others.
     /// </summary>
-    Task BulkReindexAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default);
+    /// <returns>The IDs of the documents that were not queued; empty when all were.</returns>
+    Task<IReadOnlyList<long>> BulkReindexAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default);
 
     /// <summary>
     /// Queues the audio documents that have no transcript because the speech-to-text model was

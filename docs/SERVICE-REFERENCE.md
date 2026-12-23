@@ -612,8 +612,8 @@ Processor selection: the built-in [IDocumentProcessor](#idocumentprocessor) impl
 | `bool CanProcess(string filePath)` | Whether a built-in or active plugin processor reads the file. |
 | `IReadOnlySet<string> GetSupportedExtensions()` | Extensions of the built-in processors plus those of active plugin processors (computed per call). Folder imports and dropped folders use it. |
 | `Task<DuplicateCheckResult> CheckForDuplicateAsync(string filePath, CancellationToken ct = default)` | Whether a document with the same SHA-256 hash exists (exact match only). |
-| `Task BulkDeleteAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default)` | Deletes several documents; failures are logged and skipped. |
-| `Task BulkReindexAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default)` | Calls `ReindexDocumentAsync` for each; failures are logged and skipped. |
+| `Task<IReadOnlyList<long>> BulkDeleteAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default)` | Deletes several documents and returns the IDs of those that were not deleted. |
+| `Task<IReadOnlyList<long>> BulkReindexAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default)` | Calls `ReindexDocumentAsync` for each and returns the IDs of those that were not queued. |
 | `Task<int> RequeueAudioAwaitingSpeechModelAsync(CancellationToken ct = default)` | Queues the audio documents that have no transcript because the speech-to-text model was missing (failed with `AudioProcessor.SpeechModelMissingError`, or imported by earlier versions with a placeholder transcript): each is reset to `pending` and handed to the indexer, which transcribes it. The Model Manager calls it after the model is downloaded; returns how many were queued. |
 | `Task BulkAssignToCollectionAsync(IReadOnlyList<long> documentIds, long collectionId, CancellationToken ct = default)` | Adds several documents to a collection. |
 

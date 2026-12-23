@@ -435,7 +435,7 @@ public sealed class DocumentService : IDocumentService
             {
                 // Record and continue with the remaining files rather than aborting the batch
                 _logger.Warning(ex, "Failed to import file: {FilePath}", filePath);
-                report.Failed.Add(new DocumentImportFailure(filePath, ex.Message));
+                report.Failed.Add(DocumentImportFailure.From(filePath, ex));
             }
 
             completed++;
@@ -942,49 +942,40 @@ public sealed class DocumentService : IDocumentService
     // --- Bulk Operations ----------------------------------------------
 
     /// <inheritdoc />
-    public async Task BulkDeleteAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default)
-    {
-        if (documentIds is null || documentIds.Count == 0) return;
-
-        _logger.Information("Starting bulk delete of {Count} documents", documentIds.Count);
-
-        foreach (var id in documentIds)
-        {
-            ct.ThrowIfCancellationRequested();
-            try
-            {
-                await DeleteDocumentAsync(id);
-            }
-            catch (Exception ex)
-            {
-                _logger.Warning(ex, "Failed to delete document {Id} in bulk operation", id);
-            }
-        }
-
-        _logger.Information("Bulk delete completed for {Count} documents", documentIds.Count);
-    }
+    public Task<IReadOnlyList<long>> BulkDeleteAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default) =>
+        ForEachDocumentAsync(documentIds, "delete", DeleteDocumentAsync, ct);
 
     /// <inheritdoc />
-    public async Task BulkReindexAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default)
+    public Task<IReadOnlyList<long>> BulkReindexAsync(IReadOnlyList<long> documentIds, CancellationToken ct = default) =>
+        ForEachDocumentAsync(documentIds, "re-index", id => ReindexDocumentAsync(id, ct), ct);
+
+    /// <summary>Works through the documents one by one and returns those it failed for.</summary>
+    private async Task<IReadOnlyList<long>> ForEachDocumentAsync(
+        IReadOnlyList<long> documentIds, string operation, Func<long, Task> work, CancellationToken ct)
     {
-        if (documentIds is null || documentIds.Count == 0) return;
+        if (documentIds is null || documentIds.Count == 0)
+        {
+            return [];
+        }
 
-        _logger.Information("Starting bulk re-index of {Count} documents", documentIds.Count);
-
+        var failed = new List<long>();
         foreach (var id in documentIds)
         {
             ct.ThrowIfCancellationRequested();
             try
             {
-                await ReindexDocumentAsync(id, ct);
+                await work(id);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                _logger.Warning(ex, "Failed to reindex document {Id} in bulk operation", id);
+                _logger.Warning(ex, "Bulk {Operation} failed for document {Id}", operation, id);
+                failed.Add(id);
             }
         }
 
-        _logger.Information("Bulk re-index completed for {Count} documents", documentIds.Count);
+        _logger.Information(
+            "Bulk {Operation} finished: {Done} of {Count} documents", operation, documentIds.Count - failed.Count, documentIds.Count);
+        return failed;
     }
 
     /// <inheritdoc />

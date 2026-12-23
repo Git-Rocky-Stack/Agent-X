@@ -544,26 +544,21 @@
   <!-- Page localization pass 2026-07: Smart Inbox / Comparison / Operations / Analytics / Collaborative Sync / Onboarding -->
   <data name="Inbox_Title.Text" xml:space="preserve"><value>Smart Inbox</value></data>
   <data name="Inbox_StatusOverline.Text" xml:space="preserve"><value>ステータス</value></data>
-  <data name="Vault_LoadFailed" xml:space="preserve"><value>ドキュメントを読み取れませんでした。更新してもう一度お試しください。</value></data>
+  <data name="Vault_LoadFailed" xml:space="preserve"><value>ドキュメントを読み込めませんでした。[更新] を選んでもう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Vault_ImportingFiles" xml:space="preserve"><value>インポート中のファイル：{0}</value></data>
   <data name="Vault_ImportingFileProgress" xml:space="preserve"><value>インポート中のファイル：{1} 件中 {0} 件</value></data>
-  <data name="Vault_ImportSummaryWithFailure" xml:space="preserve"><value>{0}。{1}: {2}</value></data>
-  <data name="Vault_ImportFilesFailed" xml:space="preserve"><value>ファイルをインポートできませんでした。もう一度お試しください。</value></data>
+  <data name="Vault_ImportFilesFailed" xml:space="preserve"><value>ファイルはインポートされませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Vault_ImportSucceeded" xml:space="preserve"><value>インポートしたファイル：{0}</value></data>
-  <data name="Vault_ImportSucceededFromFolder" xml:space="preserve"><value>フォルダーからインポートしたファイル：{0}</value></data>
-  <data name="Vault_ImportPartial" xml:space="preserve"><value>インポートしたファイル：{1} 件中 {0} 件</value></data>
-  <data name="Vault_ImportPartialFromFolder" xml:space="preserve"><value>フォルダーからインポートしたファイル：{1} 件中 {0} 件</value></data>
   <data name="Vault_ScanningFolder" xml:space="preserve"><value>フォルダー内のファイルを探しています</value></data>
   <data name="Vault_ImportFolderFailed" xml:space="preserve"><value>フォルダーを読み取れませんでした。フォルダーが存在し、開けることを確認してください。</value></data>
   <data name="Vault_NoSupportedFilesInFolder" xml:space="preserve"><value>フォルダーに Agent-X が読み取れるファイルはありません。</value></data>
-  <data name="Vault_DeleteFailed" xml:space="preserve"><value>ドキュメントを削除できませんでした。もう一度お試しください。</value></data>
-  <data name="Vault_ReindexFailed" xml:space="preserve"><value>ドキュメントのインデックスを再作成できませんでした。ファイルが存在することを確認してください。</value></data>
-  <data name="Vault_WorkflowLaunchUnavailable" xml:space="preserve"><value>ワークフローの起動サービスを利用できません。</value></data>
-  <data name="Vault_WorkflowDocumentMissing" xml:space="preserve"><value>選択したドキュメントをワークフロー用に準備できませんでした。</value></data>
-  <data name="Vault_WorkflowNotEnoughText" xml:space="preserve"><value>このドキュメントには、ワークフローで使用できるだけのインデックス済みテキストがまだありません。</value></data>
-  <data name="Vault_WorkflowPrepareFailed" xml:space="preserve"><value>ドキュメントをワークフロー用に準備できませんでした。</value></data>
-  <data name="Vault_BulkDeleteFailed" xml:space="preserve"><value>選択したドキュメントを削除できませんでした。もう一度お試しください。</value></data>
-  <data name="Vault_BulkReindexFailed" xml:space="preserve"><value>選択したドキュメントのインデックスを再作成できませんでした。もう一度お試しください。</value></data>
+  <data name="Vault_DeleteFailed" xml:space="preserve"><value>ドキュメントは削除されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Vault_ReindexFailed" xml:space="preserve"><value>ドキュメントのインデックスは再作成されませんでした。ファイルがまだ存在するか確認してください。理由はログに記録されています。</value></data>
+  <data name="Vault_WorkflowDocumentMissing" xml:space="preserve"><value>ドキュメントはもう Knowledge Vault にありません。[更新] を選んで一覧を更新してください。</value></data>
+  <data name="Vault_WorkflowNotEnoughText" xml:space="preserve"><value>ワークフローにはインデックス済みのテキストが必要です。ドキュメントのインデックスが完了してからもう一度お試しください。</value></data>
+  <data name="Vault_WorkflowPrepareFailed" xml:space="preserve"><value>ドキュメントはワークフローに渡されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Vault_BulkDeleteFailed" xml:space="preserve"><value>選択したドキュメントは削除されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Vault_BulkReindexFailed" xml:space="preserve"><value>選択したドキュメントのインデックスは再作成されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Vault_DroppedFolderUnreadable" xml:space="preserve"><value>ドロップしたフォルダー {0} を読み取れなかったため、そのファイルはインポートされませんでした。</value></data>
   <data name="Vault_NoSupportedFilesDropped" xml:space="preserve"><value>ドロップした項目に Agent-X が読み取れるファイルはありません。</value></data>
   <data name="Vault_DuplicateMatch" xml:space="preserve"><value>{0} は {1} と同じ内容です</value></data>
@@ -603,8 +598,8 @@
   <data name="Annot_ExportCancelled" xml:space="preserve"><value>エクスポートをキャンセルしました</value></data>
   <data name="Annot_MarkdownFile" xml:space="preserve"><value>Markdown ファイル</value></data>
   <data name="Annot_ExportFailed" xml:space="preserve"><value>何も保存されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
-  <data name="QuickChat_Thinking" xml:space="preserve"><value>考えています...</value></data>
-  <data name="ModelMgr_CheckingConnection" xml:space="preserve"><value>確認しています...</value></data>
+  <data name="QuickChat_Thinking" xml:space="preserve"><value>考えています</value></data>
+  <data name="ModelMgr_CheckingConnection" xml:space="preserve"><value>確認しています</value></data>
   <data name="ModelMgr_ConnectionFailed" xml:space="preserve"><value>接続に失敗しました</value></data>
   <data name="ModelMgr_LoadModelsFailed" xml:space="preserve"><value>モデルの一覧を読み込めませんでした。上の接続を確認して [更新] を選んでください。理由はログに記録されています。</value></data>
   <data name="ModelMgr_PreparingDownload" xml:space="preserve"><value>{0} のダウンロードを準備しています</value></data>
@@ -735,7 +730,7 @@
   <data name="Ops_OpenPluginBtn.Content" xml:space="preserve"><value>プラグインを開く</value></data>
   <data name="Ops_Title.Text" xml:space="preserve"><value>Operations(運用状況)</value></data>
   <data name="Ops_RefreshBtn.Content" xml:space="preserve"><value>更新</value></data>
-  <data name="Ops_Loading.Text" xml:space="preserve"><value>状態を読み込んでいます...</value></data>
+  <data name="Ops_Loading.Text" xml:space="preserve"><value>状態を読み込んでいます</value></data>
   <data name="Ops_RecentSummariesLabel.Text" xml:space="preserve"><value>最近の要約</value></data>
   <data name="Ops_OpenAnalyticsBtn.Content" xml:space="preserve"><value>Analytics を開く</value></data>
   <data name="Ops_RecentSyncPassesLabel.Text" xml:space="preserve"><value>最近の同期</value></data>
@@ -857,14 +852,13 @@
   <data name="Chat_ExportUntitledConversation" xml:space="preserve"><value>会話</value></data>
   <data name="Export_CompleteTitle" xml:space="preserve"><value>エクスポートが完了しました</value></data>
   <data name="Export_FailedTitle" xml:space="preserve"><value>エクスポートに失敗しました</value></data>
-  <data name="Export_CollectionSaved" xml:space="preserve"><value>コレクションを {0} にエクスポートしました。保存先: {1}</value></data>
-  <data name="Voice_Recording" xml:space="preserve"><value>録音しています...</value></data>
-  <data name="Voice_Transcribing" xml:space="preserve"><value>文字起こししています...</value></data>
-  <data name="Voice_PhaseValidatingFile" xml:space="preserve"><value>ファイルを検証しています...</value></data>
-  <data name="Voice_PhaseCheckingModel" xml:space="preserve"><value>モデルを確認しています...</value></data>
-  <data name="Voice_PhasePreparingAudio" xml:space="preserve"><value>音声を準備しています...</value></data>
-  <data name="Voice_PhaseLoadingModel" xml:space="preserve"><value>モデルを読み込んでいます...</value></data>
-  <data name="Voice_PhaseFinalizing" xml:space="preserve"><value>最終処理をしています...</value></data>
+  <data name="Voice_Recording" xml:space="preserve"><value>録音しています</value></data>
+  <data name="Voice_Transcribing" xml:space="preserve"><value>文字起こししています</value></data>
+  <data name="Voice_PhaseValidatingFile" xml:space="preserve"><value>ファイルを検証しています</value></data>
+  <data name="Voice_PhaseCheckingModel" xml:space="preserve"><value>モデルを確認しています</value></data>
+  <data name="Voice_PhasePreparingAudio" xml:space="preserve"><value>音声を準備しています</value></data>
+  <data name="Voice_PhaseLoadingModel" xml:space="preserve"><value>モデルを読み込んでいます</value></data>
+  <data name="Voice_PhaseFinalizing" xml:space="preserve"><value>最終処理をしています</value></data>
   <data name="Voice_PhaseComplete" xml:space="preserve"><value>完了</value></data>
   <data name="Cheatsheet_CurrentPage" xml:space="preserve"><value>現在のページ</value></data>
   <data name="Ops_LoadFailed" xml:space="preserve"><value>状態を読み込めませんでした。「更新」をクリックしてもう一度お試しください。</value></data>
@@ -943,7 +937,7 @@
   <data name="Chat_ClearMemoriesFailedBody" xml:space="preserve"><value>記憶を削除できなかったため、保存されたままです。もう一度お試しください。</value></data>
   <data name="Chat_GenerationFailedTitle" xml:space="preserve"><value>生成に失敗しました</value></data>
   <data name="Chat_GenerationFailedToast" xml:space="preserve"><value>応答を生成できませんでした。設定で AI の接続を確認してください。</value></data>
-  <data name="Chat_RegenerateFailedHint" xml:space="preserve"><value>新しい応答の生成中にエラーが発生しました。以前の応答はそのまま残っています。</value></data>
+  <data name="Chat_RegenerateFailedHint" xml:space="preserve"><value>新しい応答は作成されませんでした。以前の応答はそのまま残っています。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Chat_RegenerateFailedToast" xml:space="preserve"><value>新しい応答を生成できなかったため、以前の応答を残しました。設定で AI の接続を確認してください。</value></data>
   <data name="Main_QuickActions.Content" xml:space="preserve"><value>Quick Actions</value></data>
   <data name="Main_Workflows.Content" xml:space="preserve"><value>ワークフロー</value></data>
@@ -970,7 +964,7 @@
   <data name="Main_PrivacyPolicy.Content" xml:space="preserve"><value>プライバシー ポリシー</value></data>
   <data name="Main_TermsOfService.Content" xml:space="preserve"><value>利用規約</value></data>
   <data name="Main_Settings.Content" xml:space="preserve"><value>設定</value></data>
-  <data name="Main_Initializing.Text" xml:space="preserve"><value>初期化しています...</value></data>
+  <data name="Main_Initializing.Text" xml:space="preserve"><value>初期化しています</value></data>
   <data name="Main_OpenAgentX.Text" xml:space="preserve"><value>Agent-X を開く</value></data>
   <data name="Main_QuickChat.Text" xml:space="preserve"><value>クイック チャット</value></data>
   <data name="Main_Settings2.Text" xml:space="preserve"><value>設定</value></data>
@@ -1152,15 +1146,14 @@
   <data name="CollMgr_RefreshCollectionsTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>コレクションを更新</value></data>
   <data name="CollMgr_NewCollectionNamePh.PlaceholderText" xml:space="preserve"><value>新しいコレクション名</value></data>
   <data name="CollMgr_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>説明 (省略可)</value></data>
-  <data name="CollMgr_Loading.Text" xml:space="preserve"><value>読み込んでいます...</value></data>
+  <data name="CollMgr_Loading.Text" xml:space="preserve"><value>コレクションを読み込んでいます</value></data>
   <data name="CollMgr_SelectACollection.Text" xml:space="preserve"><value>コレクションを選択</value></data>
   <data name="CollMgr_ChooseACollectionFrom.Text" xml:space="preserve"><value>そのドキュメントがここに表示されます。</value></data>
   <data name="CollMgr_Updated.Text" xml:space="preserve"><value>更新: </value></data>
   <data name="CollMgr_DocumentsInThisCollection.Text" xml:space="preserve"><value>このコレクションのドキュメント</value></data>
   <data name="CollMgr_RemoveFromCollectionTip.ToolTipService.ToolTip" xml:space="preserve"><value>コレクションから削除</value></data>
   <data name="CollMgr_RemoveFromCollectionTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>コレクションから削除</value></data>
-  <data name="CollMgr_NoDocumentsInThis.Text" xml:space="preserve"><value>このコレクションにはドキュメントがありません</value></data>
-  <data name="CollMgr_ClickAddDocumentsTo.Text" xml:space="preserve"><value>[ドキュメントを追加] をクリックして、Knowledge Vault のファイルをこのコレクションに割り当てます。</value></data>
+  <data name="CollMgr_NoDocumentsInThis.Text" xml:space="preserve"><value>ドキュメントはまだありません。「ドキュメントを追加」でファイルをインポートし、このコレクションに入れます。</value></data>
   <data name="Graph_KnowledgeGraph.Text" xml:space="preserve"><value>ナレッジ グラフ</value></data>
   <data name="Graph_SearchNodesPh.PlaceholderText" xml:space="preserve"><value>ドキュメント、コレクション、タグを検索</value></data>
   <data name="Graph_RebuildTheKnowledgeGraphTip.ToolTipService.ToolTip" xml:space="preserve"><value>ナレッジ グラフを再構築</value></data>
@@ -1234,11 +1227,11 @@
   <data name="HwAdvisor_AdviceNpu" xml:space="preserve"><value>NPU が検出されました ({0})。一部のモデルは NPU を使ってさらに高速化できます。</value></data>
   <data name="HwAdvisor_AdviceDetectionFailed" xml:space="preserve"><value>ハードウェアの検出を完了できませんでした。Agent-X に必要な権限があることを確認してから、[再スキャン] を選択してください。</value></data>
   <data name="HwAdvisor_Unknown" xml:space="preserve"><value>不明</value></data>
-  <data name="HwAdvisor_DetectionFailed" xml:space="preserve"><value>検出に失敗しました</value></data>
+  <data name="HwAdvisor_DetectionFailed" xml:space="preserve"><value>検出できませんでした</value></data>
   <data name="HwAdvisor_CpuCoreCount" xml:space="preserve"><value>{0} コア CPU</value></data>
   <data name="HwAdvisor_UnableToDetermine" xml:space="preserve"><value>判定できません</value></data>
-  <data name="HwAdvisor_DetectionFailedError" xml:space="preserve"><value>ハードウェアの検出に失敗しました。一部の情報を利用できない可能性があります。</value></data>
-  <data name="HwAdvisor_InstallFailed" xml:space="preserve"><value>{0} をインストールできませんでした。ダウンロードの詳しい進行状況はモデル マネージャーで確認できます。</value></data>
+  <data name="HwAdvisor_DetectionFailedError" xml:space="preserve"><value>ハードウェアを検出できなかったため、一部の情報がありません。このページを開き直してください。理由はログに記録されています。</value></data>
+  <data name="HwAdvisor_InstallFailed" xml:space="preserve"><value>{0} はインストールされませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="HwAdvisor_ModelPhi3Mini" xml:space="preserve"><value>Microsoft Phi-3 Mini (3.8B). サイズの割に高性能。手早い質疑応答や要約に最適です。</value></data>
   <data name="HwAdvisor_ModelQwen25Tiny" xml:space="preserve"><value>Alibaba Qwen 2.5 (0.5B). 超軽量モデル。基本的な推論で素早く応答します。</value></data>
   <data name="HwAdvisor_ModelQwen25Coder1_5b" xml:space="preserve"><value>Qwen 2.5 Coder (1.5B). 軽量なコード補完とコード生成。</value></data>
@@ -1294,14 +1287,14 @@
   <data name="ModelMgr_Cancel.Content" xml:space="preserve"><value>キャンセル</value></data>
   <data name="ModelMgr_PopularModels.Text" xml:space="preserve"><value>人気のモデル</value></data>
   <data name="ModelMgr_InstalledModels.Text" xml:space="preserve"><value>インストール済みモデル</value></data>
-  <data name="ModelMgr_LoadingModels.Text" xml:space="preserve"><value>モデルを読み込んでいます...</value></data>
+  <data name="ModelMgr_LoadingModels.Text" xml:space="preserve"><value>モデルを読み込んでいます</value></data>
   <data name="ModelMgr_Active.Text" xml:space="preserve"><value>アクティブ</value></data>
   <data name="ModelMgr_CopyModelNameTip.ToolTipService.ToolTip" xml:space="preserve"><value>モデル名をコピー</value></data>
   <data name="ModelMgr_CopyModelNameTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>モデル名をコピー</value></data>
   <data name="ModelMgr_DeleteModelTip.ToolTipService.ToolTip" xml:space="preserve"><value>モデルを削除</value></data>
   <data name="ModelMgr_DeleteModelTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>モデルを削除</value></data>
   <data name="HwAdvisor_AnalyzeYourSystemTo.Text" xml:space="preserve"><value>システムを分析して、ハードウェアに最適な AI モデルを見つけます。</value></data>
-  <data name="HwAdvisor_ScanningYourHardware.Text" xml:space="preserve"><value>ハードウェアをスキャンしています...</value></data>
+  <data name="HwAdvisor_ScanningYourHardware.Text" xml:space="preserve"><value>ハードウェアをスキャンしています</value></data>
   <data name="HwAdvisor_SomeHardwareDetailsAre.Title" xml:space="preserve"><value>一部のハードウェア情報を取得できません</value></data>
   <data name="HwAdvisor_NoNpu.Text" xml:space="preserve"><value>ニューラル プロセッサはありません</value></data>
   <data name="HwAdvisor_RecommendedConfiguration.Text" xml:space="preserve"><value>推奨構成</value></data>
@@ -1361,12 +1354,12 @@
   <data name="Export_CopiedAsMarkdown" xml:space="preserve"><value>Markdown としてクリップボードにコピーしました</value></data>
   <data name="Export_CopyFailed" xml:space="preserve"><value>何もコピーされませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="WebImport_ReadingFeed" xml:space="preserve"><value>フィードを読み込んでいます</value></data>
-  <data name="Search_Searching" xml:space="preserve"><value>検索しています...</value></data>
+  <data name="Search_Searching" xml:space="preserve"><value>検索しています</value></data>
   <data name="Search_SearchFailed" xml:space="preserve"><value>検索に失敗しました。もう一度お試しください。</value></data>
   <data name="Search_FilterSaved" xml:space="preserve"><value>フィルターを保存しました</value></data>
-  <data name="Search_FilterSaveFailed" xml:space="preserve"><value>フィルターを保存できませんでした</value></data>
+  <data name="Search_FilterSaveFailed" xml:space="preserve"><value>フィルターは保存されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Search_FilterRemoved" xml:space="preserve"><value>フィルターを削除しました</value></data>
-  <data name="Search_FilterRemoveFailed" xml:space="preserve"><value>フィルターを削除できませんでした</value></data>
+  <data name="Search_FilterRemoveFailed" xml:space="preserve"><value>フィルターは削除されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Search_WorkflowInputSource" xml:space="preserve"><value>ソース: 検索結果</value></data>
   <data name="Search_WorkflowInputQuery" xml:space="preserve"><value>クエリ: {0}</value></data>
   <data name="Search_WorkflowInputDocument" xml:space="preserve"><value>ドキュメント: {0}</value></data>
@@ -1387,7 +1380,7 @@
   <data name="Graph_BuildFailed" xml:space="preserve"><value>グラフを描けませんでした。[更新] を選んでもう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Digest_NoReportsYetGenerateOne" xml:space="preserve"><value>レポートはまだありません。ダイジェストは、過去 7 日間のインポート、会話、検索を集計します。</value></data>
   <data name="Digest_LoadReportsFailed" xml:space="preserve"><value>レポートを読み込めませんでした。このページを開き直してください。理由はログに記録されています。</value></data>
-  <data name="Digest_GeneratingDigest" xml:space="preserve"><value>週次ダイジェストを生成しています...</value></data>
+  <data name="Digest_GeneratingDigest" xml:space="preserve"><value>週次ダイジェストを生成しています</value></data>
   <data name="Digest_GenerateDigestFailed" xml:space="preserve"><value>ダイジェストを作成できませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Digest_GeneratedAtFormat" xml:space="preserve"><value>{0:yyyy年M月d日} {0:H:mm}</value></data>
   <data name="Digest_PeriodFormat" xml:space="preserve"><value>{0:M月d日} から {1:yyyy年M月d日}</value></data>
@@ -1454,7 +1447,7 @@
   <data name="Workspace_Profiles.Text" xml:space="preserve"><value>プロファイル</value></data>
   <data name="Workspace_NewProfileNamePh.PlaceholderText" xml:space="preserve"><value>新しいプロファイル名</value></data>
   <data name="Workspace_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>説明 (省略可)</value></data>
-  <data name="Workspace_LoadingProfiles.Text" xml:space="preserve"><value>プロファイルを読み込んでいます...</value></data>
+  <data name="Workspace_LoadingProfiles.Text" xml:space="preserve"><value>プロファイルを読み込んでいます</value></data>
   <data name="Workspace_Default.Text" xml:space="preserve"><value>既定</value></data>
   <data name="Workspace_NoProfilesYet.Text" xml:space="preserve"><value>プロファイルはまだありません</value></data>
   <data name="Workspace_SelectAProfile.Text" xml:space="preserve"><value>プロファイルを選択</value></data>
@@ -1502,7 +1495,6 @@
   <data name="CollMgr_RenameFailed" xml:space="preserve"><value>コレクションの名前は変更されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="CollMgr_DeleteFailed" xml:space="preserve"><value>コレクションは削除されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="CollMgr_AddDocumentsFailed" xml:space="preserve"><value>ドキュメントは追加されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
-  <data name="CollMgr_AddDocumentsFirstFailure" xml:space="preserve"><value>{0} {1}: {2}</value></data>
   <data name="CollMgr_RemoveDocumentFailed" xml:space="preserve"><value>ドキュメントは取り除かれませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="CollMgr_BulkDeleteFailed" xml:space="preserve"><value>選択したコレクションの一部は削除されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="QuickAct_LanguageSpanish" xml:space="preserve"><value>スペイン語</value></data>
@@ -1530,8 +1522,8 @@
   <data name="QuickAct_GroupExact" xml:space="preserve"><value>同一のファイル：{0}</value></data>
   <data name="QuickAct_DrillInSourceLabel" xml:space="preserve"><value>Quick Actions から開きました：{0}</value></data>
   <data name="Dash_NoModelLoaded" xml:space="preserve"><value>モデルが読み込まれていません</value></data>
-  <data name="Dash_CheckingConnection" xml:space="preserve"><value>接続を確認しています...</value></data>
-  <data name="Dash_Detecting" xml:space="preserve"><value>検出しています...</value></data>
+  <data name="Dash_CheckingConnection" xml:space="preserve"><value>接続を確認しています</value></data>
+  <data name="Dash_Detecting" xml:space="preserve"><value>検出しています</value></data>
   <data name="Dash_TotalRam" xml:space="preserve"><value>RAM {0}</value></data>
   <data name="Dash_GpuVram" xml:space="preserve"><value>VRAM {0}</value></data>
   <data name="Dash_IntegratedGpu" xml:space="preserve"><value>内蔵 GPU</value></data>
@@ -1542,8 +1534,8 @@
   <data name="Dash_PrivacyUnavailableTitle" xml:space="preserve"><value>クラウド サービスを確認できませんでした</value></data>
   <data name="Dash_PrivacyUnavailableSummary" xml:space="preserve"><value>どれがオンになっているかは、設定で確認できます。</value></data>
   <data name="Dash_SetupRequired" xml:space="preserve"><value>セットアップが必要です</value></data>
-  <data name="Dash_AiStarting" xml:space="preserve"><value>AI サービスを起動しています...</value></data>
-  <data name="Dash_Initializing" xml:space="preserve"><value>初期化しています...</value></data>
+  <data name="Dash_AiStarting" xml:space="preserve"><value>AI サービスを起動しています</value></data>
+  <data name="Dash_Initializing" xml:space="preserve"><value>初期化しています</value></data>
   <data name="Dash_UntitledConversation" xml:space="preserve"><value>無題の会話</value></data>
   <data name="Dash_ActionOpenAnalytics" xml:space="preserve"><value>Analytics を開く</value></data>
   <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>インデックス作成を完了</value></data>
@@ -1571,7 +1563,7 @@
   <data name="Dash_DrillInSourceLabel" xml:space="preserve"><value>ダッシュボードから開きました：{0}</value></data>
   <data name="Dash_UnknownTopic" xml:space="preserve"><value>不明なトピック</value></data>
   <data name="Chat_NewConversationTitle" xml:space="preserve"><value>新しい会話</value></data>
-  <data name="Chat_ConnectionChecking" xml:space="preserve"><value>確認しています...</value></data>
+  <data name="Chat_ConnectionChecking" xml:space="preserve"><value>確認しています</value></data>
   <data name="Chat_ConnectionConnected" xml:space="preserve"><value>接続済み</value></data>
   <data name="Chat_ConnectionDisconnected" xml:space="preserve"><value>未接続</value></data>
   <data name="Chat_ResearchModeOnTooltip" xml:space="preserve"><value>オン: 回答に出典付きの Web 検索結果が加わります。設定の [チャットの Web 検索] と検索プロバイダーが必要です。</value></data>
@@ -1582,10 +1574,10 @@
   <data name="Chat_IntelBadgeCurrent" xml:space="preserve"><value>要約は最新</value></data>
   <data name="Chat_IntelBadgeStale" xml:space="preserve"><value>要約が古い</value></data>
   <data name="Chat_IntelBadgePending" xml:space="preserve"><value>要約はまだありません</value></data>
-  <data name="Chat_SummaryRefreshing" xml:space="preserve"><value>要約を更新しています...</value></data>
-  <data name="Chat_SummaryRefreshingShort" xml:space="preserve"><value>更新しています...</value></data>
+  <data name="Chat_SummaryRefreshing" xml:space="preserve"><value>要約を更新しています</value></data>
+  <data name="Chat_SummaryRefreshingShort" xml:space="preserve"><value>更新しています</value></data>
   <data name="Chat_SummaryRefresh" xml:space="preserve"><value>要約を更新</value></data>
-  <data name="Chat_GenerationError" xml:space="preserve"><value>応答の生成中にエラーが発生しました。</value></data>
+  <data name="Chat_GenerationError" xml:space="preserve"><value>応答は作成されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Chat_ResponseKeptTitle" xml:space="preserve"><value>応答を残しました</value></data>
   <data name="Chat_ResponseKeptBody" xml:space="preserve"><value>モデルから新しい応答がなかったため、以前の応答を残しました。</value></data>
   <data name="Chat_GenerationStopped" xml:space="preserve"><value>[生成を停止しました]</value></data>
@@ -2020,9 +2012,9 @@
   <data name="Vault_DocumentAnnotations.Text" xml:space="preserve"><value>注釈</value></data>
   <data name="Vault_DeleteAnnotationTip.ToolTipService.ToolTip" xml:space="preserve"><value>注釈を削除</value></data>
   <data name="Vault_DeleteAnnotationTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>注釈を削除</value></data>
-  <data name="Vault_AnnotationsLoadFailed" xml:space="preserve"><value>このドキュメントのテキストと注釈を読み込めませんでした。</value></data>
-  <data name="Vault_AnnotationSaveFailed" xml:space="preserve"><value>注釈を保存できませんでした。</value></data>
-  <data name="Vault_AnnotationDeleteFailed" xml:space="preserve"><value>注釈を削除できませんでした。</value></data>
+  <data name="Vault_AnnotationsLoadFailed" xml:space="preserve"><value>このドキュメントのテキストと注釈を読み込めませんでした。ドキュメントを開き直してください。理由はログに記録されています。</value></data>
+  <data name="Vault_AnnotationSaveFailed" xml:space="preserve"><value>注釈は保存されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Vault_AnnotationDeleteFailed" xml:space="preserve"><value>注釈は削除されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Vault_DeleteDocumentTitle" xml:space="preserve"><value>ドキュメントを削除しますか?</value></data>
   <data name="Vault_DeleteDocumentBody" xml:space="preserve"><value>「{0}」は、インデックスと注釈とともに Knowledge Vault から削除されます。ディスク上のファイルは削除されません。この操作は元に戻せません。</value></data>
   <data name="Vault_DeleteDocumentsTitle" xml:space="preserve"><value>選択したドキュメントを削除しますか?</value></data>
@@ -2062,9 +2054,6 @@
   <data name="CollMgr_SelectAll.Content" xml:space="preserve"><value>すべて選択</value></data>
   <data name="CollMgr_BulkDelete.Content" xml:space="preserve"><value>選択項目を削除</value></data>
   <data name="CollMgr_SelectCollectionBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>コレクションを選択</value></data>
-  <data name="CollMgr_AddDocumentsDone" xml:space="preserve"><value>ドキュメントを追加しました</value></data>
-  <data name="CollMgr_AddDocumentsIncomplete" xml:space="preserve"><value>一部のドキュメントを追加できませんでした</value></data>
-  <data name="CollMgr_AddDocumentsCounts" xml:space="preserve"><value>追加: {0} 件。このコレクションに既に存在: {1} 件。失敗: {2} 件。</value></data>
   <data name="Dash_AcknowledgeConflictTip.ToolTipService.ToolTip" xml:space="preserve"><value>矛盾を確認済みにする</value></data>
   <data name="Dash_AcknowledgeConflictTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>矛盾を確認済みにする</value></data>
   <data name="Plugin_MultiSelectTip.ToolTipService.ToolTip" xml:space="preserve"><value>複数のプラグインを選択</value></data>
@@ -2516,7 +2505,7 @@
   <data name="UserGuide_AdvancedQueries_Technique3_Title.Text" xml:space="preserve"><value>比較の質問</value></data>
   <data name="UserGuide_AdvancedQueries_Technique4_Title.Text" xml:space="preserve"><value>構造化された出力</value></data>
   <data name="Digest_GeneratedAt" xml:space="preserve"><value>生成: {0}</value></data>
-  <data name="Digest_LoadingReports" xml:space="preserve"><value>ダイジェスト レポートを読み込んでいます...</value></data>
+  <data name="Digest_LoadingReports" xml:space="preserve"><value>ダイジェスト レポートを読み込んでいます</value></data>
   <data name="Digest_Generate.Content" xml:space="preserve"><value>ダイジェストを生成</value></data>
   <data name="HwAdvisor_StaysHere.Text" xml:space="preserve"><value>これらの計測値はこのコンピューターから外に出ません。</value></data>
   <data name="ModelMgr_ReadSize.Label" xml:space="preserve"><value>ディスク上のサイズ</value></data>
@@ -2609,9 +2598,7 @@
   <data name="Vault_DropFiles.Text" xml:space="preserve"><value>ここにファイルやフォルダーをドロップするか、[ファイルをインポート] を使ってください。PDF、Word、Markdown、テキスト、Web ページ、コード、画像、音声を読み取れます。</value></data>
   <data name="Vault_NoMatches.Text" xml:space="preserve"><value>この条件に一致するドキュメントはありません。</value></data>
   <data name="Vault_ClearFiltersBtn.Content" xml:space="preserve"><value>すべてクリア</value></data>
-  <data name="Vault_ImportUnreadable" xml:space="preserve"><value>インポートしたが読み取れず「失敗」と表示：{0}</value></data>
-  <data name="Vault_ImportDuplicates" xml:space="preserve"><value>重複としてスキップ：{0}</value></data>
-  <data name="Vault_ImportNotImported" xml:space="preserve"><value>インポートできなかったファイル：{0}</value></data>
+  <data name="Vault_ImportNotImported" xml:space="preserve"><value>インポートされなかったもの: {0}</value></data>
   <data name="Vault_WritingTitle" xml:space="preserve"><value>タイトルを作成しています</value></data>
   <data name="Vault_TitleNeedsText" xml:space="preserve"><value>タイトルの作成にはインデックス済みのテキストが必要です。ドキュメントのインデックス作成後にもう一度お試しください。</value></data>
   <data name="Vault_TitleFailed" xml:space="preserve"><value>タイトルを作成できませんでした。モデルが使用中になっていることを確認してください。</value></data>
@@ -2814,7 +2801,7 @@
   <data name="AskFiles_SourcePage" xml:space="preserve"><value>{0} ページ</value></data>
   <data name="Rag_NothingMatches" xml:space="preserve"><value>検索したドキュメントに、この質問に合う箇所はありませんでした。別の言葉で質問してください。</value></data>
   <data name="Graph_Purpose.Text" xml:space="preserve"><value>ドキュメント、コレクション、タグのつながりを示します。</value></data>
-  <data name="Graph_Drawing.Text" xml:space="preserve"><value>グラフを描いています...</value></data>
+  <data name="Graph_Drawing.Text" xml:space="preserve"><value>グラフを描いています</value></data>
   <data name="Graph_MostConnected" xml:space="preserve"><value>つながりの多い項目</value></data>
   <data name="Graph_NotConnected" xml:space="preserve"><value>つながりのない項目</value></data>
   <data name="Graph_Matches" xml:space="preserve"><value>一致した項目</value></data>
@@ -2910,7 +2897,7 @@
   <data name="Backup_ScheduleSaved" xml:space="preserve"><value>スケジュールを保存しました</value></data>
   <data name="Connector_NotSyncedYet" xml:space="preserve"><value>Agent-X の起動後は未同期</value></data>
   <data name="Connector_ScheduleOff" xml:space="preserve"><value>オフ</value></data>
-  <data name="Connector_Syncing" xml:space="preserve"><value>同期しています...</value></data>
+  <data name="Connector_Syncing" xml:space="preserve"><value>同期しています</value></data>
   <data name="Connector_StatusNotConnected" xml:space="preserve"><value>未接続</value></data>
   <data name="Connector_StatusReconnectRequired" xml:space="preserve"><value>再接続が必要です</value></data>
   <data name="Connector_StatusConnected" xml:space="preserve"><value>接続済み</value></data>
@@ -3020,4 +3007,22 @@
   <data name="WebImport_RowFailed" xml:space="preserve"><value>失敗</value></data>
   <data name="WebImport_AlreadyThereCount" xml:space="preserve"><value>既に Knowledge Vault にあるもの: {0}</value></data>
   <data name="WebImport_SomeImportedThereCount" xml:space="preserve"><value>インポート済み: {0}。既に Knowledge Vault にあるもの: {1}。未インポート: {2}。理由はインポート結果に表示されています。</value></data>
+  <data name="Vault_AlreadyThereCount" xml:space="preserve"><value>既に Knowledge Vault にあるもの: {0}</value></data>
+  <data name="Import_FileReason" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Import_FileMissing" xml:space="preserve"><value>ファイルが見つかりません。</value></data>
+  <data name="Import_FileUnsupported" xml:space="preserve"><value>Agent-X はこの種類のファイルを読み取れません。</value></data>
+  <data name="Import_FileUnreadable" xml:space="preserve"><value>ファイルを開けませんでした。ほかのプログラムで開かれていないか、読み取り権限があるかを確認してください。</value></data>
+  <data name="Import_FileFailed" xml:space="preserve"><value>インポートされませんでした。理由はログに記録されています。</value></data>
+  <data name="Import_WithoutText" xml:space="preserve"><value>読み取れるテキストがなく、Knowledge Vault で「失敗」と表示されるもの: {0}</value></data>
+  <data name="Import_OthersInLog" xml:space="preserve"><value>残りはログに記録されています。</value></data>
+  <data name="Vault_BulkDeleteIncomplete" xml:space="preserve"><value>削除されなかったもの: {0}。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Vault_BulkReindexIncomplete" xml:space="preserve"><value>インデックスが再作成されなかったもの: {0}。ファイルがまだ存在するか確認してください。理由はログに記録されています。</value></data>
+  <data name="CollMgr_AddingDocuments" xml:space="preserve"><value>ドキュメントを追加しています</value></data>
+  <data name="CollMgr_DocumentsAdded" xml:space="preserve"><value>追加したドキュメント: {0}</value></data>
+  <data name="CollMgr_AlreadyThereCount" xml:space="preserve"><value>既にこのコレクションにあるもの: {0}</value></data>
+  <data name="CollMgr_NotAdded" xml:space="preserve"><value>追加されなかったもの: {0}</value></data>
+  <data name="CollMgr_NotAddedReason" xml:space="preserve"><value>Knowledge Vault にはありますが、ここには追加されませんでした。理由はログに記録されています。</value></data>
+  <data name="CollMgr_DocumentsLoadFailed" xml:space="preserve"><value>このコレクションのドキュメントを読み込めませんでした。コレクションをもう一度選択してください。理由はログに記録されています。</value></data>
+  <data name="CollMgr_NoneYetTitle.Text" xml:space="preserve"><value>コレクションはまだありません</value></data>
+  <data name="CollMgr_NoneYetText.Text" xml:space="preserve"><value>コレクションは関連するドキュメントを一か所にまとめます。左側で最初のコレクションに名前を付けてください。</value></data>
 </root>

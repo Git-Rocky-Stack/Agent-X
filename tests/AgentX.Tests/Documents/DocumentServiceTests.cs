@@ -805,10 +805,22 @@ public sealed class DocumentServiceTests : IDisposable
         // The duplicate names the document it matched, so a caller can use that document
         // (Collections adds it to the collection instead of skipping the file).
         report.Duplicates.Should().Equal(new DocumentImportDuplicate(copy, existingDocument.Id, "existing.txt"));
-        report.Failed.Select(f => f.FilePath).Should().BeEquivalentTo(new[] { unsupported, missing });
-        report.Failed.Single(f => f.FilePath == unsupported).Reason.Should().Contain("No processor found");
+        report.Failed.Should().Equal(
+            new DocumentImportFailure(unsupported, DocumentImportProblem.UnsupportedType),
+            new DocumentImportFailure(missing, DocumentImportProblem.FileMissing));
         progress.Should().Equal(1, 2, 3, 4, 5);
     }
+
+    [Theory]
+    [InlineData(typeof(FileNotFoundException), DocumentImportProblem.FileMissing)]
+    [InlineData(typeof(DirectoryNotFoundException), DocumentImportProblem.FileMissing)]
+    [InlineData(typeof(NotSupportedException), DocumentImportProblem.UnsupportedType)]
+    [InlineData(typeof(UnauthorizedAccessException), DocumentImportProblem.Unreadable)]
+    [InlineData(typeof(IOException), DocumentImportProblem.Unreadable)]
+    [InlineData(typeof(InvalidOperationException), DocumentImportProblem.Other)]
+    public void DocumentImportFailure_TellsWhatTheUserCanDoSomethingAbout(Type exception, DocumentImportProblem problem) =>
+        DocumentImportFailure.From("a.pdf", (Exception)Activator.CreateInstance(exception)!)
+            .Should().Be(new DocumentImportFailure("a.pdf", problem));
 
     [Fact]
     public async Task ImportFilesWithReportAsync_AllowDuplicates_ImportsTheCopyAsASeparateDocument()
@@ -1845,7 +1857,7 @@ public sealed class DocumentServiceTests : IDisposable
             }
         });
 
-        await h.Service.BulkDeleteAsync(ids);
+        (await h.Service.BulkDeleteAsync(ids)).Should().BeEmpty();
 
         using var fresh = h.Fresh();
         (await fresh.Documents.CountAsync()).Should().Be(0);
@@ -1887,7 +1899,7 @@ public sealed class DocumentServiceTests : IDisposable
 
         // 999 does not exist -> ReindexDocumentAsync throws, caught by the bulk loop;
         // goodId still gets reset to pending.
-        await h.Service.BulkReindexAsync(new[] { 999L, goodId });
+        (await h.Service.BulkReindexAsync(new[] { 999L, goodId })).Should().Equal(999L);
 
         using var fresh = h.Fresh();
         (await fresh.Documents.FindAsync(goodId))!.IndexingStatus.Should().Be("pending");

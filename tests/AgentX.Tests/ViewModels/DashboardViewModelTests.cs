@@ -281,8 +281,8 @@ public sealed class DashboardViewModelTests
         await viewModel.InitializeAsync();
 
         viewModel.IsOllamaConnected.Should().BeFalse();
-        viewModel.ConnectionStatus.Should().Be("AI service starting...");
-        viewModel.ActiveModelName.Should().Be("Initializing...");
+        viewModel.ConnectionStatus.Should().Be("AI service starting");
+        viewModel.ActiveModelName.Should().Be("Initializing");
         _aiProvider.Verify(provider => provider.CheckConnectionAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -814,7 +814,7 @@ public sealed class DashboardViewModelTests
 
         await viewModel.InitializeAsync();
 
-        viewModel.GpuName.Should().Be("Error de detección");
+        viewModel.GpuName.Should().Be("No se pudo detectar");
         viewModel.AvailableRam.Should().Be("Desconocido");
         viewModel.GpuVramInfo.Should().Be("Desconocido");
     }
@@ -824,8 +824,8 @@ public sealed class DashboardViewModelTests
     {
         var viewModel = CreateViewModel(localization: ReswLocalization.For("ja"));
 
-        viewModel.ConnectionStatus.Should().Be("接続を確認しています...");
-        viewModel.GpuName.Should().Be("検出しています...");
+        viewModel.ConnectionStatus.Should().Be("接続を確認しています");
+        viewModel.GpuName.Should().Be("検出しています");
         viewModel.PrivacyTitle.Should().BeEmpty("the settings have not been read");
         viewModel.HasOperations.Should().BeFalse("nothing has been read yet");
     }

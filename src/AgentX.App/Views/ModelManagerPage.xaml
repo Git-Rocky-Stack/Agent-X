@@ -160,7 +160,7 @@
                                 Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                         <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
                                       Width="20" Height="20" />
-                        <TextBlock VerticalAlignment="Center" x:Uid="ModelMgr_LoadingModels" Text="Loading models..."
+                        <TextBlock VerticalAlignment="Center" x:Uid="ModelMgr_LoadingModels" Text="Loading models"
                                    Style="{StaticResource BodySecondaryStyle}" />
                     </StackPanel>
 

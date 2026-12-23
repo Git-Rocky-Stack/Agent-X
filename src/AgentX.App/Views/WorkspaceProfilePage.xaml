@@ -136,7 +136,7 @@
                             VerticalAlignment="Top"
                             Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                     <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" Width="20" Height="20" />
-                    <TextBlock x:Uid="Workspace_LoadingProfiles" Text="Loading profiles..."
+                    <TextBlock x:Uid="Workspace_LoadingProfiles" Text="Loading profiles"
                                Style="{StaticResource CaptionStyle}"
                                VerticalAlignment="Center" />
                 </StackPanel>

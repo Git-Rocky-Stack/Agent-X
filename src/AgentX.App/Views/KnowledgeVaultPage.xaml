@@ -76,12 +76,9 @@
                     </controls:Display>
 
                     <StackPanel Spacing="8"
-                                Visibility="{x:Bind ViewModel.ShowImportStatus, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                        <controls:StatusLamp Status="{x:Bind ViewModel.ImportTone, Mode=OneWay}"
-                                             Text="{x:Bind ViewModel.ImportStatus, Mode=OneWay}" />
-                        <ProgressBar Value="{x:Bind ViewModel.ImportProgress, Mode=OneWay}"
-                                     Maximum="100"
-                                     Visibility="{x:Bind ViewModel.IsImporting, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                                Visibility="{x:Bind ViewModel.IsImporting, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                        <controls:StatusLamp Status="running" Text="{x:Bind ViewModel.ImportStatus, Mode=OneWay}" />
+                        <ProgressBar Value="{x:Bind ViewModel.ImportProgress, Mode=OneWay}" Maximum="100" />
                     </StackPanel>
 
                     <controls:StatusLamp x:Uid="Vault_IndexingInProgress" Status="indexing" Text="Indexing"
@@ -118,13 +115,7 @@
                         </StackPanel>
                     </Border>
 
-                    <Border x:Name="ErrorBar" Style="{StaticResource InlineErrorBarStyle}"
-                            Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                        <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
-                                   Style="{StaticResource BodySmallStyle}"
-                                   Foreground="{ThemeResource ErrorBrush}"
-                                   TextWrapping="Wrap" />
-                    </Border>
+                    <controls:OutcomeNote Outcome="{x:Bind ViewModel.Outcome, Mode=OneWay}" />
                 </StackPanel>
 
                 <!-- Which documents to show -->

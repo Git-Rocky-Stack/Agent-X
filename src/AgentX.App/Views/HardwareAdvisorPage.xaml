@@ -93,7 +93,7 @@
                             Visibility="{x:Bind ViewModel.IsDetecting, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                     <ProgressRing IsActive="{x:Bind ViewModel.IsDetecting, Mode=OneWay}"
                                   Width="20" Height="20" />
-                    <TextBlock VerticalAlignment="Center" x:Uid="HwAdvisor_ScanningYourHardware" Text="Scanning your hardware..."
+                    <TextBlock VerticalAlignment="Center" x:Uid="HwAdvisor_ScanningYourHardware" Text="Scanning your hardware"
                                Style="{StaticResource BodySecondaryStyle}" />
                 </StackPanel>
 

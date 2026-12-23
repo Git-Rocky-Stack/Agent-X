@@ -19,8 +19,8 @@
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
         <converters:CountToVisibilityConverter x:Key="CountToVis" />
         <converters:BoolToVisibilityConverter x:Key="InverseBoolToVis" IsInverted="True" />
+        <converters:InverseBoolConverter x:Key="InverseBool" />
         <converters:NullToVisibilityConverter x:Key="NullToVis" />
-        <converters:NullToVisibilityConverter x:Key="InverseNullToVis" IsInverted="True" />
         <converters:StringToVisibilityConverter x:Key="StringToVis" />
 
         <!-- One collection: what it is called, how much it holds, what can be done with it. The lit
@@ -157,18 +157,21 @@
                                VerticalAlignment="Center" />
                 </Grid>
 
-                <!-- A new one -->
-                <StackPanel Grid.Row="1" Spacing="8">
-                    <TextBox Style="{StaticResource InputTextBoxStyle}"
-                             x:Uid="CollMgr_NewCollectionNamePh" PlaceholderText="New collection name"
-                             Text="{x:Bind ViewModel.NewCollectionName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                    <TextBox Style="{StaticResource InputTextBoxStyle}"
-                             x:Uid="CollMgr_DescriptionOptionalPh" PlaceholderText="Description (optional)"
-                             Text="{x:Bind ViewModel.NewCollectionDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                    <Button x:Uid="CollMgr_CreateCollection" Content="Create Collection"
-                            Style="{StaticResource SecondaryButtonStyle}"
-                            HorizontalAlignment="Stretch"
-                            Command="{x:Bind ViewModel.CreateCollectionCommand}" />
+                <!-- A new one, and how what was done with the list went -->
+                <StackPanel Grid.Row="1" Spacing="16">
+                    <StackPanel Spacing="8">
+                        <TextBox Style="{StaticResource InputTextBoxStyle}"
+                                 x:Uid="CollMgr_NewCollectionNamePh" PlaceholderText="New collection name"
+                                 Text="{x:Bind ViewModel.NewCollectionName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBox Style="{StaticResource InputTextBoxStyle}"
+                                 x:Uid="CollMgr_DescriptionOptionalPh" PlaceholderText="Description (optional)"
+                                 Text="{x:Bind ViewModel.NewCollectionDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <Button x:Uid="CollMgr_CreateCollection" Content="Create Collection"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                HorizontalAlignment="Stretch"
+                                Command="{x:Bind ViewModel.CreateCollectionCommand}" />
+                    </StackPanel>
+                    <controls:OutcomeNote Outcome="{x:Bind ViewModel.ListOutcome, Mode=OneWay}" />
                 </StackPanel>
 
                 <!-- The tree -->
@@ -176,7 +179,7 @@
                             VerticalAlignment="Top"
                             Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                     <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" Width="20" Height="20" />
-                    <TextBlock x:Uid="CollMgr_Loading" Text="Loading..."
+                    <TextBlock x:Uid="CollMgr_Loading" Text="Loading collections"
                                Style="{StaticResource CaptionStyle}"
                                VerticalAlignment="Center" />
                 </StackPanel>
@@ -239,8 +242,20 @@
         <controls:Faceplate Grid.Column="1">
             <Grid>
 
-                <!-- Empty state: No collection selected -->
-                <Border Margin="36,24,36,8" Visibility="{x:Bind ViewModel.SelectedCollection, Mode=OneWay, Converter={StaticResource InverseNullToVis}}"
+                <!-- Nothing to open yet -->
+                <Border Margin="36,24,36,8" Visibility="{x:Bind ViewModel.HasNoCollections, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                        Style="{StaticResource WelcomeCardStyle}">
+                    <StackPanel HorizontalAlignment="Left" Spacing="8">
+                        <TextBlock x:Uid="CollMgr_NoneYetTitle" Text="No collections yet"
+                                   Style="{StaticResource HeadingSmallStyle}" />
+                        <TextBlock x:Uid="CollMgr_NoneYetText" Text="A collection keeps documents that belong together in one place. Name the first one on the left."
+                                   Style="{StaticResource BodySecondaryStyle}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <!-- None is open -->
+                <Border Margin="36,24,36,8" Visibility="{x:Bind ViewModel.ShowPickHint, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                         Style="{StaticResource WelcomeCardStyle}">
                     <StackPanel HorizontalAlignment="Left"
                                 Spacing="8">
@@ -258,51 +273,47 @@
                               HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1640" HorizontalAlignment="Left"
                                 MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1640), Mode=OneWay}">
-                        <!-- Its name, what it is for and how old it is, with what can be done with it -->
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
+                        <!-- Its name, what it is for and how old it is, with what can be done with it and how that went -->
+                        <StackPanel Spacing="16">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
 
-                            <StackPanel>
-                                <TextBlock Text="{x:Bind ViewModel.SelectedCollection.Name, Mode=OneWay}"
-                                           Style="{StaticResource OpenItemTitleStyle}" />
+                                <StackPanel>
+                                    <TextBlock Text="{x:Bind ViewModel.SelectedCollection.Name, Mode=OneWay}"
+                                               Style="{StaticResource OpenItemTitleStyle}" />
 
-                                <TextBlock Text="{x:Bind ViewModel.SelectedCollection.Description, Mode=OneWay}"
-                                           Style="{StaticResource BodySecondaryStyle}"
-                                           Visibility="{x:Bind ViewModel.SelectedCollection.Description, Mode=OneWay, Converter={StaticResource StringToVis}}" />
+                                    <TextBlock Text="{x:Bind ViewModel.SelectedCollection.Description, Mode=OneWay}"
+                                               Style="{StaticResource BodySecondaryStyle}"
+                                               Visibility="{x:Bind ViewModel.SelectedCollection.Description, Mode=OneWay, Converter={StaticResource StringToVis}}" />
 
-                                <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,8,0,0">
-                                    <TextBlock Style="{StaticResource CaptionStyle}">
-                                        <Run x:Uid="CollMgr_Created" Text="Created " /><Run Text="{x:Bind ViewModel.SelectedCollection.CreatedAtFormatted, Mode=OneWay}" />
-                                    </TextBlock>
-                                    <TextBlock Style="{StaticResource CaptionStyle}">
-                                        <Run x:Uid="CollMgr_Updated" Text="Updated " /><Run Text="{x:Bind ViewModel.SelectedCollection.UpdatedAtFormatted, Mode=OneWay}" />
-                                    </TextBlock>
+                                    <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,8,0,0">
+                                        <TextBlock Style="{StaticResource CaptionStyle}">
+                                            <Run x:Uid="CollMgr_Created" Text="Created " /><Run Text="{x:Bind ViewModel.SelectedCollection.CreatedAtFormatted, Mode=OneWay}" />
+                                        </TextBlock>
+                                        <TextBlock Style="{StaticResource CaptionStyle}">
+                                            <Run x:Uid="CollMgr_Updated" Text="Updated " /><Run Text="{x:Bind ViewModel.SelectedCollection.UpdatedAtFormatted, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </StackPanel>
                                 </StackPanel>
-                            </StackPanel>
 
-                            <StackPanel Grid.Column="1"
-                                        Orientation="Horizontal"
-                                        Spacing="8"
-                                        VerticalAlignment="Top">
-                                <Button x:Uid="CollMgr_MoveInto" Content="Move" Style="{StaticResource SecondaryButtonStyle}"
-                                        Command="{x:Bind ViewModel.MoveCollectionCommand}"
-                                        CommandParameter="{x:Bind ViewModel.SelectedCollection, Mode=OneWay}" />
+                                <StackPanel Grid.Column="1"
+                                            Orientation="Horizontal"
+                                            Spacing="8"
+                                            VerticalAlignment="Top">
+                                    <Button x:Uid="CollMgr_MoveInto" Content="Move" Style="{StaticResource SecondaryButtonStyle}"
+                                            Command="{x:Bind ViewModel.MoveCollectionCommand}"
+                                            CommandParameter="{x:Bind ViewModel.SelectedCollection, Mode=OneWay}" />
 
-                                <Button x:Uid="CollMgr_AddDocuments" Content="Add Documents" Style="{StaticResource AccentButtonStyle}"
-                                        Click="OnAddDocumentsClick" />
-                            </StackPanel>
-                        </Grid>
-
-                        <!-- What went wrong -->
-                        <Border Style="{StaticResource InlineErrorBarStyle}" Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
-                                       Style="{StaticResource BodySmallStyle}"
-                                       Foreground="{ThemeResource ErrorBrush}"
-                                       VerticalAlignment="Center" />
-                        </Border>
+                                    <Button x:Uid="CollMgr_AddDocuments" Content="Add Documents" Style="{StaticResource AccentButtonStyle}"
+                                            IsEnabled="{x:Bind ViewModel.AddFilesToCollectionCommand.IsRunning, Mode=OneWay, Converter={StaticResource InverseBool}}"
+                                            Click="OnAddDocumentsClick" />
+                                </StackPanel>
+                            </Grid>
+                            <controls:OutcomeNote Outcome="{x:Bind ViewModel.SelectedCollection.Outcome, Mode=OneWay}" />
+                        </StackPanel>
 
                         <!-- Its documents -->
                         <StackPanel Spacing="16">
@@ -321,7 +332,8 @@
 
                             <!-- Documents grid -->
                             <ItemsRepeater x:Name="CollectionDocumentsRepeater"
-                                           ItemsSource="{x:Bind ViewModel.SelectedCollectionDocuments, Mode=OneWay}">
+                                           ItemsSource="{x:Bind ViewModel.SelectedCollectionDocuments, Mode=OneWay}"
+                                           Visibility="{x:Bind ViewModel.SelectedCollectionDocuments.Count, Mode=OneWay, Converter={StaticResource CountToVis}}">
                                 <ItemsRepeater.Layout>
                                     <StackLayout Spacing="12" />
                                 </ItemsRepeater.Layout>
@@ -377,18 +389,10 @@
                                 </ItemsRepeater.ItemTemplate>
                             </ItemsRepeater>
 
-                            <!-- Empty state: No documents in this collection -->
-                            <Border Style="{StaticResource CardInsetStyle}"
-                                    Padding="40,32"
-                                    Visibility="{x:Bind ViewModel.HasSelectedCollectionDocuments, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
-                                <StackPanel Spacing="12" HorizontalAlignment="Left">
-                                    <TextBlock x:Uid="CollMgr_NoDocumentsInThis" Text="No documents in this collection"
-                                               Style="{StaticResource BodySecondaryStyle}" />
-                                    <TextBlock x:Uid="CollMgr_ClickAddDocumentsTo" Text="Click 'Add Documents' to assign files from your Knowledge Vault to this collection."
-                                               Style="{StaticResource CaptionStyle}"
-                                               MaxWidth="320" />
-                                </StackPanel>
-                            </Border>
+                            <TextBlock x:Uid="CollMgr_NoDocumentsInThis" Text="No documents yet. Add Documents imports files and puts them in this collection."
+                                       Style="{StaticResource BodySecondaryStyle}"
+                                       TextWrapping="Wrap"
+                                       Visibility="{x:Bind ViewModel.IsOpenCollectionEmpty, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>

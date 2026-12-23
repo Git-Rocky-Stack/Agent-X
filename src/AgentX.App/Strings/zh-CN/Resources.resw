@@ -544,26 +544,21 @@
   <!-- Page localization pass 2026-07: Smart Inbox / Comparison / Operations / Analytics / Collaborative Sync / Onboarding -->
   <data name="Inbox_Title.Text" xml:space="preserve"><value>Smart Inbox(智能收件箱)</value></data>
   <data name="Inbox_StatusOverline.Text" xml:space="preserve"><value>状态</value></data>
-  <data name="Vault_LoadFailed" xml:space="preserve"><value>无法读取文档。请刷新后重试。</value></data>
+  <data name="Vault_LoadFailed" xml:space="preserve"><value>无法加载文档。请选择“刷新”重试；原因见日志。</value></data>
   <data name="Vault_ImportingFiles" xml:space="preserve"><value>正在导入文件：{0}</value></data>
   <data name="Vault_ImportingFileProgress" xml:space="preserve"><value>正在导入文件：{0}/{1}</value></data>
-  <data name="Vault_ImportSummaryWithFailure" xml:space="preserve"><value>{0}。{1}：{2}</value></data>
-  <data name="Vault_ImportFilesFailed" xml:space="preserve"><value>无法导入文件。请重试。</value></data>
+  <data name="Vault_ImportFilesFailed" xml:space="preserve"><value>文件未导入。请重试；原因见日志。</value></data>
   <data name="Vault_ImportSucceeded" xml:space="preserve"><value>已导入文件：{0}</value></data>
-  <data name="Vault_ImportSucceededFromFolder" xml:space="preserve"><value>从文件夹导入的文件：{0}</value></data>
-  <data name="Vault_ImportPartial" xml:space="preserve"><value>已导入文件：{0}/{1}</value></data>
-  <data name="Vault_ImportPartialFromFolder" xml:space="preserve"><value>从文件夹导入的文件：{0}/{1}</value></data>
   <data name="Vault_ScanningFolder" xml:space="preserve"><value>正在查找文件夹中的文件</value></data>
   <data name="Vault_ImportFolderFailed" xml:space="preserve"><value>无法读取文件夹。请检查它是否仍然存在以及您能否打开它。</value></data>
   <data name="Vault_NoSupportedFilesInFolder" xml:space="preserve"><value>文件夹中没有 Agent-X 可以读取的文件。</value></data>
-  <data name="Vault_DeleteFailed" xml:space="preserve"><value>无法删除文档。请重试。</value></data>
-  <data name="Vault_ReindexFailed" xml:space="preserve"><value>无法重新索引文档。请检查其文件是否仍然存在。</value></data>
-  <data name="Vault_WorkflowLaunchUnavailable" xml:space="preserve"><value>工作流启动服务不可用。</value></data>
-  <data name="Vault_WorkflowDocumentMissing" xml:space="preserve"><value>无法为工作流准备所选文档。</value></data>
-  <data name="Vault_WorkflowNotEnoughText" xml:space="preserve"><value>此文档的已索引文本还不足以在工作流中使用。</value></data>
-  <data name="Vault_WorkflowPrepareFailed" xml:space="preserve"><value>无法为工作流准备文档。</value></data>
-  <data name="Vault_BulkDeleteFailed" xml:space="preserve"><value>无法删除所选文档。请重试。</value></data>
-  <data name="Vault_BulkReindexFailed" xml:space="preserve"><value>无法重新索引所选文档。请重试。</value></data>
+  <data name="Vault_DeleteFailed" xml:space="preserve"><value>文档未删除。请重试；原因见日志。</value></data>
+  <data name="Vault_ReindexFailed" xml:space="preserve"><value>文档未重新索引。请检查其文件是否仍然存在；原因见日志。</value></data>
+  <data name="Vault_WorkflowDocumentMissing" xml:space="preserve"><value>该文档已不在 Knowledge Vault 中。请选择“刷新”更新列表。</value></data>
+  <data name="Vault_WorkflowNotEnoughText" xml:space="preserve"><value>工作流需要已索引的文本。请在文档完成索引后重试。</value></data>
+  <data name="Vault_WorkflowPrepareFailed" xml:space="preserve"><value>文档未传给工作流。请重试；原因见日志。</value></data>
+  <data name="Vault_BulkDeleteFailed" xml:space="preserve"><value>所选文档未删除。请重试；原因见日志。</value></data>
+  <data name="Vault_BulkReindexFailed" xml:space="preserve"><value>所选文档未重新索引。请重试；原因见日志。</value></data>
   <data name="Vault_DroppedFolderUnreadable" xml:space="preserve"><value>无法读取拖放的文件夹 {0}，其中的文件未导入。</value></data>
   <data name="Vault_NoSupportedFilesDropped" xml:space="preserve"><value>拖放的内容中没有 Agent-X 可以读取的文件。</value></data>
   <data name="Vault_DuplicateMatch" xml:space="preserve"><value>{0} 与 {1} 相同</value></data>
@@ -603,8 +598,8 @@
   <data name="Annot_ExportCancelled" xml:space="preserve"><value>已取消导出</value></data>
   <data name="Annot_MarkdownFile" xml:space="preserve"><value>Markdown 文件</value></data>
   <data name="Annot_ExportFailed" xml:space="preserve"><value>未保存任何内容。请重试；原因见日志。</value></data>
-  <data name="QuickChat_Thinking" xml:space="preserve"><value>正在思考...</value></data>
-  <data name="ModelMgr_CheckingConnection" xml:space="preserve"><value>正在检查...</value></data>
+  <data name="QuickChat_Thinking" xml:space="preserve"><value>正在思考</value></data>
+  <data name="ModelMgr_CheckingConnection" xml:space="preserve"><value>正在检查</value></data>
   <data name="ModelMgr_ConnectionFailed" xml:space="preserve"><value>连接失败</value></data>
   <data name="ModelMgr_LoadModelsFailed" xml:space="preserve"><value>无法列出模型。请检查上方的连接，然后选择“刷新”；原因见日志。</value></data>
   <data name="ModelMgr_PreparingDownload" xml:space="preserve"><value>正在准备下载 {0}</value></data>
@@ -735,7 +730,7 @@
   <data name="Ops_OpenPluginBtn.Content" xml:space="preserve"><value>打开插件</value></data>
   <data name="Ops_Title.Text" xml:space="preserve"><value>Operations(运行状况)</value></data>
   <data name="Ops_RefreshBtn.Content" xml:space="preserve"><value>刷新</value></data>
-  <data name="Ops_Loading.Text" xml:space="preserve"><value>正在读取状态...</value></data>
+  <data name="Ops_Loading.Text" xml:space="preserve"><value>正在读取状态</value></data>
   <data name="Ops_RecentSummariesLabel.Text" xml:space="preserve"><value>最近的摘要</value></data>
   <data name="Ops_OpenAnalyticsBtn.Content" xml:space="preserve"><value>打开 Analytics</value></data>
   <data name="Ops_RecentSyncPassesLabel.Text" xml:space="preserve"><value>最近的同步</value></data>
@@ -857,14 +852,13 @@
   <data name="Chat_ExportUntitledConversation" xml:space="preserve"><value>对话</value></data>
   <data name="Export_CompleteTitle" xml:space="preserve"><value>导出完成</value></data>
   <data name="Export_FailedTitle" xml:space="preserve"><value>导出失败</value></data>
-  <data name="Export_CollectionSaved" xml:space="preserve"><value>合集已导出到 {0}。已保存到 {1}</value></data>
-  <data name="Voice_Recording" xml:space="preserve"><value>正在录音...</value></data>
-  <data name="Voice_Transcribing" xml:space="preserve"><value>正在转录...</value></data>
-  <data name="Voice_PhaseValidatingFile" xml:space="preserve"><value>正在验证文件...</value></data>
-  <data name="Voice_PhaseCheckingModel" xml:space="preserve"><value>正在检查模型...</value></data>
-  <data name="Voice_PhasePreparingAudio" xml:space="preserve"><value>正在准备音频...</value></data>
-  <data name="Voice_PhaseLoadingModel" xml:space="preserve"><value>正在加载模型...</value></data>
-  <data name="Voice_PhaseFinalizing" xml:space="preserve"><value>正在完成...</value></data>
+  <data name="Voice_Recording" xml:space="preserve"><value>正在录音</value></data>
+  <data name="Voice_Transcribing" xml:space="preserve"><value>正在转录</value></data>
+  <data name="Voice_PhaseValidatingFile" xml:space="preserve"><value>正在验证文件</value></data>
+  <data name="Voice_PhaseCheckingModel" xml:space="preserve"><value>正在检查模型</value></data>
+  <data name="Voice_PhasePreparingAudio" xml:space="preserve"><value>正在准备音频</value></data>
+  <data name="Voice_PhaseLoadingModel" xml:space="preserve"><value>正在加载模型</value></data>
+  <data name="Voice_PhaseFinalizing" xml:space="preserve"><value>正在完成</value></data>
   <data name="Voice_PhaseComplete" xml:space="preserve"><value>已完成</value></data>
   <data name="Cheatsheet_CurrentPage" xml:space="preserve"><value>当前页面</value></data>
   <data name="Ops_LoadFailed" xml:space="preserve"><value>无法读取状态。请点击“刷新”重试。</value></data>
@@ -943,7 +937,7 @@
   <data name="Chat_ClearMemoriesFailedBody" xml:space="preserve"><value>无法删除这些记忆，它们仍被保存。请重试。</value></data>
   <data name="Chat_GenerationFailedTitle" xml:space="preserve"><value>生成失败</value></data>
   <data name="Chat_GenerationFailedToast" xml:space="preserve"><value>无法生成回复。请在“设置”中检查您的 AI 连接。</value></data>
-  <data name="Chat_RegenerateFailedHint" xml:space="preserve"><value>生成新回复时出错。已保留之前的回复。</value></data>
+  <data name="Chat_RegenerateFailedHint" xml:space="preserve"><value>未生成新回复；已保留之前的回复。请重试；原因见日志。</value></data>
   <data name="Chat_RegenerateFailedToast" xml:space="preserve"><value>无法生成新回复，因此保留了之前的回复。请在“设置”中检查您的 AI 连接。</value></data>
   <data name="Main_QuickActions.Content" xml:space="preserve"><value>Quick Actions</value></data>
   <data name="Main_Workflows.Content" xml:space="preserve"><value>工作流</value></data>
@@ -970,7 +964,7 @@
   <data name="Main_PrivacyPolicy.Content" xml:space="preserve"><value>隐私政策</value></data>
   <data name="Main_TermsOfService.Content" xml:space="preserve"><value>服务条款</value></data>
   <data name="Main_Settings.Content" xml:space="preserve"><value>设置</value></data>
-  <data name="Main_Initializing.Text" xml:space="preserve"><value>正在初始化...</value></data>
+  <data name="Main_Initializing.Text" xml:space="preserve"><value>正在初始化</value></data>
   <data name="Main_OpenAgentX.Text" xml:space="preserve"><value>打开 Agent-X</value></data>
   <data name="Main_QuickChat.Text" xml:space="preserve"><value>快速聊天</value></data>
   <data name="Main_Settings2.Text" xml:space="preserve"><value>设置</value></data>
@@ -1152,15 +1146,14 @@
   <data name="CollMgr_RefreshCollectionsTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>刷新合集</value></data>
   <data name="CollMgr_NewCollectionNamePh.PlaceholderText" xml:space="preserve"><value>新合集名称</value></data>
   <data name="CollMgr_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>描述(可选)</value></data>
-  <data name="CollMgr_Loading.Text" xml:space="preserve"><value>正在加载...</value></data>
+  <data name="CollMgr_Loading.Text" xml:space="preserve"><value>正在加载合集</value></data>
   <data name="CollMgr_SelectACollection.Text" xml:space="preserve"><value>选择一个合集</value></data>
   <data name="CollMgr_ChooseACollectionFrom.Text" xml:space="preserve"><value>其中的文档会列在此处。</value></data>
   <data name="CollMgr_Updated.Text" xml:space="preserve"><value>更新于 </value></data>
   <data name="CollMgr_DocumentsInThisCollection.Text" xml:space="preserve"><value>此合集中的文档</value></data>
   <data name="CollMgr_RemoveFromCollectionTip.ToolTipService.ToolTip" xml:space="preserve"><value>从合集中移除</value></data>
   <data name="CollMgr_RemoveFromCollectionTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>从合集中移除</value></data>
-  <data name="CollMgr_NoDocumentsInThis.Text" xml:space="preserve"><value>此合集中没有文档</value></data>
-  <data name="CollMgr_ClickAddDocumentsTo.Text" xml:space="preserve"><value>点击“添加文档”,将 Knowledge Vault 中的文件分配到此合集。</value></data>
+  <data name="CollMgr_NoDocumentsInThis.Text" xml:space="preserve"><value>还没有文档。“添加文档”会导入文件并放入此合集。</value></data>
   <data name="Graph_KnowledgeGraph.Text" xml:space="preserve"><value>知识图谱</value></data>
   <data name="Graph_SearchNodesPh.PlaceholderText" xml:space="preserve"><value>查找文档、合集或标签</value></data>
   <data name="Graph_RebuildTheKnowledgeGraphTip.ToolTipService.ToolTip" xml:space="preserve"><value>重建知识图谱</value></data>
@@ -1234,11 +1227,11 @@
   <data name="HwAdvisor_AdviceNpu" xml:space="preserve"><value>检测到 NPU（{0}）。部分模型可借助 NPU 进一步加速。</value></data>
   <data name="HwAdvisor_AdviceDetectionFailed" xml:space="preserve"><value>硬件检测未能完成。请确认 Agent-X 拥有所需权限，然后选择“重新扫描”。</value></data>
   <data name="HwAdvisor_Unknown" xml:space="preserve"><value>未知</value></data>
-  <data name="HwAdvisor_DetectionFailed" xml:space="preserve"><value>检测失败</value></data>
+  <data name="HwAdvisor_DetectionFailed" xml:space="preserve"><value>无法检测</value></data>
   <data name="HwAdvisor_CpuCoreCount" xml:space="preserve"><value>{0} 核 CPU</value></data>
   <data name="HwAdvisor_UnableToDetermine" xml:space="preserve"><value>无法确定</value></data>
-  <data name="HwAdvisor_DetectionFailedError" xml:space="preserve"><value>硬件检测失败。部分信息可能不可用。</value></data>
-  <data name="HwAdvisor_InstallFailed" xml:space="preserve"><value>无法安装 {0}。打开模型管理器可查看详细的下载进度。</value></data>
+  <data name="HwAdvisor_DetectionFailedError" xml:space="preserve"><value>无法检测硬件，因此此处缺少部分信息。请重新打开此页面；原因见日志。</value></data>
+  <data name="HwAdvisor_InstallFailed" xml:space="preserve"><value>{0} 未安装。请重试；原因见日志。</value></data>
   <data name="HwAdvisor_ModelPhi3Mini" xml:space="preserve"><value>Microsoft Phi-3 Mini (3.8B). 以其体量而言能力出众。非常适合快速问答和摘要。</value></data>
   <data name="HwAdvisor_ModelQwen25Tiny" xml:space="preserve"><value>Alibaba Qwen 2.5 (0.5B). 超轻量模型，响应迅速，具备基础推理能力。</value></data>
   <data name="HwAdvisor_ModelQwen25Coder1_5b" xml:space="preserve"><value>Qwen 2.5 Coder (1.5B). 轻量级代码补全与生成。</value></data>
@@ -1294,14 +1287,14 @@
   <data name="ModelMgr_Cancel.Content" xml:space="preserve"><value>取消</value></data>
   <data name="ModelMgr_PopularModels.Text" xml:space="preserve"><value>热门模型</value></data>
   <data name="ModelMgr_InstalledModels.Text" xml:space="preserve"><value>已安装的模型</value></data>
-  <data name="ModelMgr_LoadingModels.Text" xml:space="preserve"><value>正在加载模型...</value></data>
+  <data name="ModelMgr_LoadingModels.Text" xml:space="preserve"><value>正在加载模型</value></data>
   <data name="ModelMgr_Active.Text" xml:space="preserve"><value>当前使用</value></data>
   <data name="ModelMgr_CopyModelNameTip.ToolTipService.ToolTip" xml:space="preserve"><value>复制模型名称</value></data>
   <data name="ModelMgr_CopyModelNameTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>复制模型名称</value></data>
   <data name="ModelMgr_DeleteModelTip.ToolTipService.ToolTip" xml:space="preserve"><value>删除模型</value></data>
   <data name="ModelMgr_DeleteModelTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>删除模型</value></data>
   <data name="HwAdvisor_AnalyzeYourSystemTo.Text" xml:space="preserve"><value>分析您的系统,为您的硬件找到最合适的 AI 模型。</value></data>
-  <data name="HwAdvisor_ScanningYourHardware.Text" xml:space="preserve"><value>正在扫描您的硬件...</value></data>
+  <data name="HwAdvisor_ScanningYourHardware.Text" xml:space="preserve"><value>正在扫描您的硬件</value></data>
   <data name="HwAdvisor_SomeHardwareDetailsAre.Title" xml:space="preserve"><value>部分硬件信息不可用</value></data>
   <data name="HwAdvisor_NoNpu.Text" xml:space="preserve"><value>未找到神经处理器</value></data>
   <data name="HwAdvisor_RecommendedConfiguration.Text" xml:space="preserve"><value>推荐配置</value></data>
@@ -1361,12 +1354,12 @@
   <data name="Export_CopiedAsMarkdown" xml:space="preserve"><value>已以 Markdown 格式复制到剪贴板</value></data>
   <data name="Export_CopyFailed" xml:space="preserve"><value>未复制任何内容。请重试；原因见日志。</value></data>
   <data name="WebImport_ReadingFeed" xml:space="preserve"><value>正在读取订阅源</value></data>
-  <data name="Search_Searching" xml:space="preserve"><value>正在搜索...</value></data>
+  <data name="Search_Searching" xml:space="preserve"><value>正在搜索</value></data>
   <data name="Search_SearchFailed" xml:space="preserve"><value>搜索失败。请重试。</value></data>
   <data name="Search_FilterSaved" xml:space="preserve"><value>筛选器已保存</value></data>
-  <data name="Search_FilterSaveFailed" xml:space="preserve"><value>无法保存筛选器</value></data>
+  <data name="Search_FilterSaveFailed" xml:space="preserve"><value>筛选器未保存。请重试；原因见日志。</value></data>
   <data name="Search_FilterRemoved" xml:space="preserve"><value>筛选器已删除</value></data>
-  <data name="Search_FilterRemoveFailed" xml:space="preserve"><value>无法删除筛选器</value></data>
+  <data name="Search_FilterRemoveFailed" xml:space="preserve"><value>筛选器未删除。请重试；原因见日志。</value></data>
   <data name="Search_WorkflowInputSource" xml:space="preserve"><value>来源：搜索结果</value></data>
   <data name="Search_WorkflowInputQuery" xml:space="preserve"><value>查询：{0}</value></data>
   <data name="Search_WorkflowInputDocument" xml:space="preserve"><value>文档：{0}</value></data>
@@ -1387,7 +1380,7 @@
   <data name="Graph_BuildFailed" xml:space="preserve"><value>无法绘制图谱。请选择“刷新”重试；原因见日志。</value></data>
   <data name="Digest_NoReportsYetGenerateOne" xml:space="preserve"><value>暂无报告。摘要会统计您过去七天导入、讨论和搜索的内容。</value></data>
   <data name="Digest_LoadReportsFailed" xml:space="preserve"><value>无法加载报告。请重新打开此页面；原因见日志。</value></data>
-  <data name="Digest_GeneratingDigest" xml:space="preserve"><value>正在生成每周摘要...</value></data>
+  <data name="Digest_GeneratingDigest" xml:space="preserve"><value>正在生成每周摘要</value></data>
   <data name="Digest_GenerateDigestFailed" xml:space="preserve"><value>未生成摘要。请重试；原因见日志。</value></data>
   <data name="Digest_GeneratedAtFormat" xml:space="preserve"><value>{0:yyyy年M月d日} {0:HH:mm}</value></data>
   <data name="Digest_PeriodFormat" xml:space="preserve"><value>{0:M月d日} 至 {1:yyyy年M月d日}</value></data>
@@ -1454,7 +1447,7 @@
   <data name="Workspace_Profiles.Text" xml:space="preserve"><value>配置文件</value></data>
   <data name="Workspace_NewProfileNamePh.PlaceholderText" xml:space="preserve"><value>新配置文件名称</value></data>
   <data name="Workspace_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>描述(可选)</value></data>
-  <data name="Workspace_LoadingProfiles.Text" xml:space="preserve"><value>正在加载配置文件...</value></data>
+  <data name="Workspace_LoadingProfiles.Text" xml:space="preserve"><value>正在加载配置文件</value></data>
   <data name="Workspace_Default.Text" xml:space="preserve"><value>默认</value></data>
   <data name="Workspace_NoProfilesYet.Text" xml:space="preserve"><value>暂无配置文件</value></data>
   <data name="Workspace_SelectAProfile.Text" xml:space="preserve"><value>选择一个配置文件</value></data>
@@ -1502,7 +1495,6 @@
   <data name="CollMgr_RenameFailed" xml:space="preserve"><value>未重命名合集。请重试；原因见日志。</value></data>
   <data name="CollMgr_DeleteFailed" xml:space="preserve"><value>未删除合集。请重试；原因见日志。</value></data>
   <data name="CollMgr_AddDocumentsFailed" xml:space="preserve"><value>未添加文档。请重试；原因见日志。</value></data>
-  <data name="CollMgr_AddDocumentsFirstFailure" xml:space="preserve"><value>{0}{1}：{2}</value></data>
   <data name="CollMgr_RemoveDocumentFailed" xml:space="preserve"><value>未移除文档。请重试；原因见日志。</value></data>
   <data name="CollMgr_BulkDeleteFailed" xml:space="preserve"><value>部分所选合集未删除。请重试；原因见日志。</value></data>
   <data name="QuickAct_LanguageSpanish" xml:space="preserve"><value>西班牙语</value></data>
@@ -1530,8 +1522,8 @@
   <data name="QuickAct_GroupExact" xml:space="preserve"><value>相同文件：{0}</value></data>
   <data name="QuickAct_DrillInSourceLabel" xml:space="preserve"><value>从 Quick Actions 打开：{0}</value></data>
   <data name="Dash_NoModelLoaded" xml:space="preserve"><value>未加载模型</value></data>
-  <data name="Dash_CheckingConnection" xml:space="preserve"><value>正在检查连接...</value></data>
-  <data name="Dash_Detecting" xml:space="preserve"><value>正在检测...</value></data>
+  <data name="Dash_CheckingConnection" xml:space="preserve"><value>正在检查连接</value></data>
+  <data name="Dash_Detecting" xml:space="preserve"><value>正在检测</value></data>
   <data name="Dash_TotalRam" xml:space="preserve"><value>{0} 内存</value></data>
   <data name="Dash_GpuVram" xml:space="preserve"><value>显存 {0}</value></data>
   <data name="Dash_IntegratedGpu" xml:space="preserve"><value>集成显卡</value></data>
@@ -1542,8 +1534,8 @@
   <data name="Dash_PrivacyUnavailableTitle" xml:space="preserve"><value>无法检查云服务</value></data>
   <data name="Dash_PrivacyUnavailableSummary" xml:space="preserve"><value>请打开“设置”查看哪些已启用。</value></data>
   <data name="Dash_SetupRequired" xml:space="preserve"><value>需要设置</value></data>
-  <data name="Dash_AiStarting" xml:space="preserve"><value>AI 服务正在启动...</value></data>
-  <data name="Dash_Initializing" xml:space="preserve"><value>正在初始化...</value></data>
+  <data name="Dash_AiStarting" xml:space="preserve"><value>AI 服务正在启动</value></data>
+  <data name="Dash_Initializing" xml:space="preserve"><value>正在初始化</value></data>
   <data name="Dash_UntitledConversation" xml:space="preserve"><value>未命名会话</value></data>
   <data name="Dash_ActionOpenAnalytics" xml:space="preserve"><value>打开 Analytics</value></data>
   <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>完成索引</value></data>
@@ -1571,7 +1563,7 @@
   <data name="Dash_DrillInSourceLabel" xml:space="preserve"><value>从仪表板打开：{0}</value></data>
   <data name="Dash_UnknownTopic" xml:space="preserve"><value>未知主题</value></data>
   <data name="Chat_NewConversationTitle" xml:space="preserve"><value>新对话</value></data>
-  <data name="Chat_ConnectionChecking" xml:space="preserve"><value>正在检查...</value></data>
+  <data name="Chat_ConnectionChecking" xml:space="preserve"><value>正在检查</value></data>
   <data name="Chat_ConnectionConnected" xml:space="preserve"><value>已连接</value></data>
   <data name="Chat_ConnectionDisconnected" xml:space="preserve"><value>未连接</value></data>
   <data name="Chat_ResearchModeOnTooltip" xml:space="preserve"><value>开启：回答会加入带来源的网络搜索结果。需要在“设置”中开启“聊天中的网络搜索”并配置搜索提供商。</value></data>
@@ -1582,10 +1574,10 @@
   <data name="Chat_IntelBadgeCurrent" xml:space="preserve"><value>摘要是最新的</value></data>
   <data name="Chat_IntelBadgeStale" xml:space="preserve"><value>摘要已过时</value></data>
   <data name="Chat_IntelBadgePending" xml:space="preserve"><value>尚无摘要</value></data>
-  <data name="Chat_SummaryRefreshing" xml:space="preserve"><value>正在更新摘要...</value></data>
-  <data name="Chat_SummaryRefreshingShort" xml:space="preserve"><value>正在刷新...</value></data>
+  <data name="Chat_SummaryRefreshing" xml:space="preserve"><value>正在更新摘要</value></data>
+  <data name="Chat_SummaryRefreshingShort" xml:space="preserve"><value>正在刷新</value></data>
   <data name="Chat_SummaryRefresh" xml:space="preserve"><value>刷新摘要</value></data>
-  <data name="Chat_GenerationError" xml:space="preserve"><value>生成回复时出错。</value></data>
+  <data name="Chat_GenerationError" xml:space="preserve"><value>未生成回复。请重试；原因见日志。</value></data>
   <data name="Chat_ResponseKeptTitle" xml:space="preserve"><value>已保留回复</value></data>
   <data name="Chat_ResponseKeptBody" xml:space="preserve"><value>模型没有返回新回复，因此保留了之前的回复。</value></data>
   <data name="Chat_GenerationStopped" xml:space="preserve"><value>[已停止生成]</value></data>
@@ -2020,9 +2012,9 @@
   <data name="Vault_DocumentAnnotations.Text" xml:space="preserve"><value>注释</value></data>
   <data name="Vault_DeleteAnnotationTip.ToolTipService.ToolTip" xml:space="preserve"><value>删除注释</value></data>
   <data name="Vault_DeleteAnnotationTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>删除注释</value></data>
-  <data name="Vault_AnnotationsLoadFailed" xml:space="preserve"><value>无法加载此文档的文本和注释。</value></data>
-  <data name="Vault_AnnotationSaveFailed" xml:space="preserve"><value>无法保存注释。</value></data>
-  <data name="Vault_AnnotationDeleteFailed" xml:space="preserve"><value>无法删除注释。</value></data>
+  <data name="Vault_AnnotationsLoadFailed" xml:space="preserve"><value>无法加载此文档的文本和注释。请重新打开该文档；原因见日志。</value></data>
+  <data name="Vault_AnnotationSaveFailed" xml:space="preserve"><value>注释未保存。请重试；原因见日志。</value></data>
+  <data name="Vault_AnnotationDeleteFailed" xml:space="preserve"><value>注释未删除。请重试；原因见日志。</value></data>
   <data name="Vault_DeleteDocumentTitle" xml:space="preserve"><value>删除文档？</value></data>
   <data name="Vault_DeleteDocumentBody" xml:space="preserve"><value>“{0}”将连同其索引和注释一起从 Knowledge Vault 中移除。磁盘上的文件不会被删除。此操作无法撤消。</value></data>
   <data name="Vault_DeleteDocumentsTitle" xml:space="preserve"><value>删除所选文档？</value></data>
@@ -2062,9 +2054,6 @@
   <data name="CollMgr_SelectAll.Content" xml:space="preserve"><value>全选</value></data>
   <data name="CollMgr_BulkDelete.Content" xml:space="preserve"><value>删除所选</value></data>
   <data name="CollMgr_SelectCollectionBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>选择合集</value></data>
-  <data name="CollMgr_AddDocumentsDone" xml:space="preserve"><value>已添加文档</value></data>
-  <data name="CollMgr_AddDocumentsIncomplete" xml:space="preserve"><value>部分文档未能添加</value></data>
-  <data name="CollMgr_AddDocumentsCounts" xml:space="preserve"><value>已添加：{0} 个。已在此合集中：{1} 个。失败：{2} 个。</value></data>
   <data name="Dash_AcknowledgeConflictTip.ToolTipService.ToolTip" xml:space="preserve"><value>确认冲突</value></data>
   <data name="Dash_AcknowledgeConflictTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>确认冲突</value></data>
   <data name="Plugin_MultiSelectTip.ToolTipService.ToolTip" xml:space="preserve"><value>选择多个插件</value></data>
@@ -2516,7 +2505,7 @@
   <data name="UserGuide_AdvancedQueries_Technique3_Title.Text" xml:space="preserve"><value>比较性提问</value></data>
   <data name="UserGuide_AdvancedQueries_Technique4_Title.Text" xml:space="preserve"><value>结构化输出</value></data>
   <data name="Digest_GeneratedAt" xml:space="preserve"><value>生成时间：{0}</value></data>
-  <data name="Digest_LoadingReports" xml:space="preserve"><value>正在加载摘要报告...</value></data>
+  <data name="Digest_LoadingReports" xml:space="preserve"><value>正在加载摘要报告</value></data>
   <data name="Digest_Generate.Content" xml:space="preserve"><value>生成摘要</value></data>
   <data name="HwAdvisor_StaysHere.Text" xml:space="preserve"><value>这些读数只保留在本机。</value></data>
   <data name="ModelMgr_ReadSize.Label" xml:space="preserve"><value>磁盘占用</value></data>
@@ -2609,8 +2598,6 @@
   <data name="Vault_DropFiles.Text" xml:space="preserve"><value>将文件或文件夹拖放到此处，或使用“导入文件”。可读取 PDF、Word、Markdown、文本、网页、代码、图片和音频。</value></data>
   <data name="Vault_NoMatches.Text" xml:space="preserve"><value>没有符合这些筛选条件的文档。</value></data>
   <data name="Vault_ClearFiltersBtn.Content" xml:space="preserve"><value>全部清除</value></data>
-  <data name="Vault_ImportUnreadable" xml:space="preserve"><value>已导入但无法读取，标记为“失败”：{0}</value></data>
-  <data name="Vault_ImportDuplicates" xml:space="preserve"><value>作为重复项跳过：{0}</value></data>
   <data name="Vault_ImportNotImported" xml:space="preserve"><value>未导入：{0}</value></data>
   <data name="Vault_WritingTitle" xml:space="preserve"><value>正在撰写标题</value></data>
   <data name="Vault_TitleNeedsText" xml:space="preserve"><value>生成标题需要已索引的文本。请在文档完成索引后重试。</value></data>
@@ -2814,7 +2801,7 @@
   <data name="AskFiles_SourcePage" xml:space="preserve"><value>第 {0} 页</value></data>
   <data name="Rag_NothingMatches" xml:space="preserve"><value>搜索的文档中没有与此问题相符的内容。请换个说法再问。</value></data>
   <data name="Graph_Purpose.Text" xml:space="preserve"><value>您的文档、合集和标签之间的连接。</value></data>
-  <data name="Graph_Drawing.Text" xml:space="preserve"><value>正在绘制图谱...</value></data>
+  <data name="Graph_Drawing.Text" xml:space="preserve"><value>正在绘制图谱</value></data>
   <data name="Graph_MostConnected" xml:space="preserve"><value>连接最多</value></data>
   <data name="Graph_NotConnected" xml:space="preserve"><value>未连接</value></data>
   <data name="Graph_Matches" xml:space="preserve"><value>匹配项</value></data>
@@ -2910,7 +2897,7 @@
   <data name="Backup_ScheduleSaved" xml:space="preserve"><value>计划已保存</value></data>
   <data name="Connector_NotSyncedYet" xml:space="preserve"><value>Agent-X 启动后尚未同步</value></data>
   <data name="Connector_ScheduleOff" xml:space="preserve"><value>关</value></data>
-  <data name="Connector_Syncing" xml:space="preserve"><value>正在同步...</value></data>
+  <data name="Connector_Syncing" xml:space="preserve"><value>正在同步</value></data>
   <data name="Connector_StatusNotConnected" xml:space="preserve"><value>未连接</value></data>
   <data name="Connector_StatusReconnectRequired" xml:space="preserve"><value>需要重新连接</value></data>
   <data name="Connector_StatusConnected" xml:space="preserve"><value>已连接</value></data>
@@ -3020,4 +3007,22 @@
   <data name="WebImport_RowFailed" xml:space="preserve"><value>失败</value></data>
   <data name="WebImport_AlreadyThereCount" xml:space="preserve"><value>已在 Knowledge Vault 中：{0}</value></data>
   <data name="WebImport_SomeImportedThereCount" xml:space="preserve"><value>已导入：{0}。已在 Knowledge Vault 中：{1}。未导入：{2}。原因见导入结果。</value></data>
+  <data name="Vault_AlreadyThereCount" xml:space="preserve"><value>已在 Knowledge Vault 中：{0}</value></data>
+  <data name="Import_FileReason" xml:space="preserve"><value>{0}：{1}</value></data>
+  <data name="Import_FileMissing" xml:space="preserve"><value>文件已不在原处。</value></data>
+  <data name="Import_FileUnsupported" xml:space="preserve"><value>Agent-X 无法读取此类文件。</value></data>
+  <data name="Import_FileUnreadable" xml:space="preserve"><value>无法打开文件。请检查它是否被其他程序打开，以及您是否有读取权限。</value></data>
+  <data name="Import_FileFailed" xml:space="preserve"><value>未导入；原因见日志。</value></data>
+  <data name="Import_WithoutText" xml:space="preserve"><value>没有可读文本，在 Knowledge Vault 中标记为“失败”：{0}</value></data>
+  <data name="Import_OthersInLog" xml:space="preserve"><value>其余见日志。</value></data>
+  <data name="Vault_BulkDeleteIncomplete" xml:space="preserve"><value>未删除：{0}。请重试；原因见日志。</value></data>
+  <data name="Vault_BulkReindexIncomplete" xml:space="preserve"><value>未重新索引：{0}。请检查它们的文件是否仍然存在；原因见日志。</value></data>
+  <data name="CollMgr_AddingDocuments" xml:space="preserve"><value>正在添加文档</value></data>
+  <data name="CollMgr_DocumentsAdded" xml:space="preserve"><value>已添加文档：{0}</value></data>
+  <data name="CollMgr_AlreadyThereCount" xml:space="preserve"><value>已在此合集中：{0}</value></data>
+  <data name="CollMgr_NotAdded" xml:space="preserve"><value>未添加：{0}</value></data>
+  <data name="CollMgr_NotAddedReason" xml:space="preserve"><value>它已在 Knowledge Vault 中，但未添加到此处；原因见日志。</value></data>
+  <data name="CollMgr_DocumentsLoadFailed" xml:space="preserve"><value>无法加载此合集的文档。请重新选择该合集；原因见日志。</value></data>
+  <data name="CollMgr_NoneYetTitle.Text" xml:space="preserve"><value>还没有合集</value></data>
+  <data name="CollMgr_NoneYetText.Text" xml:space="preserve"><value>合集把相关文档集中放在一处。请在左侧为第一个合集命名。</value></data>
 </root>

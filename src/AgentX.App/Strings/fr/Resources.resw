@@ -544,26 +544,21 @@
   <!-- Page localization pass 2026-07: Smart Inbox / Comparison / Operations / Analytics / Collaborative Sync / Onboarding -->
   <data name="Inbox_Title.Text" xml:space="preserve"><value>Smart Inbox</value></data>
   <data name="Inbox_StatusOverline.Text" xml:space="preserve"><value>Statut</value></data>
-  <data name="Vault_LoadFailed" xml:space="preserve"><value>Impossible de lire les documents. Actualisez pour réessayer.</value></data>
+  <data name="Vault_LoadFailed" xml:space="preserve"><value>Impossible de charger les documents. Choisissez Actualiser pour réessayer ; le journal en donne la raison.</value></data>
   <data name="Vault_ImportingFiles" xml:space="preserve"><value>Importation des fichiers : {0}</value></data>
   <data name="Vault_ImportingFileProgress" xml:space="preserve"><value>Importation des fichiers : {0} sur {1}</value></data>
-  <data name="Vault_ImportSummaryWithFailure" xml:space="preserve"><value>{0}. {1} : {2}</value></data>
-  <data name="Vault_ImportFilesFailed" xml:space="preserve"><value>Impossible d'importer les fichiers. Réessayez.</value></data>
+  <data name="Vault_ImportFilesFailed" xml:space="preserve"><value>Les fichiers n'ont pas été importés. Réessayez ; le journal en donne la raison.</value></data>
   <data name="Vault_ImportSucceeded" xml:space="preserve"><value>Fichiers importés : {0}</value></data>
-  <data name="Vault_ImportSucceededFromFolder" xml:space="preserve"><value>Fichiers importés du dossier : {0}</value></data>
-  <data name="Vault_ImportPartial" xml:space="preserve"><value>Fichiers importés : {0} sur {1}</value></data>
-  <data name="Vault_ImportPartialFromFolder" xml:space="preserve"><value>Fichiers importés du dossier : {0} sur {1}</value></data>
   <data name="Vault_ScanningFolder" xml:space="preserve"><value>Recherche de fichiers dans le dossier</value></data>
   <data name="Vault_ImportFolderFailed" xml:space="preserve"><value>Impossible de lire le dossier. Vérifiez qu'il existe encore et que vous pouvez l'ouvrir.</value></data>
   <data name="Vault_NoSupportedFilesInFolder" xml:space="preserve"><value>Le dossier ne contient aucun fichier lisible par Agent-X.</value></data>
-  <data name="Vault_DeleteFailed" xml:space="preserve"><value>Impossible de supprimer le document. Réessayez.</value></data>
-  <data name="Vault_ReindexFailed" xml:space="preserve"><value>Impossible de réindexer le document. Vérifiez que son fichier existe encore.</value></data>
-  <data name="Vault_WorkflowLaunchUnavailable" xml:space="preserve"><value>Le service de lancement des flux de travail est indisponible.</value></data>
-  <data name="Vault_WorkflowDocumentMissing" xml:space="preserve"><value>Impossible de préparer le document sélectionné pour les flux de travail.</value></data>
-  <data name="Vault_WorkflowNotEnoughText" xml:space="preserve"><value>Ce document n'a pas encore assez de texte indexé pour être utilisé dans un flux de travail.</value></data>
-  <data name="Vault_WorkflowPrepareFailed" xml:space="preserve"><value>Impossible de préparer le document pour les flux de travail.</value></data>
-  <data name="Vault_BulkDeleteFailed" xml:space="preserve"><value>Impossible de supprimer les documents sélectionnés. Réessayez.</value></data>
-  <data name="Vault_BulkReindexFailed" xml:space="preserve"><value>Impossible de réindexer les documents sélectionnés. Réessayez.</value></data>
+  <data name="Vault_DeleteFailed" xml:space="preserve"><value>Le document n'a pas été supprimé. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Vault_ReindexFailed" xml:space="preserve"><value>Le document n'a pas été réindexé. Vérifiez que son fichier existe encore ; le journal en donne la raison.</value></data>
+  <data name="Vault_WorkflowDocumentMissing" xml:space="preserve"><value>Le document n'est plus dans le Coffre-fort de Connaissances. Choisissez Actualiser pour mettre la liste à jour.</value></data>
+  <data name="Vault_WorkflowNotEnoughText" xml:space="preserve"><value>Un workflow a besoin de texte indexé. Réessayez une fois le document indexé.</value></data>
+  <data name="Vault_WorkflowPrepareFailed" xml:space="preserve"><value>Le document n'a pas été transmis à Workflows. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Vault_BulkDeleteFailed" xml:space="preserve"><value>Les documents sélectionnés n'ont pas été supprimés. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Vault_BulkReindexFailed" xml:space="preserve"><value>Les documents sélectionnés n'ont pas été réindexés. Réessayez ; le journal en donne la raison.</value></data>
   <data name="Vault_DroppedFolderUnreadable" xml:space="preserve"><value>Impossible de lire le dossier déposé {0} ; ses fichiers n'ont pas été importés.</value></data>
   <data name="Vault_NoSupportedFilesDropped" xml:space="preserve"><value>Les éléments déposés ne contiennent aucun fichier lisible par Agent-X.</value></data>
   <data name="Vault_DuplicateMatch" xml:space="preserve"><value>{0} est identique à {1}</value></data>
@@ -603,8 +598,8 @@
   <data name="Annot_ExportCancelled" xml:space="preserve"><value>Exportation annulée</value></data>
   <data name="Annot_MarkdownFile" xml:space="preserve"><value>fichier Markdown</value></data>
   <data name="Annot_ExportFailed" xml:space="preserve"><value>Rien n'a été enregistré. Réessayez ; le journal en donne la raison.</value></data>
-  <data name="QuickChat_Thinking" xml:space="preserve"><value>Réflexion en cours...</value></data>
-  <data name="ModelMgr_CheckingConnection" xml:space="preserve"><value>Vérification...</value></data>
+  <data name="QuickChat_Thinking" xml:space="preserve"><value>Réflexion en cours</value></data>
+  <data name="ModelMgr_CheckingConnection" xml:space="preserve"><value>Vérification</value></data>
   <data name="ModelMgr_ConnectionFailed" xml:space="preserve"><value>Échec de la connexion</value></data>
   <data name="ModelMgr_LoadModelsFailed" xml:space="preserve"><value>Impossible d'afficher les modèles. Vérifiez la connexion en haut, puis choisissez Actualiser ; le journal en donne la raison.</value></data>
   <data name="ModelMgr_PreparingDownload" xml:space="preserve"><value>Préparation du téléchargement de {0}</value></data>
@@ -735,7 +730,7 @@
   <data name="Ops_OpenPluginBtn.Content" xml:space="preserve"><value>Ouvrir le plugin</value></data>
   <data name="Ops_Title.Text" xml:space="preserve"><value>Operations</value></data>
   <data name="Ops_RefreshBtn.Content" xml:space="preserve"><value>Actualiser</value></data>
-  <data name="Ops_Loading.Text" xml:space="preserve"><value>Lecture de l'état...</value></data>
+  <data name="Ops_Loading.Text" xml:space="preserve"><value>Lecture de l'état</value></data>
   <data name="Ops_RecentSummariesLabel.Text" xml:space="preserve"><value>Résumés récents</value></data>
   <data name="Ops_OpenAnalyticsBtn.Content" xml:space="preserve"><value>Ouvrir Analytics</value></data>
   <data name="Ops_RecentSyncPassesLabel.Text" xml:space="preserve"><value>Synchronisations récentes</value></data>
@@ -857,14 +852,13 @@
   <data name="Chat_ExportUntitledConversation" xml:space="preserve"><value>Conversation</value></data>
   <data name="Export_CompleteTitle" xml:space="preserve"><value>Exportation terminée</value></data>
   <data name="Export_FailedTitle" xml:space="preserve"><value>Échec de l'exportation</value></data>
-  <data name="Export_CollectionSaved" xml:space="preserve"><value>Collection exportée vers {0}. Fichier enregistré dans {1}</value></data>
-  <data name="Voice_Recording" xml:space="preserve"><value>Enregistrement...</value></data>
-  <data name="Voice_Transcribing" xml:space="preserve"><value>Transcription...</value></data>
-  <data name="Voice_PhaseValidatingFile" xml:space="preserve"><value>Vérification du fichier...</value></data>
-  <data name="Voice_PhaseCheckingModel" xml:space="preserve"><value>Vérification du modèle...</value></data>
-  <data name="Voice_PhasePreparingAudio" xml:space="preserve"><value>Préparation de l'audio...</value></data>
-  <data name="Voice_PhaseLoadingModel" xml:space="preserve"><value>Chargement du modèle...</value></data>
-  <data name="Voice_PhaseFinalizing" xml:space="preserve"><value>Finalisation...</value></data>
+  <data name="Voice_Recording" xml:space="preserve"><value>Enregistrement</value></data>
+  <data name="Voice_Transcribing" xml:space="preserve"><value>Transcription</value></data>
+  <data name="Voice_PhaseValidatingFile" xml:space="preserve"><value>Vérification du fichier</value></data>
+  <data name="Voice_PhaseCheckingModel" xml:space="preserve"><value>Vérification du modèle</value></data>
+  <data name="Voice_PhasePreparingAudio" xml:space="preserve"><value>Préparation de l'audio</value></data>
+  <data name="Voice_PhaseLoadingModel" xml:space="preserve"><value>Chargement du modèle</value></data>
+  <data name="Voice_PhaseFinalizing" xml:space="preserve"><value>Finalisation</value></data>
   <data name="Voice_PhaseComplete" xml:space="preserve"><value>Terminé</value></data>
   <data name="Cheatsheet_CurrentPage" xml:space="preserve"><value>Page actuelle</value></data>
   <data name="Ops_LoadFailed" xml:space="preserve"><value>L'état n'a pas pu être lu. Cliquez sur Actualiser pour réessayer.</value></data>
@@ -943,7 +937,7 @@
   <data name="Chat_ClearMemoriesFailedBody" xml:space="preserve"><value>Les mémoires n'ont pas pu être supprimées et restent enregistrées. Réessayez.</value></data>
   <data name="Chat_GenerationFailedTitle" xml:space="preserve"><value>Échec de la génération</value></data>
   <data name="Chat_GenerationFailedToast" xml:space="preserve"><value>Impossible de générer une réponse. Vérifiez votre connexion d'IA dans les Paramètres.</value></data>
-  <data name="Chat_RegenerateFailedHint" xml:space="preserve"><value>Une erreur s'est produite lors de la génération d'une nouvelle réponse. La réponse précédente a été conservée.</value></data>
+  <data name="Chat_RegenerateFailedHint" xml:space="preserve"><value>Aucune nouvelle réponse n'a été rédigée ; la précédente a été conservée. Réessayez ; le journal en donne la raison.</value></data>
   <data name="Chat_RegenerateFailedToast" xml:space="preserve"><value>Impossible de générer une nouvelle réponse : la précédente a donc été conservée. Vérifiez votre connexion d'IA dans les Paramètres.</value></data>
   <data name="Main_QuickActions.Content" xml:space="preserve"><value>Quick Actions</value></data>
   <data name="Main_Workflows.Content" xml:space="preserve"><value>Workflows</value></data>
@@ -970,7 +964,7 @@
   <data name="Main_PrivacyPolicy.Content" xml:space="preserve"><value>Politique de confidentialité</value></data>
   <data name="Main_TermsOfService.Content" xml:space="preserve"><value>Conditions d'utilisation</value></data>
   <data name="Main_Settings.Content" xml:space="preserve"><value>Paramètres</value></data>
-  <data name="Main_Initializing.Text" xml:space="preserve"><value>Initialisation...</value></data>
+  <data name="Main_Initializing.Text" xml:space="preserve"><value>Initialisation</value></data>
   <data name="Main_OpenAgentX.Text" xml:space="preserve"><value>Ouvrir Agent-X</value></data>
   <data name="Main_QuickChat.Text" xml:space="preserve"><value>Chat rapide</value></data>
   <data name="Main_Settings2.Text" xml:space="preserve"><value>Paramètres</value></data>
@@ -1152,15 +1146,14 @@
   <data name="CollMgr_RefreshCollectionsTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Actualiser les collections</value></data>
   <data name="CollMgr_NewCollectionNamePh.PlaceholderText" xml:space="preserve"><value>Nom de la nouvelle collection</value></data>
   <data name="CollMgr_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>Description (facultatif)</value></data>
-  <data name="CollMgr_Loading.Text" xml:space="preserve"><value>Chargement...</value></data>
+  <data name="CollMgr_Loading.Text" xml:space="preserve"><value>Chargement des collections</value></data>
   <data name="CollMgr_SelectACollection.Text" xml:space="preserve"><value>Choisissez une collection</value></data>
   <data name="CollMgr_ChooseACollectionFrom.Text" xml:space="preserve"><value>Ses documents sont listés ici.</value></data>
   <data name="CollMgr_Updated.Text" xml:space="preserve"><value>Mise à jour </value></data>
   <data name="CollMgr_DocumentsInThisCollection.Text" xml:space="preserve"><value>Documents de cette collection</value></data>
   <data name="CollMgr_RemoveFromCollectionTip.ToolTipService.ToolTip" xml:space="preserve"><value>Retirer de la collection</value></data>
   <data name="CollMgr_RemoveFromCollectionTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Retirer de la collection</value></data>
-  <data name="CollMgr_NoDocumentsInThis.Text" xml:space="preserve"><value>Aucun document dans cette collection</value></data>
-  <data name="CollMgr_ClickAddDocumentsTo.Text" xml:space="preserve"><value>Cliquez sur « Ajouter des documents » pour affecter des fichiers de votre coffre-fort de connaissances à cette collection.</value></data>
+  <data name="CollMgr_NoDocumentsInThis.Text" xml:space="preserve"><value>Aucun document pour l'instant. « Ajouter des documents » importe des fichiers et les place dans cette collection.</value></data>
   <data name="Graph_KnowledgeGraph.Text" xml:space="preserve"><value>Graphe de connaissances</value></data>
   <data name="Graph_SearchNodesPh.PlaceholderText" xml:space="preserve"><value>Rechercher un document, une collection ou un tag</value></data>
   <data name="Graph_RebuildTheKnowledgeGraphTip.ToolTipService.ToolTip" xml:space="preserve"><value>Reconstruire le graphe de connaissances</value></data>
@@ -1234,11 +1227,11 @@
   <data name="HwAdvisor_AdviceNpu" xml:space="preserve"><value>NPU détecté ({0}). Certains modèles peuvent tirer parti du NPU pour une accélération supplémentaire.</value></data>
   <data name="HwAdvisor_AdviceDetectionFailed" xml:space="preserve"><value>La détection du matériel n'a pas pu aboutir. Vérifiez qu'Agent-X dispose des autorisations nécessaires, puis sélectionnez Analyser à nouveau.</value></data>
   <data name="HwAdvisor_Unknown" xml:space="preserve"><value>Inconnu</value></data>
-  <data name="HwAdvisor_DetectionFailed" xml:space="preserve"><value>Échec de la détection</value></data>
+  <data name="HwAdvisor_DetectionFailed" xml:space="preserve"><value>Non détecté</value></data>
   <data name="HwAdvisor_CpuCoreCount" xml:space="preserve"><value>Processeur à {0} cœurs</value></data>
   <data name="HwAdvisor_UnableToDetermine" xml:space="preserve"><value>Impossible à déterminer</value></data>
-  <data name="HwAdvisor_DetectionFailedError" xml:space="preserve"><value>La détection du matériel a échoué. Certaines informations peuvent être indisponibles.</value></data>
-  <data name="HwAdvisor_InstallFailed" xml:space="preserve"><value>Impossible d'installer {0}. Ouvrez le Gestionnaire de modèles pour suivre le téléchargement en détail.</value></data>
+  <data name="HwAdvisor_DetectionFailedError" xml:space="preserve"><value>Le matériel n'a pas pu être détecté ; des données manquent donc ici. Rouvrez cette page ; le journal en donne la raison.</value></data>
+  <data name="HwAdvisor_InstallFailed" xml:space="preserve"><value>{0} n'a pas été installé. Réessayez ; le journal en donne la raison.</value></data>
   <data name="HwAdvisor_ModelPhi3Mini" xml:space="preserve"><value>Microsoft Phi-3 Mini (3.8B). Étonnamment compétent pour sa taille. Idéal pour les questions rapides et les résumés.</value></data>
   <data name="HwAdvisor_ModelQwen25Tiny" xml:space="preserve"><value>Alibaba Qwen 2.5 (0.5B). Modèle ultraléger aux réponses rapides, avec un raisonnement de base.</value></data>
   <data name="HwAdvisor_ModelQwen25Coder1_5b" xml:space="preserve"><value>Qwen 2.5 Coder (1.5B). Complétion et génération de code légères.</value></data>
@@ -1294,14 +1287,14 @@
   <data name="ModelMgr_Cancel.Content" xml:space="preserve"><value>Annuler</value></data>
   <data name="ModelMgr_PopularModels.Text" xml:space="preserve"><value>Modèles populaires</value></data>
   <data name="ModelMgr_InstalledModels.Text" xml:space="preserve"><value>Modèles installés</value></data>
-  <data name="ModelMgr_LoadingModels.Text" xml:space="preserve"><value>Chargement des modèles...</value></data>
+  <data name="ModelMgr_LoadingModels.Text" xml:space="preserve"><value>Chargement des modèles</value></data>
   <data name="ModelMgr_Active.Text" xml:space="preserve"><value>Actif</value></data>
   <data name="ModelMgr_CopyModelNameTip.ToolTipService.ToolTip" xml:space="preserve"><value>Copier le nom du modèle</value></data>
   <data name="ModelMgr_CopyModelNameTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Copier le nom du modèle</value></data>
   <data name="ModelMgr_DeleteModelTip.ToolTipService.ToolTip" xml:space="preserve"><value>Supprimer le modèle</value></data>
   <data name="ModelMgr_DeleteModelTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Supprimer le modèle</value></data>
   <data name="HwAdvisor_AnalyzeYourSystemTo.Text" xml:space="preserve"><value>Analysez votre système pour trouver les meilleurs modèles d'IA pour votre matériel.</value></data>
-  <data name="HwAdvisor_ScanningYourHardware.Text" xml:space="preserve"><value>Analyse de votre matériel...</value></data>
+  <data name="HwAdvisor_ScanningYourHardware.Text" xml:space="preserve"><value>Analyse de votre matériel</value></data>
   <data name="HwAdvisor_SomeHardwareDetailsAre.Title" xml:space="preserve"><value>Certains détails matériels sont indisponibles</value></data>
   <data name="HwAdvisor_NoNpu.Text" xml:space="preserve"><value>Aucun processeur neuronal détecté</value></data>
   <data name="HwAdvisor_RecommendedConfiguration.Text" xml:space="preserve"><value>Configuration recommandée</value></data>
@@ -1361,12 +1354,12 @@
   <data name="Export_CopiedAsMarkdown" xml:space="preserve"><value>Copiée dans le Presse-papiers en Markdown</value></data>
   <data name="Export_CopyFailed" xml:space="preserve"><value>Rien n'a été copié. Réessayez ; le journal en donne la raison.</value></data>
   <data name="WebImport_ReadingFeed" xml:space="preserve"><value>Lecture du flux</value></data>
-  <data name="Search_Searching" xml:space="preserve"><value>Recherche en cours...</value></data>
+  <data name="Search_Searching" xml:space="preserve"><value>Recherche en cours</value></data>
   <data name="Search_SearchFailed" xml:space="preserve"><value>La recherche a échoué. Réessayez.</value></data>
   <data name="Search_FilterSaved" xml:space="preserve"><value>Filtre enregistré</value></data>
-  <data name="Search_FilterSaveFailed" xml:space="preserve"><value>Impossible d'enregistrer le filtre</value></data>
+  <data name="Search_FilterSaveFailed" xml:space="preserve"><value>Le filtre n'a pas été enregistré. Réessayez ; le journal en donne la raison.</value></data>
   <data name="Search_FilterRemoved" xml:space="preserve"><value>Filtre supprimé</value></data>
-  <data name="Search_FilterRemoveFailed" xml:space="preserve"><value>Impossible de supprimer le filtre</value></data>
+  <data name="Search_FilterRemoveFailed" xml:space="preserve"><value>Le filtre n'a pas été supprimé. Réessayez ; le journal en donne la raison.</value></data>
   <data name="Search_WorkflowInputSource" xml:space="preserve"><value>Source : Résultat de recherche</value></data>
   <data name="Search_WorkflowInputQuery" xml:space="preserve"><value>Requête : {0}</value></data>
   <data name="Search_WorkflowInputDocument" xml:space="preserve"><value>Document : {0}</value></data>
@@ -1387,7 +1380,7 @@
   <data name="Graph_BuildFailed" xml:space="preserve"><value>Le graphe n'a pas pu être tracé. Choisissez Actualiser pour réessayer ; le journal en donne la raison.</value></data>
   <data name="Digest_NoReportsYetGenerateOne" xml:space="preserve"><value>Pas encore de rapports. Un résumé compte ce que vous avez importé, discuté et recherché ces sept derniers jours.</value></data>
   <data name="Digest_LoadReportsFailed" xml:space="preserve"><value>Impossible de charger les rapports. Rouvrez cette page ; le journal en donne la raison.</value></data>
-  <data name="Digest_GeneratingDigest" xml:space="preserve"><value>Génération du résumé hebdomadaire...</value></data>
+  <data name="Digest_GeneratingDigest" xml:space="preserve"><value>Génération du résumé hebdomadaire</value></data>
   <data name="Digest_GenerateDigestFailed" xml:space="preserve"><value>Le résumé n'a pas été créé. Réessayez ; le journal en donne la raison.</value></data>
   <data name="Digest_GeneratedAtFormat" xml:space="preserve"><value>{0:d MMM yyyy} à {0:HH:mm}</value></data>
   <data name="Digest_PeriodFormat" xml:space="preserve"><value>{0:d MMM} au {1:d MMM yyyy}</value></data>
@@ -1454,7 +1447,7 @@
   <data name="Workspace_Profiles.Text" xml:space="preserve"><value>Profils</value></data>
   <data name="Workspace_NewProfileNamePh.PlaceholderText" xml:space="preserve"><value>Nom du nouveau profil</value></data>
   <data name="Workspace_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>Description (facultatif)</value></data>
-  <data name="Workspace_LoadingProfiles.Text" xml:space="preserve"><value>Chargement des profils...</value></data>
+  <data name="Workspace_LoadingProfiles.Text" xml:space="preserve"><value>Chargement des profils</value></data>
   <data name="Workspace_Default.Text" xml:space="preserve"><value>Par défaut</value></data>
   <data name="Workspace_NoProfilesYet.Text" xml:space="preserve"><value>Pas encore de profils</value></data>
   <data name="Workspace_SelectAProfile.Text" xml:space="preserve"><value>Choisissez un profil</value></data>
@@ -1502,7 +1495,6 @@
   <data name="CollMgr_RenameFailed" xml:space="preserve"><value>La collection n'a pas été renommée. Réessayez ; le journal en donne la raison.</value></data>
   <data name="CollMgr_DeleteFailed" xml:space="preserve"><value>La collection n'a pas été supprimée. Réessayez ; le journal en donne la raison.</value></data>
   <data name="CollMgr_AddDocumentsFailed" xml:space="preserve"><value>Les documents n'ont pas été ajoutés. Réessayez ; le journal en donne la raison.</value></data>
-  <data name="CollMgr_AddDocumentsFirstFailure" xml:space="preserve"><value>{0} {1} : {2}</value></data>
   <data name="CollMgr_RemoveDocumentFailed" xml:space="preserve"><value>Le document n'a pas été retiré. Réessayez ; le journal en donne la raison.</value></data>
   <data name="CollMgr_BulkDeleteFailed" xml:space="preserve"><value>Certaines collections sélectionnées n'ont pas été supprimées. Réessayez ; le journal en donne la raison.</value></data>
   <data name="QuickAct_LanguageSpanish" xml:space="preserve"><value>Espagnol</value></data>
@@ -1530,8 +1522,8 @@
   <data name="QuickAct_GroupExact" xml:space="preserve"><value>Fichiers identiques : {0}</value></data>
   <data name="QuickAct_DrillInSourceLabel" xml:space="preserve"><value>Ouvert depuis Quick Actions : {0}</value></data>
   <data name="Dash_NoModelLoaded" xml:space="preserve"><value>Aucun modèle chargé</value></data>
-  <data name="Dash_CheckingConnection" xml:space="preserve"><value>Vérification de la connexion...</value></data>
-  <data name="Dash_Detecting" xml:space="preserve"><value>Détection...</value></data>
+  <data name="Dash_CheckingConnection" xml:space="preserve"><value>Vérification de la connexion</value></data>
+  <data name="Dash_Detecting" xml:space="preserve"><value>Détection</value></data>
   <data name="Dash_TotalRam" xml:space="preserve"><value>{0} de RAM</value></data>
   <data name="Dash_GpuVram" xml:space="preserve"><value>{0} de VRAM</value></data>
   <data name="Dash_IntegratedGpu" xml:space="preserve"><value>GPU intégré</value></data>
@@ -1542,8 +1534,8 @@
   <data name="Dash_PrivacyUnavailableTitle" xml:space="preserve"><value>Impossible de vérifier les services cloud</value></data>
   <data name="Dash_PrivacyUnavailableSummary" xml:space="preserve"><value>Ouvrez les Paramètres pour voir lesquels sont activés.</value></data>
   <data name="Dash_SetupRequired" xml:space="preserve"><value>Configuration requise</value></data>
-  <data name="Dash_AiStarting" xml:space="preserve"><value>Démarrage du service IA...</value></data>
-  <data name="Dash_Initializing" xml:space="preserve"><value>Initialisation...</value></data>
+  <data name="Dash_AiStarting" xml:space="preserve"><value>Démarrage du service IA</value></data>
+  <data name="Dash_Initializing" xml:space="preserve"><value>Initialisation</value></data>
   <data name="Dash_UntitledConversation" xml:space="preserve"><value>Conversation sans titre</value></data>
   <data name="Dash_ActionOpenAnalytics" xml:space="preserve"><value>Ouvrir Analytics</value></data>
   <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>Terminer l'indexation</value></data>
@@ -1571,7 +1563,7 @@
   <data name="Dash_DrillInSourceLabel" xml:space="preserve"><value>Ouvert depuis le tableau de bord : {0}</value></data>
   <data name="Dash_UnknownTopic" xml:space="preserve"><value>Sujet inconnu</value></data>
   <data name="Chat_NewConversationTitle" xml:space="preserve"><value>Nouvelle conversation</value></data>
-  <data name="Chat_ConnectionChecking" xml:space="preserve"><value>Vérification...</value></data>
+  <data name="Chat_ConnectionChecking" xml:space="preserve"><value>Vérification</value></data>
   <data name="Chat_ConnectionConnected" xml:space="preserve"><value>Connecté</value></data>
   <data name="Chat_ConnectionDisconnected" xml:space="preserve"><value>Déconnecté</value></data>
   <data name="Chat_ResearchModeOnTooltip" xml:space="preserve"><value>Activé : les réponses ajoutent des résultats de recherche web avec leurs sources. Nécessite Recherche web dans le chat et un fournisseur de recherche dans les Paramètres.</value></data>
@@ -1582,10 +1574,10 @@
   <data name="Chat_IntelBadgeCurrent" xml:space="preserve"><value>Résumé à jour</value></data>
   <data name="Chat_IntelBadgeStale" xml:space="preserve"><value>Résumé plus à jour</value></data>
   <data name="Chat_IntelBadgePending" xml:space="preserve"><value>Pas encore de résumé</value></data>
-  <data name="Chat_SummaryRefreshing" xml:space="preserve"><value>Mise à jour du résumé...</value></data>
-  <data name="Chat_SummaryRefreshingShort" xml:space="preserve"><value>Actualisation...</value></data>
+  <data name="Chat_SummaryRefreshing" xml:space="preserve"><value>Mise à jour du résumé</value></data>
+  <data name="Chat_SummaryRefreshingShort" xml:space="preserve"><value>Actualisation</value></data>
   <data name="Chat_SummaryRefresh" xml:space="preserve"><value>Actualiser le résumé</value></data>
-  <data name="Chat_GenerationError" xml:space="preserve"><value>Une erreur s'est produite lors de la génération d'une réponse.</value></data>
+  <data name="Chat_GenerationError" xml:space="preserve"><value>Aucune réponse n'a été rédigée. Réessayez ; le journal en donne la raison.</value></data>
   <data name="Chat_ResponseKeptTitle" xml:space="preserve"><value>Réponse conservée</value></data>
   <data name="Chat_ResponseKeptBody" xml:space="preserve"><value>Le modèle n'a renvoyé aucune nouvelle réponse : la précédente a donc été conservée.</value></data>
   <data name="Chat_GenerationStopped" xml:space="preserve"><value>[Génération arrêtée]</value></data>
@@ -2020,9 +2012,9 @@
   <data name="Vault_DocumentAnnotations.Text" xml:space="preserve"><value>Annotations</value></data>
   <data name="Vault_DeleteAnnotationTip.ToolTipService.ToolTip" xml:space="preserve"><value>Supprimer l'annotation</value></data>
   <data name="Vault_DeleteAnnotationTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Supprimer l'annotation</value></data>
-  <data name="Vault_AnnotationsLoadFailed" xml:space="preserve"><value>Impossible de charger le texte et les annotations de ce document.</value></data>
-  <data name="Vault_AnnotationSaveFailed" xml:space="preserve"><value>Impossible d'enregistrer l'annotation.</value></data>
-  <data name="Vault_AnnotationDeleteFailed" xml:space="preserve"><value>Impossible de supprimer l'annotation.</value></data>
+  <data name="Vault_AnnotationsLoadFailed" xml:space="preserve"><value>Impossible de charger le texte et les annotations de ce document. Rouvrez le document ; le journal en donne la raison.</value></data>
+  <data name="Vault_AnnotationSaveFailed" xml:space="preserve"><value>L'annotation n'a pas été enregistrée. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Vault_AnnotationDeleteFailed" xml:space="preserve"><value>L'annotation n'a pas été supprimée. Réessayez ; le journal en donne la raison.</value></data>
   <data name="Vault_DeleteDocumentTitle" xml:space="preserve"><value>Supprimer le document ?</value></data>
   <data name="Vault_DeleteDocumentBody" xml:space="preserve"><value>« {0} » sera retiré du Coffre-fort de Connaissances, avec son index et ses annotations. Le fichier sur le disque n'est pas supprimé. Cette action est irréversible.</value></data>
   <data name="Vault_DeleteDocumentsTitle" xml:space="preserve"><value>Supprimer les documents ?</value></data>
@@ -2062,9 +2054,6 @@
   <data name="CollMgr_SelectAll.Content" xml:space="preserve"><value>Tout sélectionner</value></data>
   <data name="CollMgr_BulkDelete.Content" xml:space="preserve"><value>Supprimer la sélection</value></data>
   <data name="CollMgr_SelectCollectionBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sélectionner la collection</value></data>
-  <data name="CollMgr_AddDocumentsDone" xml:space="preserve"><value>Documents ajoutés</value></data>
-  <data name="CollMgr_AddDocumentsIncomplete" xml:space="preserve"><value>Certains documents n'ont pas été ajoutés</value></data>
-  <data name="CollMgr_AddDocumentsCounts" xml:space="preserve"><value>Ajoutés : {0}. Déjà dans cette collection : {1}. Échecs : {2}.</value></data>
   <data name="Dash_AcknowledgeConflictTip.ToolTipService.ToolTip" xml:space="preserve"><value>Accuser réception du conflit</value></data>
   <data name="Dash_AcknowledgeConflictTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Accuser réception du conflit</value></data>
   <data name="Plugin_MultiSelectTip.ToolTipService.ToolTip" xml:space="preserve"><value>Sélectionner plusieurs plugins</value></data>
@@ -2516,7 +2505,7 @@
   <data name="UserGuide_AdvancedQueries_Technique3_Title.Text" xml:space="preserve"><value>Questions comparatives</value></data>
   <data name="UserGuide_AdvancedQueries_Technique4_Title.Text" xml:space="preserve"><value>Sortie structurée</value></data>
   <data name="Digest_GeneratedAt" xml:space="preserve"><value>Généré : {0}</value></data>
-  <data name="Digest_LoadingReports" xml:space="preserve"><value>Chargement des rapports de résumé...</value></data>
+  <data name="Digest_LoadingReports" xml:space="preserve"><value>Chargement des rapports de résumé</value></data>
   <data name="Digest_Generate.Content" xml:space="preserve"><value>Générer un résumé</value></data>
   <data name="HwAdvisor_StaysHere.Text" xml:space="preserve"><value>Ces relevés restent sur cet ordinateur.</value></data>
   <data name="ModelMgr_ReadSize.Label" xml:space="preserve"><value>Taille sur disque</value></data>
@@ -2609,9 +2598,7 @@
   <data name="Vault_DropFiles.Text" xml:space="preserve"><value>Déposez des fichiers ou des dossiers ici, ou utilisez Importer des fichiers. Les PDF, Word, Markdown, textes, pages web, code, images et fichiers audio peuvent être lus.</value></data>
   <data name="Vault_NoMatches.Text" xml:space="preserve"><value>Aucun document ne correspond à ces filtres.</value></data>
   <data name="Vault_ClearFiltersBtn.Content" xml:space="preserve"><value>Tout effacer</value></data>
-  <data name="Vault_ImportUnreadable" xml:space="preserve"><value>importés mais illisibles, marqués Échec : {0}</value></data>
-  <data name="Vault_ImportDuplicates" xml:space="preserve"><value>ignorés comme doublons : {0}</value></data>
-  <data name="Vault_ImportNotImported" xml:space="preserve"><value>non importés : {0}</value></data>
+  <data name="Vault_ImportNotImported" xml:space="preserve"><value>Non importés : {0}</value></data>
   <data name="Vault_WritingTitle" xml:space="preserve"><value>Rédaction d'un titre</value></data>
   <data name="Vault_TitleNeedsText" xml:space="preserve"><value>Un titre nécessite du texte indexé. Réessayez une fois le document indexé.</value></data>
   <data name="Vault_TitleFailed" xml:space="preserve"><value>Impossible de rédiger le titre. Vérifiez qu'un modèle est actif.</value></data>
@@ -2814,7 +2801,7 @@
   <data name="AskFiles_SourcePage" xml:space="preserve"><value>Page {0}</value></data>
   <data name="Rag_NothingMatches" xml:space="preserve"><value>Rien dans les documents consultés ne correspond à cette question. Posez-la autrement.</value></data>
   <data name="Graph_Purpose.Text" xml:space="preserve"><value>Comment vos documents, collections et tags sont reliés.</value></data>
-  <data name="Graph_Drawing.Text" xml:space="preserve"><value>Tracé du graphe...</value></data>
+  <data name="Graph_Drawing.Text" xml:space="preserve"><value>Tracé du graphe</value></data>
   <data name="Graph_MostConnected" xml:space="preserve"><value>Les plus reliés</value></data>
   <data name="Graph_NotConnected" xml:space="preserve"><value>Non reliés</value></data>
   <data name="Graph_Matches" xml:space="preserve"><value>Résultats</value></data>
@@ -2910,7 +2897,7 @@
   <data name="Backup_ScheduleSaved" xml:space="preserve"><value>Planification enregistrée</value></data>
   <data name="Connector_NotSyncedYet" xml:space="preserve"><value>Pas depuis le démarrage d'Agent-X</value></data>
   <data name="Connector_ScheduleOff" xml:space="preserve"><value>Désactivée</value></data>
-  <data name="Connector_Syncing" xml:space="preserve"><value>Synchronisation...</value></data>
+  <data name="Connector_Syncing" xml:space="preserve"><value>Synchronisation</value></data>
   <data name="Connector_StatusNotConnected" xml:space="preserve"><value>Non connecté</value></data>
   <data name="Connector_StatusReconnectRequired" xml:space="preserve"><value>Reconnexion requise</value></data>
   <data name="Connector_StatusConnected" xml:space="preserve"><value>Connecté</value></data>
@@ -3020,4 +3007,22 @@
   <data name="WebImport_RowFailed" xml:space="preserve"><value>Échec</value></data>
   <data name="WebImport_AlreadyThereCount" xml:space="preserve"><value>Déjà dans le Coffre-fort de Connaissances : {0}</value></data>
   <data name="WebImport_SomeImportedThereCount" xml:space="preserve"><value>Importées : {0}. Déjà dans le Coffre-fort de Connaissances : {1}. Non importées : {2}. Les raisons figurent dans les résultats de l'importation.</value></data>
+  <data name="Vault_AlreadyThereCount" xml:space="preserve"><value>Déjà dans le Coffre-fort de Connaissances : {0}</value></data>
+  <data name="Import_FileReason" xml:space="preserve"><value>{0} : {1}</value></data>
+  <data name="Import_FileMissing" xml:space="preserve"><value>Le fichier n'est plus à cet endroit.</value></data>
+  <data name="Import_FileUnsupported" xml:space="preserve"><value>Agent-X ne peut pas lire ce type de fichier.</value></data>
+  <data name="Import_FileUnreadable" xml:space="preserve"><value>Le fichier n'a pas pu être ouvert. Vérifiez qu'aucun autre programme ne l'a ouvert et que vous avez le droit de le lire.</value></data>
+  <data name="Import_FileFailed" xml:space="preserve"><value>Il n'a pas été importé ; le journal en donne la raison.</value></data>
+  <data name="Import_WithoutText" xml:space="preserve"><value>Sans texte lisible, marqués Échec dans le Coffre-fort de Connaissances : {0}</value></data>
+  <data name="Import_OthersInLog" xml:space="preserve"><value>Les autres figurent dans le journal.</value></data>
+  <data name="Vault_BulkDeleteIncomplete" xml:space="preserve"><value>Non supprimés : {0}. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Vault_BulkReindexIncomplete" xml:space="preserve"><value>Non réindexés : {0}. Vérifiez que leurs fichiers existent encore ; le journal en donne les raisons.</value></data>
+  <data name="CollMgr_AddingDocuments" xml:space="preserve"><value>Ajout de documents</value></data>
+  <data name="CollMgr_DocumentsAdded" xml:space="preserve"><value>Documents ajoutés : {0}</value></data>
+  <data name="CollMgr_AlreadyThereCount" xml:space="preserve"><value>Déjà dans cette collection : {0}</value></data>
+  <data name="CollMgr_NotAdded" xml:space="preserve"><value>Non ajoutés : {0}</value></data>
+  <data name="CollMgr_NotAddedReason" xml:space="preserve"><value>Il est dans le Coffre-fort de Connaissances mais n'a pas été ajouté ici ; le journal en donne la raison.</value></data>
+  <data name="CollMgr_DocumentsLoadFailed" xml:space="preserve"><value>Impossible de charger les documents de cette collection. Choisissez de nouveau la collection ; le journal en donne la raison.</value></data>
+  <data name="CollMgr_NoneYetTitle.Text" xml:space="preserve"><value>Aucune collection pour l'instant</value></data>
+  <data name="CollMgr_NoneYetText.Text" xml:space="preserve"><value>Une collection réunit au même endroit des documents qui vont ensemble. Nommez la première à gauche.</value></data>
 </root>
