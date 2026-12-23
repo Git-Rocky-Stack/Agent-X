@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "AgentX Web Clipper",
+  "name": "Agent-X Web Clipper",
   "version": "1.4.0",
-  "description": "Clip web content directly into AgentX Smart Inbox - full page, selection, or reader mode.",
+  "description": "Send the page you are reading to the Smart Inbox of Agent-X: the full page, a selection, or its text in reader mode.",
   "permissions": [
     "activeTab",
     "scripting",
@@ -20,6 +20,7 @@
     "type": "module"
   },
   "action": {
+    "default_title": "Agent-X Web Clipper",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon16.png",

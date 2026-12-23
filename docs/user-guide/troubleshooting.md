@@ -613,7 +613,7 @@ Fix the cause, then click **Re-index** on the row, or **Retry Index** on the Ope
 
 ### Browser Extension Not Working
 
-**Symptom:** The AgentX Web Clipper popup shows **Offline** or **Not paired**
+**Symptom:** The Agent-X Web Clipper popup reads **Not running** or **Not paired**
 
 **Solutions:**
 
@@ -622,12 +622,11 @@ Fix the cause, then click **Re-index** on the row, or **Retry Index** on the Ope
 
 2. **Check the local API**
    - Agent-X runs its local API on `http://localhost:9846` (this computer only)
-   - **Enable Local API** must be on under Settings > Connections; turning it on or off takes effect when you click **Save Settings**
+   - **Local API** must be on under Settings > Connections; turning it on or off takes effect when you click **Save Settings**
 
 3. **Check the API token**
-   - Copy the token from Settings > Connections (**Copy**), paste it into the popup and click Save; the popup says "Paired with AgentX."
-   - **Not paired** means Agent-X answered but rejected the token; after **Regenerate**, every client must be given the new token
-   - When paired, the popup header shows the Agent-X version
+   - Copy the token from Settings > Connections (**Copy**), paste it into the popup and choose **Pair**; the popup then reads **Connected**
+   - **Not paired** means Agent-X answered but did not accept the token; after **Regenerate**, every client must be given the new token
 
 4. **Reload the extension**
    - Remove and load the extension again in the browser's extensions page, then restart the browser

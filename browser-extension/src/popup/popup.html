@@ -3,63 +3,52 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
   <link rel="stylesheet" href="popup.css">
-  <title>AgentX Web Clipper</title>
+  <title>Agent-X Web Clipper</title>
 </head>
 <body>
-  <div class="popup-container">
-    <header class="popup-header">
-      <h1 class="popup-title">AgentX Clipper</h1>
-      <div class="connection-status" id="connectionStatus">
-        <span class="status-dot" id="statusDot"></span>
-        <span class="status-text" id="statusText">Checking...</span>
-      </div>
+  <main class="plate">
+    <header class="title-row">
+      <h1 class="page-title">Web Clipper</h1>
+      <p class="lamp" id="connection" role="status">
+        <span class="led" id="connectionLed"></span>
+        <span id="connectionText">Checking</span>
+      </p>
     </header>
 
-    <section class="clip-actions">
-      <button class="clip-btn" id="clipFull" data-mode="full">
-        <span class="clip-btn-icon">&#9878;</span>
-        <span class="clip-btn-label">Full Page</span>
-      </button>
-      <button class="clip-btn" id="clipSelection" data-mode="selection">
-        <span class="clip-btn-icon">&#9998;</span>
-        <span class="clip-btn-label">Selection</span>
-      </button>
-      <button class="clip-btn" id="clipReader" data-mode="reader">
-        <span class="clip-btn-icon">&#9784;</span>
-        <span class="clip-btn-label">Reader Mode</span>
-      </button>
-    </section>
+    <p class="note" id="connectionNote" hidden></p>
 
-    <section class="batch-action">
-      <button class="clip-btn clip-btn-batch" id="clipAllTabs">
-        <span class="clip-btn-icon">&#10697;</span>
-        <span class="clip-btn-label">Clip All Tabs</span>
-      </button>
-    </section>
-
-    <!-- Live region so screen readers announce pairing/clip results (AX-QA-015).
-         showFeedback() escalates aria-live to "assertive" for errors. -->
-    <div class="feedback-area" id="feedbackArea" role="status" aria-live="polite" aria-atomic="true"></div>
-
-    <section class="pairing" id="pairingSection">
-      <h2 class="section-title">Connection</h2>
-      <p class="pairing-hint">Paste the API token from AgentX &rarr; Settings &rarr; Connections to pair this extension.</p>
-      <div class="pairing-row">
-        <input type="password" class="pairing-input" id="apiToken" placeholder="API token" autocomplete="off" spellcheck="false" aria-label="AgentX API token">
-        <button class="clip-btn pairing-save" id="saveToken">
-          <span class="clip-btn-label">Save</span>
-        </button>
+    <section class="group">
+      <h2 class="section-title">Send to the Smart Inbox</h2>
+      <div class="keys">
+        <button class="key key-lit" id="clipFull" type="button" disabled>Full Page</button>
+        <button class="key" id="clipSelection" type="button" disabled>Selection</button>
+        <button class="key" id="clipReader" type="button" disabled>Reader Mode</button>
+        <button class="key" id="clipAllTabs" type="button" disabled>All Tabs</button>
       </div>
+      <!-- Live regions, so screen readers announce the results (AX-QA-015). -->
+      <p class="lamp lamp-result" id="clipResult" role="status" aria-live="polite" aria-atomic="true" hidden></p>
     </section>
 
-    <section class="recent-clips">
-      <h2 class="section-title">Recent Clips</h2>
-      <ul class="clip-list" id="clipList">
-        <li class="clip-list-empty" id="clipListEmpty">No clips yet</li>
-      </ul>
+    <section class="group" id="pairing" hidden>
+      <h2 class="section-title">Pair with Agent-X</h2>
+      <p class="note">In Agent-X, open Settings, copy the API token under Connections, and paste it here.</p>
+      <form class="pairing-row" id="pairingForm">
+        <input type="password" class="field" id="apiToken" placeholder="API token" aria-label="API token"
+               autocomplete="off" spellcheck="false">
+        <button class="key key-lit" id="pair" type="submit" disabled>Pair</button>
+      </form>
+      <p class="lamp lamp-result" id="pairResult" role="status" aria-live="polite" aria-atomic="true" hidden></p>
     </section>
-  </div>
+
+    <section class="group" id="recent" hidden>
+      <h2 class="section-title">Recent Clips</h2>
+      <ul class="display" id="clipList" tabindex="0" aria-label="Recent clips"></ul>
+    </section>
+
+    <button class="flush-key" id="unpair" type="button" hidden>Unpair</button>
+  </main>
 
   <script src="popup.js"></script>
 </body>

@@ -6,7 +6,7 @@
  * that uses the API token.
  */
 
-import { AgentXApi, ClipRequest } from '../api/agentx-api';
+import { AgentXApi, AgentXError, ClipRequest } from '../api/agentx-api';
 import { ExtractedPage } from '../content/extractors';
 
 const api = new AgentXApi();
@@ -44,7 +44,7 @@ async function restrictStorageToTrustedContexts(): Promise<void> {
       await chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
     }
   } catch (err) {
-    console.warn('AgentX Clipper: could not restrict storage to trusted contexts', err);
+    console.warn('Agent-X Web Clipper: could not restrict storage to trusted contexts', err);
   }
 }
 
@@ -135,8 +135,8 @@ async function extractFromTab(tabId: number, mode: string): Promise<ExtractPageR
       args: [mode],
     });
   } catch (err) {
-    const detail = err instanceof Error ? err.message : String(err);
-    throw new NoAccessError(`AgentX cannot read this page (${detail}).`);
+    console.warn('Agent-X Web Clipper: a tab could not be read', err);
+    throw new NoAccessError('The browser does not let extensions read this page.');
   }
 
   return parseExtractPageResponse(results[0]?.result);
@@ -182,6 +182,16 @@ chrome.runtime.onMessage.addListener(
 
 // -- Handlers ---------------------------------------------------------------
 
+/**
+ * What the popup says about a failure: the message of an error that was written for the user, and
+ * the fallback for any other, whose own words go to the worker's console.
+ */
+function describe(err: unknown, fallback: string): string {
+  if (err instanceof NoAccessError || err instanceof AgentXError) return err.message;
+  console.error('Agent-X Web Clipper:', err);
+  return fallback;
+}
+
 function toClipRequest(page: ExtractedPage, clipMode: ClipRequest['clipMode']): ClipRequest {
   return {
     title: page.title,
@@ -200,14 +210,14 @@ async function handleClipPage(mode: string, sendResponse: (r: unknown) => void):
 
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab?.id) {
-      sendResponse({ success: false, error: 'No active tab found.' });
+      sendResponse({ success: false, error: 'There is no open page to send.' });
       return;
     }
 
     const extraction = await extractFromTab(tab.id, mode);
 
     if (!extraction || isExtractionErrorResponse(extraction)) {
-      sendResponse({ success: false, error: extraction?.error ?? 'Extraction returned no data.' });
+      sendResponse({ success: false, error: extraction?.error ?? 'The page could not be read.' });
       return;
     }
 
@@ -215,7 +225,9 @@ async function handleClipPage(mode: string, sendResponse: (r: unknown) => void):
 
     // Check for empty content
     if (!page.content || page.content.trim().length === 0) {
-      sendResponse({ success: false, error: 'No content to clip. Select text on the page or use Full Page mode.' });
+      sendResponse({ success: false, error: mode === 'selection'
+          ? 'Nothing is selected. Select some text on the page first.'
+          : 'This page has no text to send.' });
       return;
     }
 
@@ -232,8 +244,7 @@ async function handleClipPage(mode: string, sendResponse: (r: unknown) => void):
 
     sendResponse({ success: true, data: result });
   } catch (err) {
-    const errorMsg = err instanceof Error ? err.message : 'Unknown error during clip.';
-    sendResponse({ success: false, error: errorMsg });
+    sendResponse({ success: false, error: describe(err, 'The page was not sent. Try again.') });
   }
 }
 
@@ -281,7 +292,7 @@ async function handlePair(rawToken: string, sendResponse: (r: unknown) => void):
     if (verdict === 'rejected') {
       sendResponse({
         success: false,
-        error: 'AgentX rejected this token. Copy the current token from AgentX > Settings > Connections.',
+        error: 'Agent-X does not accept this token. Copy the current one from its Settings, under Connections.',
       });
       return;
     }
@@ -290,8 +301,7 @@ async function handlePair(rawToken: string, sendResponse: (r: unknown) => void):
     api.setToken(token);
     sendResponse({ success: true, data: { status: verdict } });
   } catch (err) {
-    const errorMsg = err instanceof Error ? err.message : 'Could not save the token.';
-    sendResponse({ success: false, error: errorMsg });
+    sendResponse({ success: false, error: describe(err, 'The token was not saved. Try again.') });
   }
 }
 
@@ -355,15 +365,13 @@ async function handleClipAllTabs(sendResponse: (r: unknown) => void): Promise<vo
 
         results.push({ title: page.title, url: page.url, status: 'clipped' });
       } catch (err) {
-        const errorMsg = err instanceof Error ? err.message : 'Unknown error';
         const status = err instanceof NoAccessError ? 'skipped' : 'error';
-        results.push({ title, url, status, error: errorMsg });
+        results.push({ title, url, status, error: describe(err, 'The tab was not sent.') });
       }
     }
 
     sendResponse({ success: true, data: results });
   } catch (err) {
-    const errorMsg = err instanceof Error ? err.message : 'Unknown error during batch clip.';
-    sendResponse({ success: false, error: errorMsg });
+    sendResponse({ success: false, error: describe(err, 'The tabs were not sent. Try again.') });
   }
 }

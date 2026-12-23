@@ -354,7 +354,7 @@ AgentX.sln
   tools/LocaleAudit        Translation key parity checker (with tests/LocaleAudit.Tests)
 ```
 
-Outside the solution: `src/AgentX.Mobile` (the MAUI Android companion), `browser-extension/` (the AgentX Web Clipper) and `plugins/sample-plugin/`.
+Outside the solution: `src/AgentX.Mobile` (the MAUI Android companion), `browser-extension/` (the Agent-X Web Clipper) and `plugins/sample-plugin/`.
 
 ### AgentX.App
 
@@ -645,7 +645,7 @@ Synced events and messages are accepted into the vault automatically as document
 
 ### Browser Extension
 
-`browser-extension/` holds the AgentX Web Clipper, a Manifest V3 extension written in TypeScript. Paste the API Token from Settings > Connections into its popup to pair it ("Paired with AgentX."); it then sends pages to `POST /api/inbox/clip`, and they wait in the Smart Inbox. The popup reads "Not paired" without a token and "Offline" when Agent-X or its local API is not running.
+`browser-extension/` holds the Agent-X Web Clipper, a Manifest V3 extension written in TypeScript. Paste the API Token from Settings > Connections into its popup and choose **Pair**; it then sends pages to `POST /api/inbox/clip`, and they wait in the Smart Inbox. The popup reads "Connected" when paired, "Not paired" without an accepted token and "Not running" when Agent-X or its local API is off.
 
 ### Android Companion
 
@@ -714,7 +714,7 @@ Agent-X/
         AgentX.Tests/           xUnit tests
         LocaleAudit.Tests/      Tests for the locale audit tool
     tools/LocaleAudit/          Translation key parity checker (CI gate)
-    browser-extension/          AgentX Web Clipper (Manifest V3, TypeScript)
+    browser-extension/          Agent-X Web Clipper (Manifest V3, TypeScript)
     plugins/sample-plugin/      Sample document processor plugin
     installer/AgentX-Setup.iss  Inno Setup 6 script (SLIM and OFFLINE profiles)
     scripts/                    build-installers.ps1, download-model.ps1, check-coverage.ps1,

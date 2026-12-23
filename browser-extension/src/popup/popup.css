@@ -1,4 +1,9 @@
-/* -- Reset & Base ---------------------------------------------------------- */
+/*
+ * The Agent-X console in one plate: brushed metal, rubber keys in their wells, an amber field for
+ * what you type, a cyan display for what was sent, and LEDs for the state. The values are those of
+ * src/AgentX.App/Styles/Hardware.xaml and Colors.xaml, and the art is copied from the desktop app
+ * by webpack. DESIGN.md is the source of truth.
+ */
 
 *,
 *::before,
@@ -8,393 +13,372 @@
   padding: 0;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 :root {
-  --color-bg: #0f1117;
-  --color-surface: #1a1d27;
-  --color-surface-hover: #252836;
-  --color-border: rgba(255, 255, 255, 0.06);
-  --color-text: #e4e6f0;
-  --color-text-secondary: #8b8fa3;
-  --color-accent: #6c8cff;
-  --color-accent-hover: #5a7ae6;
-  --color-success: #34d399;
-  --color-error: #f87171;
-  --color-warning: #fbbf24;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --spacing-xs: 4px;
-  --spacing-sm: 8px;
-  --spacing-md: 12px;
-  --spacing-lg: 16px;
-  --spacing-xl: 20px;
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
-  --transition-fast: 150ms ease-out;
-  --transition-normal: 250ms ease-out;
+  color-scheme: dark light;
+
+  --chassis: #08090a;
+  --grain: url('art/grain-dark.png');
+  --plate: linear-gradient(#3a3d41, #2a2c2f 26%, #1d1f22);
+  --plate-sheen: radial-gradient(75% 95% at 32% 12%, #ffffff12, #ffffff08 50%, #ffffff00);
+  --plate-light: #ffffff33;
+  --plate-shade: #000000cc;
+  --engrave: 0 -1px 0 #000000d9, 0 1px 0 #ffffff24;
+  --milled: linear-gradient(#00000099 1px, #ffffff29 1px);
+  --well-lip: #ffffff33;
+  --key-outline: #ffffff1f;
+
+  --text: #dfe3e8;
+  --text-secondary: #c2c8cf;
+  --text-tertiary: #a4abb3;
+  --ring: #58c7ff;
+
+  --font: 'Segoe UI', system-ui, sans-serif;
+  --font-display: Consolas, 'Cascadia Mono', monospace;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --chassis: #1c1e20;
+    --grain: url('art/grain-light.png');
+    --plate: linear-gradient(#e0e2e5, #c4c7cb 26%, #a6aaaf);
+    --plate-sheen: radial-gradient(75% 95% at 32% 12%, #ffffff4d, #ffffff1f 50%, #ffffff00);
+    --plate-light: #fffffff2;
+    --plate-shade: #0000008c;
+    --engrave: 0 1px 0 #ffffffb3;
+    --milled: linear-gradient(#00000073 1px, #ffffffb3 1px);
+    --well-lip: #ffffffd9;
+    --key-outline: #00000040;
+
+    --text: #121417;
+    --text-secondary: #22262b;
+    --text-tertiary: #33383e;
+    --ring: #0b3f66;
+  }
 }
 
 body {
-  width: 340px;
-  min-height: 200px;
-  font-family: var(--font-sans);
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--color-text);
-  background: var(--color-bg);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  width: 360px;
+  padding: 6px;
+  background: var(--chassis);
+  color: var(--text);
+  font: 13px/20px var(--font);
 }
 
-/* -- Container ------------------------------------------------------------- */
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
 
-.popup-container {
-  padding: var(--spacing-lg);
+/* -- The plate and its lettering -------------------------------------------- */
+
+.plate {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-lg);
+  gap: 24px;
+  padding: 28px 24px 28px;
+  border-radius: 2px;
+  box-shadow: inset 0 1px 0 var(--plate-light), inset 0 -1px 0 var(--plate-shade);
+  background:
+    url('art/screw-1.png') 8px 8px / 14px no-repeat,
+    url('art/screw-2.png') calc(100% - 8px) 8px / 14px no-repeat,
+    url('art/screw-3.png') 8px calc(100% - 8px) / 14px no-repeat,
+    url('art/screw-4.png') calc(100% - 8px) calc(100% - 8px) / 14px no-repeat,
+    var(--plate-sheen),
+    var(--grain),
+    var(--plate);
 }
 
-/* -- Header ---------------------------------------------------------------- */
-
-.popup-header {
+.title-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 12px;
 }
 
-.popup-title {
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--color-text);
-}
-
-.connection-status {
+.page-title,
+.section-title {
   display: flex;
   align-items: center;
-  gap: var(--spacing-xs);
-  font-size: 11px;
-  color: var(--color-text-secondary);
-}
-
-.status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--color-text-secondary);
-  transition: background var(--transition-normal);
-}
-
-.status-dot.connected {
-  background: var(--color-success);
-  box-shadow: 0 0 6px rgba(52, 211, 153, 0.4);
-}
-
-.status-dot.disconnected {
-  background: var(--color-error);
-  box-shadow: 0 0 6px rgba(248, 113, 113, 0.4);
-}
-
-/* -- Clip Buttons ---------------------------------------------------------- */
-
-.clip-actions {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--spacing-sm);
-}
-
-.clip-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-md) var(--spacing-sm);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  color: var(--color-text);
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: 500;
-  transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
-}
-
-.clip-btn:hover {
-  background: var(--color-surface-hover);
-  border-color: rgba(255, 255, 255, 0.1);
-  transform: translateY(-1px);
-}
-
-.clip-btn:active {
-  transform: translateY(0);
-}
-
-.clip-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
-}
-
-.clip-btn-icon {
-  font-size: 20px;
-  line-height: 1;
-}
-
-.clip-btn-label {
-  white-space: nowrap;
-}
-
-/* -- Batch Button ---------------------------------------------------------- */
-
-.batch-action {
-  border-top: 1px solid var(--color-border);
-  padding-top: var(--spacing-md);
-}
-
-.clip-btn-batch {
-  width: 100%;
-  flex-direction: row;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-md) var(--spacing-lg);
-  background: linear-gradient(135deg, rgba(108, 140, 255, 0.12), rgba(108, 140, 255, 0.06));
-  border-color: rgba(108, 140, 255, 0.2);
-}
-
-.clip-btn-batch:hover {
-  background: linear-gradient(135deg, rgba(108, 140, 255, 0.2), rgba(108, 140, 255, 0.1));
-  border-color: rgba(108, 140, 255, 0.35);
-}
-
-/* -- Feedback Area --------------------------------------------------------- */
-
-.feedback-area {
-  min-height: 0;
-  transition: min-height var(--transition-normal);
-}
-
-.feedback-message {
-  padding: var(--spacing-sm) var(--spacing-md);
-  border-radius: var(--radius-sm);
-  font-size: 12px;
-  line-height: 1.4;
-  animation: feedbackSlideIn var(--transition-fast) ease-out;
-}
-
-.feedback-message.success {
-  background: rgba(52, 211, 153, 0.1);
-  border: 1px solid rgba(52, 211, 153, 0.2);
-  color: var(--color-success);
-}
-
-.feedback-message.error {
-  background: rgba(248, 113, 113, 0.1);
-  border: 1px solid rgba(248, 113, 113, 0.2);
-  color: var(--color-error);
-}
-
-.feedback-message.info {
-  background: rgba(108, 140, 255, 0.1);
-  border: 1px solid rgba(108, 140, 255, 0.2);
-  color: var(--color-accent);
-}
-
-@keyframes feedbackSlideIn {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* -- Pairing (API token) --------------------------------------------------- */
-
-.pairing {
-  border-top: 1px solid var(--color-border);
-  padding-top: var(--spacing-md);
-}
-
-.pairing-hint {
-  font-size: 11px;
-  color: var(--color-text-secondary);
-  line-height: 1.4;
-  margin-bottom: var(--spacing-sm);
-}
-
-.pairing-row {
-  display: flex;
-  gap: var(--spacing-sm);
-}
-
-.pairing-input {
+  gap: 12px;
   flex: 1;
-  min-width: 0;
-  padding: var(--spacing-sm) var(--spacing-md);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  color: var(--color-text);
-  font-family: inherit;
-  font-size: 12px;
-  transition: border-color var(--transition-fast);
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: var(--engrave);
 }
 
-.pairing-input::placeholder {
-  color: var(--color-text-secondary);
+.page-title {
+  font-size: 15px;
+  line-height: 20px;
+  letter-spacing: 0.02em;
 }
-
-.pairing-input:focus {
-  outline: none;
-  border-color: var(--color-accent);
-}
-
-.pairing-save {
-  flex-direction: row;
-  padding: var(--spacing-sm) var(--spacing-lg);
-  font-size: 12px;
-}
-
-/* -- Recent Clips ---------------------------------------------------------- */
 
 .section-title {
   font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--color-text-secondary);
-  margin-bottom: var(--spacing-sm);
+  line-height: 16px;
+  letter-spacing: 0.04em;
 }
 
-.clip-list {
-  list-style: none;
+/* The line milled after a title */
+.page-title::after,
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: var(--milled);
+}
+
+.group {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  max-height: 160px;
-  overflow-y: auto;
+  gap: 12px;
 }
 
-.clip-list-empty {
+.note {
   font-size: 12px;
-  color: var(--color-text-secondary);
-  font-style: italic;
-  padding: var(--spacing-sm) 0;
+  line-height: 18px;
+  color: var(--text-secondary);
 }
 
-.clip-item {
+/* -- LEDs -------------------------------------------------------------------- */
+
+.lamp {
   display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.lamp-result {
   align-items: flex-start;
-  gap: var(--spacing-sm);
-  padding: var(--spacing-sm) var(--spacing-sm);
-  border-radius: var(--radius-sm);
-  transition: background var(--transition-fast);
 }
 
-.clip-item:hover {
-  background: var(--color-surface);
+.led {
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 16px;
 }
 
-.clip-item-mode {
-  flex-shrink: 0;
-  display: inline-block;
-  font-size: 9px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  padding: 1px 5px;
-  border-radius: 3px;
+.lamp-result .led {
   margin-top: 2px;
 }
 
-.clip-item-mode.full {
-  background: rgba(108, 140, 255, 0.15);
-  color: var(--color-accent);
+/* The art carries the light that falls around the LED, so it is larger than the lamp itself. */
+.led::before {
+  content: '';
+  position: absolute;
+  inset: -24px;
+  background: var(--lit, none) center / 64px, url('art/led-housing.png') center / 64px;
+  pointer-events: none;
 }
 
-.clip-item-mode.selection {
-  background: rgba(52, 211, 153, 0.15);
-  color: var(--color-success);
+.led-go { --lit: url('art/led-green.png'); }
+.led-hold { --lit: url('art/led-amber.png'); }
+.led-fault { --lit: url('art/led-red.png'); }
+
+/* -- Keys -------------------------------------------------------------------- */
+
+.keys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
 }
 
-.clip-item-mode.reader {
-  background: rgba(251, 191, 36, 0.15);
-  color: var(--color-warning);
+/* The well; the cap standing in it is the ::before, so that it can travel when pressed. */
+.key {
+  position: relative;
+  z-index: 0;
+  height: 44px;
+  padding: 0 20px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(#050506, #17181a);
+  box-shadow: 0 1px 0 var(--well-lip);
+  color: #eef1f4;
+  font: 700 11px/1 var(--font);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
 }
 
-.clip-item-info {
+.key::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 3px 3px 7px;
+  border: 1px solid #000000b8;
+  border-radius: 6px;
+  box-shadow: inset 0 1px 0 #ffffff42;
+  background:
+    linear-gradient(#ffffff26, #ffffff1a 14%, #ffffff00 44%, #00000000 80%, #00000080),
+    radial-gradient(80% 80% at 50% 32%, #34383c, #2d3034 58%, #1b1d20);
+}
+
+.key-lit::before {
+  background:
+    linear-gradient(#ffffff26, #ffffff1a 14%, #ffffff00 44%, #00000000 80%, #00000080),
+    radial-gradient(70% 75% at 50% 50%, #1a7ba3, #126285 58%, #0a3a4f);
+}
+
+.key-lit:enabled {
+  box-shadow: 0 1px 0 var(--well-lip), 0 0 10px #49c8ff73;
+}
+
+.key:enabled:hover::before {
+  filter: brightness(1.15);
+}
+
+.key:enabled:active {
+  padding: 3px 20px 1px;
+}
+
+.key:enabled:active::before {
+  inset: 6px 3px 4px;
+  filter: brightness(0.8);
+}
+
+.key:disabled {
+  color: #eef1f480;
+  cursor: default;
+}
+
+.key:disabled::before {
+  opacity: 0.5;
+}
+
+/* A key flush with the metal: a legend with a milled outline round it */
+.flush-key {
+  align-self: flex-start;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--key-outline);
+  border-radius: 4px;
+  background: none;
+  color: var(--text-secondary);
+  font: 600 11px/1 var(--font);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.flush-key:hover {
+  background: #ffffff1f;
+  color: var(--text);
+}
+
+/* -- The field: amber is yours ----------------------------------------------- */
+
+.pairing-row {
+  display: flex;
+  gap: 8px;
+}
+
+.field {
   flex: 1;
   min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid #000;
+  border-radius: 4px;
+  background: radial-gradient(75% 85% at 50% 45%, #2e1d05, #1e1303 55%, #0c0701);
+  box-shadow: inset 0 2px 4px #000000b3, 0 1px 0 var(--well-lip);
+  color: #ffc865;
+  caret-color: #ffc865;
+  font: 13px/20px var(--font-display);
 }
 
-.clip-item-title {
-  /* Block-level (not inline) so the flex parent's constrained width applies and
-     overflow/ellipsis can actually clip long titles (AX-QA-013). */
-  display: block;
-  max-width: 100%;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--color-text);
-  white-space: nowrap;
+.field::placeholder {
+  color: #ba8730;
+}
+
+.field::selection {
+  background: #8a5a10;
+}
+
+.field:focus-visible {
+  outline-offset: 0;
+}
+
+/* -- The display: cyan is the machine's --------------------------------------- */
+
+.display {
+  max-height: 180px;
+  overflow-y: auto;
+  padding: 12px 16px;
+  border: 4px solid #0f1113;
+  border-radius: 6px;
+  outline-offset: 0;
+  list-style: none;
+  background: radial-gradient(75% 85% at 50% 45%, #0d303c, #072029 55%, #030f14);
+  box-shadow: 0 0 0 1px #000, 0 2px 0 var(--well-lip);
+  color: #8ae8ff;
+  font: 12px/16px var(--font-display);
+  scrollbar-width: thin;
+  scrollbar-color: #55b3d2 transparent;
+}
+
+.clip + .clip {
+  margin-top: 12px;
+}
+
+.clip-title,
+.clip-facts {
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.clip-item-url {
-  /* Block-level so overflow/ellipsis constrain long URLs instead of overlapping
-     neighboring content (AX-QA-013). */
-  display: block;
-  max-width: 100%;
-  font-size: 10px;
-  color: var(--color-text-secondary);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.clip-item-time {
-  flex-shrink: 0;
-  font-size: 10px;
-  color: var(--color-text-secondary);
-  margin-top: 2px;
+.clip-title {
+  font-weight: 600;
 }
 
-/* -- Scrollbar ------------------------------------------------------------- */
-
-.clip-list::-webkit-scrollbar {
-  width: 4px;
+.clip-facts {
+  color: #55b3d2;
+  font-size: 11px;
 }
 
-.clip-list::-webkit-scrollbar-track {
-  background: transparent;
-}
+/* -- High contrast: the system's colors, no metalwork ------------------------- */
 
-.clip-list::-webkit-scrollbar-thumb {
-  background: var(--color-border);
-  border-radius: 2px;
-}
+@media (forced-colors: active) {
+  .plate,
+  .field,
+  .display,
+  .key,
+  .key::before,
+  .led::before {
+    background: none;
+    box-shadow: none;
+  }
 
-.clip-list::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.12);
-}
+  .plate,
+  .key,
+  .display {
+    border: 1px solid;
+  }
 
-/* -- Loading Spinner -------------------------------------------------------- */
+  .key::before {
+    border: 0;
+  }
 
-.spinner {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border: 2px solid var(--color-border);
-  border-top-color: var(--color-accent);
-  border-radius: 50%;
-  animation: spin 0.6s linear infinite;
-}
+  .page-title::after,
+  .section-title::after {
+    height: 1px;
+    background: CanvasText;
+  }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
+  .led {
+    border: 1px solid CanvasText;
+    border-radius: 50%;
+  }
+
+  .led-go,
+  .led-hold,
+  .led-fault {
+    background: CanvasText;
+    forced-color-adjust: none;
   }
 }

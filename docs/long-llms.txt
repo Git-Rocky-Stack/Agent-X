@@ -239,7 +239,7 @@ to the clipboard, Import Workflow pastes). No schedules or triggers.
 
 - **Web Import:** URLs (web articles and YouTube videos), one-time RSS or Atom feed import,
   and sitemap import (up to 100 pages), optionally into a collection.
-- **Browser extension** ("AgentX Web Clipper", Manifest V3): clips a full page, a selection,
+- **Browser extension** ("Agent-X Web Clipper", Manifest V3): clips a full page, a selection,
   a reader view, or all open tabs to the Smart Inbox through the local API, after pairing with
   the token from Settings > Connections.
 - **Smart Inbox:** triage of clips: AI previews suggest a collection and tags; Accept imports

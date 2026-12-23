@@ -88,6 +88,9 @@ function parseApiResponse<T>(
 
 // -- Client ------------------------------------------------------------------
 
+/** A failure whose message is written for the user. */
+export class AgentXError extends Error {}
+
 export class AgentXApi {
   private readonly baseUrl: string;
   private token: string | null;
@@ -152,22 +155,29 @@ export class AgentXApi {
 
   /** Clip content to the AgentX Smart Inbox. */
   async clipToInbox(clip: ClipRequest): Promise<ClipResponse> {
-    const response = await fetch(`${this.baseUrl}/api/inbox/clip`, {
-      method: 'POST',
-      headers: this.authHeaders({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify(clip),
-    });
+    let response: Response;
+    try {
+      response = await fetch(`${this.baseUrl}/api/inbox/clip`, {
+        method: 'POST',
+        headers: this.authHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify(clip),
+      });
+    } catch (err) {
+      console.warn('Agent-X Web Clipper: no answer from the local API', err);
+      throw new AgentXError('Agent-X did not answer. Check that it is running.');
+    }
 
     if (response.status === 401) {
-      throw new Error(
-        'Not paired with AgentX, or the token was regenerated. Open the extension popup and paste ' +
-        'the API token from AgentX > Settings > Connections.'
-      );
+      throw new AgentXError('Agent-X no longer accepts the token. Copy the current one from its Settings and pair again.');
+    }
+
+    if (response.status === 413) {
+      throw new AgentXError('This page is too large. Select the part you need and send the selection.');
     }
 
     if (!response.ok) {
       const errorBody = await response.text().catch(() => '');
-      throw new Error(`Clip failed: ${response.status} ${response.statusText}${errorBody ? ` - ${errorBody}` : ''}`);
+      throw new Error(`Clip failed: ${response.status} ${response.statusText} ${errorBody}`);
     }
 
     const envelope = parseApiResponse(
