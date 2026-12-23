@@ -134,6 +134,7 @@ public sealed class WorkspaceProfileViewModelTests
         viewModel.CollectionsNote.Should().StartWith(
             listFails ? "The collections could not be loaded" : "There are no collections yet");
 
+        viewModel.EditNotes = "a change to save";
         await viewModel.SaveProfileCommand.ExecuteAsync(null);
 
         _profileService.Verify(service => service.UpdateProfileAsync(
@@ -167,6 +168,48 @@ public sealed class WorkspaceProfileViewModelTests
     }
 
     [Fact]
+    public async Task Save_IsOfferedOnlyWhileSomethingChanged()
+    {
+        StoreCollections(Collection(4, "Contracts"), Collection(7, "Archive"));
+        Store(Profile(1, "Research", collectionIds: "7, 4"));
+        var viewModel = await OpenAsync(1);
+        viewModel.SaveProfileCommand.CanExecute(null).Should().BeFalse("opening a profile changes nothing");
+
+        viewModel.EditNotes = "one more thing";
+        viewModel.SaveProfileCommand.CanExecute(null).Should().BeTrue();
+
+        viewModel.EditNotes = string.Empty;
+        viewModel.SaveProfileCommand.CanExecute(null).Should().BeFalse("the change was taken back");
+
+        viewModel.Collections[0].IsChosen = false;
+        viewModel.SaveProfileCommand.CanExecute(null).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Opening_another_profile_keeps_what_was_not_saved()
+    {
+        StoreCollections(Collection(4, "Contracts"));
+        Store(Profile(1, "Research"), Profile(2, "Writing"));
+        var viewModel = await OpenAsync(1);
+        viewModel.EditNotes = "half a sentence";
+        viewModel.Collections.Single().IsChosen = true;
+
+        viewModel.SelectedProfile = viewModel.Profiles[1];
+        viewModel.EditNotes.Should().BeEmpty();
+        viewModel.Collections.Single().IsChosen.Should().BeFalse();
+        viewModel.Profiles.Select(profile => profile.HasUnsavedEdits).Should().Equal(true, false);
+
+        viewModel.SelectedProfile = viewModel.Profiles[0];
+        viewModel.EditNotes.Should().Be("half a sentence");
+        viewModel.Collections.Single().IsChosen.Should().BeTrue();
+        viewModel.SaveProfileCommand.CanExecute(null).Should().BeTrue();
+
+        await viewModel.SaveProfileCommand.ExecuteAsync(null);
+        viewModel.Profiles.Should().NotContain(profile => profile.HasUnsavedEdits);
+        viewModel.IsSaved.Should().BeTrue();
+    }
+
+    [Fact]
     public async Task Save_WaitsForAName()
     {
         Store(Profile(1, "Research"));
@@ -191,7 +234,8 @@ public sealed class WorkspaceProfileViewModelTests
         viewModel.ErrorMessage.Should().StartWith("The profile was not saved.").And.NotContain("disk full");
         viewModel.IsSaved.Should().BeFalse();
         viewModel.EditNotes.Should().Be("keep this");
-        viewModel.SelectedProfile!.Notes.Should().BeNull();
+        viewModel.SelectedProfile!.Stored.Notes.Should().BeNull();
+        viewModel.SaveProfileCommand.CanExecute(null).Should().BeTrue("saving can be tried again");
     }
 
     [Fact]

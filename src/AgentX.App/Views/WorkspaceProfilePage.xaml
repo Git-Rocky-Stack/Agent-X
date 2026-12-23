@@ -121,11 +121,16 @@
                                                    MaxLines="1"
                                                    TextTrimming="CharacterEllipsis" />
                                     </StackPanel>
-                                    <TextBlock Grid.Column="1"
-                                               x:Uid="Workspace_Default" Text="Default"
-                                               Style="{StaticResource CaptionStyle}"
-                                               VerticalAlignment="Center"
-                                               Visibility="{x:Bind IsDefault, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock x:Uid="Workspace_Default" Text="Default"
+                                                   Style="{StaticResource CaptionStyle}"
+                                                   HorizontalAlignment="Right"
+                                                   Visibility="{x:Bind IsDefault, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                                        <TextBlock x:Uid="Workspace_NotSaved" Text="Not saved"
+                                                   Style="{StaticResource CaptionStyle}"
+                                                   HorizontalAlignment="Right"
+                                                   Visibility="{x:Bind HasUnsavedEdits, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                                    </StackPanel>
                                 </Grid>
                             </Border>
                         </DataTemplate>

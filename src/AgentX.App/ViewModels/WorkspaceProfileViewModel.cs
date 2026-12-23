@@ -21,8 +21,8 @@ public partial class WorkspaceProfileViewModel : ObservableObject
     private readonly ICollectionService _collectionService;
     private readonly ILocalizationService _localization;
 
-    /// <summary>Whether the open profile has changes that are not saved.</summary>
-    private bool _isEdited;
+    /// <summary>Whether the fields are being filled from a profile, and not by the user.</summary>
+    private bool _isFilling;
 
     public WorkspaceProfileViewModel(
         IWorkspaceProfileService profileService,
@@ -55,11 +55,9 @@ public partial class WorkspaceProfileViewModel : ObservableObject
     // --- The open profile ------------------------------------------------------------
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SaveProfileCommand))]
     private ProfileDisplayItem? _selectedProfile;
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SaveProfileCommand))]
     private string _editName = string.Empty;
 
     [ObservableProperty]
@@ -100,7 +98,7 @@ public partial class WorkspaceProfileViewModel : ObservableObject
     /// </summary>
     public async Task InitializeAsync()
     {
-        if (_isEdited)
+        if (Profiles.Any(profile => profile.HasUnsavedEdits))
         {
             return;
         }
@@ -144,7 +142,7 @@ public partial class WorkspaceProfileViewModel : ObservableObject
             foreach (var (collection, name) in CollectionPicker.Named(entities))
             {
                 var choice = new ProfileCollectionChoice(collection.Id, name);
-                choice.PropertyChanged += (_, _) => MarkEdited();
+                choice.PropertyChanged += (_, _) => NoteEdits();
                 Collections.Add(choice);
             }
 
@@ -160,43 +158,66 @@ public partial class WorkspaceProfileViewModel : ObservableObject
 
     // --- Editing ---------------------------------------------------------------------
 
+    /// <summary>
+    /// Fills the fields. Changes that were not saved are kept with their profile, so opening another
+    /// one in between loses nothing.
+    /// </summary>
     partial void OnSelectedProfileChanged(ProfileDisplayItem? value)
     {
-        EditName = value?.Name ?? string.Empty;
-        EditDescription = value?.Description ?? string.Empty;
-        EditModel = value?.Model ?? string.Empty;
-        EditNotes = value?.Notes ?? string.Empty;
-        EditIsDefault = value?.IsDefault ?? false;
+        var fields = value?.Unsaved ?? value?.Stored ?? ProfileFields.None;
 
-        var chosen = SplitIds(value?.CollectionIds);
+        _isFilling = true;
+        EditName = fields.Name;
+        EditDescription = fields.Description ?? string.Empty;
+        EditModel = fields.Model ?? string.Empty;
+        EditNotes = fields.Notes ?? string.Empty;
+        EditIsDefault = fields.IsDefault;
+
+        var chosen = ProfileFields.SplitIds(fields.CollectionIds);
         foreach (var collection in Collections)
         {
             collection.IsChosen = chosen.Contains(collection.StoredId);
         }
 
+        _isFilling = false;
         ErrorMessage = string.Empty;
-        IsSaved = false;
-        _isEdited = false;
+        NoteEdits();
     }
 
-    partial void OnEditNameChanged(string value) => MarkEdited();
+    partial void OnEditNameChanged(string value) => NoteEdits();
 
-    partial void OnEditDescriptionChanged(string value) => MarkEdited();
+    partial void OnEditDescriptionChanged(string value) => NoteEdits();
 
-    partial void OnEditModelChanged(string value) => MarkEdited();
+    partial void OnEditModelChanged(string value) => NoteEdits();
 
-    partial void OnEditNotesChanged(string value) => MarkEdited();
+    partial void OnEditNotesChanged(string value) => NoteEdits();
 
-    partial void OnEditIsDefaultChanged(bool value) => MarkEdited();
+    partial void OnEditIsDefaultChanged(bool value) => NoteEdits();
 
-    private void MarkEdited()
+    private void NoteEdits()
     {
-        _isEdited = true;
+        if (_isFilling)
+        {
+            return;
+        }
+
+        if (SelectedProfile is { } profile)
+        {
+            profile.Unsaved = CurrentFields(profile) is var fields && fields != profile.Stored ? fields : null;
+        }
+
         IsSaved = false;
+        SaveProfileCommand.NotifyCanExecuteChanged();
     }
 
-    private static string[] SplitIds(string? ids) =>
-        ids?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [];
+    /// <summary>What the fields hold, in the form it is compared and stored.</summary>
+    private ProfileFields CurrentFields(ProfileDisplayItem profile) => new(
+        EditName.Trim(),
+        NullIfBlank(EditDescription),
+        NullIfBlank(EditModel),
+        NullIfBlank(EditNotes),
+        ChosenIds(profile.Stored.CollectionIds),
+        EditIsDefault);
 
     /// <summary>
     /// The checked collections, as they are stored. An entry that is not in the list (a collection
@@ -208,9 +229,9 @@ public partial class WorkspaceProfileViewModel : ObservableObject
         var ids = Collections
             .Where(collection => collection.IsChosen)
             .Select(collection => collection.StoredId)
-            .Concat(SplitIds(storedIds).Where(id => !listed.Contains(id)));
+            .Concat(ProfileFields.SplitIds(storedIds).Where(id => !listed.Contains(id)));
 
-        return NullIfBlank(string.Join(",", ids));
+        return ProfileFields.JoinIds(ids);
     }
 
     private static string? NullIfBlank(string text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
@@ -241,28 +262,20 @@ public partial class WorkspaceProfileViewModel : ObservableObject
         }
     }
 
-    private bool CanSaveProfile() => SelectedProfile is not null && !string.IsNullOrWhiteSpace(EditName);
+    private bool CanSaveProfile() => SelectedProfile?.Unsaved is { Name.Length: > 0 };
 
     /// <summary>Stores the fields, the checked collections and the default mark.</summary>
     [RelayCommand(CanExecute = nameof(CanSaveProfile))]
     private async Task SaveProfileAsync()
     {
-        if (SelectedProfile is not { } profile)
+        // Read before the first await: another profile may be opened while this one is saved.
+        if (SelectedProfile is not { Unsaved: { } fields } profile)
         {
             return;
         }
 
-        // Read before the first await: another profile may be opened while this one is saved.
-        var name = EditName.Trim();
-        var description = NullIfBlank(EditDescription);
-        var model = NullIfBlank(EditModel);
-        var notes = NullIfBlank(EditNotes);
-        var collectionIds = ChosenIds(profile.CollectionIds);
-        var isDefault = EditIsDefault;
-
         ErrorMessage = string.Empty;
         IsSaved = false;
-        _isEdited = false;
 
         try
         {
@@ -273,14 +286,14 @@ public partial class WorkspaceProfileViewModel : ObservableObject
                 return;
             }
 
-            entity.Name = name;
-            entity.Description = description;
-            entity.ActiveModelId = model;
-            entity.ActiveCollectionIds = collectionIds;
-            entity.CustomSettings = notes;
+            entity.Name = fields.Name;
+            entity.Description = fields.Description;
+            entity.ActiveModelId = fields.Model;
+            entity.ActiveCollectionIds = fields.CollectionIds;
+            entity.CustomSettings = fields.Notes;
             await _profileService.UpdateProfileAsync(entity);
 
-            if (isDefault && !profile.IsDefault)
+            if (fields.IsDefault && !profile.IsDefault)
             {
                 await _profileService.SetDefaultProfileAsync(profile.Id);
                 foreach (var other in Profiles)
@@ -288,19 +301,24 @@ public partial class WorkspaceProfileViewModel : ObservableObject
                     other.IsDefault = ReferenceEquals(other, profile);
                 }
             }
-            else if (!isDefault && profile.IsDefault)
+            else if (!fields.IsDefault && profile.IsDefault)
             {
                 await _profileService.ClearDefaultProfileAsync(profile.Id);
                 profile.IsDefault = false;
             }
 
             profile.ReadFrom(entity);
-            IsSaved = ReferenceEquals(SelectedProfile, profile) && !_isEdited;
+            if (profile.Unsaved == fields)
+            {
+                profile.Unsaved = null;
+            }
+
+            SaveProfileCommand.NotifyCanExecuteChanged();
+            IsSaved = ReferenceEquals(SelectedProfile, profile) && !profile.HasUnsavedEdits;
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to save workspace profile {ProfileId}", profile.Id);
-            _isEdited = true;
             ErrorMessage = _localization.GetString("Workspace_SaveFailed");
         }
     }
@@ -390,12 +408,19 @@ public sealed partial class ProfileDisplayItem : ObservableObject
     [ObservableProperty]
     private string _updated = string.Empty;
 
-    public string? Model { get; private set; }
+    /// <summary>What the user changed and has not saved, or null.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasUnsavedEdits))]
+    private ProfileFields? _unsaved;
 
-    /// <summary>The collections as they are stored: their ids, separated by commas.</summary>
-    public string? CollectionIds { get; private set; }
+    private string? _model;
+    private string? _collectionIds;
+    private string? _notes;
 
-    public string? Notes { get; private set; }
+    public bool HasUnsavedEdits => Unsaved is not null;
+
+    /// <summary>What the profile holds in the database.</summary>
+    public ProfileFields Stored => new(Name, Description, _model, _notes, _collectionIds, IsDefault);
 
     public static ProfileDisplayItem From(WorkspaceProfileEntity entity)
     {
@@ -409,15 +434,33 @@ public sealed partial class ProfileDisplayItem : ObservableObject
     {
         Name = entity.Name;
         Description = entity.Description;
-        Model = entity.ActiveModelId;
-        CollectionIds = entity.ActiveCollectionIds;
-        Notes = entity.CustomSettings;
+        _model = entity.ActiveModelId;
+        _collectionIds = ProfileFields.JoinIds(ProfileFields.SplitIds(entity.ActiveCollectionIds));
+        _notes = entity.CustomSettings;
         Created = FormatHelper.Date(entity.CreatedAt);
         Updated = FormatHelper.TimeAgoWithMonths(entity.UpdatedAt);
     }
 
     /// <summary>What a screen reader calls the row.</summary>
     public override string ToString() => Name;
+}
+
+/// <summary>Everything the user can change about a profile.</summary>
+/// <param name="CollectionIds">The ids of its collections, sorted and separated by commas.</param>
+public sealed record ProfileFields(
+    string Name, string? Description, string? Model, string? Notes, string? CollectionIds, bool IsDefault)
+{
+    public static ProfileFields None { get; } = new(string.Empty, null, null, null, null, false);
+
+    public static string[] SplitIds(string? ids) =>
+        ids?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [];
+
+    /// <summary>In one order, so that the same collections always compare as equal.</summary>
+    public static string? JoinIds(IEnumerable<string> ids)
+    {
+        var joined = string.Join(',', ids.Order(StringComparer.Ordinal));
+        return joined.Length > 0 ? joined : null;
+    }
 }
 
 /// <summary>A collection the open profile may name.</summary>
