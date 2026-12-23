@@ -1003,7 +1003,7 @@ Turning encryption off is not supported in this release. Restoring a backup keep
 
 ### Command Palette
 
-Open the command palette with `Ctrl+K` or `Ctrl+Shift+P`. Type to filter the pages and a few actions (New Conversation, Import Files, Toggle Theme) plus the shortcuts of the page you are on, press `Enter` to run the selected command, and press `Esc` to dismiss it.
+Open the command palette with `Ctrl+K` or `Ctrl+Shift+P`. Type to filter the pages and a few actions (New Conversation, Import Files, Toggle Theme) plus the shortcuts of the page you are on, press `Enter` to open the lit row (the best match stands first), and press `Esc` to close the palette.
 
 ### Jump To
 

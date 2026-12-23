@@ -101,11 +101,12 @@ Agent-X/
   src/
     AgentX.App/                     WinUI 3 presentation layer
       App.xaml / App.xaml.cs        Entry point, DI host, startup and shutdown
-      MainWindow.xaml/.cs           Shell (plus MainWindow.JumpTo.cs, MainWindow.StatusTrayOnboarding.cs)
-      Views/                        30 pages, Dialogs/ (Jump-To, Cheatsheet), ExportDialog,
+      MainWindow.xaml/.cs           Shell (plus MainWindow.CommandPalette.cs, MainWindow.JumpTo.cs, MainWindow.Rail.cs,
+                                    MainWindow.StatusTrayOnboarding.cs)
+      Views/                        30 pages, Dialogs/ (Command Palette, Jump To, Cheatsheet), ExportDialog,
                                     QuickChatWindow and BranchCompareWindow (each shows a view)
       ViewModels/                   Page and support view models; Coordinators/ for chat
-      Controls/                     CommandPalette, Faceplate, LampTile, MarkdownMessageControl,
+      Controls/                     Faceplate, LampTile, MarkdownMessageControl,
                                     NotificationOverlay, OAuthAppCredentialsPanel, SegmentMeter
       Converters/                   11 IValueConverter implementations
       Helpers/                      PageViewModelFactory, MarkdownParser, CodeTokenizer,
@@ -354,7 +355,7 @@ Global exception handling is wired to:
 
 ### 5.2 MainWindow and Navigation Shell
 
-`MainWindow.xaml.cs` (with `MainWindow.JumpTo.cs` and `MainWindow.StatusTrayOnboarding.cs`) owns the
+`MainWindow.xaml.cs` (with its parts `MainWindow.CommandPalette.cs`, `MainWindow.JumpTo.cs`, `MainWindow.Rail.cs` and `MainWindow.StatusTrayOnboarding.cs`) owns the
 window chrome and delegates navigation to `IAppNavigationService`.
 
 **Window configuration** (`ChromeService`):
@@ -500,7 +501,6 @@ pages), and item types such as `ChatMessageItem`, `ConversationListItem` and `Sy
 
 | Control | Purpose |
 |---|---|
-| `CommandPalette` | Overlay listing every rail page (same tags, localized labels and group placards as the rail, with each page's chord) and three actions: New Conversation, Import Files, Toggle Theme. Opened with Ctrl+K or Ctrl+Shift+P; Escape closes it. |
 | `Faceplate` | The raised panel of the DESIGN.md depth system, with a kicker line (template in `Themes/Generic.xaml`). |
 | `LampTile` | A status lamp with the DESIGN.md LED semantics; raises `Invoked` when clicked. |
 | `SegmentMeter` | A segmented meter (green to 60%, amber to 85%, red above). |
@@ -576,7 +576,7 @@ for the active page scope.
 | `Ctrl+Shift+W` | Workflows |
 | `Ctrl+Shift+E` | Web Import |
 | `Ctrl+1` to `Ctrl+9` | Dashboard, AI Chat, Ask Your Files, Semantic Search, Knowledge Vault, Collections, Workflows, Model Manager, Settings |
-| `Escape` | Close the Command Palette (when the search box does not have focus) |
+| `Escape` | Close the open dialog (the Command Palette, Jump To and the shortcut list are dialogs) |
 
 Page-scoped shortcuts: AI Chat `Ctrl+Shift+N` (new conversation) and `Ctrl+B` (toggle the
 conversation pane); Knowledge Vault `F5` (refresh); Settings `Ctrl+S` (save).
@@ -1372,7 +1372,7 @@ Footer         Settings
 
 - the rail (`SelectionChanged`);
 - keyboard shortcuts (`ShortcutCatalog` handlers);
-- the Command Palette, whose page list is built from the rail itself (`ConfigureCommandPalette`
+- the Command Palette, whose page list is built from the rail itself (`ListPaletteEntries`
   walks `MenuItems` and `FooterMenuItems`; `NavRailParityTests` keeps them in step) and whose
   actions are New Conversation, Import Files and Toggle Theme;
 - Jump-To (documents, conversations and pages, with the picked item as the navigation parameter);
@@ -1420,7 +1420,7 @@ options bindings, 32 transient view models and 30 transient pages. Grouped:
 | Collaborative Sync | `ISyncTransport`, `ISyncPackageCodec`, `ISyncConflictResolver`, `ISyncService` (factory) |
 | Local REST API | `IApiHostService`, `IApiHostLifecycleService` |
 | Shell services | `INotificationService`, `IOperationsDrillInService`, `IOperationsActionService`, `IOperationsOverviewService`, `SystemTrayService`, `IAppNavigationService`, `IStatusBarService`, `IAnnunciatorService`, `IOnboardingService`, `IChromeService` |
-| View models (transient) | The 29 page and support view models, plus factory registrations of `CommandPaletteViewModel`, `JumpToViewModel` and `CheatsheetViewModel` for tests (`MainWindow` builds the real ones with its callbacks) |
+| View models (transient) | The 29 page and support view models. `MainWindow` builds `CommandPaletteViewModel`, `JumpToViewModel` and `CheatsheetViewModel` itself, with what they list |
 | Views (transient) | The 30 pages |
 
 The services that were once registered but never resolved are gone: the ReAct agent, reflection,

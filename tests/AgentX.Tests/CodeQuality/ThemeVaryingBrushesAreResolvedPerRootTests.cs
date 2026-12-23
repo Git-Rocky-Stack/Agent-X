@@ -17,7 +17,7 @@ namespace AgentX.Tests.CodeQuality;
 /// declares untouchable.
 /// </para>
 /// <para>
-/// This is not hypothetical. The CommandPalette built its rows in code and pulled
+/// This is not hypothetical. The command palette once built its rows in code and pulled
 /// TextPrimary/Secondary/Tertiary that way, so every command in the Ctrl+K palette
 /// rendered Night-white on a Day-silver faceplate. DESIGN.md already records the
 /// same trap being fixed once for StatusToColorConverter; this guard stops the

@@ -35,18 +35,18 @@ Every shortcut on this page is one Agent-X actually registers. Global shortcuts 
 | `Ctrl+N` | New Conversation | Opens AI Chat on a fresh conversation |
 | `Win+Shift+A` | Quick Chat | A system-wide hotkey: it works while Agent-X runs, also when its window is hidden in the notification area. If another program already uses it, Agent-X logs that and the hotkey does nothing |
 
-These work from the main window, also while a text box has the focus. They do not fire inside dialogs (Jump To, the Keyboard Shortcuts dialog, confirmations).
+These work from the main window, also while a text box has the focus. They do not fire inside dialogs (the Command Palette, Jump To, the Keyboard Shortcuts dialog, confirmations).
 
 ### Inside the Command Palette
 
 | Shortcut | Action |
 |----------|--------|
 | Type | Filter the list (fuzzy match: the letters in order, not necessarily adjacent, so "knv" finds Knowledge Vault) |
-| `Up` / `Down` | Move through results (`Tab` / `Shift+Tab` also work) |
-| `Enter` | Run the selected command or open the selected page |
+| `Up` / `Down` | Move through the list |
+| `Enter` | Open the lit row: a page, an action or a shortcut of the current page |
 | `Esc` | Close the palette |
 
-The palette lists the rail's pages under their rail names and groups, then three actions (New Conversation, Import Files, Toggle Theme), then ON THIS PAGE with the shortcuts the current page registers.
+The palette lists the rail's pages under their rail names and groups, then three actions (New Conversation, Import Files, Toggle Theme), then ON THIS PAGE with the shortcuts the current page registers. Once you type, the best match stands first.
 
 ### Inside Jump To
 

@@ -20,8 +20,7 @@
         <TextBox x:Name="SearchBox"
                  x:Uid="JumpTo_JumpToPageDocumentPh" PlaceholderText="Type the name of a page, document or conversation"
                  Style="{StaticResource SearchInputStyle}"
-                 TextChanged="SearchBox_TextChanged"
-                 KeyDown="SearchBox_KeyDown" />
+                 TextChanged="SearchBox_TextChanged" />
 
         <!-- A set height, so the dialog keeps its size while the list shrinks -->
         <controls:Display Padding="8,8,0,8" Height="376">
@@ -30,8 +29,7 @@
                           ItemsSource="{x:Bind ViewModel.Results, Mode=OneWay}"
                           ItemContainerStyle="{StaticResource DisplayListItemStyle}"
                           SelectionMode="Single"
-                          IsItemClickEnabled="True"
-                          ItemClick="OnResultClick">
+                          IsItemClickEnabled="True">
                     <ListView.ItemTemplate>
                         <DataTemplate x:DataType="vm:JumpToItem">
                             <Grid ColumnSpacing="12">

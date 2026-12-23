@@ -315,14 +315,6 @@
                                        Margin="0,48,0,0" />
 
         <!-- =======================================================
-             COMMAND PALETTE OVERLAY
-             Floating command palette (Ctrl+K). Renders above all content.
-             ======================================================= -->
-        <controls:CommandPalette x:Name="CommandPalette"
-                                  Grid.RowSpan="3"
-                                  Visibility="Collapsed" />
-
-        <!-- =======================================================
              SYSTEM TRAY ICON (H.NotifyIcon)
              Manages minimize-to-tray, context menu, and tray interactions.
              ======================================================= -->

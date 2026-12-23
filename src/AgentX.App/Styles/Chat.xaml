@@ -206,6 +206,21 @@
         </Setter>
     </Style>
 
+    <!-- The heading over a group of such rows, as the rail writes its own -->
+    <Style x:Key="DisplayListHeaderStyle" TargetType="ListViewHeaderItem">
+        <Setter Property="Padding" Value="12,12,12,4" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListViewHeaderItem">
+                    <ContentPresenter Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Padding="{TemplateBinding Padding}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- A row on a side plate that holds keys of its own: this is the plate, and the texts and keys lie
          on it (the texts are not hit-testable, so a press anywhere else opens the row). -->
     <Style x:Key="PlateRowStyle" TargetType="RadioButton">

@@ -230,9 +230,9 @@
   <data name="UserGuide_CommandPalette_Description.Text" xml:space="preserve"><value>La palette de commandes est le chemin clavier vers chaque page d'Agent-X, ainsi que vers quelques actions et les raccourcis propres à la page ouverte. Appuyez sur Ctrl+K, tapez quelques lettres, puis sur Entrée.</value></data>
   <data name="UserGuide_CommandPalette_HowToUse_Title.Text" xml:space="preserve"><value>Comment l'utiliser</value></data>
   <data name="UserGuide_CommandPalette_Step1.Text" xml:space="preserve"><value>Appuyez sur Ctrl+K (ou Ctrl+Maj+P) n'importe où dans l'application pour ouvrir la palette par-dessus la page ouverte ; vous pouvez commencer à taper aussitôt.</value></data>
-  <data name="UserGuide_CommandPalette_Step2.Text" xml:space="preserve"><value>Tapez pour une recherche approximative. Les lettres saisies doivent apparaître dans le nom de la commande dans cet ordre, sans être forcément contiguës : "cfc" trouve Coffre-fort et "cht" trouve Changer de thème. Les résultats conservent les groupes de la barre de navigation (Intelligence, Connaissances, Système, Assistance), suivis d'Actions et, lorsque la page ouverte enregistre des raccourcis, de Sur cette page.</value></data>
-  <data name="UserGuide_CommandPalette_Step3.Text" xml:space="preserve"><value>Utilisez les flèches haut et bas (ou Tab et Maj+Tab) pour parcourir les résultats, Entrée pour exécuter la commande sélectionnée, et Échap ou un clic en dehors de la palette pour la fermer.</value></data>
-  <data name="UserGuide_CommandPalette_Coverage.Text" xml:space="preserve"><value>La palette répertorie chaque page de la barre de navigation sous les mêmes noms et plaques de groupe, avec le raccourci clavier à côté de chaque page qui en possède un. Elle ajoute trois actions (Nouvelle conversation, Importer des fichiers, Changer de thème) et les raccourcis enregistrés par la page ouverte. Une page ajoutée à la barre apparaît automatiquement dans la palette. Les documents et les conversations s'ouvrent via Aller à (Ctrl+P), pas via la palette.</value></data>
+  <data name="UserGuide_CommandPalette_Step2.Text" xml:space="preserve"><value>Vous pouvez omettre des lettres : ce que vous tapez doit apparaître dans le nom dans cet ordre, sans être forcément contigu ; « cft » trouve Coffre-fort et « cht » trouve Changer de thème. La meilleure correspondance est en tête. Avant toute saisie, la liste montre les groupes de la barre de navigation, puis Actions et, sur une page qui a ses propres raccourcis, Sur cette page.</value></data>
+  <data name="UserGuide_CommandPalette_Step3.Text" xml:space="preserve"><value>Utilisez les flèches haut et bas pour parcourir la liste, Entrée pour ouvrir la ligne allumée et Échap pour fermer la palette.</value></data>
+  <data name="UserGuide_CommandPalette_Coverage.Text" xml:space="preserve"><value>La palette répertorie chaque page de la barre de navigation sous les mêmes noms et titres, avec le raccourci clavier à côté de chaque page qui en possède un. Elle ajoute trois actions (Nouvelle conversation, Importer des fichiers, Changer de thème) et les raccourcis enregistrés par la page ouverte. Une page ajoutée à la barre apparaît automatiquement dans la palette. Les documents et les conversations s'ouvrent via Aller à (Ctrl+P), pas via la palette.</value></data>
   <data name="UserGuide_FileFormats_Title.Text" xml:space="preserve"><value>Formats de fichiers pris en charge</value></data>
   <data name="UserGuide_FileFormats_Description.Text" xml:space="preserve"><value>Agent-X ne conserve que le texte des formats ci-dessous ; la mise en page, la mise en forme et les images des documents sont ignorées. Chaque fichier est découpé en fragments de la même façon (par paragraphes, puis par phrases, puis par mots, jusqu'à la taille de fragment définie dans les Paramètres) ; les PDF sont découpés page par page, le code en fragments un peu plus petits et les tableaux en fragments plus grands. Les fichiers audio sont transcrits (voir Transcription audio), et les raccourcis .url et .webloc importent la page vers laquelle ils pointent. Il n'y a pas de réglages d'analyseur ni d'OCR.</value></data>
   <data name="UserGuide_FileFormats_Table_Format.Text" xml:space="preserve"><value>Format</value></data>
@@ -2044,7 +2044,6 @@
 
   <!-- Guide accuracy pass 2026-07: Comparison / Smart Inbox / Analytics / Operations / Collaborative Sync sections -->
   <data name="Palette_SearchInput.PlaceholderText" xml:space="preserve"><value>Saisissez une page ou une action</value></data>
-  <data name="Palette_NavigateHint.Text" xml:space="preserve"><value>Naviguer</value></data>
   <data name="Sync_LoadFailed" xml:space="preserve"><value>Impossible de charger les paramètres de synchronisation. Rouvrez cette page ; le journal en donne la raison.</value></data>
   <data name="Sync_LastSyncNever" xml:space="preserve"><value>Jamais</value></data>
   <data name="Sync_IntervalEvery5Minutes" xml:space="preserve"><value>Toutes les 5 minutes</value></data>
@@ -2113,14 +2112,11 @@
   <data name="Ana_RunStatusRunning" xml:space="preserve"><value>En cours</value></data>
   <data name="Ana_RunStatusPending" xml:space="preserve"><value>En attente</value></data>
   <data name="Ana_RunStatusUnknown" xml:space="preserve"><value>Inconnu</value></data>
-  <data name="Palette_OpenHint.Text" xml:space="preserve"><value>Ouvrir</value></data>
-  <data name="Palette_CloseHint.Text" xml:space="preserve"><value>Fermer</value></data>
   <data name="Palette_Actions" xml:space="preserve"><value>ACTIONS</value></data>
   <data name="Palette_OnThisPage" xml:space="preserve"><value>SUR CETTE PAGE</value></data>
   <data name="Palette_NewConversation" xml:space="preserve"><value>Nouvelle conversation</value></data>
   <data name="Palette_ImportFiles" xml:space="preserve"><value>Importer des fichiers</value></data>
   <data name="Palette_ToggleTheme" xml:space="preserve"><value>Changer de thème</value></data>
-  <data name="Palette_NoMatches" xml:space="preserve"><value>Aucune commande correspondante</value></data>
   <data name="Chat_PinConversationItem.Text" xml:space="preserve"><value>Épingler la conversation</value></data>
   <data name="Chat_UnpinConversationItem.Text" xml:space="preserve"><value>Désépingler la conversation</value></data>
   <data name="Chat_DeleteConversationItem.Text" xml:space="preserve"><value>Supprimer la conversation</value></data>
@@ -2990,4 +2986,7 @@
   <data name="Vault_NotIndexed.Content" xml:space="preserve"><value>Non indexé</value></data>
   <data name="Dash_AiService" xml:space="preserve"><value>Service IA</value></data>
   <data name="Main_RailToggle.Content" xml:space="preserve"><value>Menu</value></data>
+  <data name="Palette_Title.Title" xml:space="preserve"><value>Palette de commandes</value></data>
+  <data name="Palette_Title.CloseButtonText" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Palette_NoMatch.Text" xml:space="preserve"><value>Aucune page ni aucune action ne porte ce nom.</value></data>
 </root>

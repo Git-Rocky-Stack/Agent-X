@@ -230,9 +230,9 @@
   <data name="UserGuide_CommandPalette_Description.Text" xml:space="preserve"><value>命令面板是通过键盘到达 Agent-X 每个页面的途径，还包含少量操作以及当前页面注册的快捷键。按 Ctrl+K，输入几个字母，然后按 Enter。</value></data>
   <data name="UserGuide_CommandPalette_HowToUse_Title.Text" xml:space="preserve"><value>使用方法</value></data>
   <data name="UserGuide_CommandPalette_Step1.Text" xml:space="preserve"><value>在应用中的任何位置按 Ctrl+K（或 Ctrl+Shift+P），即可在当前页面上方打开命令面板，并可立即开始输入。</value></data>
-  <data name="UserGuide_CommandPalette_Step2.Text" xml:space="preserve"><value>输入即可模糊匹配。输入的字母只需按顺序出现在命令名称中，不必相邻：例如 "knv" 可找到 Knowledge Vault，"切主" 可找到 切换主题。结果保持导航栏的分组（智能、知识、系统、支持），之后是 操作，若当前页面注册了快捷键，还会显示 当前页面。</value></data>
-  <data name="UserGuide_CommandPalette_Step3.Text" xml:space="preserve"><value>使用上下方向键（或 Tab 和 Shift+Tab）在结果间移动，按 Enter 运行所选命令，按 Esc 或点击面板外部即可关闭。</value></data>
-  <data name="UserGuide_CommandPalette_Coverage.Text" xml:space="preserve"><value>面板列出导航栏上的每个页面，名称和分组标牌完全一致，有快捷键的页面会在旁边显示按键组合。此外还有三个操作（新建对话、导入文件、切换主题），以及当前页面注册的快捷键。新加入导航栏的页面会自动出现在面板中。文档和对话通过 跳转（Ctrl+P）打开，而不是通过面板。</value></data>
+  <data name="UserGuide_CommandPalette_Step2.Text" xml:space="preserve"><value>可以省略字母：输入的内容只需按顺序出现在名称中，不必相邻。例如“knv”可找到 Knowledge Vault，“切主”可找到 切换主题。最佳匹配排在最前。未输入时，列表依次显示导航栏的分组、操作，以及（若当前页面有自己的快捷键）当前页面。</value></data>
+  <data name="UserGuide_CommandPalette_Step3.Text" xml:space="preserve"><value>使用上下方向键在列表中移动，按 Enter 打开点亮的行，按 Esc 关闭面板。</value></data>
+  <data name="UserGuide_CommandPalette_Coverage.Text" xml:space="preserve"><value>面板列出导航栏上的每个页面，名称和分组标题完全一致，有快捷键的页面会在旁边显示按键组合。此外还有三个操作（新建对话、导入文件、切换主题），以及当前页面注册的快捷键。新加入导航栏的页面会自动出现在面板中。文档和对话通过 跳转（Ctrl+P）打开，而不是通过面板。</value></data>
   <data name="UserGuide_FileFormats_Title.Text" xml:space="preserve"><value>支持的文件格式</value></data>
   <data name="UserGuide_FileFormats_Description.Text" xml:space="preserve"><value>Agent-X 只保留以下格式中的文本；文档中的布局、格式和图片都会被舍弃。每个文件都按相同方式拆分为分块（先按段落，再按句子，再按单词，直到“设置”中的分块大小），PDF 按页拆分，代码的分块略小，表格的分块略大。音频文件会被转录（参见“音频转录”），.url 和 .webloc 快捷方式会导入其指向的网页。没有解析器或 OCR 设置。</value></data>
   <data name="UserGuide_FileFormats_Table_Format.Text" xml:space="preserve"><value>格式</value></data>
@@ -2044,7 +2044,6 @@
 
   <!-- Guide accuracy pass 2026-07: Comparison / Smart Inbox / Analytics / Operations / Collaborative Sync sections -->
   <data name="Palette_SearchInput.PlaceholderText" xml:space="preserve"><value>输入页面或操作</value></data>
-  <data name="Palette_NavigateHint.Text" xml:space="preserve"><value>导航</value></data>
   <data name="Sync_LoadFailed" xml:space="preserve"><value>无法加载同步设置。请重新打开此页面；原因见日志。</value></data>
   <data name="Sync_LastSyncNever" xml:space="preserve"><value>从未</value></data>
   <data name="Sync_IntervalEvery5Minutes" xml:space="preserve"><value>每 5 分钟</value></data>
@@ -2113,14 +2112,11 @@
   <data name="Ana_RunStatusRunning" xml:space="preserve"><value>运行中</value></data>
   <data name="Ana_RunStatusPending" xml:space="preserve"><value>待处理</value></data>
   <data name="Ana_RunStatusUnknown" xml:space="preserve"><value>未知</value></data>
-  <data name="Palette_OpenHint.Text" xml:space="preserve"><value>打开</value></data>
-  <data name="Palette_CloseHint.Text" xml:space="preserve"><value>关闭</value></data>
   <data name="Palette_Actions" xml:space="preserve"><value>操作</value></data>
   <data name="Palette_OnThisPage" xml:space="preserve"><value>当前页面</value></data>
   <data name="Palette_NewConversation" xml:space="preserve"><value>新建对话</value></data>
   <data name="Palette_ImportFiles" xml:space="preserve"><value>导入文件</value></data>
   <data name="Palette_ToggleTheme" xml:space="preserve"><value>切换主题</value></data>
-  <data name="Palette_NoMatches" xml:space="preserve"><value>没有匹配的命令</value></data>
   <data name="Chat_PinConversationItem.Text" xml:space="preserve"><value>固定对话</value></data>
   <data name="Chat_UnpinConversationItem.Text" xml:space="preserve"><value>取消固定对话</value></data>
   <data name="Chat_DeleteConversationItem.Text" xml:space="preserve"><value>删除对话</value></data>
@@ -2990,4 +2986,7 @@
   <data name="Vault_NotIndexed.Content" xml:space="preserve"><value>未索引</value></data>
   <data name="Dash_AiService" xml:space="preserve"><value>AI 服务</value></data>
   <data name="Main_RailToggle.Content" xml:space="preserve"><value>菜单</value></data>
+  <data name="Palette_Title.Title" xml:space="preserve"><value>命令面板</value></data>
+  <data name="Palette_Title.CloseButtonText" xml:space="preserve"><value>取消</value></data>
+  <data name="Palette_NoMatch.Text" xml:space="preserve"><value>没有叫此名称的页面或操作。</value></data>
 </root>

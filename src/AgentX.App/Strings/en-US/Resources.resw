@@ -45,7 +45,6 @@
 
   <!-- Command Palette -->
   <data name="Palette_SearchInput.PlaceholderText" xml:space="preserve"><value>Type a page or action</value></data>
-  <data name="Palette_NavigateHint.Text" xml:space="preserve"><value>Navigate</value></data>
   <data name="Sync_LoadFailed" xml:space="preserve"><value>The sync settings could not be loaded. Open this page again; the log has the reason.</value></data>
   <data name="Sync_LastSyncNever" xml:space="preserve"><value>Never</value></data>
   <data name="Sync_IntervalEvery5Minutes" xml:space="preserve"><value>Every 5 minutes</value></data>
@@ -114,14 +113,11 @@
   <data name="Ana_RunStatusRunning" xml:space="preserve"><value>Running</value></data>
   <data name="Ana_RunStatusPending" xml:space="preserve"><value>Pending</value></data>
   <data name="Ana_RunStatusUnknown" xml:space="preserve"><value>Unknown</value></data>
-  <data name="Palette_OpenHint.Text" xml:space="preserve"><value>Open</value></data>
-  <data name="Palette_CloseHint.Text" xml:space="preserve"><value>Close</value></data>
   <data name="Palette_Actions" xml:space="preserve"><value>ACTIONS</value></data>
   <data name="Palette_OnThisPage" xml:space="preserve"><value>ON THIS PAGE</value></data>
   <data name="Palette_NewConversation" xml:space="preserve"><value>New Conversation</value></data>
   <data name="Palette_ImportFiles" xml:space="preserve"><value>Import Files</value></data>
   <data name="Palette_ToggleTheme" xml:space="preserve"><value>Toggle Theme</value></data>
-  <data name="Palette_NoMatches" xml:space="preserve"><value>No matching commands</value></data>
 
   <!-- Plugin Manager -->
   <data name="Plugin_Manager.Text" xml:space="preserve"><value>Plugins</value></data>
@@ -357,9 +353,9 @@
   <data name="UserGuide_CommandPalette_Description.Text" xml:space="preserve"><value>The Command Palette is the keyboard route to every page in Agent-X, plus a few actions and the shortcuts that belong to the page you are on. Press Ctrl+K, type a few letters, press Enter.</value></data>
   <data name="UserGuide_CommandPalette_HowToUse_Title.Text" xml:space="preserve"><value>How to Use</value></data>
   <data name="UserGuide_CommandPalette_Step1.Text" xml:space="preserve"><value>Press Ctrl+K (or Ctrl+Shift+P) anywhere in the app to open the palette over the current page; you can start typing right away.</value></data>
-  <data name="UserGuide_CommandPalette_Step2.Text" xml:space="preserve"><value>Type to fuzzy-match. The letters you type must appear in a command's name in that order but need not be adjacent, so "knv" finds Knowledge Vault and "tgt" finds Toggle Theme. Results keep the navigation rail's groups (Intelligence, Knowledge, System, Support), followed by Actions and, when the current page registers shortcuts, On This Page.</value></data>
-  <data name="UserGuide_CommandPalette_Step3.Text" xml:space="preserve"><value>Use Up and Down (or Tab and Shift+Tab) to move through results, Enter to run the selected command, and Esc or a click outside the palette to dismiss it.</value></data>
-  <data name="UserGuide_CommandPalette_Coverage.Text" xml:space="preserve"><value>The palette lists every page on the navigation rail under the same names and group placards, with the key chord beside any page that has one. It adds three actions (New Conversation, Import Files, Toggle Theme) and the shortcuts registered by the page you are on. A page added to the rail appears in the palette automatically. Documents and conversations are opened through Jump To (Ctrl+P), not the palette.</value></data>
+  <data name="UserGuide_CommandPalette_Step2.Text" xml:space="preserve"><value>You can leave letters out: what you type must appear in a name in that order but need not be adjacent, so "knv" finds Knowledge Vault and "tgt" finds Toggle Theme. The best match stands first. Before you type, the list shows the navigation rail's groups, then Actions and, on a page with shortcuts of its own, On This Page.</value></data>
+  <data name="UserGuide_CommandPalette_Step3.Text" xml:space="preserve"><value>Use Up and Down to move through the list, Enter to open the lit row, and Esc to close the palette.</value></data>
+  <data name="UserGuide_CommandPalette_Coverage.Text" xml:space="preserve"><value>The palette lists every page on the navigation rail under the same names and headings, with its keys beside any page that has a shortcut. It adds three actions (New Conversation, Import Files, Toggle Theme) and the shortcuts registered by the page you are on. A page added to the rail appears in the palette automatically. Documents and conversations are opened through Jump To (Ctrl+P), not the palette.</value></data>
 
   <!-- UserGuide: Supported File Formats (Row 17) -->
   <data name="UserGuide_FileFormats_Title.Text" xml:space="preserve"><value>Supported File Formats</value></data>
@@ -3100,4 +3096,7 @@
   <data name="Vault_NotIndexed.Content" xml:space="preserve"><value>Not indexed</value></data>
   <data name="Dash_AiService" xml:space="preserve"><value>AI service</value></data>
   <data name="Main_RailToggle.Content" xml:space="preserve"><value>Menu</value></data>
+  <data name="Palette_Title.Title" xml:space="preserve"><value>Command Palette</value></data>
+  <data name="Palette_Title.CloseButtonText" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Palette_NoMatch.Text" xml:space="preserve"><value>No page or action has that name.</value></data>
 </root>

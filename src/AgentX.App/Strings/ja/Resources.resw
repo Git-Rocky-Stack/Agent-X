@@ -230,9 +230,9 @@
   <data name="UserGuide_CommandPalette_Description.Text" xml:space="preserve"><value>コマンドパレットは、Agent-X のすべてのページに加え、いくつかの操作と現在開いているページに属するショートカットへキーボードから到達する手段です。Ctrl+K を押し、数文字入力して Enter を押します。</value></data>
   <data name="UserGuide_CommandPalette_HowToUse_Title.Text" xml:space="preserve"><value>使い方</value></data>
   <data name="UserGuide_CommandPalette_Step1.Text" xml:space="preserve"><value>アプリのどこでも Ctrl+K (または Ctrl+Shift+P) を押すと、現在のページの上にパレットが開き、すぐに入力を始められます。</value></data>
-  <data name="UserGuide_CommandPalette_Step2.Text" xml:space="preserve"><value>入力するとあいまい一致で絞り込まれます。入力した文字はコマンド名にその順序で含まれていれば、連続していなくても一致します。たとえば "knv" で Knowledge Vault、"テマ" で テーマを切り替え が見つかります。結果はナビゲーションレールと同じグループ（インテリジェンス、ナレッジ、システム、サポート）に分かれ、その後に アクション、そして現在のページがショートカットを登録している場合は このページ が続きます。</value></data>
-  <data name="UserGuide_CommandPalette_Step3.Text" xml:space="preserve"><value>上下キー（または Tab と Shift+Tab）で結果を移動し、Enter で選択したコマンドを実行、Esc またはパレットの外をクリックすると閉じます。</value></data>
-  <data name="UserGuide_CommandPalette_Coverage.Text" xml:space="preserve"><value>パレットには、ナビゲーションレールのすべてのページが同じ名前とグループ表示で並び、ショートカットを持つページにはそのキーが横に表示されます。さらに 3 つの操作（新しい会話、ファイルをインポート、テーマを切り替え）と、現在開いているページが登録したショートカットが加わります。レールに追加したページは自動的にパレットにも表示されます。ドキュメントと会話は、パレットではなく ジャンプ（Ctrl+P）から開きます。</value></data>
+  <data name="UserGuide_CommandPalette_Step2.Text" xml:space="preserve"><value>文字を飛ばして入力できます。入力した文字がその順序で名前に含まれていれば、連続していなくても見つかります。たとえば「knv」で Knowledge Vault、「テマ」で テーマを切り替え が見つかります。最もよく一致するものが先頭に表示されます。何も入力していないときは、ナビゲーションレールのグループ、アクション、そして独自のショートカットを持つページでは このページ の順に並びます。</value></data>
+  <data name="UserGuide_CommandPalette_Step3.Text" xml:space="preserve"><value>上下キーでリストを移動し、Enter で点灯している行を開き、Esc でパレットを閉じます。</value></data>
+  <data name="UserGuide_CommandPalette_Coverage.Text" xml:space="preserve"><value>パレットには、ナビゲーションレールのすべてのページが同じ名前と見出しで並び、ショートカットを持つページにはそのキーが横に表示されます。さらに 3 つの操作（新しい会話、ファイルをインポート、テーマを切り替え）と、現在開いているページが登録したショートカットが加わります。レールに追加したページは自動的にパレットにも表示されます。ドキュメントと会話は、パレットではなく ジャンプ（Ctrl+P）から開きます。</value></data>
   <data name="UserGuide_FileFormats_Title.Text" xml:space="preserve"><value>対応ファイル形式</value></data>
   <data name="UserGuide_FileFormats_Description.Text" xml:space="preserve"><value>Agent-X が取り込むのは以下の形式のテキストだけで、レイアウト、書式、ドキュメント内の画像は取り除かれます。どのファイルも同じ方法でチャンクに分割され (段落、次に文、次に単語の順で、設定のチャンク サイズまで)、PDF はページごとに、コードはやや小さめ、表はやや大きめのチャンクになります。音声ファイルは文字起こしされ (「音声文字起こし」を参照)、.url と .webloc のショートカットはリンク先のページをインポートします。パーサーや OCR の設定はありません。</value></data>
   <data name="UserGuide_FileFormats_Table_Format.Text" xml:space="preserve"><value>形式</value></data>
@@ -2044,7 +2044,6 @@
 
   <!-- Guide accuracy pass 2026-07: Comparison / Smart Inbox / Analytics / Operations / Collaborative Sync sections -->
   <data name="Palette_SearchInput.PlaceholderText" xml:space="preserve"><value>ページまたは操作を入力</value></data>
-  <data name="Palette_NavigateHint.Text" xml:space="preserve"><value>移動</value></data>
   <data name="Sync_LoadFailed" xml:space="preserve"><value>同期設定を読み込めませんでした。このページを開き直してください。理由はログに記録されています。</value></data>
   <data name="Sync_LastSyncNever" xml:space="preserve"><value>未同期</value></data>
   <data name="Sync_IntervalEvery5Minutes" xml:space="preserve"><value>5 分ごと</value></data>
@@ -2113,14 +2112,11 @@
   <data name="Ana_RunStatusRunning" xml:space="preserve"><value>実行中</value></data>
   <data name="Ana_RunStatusPending" xml:space="preserve"><value>保留中</value></data>
   <data name="Ana_RunStatusUnknown" xml:space="preserve"><value>不明</value></data>
-  <data name="Palette_OpenHint.Text" xml:space="preserve"><value>開く</value></data>
-  <data name="Palette_CloseHint.Text" xml:space="preserve"><value>閉じる</value></data>
   <data name="Palette_Actions" xml:space="preserve"><value>アクション</value></data>
   <data name="Palette_OnThisPage" xml:space="preserve"><value>このページ</value></data>
   <data name="Palette_NewConversation" xml:space="preserve"><value>新しい会話</value></data>
   <data name="Palette_ImportFiles" xml:space="preserve"><value>ファイルをインポート</value></data>
   <data name="Palette_ToggleTheme" xml:space="preserve"><value>テーマを切り替え</value></data>
-  <data name="Palette_NoMatches" xml:space="preserve"><value>一致するコマンドはありません</value></data>
   <data name="Chat_PinConversationItem.Text" xml:space="preserve"><value>会話をピン留め</value></data>
   <data name="Chat_UnpinConversationItem.Text" xml:space="preserve"><value>会話のピン留めを解除</value></data>
   <data name="Chat_DeleteConversationItem.Text" xml:space="preserve"><value>会話を削除</value></data>
@@ -2990,4 +2986,7 @@
   <data name="Vault_NotIndexed.Content" xml:space="preserve"><value>未インデックス</value></data>
   <data name="Dash_AiService" xml:space="preserve"><value>AI サービス</value></data>
   <data name="Main_RailToggle.Content" xml:space="preserve"><value>メニュー</value></data>
+  <data name="Palette_Title.Title" xml:space="preserve"><value>コマンド パレット</value></data>
+  <data name="Palette_Title.CloseButtonText" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="Palette_NoMatch.Text" xml:space="preserve"><value>その名前のページや操作はありません。</value></data>
 </root>

@@ -64,10 +64,7 @@
          IResourceLoaderAdapter seam means the service itself has no Windows.*
          dependencies, so linking compiles cleanly against AgentX.Core alone. -->
     <Compile Include="..\..\src\AgentX.App\Services\LocalizationService.cs" Link="Services\LocalizationService.cs" />
-    <!-- CommandPaletteViewModel depends only on AgentX.Core.Services.Shortcuts
-         and CommunityToolkit.Mvvm - no Windows.* deps - so it links cleanly. -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\CommandPaletteViewModel.cs" Link="ViewModels\CommandPaletteViewModel.cs" />
-    <!-- JumpToViewModel follows the same pure-VM shape as CommandPaletteViewModel. -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\JumpToViewModel.cs" Link="ViewModels\JumpToViewModel.cs" />
     <!-- CheatsheetViewModel is pure registry grouping logic; link it for A2 unit tests. -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\CheatsheetViewModel.cs" Link="ViewModels\CheatsheetViewModel.cs" />

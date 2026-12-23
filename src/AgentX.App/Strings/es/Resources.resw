@@ -230,9 +230,9 @@
   <data name="UserGuide_CommandPalette_Description.Text" xml:space="preserve"><value>La paleta de comandos es la ruta de teclado a todas las páginas de Agent-X, además de algunas acciones y los atajos que pertenecen a la página en la que está. Pulse Ctrl+K, escriba unas letras y pulse Intro.</value></data>
   <data name="UserGuide_CommandPalette_HowToUse_Title.Text" xml:space="preserve"><value>Cómo usarla</value></data>
   <data name="UserGuide_CommandPalette_Step1.Text" xml:space="preserve"><value>Pulse Ctrl+K (o Ctrl+Mayús+P) en cualquier parte de la aplicación para abrir la paleta sobre la página actual; puede empezar a escribir de inmediato.</value></data>
-  <data name="UserGuide_CommandPalette_Step2.Text" xml:space="preserve"><value>Escriba para buscar de forma difusa. Las letras que escriba deben aparecer en el nombre del comando en ese orden, pero no tienen que ser contiguas: "bcon" encuentra Bóveda de Conocimiento y "ctm" encuentra Cambiar tema. Los resultados conservan los grupos de la barra de navegación (Inteligencia, Conocimiento, Sistema, Soporte), seguidos de Acciones y, cuando la página actual registra atajos, En esta página.</value></data>
-  <data name="UserGuide_CommandPalette_Step3.Text" xml:space="preserve"><value>Use las flechas arriba y abajo (o Tab y Mayús+Tab) para recorrer los resultados, Intro para ejecutar el comando seleccionado y Esc o un clic fuera de la paleta para cerrarla.</value></data>
-  <data name="UserGuide_CommandPalette_Coverage.Text" xml:space="preserve"><value>La paleta muestra todas las páginas de la barra de navegación con los mismos nombres y rótulos de grupo, y el atajo de teclado junto a cada página que lo tenga. Añade tres acciones (Nueva conversación, Importar archivos, Cambiar tema) y los atajos registrados por la página en la que está. Una página añadida a la barra aparece en la paleta automáticamente. Los documentos y las conversaciones se abren desde Ir a (Ctrl+P), no desde la paleta.</value></data>
+  <data name="UserGuide_CommandPalette_Step2.Text" xml:space="preserve"><value>Puede omitir letras: lo que escriba debe aparecer en el nombre en ese orden, pero no tiene que ser contiguo; «bcon» encuentra Bóveda de Conocimiento y «ctm» encuentra Cambiar tema. La mejor coincidencia aparece primero. Antes de escribir, la lista muestra los grupos de la barra de navegación, después Acciones y, en una página con atajos propios, En esta página.</value></data>
+  <data name="UserGuide_CommandPalette_Step3.Text" xml:space="preserve"><value>Use las flechas arriba y abajo para recorrer la lista, Intro para abrir la fila iluminada y Esc para cerrar la paleta.</value></data>
+  <data name="UserGuide_CommandPalette_Coverage.Text" xml:space="preserve"><value>La paleta muestra todas las páginas de la barra de navegación con los mismos nombres y encabezados, y el atajo de teclado junto a cada página que lo tenga. Añade tres acciones (Nueva conversación, Importar archivos, Cambiar tema) y los atajos registrados por la página en la que está. Una página añadida a la barra aparece en la paleta automáticamente. Los documentos y las conversaciones se abren desde Ir a (Ctrl+P), no desde la paleta.</value></data>
   <data name="UserGuide_FileFormats_Title.Text" xml:space="preserve"><value>Formatos de archivo admitidos</value></data>
   <data name="UserGuide_FileFormats_Description.Text" xml:space="preserve"><value>Agent-X conserva solo el texto de los formatos siguientes; el diseño, el formato y las imágenes de los documentos se descartan. Todos los archivos se dividen en fragmentos del mismo modo (por párrafos, después por frases y después por palabras, hasta el tamaño de fragmento definido en Configuración); los PDF se dividen página a página, el código en fragmentos algo más pequeños y las tablas en fragmentos más grandes. Los archivos de audio se transcriben (consulte Transcripción de audio), y los accesos directos .url y .webloc importan la página a la que apuntan. No hay ajustes de analizadores ni de OCR.</value></data>
   <data name="UserGuide_FileFormats_Table_Format.Text" xml:space="preserve"><value>Formato</value></data>
@@ -2044,7 +2044,6 @@
 
   <!-- Guide accuracy pass 2026-07: Comparison / Smart Inbox / Analytics / Operations / Collaborative Sync sections -->
   <data name="Palette_SearchInput.PlaceholderText" xml:space="preserve"><value>Escriba una página o acción</value></data>
-  <data name="Palette_NavigateHint.Text" xml:space="preserve"><value>Navegar</value></data>
   <data name="Sync_LoadFailed" xml:space="preserve"><value>No se pudo cargar la configuración de sincronización. Abra esta página de nuevo; el motivo está en el registro.</value></data>
   <data name="Sync_LastSyncNever" xml:space="preserve"><value>Nunca</value></data>
   <data name="Sync_IntervalEvery5Minutes" xml:space="preserve"><value>Cada 5 minutos</value></data>
@@ -2113,14 +2112,11 @@
   <data name="Ana_RunStatusRunning" xml:space="preserve"><value>En ejecución</value></data>
   <data name="Ana_RunStatusPending" xml:space="preserve"><value>Pendiente</value></data>
   <data name="Ana_RunStatusUnknown" xml:space="preserve"><value>Desconocido</value></data>
-  <data name="Palette_OpenHint.Text" xml:space="preserve"><value>Abrir</value></data>
-  <data name="Palette_CloseHint.Text" xml:space="preserve"><value>Cerrar</value></data>
   <data name="Palette_Actions" xml:space="preserve"><value>ACCIONES</value></data>
   <data name="Palette_OnThisPage" xml:space="preserve"><value>EN ESTA PÁGINA</value></data>
   <data name="Palette_NewConversation" xml:space="preserve"><value>Nueva conversación</value></data>
   <data name="Palette_ImportFiles" xml:space="preserve"><value>Importar archivos</value></data>
   <data name="Palette_ToggleTheme" xml:space="preserve"><value>Cambiar tema</value></data>
-  <data name="Palette_NoMatches" xml:space="preserve"><value>No hay comandos coincidentes</value></data>
   <data name="Chat_PinConversationItem.Text" xml:space="preserve"><value>Anclar conversación</value></data>
   <data name="Chat_UnpinConversationItem.Text" xml:space="preserve"><value>Desanclar conversación</value></data>
   <data name="Chat_DeleteConversationItem.Text" xml:space="preserve"><value>Eliminar conversación</value></data>
@@ -2990,4 +2986,7 @@
   <data name="Vault_NotIndexed.Content" xml:space="preserve"><value>Sin indexar</value></data>
   <data name="Dash_AiService" xml:space="preserve"><value>Servicio de IA</value></data>
   <data name="Main_RailToggle.Content" xml:space="preserve"><value>Menú</value></data>
+  <data name="Palette_Title.Title" xml:space="preserve"><value>Paleta de comandos</value></data>
+  <data name="Palette_Title.CloseButtonText" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="Palette_NoMatch.Text" xml:space="preserve"><value>Ninguna página ni acción tiene ese nombre.</value></data>
 </root>

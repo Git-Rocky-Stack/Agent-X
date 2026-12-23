@@ -160,7 +160,7 @@ Click a circle to light it up with everything it is connected to; the list at th
 
 ### How do I use the command palette?
 
-Press `Ctrl+K` (or `Ctrl+Shift+P`) and type part of a name. The palette lists every page on the navigation rail, three actions (New Conversation, Import Files, Toggle Theme) and the shortcuts of the page you are on. The letters you type must appear in order but need not be adjacent. To open a specific document or conversation, use Jump To (`Ctrl+P`) instead.
+Press `Ctrl+K` (or `Ctrl+Shift+P`) and type part of a name. The palette lists every page on the navigation rail, three actions (New Conversation, Import Files, Toggle Theme) and the shortcuts of the page you are on. The letters you type must appear in order but need not be adjacent; the best match stands first. To open a specific document or conversation, use Jump To (`Ctrl+P`) instead.
 
 ### What are Workflows?
 

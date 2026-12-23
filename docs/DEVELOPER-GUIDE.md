@@ -190,7 +190,8 @@ src/AgentX.App/
   App.xaml, App.xaml.cs         Entry point: Serilog, DI host, startup and shutdown
   MainWindow.xaml(.cs)          Shell: navigation rail, PageMap, command palette, shortcuts,
                                 title bar, backdrop
-  MainWindow.JumpTo.cs          Jump-To dialog
+  MainWindow.CommandPalette.cs  What the Command Palette lists
+  MainWindow.JumpTo.cs          What Jump To lists
   MainWindow.StatusTrayOnboarding.cs   Instrument strip lamps, tray, onboarding
   appsettings.json              "Rag" options
   RagPrompts.json               RAG prompt texts (reloaded when the file changes)
@@ -199,7 +200,7 @@ src/AgentX.App/
   ViewModels/                   Page and support view models; ChatMessageItem,
                                 ConversationListItem, SystemPromptItem; Coordinators/ (chat);
                                 Sync/ (sync history rows)
-  Controls/                     CommandPalette, Faceplate, LampTile, MarkdownMessageControl,
+  Controls/                     Faceplate, LampTile, MarkdownMessageControl,
                                 NotificationOverlay, OAuthAppCredentialsPanel, SegmentMeter
   Converters/                   11 IValueConverter implementations
   Helpers/                      PageViewModelFactory, MarkdownParser, CodeTokenizer,
@@ -764,9 +765,9 @@ The rail is words only: do not add an icon (`NoIconsAnywhereTests` fails on one)
 **Step 7: Add the strings** (`Main_ReadingList.Content`, `ReadingList_Title.Text` and any others) to
 all six `Strings/<locale>/Resources.resw` files (see [13.9](#139-localized-strings)).
 
-**The command palette needs nothing.** `MainWindow.ConfigureCommandPalette()` walks
-`NavView.MenuItems` and `FooterMenuItems` and registers every rail item with the palette under the
-rail's localized label and group. `NavRailParityTests` checks that every rail item has an
+**The command palette needs nothing.** `MainWindow.ListPaletteEntries()` walks
+`NavView.MenuItems` and `FooterMenuItems` and lists every rail item under the rail's localized
+label and group. `NavRailParityTests` checks that every rail item has an
 `x:Uid`, a `Tag` with `PageMap` and `BuildNavItemMap` entries and a group header,
 and that the palette still derives its pages from the rail. To give the page a keyboard shortcut,
 see [5.5](#55-adding-a-keyboard-shortcut).

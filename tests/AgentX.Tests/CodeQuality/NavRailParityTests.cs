@@ -273,28 +273,16 @@ public sealed class NavRailParityTests
     [Fact]
     public void ThePalette_DerivesItsPagesFromTheRail_NotFromALiteralList()
     {
-        // Comments are stripped: a tag quoted in a doc comment is prose, not a registration.
-        var palette = Regex.Replace(
-            File.ReadAllText(Path.Combine(ResolveSourceRoot(), "AgentX.App", "Controls", "CommandPalette.xaml.cs")),
-            @"//[^\n]*", string.Empty);
-        var shell = File.ReadAllText(MainWindowCodeBehindPath());
+        var palette = File.ReadAllText(
+            Path.Combine(ResolveSourceRoot(), "AgentX.App", "MainWindow.CommandPalette.cs"));
 
         var tags = RailItems().Select(item => item.Tag).Where(tag => tag is not null).ToList();
         tags.Should().NotBeEmpty();
+        tags.Where(tag => palette.Contains($"\"{tag}\"", StringComparison.Ordinal)).Should().BeEmpty(
+            "the palette used to carry nine of the rail's twenty-nine pages as literals and drifted");
 
-        var literalTags = tags
-            .Where(tag => Regex.IsMatch(palette, $@"""{Regex.Escape(tag!)}"""))
-            .ToList();
-
-        literalTags.Should().BeEmpty(
-            "the palette used to carry nine of the rail's twenty-nine pages as literals and " +
-            "drifted; it now receives every page from the rail through Configure(). " +
-            "Literal page tags found in CommandPalette.xaml.cs:\n  " + string.Join("\n  ", literalTags));
-
-        shell.Should().Contain("CommandPalette.Configure(",
-            "MainWindow must register the rail's pages with the palette");
-        shell.Should().Contain("NavView.MenuItems",
-            "the registration must walk the rail, not a second list");
+        palette.Should().Contain("NavView.MenuItems").And.Contain("NavView.FooterMenuItems",
+            "the palette must walk the rail, not a second list");
     }
 
     // -- Helpers --------------------------------------------------------------
