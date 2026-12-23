@@ -145,8 +145,7 @@ public sealed partial class WorkflowBuilderPage : Page
     {
         var localization = App.GetService<ILocalizationService>();
 
-        // The combo showed the enum member names ("PlainText"); each choice now carries the
-        // localized name the conversation export dialog shows for that format.
+        // Each format has the name the conversation export dialog shows for it.
         var formatChoices = WorkflowResultExportFormats
             .Select(format => new FormatChoice(format, FormatLabel(localization, format)))
             .ToList();

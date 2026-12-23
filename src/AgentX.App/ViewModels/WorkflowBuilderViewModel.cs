@@ -521,7 +521,10 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         WorkflowOutcome = Outcome.Done(_localization.GetString("WfBuilder_WorkflowSaved"));
     }
 
-    /// <summary>Writes what the editor holds to the workflow it was opened for, or to a new one.</summary>
+    /// <summary>
+    /// Writes what the editor holds to the workflow it was opened for, or to a new one. The steps
+    /// go to the database together with the workflow, so a failed save never leaves some of them.
+    /// </summary>
     private async Task<long> StoreEditedWorkflowAsync()
     {
         WorkflowEntity workflow;
@@ -532,22 +535,21 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
             workflow.Name = EditName;
             workflow.Description = EditDescription;
             workflow.Category = EditCategory;
-            workflow.UpdatedAt = DateTime.UtcNow;
-            workflow.Steps.Clear();
-            await _workflowService.UpdateWorkflowAsync(workflow);
         }
         else
         {
             workflow = await _workflowService.CreateWorkflowAsync(EditName, EditDescription, EditCategory);
+
+            // From here on a second try writes to this workflow instead of creating another one.
+            _editingWorkflowId = workflow.Id;
         }
 
-        for (var i = 0; i < EditSteps.Count; i++)
+        workflow.Steps.Clear();
+        foreach (var step in EditSteps)
         {
-            var step = EditSteps[i];
-            await _workflowService.AddStepAsync(workflow.Id, new WorkflowStepEntity
+            workflow.Steps.Add(new WorkflowStepEntity
             {
-                WorkflowId = workflow.Id,
-                StepOrder = i + 1,
+                StepOrder = workflow.Steps.Count + 1,
                 Name = step.Name,
                 StepType = step.StepType,
                 PromptTemplate = step.PromptTemplate,
@@ -558,6 +560,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
             });
         }
 
+        await _workflowService.UpdateWorkflowAsync(workflow);
         return workflow.Id;
     }
 

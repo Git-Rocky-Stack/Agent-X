@@ -113,8 +113,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
                 Name = "New Workflow",
                 Category = "Custom"
             });
-        _workflowService.Setup(service => service.AddStepAsync(It.IsAny<long>(), It.IsAny<WorkflowStepEntity>()))
-            .Returns(Task.CompletedTask);
         _workflowService.Setup(service => service.GetAllWorkflowsAsync(It.IsAny<bool>()))
             .ReturnsAsync(Array.Empty<WorkflowEntity>());
 
@@ -133,13 +131,12 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             service => service.CreateWorkflowAsync("New Workflow", string.Empty, "Custom"),
             Times.Once);
         _workflowService.Verify(
-            service => service.AddStepAsync(
-                100,
-                It.Is<WorkflowStepEntity>(step =>
-                    step.StepOrder == 1 &&
-                    step.Name == "Step 1" &&
-                    step.StepType == "AiPrompt" &&
-                    step.PromptTemplate == "{{input}}")),
+            service => service.UpdateWorkflowAsync(It.Is<WorkflowEntity>(workflow =>
+                workflow.Id == 100 &&
+                workflow.Steps.Single().StepOrder == 1 &&
+                workflow.Steps.Single().Name == "Step 1" &&
+                workflow.Steps.Single().StepType == "AiPrompt" &&
+                workflow.Steps.Single().PromptTemplate == "{{input}}")),
             Times.Once);
 
         viewModel.IsEditing.Should().BeFalse();
@@ -1110,6 +1107,9 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
 
     // ---- Editing identity, ConfigJson round-trip, cancelled runs ----
 
+    /// <summary>The steps the workflow had when it was written.</summary>
+    private IReadOnlyList<WorkflowStepEntity> _savedSteps = [];
+
     private WorkflowBuilderViewModel CreateEditingViewModel(long workflowId, bool isBuiltIn = false, string? configJson = null)
     {
         _workflowService.Setup(service => service.GetWorkflowAsync(workflowId))
@@ -1135,8 +1135,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         _workflowService.Setup(service => service.GetAllWorkflowsAsync(It.IsAny<bool>()))
             .ReturnsAsync(Array.Empty<WorkflowEntity>());
         _workflowService.Setup(service => service.UpdateWorkflowAsync(It.IsAny<WorkflowEntity>()))
-            .Returns(Task.CompletedTask);
-        _workflowService.Setup(service => service.AddStepAsync(It.IsAny<long>(), It.IsAny<WorkflowStepEntity>()))
+            .Callback((WorkflowEntity workflow) => _savedSteps = [.. workflow.Steps])
             .Returns(Task.CompletedTask);
 
         return new WorkflowBuilderViewModel(
@@ -1152,14 +1151,63 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         var viewModel = CreateEditingViewModel(10);
         await viewModel.EditWorkflowCommand.ExecuteAsync(10L);
 
-        // The list binds its selection two-way; a click elsewhere used to redirect the save.
+        // The list binds its selection two-way; a click elsewhere must not redirect the save.
         viewModel.SelectedWorkflow = new WorkflowListItem { Id = 99, Name = "Someone else" };
         viewModel.EditName = "Renamed";
         await viewModel.SaveWorkflowCommand.ExecuteAsync(null);
 
         _workflowService.Verify(service => service.UpdateWorkflowAsync(It.Is<WorkflowEntity>(w => w.Id == 10 && w.Name == "Renamed")), Times.Once);
         _workflowService.Verify(service => service.GetWorkflowAsync(99), Times.Never);
-        _workflowService.Verify(service => service.AddStepAsync(10, It.IsAny<WorkflowStepEntity>()), Times.Once);
+        _savedSteps.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Saving_writes_the_workflow_and_all_its_steps_at_once()
+    {
+        using var factory = new TestDbContextFactory();
+        await using var db = factory.CreateContext();
+        var service = new WorkflowService(db, Serilog.Core.Logger.None);
+        var workflow = await service.CreateWorkflowAsync("Weekly report", null, "Custom");
+        workflow.Steps.Add(new WorkflowStepEntity { StepOrder = 1, Name = "Collect", StepType = "AiPrompt" });
+        workflow.Steps.Add(new WorkflowStepEntity { StepOrder = 2, Name = "Write", StepType = "AiPrompt" });
+        await service.UpdateWorkflowAsync(workflow);
+
+        // A write that fails halfway would leave the workflow without the steps not written yet.
+        var writes = 0;
+        db.SavingChanges += (_, _) => writes++;
+        var viewModel = new WorkflowBuilderViewModel(
+            service, _workflowEngine.Object, _documentService.Object, ReswLocalization.For());
+        await viewModel.EditWorkflowCommand.ExecuteAsync(workflow.Id);
+        viewModel.EditSteps[0].Name = "Collect notes";
+        viewModel.AddStepCommand.Execute(null);
+        await viewModel.SaveWorkflowCommand.ExecuteAsync(null);
+
+        writes.Should().Be(1);
+        await using var stored = factory.CreateContext();
+        stored.WorkflowSteps.OrderBy(step => step.StepOrder).Select(step => step.Name)
+            .Should().Equal("Collect notes", "Write", "Step 3");
+    }
+
+    [Fact]
+    public async Task A_new_workflow_that_could_not_be_saved_completely_is_not_created_twice()
+    {
+        var viewModel = CreateEditingViewModel(20);
+        _workflowService.Setup(service => service.CreateWorkflowAsync(It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string>()))
+            .ReturnsAsync(new WorkflowEntity { Id = 20, Name = "New Workflow", Category = "Custom" });
+        _workflowService.SetupSequence(service => service.UpdateWorkflowAsync(It.IsAny<WorkflowEntity>()))
+            .ThrowsAsync(new IOException("disk full"))
+            .Returns(Task.CompletedTask);
+
+        viewModel.CreateWorkflowCommand.Execute(null);
+        await viewModel.SaveWorkflowCommand.ExecuteAsync(null);
+        viewModel.SaveOutcome!.IsFailure.Should().BeTrue();
+        viewModel.IsEditing.Should().BeTrue();
+
+        await viewModel.SaveWorkflowCommand.ExecuteAsync(null);
+
+        viewModel.IsEditing.Should().BeFalse();
+        _workflowService.Verify(
+            service => service.CreateWorkflowAsync(It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string>()), Times.Once);
     }
 
     [Fact]
@@ -1172,7 +1220,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         viewModel.EditSteps.Single().ConfigJson.Should().Be(config);
         await viewModel.SaveWorkflowCommand.ExecuteAsync(null);
 
-        _workflowService.Verify(service => service.AddStepAsync(11, It.Is<WorkflowStepEntity>(step => step.ConfigJson == config)), Times.Once);
+        _savedSteps.Should().ContainSingle().Which.ConfigJson.Should().Be(config);
     }
 
     [Fact]
@@ -1185,9 +1233,9 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         await viewModel.EditWorkflowCommand.ExecuteAsync(12L);
         await viewModel.SaveWorkflowCommand.ExecuteAsync(null);
 
-        _workflowService.Verify(service => service.UpdateWorkflowAsync(It.IsAny<WorkflowEntity>()), Times.Never);
+        _workflowService.Verify(service => service.UpdateWorkflowAsync(It.Is<WorkflowEntity>(w => w.Id != 300)), Times.Never);
         _workflowService.Verify(service => service.CreateWorkflowAsync("Workflow 12 Copy", It.IsAny<string?>(), "Custom"), Times.Once);
-        _workflowService.Verify(service => service.AddStepAsync(300, It.IsAny<WorkflowStepEntity>()), Times.Once);
+        _savedSteps.Should().ContainSingle();
     }
 
     [Fact]
@@ -1541,16 +1589,13 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         await viewModel.SaveWorkflowCommand.ExecuteAsync(null);
 
         _workflowService.Verify(service => service.UpdateWorkflowAsync(It.IsAny<WorkflowEntity>()), Times.Never);
-        _workflowService.Verify(service => service.AddStepAsync(It.IsAny<long>(), It.IsAny<WorkflowStepEntity>()), Times.Never);
         viewModel.IsEditing.Should().BeTrue();
         viewModel.SaveOutcome.Should().Be(Outcome.Failed("Step 1 has settings that cannot be used. Fix them before saving the workflow."));
 
         viewModel.EditSteps.Single().ConfigText = "{\"transform\": \"uppercase\"}";
         await viewModel.SaveWorkflowCommand.ExecuteAsync(null);
 
-        _workflowService.Verify(
-            service => service.AddStepAsync(14, It.Is<WorkflowStepEntity>(step => step.ConfigJson == "{\"transform\": \"uppercase\"}")),
-            Times.Once);
+        _savedSteps.Should().ContainSingle().Which.ConfigJson.Should().Be("{\"transform\": \"uppercase\"}");
         viewModel.IsEditing.Should().BeFalse();
     }
 
@@ -1685,8 +1730,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         viewModel.EditSteps.Single().ConfigText = cleared;
         await viewModel.SaveWorkflowCommand.ExecuteAsync(null);
 
-        _workflowService.Verify(
-            service => service.AddStepAsync(15, It.Is<WorkflowStepEntity>(step => step.ConfigJson == null)),
-            Times.Once);
+        _savedSteps.Should().ContainSingle().Which.ConfigJson.Should().BeNull();
     }
 }
