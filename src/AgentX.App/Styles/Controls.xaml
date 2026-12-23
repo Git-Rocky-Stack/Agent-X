@@ -1574,26 +1574,24 @@
                             <Border x:Name="Ring" BorderBrush="{ThemeResource RingBrush}" BorderThickness="2" CornerRadius="{StaticResource RPad}" Margin="-2" Opacity="0" IsHitTestVisible="False" />
                         </Grid>
                         <Popup x:Name="Popup">
+                            <!-- The control sizes the list only when the scroller is this border's
+                                 own child: with anything between them it opens two rows tall. -->
                             <Border x:Name="PopupBorder"
-                                    Background="{ThemeResource BezelBrush}"
-                                    BorderBrush="{ThemeResource BezelBorderBrush}"
-                                    BorderThickness="1"
+                                    Background="{ThemeResource ScreenAmberBrush}"
+                                    BorderBrush="{ThemeResource BezelBrush}"
+                                    BorderThickness="4"
                                     CornerRadius="{StaticResource RControl}"
-                                    Padding="4"
                                     HorizontalAlignment="Stretch">
-                                <Grid CornerRadius="{StaticResource RCard}" Background="{ThemeResource ScreenAmberBrush}">
-                                    <controls:TileLayer Source="ms-appx:///Assets/Hardware/raster.png" TilePixels="256" Opacity="{ThemeResource MetalworkOpacity}" />
-                                    <ScrollViewer x:Name="ScrollViewer"
-                                                  MinWidth="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.DropDownContentMinWidth}"
-                                                  VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"
-                                                  VerticalScrollMode="{TemplateBinding ScrollViewer.VerticalScrollMode}"
-                                                  VerticalSnapPointsType="OptionalSingle"
-                                                  VerticalSnapPointsAlignment="Near"
-                                                  ZoomMode="Disabled"
-                                                  AutomationProperties.AccessibilityView="Raw">
-                                        <ItemsPresenter Margin="0,4,0,4" />
-                                    </ScrollViewer>
-                                </Grid>
+                                <ScrollViewer x:Name="ScrollViewer"
+                                              MinWidth="{Binding RelativeSource={RelativeSource TemplatedParent}, Path=TemplateSettings.DropDownContentMinWidth}"
+                                              VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"
+                                              VerticalScrollMode="{TemplateBinding ScrollViewer.VerticalScrollMode}"
+                                              VerticalSnapPointsType="OptionalSingle"
+                                              VerticalSnapPointsAlignment="Near"
+                                              ZoomMode="Disabled"
+                                              AutomationProperties.AccessibilityView="Raw">
+                                    <ItemsPresenter Margin="0,4,0,4" />
+                                </ScrollViewer>
                             </Border>
                         </Popup>
                     </Grid>

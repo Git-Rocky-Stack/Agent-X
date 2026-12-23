@@ -33,6 +33,7 @@ public sealed class NoOrphanKeyedResourcesTests
         "TextControl", "ComboBox", "ToggleSwitch", "NavigationView", "InfoBar", "CalendarDatePicker",
         "SystemAccentColor", "AccentButton", "CheckBox", "RadioButton", "ContentControlThemeFontFamily",
         "CalendarView", "ContentDialog", "ListViewItem", "MenuFlyout", "Flyout", "ScrollBar", "ToolTip",
+        "SystemControlFocusVisual",
     };
 
     /// <summary>
