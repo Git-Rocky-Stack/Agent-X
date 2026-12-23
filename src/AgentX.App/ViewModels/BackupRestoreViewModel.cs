@@ -1,5 +1,5 @@
 using System.Collections.ObjectModel;
-using AgentX.Core.Data.Entities;
+using AgentX.App.Helpers;
 using AgentX.Core.Helpers;
 using AgentX.Core.Services.Backup;
 using AgentX.Core.Services.Backup.Models;
@@ -17,58 +17,6 @@ public partial class BackupRestoreViewModel : ObservableObject
     private readonly ISettingsService _settingsService;
     private readonly ILocalizationService _localization;
 
-    // -- Page State -------------------------------------------
-    [ObservableProperty] private bool _isLoading;
-    [ObservableProperty] private bool _isBackingUp;
-    [ObservableProperty] private bool _isRestoring;
-    [ObservableProperty] private string _statusMessage = string.Empty;
-
-    // -- Backup Options ---------------------------------------
-    [ObservableProperty] private string _backupDestination = string.Empty;
-    [ObservableProperty] private string _encryptionPassword = string.Empty;
-    [ObservableProperty] private bool _useEncryption;
-    [ObservableProperty] private bool _includeDocuments = true;
-    [ObservableProperty] private string _backupNotes = string.Empty;
-
-    // -- Size Estimate ----------------------------------------
-    [ObservableProperty] private string _estimatedSize = string.Empty;
-    [ObservableProperty] private string _databaseSize = string.Empty;
-    [ObservableProperty] private string _documentsSize = string.Empty;
-    [ObservableProperty] private int _estimatedDocCount;
-    [ObservableProperty] private bool _hasEstimate;
-
-    // -- Progress ---------------------------------------------
-    [ObservableProperty] private int _progressPercent;
-    [ObservableProperty] private string _progressPhase = string.Empty;
-    [ObservableProperty] private string _progressItem = string.Empty;
-
-    // -- Backup History ---------------------------------------
-    public ObservableCollection<BackupHistoryItem> BackupHistory { get; } = new();
-    [ObservableProperty] private bool _hasHistory;
-
-    // -- Restore ----------------------------------------------
-    [ObservableProperty] private string _restoreFilePath = string.Empty;
-    [ObservableProperty] private bool _restoreCompleted;
-    [ObservableProperty] private string _restoreSummary = string.Empty;
-
-    // -- Schedule ---------------------------------------------
-    [ObservableProperty] private bool _scheduledBackupEnabled;
-    [ObservableProperty] private int _scheduledIntervalHours = 168;
-    [ObservableProperty] private int _maxBackupsToKeep = 5;
-
-    /// <summary>Folder for scheduled backups; empty uses the Agent-X data folder.</summary>
-    [ObservableProperty] private string _scheduledBackupDestination = string.Empty;
-    [ObservableProperty] private bool _scheduledBackupUseEncryption;
-    [ObservableProperty] private string _scheduledBackupPassword = string.Empty;
-    [ObservableProperty] private bool _isSavingSchedule;
-    [ObservableProperty] private string _scheduleStatusMessage = string.Empty;
-
-    /// <summary>
-    /// Raised when the backup being restored is encrypted. The view asks for the password and
-    /// returns it, or null when the user cancels.
-    /// </summary>
-    public event Func<Task<string?>>? BackupPasswordRequested;
-
     public BackupRestoreViewModel(
         IBackupService backupService,
         ISettingsService settingsService,
@@ -79,67 +27,126 @@ public partial class BackupRestoreViewModel : ObservableObject
         _localization = localization;
     }
 
+    /// <summary>Asks before something is replaced or deleted. The page supplies it.</summary>
+    public Func<ConfirmationRequest, Task<bool>>? ConfirmDestructiveActionAsync { get; set; }
+
+    /// <summary>
+    /// Asks for the password of an encrypted backup and answers null when the user cancels. The
+    /// argument says why the last answer did not do, null the first time. The page supplies it.
+    /// </summary>
+    public Func<string?, Task<string?>>? AskForPasswordAsync { get; set; }
+
+    // -- What a backup would hold -----------------------------
+    private BackupSizeEstimate _estimate = new();
+
+    [ObservableProperty] private bool _hasEstimate;
+    [ObservableProperty] private string _databaseSize = string.Empty;
+    [ObservableProperty] private string _webPagesSize = string.Empty;
+    [ObservableProperty] private string _totalSize = string.Empty;
+    [ObservableProperty] private string _documentCount = string.Empty;
+
+    // -- Create -----------------------------------------------
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CreateBackupCommand))]
+    private string _backupDestination = string.Empty;
+
+    [ObservableProperty] private bool _useEncryption;
+    [ObservableProperty] private string _encryptionPassword = string.Empty;
+
+    /// <summary>
+    /// Whether the pages saved by Web Import go into the backup. They are the only documents
+    /// Agent-X keeps as files; the text of every other document is in the database.
+    /// </summary>
+    [ObservableProperty] private bool _includeWebPages = true;
+
+    [ObservableProperty] private string _backupNotes = string.Empty;
+    [ObservableProperty] private Outcome? _createOutcome;
+
+    // -- Restore ----------------------------------------------
+    public ObservableCollection<BackupHistoryItem> Backups { get; } = new();
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RestoreFileCommand))]
+    private string _restoreFilePath = string.Empty;
+
+    [ObservableProperty] private bool _isRestoring;
+    [ObservableProperty] private Outcome? _restoreOutcome;
+
+    // -- Progress of the backup or restore that is running ----
+    [ObservableProperty] private int _progressPercent;
+    [ObservableProperty] private string _progressText = string.Empty;
+
+    // -- Schedule ---------------------------------------------
+    private ScheduleValues? _savedSchedule;
+
+    /// <summary>False when the saved schedule could not be read: showing "off" would then be a guess.</summary>
+    [ObservableProperty] private bool _hasSchedule;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveScheduleCommand))]
+    private bool _scheduledBackupEnabled;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveScheduleCommand))]
+    private int _scheduledIntervalHours = 168;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveScheduleCommand))]
+    private int _maxBackupsToKeep = 5;
+
+    /// <summary>Folder for scheduled backups; empty uses the Agent-X data folder.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveScheduleCommand))]
+    private string _scheduledBackupDestination = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveScheduleCommand))]
+    private bool _scheduledBackupUseEncryption;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveScheduleCommand))]
+    private string _scheduledBackupPassword = string.Empty;
+
+    [ObservableProperty] private Outcome? _scheduleOutcome;
+
     public async Task InitializeAsync()
     {
-        IsLoading = true;
-        try
+        if (BackupDestination.Length == 0)
         {
-            // Set default backup destination
-            var defaultPath = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
-                "AgentX Backups");
-            BackupDestination = defaultPath;
-
-            // Load backup history
-            await LoadBackupHistoryAsync();
-
-            // Estimate backup size
-            await EstimateBackupSizeAsync();
-
-            // Show the saved backup schedule
-            await LoadScheduleAsync();
+            BackupDestination = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "AgentX Backups");
         }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Failed to initialize BackupRestoreViewModel");
-            StatusMessage = _localization.GetString("Backup_LoadFailed");
-        }
-        finally
-        {
-            IsLoading = false;
-        }
+
+        await LoadBackupsAsync();
+        await EstimateSizeAsync();
+        await LoadScheduleAsync();
     }
 
-    private async Task LoadBackupHistoryAsync()
+    private async Task LoadBackupsAsync()
     {
         try
         {
-            var history = await _backupService.GetBackupHistoryAsync();
-            var validLabel = _localization.GetString("Backup_IntegrityValid");
-            var invalidLabel = _localization.GetString("Backup_IntegrityInvalid");
-            BackupHistory.Clear();
-            foreach (var backup in history)
+            var backups = await _backupService.GetBackupHistoryAsync();
+            Backups.Clear();
+            foreach (var backup in backups)
             {
-                BackupHistory.Add(new BackupHistoryItem
+                Backups.Add(new BackupHistoryItem
                 {
                     Id = backup.Id,
-                    FileName = backup.FileName,
                     FilePath = backup.FilePath,
-                    BackupType = backup.BackupType,
-                    BackupTypeLabel = DescribeBackupType(backup.BackupType),
-                    SizeMB = backup.SizeMB,
-                    CreatedAt = backup.CreatedAt,
+                    FileName = backup.FileName,
+                    When = FormatHelper.DateAndTime(backup.CreatedAt),
+                    Size = FormatMegabytes(backup.SizeMB),
+                    Kind = DescribeBackupType(backup.BackupType),
                     Notes = backup.Notes ?? string.Empty,
-                    ValidLabel = validLabel,
-                    InvalidLabel = invalidLabel,
-                    IsValid = backup.IsValid
+                    IsMissing = !File.Exists(backup.FilePath)
                 });
             }
-            HasHistory = BackupHistory.Count > 0;
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to load backup history");
+            RestoreOutcome = Outcome.Failed(_localization.GetString("Backup_LoadFailed"));
         }
     }
 
@@ -157,16 +164,12 @@ public partial class BackupRestoreViewModel : ObservableObject
     private static string FormatMegabytes(double megabytes) =>
         FormatHelper.FormatBytes((long)Math.Round(megabytes * 1024 * 1024));
 
-    [RelayCommand]
-    private async Task EstimateBackupSizeAsync()
+    private async Task EstimateSizeAsync()
     {
         try
         {
-            var estimate = await _backupService.EstimateBackupSizeAsync();
-            DatabaseSize = FormatMegabytes(estimate.DatabaseSizeMB);
-            DocumentsSize = FormatMegabytes(estimate.DocumentsSizeMB);
-            EstimatedSize = FormatMegabytes(estimate.TotalEstimatedMB);
-            EstimatedDocCount = estimate.DocumentCount;
+            _estimate = await _backupService.EstimateBackupSizeAsync();
+            ShowEstimate();
             HasEstimate = true;
         }
         catch (Exception ex)
@@ -175,152 +178,145 @@ public partial class BackupRestoreViewModel : ObservableObject
         }
     }
 
-    [RelayCommand]
+    private void ShowEstimate()
+    {
+        DocumentCount = Figures.Grouped(_estimate.DocumentCount);
+        DatabaseSize = FormatMegabytes(_estimate.DatabaseSizeMB);
+        WebPagesSize = FormatMegabytes(_estimate.DocumentsSizeMB);
+        TotalSize = FormatMegabytes(IncludeWebPages ? _estimate.TotalEstimatedMB : _estimate.DatabaseSizeMB);
+    }
+
+    partial void OnIncludeWebPagesChanged(bool value) => ShowEstimate();
+
+    private bool CanCreateBackup() => !string.IsNullOrWhiteSpace(BackupDestination);
+
+    [RelayCommand(CanExecute = nameof(CanCreateBackup))]
     private async Task CreateBackupAsync()
     {
-        if (string.IsNullOrWhiteSpace(BackupDestination))
-        {
-            StatusMessage = _localization.GetString("Backup_SelectDestination");
-            return;
-        }
+        CreateOutcome = null;
 
         // An empty password used to produce an unencrypted backup although encryption was checked.
         if (UseEncryption && string.IsNullOrWhiteSpace(EncryptionPassword))
         {
-            StatusMessage = _localization.GetString("Backup_PasswordRequired");
+            CreateOutcome = Outcome.Failed(_localization.GetString("Backup_PasswordRequired"));
             return;
         }
 
-        IsBackingUp = true;
         ProgressPercent = 0;
-        ProgressPhase = _localization.GetString("Backup_PhasePreparing");
-        ProgressItem = string.Empty;
+        ProgressText = _localization.GetString("Backup_Creating");
 
         try
         {
             Directory.CreateDirectory(BackupDestination);
 
-            var options = new BackupOptions
+            var result = await _backupService.CreateBackupAsync(
+                new BackupOptions
+                {
+                    DestinationPath = BackupDestination,
+                    EncryptionPassword = UseEncryption ? EncryptionPassword : null,
+                    IncludeDocuments = IncludeWebPages,
+                    Notes = string.IsNullOrWhiteSpace(BackupNotes) ? null : BackupNotes.Trim(),
+                    BackupType = "manual"
+                },
+                ShowProgress());
+
+            if (!result.Success)
             {
-                DestinationPath = BackupDestination,
-                EncryptionPassword = UseEncryption ? EncryptionPassword : null,
-                IncludeDocuments = IncludeDocuments,
-                Notes = string.IsNullOrWhiteSpace(BackupNotes) ? null : BackupNotes,
-                BackupType = "manual"
-            };
-
-            var progress = new Progress<BackupProgress>(p =>
-            {
-                ProgressPercent = p.PercentComplete;
-                ProgressPhase = p.Phase;
-                ProgressItem = p.CurrentItem ?? string.Empty;
-            });
-
-            var result = await _backupService.CreateBackupAsync(options, progress);
-
-            if (result.Success)
-            {
-                var sizeMb = result.SizeMB.ToString("F1");
-                StatusMessage = result.WarningMessages.Count > 0
-                    ? _localization.GetString(
-                        "Backup_CreatedWithWarnings", sizeMb, string.Join(" ", result.WarningMessages))
-                    : _localization.GetString("Backup_Created", sizeMb);
-
-                await LoadBackupHistoryAsync();
+                CreateOutcome = Outcome.Failed(_localization.GetString("Backup_Failed"));
+                return;
             }
-            else
-            {
-                StatusMessage = _localization.GetString("Backup_Failed", result.ErrorMessage ?? string.Empty);
-            }
+
+            var created = _localization.GetString("Backup_Created", FormatMegabytes(result.SizeMB));
+            CreateOutcome = result.SkippedFiles.Count == 0
+                ? Outcome.Done(created)
+                : Outcome.Partly(created, _localization.GetString("Backup_Skipped", string.Join(", ", result.SkippedFiles)));
+            BackupNotes = string.Empty;
+            await LoadBackupsAsync();
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Backup creation failed");
-            StatusMessage = _localization.GetString("Backup_Failed", ex.Message);
-        }
-        finally
-        {
-            IsBackingUp = false;
+            CreateOutcome = Outcome.Failed(_localization.GetString("Backup_Failed"));
         }
     }
 
+    private Progress<BackupProgress> ShowProgress() => new(progress => ProgressPercent = progress.PercentComplete);
+
+    private bool CanRestoreFile() => !string.IsNullOrWhiteSpace(RestoreFilePath);
+
+    /// <summary>Restores the file the user chose.</summary>
+    [RelayCommand(CanExecute = nameof(CanRestoreFile))]
+    private Task RestoreFileAsync() => RestoreAsync(RestoreFilePath);
+
+    /// <summary>Restores one of the listed backups.</summary>
     [RelayCommand]
-    private async Task RestoreFromBackupAsync()
+    private Task RestoreBackupAsync(BackupHistoryItem? backup) =>
+        backup is null ? Task.CompletedTask : RestoreAsync(backup.FilePath);
+
+    /// <summary>
+    /// Checks the file, asks, and replaces the whole database with it. A wrong password is asked
+    /// for again. Nothing is said when the user cancels: nothing happened.
+    /// </summary>
+    private async Task RestoreAsync(string filePath)
     {
-        if (string.IsNullOrWhiteSpace(RestoreFilePath))
+        if (IsRestoring)
         {
-            StatusMessage = _localization.GetString("Backup_SelectRestoreFile");
             return;
         }
 
         IsRestoring = true;
-        RestoreCompleted = false;
+        RestoreOutcome = null;
         ProgressPercent = 0;
-        ProgressPhase = _localization.GetString("Backup_PhaseValidating");
+        ProgressText = _localization.GetString("Backup_Checking");
 
         try
         {
-            var isValid = await _backupService.ValidateBackupAsync(RestoreFilePath);
-            if (!isValid)
+            if (!await _backupService.ValidateBackupAsync(filePath))
             {
-                StatusMessage = _localization.GetString("Backup_InvalidFile");
+                RestoreOutcome = Outcome.Failed(_localization.GetString("Backup_InvalidFile"));
                 return;
             }
 
-            // Encrypted archives are decrypted with the user's password before they are validated
-            // and restored.
-            string? password = null;
-            if (await _backupService.IsEncryptedBackupAsync(RestoreFilePath))
+            var isEncrypted = await _backupService.IsEncryptedBackupAsync(filePath);
+            var request = new ConfirmationRequest(
+                _localization.GetString("Backup_RestoreConfirmTitle"),
+                _localization.GetString("Backup_RestoreConfirmMessage"),
+                _localization.GetString("Backup_RestoreButton"),
+                _localization.GetString("Backup_CancelButton"));
+            if (!await request.IsConfirmedByAsync(ConfirmDestructiveActionAsync))
             {
-                password = BackupPasswordRequested is { } requestPassword
-                    ? await requestPassword()
-                    : null;
-
-                if (string.IsNullOrEmpty(password))
-                {
-                    StatusMessage = _localization.GetString("Backup_RestorePasswordCancelled");
-                    return;
-                }
+                return;
             }
 
-            var progress = new Progress<BackupProgress>(p =>
+            string? problem = null;
+            while (true)
             {
-                ProgressPercent = p.PercentComplete;
-                ProgressPhase = p.Phase;
-                ProgressItem = p.CurrentItem ?? string.Empty;
-            });
-
-            var result = await _backupService.RestoreFromBackupAsync(RestoreFilePath, password, progress);
-
-            if (result.Success)
-            {
-                RestoreCompleted = true;
-                RestoreSummary = _localization.GetString(
-                    "Backup_RestoreSummary",
-                    result.RestoredConversationCount,
-                    result.RestoredDocumentCount,
-                    result.RestoredWorkflowCount);
-                // Search caches, vector indexes and open pages still hold the replaced data, and
-                // the restored database's schema is upgraded at startup.
-                StatusMessage = result.RequiresRestart
-                    ? _localization.GetString("Backup_RestoreCompletedRestart")
-                    : _localization.GetString("Backup_RestoreCompleted");
-
-                if (result.WarningMessages.Count > 0)
+                string? password = null;
+                if (isEncrypted)
                 {
-                    RestoreSummary += "\n\n" + _localization.GetString("Backup_RestoreWarningsHeading") + "\n" +
-                                      string.Join("\n", result.WarningMessages.Select(w => $"  - {w}"));
+                    password = AskForPasswordAsync is null ? null : await AskForPasswordAsync(problem);
+                    if (string.IsNullOrEmpty(password))
+                    {
+                        return;
+                    }
                 }
-            }
-            else
-            {
-                StatusMessage = _localization.GetString("Backup_RestoreFailed", result.ErrorMessage ?? string.Empty);
+
+                ProgressText = _localization.GetString("Backup_Restoring");
+                var result = await _backupService.RestoreFromBackupAsync(filePath, password, ShowProgress());
+                if (isEncrypted && result.Problem == RestoreProblem.WrongPassword)
+                {
+                    problem = _localization.GetString("Backup_WrongPassword");
+                    continue;
+                }
+
+                RestoreOutcome = Describe(result);
+                return;
             }
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Restore failed");
-            StatusMessage = _localization.GetString("Backup_RestoreFailed", ex.Message);
+            RestoreOutcome = Outcome.Failed(_localization.GetString("Backup_RestoreFailed"));
         }
         finally
         {
@@ -328,30 +324,72 @@ public partial class BackupRestoreViewModel : ObservableObject
         }
     }
 
-    [RelayCommand]
-    private async Task DeleteBackupAsync(long backupId)
+    private Outcome Describe(RestoreResult result)
     {
+        if (result.Success)
+        {
+            // Search caches, vector indexes and open pages still hold the replaced data, and the
+            // restored database's schema is upgraded at startup.
+            return Outcome.Partly(
+                _localization.GetString("Backup_RestoreCompletedRestart"),
+                _localization.GetString(
+                    "Backup_RestoreSummary",
+                    Figures.Grouped(result.RestoredConversationCount),
+                    Figures.Grouped(result.RestoredDocumentCount),
+                    Figures.Grouped(result.RestoredWorkflowCount)));
+        }
+
+        return Outcome.Failed(result.Problem switch
+        {
+            RestoreProblem.NotABackup => _localization.GetString("Backup_InvalidFile"),
+            RestoreProblem.MadeElsewhere => _localization.GetString("Backup_MadeElsewhere"),
+            RestoreProblem.DatabaseInUse => _localization.GetString("Backup_DatabaseInUse"),
+            RestoreProblem.PreviousDatabaseNotPutBack => _localization.GetString(
+                "Backup_PreviousKept", result.PreviousDatabasePath ?? string.Empty),
+            _ => _localization.GetString("Backup_RestoreFailed")
+        });
+    }
+
+    [RelayCommand]
+    private async Task DeleteBackupAsync(BackupHistoryItem? backup)
+    {
+        if (backup is null)
+        {
+            return;
+        }
+
+        var request = new ConfirmationRequest(
+            _localization.GetString("Backup_DeleteConfirmTitle"),
+            _localization.GetString("Backup_DeleteConfirmMessage", backup.FileName),
+            _localization.GetString("Backup_DeleteButton"),
+            _localization.GetString("Backup_CancelButton"));
+        if (!await request.IsConfirmedByAsync(ConfirmDestructiveActionAsync))
+        {
+            return;
+        }
+
+        RestoreOutcome = null;
         try
         {
-            await _backupService.DeleteBackupAsync(backupId);
-            await LoadBackupHistoryAsync();
-            StatusMessage = _localization.GetString("Backup_Deleted");
+            await _backupService.DeleteBackupAsync(backup.Id);
+            Backups.Remove(backup);
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "Failed to delete backup {Id}", backupId);
-            StatusMessage = _localization.GetString("Backup_DeleteFailed");
+            Log.Error(ex, "Failed to delete backup {Id}", backup.Id);
+            RestoreOutcome = Outcome.Failed(_localization.GetString("Backup_DeleteFailed"));
         }
     }
 
-    [RelayCommand]
-    private async Task RestoreFromHistoryAsync(string filePath)
-    {
-        RestoreFilePath = filePath;
-        await RestoreFromBackupAsync();
-    }
-
     // --- Schedule (AppSettings.BackupSchedule) ---
+
+    private ScheduleValues CurrentSchedule => new(
+        ScheduledBackupEnabled,
+        ScheduledIntervalHours,
+        MaxBackupsToKeep,
+        ScheduledBackupDestination?.Trim() ?? string.Empty,
+        ScheduledBackupUseEncryption,
+        ScheduledBackupUseEncryption ? ScheduledBackupPassword : string.Empty);
 
     /// <summary>Shows the schedule saved in settings (settings.json backupSchedule).</summary>
     private async Task LoadScheduleAsync()
@@ -364,18 +402,32 @@ public partial class BackupRestoreViewModel : ObservableObject
             // A hand-edited file can hold values the page cannot show; BackupService clamps
             // them the same way when it runs the schedule.
             ScheduledBackupEnabled = schedule.Enabled;
-            ScheduledIntervalHours = Math.Clamp(schedule.IntervalHours, 1, BackupScheduleConfig.MaxIntervalHours);
+            ScheduledIntervalHours = ClampInterval(schedule.IntervalHours);
             MaxBackupsToKeep = Math.Max(0, schedule.MaxBackupsToKeep);
             ScheduledBackupDestination = schedule.DestinationPath ?? string.Empty;
             ScheduledBackupPassword = schedule.EncryptionPassword ?? string.Empty;
             ScheduledBackupUseEncryption = !string.IsNullOrEmpty(schedule.EncryptionPassword);
-            ScheduleStatusMessage = string.Empty;
+            RememberSchedule();
+            ScheduleOutcome = null;
+            HasSchedule = true;
         }
         catch (Exception ex)
         {
             Log.Warning(ex, "Failed to load the backup schedule");
+            HasSchedule = false;
+            ScheduleOutcome = Outcome.Failed(_localization.GetString("Backup_ScheduleLoadFailed"));
         }
     }
+
+    private static int ClampInterval(int hours) => Math.Clamp(hours, 1, BackupScheduleConfig.MaxIntervalHours);
+
+    private void RememberSchedule()
+    {
+        _savedSchedule = CurrentSchedule;
+        SaveScheduleCommand.NotifyCanExecuteChanged();
+    }
+
+    private bool HasScheduleChanges() => _savedSchedule != CurrentSchedule;
 
     /// <summary>
     /// Saves the schedule through the settings service and applies it at once: an enabled
@@ -383,123 +435,105 @@ public partial class BackupRestoreViewModel : ObservableObject
     /// it. Nothing is saved when encryption is on without a password or the folder cannot be
     /// created, because every scheduled backup would then fail without telling anyone.
     /// </summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(HasScheduleChanges))]
     private async Task SaveScheduleAsync()
     {
-        var destination = ScheduledBackupDestination?.Trim() ?? string.Empty;
-        var usePassword = ScheduledBackupUseEncryption;
+        ScheduleOutcome = null;
 
-        if (usePassword && string.IsNullOrWhiteSpace(ScheduledBackupPassword))
+        if (ScheduledBackupUseEncryption && string.IsNullOrWhiteSpace(ScheduledBackupPassword))
         {
-            ScheduleStatusMessage = _localization.GetString("Backup_SchedulePasswordRequired");
+            ScheduleOutcome = Outcome.Failed(_localization.GetString("Backup_SchedulePasswordRequired"));
             return;
         }
 
-        IsSavingSchedule = true;
+        // A cleared number field leaves a value no schedule can have
+        ScheduledIntervalHours = ClampInterval(ScheduledIntervalHours);
+        MaxBackupsToKeep = Math.Max(0, MaxBackupsToKeep);
+        var schedule = CurrentSchedule;
+
+        if (schedule.Destination.Length > 0)
+        {
+            try
+            {
+                Directory.CreateDirectory(schedule.Destination);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+            {
+                Log.Warning(ex, "The folder for scheduled backups cannot be created");
+                ScheduleOutcome = Outcome.Failed(_localization.GetString("Backup_ScheduleFolderInvalid"));
+                return;
+            }
+        }
+
         try
         {
-            if (destination.Length > 0)
+            var settings = await _settingsService.GetSettingsAsync();
+            settings.BackupSchedule = new BackupScheduleConfig
             {
-                try
-                {
-                    Directory.CreateDirectory(destination);
-                }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
-                {
-                    ScheduleStatusMessage = _localization.GetString("Backup_ScheduleFolderInvalid", ex.Message);
-                    return;
-                }
-            }
+                Enabled = schedule.Enabled,
+                IntervalHours = schedule.IntervalHours,
+                MaxBackupsToKeep = schedule.MaxBackupsToKeep,
+                DestinationPath = schedule.Destination,
+                EncryptionPassword = schedule.UseEncryption ? schedule.Password : null,
+            };
+            await _settingsService.SaveSettingsAsync(settings);
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Failed to save the backup schedule");
+            ScheduleOutcome = Outcome.Failed(_localization.GetString("Backup_ScheduleNotSaved"));
+            return;
+        }
 
-            try
-            {
-                var settings = await _settingsService.GetSettingsAsync();
-                settings.BackupSchedule = new BackupScheduleConfig
-                {
-                    Enabled = ScheduledBackupEnabled,
-                    IntervalHours = ScheduledIntervalHours,
-                    MaxBackupsToKeep = MaxBackupsToKeep,
-                    DestinationPath = destination,
-                    EncryptionPassword = usePassword ? ScheduledBackupPassword : null,
-                };
-                await _settingsService.SaveSettingsAsync(settings);
-            }
-            catch (SettingsValidationException ex)
-            {
-                ScheduleStatusMessage = _localization.GetString(
-                    "Backup_ScheduleNotSaved", string.Join(" ", ex.Errors.Select(e => e.Message)));
-                Log.Warning(ex, "The backup schedule was not saved because a value is invalid");
-                return;
-            }
-            catch (Exception ex)
-            {
-                ScheduleStatusMessage = _localization.GetString("Backup_ScheduleNotSaved", ex.Message);
-                Log.Error(ex, "Failed to save the backup schedule");
-                return;
-            }
+        ScheduledBackupDestination = schedule.Destination;
+        RememberSchedule();
 
-            ScheduledBackupDestination = destination;
-
-            try
+        try
+        {
+            if (schedule.Enabled)
             {
-                if (ScheduledBackupEnabled)
-                {
-                    await _backupService.StartScheduledBackupsAsync();
-                    ScheduleStatusMessage = _localization.GetString("Backup_ScheduleSavedOn");
-                }
-                else
-                {
-                    _backupService.StopScheduledBackups();
-                    ScheduleStatusMessage = _localization.GetString("Backup_ScheduleSavedOff");
-                }
+                await _backupService.StartScheduledBackupsAsync();
+                ScheduleOutcome = Outcome.Done(
+                    _localization.GetString("Backup_ScheduleSaved"), _localization.GetString("Backup_ScheduleSavedOn"));
             }
-            catch (Exception ex)
+            else
             {
-                ScheduleStatusMessage = _localization.GetString("Backup_ScheduleNotApplied", ex.Message);
-                Log.Error(ex, "The backup schedule was saved but could not be applied");
+                _backupService.StopScheduledBackups();
+                ScheduleOutcome = Outcome.Done(
+                    _localization.GetString("Backup_ScheduleSaved"), _localization.GetString("Backup_ScheduleSavedOff"));
             }
         }
-        finally
+        catch (Exception ex)
         {
-            IsSavingSchedule = false;
+            Log.Error(ex, "The backup schedule was saved but could not be applied");
+            ScheduleOutcome = Outcome.Failed(_localization.GetString("Backup_ScheduleNotApplied"));
         }
     }
+
+    private sealed record ScheduleValues(
+        bool Enabled, int IntervalHours, int MaxBackupsToKeep, string Destination, bool UseEncryption, string Password);
 }
 
-public partial class BackupHistoryItem : ObservableObject
+/// <summary>A backup Agent-X has made, as its row shows it.</summary>
+public sealed class BackupHistoryItem
 {
-    [ObservableProperty] private long _id;
-    [ObservableProperty] private string _fileName = string.Empty;
-    [ObservableProperty] private string _filePath = string.Empty;
-    [ObservableProperty] private string _backupType = "manual";
+    public long Id { get; init; }
 
-    /// <summary>
-    /// The backup type as shown in the history row, in the user's language. <see cref="BackupType"/>
-    /// keeps the stored value.
-    /// </summary>
-    public string BackupTypeLabel { get; init; } = string.Empty;
+    public string FilePath { get; init; } = string.Empty;
 
-    [ObservableProperty] private double _sizeMB;
-    [ObservableProperty] private DateTime _createdAt;
-    [ObservableProperty] private string _notes = string.Empty;
+    public string FileName { get; init; } = string.Empty;
 
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IntegrityLabel))]
-    [NotifyPropertyChangedFor(nameof(IntegrityStatus))]
-    private bool _isValid;
+    public string When { get; init; } = string.Empty;
 
-    /// <summary>Badge text for an intact backup, in the user's language.</summary>
-    public string ValidLabel { get; init; } = string.Empty;
+    public string Size { get; init; } = string.Empty;
 
-    /// <summary>Badge text for a backup that failed its integrity check, in the user's language.</summary>
-    public string InvalidLabel { get; init; } = string.Empty;
+    /// <summary>Made by hand or on schedule, in the user's language.</summary>
+    public string Kind { get; init; } = string.Empty;
 
-    /// <summary>Human-readable integrity label for the history badge.</summary>
-    public string IntegrityLabel => IsValid ? ValidLabel : InvalidLabel;
+    public string Notes { get; init; } = string.Empty;
 
-    /// <summary>
-    /// Status token fed to StatusLamp so the badge color reflects
-    /// real integrity (completed = green, failed = red) instead of a constant green.
-    /// </summary>
-    public string IntegrityStatus => IsValid ? "completed" : "failed";
+    /// <summary>True when the file is no longer where it was written, so there is nothing to restore.</summary>
+    public bool IsMissing { get; init; }
+
+    public override string ToString() => When;
 }

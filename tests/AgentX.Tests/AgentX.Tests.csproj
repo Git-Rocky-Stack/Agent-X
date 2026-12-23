@@ -134,6 +134,7 @@
     <Compile Include="..\..\src\AgentX.App\ViewModels\Sync\SyncHistoryItem.cs" Link="ViewModels\Sync\SyncHistoryItem.cs" />
     <!-- BackupRestoreViewModel is pure backup orchestration/state logic; linked for the schedule tests. -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\BackupRestoreViewModel.cs" Link="ViewModels\BackupRestoreViewModel.cs" />
+    <Compile Include="..\..\src\AgentX.App\ViewModels\Outcome.cs" Link="ViewModels\Outcome.cs" />
     <!-- WatchFolderSettingsViewModel is the WinUI-free Watch Folders section of Settings. -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\WatchFolderSettingsViewModel.cs" Link="ViewModels\WatchFolderSettingsViewModel.cs" />
     <!-- ModelManagerViewModel and its WinUI-free Speech-to-Text Model section (download, remove,

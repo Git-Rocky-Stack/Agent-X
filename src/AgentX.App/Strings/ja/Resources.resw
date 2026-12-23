@@ -482,7 +482,7 @@
   <data name="UserGuide_BackupRestore_Backup_Title.Text" xml:space="preserve"><value>バックアップの作成</value></data>
   <data name="UserGuide_BackupRestore_Backup1.Text" xml:space="preserve"><value>手動バックアップ: 「バックアップと復元」ページで保存先フォルダーを選び、「バックアップを作成」をクリックします。ファイルを保護するには、「バックアップを暗号化 (AES-256)」をオンにしてパスワードを入力します。パスワードは復元に必要で、忘れた場合に取り戻す方法はありません。</value></data>
   <data name="UserGuide_BackupRestore_Backup2.Text" xml:space="preserve"><value>スケジュール バックアップ: 既定ではオフです。このページの「スケジュール バックアップ」で「自動的にバックアップ」をオンにし、間隔 (時間)、保持するスケジュール バックアップの数、フォルダー、必要に応じてパスワードを指定してから、「スケジュールを保存」を選択します。スケジュールはすぐに適用され、期限が来ているバックアップは約 5 分後に実行されます。削除されるのは上限を超えた古いスケジュール バックアップのみで、手動バックアップは保持されます。</value></data>
-  <data name="UserGuide_BackupRestore_Backup3.Text" xml:space="preserve"><value>含まれる内容: Agent-X のデータベース (ドキュメントのテキストとチャンク、埋め込み、会話、ワークフロー、コレクション、注釈、履歴) と、「インデックス済みドキュメントを含める」がオンの場合は Web インポートで保存したページです。他のフォルダーからインポートしたファイルはコピーされません。データベースの暗号化がオンの場合、バックアップ内のデータベースはこのインストールのキーで暗号化されたままになるため、同じ Windows アカウントのこのインストールでのみ復元できます。</value></data>
+  <data name="UserGuide_BackupRestore_Backup3.Text" xml:space="preserve"><value>含まれる内容: Agent-X のデータベース (ドキュメントのテキストとチャンク、埋め込み、会話、ワークフロー、コレクション、注釈、履歴) と、「Web インポートで保存したページを含める」がオンの場合は Web インポートで保存したページです。他のフォルダーからインポートしたファイルはコピーされません。データベースの暗号化がオンの場合、バックアップ内のデータベースはこのインストールのキーで暗号化されたままになるため、同じ Windows アカウントのこのインストールでのみ復元できます。</value></data>
   <data name="UserGuide_BackupRestore_Restore_Title.Text" xml:space="preserve"><value>バックアップからの復元</value></data>
   <data name="UserGuide_BackupRestore_Restore1.Text" xml:space="preserve"><value>「バックアップから復元」でバックアップ ファイルを選び、「復元」をクリックします。バックアップが暗号化されている場合は、パスワードの入力を求められます。変更を加える前に、バックアップとそのデータベースが検証されます。</value></data>
   <data name="UserGuide_BackupRestore_Restore2.Text" xml:space="preserve"><value>復元では、データベース全体がバックアップのデータベースに置き換えられ、バックアップ内の Web インポートのページが元の場所に戻されます (同じ名前のファイルは上書きされます)。マージや部分的な復元はできません。失敗した場合は、以前のデータベースとファイルが元に戻されます。設定と API キーは変更されません。</value></data>
@@ -1816,14 +1816,12 @@
   <data name="Settings_SaveSettings.Content" xml:space="preserve"><value>設定を保存</value></data>
   <data name="Settings_ResetToDefaults.Content" xml:space="preserve"><value>既定値にリセット</value></data>
   <data name="Backup_BackupRestore.Text" xml:space="preserve"><value>バックアップと復元</value></data>
-  <data name="Backup_ProtectYourKnowledgeBase.Text" xml:space="preserve"><value>暗号化バックアップとワンクリック復元でナレッジ ベースを保護します。</value></data>
   <data name="Backup_CreateBackup.Text" xml:space="preserve"><value>バックアップを作成</value></data>
   <data name="Backup_DestinationFolder.Text" xml:space="preserve"><value>保存先フォルダー</value></data>
   <data name="Backup_SelectBackupDestinationPh.PlaceholderText" xml:space="preserve"><value>バックアップの保存先を選択</value></data>
   <data name="Backup_Browse.Content" xml:space="preserve"><value>参照</value></data>
   <data name="Backup_EncryptBackupAes256.Content" xml:space="preserve"><value>バックアップを暗号化 (AES-256)</value></data>
   <data name="Backup_EncryptionPasswordPh.PlaceholderText" xml:space="preserve"><value>暗号化パスワード</value></data>
-  <data name="Backup_IncludeIndexedDocuments.Content" xml:space="preserve"><value>インデックス済みドキュメントを含める</value></data>
   <data name="Backup_NotesOptional.Text" xml:space="preserve"><value>メモ (省略可)</value></data>
   <data name="Backup_AddANoteAboutPh.PlaceholderText" xml:space="preserve"><value>このバックアップについてのメモを追加</value></data>
   <data name="Backup_CreateBackup2.Content" xml:space="preserve"><value>バックアップを作成</value></data>
@@ -1831,12 +1829,8 @@
   <data name="Backup_BackupFile.Text" xml:space="preserve"><value>バックアップ ファイル</value></data>
   <data name="Backup_SelectAgentxbakFilePh.PlaceholderText" xml:space="preserve"><value>.agentxbak ファイルを選択</value></data>
   <data name="Backup_Browse2.Content" xml:space="preserve"><value>参照</value></data>
-  <data name="Backup_RestoreComplete.Text" xml:space="preserve"><value>復元が完了しました</value></data>
   <data name="Backup_Restore.Content" xml:space="preserve"><value>復元</value></data>
-  <data name="Backup_BackupHistory.Text" xml:space="preserve"><value>バックアップ履歴</value></data>
-  <data name="Backup_RestoreThisBackupTip.ToolTipService.ToolTip" xml:space="preserve"><value>このバックアップを復元</value></data>
   <data name="Backup_RestoreThisBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>このバックアップを復元</value></data>
-  <data name="Backup_DeleteBackupTip.ToolTipService.ToolTip" xml:space="preserve"><value>バックアップを削除</value></data>
   <data name="Backup_DeleteBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>バックアップを削除</value></data>
   <data name="EmailSet_EmailConnector.Text" xml:space="preserve"><value>メール</value></data>
   <data name="EmailSet_SyncGmailAndOutlook.Text" xml:space="preserve"><value>Gmail と Outlook のメールを Knowledge Vault に取り込み、検索とチャットで使えるようにします。</value></data>
@@ -2070,7 +2064,7 @@
   <data name="Backup_RestoreConfirmTitle" xml:space="preserve"><value>バックアップから復元しますか?</value></data>
   <data name="Backup_RestoreConfirmMessage" xml:space="preserve"><value>復元すると、現在のナレッジ ベースが上書きされ、ドキュメント、会話、ワークフローはバックアップの内容に置き換えられます。この操作は元に戻せません。また、復元後に Agent-X を再起動する必要があります。</value></data>
   <data name="Backup_DeleteConfirmTitle" xml:space="preserve"><value>バックアップを削除しますか?</value></data>
-  <data name="Backup_DeleteConfirmMessage" xml:space="preserve"><value>選択したバックアップ ファイルを完全に削除します。この操作は元に戻せません。</value></data>
+  <data name="Backup_DeleteConfirmMessage" xml:space="preserve"><value>ファイル {0} を削除します。この操作は元に戻せません。</value></data>
   <data name="Backup_DeleteButton" xml:space="preserve"><value>削除</value></data>
   <data name="Backup_TypeManual" xml:space="preserve"><value>手動</value></data>
   <data name="Backup_TypeScheduled" xml:space="preserve"><value>スケジュール</value></data>
@@ -2169,8 +2163,6 @@
   <data name="Vault_PageTitle.Text" xml:space="preserve"><value>Knowledge Vault</value></data>
   <data name="Annot_EditAnnotationTip.ToolTipService.ToolTip" xml:space="preserve"><value>注釈を編集</value></data>
   <data name="Annot_EditAnnotationTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>注釈を編集</value></data>
-  <data name="Backup_RecalculateTip.ToolTipService.ToolTip" xml:space="preserve"><value>推定値を再計算</value></data>
-  <data name="Backup_RecalculateTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>推定値を再計算</value></data>
   <data name="Chat_ExportAllTip.ToolTipService.ToolTip" xml:space="preserve"><value>すべての会話をエクスポート</value></data>
   <data name="Chat_ExportAllTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>すべての会話をエクスポート</value></data>
   <data name="CollMgr_MultiSelectTip.ToolTipService.ToolTip" xml:space="preserve"><value>複数のコレクションを選択</value></data>
@@ -2284,26 +2276,15 @@
   <data name="CalSet_StatusConnected" xml:space="preserve"><value>接続済み</value></data>
   <data name="CalSet_EveryMinutes" xml:space="preserve"><value>{0} 分ごと</value></data>
   <data name="CalSet_SyncResult" xml:space="preserve"><value>追加：{0}。更新：{1}。スキップ：{2}。失敗：{3}。</value></data>
-  <data name="Backup_LoadFailed" xml:space="preserve"><value>バックアップ情報を読み込めませんでした</value></data>
-  <data name="Backup_IntegrityValid" xml:space="preserve"><value>有効</value></data>
-  <data name="Backup_IntegrityInvalid" xml:space="preserve"><value>無効</value></data>
-  <data name="Backup_SelectDestination" xml:space="preserve"><value>バックアップの保存先を選択してください</value></data>
+  <data name="Backup_LoadFailed" xml:space="preserve"><value>バックアップの一覧を読み込めませんでした。このページを開き直してください。理由はログに記録されています。</value></data>
   <data name="Backup_PasswordRequired" xml:space="preserve"><value>バックアップを暗号化するにはパスワードを入力するか、暗号化をオフにしてください。</value></data>
-  <data name="Backup_PhasePreparing" xml:space="preserve"><value>準備しています...</value></data>
-  <data name="Backup_Created" xml:space="preserve"><value>バックアップを作成しました。サイズ：{0} MB。</value></data>
-  <data name="Backup_CreatedWithWarnings" xml:space="preserve"><value>バックアップを作成しましたが、確認が必要な項目があります。サイズ：{0} MB。{1}</value></data>
-  <data name="Backup_Failed" xml:space="preserve"><value>バックアップに失敗しました: {0}</value></data>
-  <data name="Backup_SelectRestoreFile" xml:space="preserve"><value>復元するバックアップ ファイルを選択してください</value></data>
-  <data name="Backup_PhaseValidating" xml:space="preserve"><value>検証しています...</value></data>
-  <data name="Backup_InvalidFile" xml:space="preserve"><value>バックアップ ファイルが無効か破損しています</value></data>
-  <data name="Backup_RestorePasswordCancelled" xml:space="preserve"><value>復元をキャンセルしました: このバックアップは暗号化されており、パスワードが必要です。</value></data>
-  <data name="Backup_RestoreSummary" xml:space="preserve"><value>復元しました。会話: {0}、ドキュメント: {1}、ワークフロー: {2}</value></data>
-  <data name="Backup_RestoreCompletedRestart" xml:space="preserve"><value>復元が完了しました。復元したデータを読み込むには、今すぐ Agent-X を再起動してください。</value></data>
-  <data name="Backup_RestoreCompleted" xml:space="preserve"><value>復元が完了しました。</value></data>
-  <data name="Backup_RestoreWarningsHeading" xml:space="preserve"><value>警告:</value></data>
-  <data name="Backup_RestoreFailed" xml:space="preserve"><value>復元に失敗しました: {0}</value></data>
-  <data name="Backup_Deleted" xml:space="preserve"><value>バックアップを削除しました</value></data>
-  <data name="Backup_DeleteFailed" xml:space="preserve"><value>バックアップを削除できませんでした</value></data>
+  <data name="Backup_Created" xml:space="preserve"><value>バックアップを作成しました: {0}</value></data>
+  <data name="Backup_Failed" xml:space="preserve"><value>バックアップは作成されませんでした。保存先フォルダーに書き込めることと空き容量を確認して、もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Backup_InvalidFile" xml:space="preserve"><value>このファイルは Agent-X のバックアップではないか、破損しています。何も変更されていません。</value></data>
+  <data name="Backup_RestoreSummary" xml:space="preserve"><value>会話: {0}、ドキュメント: {1}、ワークフロー: {2}</value></data>
+  <data name="Backup_RestoreCompletedRestart" xml:space="preserve"><value>復元しました。Agent-X を再起動してデータを読み込んでください。</value></data>
+  <data name="Backup_RestoreFailed" xml:space="preserve"><value>バックアップは復元されませんでした。データは元のままです。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Backup_DeleteFailed" xml:space="preserve"><value>バックアップは削除されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Workspace_LoadFailed" xml:space="preserve"><value>プロファイルを読み込めませんでした。このページを開き直してください。理由はログに記録されています。</value></data>
   <data name="Workspace_CreateFailed" xml:space="preserve"><value>プロファイルは作成されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Workspace_ProfileMissing" xml:space="preserve"><value>プロファイルはもう存在しません。削除された可能性があります。</value></data>
@@ -2378,12 +2359,12 @@
   <data name="Backup_ScheduleEncrypt.Content" xml:space="preserve"><value>スケジュール バックアップを暗号化 (AES-256)</value></data>
   <data name="Backup_SchedulePasswordPh.PlaceholderText" xml:space="preserve"><value>スケジュール バックアップのパスワード</value></data>
   <data name="Backup_SaveSchedule.Content" xml:space="preserve"><value>スケジュールを保存</value></data>
-  <data name="Backup_ScheduleSavedOn" xml:space="preserve"><value>スケジュールを保存しました。スケジュール バックアップはオンです。期限が来ているバックアップは約 5 分後に実行されます。</value></data>
-  <data name="Backup_ScheduleSavedOff" xml:space="preserve"><value>スケジュールを保存しました。スケジュール バックアップはオフです。</value></data>
+  <data name="Backup_ScheduleSavedOn" xml:space="preserve"><value>スケジュール バックアップはオンです。期限が来ているものは約 5 分後に実行されます。</value></data>
+  <data name="Backup_ScheduleSavedOff" xml:space="preserve"><value>スケジュール バックアップはオフです。</value></data>
   <data name="Backup_SchedulePasswordRequired" xml:space="preserve"><value>スケジュール バックアップを暗号化するにはパスワードを入力するか、暗号化をオフにしてください。</value></data>
-  <data name="Backup_ScheduleFolderInvalid" xml:space="preserve"><value>スケジュールは保存されませんでした: フォルダーを作成できません ({0})。</value></data>
-  <data name="Backup_ScheduleNotSaved" xml:space="preserve"><value>スケジュールは保存されませんでした: {0}</value></data>
-  <data name="Backup_ScheduleNotApplied" xml:space="preserve"><value>スケジュールは保存されましたが、スケジュール バックアップを開始できませんでした: {0}</value></data>
+  <data name="Backup_ScheduleFolderInvalid" xml:space="preserve"><value>スケジュールは保存されませんでした。このフォルダーは作成できません。別のフォルダーを選んでください。</value></data>
+  <data name="Backup_ScheduleNotSaved" xml:space="preserve"><value>スケジュールは保存されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Backup_ScheduleNotApplied" xml:space="preserve"><value>スケジュールは保存されましたが、スケジュール バックアップは開始されませんでした。Agent-X を再起動してください。理由はログに記録されています。</value></data>
 
   <!-- Settings: watch folders section and messages -->
   <data name="Settings_WatchFolders.Text" xml:space="preserve"><value>監視フォルダー</value></data>
@@ -2501,7 +2482,6 @@
   <data name="Main_RailToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>ナビゲーション レールの表示/非表示</value></data>
   <data name="Annot_EditAnnotationTip.Content" xml:space="preserve"><value>編集</value></data>
   <data name="Annot_DeleteAnnotationTip.Content" xml:space="preserve"><value>削除</value></data>
-  <data name="Backup_RecalculateTip.Content" xml:space="preserve"><value>再計算</value></data>
   <data name="Backup_RestoreThisBackupTip.Content" xml:space="preserve"><value>復元</value></data>
   <data name="Backup_DeleteBackupTip.Content" xml:space="preserve"><value>削除</value></data>
   <data name="Dash_AcknowledgeConflictTip.Content" xml:space="preserve"><value>確認</value></data>
@@ -2655,9 +2635,7 @@
   <data name="AskFiles_Example3.Content" xml:space="preserve"><value>論文で扱われているアプローチを比較して</value></data>
   <data name="AskFiles_EmptyBody.Text" xml:space="preserve"><value>回答は文書から作成され、出典が示されます。</value></data>
   <data name="Backup_Database.Label" xml:space="preserve"><value>データベース</value></data>
-  <data name="Backup_TotalEstimated.Label" xml:space="preserve"><value>推定合計</value></data>
   <data name="Backup_Documents2.Label" xml:space="preserve"><value>ドキュメント</value></data>
-  <data name="Backup_Documents.Label" xml:space="preserve"><value>文書ファイル</value></data>
   <data name="Graph_DocumentsText.Text" xml:space="preserve"><value>ドキュメント</value></data>
   <data name="Graph_Documents.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>ドキュメント</value></data>
   <data name="Graph_Collections2Text.Text" xml:space="preserve"><value>コレクション</value></data>
@@ -3084,4 +3062,19 @@
   <data name="Annot_EditNote.PlaceholderText" xml:space="preserve"><value>このハイライトにメモを追加</value></data>
   <data name="Annot_EditColor.Header" xml:space="preserve"><value>色</value></data>
   <data name="Annot_NoMatch.Text" xml:space="preserve"><value>一致する注釈はありません。</value></data>
+  <data name="Backup_Purpose.Text" xml:space="preserve"><value>データベースを 1 つのファイルに保存し、そこから復元します。</value></data>
+  <data name="Backup_WebPages.Label" xml:space="preserve"><value>Web インポート ページ</value></data>
+  <data name="Backup_TotalSize.Label" xml:space="preserve"><value>合計 (圧縮前)</value></data>
+  <data name="Backup_IncludeWebPages.Content" xml:space="preserve"><value>Web インポートで保存したページを含める</value></data>
+  <data name="Backup_Creating" xml:space="preserve"><value>バックアップを作成しています</value></data>
+  <data name="Backup_Checking" xml:space="preserve"><value>バックアップ ファイルを確認しています</value></data>
+  <data name="Backup_Restoring" xml:space="preserve"><value>復元しています。Agent-X を閉じないでください。</value></data>
+  <data name="Backup_Skipped" xml:space="preserve"><value>次のファイルは読み取れなかったため、含まれていません: {0}</value></data>
+  <data name="Backup_WrongPassword" xml:space="preserve"><value>このパスワードではバックアップを開けません。もう一度お試しください。</value></data>
+  <data name="Backup_MadeElsewhere" xml:space="preserve"><value>このバックアップは、別のインストールまたは別の Windows アカウントのキーで暗号化されています。そちらで復元してください。ここでは何も変更されていません。</value></data>
+  <data name="Backup_DatabaseInUse" xml:space="preserve"><value>別のプログラムがデータベースを開いています。他の Agent-X ウィンドウを閉じるか Agent-X を再起動して、もう一度復元してください。何も変更されていません。</value></data>
+  <data name="Backup_PreviousKept" xml:space="preserve"><value>復元に失敗し、以前のデータベースを元に戻せませんでした。次の場所に保管されています: {0}</value></data>
+  <data name="Backup_FileMissing.Text" xml:space="preserve"><value>ファイルが見つかりません</value></data>
+  <data name="Backup_ScheduleLoadFailed" xml:space="preserve"><value>スケジュールを読み込めませんでした。このページを開き直してください。理由はログに記録されています。</value></data>
+  <data name="Backup_ScheduleSaved" xml:space="preserve"><value>スケジュールを保存しました</value></data>
 </root>

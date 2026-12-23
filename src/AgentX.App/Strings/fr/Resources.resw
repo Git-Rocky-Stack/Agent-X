@@ -482,7 +482,7 @@
   <data name="UserGuide_BackupRestore_Backup_Title.Text" xml:space="preserve"><value>Créer des sauvegardes</value></data>
   <data name="UserGuide_BackupRestore_Backup1.Text" xml:space="preserve"><value>Sauvegarde manuelle : sur la page Sauvegarde et restauration, choisissez un dossier de destination et cliquez sur « Créer une sauvegarde ». Pour protéger le fichier, activez « Chiffrer la sauvegarde (AES-256) » et saisissez un mot de passe. Ce mot de passe est nécessaire pour la restauration et ne peut pas être récupéré.</value></data>
   <data name="UserGuide_BackupRestore_Backup2.Text" xml:space="preserve"><value>Sauvegardes planifiées : désactivées par défaut. Dans Sauvegardes planifiées sur cette page, activez Sauvegarder automatiquement, indiquez l’intervalle en heures, le nombre de sauvegardes planifiées à conserver, le dossier et, si vous le souhaitez, un mot de passe, puis sélectionnez Enregistrer la planification. La planification s’applique immédiatement, et une sauvegarde due s’exécute environ cinq minutes plus tard. Seules les sauvegardes planifiées les plus anciennes au-delà de la limite sont supprimées ; les sauvegardes manuelles sont conservées.</value></data>
-  <data name="UserGuide_BackupRestore_Backup3.Text" xml:space="preserve"><value>Contenu : la base de données Agent-X (texte et segments des documents, embeddings, conversations, workflows, collections, annotations et historique) et, si « Inclure les documents indexés » est activé, les pages enregistrées par Import Web. Les fichiers importés depuis d’autres dossiers ne sont pas copiés. Si le chiffrement de la base de données est activé, la base de données de la sauvegarde reste chiffrée avec la clé de cette installation : seule cette installation, sur le même compte Windows, peut la restaurer.</value></data>
+  <data name="UserGuide_BackupRestore_Backup3.Text" xml:space="preserve"><value>Contenu : la base de données Agent-X (texte et segments des documents, embeddings, conversations, workflows, collections, annotations et historique) et, si « Inclure les pages enregistrées par Import Web » est activé, les pages enregistrées par Import Web. Les fichiers importés depuis d’autres dossiers ne sont pas copiés. Si le chiffrement de la base de données est activé, la base de données de la sauvegarde reste chiffrée avec la clé de cette installation : seule cette installation, sur le même compte Windows, peut la restaurer.</value></data>
   <data name="UserGuide_BackupRestore_Restore_Title.Text" xml:space="preserve"><value>Restaurer depuis une sauvegarde</value></data>
   <data name="UserGuide_BackupRestore_Restore1.Text" xml:space="preserve"><value>Sous « Restaurer depuis une sauvegarde », choisissez un fichier de sauvegarde et cliquez sur « Restaurer ». Si la sauvegarde est chiffrée, Agent-X demande son mot de passe. La sauvegarde et sa base de données sont vérifiées avant toute modification.</value></data>
   <data name="UserGuide_BackupRestore_Restore2.Text" xml:space="preserve"><value>La restauration remplace toute la base de données par celle de la sauvegarde et remet en place les pages d’Import Web de la sauvegarde, en écrasant les fichiers de même nom ; il n’y a ni fusion ni restauration partielle. En cas d’échec, la base de données et les fichiers précédents sont remis en place. Les paramètres et les clés API ne sont pas modifiés.</value></data>
@@ -1816,14 +1816,12 @@
   <data name="Settings_SaveSettings.Content" xml:space="preserve"><value>Enregistrer les paramètres</value></data>
   <data name="Settings_ResetToDefaults.Content" xml:space="preserve"><value>Rétablir les valeurs par défaut</value></data>
   <data name="Backup_BackupRestore.Text" xml:space="preserve"><value>Sauvegarde et restauration</value></data>
-  <data name="Backup_ProtectYourKnowledgeBase.Text" xml:space="preserve"><value>Protégez votre base de connaissances avec des sauvegardes chiffrées et une restauration en un clic.</value></data>
   <data name="Backup_CreateBackup.Text" xml:space="preserve"><value>Créer une sauvegarde</value></data>
   <data name="Backup_DestinationFolder.Text" xml:space="preserve"><value>Dossier de destination</value></data>
   <data name="Backup_SelectBackupDestinationPh.PlaceholderText" xml:space="preserve"><value>Sélectionnez la destination de la sauvegarde</value></data>
   <data name="Backup_Browse.Content" xml:space="preserve"><value>Parcourir</value></data>
   <data name="Backup_EncryptBackupAes256.Content" xml:space="preserve"><value>Chiffrer la sauvegarde (AES-256)</value></data>
   <data name="Backup_EncryptionPasswordPh.PlaceholderText" xml:space="preserve"><value>Mot de passe de chiffrement</value></data>
-  <data name="Backup_IncludeIndexedDocuments.Content" xml:space="preserve"><value>Inclure les documents indexés</value></data>
   <data name="Backup_NotesOptional.Text" xml:space="preserve"><value>Notes (facultatif)</value></data>
   <data name="Backup_AddANoteAboutPh.PlaceholderText" xml:space="preserve"><value>Ajoutez une note sur cette sauvegarde</value></data>
   <data name="Backup_CreateBackup2.Content" xml:space="preserve"><value>Créer une sauvegarde</value></data>
@@ -1831,12 +1829,8 @@
   <data name="Backup_BackupFile.Text" xml:space="preserve"><value>Fichier de sauvegarde</value></data>
   <data name="Backup_SelectAgentxbakFilePh.PlaceholderText" xml:space="preserve"><value>Sélectionnez le fichier .agentxbak</value></data>
   <data name="Backup_Browse2.Content" xml:space="preserve"><value>Parcourir</value></data>
-  <data name="Backup_RestoreComplete.Text" xml:space="preserve"><value>Restauration terminée</value></data>
   <data name="Backup_Restore.Content" xml:space="preserve"><value>Restaurer</value></data>
-  <data name="Backup_BackupHistory.Text" xml:space="preserve"><value>Historique des sauvegardes</value></data>
-  <data name="Backup_RestoreThisBackupTip.ToolTipService.ToolTip" xml:space="preserve"><value>Restaurer cette sauvegarde</value></data>
   <data name="Backup_RestoreThisBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Restaurer cette sauvegarde</value></data>
-  <data name="Backup_DeleteBackupTip.ToolTipService.ToolTip" xml:space="preserve"><value>Supprimer la sauvegarde</value></data>
   <data name="Backup_DeleteBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Supprimer la sauvegarde</value></data>
   <data name="EmailSet_EmailConnector.Text" xml:space="preserve"><value>E-mail</value></data>
   <data name="EmailSet_SyncGmailAndOutlook.Text" xml:space="preserve"><value>Importe les e-mails de Gmail et d'Outlook dans le Coffre-fort de Connaissances, où la recherche et le chat peuvent les utiliser.</value></data>
@@ -2070,7 +2064,7 @@
   <data name="Backup_RestoreConfirmTitle" xml:space="preserve"><value>Restaurer depuis la sauvegarde ?</value></data>
   <data name="Backup_RestoreConfirmMessage" xml:space="preserve"><value>La restauration écrasera votre base de connaissances actuelle : les documents, les conversations et les workflows seront remplacés par le contenu de la sauvegarde. Cette action est irréversible, et Agent-X devra ensuite être redémarré.</value></data>
   <data name="Backup_DeleteConfirmTitle" xml:space="preserve"><value>Supprimer la sauvegarde ?</value></data>
-  <data name="Backup_DeleteConfirmMessage" xml:space="preserve"><value>Le fichier de sauvegarde sélectionné sera définitivement supprimé. Cette action est irréversible.</value></data>
+  <data name="Backup_DeleteConfirmMessage" xml:space="preserve"><value>Le fichier {0} sera supprimé. Cette action est irréversible.</value></data>
   <data name="Backup_DeleteButton" xml:space="preserve"><value>Supprimer</value></data>
   <data name="Backup_TypeManual" xml:space="preserve"><value>Manuelle</value></data>
   <data name="Backup_TypeScheduled" xml:space="preserve"><value>Planifiée</value></data>
@@ -2169,8 +2163,6 @@
   <data name="Vault_PageTitle.Text" xml:space="preserve"><value>Coffre-fort de Connaissances</value></data>
   <data name="Annot_EditAnnotationTip.ToolTipService.ToolTip" xml:space="preserve"><value>Modifier l'annotation</value></data>
   <data name="Annot_EditAnnotationTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Modifier l'annotation</value></data>
-  <data name="Backup_RecalculateTip.ToolTipService.ToolTip" xml:space="preserve"><value>Recalculer l'estimation</value></data>
-  <data name="Backup_RecalculateTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Recalculer l'estimation</value></data>
   <data name="Chat_ExportAllTip.ToolTipService.ToolTip" xml:space="preserve"><value>Exporter toutes les conversations</value></data>
   <data name="Chat_ExportAllTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Exporter toutes les conversations</value></data>
   <data name="CollMgr_MultiSelectTip.ToolTipService.ToolTip" xml:space="preserve"><value>Sélectionner plusieurs collections</value></data>
@@ -2284,26 +2276,15 @@
   <data name="CalSet_StatusConnected" xml:space="preserve"><value>Connecté</value></data>
   <data name="CalSet_EveryMinutes" xml:space="preserve"><value>Toutes les {0} min</value></data>
   <data name="CalSet_SyncResult" xml:space="preserve"><value>Ajoutés : {0}. Mis à jour : {1}. Ignorés : {2}. En échec : {3}.</value></data>
-  <data name="Backup_LoadFailed" xml:space="preserve"><value>Impossible de charger les informations de sauvegarde</value></data>
-  <data name="Backup_IntegrityValid" xml:space="preserve"><value>Valide</value></data>
-  <data name="Backup_IntegrityInvalid" xml:space="preserve"><value>Non valide</value></data>
-  <data name="Backup_SelectDestination" xml:space="preserve"><value>Veuillez sélectionner une destination de sauvegarde</value></data>
+  <data name="Backup_LoadFailed" xml:space="preserve"><value>Impossible d'afficher les sauvegardes. Rouvrez cette page ; le journal en donne la raison.</value></data>
   <data name="Backup_PasswordRequired" xml:space="preserve"><value>Saisissez un mot de passe pour chiffrer la sauvegarde, ou désactivez le chiffrement.</value></data>
-  <data name="Backup_PhasePreparing" xml:space="preserve"><value>Préparation...</value></data>
-  <data name="Backup_Created" xml:space="preserve"><value>Sauvegarde créée. Taille : {0} Mo.</value></data>
-  <data name="Backup_CreatedWithWarnings" xml:space="preserve"><value>Sauvegarde créée, mais certains éléments sont à vérifier. Taille : {0} Mo. {1}</value></data>
-  <data name="Backup_Failed" xml:space="preserve"><value>Échec de la sauvegarde : {0}</value></data>
-  <data name="Backup_SelectRestoreFile" xml:space="preserve"><value>Veuillez sélectionner un fichier de sauvegarde à restaurer</value></data>
-  <data name="Backup_PhaseValidating" xml:space="preserve"><value>Validation...</value></data>
-  <data name="Backup_InvalidFile" xml:space="preserve"><value>Fichier de sauvegarde non valide ou endommagé</value></data>
-  <data name="Backup_RestorePasswordCancelled" xml:space="preserve"><value>Restauration annulée : cette sauvegarde est chiffrée et nécessite son mot de passe.</value></data>
-  <data name="Backup_RestoreSummary" xml:space="preserve"><value>Restauration effectuée. Conversations : {0}, documents : {1}, workflows : {2}</value></data>
-  <data name="Backup_RestoreCompletedRestart" xml:space="preserve"><value>Restauration terminée. Redémarrez Agent-X maintenant pour charger les données restaurées.</value></data>
-  <data name="Backup_RestoreCompleted" xml:space="preserve"><value>Restauration terminée.</value></data>
-  <data name="Backup_RestoreWarningsHeading" xml:space="preserve"><value>Avertissements :</value></data>
-  <data name="Backup_RestoreFailed" xml:space="preserve"><value>Échec de la restauration : {0}</value></data>
-  <data name="Backup_Deleted" xml:space="preserve"><value>Sauvegarde supprimée</value></data>
-  <data name="Backup_DeleteFailed" xml:space="preserve"><value>Impossible de supprimer la sauvegarde</value></data>
+  <data name="Backup_Created" xml:space="preserve"><value>Sauvegarde créée : {0}</value></data>
+  <data name="Backup_Failed" xml:space="preserve"><value>La sauvegarde n'a pas été créée. Vérifiez que le dossier de destination est accessible en écriture et qu'il reste de la place, puis réessayez ; le journal en donne la raison.</value></data>
+  <data name="Backup_InvalidFile" xml:space="preserve"><value>Ce fichier n'est pas une sauvegarde Agent-X, ou il est endommagé. Rien n'a été modifié.</value></data>
+  <data name="Backup_RestoreSummary" xml:space="preserve"><value>Conversations : {0}, documents : {1}, workflows : {2}</value></data>
+  <data name="Backup_RestoreCompletedRestart" xml:space="preserve"><value>Restaurée. Redémarrez Agent-X pour charger les données.</value></data>
+  <data name="Backup_RestoreFailed" xml:space="preserve"><value>La sauvegarde n'a pas été restaurée ; vos données sont inchangées. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Backup_DeleteFailed" xml:space="preserve"><value>La sauvegarde n'a pas été supprimée. Réessayez ; le journal en donne la raison.</value></data>
   <data name="Workspace_LoadFailed" xml:space="preserve"><value>Impossible de charger les profils. Rouvrez cette page ; le journal en donne la raison.</value></data>
   <data name="Workspace_CreateFailed" xml:space="preserve"><value>Le profil n'a pas été créé. Réessayez ; le journal en donne la raison.</value></data>
   <data name="Workspace_ProfileMissing" xml:space="preserve"><value>Le profil n'existe plus. Il a peut-être été supprimé.</value></data>
@@ -2378,12 +2359,12 @@
   <data name="Backup_ScheduleEncrypt.Content" xml:space="preserve"><value>Chiffrer les sauvegardes planifiées (AES-256)</value></data>
   <data name="Backup_SchedulePasswordPh.PlaceholderText" xml:space="preserve"><value>Mot de passe des sauvegardes planifiées</value></data>
   <data name="Backup_SaveSchedule.Content" xml:space="preserve"><value>Enregistrer la planification</value></data>
-  <data name="Backup_ScheduleSavedOn" xml:space="preserve"><value>Planification enregistrée. Les sauvegardes planifiées sont activées ; une sauvegarde due s’exécutera dans environ cinq minutes.</value></data>
-  <data name="Backup_ScheduleSavedOff" xml:space="preserve"><value>Planification enregistrée. Les sauvegardes planifiées sont désactivées.</value></data>
+  <data name="Backup_ScheduleSavedOn" xml:space="preserve"><value>Les sauvegardes planifiées sont activées. Celle qui est due démarre dans environ cinq minutes.</value></data>
+  <data name="Backup_ScheduleSavedOff" xml:space="preserve"><value>Les sauvegardes planifiées sont désactivées.</value></data>
   <data name="Backup_SchedulePasswordRequired" xml:space="preserve"><value>Saisissez un mot de passe pour chiffrer les sauvegardes planifiées, ou désactivez leur chiffrement.</value></data>
-  <data name="Backup_ScheduleFolderInvalid" xml:space="preserve"><value>La planification n’a pas été enregistrée : impossible de créer le dossier ({0}).</value></data>
-  <data name="Backup_ScheduleNotSaved" xml:space="preserve"><value>La planification n’a pas été enregistrée : {0}</value></data>
-  <data name="Backup_ScheduleNotApplied" xml:space="preserve"><value>La planification a été enregistrée, mais les sauvegardes planifiées n’ont pas pu démarrer : {0}</value></data>
+  <data name="Backup_ScheduleFolderInvalid" xml:space="preserve"><value>La planification n'a pas été enregistrée : impossible de créer ce dossier. Choisissez-en un autre.</value></data>
+  <data name="Backup_ScheduleNotSaved" xml:space="preserve"><value>La planification n'a pas été enregistrée. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Backup_ScheduleNotApplied" xml:space="preserve"><value>La planification est enregistrée, mais les sauvegardes planifiées n'ont pas démarré. Redémarrez Agent-X ; le journal en donne la raison.</value></data>
 
   <!-- Settings: watch folders section and messages -->
   <data name="Settings_WatchFolders.Text" xml:space="preserve"><value>Dossiers surveillés</value></data>
@@ -2501,7 +2482,6 @@
   <data name="Main_RailToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Afficher ou masquer la barre de navigation</value></data>
   <data name="Annot_EditAnnotationTip.Content" xml:space="preserve"><value>Modifier</value></data>
   <data name="Annot_DeleteAnnotationTip.Content" xml:space="preserve"><value>Supprimer</value></data>
-  <data name="Backup_RecalculateTip.Content" xml:space="preserve"><value>Recalculer</value></data>
   <data name="Backup_RestoreThisBackupTip.Content" xml:space="preserve"><value>Restaurer</value></data>
   <data name="Backup_DeleteBackupTip.Content" xml:space="preserve"><value>Supprimer</value></data>
   <data name="Dash_AcknowledgeConflictTip.Content" xml:space="preserve"><value>Accuser réception</value></data>
@@ -2655,9 +2635,7 @@
   <data name="AskFiles_Example3.Content" xml:space="preserve"><value>Compare les approches abordées dans mes documents</value></data>
   <data name="AskFiles_EmptyBody.Text" xml:space="preserve"><value>Les réponses viennent de vos documents et citent leurs sources.</value></data>
   <data name="Backup_Database.Label" xml:space="preserve"><value>Base de données</value></data>
-  <data name="Backup_TotalEstimated.Label" xml:space="preserve"><value>Total estimé</value></data>
   <data name="Backup_Documents2.Label" xml:space="preserve"><value>Documents</value></data>
-  <data name="Backup_Documents.Label" xml:space="preserve"><value>Fichiers de documents</value></data>
   <data name="Graph_DocumentsText.Text" xml:space="preserve"><value>Documents</value></data>
   <data name="Graph_Documents.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Documents</value></data>
   <data name="Graph_Collections2Text.Text" xml:space="preserve"><value>Collections</value></data>
@@ -3084,4 +3062,19 @@
   <data name="Annot_EditNote.PlaceholderText" xml:space="preserve"><value>Ajouter une note à ce surlignage</value></data>
   <data name="Annot_EditColor.Header" xml:space="preserve"><value>Couleur</value></data>
   <data name="Annot_NoMatch.Text" xml:space="preserve"><value>Aucune annotation ne correspond.</value></data>
+  <data name="Backup_Purpose.Text" xml:space="preserve"><value>Enregistrez votre base de données dans un fichier et restaurez-la à partir de celui-ci.</value></data>
+  <data name="Backup_WebPages.Label" xml:space="preserve"><value>Pages Import Web</value></data>
+  <data name="Backup_TotalSize.Label" xml:space="preserve"><value>Total non compressé</value></data>
+  <data name="Backup_IncludeWebPages.Content" xml:space="preserve"><value>Inclure les pages enregistrées par Import Web</value></data>
+  <data name="Backup_Creating" xml:space="preserve"><value>Création de la sauvegarde</value></data>
+  <data name="Backup_Checking" xml:space="preserve"><value>Vérification du fichier de sauvegarde</value></data>
+  <data name="Backup_Restoring" xml:space="preserve"><value>Restauration en cours. Ne fermez pas Agent-X.</value></data>
+  <data name="Backup_Skipped" xml:space="preserve"><value>Ces fichiers n'ont pas pu être lus et n'y figurent pas : {0}</value></data>
+  <data name="Backup_WrongPassword" xml:space="preserve"><value>Ce mot de passe n'ouvre pas la sauvegarde. Réessayez.</value></data>
+  <data name="Backup_MadeElsewhere" xml:space="preserve"><value>Cette sauvegarde est chiffrée avec la clé d'une autre installation ou d'un autre compte Windows. Restaurez-la là-bas. Rien n'a été modifié ici.</value></data>
+  <data name="Backup_DatabaseInUse" xml:space="preserve"><value>Un autre programme utilise la base de données. Fermez les autres fenêtres Agent-X ou redémarrez Agent-X, puis relancez la restauration. Rien n'a été modifié.</value></data>
+  <data name="Backup_PreviousKept" xml:space="preserve"><value>La restauration a échoué et votre base de données précédente n'a pas pu être remise en place. Elle est conservée ici : {0}</value></data>
+  <data name="Backup_FileMissing.Text" xml:space="preserve"><value>Fichier introuvable</value></data>
+  <data name="Backup_ScheduleLoadFailed" xml:space="preserve"><value>Impossible de lire la planification. Rouvrez cette page ; le journal en donne la raison.</value></data>
+  <data name="Backup_ScheduleSaved" xml:space="preserve"><value>Planification enregistrée</value></data>
 </root>

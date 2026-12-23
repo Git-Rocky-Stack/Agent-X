@@ -101,6 +101,7 @@ public sealed class BackupRestoreRoundTripTests : IDisposable
 
         result.Success.Should().BeFalse();
         result.ErrorMessage.Should().Contain(expected);
+        result.Problem.Should().Be(RestoreProblem.WrongPassword);
         (await h.Db.Conversations.CountAsync()).Should().Be(2);
         h.LeftoverRestoreFiles().Should().BeEmpty();
     }
@@ -135,6 +136,7 @@ public sealed class BackupRestoreRoundTripTests : IDisposable
 
         result.Success.Should().BeFalse();
         result.ErrorMessage.Should().Contain("encrypted");
+        result.Problem.Should().Be(RestoreProblem.MadeElsewhere);
         (await target.Db.Conversations.Select(c => c.Title).ToListAsync()).Should().Equal("keep me");
         target.LeftoverRestoreFiles().Should().BeEmpty();
     }
@@ -152,6 +154,7 @@ public sealed class BackupRestoreRoundTripTests : IDisposable
 
         result.Success.Should().BeFalse();
         result.ErrorMessage.Should().Contain("database key");
+        result.Problem.Should().Be(RestoreProblem.MadeElsewhere);
         (await target.Db.Conversations.Select(c => c.Title).ToListAsync()).Should().Equal("keep me");
     }
 
@@ -169,6 +172,7 @@ public sealed class BackupRestoreRoundTripTests : IDisposable
 
         result.Success.Should().BeFalse();
         result.ErrorMessage.Should().Contain("damaged");
+        result.Problem.Should().Be(RestoreProblem.NotABackup);
         (await h.Db.Conversations.CountAsync()).Should().Be(1);
         h.LeftoverRestoreFiles().Should().BeEmpty();
     }

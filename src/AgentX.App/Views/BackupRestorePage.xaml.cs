@@ -18,43 +18,25 @@ public sealed partial class BackupRestorePage : Page
         ViewModel = App.GetService<BackupRestoreViewModel>();
         InitializeComponent();
 
-        Loaded += OnPageLoaded;
-        Unloaded += (_, _) => ViewModel.BackupPasswordRequested -= PromptForBackupPasswordAsync;
+        ViewModel.ConfirmDestructiveActionAsync = request => ConfirmationDialog.ShowAsync(XamlRoot, request);
+        ViewModel.AskForPasswordAsync = AskForPasswordAsync;
+        Loaded += async (_, _) => await ViewModel.InitializeAsync();
     }
 
-    private async void OnPageLoaded(object sender, RoutedEventArgs e)
-    {
-        Log.Debug("BackupRestorePage loaded");
-        // The page is cached across navigations, so subscribe on every load (idempotently).
-        ViewModel.BackupPasswordRequested -= PromptForBackupPasswordAsync;
-        ViewModel.BackupPasswordRequested += PromptForBackupPasswordAsync;
-        await ViewModel.InitializeAsync();
-    }
-
-    /// <summary>
-    /// Asks for the password of an encrypted backup before it is restored. Returns null when
-    /// the user cancels. Same ContentDialog + PasswordBox pattern as the database unlock prompt.
-    /// </summary>
-    private async Task<string?> PromptForBackupPasswordAsync()
+    private Task<string?> AskForPasswordAsync(string? problem)
     {
         var localization = App.GetService<ILocalizationService>();
-        var box = new PasswordBox
+        return TextPromptDialog.ShowAsync(XamlRoot, new TextPrompt(
+            localization.GetString("Backup_PasswordPromptTitle"),
+            localization.GetString("Backup_PasswordPromptHeader"),
+            localization.GetString("Backup_RestoreButton"),
+            localization.GetString("Backup_CancelButton"))
         {
-            MinWidth = 400,
-            Header = localization.GetString("Backup_PasswordPromptHeader"),
-            PlaceholderText = localization.GetString("Backup_PasswordPromptPlaceholder")
-        };
-
-        var dialog = new ContentDialog
-        {
-            Title = localization.GetString("Backup_PasswordPromptTitle"),
-            Content = box,
-            PrimaryButtonText = localization.GetString("Backup_RestoreButton"),
-            CloseButtonText = localization.GetString("Backup_CancelButton"),
-            DefaultButton = ContentDialogButton.Primary
-        };
-
-        return await dialog.ShowOverAsync(XamlRoot) == ContentDialogResult.Primary ? box.Password : null;
+            Placeholder = localization.GetString("Backup_PasswordPromptPlaceholder"),
+            Problem = problem,
+            IsPassword = true,
+            IsRequired = true
+        });
     }
 
     private async void BrowseBackupDestination(object sender, RoutedEventArgs e)
@@ -94,79 +76,6 @@ public sealed partial class BackupRestorePage : Page
         catch (Exception ex)
         {
             Log.Warning(ex, "Could not pick a folder for scheduled backups");
-        }
-    }
-
-    /// <summary>
-    /// Confirms before restoring - restore overwrites the entire knowledge base
-    /// and is not reversible - then gates the existing restore command on the
-    /// dialog's primary result.
-    /// </summary>
-    private async void OnRestoreClick(object sender, RoutedEventArgs e)
-    {
-        if (string.IsNullOrWhiteSpace(ViewModel.RestoreFilePath))
-        {
-            ViewModel.StatusMessage = App.GetService<ILocalizationService>().GetString("Backup_SelectRestoreFile");
-            return;
-        }
-
-        if (await ConfirmRestoreAsync())
-        {
-            await ViewModel.RestoreFromBackupCommand.ExecuteAsync(null);
-        }
-    }
-
-    /// <summary>
-    /// Restores directly from a row in the backup history. Restore overwrites the whole
-    /// knowledge base and cannot be undone, so this takes the same confirmation gate as
-    /// the page-level restore rather than acting on a single click.
-    /// </summary>
-    private async void OnRestoreFromHistoryClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is not FrameworkElement { Tag: string filePath } || string.IsNullOrWhiteSpace(filePath))
-        {
-            return;
-        }
-
-        if (await ConfirmRestoreAsync())
-        {
-            await ViewModel.RestoreFromHistoryCommand.ExecuteAsync(filePath);
-        }
-    }
-
-    /// <summary>
-    /// Asks before a restore replaces the knowledge base. Cancel is the default button, so Enter
-    /// never starts a restore by accident. True when the user chose Restore.
-    /// </summary>
-    private async Task<bool> ConfirmRestoreAsync()
-    {
-        var localization = App.GetService<ILocalizationService>();
-        return await ConfirmationDialog.ShowAsync(XamlRoot, new ConfirmationRequest(
-            localization.GetString("Backup_RestoreConfirmTitle"),
-            localization.GetString("Backup_RestoreConfirmMessage"),
-            localization.GetString("Backup_RestoreButton"),
-            localization.GetString("Backup_CancelButton")));
-    }
-
-    /// <summary>
-    /// Confirms before permanently deleting a stored backup, then gates the
-    /// existing delete command on the dialog's primary result.
-    /// </summary>
-    private async void OnDeleteBackupClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is not FrameworkElement { Tag: long backupId })
-        {
-            return;
-        }
-
-        var localization = App.GetService<ILocalizationService>();
-        if (await ConfirmationDialog.ShowAsync(XamlRoot, new ConfirmationRequest(
-                localization.GetString("Backup_DeleteConfirmTitle"),
-                localization.GetString("Backup_DeleteConfirmMessage"),
-                localization.GetString("Backup_DeleteButton"),
-                localization.GetString("Backup_CancelButton"))))
-        {
-            await ViewModel.DeleteBackupCommand.ExecuteAsync(backupId);
         }
     }
 

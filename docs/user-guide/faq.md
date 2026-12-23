@@ -115,7 +115,7 @@ To remove everything, uninstall and then delete `%LocalAppData%\AgentX\`. Agent-
 
 Use the Backup & Restore page:
 
-1. On the old computer, create a backup with **Create Backup** (with **Include indexed documents** on, it also carries the pages saved by Web Import). A password is optional.
+1. On the old computer, create a backup with **Create Backup** (with **Include pages saved by Web Import** on, it also carries the pages saved by Web Import). A password is optional.
 2. Install Agent-X on the new computer, open Backup & Restore, choose the `.agentxbak` file under **Restore from Backup**, and click **Restore**. Restart Agent-X when it says so.
 3. Enter your API keys and other settings again: settings are not part of a backup, and the secrets in `settings.json` are encrypted for your Windows account on the old computer.
 

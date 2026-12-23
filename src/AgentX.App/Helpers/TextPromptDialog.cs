@@ -20,23 +20,36 @@ public sealed record TextPrompt(string Title, string Label, string ConfirmText, 
 
     /// <summary>True when the text cannot be left empty.</summary>
     public bool IsRequired { get; init; }
+
+    /// <summary>True for a password: the field hides what is typed and nothing is trimmed off.</summary>
+    public bool IsPassword { get; init; }
+
+    /// <summary>Why the last answer did not do, or null.</summary>
+    public string? Problem { get; init; }
 }
 
 /// <summary>Asks for one line of text.</summary>
 public static class TextPromptDialog
 {
-    /// <summary>The trimmed text, empty when the field was left empty, or null when the user cancelled.</summary>
+    /// <summary>The text, empty when the field was left empty, or null when the user cancelled.</summary>
     public static async Task<string?> ShowAsync(XamlRoot xamlRoot, TextPrompt prompt)
     {
         var resources = Application.Current.Resources;
-        var field = new TextBox
-        {
-            Header = prompt.Label,
-            PlaceholderText = prompt.Placeholder,
-            Style = (Style)resources["InputTextBoxStyle"],
-            Text = prompt.Text
-        };
         var content = new StackPanel { Spacing = 20, MinWidth = 400 };
+        if (prompt.Problem is not null)
+        {
+            content.Children.Add(new Border
+            {
+                Style = (Style)resources["InlineErrorBarStyle"],
+                Child = new TextBlock
+                {
+                    Text = prompt.Problem,
+                    Style = (Style)resources["BodySmallStyle"],
+                    TextWrapping = TextWrapping.Wrap
+                }
+            });
+        }
+
         if (prompt.Message is not null)
         {
             content.Children.Add(new TextBlock
@@ -47,7 +60,6 @@ public static class TextPromptDialog
             });
         }
 
-        content.Children.Add(field);
         var dialog = new ContentDialog
         {
             Title = prompt.Title,
@@ -56,12 +68,33 @@ public static class TextPromptDialog
             CloseButtonText = prompt.CancelText,
             DefaultButton = ContentDialogButton.Primary
         };
-        field.Loaded += (_, _) => field.SelectAll();
-        field.TextChanged += (_, _) => AllowConfirm();
+
+        var answer = () => string.Empty;
+        if (prompt.IsPassword)
+        {
+            var field = new PasswordBox { Header = prompt.Label, PlaceholderText = prompt.Placeholder };
+            field.PasswordChanged += (_, _) => AllowConfirm();
+            content.Children.Add(field);
+            answer = () => field.Password;
+        }
+        else
+        {
+            var field = new TextBox
+            {
+                Header = prompt.Label,
+                PlaceholderText = prompt.Placeholder,
+                Style = (Style)resources["InputTextBoxStyle"],
+                Text = prompt.Text
+            };
+            field.Loaded += (_, _) => field.SelectAll();
+            field.TextChanged += (_, _) => AllowConfirm();
+            content.Children.Add(field);
+            answer = () => field.Text.Trim();
+        }
+
         AllowConfirm();
+        return await dialog.ShowOverAsync(xamlRoot) == ContentDialogResult.Primary ? answer() : null;
 
-        return await dialog.ShowOverAsync(xamlRoot) == ContentDialogResult.Primary ? field.Text.Trim() : null;
-
-        void AllowConfirm() => dialog.IsPrimaryButtonEnabled = !prompt.IsRequired || !string.IsNullOrWhiteSpace(field.Text);
+        void AllowConfirm() => dialog.IsPrimaryButtonEnabled = !prompt.IsRequired || !string.IsNullOrWhiteSpace(answer());
     }
 }

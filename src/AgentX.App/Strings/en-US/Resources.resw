@@ -114,26 +114,15 @@
   <data name="CalSet_StatusConnected" xml:space="preserve"><value>Connected</value></data>
   <data name="CalSet_EveryMinutes" xml:space="preserve"><value>Every {0} min</value></data>
   <data name="CalSet_SyncResult" xml:space="preserve"><value>Added: {0}. Updated: {1}. Skipped: {2}. Failed: {3}.</value></data>
-  <data name="Backup_LoadFailed" xml:space="preserve"><value>Failed to load backup information</value></data>
-  <data name="Backup_IntegrityValid" xml:space="preserve"><value>Valid</value></data>
-  <data name="Backup_IntegrityInvalid" xml:space="preserve"><value>Invalid</value></data>
-  <data name="Backup_SelectDestination" xml:space="preserve"><value>Please select a backup destination</value></data>
+  <data name="Backup_LoadFailed" xml:space="preserve"><value>The backups could not be listed. Open this page again; the log has the reason.</value></data>
   <data name="Backup_PasswordRequired" xml:space="preserve"><value>Enter a password to encrypt the backup, or turn encryption off.</value></data>
-  <data name="Backup_PhasePreparing" xml:space="preserve"><value>Preparing...</value></data>
-  <data name="Backup_Created" xml:space="preserve"><value>Backup created. Size: {0} MB.</value></data>
-  <data name="Backup_CreatedWithWarnings" xml:space="preserve"><value>Backup created, but some items need a look. Size: {0} MB. {1}</value></data>
-  <data name="Backup_Failed" xml:space="preserve"><value>Backup failed: {0}</value></data>
-  <data name="Backup_SelectRestoreFile" xml:space="preserve"><value>Please select a backup file to restore</value></data>
-  <data name="Backup_PhaseValidating" xml:space="preserve"><value>Validating...</value></data>
-  <data name="Backup_InvalidFile" xml:space="preserve"><value>Invalid or corrupted backup file</value></data>
-  <data name="Backup_RestorePasswordCancelled" xml:space="preserve"><value>Restore cancelled: this backup is encrypted and needs its password.</value></data>
-  <data name="Backup_RestoreSummary" xml:space="preserve"><value>Restored. Conversations: {0}, documents: {1}, workflows: {2}</value></data>
-  <data name="Backup_RestoreCompletedRestart" xml:space="preserve"><value>Restore completed. Restart Agent-X now to load the restored data.</value></data>
-  <data name="Backup_RestoreCompleted" xml:space="preserve"><value>Restore completed successfully.</value></data>
-  <data name="Backup_RestoreWarningsHeading" xml:space="preserve"><value>Warnings:</value></data>
-  <data name="Backup_RestoreFailed" xml:space="preserve"><value>Restore failed: {0}</value></data>
-  <data name="Backup_Deleted" xml:space="preserve"><value>Backup deleted</value></data>
-  <data name="Backup_DeleteFailed" xml:space="preserve"><value>Failed to delete backup</value></data>
+  <data name="Backup_Created" xml:space="preserve"><value>Backup created: {0}</value></data>
+  <data name="Backup_Failed" xml:space="preserve"><value>The backup was not created. Check that the destination folder can be written to and has room, then try again; the log has the reason.</value></data>
+  <data name="Backup_InvalidFile" xml:space="preserve"><value>This file is not an Agent-X backup, or it is damaged. Nothing was changed.</value></data>
+  <data name="Backup_RestoreSummary" xml:space="preserve"><value>Conversations: {0}, documents: {1}, workflows: {2}</value></data>
+  <data name="Backup_RestoreCompletedRestart" xml:space="preserve"><value>Restored. Restart Agent-X to load the data.</value></data>
+  <data name="Backup_RestoreFailed" xml:space="preserve"><value>The backup was not restored; your data is as it was. Try again; the log has the reason.</value></data>
+  <data name="Backup_DeleteFailed" xml:space="preserve"><value>The backup was not deleted. Try again; the log has the reason.</value></data>
   <data name="Workspace_LoadFailed" xml:space="preserve"><value>The profiles could not be loaded. Open this page again; the log has the reason.</value></data>
   <data name="Workspace_CreateFailed" xml:space="preserve"><value>The profile was not created. Try again; the log has the reason.</value></data>
   <data name="Workspace_ProfileMissing" xml:space="preserve"><value>Profile no longer exists. It may have been deleted.</value></data>
@@ -727,7 +716,7 @@
   <data name="UserGuide_BackupRestore_Backup_Title.Text" xml:space="preserve"><value>Creating Backups</value></data>
   <data name="UserGuide_BackupRestore_Backup1.Text" xml:space="preserve"><value>Manual backup: on the Backup &amp; Restore page, choose a Destination Folder and click Create Backup. To protect the file, turn on Encrypt backup (AES-256) and enter a password. The password is needed to restore and cannot be recovered.</value></data>
   <data name="UserGuide_BackupRestore_Backup2.Text" xml:space="preserve"><value>Scheduled backups: off by default. Under Scheduled Backups on this page, turn on Back up automatically, set the interval in hours, how many scheduled backups to keep, the folder, and an optional password, then select Save Schedule. The schedule applies at once, and a backup that is due runs about five minutes later. Only the oldest scheduled backups beyond the limit are deleted; manual backups are kept.</value></data>
-  <data name="UserGuide_BackupRestore_Backup3.Text" xml:space="preserve"><value>What's included: the Agent-X database (document text and chunks, embeddings, conversations, workflows, collections, annotations, and history) and, with Include indexed documents on, the pages saved by Web Import. Files imported from other folders are not copied. If database encryption is on, the database inside the backup stays encrypted with this installation's key, so only this installation, on the same Windows account, can restore it.</value></data>
+  <data name="UserGuide_BackupRestore_Backup3.Text" xml:space="preserve"><value>What's included: the Agent-X database (document text and chunks, embeddings, conversations, workflows, collections, annotations, and history) and, with Include pages saved by Web Import on, the pages saved by Web Import. Files imported from other folders are not copied. If database encryption is on, the database inside the backup stays encrypted with this installation's key, so only this installation, on the same Windows account, can restore it.</value></data>
   <data name="UserGuide_BackupRestore_Restore_Title.Text" xml:space="preserve"><value>Restoring from a Backup</value></data>
   <data name="UserGuide_BackupRestore_Restore1.Text" xml:space="preserve"><value>Choose a backup file under Restore from Backup and click Restore. If the backup is encrypted, Agent-X asks for its password. The backup and its database are checked before anything is changed.</value></data>
   <data name="UserGuide_BackupRestore_Restore2.Text" xml:space="preserve"><value>Restore replaces the whole database with the backup's database and puts the backup's Web Import pages back, overwriting files with the same name; there is no merge or partial restore. If this fails, the previous database and files are put back. Settings and API keys are not changed.</value></data>
@@ -2065,14 +2054,12 @@
   <data name="Settings_SaveSettings.Content" xml:space="preserve"><value>Save Settings</value></data>
   <data name="Settings_ResetToDefaults.Content" xml:space="preserve"><value>Reset to Defaults</value></data>
   <data name="Backup_BackupRestore.Text" xml:space="preserve"><value>Backup &amp; Restore</value></data>
-  <data name="Backup_ProtectYourKnowledgeBase.Text" xml:space="preserve"><value>Protect your knowledge base with encrypted backups and one-click restore.</value></data>
   <data name="Backup_CreateBackup.Text" xml:space="preserve"><value>Create Backup</value></data>
   <data name="Backup_DestinationFolder.Text" xml:space="preserve"><value>Destination Folder</value></data>
   <data name="Backup_SelectBackupDestinationPh.PlaceholderText" xml:space="preserve"><value>Select backup destination</value></data>
   <data name="Backup_Browse.Content" xml:space="preserve"><value>Browse</value></data>
   <data name="Backup_EncryptBackupAes256.Content" xml:space="preserve"><value>Encrypt backup (AES-256)</value></data>
   <data name="Backup_EncryptionPasswordPh.PlaceholderText" xml:space="preserve"><value>Encryption password</value></data>
-  <data name="Backup_IncludeIndexedDocuments.Content" xml:space="preserve"><value>Include indexed documents</value></data>
   <data name="Backup_NotesOptional.Text" xml:space="preserve"><value>Notes (optional)</value></data>
   <data name="Backup_AddANoteAboutPh.PlaceholderText" xml:space="preserve"><value>Add a note about this backup</value></data>
   <data name="Backup_CreateBackup2.Content" xml:space="preserve"><value>Create Backup</value></data>
@@ -2080,12 +2067,8 @@
   <data name="Backup_BackupFile.Text" xml:space="preserve"><value>Backup File</value></data>
   <data name="Backup_SelectAgentxbakFilePh.PlaceholderText" xml:space="preserve"><value>Select .agentxbak file</value></data>
   <data name="Backup_Browse2.Content" xml:space="preserve"><value>Browse</value></data>
-  <data name="Backup_RestoreComplete.Text" xml:space="preserve"><value>Restore Complete</value></data>
   <data name="Backup_Restore.Content" xml:space="preserve"><value>Restore</value></data>
-  <data name="Backup_BackupHistory.Text" xml:space="preserve"><value>Backup History</value></data>
-  <data name="Backup_RestoreThisBackupTip.ToolTipService.ToolTip" xml:space="preserve"><value>Restore this backup</value></data>
   <data name="Backup_RestoreThisBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Restore this backup</value></data>
-  <data name="Backup_DeleteBackupTip.ToolTipService.ToolTip" xml:space="preserve"><value>Delete backup</value></data>
   <data name="Backup_DeleteBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Delete backup</value></data>
   <data name="EmailSet_EmailConnector.Text" xml:space="preserve"><value>Email</value></data>
   <data name="EmailSet_SyncGmailAndOutlook.Text" xml:space="preserve"><value>Brings emails from Gmail and Outlook into the Knowledge Vault, where search and chat can use them.</value></data>
@@ -2319,7 +2302,7 @@
   <data name="Backup_RestoreConfirmTitle" xml:space="preserve"><value>Restore from Backup?</value></data>
   <data name="Backup_RestoreConfirmMessage" xml:space="preserve"><value>Restoring will overwrite your current knowledge base: documents, conversations, and workflows will be replaced with the backup's contents. This cannot be undone, and Agent-X must be restarted afterwards.</value></data>
   <data name="Backup_DeleteConfirmTitle" xml:space="preserve"><value>Delete Backup?</value></data>
-  <data name="Backup_DeleteConfirmMessage" xml:space="preserve"><value>This permanently deletes the selected backup file. This cannot be undone.</value></data>
+  <data name="Backup_DeleteConfirmMessage" xml:space="preserve"><value>The file {0} will be deleted. This cannot be undone.</value></data>
   <data name="Backup_DeleteButton" xml:space="preserve"><value>Delete</value></data>
   <data name="Backup_TypeManual" xml:space="preserve"><value>Manual</value></data>
   <data name="Backup_TypeScheduled" xml:space="preserve"><value>Scheduled</value></data>
@@ -2418,8 +2401,6 @@
   <data name="Vault_PageTitle.Text" xml:space="preserve"><value>Knowledge Vault</value></data>
   <data name="Annot_EditAnnotationTip.ToolTipService.ToolTip" xml:space="preserve"><value>Edit annotation</value></data>
   <data name="Annot_EditAnnotationTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Edit annotation</value></data>
-  <data name="Backup_RecalculateTip.ToolTipService.ToolTip" xml:space="preserve"><value>Recalculate estimate</value></data>
-  <data name="Backup_RecalculateTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Recalculate estimate</value></data>
   <data name="Chat_ExportAllTip.ToolTipService.ToolTip" xml:space="preserve"><value>Export all conversations</value></data>
   <data name="Chat_ExportAllTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Export all conversations</value></data>
   <data name="CollMgr_MultiSelectTip.ToolTipService.ToolTip" xml:space="preserve"><value>Select multiple collections</value></data>
@@ -2488,12 +2469,12 @@
   <data name="Backup_ScheduleEncrypt.Content" xml:space="preserve"><value>Encrypt scheduled backups (AES-256)</value></data>
   <data name="Backup_SchedulePasswordPh.PlaceholderText" xml:space="preserve"><value>Password for scheduled backups</value></data>
   <data name="Backup_SaveSchedule.Content" xml:space="preserve"><value>Save Schedule</value></data>
-  <data name="Backup_ScheduleSavedOn" xml:space="preserve"><value>Schedule saved. Scheduled backups are on; a backup that is due runs in about five minutes.</value></data>
-  <data name="Backup_ScheduleSavedOff" xml:space="preserve"><value>Schedule saved. Scheduled backups are off.</value></data>
+  <data name="Backup_ScheduleSavedOn" xml:space="preserve"><value>Scheduled backups are on. One that is due runs in about five minutes.</value></data>
+  <data name="Backup_ScheduleSavedOff" xml:space="preserve"><value>Scheduled backups are off.</value></data>
   <data name="Backup_SchedulePasswordRequired" xml:space="preserve"><value>Enter a password to encrypt scheduled backups, or turn their encryption off.</value></data>
-  <data name="Backup_ScheduleFolderInvalid" xml:space="preserve"><value>The schedule was not saved: the folder cannot be created ({0}).</value></data>
-  <data name="Backup_ScheduleNotSaved" xml:space="preserve"><value>The schedule was not saved: {0}</value></data>
-  <data name="Backup_ScheduleNotApplied" xml:space="preserve"><value>The schedule was saved, but scheduled backups could not be started: {0}</value></data>
+  <data name="Backup_ScheduleFolderInvalid" xml:space="preserve"><value>The schedule was not saved: this folder cannot be created. Choose another one.</value></data>
+  <data name="Backup_ScheduleNotSaved" xml:space="preserve"><value>The schedule was not saved. Try again; the log has the reason.</value></data>
+  <data name="Backup_ScheduleNotApplied" xml:space="preserve"><value>The schedule is saved, but scheduled backups did not start. Restart Agent-X; the log has the reason.</value></data>
 
   <!-- Settings: watch folders section and messages -->
   <data name="Settings_WatchFolders.Text" xml:space="preserve"><value>Watch Folders</value></data>
@@ -2611,7 +2592,6 @@
   <data name="Main_RailToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Show or hide the navigation rail</value></data>
   <data name="Annot_EditAnnotationTip.Content" xml:space="preserve"><value>Edit</value></data>
   <data name="Annot_DeleteAnnotationTip.Content" xml:space="preserve"><value>Delete</value></data>
-  <data name="Backup_RecalculateTip.Content" xml:space="preserve"><value>Recalculate</value></data>
   <data name="Backup_RestoreThisBackupTip.Content" xml:space="preserve"><value>Restore</value></data>
   <data name="Backup_DeleteBackupTip.Content" xml:space="preserve"><value>Delete</value></data>
   <data name="Dash_AcknowledgeConflictTip.Content" xml:space="preserve"><value>Acknowledge</value></data>
@@ -2765,9 +2745,7 @@
   <data name="AskFiles_Example3.Content" xml:space="preserve"><value>Compare the approaches discussed in my papers</value></data>
   <data name="AskFiles_EmptyBody.Text" xml:space="preserve"><value>Answers come from your documents and cite their sources.</value></data>
   <data name="Backup_Database.Label" xml:space="preserve"><value>Database</value></data>
-  <data name="Backup_TotalEstimated.Label" xml:space="preserve"><value>Total Estimated</value></data>
   <data name="Backup_Documents2.Label" xml:space="preserve"><value>Documents</value></data>
-  <data name="Backup_Documents.Label" xml:space="preserve"><value>Document files</value></data>
   <data name="Graph_DocumentsText.Text" xml:space="preserve"><value>Documents</value></data>
   <data name="Graph_Documents.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Documents</value></data>
   <data name="Graph_Collections2Text.Text" xml:space="preserve"><value>Collections</value></data>
@@ -3194,4 +3172,19 @@
   <data name="Annot_EditNote.PlaceholderText" xml:space="preserve"><value>Add a note to this highlight</value></data>
   <data name="Annot_EditColor.Header" xml:space="preserve"><value>Color</value></data>
   <data name="Annot_NoMatch.Text" xml:space="preserve"><value>No annotation matches.</value></data>
+  <data name="Backup_Purpose.Text" xml:space="preserve"><value>Save your database to one file, and restore it from there.</value></data>
+  <data name="Backup_WebPages.Label" xml:space="preserve"><value>Web Import pages</value></data>
+  <data name="Backup_TotalSize.Label" xml:space="preserve"><value>Uncompressed total</value></data>
+  <data name="Backup_IncludeWebPages.Content" xml:space="preserve"><value>Include pages saved by Web Import</value></data>
+  <data name="Backup_Creating" xml:space="preserve"><value>Creating the backup</value></data>
+  <data name="Backup_Checking" xml:space="preserve"><value>Checking the backup file</value></data>
+  <data name="Backup_Restoring" xml:space="preserve"><value>Restoring. Do not close Agent-X.</value></data>
+  <data name="Backup_Skipped" xml:space="preserve"><value>These files could not be read and are not in it: {0}</value></data>
+  <data name="Backup_WrongPassword" xml:space="preserve"><value>This password does not open the backup. Try again.</value></data>
+  <data name="Backup_MadeElsewhere" xml:space="preserve"><value>This backup is encrypted with the key of another installation or Windows account. Restore it there. Nothing was changed here.</value></data>
+  <data name="Backup_DatabaseInUse" xml:space="preserve"><value>Another program has the database open. Close other Agent-X windows, or restart Agent-X, and restore again. Nothing was changed.</value></data>
+  <data name="Backup_PreviousKept" xml:space="preserve"><value>The restore failed, and your previous database could not be put back. It is kept here: {0}</value></data>
+  <data name="Backup_FileMissing.Text" xml:space="preserve"><value>File not found</value></data>
+  <data name="Backup_ScheduleLoadFailed" xml:space="preserve"><value>The schedule could not be read. Open this page again; the log has the reason.</value></data>
+  <data name="Backup_ScheduleSaved" xml:space="preserve"><value>Schedule saved</value></data>
 </root>

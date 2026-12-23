@@ -1,0 +1,26 @@
+<UserControl
+    x:Class="AgentX.App.Controls.OutcomeNote"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:AgentX.App.Controls"
+    IsTabStop="False"
+    Visibility="Collapsed">
+
+    <Grid>
+        <StackPanel x:Name="Result" Spacing="4">
+            <controls:StatusLamp x:Name="Lamp" />
+            <!-- Starts under the words, not under the lamp -->
+            <TextBlock x:Name="Detail"
+                       Margin="24,0,0,0"
+                       Style="{StaticResource BodySecondaryStyle}"
+                       TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Border x:Name="Failure" Style="{StaticResource InlineErrorBarStyle}">
+            <TextBlock x:Name="FailureText"
+                       Style="{StaticResource BodySmallStyle}"
+                       Foreground="{ThemeResource ErrorBrush}"
+                       TextWrapping="Wrap" />
+        </Border>
+    </Grid>
+</UserControl>

@@ -698,7 +698,7 @@ Documents embedded before embedding models were recorded are re-embedded automat
 
 ### Back Up and Export Your Data
 
-- **Everything in the database**: Backup & Restore > **Create Backup** (optionally with a password and **Include indexed documents**)
+- **Everything in the database**: Backup & Restore > **Create Backup** (optionally with a password and **Include pages saved by Web Import**)
 - **Conversations**: **Export conversation** at the top of AI Chat (Markdown, HTML, PDF, JSON, plain text, CSV, Word or PowerPoint), or Export all conversations at the bottom of the conversation list
 - **Annotations**: **Export as Markdown** on the Annotations page
 - **Collections**: Export on a Collection saves a ZIP with a list of its documents (their details, not the files) to `%LocalAppData%\AgentX\Exports`

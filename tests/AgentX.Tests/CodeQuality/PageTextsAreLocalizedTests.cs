@@ -212,7 +212,7 @@ public sealed class PageTextsAreLocalizedTests
     {
         var xaml = ReadView("BackupRestorePage.xaml");
 
-        xaml.Should().Contain($"Text=\"{{x:Bind {nameof(BackupHistoryItem.BackupTypeLabel)}}}\"");
+        xaml.Should().Contain($"Text=\"{{x:Bind {nameof(BackupHistoryItem.Kind)}}}\"");
         xaml.Should().NotContain("Text=\"{x:Bind BackupType}\"", "that is the stored type token");
     }
 

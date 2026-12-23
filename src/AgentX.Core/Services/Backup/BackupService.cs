@@ -147,7 +147,7 @@ public sealed class BackupService : IBackupService
         ArgumentNullException.ThrowIfNull(options);
 
         var sw = Stopwatch.StartNew();
-        var warnings = new List<string>();
+        var skippedFiles = new List<string>();
         Log.Information("Starting backup. Type={BackupType} Destination={Destination}",
             options.BackupType, options.DestinationPath);
 
@@ -202,7 +202,7 @@ public sealed class BackupService : IBackupService
                 {
                     await BuildZipArchiveAsync(
                         target, dbTempPath, storagePath, timestamp, docCount, convCount,
-                        workflowCount, options, warnings, progress, ct).ConfigureAwait(false);
+                        workflowCount, options, skippedFiles, progress, ct).ConfigureAwait(false);
                 }
                 finally
                 {
@@ -242,8 +242,8 @@ public sealed class BackupService : IBackupService
             Report(progress, "Complete", 100);
 
             Log.Information(
-                "Backup completed in {DurationMs:F0} ms. File={FileName} Size={SizeMB:F2} MB Id={Id} Warnings={WarningCount}",
-                sw.Elapsed.TotalMilliseconds, fileName, sizeMb, entity.Id, warnings.Count);
+                "Backup completed in {DurationMs:F0} ms. File={FileName} Size={SizeMB:F2} MB Id={Id} SkippedFiles={SkippedCount}",
+                sw.Elapsed.TotalMilliseconds, fileName, sizeMb, entity.Id, skippedFiles.Count);
 
             return new BackupResult
             {
@@ -252,7 +252,7 @@ public sealed class BackupService : IBackupService
                 SizeMB = sizeMb,
                 DurationMs = sw.Elapsed.TotalMilliseconds,
                 BackupId = entity.Id,
-                WarningMessages = warnings,
+                SkippedFiles = skippedFiles,
             };
         }
         catch (OperationCanceledException)
@@ -313,7 +313,7 @@ public sealed class BackupService : IBackupService
         try
         {
             if (!File.Exists(backupFilePath))
-                throw new FileNotFoundException("Backup file not found.", backupFilePath);
+                throw new RestoreException(RestoreProblem.NotABackup, "Backup file not found.", new FileNotFoundException(null, backupFilePath));
 
             // --- Phase 1: decrypt when needed, then validate the archive ---
             Report(progress, "Validating archive", 5);
@@ -321,7 +321,7 @@ public sealed class BackupService : IBackupService
 
             var encrypted = BackupArchiveCrypto.IsEncryptedFile(backupFilePath);
             if (encrypted && string.IsNullOrEmpty(password))
-                throw new InvalidOperationException("This backup is encrypted. Enter its password to restore it.");
+                throw new RestoreException(RestoreProblem.WrongPassword, "This backup is encrypted. Enter its password to restore it.");
 
             var zipPath = backupFilePath;
             if (encrypted)
@@ -403,8 +403,12 @@ public sealed class BackupService : IBackupService
                                 var previousKeptAt = RollBackDatabase(paths);
                                 if (previousKeptAt is not null)
                                 {
-                                    throw new InvalidOperationException(
-                                        $"{ex.Message} The previous database could not be put back automatically; it is kept at {previousKeptAt}.", ex);
+                                    throw new RestoreException(
+                                        RestoreProblem.PreviousDatabaseNotPutBack,
+                                        $"{ex.Message} The previous database could not be put back automatically; it is kept at {previousKeptAt}.", ex)
+                                    {
+                                        PreviousDatabasePath = previousKeptAt
+                                    };
                                 }
 
                                 throw;
@@ -435,6 +439,9 @@ public sealed class BackupService : IBackupService
             if (stagedDocuments.Count == 0)
                 warnings.Add("No document files were found in the archive. The archive may not have included documents.");
 
+            foreach (var warning in warnings)
+                Log.Warning("Restore: {Warning}", warning);
+
             sw.Stop();
             Report(progress, "Complete", 100);
 
@@ -461,6 +468,7 @@ public sealed class BackupService : IBackupService
             {
                 Success = false,
                 DurationMs = sw.Elapsed.TotalMilliseconds,
+                Problem = RestoreProblem.Cancelled,
                 ErrorMessage = "Restore was cancelled.",
                 WarningMessages = warnings,
             };
@@ -473,6 +481,8 @@ public sealed class BackupService : IBackupService
             {
                 Success = false,
                 DurationMs = sw.Elapsed.TotalMilliseconds,
+                Problem = (ex as RestoreException)?.Problem ?? RestoreProblem.Other,
+                PreviousDatabasePath = (ex as RestoreException)?.PreviousDatabasePath,
                 ErrorMessage = ex.Message,
                 WarningMessages = warnings,
             };
@@ -521,15 +531,10 @@ public sealed class BackupService : IBackupService
         // Remove the archive file from disk if it still exists
         if (!string.IsNullOrEmpty(entity.FilePath) && File.Exists(entity.FilePath))
         {
-            try
-            {
-                File.Delete(entity.FilePath);
-                Log.Debug("Deleted backup archive file {FilePath}", entity.FilePath);
-            }
-            catch (Exception ex)
-            {
-                Log.Warning(ex, "Could not delete backup archive file {FilePath}; removing history record anyway", entity.FilePath);
-            }
+            // A file that cannot be deleted keeps its record: the list is the only place that
+            // still says the backup exists.
+            File.Delete(entity.FilePath);
+            Log.Debug("Deleted backup archive file {FilePath}", entity.FilePath);
         }
 
         _db.Backups.Remove(entity);
@@ -933,7 +938,7 @@ public sealed class BackupService : IBackupService
         int convCount,
         int workflowCount,
         BackupOptions options,
-        List<string> warnings,
+        List<string> skippedFiles,
         IProgress<BackupProgress>? progress,
         CancellationToken ct)
     {
@@ -999,7 +1004,7 @@ public sealed class BackupService : IBackupService
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                warnings.Add($"Skipped '{relativePath}': {ex.Message}");
+                skippedFiles.Add(relativePath);
                 Log.Warning(ex, "Skipped unreadable document file {FilePath}", filePath);
                 continue;
             }
@@ -1108,7 +1113,8 @@ public sealed class BackupService : IBackupService
         }
         catch (InvalidDataException ex)
         {
-            throw new InvalidOperationException(
+            throw new RestoreException(
+                RestoreProblem.NotABackup,
                 "The backup archive failed validation. It may be corrupt or in an unrecognised format.", ex);
         }
 
@@ -1116,7 +1122,8 @@ public sealed class BackupService : IBackupService
         {
             archive.Dispose();
             Log.Warning("Restore validation failed: {Reason}", reason);
-            throw new InvalidOperationException(
+            throw new RestoreException(
+                RestoreProblem.NotABackup,
                 "The backup archive failed validation. It may be corrupt or in an unrecognised format.");
         }
 
@@ -1149,7 +1156,7 @@ public sealed class BackupService : IBackupService
         var staged = paths.StagedDatabase;
         var stagedPlaintext = SqliteFileInspector.HasPlaintextHeader(staged);
         if (!stagedPlaintext && !SqliteFileInspector.LooksEncrypted(staged))
-            throw new InvalidOperationException("The backup's database is damaged: it is not a SQLite database.");
+            throw new RestoreException(RestoreProblem.NotABackup, "The backup's database is damaged: it is not a SQLite database.");
 
         var installationEncrypted = IsInstallationEncrypted(paths.Database);
         if (installationEncrypted && stagedPlaintext)
@@ -1159,7 +1166,8 @@ public sealed class BackupService : IBackupService
         }
         else if (!installationEncrypted && !stagedPlaintext)
         {
-            throw new InvalidOperationException(
+            throw new RestoreException(
+                RestoreProblem.MadeElsewhere,
                 "This backup's database is encrypted, but database encryption is not turned on for this installation, " +
                 "so its key is not available. Restore it with the Agent-X installation and Windows account that created it.");
         }
@@ -1212,16 +1220,17 @@ public sealed class BackupService : IBackupService
             command.CommandText = "PRAGMA quick_check;";
             var check = Convert.ToString(command.ExecuteScalar(), CultureInfo.InvariantCulture);
             if (!string.Equals(check, "ok", StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException($"The backup's database is damaged (integrity check: {check}).");
+                throw new RestoreException(RestoreProblem.NotABackup, $"The backup's database is damaged (integrity check: {check}).");
 
             command.CommandText =
                 "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name IN ('documents', 'conversations', 'workflows');";
             if (Convert.ToInt64(command.ExecuteScalar(), CultureInfo.InvariantCulture) < 3)
-                throw new InvalidOperationException("The backup does not contain an Agent-X database.");
+                throw new RestoreException(RestoreProblem.NotABackup, "The backup does not contain an Agent-X database.");
         }
         catch (SqliteException ex) when (ex.SqliteErrorCode == SqliteNotADatabase)
         {
-            throw new InvalidOperationException(
+            throw new RestoreException(
+                RestoreProblem.MadeElsewhere,
                 "The backup's database cannot be opened with this installation's database key. " +
                 "It was made on another installation or Windows account.", ex);
         }
@@ -1319,7 +1328,8 @@ public sealed class BackupService : IBackupService
                 File.Move(paths.SafetyCopy, live);
 
             SharedDatabaseConnection.Reacquire(_db);
-            throw new InvalidOperationException(
+            throw new RestoreException(
+                RestoreProblem.DatabaseInUse,
                 "The current database could not be replaced because it is in use. Close other Agent-X windows " +
                 "and wait for background work to finish, or restart Agent-X, then restore again. Nothing was changed.", ex);
         }
@@ -1465,7 +1475,14 @@ public sealed class BackupService : IBackupService
 
         foreach (var record in toDelete)
         {
-            await DeleteBackupAsync(record.Id).ConfigureAwait(false);
+            try
+            {
+                await DeleteBackupAsync(record.Id).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                Log.Warning(ex, "Scheduled backup {FilePath} could not be deleted; the next run tries again", record.FilePath);
+            }
         }
     }
 

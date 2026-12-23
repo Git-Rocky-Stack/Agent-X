@@ -802,7 +802,7 @@ Backup and Restore protects local Agent-X data. A backup is a single `.agentxbak
 ### What a backup contains
 
 - The Agent-X database: extracted document text and chunks, embeddings, conversations, workflows, collections, annotations, and history.
-- With **Include indexed documents** on: the document files Agent-X keeps in its own storage folder, which are the pages saved by Web Import (`WebImports`). Files you imported from other folders are indexed where they live and are not copied into the backup; back those folders up separately.
+- With **Include pages saved by Web Import** on: the document files Agent-X keeps in its own storage folder, which are the pages saved by Web Import (`WebImports`). Files you imported from other folders are indexed where they live and are not copied into the backup; back those folders up separately.
 - Never included: settings and API keys, the database encryption marker (`encryption.info.json`), logs, downloaded models, plugins, and caches.
 
 If database encryption is on, the database inside the backup stays encrypted with this installation's key, so only this installation, on the same Windows account, can restore it.
@@ -812,9 +812,9 @@ If database encryption is on, the database inside the backup stays encrypted wit
 | Option | Purpose |
 | --- | --- |
 | Destination | Folder where the backup file is written |
-| Include indexed documents | Adds the web-imported document files described above |
+| Include pages saved by Web Import | Adds the web-imported document files described above |
 | Encryption | Encrypts the backup file with a password. The password is needed to restore and cannot be recovered |
-| Notes | Adds human-readable context to the backup history |
+| Notes | A line shown with the backup in the list, such as what it was made for |
 
 ### Scheduled backups
 
@@ -831,7 +831,7 @@ Backups raise no notifications; the `BAK` lamp on the instrument strip shows how
 
 ### Restore behavior
 
-Choose a backup file and select **Restore**. If the backup is encrypted, Agent-X asks for its password.
+The backups made on this computer are listed under **Restore from Backup**, newest first, with their date, size and note: select **Restore** on one of them. For any other backup file, choose it under **Backup File** and select **Restore**. A backup whose file has been moved or deleted says **File not found**. If the backup is encrypted, Agent-X asks for its password, and asks again when the password is wrong.
 
 Restore checks the backup before changing anything: the file is decrypted and validated, and its database is unpacked next to the current one and verified with this installation's database key. A backup made before you turned on database encryption is encrypted with the current key as it is restored. Only then is the current database replaced. If anything fails after that point, the previous database and document files are put back.
 

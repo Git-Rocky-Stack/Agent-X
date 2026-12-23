@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Security.Cryptography;
 using System.Text;
 using AgentX.Core.Constants;
+using AgentX.Core.Services.Backup.Models;
 
 namespace AgentX.Core.Services.Backup;
 
@@ -120,7 +121,7 @@ internal static class BackupArchiveCrypto
         if (data.AsSpan().StartsWith(MagicV1))
             return DecryptLegacyCbc(data, password);
 
-        throw new InvalidOperationException("Data is not a recognised encrypted Agent-X backup archive.");
+        throw new RestoreException(RestoreProblem.NotABackup, "Data is not a recognised encrypted Agent-X backup archive.");
     }
 
     /// <summary>
@@ -157,14 +158,14 @@ internal static class BackupArchiveCrypto
         MagicV3.CopyTo(header, 0);
         var offset = magicAlreadyRead ? MagicLength : 0;
         if (ReadFull(input, header.AsSpan(offset)) != V3HeaderSize - offset)
-            throw new InvalidOperationException("Data is too short to be a valid encrypted archive.");
+            throw new RestoreException(RestoreProblem.NotABackup, "Data is too short to be a valid encrypted archive.");
         if (!header.AsSpan(0, MagicLength).SequenceEqual(MagicV3))
-            throw new InvalidOperationException("Data is not a recognised encrypted Agent-X backup archive.");
+            throw new RestoreException(RestoreProblem.NotABackup, "Data is not a recognised encrypted Agent-X backup archive.");
 
         var iterations = BinaryPrimitives.ReadUInt32LittleEndian(header.AsSpan(MagicLength));
         var chunkSize = BinaryPrimitives.ReadUInt32LittleEndian(header.AsSpan(MagicLength + sizeof(uint)));
         if (iterations is < 1 or > MaxIterations || chunkSize is < MinChunkSize or > MaxChunkSize)
-            throw new InvalidOperationException("The encrypted archive header is invalid.");
+            throw new RestoreException(RestoreProblem.NotABackup, "The encrypted archive header is invalid.");
 
         var salt = header.AsSpan(MagicLength + 2 * sizeof(uint), SaltSize).ToArray();
         var noncePrefix = header.AsSpan(MagicLength + 2 * sizeof(uint) + SaltSize, NoncePrefixSize).ToArray();
@@ -185,13 +186,13 @@ internal static class BackupArchiveCrypto
             ct.ThrowIfCancellationRequested();
 
             if (currentLength < TagSize)
-                throw new InvalidOperationException(DecryptionFailedMessage);
+                throw new RestoreException(RestoreProblem.WrongPassword, DecryptionFailedMessage);
 
             // Read ahead one record: only the record followed by end of stream is the final one.
             var nextLength = ReadFull(input, next);
             var isFinal = nextLength == 0;
             if (!isFinal && currentLength != recordSize)
-                throw new InvalidOperationException(DecryptionFailedMessage);
+                throw new RestoreException(RestoreProblem.WrongPassword, DecryptionFailedMessage);
 
             var cipherLength = currentLength - TagSize;
             BuildNonce(nonce, noncePrefix, counter, isFinal);
@@ -206,7 +207,7 @@ internal static class BackupArchiveCrypto
             }
             catch (CryptographicException ex)
             {
-                throw new InvalidOperationException(DecryptionFailedMessage, ex);
+                throw new RestoreException(RestoreProblem.WrongPassword, DecryptionFailedMessage, ex);
             }
 
             output.Write(plaintext, 0, cipherLength);
@@ -224,7 +225,7 @@ internal static class BackupArchiveCrypto
     {
         var headerLen = MagicLength + SaltSize + NonceSize + TagSize;
         if (cipherData.Length < headerLen)
-            throw new InvalidOperationException("Data is too short to be a valid encrypted archive.");
+            throw new RestoreException(RestoreProblem.NotABackup, "Data is too short to be a valid encrypted archive.");
 
         var offset = MagicLength;
         var salt = cipherData[offset..(offset + SaltSize)]; offset += SaltSize;
@@ -242,7 +243,7 @@ internal static class BackupArchiveCrypto
         }
         catch (CryptographicException ex)
         {
-            throw new InvalidOperationException(DecryptionFailedMessage, ex);
+            throw new RestoreException(RestoreProblem.WrongPassword, DecryptionFailedMessage, ex);
         }
 
         return plaintext;
@@ -253,7 +254,7 @@ internal static class BackupArchiveCrypto
         const int ivSize = AppConstants.IvSizeBytes;
         var headerLen = MagicLength + SaltSize + ivSize; // 40 bytes
         if (cipherData.Length < headerLen)
-            throw new InvalidOperationException("Data is too short to be a valid encrypted archive.");
+            throw new RestoreException(RestoreProblem.NotABackup, "Data is too short to be a valid encrypted archive.");
 
         var salt = cipherData[MagicLength..(MagicLength + SaltSize)];
         var iv = cipherData[(MagicLength + SaltSize)..headerLen];
@@ -276,7 +277,7 @@ internal static class BackupArchiveCrypto
         catch (CryptographicException ex)
         {
             // CBC has no authentication; a padding error is the only signal of a wrong password.
-            throw new InvalidOperationException(DecryptionFailedMessage, ex);
+            throw new RestoreException(RestoreProblem.WrongPassword, DecryptionFailedMessage, ex);
         }
     }
 

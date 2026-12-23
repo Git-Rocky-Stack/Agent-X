@@ -414,7 +414,7 @@ The rail in `MainWindow.xaml` has 29 pages: 28 in four groups and Settings in it
 | | Annotations | `Annotations` | Every annotation, with search, color filter, editing and Export as Markdown |
 | SYSTEM | Model Manager | `ModelManager` | The active provider's installed models (Set Active, copy the name, delete without confirmation); **Pull Model** by name (an Ollama library model, or with the built-in provider one of its two catalog files); and the **Speech-to-Text Model** section (Download, Cancel download, Remove) |
 | | Hardware Advisor | `HardwareAdvisor` | Detected GPU, CPU, memory and NPU, a performance tier, advice, and recommended Ollama models to install |
-| | Backup & Restore | `BackupRestore` | Create Backup, Restore from Backup, Backup History and Scheduled Backups |
+| | Backup & Restore | `BackupRestore` | Create Backup, Scheduled Backups and Restore from Backup, with the backups made so far |
 | | Workspace Profiles | `WorkspaceProfiles` | Named records (a description, a model name, the collections in use and notes), one of them marked as the default. Profiles are not applied: all of them share one vault, one set of conversations and one set of settings |
 | | Plugin Manager | `PluginManager` | Install, enable, disable and uninstall plugins |
 | | Collaborative Sync | `SyncSettings` | Sync Folder, Encryption Key, Auto-Sync, Sync Scope, Sync Now and Sync History |
@@ -619,7 +619,7 @@ Settings > Database Encryption turns on SQLCipher (AES-256) encryption of `agent
 
 ### Backup & Restore
 
-- **Create Backup** writes `agentx-backup-<date>.agentxbak`, a ZIP archive with the database (`database/agentx.db`), a `manifest.json` and, with **Include indexed documents**, the pages saved by Web Import. **Destination Folder** defaults to `%LOCALAPPDATA%\AgentX`; **Encrypt backup (AES-256)** protects the file with a password (AES-256-GCM, PBKDF2 with 600,000 iterations); **Notes (optional)** are stored with it. Settings, API keys, models and plugins are not included.
+- **Create Backup** writes `agentx-backup-<date>.agentxbak`, a ZIP archive with the database (`database/agentx.db`), a `manifest.json` and, with **Include pages saved by Web Import**, the pages saved by Web Import. **Destination Folder** defaults to `%LOCALAPPDATA%\AgentX`; **Encrypt backup (AES-256)** protects the file with a password (AES-256-GCM, PBKDF2 with 600,000 iterations); **Notes (optional)** are stored with it. Settings, API keys, models and plugins are not included.
 - **Restore from Backup** checks the file, stages the restore and rolls back if it fails. Restart Agent-X afterwards.
 - **Scheduled Backups** (**Back up automatically**, **Interval (hours)** 1 to 720, default 168; **Scheduled backups to keep**, default 5, 0 keeps all; **Destination Folder**; **Encrypt scheduled backups (AES-256)**; **Save Schedule**) run while Agent-X is running. Manual backups are never deleted by the schedule.
 

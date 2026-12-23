@@ -551,7 +551,7 @@ public sealed class BackupServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DeleteBackupAsync_LockedFile_StillRemovesRecord()
+    public async Task DeleteBackupAsync_LockedFile_KeepsTheRecord()
     {
         var h = NewHarness();
         var archivePath = Path.Combine(h.DestDir, "locked.agentxbak");
@@ -566,15 +566,15 @@ public sealed class BackupServiceTests : IDisposable
             id = e.Id;
         });
 
-        // Hold an exclusive lock so File.Delete throws - the service must swallow it and still
-        // remove the history record.
+        // The file is still there, so the list must go on saying so
         using (var _ = new FileStream(archivePath, FileMode.Open, FileAccess.Read, FileShare.None))
         {
-            await h.Service.DeleteBackupAsync(id);
+            var delete = () => h.Service.DeleteBackupAsync(id);
+            await delete.Should().ThrowAsync<IOException>();
         }
 
         using var ctx = h.Fresh();
-        ctx.Backups.Should().BeEmpty();
+        ctx.Backups.Should().ContainSingle();
     }
 
     // -- EstimateBackupSizeAsync ----------------------------------------------

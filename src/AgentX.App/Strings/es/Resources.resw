@@ -482,7 +482,7 @@
   <data name="UserGuide_BackupRestore_Backup_Title.Text" xml:space="preserve"><value>Crear copias de seguridad</value></data>
   <data name="UserGuide_BackupRestore_Backup1.Text" xml:space="preserve"><value>Copia manual: en la página Copia de seguridad y restauración, elige una Carpeta de destino y haz clic en «Crear copia de seguridad». Para proteger el archivo, activa «Cifrar copia de seguridad (AES-256)» e introduce una contraseña. La contraseña es necesaria para restaurar y no se puede recuperar.</value></data>
   <data name="UserGuide_BackupRestore_Backup2.Text" xml:space="preserve"><value>Copias programadas: están desactivadas de forma predeterminada. En Copias programadas de esta página, activa Copia automática, indica el intervalo en horas, cuántas copias programadas conservar, la carpeta y, si quieres, una contraseña, y selecciona Guardar programación. La programación se aplica al instante, y una copia pendiente se ejecuta unos cinco minutos después. Solo se eliminan las copias programadas más antiguas que superen el límite; las copias manuales se conservan.</value></data>
-  <data name="UserGuide_BackupRestore_Backup3.Text" xml:space="preserve"><value>Qué se incluye: la base de datos de Agent-X (texto y fragmentos de documentos, embeddings, conversaciones, workflows, colecciones, anotaciones e historial) y, con «Incluir documentos indexados» activado, las páginas guardadas con Importación web. Los archivos importados desde otras carpetas no se copian. Si el cifrado de la base de datos está activado, la base de datos de la copia sigue cifrada con la clave de esta instalación, por lo que solo esta instalación, con la misma cuenta de Windows, puede restaurarla.</value></data>
+  <data name="UserGuide_BackupRestore_Backup3.Text" xml:space="preserve"><value>Qué se incluye: la base de datos de Agent-X (texto y fragmentos de documentos, embeddings, conversaciones, workflows, colecciones, anotaciones e historial) y, con «Incluir las páginas guardadas con Importación web» activado, las páginas guardadas con Importación web. Los archivos importados desde otras carpetas no se copian. Si el cifrado de la base de datos está activado, la base de datos de la copia sigue cifrada con la clave de esta instalación, por lo que solo esta instalación, con la misma cuenta de Windows, puede restaurarla.</value></data>
   <data name="UserGuide_BackupRestore_Restore_Title.Text" xml:space="preserve"><value>Restaurar desde una copia</value></data>
   <data name="UserGuide_BackupRestore_Restore1.Text" xml:space="preserve"><value>En «Restaurar desde copia de seguridad», elige un archivo de copia y haz clic en «Restaurar». Si la copia está cifrada, Agent-X te pide la contraseña. La copia y su base de datos se comprueban antes de cambiar nada.</value></data>
   <data name="UserGuide_BackupRestore_Restore2.Text" xml:space="preserve"><value>La restauración reemplaza toda la base de datos por la de la copia y vuelve a colocar las páginas de Importación web de la copia, sobrescribiendo los archivos con el mismo nombre; no hay combinación ni restauración parcial. Si esto falla, se vuelven a colocar la base de datos y los archivos anteriores. La configuración y las claves de API no cambian.</value></data>
@@ -1816,14 +1816,12 @@
   <data name="Settings_SaveSettings.Content" xml:space="preserve"><value>Guardar configuración</value></data>
   <data name="Settings_ResetToDefaults.Content" xml:space="preserve"><value>Restablecer valores predeterminados</value></data>
   <data name="Backup_BackupRestore.Text" xml:space="preserve"><value>Copia de seguridad y restauración</value></data>
-  <data name="Backup_ProtectYourKnowledgeBase.Text" xml:space="preserve"><value>Proteja su base de conocimiento con copias de seguridad cifradas y restauración con un clic.</value></data>
   <data name="Backup_CreateBackup.Text" xml:space="preserve"><value>Crear copia de seguridad</value></data>
   <data name="Backup_DestinationFolder.Text" xml:space="preserve"><value>Carpeta de destino</value></data>
   <data name="Backup_SelectBackupDestinationPh.PlaceholderText" xml:space="preserve"><value>Seleccione el destino de la copia</value></data>
   <data name="Backup_Browse.Content" xml:space="preserve"><value>Examinar</value></data>
   <data name="Backup_EncryptBackupAes256.Content" xml:space="preserve"><value>Cifrar copia de seguridad (AES-256)</value></data>
   <data name="Backup_EncryptionPasswordPh.PlaceholderText" xml:space="preserve"><value>Contraseña de cifrado</value></data>
-  <data name="Backup_IncludeIndexedDocuments.Content" xml:space="preserve"><value>Incluir documentos indexados</value></data>
   <data name="Backup_NotesOptional.Text" xml:space="preserve"><value>Notas (opcional)</value></data>
   <data name="Backup_AddANoteAboutPh.PlaceholderText" xml:space="preserve"><value>Añada una nota sobre esta copia</value></data>
   <data name="Backup_CreateBackup2.Content" xml:space="preserve"><value>Crear copia de seguridad</value></data>
@@ -1831,12 +1829,8 @@
   <data name="Backup_BackupFile.Text" xml:space="preserve"><value>Archivo de copia de seguridad</value></data>
   <data name="Backup_SelectAgentxbakFilePh.PlaceholderText" xml:space="preserve"><value>Seleccione el archivo .agentxbak</value></data>
   <data name="Backup_Browse2.Content" xml:space="preserve"><value>Examinar</value></data>
-  <data name="Backup_RestoreComplete.Text" xml:space="preserve"><value>Restauración completada</value></data>
   <data name="Backup_Restore.Content" xml:space="preserve"><value>Restaurar</value></data>
-  <data name="Backup_BackupHistory.Text" xml:space="preserve"><value>Historial de copias de seguridad</value></data>
-  <data name="Backup_RestoreThisBackupTip.ToolTipService.ToolTip" xml:space="preserve"><value>Restaurar esta copia de seguridad</value></data>
   <data name="Backup_RestoreThisBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Restaurar esta copia de seguridad</value></data>
-  <data name="Backup_DeleteBackupTip.ToolTipService.ToolTip" xml:space="preserve"><value>Eliminar copia de seguridad</value></data>
   <data name="Backup_DeleteBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Eliminar copia de seguridad</value></data>
   <data name="EmailSet_EmailConnector.Text" xml:space="preserve"><value>Correo</value></data>
   <data name="EmailSet_SyncGmailAndOutlook.Text" xml:space="preserve"><value>Trae correos de Gmail y Outlook a la Bóveda de Conocimiento, donde la búsqueda y el chat pueden usarlos.</value></data>
@@ -2070,7 +2064,7 @@
   <data name="Backup_RestoreConfirmTitle" xml:space="preserve"><value>¿Restaurar desde la copia de seguridad?</value></data>
   <data name="Backup_RestoreConfirmMessage" xml:space="preserve"><value>La restauración sobrescribirá su base de conocimiento actual: los documentos, las conversaciones y los workflows se reemplazarán por el contenido de la copia de seguridad. Esta acción no se puede deshacer y después habrá que reiniciar Agent-X.</value></data>
   <data name="Backup_DeleteConfirmTitle" xml:space="preserve"><value>¿Eliminar la copia de seguridad?</value></data>
-  <data name="Backup_DeleteConfirmMessage" xml:space="preserve"><value>Se eliminará de forma permanente el archivo de copia de seguridad seleccionado. Esta acción no se puede deshacer.</value></data>
+  <data name="Backup_DeleteConfirmMessage" xml:space="preserve"><value>Se eliminará el archivo {0}. Esta acción no se puede deshacer.</value></data>
   <data name="Backup_DeleteButton" xml:space="preserve"><value>Eliminar</value></data>
   <data name="Backup_TypeManual" xml:space="preserve"><value>Manual</value></data>
   <data name="Backup_TypeScheduled" xml:space="preserve"><value>Programada</value></data>
@@ -2169,8 +2163,6 @@
   <data name="Vault_PageTitle.Text" xml:space="preserve"><value>Bóveda de Conocimiento</value></data>
   <data name="Annot_EditAnnotationTip.ToolTipService.ToolTip" xml:space="preserve"><value>Editar anotación</value></data>
   <data name="Annot_EditAnnotationTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Editar anotación</value></data>
-  <data name="Backup_RecalculateTip.ToolTipService.ToolTip" xml:space="preserve"><value>Recalcular estimación</value></data>
-  <data name="Backup_RecalculateTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Recalcular estimación</value></data>
   <data name="Chat_ExportAllTip.ToolTipService.ToolTip" xml:space="preserve"><value>Exportar todas las conversaciones</value></data>
   <data name="Chat_ExportAllTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Exportar todas las conversaciones</value></data>
   <data name="CollMgr_MultiSelectTip.ToolTipService.ToolTip" xml:space="preserve"><value>Seleccionar varias colecciones</value></data>
@@ -2284,26 +2276,15 @@
   <data name="CalSet_StatusConnected" xml:space="preserve"><value>Conectado</value></data>
   <data name="CalSet_EveryMinutes" xml:space="preserve"><value>Cada {0} min</value></data>
   <data name="CalSet_SyncResult" xml:space="preserve"><value>Añadidos: {0}. Actualizados: {1}. Omitidos: {2}. Con errores: {3}.</value></data>
-  <data name="Backup_LoadFailed" xml:space="preserve"><value>No se pudo cargar la información de las copias de seguridad</value></data>
-  <data name="Backup_IntegrityValid" xml:space="preserve"><value>Válida</value></data>
-  <data name="Backup_IntegrityInvalid" xml:space="preserve"><value>No válida</value></data>
-  <data name="Backup_SelectDestination" xml:space="preserve"><value>Seleccione un destino para la copia de seguridad</value></data>
+  <data name="Backup_LoadFailed" xml:space="preserve"><value>No se pudieron mostrar las copias de seguridad. Abra esta página de nuevo; el motivo está en el registro.</value></data>
   <data name="Backup_PasswordRequired" xml:space="preserve"><value>Introduzca una contraseña para cifrar la copia de seguridad o desactive el cifrado.</value></data>
-  <data name="Backup_PhasePreparing" xml:space="preserve"><value>Preparando...</value></data>
-  <data name="Backup_Created" xml:space="preserve"><value>Copia de seguridad creada. Tamaño: {0} MB.</value></data>
-  <data name="Backup_CreatedWithWarnings" xml:space="preserve"><value>Copia de seguridad creada, pero conviene revisar algunos elementos. Tamaño: {0} MB. {1}</value></data>
-  <data name="Backup_Failed" xml:space="preserve"><value>Error en la copia de seguridad: {0}</value></data>
-  <data name="Backup_SelectRestoreFile" xml:space="preserve"><value>Seleccione un archivo de copia de seguridad para restaurar</value></data>
-  <data name="Backup_PhaseValidating" xml:space="preserve"><value>Validando...</value></data>
-  <data name="Backup_InvalidFile" xml:space="preserve"><value>Archivo de copia de seguridad no válido o dañado</value></data>
-  <data name="Backup_RestorePasswordCancelled" xml:space="preserve"><value>Restauración cancelada: esta copia de seguridad está cifrada y necesita su contraseña.</value></data>
-  <data name="Backup_RestoreSummary" xml:space="preserve"><value>Restaurado. Conversaciones: {0}, documentos: {1}, workflows: {2}</value></data>
-  <data name="Backup_RestoreCompletedRestart" xml:space="preserve"><value>Restauración completada. Reinicie Agent-X ahora para cargar los datos restaurados.</value></data>
-  <data name="Backup_RestoreCompleted" xml:space="preserve"><value>Restauración completada correctamente.</value></data>
-  <data name="Backup_RestoreWarningsHeading" xml:space="preserve"><value>Advertencias:</value></data>
-  <data name="Backup_RestoreFailed" xml:space="preserve"><value>Error en la restauración: {0}</value></data>
-  <data name="Backup_Deleted" xml:space="preserve"><value>Copia de seguridad eliminada</value></data>
-  <data name="Backup_DeleteFailed" xml:space="preserve"><value>No se pudo eliminar la copia de seguridad</value></data>
+  <data name="Backup_Created" xml:space="preserve"><value>Copia de seguridad creada: {0}</value></data>
+  <data name="Backup_Failed" xml:space="preserve"><value>No se creó la copia de seguridad. Compruebe que se puede escribir en la carpeta de destino y que hay espacio, e inténtelo de nuevo; el motivo está en el registro.</value></data>
+  <data name="Backup_InvalidFile" xml:space="preserve"><value>Este archivo no es una copia de seguridad de Agent-X o está dañado. No se cambió nada.</value></data>
+  <data name="Backup_RestoreSummary" xml:space="preserve"><value>Conversaciones: {0}, documentos: {1}, workflows: {2}</value></data>
+  <data name="Backup_RestoreCompletedRestart" xml:space="preserve"><value>Restaurada. Reinicie Agent-X para cargar los datos.</value></data>
+  <data name="Backup_RestoreFailed" xml:space="preserve"><value>No se restauró la copia de seguridad; sus datos siguen como estaban. Inténtelo de nuevo; el motivo está en el registro.</value></data>
+  <data name="Backup_DeleteFailed" xml:space="preserve"><value>No se eliminó la copia de seguridad. Inténtelo de nuevo; el motivo está en el registro.</value></data>
   <data name="Workspace_LoadFailed" xml:space="preserve"><value>No se pudieron cargar los perfiles. Abra esta página de nuevo; el motivo está en el registro.</value></data>
   <data name="Workspace_CreateFailed" xml:space="preserve"><value>No se creó el perfil. Inténtelo de nuevo; el motivo está en el registro.</value></data>
   <data name="Workspace_ProfileMissing" xml:space="preserve"><value>El perfil ya no existe. Es posible que se haya eliminado.</value></data>
@@ -2378,12 +2359,12 @@
   <data name="Backup_ScheduleEncrypt.Content" xml:space="preserve"><value>Cifrar las copias programadas (AES-256)</value></data>
   <data name="Backup_SchedulePasswordPh.PlaceholderText" xml:space="preserve"><value>Contraseña de las copias programadas</value></data>
   <data name="Backup_SaveSchedule.Content" xml:space="preserve"><value>Guardar programación</value></data>
-  <data name="Backup_ScheduleSavedOn" xml:space="preserve"><value>Programación guardada. Las copias programadas están activadas; una copia pendiente se ejecutará en unos cinco minutos.</value></data>
-  <data name="Backup_ScheduleSavedOff" xml:space="preserve"><value>Programación guardada. Las copias programadas están desactivadas.</value></data>
+  <data name="Backup_ScheduleSavedOn" xml:space="preserve"><value>Las copias programadas están activadas. Una pendiente se ejecutará en unos cinco minutos.</value></data>
+  <data name="Backup_ScheduleSavedOff" xml:space="preserve"><value>Las copias programadas están desactivadas.</value></data>
   <data name="Backup_SchedulePasswordRequired" xml:space="preserve"><value>Introduzca una contraseña para cifrar las copias programadas o desactive su cifrado.</value></data>
-  <data name="Backup_ScheduleFolderInvalid" xml:space="preserve"><value>La programación no se ha guardado: no se puede crear la carpeta ({0}).</value></data>
-  <data name="Backup_ScheduleNotSaved" xml:space="preserve"><value>La programación no se ha guardado: {0}</value></data>
-  <data name="Backup_ScheduleNotApplied" xml:space="preserve"><value>La programación se ha guardado, pero no se han podido iniciar las copias programadas: {0}</value></data>
+  <data name="Backup_ScheduleFolderInvalid" xml:space="preserve"><value>No se guardó la programación: no se puede crear esta carpeta. Elija otra.</value></data>
+  <data name="Backup_ScheduleNotSaved" xml:space="preserve"><value>No se guardó la programación. Inténtelo de nuevo; el motivo está en el registro.</value></data>
+  <data name="Backup_ScheduleNotApplied" xml:space="preserve"><value>La programación está guardada, pero las copias programadas no se iniciaron. Reinicie Agent-X; el motivo está en el registro.</value></data>
 
   <!-- Settings: watch folders section and messages -->
   <data name="Settings_WatchFolders.Text" xml:space="preserve"><value>Carpetas vigiladas</value></data>
@@ -2501,7 +2482,6 @@
   <data name="Main_RailToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Mostrar u ocultar la barra de navegación</value></data>
   <data name="Annot_EditAnnotationTip.Content" xml:space="preserve"><value>Editar</value></data>
   <data name="Annot_DeleteAnnotationTip.Content" xml:space="preserve"><value>Eliminar</value></data>
-  <data name="Backup_RecalculateTip.Content" xml:space="preserve"><value>Recalcular</value></data>
   <data name="Backup_RestoreThisBackupTip.Content" xml:space="preserve"><value>Restaurar</value></data>
   <data name="Backup_DeleteBackupTip.Content" xml:space="preserve"><value>Eliminar</value></data>
   <data name="Dash_AcknowledgeConflictTip.Content" xml:space="preserve"><value>Confirmar</value></data>
@@ -2655,9 +2635,7 @@
   <data name="AskFiles_Example3.Content" xml:space="preserve"><value>Compara los enfoques tratados en mis documentos</value></data>
   <data name="AskFiles_EmptyBody.Text" xml:space="preserve"><value>Las respuestas salen de sus documentos y citan sus fuentes.</value></data>
   <data name="Backup_Database.Label" xml:space="preserve"><value>Base de datos</value></data>
-  <data name="Backup_TotalEstimated.Label" xml:space="preserve"><value>Total estimado</value></data>
   <data name="Backup_Documents2.Label" xml:space="preserve"><value>Documentos</value></data>
-  <data name="Backup_Documents.Label" xml:space="preserve"><value>Archivos de documentos</value></data>
   <data name="Graph_DocumentsText.Text" xml:space="preserve"><value>Documentos</value></data>
   <data name="Graph_Documents.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Documentos</value></data>
   <data name="Graph_Collections2Text.Text" xml:space="preserve"><value>Colecciones</value></data>
@@ -3084,4 +3062,19 @@
   <data name="Annot_EditNote.PlaceholderText" xml:space="preserve"><value>Añade una nota a este resaltado</value></data>
   <data name="Annot_EditColor.Header" xml:space="preserve"><value>Color</value></data>
   <data name="Annot_NoMatch.Text" xml:space="preserve"><value>Ninguna anotación coincide.</value></data>
+  <data name="Backup_Purpose.Text" xml:space="preserve"><value>Guarde su base de datos en un archivo y restáurela desde él.</value></data>
+  <data name="Backup_WebPages.Label" xml:space="preserve"><value>Páginas web importadas</value></data>
+  <data name="Backup_TotalSize.Label" xml:space="preserve"><value>Total sin comprimir</value></data>
+  <data name="Backup_IncludeWebPages.Content" xml:space="preserve"><value>Incluir las páginas guardadas con Importación web</value></data>
+  <data name="Backup_Creating" xml:space="preserve"><value>Creando la copia de seguridad</value></data>
+  <data name="Backup_Checking" xml:space="preserve"><value>Comprobando el archivo de copia de seguridad</value></data>
+  <data name="Backup_Restoring" xml:space="preserve"><value>Restaurando. No cierre Agent-X.</value></data>
+  <data name="Backup_Skipped" xml:space="preserve"><value>Estos archivos no se pudieron leer y no están incluidos: {0}</value></data>
+  <data name="Backup_WrongPassword" xml:space="preserve"><value>Esta contraseña no abre la copia de seguridad. Inténtelo de nuevo.</value></data>
+  <data name="Backup_MadeElsewhere" xml:space="preserve"><value>Esta copia está cifrada con la clave de otra instalación o de otra cuenta de Windows. Restáurela allí. Aquí no se cambió nada.</value></data>
+  <data name="Backup_DatabaseInUse" xml:space="preserve"><value>Otro programa tiene abierta la base de datos. Cierre las demás ventanas de Agent-X o reinicie Agent-X y restaure de nuevo. No se cambió nada.</value></data>
+  <data name="Backup_PreviousKept" xml:space="preserve"><value>La restauración falló y no se pudo reponer su base de datos anterior. Se conserva aquí: {0}</value></data>
+  <data name="Backup_FileMissing.Text" xml:space="preserve"><value>Archivo no encontrado</value></data>
+  <data name="Backup_ScheduleLoadFailed" xml:space="preserve"><value>No se pudo leer la programación. Abra esta página de nuevo; el motivo está en el registro.</value></data>
+  <data name="Backup_ScheduleSaved" xml:space="preserve"><value>Programación guardada</value></data>
 </root>

@@ -27,7 +27,7 @@ Names in **bold** inside a definition are the labels the app shows.
 
 | Term | Definition |
 |------|------------|
-| **Backup** | A `.agentxbak` file (a ZIP archive) made on the Backup & Restore page. It holds the database and, with **Include indexed documents**, the pages saved by Web Import; it can be protected with a password. Settings, API keys, models and plugins are not included. |
+| **Backup** | A `.agentxbak` file (a ZIP archive) made on the Backup & Restore page. It holds the database and, with **Include pages saved by Web Import**, the pages saved by Web Import; it can be protected with a password. Settings, API keys, models and plugins are not included. |
 | **Batch Import** | Importing several files at once: multi-select in Import Files, Import Folder, or dropping files and folders on the Knowledge Vault page. |
 | **BM25** | The ranking function SQLite FTS5 uses for keyword search. Keyword scores are shown relative to the best hit. |
 | **Built-in Model** | **Built-in LLM (Local)**, the default AI provider: Llama 3.2 3B Instruct in GGUF format (Q4_K_M, about 2 GB), run on your computer by LLamaSharp. The OFFLINE installer includes it; with the SLIM installer it is downloaded on first run. When installed it also produces the embeddings, unless you chose another Embedding Model. |

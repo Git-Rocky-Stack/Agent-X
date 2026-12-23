@@ -67,7 +67,6 @@
             <SolidColorBrush x:Key="AccentSubtleBrush" Color="#2649C8FF" />
 
             <!-- State in words, on the plate -->
-            <SolidColorBrush x:Key="SuccessBrush" Color="#FF62E695" />
             <SolidColorBrush x:Key="ErrorBrush" Color="#FFFF8A83" />
             <SolidColorBrush x:Key="ErrorSubtleBrush" Color="#24FF4242" />
 
@@ -232,7 +231,6 @@
             <SolidColorBrush x:Key="AccentSubtleBrush" Color="#2E0B5578" />
 
             <!-- State in words, on the plate -->
-            <SolidColorBrush x:Key="SuccessBrush" Color="#FF0B4F27" />
             <SolidColorBrush x:Key="ErrorBrush" Color="#FF7A0E0E" />
             <SolidColorBrush x:Key="ErrorSubtleBrush" Color="#2B7A0E0E" />
 
@@ -387,7 +385,6 @@
 
 
             <!-- Status Brushes (system colors - HC does not distinguish status hues) -->
-            <SolidColorBrush x:Key="SuccessBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="ErrorBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="ErrorSubtleBrush" Color="{ThemeResource SystemColorWindowColor}" />
 
