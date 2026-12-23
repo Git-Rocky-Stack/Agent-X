@@ -513,7 +513,7 @@
   <data name="UserGuide_Inbox_Feature1_Title.Text" xml:space="preserve"><value>Aperçus par l'IA</value></data>
   <data name="UserGuide_Inbox_Feature1_Description.Text" xml:space="preserve"><value>Générer les aperçus IA interroge le fournisseur d'IA actif sur chaque élément en attente qui n'a pas encore d'aperçu, à partir des 2 000 premiers caractères de son texte : il rédige un résumé de deux ou trois phrases, suggère une collection et jusqu'à cinq tags. Une collection suggérée qui correspond à l'une des vôtres est utilisée quand vous acceptez l'élément ; les tags suggérés sont seulement affichés, et le document reçoit ses propres tags lors de l'indexation. Rien n'est généré tant que vous ne cliquez pas sur le bouton.</value></data>
   <data name="UserGuide_Inbox_Feature2_Title.Text" xml:space="preserve"><value>Accepter, reporter ou rejeter</value></data>
-  <data name="UserGuide_Inbox_Feature2_Description.Text" xml:space="preserve"><value>Accepter importe l'élément dans le Coffre-fort, dans la collection choisie sous Collection cible ou, à défaut, dans la collection suggérée. Reporter et Rejeter ne changent que l'état de l'élément ; rien n'est importé. La liste Statut (En attente, Accepté, Rejeté, Reporté ou Tous) détermine les éléments affichés. Tout accepter accepte chaque élément en attente, chacun dans sa collection suggérée. Nettoyer les éléments traités retire de la liste les éléments acceptés et rejetés, et conserve les éléments reportés ; les documents déjà importés restent dans le coffre-fort.</value></data>
+  <data name="UserGuide_Inbox_Feature2_Description.Text" xml:space="preserve"><value>Accepter importe l'élément dans le Coffre-fort, dans la collection choisie sous Collection cible ou, à défaut, dans la collection suggérée. Reporter et Rejeter ne changent que l'état de l'élément ; rien n'est importé. La liste Statut (En attente, Accepté, Rejeté, Reporté ou Tous) détermine les éléments affichés. Tout accepter accepte chaque élément en attente, chacun dans sa collection suggérée. Supprimer acceptés et rejetés demande d'abord confirmation, puis supprime les entrées des éléments acceptés et rejetés, et conserve les éléments reportés ; les documents déjà importés restent dans le coffre-fort.</value></data>
   <data name="UserGuide_Inbox_Feature3_Title.Text" xml:space="preserve"><value>Sources de capture</value></data>
   <data name="UserGuide_Inbox_Feature3_Description.Text" xml:space="preserve"><value>Les éléments Web Clip viennent de l'extension de navigateur (page entière, votre sélection ou vue lecture) et attendent votre décision. Les éléments des connecteurs d'agenda et d'e-mail, et de tout plugin connecteur de données qui envoie des éléments dans la Smart Inbox, sont importés dans le coffre-fort dès leur arrivée ; ils apparaissent donc déjà acceptés. Les fichiers des dossiers surveillés ne passent pas par la Smart Inbox.</value></data>
   <data name="UserGuide_Analytics_Title.Text" xml:space="preserve"><value>Analytics</value></data>
@@ -584,8 +584,6 @@
   <data name="Inbox_PreviewsGenerated" xml:space="preserve"><value>Aperçus générés : {0}</value></data>
   <data name="Inbox_PreviewsCancelled" xml:space="preserve"><value>Arrêté. Les aperçus déjà générés sont conservés.</value></data>
   <data name="Inbox_PreviewsFailed" xml:space="preserve"><value>Aucun aperçu n'a été généré. Vérifiez qu'un modèle est en cours d'exécution et que les fichiers contiennent du texte, puis réessayez.</value></data>
-  <data name="Inbox_CleanedUp" xml:space="preserve"><value>Éléments traités supprimés</value></data>
-  <data name="Inbox_CleanupFailed" xml:space="preserve"><value>Les éléments traités n'ont pas été supprimés. Réessayez ; le journal en donne la raison.</value></data>
   <data name="Inbox_AcceptedQueued" xml:space="preserve"><value>Il est dans le Coffre-fort et est en cours d'indexation.</value></data>
   <data name="Inbox_AcceptedLinked" xml:space="preserve"><value>Le même contenu se trouvait déjà dans le Coffre-fort ; il n'a donc pas été importé deux fois.</value></data>
   <data name="Inbox_AlreadyAccepted" xml:space="preserve"><value>Il avait déjà été accepté.</value></data>
@@ -674,7 +672,6 @@
   <data name="Inbox_TargetCollectionOverline.Text" xml:space="preserve"><value>Collection cible</value></data>
   <data name="Inbox_AcceptAllBtn.Content" xml:space="preserve"><value>Tout accepter</value></data>
   <data name="Inbox_GeneratePreviewsBtn.Content" xml:space="preserve"><value>Générer les aperçus IA</value></data>
-  <data name="Inbox_CleanupBtn.Content" xml:space="preserve"><value>Nettoyer les éléments traités</value></data>
   <data name="Inbox_RefreshBtn.Content" xml:space="preserve"><value>Actualiser</value></data>
   <data name="Inbox_TriageSubtitle.Text" xml:space="preserve"><value>Examinez ce qui arrive avant son entrée dans le Coffre-fort. L'IA peut suggérer une collection et des tags.</value></data>
   <data name="Inbox_WebClipBadge.Text" xml:space="preserve"><value>Extrait web</value></data>
@@ -2473,7 +2470,6 @@
   <data name="Digest_Searches2.Text" xml:space="preserve"><value>Recherches : </value></data>
   <data name="Search_HistoryResultsRun.Text" xml:space="preserve"><value>Résultats : </value></data>
   <data name="Sync_ChangesRun.Text" xml:space="preserve"><value>Modifications : </value></data>
-  <data name="Sync_ConflictsRun.Text" xml:space="preserve"><value>Conflits : </value></data>
   <data name="WfBuilder_Steps.Text" xml:space="preserve"><value>Étapes : </value></data>
   <data name="WfBuilder_Runs.Text" xml:space="preserve"><value>Exécutions : </value></data>
   <data name="WfBuilder_Tok.Text" xml:space="preserve"><value>Tokens : </value></data>
@@ -3008,4 +3004,10 @@
   <data name="Main_LampBackupNone" xml:space="preserve"><value>Aucune sauvegarde pour le moment</value></data>
   <data name="Main_LampBackupLatest" xml:space="preserve"><value>Dernière : {0}</value></data>
   <data name="Main_LampBackupOld" xml:space="preserve"><value>Dernière : {0}, il y a plus d'une semaine</value></data>
+  <data name="Main_LampBackupMissing" xml:space="preserve"><value>Les fichiers de sauvegarde sont introuvables</value></data>
+  <data name="Inbox_DeleteDecidedBtn.Content" xml:space="preserve"><value>Supprimer acceptés et rejetés</value></data>
+  <data name="Inbox_DeleteDecidedTitle" xml:space="preserve"><value>Supprimer les éléments acceptés et rejetés ?</value></data>
+  <data name="Inbox_DeleteDecidedMessage" xml:space="preserve"><value>Entrées à supprimer de cette liste : {0}. Les documents importés restent dans le Coffre-fort.</value></data>
+  <data name="Inbox_DecidedDeleted" xml:space="preserve"><value>Éléments acceptés et rejetés supprimés : {0}</value></data>
+  <data name="Inbox_DeleteDecidedFailed" xml:space="preserve"><value>Les éléments acceptés et rejetés n'ont pas été supprimés. Réessayez ; le journal en donne la raison.</value></data>
 </root>

@@ -16,7 +16,6 @@
 
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
         <converters:BoolToVisibilityConverter x:Key="InverseBoolToVis" IsInverted="True" />
-        <converters:InverseBoolConverter x:Key="InverseBool" />
         <converters:StringToVisibilityConverter x:Key="StringToVis" />
 
         <converters:CountToVisibilityConverter x:Key="CountToVis" />
@@ -109,8 +108,7 @@
                                         Style="{StaticResource AccentButtonStyle}"
                                         VerticalAlignment="Stretch"
                                         Click="OnSearchOrClearClick"
-                                        Command="{x:Bind ViewModel.SearchCommand}"
-                                        IsEnabled="{x:Bind ViewModel.IsSearching, Mode=OneWay, Converter={StaticResource InverseBool}}" />
+                                        Command="{x:Bind ViewModel.SearchCommand}" />
 
                                 <Button x:Uid="Search_ClearBtn" Content="Clear"
                                         ToolTipService.ToolTip="Clear search"

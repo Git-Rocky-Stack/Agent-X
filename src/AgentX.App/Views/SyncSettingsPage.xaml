@@ -266,9 +266,6 @@
                                                 <Run x:Uid="Sync_ChangesRun" Text="Changes: " /><Run Text="{x:Bind ChangesApplied}" />
                                             </TextBlock>
                                             <TextBlock Text="{x:Bind Duration}" Style="{StaticResource CaptionStyle}" />
-                                            <TextBlock Visibility="{x:Bind HasConflicts, Converter={StaticResource BoolToVis}}" Style="{StaticResource CaptionStyle}">
-                                                <Run x:Uid="Sync_ConflictsRun" Text="Conflicts: " /><Run Text="{x:Bind ConflictsDetected}" />
-                                            </TextBlock>
                                             <TextBlock Visibility="{x:Bind IsFocused, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                                                        x:Uid="ArrivalNote_RowMark" Text="You opened this one"
                                                        Style="{StaticResource CaptionStyle}" />

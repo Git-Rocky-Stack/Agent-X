@@ -38,6 +38,12 @@ public partial class InboxViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(AcceptAllCommand))]
     private int _pendingCount;
 
+    /// <summary>How many items were accepted or rejected and still stand in the list.</summary>
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(DeleteDecidedCommand))] private int _decidedCount;
+
+    /// <summary>Asks the user before entries are deleted; the page shows the dialog.</summary>
+    public Func<ConfirmationRequest, Task<bool>>? ConfirmDestructiveActionAsync { get; set; }
+
     [ObservableProperty] private long _focusedInboxItemId;
     [ObservableProperty] private string _focusedInboxSourceLabel = string.Empty;
 
@@ -140,6 +146,7 @@ public partial class InboxViewModel : ObservableObject
             }
 
             PendingCount = counts.GetValueOrDefault("pending");
+            DecidedCount = counts.GetValueOrDefault("accepted") + counts.GetValueOrDefault("rejected");
             return true;
         }
         catch (Exception ex)
@@ -323,14 +330,34 @@ public partial class InboxViewModel : ObservableObject
         }
     }
 
-    [RelayCommand]
-    private Task CleanupProcessedAsync() => ActAsync(
-        async () =>
+    private bool HasDecidedItems => DecidedCount > 0;
+
+    /// <summary>
+    /// Deletes the entries of all accepted and rejected items once the user confirms. Documents
+    /// that were imported stay in the vault.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(HasDecidedItems))]
+    private async Task DeleteDecidedAsync()
+    {
+        var count = DecidedCount;
+        var confirmed = await new ConfirmationRequest(
+            _localization.GetString("Inbox_DeleteDecidedTitle"),
+            _localization.GetString("Inbox_DeleteDecidedMessage", count),
+            _localization.GetString("CollMgr_DeleteConfirmButton"),
+            _localization.GetString("CollMgr_ConfirmCancelButton")).IsConfirmedByAsync(ConfirmDestructiveActionAsync);
+        if (!confirmed)
         {
-            await _inboxService.DeleteProcessedItemsAsync();
-            return Outcome.Done(_localization.GetString("Inbox_CleanedUp"));
-        },
-        _ => _localization.GetString("Inbox_CleanupFailed"));
+            return;
+        }
+
+        await ActAsync(
+            async () =>
+            {
+                await _inboxService.DeleteProcessedItemsAsync();
+                return Outcome.Done(_localization.GetString("Inbox_DecidedDeleted", count));
+            },
+            _ => _localization.GetString("Inbox_DeleteDecidedFailed"));
+    }
 
     [RelayCommand]
     private async Task RefreshAsync()

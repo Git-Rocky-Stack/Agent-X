@@ -66,6 +66,8 @@
 
             <!-- Bare metal and the focus ring -->
             <SolidColorBrush x:Key="RingBrush" Color="#FF58C7FF" />
+            <!-- The ring on a display: glass is dark in both themes -->
+            <SolidColorBrush x:Key="GlassRingBrush" Color="#FF58C7FF" />
             <!-- The ring of every control the app does not draw itself -->
             <SolidColorBrush x:Key="SystemControlFocusVisualPrimaryBrush" Color="#FF58C7FF" />
             <SolidColorBrush x:Key="SystemControlFocusVisualSecondaryBrush" Color="Transparent" />
@@ -221,6 +223,8 @@
 
             <!-- Bare metal and the focus ring -->
             <SolidColorBrush x:Key="RingBrush" Color="#FF0B3F66" />
+            <!-- The ring on a display: glass is dark in both themes -->
+            <SolidColorBrush x:Key="GlassRingBrush" Color="#FF58C7FF" />
             <!-- The ring of every control the app does not draw itself -->
             <SolidColorBrush x:Key="SystemControlFocusVisualPrimaryBrush" Color="#FF0B3F66" />
             <SolidColorBrush x:Key="SystemControlFocusVisualSecondaryBrush" Color="Transparent" />
@@ -360,6 +364,7 @@
 
             <!-- Console hardware brushes -->
             <SolidColorBrush x:Key="RingBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="GlassRingBrush" Color="{ThemeResource SystemColorHighlightColor}" />
 
             <!-- Recessed wells (HC: flat window surfaces) -->
             <SolidColorBrush x:Key="WellBrush" Color="{ThemeResource SystemColorWindowColor}" />

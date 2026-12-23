@@ -23,6 +23,18 @@ public sealed class SearchViewModelTests
     private readonly Mock<IWorkflowLaunchService> _workflowLaunchService = new();
 
     [Fact]
+    public void Search_waits_for_something_to_look_for()
+    {
+        var viewModel = CreateViewModel();
+
+        viewModel.SearchCommand.CanExecute(null).Should().BeFalse();
+        viewModel.QueryText = "  ";
+        viewModel.SearchCommand.CanExecute(null).Should().BeFalse();
+        viewModel.QueryText = "permit";
+        viewModel.SearchCommand.CanExecute(null).Should().BeTrue();
+    }
+
+    [Fact]
     public void ShowInFolder_SaysWhenTheFileIsGone()
     {
         var viewModel = CreateViewModel();

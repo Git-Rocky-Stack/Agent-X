@@ -107,6 +107,7 @@
         <Setter Property="Margin" Value="0,0,5,0" />
         <!-- The row's face is inset 4 at the ends and 2 above and below; the ring sits against it all round -->
         <Setter Property="FocusVisualMargin" Value="2,0,2,0" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource GlassRingBrush}" />
         <!-- Ring and lit row are both blue: a dark line between them shows which row has the keyboard -->
         <Setter Property="FocusVisualSecondaryBrush" Value="{ThemeResource VoidBrush}" />
         <Setter Property="FocusVisualSecondaryThickness" Value="1" />

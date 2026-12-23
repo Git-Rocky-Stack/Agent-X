@@ -699,7 +699,7 @@
   <data name="UserGuide_Inbox_Feature1_Title.Text" xml:space="preserve"><value>AI Previews</value></data>
   <data name="UserGuide_Inbox_Feature1_Description.Text" xml:space="preserve"><value>Generate AI Previews asks the active AI provider about each pending item that has no preview yet, using the first 2,000 characters of its text: it writes a two- or three-sentence summary, suggests a collection and suggests up to five tags. A suggested collection that matches one of yours is used when you accept the item; the suggested tags are only shown, and the document gets its own tags when it is indexed. Nothing is generated until you click the button.</value></data>
   <data name="UserGuide_Inbox_Feature2_Title.Text" xml:space="preserve"><value>Accept, Defer, or Reject</value></data>
-  <data name="UserGuide_Inbox_Feature2_Description.Text" xml:space="preserve"><value>Accept imports the item into the Knowledge Vault, in the collection chosen under Target collection or else the suggested one. Defer and Reject only change the item's status; nothing is imported. The Status list (Pending, Accepted, Rejected, Deferred or All) chooses which items are shown. Accept All Pending accepts every pending item, each into its suggested collection. Clean Up Processed removes accepted and rejected items from the list and keeps deferred ones; documents already imported stay in the vault.</value></data>
+  <data name="UserGuide_Inbox_Feature2_Description.Text" xml:space="preserve"><value>Accept imports the item into the Knowledge Vault, in the collection chosen under Target collection or else the suggested one. Defer and Reject only change the item's status; nothing is imported. The Status list (Pending, Accepted, Rejected, Deferred or All) chooses which items are shown. Accept All Pending accepts every pending item, each into its suggested collection. Delete Accepted and Rejected asks first, then deletes the entries of accepted and rejected items and keeps deferred ones; documents already imported stay in the vault.</value></data>
   <data name="UserGuide_Inbox_Feature3_Title.Text" xml:space="preserve"><value>Capture Sources</value></data>
   <data name="UserGuide_Inbox_Feature3_Description.Text" xml:space="preserve"><value>Web Clip items come from the browser extension (the full page, your selection or a reader view) and wait for you. Items from the calendar and email connectors, and from any data connector plugin that pushes items into the inbox, are imported into the vault as they arrive, so they appear already accepted. Files from watch folders do not pass through the inbox.</value></data>
   <data name="UserGuide_Analytics_Title.Text" xml:space="preserve"><value>Analytics</value></data>
@@ -770,8 +770,6 @@
   <data name="Inbox_PreviewsGenerated" xml:space="preserve"><value>Previews generated: {0}</value></data>
   <data name="Inbox_PreviewsCancelled" xml:space="preserve"><value>Stopped. The previews made so far are kept.</value></data>
   <data name="Inbox_PreviewsFailed" xml:space="preserve"><value>No previews were generated. Check that a model is running and that the files contain text, then try again.</value></data>
-  <data name="Inbox_CleanedUp" xml:space="preserve"><value>Processed items removed</value></data>
-  <data name="Inbox_CleanupFailed" xml:space="preserve"><value>The processed items were not removed. Try again; the log has the reason.</value></data>
   <data name="Inbox_AcceptedQueued" xml:space="preserve"><value>It is in the Knowledge Vault and is being indexed.</value></data>
   <data name="Inbox_AcceptedLinked" xml:space="preserve"><value>The same content was already in the Knowledge Vault, so it was not imported twice.</value></data>
   <data name="Inbox_AlreadyAccepted" xml:space="preserve"><value>It had been accepted before.</value></data>
@@ -860,7 +858,6 @@
   <data name="Inbox_TargetCollectionOverline.Text" xml:space="preserve"><value>Target collection</value></data>
   <data name="Inbox_AcceptAllBtn.Content" xml:space="preserve"><value>Accept All Pending</value></data>
   <data name="Inbox_GeneratePreviewsBtn.Content" xml:space="preserve"><value>Generate AI Previews</value></data>
-  <data name="Inbox_CleanupBtn.Content" xml:space="preserve"><value>Clean Up Processed</value></data>
   <data name="Inbox_RefreshBtn.Content" xml:space="preserve"><value>Refresh</value></data>
   <data name="Inbox_TriageSubtitle.Text" xml:space="preserve"><value>Review what arrives before it enters the Knowledge Vault. The AI can suggest a collection and tags.</value></data>
   <data name="Inbox_WebClipBadge.Text" xml:space="preserve"><value>Web clip</value></data>
@@ -2583,7 +2580,6 @@
   <data name="Digest_Searches2.Text" xml:space="preserve"><value>Searches: </value></data>
   <data name="Search_HistoryResultsRun.Text" xml:space="preserve"><value>Results: </value></data>
   <data name="Sync_ChangesRun.Text" xml:space="preserve"><value>Changes: </value></data>
-  <data name="Sync_ConflictsRun.Text" xml:space="preserve"><value>Conflicts: </value></data>
   <data name="WfBuilder_Steps.Text" xml:space="preserve"><value>Steps: </value></data>
   <data name="WfBuilder_Runs.Text" xml:space="preserve"><value>Runs: </value></data>
   <data name="WfBuilder_Tok.Text" xml:space="preserve"><value>Tokens: </value></data>
@@ -3118,4 +3114,10 @@
   <data name="Main_LampBackupNone" xml:space="preserve"><value>No backup yet</value></data>
   <data name="Main_LampBackupLatest" xml:space="preserve"><value>Latest: {0}</value></data>
   <data name="Main_LampBackupOld" xml:space="preserve"><value>Latest: {0}, more than a week ago</value></data>
+  <data name="Main_LampBackupMissing" xml:space="preserve"><value>The backup files cannot be found</value></data>
+  <data name="Inbox_DeleteDecidedBtn.Content" xml:space="preserve"><value>Delete Accepted and Rejected</value></data>
+  <data name="Inbox_DeleteDecidedTitle" xml:space="preserve"><value>Delete the accepted and rejected items?</value></data>
+  <data name="Inbox_DeleteDecidedMessage" xml:space="preserve"><value>Entries to delete from this list: {0}. Documents that were imported stay in the Knowledge Vault.</value></data>
+  <data name="Inbox_DecidedDeleted" xml:space="preserve"><value>Accepted and rejected items deleted: {0}</value></data>
+  <data name="Inbox_DeleteDecidedFailed" xml:space="preserve"><value>The accepted and rejected items were not deleted. Try again; the log has the reason.</value></data>
 </root>

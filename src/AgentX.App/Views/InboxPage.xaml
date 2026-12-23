@@ -117,8 +117,8 @@
                                 Visibility="{x:Bind ViewModel.IsGeneratingPreviews, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 HorizontalAlignment="Stretch" />
-                        <Button x:Uid="Inbox_CleanupBtn" Content="Clean Up Processed"
-                                Command="{x:Bind ViewModel.CleanupProcessedCommand}"
+                        <Button x:Uid="Inbox_DeleteDecidedBtn" Content="Delete Accepted and Rejected"
+                                Command="{x:Bind ViewModel.DeleteDecidedCommand}"
                                 Style="{StaticResource GhostButtonStyle}"
                                 HorizontalAlignment="Stretch" />
                     </StackPanel>

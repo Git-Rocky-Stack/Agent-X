@@ -138,7 +138,7 @@ One line at the bottom: the model in use, two counts, and one lamp each for the 
 - **Dialogs** wear a plate (`PlateDialogStyle`) and open through `DialogHost`, one at a time. Every deletion asks first.
 - **Empty states** stand on the plate, left-aligned: one line that says what is missing and one key that fixes it. "Nothing matches" and "nothing yet" are different texts, and neither appears when the list could not be read.
 - **Marks in the knowledge graph** differ in shape: a disc is a document, a square a collection, a diamond a tag (`GraphMark`).
-- **Focus** is a blue ring, with a dark line between the ring and a lit row.
+- **Focus** is a blue ring, with a dark line between the ring and a lit row. On a display it is `GlassRingBrush`, bright in both themes; on metal it is `RingBrush`, dark in Light.
 
 ## 8. Motion
 

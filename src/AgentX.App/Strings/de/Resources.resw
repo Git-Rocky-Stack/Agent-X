@@ -513,7 +513,7 @@
   <data name="UserGuide_Inbox_Feature1_Title.Text" xml:space="preserve"><value>KI-Vorschauen</value></data>
   <data name="UserGuide_Inbox_Feature1_Description.Text" xml:space="preserve"><value>„KI-Vorschauen generieren“ fragt den aktiven KI-Anbieter zu jedem ausstehenden Element ohne Vorschau, anhand der ersten 2.000 Zeichen seines Textes: Er schreibt eine Zusammenfassung aus zwei oder drei Sätzen und schlägt eine Sammlung und bis zu fünf Tags vor. Eine vorgeschlagene Sammlung, die einer Ihrer Sammlungen entspricht, wird beim Übernehmen verwendet; die vorgeschlagenen Tags werden nur angezeigt, das Dokument erhält bei der Indexierung eigene Tags. Erzeugt wird erst, wenn Sie auf die Schaltfläche klicken.</value></data>
   <data name="UserGuide_Inbox_Feature2_Title.Text" xml:space="preserve"><value>Übernehmen, Zurückstellen oder Ablehnen</value></data>
-  <data name="UserGuide_Inbox_Feature2_Description.Text" xml:space="preserve"><value>„Übernehmen“ importiert das Element in den Wissens-Tresor, in die unter „Zielsammlung“ gewählte Sammlung oder sonst in die vorgeschlagene. „Zurückstellen“ und „Ablehnen“ ändern nur den Status des Elements; importiert wird nichts. Die Liste „Status“ (Ausstehend, Übernommen, Abgelehnt, Zurückgestellt oder Alle) bestimmt, welche Elemente angezeigt werden. „Alle Ausstehenden übernehmen“ übernimmt jedes ausstehende Element, jeweils in seine vorgeschlagene Sammlung. „Verarbeitete bereinigen“ entfernt übernommene und abgelehnte Elemente aus der Liste und behält zurückgestellte; bereits importierte Dokumente bleiben im Tresor.</value></data>
+  <data name="UserGuide_Inbox_Feature2_Description.Text" xml:space="preserve"><value>„Annehmen“ importiert das Element in den Wissens-Tresor, in die unter „Zielsammlung“ gewählte Sammlung oder sonst in die vorgeschlagene. „Zurückstellen“ und „Ablehnen“ ändern nur den Status des Elements; importiert wird nichts. Die Liste „Status“ (Ausstehend, Angenommen, Abgelehnt, Zurückgestellt oder Alle) bestimmt, welche Elemente angezeigt werden. „Alle ausstehenden annehmen“ nimmt jedes ausstehende Element, jeweils in seine vorgeschlagene Sammlung, an. „Angenommene und abgelehnte löschen“ fragt erst nach, löscht dann die Einträge angenommener und abgelehnter Elemente und behält zurückgestellte; bereits importierte Dokumente bleiben im Tresor.</value></data>
   <data name="UserGuide_Inbox_Feature3_Title.Text" xml:space="preserve"><value>Erfassungsquellen</value></data>
   <data name="UserGuide_Inbox_Feature3_Description.Text" xml:space="preserve"><value>Elemente mit dem Abzeichen „Web Clip“ stammen aus der Browsererweiterung (ganze Seite, Ihre Auswahl oder Leseansicht) und warten auf Sie. Elemente aus den Kalender- und E-Mail-Connectors und aus Datenconnector-Plugins, die Elemente in die Smart Inbox schieben, werden beim Eintreffen in den Tresor importiert und erscheinen daher bereits übernommen. Dateien aus überwachten Ordnern laufen nicht über die Smart Inbox.</value></data>
   <data name="UserGuide_Analytics_Title.Text" xml:space="preserve"><value>Analytics</value></data>
@@ -584,8 +584,6 @@
   <data name="Inbox_PreviewsGenerated" xml:space="preserve"><value>Generierte Vorschauen: {0}</value></data>
   <data name="Inbox_PreviewsCancelled" xml:space="preserve"><value>Gestoppt. Die bisher erstellten Vorschauen bleiben erhalten.</value></data>
   <data name="Inbox_PreviewsFailed" xml:space="preserve"><value>Es wurden keine Vorschauen generiert. Prüfen Sie, ob ein Modell läuft und ob die Dateien Text enthalten, und versuchen Sie es erneut.</value></data>
-  <data name="Inbox_CleanedUp" xml:space="preserve"><value>Verarbeitete Elemente entfernt</value></data>
-  <data name="Inbox_CleanupFailed" xml:space="preserve"><value>Die verarbeiteten Elemente wurden nicht entfernt. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
   <data name="Inbox_AcceptedQueued" xml:space="preserve"><value>Es ist im Wissens-Tresor und wird indexiert.</value></data>
   <data name="Inbox_AcceptedLinked" xml:space="preserve"><value>Derselbe Inhalt war bereits im Wissens-Tresor und wurde daher nicht doppelt importiert.</value></data>
   <data name="Inbox_AlreadyAccepted" xml:space="preserve"><value>Es war bereits angenommen.</value></data>
@@ -674,7 +672,6 @@
   <data name="Inbox_TargetCollectionOverline.Text" xml:space="preserve"><value>Zielsammlung</value></data>
   <data name="Inbox_AcceptAllBtn.Content" xml:space="preserve"><value>Alle ausstehenden annehmen</value></data>
   <data name="Inbox_GeneratePreviewsBtn.Content" xml:space="preserve"><value>KI-Vorschauen generieren</value></data>
-  <data name="Inbox_CleanupBtn.Content" xml:space="preserve"><value>Verarbeitete bereinigen</value></data>
   <data name="Inbox_RefreshBtn.Content" xml:space="preserve"><value>Aktualisieren</value></data>
   <data name="Inbox_TriageSubtitle.Text" xml:space="preserve"><value>Prüfen Sie Neuzugänge, bevor sie in den Wissens-Tresor gelangen. Die KI kann eine Sammlung und Tags vorschlagen.</value></data>
   <data name="Inbox_WebClipBadge.Text" xml:space="preserve"><value>Web-Clip</value></data>
@@ -2473,7 +2470,6 @@
   <data name="Digest_Searches2.Text" xml:space="preserve"><value>Suchen: </value></data>
   <data name="Search_HistoryResultsRun.Text" xml:space="preserve"><value>Ergebnisse: </value></data>
   <data name="Sync_ChangesRun.Text" xml:space="preserve"><value>Änderungen: </value></data>
-  <data name="Sync_ConflictsRun.Text" xml:space="preserve"><value>Konflikte: </value></data>
   <data name="WfBuilder_Steps.Text" xml:space="preserve"><value>Schritte: </value></data>
   <data name="WfBuilder_Runs.Text" xml:space="preserve"><value>Ausführungen: </value></data>
   <data name="WfBuilder_Tok.Text" xml:space="preserve"><value>Tokens: </value></data>
@@ -3008,4 +3004,10 @@
   <data name="Main_LampBackupNone" xml:space="preserve"><value>Noch kein Backup</value></data>
   <data name="Main_LampBackupLatest" xml:space="preserve"><value>Zuletzt: {0}</value></data>
   <data name="Main_LampBackupOld" xml:space="preserve"><value>Zuletzt: {0}, vor mehr als einer Woche</value></data>
+  <data name="Main_LampBackupMissing" xml:space="preserve"><value>Die Backup-Dateien sind nicht auffindbar</value></data>
+  <data name="Inbox_DeleteDecidedBtn.Content" xml:space="preserve"><value>Angenommene und abgelehnte löschen</value></data>
+  <data name="Inbox_DeleteDecidedTitle" xml:space="preserve"><value>Angenommene und abgelehnte Elemente löschen?</value></data>
+  <data name="Inbox_DeleteDecidedMessage" xml:space="preserve"><value>Aus dieser Liste zu löschende Einträge: {0}. Importierte Dokumente bleiben im Wissens-Tresor.</value></data>
+  <data name="Inbox_DecidedDeleted" xml:space="preserve"><value>Gelöschte angenommene und abgelehnte Elemente: {0}</value></data>
+  <data name="Inbox_DeleteDecidedFailed" xml:space="preserve"><value>Die angenommenen und abgelehnten Elemente wurden nicht gelöscht. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
 </root>

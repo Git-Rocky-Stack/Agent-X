@@ -406,7 +406,7 @@ The rail in `MainWindow.xaml` has 29 pages: 28 in four groups and Settings in it
 | | Workflows | `Workflows` | New Workflow, Import Workflow, templates, Run Workflow, Export JSON, and saving a result to the Knowledge Vault |
 | KNOWLEDGE | Knowledge Vault | `KnowledgeVault` | The document library, its filters and the Document Preview with passages and annotations |
 | | Web Import | `WebImport` | URLs, RSS or Atom feeds, and sitemaps |
-| | Smart Inbox | `Inbox` | Pages clipped with the browser extension, to **Accept**, **Defer** or **Reject** one at a time or with **Accept All Pending**; **Generate AI Previews** and **Clean Up Processed**. Calendar and email items are accepted into the vault automatically; a plugin connector can add items for review or as already accepted |
+| | Smart Inbox | `Inbox` | Pages clipped with the browser extension, to **Accept**, **Defer** or **Reject** one at a time or with **Accept All Pending**; **Generate AI Previews** and **Delete Accepted and Rejected**. Calendar and email items are accepted into the vault automatically; a plugin connector can add items for review or as already accepted |
 | | Collections | `Collections` | Create, rename, move, delete and export Collections; add and remove documents |
 | | Semantic Search | `Search` | Semantic, Keyword and Hybrid search with filters, Saved Filters and Search History |
 | | Knowledge Graph | `KnowledgeGraph` | The force-directed graph of documents, Collections and tags |

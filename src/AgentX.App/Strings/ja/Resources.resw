@@ -513,7 +513,7 @@
   <data name="UserGuide_Inbox_Feature1_Title.Text" xml:space="preserve"><value>AI プレビュー</value></data>
   <data name="UserGuide_Inbox_Feature1_Description.Text" xml:space="preserve"><value>[AI プレビューを生成] は、まだプレビューのない保留中の各項目について、テキストの先頭 2,000 文字をもとにアクティブな AI プロバイダーに問い合わせます。2、3 文の要約を書き、コレクションと最大 5 個のタグを提案します。提案されたコレクションが既存のコレクションと一致すれば、承認時にそのコレクションが使われます。提案されたタグは表示されるだけで、ドキュメントにはインデックス作成時に独自のタグが付きます。ボタンをクリックするまで何も生成されません。</value></data>
   <data name="UserGuide_Inbox_Feature2_Title.Text" xml:space="preserve"><value>承認・延期・却下</value></data>
-  <data name="UserGuide_Inbox_Feature2_Description.Text" xml:space="preserve"><value>[承認] は項目を Knowledge Vault にインポートします。インポート先は「対象コレクション」で選んだコレクション、選んでいなければ提案されたコレクションです。[延期] と [却下] は項目の状態を変えるだけで、何もインポートしません。「ステータス」の一覧 (保留中、承認済み、却下済み、延期、すべて) で、表示する項目を選びます。[保留中をすべて承認] は保留中のすべての項目を、それぞれ提案されたコレクションに承認します。[処理済みを整理] は、承認または却下した項目を一覧から削除し、延期した項目は残します。インポート済みのドキュメントは Vault に残ります。</value></data>
+  <data name="UserGuide_Inbox_Feature2_Description.Text" xml:space="preserve"><value>[承認] は項目を Knowledge Vault にインポートします。インポート先は「対象コレクション」で選んだコレクション、選んでいなければ提案されたコレクションです。[延期] と [却下] は項目の状態を変えるだけで、何もインポートしません。「ステータス」の一覧 (保留中、承認済み、却下済み、延期、すべて) で、表示する項目を選びます。[保留中をすべて承認] は保留中のすべての項目を、それぞれ提案されたコレクションに承認します。[承認済みと却下済みを削除] は、確認のうえで承認または却下した項目を一覧から削除し、延期した項目は残します。インポート済みのドキュメントは Vault に残ります。</value></data>
   <data name="UserGuide_Inbox_Feature3_Title.Text" xml:space="preserve"><value>キャプチャソース</value></data>
   <data name="UserGuide_Inbox_Feature3_Description.Text" xml:space="preserve"><value>「Web クリップ」の項目はブラウザー拡張機能から届き (ページ全体、選択範囲、リーダー ビューのいずれか)、判断を待ちます。カレンダーとメールのコネクタ、および Smart Inbox に項目を送るデータ コネクタ プラグインからの項目は、届いた時点で Vault にインポートされるため、承認済みの状態で表示されます。監視フォルダーのファイルは Smart Inbox を通りません。</value></data>
   <data name="UserGuide_Analytics_Title.Text" xml:space="preserve"><value>Analytics</value></data>
@@ -584,8 +584,6 @@
   <data name="Inbox_PreviewsGenerated" xml:space="preserve"><value>生成したプレビュー: {0}</value></data>
   <data name="Inbox_PreviewsCancelled" xml:space="preserve"><value>停止しました。それまでに生成したプレビューは残っています。</value></data>
   <data name="Inbox_PreviewsFailed" xml:space="preserve"><value>プレビューは生成されませんでした。モデルが動作していることと、ファイルにテキストが含まれていることを確認してから、もう一度お試しください。</value></data>
-  <data name="Inbox_CleanedUp" xml:space="preserve"><value>処理済みのアイテムを削除しました</value></data>
-  <data name="Inbox_CleanupFailed" xml:space="preserve"><value>処理済みのアイテムは削除されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Inbox_AcceptedQueued" xml:space="preserve"><value>Knowledge Vault に入り、インデックスを作成しています。</value></data>
   <data name="Inbox_AcceptedLinked" xml:space="preserve"><value>同じ内容が Knowledge Vault に既にあったため、二重にはインポートされていません。</value></data>
   <data name="Inbox_AlreadyAccepted" xml:space="preserve"><value>以前に承認済みです。</value></data>
@@ -674,7 +672,6 @@
   <data name="Inbox_TargetCollectionOverline.Text" xml:space="preserve"><value>対象コレクション</value></data>
   <data name="Inbox_AcceptAllBtn.Content" xml:space="preserve"><value>保留中をすべて承認</value></data>
   <data name="Inbox_GeneratePreviewsBtn.Content" xml:space="preserve"><value>AI プレビューを生成</value></data>
-  <data name="Inbox_CleanupBtn.Content" xml:space="preserve"><value>処理済みを整理</value></data>
   <data name="Inbox_RefreshBtn.Content" xml:space="preserve"><value>更新</value></data>
   <data name="Inbox_TriageSubtitle.Text" xml:space="preserve"><value>届いたものを Knowledge Vault に入れる前に確認します。AI がコレクションとタグを提案できます。</value></data>
   <data name="Inbox_WebClipBadge.Text" xml:space="preserve"><value>Web クリップ</value></data>
@@ -2473,7 +2470,6 @@
   <data name="Digest_Searches2.Text" xml:space="preserve"><value>検索: </value></data>
   <data name="Search_HistoryResultsRun.Text" xml:space="preserve"><value>結果: </value></data>
   <data name="Sync_ChangesRun.Text" xml:space="preserve"><value>変更: </value></data>
-  <data name="Sync_ConflictsRun.Text" xml:space="preserve"><value>競合: </value></data>
   <data name="WfBuilder_Steps.Text" xml:space="preserve"><value>ステップ: </value></data>
   <data name="WfBuilder_Runs.Text" xml:space="preserve"><value>実行: </value></data>
   <data name="WfBuilder_Tok.Text" xml:space="preserve"><value>トークン: </value></data>
@@ -3008,4 +3004,10 @@
   <data name="Main_LampBackupNone" xml:space="preserve"><value>バックアップはまだありません</value></data>
   <data name="Main_LampBackupLatest" xml:space="preserve"><value>最新：{0}</value></data>
   <data name="Main_LampBackupOld" xml:space="preserve"><value>最新：{0}（1 週間以上前）</value></data>
+  <data name="Main_LampBackupMissing" xml:space="preserve"><value>バックアップ ファイルが見つかりません</value></data>
+  <data name="Inbox_DeleteDecidedBtn.Content" xml:space="preserve"><value>承認済みと却下済みを削除</value></data>
+  <data name="Inbox_DeleteDecidedTitle" xml:space="preserve"><value>承認済みと却下済みのアイテムを削除しますか?</value></data>
+  <data name="Inbox_DeleteDecidedMessage" xml:space="preserve"><value>この一覧から削除する項目：{0}。インポート済みのドキュメントは Knowledge Vault に残ります。</value></data>
+  <data name="Inbox_DecidedDeleted" xml:space="preserve"><value>削除した承認済みと却下済みのアイテム：{0}</value></data>
+  <data name="Inbox_DeleteDecidedFailed" xml:space="preserve"><value>承認済みと却下済みのアイテムは削除されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
 </root>

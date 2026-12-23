@@ -31,7 +31,7 @@ public partial class SearchViewModel : ObservableObject
     private readonly IWorkflowLaunchService? _workflowLaunchService;
 
     // -- Search Input & State -------------------------------------
-    [ObservableProperty] private string _queryText = string.Empty;
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(SearchCommand))] private string _queryText = string.Empty;
     [ObservableProperty] private bool _isSearching;
     [ObservableProperty] private bool _hasResults;
     [ObservableProperty] private bool _showNoResults;
@@ -209,12 +209,14 @@ public partial class SearchViewModel : ObservableObject
         await SearchAsync();
     }
 
+    private bool HasQuery => !string.IsNullOrWhiteSpace(QueryText);
+
     /// <summary>
     /// Performs search using the current QueryText and SearchMode,
     /// applies any active file-type filter, updates Results,
     /// and records the search in history.
     /// </summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(HasQuery))]
     private async Task SearchAsync()
     {
         var query = QueryText?.Trim();

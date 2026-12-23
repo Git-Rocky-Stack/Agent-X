@@ -513,7 +513,7 @@
   <data name="UserGuide_Inbox_Feature1_Title.Text" xml:space="preserve"><value>AI 预览</value></data>
   <data name="UserGuide_Inbox_Feature1_Description.Text" xml:space="preserve"><value>“生成 AI 预览”会根据每个尚无预览的待处理项文本的前 2,000 个字符，向当前 AI 提供商询问：它会写出两三句话的摘要，并建议一个合集和最多五个标签。如果建议的合集与您已有的某个合集一致，接受该项时就会使用它；建议的标签只作显示，文档在建立索引时会获得自己的标签。在您点击该按钮之前，不会生成任何内容。</value></data>
   <data name="UserGuide_Inbox_Feature2_Title.Text" xml:space="preserve"><value>接受、推迟或拒绝</value></data>
-  <data name="UserGuide_Inbox_Feature2_Description.Text" xml:space="preserve"><value>“接受”会将该项导入 Knowledge Vault，放入在“目标合集”中选择的合集，未选择时放入建议的合集。“推迟”和“拒绝”只会改变该项的状态，不会导入任何内容。“状态”列表（待处理、已接受、已拒绝、已推迟或全部）决定显示哪些项。“接受全部待处理”会接受每个待处理项，并分别放入其建议的合集。“清理已处理项”会从列表中移除已接受和已拒绝的项，并保留已推迟的项；已导入的文档仍保留在 Vault 中。</value></data>
+  <data name="UserGuide_Inbox_Feature2_Description.Text" xml:space="preserve"><value>“接受”会将该项导入 Knowledge Vault，放入在“目标合集”中选择的合集，未选择时放入建议的合集。“推迟”和“拒绝”只会改变该项的状态，不会导入任何内容。“状态”列表（待处理、已接受、已拒绝、已推迟或全部）决定显示哪些项。“接受全部待处理”会接受每个待处理项，并分别放入其建议的合集。“删除已接受和已拒绝的项”会先询问，再删除已接受和已拒绝的条目，并保留已推迟的项；已导入的文档仍保留在 Vault 中。</value></data>
   <data name="UserGuide_Inbox_Feature3_Title.Text" xml:space="preserve"><value>捕获来源</value></data>
   <data name="UserGuide_Inbox_Feature3_Description.Text" xml:space="preserve"><value>带“网页剪藏”标记的项来自浏览器扩展（整个页面、您的选择或阅读视图），会等待您处理。来自日历和邮件连接器，以及向 Smart Inbox 推送项的数据连接器插件的项，一到达就会导入 Vault，因此显示时已是已接受状态。监视文件夹中的文件不经过 Smart Inbox。</value></data>
   <data name="UserGuide_Analytics_Title.Text" xml:space="preserve"><value>Analytics</value></data>
@@ -584,8 +584,6 @@
   <data name="Inbox_PreviewsGenerated" xml:space="preserve"><value>已生成预览：{0}</value></data>
   <data name="Inbox_PreviewsCancelled" xml:space="preserve"><value>已停止。目前已生成的预览会保留。</value></data>
   <data name="Inbox_PreviewsFailed" xml:space="preserve"><value>未生成任何预览。请确认有模型正在运行，并且文件中包含文本，然后重试。</value></data>
-  <data name="Inbox_CleanedUp" xml:space="preserve"><value>已移除已处理的项</value></data>
-  <data name="Inbox_CleanupFailed" xml:space="preserve"><value>未移除已处理的项。请重试；原因见日志。</value></data>
   <data name="Inbox_AcceptedQueued" xml:space="preserve"><value>它已进入 Knowledge Vault，正在编制索引。</value></data>
   <data name="Inbox_AcceptedLinked" xml:space="preserve"><value>相同内容已在 Knowledge Vault 中，因此没有重复导入。</value></data>
   <data name="Inbox_AlreadyAccepted" xml:space="preserve"><value>此前已接受。</value></data>
@@ -674,7 +672,6 @@
   <data name="Inbox_TargetCollectionOverline.Text" xml:space="preserve"><value>目标合集</value></data>
   <data name="Inbox_AcceptAllBtn.Content" xml:space="preserve"><value>接受全部待处理</value></data>
   <data name="Inbox_GeneratePreviewsBtn.Content" xml:space="preserve"><value>生成 AI 预览</value></data>
-  <data name="Inbox_CleanupBtn.Content" xml:space="preserve"><value>清理已处理项</value></data>
   <data name="Inbox_RefreshBtn.Content" xml:space="preserve"><value>刷新</value></data>
   <data name="Inbox_TriageSubtitle.Text" xml:space="preserve"><value>在新内容进入 Knowledge Vault 之前先行查看。AI 可以推荐合集和标签。</value></data>
   <data name="Inbox_WebClipBadge.Text" xml:space="preserve"><value>网页剪辑</value></data>
@@ -2473,7 +2470,6 @@
   <data name="Digest_Searches2.Text" xml:space="preserve"><value>搜索：</value></data>
   <data name="Search_HistoryResultsRun.Text" xml:space="preserve"><value>结果：</value></data>
   <data name="Sync_ChangesRun.Text" xml:space="preserve"><value>更改：</value></data>
-  <data name="Sync_ConflictsRun.Text" xml:space="preserve"><value>冲突：</value></data>
   <data name="WfBuilder_Steps.Text" xml:space="preserve"><value>步骤：</value></data>
   <data name="WfBuilder_Runs.Text" xml:space="preserve"><value>运行：</value></data>
   <data name="WfBuilder_Tok.Text" xml:space="preserve"><value>Token：</value></data>
@@ -3008,4 +3004,10 @@
   <data name="Main_LampBackupNone" xml:space="preserve"><value>尚无备份</value></data>
   <data name="Main_LampBackupLatest" xml:space="preserve"><value>最近一次：{0}</value></data>
   <data name="Main_LampBackupOld" xml:space="preserve"><value>最近一次：{0}，已超过一周</value></data>
+  <data name="Main_LampBackupMissing" xml:space="preserve"><value>找不到备份文件</value></data>
+  <data name="Inbox_DeleteDecidedBtn.Content" xml:space="preserve"><value>删除已接受和已拒绝的项</value></data>
+  <data name="Inbox_DeleteDecidedTitle" xml:space="preserve"><value>删除已接受和已拒绝的项？</value></data>
+  <data name="Inbox_DeleteDecidedMessage" xml:space="preserve"><value>将从此列表删除的条目：{0}。已导入的文档会保留在 Knowledge Vault 中。</value></data>
+  <data name="Inbox_DecidedDeleted" xml:space="preserve"><value>已删除的已接受和已拒绝的项：{0}</value></data>
+  <data name="Inbox_DeleteDecidedFailed" xml:space="preserve"><value>未删除已接受和已拒绝的项。请重试；原因见日志。</value></data>
 </root>

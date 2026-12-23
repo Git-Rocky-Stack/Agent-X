@@ -18,7 +18,8 @@ public class StripLampsTests
         SyncState: SyncState.Idle,
         JobsRunning: false,
         JobsLastRunFailed: false,
-        LastBackupUtc: null);
+        LastBackupUtc: null,
+        BackupFilesMissing: false);
 
     [Fact]
     public void Nothing_to_report_leaves_every_lamp_dark_and_says_why()
@@ -64,6 +65,11 @@ public class StripLampsTests
         old.State.Should().Be(LampState.Hold);
         old.Status.Should().EndWith("more than a week ago");
     }
+
+    [Fact]
+    public void A_backup_whose_files_are_gone_is_a_fault() =>
+        StripLamps.Backup(Quiet with { BackupFilesMissing = true }, Now, ReswLocalization.For())
+            .Should().Be(new StripLamp(LampState.NoGo, "The backup files cannot be found"));
 
     [Fact]
     public void The_model_lamp_names_the_model_or_the_provider_that_does_not_answer()

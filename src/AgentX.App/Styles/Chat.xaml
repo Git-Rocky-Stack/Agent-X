@@ -149,6 +149,7 @@
         <Setter Property="MinHeight" Value="0" />
         <Setter Property="Height" Value="32" />
         <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource GlassRingBrush}" />
         <Setter Property="FocusVisualMargin" Value="1" />
         <Setter Property="Template">
             <Setter.Value>

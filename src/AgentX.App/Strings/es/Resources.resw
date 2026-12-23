@@ -513,7 +513,7 @@
   <data name="UserGuide_Inbox_Feature1_Title.Text" xml:space="preserve"><value>Vistas previas con IA</value></data>
   <data name="UserGuide_Inbox_Feature1_Description.Text" xml:space="preserve"><value>Generar vistas previas con IA pregunta al proveedor de IA activo por cada elemento pendiente que aún no tiene vista previa, a partir de los primeros 2.000 caracteres de su texto: escribe un resumen de dos o tres frases, sugiere una colección y sugiere hasta cinco etiquetas. Una colección sugerida que coincide con una de las suyas se usa al aceptar el elemento; las etiquetas sugeridas solo se muestran, y el documento recibe sus propias etiquetas al indexarse. No se genera nada hasta que hace clic en el botón.</value></data>
   <data name="UserGuide_Inbox_Feature2_Title.Text" xml:space="preserve"><value>Aceptar, aplazar o rechazar</value></data>
-  <data name="UserGuide_Inbox_Feature2_Description.Text" xml:space="preserve"><value>Aceptar importa el elemento en la Bóveda de Conocimiento, en la colección elegida en Colección de destino o, si no, en la sugerida. Aplazar y Rechazar solo cambian el estado del elemento; no se importa nada. La lista Estado (Pendiente, Aceptado, Rechazado, Aplazado o Todos) determina qué elementos se muestran. Aceptar todos los pendientes acepta cada elemento pendiente, cada uno en su colección sugerida. Limpiar procesados quita de la lista los elementos aceptados y rechazados, y conserva los aplazados; los documentos ya importados siguen en la bóveda.</value></data>
+  <data name="UserGuide_Inbox_Feature2_Description.Text" xml:space="preserve"><value>Aceptar importa el elemento en la Bóveda de Conocimiento, en la colección elegida en Colección de destino o, si no, en la sugerida. Aplazar y Rechazar solo cambian el estado del elemento; no se importa nada. La lista Estado (Pendiente, Aceptado, Rechazado, Aplazado o Todos) determina qué elementos se muestran. Aceptar todos los pendientes acepta cada elemento pendiente, cada uno en su colección sugerida. Eliminar aceptados y rechazados pregunta primero y luego elimina las entradas de los elementos aceptados y rechazados, y conserva los aplazados; los documentos ya importados siguen en la bóveda.</value></data>
   <data name="UserGuide_Inbox_Feature3_Title.Text" xml:space="preserve"><value>Fuentes de captura</value></data>
   <data name="UserGuide_Inbox_Feature3_Description.Text" xml:space="preserve"><value>Los elementos Web Clip proceden de la extensión del navegador (la página completa, su selección o una vista de lectura) y esperan su decisión. Los elementos de los conectores de calendario y correo, y de cualquier plugin conector de datos que envíe elementos a la Smart Inbox, se importan en la bóveda al llegar, así que aparecen ya aceptados. Los archivos de las carpetas vigiladas no pasan por la Smart Inbox.</value></data>
   <data name="UserGuide_Analytics_Title.Text" xml:space="preserve"><value>Analytics</value></data>
@@ -584,8 +584,6 @@
   <data name="Inbox_PreviewsGenerated" xml:space="preserve"><value>Vistas previas generadas: {0}</value></data>
   <data name="Inbox_PreviewsCancelled" xml:space="preserve"><value>Detenido. Se conservan las vistas previas ya generadas.</value></data>
   <data name="Inbox_PreviewsFailed" xml:space="preserve"><value>No se generó ninguna vista previa. Compruebe que haya un modelo en ejecución y que los archivos contengan texto, y vuelva a intentarlo.</value></data>
-  <data name="Inbox_CleanedUp" xml:space="preserve"><value>Elementos procesados quitados</value></data>
-  <data name="Inbox_CleanupFailed" xml:space="preserve"><value>No se quitaron los elementos procesados. Inténtelo de nuevo; el motivo está en el registro.</value></data>
   <data name="Inbox_AcceptedQueued" xml:space="preserve"><value>Está en la Bóveda de Conocimiento y se está indexando.</value></data>
   <data name="Inbox_AcceptedLinked" xml:space="preserve"><value>El mismo contenido ya estaba en la Bóveda de Conocimiento, así que no se importó dos veces.</value></data>
   <data name="Inbox_AlreadyAccepted" xml:space="preserve"><value>Ya se había aceptado antes.</value></data>
@@ -674,7 +672,6 @@
   <data name="Inbox_TargetCollectionOverline.Text" xml:space="preserve"><value>Colección de destino</value></data>
   <data name="Inbox_AcceptAllBtn.Content" xml:space="preserve"><value>Aceptar todos los pendientes</value></data>
   <data name="Inbox_GeneratePreviewsBtn.Content" xml:space="preserve"><value>Generar vistas previas con IA</value></data>
-  <data name="Inbox_CleanupBtn.Content" xml:space="preserve"><value>Limpiar procesados</value></data>
   <data name="Inbox_RefreshBtn.Content" xml:space="preserve"><value>Actualizar</value></data>
   <data name="Inbox_TriageSubtitle.Text" xml:space="preserve"><value>Revise lo que llega antes de que entre en la Bóveda de Conocimiento. La IA puede sugerir una colección y etiquetas.</value></data>
   <data name="Inbox_WebClipBadge.Text" xml:space="preserve"><value>Recorte web</value></data>
@@ -2473,7 +2470,6 @@
   <data name="Digest_Searches2.Text" xml:space="preserve"><value>Búsquedas: </value></data>
   <data name="Search_HistoryResultsRun.Text" xml:space="preserve"><value>Resultados: </value></data>
   <data name="Sync_ChangesRun.Text" xml:space="preserve"><value>Cambios: </value></data>
-  <data name="Sync_ConflictsRun.Text" xml:space="preserve"><value>Conflictos: </value></data>
   <data name="WfBuilder_Steps.Text" xml:space="preserve"><value>Pasos: </value></data>
   <data name="WfBuilder_Runs.Text" xml:space="preserve"><value>Ejecuciones: </value></data>
   <data name="WfBuilder_Tok.Text" xml:space="preserve"><value>Tokens: </value></data>
@@ -3008,4 +3004,10 @@
   <data name="Main_LampBackupNone" xml:space="preserve"><value>Aún no hay copias de seguridad</value></data>
   <data name="Main_LampBackupLatest" xml:space="preserve"><value>Última: {0}</value></data>
   <data name="Main_LampBackupOld" xml:space="preserve"><value>Última: {0}, hace más de una semana</value></data>
+  <data name="Main_LampBackupMissing" xml:space="preserve"><value>No se encuentran los archivos de las copias de seguridad</value></data>
+  <data name="Inbox_DeleteDecidedBtn.Content" xml:space="preserve"><value>Eliminar aceptados y rechazados</value></data>
+  <data name="Inbox_DeleteDecidedTitle" xml:space="preserve"><value>¿Eliminar los elementos aceptados y rechazados?</value></data>
+  <data name="Inbox_DeleteDecidedMessage" xml:space="preserve"><value>Entradas que se eliminarán de esta lista: {0}. Los documentos importados permanecen en la Bóveda de Conocimiento.</value></data>
+  <data name="Inbox_DecidedDeleted" xml:space="preserve"><value>Elementos aceptados y rechazados eliminados: {0}</value></data>
+  <data name="Inbox_DeleteDecidedFailed" xml:space="preserve"><value>No se eliminaron los elementos aceptados y rechazados. Inténtelo de nuevo; el motivo está en el registro.</value></data>
 </root>

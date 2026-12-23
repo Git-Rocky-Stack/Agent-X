@@ -40,6 +40,35 @@ public sealed class InboxViewModelTests
         viewModel.PendingCount.Should().Be(2);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Decided_items_are_deleted_only_after_the_user_agrees(bool agrees)
+    {
+        _collectionService.Setup(service => service.GetAllCollectionsAsync()).ReturnsAsync(Array.Empty<CollectionEntity>());
+        _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, int.MaxValue))
+            .ReturnsAsync(Array.Empty<InboxItemEntity>());
+        _inboxService.Setup(service => service.GetStatusCountsAsync())
+            .ReturnsAsync(new Dictionary<string, int> { ["pending"] = 4, ["accepted"] = 2, ["rejected"] = 1 });
+        ConfirmationRequest? asked = null;
+        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For())
+        {
+            ConfirmDestructiveActionAsync = request =>
+            {
+                asked = request;
+                return Task.FromResult(agrees);
+            },
+        };
+
+        viewModel.DeleteDecidedCommand.CanExecute(null).Should().BeFalse("nothing was counted yet");
+        await viewModel.InitializeAsync();
+        await viewModel.DeleteDecidedCommand.ExecuteAsync(null);
+
+        asked!.Message.Should().StartWith("Entries to delete from this list: 3.");
+        _inboxService.Verify(service => service.DeleteProcessedItemsAsync(), agrees ? Times.Once() : Times.Never());
+        (viewModel.Outcome?.Text).Should().Be(agrees ? "Accepted and rejected items deleted: 3" : null);
+    }
+
     [Fact]
     public async Task InitializeAsync_focuses_requested_operations_item()
     {

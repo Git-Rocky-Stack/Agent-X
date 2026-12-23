@@ -7,10 +7,8 @@ public sealed partial class SyncHistoryItem : ObservableObject
 {
     public long Id { get; init; }
 
-    public bool IsSuccess { get; init; }
-
     /// <summary>The status word the lamp beside the entry is lit by, whatever the language.</summary>
-    public string StatusTone => IsSuccess ? "success" : "failed";
+    public string StatusTone { get; init; } = string.Empty;
 
     public string StatusText { get; init; } = string.Empty;
 
@@ -18,10 +16,6 @@ public sealed partial class SyncHistoryItem : ObservableObject
     public string DirectionText { get; init; } = string.Empty;
 
     public int ChangesApplied { get; init; }
-
-    public int ConflictsDetected { get; init; }
-
-    public bool HasConflicts => ConflictsDetected > 0;
 
     /// <summary>How long ago the pass ran; <see cref="SyncedAt"/> has the date and time.</summary>
     public string SyncedAgo { get; init; } = string.Empty;

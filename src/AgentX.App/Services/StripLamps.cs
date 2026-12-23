@@ -41,7 +41,9 @@ public static class StripLamps
     {
         if (state.LastBackupUtc is not { } latest)
         {
-            return new(LampState.Off, localization.GetString("Main_LampBackupNone"));
+            return state.BackupFilesMissing
+                ? new(LampState.NoGo, localization.GetString("Main_LampBackupMissing"))
+                : new(LampState.Off, localization.GetString("Main_LampBackupNone"));
         }
 
         var date = FormatHelper.DateAndTime(latest);

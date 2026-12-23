@@ -14,7 +14,8 @@ public sealed record AnnunciatorState(
     SyncState SyncState,
     bool JobsRunning,
     bool JobsLastRunFailed,
-    DateTime? LastBackupUtc);
+    DateTime? LastBackupUtc,
+    bool BackupFilesMissing);
 
 /// <summary>
 /// Aggregates the instrument-strip annunciator sources (Inbox, Sync,

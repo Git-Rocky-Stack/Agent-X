@@ -451,6 +451,18 @@ public sealed class SyncSettingsViewModelTests
     }
 
     [Fact]
+    public async Task A_pass_that_met_conflicts_says_so_in_amber()
+    {
+        var pass = Pass(1);
+        pass.ConflictsDetected = 2;
+        HistoryIs(pass);
+
+        var row = (await OpenAsync()).SyncHistory.Single();
+
+        (row.StatusText, row.StatusTone).Should().Be(("Conflicts: 2", "warning"));
+    }
+
+    [Fact]
     public async Task A_history_that_could_not_be_read_is_not_an_empty_one()
     {
         _syncService.Setup(service => service.GetSyncHistoryAsync(It.IsAny<int>())).ThrowsAsync(new IOException(Reason));

@@ -536,23 +536,30 @@ public partial class SyncSettingsViewModel : ObservableObject
         OnPropertyChanged(nameof(HasSyncHistory));
     }
 
-    private SyncHistoryItem Describe(SyncLogEntity entry) => new()
+    private SyncHistoryItem Describe(SyncLogEntity entry)
     {
-        Id = entry.Id,
-        IsSuccess = entry.IsSuccess,
-        StatusText = entry.IsSuccess
-            ? _localization.GetString("Sync_HistoryStatusSuccess")
-            : _localization.GetString("Sync_HistoryStatusFailed"),
-        DirectionText = entry.Direction.Equals("export", StringComparison.OrdinalIgnoreCase)
-            ? _localization.GetString("Sync_HistoryDirectionExport")
-            : _localization.GetString("Sync_HistoryDirectionImport"),
-        ChangesApplied = entry.ChangesApplied,
-        ConflictsDetected = entry.ConflictsDetected,
-        SyncedAgo = FormatHelper.TimeAgoWithMonths(entry.SyncedAt),
-        SyncedAt = FormatHelper.DateAndTime(entry.SyncedAt),
-        Duration = FormatHelper.FormatDuration(entry.DurationMs),
-        ErrorMessage = entry.ErrorMessage ?? string.Empty,
-    };
+        // A pass that met conflicts is amber here as on Operations: it ran, and left something to check.
+        var (tone, status) = !entry.IsSuccess
+            ? ("failed", _localization.GetString("Sync_HistoryStatusFailed"))
+            : entry.ConflictsDetected > 0
+                ? ("warning", _localization.GetString("Ops_SyncPassConflicts", entry.ConflictsDetected))
+                : ("success", _localization.GetString("Sync_HistoryStatusSuccess"));
+
+        return new SyncHistoryItem
+        {
+            Id = entry.Id,
+            StatusTone = tone,
+            StatusText = status,
+            DirectionText = entry.Direction.Equals("export", StringComparison.OrdinalIgnoreCase)
+                ? _localization.GetString("Sync_HistoryDirectionExport")
+                : _localization.GetString("Sync_HistoryDirectionImport"),
+            ChangesApplied = entry.ChangesApplied,
+            SyncedAgo = FormatHelper.TimeAgoWithMonths(entry.SyncedAt),
+            SyncedAt = FormatHelper.DateAndTime(entry.SyncedAt),
+            Duration = FormatHelper.FormatDuration(entry.DurationMs),
+            ErrorMessage = entry.ErrorMessage ?? string.Empty,
+        };
+    }
 
     /// <summary>Marks the entry Operations sent the user to, and puts it first.</summary>
     private void ShowEntryOpenedFromOperations()
