@@ -24,7 +24,6 @@ public sealed partial class KnowledgeGraphPage : Page
     private const double SmallestPane = 50;
 
     private const double LabelWidth = 128;
-    private const double LabelGap = 4;
     private const double Dimmed = 0.12;
     private const double PickedRingGap = 6;
 
@@ -155,7 +154,7 @@ public sealed partial class KnowledgeGraphPage : Page
             return;
         }
 
-        var (x, y) = Fit(ShownNodes()).Place(node, ViewModel.ZoomLevel);
+        var (x, y) = PlacesOf(ShownNodes()).Place(node, ViewModel.ZoomLevel);
         var (left, top) = (GraphScroller.HorizontalOffset, GraphScroller.VerticalOffset);
         var isInView = x > left && x < left + GraphScroller.ActualWidth && y > top && y < top + GraphScroller.ActualHeight;
         if (!isInView)
@@ -281,9 +280,10 @@ public sealed partial class KnowledgeGraphPage : Page
             return;
         }
 
-        var fit = Fit(nodes);
-        DrawLines(nodes.ToDictionary(node => node.Id), fit);
-        DrawNodes(nodes, fit);
+        var places = PlacesOf(nodes);
+        DrawLines(nodes.ToDictionary(node => node.Id), places);
+        DrawCircles(nodes, places);
+        DrawNames(nodes, places);
     }
 
     private List<GraphNode> ShownNodes() =>
@@ -294,10 +294,10 @@ public sealed partial class KnowledgeGraphPage : Page
             _ => ViewModel.ShowTags,
         }).ToList() ?? [];
 
-    private GraphFit Fit(IReadOnlyCollection<GraphNode> nodes) =>
-        GraphFit.For(nodes, GraphScroller.ActualWidth, GraphScroller.ActualHeight, DrawingMargin);
+    private GraphPlaces PlacesOf(IReadOnlyList<GraphNode> nodes) =>
+        GraphPlaces.For(nodes, GraphScroller.ActualWidth, GraphScroller.ActualHeight, DrawingMargin);
 
-    private void DrawLines(Dictionary<string, GraphNode> nodes, GraphFit fit)
+    private void DrawLines(Dictionary<string, GraphNode> nodes, GraphPlaces places)
     {
         foreach (var edge in ViewModel.GraphData!.Edges)
         {
@@ -307,8 +307,8 @@ public sealed partial class KnowledgeGraphPage : Page
             }
 
             var isLit = IsLit(edge);
-            var (x1, y1) = fit.Place(source, ViewModel.ZoomLevel);
-            var (x2, y2) = fit.Place(target, ViewModel.ZoomLevel);
+            var (x1, y1) = places.Place(source, ViewModel.ZoomLevel);
+            var (x2, y2) = places.Place(target, ViewModel.ZoomLevel);
             GraphCanvas.Children.Add(new Line
             {
                 X1 = x1,
@@ -334,93 +334,90 @@ public sealed partial class KnowledgeGraphPage : Page
         return ViewModel.LitNodeIds is { } lit ? lit.Contains(edge.SourceId) && lit.Contains(edge.TargetId) : null;
     }
 
-    private void DrawNodes(IReadOnlyList<GraphNode> nodes, GraphFit fit)
+    /// <summary>Circles grow more slowly than the distances between them, so a closer view has more room.</summary>
+    private double SizeOf(GraphNode node) => node.Size * Math.Sqrt(ViewModel.ZoomLevel);
+
+    private bool IsPicked(GraphNode node) => node.Id == ViewModel.SelectedNode?.Id;
+
+    private bool IsLit(GraphNode node) => ViewModel.LitNodeIds?.Contains(node.Id) ?? true;
+
+    private void DrawCircles(IReadOnlyList<GraphNode> nodes, GraphPlaces places)
     {
-        // Circles grow more slowly than the distances between them, so a closer view has more room
-        var growth = Math.Sqrt(ViewModel.ZoomLevel);
-        var labels = new LabelPlacer();
-
-        // The picked item and the well connected ones get their names first
-        foreach (var node in nodes
-            .OrderByDescending(node => node.Id == ViewModel.SelectedNode?.Id)
-            .ThenByDescending(node => node.ConnectionCount))
+        foreach (var node in nodes)
         {
-            var (x, y) = fit.Place(node, ViewModel.ZoomLevel);
-            var size = node.Size * growth;
-            var isLit = ViewModel.LitNodeIds?.Contains(node.Id) ?? true;
-            var isSelected = node.Id == ViewModel.SelectedNode?.Id;
-
+            var (x, y) = places.Place(node, ViewModel.ZoomLevel);
             var circle = new Ellipse
             {
-                Width = size,
-                Height = size,
                 Fill = BrushFor(node.NodeType),
-                Opacity = isLit ? 1 : Dimmed,
+                Opacity = IsLit(node) ? 1 : Dimmed,
                 Tag = node,
             };
             circle.PointerPressed += OnNodePressed;
             circle.PointerEntered += OnNodeEntered;
             circle.PointerExited += OnNodeExited;
-            Canvas.SetLeft(circle, x - (size / 2));
-            Canvas.SetTop(circle, y - (size / 2));
-            GraphCanvas.Children.Add(circle);
+            AddCentered(circle, x, y, SizeOf(node));
 
-            if (isSelected)
+            if (IsPicked(node))
             {
-                size += PickedRingGap * 2;
                 var ring = new Ellipse
                 {
-                    Width = size,
-                    Height = size,
                     Stroke = ThemeResources.Brush("WellTextBrush"),
                     StrokeThickness = 2,
                     IsHitTestVisible = false,
                 };
-                Canvas.SetLeft(ring, x - (size / 2));
-                Canvas.SetTop(ring, y - (size / 2));
-                GraphCanvas.Children.Add(ring);
-            }
-
-            if (isLit)
-            {
-                DrawName(node, x, y, size / 2, labels);
+                AddCentered(ring, x, y, SizeOf(node) + (PickedRingGap * 2));
             }
         }
     }
 
-    /// <summary>Under the circle, or above it when another name stands there; else only the pointer tells it.</summary>
-    private void DrawName(GraphNode node, double x, double y, double radius, LabelPlacer labels)
+    private void AddCentered(Ellipse circle, double x, double y, double size)
     {
-        var name = new TextBlock
-        {
-            Text = node.Label,
-            Style = (Style)Application.Current.Resources["StreamDimStyle"],
-            TextWrapping = TextWrapping.NoWrap,
-            TextTrimming = TextTrimming.CharacterEllipsis,
-            MaxWidth = LabelWidth * ViewModel.ZoomLevel,
-            IsHitTestVisible = false,
-        };
-        name.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        (circle.Width, circle.Height) = (size, size);
+        Canvas.SetLeft(circle, x - (size / 2));
+        Canvas.SetTop(circle, y - (size / 2));
+        GraphCanvas.Children.Add(circle);
+    }
 
-        var (width, height) = (name.DesiredSize.Width, name.DesiredSize.Height);
-        var left = Math.Clamp(x - (width / 2), 0, Math.Max(GraphCanvas.Width - width, 0));
-        var below = y + radius + LabelGap;
-        var above = y - radius - LabelGap - height;
-        if (below + height <= GraphCanvas.Height && labels.TryTake(left, below, width, height))
+    /// <summary>
+    /// The picked item and the well connected ones get their names first. A name without room is left
+    /// out: the pointer and the list beside the glass still tell it.
+    /// </summary>
+    private void DrawNames(IReadOnlyList<GraphNode> nodes, GraphPlaces places)
+    {
+        var labels = new LabelPlacer(GraphCanvas.Width, GraphCanvas.Height);
+        var named = nodes.Where(IsLit)
+            .OrderByDescending(IsPicked)
+            .ThenByDescending(node => node.ConnectionCount)
+            .Select(node => (Node: node, Place: places.Place(node, ViewModel.ZoomLevel), Radius: RadiusOf(node)))
+            .ToList();
+
+        foreach (var (_, (x, y), radius) in named)
         {
-            Canvas.SetTop(name, below);
-        }
-        else if (above >= 0 && labels.TryTake(left, above, width, height))
-        {
-            Canvas.SetTop(name, above);
-        }
-        else
-        {
-            return;
+            labels.ReserveCircle(x, y, radius);
         }
 
-        Canvas.SetLeft(name, left);
-        GraphCanvas.Children.Add(name);
+        foreach (var (node, (x, y), radius) in named)
+        {
+            var name = new TextBlock
+            {
+                Text = node.Label,
+                Style = (Style)Application.Current.Resources["StreamDimStyle"],
+                TextWrapping = TextWrapping.NoWrap,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                MaxWidth = LabelWidth * ViewModel.ZoomLevel,
+                IsHitTestVisible = false,
+            };
+            name.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+
+            if (labels.TakePlaceFor(x, y, radius, name.DesiredSize.Width, name.DesiredSize.Height) is var (left, top))
+            {
+                Canvas.SetLeft(name, left);
+                Canvas.SetTop(name, top);
+                GraphCanvas.Children.Add(name);
+            }
+        }
+
+        double RadiusOf(GraphNode node) => (SizeOf(node) / 2) + (IsPicked(node) ? PickedRingGap : 0);
     }
 
     // -- Tones -----------------------------------------------------------
