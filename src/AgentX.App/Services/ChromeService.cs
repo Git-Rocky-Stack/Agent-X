@@ -110,9 +110,32 @@ public sealed class ChromeService : IChromeService
             window.Closed += (_, _) => main.ActualThemeChanged -= Follow;
         }
 
+        CloseWithMainWindow(window);
+
         Place(window, width, height, place);
         ConfigureTitleBar(window);
         window.SetTitleBar(captionStrip);
+    }
+
+    /// <summary>
+    /// The process runs until its last window is closed, so a companion left open after Exit would
+    /// keep it alive without the tray icon and with its services stopped.
+    /// </summary>
+    private static void CloseWithMainWindow(Window window)
+    {
+        var main = App.MainWindow;
+
+        void Close(object sender, WindowEventArgs args)
+        {
+            // Closing the main window only hides it, and says so
+            if (!args.Handled)
+            {
+                window.Close();
+            }
+        }
+
+        main.Closed += Close;
+        window.Closed += (_, _) => main.Closed -= Close;
     }
 
     /// <inheritdoc />

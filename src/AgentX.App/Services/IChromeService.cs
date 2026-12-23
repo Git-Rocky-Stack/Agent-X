@@ -30,8 +30,8 @@ public interface IChromeService
 
     /// <summary>
     /// Sets up a smaller window beside the main one: its size in the reader's display scale, its
-    /// caption, and the main window's theme for as long as it is open. Call after the window
-    /// content exists.
+    /// caption, and the main window's theme for as long as it is open. It closes when the main
+    /// window does. Call after the window content exists.
     /// </summary>
     /// <param name="window">The window.</param>
     /// <param name="captionStrip">The part of its content the window is dragged by.</param>

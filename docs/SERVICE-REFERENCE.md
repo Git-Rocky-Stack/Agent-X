@@ -164,7 +164,7 @@ The services of the Agent-X desktop app: the interfaces and classes in `AgentX.C
 
 Every step after the migration is best effort: a failure is logged and startup continues.
 
-At shutdown, `ShutdownCoreServicesAsync` stops the built-in connectors (waiting at most 15 seconds), stops the Local REST API, stops scheduled backups, deactivates every plugin (dependents first, each within 10 seconds), disposes the host and flushes the log.
+At shutdown, `AppShutdown` stops the built-in connectors (waiting at most 15 seconds), stops the Local REST API, stops scheduled backups, deactivates every plugin (dependents first, each within 10 seconds) and disposes the host. It runs once, on the thread pool, from the moment the main window closes; the end of the process waits for that run, at most 20 seconds, and then flushes the log.
 
 ---
 

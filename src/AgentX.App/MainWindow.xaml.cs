@@ -89,7 +89,7 @@ public sealed partial class MainWindow : Window
         // A failed navigation leaves the previous page on screen and the app running, so
         // it is an error, not a shutdown: never CloseAndFlush here. That call disposes the
         // logger DI captured at startup and silences logging for the rest of the session.
-        // The logger is flushed once, at real shutdown (App.ShutdownCoreServicesAsync).
+        // The logger is flushed once, at real shutdown (App.OnProcessExit).
         ContentFrame.NavigationFailed += (_, args) =>
         {
             Log.Error(args.Exception, "Navigation failed for source page {SourcePageType}", args.SourcePageType);

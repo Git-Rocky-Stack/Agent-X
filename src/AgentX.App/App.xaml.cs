@@ -62,7 +62,9 @@ public partial class App : Application
 {
     private static IHost? _host;
     private static Window? _mainWindow;
-    private static int _shutdownStarted;
+    private static AppShutdown? _shutdown;
+
+    private static readonly TimeSpan ShutdownLimit = TimeSpan.FromSeconds(20);
 
     /// <summary>
     /// Gets the main application window. Used by pages that need the HWND
@@ -98,6 +100,7 @@ public partial class App : Application
             .UseSerilog()
             .ConfigureServices(ConfigureServices)
             .Build();
+        _shutdown = new AppShutdown(_host.Services, _host);
 
         // Apply the persisted UI language before the shell is built: a language override only
         // reaches resources loaded after it is set, so the shell's x:Uid strings would otherwise
@@ -1045,100 +1048,19 @@ public partial class App : Application
         AppDomain.CurrentDomain.ProcessExit += OnProcessExit;
     }
 
-    private static async void OnMainWindowClosed(object sender, WindowEventArgs args)
+    private static void OnMainWindowClosed(object sender, WindowEventArgs args)
     {
-        await ShutdownCoreServicesAsync();
+        // A handled close leaves the window open or hidden, and the app running.
+        if (!args.Handled)
+        {
+            _ = _shutdown?.RunAsync();
+        }
     }
 
     private static void OnProcessExit(object? sender, EventArgs e)
     {
         // Bounded, so a shutdown step that never completes cannot hang process exit.
-        ShutdownCoreServicesAsync().Wait(TimeSpan.FromSeconds(20));
-    }
-
-    private static async System.Threading.Tasks.Task ShutdownCoreServicesAsync()
-    {
-        if (Interlocked.Exchange(ref _shutdownStarted, 1) == 1)
-            return;
-
-        try
-        {
-            if (_host is not null)
-            {
-                // Bounded: a connector stuck mid-sync must not hold the app open.
-                using var stopTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
-                await _host.Services
-                    .GetRequiredService<IBuiltinConnectorLifecycleService>()
-                    .StopAsync(stopTimeout.Token)
-                    .ConfigureAwait(false);
-            }
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to stop built-in connectors during shutdown");
-        }
-
-        try
-        {
-            if (_host is not null)
-            {
-                await _host.Services
-                    .GetRequiredService<IApiHostLifecycleService>()
-                    .StopAsync()
-                    .ConfigureAwait(false);
-            }
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to stop REST API during shutdown");
-        }
-
-        try
-        {
-            _host?.Services.GetRequiredService<IBackupService>().StopScheduledBackups();
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to stop scheduled backups during shutdown");
-        }
-
-        try
-        {
-            if (_host is not null)
-            {
-                // Each plugin's OnDeactivateAsync is capped by the plugin service.
-                await _host.Services
-                    .GetRequiredService<IPluginService>()
-                    .DeactivateAllPluginsAsync()
-                    .ConfigureAwait(false);
-            }
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to deactivate plugins during shutdown");
-        }
-
-        try
-        {
-            switch (_host)
-            {
-                case IAsyncDisposable asyncDisposable:
-                    await asyncDisposable.DisposeAsync().ConfigureAwait(false);
-                    break;
-                case IDisposable disposable:
-                    disposable.Dispose();
-                    break;
-            }
-
-            _host = null;
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to dispose application host during shutdown");
-        }
-        finally
-        {
-            Log.CloseAndFlush();
-        }
+        _shutdown?.RunAsync().Wait(ShutdownLimit);
+        Log.CloseAndFlush();
     }
 }
