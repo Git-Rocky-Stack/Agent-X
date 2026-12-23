@@ -1086,7 +1086,7 @@ public sealed class InboxService : IInboxService
 
     /// <summary>
     /// Accepts each item in turn. One failure does not stop the batch: the failed item keeps
-    /// its status and the reason is collected for the caller.
+    /// its status and the reason goes to the log.
     /// </summary>
     private async Task<InboxBatchAcceptResult> AcceptBatchAsync(
         IReadOnlyList<InboxItemEntity> items,
@@ -1094,7 +1094,6 @@ public sealed class InboxService : IInboxService
         string? overrideName)
     {
         int imported = 0, linked = 0, alreadyAccepted = 0, failed = 0;
-        var errors = new List<string>();
 
         foreach (var item in items)
         {
@@ -1111,13 +1110,12 @@ public sealed class InboxService : IInboxService
             catch (Exception ex) when (ex is not ObjectDisposedException)
             {
                 failed++;
-                errors.Add($"{item.FileName}: {ex.Message}");
                 Log.Warning(ex, "InboxService: Could not accept inbox item {ItemId} '{FileName}' - left as {Status}",
                     item.Id, item.FileName, item.Status);
             }
         }
 
-        return new InboxBatchAcceptResult(imported, linked, alreadyAccepted, failed, errors);
+        return new InboxBatchAcceptResult(imported, linked, alreadyAccepted, failed);
     }
 
     /// <summary>

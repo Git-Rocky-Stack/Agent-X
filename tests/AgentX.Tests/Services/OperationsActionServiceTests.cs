@@ -1,4 +1,5 @@
 using AgentX.App.Services;
+using AgentX.App.ViewModels;
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Documents;
 using AgentX.Core.Services.Chat;
@@ -40,8 +41,8 @@ public sealed class OperationsActionServiceTests
 
         var result = await sut.EnableConnectorAsync(41);
 
-        result.IsSuccess.Should().BeTrue();
-        result.Message.Should().Be("Enabled Email Connector.");
+        result.IsDone.Should().BeTrue();
+        result.Text.Should().Be("Enabled Email Connector.");
         _pluginService.Verify(service => service.EnablePluginAsync(41), Times.Once);
     }
 
@@ -59,17 +60,17 @@ public sealed class OperationsActionServiceTests
 
         var result = await sut.EnableConnectorAsync(52);
 
-        result.IsSuccess.Should().BeFalse();
-        result.Message.Should().Contain("Plugin Manager");
+        result.IsFailure.Should().BeTrue();
+        result.Text.Should().Contain("Plugin Manager");
         _pluginService.Verify(service => service.EnablePluginAsync(It.IsAny<long>()), Times.Never);
     }
 
     [Theory]
-    [InlineData(0, 0, true, "Every waiting item already has a preview.")]
-    [InlineData(3, 0, true, "Previews generated: 3")]
-    [InlineData(2, 1, false, "Previews generated: 2. Not generated: 1. Check that a model is running and that the files contain text.")]
-    [InlineData(0, 3, false, "No previews were generated. Check that a model is running and that the files contain text, then try again.")]
-    public async Task GenerateInboxPreviewsAsync_reports_what_was_generated(int generated, int notGenerated, bool isSuccess, string message)
+    [InlineData(0, 0, "completed", "Every waiting item already has a preview.")]
+    [InlineData(3, 0, "completed", "Previews generated: 3")]
+    [InlineData(2, 1, "warning", "Previews generated: 2. Not generated: 1. Check that a model is running and that the files contain text.")]
+    [InlineData(0, 3, "failed", "No previews were generated. Check that a model is running and that the files contain text, then try again.")]
+    public async Task GenerateInboxPreviewsAsync_reports_what_was_generated(int generated, int notGenerated, string status, string message)
     {
         // It used to say "Generated AI previews for pending inbox items" even when every one had failed.
         _inboxService
@@ -78,8 +79,8 @@ public sealed class OperationsActionServiceTests
 
         var result = await CreateService().GenerateInboxPreviewsAsync();
 
-        result.IsSuccess.Should().Be(isSuccess);
-        result.Message.Should().Be(message);
+        result.Status.Should().Be(status);
+        (result.Detail.Length > 0 ? result.Detail : result.Text).Should().Be(message);
     }
 
     [Fact]
@@ -93,8 +94,8 @@ public sealed class OperationsActionServiceTests
 
         var result = await sut.ReindexImportedDocumentAsync(501);
 
-        result.IsSuccess.Should().BeTrue();
-        result.Message.Should().Be("The document is being indexed again.");
+        result.IsDone.Should().BeTrue();
+        result.Text.Should().Be("The document is being indexed again.");
         _documentService.Verify(service => service.ReindexDocumentAsync(501, It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -105,8 +106,8 @@ public sealed class OperationsActionServiceTests
 
         var result = await sut.ReindexImportedDocumentAsync(0);
 
-        result.IsSuccess.Should().BeFalse();
-        result.Message.Should().Contain("Select an imported document");
+        result.IsFailure.Should().BeTrue();
+        result.Text.Should().Contain("Select an imported document");
         _documentService.Verify(service => service.ReindexDocumentAsync(It.IsAny<long>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -121,8 +122,8 @@ public sealed class OperationsActionServiceTests
 
         var result = await sut.RefreshConversationSummariesAsync();
 
-        result.IsSuccess.Should().BeTrue();
-        result.Message.Should().Be("Summaries written: 2");
+        result.IsDone.Should().BeTrue();
+        result.Text.Should().Be("Summaries written: 2");
     }
 
     [Fact]
@@ -136,8 +137,8 @@ public sealed class OperationsActionServiceTests
 
         var result = await sut.RunManualSyncAsync();
 
-        result.IsSuccess.Should().BeFalse();
-        result.Message.Should().Be("Sync is not set up yet. Choose a sync folder first.");
+        result.IsFailure.Should().BeTrue();
+        result.Text.Should().Be("Sync is not set up yet. Choose a sync folder first.");
         _syncService.Verify(service => service.SyncNowAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -165,8 +166,7 @@ public sealed class OperationsActionServiceTests
 
         var result = await sut.RunManualSyncAsync();
 
-        result.IsSuccess.Should().BeTrue();
-        result.Message.Should().Be("Sync complete. Changes sent: 1. Changes received: 5.");
+        result.Should().Be(Outcome.Done("Sync complete", "Changes sent: 1. Changes received: 5."));
         _syncService.Verify(service => service.SyncNowAsync(It.IsAny<CancellationToken>()), Times.Once);
         _syncService.Verify(service => service.StartAutoSyncAsync(It.IsAny<CancellationToken>()), Times.Never,
             "starting the loop is not an import: its first tick is a whole interval away");
@@ -195,10 +195,9 @@ public sealed class OperationsActionServiceTests
 
         var result = await sut.RunManualSyncAsync();
 
-        result.IsSuccess.Should().BeFalse();
-        result.Message.Should().Be(
-            "Sync finished with problems. Changes sent: 0. Changes received: 0. " +
-            "Files with changes that could not be saved: 1. The next sync tries them again.");
+        result.Should().Be(Outcome.Partly(
+            "Sync finished with problems",
+            "Files with changes that could not be saved: 1. The next sync tries them again. Changes sent: 0. Changes received: 0."));
     }
 
     [Fact]
@@ -211,8 +210,8 @@ public sealed class OperationsActionServiceTests
 
         var result = await CreateService().RefreshConversationSummariesAsync();
 
-        result.IsSuccess.Should().BeFalse();
-        result.Message.Should().Be("No summaries were written. Check that a model is running, then try again.");
+        result.IsFailure.Should().BeTrue();
+        result.Text.Should().Be("No summaries were written. Check that a model is running, then try again.");
     }
 
     [Fact]
@@ -224,8 +223,8 @@ public sealed class OperationsActionServiceTests
 
         var result = await CreateService().ReindexImportedDocumentAsync(501);
 
-        result.IsSuccess.Should().BeFalse();
-        result.Message.Should().NotContain("SQLite").And.NotBeEmpty();
+        result.IsFailure.Should().BeTrue();
+        result.Text.Should().NotContain("SQLite").And.NotBeEmpty();
     }
 
     [Fact]
@@ -247,10 +246,10 @@ public sealed class OperationsActionServiceTests
             .ReturnsAsync(new SyncRunResult { PeerFilesFound = 2, PeerFilesUnreadable = 1 });
         var sut = CreateService(localization.Object);
 
-        (await sut.EnableConnectorAsync(41)).Message.Should().Be("<Ops_ActionAlreadyEnabled:Email Connector>");
-        (await sut.EnableConnectorAsync(0)).Message.Should().Be("<Ops_ActionSelectConnector>");
-        (await sut.RunManualSyncAsync()).Message.Should().Be(
-            "<Sync_OutcomeWithProblems> <Sync_OutcomeSent:0> <Sync_OutcomeReceived:0> <Sync_ProblemUnreadable:1>");
+        (await sut.EnableConnectorAsync(41)).Text.Should().Be("<Ops_ActionAlreadyEnabled:Email Connector>");
+        (await sut.EnableConnectorAsync(0)).Text.Should().Be("<Ops_ActionSelectConnector>");
+        (await sut.RunManualSyncAsync()).Should().Be(Outcome.Partly(
+            "<Sync_OutcomeWithProblems>", "<Sync_ProblemUnreadable:1> <Sync_OutcomeSent:0> <Sync_OutcomeReceived:0>"));
     }
 
     private OperationsActionService CreateService(ILocalizationService? localization = null) =>

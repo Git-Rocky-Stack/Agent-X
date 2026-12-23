@@ -47,7 +47,7 @@ public sealed class EmailSettingsViewModelTests
             lifecycle.Object,
             Logger.None, Keys())
         {
-            EnableEmailSync = true,
+            IsSyncEnabled = true,
             SyncIntervalMinutes = 20,
             MaxMessagesPerSync = 75,
             SyncDaysBack = 60,
@@ -98,13 +98,13 @@ public sealed class EmailSettingsViewModelTests
             lifecycle.Object,
             Logger.None, ReswLocalization.For())
         {
-            EnableEmailSync = true,
+            IsSyncEnabled = true,
         };
 
         await vm.SyncNowCommand.ExecuteAsync(null);
 
         email.Verify(e => e.SyncMessagesAsync(It.IsAny<CancellationToken>()), Times.Once);
-        vm.LastSyncTime.Should().NotBe(ReswLocalization.For().GetString("EmailSet_NotSyncedYet"));
+        vm.LastSyncTime.Should().NotBe(ReswLocalization.For().GetString("Connector_NotSyncedYet"));
         vm.SyncStatusText.Should().Contain("Added: 4.");
         vm.SyncStatusText.Should().Contain("Skipped: 2.");
     }
@@ -130,8 +130,7 @@ public sealed class EmailSettingsViewModelTests
 
         await (provider == "google" ? vm.ConnectGoogleCommand : vm.ConnectMicrosoftCommand).ExecuteAsync(null);
 
-        vm.HasError.Should().BeTrue();
-        vm.ErrorMessage.Should().Be(message);
+        vm.AccountOutcome.Should().Be(Outcome.Failed(message));
     }
 
     // -- UI-thread affinity and connection status -------------------------------
@@ -183,11 +182,11 @@ public sealed class EmailSettingsViewModelTests
     public void DescribeConnection_ACredentialWithoutRefreshToken_NeedsAReconnect()
     {
         var english = ReswLocalization.For();
-        EmailSettingsViewModel.DescribeConnection(null, english)
+        ConnectorSettingsViewModel.DescribeConnection(null, english)
             .Should().Be((false, "Not connected"));
-        EmailSettingsViewModel.DescribeConnection(new OAuthCredential { AccessToken = "a", RefreshToken = "" }, english)
+        ConnectorSettingsViewModel.DescribeConnection(new OAuthCredential { AccessToken = "a", RefreshToken = "" }, english)
             .Should().Be((false, "Reconnect required"));
-        EmailSettingsViewModel.DescribeConnection(new OAuthCredential { AccessToken = "a", RefreshToken = "r" }, english)
+        ConnectorSettingsViewModel.DescribeConnection(new OAuthCredential { AccessToken = "a", RefreshToken = "r" }, english)
             .Should().Be((true, "Connected"));
     }
 
@@ -204,7 +203,7 @@ public sealed class EmailSettingsViewModelTests
 
         await vm.InitializeAsync();
 
-        vm.LastSyncTime.Should().NotBe(ReswLocalization.For().GetString("EmailSet_NotSyncedYet"));
+        vm.LastSyncTime.Should().NotBe(ReswLocalization.For().GetString("Connector_NotSyncedYet"));
         vm.SyncStatusText.Should().Contain("Added: 7.");
     }
 
@@ -222,15 +221,16 @@ public sealed class EmailSettingsViewModelTests
             settings.Object, Mock.Of<IOAuthService>(), email.Object,
             Mock.Of<IBuiltinConnectorLifecycleService>(), Logger.None, german);
 
-        vm.GoogleStatusText.Should().Be(german.GetString("EmailSet_StatusNotConnected")).And.NotBe("Not connected");
-        vm.LastSyncTime.Should().Be(german.GetString("EmailSet_NotSyncedYet"));
+        vm.GoogleStatusText.Should().Be(german.GetString("Connector_StatusNotConnected")).And.NotBe("Not connected");
+        vm.LastSyncTime.Should().Be(german.GetString("Connector_NotSyncedYet"));
 
+        vm.IsSyncEnabled = true;
         vm.SyncIntervalMinutes = 30;
         await vm.SyncNowCommand.ExecuteAsync(null);
 
-        vm.NextSyncTime.Should().Be(german.GetString("EmailSet_EveryMinutes", 30));
-        vm.SyncStatusText.Should().Be(german.GetString("EmailSet_SyncFailedStatus"));
-        vm.ErrorMessage.Should().Be(german.GetString("EmailSet_SyncFailed", "offline"));
+        vm.NextSyncTime.Should().Be(german.GetString("Connector_EveryMinutes", 30));
+        vm.SyncOutcome.Should().Be(Outcome.Failed(german.GetString("Connector_SyncFailed")));
+        vm.SyncStatusText.Should().BeEmpty("the display says what the last finished sync did, and there was none");
     }
 
     // -- Folder selection -----------------------------------------------------------
@@ -305,6 +305,27 @@ public sealed class EmailSettingsViewModelTests
             ["AAMkProjects"] = true,
             ["Label_gone"] = true, // an account that could not be listed keeps its setting
         });
+    }
+
+    [Fact]
+    public async Task A_checked_folder_is_a_change_until_it_is_saved_or_unchecked_again()
+    {
+        var (vm, _, _) = CreateWithFolders();
+        await vm.InitializeAsync();
+        vm.SaveSettingsCommand.CanExecute(null).Should().BeFalse("the folders show what is saved");
+        var receipts = vm.Folders.Single(f => f.Id == "Label_7");
+
+        receipts.IsSelected = true;
+        vm.SaveSettingsCommand.CanExecute(null).Should().BeTrue();
+        await vm.RefreshFoldersCommand.ExecuteAsync(null);
+        vm.SaveSettingsCommand.CanExecute(null).Should().BeTrue("listing the folders again saves nothing");
+
+        vm.Folders.Single(f => f.Id == "Label_7").IsSelected = false;
+        vm.SaveSettingsCommand.CanExecute(null).Should().BeFalse();
+
+        vm.Folders.Single(f => f.Id == "Label_7").IsSelected = true;
+        await vm.SaveSettingsCommand.ExecuteAsync(null);
+        vm.SaveSettingsCommand.CanExecute(null).Should().BeFalse();
     }
 
     [Fact]

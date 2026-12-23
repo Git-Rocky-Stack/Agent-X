@@ -43,6 +43,7 @@ public sealed class WatchFolderSettingsViewModelTests
         _watcher.Setup(w => w.StopWatchingAsync()).Returns(Task.CompletedTask);
 
         // Resource lookups come back as their keys and arguments.
+        _localization.Setup(l => l.GetString(It.IsAny<string>())).Returns((string key) => key);
         _localization.Setup(l => l.GetString(It.IsAny<string>(), It.IsAny<object[]>()))
             .Returns((string key, object[] args) => $"{key}: {string.Join(" ", args)}");
     }
@@ -82,7 +83,7 @@ public sealed class WatchFolderSettingsViewModelTests
         _watcher.Verify(w => w.StopWatchingAsync(), Times.Never);
         sut.Folders.Should().ContainSingle(f => f.Path == FolderPath("docs"));
         sut.HasFolders.Should().BeTrue();
-        sut.StatusMessage.Should().Be($"Settings_WatchFolderAdded: {FolderPath("docs")}");
+        sut.Outcome.Should().Be(Outcome.Done("Settings_WatchFolderAdded", $"Settings_WatchFolderAddedDetail: {FolderPath("docs")}"));
     }
 
     [Fact]
@@ -98,7 +99,7 @@ public sealed class WatchFolderSettingsViewModelTests
         _watcher.Verify(w => w.StopWatchingAsync(), Times.Once, "the service starts watching every folder it adds");
         _watcher.Verify(w => w.InitializeAsync(It.IsAny<CancellationToken>()), Times.Never);
         sut.CatchUp.Should().BeNull();
-        sut.StatusMessage.Should().Be($"Settings_WatchFolderAddedPaused: {FolderPath("docs")}");
+        sut.Outcome.Should().Be(Outcome.Partly("Settings_WatchFolderAdded", $"Settings_WatchFolderAddedPaused: {FolderPath("docs")}"));
     }
 
     [Fact]
@@ -124,7 +125,8 @@ public sealed class WatchFolderSettingsViewModelTests
         await sut.AddFolderCommand.ExecuteAsync(FolderPath("docs") + Path.DirectorySeparatorChar);
 
         _watcher.Verify(w => w.AddWatchFolderAsync(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<string?>(), It.IsAny<long?>()), Times.Never);
-        sut.StatusMessage.Should().StartWith("Settings_WatchFolderAlreadyAdded");
+        sut.Outcome!.Text.Should().Be("Settings_WatchFolderNotAdded");
+        sut.Outcome.Detail.Should().StartWith("Settings_WatchFolderAlreadyAdded");
     }
 
     [Fact]
@@ -137,7 +139,7 @@ public sealed class WatchFolderSettingsViewModelTests
 
         await sut.AddFolderCommand.ExecuteAsync(FolderPath("gone"));
 
-        sut.StatusMessage.Should().Be($"Settings_WatchFolderNotFound: {FolderPath("gone")}");
+        sut.Outcome.Should().Be(Outcome.Failed($"Settings_WatchFolderNotFound: {FolderPath("gone")}"));
         _watcher.Verify(w => w.InitializeAsync(It.IsAny<CancellationToken>()), Times.Never);
         sut.HasFolders.Should().BeFalse();
     }
@@ -154,7 +156,7 @@ public sealed class WatchFolderSettingsViewModelTests
         _watcher.Verify(w => w.RemoveWatchFolderAsync(7), Times.Once);
         sut.Folders.Should().BeEmpty();
         sut.HasFolders.Should().BeFalse();
-        sut.StatusMessage.Should().Be($"Settings_WatchFolderRemoved: {FolderPath("old")}");
+        sut.Outcome.Should().Be(Outcome.Done("Settings_WatchFolderRemoved", $"Settings_WatchFolderRemovedDetail: {FolderPath("old")}"));
     }
 
     [Fact]

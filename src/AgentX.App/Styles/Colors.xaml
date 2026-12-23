@@ -140,6 +140,8 @@
             <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#2649C8FF" />
             <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#3349C8FF" />
             <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="#2649C8FF" />
+            <!-- A list that is locked for the moment still shows which row is open -->
+            <SolidColorBrush x:Key="ListViewItemBackgroundSelectedDisabled" Color="#2649C8FF" />
             <SolidColorBrush x:Key="ListViewItemSelectionIndicatorBrush" Color="#00000000" />
             <SolidColorBrush x:Key="ListViewItemSelectionIndicatorPointerOverBrush" Color="#00000000" />
             <SolidColorBrush x:Key="ListViewItemSelectionIndicatorPressedBrush" Color="#00000000" />
@@ -304,6 +306,8 @@
             <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#2E0B5578" />
             <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#3D0B5578" />
             <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="#2E0B5578" />
+            <!-- A list that is locked for the moment still shows which row is open -->
+            <SolidColorBrush x:Key="ListViewItemBackgroundSelectedDisabled" Color="#2E0B5578" />
             <SolidColorBrush x:Key="ListViewItemSelectionIndicatorBrush" Color="#00000000" />
             <SolidColorBrush x:Key="ListViewItemSelectionIndicatorPointerOverBrush" Color="#00000000" />
             <SolidColorBrush x:Key="ListViewItemSelectionIndicatorPressedBrush" Color="#00000000" />

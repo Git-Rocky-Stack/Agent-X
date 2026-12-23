@@ -57,17 +57,11 @@
         </VisualStateManager.VisualStateGroups>
 
         <Grid.ColumnDefinitions>
-            <!-- Left panel: Plugin list sidebar (adaptive width - 240/260/280) -->
             <ColumnDefinition x:Name="SidebarColumn" Width="320" />
-            <!-- Right panel: Selected plugin detail -->
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <!-- ===============================================================
-             LEFT PANEL: PLUGIN LIST SIDEBAR
-             Scrollable list of installed plugins, each shown as a compact
-             card with icon, name, version, author, and status indicator.
-             =============================================================== -->
+        <!-- Left: the installed plugins, and what can be done with several of them -->
         <controls:Faceplate Grid.Column="0" Style="{StaticResource LeftPlateStyle}">
             <Grid RowSpacing="20">
                 <Grid.RowDefinitions>
@@ -90,19 +84,20 @@
                                VerticalAlignment="Center" />
                 </Grid>
 
-                <Button Grid.Row="1"
-                        x:Uid="Plugin_Install" Content="Install Plugin"
-                        ToolTipService.ToolTip="Install plugin from file"
-                        Style="{StaticResource AccentButtonStyle}"
-                        HorizontalAlignment="Stretch"
-                        Command="{x:Bind ViewModel.InstallPluginCommand}" />
+                <StackPanel Grid.Row="1" Spacing="12">
+                    <Button x:Uid="Plugin_Install" Content="Install Plugin"
+                            Style="{StaticResource AccentButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Command="{x:Bind ViewModel.InstallPluginCommand}" />
+                    <controls:OutcomeNote Outcome="{x:Bind ViewModel.InstallOutcome, Mode=OneWay}" />
+                </StackPanel>
 
                 <!-- The installed ones: the lit row is the one that is open -->
                 <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="12"
                             VerticalAlignment="Top"
                             Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                     <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" Width="20" Height="20" />
-                    <TextBlock x:Uid="Plugin_Loading" Text="Loading plugins..."
+                    <TextBlock x:Uid="Plugin_Loading" Text="Loading plugins"
                                Style="{StaticResource CaptionStyle}"
                                VerticalAlignment="Center" />
                 </StackPanel>
@@ -167,28 +162,17 @@
 
                 <StackPanel Grid.Row="2" Spacing="8"
                             VerticalAlignment="Top"
-                            Visibility="{x:Bind HasNoPlugins(ViewModel.PluginCount, ViewModel.IsLoading), Mode=OneWay}">
+                            Visibility="{x:Bind HasNoPlugins(ViewModel.PluginCount, ViewModel.IsLoading, ViewModel.ListOutcome), Mode=OneWay}">
                     <TextBlock x:Uid="Plugin_NoPlugins" Text="No plugins installed"
                                Style="{StaticResource BodyStrongStyle}" />
-                    <TextBlock x:Uid="Plugin_NoPluginsHint" Text="Install .agentx-plugin or .zip packages to extend Agent-X."
+                    <TextBlock x:Uid="Plugin_NoPluginsHint" Text="Install Plugin adds one from a .agentx-plugin or .zip file."
                                Style="{StaticResource CaptionStyle}"
                                TextWrapping="Wrap" />
                 </StackPanel>
 
                 <!-- What the last action did, and working on several at once -->
-                <StackPanel Grid.Row="3" Spacing="8">
-                    <Border Style="{StaticResource InlineErrorBarStyle}"
-                            Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                        <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
-                                   Style="{StaticResource CaptionStyle}"
-                                   Foreground="{ThemeResource ErrorBrush}"
-                                   TextWrapping="Wrap" />
-                    </Border>
-
-                    <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                               Style="{StaticResource CaptionStyle}"
-                               TextWrapping="Wrap"
-                               Visibility="{x:Bind ViewModel.StatusMessage, Mode=OneWay, Converter={StaticResource StringToVis}}" />
+                <StackPanel Grid.Row="3" Spacing="12">
+                    <controls:OutcomeNote Outcome="{x:Bind ViewModel.ListOutcome, Mode=OneWay}" />
 
                     <StackPanel Spacing="8"
                                 Visibility="{x:Bind ViewModel.IsMultiSelectMode, Mode=OneWay, Converter={StaticResource BoolToVis}}">
@@ -226,17 +210,11 @@
             </Grid>
         </controls:Faceplate>
 
-        <!-- ===============================================================
-             RIGHT PANEL: SELECTED PLUGIN DETAIL
-             Shows full plugin details when a plugin is selected from the
-             sidebar list. Otherwise displays an empty/welcome state.
-             =============================================================== -->
+        <!-- Right: the open plugin -->
         <controls:Faceplate Grid.Column="1">
             <Grid>
 
-                <!-- =======================================================
-                     Empty state: No plugin selected (WelcomeCard)
-                     ======================================================= -->
+                <!-- No plugin is open -->
                 <Border x:Name="EmptyStatePanel"
                         Margin="36,24,36,8"
                         Style="{StaticResource WelcomeCardStyle}"
@@ -252,9 +230,6 @@
                     </StackPanel>
                 </Border>
 
-                <!-- =======================================================
-                     Plugin detail panel (visible when a plugin is selected)
-                     ======================================================= -->
                 <ScrollViewer x:Name="DetailPanel"
                               Visibility="Collapsed"
                               VerticalScrollBarVisibility="Auto"
@@ -281,6 +256,8 @@
                                           Toggled="OnPluginToggled" VerticalAlignment="Top" />
                         </Grid>
 
+                        <controls:OutcomeNote Outcome="{x:Bind ViewModel.SwitchOutcome, Mode=OneWay}" />
+
                         <!-- What Agent-X knows about it -->
                         <StackPanel Spacing="16">
                             <controls:EngravedLabel x:Uid="Plugin_Details" Style="{StaticResource SectionTitleStyle}" />
@@ -301,14 +278,14 @@
                                     <controls:Readout Grid.Column="1" x:Uid="Plugin_Installed" Label="Installed">
                                         <TextBlock x:Name="DetailInstalledAt" Style="{StaticResource StreamStyle}" />
                                     </controls:Readout>
-                                    <controls:Readout Grid.Column="2" x:Uid="Plugin_LastActivated" Label="Last Activated">
+                                    <controls:Readout Grid.Column="2" x:Uid="Plugin_LastActivated" Label="Last Switched On">
                                         <TextBlock x:Name="DetailLastActivated" Style="{StaticResource StreamStyle}" />
                                     </controls:Readout>
                                     <controls:Readout Grid.Row="1" x:Uid="Plugin_Identifier" Label="Identifier">
                                         <TextBlock x:Name="DetailPluginId" Style="{StaticResource StreamStyle}"
                                                    TextWrapping="Wrap" IsTextSelectionEnabled="True" />
                                     </controls:Readout>
-                                    <controls:Readout Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" x:Uid="Plugin_InstallPath" Label="Install Path">
+                                    <controls:Readout Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" x:Uid="Plugin_InstallPath" Label="Folder">
                                         <TextBlock x:Name="DetailInstallPath" Style="{StaticResource StreamStyle}"
                                                    TextWrapping="Wrap" IsTextSelectionEnabled="True" />
                                     </controls:Readout>

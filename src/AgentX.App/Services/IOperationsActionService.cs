@@ -1,3 +1,5 @@
+using AgentX.App.ViewModels;
+
 namespace AgentX.App.Services;
 
 /// <summary>
@@ -7,19 +9,15 @@ namespace AgentX.App.Services;
 /// </summary>
 public interface IOperationsActionService
 {
-    Task<OperationsActionResult> EnableConnectorAsync(long pluginId, CancellationToken ct = default);
+    Task<Outcome> EnableConnectorAsync(long pluginId, CancellationToken ct = default);
 
-    Task<OperationsActionResult> GenerateInboxPreviewsAsync(CancellationToken ct = default);
+    Task<Outcome> GenerateInboxPreviewsAsync(CancellationToken ct = default);
 
-    Task<OperationsActionResult> ReindexImportedDocumentAsync(long documentId, CancellationToken ct = default);
+    Task<Outcome> ReindexImportedDocumentAsync(long documentId, CancellationToken ct = default);
 
-    Task<OperationsActionResult> RefreshConversationSummariesAsync(
+    Task<Outcome> RefreshConversationSummariesAsync(
         int maxConversations = 4,
         CancellationToken ct = default);
 
-    Task<OperationsActionResult> RunManualSyncAsync(CancellationToken ct = default);
+    Task<Outcome> RunManualSyncAsync(CancellationToken ct = default);
 }
-
-public sealed record OperationsActionResult(
-    bool IsSuccess,
-    string Message);

@@ -420,7 +420,6 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
             TokenCount = exchange.TokenCount,
             GenerationTimeMs = exchange.Stopwatch.Elapsed.TotalMilliseconds,
             HadError = true,
-            ErrorMessage = errorMessage,
             ConversationTitle = exchange.ConversationTitle,
             ContextInspection = exchange.ContextInspection,
             UserMessageId = knownUserMessageId ?? user?.Id,

@@ -306,8 +306,7 @@ public class VoiceCoordinatorTests : IDisposable
 
         notification.Should().NotBeNull();
         notification!.Title.Should().Be("Voice_TranscriptionFailedTitle");
-        notification.Message.Should().Be(
-            "Voice_FileTranscriptionFailed: The speech-to-text model file could not be loaded.");
+        notification.Message.Should().Be("Voice_FileTranscriptionFailed");
     }
 
     [Fact]
@@ -332,7 +331,7 @@ public class VoiceCoordinatorTests : IDisposable
         notification.Should().NotBeNull();
         notification!.Level.Should().Be("error");
         notification.Title.Should().Be("Voice_TranscriptionFailedTitle");
-        notification.Message.Should().Be("Voice_FileTranscriptionFailed: Network error");
+        notification.Message.Should().Be("Voice_FileTranscriptionFailed");
     }
 
     // -- ToggleRecordingAsync (start path only - stop requires NAudio hardware) --

@@ -55,10 +55,10 @@ public class WebScraperService : IWebScraperService
     public async Task<WebContent> ExtractContentAsync(string url, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(url))
-            return CreateFailureResult(url, "URL must not be empty.");
+            return CreateFailureResult(url, WebImportProblem.InvalidAddress, "URL must not be empty.");
 
         if (!IsValidUrl(url))
-            return CreateFailureResult(url, $"Invalid URL: '{url}'. Only HTTP and HTTPS URLs are supported.");
+            return CreateFailureResult(url, WebImportProblem.InvalidAddress, $"Invalid URL: '{url}'. Only HTTP and HTTPS URLs are supported.");
 
         // Route YouTube URLs to the dedicated transcript extractor
         if (IsYouTubeUrl(url))
@@ -72,7 +72,7 @@ public class WebScraperService : IWebScraperService
             var fetchResult = await _fetcher.FetchAsync(url, ct).ConfigureAwait(false);
 
             if (string.IsNullOrWhiteSpace(fetchResult.Html))
-                return CreateFailureResult(url, "The page returned empty content.");
+                return CreateFailureResult(url, WebImportProblem.NothingToRead, "The page returned empty content.");
 
             // Pipeline step 2: Parse + enrich + build result
             var result = BuildWebContent(fetchResult.Html, url);
@@ -86,7 +86,7 @@ public class WebScraperService : IWebScraperService
         catch (TimeoutException ex)
         {
             _log.Warning(ex, "Request timed out for {Url}", url);
-            return CreateFailureResult(url, ex.Message);
+            return CreateFailureResult(url, WebImportProblem.TooSlow, ex.Message);
         }
         catch (OperationCanceledException)
         {
@@ -95,12 +95,12 @@ public class WebScraperService : IWebScraperService
         catch (HttpRequestException ex)
         {
             _log.Error(ex, "HTTP error while fetching {Url}", url);
-            return CreateFailureResult(url, $"Network error: {ex.Message}");
+            return CreateFailureResult(url, WebImportException.ProblemOf(ex), $"Network error: {ex.Message}");
         }
         catch (Exception ex)
         {
             _log.Error(ex, "Unexpected error extracting content from {Url}", url);
-            return CreateFailureResult(url, $"Extraction failed: {ex.Message}");
+            return CreateFailureResult(url, WebImportException.ProblemOf(ex), $"Extraction failed: {ex.Message}");
         }
     }
 
@@ -108,11 +108,11 @@ public class WebScraperService : IWebScraperService
     public async Task<WebContent> ExtractYouTubeTranscriptAsync(string youtubeUrl, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(youtubeUrl))
-            return CreateFailureResult(youtubeUrl, "YouTube URL must not be empty.");
+            return CreateFailureResult(youtubeUrl, WebImportProblem.InvalidAddress, "YouTube URL must not be empty.");
 
         var videoId = YouTubeTranscriptHelper.ExtractVideoId(youtubeUrl);
         if (string.IsNullOrEmpty(videoId))
-            return CreateFailureResult(youtubeUrl, "Could not extract a valid video ID from the URL.");
+            return CreateFailureResult(youtubeUrl, WebImportProblem.InvalidAddress, "Could not extract a valid video ID from the URL.");
 
         _log.Debug("Extracting YouTube transcript for video ID: {VideoId}", videoId);
 
@@ -123,7 +123,7 @@ public class WebScraperService : IWebScraperService
             var watchFetchResult = await _fetcher.FetchAsync(watchPageUrl, ct).ConfigureAwait(false);
 
             if (string.IsNullOrWhiteSpace(watchFetchResult.Html))
-                return CreateFailureResult(youtubeUrl, "Failed to load the YouTube video page.");
+                return CreateFailureResult(youtubeUrl, WebImportProblem.NothingToRead, "Failed to load the YouTube video page.");
 
             // Step 2: Extract metadata from the watch page
             var metadata = _parser.ExtractMetadata(watchFetchResult.Html, watchPageUrl);
@@ -142,6 +142,7 @@ public class WebScraperService : IWebScraperService
                     SiteName = "YouTube",
                     FeaturedImageUrl = $"https://img.youtube.com/vi/{videoId}/maxresdefault.jpg",
                     Success = false,
+                    Problem = WebImportProblem.NoTranscript,
                     ErrorMessage = "No transcript or captions are available for this video.",
                 };
             }
@@ -150,13 +151,13 @@ public class WebScraperService : IWebScraperService
             var transcriptFetchResult = await _fetcher.FetchAsync(captionsUrl, ct).ConfigureAwait(false);
 
             if (string.IsNullOrWhiteSpace(transcriptFetchResult.Html))
-                return CreateFailureResult(youtubeUrl, "Failed to fetch the transcript data.");
+                return CreateFailureResult(youtubeUrl, WebImportProblem.NoTranscript, "Failed to fetch the transcript data.");
 
             // Step 5: Parse the XML transcript into clean text
             var transcriptText = YouTubeTranscriptHelper.ParseTranscriptXml(transcriptFetchResult.Html);
 
             if (string.IsNullOrWhiteSpace(transcriptText))
-                return CreateFailureResult(youtubeUrl, "The transcript was empty or could not be parsed.");
+                return CreateFailureResult(youtubeUrl, WebImportProblem.NoTranscript, "The transcript was empty or could not be parsed.");
 
             var wordCount = CountWords(transcriptText);
 
@@ -187,7 +188,7 @@ public class WebScraperService : IWebScraperService
         catch (Exception ex)
         {
             _log.Error(ex, "Failed to extract YouTube transcript for: {Url}", youtubeUrl);
-            return CreateFailureResult(youtubeUrl, $"YouTube transcript extraction failed: {ex.Message}");
+            return CreateFailureResult(youtubeUrl, WebImportException.ProblemOf(ex), $"YouTube transcript extraction failed: {ex.Message}");
         }
     }
 
@@ -221,7 +222,7 @@ public class WebScraperService : IWebScraperService
             catch (Exception ex)
             {
                 _log.Warning(ex, "Batch extraction failed for URL: {Url}", url);
-                results.Add(CreateFailureResult(url, $"Extraction failed: {ex.Message}"));
+                results.Add(CreateFailureResult(url, WebImportException.ProblemOf(ex), $"Extraction failed: {ex.Message}"));
             }
 
             completed++;
@@ -271,7 +272,7 @@ public class WebScraperService : IWebScraperService
         if (string.IsNullOrWhiteSpace(parsed.Text))
         {
             _log.Warning("No article content extracted from: {Url}", url);
-            return CreateFailureResult(url, "Could not extract meaningful article content from the page.");
+            return CreateFailureResult(url, WebImportProblem.NothingToRead, "Could not extract meaningful article content from the page.");
         }
 
         // Step 2: Enrich with structured data
@@ -321,12 +322,13 @@ public class WebScraperService : IWebScraperService
     /// <summary>
     /// Creates a <see cref="WebContent"/> instance representing a failed extraction.
     /// </summary>
-    private static WebContent CreateFailureResult(string? url, string errorMessage)
+    private static WebContent CreateFailureResult(string? url, WebImportProblem problem, string errorMessage)
     {
         return new WebContent
         {
             Url = url ?? string.Empty,
             Success = false,
+            Problem = problem,
             ErrorMessage = errorMessage,
         };
     }

@@ -51,9 +51,9 @@ public sealed partial class CalendarSettingsPage : Page
     {
         var localization = App.GetService<ILocalizationService>();
         return await ConfirmationDialog.ShowAsync(XamlRoot, new ConfirmationRequest(
-            localization.GetString("CalSet_DisconnectConfirmTitle", accountName),
-            localization.GetString("CalSet_DisconnectConfirmMessage", accountName),
-            localization.GetString("CalSet_DisconnectConfirmButton"),
-            localization.GetString("CalSet_DisconnectCancelButton")));
+            localization.GetString("Connector_DisconnectConfirmTitle", accountName),
+            localization.GetString("Connector_DisconnectConfirmMessage", accountName),
+            localization.GetString("Connector_DisconnectConfirmButton"),
+            localization.GetString("Connector_DisconnectCancelButton")));
     }
 }

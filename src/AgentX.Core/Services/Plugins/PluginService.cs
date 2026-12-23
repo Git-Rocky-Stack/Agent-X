@@ -176,13 +176,25 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
             throw new FileNotFoundException($"Plugin package not found: {packagePath}", packagePath);
 
         // Step 1: read and strictly validate manifest from the archive.
-        var manifest = await ReadManifestFromPackageAsync(packagePath).ConfigureAwait(false);
+        PluginManifest manifest;
+        try
+        {
+            manifest = await ReadManifestFromPackageAsync(packagePath).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is InvalidDataException or JsonException)
+        {
+            // Not a zip archive, or a manifest that is not JSON.
+            throw new PluginException(
+                PluginProblem.InvalidPackage,
+                string.Empty,
+                $"'{Path.GetFileName(packagePath)}' is not a plugin package: {ex.Message}", ex);
+        }
 
         var validation = _manifestValidator.Validate(manifest);
         if (!validation.IsValid)
         {
             var details = string.Join(" ", validation.Errors.Select(e => $"{e.FieldName}: {e.Message}"));
-            throw new InvalidOperationException($"Plugin manifest is invalid: {details}");
+            throw new PluginException(PluginProblem.InvalidPackage, string.Empty, $"Plugin manifest is invalid: {details}");
         }
 
         _log.Information(
@@ -202,7 +214,9 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
 
         if (existing is not null)
         {
-            throw new InvalidOperationException(
+            throw new PluginException(
+                PluginProblem.AlreadyInstalled,
+                existing.Name,
                 $"Plugin '{manifest.Id}' (version {existing.Version}) is already installed. " +
                 $"Uninstall the existing plugin before installing a new version.");
         }
@@ -785,14 +799,18 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
 
         if (!TryParseVersionCore(minAppVersion, out var required))
         {
-            throw new InvalidOperationException(
+            throw new PluginException(
+                PluginProblem.InvalidPackage,
+                string.Empty,
                 $"Plugin '{pluginId}' declares an invalid minAppVersion '{minAppVersion}'. " +
                 "Use a version such as '2.1.0'.");
         }
 
         if (_hostVersion < required)
         {
-            throw new InvalidOperationException(
+            throw new PluginException(
+                PluginProblem.NeedsNewerApp,
+                minAppVersion,
                 $"Plugin '{pluginId}' requires Agent-X {minAppVersion} or later; " +
                 $"this is Agent-X {_hostVersion.ToString(3)}. Update Agent-X to use this plugin.");
         }
@@ -815,7 +833,9 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
         var missing = dependencies.Except(installed, StringComparer.Ordinal).ToList();
         if (missing.Count > 0)
         {
-            throw new InvalidOperationException(
+            throw new PluginException(
+                PluginProblem.NeedsOtherPlugins,
+                string.Join(", ", missing),
                 $"Plugin '{manifest.Id}' depends on plugin(s) that are not installed: " +
                 $"{string.Join(", ", missing)}. Install them first.");
         }
@@ -830,7 +850,9 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
 
         if (missing.Count > 0)
         {
-            throw new InvalidOperationException(
+            throw new PluginException(
+                PluginProblem.NeedsOtherPlugins,
+                string.Join(", ", missing),
                 $"Plugin '{pluginId}' depends on plugin(s) that are not installed and enabled: " +
                 $"{string.Join(", ", missing)}. Enable them first.");
         }
@@ -998,7 +1020,9 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
         using var archive = new ZipArchive(stream, ZipArchiveMode.Read, leaveOpen: false);
 
         var manifestEntry = archive.GetEntry(ManifestFileName)
-            ?? throw new InvalidOperationException(
+            ?? throw new PluginException(
+                PluginProblem.InvalidPackage,
+                string.Empty,
                 $"Plugin package does not contain a '{ManifestFileName}' at the archive root. " +
                 $"Ensure the file is packed directly at the root of the .agentx-plugin archive.");
 
@@ -1008,7 +1032,9 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
         var json = await reader.ReadToEndAsync().ConfigureAwait(false);
 
         var manifest = JsonSerializer.Deserialize<PluginManifest>(json, ManifestJsonOptions)
-            ?? throw new InvalidOperationException(
+            ?? throw new PluginException(
+                PluginProblem.InvalidPackage,
+                string.Empty,
                 $"'{ManifestFileName}' deserialized to null - the file may be empty or malformed.");
 
         return manifest;

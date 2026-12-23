@@ -28,7 +28,7 @@
                     <StackPanel>
                         <controls:EngravedLabel x:Uid="Settings_Settings" Text="Settings"
                                    Style="{StaticResource PageTitleStyle}" />
-                        <TextBlock x:Uid="Settings_ConfigureYourAiProviders" Text="Configure your AI providers, inference parameters, and knowledge vault settings."
+                        <TextBlock x:Uid="Settings_ConfigureYourAiProviders" Text=""
                                    Style="{StaticResource BodySecondaryStyle}" />
                     </StackPanel>
 
@@ -89,11 +89,11 @@
                             <controls:EngravedLabel x:Name="EndpointLabel" x:Uid="Settings_Endpoint" Text="Ollama address"
                                        Style="{StaticResource PlateLabelStyle}" />
                             <TextBox AutomationProperties.LabeledBy="{x:Bind EndpointLabel}" Style="{StaticResource InputTextBoxStyle}"
-                                     Text="{x:Bind ViewModel.OllamaEndpoint, Mode=TwoWay}"
+                                     Text="{x:Bind ViewModel.OllamaEndpoint, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      PlaceholderText="http://localhost:11434" />
                         </StackPanel>
 
-                        <Grid ColumnSpacing="16">
+                        <Grid ColumnSpacing="36">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
@@ -103,7 +103,7 @@
                                 <controls:EngravedLabel x:Name="DefaultChatModelLabel" x:Uid="Settings_DefaultChatModel" Text="Default Chat Model"
                                            Style="{StaticResource PlateLabelStyle}" />
                                 <TextBox AutomationProperties.LabeledBy="{x:Bind DefaultChatModelLabel}" Style="{StaticResource InputTextBoxStyle}"
-                                         Text="{x:Bind ViewModel.DefaultModel, Mode=TwoWay}"
+                                         Text="{x:Bind ViewModel.DefaultModel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          PlaceholderText="llama3.2" />
                             </StackPanel>
 
@@ -111,19 +111,16 @@
                                 <controls:EngravedLabel x:Name="EmbeddingModelLabel" x:Uid="Settings_EmbeddingModel" Text="Embedding Model"
                                            Style="{StaticResource PlateLabelStyle}" />
                                 <TextBox AutomationProperties.LabeledBy="{x:Bind EmbeddingModelLabel}" Style="{StaticResource InputTextBoxStyle}"
-                                         Text="{x:Bind ViewModel.EmbeddingModel, Mode=TwoWay}"
+                                         Text="{x:Bind ViewModel.EmbeddingModel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          PlaceholderText="all-minilm" />
                             </StackPanel>
                         </Grid>
 
-                        <StackPanel Orientation="Horizontal" Spacing="12">
+                        <StackPanel Spacing="12">
                             <Button x:Uid="Settings_TestConnection" Content="Test Connection"
                                     Style="{StaticResource SecondaryButtonStyle}"
                                     Command="{x:Bind ViewModel.TestOllamaConnectionCommand}" />
-                            <TextBlock Text="{x:Bind ViewModel.OllamaConnectionStatus, Mode=OneWay}"
-                                       Style="{StaticResource BodySmallStyle}"
-                                       VerticalAlignment="Center"
-                                       Visibility="{x:Bind ViewModel.OllamaConnectionStatus, Mode=OneWay, Converter={StaticResource StringToVisibility}}" />
+                            <controls:OutcomeNote Outcome="{x:Bind ViewModel.OllamaConnection, Mode=OneWay}" />
                         </StackPanel>
                     </StackPanel>
 
@@ -147,7 +144,7 @@
                                          PlaceholderText="sk-..." />
                         </StackPanel>
 
-                        <Grid ColumnSpacing="16">
+                        <Grid ColumnSpacing="36">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
@@ -157,7 +154,7 @@
                                 <controls:EngravedLabel x:Name="Endpoint2Label" x:Uid="Settings_Endpoint2" Text="API address"
                                            Style="{StaticResource PlateLabelStyle}" />
                                 <TextBox AutomationProperties.LabeledBy="{x:Bind Endpoint2Label}" Style="{StaticResource InputTextBoxStyle}"
-                                         Text="{x:Bind ViewModel.OpenAiEndpoint, Mode=TwoWay}"
+                                         Text="{x:Bind ViewModel.OpenAiEndpoint, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          PlaceholderText="https://api.openai.com/v1/" />
                             </StackPanel>
 
@@ -165,19 +162,16 @@
                                 <controls:EngravedLabel x:Name="DefaultModelLabel" x:Uid="Settings_DefaultModel" Text="Default Model"
                                            Style="{StaticResource PlateLabelStyle}" />
                                 <TextBox AutomationProperties.LabeledBy="{x:Bind DefaultModelLabel}" Style="{StaticResource InputTextBoxStyle}"
-                                         Text="{x:Bind ViewModel.OpenAiDefaultModel, Mode=TwoWay}"
+                                         Text="{x:Bind ViewModel.OpenAiDefaultModel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          PlaceholderText="gpt-4o-mini" />
                             </StackPanel>
                         </Grid>
 
-                        <StackPanel Orientation="Horizontal" Spacing="12">
+                        <StackPanel Spacing="12">
                             <Button x:Uid="Settings_TestConnection2" Content="Test Connection"
                                     Style="{StaticResource SecondaryButtonStyle}"
                                     Command="{x:Bind ViewModel.TestOpenAiConnectionCommand}" />
-                            <TextBlock Text="{x:Bind ViewModel.OpenAiConnectionStatus, Mode=OneWay}"
-                                       Style="{StaticResource BodySmallStyle}"
-                                       VerticalAlignment="Center"
-                                       Visibility="{x:Bind ViewModel.OpenAiConnectionStatus, Mode=OneWay, Converter={StaticResource StringToVisibility}}" />
+                            <controls:OutcomeNote Outcome="{x:Bind ViewModel.OpenAiConnection, Mode=OneWay}" />
                         </StackPanel>
                     </StackPanel>
 
@@ -201,7 +195,7 @@
                                          PlaceholderText="sk-ant-..." />
                         </StackPanel>
 
-                        <Grid ColumnSpacing="16">
+                        <Grid ColumnSpacing="36">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
@@ -211,7 +205,7 @@
                                 <controls:EngravedLabel x:Name="Endpoint3Label" x:Uid="Settings_Endpoint3" Text="API address"
                                            Style="{StaticResource PlateLabelStyle}" />
                                 <TextBox AutomationProperties.LabeledBy="{x:Bind Endpoint3Label}" Style="{StaticResource InputTextBoxStyle}"
-                                         Text="{x:Bind ViewModel.AnthropicEndpoint, Mode=TwoWay}"
+                                         Text="{x:Bind ViewModel.AnthropicEndpoint, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          PlaceholderText="https://api.anthropic.com/v1/" />
                             </StackPanel>
 
@@ -219,7 +213,7 @@
                                 <controls:EngravedLabel x:Name="DefaultModel2Label" x:Uid="Settings_DefaultModel2" Text="Default Model"
                                            Style="{StaticResource PlateLabelStyle}" />
                                 <TextBox AutomationProperties.LabeledBy="{x:Bind DefaultModel2Label}" Style="{StaticResource InputTextBoxStyle}"
-                                         Text="{x:Bind ViewModel.AnthropicDefaultModel, Mode=TwoWay}"
+                                         Text="{x:Bind ViewModel.AnthropicDefaultModel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          PlaceholderText="claude-sonnet-5" />
                             </StackPanel>
                         </Grid>
@@ -227,14 +221,11 @@
                         <TextBlock x:Uid="Settings_NoteAnthropicDoesNot" Text="Note: Anthropic does not support embeddings. Use Ollama or OpenAI for document indexing."
                                    Style="{StaticResource CaptionStyle}" />
 
-                        <StackPanel Orientation="Horizontal" Spacing="12">
+                        <StackPanel Spacing="12">
                             <Button x:Uid="Settings_TestConnection3" Content="Test Connection"
                                     Style="{StaticResource SecondaryButtonStyle}"
                                     Command="{x:Bind ViewModel.TestAnthropicConnectionCommand}" />
-                            <TextBlock Text="{x:Bind ViewModel.AnthropicConnectionStatus, Mode=OneWay}"
-                                       Style="{StaticResource BodySmallStyle}"
-                                       VerticalAlignment="Center"
-                                       Visibility="{x:Bind ViewModel.AnthropicConnectionStatus, Mode=OneWay, Converter={StaticResource StringToVisibility}}" />
+                            <controls:OutcomeNote Outcome="{x:Bind ViewModel.AnthropicConnection, Mode=OneWay}" />
                         </StackPanel>
                     </StackPanel>
 
@@ -270,9 +261,6 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <!-- ========================================================
-                         COST TRACKING
-                         ======================================================== -->
                     <!-- Multi-Model Routing section -->
                     <StackPanel Spacing="16">
                         <StackPanel Spacing="8">
@@ -284,7 +272,7 @@
                                        TextWrapping="Wrap" />
                         </StackPanel>
 
-                        <ToggleSwitch x:Uid="Settings_EnableAutoRouting" Header="Enable Auto-Routing"
+                        <ToggleSwitch x:Uid="Settings_EnableAutoRouting" Header="Automatic routing"
                                       IsOn="{x:Bind ViewModel.EnableModelRouting, Mode=TwoWay}" />
 
                         <StackPanel Spacing="8"
@@ -313,8 +301,8 @@
                             <controls:EngravedLabel x:Uid="Settings_CostTracking" Text="Cost Tracking"
                                        Style="{StaticResource SectionTitleStyle}" />
 
-                            <TextBlock x:Uid="Settings_EstimatedApiCostsFor" Text="Estimated API costs for cloud providers. Local Ollama models are free."
-                                       Style="{StaticResource BodySmallStyle}" />
+                            <TextBlock x:Uid="Settings_EstimatedApiCostsFor" Text="Estimated API costs for cloud providers. Local models are free."
+                                       Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
 
                         <controls:Display Padding="20,16">
@@ -359,7 +347,7 @@
                                     Value="{x:Bind ViewModel.Temperature, Mode=TwoWay}" />
                         </StackPanel>
 
-                        <Grid ColumnSpacing="16">
+                        <Grid ColumnSpacing="36">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
@@ -388,7 +376,7 @@
                         <controls:EngravedLabel x:Uid="Settings_KnowledgeVault" Text="Knowledge Vault"
                                    Style="{StaticResource SectionTitleStyle}" />
 
-                        <Grid ColumnSpacing="16">
+                        <Grid ColumnSpacing="36">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
@@ -475,10 +463,8 @@
                                           VerticalAlignment="Center" />
                             </StackPanel>
 
-                            <TextBlock Text="{x:Bind ViewModel.WatchFolders.StatusMessage, Mode=OneWay}"
-                                       Style="{StaticResource CaptionStyle}"
-                                       TextWrapping="Wrap"
-                                       Visibility="{x:Bind ViewModel.WatchFolders.StatusMessage, Mode=OneWay, Converter={StaticResource StringToVisibility}}" />
+                            <controls:OutcomeNote Margin="0,4,0,0"
+                                                  Outcome="{x:Bind ViewModel.WatchFolders.Outcome, Mode=OneWay}" />
                         </StackPanel>
                     </StackPanel>
 
@@ -490,15 +476,13 @@
                             <controls:EngravedLabel x:Uid="Settings_ResearchMode" Text="Research Mode"
                                        Style="{StaticResource SectionTitleStyle}" />
 
-                            <TextBlock x:Uid="Settings_AugmentAiAnswersWith" Text="Augment chat answers with live web sources. When enabled and Research Mode is on in chat, your question is sent to the search provider below and the results are added to the answer with their sources."
+                            <TextBlock x:Uid="Settings_AugmentAiAnswersWith" Text="With this on, the Research key in the chat sends your question to the search provider below and adds the results to the answer, with their sources."
                                        Style="{StaticResource BodySecondaryStyle}"
                                        TextWrapping="Wrap" />
                         </StackPanel>
 
-                        <ToggleSwitch x:Uid="Settings_EnableResearchMode" Header="Enable Research Mode"
-                                      IsOn="{x:Bind ViewModel.EnableResearchMode, Mode=TwoWay}"
-                                      OffContent="No web search"
-                                      OnContent="Chat can add web results" />
+                        <ToggleSwitch x:Uid="Settings_EnableResearchMode" Header=""
+                                      IsOn="{x:Bind ViewModel.EnableResearchMode, Mode=TwoWay}" />
 
                         <StackPanel Spacing="12"
                                     Visibility="{x:Bind ViewModel.EnableResearchMode, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
@@ -527,7 +511,7 @@
                                            TextWrapping="Wrap" />
                             </StackPanel>
 
-                            <Grid ColumnSpacing="16">
+                            <Grid ColumnSpacing="36">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="*" />
@@ -601,7 +585,9 @@
                                       AutomationProperties.LabeledBy="{x:Bind EncryptionSectionHeader}" />
                         <TextBlock Text="{x:Bind ViewModel.EncryptionStatus, Mode=OneWay}"
                                    Style="{StaticResource CaptionStyle}"
-                                   TextWrapping="Wrap" />
+                                   TextWrapping="Wrap"
+                                   Visibility="{x:Bind ViewModel.EncryptionStatus, Mode=OneWay, Converter={StaticResource StringToVisibility}}" />
+                        <controls:OutcomeNote Outcome="{x:Bind ViewModel.EncryptionOutcome, Mode=OneWay}" />
                     </StackPanel>
 
                     <!-- ========================================================
@@ -613,15 +599,13 @@
                                        Style="{StaticResource SectionTitleStyle}" />
 
                             <TextBlock x:Uid="Settings_LocalApiDescription"
-                                       Text="The local API lets the AgentX browser extension clip web pages into your Smart Inbox. It runs on http://localhost:9846 and requires the token below. Paste it into the extension popup to pair. Only the AgentX extension can use it; web pages are blocked."
+                                       Text="The local API lets the Agent-X browser extension clip web pages into your Smart Inbox. It runs on http://localhost:9846 and requires the token below. Paste it into the extension popup to pair. Only the Agent-X extension can use it; web pages are blocked."
                                        Style="{StaticResource BodySecondaryStyle}"
                                        TextWrapping="Wrap" />
                         </StackPanel>
 
-                        <ToggleSwitch x:Uid="Settings_EnableLocalApi" Header="Enable Local API"
-                                      IsOn="{x:Bind ViewModel.LocalApiEnabled, Mode=TwoWay}"
-                                      OffContent="Disabled"
-                                      OnContent="Enabled (authenticated)" />
+                        <ToggleSwitch x:Uid="Settings_EnableLocalApi" Header="Local API"
+                                      IsOn="{x:Bind ViewModel.LocalApiEnabled, Mode=TwoWay}" />
 
                         <StackPanel Spacing="8"
                                     Visibility="{x:Bind ViewModel.LocalApiEnabled, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
@@ -641,7 +625,7 @@
                                          Text="{x:Bind ViewModel.LocalApiTokenDisplay, Mode=OneWay}"
                                          IsReadOnly="True"
                                          AutomationProperties.LabeledBy="{x:Bind ApiTokenLabel}"
-                                         x:Uid="Settings_NoTokenYetClickPh" PlaceholderText="No token yet. Click Regenerate." />
+                                         x:Uid="Settings_NoTokenYetClickPh" PlaceholderText="No token yet. Regenerate makes one." />
 
                                 <ToggleButton Grid.Column="1"
                                               x:Uid="Settings_RevealApiToken" Content="Show"
@@ -649,11 +633,11 @@
                                               Style="{StaticResource GhostToggleButtonStyle}"
                                               IsChecked="{x:Bind ViewModel.IsApiTokenRevealed, Mode=TwoWay}" />
 
-                                <Button Grid.Column="2"
-                                        x:Uid="Settings_Copy" Content="Copy"
-                                        AutomationProperties.Name="Copy API token"
-                                        Style="{StaticResource SecondaryButtonStyle}"
-                                        Command="{x:Bind ViewModel.CopyApiTokenCommand}" />
+                                <controls:CopyButton Grid.Column="2"
+                                                     x:Uid="Settings_Copy" Content="Copy"
+                                                     AutomationProperties.Name="Copy API token"
+                                                     Style="{StaticResource SecondaryButtonStyle}"
+                                                     Text="{x:Bind ViewModel.LocalApiToken, Mode=OneWay}" />
 
                                 <Button Grid.Column="3"
                                         x:Uid="Settings_Regenerate" Content="Regenerate"
@@ -673,12 +657,7 @@
             <StackPanel Grid.Row="1" Padding="36,0,36,4" Spacing="12" MaxWidth="880" HorizontalAlignment="Left"
                         MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
                 <Border Style="{StaticResource SeparatorStyle}" Margin="0,0,0,4" />
-                <InfoBar x:Uid="Settings_SaveError" Title="Settings were not saved"
-                         Severity="Error"
-                         IsOpen="{x:Bind ViewModel.HasSaveError, Mode=TwoWay}"
-                         Visibility="{x:Bind ViewModel.HasSaveError, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
-                         Message="{x:Bind ViewModel.SaveErrorMessage, Mode=OneWay}"
-                         IsClosable="True" />
+                <controls:OutcomeNote Outcome="{x:Bind ViewModel.SaveOutcome, Mode=OneWay}" />
                 <Grid ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />

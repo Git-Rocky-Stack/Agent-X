@@ -360,11 +360,7 @@
                 <StackPanel Grid.Row="1" Padding="36,0,36,4" Spacing="12" MaxWidth="880" HorizontalAlignment="Left"
                             MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
                     <Border Style="{StaticResource SeparatorStyle}" Margin="0,0,0,4" />
-                    <InfoBar x:Uid="Settings_SaveError" Title="Settings were not saved"
-                             Severity="Error" IsClosable="False"
-                             IsOpen="True"
-                             Visibility="{x:Bind ViewModel.SaveError, Mode=OneWay, Converter={StaticResource StringToVis}}"
-                             Message="{x:Bind ViewModel.SaveError, Mode=OneWay}" />
+                    <controls:OutcomeNote Outcome="{x:Bind ViewModel.SaveOutcome, Mode=OneWay}" />
                     <StackPanel Orientation="Horizontal" Spacing="12">
                         <Button Content="{x:Bind ViewModel.ForwardText, Mode=OneWay}"
                                 Style="{StaticResource AccentButtonStyle}"

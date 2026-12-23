@@ -49,7 +49,9 @@ public sealed partial class SettingsPage : Page
                 localization.GetString("Settings_ShortcutSaveSettings"),
                 new ShortcutScope(nameof(SettingsPage)),
                 new[] { new KeyChord(KeyModifiers.Ctrl, VirtualKeyCode.S) },
-                _ => ViewModel.SaveSettingsCommand.ExecuteAsync(null),
+                _ => ViewModel.SaveSettingsCommand.CanExecute(null)
+                    ? ViewModel.SaveSettingsCommand.ExecuteAsync(null)
+                    : Task.CompletedTask,
                 localization.GetString("Settings_ShortcutCategory")));
     }
 

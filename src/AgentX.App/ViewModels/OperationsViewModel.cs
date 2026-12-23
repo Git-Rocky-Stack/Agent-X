@@ -21,14 +21,15 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
     /// none of them: "sync is off" or "queue clear" would be a guess.
     /// </summary>
     [ObservableProperty] private bool _hasSnapshot;
-    [ObservableProperty] private bool _hasError;
-    [ObservableProperty] private string _errorMessage = string.Empty;
+
+    /// <summary>Why the areas could not be read.</summary>
+    [ObservableProperty] private Outcome? _loadOutcome;
+
+    /// <summary>How the last action ended. The action's own row may be gone by then.</summary>
+    [ObservableProperty] private Outcome? _actionOutcome;
+
     [ObservableProperty] private bool _isEnablingConnector;
     [ObservableProperty] private bool _isReindexingImportedDocument;
-    [ObservableProperty] private bool _hasActionMessage;
-    [ObservableProperty] private string _actionMessage = string.Empty;
-    [ObservableProperty] private bool _hasActionError;
-    [ObservableProperty] private string _actionErrorMessage = string.Empty;
 
     [ObservableProperty] private string _summaryHeadline = string.Empty;
     [ObservableProperty] private string _summaryDetail = string.Empty;
@@ -67,8 +68,7 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
     public async Task LoadAsync(CancellationToken ct = default)
     {
         IsLoading = true;
-        HasError = false;
-        ErrorMessage = string.Empty;
+        LoadOutcome = null;
 
         try
         {
@@ -79,8 +79,7 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             _log.Warning(ex, "Operations page failed to load snapshot");
-            HasError = true;
-            ErrorMessage = _localization.GetString("Ops_LoadFailed");
+            LoadOutcome = Outcome.Failed(_localization.GetString("Ops_LoadFailed"));
             HasSnapshot = false;
             NextSteps = [];
         }
@@ -156,14 +155,14 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
     private Task RefreshConversationSummariesAsync(CancellationToken ct) =>
         RunActionAsync(
             "Refreshing conversation summaries",
-            _localization.GetString("Ops_ActionSummariesFailed"),
+            Outcome.Failed(_localization.GetString("Ops_ActionSummariesFailed")),
             token => _operationsActionService.RefreshConversationSummariesAsync(ct: token),
             ct);
 
     private Task GenerateInboxPreviewsAsync(CancellationToken ct) =>
         RunActionAsync(
             "Generating inbox previews",
-            _localization.GetString("Inbox_PreviewsFailed"),
+            Outcome.Failed(_localization.GetString("Inbox_PreviewsFailed")),
             _operationsActionService.GenerateInboxPreviewsAsync,
             ct);
 
@@ -181,7 +180,7 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
         {
             await RunActionAsync(
                 "Enabling the connector",
-                _localization.GetString("Ops_ActionEnableFailed"),
+                Outcome.Failed(_localization.GetString("Ops_ActionEnableFailed")),
                 token => _operationsActionService.EnableConnectorAsync(preview.PluginId, token),
                 ct);
         }
@@ -205,7 +204,7 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
         {
             await RunActionAsync(
                 "Re-indexing the document",
-                _localization.GetString("Ops_ActionReindexFailed"),
+                Outcome.Failed(_localization.GetString("Ops_ActionReindexFailed")),
                 token => _operationsActionService.ReindexImportedDocumentAsync(preview.DocumentId, token),
                 ct);
         }
@@ -218,7 +217,7 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
     private Task RunManualSyncAsync(CancellationToken ct) =>
         RunActionAsync(
             "Sync",
-            _localization.GetString("Ops_ActionSyncFailed"),
+            SyncResultText.Failed(_localization),
             _operationsActionService.RunManualSyncAsync,
             ct);
 
@@ -428,16 +427,15 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
     /// </summary>
     private async Task RunActionAsync(
         string actionName,
-        string failure,
-        Func<CancellationToken, Task<OperationsActionResult>> action,
+        Outcome failure,
+        Func<CancellationToken, Task<Outcome>> action,
         CancellationToken ct)
     {
-        ClearActionFeedback();
+        ActionOutcome = null;
 
         try
         {
-            var result = await action(ct);
-            ApplyActionFeedback(result);
+            ActionOutcome = await action(ct);
             await LoadAsync(ct);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
@@ -447,33 +445,8 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             _log.Warning(ex, "Operations action failed: {Action}", actionName);
-            ApplyActionFeedback(new OperationsActionResult(false, failure));
+            ActionOutcome = failure;
         }
-    }
-
-    private void ApplyActionFeedback(OperationsActionResult result)
-    {
-        if (result.IsSuccess)
-        {
-            HasActionMessage = true;
-            ActionMessage = result.Message;
-            HasActionError = false;
-            ActionErrorMessage = string.Empty;
-            return;
-        }
-
-        HasActionError = true;
-        ActionErrorMessage = result.Message;
-        HasActionMessage = false;
-        ActionMessage = string.Empty;
-    }
-
-    private void ClearActionFeedback()
-    {
-        HasActionMessage = false;
-        ActionMessage = string.Empty;
-        HasActionError = false;
-        ActionErrorMessage = string.Empty;
     }
 
     private void OpenNextStep(NextStep action)

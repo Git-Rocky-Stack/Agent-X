@@ -42,6 +42,13 @@ public sealed class NoUndefinedXamlResourceKeysTests
         "ContentDialogMaxWidth",
         "ContentDialogMinHeight",
         "ContentDialogMaxHeight",
+        "ListViewItemCheckBrush",
+        "ListViewItemCheckBoxBrush",
+        "ListViewItemFocusBorderBrush",
+        "ListViewItemFocusSecondaryBorderBrush",
+        "ListViewItemForegroundPointerOver",
+        "ListViewItemForegroundSelected",
+        "ListViewItemDisabledThemeOpacity",
     };
 
     [Fact]
@@ -50,7 +57,7 @@ public sealed class NoUndefinedXamlResourceKeysTests
         var appRoot = Path.Combine(ResolveSourceRoot(), "AgentX.App");
         var xamlFiles = EnumerateXamlFiles(appRoot).ToList();
 
-        var definedKeys = CollectDefinedKeys(xamlFiles);
+        var sharedKeys = xamlFiles.Where(IsMergedAppWide).SelectMany(DefinedKeys).ToHashSet(StringComparer.Ordinal);
         var reference = new Regex(
             @"\{(?:StaticResource|ThemeResource)\s+(?<key>[A-Za-z_][A-Za-z0-9_]*)\s*\}",
             RegexOptions.Compiled);
@@ -60,12 +67,14 @@ public sealed class NoUndefinedXamlResourceKeysTests
         foreach (var path in xamlFiles)
         {
             var text = File.ReadAllText(path);
+            var ownKeys = DefinedKeys(path);
 
             foreach (Match match in reference.Matches(text))
             {
                 var key = match.Groups["key"].Value;
 
-                if (definedKeys.Contains(key) ||
+                if (sharedKeys.Contains(key) ||
+                    ownKeys.Contains(key) ||
                     FrameworkProvidedKeys.Contains(key) ||
                     key.StartsWith("SystemColor", StringComparison.Ordinal))
                 {
@@ -87,25 +96,18 @@ public sealed class NoUndefinedXamlResourceKeysTests
     // -- Helpers --------------------------------------------------------------
 
     /// <summary>
-    /// Collects every <c>x:Key</c> and <c>x:Name</c> declared across the app's XAML.
-    /// Resource dictionaries are merged app-wide, so a key defined anywhere resolves
-    /// anywhere.
+    /// What App.xaml and its merged dictionaries declare resolves anywhere. A key that a page
+    /// declares resolves on that page only; taking it for shared let two pages through that
+    /// used another page's converter and could not be opened.
     /// </summary>
-    private static HashSet<string> CollectDefinedKeys(IEnumerable<string> xamlFiles)
-    {
-        var declaration = new Regex(@"x:Key\s*=\s*""(?<key>[^""]+)""", RegexOptions.Compiled);
-        var keys = new HashSet<string>(StringComparer.Ordinal);
+    private static bool IsMergedAppWide(string path) =>
+        Path.GetFileName(path) == "App.xaml" ||
+        Path.GetFileName(Path.GetDirectoryName(path)) is "Styles" or "Themes";
 
-        foreach (var path in xamlFiles)
-        {
-            foreach (Match match in declaration.Matches(File.ReadAllText(path)))
-            {
-                keys.Add(match.Groups["key"].Value);
-            }
-        }
-
-        return keys;
-    }
+    private static HashSet<string> DefinedKeys(string path) =>
+        Regex.Matches(File.ReadAllText(path), @"x:Key\s*=\s*""(?<key>[^""]+)""")
+            .Select(match => match.Groups["key"].Value)
+            .ToHashSet(StringComparer.Ordinal);
 
     private static IEnumerable<string> EnumerateXamlFiles(string root) =>
         Directory

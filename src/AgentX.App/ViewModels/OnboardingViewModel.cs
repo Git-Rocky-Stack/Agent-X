@@ -132,7 +132,7 @@ public partial class OnboardingViewModel : ObservableObject
 
     /// <summary>Why nothing can answer yet; empty when something can.</summary>
     [ObservableProperty] private string _noModelText = string.Empty;
-    [ObservableProperty] private string _saveError = string.Empty;
+    [ObservableProperty] private Outcome? _saveOutcome;
 
     public string DataFolder => PathHelper.GetAppDataPath();
 
@@ -474,7 +474,7 @@ public partial class OnboardingViewModel : ObservableObject
     [RelayCommand]
     private async Task FinishAsync()
     {
-        SaveError = string.Empty;
+        SaveOutcome = null;
 
         try
         {
@@ -490,7 +490,7 @@ public partial class OnboardingViewModel : ObservableObject
         catch (Exception ex)
         {
             Log.Error(ex, "Setup choices could not be saved");
-            SaveError = _localization.GetString("Onb_SaveFailed");
+            SaveOutcome = Outcome.Failed(_localization.GetString("Onb_SaveFailed"));
             return;
         }
 

@@ -47,23 +47,25 @@ public sealed class NoUnreachableViewModelCommandsTests
 
         foreach (var (viewModelPath, viewModelText) in sources.Where(s => IsViewModel(s.Key)))
         {
-            var viewModelType = Path.GetFileNameWithoutExtension(viewModelPath);
-            var hosts = FindHosts(sources, viewModelType);
-
-            foreach (Match declaration in RelayCommandDeclaration.Matches(viewModelText))
+            foreach (var viewModelType in PageViewModelsOf(sources, Path.GetFileNameWithoutExtension(viewModelPath)))
             {
-                var method = declaration.Groups["method"].Value;
-                var command = ToCommandName(method);
+                var hosts = FindHosts(sources, viewModelType);
 
-                if (IsUsedByAHost(hosts, $@"\.{Regex.Escape(command)}\b") ||
-                    IsUsedByAHost(hosts, $@"\.{Regex.Escape(method)}\s*\(") ||
-                    IsDrivenByABoundProperty(hosts, viewModelText, command) ||
-                    IsHandedOutByABoundProperty(hosts, viewModelText, command))
+                foreach (Match declaration in RelayCommandDeclaration.Matches(viewModelText))
                 {
-                    continue;
-                }
+                    var method = declaration.Groups["method"].Value;
+                    var command = ToCommandName(method);
 
-                unreachable.Add($"{viewModelType}.{command}");
+                    if (IsUsedByAHost(hosts, $@"\.{Regex.Escape(command)}\b") ||
+                        IsUsedByAHost(hosts, $@"\.{Regex.Escape(method)}\s*\(") ||
+                        IsDrivenByABoundProperty(hosts, viewModelText, command) ||
+                        IsHandedOutByABoundProperty(hosts, viewModelText, command))
+                    {
+                        continue;
+                    }
+
+                    unreachable.Add($"{viewModelType}.{command}");
+                }
             }
         }
 
@@ -75,6 +77,20 @@ public sealed class NoUnreachableViewModelCommandsTests
     }
 
     // -- Helpers --------------------------------------------------------------
+
+    /// <summary>
+    /// The types whose pages must offer a view model's commands: the type itself, or, when others
+    /// are built on it, each of those, because a page never names the shared base.
+    /// </summary>
+    private static List<string> PageViewModelsOf(IReadOnlyDictionary<string, string> sources, string viewModelType)
+    {
+        var derived = sources
+            .Where(source => IsViewModel(source.Key))
+            .SelectMany(source => Regex.Matches(source.Value, $@"\bclass\s+(?<name>\w+)\s*:\s*{Regex.Escape(viewModelType)}\b"))
+            .Select(match => match.Groups["name"].Value)
+            .ToList();
+        return derived.Count > 0 ? derived : [viewModelType];
+    }
 
     private static bool IsViewModel(string path) =>
         path.Contains($"{Path.DirectorySeparatorChar}ViewModels{Path.DirectorySeparatorChar}", StringComparison.Ordinal) &&

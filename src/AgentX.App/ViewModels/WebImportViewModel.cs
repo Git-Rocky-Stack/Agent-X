@@ -1,5 +1,5 @@
 using System.Collections.ObjectModel;
-using AgentX.Core.Data.Entities;
+using AgentX.App.Helpers;
 using AgentX.Core.Services.Collections;
 using AgentX.Core.Services.Localization;
 using AgentX.Core.Services.Web;
@@ -10,360 +10,361 @@ using Serilog;
 
 namespace AgentX.App.ViewModels;
 
+/// <summary>
+/// The Web Import page: pages by address, the items a feed lists, and the pages of a sitemap, all
+/// saved to the Knowledge Vault. One thing runs at a time.
+/// </summary>
 public partial class WebImportViewModel : ObservableObject
 {
-    /// <summary>How many addresses of one sitemap are imported; the page says so.</summary>
-    private const int MaxSitemapUrls = 100;
+    /// <summary>How many pages of one sitemap are imported; the page says so.</summary>
+    private const int MaxSitemapPages = 100;
 
-    // -- Services ---------------------------------------------
-    private readonly IWebImportService _webImportService;
-    private readonly IWebScraperService _webScraperService;
+    /// <summary>More than the preview's lines can hold; the display trims the rest.</summary>
+    private const int PreviewLength = 2000;
+
+    private readonly IWebImportService _webImport;
+    private readonly IWebScraperService _webScraper;
+    private readonly IFeedService _feeds;
+    private readonly ISitemapParser _sitemaps;
     private readonly ILocalizationService _localization;
 
-    // -- Input State ------------------------------------------
-    [ObservableProperty] private string _urlInput = string.Empty;
-    [ObservableProperty] private bool _isImporting;
-    [ObservableProperty] private bool _isPreviewing;
-    [ObservableProperty] private string _statusMessage = string.Empty;
-    [ObservableProperty] private int _importProgress;
-    [ObservableProperty] private int _importTotal;
+    private CancellationTokenSource? _stop;
 
-    // -- Preview State ----------------------------------------
-    [ObservableProperty] private string _previewTitle = string.Empty;
-    [ObservableProperty] private string _previewContent = string.Empty;
-    [ObservableProperty] private string _previewAuthor = string.Empty;
-    [ObservableProperty] private string _previewSiteName = string.Empty;
-    [ObservableProperty] private long _previewWordCount;
+    /// <summary>True while anything on the page runs.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(PreviewUrlCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ImportUrlsCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ImportFeedCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ImportSitemapCommand))]
+    private bool _isBusy;
+
+    /// <summary>The addresses, one per line. After an import, those that were not imported stay.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(PreviewUrlCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ImportUrlsCommand))]
+    private string _urlInput = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ImportFeedCommand))]
+    private string _feedUrl = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ImportSitemapCommand))]
+    private string _sitemapUrl = string.Empty;
+
     [ObservableProperty] private bool _hasPreview;
+    [ObservableProperty] private string _previewTitle = string.Empty;
+    [ObservableProperty] private string _previewSite = string.Empty;
+    [ObservableProperty] private string _previewAuthor = string.Empty;
+    [ObservableProperty] private string _previewWords = string.Empty;
+    [ObservableProperty] private string _previewContent = string.Empty;
 
-    /// <summary>The collection that imported pages go into.</summary>
+    /// <summary>True once the last import has a page to list.</summary>
+    [ObservableProperty] private bool _hasResults;
+
+    /// <summary>The collection that everything imported here goes into.</summary>
     public CollectionPicker TargetCollection { get; }
 
-    // -- Results ----------------------------------------------
-    public ObservableCollection<WebImportResultItem> ImportResults { get; } = new();
-    [ObservableProperty] private bool _hasResults;
-    [ObservableProperty] private int _successCount;
-    [ObservableProperty] private int _failCount;
+    public WebImportRun Pages { get; } = new();
 
-    // -- Feed & Sitemap State --------------------------------
-    [ObservableProperty] private string _feedUrl = string.Empty;
-    [ObservableProperty] private string _sitemapUrl = string.Empty;
-    [ObservableProperty] private bool _isSubscribingFeed;
-    [ObservableProperty] private string _feedStatusMessage = string.Empty;
+    public WebImportRun Feed { get; } = new();
 
-    private CancellationTokenSource? _importCts;
+    public WebImportRun Sitemap { get; } = new();
+
+    /// <summary>One row per page of the last import, listed as soon as the page is done.</summary>
+    public ObservableCollection<WebImportResultItem> ImportResults { get; } = [];
 
     public WebImportViewModel(
-        IWebImportService webImportService,
-        IWebScraperService webScraperService,
-        ICollectionService collectionService,
+        IWebImportService webImport,
+        IWebScraperService webScraper,
+        IFeedService feeds,
+        ISitemapParser sitemaps,
+        ICollectionService collections,
         ILocalizationService localization)
     {
-        _webImportService = webImportService;
-        _webScraperService = webScraperService;
+        _webImport = webImport;
+        _webScraper = webScraper;
+        _feeds = feeds;
+        _sitemaps = sitemaps;
         _localization = localization;
-        TargetCollection = new CollectionPicker(collectionService, localization.GetString("WebImport_NoCollection"));
+        TargetCollection = new CollectionPicker(collections, localization.GetString("WebImport_NoCollection"));
     }
 
     public Task InitializeAsync() => TargetCollection.LoadAsync();
 
-    [RelayCommand]
-    private async Task PreviewUrlAsync()
+    // ---- Pages by address ----
+
+    private bool CanReadPages => !IsBusy && !string.IsNullOrWhiteSpace(UrlInput);
+
+    [RelayCommand(CanExecute = nameof(CanReadPages))]
+    private Task PreviewUrlAsync() => RunAsync(Pages, _localization.GetString("WebImport_ReadingPage"), async ct =>
     {
-        if (string.IsNullOrWhiteSpace(UrlInput)) return;
-
-        var url = UrlInput.Trim().Split('\n').FirstOrDefault()?.Trim();
-        if (string.IsNullOrEmpty(url) || !_webScraperService.IsValidUrl(url))
-        {
-            StatusMessage = _localization.GetString("WebImport_EnterValidUrl");
-            return;
-        }
-
-        IsPreviewing = true;
         HasPreview = false;
+        var page = await _webScraper.ExtractContentAsync(AddressesIn(UrlInput)[0], ct);
+        if (!page.Success)
+        {
+            return Outcome.Failed(Describe(page.Problem ?? WebImportProblem.Other));
+        }
 
+        PreviewTitle = page.Title;
+        PreviewSite = string.IsNullOrWhiteSpace(page.SiteName) ? new Uri(page.Url).Host : page.SiteName;
+        PreviewAuthor = string.IsNullOrWhiteSpace(page.Author)
+            ? string.Empty
+            : _localization.GetString("WebImport_AuthorNamed", page.Author);
+        PreviewWords = CountWords(page.WordCount);
+        PreviewContent = page.Content.Length > PreviewLength ? page.Content[..PreviewLength] : page.Content;
+        HasPreview = true;
+        return null;
+    });
+
+    [RelayCommand(CanExecute = nameof(CanReadPages))]
+    private Task ImportUrlsAsync()
+    {
+        HasPreview = false;
+        var urls = AddressesIn(UrlInput);
+        return RunAsync(Pages, _localization.GetString("WebImport_Importing"), async ct =>
+        {
+            var settled = new HashSet<string>();
+            try
+            {
+                var outcome = await ImportAsync(Pages, urls.Count, _webImport.ImportFromUrlsAsync(urls, TargetCollection.SelectedId, ct), settled);
+                if (urls.Count > 1 || !outcome.IsFailure)
+                {
+                    return outcome;
+                }
+
+                // The one address is still in the field, so its reason stands beside it and not in a list.
+                var reason = ImportResults[0].Detail;
+                ImportResults.Clear();
+                HasResults = false;
+                return Outcome.Failed(reason);
+            }
+            finally
+            {
+                UrlInput = string.Join(Environment.NewLine, urls.Where(url => !settled.Contains(url)));
+            }
+        });
+    }
+
+    /// <summary>A text box ends its lines with a carriage return, pasted text often with a line feed.</summary>
+    private static IReadOnlyList<string> AddressesIn(string text) =>
+        text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    // ---- A feed ----
+
+    private bool CanReadFeed => !IsBusy && !string.IsNullOrWhiteSpace(FeedUrl);
+
+    /// <summary>Imports what the feed lists right now, once; no subscription is stored.</summary>
+    [RelayCommand(CanExecute = nameof(CanReadFeed))]
+    private Task ImportFeedAsync()
+    {
+        var address = FeedUrl.Trim();
+        return RunAsync(Feed, _localization.GetString("WebImport_ReadingFeed"), async ct =>
+        {
+            if (!_webScraper.IsValidUrl(address))
+            {
+                return Outcome.Failed(Describe(WebImportProblem.InvalidAddress));
+            }
+
+            var feed = await _feeds.ParseFeedAsync(address, ct);
+            var urls = feed.Items.Select(item => item.Url).OfType<string>().Where(url => url.Length > 0).ToList();
+            return urls.Count == 0
+                ? Outcome.Failed(_localization.GetString("WebImport_FeedEmpty"))
+                : await ImportListedAsync(Feed, address, urls, ct);
+        });
+    }
+
+    // ---- A sitemap ----
+
+    private bool CanReadSitemap => !IsBusy && !string.IsNullOrWhiteSpace(SitemapUrl);
+
+    [RelayCommand(CanExecute = nameof(CanReadSitemap))]
+    private Task ImportSitemapAsync()
+    {
+        var address = SitemapUrl.Trim();
+        return RunAsync(Sitemap, _localization.GetString("WebImport_ReadingSitemap"), async ct =>
+        {
+            if (!_webScraper.IsValidUrl(address))
+            {
+                return Outcome.Failed(Describe(WebImportProblem.InvalidAddress));
+            }
+
+            var listed = await _sitemaps.ParseSitemapAsync(address, ct);
+            if (listed.Count == 0)
+            {
+                return Outcome.Failed(_localization.GetString("WebImport_SitemapEmpty"));
+            }
+
+            var outcome = await ImportListedAsync(Sitemap, address, listed.Take(MaxSitemapPages).ToList(), ct);
+            return listed.Count <= MaxSitemapPages || outcome.IsFailure
+                ? outcome
+                : outcome with
+                {
+                    Detail = $"{outcome.Detail} {_localization.GetString("WebImport_SitemapLimit", Figures.Grouped(listed.Count), MaxSitemapPages)}".Trim(),
+                };
+        });
+    }
+
+    // ---- Running ----
+
+    [RelayCommand]
+    private void Stop() => _stop?.Cancel();
+
+    /// <summary>Runs the work of one key and shows beside that key how it ended.</summary>
+    private async Task RunAsync(WebImportRun run, string whatItDoes, Func<CancellationToken, Task<Outcome?>> work)
+    {
+        using var stop = new CancellationTokenSource();
+        _stop = stop;
+        IsBusy = true;
+        run.IsRunning = true;
+        run.Outcome = Outcome.Working(whatItDoes);
+
+        Outcome? ended;
         try
         {
-            var content = await _webScraperService.ExtractContentAsync(url, CancellationToken.None);
-
-            if (content.Success)
-            {
-                PreviewTitle = content.Title;
-                PreviewContent = content.Content.Length > 500
-                    ? content.Content[..500] + "..."
-                    : content.Content;
-                PreviewAuthor = content.Author ?? string.Empty;
-                PreviewSiteName = content.SiteName ?? string.Empty;
-                PreviewWordCount = content.WordCount;
-                HasPreview = true;
-                StatusMessage = _localization.GetString("WebImport_PreviewLoaded");
-            }
-            else
-            {
-                StatusMessage = _localization.GetString("WebImport_ExtractFailed", content.ErrorMessage ?? string.Empty);
-            }
+            ended = await work(stop.Token);
+        }
+        catch (OperationCanceledException) when (stop.IsCancellationRequested)
+        {
+            ended = run.IsCounting
+                ? Outcome.Stopped(_localization.GetString("WebImport_Stopped", ImportResults.Count(row => row.State == WebImportRowState.Imported)))
+                : null;
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "Failed to preview URL: {Url}", url);
-            StatusMessage = _localization.GetString("WebImport_PreviewFailed", ex.Message);
+            Log.Error(ex, "The web import failed");
+            ended = Outcome.Failed(Describe(WebImportException.ProblemOf(ex)));
         }
-        finally
-        {
-            IsPreviewing = false;
-        }
+
+        _stop = null;
+        run.IsCounting = false;
+        run.IsRunning = false;
+        run.Outcome = ended;
+        IsBusy = false;
     }
 
-    [RelayCommand]
-    private async Task ImportUrlsAsync()
+    /// <summary>Addresses a site lists are remote content, held to that site's own network zone.</summary>
+    private Task<Outcome> ImportListedAsync(WebImportRun run, string source, IReadOnlyList<string> urls, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(UrlInput)) return;
+        run.Outcome = Outcome.Working(_localization.GetString("WebImport_Importing"));
+        return ImportAsync(run, urls.Count, _webImport.ImportDiscoveredUrlsAsync(source, urls, TargetCollection.SelectedId, ct));
+    }
 
-        var urls = UrlInput
-            .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Where(u => _webScraperService.IsValidUrl(u))
-            .ToList();
-
-        if (urls.Count == 0)
-        {
-            StatusMessage = _localization.GetString("WebImport_NoValidUrls");
-            return;
-        }
-
-        IsImporting = true;
-        ImportProgress = 0;
-        ImportTotal = urls.Count;
+    /// <param name="settled">Receives the addresses that need no second try: imported, or already in the vault.</param>
+    private async Task<Outcome> ImportAsync(
+        WebImportRun run, int total, IAsyncEnumerable<WebImportResult> results, ISet<string>? settled = null)
+    {
         ImportResults.Clear();
-        SuccessCount = 0;
-        FailCount = 0;
-        _importCts = new CancellationTokenSource();
+        HasResults = false;
+        run.Total = total;
+        run.IsCounting = true;
+        ShowProgress(run, 0);
 
-        try
+        await foreach (var result in results)
         {
-            var progress = new Progress<int>(completed =>
+            ImportResults.Add(Describe(result));
+            HasResults = true;
+            ShowProgress(run, ImportResults.Count);
+            if (result.Success || result.Problem == WebImportProblem.AlreadyInVault)
             {
-                ImportProgress = completed;
-            });
+                settled?.Add(result.Url);
+            }
+        }
 
-            long? collectionId = TargetCollection.SelectedId;
-
-            var results = await _webImportService.ImportFromUrlsAsync(
-                urls, collectionId, progress, _importCts.Token);
-
-            ShowImportResults(results);
-            StatusMessage = _localization.GetString("WebImport_ImportedUrls", SuccessCount, urls.Count);
-        }
-        catch (OperationCanceledException)
-        {
-            StatusMessage = _localization.GetString("WebImport_ImportCancelled");
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Batch URL import failed");
-            StatusMessage = _localization.GetString("WebImport_ImportFailed", ex.Message);
-        }
-        finally
-        {
-            IsImporting = false;
-            _importCts?.Dispose();
-            _importCts = null;
-        }
+        return Conclude(
+            ImportResults.Count(row => row.State == WebImportRowState.Imported),
+            ImportResults.Count(row => row.State == WebImportRowState.AlreadyThere),
+            total);
     }
 
-    [RelayCommand]
-    private void CancelImport()
+    /// <summary>A page that was in the vault before is where the user wants it, so it is no failure.</summary>
+    private Outcome Conclude(int imported, int alreadyThere, int total)
     {
-        _importCts?.Cancel();
+        var missing = total - imported - alreadyThere;
+        if (missing == 0)
+        {
+            var there = _localization.GetString("WebImport_AlreadyThereCount", alreadyThere);
+            return imported == 0
+                ? Outcome.Done(there)
+                : Outcome.Done(_localization.GetString("WebImport_AllImported", imported), alreadyThere == 0 ? string.Empty : there);
+        }
+
+        if (missing == total)
+        {
+            return Outcome.Failed(_localization.GetString("WebImport_NoneImported"));
+        }
+
+        return Outcome.Partly(
+            _localization.GetString("WebImport_SomeImported"),
+            alreadyThere == 0
+                ? _localization.GetString("WebImport_SomeImportedCount", imported, missing)
+                : _localization.GetString("WebImport_SomeImportedThereCount", imported, alreadyThere, missing));
     }
+
+    private void ShowProgress(WebImportRun run, int done)
+    {
+        run.Done = done;
+        run.ProgressText = _localization.GetString("WebImport_Progress", done, run.Total);
+    }
+
+    // ---- Results ----
 
     [RelayCommand]
     private void ClearResults()
     {
         ImportResults.Clear();
         HasResults = false;
-        UrlInput = string.Empty;
-        HasPreview = false;
-        StatusMessage = string.Empty;
+        Pages.Outcome = null;
+        Feed.Outcome = null;
+        Sitemap.Outcome = null;
     }
 
-    // -- Feed Subscription ------------------------------------
-
-    [RelayCommand]
-    private async Task SubscribeToFeedAsync()
+    private WebImportResultItem Describe(WebImportResult result) => result switch
     {
-        if (string.IsNullOrWhiteSpace(FeedUrl)) return;
+        { Document: { } document } => new WebImportResultItem(
+            WebImportRowState.Imported, _localization.GetString("WebImport_RowImported"),
+            document.FileName, result.Url, CountWords(document.WordCount)),
+        { Problem: WebImportProblem.AlreadyInVault } => new WebImportResultItem(
+            WebImportRowState.AlreadyThere, _localization.GetString("WebImport_RowAlreadyThere"),
+            result.ExistingFileName ?? result.Url,
+            result.ExistingFileName is null ? Describe(WebImportProblem.AlreadyInVault) : result.Url),
+        _ => new WebImportResultItem(
+            WebImportRowState.Failed, _localization.GetString("WebImport_RowFailed"),
+            result.Url, Describe(result.Problem ?? WebImportProblem.Other)),
+    };
 
-        IsSubscribingFeed = true;
-        FeedStatusMessage = _localization.GetString("WebImport_ReadingFeed");
+    private string CountWords(long words) => _localization.GetString("WebImport_WordCount", Figures.Grouped(words));
 
-        try
-        {
-            var feedService = App.GetService<IFeedService>();
-            var feed = await feedService.ParseFeedAsync(FeedUrl);
-
-            // No subscription is stored: this imports the items the feed lists right now, once.
-            FeedStatusMessage = _localization.GetString("WebImport_FeedRead", feed.Title, feed.Items.Count);
-
-            var urls = feed.Items
-                .Select(i => i.Url)
-                .Where(u => !string.IsNullOrWhiteSpace(u))
-                .ToList();
-
-            if (urls.Count > 0)
-            {
-                IsImporting = true;
-                ImportProgress = 0;
-                ImportTotal = urls.Count;
-                ImportResults.Clear();
-                SuccessCount = 0;
-                FailCount = 0;
-                _importCts = new CancellationTokenSource();
-
-                try
-                {
-                    var progress = new Progress<int>(completed =>
-                    {
-                        ImportProgress = completed;
-                        StatusMessage = _localization.GetString("WebImport_ImportingProgress", completed, urls.Count);
-                    });
-
-                    long? collectionId = TargetCollection.SelectedId;
-
-                    // Feed item links are remote content, held to the feed's own network zone
-                    var results = await _webImportService.ImportDiscoveredUrlsAsync(
-                        FeedUrl, urls, collectionId, progress, _importCts.Token);
-
-                    ShowImportResults(results);
-                    StatusMessage = _localization.GetString("WebImport_ImportedFeedItems", SuccessCount, urls.Count);
-                }
-                catch (OperationCanceledException)
-                {
-                    StatusMessage = _localization.GetString("WebImport_FeedImportCancelled");
-                }
-                finally
-                {
-                    IsImporting = false;
-                    _importCts?.Dispose();
-                    _importCts = null;
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Failed to subscribe to feed: {Url}", FeedUrl);
-            FeedStatusMessage = _localization.GetString("WebImport_Error", ex.Message);
-        }
-        finally
-        {
-            IsSubscribingFeed = false;
-        }
-    }
-
-    // -- Sitemap Import --------------------------------------
-
-    [RelayCommand]
-    private async Task ImportSitemapAsync()
+    /// <summary>What happened and, where something can be done about it, what.</summary>
+    private string Describe(WebImportProblem problem) => problem switch
     {
-        if (string.IsNullOrWhiteSpace(SitemapUrl)) return;
-
-        IsImporting = true;
-        StatusMessage = _localization.GetString("WebImport_ParsingSitemap");
-
-        try
-        {
-            var sitemapParser = App.GetService<ISitemapParser>();
-            var urls = await sitemapParser.ParseSitemapAsync(SitemapUrl);
-            var urlsToImport = urls.Take(MaxSitemapUrls).ToList();
-            if (urlsToImport.Count == 0)
-            {
-                StatusMessage = _localization.GetString("WebImport_SitemapNoUrls");
-                return;
-            }
-
-            StatusMessage = _localization.GetString("WebImport_SitemapFound", urls.Count, urlsToImport.Count);
-            ImportProgress = 0;
-            ImportTotal = urlsToImport.Count;
-            ImportResults.Clear();
-            SuccessCount = 0;
-            FailCount = 0;
-            _importCts = new CancellationTokenSource();
-
-            try
-            {
-                var progress = new Progress<int>(completed =>
-                {
-                    ImportProgress = completed;
-                    StatusMessage = _localization.GetString("WebImport_ImportingProgress", completed, urlsToImport.Count);
-                });
-
-                long? collectionId = TargetCollection.SelectedId;
-
-                // Sitemap entries are remote content, held to the sitemap's own network zone
-                var results = await _webImportService.ImportDiscoveredUrlsAsync(
-                    SitemapUrl, urlsToImport, collectionId, progress, _importCts.Token);
-
-                ShowImportResults(results);
-                StatusMessage = _localization.GetString("WebImport_ImportedSitemapUrls", SuccessCount, urlsToImport.Count);
-            }
-            catch (OperationCanceledException)
-            {
-                StatusMessage = _localization.GetString("WebImport_SitemapImportCancelled");
-            }
-            finally
-            {
-                _importCts?.Dispose();
-                _importCts = null;
-            }
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Failed to import sitemap: {Url}", SitemapUrl);
-            StatusMessage = _localization.GetString("WebImport_Error", ex.Message);
-        }
-        finally
-        {
-            IsImporting = false;
-        }
-    }
-
-    /// <summary>
-    /// Lists one row per imported URL. Each result carries its own URL, so a failure never
-    /// shifts a document onto the wrong URL; a failed row shows why it failed.
-    /// </summary>
-    private void ShowImportResults(IReadOnlyList<WebImportResult> results)
-    {
-        foreach (var result in results)
-        {
-            ImportResults.Add(new WebImportResultItem
-            {
-                Url = result.Url,
-                DocumentName = result.Document?.FileName ?? DescribeFailure(result),
-                Success = result.Success,
-                WordCount = result.Document?.WordCount ?? 0,
-                ErrorMessage = result.ErrorMessage
-            });
-
-            if (result.Success) SuccessCount++;
-            else FailCount++;
-        }
-
-        HasResults = true;
-    }
-
-    /// <summary>
-    /// Why a URL was not imported. A page whose content is already in the vault names that
-    /// document in the user's language; any other failure shows its reason.
-    /// </summary>
-    private string DescribeFailure(WebImportResult result) => result.ExistingFileName is { } existing
-        ? _localization.GetString("WebImport_RowAlreadyInVault", existing)
-        : _localization.GetString("WebImport_RowFailed", result.ErrorMessage ?? string.Empty);
+        WebImportProblem.InvalidAddress => _localization.GetString("WebImport_InvalidAddress"),
+        WebImportProblem.NotFound => _localization.GetString("WebImport_NotFound"),
+        WebImportProblem.AccessRefused => _localization.GetString("WebImport_AccessRefused"),
+        WebImportProblem.SiteError => _localization.GetString("WebImport_SiteError"),
+        WebImportProblem.Unreachable => _localization.GetString("WebImport_Unreachable"),
+        WebImportProblem.TooSlow => _localization.GetString("WebImport_TooSlow"),
+        WebImportProblem.TooLarge => _localization.GetString("WebImport_TooLarge"),
+        WebImportProblem.PrivateAddress => _localization.GetString("WebImport_PrivateAddress"),
+        WebImportProblem.NothingToRead => _localization.GetString("WebImport_NothingToRead"),
+        WebImportProblem.NoTranscript => _localization.GetString("WebImport_NoTranscript"),
+        WebImportProblem.UnexpectedFormat => _localization.GetString("WebImport_UnexpectedFormat"),
+        WebImportProblem.AlreadyInVault => _localization.GetString("WebImport_AlreadyInVault"),
+        WebImportProblem.CollectionMissing => _localization.GetString("WebImport_CollectionMissing"),
+        _ => _localization.GetString("WebImport_NotImported"),
+    };
 }
 
-public partial class WebImportResultItem : ObservableObject
+public enum WebImportRowState
 {
-    [ObservableProperty] private string _url = string.Empty;
-    [ObservableProperty] private string _documentName = string.Empty;
-    [ObservableProperty] private bool _success;
-    [ObservableProperty] private long _wordCount;
-    [ObservableProperty] private string? _errorMessage;
+    Imported,
+    AlreadyThere,
+    Failed,
+}
+
+/// <summary>A page of the last import: its document and address, or its address and why it was not imported.</summary>
+public sealed record WebImportResultItem(WebImportRowState State, string StateText, string Name, string Detail, string Words = "")
+{
+    /// <summary>For the row's lamp: the page is in the vault, or it is not.</summary>
+    public string Status => State == WebImportRowState.Failed ? "failed" : "success";
 }

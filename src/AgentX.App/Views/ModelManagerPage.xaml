@@ -26,7 +26,7 @@
             <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1640" HorizontalAlignment="Left"
                         MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1640), Mode=OneWay}">
                 <!-- =======================================================
-                     ROW 0: PAGE HEADER
+                     PAGE HEADER
                      ======================================================= -->
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
@@ -52,7 +52,7 @@
                 </Grid>
 
                 <!-- =======================================================
-                     ROW 1: PULL A NEW MODEL
+                     PULL A NEW MODEL
                      ======================================================= -->
                 <StackPanel Spacing="20">
                     <!-- Section heading -->
@@ -102,9 +102,7 @@
                     </StackPanel>
 
                     <!-- How the last download ended -->
-                    <controls:StatusLamp Status="{x:Bind ViewModel.DownloadOutcome, Mode=OneWay}"
-                                         Text="{x:Bind ViewModel.DownloadStatus, Mode=OneWay}"
-                                         Visibility="{x:Bind ShowOutcome(ViewModel.IsDownloading, ViewModel.DownloadStatus), Mode=OneWay}" />
+                    <controls:OutcomeNote Outcome="{x:Bind ViewModel.DownloadOutcome, Mode=OneWay}" />
 
                     <!-- Common model suggestions -->
                     <StackPanel Spacing="8">
@@ -134,17 +132,7 @@
                 </StackPanel>
 
                 <!-- =======================================================
-                     ROW 3: ERROR MESSAGE (conditional)
-                     ======================================================= -->
-                <Border Style="{StaticResource InlineErrorBarStyle}" Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                    <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
-                               Style="{StaticResource BodySmallStyle}"
-                               Foreground="{ThemeResource ErrorBrush}"
-                               VerticalAlignment="Center" />
-                </Border>
-
-                <!-- =======================================================
-                     ROW 4: INSTALLED MODELS
+                     INSTALLED MODELS
                      ======================================================= -->
                 <StackPanel Spacing="16">
                     <!-- Section heading with count -->
@@ -163,6 +151,8 @@
                                        Style="{StaticResource CaptionStyle}" />
                         </StackPanel>
                     </Grid>
+
+                    <controls:OutcomeNote Outcome="{x:Bind ViewModel.ListOutcome, Mode=OneWay}" />
 
                     <!-- Loading indicator -->
                     <StackPanel Orientation="Horizontal" Spacing="12"
@@ -204,11 +194,10 @@
                                                         Tag="{x:Bind Id, Mode=OneWay}"
                                                         Click="OnSetActiveModelClick"
                                                         Visibility="{x:Bind IsActive, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
-                                                <Button Style="{StaticResource ToolbarButtonStyle}"
-                                                        Tag="{x:Bind Name, Mode=OneWay}"
-                                                        x:Uid="ModelMgr_CopyModelNameTip" Content="Copy" ToolTipService.ToolTip="Copy model name"
-                                                        AutomationProperties.Name="Copy model name"
-                                                        Click="OnCopyModelNameClick" />
+                                                <controls:CopyButton Style="{StaticResource ToolbarButtonStyle}"
+                                                                     Text="{x:Bind Name, Mode=OneWay}"
+                                                                     x:Uid="ModelMgr_CopyModelNameTip" Content="Copy" ToolTipService.ToolTip="Copy model name"
+                                                                     AutomationProperties.Name="Copy model name" />
                                                 <Button Style="{StaticResource ToolbarButtonStyle}"
                                                         Tag="{x:Bind Id, Mode=OneWay}"
                                                         x:Uid="ModelMgr_DeleteModelTip" Content="Delete" ToolTipService.ToolTip="Delete model"
@@ -254,11 +243,11 @@
                     <!-- Empty state (no models) -->
                     <TextBlock x:Uid="ModelMgr_NoModelsInstalled" Text="No models installed. Enter a name above, or pick a popular model, then select Pull Model."
                                Style="{StaticResource BodySecondaryStyle}"
-                               Visibility="{x:Bind ShowNoModels(ViewModel.IsLoading, ViewModel.TotalModels), Mode=OneWay}" />
+                               Visibility="{x:Bind ShowNoModels(ViewModel.IsLoading, ViewModel.TotalModels, ViewModel.ListOutcome), Mode=OneWay}" />
                 </StackPanel>
 
                 <!-- =======================================================
-                     ROW 5: SPEECH-TO-TEXT MODEL (SpeechModelViewModel)
+                     SPEECH-TO-TEXT MODEL (SpeechModelViewModel)
                      The Whisper model behind audio import and voice input. It is
                      downloaded only when the user presses Download.
                      ======================================================= -->
@@ -314,16 +303,7 @@
                                  Visibility="{x:Bind SpeechModel.IsDownloading, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
 
                     <!-- What the last download or removal did, or why it failed -->
-                    <TextBlock Text="{x:Bind SpeechModel.ResultMessage, Mode=OneWay}"
-                               Style="{StaticResource BodySmallStyle}"
-                               Foreground="{ThemeResource TextSecondaryBrush}"
-                               TextWrapping="Wrap"
-                               Visibility="{x:Bind SpeechModel.ResultMessage, Mode=OneWay, Converter={StaticResource StringToVis}}" />
-                    <TextBlock Text="{x:Bind SpeechModel.ErrorMessage, Mode=OneWay}"
-                               Style="{StaticResource BodySmallStyle}"
-                               Foreground="{ThemeResource ErrorBrush}"
-                               TextWrapping="Wrap"
-                               Visibility="{x:Bind SpeechModel.ErrorMessage, Mode=OneWay, Converter={StaticResource StringToVis}}" />
+                    <controls:OutcomeNote Outcome="{x:Bind SpeechModel.Outcome, Mode=OneWay}" />
                 </StackPanel>
 
             </StackPanel>

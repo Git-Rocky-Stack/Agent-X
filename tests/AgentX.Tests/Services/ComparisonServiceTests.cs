@@ -804,10 +804,10 @@ public sealed class ComparisonServiceTests : IDisposable
     // ==========================================================================
 
     [Fact]
-    public async Task CompareDocumentsAsync_ReportsProgress_ThroughEveryStage()
+    public async Task CompareDocumentsAsync_ReportsEachDocumentItReads_ThenTheModel()
     {
         // A synchronous IProgress avoids Progress<T>'s SynchronizationContext dispatch, making the
-        // captured message list deterministic the moment the call returns.
+        // captured list deterministic the moment the call returns.
         var progress = new CollectingProgress();
         var h = NewHarness()
             .WithDocument(1, "a.txt")
@@ -817,15 +817,13 @@ public sealed class ComparisonServiceTests : IDisposable
 
         await sut.CompareDocumentsAsync(new long[] { 1, 2 }, progress: progress);
 
-        progress.Messages.Should().Contain("Loading document metadata...");
-        progress.Messages.Should().Contain("Comparison complete.");
-        progress.Messages.Should().Contain(m => m.Contains("a.txt")); // "Reading chunks for 'a.txt'..."
+        progress.Steps.Select(step => step.ReadingDocument).Should().Equal("a.txt", "b.txt", null);
     }
 
-    private sealed class CollectingProgress : IProgress<string>
+    private sealed class CollectingProgress : IProgress<ComparisonProgress>
     {
-        public List<string> Messages { get; } = new();
-        public void Report(string value) => Messages.Add(value);
+        public List<ComparisonProgress> Steps { get; } = new();
+        public void Report(ComparisonProgress value) => Steps.Add(value);
     }
 
     [Fact]

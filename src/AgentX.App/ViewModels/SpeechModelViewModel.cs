@@ -60,11 +60,8 @@ public sealed partial class SpeechModelViewModel : ObservableObject, IDisposable
     /// <summary>Installed with its size on disk, not installed, or how far the download is.</summary>
     [ObservableProperty] private string _statusText = string.Empty;
 
-    /// <summary>What the last download or removal did; empty when there is nothing to report.</summary>
-    [ObservableProperty] private string _resultMessage = string.Empty;
-
-    /// <summary>Why the last download, removal or status check failed; empty when nothing failed.</summary>
-    [ObservableProperty] private string _errorMessage = string.Empty;
+    /// <summary>How the last download or removal ended.</summary>
+    [ObservableProperty] private Outcome? _outcome;
 
     public SpeechModelViewModel(
         ITranscriptionService transcription,
@@ -108,7 +105,7 @@ public sealed partial class SpeechModelViewModel : ObservableObject, IDisposable
         {
             Log.Warning(ex, "Could not read the state of the speech-to-text model");
             IsInstalled = false;
-            StatusText = _localization.GetString("ModelMgr_SttStatusFailed", ex.Message);
+            StatusText = _localization.GetString("ModelMgr_SttStatusFailed");
         }
     }
 
@@ -116,8 +113,7 @@ public sealed partial class SpeechModelViewModel : ObservableObject, IDisposable
     private async Task DownloadAsync()
     {
         Log.Information("Speech-to-text model download requested");
-        ResultMessage = string.Empty;
-        ErrorMessage = string.Empty;
+        Outcome = null;
 
         using var cts = new CancellationTokenSource();
         _downloadCts = cts;
@@ -152,15 +148,14 @@ public sealed partial class SpeechModelViewModel : ObservableObject, IDisposable
         if (cancelled)
         {
             Log.Information("Speech-to-text model download cancelled");
-            ResultMessage = _localization.GetString("ModelMgr_SttDownloadCancelled");
+            Outcome = Outcome.Stopped(_localization.GetString("ModelMgr_SttDownloadCancelled"));
             return;
         }
 
         if (failure is not null)
         {
             Log.Error(failure, "Speech-to-text model download failed");
-            ErrorMessage = _localization.GetString("ModelMgr_SttDownloadFailed", failure.Message);
-            _notifications?.ShowError(_localization.GetString("ModelMgr_SttDownloadFailedTitle"), ErrorMessage);
+            Fail(_localization.GetString("ModelMgr_SttDownloadFailedTitle"), _localization.GetString("ModelMgr_SttDownloadFailed"));
             return;
         }
 
@@ -180,19 +175,18 @@ public sealed partial class SpeechModelViewModel : ObservableObject, IDisposable
     private async Task RemoveAsync()
     {
         Log.Information("Removing the speech-to-text model");
-        ResultMessage = string.Empty;
-        ErrorMessage = string.Empty;
+        Outcome = null;
         IsRemoving = true;
 
         try
         {
             await _transcription.RemoveModelAsync(ModelSize);
-            ResultMessage = _localization.GetString("ModelMgr_SttRemoved");
+            Outcome = Outcome.Done(_localization.GetString("ModelMgr_SttRemoved"), _localization.GetString("ModelMgr_SttRemovedDetail"));
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Could not remove the speech-to-text model");
-            ErrorMessage = _localization.GetString("ModelMgr_SttRemoveFailed", ex.Message);
+            Outcome = Outcome.Failed(_localization.GetString("ModelMgr_SttRemoveFailed"));
         }
         finally
         {
@@ -219,18 +213,25 @@ public sealed partial class SpeechModelViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error(ex, "Could not queue the audio documents waiting for the speech-to-text model");
-            ErrorMessage = _localization.GetString("ModelMgr_SttRequeueFailed", ex.Message);
-            _notifications?.ShowError(title, ErrorMessage);
+            Fail(title, _localization.GetString("ModelMgr_SttRequeueFailed"));
             return;
         }
 
         Log.Information(
             "Speech-to-text model installed; {Count} audio documents queued for transcription", queued);
 
-        ResultMessage = queued > 0
+        var detail = queued > 0
             ? _localization.GetString("ModelMgr_SttQueued", queued)
             : _localization.GetString("ModelMgr_SttReady");
-        _notifications?.ShowSuccess(title, ResultMessage, durationMs: 6000);
+        Outcome = Outcome.Done(title, detail);
+        _notifications?.ShowSuccess(title, detail, durationMs: 6000);
+    }
+
+    /// <summary>Says why it did not work, on the page and as a notification.</summary>
+    private void Fail(string title, string text)
+    {
+        Outcome = Outcome.Failed(text);
+        _notifications?.ShowError(title, text);
     }
 
     private void OnDownloadProgress(double fraction)

@@ -1090,8 +1090,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             {
                 ConversationId = ActiveConversationId,
                 HadError = true,
-                ResponseContent = _localization.GetString("Chat_GenerationError"),
-                ErrorMessage = ex.Message
+                ResponseContent = _localization.GetString("Chat_GenerationError")
             };
         }
 
@@ -2165,19 +2164,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         {
             Log.Warning(ex, "Failed to open web source {Url}", link.AbsoluteUri);
         }
-    }
-
-    [RelayCommand]
-    private void CopyMessage(string? content)
-    {
-        if (string.IsNullOrEmpty(content)) return;
-        try
-        {
-            var dataPackage = new Windows.ApplicationModel.DataTransfer.DataPackage();
-            dataPackage.SetText(content);
-            Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(dataPackage);
-        }
-        catch (Exception ex) { Log.Error(ex, "Failed to copy to clipboard"); }
     }
 
     [RelayCommand]

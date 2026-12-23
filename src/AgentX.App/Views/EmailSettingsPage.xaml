@@ -29,7 +29,7 @@
                   HorizontalAlignment="Left"
                         MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
                 <!-- ==========================================================
-                     ROW 0: PAGE HEADER
+                     PAGE HEADER
                      ========================================================== -->
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
@@ -50,38 +50,31 @@
                 </Grid>
 
                 <!-- ==========================================================
-                     ROW 1: ERROR BAR
+                     WHAT THE LAST SYNC DID, AND WHEN THE NEXT ONE RUNS
                      ========================================================== -->
-                <InfoBar x:Uid="EmailSet_Error" Title="Error"
-                         Severity="Error"
-                         IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
-                         Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
-                         Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
-                         IsClosable="True"/>
+                <StackPanel Spacing="12">
+                    <controls:Display Padding="20,16">
+                        <Grid ColumnSpacing="24">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <controls:Readout x:Uid="EmailSet_LastSynced" Label="Last synced"
+                                              Value="{x:Bind ViewModel.LastSyncTime, Mode=OneWay}">
+                                <TextBlock Text="{x:Bind ViewModel.SyncStatusText, Mode=OneWay}"
+                                           Style="{StaticResource StreamDimStyle}"
+                                           TextWrapping="Wrap"
+                                           Visibility="{x:Bind ViewModel.SyncStatusText, Mode=OneWay, Converter={StaticResource StringToVis}}"/>
+                            </controls:Readout>
+                            <controls:Readout Grid.Column="1" x:Uid="EmailSet_Schedule" Label="Schedule"
+                                              Value="{x:Bind ViewModel.NextSyncTime, Mode=OneWay}"/>
+                        </Grid>
+                    </controls:Display>
+                    <controls:OutcomeNote Outcome="{x:Bind ViewModel.SyncOutcome, Mode=OneWay}"/>
+                </StackPanel>
 
                 <!-- ==========================================================
-                     ROW 2: WHAT THE LAST SYNC DID, AND WHEN THE NEXT ONE RUNS
-                     ========================================================== -->
-                <controls:Display Padding="20,16">
-                    <Grid ColumnSpacing="24">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <controls:Readout x:Uid="EmailSet_LastSynced" Label="Last synced"
-                                          Value="{x:Bind ViewModel.LastSyncTime, Mode=OneWay}">
-                            <TextBlock Text="{x:Bind ViewModel.SyncStatusText, Mode=OneWay}"
-                                       Style="{StaticResource StreamDimStyle}"
-                                       TextWrapping="Wrap"
-                                       Visibility="{x:Bind ViewModel.SyncStatusText, Mode=OneWay, Converter={StaticResource StringToVis}}"/>
-                        </controls:Readout>
-                        <controls:Readout Grid.Column="1" x:Uid="EmailSet_Schedule" Label="Schedule"
-                                          Value="{x:Bind ViewModel.NextSyncTime, Mode=OneWay}"/>
-                    </Grid>
-                </controls:Display>
-
-                <!-- ==========================================================
-                     ROW 3: CONNECTED ACCOUNTS
+                     CONNECTED ACCOUNTS
                      ========================================================== -->
                 <StackPanel Spacing="16">
                     <controls:EngravedLabel x:Uid="EmailSet_ConnectedAccounts" Text="Connected Accounts"
@@ -141,15 +134,17 @@
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 MinWidth="120"/>
                     </Grid>
+
+                    <controls:OutcomeNote Outcome="{x:Bind ViewModel.AccountOutcome, Mode=OneWay}"/>
                 </StackPanel>
 
                 <!-- ==========================================================
-                     ROW 4: OAUTH APP CREDENTIALS (the same form as on the Calendar page)
+                     OAUTH APP CREDENTIALS (the same form as on the Calendar page)
                      ========================================================== -->
                 <controls:OAuthAppCredentialsPanel/>
 
                 <!-- ==========================================================
-                     ROW 5: SYNC SETTINGS
+                     SYNC SETTINGS
                      ========================================================== -->
                 <StackPanel Spacing="16">
                     <controls:EngravedLabel x:Uid="EmailSet_SyncSettings" Text="Sync Settings"
@@ -157,7 +152,7 @@
                                AutomationProperties.HeadingLevel="Level2"/>
 
                     <ToggleSwitch x:Uid="EmailSet_EmailSync" Header="Email sync"
-                                  IsOn="{x:Bind ViewModel.EnableEmailSync, Mode=TwoWay}"
+                                  IsOn="{x:Bind ViewModel.IsSyncEnabled, Mode=TwoWay}"
                                   OffContent="Off" OnContent="On"/>
 
                     <StackPanel Spacing="8">
@@ -252,17 +247,20 @@
                 </StackPanel>
 
                 <!-- ==========================================================
-                     ROW 6: ACTIONS
+                     ACTIONS
                      ========================================================== -->
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                    <Button x:Uid="EmailSet_SaveSettings" Content="Save Settings"
-                            Command="{x:Bind ViewModel.SaveSettingsCommand, Mode=OneWay}"
-                            Style="{StaticResource AccentButtonStyle}"/>
-                    <ProgressBar IsIndeterminate="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
-                                 Style="{StaticResource AccentProgressBarStyle}"
-                                 Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
-                                 Width="100"
-                                 VerticalAlignment="Center"/>
+                <StackPanel Spacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Button x:Uid="EmailSet_SaveSettings" Content="Save Settings"
+                                Command="{x:Bind ViewModel.SaveSettingsCommand, Mode=OneWay}"
+                                Style="{StaticResource AccentButtonStyle}"/>
+                        <ProgressBar IsIndeterminate="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
+                                     Style="{StaticResource AccentProgressBarStyle}"
+                                     Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
+                                     Width="100"
+                                     VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <controls:OutcomeNote Outcome="{x:Bind ViewModel.SaveOutcome, Mode=OneWay}"/>
                 </StackPanel>
             </StackPanel>
         </ScrollViewer>

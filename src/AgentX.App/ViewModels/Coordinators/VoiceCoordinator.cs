@@ -94,7 +94,7 @@ public sealed class VoiceCoordinator : IVoiceCoordinator, IDisposable
             {
                 Level = "error",
                 Title = _localization.GetString("Voice_TranscriptionFailedTitle"),
-                Message = _localization.GetString("Voice_FileTranscriptionFailed", ex.Message)
+                Message = _localization.GetString("Voice_FileTranscriptionFailed")
             });
             return null;
         }
@@ -216,7 +216,7 @@ public sealed class VoiceCoordinator : IVoiceCoordinator, IDisposable
             {
                 Level = "error",
                 Title = _localization.GetString("Voice_TranscriptionFailedTitle"),
-                Message = _localization.GetString("Voice_RecordingTranscriptionFailed", ex.Message)
+                Message = _localization.GetString("Voice_RecordingTranscriptionFailed")
             });
             return null;
         }

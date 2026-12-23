@@ -119,7 +119,7 @@ public sealed class ComparisonService : IComparisonService
     public async Task<ComparisonReport> CompareDocumentsAsync(
         IReadOnlyList<long> documentIds,
         ComparisonOptions? options = null,
-        IProgress<string>? progress = null,
+        IProgress<ComparisonProgress>? progress = null,
         CancellationToken ct = default)
     {
         // -- Validate --------------------------------------------------------
@@ -152,8 +152,6 @@ public sealed class ComparisonService : IComparisonService
 
         // -- Step 1: Resolve documents ----------------------------------------
 
-        Report(progress, "Loading document metadata...");
-
         var resolvedDocs = await ResolveDocumentsAsync(distinctIds, ct).ConfigureAwait(false);
 
         if (resolvedDocs.Count < 2)
@@ -177,8 +175,6 @@ public sealed class ComparisonService : IComparisonService
             resolvedDocs.Count, string.Join(", ", resolvedDocs.Select(d => labels[d.Id])));
 
         // -- Step 2: Retrieve chunks for each document ------------------------
-
-        Report(progress, "Retrieving document content via semantic search...");
 
         var searchQuery = string.IsNullOrWhiteSpace(options.FocusQuery)
             ? FallbackQuery
@@ -212,7 +208,7 @@ public sealed class ComparisonService : IComparisonService
             ct.ThrowIfCancellationRequested();
 
             var label = labels[doc.Id];
-            Report(progress, $"Reading chunks for '{label}'\u2026");
+            progress?.Report(new ComparisonProgress(label));
 
             // Only this document's own chunks go into its section of the prompt
             var picked = (hitsByDoc.TryGetValue(doc.Id, out var docHits) ? docHits : [])
@@ -251,8 +247,6 @@ public sealed class ComparisonService : IComparisonService
 
         // -- Step 3: Build the AI prompt --------------------------------------
 
-        Report(progress, "Building analysis prompt...");
-
         var synthesisRequest = new ComparisonSynthesisRequest
         {
             ContentByDocument = contentByDoc,
@@ -265,7 +259,7 @@ public sealed class ComparisonService : IComparisonService
 
         // -- Step 4: Call AI and stream response ------------------------------
 
-        Report(progress, "Running AI analysis - this may take a moment...");
+        progress?.Report(new ComparisonProgress(ReadingDocument: null));
 
         ComparisonSynthesisResult synthesisResult;
 
@@ -297,8 +291,6 @@ public sealed class ComparisonService : IComparisonService
 
         // -- Step 5: Parse the AI response into a ComparisonReport ------------
 
-        Report(progress, "Parsing analysis results...");
-
         var docNames = resolvedDocs.Select(d => labels[d.Id]).ToList();
 
         ComparisonReport report;
@@ -327,8 +319,6 @@ public sealed class ComparisonService : IComparisonService
             report.Differences.Count,
             report.Contradictions.Count,
             totalTokens);
-
-        Report(progress, "Comparison complete.");
 
         return report;
     }
@@ -768,16 +758,6 @@ public sealed class ComparisonService : IComparisonService
             .Replace("]", "\\]")
             .Replace("`", "\\`")
             .Replace("#", "\\#");
-    }
-
-    /// <summary>
-    /// Reports a progress message when a reporter has been provided, then logs
-    /// the same message at Debug level so it appears in diagnostics regardless.
-    /// </summary>
-    private void Report(IProgress<string>? progress, string message)
-    {
-        progress?.Report(message);
-        _log.Debug("ComparisonService progress: {Message}", message);
     }
 
     // -- Wire DTO for JSON deserialization -------------------------------------

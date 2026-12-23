@@ -486,10 +486,9 @@
                                                         x:Uid="Chat_EditMessageTip" Content="Edit" ToolTipService.ToolTip="Edit message" />
 
                                                 <!-- Copy button -->
-                                                <Button Style="{StaticResource MessageActionButtonStyle}"
-                                                        Click="OnCopyMessageClick"
-                                                        Tag="{x:Bind}"
-                                                        x:Uid="Chat_CopyUserMsgTip" Content="Copy" ToolTipService.ToolTip="Copy to clipboard" />
+                                                <controls:CopyButton Style="{StaticResource MessageActionButtonStyle}"
+                                                                 Text="{x:Bind Content, Mode=OneWay}"
+                                                                 x:Uid="Chat_CopyUserMsgTip" Content="Copy" ToolTipService.ToolTip="Copy to clipboard" />
 
                                                 <!-- Branch from here button -->
                                                 <Button Style="{StaticResource MessageActionButtonStyle}"
@@ -626,10 +625,9 @@
                                                                   x:Uid="Chat_PoorResponseTip" Content="Poor" ToolTipService.ToolTip="Poor response" />
 
                                                     <!-- Copy -->
-                                                    <Button Style="{StaticResource MessageActionButtonStyle}"
-                                                            Click="OnCopyMessageClick"
-                                                            Tag="{x:Bind}"
-                                                            x:Uid="Chat_CopyAiMsgTip" Content="Copy" ToolTipService.ToolTip="Copy to clipboard" />
+                                                    <controls:CopyButton Style="{StaticResource MessageActionButtonStyle}"
+                                                                     Text="{x:Bind Content, Mode=OneWay}"
+                                                                     x:Uid="Chat_CopyAiMsgTip" Content="Copy" ToolTipService.ToolTip="Copy to clipboard" />
 
                                                     <!-- Regenerate -->
                                                     <Button Style="{StaticResource MessageActionButtonStyle}"

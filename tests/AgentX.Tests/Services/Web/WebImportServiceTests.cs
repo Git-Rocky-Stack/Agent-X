@@ -29,7 +29,7 @@ public sealed class WebImportServiceTests : IDisposable
                                      && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps));
         _scraper.Setup(s => s.ExtractContentAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((string url, CancellationToken _) => url.Contains("broken", StringComparison.Ordinal)
-                ? new WebContent { Url = url, Success = false, ErrorMessage = "HTTP 404" }
+                ? new WebContent { Url = url, Success = false, Problem = WebImportProblem.NotFound, ErrorMessage = "HTTP 404" }
                 : new WebContent
                 {
                     Url = url,
@@ -64,8 +64,8 @@ public sealed class WebImportServiceTests : IDisposable
         using var db = factory.CreateContext();
         var service = CreateService(db);
 
-        var results = await service.ImportFromUrlsAsync(
-            ["https://example.com/first", "https://example.com/broken", "https://example.com/third"]);
+        var results = await ResultsOfAsync(service.ImportFromUrlsAsync(
+            ["https://example.com/first", "https://example.com/broken", "https://example.com/third"]));
 
         results.Select(r => r.Url).Should().Equal(
             "https://example.com/first", "https://example.com/broken", "https://example.com/third");
@@ -73,7 +73,7 @@ public sealed class WebImportServiceTests : IDisposable
         results[0].Document!.ExtractedTitle.Should().Be("Page first");
         results[1].Success.Should().BeFalse();
         results[1].Document.Should().BeNull();
-        results[1].ErrorMessage.Should().Contain("HTTP 404");
+        results[1].Problem.Should().Be(WebImportProblem.NotFound);
         results[2].Success.Should().BeTrue();
         results[2].Document!.ExtractedTitle.Should().Be("Page third",
             "the third URL's document must not be reported against the failed second URL");
@@ -118,11 +118,11 @@ public sealed class WebImportServiceTests : IDisposable
         using var db = factory.CreateContext();
         var service = CreateService(db);
 
-        var results = await service.ImportFromUrlsAsync(["https://example.com/a"], collectionId: 42);
+        var results = await ResultsOfAsync(service.ImportFromUrlsAsync(["https://example.com/a"], collectionId: 42));
 
         results.Should().ContainSingle();
         results[0].Success.Should().BeFalse();
-        results[0].ErrorMessage.Should().Contain("Collection 42 was not found");
+        results[0].Problem.Should().Be(WebImportProblem.CollectionMissing);
     }
 
     [Fact]
@@ -208,13 +208,13 @@ public sealed class WebImportServiceTests : IDisposable
         var service = CreateService(db);
         var first = await service.ImportFromUrlAsync("https://example.com/article");
 
-        var results = await service.ImportFromUrlsAsync(["https://example.com/article", "https://example.com/other"]);
+        var results = await ResultsOfAsync(service.ImportFromUrlsAsync(["https://example.com/article", "https://example.com/other"]));
 
         results[0].Success.Should().BeFalse();
-        results[0].ExistingDocumentId.Should().Be(first.Id);
+        results[0].Problem.Should().Be(WebImportProblem.AlreadyInVault);
         results[0].ExistingFileName.Should().Be(first.FileName);
         results[1].Success.Should().BeTrue();
-        results[1].ExistingDocumentId.Should().BeNull();
+        results[1].Problem.Should().BeNull();
         results[1].ExistingFileName.Should().BeNull();
     }
 
@@ -225,12 +225,12 @@ public sealed class WebImportServiceTests : IDisposable
         using var db = factory.CreateContext();
         var service = CreateService(db);
 
-        var results = await service.ImportDiscoveredUrlsAsync(
+        var results = await ResultsOfAsync(service.ImportDiscoveredUrlsAsync(
             "https://93.184.216.34/feed.xml",
-            ["http://127.0.0.1:9000/admin", "http://169.254.169.254/latest/meta-data", "https://93.184.216.35/post"]);
+            ["http://127.0.0.1:9000/admin", "http://169.254.169.254/latest/meta-data", "https://93.184.216.35/post"]));
 
         results.Select(r => r.Success).Should().Equal(false, false, true);
-        results[0].ErrorMessage.Should().StartWith("Skipped");
+        results[0].Problem.Should().Be(WebImportProblem.PrivateAddress);
         _scraper.Verify(s => s.ExtractContentAsync(It.Is<string>(u => u.Contains("127.0.0.1")), It.IsAny<CancellationToken>()), Times.Never);
         _scraper.Verify(s => s.ExtractContentAsync(It.Is<string>(u => u.Contains("169.254.169.254")), It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -242,10 +242,43 @@ public sealed class WebImportServiceTests : IDisposable
         using var db = factory.CreateContext();
         var service = CreateService(db);
 
-        var results = await service.ImportDiscoveredUrlsAsync(
-            "http://192.168.1.2/sitemap.xml", ["http://192.168.1.3/wiki/page"]);
+        var results = await ResultsOfAsync(service.ImportDiscoveredUrlsAsync(
+            "http://192.168.1.2/sitemap.xml", ["http://192.168.1.3/wiki/page"]));
 
         results.Should().ContainSingle().Which.Success.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task What_was_imported_before_a_cancellation_is_known()
+    {
+        using var factory = new TestDbContextFactory();
+        using var db = factory.CreateContext();
+        var service = CreateService(db);
+        using var stop = new CancellationTokenSource();
+        var results = new List<WebImportResult>();
+
+        var import = async () =>
+        {
+            await foreach (var result in service.ImportFromUrlsAsync(["https://example.com/a", "https://example.com/b"], ct: stop.Token))
+            {
+                results.Add(result);
+                await stop.CancelAsync();
+            }
+        };
+
+        await import.Should().ThrowAsync<OperationCanceledException>();
+        results.Should().ContainSingle().Which.Success.Should().BeTrue();
+    }
+
+    private static async Task<IReadOnlyList<WebImportResult>> ResultsOfAsync(IAsyncEnumerable<WebImportResult> import)
+    {
+        var results = new List<WebImportResult>();
+        await foreach (var result in import)
+        {
+            results.Add(result);
+        }
+
+        return results;
     }
 
     private sealed class FailingSaveInterceptor : SaveChangesInterceptor

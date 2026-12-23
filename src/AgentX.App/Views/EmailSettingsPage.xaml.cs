@@ -50,9 +50,9 @@ public sealed partial class EmailSettingsPage : Page
     {
         var localization = App.GetService<ILocalizationService>();
         return await ConfirmationDialog.ShowAsync(XamlRoot, new ConfirmationRequest(
-            localization.GetString("EmailSet_DisconnectConfirmTitle", accountName),
-            localization.GetString("EmailSet_DisconnectConfirmMessage", accountName),
-            localization.GetString("EmailSet_DisconnectConfirmButton"),
-            localization.GetString("EmailSet_DisconnectCancelButton")));
+            localization.GetString("Connector_DisconnectConfirmTitle", accountName),
+            localization.GetString("Connector_DisconnectConfirmMessage", accountName),
+            localization.GetString("Connector_DisconnectConfirmButton"),
+            localization.GetString("Connector_DisconnectCancelButton")));
     }
 }

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
+using AgentX.Core.Services.Web.Models;
 
 namespace AgentX.Core.Services.Web;
 
@@ -109,7 +110,7 @@ internal static class WebHttp
     /// soon as the cap is exceeded, whether or not the server sent an accurate Content-Length,
     /// and counts decompressed bytes, so a compressed body cannot expand past the cap either.
     /// </summary>
-    /// <exception cref="InvalidOperationException">Thrown when the body exceeds <paramref name="maxBytes"/>.</exception>
+    /// <exception cref="WebImportException">Thrown when the body exceeds <paramref name="maxBytes"/>.</exception>
     public static async Task<byte[]> ReadBoundedAsync(HttpContent content, int maxBytes, CancellationToken ct)
     {
         await using var source = await content.ReadAsStreamAsync(ct).ConfigureAwait(false);
@@ -128,7 +129,8 @@ internal static class WebHttp
         {
             if (buffer.Length + read > maxBytes)
             {
-                throw new InvalidOperationException(
+                throw new WebImportException(
+                    WebImportProblem.TooLarge,
                     "Content exceeded the maximum allowed size of " +
                     $"{maxBytes / 1024 / 1024} MB while streaming the response.");
             }

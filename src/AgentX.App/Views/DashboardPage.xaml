@@ -185,7 +185,7 @@
 
                                     <Button Grid.Column="1"
                                             Command="{Binding ViewModel.OpenNextStepCommand, ElementName=DashboardRoot}"
-                                            CommandParameter="{Binding}"
+                                            CommandParameter="{x:Bind}"
                                             Content="{x:Bind CommandText}"
                                             Style="{StaticResource SecondaryButtonStyle}"
                                             VerticalAlignment="Center" />

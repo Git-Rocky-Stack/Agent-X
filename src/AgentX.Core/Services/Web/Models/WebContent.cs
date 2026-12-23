@@ -68,7 +68,12 @@ public class WebContent
     public bool Success { get; set; }
 
     /// <summary>
-    /// A human-readable error message when <see cref="Success"/> is <c>false</c>.
+    /// What kind of problem kept the page from being read; null when <see cref="Success"/> is <c>true</c>.
+    /// </summary>
+    public WebImportProblem? Problem { get; set; }
+
+    /// <summary>
+    /// The exact reason when <see cref="Success"/> is <c>false</c>, in English, for the log.
     /// </summary>
     public string? ErrorMessage { get; set; }
 }

@@ -1,7 +1,9 @@
+using System.ComponentModel;
 using AgentX.App.Helpers;
 using AgentX.App.ViewModels;
 using AgentX.Core.Services.Export.Models;
 using AgentX.Core.Services.Localization;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Serilog;
@@ -27,6 +29,9 @@ public sealed partial class WorkflowBuilderPage : Page
         ViewModel.NavigateRequested = NavigateToPage;
         InitializeComponent();
 
+        ViewModel.ConfirmDestructiveActionAsync = request => ConfirmationDialog.ShowAsync(XamlRoot, request);
+        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
+        CopyJsonKey.FetchText = () => ViewModel.GetWorkflowExportJsonAsync(ViewModel.SelectedWorkflowId);
         Loaded += OnPageLoaded;
     }
 
@@ -36,43 +41,32 @@ public sealed partial class WorkflowBuilderPage : Page
         await ViewModel.InitializeAsync();
     }
 
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            // What was opened starts at its top, wherever the page stood before
+            case nameof(ViewModel.SelectedWorkflow) or nameof(ViewModel.IsEditing):
+                PageScroller.ChangeView(null, 0, null, disableAnimation: true);
+                break;
+
+            // A stored run is opened from the list under the results, so the page moves up to it
+            case nameof(ViewModel.RunResultContextText) when ViewModel.IsShowingStoredRun:
+                DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
+                {
+                    RunResults.UpdateLayout();
+                    RunResults.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0 });
+                });
+                break;
+        }
+    }
+
     private void NavigateToPage(string pageTag, object? parameter = null)
     {
         if (App.MainWindow is MainWindow mainWindow)
         {
             mainWindow.NavigateToPage(pageTag, parameter);
         }
-    }
-
-    private void CopyOutputToClipboard(object sender, RoutedEventArgs e)
-    {
-        if (!string.IsNullOrEmpty(ViewModel.RunOutput))
-        {
-            var dataPackage = new DataPackage();
-            dataPackage.SetText(ViewModel.RunOutput);
-            Clipboard.SetContent(dataPackage);
-            ViewModel.StatusMessage = App.GetService<ILocalizationService>().GetString("WfBuilder_OutputCopied");
-        }
-    }
-
-    private async void ExportWorkflowToClipboard_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not FrameworkElement { Tag: long workflowId } || workflowId <= 0)
-        {
-            return;
-        }
-
-        var json = await ViewModel.GetWorkflowExportJsonAsync(workflowId);
-        if (string.IsNullOrWhiteSpace(json))
-        {
-            return;
-        }
-
-        var dataPackage = new DataPackage();
-        dataPackage.SetText(json);
-        Clipboard.SetContent(dataPackage);
-        ViewModel.StatusMessage = App.GetService<ILocalizationService>()
-            .GetString("WfBuilder_WorkflowCopied", ViewModel.SelectedWorkflowName);
     }
 
     private async void ImportWorkflow_Click(object sender, RoutedEventArgs e)
@@ -147,7 +141,7 @@ public sealed partial class WorkflowBuilderPage : Page
 
     private async Task ShowWorkflowResultExportDialogAsync(
         string title,
-        Func<ExportOptions, Task<ExportResult>> exportAction)
+        Func<ExportOptions, Task> exportAction)
     {
         var localization = App.GetService<ILocalizationService>();
 

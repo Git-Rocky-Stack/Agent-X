@@ -92,7 +92,7 @@ public sealed class ModelManagerViewModelTests
     }
 
     [Fact]
-    public async Task A_failed_download_says_why_and_what_to_check()
+    public async Task A_failed_download_says_what_to_check()
     {
         _modelManager.Setup(m => m.PullModelAsync("llama3", It.IsAny<IProgress<ModelDownloadProgress>?>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new HttpRequestException("manifest not found"));
@@ -101,11 +101,61 @@ public sealed class ModelManagerViewModelTests
 
         await sut.PullModelCommand.ExecuteAsync(null);
 
-        sut.DownloadStatus.Should().Be("Download failed: manifest not found");
-        sut.DownloadOutcome.Should().Be("failed");
-        sut.HasError.Should().BeTrue();
-        sut.ErrorMessage.Should().Be(
-            "Failed to download llama3. Ensure Ollama is available and the model name is correct.");
+        sut.DownloadOutcome!.IsFailure.Should().BeTrue();
+        sut.DownloadOutcome.Text.Should()
+            .StartWith("llama3 was not downloaded. Check that Ollama is running")
+            .And.NotContain("manifest not found", "the reason a program gives goes to the log");
+        sut.DownloadModelName.Should().Be("llama3", "the name can be corrected and tried again");
+    }
+
+    [Fact]
+    public async Task A_download_shows_how_much_has_arrived_in_plain_words()
+    {
+        var shown = new List<string>();
+        var sut = CreateSut();
+        _modelManager.Setup(m => m.PullModelAsync("llama3", It.IsAny<IProgress<ModelDownloadProgress>?>(), It.IsAny<CancellationToken>()))
+            .Returns(async (string _, IProgress<ModelDownloadProgress>? progress, CancellationToken _) =>
+            {
+                progress!.Report(new ModelDownloadProgress { Status = "pulling manifest" });
+                progress.Report(new ModelDownloadProgress { Status = "pulling 6a0746a1ec1a", CompletedBytes = 1024, TotalBytes = 2048 });
+                progress.Report(new ModelDownloadProgress { Status = "verifying sha256 digest" });
+                await Task.Yield();
+            });
+        sut.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(sut.DownloadStatus))
+                shown.Add(sut.DownloadStatus);
+        };
+        sut.DownloadModelName = "llama3";
+
+        using var ui = new SingleThreadSynchronizationContext();
+        await ui.RunAsync(() => sut.PullModelCommand.ExecuteAsync(null));
+
+        shown.Should().Equal("Preparing to download llama3", "1.0 KB of 2.0 KB (50%)", "Checking the download");
+        sut.DownloadOutcome.Should().Be(Outcome.Done("Downloaded: llama3"));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_model_is_deleted_only_after_the_user_agrees(bool agrees)
+    {
+        _modelManager.Setup(m => m.GetInstalledModelsAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new AiModel { Id = "llama3", SizeBytes = 2_000_000_000 }]);
+        var sut = CreateSut();
+        await sut.InitializeAsync();
+        ConfirmationRequest? asked = null;
+        sut.ConfirmDestructiveActionAsync = request =>
+        {
+            asked = request;
+            return Task.FromResult(agrees);
+        };
+
+        await sut.DeleteModelCommand.ExecuteAsync("llama3");
+
+        asked!.Title.Should().Be("Delete llama3?");
+        asked.Message.Should().StartWith("This frees 2.0 GB on this computer.");
+        _modelManager.Verify(m => m.DeleteModelAsync("llama3", It.IsAny<CancellationToken>()), agrees ? Times.Once() : Times.Never());
     }
 
     [Fact]
@@ -118,11 +168,12 @@ public sealed class ModelManagerViewModelTests
         _modelManager.Setup(m => m.DeleteModelAsync("llama3", It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("in use"));
         var sut = CreateSut(localization.Object);
+        sut.ConfirmDestructiveActionAsync = _ => Task.FromResult(true);
 
         sut.ConnectionStatus.Should().Be("ModelMgr_CheckingConnection");
 
         await sut.DeleteModelCommand.ExecuteAsync("llama3");
 
-        sut.ErrorMessage.Should().Be("ModelMgr_DeleteFailed(in use)");
+        sut.ListOutcome.Should().Be(Outcome.Failed("ModelMgr_DeleteFailed(llama3)"));
     }
 }

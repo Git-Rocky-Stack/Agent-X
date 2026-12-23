@@ -15,6 +15,7 @@ public sealed partial class ModelManagerPage : Page
     public ModelManagerPage()
     {
         ViewModel = PageViewModelFactory.Create<ModelManagerViewModel>();
+        ViewModel.ConfirmDestructiveActionAsync = request => ConfirmationDialog.ShowAsync(XamlRoot, request);
         InitializeComponent();
         Loaded += async (_, _) => await ViewModel.InitializeAsync();
     }
@@ -24,14 +25,10 @@ public sealed partial class ModelManagerPage : Page
         isDownloading ? "pending" : isInstalled ? "ready" : "idle";
 
     /// <summary>The empty list says so only once the models have been read.</summary>
-    private Visibility ShowNoModels(bool isLoading, int totalModels) =>
-        !isLoading && totalModels == 0 ? Visibility.Visible : Visibility.Collapsed;
+    private Visibility ShowNoModels(bool isLoading, int totalModels, Outcome? whyNotRead) =>
+        !isLoading && totalModels == 0 && whyNotRead is null ? Visibility.Visible : Visibility.Collapsed;
 
     private Visibility HasModels(int totalModels) => totalModels > 0 ? Visibility.Visible : Visibility.Collapsed;
-
-    /// <summary>How the last download ended stays on the page until the next one starts.</summary>
-    private Visibility ShowOutcome(bool isDownloading, string status) =>
-        !isDownloading && !string.IsNullOrEmpty(status) ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>
     /// LED tone for the connection dot: GO when linked to Ollama, HOLD amber
@@ -49,18 +46,6 @@ public sealed partial class ModelManagerPage : Page
         if (sender is Button button && button.Tag is string modelId)
         {
             ViewModel.SetActiveModelCommand.Execute(modelId);
-        }
-    }
-
-    /// <summary>
-    /// Handles the Copy Model Name button click from within the ItemsRepeater DataTemplate.
-    /// The model name is passed via the Button's Tag property.
-    /// </summary>
-    private void OnCopyModelNameClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is Button button && button.Tag is string modelName)
-        {
-            ViewModel.CopyModelNameCommand.Execute(modelName);
         }
     }
 

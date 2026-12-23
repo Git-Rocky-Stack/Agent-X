@@ -341,7 +341,7 @@ public sealed class OnboardingViewModelTests : IDisposable
 
         await viewModel.FinishCommand.ExecuteAsync(null);
 
-        viewModel.SaveError.Should().Contain("free space").And.NotContain("disk full");
+        viewModel.SaveOutcome!.Text.Should().Contain("free space").And.NotContain("disk full");
         _onboarding.Verify(o => o.CompleteOnboardingAsync(), Times.Never);
     }
 

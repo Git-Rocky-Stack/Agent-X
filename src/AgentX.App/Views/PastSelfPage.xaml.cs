@@ -2,7 +2,6 @@ using AgentX.App.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Windows.ApplicationModel.DataTransfer;
 
 namespace AgentX.App.Views;
 
@@ -27,12 +26,5 @@ public sealed partial class PastSelfPage : Page
         {
             ViewModel.Moment = moment;
         }
-    }
-
-    private void CopyDraftButton_Click(object sender, RoutedEventArgs e)
-    {
-        var package = new DataPackage();
-        package.SetText(ViewModel.DraftContent);
-        Clipboard.SetContent(package);
     }
 }

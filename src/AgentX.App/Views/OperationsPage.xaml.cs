@@ -22,10 +22,6 @@ public sealed partial class OperationsPage : Page
     public static Visibility WhenAny(object? rows) =>
         rows is ICollection { Count: > 0 } ? Visibility.Visible : Visibility.Collapsed;
 
-    /// <summary>The message area takes no room while there is no message.</summary>
-    public Visibility AnyOf(bool loadError, bool actionError, bool actionMessage) =>
-        loadError || actionError || actionMessage ? Visibility.Visible : Visibility.Collapsed;
-
     private void NavigateToPage(string pageTag, object? parameter = null)
     {
         if (App.MainWindow is MainWindow mainWindow)

@@ -8,6 +8,7 @@ namespace AgentX.Tests.Views;
 public sealed class PastSelfPageXamlTests
 {
     private static readonly XNamespace Presentation = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
+    private static readonly XNamespace Controls = "using:AgentX.App.Controls";
     private static readonly XNamespace Xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
 
     [Fact]
@@ -20,8 +21,7 @@ public sealed class PastSelfPageXamlTests
 
         buttons.Should().NotContain(button => ((string?)button.Attribute("Content") ?? string.Empty).Contains("Chat"));
         codeBehind.Should().NotContain("UseInChatButton_Click");
-        buttons.Where(button => (string?)button.Attribute("Click") == "CopyDraftButton_Click")
-            .Should().ContainSingle()
+        LoadPastSelfPage().Descendants(Controls + "CopyButton").Should().ContainSingle()
             .Which.Attribute("Style")!.Value.Should().Be("{StaticResource SecondaryButtonStyle}");
     }
 

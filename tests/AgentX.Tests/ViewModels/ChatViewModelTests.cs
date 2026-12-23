@@ -2784,7 +2784,7 @@ public sealed class ChatViewModelTests
         viewModel.ConnectionStatus.Should().Be("Getrennt");
         viewModel.ConnectionState.Should().Be(ChatConnectionState.Disconnected);
         viewModel.ContextInspectionStatus.Should().Be("Noch nichts erfasst. Stellen Sie eine Frage, und hier erscheint, woraus die Antwort entsteht.");
-        viewModel.ResearchModeTooltip.Should().StartWith("Recherchemodus AUS");
+        viewModel.ResearchModeTooltip.Should().StartWith("Aus: ");
     }
 
     [Fact]

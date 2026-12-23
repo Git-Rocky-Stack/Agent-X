@@ -5,16 +5,26 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:AgentX.App.Controls"
     xmlns:vm="using:AgentX.App.ViewModels"
-    xmlns:views="using:AgentX.App.Views"
     xmlns:converters="using:AgentX.App.Converters"
     Background="Transparent"
     NavigationCacheMode="Enabled">
 
     <Page.Resources>
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
-        <converters:BoolToVisibilityConverter x:Key="InverseBoolToVis" IsInverted="True" />
-        <converters:InverseBoolConverter x:Key="InverseBool" />
         <converters:StringToVisibilityConverter x:Key="StringToVis" />
+
+        <!-- What the key above it is doing and how it ended. The gaps are margins, so it takes no room while there is nothing to say. -->
+        <DataTemplate x:Key="RunTemplate" x:DataType="vm:WebImportRun">
+            <StackPanel>
+                <controls:OutcomeNote Margin="0,12,0,0" Outcome="{x:Bind Outcome, Mode=OneWay}" />
+                <StackPanel Margin="0,12,0,0" Spacing="8"
+                            Visibility="{x:Bind IsCounting, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <ProgressBar Value="{x:Bind Done, Mode=OneWay}" Maximum="{x:Bind Total, Mode=OneWay}"
+                                 AutomationProperties.Name="{x:Bind ProgressText, Mode=OneWay}" />
+                    <TextBlock Text="{x:Bind ProgressText, Mode=OneWay}" Style="{StaticResource CaptionStyle}" />
+                </StackPanel>
+            </StackPanel>
+        </DataTemplate>
     </Page.Resources>
 
     <controls:Faceplate>
@@ -23,261 +33,176 @@
 
             <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="880" HorizontalAlignment="Left"
                         MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
-                <!-- === PAGE HEADER === -->
+
                 <StackPanel>
                     <controls:EngravedLabel x:Uid="WebImport_WebImport" Text="Web Import"
                                Style="{StaticResource PageTitleStyle}" />
-                    <TextBlock x:Uid="WebImport_PasteUrlsToExtract" Text="Paste URLs to extract and ingest web articles into your Knowledge Vault."
-                               Style="{StaticResource BodySecondaryStyle}" />
+                    <TextBlock x:Uid="WebImport_PasteUrlsToExtract" Text=""
+                               Style="{StaticResource BodySecondaryStyle}" TextWrapping="Wrap" />
                 </StackPanel>
 
-                <!-- === URL INPUT CARD === -->
+                <!-- Holds for every import on the page, so it stands before all of them -->
+                <StackPanel Spacing="8">
+                    <controls:EngravedLabel x:Name="CollectionLabel" x:Uid="WebImport_AddToCollectionOptional" Text="" Style="{StaticResource PlateLabelStyle}" />
+                    <ComboBox AutomationProperties.LabeledBy="{x:Bind CollectionLabel}" ItemsSource="{x:Bind ViewModel.TargetCollection.Options}"
+                              SelectedItem="{x:Bind ViewModel.TargetCollection.Selected, Mode=TwoWay}"
+                              HorizontalAlignment="Stretch" />
+                    <TextBlock x:Uid="WebImport_CollectionHint" Text="" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <!-- Pages by address -->
                 <StackPanel Spacing="16">
                     <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Name="EnterUrlsLabel" x:Uid="WebImport_EnterUrls" Text="Enter URLs"
+                        <controls:EngravedLabel x:Name="EnterUrlsLabel" x:Uid="WebImport_EnterUrls" Text=""
                                    Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock x:Uid="WebImport_OneUrlPerLine" Text="One URL per line. Supports web articles and YouTube videos."
-                                   Style="{StaticResource CaptionStyle}" />
+                        <TextBlock x:Uid="WebImport_OneUrlPerLine" Text=""
+                                   Style="{StaticResource BodySecondaryStyle}" TextWrapping="Wrap" />
                     </StackPanel>
 
-                    <!-- URL Input -->
                     <TextBox Text="{x:Bind ViewModel.UrlInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                              AutomationProperties.LabeledBy="{x:Bind EnterUrlsLabel}"
-                             PlaceholderText="https://example.com/article&#x0a;https://www.youtube.com/watch?v=..."
+                             PlaceholderText="https://example.com/article"
                              MinHeight="100"
                              MaxHeight="200"
                              Style="{StaticResource InputTextAreaStyle}" />
 
-                    <!-- Collection Selector -->
-                    <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Name="AddToCollectionOptionalLabel" x:Uid="WebImport_AddToCollectionOptional" Text="Add to Collection (optional)" Style="{StaticResource PlateLabelStyle}" />
-                        <ComboBox AutomationProperties.LabeledBy="{x:Bind AddToCollectionOptionalLabel}" ItemsSource="{x:Bind ViewModel.TargetCollection.Options}"
-                                  SelectedItem="{x:Bind ViewModel.TargetCollection.Selected, Mode=TwoWay}"
-                                  HorizontalAlignment="Stretch" />
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Button x:Uid="WebImport_ImportAll" Content=""
+                                    Command="{x:Bind ViewModel.ImportUrlsCommand}"
+                                    Style="{StaticResource AccentButtonStyle}" />
+                            <Button x:Uid="WebImport_PreviewFirstUrl" Content=""
+                                    Command="{x:Bind ViewModel.PreviewUrlCommand}"
+                                    Style="{StaticResource SecondaryButtonStyle}" />
+                            <Button x:Uid="WebImport_Stop" Content=""
+                                    Command="{x:Bind ViewModel.StopCommand}"
+                                    Visibility="{x:Bind ViewModel.Pages.IsRunning, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                                    Style="{StaticResource GhostButtonStyle}" />
+                        </StackPanel>
+                        <ContentControl Content="{x:Bind ViewModel.Pages}" ContentTemplate="{StaticResource RunTemplate}"
+                                        HorizontalContentAlignment="Stretch" IsTabStop="False" />
                     </StackPanel>
 
-                    <!-- Action Buttons -->
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <Button x:Uid="WebImport_PreviewFirstUrl" Content="Preview First URL"
-                                Command="{x:Bind ViewModel.PreviewUrlCommand}"
-                                IsEnabled="{x:Bind ViewModel.IsImporting, Mode=OneWay, Converter={StaticResource InverseBool}}"
-                                Style="{StaticResource SecondaryButtonStyle}" />
-                        <Button x:Uid="WebImport_ImportAll" Content="Import All"
-                                Command="{x:Bind ViewModel.ImportUrlsCommand}"
-                                IsEnabled="{x:Bind ViewModel.IsImporting, Mode=OneWay, Converter={StaticResource InverseBool}}"
-                                Style="{StaticResource AccentButtonStyle}" />
-                        <Button x:Uid="WebImport_Cancel" Content="Cancel"
-                                Command="{x:Bind ViewModel.CancelImportCommand}"
-                                Visibility="{x:Bind ViewModel.IsImporting, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                Style="{StaticResource SecondaryButtonStyle}" />
-                    </StackPanel>
-
-                    <!-- Progress Bar -->
-                    <StackPanel Spacing="4"
-                                Visibility="{x:Bind ViewModel.IsImporting, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                        <ProgressBar Value="{x:Bind ViewModel.ImportProgress, Mode=OneWay}"
-                                     Maximum="{x:Bind ViewModel.ImportTotal, Mode=OneWay}" />
-                        <TextBlock Style="{StaticResource CaptionStyle}">
-                            <Run x:Uid="WebImport_Importing" Text="Importing" />
-                            <Run Text="{x:Bind ViewModel.ImportProgress, Mode=OneWay}" />
-                            <Run x:Uid="WebImport_Of" Text="of" />
-                            <Run Text="{x:Bind ViewModel.ImportTotal, Mode=OneWay}" />
-                        </TextBlock>
-                    </StackPanel>
-
-                    <!-- Loading Spinner for Preview -->
-                    <StackPanel Orientation="Horizontal" Spacing="8"
-                                Visibility="{x:Bind ViewModel.IsPreviewing, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                        <ProgressRing IsActive="True" Width="16" Height="16" />
-                        <TextBlock x:Uid="WebImport_ExtractingContent" Text="Extracting content..."
-                                   Style="{StaticResource CaptionStyle}" />
-                    </StackPanel>
-                </StackPanel>
-
-                <!-- === PREVIEW CARD === -->
-                <StackPanel Visibility="{x:Bind ViewModel.HasPreview, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="16">
-                    <controls:EngravedLabel x:Uid="WebImport_Preview" Text="Preview"
-                               Style="{StaticResource SectionTitleStyle}" />
-
-                    <!-- Meta Info -->
-                    <Grid ColumnSpacing="24" RowSpacing="8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-
-                        <controls:EngravedLabel Grid.Row="0" Grid.Column="0" x:Uid="WebImport_Title" Text="Title" Style="{StaticResource PlateLabelStyle}" />
-                        <TextBlock Grid.Row="0" Grid.Column="1"
-                                   Text="{x:Bind ViewModel.PreviewTitle, Mode=OneWay}"
-                                   Style="{StaticResource BodyStrongStyle}"
-                                   TextWrapping="Wrap" />
-
-                        <controls:EngravedLabel Grid.Row="1" Grid.Column="0" x:Uid="WebImport_Site" Text="Site" Style="{StaticResource PlateLabelStyle}" />
-                        <TextBlock Grid.Row="1" Grid.Column="1"
-                                   Text="{x:Bind ViewModel.PreviewSiteName, Mode=OneWay}"
-                                   Style="{StaticResource BodyStyle}" />
-
-                        <controls:EngravedLabel Grid.Row="2" Grid.Column="0" x:Uid="WebImport_Author" Text="Author" Style="{StaticResource PlateLabelStyle}" />
-                        <TextBlock Grid.Row="2" Grid.Column="1"
-                                   Text="{x:Bind ViewModel.PreviewAuthor, Mode=OneWay}"
-                                   Style="{StaticResource BodyStyle}" />
-
-                        <controls:EngravedLabel Grid.Row="3" Grid.Column="0" x:Uid="WebImport_Words" Text="Words" Style="{StaticResource PlateLabelStyle}" />
-                        <TextBlock Grid.Row="3" Grid.Column="1"
-                                   Style="{StaticResource BodyStyle}">
-                            <Run Text="{x:Bind ViewModel.PreviewWordCount, Mode=OneWay}" />
-                        </TextBlock>
-                    </Grid>
-
-                    <!-- Content Preview -->
-                    <controls:Display Padding="20,16">
-                        <TextBlock Text="{x:Bind ViewModel.PreviewContent, Mode=OneWay}"
-                                   Style="{StaticResource StreamStyle}"
-                                   MaxLines="12"
-                                   TextTrimming="CharacterEllipsis"
-                                   IsTextSelectionEnabled="True" />
+                    <!-- What the first address holds -->
+                    <controls:Display Padding="20,16"
+                                      Visibility="{x:Bind ViewModel.HasPreview, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Spacing="12">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="{x:Bind ViewModel.PreviewTitle, Mode=OneWay}"
+                                           Style="{StaticResource LcdStyle}" TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                                <controls:FlowPanel ColumnSpacing="16" RowSpacing="4">
+                                    <TextBlock Text="{x:Bind ViewModel.PreviewSite, Mode=OneWay}" Style="{StaticResource StreamDimStyle}" />
+                                    <TextBlock Text="{x:Bind ViewModel.PreviewAuthor, Mode=OneWay}" Style="{StaticResource StreamDimStyle}"
+                                               Visibility="{x:Bind ViewModel.PreviewAuthor, Mode=OneWay, Converter={StaticResource StringToVis}}" />
+                                    <TextBlock Text="{x:Bind ViewModel.PreviewWords, Mode=OneWay}" Style="{StaticResource StreamDimStyle}" />
+                                </controls:FlowPanel>
+                            </StackPanel>
+                            <TextBlock Text="{x:Bind ViewModel.PreviewContent, Mode=OneWay}"
+                                       Style="{StaticResource StreamStyle}"
+                                       MaxLines="12"
+                                       TextTrimming="CharacterEllipsis"
+                                       IsTextSelectionEnabled="True" />
+                        </StackPanel>
                     </controls:Display>
                 </StackPanel>
 
-                <!-- === IMPORT RESULTS === -->
-                <StackPanel Visibility="{x:Bind ViewModel.HasResults, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="16">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <controls:EngravedLabel x:Uid="WebImport_ImportResults" Text="Import Results"
-                                   Style="{StaticResource SectionTitleStyle}" />
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
-                            <TextBlock VerticalAlignment="Center"
-                                           Style="{StaticResource CaptionStyle}">
-                                    <Run Text="{x:Bind ViewModel.SuccessCount, Mode=OneWay}" />
-                                    <Run x:Uid="WebImport_Imported" Text="imported" />
-                                </TextBlock>
-                            <TextBlock Visibility="{x:Bind views:WebImportPage.IntToVisibility(ViewModel.FailCount)}" VerticalAlignment="Center"
-                                           Style="{StaticResource CaptionStyle}">
-                                    <Run Text="{x:Bind ViewModel.FailCount, Mode=OneWay}" />
-                                    <Run x:Uid="WebImport_Failed" Text="failed" />
-                                </TextBlock>
-                        </StackPanel>
-                    </Grid>
-
-                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.ImportResults}">
-                        <ItemsRepeater.Layout>
-                            <StackLayout Spacing="4" />
-                        </ItemsRepeater.Layout>
-                        <ItemsRepeater.ItemTemplate>
-                            <DataTemplate x:DataType="vm:WebImportResultItem">
-                                <Grid ColumnSpacing="16" Padding="0,4">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-
-                                    <!-- Outcome, as a word -->
-                                    <controls:StatusLamp Grid.Column="2"
-                                               x:Uid="WebImport_RowImportedTag" Status="success" Text="Imported"
-                                               Visibility="{x:Bind Success, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                               VerticalAlignment="Center" />
-                                    <controls:StatusLamp Grid.Column="2"
-                                               x:Uid="WebImport_RowFailedTag" Status="failed" Text="Failed"
-                                               Visibility="{x:Bind Success, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}"
-                                               VerticalAlignment="Center" />
-
-                                    <!-- URL + Doc Name -->
-                                    <StackPanel Spacing="2">
-                                        <TextBlock Text="{x:Bind DocumentName}"
-                                                   Style="{StaticResource BodyStrongStyle}"
-                                                   TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Text="{x:Bind Url}"
-                                                   Style="{StaticResource CaptionStyle}"
-                                                   TextTrimming="CharacterEllipsis" />
-                                    </StackPanel>
-
-                                    <!-- Word Count -->
-                                    <TextBlock Grid.Column="1"
-                                               Style="{StaticResource CaptionStyle}"
-                                               VerticalAlignment="Center">
-                                        <Run x:Uid="WebImport_Words2" Text="Words: " /><Run Text="{x:Bind WordCount}" />
-                                    </TextBlock>
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsRepeater.ItemTemplate>
-                    </ItemsRepeater>
-
-                    <Button x:Uid="WebImport_ClearResults" Content="Clear Results"
-                            Command="{x:Bind ViewModel.ClearResultsCommand}"
-                            Style="{StaticResource SecondaryButtonStyle}" />
-                </StackPanel>
-
-                <!-- === FEED SUBSCRIPTION CARD === -->
+                <!-- A feed -->
                 <StackPanel Spacing="16">
                     <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="WebImport_RssAtomFeed" Text="RSS / Atom Feed"
+                        <controls:EngravedLabel x:Uid="WebImport_RssAtomFeed" Text=""
                                    Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock x:Uid="WebImport_SubscribeToAFeed" Text="Import every item a feed lists right now into your Knowledge Vault. The feed is read once; new items are not fetched later."
-                                   Style="{StaticResource CaptionStyle}" />
+                        <TextBlock x:Uid="WebImport_SubscribeToAFeed" Text=""
+                                   Style="{StaticResource BodySecondaryStyle}" TextWrapping="Wrap" />
                     </StackPanel>
 
                     <TextBox Text="{x:Bind ViewModel.FeedUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                              PlaceholderText="https://example.com/feed.xml"
-                             x:Uid="WebImport_FeedUrl" Header="Feed URL"
+                             x:Uid="WebImport_FeedUrl" Header=""
                              Style="{StaticResource InputTextBoxStyle}" />
 
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <Button x:Uid="WebImport_SubscribeImport" Content="Import Feed"
-                                Command="{x:Bind ViewModel.SubscribeToFeedCommand}"
-                                IsEnabled="{x:Bind ViewModel.IsSubscribingFeed, Mode=OneWay, Converter={StaticResource InverseBool}}"
-                                Style="{StaticResource SecondaryButtonStyle}" />
-                        <ProgressRing IsActive="{x:Bind ViewModel.IsSubscribingFeed, Mode=OneWay}"
-                                      Width="20" Height="20"
-                                      Visibility="{x:Bind ViewModel.IsSubscribingFeed, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Button x:Uid="WebImport_SubscribeImport" Content=""
+                                    Command="{x:Bind ViewModel.ImportFeedCommand}"
+                                    Style="{StaticResource SecondaryButtonStyle}" />
+                            <Button x:Uid="WebImport_Stop" Content=""
+                                    Command="{x:Bind ViewModel.StopCommand}"
+                                    Visibility="{x:Bind ViewModel.Feed.IsRunning, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                                    Style="{StaticResource GhostButtonStyle}" />
+                        </StackPanel>
+                        <ContentControl Content="{x:Bind ViewModel.Feed}" ContentTemplate="{StaticResource RunTemplate}"
+                                        HorizontalContentAlignment="Stretch" IsTabStop="False" />
                     </StackPanel>
-
-                    <TextBlock Text="{x:Bind ViewModel.FeedStatusMessage, Mode=OneWay}"
-                               Style="{StaticResource CaptionStyle}"
-                               TextWrapping="Wrap"
-                               Visibility="{x:Bind ViewModel.FeedStatusMessage, Mode=OneWay, Converter={StaticResource StringToVis}}" />
                 </StackPanel>
 
-                <!-- === SITEMAP IMPORT CARD === -->
+                <!-- A sitemap -->
                 <StackPanel Spacing="16">
                     <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="WebImport_SitemapImport" Text="Sitemap Import"
+                        <controls:EngravedLabel x:Uid="WebImport_SitemapImport" Text=""
                                    Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock x:Uid="WebImport_ImportPagesDiscoveredFrom" Text="Import pages discovered from a sitemap.xml file. Up to 100 pages will be imported."
-                                   Style="{StaticResource CaptionStyle}" />
+                        <TextBlock x:Uid="WebImport_ImportPagesDiscoveredFrom" Text=""
+                                   Style="{StaticResource BodySecondaryStyle}" TextWrapping="Wrap" />
                     </StackPanel>
 
                     <TextBox Text="{x:Bind ViewModel.SitemapUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                              PlaceholderText="https://example.com/sitemap.xml"
-                             x:Uid="WebImport_SitemapUrl" Header="Sitemap URL"
+                             x:Uid="WebImport_SitemapUrl" Header=""
                              Style="{StaticResource InputTextBoxStyle}" />
 
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <Button x:Uid="WebImport_ImportFromSitemap" Content="Import from Sitemap"
-                                Command="{x:Bind ViewModel.ImportSitemapCommand}"
-                                IsEnabled="{x:Bind ViewModel.IsImporting, Mode=OneWay, Converter={StaticResource InverseBool}}"
-                                Style="{StaticResource SecondaryButtonStyle}" />
-                        <ProgressRing IsActive="{x:Bind ViewModel.IsImporting, Mode=OneWay}"
-                                      Width="20" Height="20"
-                                      Visibility="{x:Bind ViewModel.IsImporting, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Button x:Uid="WebImport_ImportFromSitemap" Content=""
+                                    Command="{x:Bind ViewModel.ImportSitemapCommand}"
+                                    Style="{StaticResource SecondaryButtonStyle}" />
+                            <Button x:Uid="WebImport_Stop" Content=""
+                                    Command="{x:Bind ViewModel.StopCommand}"
+                                    Visibility="{x:Bind ViewModel.Sitemap.IsRunning, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                                    Style="{StaticResource GhostButtonStyle}" />
+                        </StackPanel>
+                        <ContentControl Content="{x:Bind ViewModel.Sitemap}" ContentTemplate="{StaticResource RunTemplate}"
+                                        HorizontalContentAlignment="Stretch" IsTabStop="False" />
                     </StackPanel>
-
                 </StackPanel>
 
-                <!-- === STATUS === -->
-                <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                           Style="{StaticResource CaptionStyle}"
-                           TextWrapping="Wrap"
-                           Visibility="{x:Bind ViewModel.StatusMessage, Mode=OneWay, Converter={StaticResource StringToVis}}" />
+                <!-- The pages of the last import, whichever key started it -->
+                <StackPanel Visibility="{x:Bind ViewModel.HasResults, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="16">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <controls:EngravedLabel x:Uid="WebImport_ImportResults" Text=""
+                                   Style="{StaticResource SectionTitleStyle}" />
+                        <Button Grid.Column="1" x:Uid="WebImport_ClearResults" Content=""
+                                Command="{x:Bind ViewModel.ClearResultsCommand}"
+                                Style="{StaticResource ToolbarButtonStyle}" />
+                    </Grid>
+
+                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.ImportResults}">
+                        <ItemsRepeater.Layout>
+                            <StackLayout Spacing="16" />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="vm:WebImportResultItem">
+                                <Grid ColumnSpacing="24" RowSpacing="2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyStrongStyle}"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <controls:StatusLamp Grid.Column="1" Status="{x:Bind Status}" Text="{x:Bind StateText}" />
+                                    <TextBlock Grid.Row="1" Text="{x:Bind Detail}" Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Bind Words}" Style="{StaticResource CaptionStyle}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+                </StackPanel>
             </StackPanel>
         </ScrollViewer>
     </controls:Faceplate>

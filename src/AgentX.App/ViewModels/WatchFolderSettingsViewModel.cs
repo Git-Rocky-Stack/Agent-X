@@ -36,7 +36,8 @@ public sealed partial class WatchFolderSettingsViewModel : ObservableObject
     /// <summary>Whether the next folder added includes its subfolders.</summary>
     [ObservableProperty] private bool _includeSubfolders = true;
 
-    [ObservableProperty] private string _statusMessage = string.Empty;
+    /// <summary>How adding or removing a folder ended, or why the list could not be read.</summary>
+    [ObservableProperty] private Outcome? _outcome;
 
     public WatchFolderSettingsViewModel(
         IFileWatcherService fileWatcher,
@@ -62,12 +63,12 @@ public sealed partial class WatchFolderSettingsViewModel : ObservableObject
             var settings = await _settingsService.GetSettingsAsync();
             _appliedAutoIndex = settings.AutoIndexWatchFolders;
             await RefreshFoldersAsync();
-            StatusMessage = string.Empty;
+            Outcome = null;
         }
         catch (Exception ex)
         {
             Log.Warning(ex, "Failed to load the watch folders");
-            StatusMessage = _localization.GetString("Settings_WatchFoldersLoadFailed", ex.Message);
+            Outcome = Outcome.Failed(_localization.GetString("Settings_WatchFoldersLoadFailed"));
         }
     }
 
@@ -84,7 +85,9 @@ public sealed partial class WatchFolderSettingsViewModel : ObservableObject
         // Windows paths are case-insensitive; the service compares them exactly.
         if (Folders.Any(f => SamePath(f.Path, path)))
         {
-            StatusMessage = _localization.GetString("Settings_WatchFolderAlreadyAdded", path);
+            Outcome = Outcome.Partly(
+                _localization.GetString("Settings_WatchFolderNotAdded"),
+                _localization.GetString("Settings_WatchFolderAlreadyAdded", path));
             return;
         }
 
@@ -94,13 +97,13 @@ public sealed partial class WatchFolderSettingsViewModel : ObservableObject
         }
         catch (DirectoryNotFoundException)
         {
-            StatusMessage = _localization.GetString("Settings_WatchFolderNotFound", path);
+            Outcome = Outcome.Failed(_localization.GetString("Settings_WatchFolderNotFound", path));
             return;
         }
         catch (Exception ex)
         {
             Log.Warning(ex, "Failed to add watch folder {Path}", path);
-            StatusMessage = _localization.GetString("Settings_WatchFolderAddFailed", ex.Message);
+            Outcome = Outcome.Failed(_localization.GetString("Settings_WatchFolderAddFailed", path));
             return;
         }
 
@@ -109,12 +112,16 @@ public sealed partial class WatchFolderSettingsViewModel : ObservableObject
         if (await IsAutoIndexOnAsync())
         {
             StartCatchUp();
-            StatusMessage = _localization.GetString("Settings_WatchFolderAdded", path);
+            Outcome = Outcome.Done(
+                _localization.GetString("Settings_WatchFolderAdded"),
+                _localization.GetString("Settings_WatchFolderAddedDetail", path));
         }
         else
         {
             await StopWatchingAsync();
-            StatusMessage = _localization.GetString("Settings_WatchFolderAddedPaused", path);
+            Outcome = Outcome.Partly(
+                _localization.GetString("Settings_WatchFolderAdded"),
+                _localization.GetString("Settings_WatchFolderAddedPaused", path));
         }
 
         await RefreshFoldersAsync();
@@ -128,12 +135,14 @@ public sealed partial class WatchFolderSettingsViewModel : ObservableObject
         try
         {
             await _fileWatcher.RemoveWatchFolderAsync(watchFolderId);
-            StatusMessage = _localization.GetString("Settings_WatchFolderRemoved", path);
+            Outcome = Outcome.Done(
+                _localization.GetString("Settings_WatchFolderRemoved"),
+                _localization.GetString("Settings_WatchFolderRemovedDetail", path));
         }
         catch (Exception ex)
         {
             Log.Warning(ex, "Failed to remove watch folder {Id}", watchFolderId);
-            StatusMessage = _localization.GetString("Settings_WatchFolderRemoveFailed", ex.Message);
+            Outcome = Outcome.Failed(_localization.GetString("Settings_WatchFolderRemoveFailed", path));
         }
 
         await RefreshFoldersAsync();

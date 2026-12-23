@@ -84,16 +84,7 @@ public sealed class EmailPlugin : IPlugin
         ObjectDisposedException.ThrowIf(_isDisposed, this);
         if (!_isInitialized) throw new InvalidOperationException("EmailPlugin not initialized.");
 
-        await RegisterProvidersAsync().ConfigureAwait(false);
-
-        // Create the triage processor and sync service.
-        _processor = new EmailTriageProcessor(_log);
-
-        if (_inboxService is not null && _providers.Count > 0)
-        {
-            _syncService = new EmailSyncService(
-                _inboxService, _processor, _log, _dataPath);
-        }
+        await PrepareSyncAsync().ConfigureAwait(false);
 
         // Start periodic sync timer.
         // FU-2: fire-and-forget through a wrapper that catches exceptions -
@@ -213,6 +204,20 @@ public sealed class EmailPlugin : IPlugin
 
     // -- Internal: provider registration ----------------------------------------
 
+    /// <summary>
+    /// Connects what a sync works with: a provider for each account connected now, and the service
+    /// that turns their mail into inbox items.
+    /// </summary>
+    private async Task PrepareSyncAsync()
+    {
+        await RegisterProvidersAsync().ConfigureAwait(false);
+
+        _processor = new EmailTriageProcessor(_log);
+        _syncService = _inboxService is not null && _providers.Count > 0
+            ? new EmailSyncService(_inboxService, _processor, _log, _dataPath)
+            : null;
+    }
+
     private async Task RegisterProvidersAsync()
     {
         _providers.Clear();
@@ -313,6 +318,10 @@ public sealed class EmailPlugin : IPlugin
 
         try
         {
+            // Without a schedule the plugin was never activated, which is what prepares a sync.
+            if (!_isActivated)
+                await PrepareSyncAsync().ConfigureAwait(false);
+
             // Deactivation cancels a manual sync too.
             using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _lifetimeCts.Token);
             var result = await ExecuteSyncCycleAsync(linked.Token).ConfigureAwait(false);

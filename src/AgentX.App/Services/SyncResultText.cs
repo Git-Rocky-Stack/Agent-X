@@ -1,3 +1,4 @@
+using AgentX.App.ViewModels;
 using AgentX.Core.Services.Localization;
 using AgentX.Core.Services.Sync.Models;
 
@@ -9,47 +10,51 @@ namespace AgentX.App.Services;
 /// </summary>
 public static class SyncResultText
 {
-    public static string Outcome(SyncRunResult result, ILocalizationService localization)
+    public static Outcome Describe(SyncRunResult result, ILocalizationService localization)
     {
-        var sentences = new List<string>
-        {
-            result.HasProblems
-                ? localization.GetString("Sync_OutcomeWithProblems")
-                : localization.GetString("Sync_OutcomeComplete"),
-            localization.GetString("Sync_OutcomeSent", result.ExportedChanges),
-            result.PeerFilesFound == 0
-                ? localization.GetString("Sync_OutcomeNothingNew")
-                : localization.GetString("Sync_OutcomeReceived", result.ChangesApplied)
-        };
+        var details = Problems(result, localization);
+        details.Add(localization.GetString("Sync_OutcomeSent", result.ExportedChanges));
+        details.Add(result.PeerFilesFound == 0
+            ? localization.GetString("Sync_OutcomeNothingNew")
+            : localization.GetString("Sync_OutcomeReceived", result.ChangesApplied));
 
         if (result.ConflictsResolved > 0)
         {
-            sentences.Add(localization.GetString("Sync_OutcomeSkipped", result.ConflictsResolved));
+            details.Add(localization.GetString("Sync_OutcomeSkipped", result.ConflictsResolved));
         }
 
-        return string.Join(' ', sentences);
+        var detail = string.Join(' ', details);
+        return result.HasProblems
+            ? Outcome.Partly(localization.GetString("Sync_OutcomeWithProblems"), detail)
+            : Outcome.Done(localization.GetString("Sync_OutcomeComplete"), detail);
     }
 
-    /// <summary>One sentence per kind of problem, or an empty text when there was none.</summary>
-    public static string Problems(SyncRunResult result, ILocalizationService localization)
+    public static Outcome TimedOut(ILocalizationService localization) =>
+        Outcome.Stopped(localization.GetString("Sync_TimedOut"));
+
+    public static Outcome Failed(ILocalizationService localization) =>
+        Outcome.Failed(localization.GetString("Sync_Failed"));
+
+    /// <summary>One sentence per kind of problem.</summary>
+    private static List<string> Problems(SyncRunResult result, ILocalizationService localization)
     {
-        var sentences = new List<string>();
+        var problems = new List<string>();
 
         if (result.PeerFilesPendingRetry > 0)
         {
-            sentences.Add(localization.GetString("Sync_ProblemPendingRetry", result.PeerFilesPendingRetry));
+            problems.Add(localization.GetString("Sync_ProblemPendingRetry", result.PeerFilesPendingRetry));
         }
 
         if (result.PeerFilesUnreadable > 0)
         {
-            sentences.Add(localization.GetString("Sync_ProblemUnreadable", result.PeerFilesUnreadable));
+            problems.Add(localization.GetString("Sync_ProblemUnreadable", result.PeerFilesUnreadable));
         }
 
         if (result.ChangesRejected > 0)
         {
-            sentences.Add(localization.GetString("Sync_ProblemRejected", result.ChangesRejected));
+            problems.Add(localization.GetString("Sync_ProblemRejected", result.ChangesRejected));
         }
 
-        return string.Join(' ', sentences);
+        return problems;
     }
 }

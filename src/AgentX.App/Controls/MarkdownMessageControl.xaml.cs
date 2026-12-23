@@ -135,49 +135,12 @@ public sealed partial class MarkdownMessageControl : UserControl
         Grid.SetColumn(languageLabel, 0);
         headerGrid.Children.Add(languageLabel);
 
-        // Copy button, in the user's language
-        var (copyText, copiedText) = CopyButtonTexts();
-        var copyButtonLabel = new TextBlock
+        var copyButton = new CopyButton
         {
-            Text = copyText,
-            FontSize = 11,
-            Foreground = ThemeResources.Brush("WellTextSecondaryBrush")
-        };
-
-        var copyButton = new Button
-        {
-            Content = copyButtonLabel,
-            Background = new SolidColorBrush(Colors.Transparent),
-            BorderThickness = new Thickness(0),
-            Padding = new Thickness(8, 4, 8, 4),
+            Content = App.GetService<ILocalizationService>().GetString("Chat_CodeCopy"),
+            Text = segment.Content,
+            Style = (Style)Application.Current.Resources["MessageActionButtonStyle"],
             VerticalAlignment = VerticalAlignment.Center
-        };
-
-        // Named explicitly so the name stays "Copy" while the label briefly reads "Copied".
-        AutomationProperties.SetName(copyButton, copyText);
-
-        // Capture content for the closure to avoid capturing the segment reference
-        var codeContent = segment.Content;
-        copyButton.Click += async (s, e) =>
-        {
-            try
-            {
-                var dataPackage = new Windows.ApplicationModel.DataTransfer.DataPackage();
-                dataPackage.SetText(codeContent);
-                Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(dataPackage);
-
-                // Provide visual feedback: briefly change the button text to say it was copied
-                if (s is Button { Content: TextBlock label })
-                {
-                    label.Text = copiedText;
-                    await System.Threading.Tasks.Task.Delay(1500);
-                    label.Text = copyText;
-                }
-            }
-            catch
-            {
-                // Clipboard operations can fail in some edge cases; non-critical.
-            }
         };
 
         Grid.SetColumn(copyButton, 1);
@@ -242,23 +205,6 @@ public sealed partial class MarkdownMessageControl : UserControl
         grid.Children.Add(codeBorder);
 
         return grid;
-    }
-
-    /// <summary>
-    /// The copy button's label and the feedback shown after a copy, from the app's localization
-    /// service. English when the service is not available (the designer, before startup).
-    /// </summary>
-    private static (string Copy, string Copied) CopyButtonTexts()
-    {
-        try
-        {
-            var localization = App.GetService<ILocalizationService>();
-            return (localization.GetString("Chat_CodeCopy"), localization.GetString("Chat_CodeCopied"));
-        }
-        catch (InvalidOperationException)
-        {
-            return ("Copy", "Copied!");
-        }
     }
 
     // ===================================================================

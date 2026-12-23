@@ -11,9 +11,6 @@
 
     <Page.Resources>
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
-        <converters:BoolToVisibilityConverter x:Key="InverseBoolToVis" IsInverted="True" />
-        <converters:InverseBoolConverter x:Key="InverseBool" />
-        <converters:StringToVisibilityConverter x:Key="StringToVis" />
 
         <!-- One finding, as the display shows it -->
         <DataTemplate x:Key="PointTemplate" x:DataType="x:String">
@@ -59,9 +56,7 @@
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <!-- ==========================================================
-             LEFT PANEL: Document Selection
-             ========================================================== -->
+        <!-- Left: what to compare -->
         <controls:Faceplate Grid.Column="0" Style="{StaticResource LeftPlateStyle}">
             <Grid RowSpacing="20">
                 <Grid.RowDefinitions>
@@ -71,7 +66,8 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <Grid ColumnSpacing="12">
+                <!-- As tall as the page's title, so that both stand on one line -->
+                <Grid ColumnSpacing="12" MinHeight="44">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -94,10 +90,14 @@
                               HorizontalAlignment="Stretch" />
                 </StackPanel>
 
+                <TextBlock Grid.Row="2" x:Uid="Comp_NoDocuments" Text="The Knowledge Vault has no documents yet."
+                           Style="{StaticResource CaptionStyle}" TextWrapping="Wrap" VerticalAlignment="Top"
+                           Visibility="{x:Bind ViewModel.HasNoDocuments, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
                 <ScrollViewer Grid.Row="2"
                               VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled">
-                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.AvailableDocuments, Mode=OneWay}">
+                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.AvailableDocuments, Mode=OneWay}"
+                                   Margin="0,0,16,0">
                         <ItemsRepeater.Layout>
                             <StackLayout Spacing="4" />
                         </ItemsRepeater.Layout>
@@ -120,7 +120,7 @@
                     </ItemsRepeater>
                 </ScrollViewer>
 
-                <StackPanel Grid.Row="3" Spacing="8">
+                <StackPanel Grid.Row="3" Spacing="12">
                     <Button x:Uid="Comp_CompareBtn" Content="Compare"
                             Command="{x:Bind ViewModel.CompareDocumentsCommand}"
                             Style="{StaticResource AccentButtonStyle}"
@@ -130,13 +130,12 @@
                             Visibility="{x:Bind ViewModel.IsComparing, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                             Style="{StaticResource SecondaryButtonStyle}"
                             HorizontalAlignment="Stretch" />
+                    <controls:OutcomeNote Outcome="{x:Bind ViewModel.CompareOutcome, Mode=OneWay}" />
                 </StackPanel>
             </Grid>
         </controls:Faceplate>
 
-        <!-- ==========================================================
-             RIGHT PANEL: Comparison Report
-             ========================================================== -->
+        <!-- Right: the report -->
         <controls:Faceplate Grid.Column="1">
             <Grid>
                 <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto">
@@ -149,21 +148,6 @@
                             <TextBlock x:Uid="Comp_Subtitle" Text="Select at least two documents on the left to see what they share, where they differ and where they contradict each other."
                                        Style="{StaticResource BodySecondaryStyle}" TextWrapping="Wrap" />
                         </StackPanel>
-
-                        <!-- What is going on, or what went wrong -->
-                        <StackPanel Orientation="Horizontal" Spacing="12"
-                                    Visibility="{x:Bind ViewModel.IsComparing, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                            <ProgressRing IsActive="{x:Bind ViewModel.IsComparing, Mode=OneWay}" Width="16" Height="16" />
-                            <TextBlock Text="{x:Bind ViewModel.ProgressMessage, Mode=OneWay}"
-                                       Style="{StaticResource BodySecondaryStyle}"
-                                       AutomationProperties.LiveSetting="Polite"
-                                       VerticalAlignment="Center" />
-                        </StackPanel>
-                        <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                                   Style="{StaticResource BodySecondaryStyle}"
-                                   AutomationProperties.LiveSetting="Polite"
-                                   TextWrapping="Wrap"
-                                   Visibility="{x:Bind ViewModel.StatusMessage, Mode=OneWay, Converter={StaticResource StringToVis}}" />
 
                         <!-- Summary -->
                         <StackPanel Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="16">
@@ -255,10 +239,13 @@
                             </ItemsRepeater>
                         </StackPanel>
 
-                        <Button x:Uid="Comp_ExportBtn" Content="Export Report"
-                                Command="{x:Bind ViewModel.ExportReportCommand}"
-                                Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                Style="{StaticResource SecondaryButtonStyle}" />
+                        <StackPanel Spacing="12"
+                                    Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                            <Button x:Uid="Comp_ExportBtn" Content="Export Report"
+                                    Command="{x:Bind ViewModel.ExportReportCommand}"
+                                    Style="{StaticResource SecondaryButtonStyle}" />
+                            <controls:OutcomeNote Outcome="{x:Bind ViewModel.ExportOutcome, Mode=OneWay}" />
+                        </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
             </Grid>

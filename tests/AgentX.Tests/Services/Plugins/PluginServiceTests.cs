@@ -388,6 +388,24 @@ public sealed class PluginServiceTests
     }
 
     [Fact]
+    public async Task InstallPluginAsync_AFileThatIsNoPackage_SaysSo()
+    {
+        using var h = new PluginHarness();
+        var path = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.agentx-plugin");
+        await File.WriteAllTextAsync(path, "not a zip archive");
+        try
+        {
+            var act = () => h.Service.InstallPluginAsync(path);
+
+            await act.Should().ThrowAsync<PluginException>().Where(ex => ex.Problem == PluginProblem.InvalidPackage);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public async Task InstallPluginAsync_PackageWithoutManifest_Throws()
     {
         using var h = new PluginHarness();
@@ -396,7 +414,8 @@ public sealed class PluginServiceTests
 
         var act = () => h.Service.InstallPluginAsync(pkg);
 
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*manifest.json*");
+        await act.Should().ThrowAsync<PluginException>().WithMessage("*manifest.json*")
+            .Where(ex => ex.Problem == PluginProblem.InvalidPackage);
     }
 
     [Fact]
@@ -419,7 +438,8 @@ public sealed class PluginServiceTests
 
         var act = () => h.Service.InstallPluginAsync(pkg);
 
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*manifest is invalid*");
+        await act.Should().ThrowAsync<PluginException>().WithMessage("*manifest is invalid*")
+            .Where(ex => ex.Problem == PluginProblem.InvalidPackage);
     }
 
     [Fact]
@@ -446,7 +466,8 @@ public sealed class PluginServiceTests
 
         var act = () => h.Service.InstallPluginAsync(pkg);
 
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*already installed*");
+        await act.Should().ThrowAsync<PluginException>().WithMessage("*already installed*")
+            .Where(ex => ex.Problem == PluginProblem.AlreadyInstalled && ex.Subject == "Existing");
     }
 
     [Fact]
@@ -1030,7 +1051,8 @@ public sealed class PluginServiceTests
 
         var act = () => h.Service.EnablePluginAsync(entityId);
 
-        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*requires Agent-X 9.1.0*");
+        await act.Should().ThrowAsync<PluginException>().WithMessage("*requires Agent-X 9.1.0*")
+            .Where(ex => ex.Problem == PluginProblem.NeedsNewerApp && ex.Subject == "9.1.0");
         (await h.Service.GetActivePluginsAsync()).Should().BeEmpty();
     }
 

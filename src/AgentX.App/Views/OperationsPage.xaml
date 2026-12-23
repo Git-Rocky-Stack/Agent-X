@@ -257,27 +257,8 @@
                     </controls:Readout>
                 </controls:Display>
 
-                <StackPanel Spacing="12"
-                            Visibility="{x:Bind AnyOf(ViewModel.HasError, ViewModel.HasActionError, ViewModel.HasActionMessage), Mode=OneWay}">
-                    <Border Style="{StaticResource InlineErrorBarStyle}"
-                            Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                        <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
-                                   Style="{StaticResource BodySmallStyle}"
-                                   Foreground="{ThemeResource ErrorBrush}"
-                                   TextWrapping="Wrap" />
-                    </Border>
-                    <Border Style="{StaticResource InlineErrorBarStyle}"
-                            Visibility="{x:Bind ViewModel.HasActionError, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                        <TextBlock Text="{x:Bind ViewModel.ActionErrorMessage, Mode=OneWay}"
-                                   Style="{StaticResource BodySmallStyle}"
-                                   Foreground="{ThemeResource ErrorBrush}"
-                                   TextWrapping="Wrap" />
-                    </Border>
-                    <controls:StatusLamp Status="success"
-                                         Text="{x:Bind ViewModel.ActionMessage, Mode=OneWay}"
-                                         HorizontalAlignment="Left"
-                                         Visibility="{x:Bind ViewModel.HasActionMessage, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
-                </StackPanel>
+                <controls:OutcomeNote Outcome="{x:Bind ViewModel.LoadOutcome, Mode=OneWay}" />
+                <controls:OutcomeNote Outcome="{x:Bind ViewModel.ActionOutcome, Mode=OneWay}" />
 
                 <StackPanel Spacing="16"
                             Visibility="{x:Bind ViewModel.HasNextSteps, Mode=OneWay, Converter={StaticResource BoolToVis}}">

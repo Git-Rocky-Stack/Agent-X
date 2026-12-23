@@ -78,23 +78,15 @@ public sealed partial class OAuthAppCredentialsViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasMicrosoftClientIdError))]
     private string _microsoftClientIdError = string.Empty;
 
+    /// <summary>How the last save ended, or why the form could not be filled.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSavedMessage))]
-    private string _savedMessage = string.Empty;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSaveError))]
-    private string _saveError = string.Empty;
+    private Outcome? _saveOutcome;
 
     public bool HasGoogleClientIdError => GoogleClientIdError.Length > 0;
 
     public bool HasGoogleClientSecretError => GoogleClientSecretError.Length > 0;
 
     public bool HasMicrosoftClientIdError => MicrosoftClientIdError.Length > 0;
-
-    public bool HasSavedMessage => SavedMessage.Length > 0;
-
-    public bool HasSaveError => SaveError.Length > 0;
 
     private bool HasFieldErrors => HasGoogleClientIdError || HasGoogleClientSecretError || HasMicrosoftClientIdError;
 
@@ -121,7 +113,7 @@ public sealed partial class OAuthAppCredentialsViewModel : ObservableObject
         {
             _log.Error(ex, "Failed to load the OAuth app credentials");
             ClearFeedback();
-            SaveError = _localization.GetString("OAuthApp_Failed", ex.Message);
+            SaveOutcome = Outcome.Failed(_localization.GetString("OAuthApp_LoadFailed"));
         }
     }
 
@@ -176,7 +168,7 @@ public sealed partial class OAuthAppCredentialsViewModel : ObservableObject
             GoogleClientId = oauth.Google.ClientId;
             GoogleClientSecret = oauth.Google.ClientSecret;
             MicrosoftClientId = oauth.Microsoft.ClientId;
-            SavedMessage = _localization.GetString("OAuthApp_Saved");
+            SaveOutcome = Outcome.Done(_localization.GetString("OAuthApp_Saved"), _localization.GetString("OAuthApp_SavedDetail"));
 
             // Never the values: the secret must not reach the log.
             _log.Information(
@@ -187,7 +179,7 @@ public sealed partial class OAuthAppCredentialsViewModel : ObservableObject
         catch (Exception ex)
         {
             _log.Error(ex, "Failed to save the OAuth app credentials");
-            SaveError = _localization.GetString("OAuthApp_Failed", ex.Message);
+            SaveOutcome = Outcome.Failed(_localization.GetString("OAuthApp_SaveFailed"));
         }
     }
 
@@ -259,8 +251,7 @@ public sealed partial class OAuthAppCredentialsViewModel : ObservableObject
         GoogleClientIdError = string.Empty;
         GoogleClientSecretError = string.Empty;
         MicrosoftClientIdError = string.Empty;
-        SavedMessage = string.Empty;
-        SaveError = string.Empty;
+        SaveOutcome = null;
     }
 
     // Editing a field clears its error, and the last save result, which no longer describes the form.
@@ -268,18 +259,18 @@ public sealed partial class OAuthAppCredentialsViewModel : ObservableObject
     partial void OnGoogleClientIdChanged(string value)
     {
         GoogleClientIdError = string.Empty;
-        SavedMessage = string.Empty;
+        SaveOutcome = null;
     }
 
     partial void OnGoogleClientSecretChanged(string value)
     {
         GoogleClientSecretError = string.Empty;
-        SavedMessage = string.Empty;
+        SaveOutcome = null;
     }
 
     partial void OnMicrosoftClientIdChanged(string value)
     {
         MicrosoftClientIdError = string.Empty;
-        SavedMessage = string.Empty;
+        SaveOutcome = null;
     }
 }

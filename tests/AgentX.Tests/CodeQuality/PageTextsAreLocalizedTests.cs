@@ -118,33 +118,19 @@ public sealed class PageTextsAreLocalizedTests
     }
 
     [Fact]
-    public void Settings_connection_and_encryption_statuses_come_from_the_resources()
+    public void Settings_encryption_states_come_from_the_resources()
     {
-        // The Test Connection buttons and the database encryption switch reported "Testing...",
-        // "Connected" or "Encryption is not enabled." in English in every language.
+        // The database encryption switch reported "Encryption is not enabled." in English in every
+        // language. What an action did is covered for every view model by OutcomesArePlainWordsTests.
         var viewModel = ReadViewModel("SettingsViewModel.cs");
 
-        var assignments = Regex.Matches(
-            viewModel, @"\b\w*(?:ConnectionStatus|EncryptionStatus)\s*=(?!=)(?<value>[^;]*);");
-        assignments.Should().HaveCountGreaterThan(20, "the scan must find the status assignments");
+        var assignments = Regex.Matches(viewModel, @"\bEncryptionStatus\s*=(?!=)(?<value>[^;]*);");
+        assignments.Should().HaveCountGreaterThan(4, "the scan must find the status assignments");
         foreach (Match assignment in assignments)
         {
             Regex.Replace(assignment.Groups["value"].Value, @"GetString\(""\w+""", "GetString(")
                 .Should().NotContain("\"", "{0} must read its text from the localization service", assignment.Value.Trim());
         }
-
-        // The English statuses read as they did.
-        var english = ReswLocalization.For("en-US");
-        english.GetString("Settings_OllamaInvalidEndpoint").Should().Be("Enter the address as a URL, for example http://localhost:11434.");
-        english.GetString("Settings_ConnectionTesting").Should().Be("Testing...");
-        english.GetString("Settings_ConnectionConnected").Should().Be("Connected");
-        english.GetString("Settings_ConnectionNotReachable").Should().Be("Not reachable");
-        english.GetString("Settings_ConnectionAuthFailed").Should().Be("Authentication failed");
-        english.GetString("Settings_ConnectionApiKeyRequired").Should().Be("API key required");
-        english.GetString("Settings_ConnectionError", "timeout").Should().Be("Error: timeout");
-        english.GetString("Settings_EncryptionOff").Should().Be("Encryption is not enabled.");
-        english.GetString("Settings_EncryptionFailed", "Disk full.")
-            .Should().Be("Encryption failed: Disk full. Your database was left unencrypted.");
     }
 
     [Fact]
@@ -180,9 +166,10 @@ public sealed class PageTextsAreLocalizedTests
     }
 
     [Theory]
-    [InlineData("Settings_ConnectionError")]
-    [InlineData("Settings_EncryptionReopenFailed")]
-    [InlineData("Settings_EncryptionFailed")]
+    [InlineData("Settings_AddressInvalid")]
+    [InlineData("Settings_KeyMissing")]
+    [InlineData("ModelMgr_DownloadedSoFar")]
+    [InlineData("Plugin_ProblemNeedsNewerApp")]
     [InlineData("Export_ConversationsSaved")]
     [InlineData("Export_CollectionSaved")]
     [InlineData("Inbox_PreviewsPartly")]
@@ -222,9 +209,9 @@ public sealed class PageTextsAreLocalizedTests
         var xaml = ReadView("WorkflowBuilderPage.xaml");
 
         // WorkflowListItem rows carry CategoryLabel.
-        Regex.Matches(xaml, Regex.Escape($"Text=\"{{x:Bind {nameof(WorkflowListItem.CategoryLabel)}}}\""))
+        Regex.Matches(xaml, Regex.Escape($"Text=\"{{x:Bind {nameof(WorkflowListItem.CategoryLabel)}, Mode=OneWay}}\""))
             .Should().ContainSingle("the workflow list names the category");
-        xaml.Should().NotContain("Text=\"{x:Bind Category}\"", "that is the stored category");
+        xaml.Should().NotMatchRegex("Text=\"\\{x:Bind Category[,}]", "that is the stored category");
         xaml.Should().Contain($"ItemsSource=\"{{x:Bind ViewModel.{nameof(WorkflowBuilderViewModel.CategoryOptions)}}}\"");
         xaml.Should().Contain(
             $"SelectedIndex=\"{{x:Bind ViewModel.{nameof(WorkflowBuilderViewModel.SelectedCategoryIndex)}, Mode=TwoWay}}\"");
@@ -236,11 +223,10 @@ public sealed class PageTextsAreLocalizedTests
     {
         var keys = new[]
         {
-            "EmailSet_DisconnectConfirmTitle",
-            "EmailSet_DisconnectConfirmMessage",
-            "CalSet_DisconnectConfirmTitle",
-            "CalSet_DisconnectConfirmMessage",
-            "WfBuilder_WorkflowCopied",
+            "Connector_DisconnectConfirmTitle",
+            "Connector_DisconnectConfirmMessage",
+            "WfBuilder_CopyOfTemplate",
+            "WfBuilder_DeleteConfirmMessage",
             "WfBuilder_ExportStoredRunTitle",
             "Graph_ConnectionCount",
         };

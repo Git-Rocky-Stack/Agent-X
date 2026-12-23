@@ -1,6 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:controls="using:AgentX.App.Controls">
+                    xmlns:controls="using:AgentX.App.Controls"
+                    xmlns:helpers="using:AgentX.App.Helpers">
 
     <!--
     ====================================================================
@@ -1237,6 +1238,7 @@
 
     <!-- Typed, or stepped with the arrow keys and the mouse wheel -->
     <Style TargetType="NumberBox">
+        <Setter Property="helpers:NumberEntry.CommitsWhileTyping" Value="True" />
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="MinWidth" Value="120" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />

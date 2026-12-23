@@ -216,14 +216,6 @@ public sealed partial class ChatPage : Page
     // PER-MESSAGE ACTION HANDLERS (#18, #19)
     // ===============================================================
 
-    private void OnCopyMessageClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is Button btn && btn.Tag is ChatMessageItem message)
-        {
-            ViewModel.CopyMessageCommand.Execute(message.Content);
-        }
-    }
-
     private void OnDeleteMessageClick(object sender, RoutedEventArgs e)
     {
         if (sender is Button btn && btn.Tag is ChatMessageItem message)

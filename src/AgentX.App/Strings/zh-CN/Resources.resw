@@ -37,19 +37,18 @@
 
   <!-- Plugin Manager (x:Uid format matching en-US) -->
   <data name="Plugin_Manager.Text" xml:space="preserve"><value>插件</value></data>
-  <data name="Plugin_Install.ToolTipService.ToolTip" xml:space="preserve"><value>从文件安装插件</value></data>
   <data name="Plugin_Refresh.ToolTipService.ToolTip" xml:space="preserve"><value>刷新插件</value></data>
-  <data name="Plugin_Loading.Text" xml:space="preserve"><value>正在加载插件...</value></data>
+  <data name="Plugin_Loading.Text" xml:space="preserve"><value>正在加载插件</value></data>
   <data name="Plugin_NoPlugins.Text" xml:space="preserve"><value>未安装插件</value></data>
-  <data name="Plugin_NoPluginsHint.Text" xml:space="preserve"><value>安装 .agentx-plugin 或 .zip 包以扩展 Agent-X。</value></data>
+  <data name="Plugin_NoPluginsHint.Text" xml:space="preserve"><value>“安装插件”可从 .agentx-plugin 或 .zip 文件添加。</value></data>
   <data name="Plugin_SelectPlugin.Text" xml:space="preserve"><value>选择一个插件</value></data>
-  <data name="Plugin_SelectPluginHint.Text" xml:space="preserve"><value>其详细信息和设置会在此处打开。“安装插件”可从 .agentx-plugin 或 .zip 文件添加。</value></data>
+  <data name="Plugin_SelectPluginHint.Text" xml:space="preserve"><value>其详细信息和设置会在此处打开。</value></data>
   <data name="Plugin_Active.OnContent" xml:space="preserve"><value>活跃</value></data>
   <data name="Plugin_Active.OffContent" xml:space="preserve"><value>已禁用</value></data>
   <data name="Plugin_Details.Text" xml:space="preserve"><value>详细信息</value></data>
   <data name="Plugin_Configuration.Text" xml:space="preserve"><value>配置</value></data>
   <data name="Plugin_DangerZone.Text" xml:space="preserve"><value>卸载</value></data>
-  <data name="Plugin_DangerZoneHint.Text" xml:space="preserve"><value>卸载插件将删除所有文件和配置。此操作不可撤销。</value></data>
+  <data name="Plugin_DangerZoneHint.Text" xml:space="preserve"><value>这将删除其文件和设置，且无法撤销。</value></data>
   <data name="Plugin_Documentation.Text" xml:space="preserve"><value>文档</value></data>
 
   <!-- Jump-To dialog -->
@@ -100,7 +99,7 @@
   <data name="UserGuide_AiChat_Description.Text" xml:space="preserve"><value>AI Chat 是您与模型对话的地方。它使用在“设置”中选择的提供商：内置本地模型（默认）、您在 Ollama 中运行的模型，或添加 API 密钥后的 OpenAI 或 Anthropic。回复会在生成的同时逐步显示，并以基本 Markdown 呈现（标题、列表、粗体、行内代码以及带语法高亮的代码块），每个对话都保存在本地数据库中。空对话会说明您的消息发往何处：使用内置模型或本机上的 Ollama 时，会说明消息留在本设备上，并显示“100% 私密”标志；使用 OpenAI 或 Anthropic、其他电脑上的 Ollama、路由到云端密钥的模型路由或研究模式的网页搜索时，会说明消息发送到哪里，且不显示该标志。</value></data>
   <data name="UserGuide_AiChat_Using_Title.Text" xml:space="preserve"><value>使用 AI Chat</value></data>
   <data name="UserGuide_AiChat_Step1.Text" xml:space="preserve"><value>选择模型：聊天顶部的模型框按名称列出当前提供商的模型，选择一个即可切换到该模型。要使用其他提供商，请在“设置”中更改。如果之前无法连接提供商，顶部栏中的“刷新连接”按钮会重新检查并重新加载列表。</value></data>
-  <data name="UserGuide_AiChat_Step2.Text" xml:space="preserve"><value>输入消息：在底部的输入框中书写。按 Enter 发送消息，按 Shift+Enter 换行。麦克风按钮可录制语音，并将转录文字放入输入框，方便您在发送前检查；此功能需要“模型管理器”页面上的语音转文字模型（参见“音频转录”）。</value></data>
+  <data name="UserGuide_AiChat_Step2.Text" xml:space="preserve"><value>输入消息：在底部的输入框中书写。按 Enter 发送消息，按 Shift+Enter 换行。“语音”按键可录制语音，并将转录文字放入输入框，方便您在发送前检查；此功能需要“模型管理器”页面上的语音转文字模型（参见“音频转录”）。</value></data>
   <data name="UserGuide_AiChat_Step3.Text" xml:space="preserve"><value>查看流式回复：回复会在生成的同时显示；“停止生成”可提前结束，并保留已生成的内容。每条回复都有评价、复制和删除按钮，最新的回复还可以重新生成；您自己的消息可以复制、编辑（“保存并重新发送”会发送新文本）或删除。</value></data>
   <data name="UserGuide_AiChat_Conversation_Title.Text" xml:space="preserve"><value>对话管理</value></data>
   <data name="UserGuide_AiChat_Conversation1.Text" xml:space="preserve"><value>对话会自动保存到本地 SQLite 数据库中（只有在“设置”中开启了数据库加密时才会加密）。侧边栏先列出已固定的对话，然后按时间从新到旧列出其他对话。搜索框可在标题和消息正文中查找字词，其下方的下拉列表可将列表限定为某个文件夹；两者可同时使用。</value></data>
@@ -317,14 +316,14 @@
   <data name="UserGuide_FirstDocument_Supported_Title.Text" xml:space="preserve"><value>支持的文件类型</value></data>
   <data name="UserGuide_FirstDocument_Supported.Text" xml:space="preserve"><value>文档：PDF（仅文本层，无 OCR）、Word（.docx）、纯文本和 Markdown；.csv、.log、.json 和 .xml 文件按纯文本读取。代码和配置文件（如 .cs、.py、.js、.ts、.java、.go、.sql、.yaml 和 .ini）按文本读取。图像（.png、.jpg、.jpeg、.bmp、.tiff）使用 Windows 内置的 OCR 读取。音频（.mp3、.wav、.m4a、.flac、.ogg、.webm）在安装语音转文字模型后进行转录。网页和 YouTube 字幕通过“网页导入”导入。不支持 Excel、PowerPoint、EPUB、RTF 和旧版 .doc 文件；完整列表参见“支持的文件格式”。</value></data>
   <data name="UserGuide_WebSearch_Title.Text" xml:space="preserve"><value>网页搜索与调研</value></data>
-  <data name="UserGuide_WebSearch_Description.Text" xml:space="preserve"><value>研究模式会在 AI Chat 的回答中加入实时网页搜索结果。在“设置”中选择一个搜索提供商（Brave Search、Serper 或 SearXNG 实例）并启用研究模式，然后在聊天中点击消息框旁的地球按钮将其打开。您发送的每条消息的文本都会作为搜索查询，搜索结果的标题、地址和摘要会与您的问题一起发送给模型。结果会在“设置”中指定的缓存时长内被缓存。</value></data>
+  <data name="UserGuide_WebSearch_Description.Text" xml:space="preserve"><value>研究模式会在 AI Chat 的回答中加入实时网页搜索结果。在“设置”中选择一个搜索提供商（Brave Search、Serper 或 SearXNG 实例）并开启“聊天中的网络搜索”，然后在聊天中按下消息框旁的“研究”按键。您发送的每条消息的文本都会作为搜索查询，搜索结果的标题、地址和摘要会与您的问题一起发送给模型。结果会在“设置”中指定的缓存时长内被缓存。</value></data>
   <data name="UserGuide_WebSearch_HowItWorks_Title.Text" xml:space="preserve"><value>网页搜索的工作方式</value></data>
   <data name="UserGuide_WebSearch_Step1.Text" xml:space="preserve"><value>设置提供商：在“设置”的“研究模式”下选择搜索提供商：Brave Search 或 Serper（粘贴其 API 密钥），或 SearXNG（输入实例 URL，例如 http://localhost:8080）。只会使用所选的提供商，失败时不会改用其他提供商。“最多搜索结果数”（1 到 20，默认 10）决定每个回答获得多少条结果。</value></data>
-  <data name="UserGuide_WebSearch_Step2.Text" xml:space="preserve"><value>搜索：当“设置”中的“启用研究模式”和聊天中的地球按钮都打开时，您发送的每条消息都会原样作为查询进行搜索（搜索 15 秒后放弃）。不会打开或下载网页：只有每条结果的标题、地址和摘要会发送给模型。如果搜索失败、超时或没有结果，回答将不使用网页结果，并会显示提示说明原因。</value></data>
+  <data name="UserGuide_WebSearch_Step2.Text" xml:space="preserve"><value>搜索：当“设置”中的“聊天中的网络搜索”已开启且聊天中的“研究”按键亮起时，您发送的每条消息都会原样作为查询进行搜索（搜索 15 秒后放弃）。不会打开或下载网页：只有每条结果的标题、地址和摘要会发送给模型。如果搜索失败、超时或没有结果，回答将不使用网页结果，并会显示提示说明原因。</value></data>
   <data name="UserGuide_WebSearch_Step3.Text" xml:space="preserve"><value>回答：模型会被要求以 [1]、[2] 等形式引用所用的结果。回答下方的“网页来源”以编号标签列出这些结果；点击其中一个即可在浏览器中打开该网页（仅打开 http 和 https 地址）。来源会随消息一起保存，重新打开对话时仍会显示。</value></data>
   <data name="UserGuide_WebSearch_Modes_Title.Text" xml:space="preserve"><value>使用研究模式</value></data>
   <data name="UserGuide_WebSearch_Mode1_Title.Text" xml:space="preserve"><value>两个开关</value></data>
-  <data name="UserGuide_WebSearch_Mode1_Description.Text" xml:space="preserve"><value>研究模式需要两个开关同时打开：“设置”中的“启用研究模式”（开启时显示“聊天可添加网络结果”，关闭时显示“不进行网络搜索”）和聊天消息框旁的地球按钮。如果“设置”中的开关关闭或未配置提供商，聊天会提示一次未进行网页搜索的原因，并在不使用网页结果的情况下回答。系统不会自动判断问题是否需要最新信息。</value></data>
+  <data name="UserGuide_WebSearch_Mode1_Description.Text" xml:space="preserve"><value>研究模式需要两个开关同时打开：“设置”中的“聊天中的网络搜索”和聊天消息框旁的“研究”按键。如果“设置”中的开关关闭或未配置提供商，聊天会提示一次未进行网页搜索的原因，并在不使用网页结果的情况下回答。系统不会自动判断问题是否需要最新信息。</value></data>
   <data name="UserGuide_WebSearch_Mode2_Title.Text" xml:space="preserve"><value>导出中的来源</value></data>
   <data name="UserGuide_WebSearch_Mode2_Description.Text" xml:space="preserve"><value>由于来源随每个回答一起保存，导出对话时可以包含它们：在导出对话框中打开“包含引用”，即可在每个回答下方按其 [n] 标记的编号列出来源。消息框中没有 /search 前缀，也没有单独的 Web 按钮。</value></data>
   <data name="UserGuide_WebSearch_Mode3_Title.Text" xml:space="preserve"><value>Vault 与网页分开</value></data>
@@ -364,7 +363,7 @@
   <data name="UserGuide_BrowserExtension_Description.Text" xml:space="preserve"><value>Agent-X 浏览器扩展 Agent-X Web Clipper 是浏览器与桌面应用之间的桥梁。您可以剪藏正在阅读的页面、仅剪藏所选文本或剪藏整洁的阅读视图，也可以一次剪藏所有打开的标签页；每条剪藏都会进入 Smart Inbox 等待您查看。扩展通过位于 http://localhost:9846 的本地 API 与桌面应用通信，并使用您粘贴一次的令牌进行身份验证：不经过云端、代理或任何第三方。</value></data>
   <data name="UserGuide_BrowserExtension_Installation_Title.Text" xml:space="preserve"><value>安装</value></data>
   <data name="UserGuide_BrowserExtension_Step1.Text" xml:space="preserve"><value>将扩展加载到 Chrome 或 Edge（两者均为基于 Chromium 的浏览器，均受支持）：打开浏览器的扩展程序页面，开启开发者模式，选择“加载已解压的扩展程序”，然后选择 Agent-X 构建中的 browser-extension/dist 文件夹。该扩展开源，并与桌面应用出自同一代码仓库。</value></data>
-  <data name="UserGuide_BrowserExtension_Step2.Text" xml:space="preserve"><value>在 Agent-X 中打开“设置 &gt; 连接”，确认“启用本地 API”已开启，然后复制 API 令牌。本地 API 只在本机上监听（http://localhost:9846），开启或关闭该开关后，保存设置时生效。</value></data>
+  <data name="UserGuide_BrowserExtension_Step2.Text" xml:space="preserve"><value>在 Agent-X 中打开“设置 &gt; 连接”，确认“本地 API”已开启，然后复制 API 令牌。本地 API 只在本机上监听（http://localhost:9846），开启或关闭该开关后，保存设置时生效。</value></data>
   <data name="UserGuide_BrowserExtension_Step3.Text" xml:space="preserve"><value>将扩展固定到工具栏，打开其弹出窗口，把令牌粘贴到配对字段中，然后点击 Save。随后弹出窗口的标题会显示 Agent-X 版本，而不是 Offline。无需确认任何配对码：令牌本身就是配对凭据。令牌保存在浏览器中，在您于“设置 &gt; 连接”中重新生成之前一直有效；重新生成后，所有客户端都会断开，直到您粘贴新令牌。</value></data>
   <data name="UserGuide_BrowserExtension_Features_Title.Text" xml:space="preserve"><value>扩展功能</value></data>
   <data name="UserGuide_BrowserExtension_Feature1.Text" xml:space="preserve"><value>剪藏模式：“整页”会捕获整篇文章，“所选内容”只捕获您高亮的文本，“阅读视图”保留去除导航和广告后的正文。每条剪藏都会随文本一起附带页面标题和 URL。</value></data>
@@ -372,12 +371,12 @@
   <data name="UserGuide_BrowserExtension_Feature3.Text" xml:space="preserve"><value>最近剪藏：弹出窗口会列出您最近剪藏的内容，便于一眼确认剪藏已到达 Agent-X。该扩展没有右键菜单、键盘快捷键或侧边栏：所有操作都从弹出窗口开始。</value></data>
   <data name="UserGuide_BrowserExtension_Feature4.Text" xml:space="preserve"><value>入库前查看：剪藏内容不会直接进入 Knowledge Vault，而是在 Smart Inbox 中等待，由您逐条查看并接受、推迟或拒绝。</value></data>
   <data name="UserGuide_BrowserExtension_NativeMessaging_Title.Text" xml:space="preserve"><value>本地 API 连接</value></data>
-  <data name="UserGuide_BrowserExtension_NativeMessaging_Description.Text" xml:space="preserve"><value>每条剪藏都是发往位于 http://localhost:9846 的 Agent-X 本地 API 的一次经过身份验证的请求；该 API 只在本机上响应，并会阻止来自网页的请求。Agent-X 必须处于运行状态且已开启“启用本地 API”：否则弹出窗口会显示 Offline，剪藏会直接失败而不会排队等待稍后发送，因此请在应用恢复后重新剪藏。任何数据都不会离开您的计算机。</value></data>
+  <data name="UserGuide_BrowserExtension_NativeMessaging_Description.Text" xml:space="preserve"><value>每条剪藏都是发往位于 http://localhost:9846 的 Agent-X 本地 API 的一次经过身份验证的请求；该 API 只在本机上响应，并会阻止来自网页的请求。Agent-X 必须处于运行状态且已开启“本地 API”：否则弹出窗口会显示 Offline，剪藏会直接失败而不会排队等待稍后发送，因此请在应用恢复后重新剪藏。任何数据都不会离开您的计算机。</value></data>
   <data name="UserGuide_MobileCompanion_Title.Text" xml:space="preserve"><value>移动伴侣应用</value></data>
   <data name="UserGuide_MobileCompanion_Description.Text" xml:space="preserve"><value>Agent-X Mobile 是使用 .NET MAUI 构建的 Android 伴侣应用，从桌面应用的本地 API 读取数据。您可以用它浏览文档和对话，并在知识库中执行搜索。它不保存知识库的副本，也无法聊天、捕获内容或更改任何内容。桌面端只在本机上监听，因此手机需要通过 Android 模拟器或 USB 连接访问它；目前尚不支持 Wi-Fi 和远程连接。</value></data>
   <data name="UserGuide_MobileCompanion_Pairing_Title.Text" xml:space="preserve"><value>连接您的设备</value></data>
   <data name="UserGuide_MobileCompanion_Step1.Text" xml:space="preserve"><value>在 Android 手机或 Android 模拟器中安装 Agent-X Mobile 应用。目前还没有 iOS 版本。</value></data>
-  <data name="UserGuide_MobileCompanion_Step2.Text" xml:space="preserve"><value>让桌面端可被访问。Android 模拟器可通过 http://10.0.2.2:9846 访问本机。对于手机，请通过 USB 连接，在电脑上运行 adb reverse tcp:9846 tcp:9846，然后使用 http://localhost:9846。桌面端“设置 &gt; 连接”中的“启用本地 API”必须处于开启状态。</value></data>
+  <data name="UserGuide_MobileCompanion_Step2.Text" xml:space="preserve"><value>让桌面端可被访问。Android 模拟器可通过 http://10.0.2.2:9846 访问本机。对于手机，请通过 USB 连接，在电脑上运行 adb reverse tcp:9846 tcp:9846，然后使用 http://localhost:9846。桌面端“设置 &gt; 连接”中的“本地 API”必须处于开启状态。</value></data>
   <data name="UserGuide_MobileCompanion_Step3.Text" xml:space="preserve"><value>在应用的设置中输入该 URL，粘贴桌面端“设置 &gt; 连接”中的 API 令牌，点击 Save，然后点击 Test Connection 确认桌面端有响应。没有二维码或配对码：令牌本身就是配对凭据；在桌面端重新生成令牌后，手机会断开连接，直到您粘贴新令牌。</value></data>
   <data name="UserGuide_MobileCompanion_Features_Title.Text" xml:space="preserve"><value>移动端功能</value></data>
   <data name="UserGuide_MobileCompanion_Feature1_Title.Text" xml:space="preserve"><value>对话列表</value></data>
@@ -393,20 +392,20 @@
   <data name="UserGuide_Workflows_Title.Text" xml:space="preserve"><value>工作流与自动化</value></data>
   <data name="UserGuide_Workflows_Description.Text" xml:space="preserve"><value>工作流是由五种步骤类型（AI 提示、文档查找、文本转换、条件分支和输出格式化）组成、可在您需要时运行的多步骤管道。每个步骤的输出都会传给下一个步骤，因此工作流可以先总结一段文本，再提取要点，然后把要点变成行动项。在“工作流”页面（Ctrl+Shift+W 或 Ctrl+7）创建和运行工作流。</value></data>
   <data name="UserGuide_Workflows_Creating_Title.Text" xml:space="preserve"><value>创建工作流</value></data>
-  <data name="UserGuide_Workflows_CreateStep1.Text" xml:space="preserve"><value>从导航栏打开 Workflows（或按 Ctrl+Shift+W），点击“新建工作流”；也可以选择一个内置模板并点击“使用模板”，以它为起点。</value></data>
-  <data name="UserGuide_Workflows_CreateStep2.Text" xml:space="preserve"><value>为工作流命名，并为每个步骤点击“添加步骤”。选择其“步骤类型”（列表中显示为 AiPrompt、DocumentLookup、TextTransform、ConditionalBranch 或 OutputFormat）并编写提示，其中 {{input}} 表示工作流的输入，{{previous_output}} 表示上一步的输出。带选项的类型从“步骤设置 (JSON)”中读取选项；输入框下方的提示会列出这些选项，并在您输入时指出错误。每个步骤的输出都会传给下一个步骤。</value></data>
+  <data name="UserGuide_Workflows_CreateStep1.Text" xml:space="preserve"><value>从导航栏打开 Workflows（或按 Ctrl+Shift+W），点击“新建工作流”；也可以选择一个内置模板并点击“自定义副本”，以它为起点。</value></data>
+  <data name="UserGuide_Workflows_CreateStep2.Text" xml:space="preserve"><value>为工作流命名，并为每个步骤点击“添加步骤”。选择其“步骤类型”（列表中显示为 AI 提示词、文档检索、文本转换、条件 或 输出格式）并编写提示，其中 {{input}} 表示工作流的输入，{{previous_output}} 表示上一步的输出。带选项的类型从“步骤设置 (JSON)”中读取选项；输入框下方的提示会列出这些选项，并在您输入时指出错误。每个步骤的输出都会传给下一个步骤。</value></data>
   <data name="UserGuide_Workflows_CreateStep3.Text" xml:space="preserve"><value>使用上移和下移按钮调整步骤顺序，删除不需要的步骤，然后保存。步骤用于转换文本；没有任何步骤会发送通知或消息。</value></data>
   <data name="UserGuide_Workflows_CreateStep4.Text" xml:space="preserve"><value>运行工作流：输入文本并点击“运行”。最后一个步骤完成后会显示最终输出，您可以将其保存到 Knowledge Vault；每次运行也会保存在运行历史中。工作流只在您启动时运行：没有计划任务或事件触发器。</value></data>
   <data name="UserGuide_Workflows_Triggers_Title.Text" xml:space="preserve"><value>运行工作流</value></data>
   <data name="UserGuide_Workflows_Trigger1_Title.Text" xml:space="preserve"><value>按需运行</value></data>
   <data name="UserGuide_Workflows_Trigger1_Description.Text" xml:space="preserve"><value>选择一个工作流，在“输入”中键入或粘贴要处理的文本，然后点击“运行”；“取消”可停止运行。“步骤输出”显示每个步骤生成的内容，“最终输出”显示结果：“复制到剪贴板”可复制结果，“另存为文档”可将其添加到 Knowledge Vault，“导出结果”可将其保存为文件。Knowledge Vault 中文档预览里的“工作流”按钮会打开此页面，并以该文档的名称、摘要和文本摘录作为输入。</value></data>
   <data name="UserGuide_Workflows_Trigger2_Title.Text" xml:space="preserve"><value>步骤库</value></data>
-  <data name="UserGuide_Workflows_Trigger2_Description.Text" xml:space="preserve"><value>AiPrompt 将其提示发送给当前的 AI 提供商。DocumentLookup 以提示作为问题，像“向您的文件提问”一样查询您的文档（可通过 collectionId 设置只在一个合集中查询），并传出回答。TextTransform 应用一种操作：uppercase、lowercase、titlecase、trim、extract_lines、word_count、char_count、reverse_lines、deduplicate_lines、sort_lines 或 number_lines。ConditionalBranch 检查上一步的输出（contains、not_contains、starts_with、ends_with、equals、matches 或 length_greater_than），并输出两段文本之一；它不会跳过步骤。OutputFormat 将输出转换为 json、markdown、html、bullet_list 或 numbered_list，并可添加前缀和后缀。</value></data>
+  <data name="UserGuide_Workflows_Trigger2_Description.Text" xml:space="preserve"><value>AI 提示词 将其提示发送给当前的 AI 提供商。文档检索 以提示作为问题，像“向您的文件提问”一样查询您的文档（可通过 collectionId 设置只在一个合集中查询），并传出回答。文本转换 应用一种操作：uppercase、lowercase、titlecase、trim、extract_lines、word_count、char_count、reverse_lines、deduplicate_lines、sort_lines 或 number_lines。条件 检查上一步的输出（contains、not_contains、starts_with、ends_with、equals、matches 或 length_greater_than），并输出两段文本之一；它不会跳过步骤。输出格式 将输出转换为 json、markdown、html、bullet_list 或 numbered_list，并可添加前缀和后缀。</value></data>
   <data name="UserGuide_Workflows_Trigger3_Title.Text" xml:space="preserve"><value>运行历史</value></data>
   <data name="UserGuide_Workflows_Trigger3_Description.Text" xml:space="preserve"><value>每次运行都会记录每个步骤的输出、耗时和成功状态，让您可以准确检查每个步骤产生了什么，以及管道哪里需要调整。</value></data>
   <data name="UserGuide_Workflows_Examples_Title.Text" xml:space="preserve"><value>示例工作流</value></data>
-  <data name="UserGuide_Workflows_Example1.Text" xml:space="preserve"><value>Summarize &amp; Act：粘贴会议记录或一篇文章。内置模板的三个 AiPrompt 步骤会对其进行总结，以编号列表提取要点，并将要点转化为按优先级排列的行动项。</value></data>
-  <data name="UserGuide_Workflows_Example2.Text" xml:space="preserve"><value>研究摘要（自行构建）：一个 DocumentLookup 步骤就某个主题查询您的文档，一个 AiPrompt 步骤把回答整理成简短的简报，再由格式为 bullet_list 的 OutputFormat 步骤将其变成列表。</value></data>
+  <data name="UserGuide_Workflows_Example1.Text" xml:space="preserve"><value>Summarize &amp; Act：粘贴会议记录或一篇文章。内置模板的三个 AI 提示词 步骤会对其进行总结，以编号列表提取要点，并将要点转化为按优先级排列的行动项。</value></data>
+  <data name="UserGuide_Workflows_Example2.Text" xml:space="preserve"><value>研究摘要（自行构建）：一个 文档检索 步骤就某个主题查询您的文档，一个 AI 提示词 步骤把回答整理成简短的简报，再由格式为 bullet_list 的 输出格式 步骤将其变成列表。</value></data>
   <data name="UserGuide_Workflows_Example3.Text" xml:space="preserve"><value>Content Repurpose：内置模板会提取您文本的核心信息并据此写出推文串，然后根据您的文本和推文串写一封专业邮件，再根据您的文本写一篇博客文章。“步骤输出”显示每个版本；“最终输出”是博客文章。</value></data>
   <data name="UserGuide_AdvancedQueries_Title.Text" xml:space="preserve"><value>高级查询</value></data>
   <data name="UserGuide_AdvancedQueries_Description.Text" xml:space="preserve"><value>Agent-X 不会从您的问题中解读指令：诸如“在定价合集中”“上周的”或“必须包含 ARR”之类的说法会像其他词语一样被搜索。请使用页面自带的控件来设置范围、日期和精确词语，并尽量把问题本身写清楚。</value></data>
@@ -435,15 +434,15 @@
   <data name="UserGuide_Annotations_Surface3.Text" xml:space="preserve"><value>不会用于回答：“向您的文件提问”和 AI Chat 不会提高带注释段落的权重，也不会向模型特别指出它们。</value></data>
   <data name="UserGuide_Annotations_Surface4.Text" xml:space="preserve"><value>洞见：每条新注释也会成为洞见（参见“过往的自己”）。注释不会出现在每周摘要或知识图谱中。</value></data>
   <data name="UserGuide_AudioTranscription_Title.Text" xml:space="preserve"><value>音频转录</value></data>
-  <data name="UserGuide_AudioTranscription_Description.Text" xml:space="preserve"><value>在“模型管理器”页面安装本地 Whisper 模型后，Agent-X 会在您自己的计算机上将语音转录为文本。通过“导入文件夹”、监视文件夹或空 Vault 的拖放区将音频文件（WAV、MP3、M4A、FLAC、OGG、WebM）导入 Knowledge Vault，每个文件都会作为带时间戳的转录文本导入，语义搜索、向您的文件提问、Quick Actions 和工作流都能像使用其他文档一样使用它。在 AI Chat 中，麦克风按钮可将语音转换为消息框中的文字。</value></data>
+  <data name="UserGuide_AudioTranscription_Description.Text" xml:space="preserve"><value>在“模型管理器”页面安装本地 Whisper 模型后，Agent-X 会在您自己的计算机上将语音转录为文本。通过“导入文件夹”、监视文件夹或空 Vault 的拖放区将音频文件（WAV、MP3、M4A、FLAC、OGG、WebM）导入 Knowledge Vault，每个文件都会作为带时间戳的转录文本导入，语义搜索、向您的文件提问、Quick Actions 和工作流都能像使用其他文档一样使用它。在 AI Chat 中，“语音”按键可将语音转换为消息框中的文字。</value></data>
   <data name="UserGuide_AudioTranscription_HowItWorks_Title.Text" xml:space="preserve"><value>转录的工作方式</value></data>
-  <data name="UserGuide_AudioTranscription_Step1.Text" xml:space="preserve"><value>导入音频：通过“导入文件”选择音频文件，对包含音频文件的文件夹使用“导入文件夹”，或在“设置”的“监视文件夹”中添加该文件夹，或在 Knowledge Vault 列表为空时将音频文件拖到其拖放区。每个文件在导入时即进行转录，因此较长的录音需要一段时间才会出现。在 AI Chat 中，点击麦克风开始录音，点击停止按钮结束；也可以右键点击麦克风选择现有的音频文件。文字会出现在消息框中，您可以在发送前检查。</value></data>
+  <data name="UserGuide_AudioTranscription_Step1.Text" xml:space="preserve"><value>导入音频：通过“导入文件”选择音频文件，对包含音频文件的文件夹使用“导入文件夹”，或在“设置”的“监视文件夹”中添加该文件夹，或在 Knowledge Vault 列表为空时将音频文件拖到其拖放区。每个文件在导入时即进行转录，因此较长的录音需要一段时间才会出现。在 AI Chat 中，按“语音”开始录音，按“停止”结束；也可以右键点击“语音”选择现有的音频文件。文字会出现在消息框中，您可以在发送前检查。</value></data>
   <data name="UserGuide_AudioTranscription_Step2.Text" xml:space="preserve"><value>转换与转录：Whisper 只能读取 16 kHz 的 PCM WAV，因此其他音频会先被解码、混缩为单声道，并重采样为临时的 16 kHz WAV 文件，该文件随后会被删除。WAV 由应用自行解码；MP3、M4A、FLAC 和压缩 WAV 通过 Windows Media Foundation 解码器处理，而 OGG 和 WebM 只有在 Windows 安装了相应编解码器时才能解码。转录始终使用 Whisper base 模型，并在 CPU 上运行。语音的语言会自动检测，没有用于强制指定语言的设置。</value></data>
   <data name="UserGuide_AudioTranscription_Step3.Text" xml:space="preserve"><value>转录文本：导入的录音会成为一份文档，其文本以简短的标题信息（文件名、检测到的语言、时长、模型）开头，后面每个 Whisper 片段占一行，并以其时间范围开头，例如 [00:01:05 --&gt; 00:01:12]。它会像其他文档一样被分块并编入索引，因此搜索结果和“向您的文件提问”来源中显示的段落都包含这些时间范围，您可以在自己的音频播放器中找到对应位置；Agent-X 本身不播放音频。说话人分离尚未实现，因此转录文本不带说话人标签。</value></data>
   <data name="UserGuide_AudioTranscription_UseCases_Title.Text" xml:space="preserve"><value>使用场景</value></data>
   <data name="UserGuide_AudioTranscription_UseCase1.Text" xml:space="preserve"><value>会议回顾：导入会议录音，然后打开“向您的文件提问”并提问“我们对第四季度招聘做了什么决定？”。回答会引用转录文本中的段落并附带时间范围，让您知道应在原始录音的哪个位置收听。</value></data>
   <data name="UserGuide_AudioTranscription_UseCase2.Text" xml:space="preserve"><value>播客研究：导入播客节目并将其归入一个合集，然后像其他文档一样搜索或提问：“哪些节目讨论了 X？”会返回带有节目文件名和时间范围的引用段落。</value></data>
-  <data name="UserGuide_AudioTranscription_UseCase3.Text" xml:space="preserve"><value>语音输入：在 AI Chat 中使用麦克风说出问题或日记内容，而不必打字。发送后，它就是一条普通的聊天消息，因此对话记忆、洞见检测以及“以我的口吻起草”所用的写作画像都会像对待输入的文字一样对待它。</value></data>
+  <data name="UserGuide_AudioTranscription_UseCase3.Text" xml:space="preserve"><value>语音输入：在 AI Chat 中使用“语音”按键说出问题或日记内容，而不必打字。发送后，它就是一条普通的聊天消息，因此对话记忆、洞见检测以及“以我的口吻起草”所用的写作画像都会像对待输入的文字一样对待它。</value></data>
   <data name="UserGuide_AudioTranscription_Note_Label.Text" xml:space="preserve"><value>提示</value></data>
   <data name="UserGuide_AudioTranscription_Note.Text" xml:space="preserve"><value>转录需要语音转文字模型（Whisper base 模型）。请在“模型管理器”页面的“语音转文字模型”下点击“下载”进行安装；不会自动下载。缺少该模型时，AI Chat 的语音输入会提示您到那里安装，导入的音频文件会被标记为失败，原因（英文）为“The speech-to-text model is not installed. Install it on the Model Manager page to transcribe this audio file.”。下载完成后，这些文件以及早期版本以占位转录导入的音频都会重新排队转录。无法解码的音频，或在本机上无法加载的 Whisper 运行时，也会使文件被标记为失败并注明原因。没有用于开启或关闭转录的功能开关或设置。</value></data>
   <data name="UserGuide_WorkspaceProfiles_Title.Text" xml:space="preserve"><value>工作区配置文件</value></data>
@@ -579,25 +578,23 @@
   <data name="Vault_StatusProcessing" xml:space="preserve"><value>处理中</value></data>
   <data name="Vault_StatusPending" xml:space="preserve"><value>待处理</value></data>
   <data name="Vault_StatusFailed" xml:space="preserve"><value>失败</value></data>
-  <data name="Inbox_LoadFailed" xml:space="preserve"><value>无法加载收件箱</value></data>
-  <data name="Inbox_RequestedItemGone" xml:space="preserve"><value>所请求的收件项已不存在。</value></data>
-  <data name="Inbox_AcceptFailed" xml:space="preserve"><value>无法接受该项：{0}</value></data>
-  <data name="Inbox_ItemRejected" xml:space="preserve"><value>已拒绝该项</value></data>
-  <data name="Inbox_RejectFailed" xml:space="preserve"><value>无法拒绝该项</value></data>
-  <data name="Inbox_ItemDeferred" xml:space="preserve"><value>已推迟该项</value></data>
-  <data name="Inbox_DeferFailed" xml:space="preserve"><value>无法推迟该项</value></data>
-  <data name="Inbox_AcceptAllFailed" xml:space="preserve"><value>无法全部接受</value></data>
+  <data name="Inbox_LoadFailed" xml:space="preserve"><value>无法加载收件箱。请选择“刷新”重试；原因见日志。</value></data>
+  <data name="Inbox_RequestedItemGone" xml:space="preserve"><value>您打开的项已不在收件箱中。</value></data>
+  <data name="Inbox_AcceptFailed" xml:space="preserve"><value>未接受 {0}。请重试；原因见日志。</value></data>
+  <data name="Inbox_ItemRejected" xml:space="preserve"><value>已拒绝：{0}</value></data>
+  <data name="Inbox_RejectFailed" xml:space="preserve"><value>未拒绝 {0}。请重试；原因见日志。</value></data>
+  <data name="Inbox_ItemDeferred" xml:space="preserve"><value>已推迟：{0}</value></data>
+  <data name="Inbox_DeferFailed" xml:space="preserve"><value>未推迟 {0}。请重试；原因见日志。</value></data>
+  <data name="Inbox_AcceptAllFailed" xml:space="preserve"><value>未接受这些项。请重试；原因见日志。</value></data>
   <data name="Inbox_PreviewsGenerated" xml:space="preserve"><value>已生成预览：{0}</value></data>
-  <data name="Inbox_PreviewsCancelled" xml:space="preserve"><value>已取消生成预览</value></data>
+  <data name="Inbox_PreviewsCancelled" xml:space="preserve"><value>已停止。目前已生成的预览会保留。</value></data>
   <data name="Inbox_PreviewsFailed" xml:space="preserve"><value>未生成任何预览。请确认有模型正在运行，并且文件中包含文本，然后重试。</value></data>
-  <data name="Inbox_CleanedUp" xml:space="preserve"><value>已清理已处理项</value></data>
-  <data name="Inbox_CleanupFailed" xml:space="preserve"><value>清理失败</value></data>
-  <data name="Inbox_AcceptedQueued" xml:space="preserve"><value>已接受该项并加入索引队列</value></data>
-  <data name="Inbox_AcceptedLinked" xml:space="preserve"><value>已接受该项；Knowledge Vault 中已有相同内容，因此已关联而未重新导入</value></data>
-  <data name="Inbox_AlreadyAccepted" xml:space="preserve"><value>该项已被接受</value></data>
-  <data name="Inbox_NothingToAccept" xml:space="preserve"><value>没有可接受的待处理项</value></data>
+  <data name="Inbox_CleanedUp" xml:space="preserve"><value>已移除已处理的项</value></data>
+  <data name="Inbox_CleanupFailed" xml:space="preserve"><value>未移除已处理的项。请重试；原因见日志。</value></data>
+  <data name="Inbox_AcceptedQueued" xml:space="preserve"><value>它已进入 Knowledge Vault，正在编制索引。</value></data>
+  <data name="Inbox_AcceptedLinked" xml:space="preserve"><value>相同内容已在 Knowledge Vault 中，因此没有重复导入。</value></data>
+  <data name="Inbox_AlreadyAccepted" xml:space="preserve"><value>此前已接受。</value></data>
   <data name="Inbox_AcceptedWithVault" xml:space="preserve"><value>{0}，已在 Knowledge Vault 中：{1}</value></data>
-  <data name="Inbox_AcceptedFirstError" xml:space="preserve"><value>{0}。第一个错误：{1}</value></data>
   <data name="Annot_LoadFailed" xml:space="preserve"><value>无法加载注释。请重新打开此页面；原因见日志。</value></data>
   <data name="Annot_UnknownDocument" xml:space="preserve"><value>未知</value></data>
   <data name="Annot_UpdateFailed" xml:space="preserve"><value>未保存注释。请重试；原因见日志。</value></data>
@@ -609,15 +606,13 @@
   <data name="QuickChat_Thinking" xml:space="preserve"><value>正在思考...</value></data>
   <data name="ModelMgr_CheckingConnection" xml:space="preserve"><value>正在检查...</value></data>
   <data name="ModelMgr_ConnectionFailed" xml:space="preserve"><value>连接失败</value></data>
-  <data name="ModelMgr_ConnectFailed" xml:space="preserve"><value>无法连接到 {0}。请在“设置”中检查 AI 提供商。</value></data>
-  <data name="ModelMgr_LoadModelsFailed" xml:space="preserve"><value>无法加载模型列表。请检查与 {0} 的连接。</value></data>
-  <data name="ModelMgr_PreparingDownload" xml:space="preserve"><value>正在准备下载 {0}...</value></data>
-  <data name="ModelMgr_Downloaded" xml:space="preserve"><value>已成功下载 {0}</value></data>
+  <data name="ModelMgr_LoadModelsFailed" xml:space="preserve"><value>无法列出模型。请检查上方的连接，然后选择“刷新”；原因见日志。</value></data>
+  <data name="ModelMgr_PreparingDownload" xml:space="preserve"><value>正在准备下载 {0}</value></data>
+  <data name="ModelMgr_Downloaded" xml:space="preserve"><value>已下载：{0}</value></data>
   <data name="ModelMgr_DownloadCancelled" xml:space="preserve"><value>下载已取消</value></data>
-  <data name="ModelMgr_DownloadFailedStatus" xml:space="preserve"><value>下载失败：{0}</value></data>
-  <data name="ModelMgr_DownloadFailed" xml:space="preserve"><value>无法下载 {0}。请确保 {1} 可用且模型名称正确。</value></data>
-  <data name="ModelMgr_DeleteFailed" xml:space="preserve"><value>无法删除模型。{0}</value></data>
-  <data name="ModelMgr_SetActiveFailed" xml:space="preserve"><value>无法设置当前模型。{0}</value></data>
+  <data name="ModelMgr_DownloadFailed" xml:space="preserve"><value>未下载 {0}。请检查 Ollama 是否正在运行以及该名称是否在其库中，然后重试；原因见日志。</value></data>
+  <data name="ModelMgr_DeleteFailed" xml:space="preserve"><value>未删除 {0}。请重试；原因见日志。</value></data>
+  <data name="ModelMgr_SetActiveFailed" xml:space="preserve"><value>未启用 {0}。请重试；原因见日志。</value></data>
   <data name="Ops_SummaryRefreshError" xml:space="preserve"><value>无法生成</value></data>
   <data name="Ops_SummaryStale" xml:space="preserve"><value>已过时</value></data>
   <data name="Ops_SummaryPending" xml:space="preserve"><value>新消息：{0}</value></data>
@@ -665,8 +660,6 @@
   <data name="Ops_ActionReindexFailed" xml:space="preserve"><value>无法索引该文档。请在 Knowledge Vault 中打开它进行检查。</value></data>
   <data name="Ops_ActionSummariesFailed" xml:space="preserve"><value>没有生成摘要。请确认有模型正在运行，然后重试。</value></data>
   <data name="Ops_ActionSyncNotConfigured" xml:space="preserve"><value>尚未设置同步。请先选择同步文件夹。</value></data>
-  <data name="Ops_ActionSyncTimedOut" xml:space="preserve"><value>同步在 10 分钟后停止。请确认可以访问同步文件夹，然后重试。</value></data>
-  <data name="Ops_ActionSyncFailed" xml:space="preserve"><value>同步失败。请确认可以访问同步文件夹，然后重试。</value></data>
   <data name="Main_WindowTitle" xml:space="preserve"><value>Agent-X</value></data>
   <data name="Shortcut_CommandPalette" xml:space="preserve"><value>命令面板</value></data>
   <data name="Shortcut_SemanticSearch" xml:space="preserve"><value>语义搜索</value></data>
@@ -693,12 +686,6 @@
   <data name="Inbox_RefreshBtn.Content" xml:space="preserve"><value>刷新</value></data>
   <data name="Inbox_TriageSubtitle.Text" xml:space="preserve"><value>在新内容进入 Knowledge Vault 之前先行查看。AI 可以推荐合集和标签。</value></data>
   <data name="Inbox_WebClipBadge.Text" xml:space="preserve"><value>网页剪辑</value></data>
-  <data name="Inbox_AcceptBtn.ToolTipService.ToolTip" xml:space="preserve"><value>接受</value></data>
-  <data name="Inbox_AcceptBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>接受</value></data>
-  <data name="Inbox_DeferBtn.ToolTipService.ToolTip" xml:space="preserve"><value>推迟</value></data>
-  <data name="Inbox_DeferBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>推迟</value></data>
-  <data name="Inbox_RejectBtn.ToolTipService.ToolTip" xml:space="preserve"><value>拒绝</value></data>
-  <data name="Inbox_RejectBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>拒绝</value></data>
   <data name="Inbox_EmptyTitle.Text" xml:space="preserve"><value>收件箱为空</value></data>
   <data name="Inbox_EmptyHint.Text" xml:space="preserve"><value>使用 Agent-X 浏览器扩展剪藏的页面会在此等待您查看。监视文件夹中的文件会直接进入 Knowledge Vault。</value></data>
   <data name="Comp_SelectTitle.Text" xml:space="preserve"><value>选择文档</value></data>
@@ -715,24 +702,24 @@
   <data name="ModelMgr_SttRemove.Content" xml:space="preserve"><value>移除</value></data>
   <data name="ModelMgr_SttInstalled" xml:space="preserve"><value>已安装。占用磁盘空间 {0}。</value></data>
   <data name="ModelMgr_SttNotInstalled" xml:space="preserve"><value>未安装。在您选择“下载”之前，不会下载任何内容。</value></data>
-  <data name="ModelMgr_SttStatusFailed" xml:space="preserve"><value>无法检查模型是否已安装：{0}</value></data>
+  <data name="ModelMgr_SttStatusFailed" xml:space="preserve"><value>无法读取模型是否已安装。请选择“刷新”；原因见日志。</value></data>
   <data name="ModelMgr_SttDownloading" xml:space="preserve"><value>正在下载：{0}%</value></data>
   <data name="ModelMgr_SttDownloadCancelled" xml:space="preserve"><value>下载已取消。未安装任何内容。</value></data>
-  <data name="ModelMgr_SttDownloadFailed" xml:space="preserve"><value>下载失败，未安装任何内容：{0}</value></data>
+  <data name="ModelMgr_SttDownloadFailed" xml:space="preserve"><value>未安装模型。请检查网络连接，然后重试；原因见日志。</value></data>
   <data name="ModelMgr_SttDownloadFailedTitle" xml:space="preserve"><value>语音转文字模型未安装</value></data>
   <data name="ModelMgr_SttReadyTitle" xml:space="preserve"><value>语音转文字模型已安装</value></data>
   <data name="ModelMgr_SttReady" xml:space="preserve"><value>现在可以转录导入的音频文件和语音输入了。</value></data>
   <data name="ModelMgr_SttQueued" xml:space="preserve"><value>已加入转录队列的音频文件：{0} 个。</value></data>
-  <data name="ModelMgr_SttRequeueFailed" xml:space="preserve"><value>模型已安装，但无法将等待该模型的音频文件加入队列：{0}</value></data>
-  <data name="ModelMgr_SttRemoved" xml:space="preserve"><value>模型已移除。在您重新下载之前，无法转录音频文件和语音输入。</value></data>
-  <data name="ModelMgr_SttRemoveFailed" xml:space="preserve"><value>无法移除模型：{0}</value></data>
+  <data name="ModelMgr_SttRequeueFailed" xml:space="preserve"><value>模型已安装，但等待该模型的音频文件未加入队列。请在 Knowledge Vault 中重新索引它们；原因见日志。</value></data>
+  <data name="ModelMgr_SttRemoved" xml:space="preserve"><value>模型已移除</value></data>
+  <data name="ModelMgr_SttRemoveFailed" xml:space="preserve"><value>未移除模型。请重试；原因见日志。</value></data>
   <data name="Voice_ModelRequiredTitle" xml:space="preserve"><value>需要语音转文字模型</value></data>
   <data name="Voice_ModelRequiredMessage" xml:space="preserve"><value>请在“模型管理器”页面安装语音转文字模型，然后重试。</value></data>
   <data name="Voice_TranscriptionFailedTitle" xml:space="preserve"><value>转录失败</value></data>
-  <data name="Voice_FileTranscriptionFailed" xml:space="preserve"><value>无法转录所选文件：{0}</value></data>
-  <data name="Voice_RecordingTranscriptionFailed" xml:space="preserve"><value>无法转录录音：{0}</value></data>
+  <data name="Voice_FileTranscriptionFailed" xml:space="preserve"><value>未转录该文件。请重试；原因见日志。</value></data>
+  <data name="Voice_RecordingTranscriptionFailed" xml:space="preserve"><value>未转录录音。请重试；原因见日志。</value></data>
   <data name="Voice_RecordingFailedTitle" xml:space="preserve"><value>录音失败</value></data>
-  <data name="Voice_RecordingFailedMessage" xml:space="preserve"><value>无法开始录音。请确保已连接麦克风并已授予权限。</value></data>
+  <data name="Voice_RecordingFailedMessage" xml:space="preserve"><value>未开始录音。请检查麦克风是否已连接，以及 Windows 是否允许 Agent-X 使用它。</value></data>
   <data name="Voice_NoSpeechTitle" xml:space="preserve"><value>未检测到语音</value></data>
   <data name="Voice_NoSpeechMessage" xml:space="preserve"><value>录音中未检测到语音。请在更安静的环境中重试。</value></data>
   <data name="Voice_TooShortTitle" xml:space="preserve"><value>录音太短</value></data>
@@ -778,7 +765,6 @@
   <data name="Ana_PerfTitle.Text" xml:space="preserve"><value>响应时间</value></data>
   <data name="Sync_Title.Text" xml:space="preserve"><value>Collaborative Sync(协作同步)</value></data>
   <data name="Sync_Subtitle.Text" xml:space="preserve"><value>配置 Agent-X 安装实例之间的加密同步。</value></data>
-  <data name="Sync_LoadingSettings.Text" xml:space="preserve"><value>正在加载同步设置...</value></data>
   <data name="Sync_NotConfiguredTitle.Text" xml:space="preserve"><value>尚未配置同步</value></data>
   <data name="Sync_NotConfiguredHint.Text" xml:space="preserve"><value>设置共享同步文件夹和加密密钥，即可在 Agent-X 安装实例之间同步文档列表、合集、标签、注释、对话和系统提示词。文档文件、聊天消息和设置不会同步。</value></data>
   <data name="Sync_E2ENote.Text" xml:space="preserve"><value>所有同步数据均使用您的密钥进行端到端加密。</value></data>
@@ -798,12 +784,8 @@
   <data name="Sync_CollectionsLabel.Text" xml:space="preserve"><value>要同步的合集</value></data>
   <data name="Sync_ScopedNote.Text" xml:space="preserve"><value>只有分配到所选合集的文档才会包含在同步导出中。</value></data>
   <data name="Sync_NoCollections.Text" xml:space="preserve"><value>尚无可用合集。使用所选合集同步前请先创建合集。</value></data>
-  <data name="Sync_SavingLabel.Text" xml:space="preserve"><value>正在保存...</value></data>
   <data name="Sync_StatusTitle.Text" xml:space="preserve"><value>同步状态</value></data>
-  <data name="Sync_RefreshStatusBtn.ToolTipService.ToolTip" xml:space="preserve"><value>刷新同步状态</value></data>
-  <data name="Sync_Synchronizing.Text" xml:space="preserve"><value>正在同步...</value></data>
   <data name="Sync_HistoryTitle.Text" xml:space="preserve"><value>同步历史</value></data>
-  <data name="Sync_LoadingHistory.Text" xml:space="preserve"><value>正在加载同步历史...</value></data>
   <data name="Sync_EmptyHistoryHint.Text" xml:space="preserve"><value>每次同步运行后都会列在这里。</value></data>
   <data name="Onb_PrivateTitle.Text" xml:space="preserve"><value>哪些内容留在本机</value></data>
   <data name="Onb_PrivateDesc.Text" xml:space="preserve"><value>使用内置模型或本机上的 Ollama 时，您的文档和对话都在本机上处理。云提供商、研究模式的网页搜索以及邮件和日历连接器只有在您设置后才会发送数据。</value></data>
@@ -847,20 +829,16 @@
   <data name="Dash_PrivacyDetailCalendarSync" xml:space="preserve"><value>日历同步会与您已连接的 Google 或 Microsoft 账户交换数据。</value></data>
   <data name="Dash_PrivacyDetailEmailSync" xml:space="preserve"><value>邮件同步会与您已连接的 Gmail 或 Outlook 账户交换数据。</value></data>
   <data name="Settings_OllamaInvalidEndpoint" xml:space="preserve"><value>请以 URL 形式输入地址，例如 http://localhost:11434。</value></data>
-  <data name="Settings_ConnectionTesting" xml:space="preserve"><value>正在测试...</value></data>
+  <data name="Settings_ConnectionTesting" xml:space="preserve"><value>正在测试</value></data>
   <data name="Settings_ConnectionConnected" xml:space="preserve"><value>已连接</value></data>
-  <data name="Settings_ConnectionNotReachable" xml:space="preserve"><value>无法访问</value></data>
-  <data name="Settings_ConnectionAuthFailed" xml:space="preserve"><value>身份验证失败</value></data>
-  <data name="Settings_ConnectionApiKeyRequired" xml:space="preserve"><value>需要 API 密钥</value></data>
-  <data name="Settings_ConnectionError" xml:space="preserve"><value>错误：{0}</value></data>
+  <data name="Settings_ConnectionApiKeyRequired" xml:space="preserve"><value>请先输入 API 密钥。</value></data>
   <data name="Settings_EncryptionTurnOffUnsupported" xml:space="preserve"><value>不支持关闭加密。您的数据库将保持加密状态。</value></data>
   <data name="Settings_EncryptionUnavailable" xml:space="preserve"><value>此版本不支持数据库加密。</value></data>
-  <data name="Settings_EncryptionEncrypting" xml:space="preserve"><value>正在加密...</value></data>
+  <data name="Settings_EncryptionEncrypting" xml:space="preserve"><value>正在加密。请勿关闭 Agent-X。</value></data>
   <data name="Settings_EncryptionOnWindowsKey" xml:space="preserve"><value>已加密。密钥由系统自动管理，并与您的 Windows 用户账户绑定。</value></data>
   <data name="Settings_EncryptionOnPassphrase" xml:space="preserve"><value>已使用您的密码短语加密。下次启动时会提示您输入。</value></data>
-  <data name="Settings_EncryptionReopenFailed" xml:space="preserve"><value>已应用加密，但无法重新打开数据库：{0} 请重新启动 Agent-X。</value></data>
-  <data name="Settings_EncryptionFailed" xml:space="preserve"><value>加密失败：{0} 您的数据库仍未加密。</value></data>
-  <data name="Settings_EncryptionOff" xml:space="preserve"><value>未启用加密。</value></data>
+  <data name="Settings_EncryptionReopenFailed" xml:space="preserve"><value>数据库已加密，但无法重新打开。请重启 Agent-X；原因见日志。</value></data>
+  <data name="Settings_EncryptionFailed" xml:space="preserve"><value>未加密数据库；您的数据保持原样。请重试；原因见日志。</value></data>
   <data name="Chat_MessageTokenSpeed" xml:space="preserve"><value>{0} token/秒</value></data>
   <data name="Settings_EnableScreenAwareness.Header" xml:space="preserve"><value>快速聊天的屏幕上下文</value></data>
   <data name="Settings_ScreenAwarenessDescription.Text" xml:space="preserve"><value>快速聊天会在这台电脑上使用 Windows 内置的 OCR 读取您调出它时位于前台的窗口中的文字，并将其添加到您的问题中。</value></data>
@@ -922,7 +900,7 @@
   <data name="Chat_ExplainCompressionExceeded" xml:space="preserve"><value>较早的消息缩短后仍然过长，因此已省略。</value></data>
   <data name="Chat_ExplainRecallNoMatches" xml:space="preserve"><value>其他对话中没有匹配的内容。</value></data>
   <data name="Chat_ExplainRecallDuplicate" xml:space="preserve"><value>匹配的内容已在使用。</value></data>
-  <data name="Settings_LocalApiDescription.Text" xml:space="preserve"><value>本地 API 让 AgentX 浏览器扩展可以将网页剪藏到您的 Smart Inbox。它运行在 http://localhost:9846 上，需要使用下方的令牌。请将令牌粘贴到扩展的弹出窗口中完成配对。只有 AgentX 扩展可以使用它；来自网页的请求会被阻止。</value></data>
+  <data name="Settings_LocalApiDescription.Text" xml:space="preserve"><value>本地 API 让 Agent-X 浏览器扩展可以将网页剪藏到您的 Smart Inbox。它运行在 http://localhost:9846 上，需要使用下方的令牌。请将令牌粘贴到扩展的弹出窗口中完成配对。只有 Agent-X 扩展可以使用它；来自网页的请求会被阻止。</value></data>
   <data name="Settings_ThemeDark" xml:space="preserve"><value>深色</value></data>
   <data name="Settings_ThemeLight" xml:space="preserve"><value>浅色</value></data>
   <data name="Settings_ThemeSystemDefault" xml:space="preserve"><value>系统默认</value></data>
@@ -948,7 +926,6 @@
   <data name="Chat_OfflineProviderUnavailable" xml:space="preserve"><value>无法生成回复：{0} 不可用。</value></data>
   <data name="Chat_OfflineNoProvider" xml:space="preserve"><value>无法生成回复：AI 提供商不可用。</value></data>
   <data name="Chat_CodeCopy" xml:space="preserve"><value>复制</value></data>
-  <data name="Chat_CodeCopied" xml:space="preserve"><value>已复制</value></data>
   <data name="Chat_MemoriesTitle.Text" xml:space="preserve"><value>记忆</value></data>
   <data name="Chat_ClearMemoriesBtn.Content" xml:space="preserve"><value>全部清除</value></data>
   <data name="Chat_MemoriesHint.Text" xml:space="preserve"><value>Agent-X 从您的聊天中记下的事实。当您发送消息时，最多八条与之高度相关的事实会被加入模型的上下文，无论它们来自哪个对话。</value></data>
@@ -1117,8 +1094,7 @@
   <data name="OAuthApp_MicrosoftRedirectLabel.Text" xml:space="preserve"><value>重定向 URI</value></data>
   <data name="OAuthApp_MicrosoftClientIdLabel.Text" xml:space="preserve"><value>应用程序（客户端）ID</value></data>
   <data name="OAuthApp_Save.Content" xml:space="preserve"><value>保存凭据</value></data>
-  <data name="OAuthApp_Saved" xml:space="preserve"><value>已保存。凭据立即生效，无需重启。</value></data>
-  <data name="OAuthApp_Failed" xml:space="preserve"><value>无法读取或保存凭据：{0}</value></data>
+  <data name="OAuthApp_Saved" xml:space="preserve"><value>凭据已保存</value></data>
   <data name="OAuthApp_ErrNoSpaces" xml:space="preserve"><value>请删除此值中的空格或换行符。</value></data>
   <data name="OAuthApp_ErrGoogleClientId" xml:space="preserve"><value>这不是 Google 客户端 ID。请从 Google Cloud Console 复制以 .apps.googleusercontent.com 结尾的 ID。</value></data>
   <data name="OAuthApp_ErrGoogleSecretRequired" xml:space="preserve"><value>请输入 Google Cloud Console 中与此客户端 ID 一起显示的客户端密钥。</value></data>
@@ -1202,31 +1178,20 @@
   <data name="Annot_NoAnnotationsYet.Text" xml:space="preserve"><value>暂无注释</value></data>
   <data name="Annot_HighlightTextInYour.Text" xml:space="preserve"><value>在 Knowledge Vault 的文档预览中选择文本即可创建注释。</value></data>
   <data name="WebImport_WebImport.Text" xml:space="preserve"><value>网页导入</value></data>
-  <data name="WebImport_PasteUrlsToExtract.Text" xml:space="preserve"><value>粘贴 URL,提取网页文章并导入 Knowledge Vault。</value></data>
+  <data name="WebImport_PasteUrlsToExtract.Text" xml:space="preserve"><value>将网页文章、视频字幕、订阅源和站点地图保存到 Knowledge Vault。</value></data>
   <data name="WebImport_EnterUrls.Text" xml:space="preserve"><value>输入 URL</value></data>
   <data name="WebImport_OneUrlPerLine.Text" xml:space="preserve"><value>每行一个 URL。支持网页文章和 YouTube 视频。</value></data>
   <data name="WebImport_AddToCollectionOptional.Text" xml:space="preserve"><value>添加到合集(可选)</value></data>
   <data name="WebImport_PreviewFirstUrl.Content" xml:space="preserve"><value>预览第一个 URL</value></data>
   <data name="WebImport_ImportAll.Content" xml:space="preserve"><value>全部导入</value></data>
-  <data name="WebImport_Cancel.Content" xml:space="preserve"><value>取消</value></data>
-  <data name="WebImport_Importing.Text" xml:space="preserve"><value>正在导入</value></data>
-  <data name="WebImport_Of.Text" xml:space="preserve"><value>/</value></data>
-  <data name="WebImport_ExtractingContent.Text" xml:space="preserve"><value>正在提取内容...</value></data>
-  <data name="WebImport_Preview.Text" xml:space="preserve"><value>预览</value></data>
-  <data name="WebImport_Title.Text" xml:space="preserve"><value>标题</value></data>
-  <data name="WebImport_Site.Text" xml:space="preserve"><value>站点</value></data>
-  <data name="WebImport_Author.Text" xml:space="preserve"><value>作者</value></data>
-  <data name="WebImport_Words.Text" xml:space="preserve"><value>词数</value></data>
   <data name="WebImport_ImportResults.Text" xml:space="preserve"><value>导入结果</value></data>
-  <data name="WebImport_Imported.Text" xml:space="preserve"><value>个已导入</value></data>
-  <data name="WebImport_Failed.Text" xml:space="preserve"><value>个失败</value></data>
   <data name="WebImport_ClearResults.Content" xml:space="preserve"><value>清空结果</value></data>
   <data name="WebImport_RssAtomFeed.Text" xml:space="preserve"><value>RSS / Atom 源</value></data>
   <data name="WebImport_SubscribeToAFeed.Text" xml:space="preserve"><value>将源中当前列出的所有条目导入 Knowledge Vault。源只读取一次，之后不会获取新条目。</value></data>
   <data name="WebImport_FeedUrl.Header" xml:space="preserve"><value>源 URL</value></data>
   <data name="WebImport_SubscribeImport.Content" xml:space="preserve"><value>导入源</value></data>
   <data name="WebImport_SitemapImport.Text" xml:space="preserve"><value>站点地图导入</value></data>
-  <data name="WebImport_ImportPagesDiscoveredFrom.Text" xml:space="preserve"><value>从 sitemap.xml 文件中发现并导入页面。最多导入 100 个页面。</value></data>
+  <data name="WebImport_ImportPagesDiscoveredFrom.Text" xml:space="preserve"><value>导入 sitemap.xml 文件列出的页面，最多 100 个。</value></data>
   <data name="WebImport_SitemapUrl.Header" xml:space="preserve"><value>站点地图 URL</value></data>
   <data name="WebImport_ImportFromSitemap.Content" xml:space="preserve"><value>从站点地图导入</value></data>
   <data name="Digest_WeeklyDigest.Text" xml:space="preserve"><value>每周摘要</value></data>
@@ -1383,34 +1348,19 @@
   <data name="WfBuilder_Cancel.Content" xml:space="preserve"><value>取消</value></data>
   <data name="WfBuilder_SaveWorkflow.Content" xml:space="preserve"><value>保存工作流</value></data>
   <data name="WfBuilder_RunWorkflow.Text" xml:space="preserve"><value>运行工作流</value></data>
-  <data name="WfBuilder_ExportJson.Content" xml:space="preserve"><value>导出 JSON</value></data>
+  <data name="WfBuilder_ExportJson.Content" xml:space="preserve"><value>复制为 JSON</value></data>
   <data name="WfBuilder_BestFor.Text" xml:space="preserve"><value>最适用于</value></data>
   <data name="WfBuilder_YouLlGet.Text" xml:space="preserve"><value>您将获得</value></data>
   <data name="WfBuilder_TryItWith.Text" xml:space="preserve"><value>试试用于</value></data>
   <data name="WfBuilder_PasteOrTypeThePh.PlaceholderText" xml:space="preserve"><value>粘贴或输入要处理的内容</value></data>
   <data name="WfBuilder_Run.Content" xml:space="preserve"><value>运行</value></data>
   <data name="WfBuilder_Cancel2.Content" xml:space="preserve"><value>取消</value></data>
-  <data name="WfBuilder_Running.Text" xml:space="preserve"><value>正在运行:</value></data>
   <data name="Export_ExportedTo" xml:space="preserve"><value>已导出到 {0}</value></data>
   <data name="Export_Failed" xml:space="preserve"><value>未保存任何内容。请重试；原因见日志。</value></data>
   <data name="Export_CopyFailedNotFound" xml:space="preserve"><value>未复制任何内容：此会话已不存在。</value></data>
   <data name="Export_CopiedAsMarkdown" xml:space="preserve"><value>已以 Markdown 格式复制到剪贴板</value></data>
   <data name="Export_CopyFailed" xml:space="preserve"><value>未复制任何内容。请重试；原因见日志。</value></data>
-  <data name="WebImport_EnterValidUrl" xml:space="preserve"><value>请输入有效的 URL</value></data>
-  <data name="WebImport_PreviewLoaded" xml:space="preserve"><value>预览已加载</value></data>
-  <data name="WebImport_ExtractFailed" xml:space="preserve"><value>提取失败：{0}</value></data>
-  <data name="WebImport_PreviewFailed" xml:space="preserve"><value>预览失败：{0}</value></data>
-  <data name="WebImport_NoValidUrls" xml:space="preserve"><value>未找到有效的 URL</value></data>
-  <data name="WebImport_ImportCancelled" xml:space="preserve"><value>导入已取消</value></data>
-  <data name="WebImport_ImportFailed" xml:space="preserve"><value>导入失败：{0}</value></data>
-  <data name="WebImport_ReadingFeed" xml:space="preserve"><value>正在读取源...</value></data>
-  <data name="WebImport_ImportingProgress" xml:space="preserve"><value>正在导入 {0}/{1}...</value></data>
-  <data name="WebImport_FeedImportCancelled" xml:space="preserve"><value>源导入已取消</value></data>
-  <data name="WebImport_Error" xml:space="preserve"><value>错误：{0}</value></data>
-  <data name="WebImport_ParsingSitemap" xml:space="preserve"><value>正在解析站点地图...</value></data>
-  <data name="WebImport_SitemapNoUrls" xml:space="preserve"><value>站点地图中未找到 URL</value></data>
-  <data name="WebImport_SitemapImportCancelled" xml:space="preserve"><value>站点地图导入已取消</value></data>
-  <data name="WebImport_RowFailed" xml:space="preserve"><value>失败：{0}</value></data>
+  <data name="WebImport_ReadingFeed" xml:space="preserve"><value>正在读取订阅源</value></data>
   <data name="Search_Searching" xml:space="preserve"><value>正在搜索...</value></data>
   <data name="Search_SearchFailed" xml:space="preserve"><value>搜索失败。请重试。</value></data>
   <data name="Search_FilterSaved" xml:space="preserve"><value>筛选器已保存</value></data>
@@ -1428,15 +1378,9 @@
   <data name="Search_HistoryJustNow" xml:space="preserve"><value>刚刚</value></data>
   <data name="Comp_DetailLevelSummary" xml:space="preserve"><value>摘要</value></data>
   <data name="Comp_DetailLevelDetailed" xml:space="preserve"><value>详细</value></data>
-  <data name="Comp_LoadDocumentsFailed" xml:space="preserve"><value>无法加载文档</value></data>
-  <data name="Comp_AnalyzingDocuments" xml:space="preserve"><value>正在分析文档...</value></data>
+  <data name="Comp_LoadDocumentsFailed" xml:space="preserve"><value>无法列出文档。请重新打开此页面；原因见日志。</value></data>
   <data name="Comp_ComparisonCancelled" xml:space="preserve"><value>对比已取消</value></data>
-  <data name="Comp_ComparisonFailed" xml:space="preserve"><value>对比失败：{0}</value></data>
-  <data name="Comp_ExportUnavailable" xml:space="preserve"><value>无法导出</value></data>
-  <data name="Comp_ExportCancelled" xml:space="preserve"><value>导出已取消</value></data>
-  <data name="Comp_MarkdownFile" xml:space="preserve"><value>Markdown 文件</value></data>
-  <data name="Comp_ReportSavedTo" xml:space="preserve"><value>对比报告已保存到 {0}</value></data>
-  <data name="Comp_ExportFailed" xml:space="preserve"><value>导出失败</value></data>
+  <data name="Comp_ComparisonFailed" xml:space="preserve"><value>未对比文档。请确认它们已编制索引且有模型正在运行，然后重试；原因见日志。</value></data>
   <data name="AskFiles_CitationLabelWithPage" xml:space="preserve"><value>[{0}] {1}，第 {2} 页</value></data>
   <data name="AskFiles_AnswerFailed" xml:space="preserve"><value>无法写出回答。请在模型管理器中确认聊天模型已就绪，然后重新提问；原因见日志。</value></data>
   <data name="AskFiles_StatusUnavailable" xml:space="preserve"><value>无法读取可搜索的范围；原因见日志。</value></data>
@@ -1450,39 +1394,19 @@
   <data name="Digest_ShortPeriodFormat" xml:space="preserve"><value>{0:M月d日} 至 {1:M月d日}</value></data>
   <data name="Digest_TrendChange" xml:space="preserve"><value>与上一时段相比 {0}</value></data>
   <data name="Digest_TrendFlat" xml:space="preserve"><value>与上一时段相同</value></data>
-  <data name="WfBuilder_NoResultToSave" xml:space="preserve"><value>没有可保存的工作流结果</value></data>
-  <data name="WfBuilder_SavedResultToVault" xml:space="preserve"><value>已将工作流结果以“{0}”保存到 Knowledge Vault</value></data>
-  <data name="WfBuilder_StoredRunNothingToSave" xml:space="preserve"><value>此已保存的运行没有可保存的结果内容</value></data>
-  <data name="WfBuilder_SavedStoredResultToVault" xml:space="preserve"><value>已将已保存的工作流结果以“{0}”保存到 Knowledge Vault</value></data>
-  <data name="WfBuilder_NoResultToExport" xml:space="preserve"><value>没有可导出的工作流结果。</value></data>
-  <data name="WfBuilder_ExportedResult" xml:space="preserve"><value>已将工作流结果导出到 {0}</value></data>
-  <data name="WfBuilder_NoRunSelectedToExport" xml:space="preserve"><value>未选择要导出的工作流运行。</value></data>
-  <data name="WfBuilder_StoredRunNothingToExport" xml:space="preserve"><value>此已保存的运行没有可导出的结果内容。</value></data>
-  <data name="WfBuilder_ExportedStoredResult" xml:space="preserve"><value>已将已保存的工作流结果导出到 {0}</value></data>
-  <data name="WfBuilder_LoadWorkflowsFailed" xml:space="preserve"><value>无法加载工作流</value></data>
+  <data name="WfBuilder_LoadWorkflowsFailed" xml:space="preserve"><value>无法加载工作流。请重新打开此页面；原因见日志。</value></data>
   <data name="WfBuilder_NewWorkflowName" xml:space="preserve"><value>新建工作流</value></data>
-  <data name="WfBuilder_UseTemplateToCustomize" xml:space="preserve"><value>内置工作流不能更改。请改用自定义副本。</value></data>
-  <data name="WfBuilder_ExportWorkflowFailed" xml:space="preserve"><value>导出失败</value></data>
-  <data name="WfBuilder_CreateFromTemplateFailed" xml:space="preserve"><value>无法从模板创建工作流</value></data>
-  <data name="WfBuilder_WorkflowSaved" xml:space="preserve"><value>工作流“{0}”已保存</value></data>
-  <data name="WfBuilder_SavedAsNewWorkflow" xml:space="preserve"><value>内置工作流“{0}”未被更改；您的编辑已保存为新工作流“{1}”</value></data>
-  <data name="WfBuilder_SaveWorkflowFailed" xml:space="preserve"><value>无法保存工作流</value></data>
+  <data name="WfBuilder_ExportWorkflowFailed" xml:space="preserve"><value>未复制任何内容。请重试；原因见日志。</value></data>
+  <data name="WfBuilder_WorkflowSaved" xml:space="preserve"><value>工作流已保存</value></data>
+  <data name="WfBuilder_SaveWorkflowFailed" xml:space="preserve"><value>工作流未保存。请重试；原因见日志。</value></data>
   <data name="WfBuilder_DefaultStepName" xml:space="preserve"><value>步骤 {0}</value></data>
   <data name="WfBuilder_WorkflowDeleted" xml:space="preserve"><value>工作流已删除</value></data>
-  <data name="WfBuilder_DeleteWorkflowFailed" xml:space="preserve"><value>无法删除工作流</value></data>
-  <data name="WfBuilder_EnterInputToProcess" xml:space="preserve"><value>请输入要处理的文本</value></data>
-  <data name="WfBuilder_ShowingLatestResult" xml:space="preserve"><value>正在显示最新的运行结果</value></data>
-  <data name="WfBuilder_StepsFailed" xml:space="preserve"><value>一个或多个步骤失败。请查看步骤输出了解详情。</value></data>
-  <data name="WfBuilder_WorkflowCompleted" xml:space="preserve"><value>工作流已完成（{0}）</value></data>
-  <data name="WfBuilder_WorkflowFailed" xml:space="preserve"><value>工作流失败</value></data>
-  <data name="WfBuilder_ExecutionFailed" xml:space="preserve"><value>工作流运行失败</value></data>
-  <data name="WfBuilder_ShowingFailedResult" xml:space="preserve"><value>正在显示失败的运行结果</value></data>
-  <data name="WfBuilder_RunCancelledByUser" xml:space="preserve"><value>已被用户取消</value></data>
-  <data name="WfBuilder_ShowingCancelledResult" xml:space="preserve"><value>正在显示已取消的运行结果</value></data>
-  <data name="WfBuilder_WorkflowCancelled" xml:space="preserve"><value>工作流已取消</value></data>
-  <data name="WfBuilder_ImportedWorkflow" xml:space="preserve"><value>已导入工作流“{0}”</value></data>
-  <data name="WfBuilder_ImportInvalidJson" xml:space="preserve"><value>导入失败: 工作流 JSON 无效</value></data>
-  <data name="WfBuilder_LoadRecentRunsFailed" xml:space="preserve"><value>无法加载最近的工作流运行</value></data>
+  <data name="WfBuilder_DeleteWorkflowFailed" xml:space="preserve"><value>工作流未删除。请重试；原因见日志。</value></data>
+  <data name="WfBuilder_WorkflowCompleted" xml:space="preserve"><value>已完成，用时 {0}</value></data>
+  <data name="WfBuilder_ExecutionFailed" xml:space="preserve"><value>工作流未完成。请重试；原因见日志。</value></data>
+  <data name="WfBuilder_WorkflowCancelled" xml:space="preserve"><value>已取消。此前完成的步骤：{0}</value></data>
+  <data name="WfBuilder_ImportInvalidJson" xml:space="preserve"><value>这不是工作流。请在包含该工作流的应用中选择“复制为 JSON”，然后重新粘贴到此处。</value></data>
+  <data name="WfBuilder_LoadRecentRunsFailed" xml:space="preserve"><value>无法加载以前的运行。请重新打开此页面；原因见日志。</value></data>
   <data name="WfBuilder_RequestedRunUnavailable" xml:space="preserve"><value>请求的工作流运行已不可用。</value></data>
   <data name="WfBuilder_RequestedRunNotInHistory" xml:space="preserve"><value>请求的工作流运行已不在最近的历史记录中。</value></data>
   <data name="WfBuilder_GuideSummarizeActSummary" xml:space="preserve"><value>将笔记、文字记录或粗略的原始材料转化为简短摘要、要点和可执行的后续步骤。</value></data>
@@ -1509,12 +1433,8 @@
   <data name="WfBuilder_GuideContentRepurposeExample1" xml:space="preserve"><value>粘贴网络研讨会文字稿，生成多种分发格式。</value></data>
   <data name="WfBuilder_GuideContentRepurposeExample2" xml:space="preserve"><value>将创始人随笔转化为社交媒体、电子邮件和博客内容。</value></data>
   <data name="WfBuilder_GuideContentRepurposeExample3" xml:space="preserve"><value>以一篇长文为基础进行内容改编。</value></data>
-  <data name="WfBuilder_ShowingStoredRun" xml:space="preserve"><value>正在显示 {0} 的已保存运行</value></data>
-  <data name="WfBuilder_StoredRunCaptureLabel" xml:space="preserve"><value>{0} 的已保存运行</value></data>
-  <data name="WfBuilder_DefaultCaptureLabel" xml:space="preserve"><value>工作流结果</value></data>
-  <data name="WfBuilder_RunStatusSaved" xml:space="preserve"><value>已保存</value></data>
-  <data name="WfBuilder_SaveResultToVaultFailed" xml:space="preserve"><value>无法将工作流结果保存到 Knowledge Vault</value></data>
-  <data name="WfBuilder_ExportServiceUnavailable" xml:space="preserve"><value>导出服务不可用。</value></data>
+  <data name="WfBuilder_ShowingStoredRun" xml:space="preserve"><value>{0} 的运行结果</value></data>
+  <data name="WfBuilder_SaveResultToVaultFailed" xml:space="preserve"><value>结果未保存到 Knowledge Vault。请重试；原因见日志。</value></data>
   <data name="WfBuilder_RunStatusCompleted" xml:space="preserve"><value>已完成</value></data>
   <data name="WfBuilder_RunStatusFailed" xml:space="preserve"><value>失败</value></data>
   <data name="WfBuilder_RunStatusCancelled" xml:space="preserve"><value>已取消</value></data>
@@ -1551,7 +1471,7 @@
   <data name="Workspace_CustomSettings.Text" xml:space="preserve"><value>备注</value></data>
   <data name="Workspace_JsonOrKeyValuePh.PlaceholderText" xml:space="preserve"><value>示例：温度 0.2，简短回答</value></data>
   <data name="Settings_Settings.Text" xml:space="preserve"><value>设置</value></data>
-  <data name="Settings_ConfigureYourAiProviders.Text" xml:space="preserve"><value>配置您的 AI 提供商、推理参数和 Knowledge Vault 设置。</value></data>
+  <data name="Settings_ConfigureYourAiProviders.Text" xml:space="preserve"><value>更改在保存后生效。主题、语言、监视文件夹和加密会立即更改。</value></data>
   <data name="Settings_AiProviders.Text" xml:space="preserve"><value>AI 提供商</value></data>
   <data name="Settings_ActiveProvider.Text" xml:space="preserve"><value>当前提供商</value></data>
   <data name="Settings_OllamaLocal.Text" xml:space="preserve"><value>Ollama</value></data>
@@ -1565,29 +1485,16 @@
   <data name="Settings_DefaultModel.Text" xml:space="preserve"><value>默认模型</value></data>
   <data name="Settings_TestConnection2.Content" xml:space="preserve"><value>测试连接</value></data>
   <data name="Settings_Cloud2.Text" xml:space="preserve"><value>云端</value></data>
-  <data name="Plugin_LoadFailed" xml:space="preserve"><value>无法加载已安装的插件。请重试。</value></data>
-  <data name="Plugin_Installing" xml:space="preserve"><value>正在安装插件...</value></data>
-  <data name="Plugin_InstallSucceeded" xml:space="preserve"><value>已成功安装 {0}</value></data>
-  <data name="Plugin_InstallFailedDetail" xml:space="preserve"><value>安装失败：{0}</value></data>
-  <data name="Plugin_InstallFailed" xml:space="preserve"><value>安装失败</value></data>
-  <data name="Plugin_Uninstalling" xml:space="preserve"><value>正在卸载 {0}...</value></data>
-  <data name="Plugin_UninstalledLeftoverError" xml:space="preserve"><value>{0} 已卸载，但部分文件无法删除。请在重新启动 Agent-X 后删除 {1}。</value></data>
-  <data name="Plugin_UninstalledLeftoverStatus" xml:space="preserve"><value>已卸载 {0}；仍有残留文件</value></data>
-  <data name="Plugin_UninstallSucceeded" xml:space="preserve"><value>已成功卸载 {0}</value></data>
-  <data name="Plugin_UninstallFailedDetail" xml:space="preserve"><value>无法卸载插件。{0}</value></data>
-  <data name="Plugin_UninstallFailed" xml:space="preserve"><value>卸载失败</value></data>
+  <data name="Plugin_LoadFailed" xml:space="preserve"><value>无法列出插件。请选择“刷新”重试；原因见日志。</value></data>
+  <data name="Plugin_Installing" xml:space="preserve"><value>正在安装插件</value></data>
+  <data name="Plugin_InstallSucceeded" xml:space="preserve"><value>已安装：{0}</value></data>
+  <data name="Plugin_InstallFailed" xml:space="preserve"><value>未安装插件。请重试；原因见日志。</value></data>
+  <data name="Plugin_Uninstalling" xml:space="preserve"><value>正在卸载 {0}</value></data>
+  <data name="Plugin_UninstallSucceeded" xml:space="preserve"><value>已卸载：{0}</value></data>
+  <data name="Plugin_UninstallFailed" xml:space="preserve"><value>未卸载 {0}。请重试；原因见日志。</value></data>
   <data name="Plugin_FallbackName" xml:space="preserve"><value>插件 #{0}</value></data>
-  <data name="Plugin_Enabled" xml:space="preserve"><value>已启用 {0}</value></data>
-  <data name="Plugin_EnableFailed" xml:space="preserve"><value>无法启用插件。{0}</value></data>
-  <data name="Plugin_Disabled" xml:space="preserve"><value>已禁用 {0}</value></data>
-  <data name="Plugin_DisableFailed" xml:space="preserve"><value>无法禁用插件。{0}</value></data>
-  <data name="Plugin_BulkEnableFailedDetail" xml:space="preserve"><value>批量启用失败：{0}</value></data>
-  <data name="Plugin_BulkEnableFailed" xml:space="preserve"><value>批量启用失败</value></data>
-  <data name="Plugin_BulkDisableFailedDetail" xml:space="preserve"><value>批量禁用失败：{0}</value></data>
-  <data name="Plugin_BulkDisableFailed" xml:space="preserve"><value>批量禁用失败</value></data>
-  <data name="Plugin_BulkLeftoverError" xml:space="preserve"><value>部分插件文件无法删除。请在重新启动 Agent-X 后删除：{0}</value></data>
-  <data name="Plugin_BulkUninstallFailedDetail" xml:space="preserve"><value>批量卸载失败：{0}</value></data>
-  <data name="Plugin_BulkUninstallFailed" xml:space="preserve"><value>批量卸载失败</value></data>
+  <data name="Plugin_EnableFailed" xml:space="preserve"><value>{0} 未启动。请重试；原因见日志。</value></data>
+  <data name="Plugin_DisableFailed" xml:space="preserve"><value>未关闭 {0}。请重试；原因见日志。</value></data>
   <data name="Plugin_TypeExtension" xml:space="preserve"><value>扩展</value></data>
   <data name="Plugin_NeverActivated" xml:space="preserve"><value>从未</value></data>
   <data name="CollMgr_LoadFailed" xml:space="preserve"><value>无法加载合集。请选择“刷新”重试；原因见日志。</value></data>
@@ -1667,8 +1574,8 @@
   <data name="Chat_ConnectionChecking" xml:space="preserve"><value>正在检查...</value></data>
   <data name="Chat_ConnectionConnected" xml:space="preserve"><value>已连接</value></data>
   <data name="Chat_ConnectionDisconnected" xml:space="preserve"><value>未连接</value></data>
-  <data name="Chat_ResearchModeOnTooltip" xml:space="preserve"><value>研究模式已开启：回答会加入带引用的网络搜索结果（需要在“设置”中启用研究模式并配置网络搜索提供商）</value></data>
-  <data name="Chat_ResearchModeOffTooltip" xml:space="preserve"><value>研究模式已关闭：回答来自 AI 模型和对话内容，不加入网络搜索结果</value></data>
+  <data name="Chat_ResearchModeOnTooltip" xml:space="preserve"><value>开启：回答会加入带来源的网络搜索结果。需要在“设置”中开启“聊天中的网络搜索”并配置搜索提供商。</value></data>
+  <data name="Chat_ResearchModeOffTooltip" xml:space="preserve"><value>关闭：回答来自 AI 模型和对话内容，不加入网络搜索结果。</value></data>
   <data name="Chat_OrchestrationParallelTooltip" xml:space="preserve"><value>多智能体并行模式：研究者、评论者和综合者共同回答</value></data>
   <data name="Chat_OrchestrationDebateTooltip" xml:space="preserve"><value>多智能体辩论模式：各智能体在最终综合前相互质疑观点</value></data>
   <data name="Chat_OrchestrationSoloTooltip" xml:space="preserve"><value>单一模式：标准的 Agent-X 聊天回复</value></data>
@@ -1723,7 +1630,7 @@
   <data name="Chat_LimitedReasonDisconnected" xml:space="preserve"><value>AI 提供商未连接</value></data>
   <data name="Chat_LimitedReasonSummaryOnly" xml:space="preserve"><value>只更新了摘要</value></data>
   <data name="Chat_ResearchNoWebSearch" xml:space="preserve"><value>此会话中无法使用网络搜索，因此回答仅来自 AI 模型和对话内容。</value></data>
-  <data name="Chat_ResearchTurnedOff" xml:space="preserve"><value>研究模式已在“设置”中关闭，因此未进行网络搜索。请在“设置”中开启它，以便为回答添加网页来源。</value></data>
+  <data name="Chat_ResearchTurnedOff" xml:space="preserve"><value>“设置”中的“聊天中的网络搜索”已关闭，因此未进行网络搜索。请在那里开启它，以便为回答添加网页来源。</value></data>
   <data name="Chat_ResearchNoProvider" xml:space="preserve"><value>未配置网络搜索提供商。请在“设置”中添加 Brave 或 Serper API 密钥，或 SearXNG 地址，以便为回答添加网页来源。</value></data>
   <data name="Chat_ResearchNoResults" xml:space="preserve"><value>网络搜索没有返回结果，因此此回答仅来自 AI 模型和对话内容。</value></data>
   <data name="Chat_ResearchTimedOut" xml:space="preserve"><value>网络搜索超时，因此此回答仅来自 AI 模型和对话内容。</value></data>
@@ -1771,13 +1678,13 @@
   <data name="Settings_ChangesApplyImmediatelySystem.Text" xml:space="preserve"><value>更改立即生效。“系统默认”跟随您的 Windows 主题。</value></data>
   <data name="Settings_MultiModelRouting.Text" xml:space="preserve"><value>多模型路由</value></data>
   <data name="Settings_AutomaticallyRoutePromptsTo.Text" xml:space="preserve"><value>根据任务类型自动将提示词路由到最合适的 AI 模型。提取和聊天优先使用快速本地模型;分析和代码优先使用高质量云端模型。</value></data>
-  <data name="Settings_EnableAutoRouting.Header" xml:space="preserve"><value>启用自动路由</value></data>
+  <data name="Settings_EnableAutoRouting.Header" xml:space="preserve"><value>自动路由</value></data>
   <data name="Settings_RoutingProfile.Text" xml:space="preserve"><value>路由配置</value></data>
   <data name="Settings_CostOptimizedLocalModels.Text" xml:space="preserve"><value>成本优先: 所有任务使用本地模型,云端仅作后备</value></data>
   <data name="Settings_QualityOptimizedCloudModels.Text" xml:space="preserve"><value>质量优先: 分析、代码、创意任务使用云端模型</value></data>
   <data name="Settings_BalancedLocalForSimple.Text" xml:space="preserve"><value>均衡: 简单任务用本地,质量关键任务用云端</value></data>
   <data name="Settings_CostTracking.Text" xml:space="preserve"><value>成本跟踪</value></data>
-  <data name="Settings_EstimatedApiCostsFor.Text" xml:space="preserve"><value>云端提供商的预估 API 费用。本地 Ollama 模型免费。</value></data>
+  <data name="Settings_EstimatedApiCostsFor.Text" xml:space="preserve"><value>云端提供商的预估 API 费用。本地模型免费。</value></data>
   <data name="Settings_Inference.Text" xml:space="preserve"><value>推理</value></data>
   <data name="Settings_Temperature.Text" xml:space="preserve"><value>温度</value></data>
   <data name="Settings_MaxTokens.Text" xml:space="preserve"><value>最大 Token 数</value></data>
@@ -1788,10 +1695,8 @@
   <data name="Settings_TopKResults.Text" xml:space="preserve"><value>Top-K 结果数</value></data>
   <data name="Settings_AutoIndexWatchFolders.Header" xml:space="preserve"><value>自动索引监视文件夹</value></data>
   <data name="Settings_ResearchMode.Text" xml:space="preserve"><value>研究模式</value></data>
-  <data name="Settings_AugmentAiAnswersWith.Text" xml:space="preserve"><value>用实时网络来源增强聊天回答。启用此项并在聊天中开启研究模式后，您的问题会发送到下方的搜索提供商，搜索结果会连同来源一起添加到回答中。</value></data>
-  <data name="Settings_EnableResearchMode.Header" xml:space="preserve"><value>启用研究模式</value></data>
-  <data name="Settings_EnableResearchMode.OffContent" xml:space="preserve"><value>不进行网络搜索</value></data>
-  <data name="Settings_EnableResearchMode.OnContent" xml:space="preserve"><value>聊天可添加网络结果</value></data>
+  <data name="Settings_AugmentAiAnswersWith.Text" xml:space="preserve"><value>开启后，聊天中的“研究”按键会将您的问题发送到下方的搜索提供商，并将搜索结果连同来源添加到回答中。</value></data>
+  <data name="Settings_EnableResearchMode.Header" xml:space="preserve"><value>聊天中的网络搜索</value></data>
   <data name="Settings_SearchProvider.Text" xml:space="preserve"><value>搜索提供商</value></data>
   <data name="Settings_SearchApiKey.Text" xml:space="preserve"><value>API 密钥或实例 URL</value></data>
   <data name="Settings_EnterYourSearchApiPh.PlaceholderText" xml:space="preserve"><value>Brave 或 Serper API 密钥，或 SearXNG URL</value></data>
@@ -1802,11 +1707,9 @@
   <data name="Settings_Encrypted.OnContent" xml:space="preserve"><value>已加密</value></data>
   <data name="Settings_Encrypted.OffContent" xml:space="preserve"><value>未加密</value></data>
   <data name="Settings_Connections.Text" xml:space="preserve"><value>连接</value></data>
-  <data name="Settings_EnableLocalApi.Header" xml:space="preserve"><value>启用本地 API</value></data>
-  <data name="Settings_EnableLocalApi.OffContent" xml:space="preserve"><value>已禁用</value></data>
-  <data name="Settings_EnableLocalApi.OnContent" xml:space="preserve"><value>已启用(需身份验证)</value></data>
+  <data name="Settings_EnableLocalApi.Header" xml:space="preserve"><value>本地 API</value></data>
   <data name="Settings_ApiToken.Text" xml:space="preserve"><value>API 令牌</value></data>
-  <data name="Settings_NoTokenYetClickPh.PlaceholderText" xml:space="preserve"><value>尚无令牌。请点击“重新生成”。</value></data>
+  <data name="Settings_NoTokenYetClickPh.PlaceholderText" xml:space="preserve"><value>尚无令牌。“重新生成”可创建一个。</value></data>
   <data name="Settings_RevealApiToken.Content" xml:space="preserve"><value>显示</value></data>
   <data name="Settings_RevealApiToken.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>显示 API 令牌</value></data>
   <data name="Settings_Copy.Content" xml:space="preserve"><value>复制</value></data>
@@ -1834,7 +1737,6 @@
   <data name="Backup_DeleteBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>删除备份</value></data>
   <data name="EmailSet_EmailConnector.Text" xml:space="preserve"><value>邮件</value></data>
   <data name="EmailSet_SyncGmailAndOutlook.Text" xml:space="preserve"><value>将 Gmail 和 Outlook 的邮件导入 Knowledge Vault，供搜索和对话使用。</value></data>
-  <data name="EmailSet_Error.Title" xml:space="preserve"><value>错误</value></data>
   <data name="EmailSet_ConnectedAccounts.Text" xml:space="preserve"><value>已连接的账户</value></data>
   <data name="EmailSet_Connect.Content" xml:space="preserve"><value>连接</value></data>
   <data name="EmailSet_Disconnect.Content" xml:space="preserve"><value>断开连接</value></data>
@@ -1858,7 +1760,6 @@
   <data name="EmailSet_SyncNow.Content" xml:space="preserve"><value>立即同步</value></data>
   <data name="CalSet_CalendarConnector.Text" xml:space="preserve"><value>日历</value></data>
   <data name="CalSet_SyncGoogleCalendarAnd.Text" xml:space="preserve"><value>将 Google 日历和 Outlook 的事件导入 Knowledge Vault，供搜索和对话使用。</value></data>
-  <data name="CalSet_Error.Title" xml:space="preserve"><value>错误</value></data>
   <data name="CalSet_ConnectedAccounts.Text" xml:space="preserve"><value>已连接的账户</value></data>
   <data name="CalSet_GoogleCalendar.Text" xml:space="preserve"><value>Google 日历</value></data>
   <data name="CalSet_Connect.Content" xml:space="preserve"><value>连接</value></data>
@@ -2068,8 +1969,6 @@
   <data name="Backup_DeleteButton" xml:space="preserve"><value>删除</value></data>
   <data name="Backup_TypeManual" xml:space="preserve"><value>手动</value></data>
   <data name="Backup_TypeScheduled" xml:space="preserve"><value>计划</value></data>
-  <data name="WfBuilder_OutputCopied" xml:space="preserve"><value>已将输出复制到剪贴板</value></data>
-  <data name="WfBuilder_WorkflowCopied" xml:space="preserve"><value>已将工作流“{0}”复制到剪贴板</value></data>
   <data name="WfBuilder_ImportDialogTitle" xml:space="preserve"><value>导入工作流</value></data>
   <data name="WfBuilder_ImportDialogInstructions" xml:space="preserve"><value>在下方粘贴导出的工作流。剪贴板中如有工作流，会自动填入。</value></data>
   <data name="WfBuilder_ImportDialogPlaceholder" xml:space="preserve"><value>在此粘贴导出的工作流 JSON</value></data>
@@ -2092,15 +1991,7 @@
   <data name="Settings_ResetConfirmMessage" xml:space="preserve"><value>这将把此页面上的设置恢复为默认值，并清除您输入的 API 密钥和实例 URL。主题、语言、监视文件夹、本地 API 令牌和数据库加密将保持不变。</value></data>
   <data name="Settings_ResetConfirmButton" xml:space="preserve"><value>重置</value></data>
   <data name="Settings_ResetCancelButton" xml:space="preserve"><value>取消</value></data>
-  <data name="EmailSet_DisconnectConfirmTitle" xml:space="preserve"><value>断开 {0} 的连接？</value></data>
-  <data name="EmailSet_DisconnectConfirmMessage" xml:space="preserve"><value>这将移除与 {0} 的连接并停止同步。若要再次使用，需要重新连接并重新授权。</value></data>
-  <data name="EmailSet_DisconnectConfirmButton" xml:space="preserve"><value>断开连接</value></data>
-  <data name="EmailSet_DisconnectCancelButton" xml:space="preserve"><value>取消</value></data>
   <data name="EmailSet_AccountOutlook" xml:space="preserve"><value>Outlook 邮件</value></data>
-  <data name="CalSet_DisconnectConfirmTitle" xml:space="preserve"><value>断开 {0} 的连接？</value></data>
-  <data name="CalSet_DisconnectConfirmMessage" xml:space="preserve"><value>这将移除与 {0} 的连接并停止同步。若要再次使用，需要重新连接并重新授权。</value></data>
-  <data name="CalSet_DisconnectConfirmButton" xml:space="preserve"><value>断开连接</value></data>
-  <data name="CalSet_DisconnectCancelButton" xml:space="preserve"><value>取消</value></data>
   <data name="CalSet_AccountGoogle" xml:space="preserve"><value>Google 日历</value></data>
   <data name="CalSet_AccountOutlook" xml:space="preserve"><value>Outlook 日历</value></data>
   <data name="Sync_HistoryDirectionExport" xml:space="preserve"><value>导出</value></data>
@@ -2208,7 +2099,7 @@
   <!-- Guide accuracy pass 2026-07: Comparison / Smart Inbox / Analytics / Operations / Collaborative Sync sections -->
   <data name="Palette_SearchInput.PlaceholderText" xml:space="preserve"><value>输入页面或操作</value></data>
   <data name="Palette_NavigateHint.Text" xml:space="preserve"><value>导航</value></data>
-  <data name="Sync_LoadFailed" xml:space="preserve"><value>无法加载同步设置。请重试。</value></data>
+  <data name="Sync_LoadFailed" xml:space="preserve"><value>无法加载同步设置。请重新打开此页面；原因见日志。</value></data>
   <data name="Sync_LastSyncNever" xml:space="preserve"><value>从未</value></data>
   <data name="Sync_IntervalEvery5Minutes" xml:space="preserve"><value>每 5 分钟</value></data>
   <data name="Sync_IntervalEvery15Minutes" xml:space="preserve"><value>每 15 分钟</value></data>
@@ -2217,65 +2108,19 @@
   <data name="Sync_IntervalEvery2Hours" xml:space="preserve"><value>每 2 小时</value></data>
   <data name="Sync_ScopeAll" xml:space="preserve"><value>全部</value></data>
   <data name="Sync_ScopeSelectedCollections" xml:space="preserve"><value>所选合集</value></data>
-  <data name="Sync_FolderRequired" xml:space="preserve"><value>需要同步文件夹路径。请使用“浏览”按钮选择一个。</value></data>
-  <data name="Sync_KeyRequired" xml:space="preserve"><value>需要加密密钥。此密码短语用于加密写入同步文件夹的所有数据。</value></data>
-  <data name="Sync_IntervalInvalid" xml:space="preserve"><value>同步间隔必须是整数分钟（至少为 1）。</value></data>
-  <data name="Sync_SelectCollectionRequired" xml:space="preserve"><value>当同步范围设为“所选合集”时，请至少选择一个合集。</value></data>
-  <data name="Sync_ConfigSaved" xml:space="preserve"><value>同步配置已保存。</value></data>
-  <data name="Sync_ConfigSaveFailed" xml:space="preserve"><value>无法保存配置：{0}</value></data>
-  <data name="Sync_SaveBeforeSync" xml:space="preserve"><value>同步前请先保存同步配置。</value></data>
-  <data name="Sync_SyncInProgress" xml:space="preserve"><value>正在导出本地更改并导入其他设备的更改...</value></data>
-  <data name="Sync_SyncTimedOut" xml:space="preserve"><value>同步在 10 分钟后超时。请检查同步文件夹的连接后重试。</value></data>
-  <data name="Sync_SyncFailed" xml:space="preserve"><value>同步失败：{0}</value></data>
-  <data name="Sync_SaveBeforeAutoSync" xml:space="preserve"><value>启用自动同步前，请先保存同步配置。</value></data>
-  <data name="Sync_AutoSyncNeedsSavedConfig" xml:space="preserve"><value>请先保存同步配置，再启用自动同步。</value></data>
-  <data name="Sync_AutoSyncNotStarted" xml:space="preserve"><value>无法启动自动同步。请检查已保存的同步配置后重试。</value></data>
-  <data name="Sync_AutoSyncStartFailed" xml:space="preserve"><value>无法启动自动同步：{0}</value></data>
-  <data name="Sync_AutoSyncStopped" xml:space="preserve"><value>已停止自动同步。</value></data>
-  <data name="Sync_AutoSyncStoppedNotSaved" xml:space="preserve"><value>已停止自动同步，但无法保存该设置，重启后可能会重新开启：{0}</value></data>
-  <data name="Sync_AutoSyncStopFailed" xml:space="preserve"><value>无法停止自动同步：{0}</value></data>
-  <data name="Sync_RefreshFailed" xml:space="preserve"><value>刷新失败：{0}</value></data>
-  <data name="Sync_AutoSyncStartedOneMinute" xml:space="preserve"><value>自动同步已开启。首次自动同步将在大约 1 分钟后运行；如需立即同步，请使用“立即同步”。</value></data>
-  <data name="Sync_AutoSyncStartedMinutes" xml:space="preserve"><value>自动同步已开启。首次自动同步将在大约 {0} 分钟后运行；如需立即同步，请使用“立即同步”。</value></data>
-  <data name="Sync_OutcomeComplete" xml:space="preserve"><value>同步完成。</value></data>
-  <data name="Sync_OutcomeWithProblems" xml:space="preserve"><value>同步已结束，但存在问题。</value></data>
+  <data name="Sync_FolderRequired" xml:space="preserve"><value>请先选择同步文件夹。</value></data>
+  <data name="Sync_KeyRequired" xml:space="preserve"><value>请输入加密密钥。写入同步文件夹的所有内容都会用它加密。</value></data>
+  <data name="Sync_SelectCollectionRequired" xml:space="preserve"><value>请至少选择一个合集，或将范围设为全部数据。</value></data>
+  <data name="Sync_ConfigSaved" xml:space="preserve"><value>同步设置已保存</value></data>
+  <data name="Sync_ConfigSaveFailed" xml:space="preserve"><value>未保存同步设置。请重试；原因见日志。</value></data>
+  <data name="Sync_SaveBeforeAutoSync" xml:space="preserve"><value>请先保存同步文件夹和密钥，然后再开启。</value></data>
+  <data name="Sync_AutoSyncNotStarted" xml:space="preserve"><value>未开启自动同步。请重试；原因见日志。</value></data>
+  <data name="Sync_OutcomeComplete" xml:space="preserve"><value>同步完成</value></data>
+  <data name="Sync_OutcomeWithProblems" xml:space="preserve"><value>同步已结束，但存在问题</value></data>
   <data name="Sync_ProblemPendingRetry" xml:space="preserve"><value>包含无法保存的更改的文件：{0}。下次同步时会重试。</value></data>
   <data name="Sync_ProblemUnreadable" xml:space="preserve"><value>无法读取的其他电脑文件：{0}。请检查所有电脑是否使用相同的加密密钥。</value></data>
   <data name="Sync_ProblemRejected" xml:space="preserve"><value>无法应用而跳过的更改：{0}。</value></data>
-  <data name="Sync_StateIdle" xml:space="preserve"><value>空闲</value></data>
-  <data name="Sync_StateSyncing" xml:space="preserve"><value>正在同步</value></data>
-  <data name="Sync_StateError" xml:space="preserve"><value>错误</value></data>
-  <data name="Sync_StateConflict" xml:space="preserve"><value>冲突</value></data>
-  <data name="Sync_StateUnknown" xml:space="preserve"><value>未知</value></data>
-  <data name="Sync_FocusedEntryMissing" xml:space="preserve"><value>请求的同步历史条目已不存在。</value></data>
-  <data name="EmailSet_NotSyncedYet" xml:space="preserve"><value>Agent-X 启动后尚未同步</value></data>
-  <data name="EmailSet_LoadFailed" xml:space="preserve"><value>无法加载设置：{0}</value></data>
-  <data name="EmailSet_ConnectionCancelled" xml:space="preserve"><value>连接已取消。</value></data>
-  <data name="EmailSet_ConnectFailed" xml:space="preserve"><value>连接失败：{0}</value></data>
-  <data name="EmailSet_DisconnectFailed" xml:space="preserve"><value>断开连接失败：{0}</value></data>
-  <data name="EmailSet_SaveFailed" xml:space="preserve"><value>保存失败：{0}</value></data>
-  <data name="EmailSet_Syncing" xml:space="preserve"><value>正在同步...</value></data>
-  <data name="EmailSet_SyncFailed" xml:space="preserve"><value>同步失败：{0}</value></data>
-  <data name="EmailSet_SyncFailedStatus" xml:space="preserve"><value>同步失败</value></data>
-  <data name="EmailSet_StatusNotConnected" xml:space="preserve"><value>未连接</value></data>
-  <data name="EmailSet_StatusReconnectRequired" xml:space="preserve"><value>需要重新连接</value></data>
-  <data name="EmailSet_StatusConnected" xml:space="preserve"><value>已连接</value></data>
-  <data name="EmailSet_EveryMinutes" xml:space="preserve"><value>每 {0} 分钟</value></data>
-  <data name="EmailSet_SyncResult" xml:space="preserve"><value>新增：{0}。更新：{1}。跳过：{2}。失败：{3}。</value></data>
-  <data name="CalSet_NotSyncedYet" xml:space="preserve"><value>Agent-X 启动后尚未同步</value></data>
-  <data name="CalSet_LoadFailed" xml:space="preserve"><value>无法加载设置：{0}</value></data>
-  <data name="CalSet_ConnectionCancelled" xml:space="preserve"><value>连接已取消。</value></data>
-  <data name="CalSet_ConnectFailed" xml:space="preserve"><value>连接失败：{0}</value></data>
-  <data name="CalSet_DisconnectFailed" xml:space="preserve"><value>断开连接失败：{0}</value></data>
-  <data name="CalSet_SaveFailed" xml:space="preserve"><value>保存失败：{0}</value></data>
-  <data name="CalSet_Syncing" xml:space="preserve"><value>正在同步...</value></data>
-  <data name="CalSet_SyncFailed" xml:space="preserve"><value>同步失败：{0}</value></data>
-  <data name="CalSet_SyncFailedStatus" xml:space="preserve"><value>同步失败</value></data>
-  <data name="CalSet_StatusNotConnected" xml:space="preserve"><value>未连接</value></data>
-  <data name="CalSet_StatusReconnectRequired" xml:space="preserve"><value>需要重新连接</value></data>
-  <data name="CalSet_StatusConnected" xml:space="preserve"><value>已连接</value></data>
-  <data name="CalSet_EveryMinutes" xml:space="preserve"><value>每 {0} 分钟</value></data>
-  <data name="CalSet_SyncResult" xml:space="preserve"><value>新增：{0}。更新：{1}。跳过：{2}。失败：{3}。</value></data>
+  <data name="Sync_FocusedEntryMissing" xml:space="preserve"><value>您打开的同步已不在历史记录中。</value></data>
   <data name="Backup_LoadFailed" xml:space="preserve"><value>无法列出备份。请重新打开此页面；原因见日志。</value></data>
   <data name="Backup_PasswordRequired" xml:space="preserve"><value>请输入密码以加密备份，或关闭加密。</value></data>
   <data name="Backup_Created" xml:space="preserve"><value>备份已创建：{0}</value></data>
@@ -2340,7 +2185,6 @@
   <data name="Chat_DeleteConversationConfirm" xml:space="preserve"><value>删除</value></data>
   <data name="Chat_DeleteConversationCancel" xml:space="preserve"><value>取消</value></data>
   <data name="ExportDlg_Close" xml:space="preserve"><value>关闭</value></data>
-  <data name="Settings_SaveError.Title" xml:space="preserve"><value>设置未保存</value></data>
 
   <!-- Settings: web search credential hint (API key or SearXNG URL) -->
   <data name="Settings_SearchCredentialHint.Text" xml:space="preserve"><value>Brave 和 Serper：粘贴您的 API 密钥。SearXNG：改为输入您的实例 URL，例如 http://localhost:8080。仅使用所选的提供商。</value></data>
@@ -2374,14 +2218,14 @@
   <data name="Settings_NoWatchFolders.Text" xml:space="preserve"><value>尚无监视文件夹。</value></data>
   <data name="Settings_AddWatchFolder.Content" xml:space="preserve"><value>添加文件夹</value></data>
   <data name="Settings_WatchIncludeSubfolders.Content" xml:space="preserve"><value>包括子文件夹</value></data>
-  <data name="Settings_WatchFoldersLoadFailed" xml:space="preserve"><value>无法加载监视文件夹：{0}</value></data>
+  <data name="Settings_WatchFoldersLoadFailed" xml:space="preserve"><value>无法加载监视文件夹。请重新打开此页面；原因见日志。</value></data>
   <data name="Settings_WatchFolderNotFound" xml:space="preserve"><value>未找到 {0}。</value></data>
   <data name="Settings_WatchFolderAlreadyAdded" xml:space="preserve"><value>{0} 已是监视文件夹。</value></data>
-  <data name="Settings_WatchFolderAddFailed" xml:space="preserve"><value>无法添加该文件夹：{0}</value></data>
-  <data name="Settings_WatchFolderAdded" xml:space="preserve"><value>正在监视 {0}。正在导入其中已有的受支持文件。</value></data>
-  <data name="Settings_WatchFolderAddedPaused" xml:space="preserve"><value>已添加 {0}。“自动索引监视文件夹”关闭时不会导入任何内容；请将其打开并保存设置以开始。</value></data>
-  <data name="Settings_WatchFolderRemoved" xml:space="preserve"><value>已停止监视 {0}。已从中导入的文档会保留在 Knowledge Vault 中。</value></data>
-  <data name="Settings_WatchFolderRemoveFailed" xml:space="preserve"><value>无法移除该文件夹：{0}</value></data>
+  <data name="Settings_WatchFolderAddFailed" xml:space="preserve"><value>未添加 {0}。请重试；原因见日志。</value></data>
+  <data name="Settings_WatchFolderAdded" xml:space="preserve"><value>已添加文件夹</value></data>
+  <data name="Settings_WatchFolderAddedPaused" xml:space="preserve"><value>“自动索引监视文件夹”关闭时，不会从 {0} 导入任何内容。请将其打开并保存设置以开始。</value></data>
+  <data name="Settings_WatchFolderRemoved" xml:space="preserve"><value>已移除文件夹</value></data>
+  <data name="Settings_WatchFolderRemoveFailed" xml:space="preserve"><value>未移除 {0}。请重试；原因见日志。</value></data>
   <data name="Settings_WatchFolderWithSubfolders" xml:space="preserve"><value>包括子文件夹。已导入文件：{0}</value></data>
   <data name="Settings_WatchFolderTopLevelOnly" xml:space="preserve"><value>仅此文件夹。已导入文件：{0}</value></data>
   <data name="Settings_Language.Text" xml:space="preserve"><value>语言</value></data>
@@ -2428,7 +2272,6 @@
   <data name="Annot_ColorBlue" xml:space="preserve"><value>蓝色</value></data>
   <data name="Annot_ColorRed" xml:space="preserve"><value>红色</value></data>
   <data name="Annot_ColorPurple" xml:space="preserve"><value>紫色</value></data>
-  <data name="WebImport_RowAlreadyInVault" xml:space="preserve"><value>已作为“{0}”存在于 Knowledge Vault 中</value></data>
   <data name="Notification_Dismiss.Content" xml:space="preserve"><value>关闭</value></data>
   <data name="AskFiles_SendBtn.Content" xml:space="preserve"><value>发送</value></data>
   <data name="Chat_MergeToMainTip.Content" xml:space="preserve"><value>合并</value></data>
@@ -2476,8 +2319,6 @@
   <data name="Search_RemoveFilterBtn.Content" xml:space="preserve"><value>移除</value></data>
   <data name="Sync_RefreshStatusBtn.Content" xml:space="preserve"><value>刷新</value></data>
   <data name="Chat_PinnedTag.Text" xml:space="preserve"><value>已固定</value></data>
-  <data name="WebImport_RowImportedTag.Text" xml:space="preserve"><value>已导入</value></data>
-  <data name="WebImport_RowFailedTag.Text" xml:space="preserve"><value>失败</value></data>
   <data name="Main_RailToggle.ToolTipService.ToolTip" xml:space="preserve"><value>显示或隐藏导航栏</value></data>
   <data name="Main_RailToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>显示或隐藏导航栏</value></data>
   <data name="Annot_EditAnnotationTip.Content" xml:space="preserve"><value>编辑</value></data>
@@ -2684,14 +2525,12 @@
   <data name="ModelMgr_ReadQuantization.Label" xml:space="preserve"><value>量化</value></data>
   <data name="EmailSet_IncludeAttachmentNamesIn.OffContent" xml:space="preserve"><value>关</value></data>
   <data name="EmailSet_IncludeAttachmentNamesIn.OnContent" xml:space="preserve"><value>开</value></data>
-  <data name="EmailSet_ScheduleOff" xml:space="preserve"><value>关</value></data>
   <data name="EmailSet_LastSynced.Label" xml:space="preserve"><value>上次同步</value></data>
   <data name="EmailSet_Schedule.Label" xml:space="preserve"><value>计划</value></data>
   <data name="CalSet_IncludeAttendeeDetails.OffContent" xml:space="preserve"><value>关</value></data>
   <data name="CalSet_IncludeAttendeeDetails.OnContent" xml:space="preserve"><value>开</value></data>
   <data name="CalSet_IncludeEventDescriptions.OffContent" xml:space="preserve"><value>关</value></data>
   <data name="CalSet_IncludeEventDescriptions.OnContent" xml:space="preserve"><value>开</value></data>
-  <data name="CalSet_ScheduleOff" xml:space="preserve"><value>关</value></data>
   <data name="CalSet_LastSynced.Label" xml:space="preserve"><value>上次同步</value></data>
   <data name="CalSet_Schedule.Label" xml:space="preserve"><value>计划</value></data>
   <data name="ModelMgr_NoModelsInstalled.Text" xml:space="preserve"><value>尚未安装模型。请在上方输入名称或选择常用模型，然后选择“拉取模型”。</value></data>
@@ -2710,7 +2549,6 @@
   <data name="Search_HistoryResultsRun.Text" xml:space="preserve"><value>结果：</value></data>
   <data name="Sync_ChangesRun.Text" xml:space="preserve"><value>更改：</value></data>
   <data name="Sync_ConflictsRun.Text" xml:space="preserve"><value>冲突：</value></data>
-  <data name="WebImport_Words2.Text" xml:space="preserve"><value>字数：</value></data>
   <data name="WfBuilder_Steps.Text" xml:space="preserve"><value>步骤：</value></data>
   <data name="WfBuilder_Runs.Text" xml:space="preserve"><value>运行：</value></data>
   <data name="WfBuilder_Tok.Text" xml:space="preserve"><value>令牌：</value></data>
@@ -2817,15 +2655,15 @@
   <data name="Onb_SummaryDownloading" xml:space="preserve"><value>正在下载</value></data>
   <data name="Onb_NoModel" xml:space="preserve"><value>没有可用的模型。安装内置模型、连接 Ollama 或添加云密钥后，Agent-X 才能回答。</value></data>
   <data name="Onb_NoModelUntilDownloaded" xml:space="preserve"><value>内置模型仍在下载。安装完成后，Agent-X 才能回答。</value></data>
-  <data name="Onb_SaveFailed" xml:space="preserve"><value>请检查磁盘是否有可用空间，然后再次选择“完成设置”。</value></data>
+  <data name="Onb_SaveFailed" xml:space="preserve"><value>未保存您的选择。请检查磁盘是否有可用空间，然后再次选择“完成设置”。</value></data>
   <data name="Onb_Next" xml:space="preserve"><value>下一步</value></data>
   <data name="Onb_Finish" xml:space="preserve"><value>完成设置</value></data>
   <data name="Terms_MitLicense.Text" xml:space="preserve"><value>Agent-X 是依据 MIT 许可证发布的免费开源软件。您被授予永久、全球范围、免版税的权利，可以使用、复制、修改、合并、发布、分发、再许可，乃至销售本软件的副本，仅需遵守 MIT 许可证的条款。完整的源代码和 MIT 许可证可在 https://github.com/Git-Rocky-Stack/Agent-X 获取。</value></data>
   <data name="ModelMgr_NotReported" xml:space="preserve"><value>未报告</value></data>
   <data name="ArrivalNote_Dismiss.Content" xml:space="preserve"><value>关闭</value></data>
   <data name="Plugin_Installed.Label" xml:space="preserve"><value>已安装</value></data>
-  <data name="Plugin_LastActivated.Label" xml:space="preserve"><value>最后激活</value></data>
-  <data name="Plugin_InstallPath.Label" xml:space="preserve"><value>安装路径</value></data>
+  <data name="Plugin_LastActivated.Label" xml:space="preserve"><value>上次启用</value></data>
+  <data name="Plugin_InstallPath.Label" xml:space="preserve"><value>文件夹</value></data>
   <data name="Plugin_Kind.Label" xml:space="preserve"><value>类型</value></data>
   <data name="Plugin_Identifier.Label" xml:space="preserve"><value>标识符</value></data>
   <data name="Plugin_TypeDocumentProcessor" xml:space="preserve"><value>文档格式</value></data>
@@ -2895,7 +2733,6 @@
   <data name="Chat_MessageTokens" xml:space="preserve"><value>Token：{0}</value></data>
   <data name="Export_ConversationsSaved" xml:space="preserve"><value>已导出的会话：{0}。已保存到 {1}</value></data>
   <data name="Inbox_AcceptedCount" xml:space="preserve"><value>已接受的项：{0}</value></data>
-  <data name="Inbox_AcceptedWithFailures" xml:space="preserve"><value>{0}，未接受且仍在等待：{1}</value></data>
   <data name="Graph_ConnectionCount" xml:space="preserve"><value>连接：{0}</value></data>
   <data name="Plugin_BulkEnabling" xml:space="preserve"><value>正在启用插件：{0}</value></data>
   <data name="Plugin_BulkEnabled" xml:space="preserve"><value>已启用的插件：{0}</value></data>
@@ -2903,14 +2740,8 @@
   <data name="Plugin_BulkDisabled" xml:space="preserve"><value>已禁用的插件：{0}</value></data>
   <data name="Plugin_BulkUninstalling" xml:space="preserve"><value>正在卸载插件：{0}</value></data>
   <data name="Plugin_BulkUninstalled" xml:space="preserve"><value>已卸载的插件：{0}</value></data>
-  <data name="Plugin_BulkUninstalledLeftover" xml:space="preserve"><value>已卸载的插件：{0}。仍有部分文件残留。</value></data>
   <data name="Search_FoundResults" xml:space="preserve"><value>结果：{0}，用时 {1}</value></data>
   <data name="Sync_CollectionsSelected" xml:space="preserve"><value>已选合集：{0}</value></data>
-  <data name="WebImport_ImportedUrls" xml:space="preserve"><value>已导入的 URL：{0}/{1}</value></data>
-  <data name="WebImport_FeedRead" xml:space="preserve"><value>源“{0}”，条目：{1}。仅导入一次，之后不会获取新条目。</value></data>
-  <data name="WebImport_ImportedFeedItems" xml:space="preserve"><value>已导入的源条目：{0}/{1}</value></data>
-  <data name="WebImport_SitemapFound" xml:space="preserve"><value>站点地图中的 URL：{0}，正在导入：{1}</value></data>
-  <data name="WebImport_ImportedSitemapUrls" xml:space="preserve"><value>已导入的站点地图 URL：{0}/{1}</value></data>
   <data name="Duration_Milliseconds" xml:space="preserve"><value>{0} 毫秒</value></data>
   <data name="Duration_Seconds" xml:space="preserve"><value>{0} 秒</value></data>
   <data name="Duration_Minutes" xml:space="preserve"><value>{0} 分钟</value></data>
@@ -3077,4 +2908,116 @@
   <data name="Backup_FileMissing.Text" xml:space="preserve"><value>找不到文件</value></data>
   <data name="Backup_ScheduleLoadFailed" xml:space="preserve"><value>无法读取计划。请重新打开此页面；原因见日志。</value></data>
   <data name="Backup_ScheduleSaved" xml:space="preserve"><value>计划已保存</value></data>
+  <data name="Connector_NotSyncedYet" xml:space="preserve"><value>Agent-X 启动后尚未同步</value></data>
+  <data name="Connector_ScheduleOff" xml:space="preserve"><value>关</value></data>
+  <data name="Connector_Syncing" xml:space="preserve"><value>正在同步...</value></data>
+  <data name="Connector_StatusNotConnected" xml:space="preserve"><value>未连接</value></data>
+  <data name="Connector_StatusReconnectRequired" xml:space="preserve"><value>需要重新连接</value></data>
+  <data name="Connector_StatusConnected" xml:space="preserve"><value>已连接</value></data>
+  <data name="Connector_EveryMinutes" xml:space="preserve"><value>每 {0} 分钟</value></data>
+  <data name="Connector_SyncResult" xml:space="preserve"><value>新增：{0}。更新：{1}。跳过：{2}。失败：{3}。</value></data>
+  <data name="Connector_DisconnectConfirmTitle" xml:space="preserve"><value>断开 {0} 的连接？</value></data>
+  <data name="Connector_DisconnectConfirmMessage" xml:space="preserve"><value>这将移除与 {0} 的连接并停止同步。若要再次使用，需要重新连接并重新授权。</value></data>
+  <data name="Connector_DisconnectConfirmButton" xml:space="preserve"><value>断开连接</value></data>
+  <data name="Connector_DisconnectCancelButton" xml:space="preserve"><value>取消</value></data>
+  <data name="Connector_LoadFailed" xml:space="preserve"><value>无法加载设置。请重新打开此页面；原因见日志。</value></data>
+  <data name="Connector_NoSignIn" xml:space="preserve"><value>未收到登录。请选择“连接”重新开始。</value></data>
+  <data name="Connector_ConnectFailed" xml:space="preserve"><value>未连接帐户。请重试；原因见日志。</value></data>
+  <data name="Connector_DisconnectFailed" xml:space="preserve"><value>未断开帐户。请重试；原因见日志。</value></data>
+  <data name="Connector_Saved" xml:space="preserve"><value>设置已保存</value></data>
+  <data name="Connector_SaveFailed" xml:space="preserve"><value>未保存设置。请重试；原因见日志。</value></data>
+  <data name="Connector_SyncFailed" xml:space="preserve"><value>同步未完成。请检查网络连接和已连接的帐户，然后重试；原因见日志。</value></data>
+  <data name="OAuthApp_LoadFailed" xml:space="preserve"><value>无法读取已保存的凭据。请重新打开此页面；原因见日志。</value></data>
+  <data name="OAuthApp_SaveFailed" xml:space="preserve"><value>未保存凭据。请重试；原因见日志。</value></data>
+  <data name="OAuthApp_SavedDetail" xml:space="preserve"><value>立即生效，无需重启。</value></data>
+  <data name="Settings_Saved" xml:space="preserve"><value>设置已保存</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>未保存设置。请重试；原因见日志。</value></data>
+  <data name="Settings_OverlapTooLarge" xml:space="preserve"><value>未保存设置：块重叠必须小于块大小。</value></data>
+  <data name="Settings_AddressInvalid" xml:space="preserve"><value>未保存设置：请以 URL 形式输入 {0} 的地址，例如 {1}</value></data>
+  <data name="Settings_KeyMissing" xml:space="preserve"><value>未保存设置：请为 {0} 输入 API 密钥，或选择其他活动提供商。</value></data>
+  <data name="Settings_ValueInvalid" xml:space="preserve"><value>未保存设置：有一个值不被允许。日志中有说明。</value></data>
+  <data name="Settings_LanguageNotSaved" xml:space="preserve"><value>未更改语言。请重试；原因见日志。</value></data>
+  <data name="Settings_OllamaNoAnswer" xml:space="preserve"><value>Ollama 在此地址没有响应。请启动 Ollama，或检查地址。</value></data>
+  <data name="Settings_CloudRefused" xml:space="preserve"><value>无法使用此密钥访问 {0}。请检查密钥、地址和网络连接。</value></data>
+  <data name="ModelMgr_DownloadedSoFar" xml:space="preserve"><value>{0} / {1} ({2})</value></data>
+  <data name="ModelMgr_CheckingDownload" xml:space="preserve"><value>正在检查下载内容</value></data>
+  <data name="ModelMgr_DeleteConfirmTitle" xml:space="preserve"><value>删除 {0}？</value></data>
+  <data name="ModelMgr_DeleteConfirmMessage" xml:space="preserve"><value>这将释放此计算机上的 {0}。若要再次使用该模型，请重新下载。</value></data>
+  <data name="ModelMgr_DeleteConfirmButton" xml:space="preserve"><value>删除</value></data>
+  <data name="ModelMgr_DeleteConfirmCancel" xml:space="preserve"><value>取消</value></data>
+  <data name="ModelMgr_SttRemovedDetail" xml:space="preserve"><value>在您重新下载之前，无法转录音频文件和语音输入。</value></data>
+  <data name="Plugin_InstallSucceededDetail" xml:space="preserve"><value>在列表中打开并启用之前，它处于关闭状态。</value></data>
+  <data name="Plugin_ProblemInvalidPackage" xml:space="preserve"><value>此文件不是完整的 Agent-X 插件。请从作者处重新获取；原因见日志。</value></data>
+  <data name="Plugin_ProblemAlreadyInstalled" xml:space="preserve"><value>{0} 已安装。若要安装其他版本，请先将其卸载。</value></data>
+  <data name="Plugin_ProblemNeedsNewerApp" xml:space="preserve"><value>此插件需要 Agent-X {0} 或更高版本。请先更新 Agent-X。</value></data>
+  <data name="Plugin_ProblemNeedsOtherPlugins" xml:space="preserve"><value>此插件需要先安装并启用其他插件：{0}</value></data>
+  <data name="Plugin_FilesLeft" xml:space="preserve"><value>部分文件无法删除。请在重新启动 Agent-X 后删除：{0}</value></data>
+  <data name="Plugin_BulkFailed" xml:space="preserve"><value>以下插件未完成：{0}。请重试；原因见日志。</value></data>
+  <data name="Inbox_ItemAccepted" xml:space="preserve"><value>已接受：{0}</value></data>
+  <data name="Inbox_AcceptFileGone" xml:space="preserve"><value>{0} 的文件已不存在。请拒绝该项，或重新剪藏该页面。</value></data>
+  <data name="Inbox_NotAccepted" xml:space="preserve"><value>未接受且仍在等待：{0}。请重试；原因见日志。</value></data>
+  <data name="Inbox_GeneratingPreviews" xml:space="preserve"><value>正在生成预览</value></data>
+  <data name="Inbox_StopPreviewsBtn.Content" xml:space="preserve"><value>停止生成</value></data>
+  <data name="Inbox_PreviewsSomeMissing" xml:space="preserve"><value>部分预览缺失</value></data>
+  <data name="Comp_Reading" xml:space="preserve"><value>正在读取 {0}</value></data>
+  <data name="Comp_Comparing" xml:space="preserve"><value>正在对比文档</value></data>
+  <data name="Comp_ReportSaved" xml:space="preserve"><value>报告已保存</value></data>
+  <data name="Comp_NoDocuments.Text" xml:space="preserve"><value>Knowledge Vault 中还没有文档。</value></data>
+  <data name="Settings_WatchFolderNotAdded" xml:space="preserve"><value>未添加任何内容</value></data>
+  <data name="Settings_WatchFolderAddedDetail" xml:space="preserve"><value>正在导入 {0} 中受支持的文件。</value></data>
+  <data name="Settings_WatchFolderRemovedDetail" xml:space="preserve"><value>不再监视 {0}。从中导入的文档会保留在 Knowledge Vault 中。</value></data>
+  <data name="Sync_TimedOut" xml:space="preserve"><value>同步在 10 分钟后停止。请确认可以访问同步文件夹，然后重试。</value></data>
+  <data name="Sync_Failed" xml:space="preserve"><value>同步失败。请确认可以访问同步文件夹，然后重试。</value></data>
+  <data name="Sync_Running" xml:space="preserve"><value>正在同步</value></data>
+  <data name="Sync_LastFailed" xml:space="preserve"><value>上次同步未完成。原因见同步历史记录中的条目；请选择“立即同步”重试。</value></data>
+  <data name="Sync_AutoSyncNotStopped" xml:space="preserve"><value>未关闭自动同步。请重试；原因见日志。</value></data>
+  <data name="Sync_HistoryLoadFailed" xml:space="preserve"><value>无法加载同步历史记录。请选择“刷新”重试；原因见日志。</value></data>
+  <data name="Sync_IntervalHint.Text" xml:space="preserve"><value>开启“自动同步”时的同步频率。</value></data>
+  <data name="WebImport_CollectionHint.Text" xml:space="preserve"><value>在此页面导入的所有内容都会放入其中。</value></data>
+  <data name="WebImport_Stop.Content" xml:space="preserve"><value>停止</value></data>
+  <data name="WebImport_ReadingPage" xml:space="preserve"><value>正在读取页面</value></data>
+  <data name="WebImport_ReadingSitemap" xml:space="preserve"><value>正在读取站点地图</value></data>
+  <data name="WebImport_Importing" xml:space="preserve"><value>正在导入</value></data>
+  <data name="WebImport_Progress" xml:space="preserve"><value>页面：{0} / {1}</value></data>
+  <data name="WebImport_AllImported" xml:space="preserve"><value>已导入：{0}</value></data>
+  <data name="WebImport_SomeImported" xml:space="preserve"><value>部分页面未导入</value></data>
+  <data name="WebImport_SomeImportedCount" xml:space="preserve"><value>已导入：{0}。未导入：{1}。原因见导入结果。</value></data>
+  <data name="WebImport_NoneImported" xml:space="preserve"><value>未导入任何页面。原因见导入结果。</value></data>
+  <data name="WebImport_Stopped" xml:space="preserve"><value>已停止。此前导入的页面：{0}</value></data>
+  <data name="WebImport_FeedEmpty" xml:space="preserve"><value>此订阅源未列出任何页面。</value></data>
+  <data name="WebImport_SitemapEmpty" xml:space="preserve"><value>此站点地图未列出任何页面。</value></data>
+  <data name="WebImport_SitemapLimit" xml:space="preserve"><value>站点地图中的页面：{0}。仅处理了前 {1} 个。</value></data>
+  <data name="WebImport_WordCount" xml:space="preserve"><value>字数：{0}</value></data>
+  <data name="WebImport_AuthorNamed" xml:space="preserve"><value>作者：{0}</value></data>
+  <data name="WebImport_AlreadyInVault" xml:space="preserve"><value>此页面已在 Knowledge Vault 中。</value></data>
+  <data name="WebImport_InvalidAddress" xml:space="preserve"><value>这不是网址。网址以 http:// 或 https:// 开头。</value></data>
+  <data name="WebImport_NotFound" xml:space="preserve"><value>该网站在此地址没有页面。请检查地址。</value></data>
+  <data name="WebImport_AccessRefused" xml:space="preserve"><value>网站拒绝访问。该页面可能需要登录。</value></data>
+  <data name="WebImport_SiteError" xml:space="preserve"><value>网站返回了错误。请稍后重试。</value></data>
+  <data name="WebImport_Unreachable" xml:space="preserve"><value>无法访问该网站。请检查地址和网络连接。</value></data>
+  <data name="WebImport_TooSlow" xml:space="preserve"><value>网站响应时间过长。请稍后重试。</value></data>
+  <data name="WebImport_TooLarge" xml:space="preserve"><value>页面过大，无法导入。</value></data>
+  <data name="WebImport_PrivateAddress" xml:space="preserve"><value>此地址指向本机或专用网络，公共网站不得如此。</value></data>
+  <data name="WebImport_NothingToRead" xml:space="preserve"><value>页面上未找到文章正文。</value></data>
+  <data name="WebImport_NoTranscript" xml:space="preserve"><value>此视频没有可导入的字幕。</value></data>
+  <data name="WebImport_UnexpectedFormat" xml:space="preserve"><value>此地址不是订阅源或站点地图。请检查地址。</value></data>
+  <data name="WebImport_CollectionMissing" xml:space="preserve"><value>该合集已不存在。请选择其他合集。</value></data>
+  <data name="WebImport_NotImported" xml:space="preserve"><value>无法导入。请重试；原因见日志。</value></data>
+  <data name="WfBuilder_OpenWorkflowFailed" xml:space="preserve"><value>无法打开工作流。请重试；原因见日志。</value></data>
+  <data name="WfBuilder_ImportFailed" xml:space="preserve"><value>工作流未导入。请重试；原因见日志。</value></data>
+  <data name="WfBuilder_NoSteps" xml:space="preserve"><value>此工作流没有步骤。请选择“编辑”并添加一个步骤。</value></data>
+  <data name="WfBuilder_StepFailed" xml:space="preserve"><value>步骤 {0} 失败。原因见“步骤输出”。</value></data>
+  <data name="WfBuilder_WorkflowImported" xml:space="preserve"><value>工作流已导入</value></data>
+  <data name="WfBuilder_SavedToVault" xml:space="preserve"><value>已保存到 Knowledge Vault</value></data>
+  <data name="WfBuilder_AlreadyInVault" xml:space="preserve"><value>已在 Knowledge Vault 中</value></data>
+  <data name="WfBuilder_DeleteConfirmTitle" xml:space="preserve"><value>删除工作流？</value></data>
+  <data name="WfBuilder_DeleteConfirmMessage" xml:space="preserve"><value>将删除“{0}”及其运行结果。另存为文档的结果会保留在您的 Knowledge Vault 中。此操作无法撤销。</value></data>
+  <data name="WfBuilder_DeleteConfirmButton" xml:space="preserve"><value>删除</value></data>
+  <data name="Copy_Done" xml:space="preserve"><value>已复制</value></data>
+  <data name="Copy_Failed" xml:space="preserve"><value>未复制</value></data>
+  <data name="WebImport_RowImported" xml:space="preserve"><value>已导入</value></data>
+  <data name="WebImport_RowAlreadyThere" xml:space="preserve"><value>已存在</value></data>
+  <data name="WebImport_RowFailed" xml:space="preserve"><value>失败</value></data>
+  <data name="WebImport_AlreadyThereCount" xml:space="preserve"><value>已在 Knowledge Vault 中：{0}</value></data>
+  <data name="WebImport_SomeImportedThereCount" xml:space="preserve"><value>已导入：{0}。已在 Knowledge Vault 中：{1}。未导入：{2}。原因见导入结果。</value></data>
 </root>

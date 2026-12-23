@@ -3,6 +3,7 @@ using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
+using Windows.Foundation;
 
 namespace AgentX.App.Controls;
 
@@ -44,12 +45,37 @@ public sealed partial class OutcomeNote : UserControl
 
         if (IsLoaded)
         {
-            DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => StartBringIntoView());
+            // Work that has just been started is watched from its key; only its end may move the page.
+            if (!outcome.IsWorking)
+                DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, ScrollIntoView);
+
             FrameworkElementAutomationPeer.CreatePeerForElement(FailureText)?.RaiseNotificationEvent(
-                outcome.IsFailure ? AutomationNotificationKind.ActionAborted : AutomationNotificationKind.ActionCompleted,
+                KindOf(outcome),
                 AutomationNotificationProcessing.ImportantMostRecent,
                 outcome.Detail.Length > 0 ? $"{outcome.Text}. {outcome.Detail}" : outcome.Text,
                 nameof(OutcomeNote));
         }
     }
+
+    private const double SpaceBelow = 24;
+
+    /// <summary>
+    /// Asked for only when the note has its size: a page that is still being laid out would scroll
+    /// to where the note was before it had anything to say. The space below keeps it off the edge.
+    /// </summary>
+    private void ScrollIntoView()
+    {
+        UpdateLayout();
+        StartBringIntoView(new BringIntoViewOptions
+        {
+            TargetRect = new Rect(0, 0, ActualWidth, ActualHeight + SpaceBelow),
+        });
+    }
+
+    private static AutomationNotificationKind KindOf(Outcome outcome) => outcome switch
+    {
+        { IsFailure: true } => AutomationNotificationKind.ActionAborted,
+        { IsWorking: true } => AutomationNotificationKind.Other,
+        _ => AutomationNotificationKind.ActionCompleted,
+    };
 }

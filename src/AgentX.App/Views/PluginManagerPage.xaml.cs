@@ -130,6 +130,11 @@ public sealed partial class PluginManagerPage : Page
             ViewModel.DismissFocusedPluginLandingCommand.Execute(null);
         }
 
+        if (_selectedPlugin?.Id != plugin?.Id)
+        {
+            ViewModel.SwitchOutcome = null;
+        }
+
         _selectedPlugin = plugin;
         foreach (var item in ViewModel.Plugins)
         {
@@ -320,9 +325,7 @@ public sealed partial class PluginManagerPage : Page
     // HELPER - EMPTY STATE VISIBILITY
     // ===============================================================
 
-    /// <summary>
-    /// Visible when no plugin is installed and the list is not loading.
-    /// </summary>
-    private Visibility HasNoPlugins(int pluginCount, bool isLoading) =>
-        pluginCount == 0 && !isLoading ? Visibility.Visible : Visibility.Collapsed;
+    /// <summary>Visible when the list was read and no plugin is installed.</summary>
+    private Visibility HasNoPlugins(int pluginCount, bool isLoading, Outcome? outcome) =>
+        pluginCount == 0 && !isLoading && outcome?.IsFailure != true ? Visibility.Visible : Visibility.Collapsed;
 }

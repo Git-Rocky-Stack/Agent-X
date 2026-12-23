@@ -40,7 +40,7 @@ public sealed class ResourcesOnlySetPropertiesTheControlHasTests
         [
             "Button", "ToggleButton", "RepeatButton", "HyperlinkButton", "DropDownButton", "SplitButton",
             "RadioButton", "CheckBox", "ComboBoxItem", "ListViewItem", "NavigationViewItem",
-            "NavigationViewItemHeader", "ToolTip",
+            "NavigationViewItemHeader", "ToolTip", "CopyButton",
         ],
         ["OnContent"] = ["ToggleSwitch"],
         ["OffContent"] = ["ToggleSwitch"],

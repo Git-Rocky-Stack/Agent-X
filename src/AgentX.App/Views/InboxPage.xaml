@@ -11,12 +11,10 @@
     NavigationCacheMode="Enabled">
 
     <Page.Resources>
+        <converters:StringToVisibilityConverter x:Key="StringToVis" />
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
-        <converters:BoolToVisibilityConverter x:Key="InverseBoolToVis" IsInverted="True" />
-        <converters:InverseBoolConverter x:Key="InverseBool" />
         <!-- Referenced by the focused-landing visibility hint below; without this
              page-level definition the StaticResource lookup fails at page load. -->
-        <converters:StringToVisibilityConverter x:Key="StringToVis" />
     </Page.Resources>
 
     <Grid>
@@ -55,9 +53,7 @@
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <!-- ==========================================================
-             LEFT PANEL: Filters & Actions
-             ========================================================== -->
+        <!-- Left: what is shown, where it goes, and what can be done with all of it -->
         <controls:Faceplate Grid.Column="0" Style="{StaticResource LeftPlateStyle}">
             <Border>
                 <StackPanel Spacing="28">
@@ -108,7 +104,11 @@
                                 HorizontalAlignment="Stretch" />
                         <Button x:Uid="Inbox_GeneratePreviewsBtn" Content="Generate AI Previews"
                                 Command="{x:Bind ViewModel.GeneratePreviewsCommand}"
-                                IsEnabled="{x:Bind ViewModel.IsProcessing, Mode=OneWay, Converter={StaticResource InverseBool}}"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                HorizontalAlignment="Stretch" />
+                        <Button x:Uid="Inbox_StopPreviewsBtn" Content="Stop Generating"
+                                Command="{x:Bind ViewModel.GeneratePreviewsCancelCommand}"
+                                Visibility="{x:Bind ViewModel.IsGeneratingPreviews, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 HorizontalAlignment="Stretch" />
                         <Button x:Uid="Inbox_CleanupBtn" Content="Clean Up Processed"
@@ -126,11 +126,18 @@
             </Border>
         </controls:Faceplate>
 
-        <!-- ==========================================================
-             RIGHT PANEL: Inbox Items
-             ========================================================== -->
+        <!-- Right: the items -->
         <controls:Faceplate Grid.Column="1">
             <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- Pinned: an accepted item leaves the list, wherever the list is scrolled to -->
+                <controls:OutcomeNote Grid.Row="1" Margin="36,16,36,4"
+                                      Outcome="{x:Bind ViewModel.Outcome, Mode=OneWay}" />
+
                 <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto">
                     <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1640" HorizontalAlignment="Left"
                                 MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1640), Mode=OneWay}">
@@ -167,7 +174,8 @@
                                                                TextTrimming="CharacterEllipsis" />
                                                     <StackPanel Orientation="Horizontal" Spacing="16">
                                                         <controls:StatusLamp Status="{x:Bind Status}" Text="{x:Bind StatusLabel}" />
-                                                        <TextBlock Text="{x:Bind FileType}"
+                                                        <TextBlock Text="{x:Bind FileTypeText}"
+                                                                   Visibility="{x:Bind FileTypeText, Converter={StaticResource StringToVis}}"
                                                                    Style="{StaticResource CaptionStyle}"
                                                                    VerticalAlignment="Center" />
                                                         <TextBlock x:Uid="Inbox_WebClipBadge" Text="Web clip"
@@ -224,17 +232,12 @@
                         <!-- Empty State -->
                         <StackPanel HorizontalAlignment="Left"
                                     Spacing="12"
-                                    Visibility="{x:Bind ViewModel.HasItems, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
+                                    Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                             <TextBlock x:Uid="Inbox_EmptyTitle" Text="Inbox is empty"
                                        Style="{StaticResource BodySecondaryStyle}" />
                             <TextBlock x:Uid="Inbox_EmptyHint" Text="Pages you clip with the Agent-X browser extension wait here for your review. Files from watch folders go straight to the Knowledge Vault."
                                        Style="{StaticResource CaptionStyle}" />
                         </StackPanel>
-
-                        <!-- Status -->
-                        <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                                   Style="{StaticResource CaptionStyle}"
-                                   Margin="0,8,0,0" />
                     </StackPanel>
                 </ScrollViewer>
             </Grid>

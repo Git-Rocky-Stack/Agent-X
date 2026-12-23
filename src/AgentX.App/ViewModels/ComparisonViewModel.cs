@@ -22,8 +22,15 @@ public partial class ComparisonViewModel : ObservableObject
     [ObservableProperty] private bool _isLoading;
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(CompareDocumentsCommand))]
     private bool _isComparing;
-    [ObservableProperty] private string _statusMessage = string.Empty;
-    [ObservableProperty] private string _progressMessage = string.Empty;
+
+    /// <summary>Where the comparison is and how it ended. A finished one is its report.</summary>
+    [ObservableProperty] private Outcome? _compareOutcome;
+
+    /// <summary>How the last export ended.</summary>
+    [ObservableProperty] private Outcome? _exportOutcome;
+
+    /// <summary>True when the vault was read and holds no documents.</summary>
+    [ObservableProperty] private bool _hasNoDocuments;
 
     // -- Document Selection -----------------------------------
     public ObservableCollection<DocumentSelectItem> AvailableDocuments { get; } = new();
@@ -53,7 +60,7 @@ public partial class ComparisonViewModel : ObservableObject
 
     /// <summary>
     /// Saves an exported report (the page shows a file save picker) and returns where it was
-    /// saved. Without it, Export Report says saving is unavailable rather than claiming success.
+    /// saved.
     /// </summary>
     public Func<ComparisonReportExportRequest, Task<ComparisonReportExportResult>>? SaveReportExportAsync { get; set; }
 
@@ -74,15 +81,16 @@ public partial class ComparisonViewModel : ObservableObject
         DetailLevel = DetailLevels[1];
     }
 
+    /// <summary>Lists the documents. Those that were chosen on an earlier visit stay chosen.</summary>
     public async Task InitializeAsync()
     {
         IsLoading = true;
         try
         {
+            var chosen = SelectedDocuments.Select(document => document.Id).ToHashSet();
             var docs = await _documentService.GetAllDocumentsAsync();
             ResetAvailableDocuments();
             AvailableDocuments.Clear();
-            SelectedDocuments.Clear();
             foreach (var doc in docs)
             {
                 var item = new DocumentSelectItem
@@ -90,20 +98,21 @@ public partial class ComparisonViewModel : ObservableObject
                     Id = doc.Id,
                     FileName = doc.FileName,
                     FileType = doc.FileType,
-                    IsSelected = false
+                    IsSelected = chosen.Contains(doc.Id)
                 };
 
                 item.PropertyChanged += OnDocumentSelectionChanged;
                 AvailableDocuments.Add(item);
             }
 
-            CompareDocumentsCommand.NotifyCanExecuteChanged();
-            StatusMessage = string.Empty;
+            SyncSelectedDocuments();
+            HasNoDocuments = AvailableDocuments.Count == 0;
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to load documents for comparison");
-            StatusMessage = _localization.GetString("Comp_LoadDocumentsFailed");
+            HasNoDocuments = false;
+            CompareOutcome = Outcome.Failed(_localization.GetString("Comp_LoadDocumentsFailed"));
         }
         finally
         {
@@ -118,9 +127,9 @@ public partial class ComparisonViewModel : ObservableObject
     private async Task CompareDocumentsAsync()
     {
         IsComparing = true;
-        StatusMessage = string.Empty;
         HasReport = false;
-        ProgressMessage = _localization.GetString("Comp_AnalyzingDocuments");
+        ExportOutcome = null;
+        CompareOutcome = Outcome.Working(_localization.GetString("Comp_Comparing"));
         _compareCts = new CancellationTokenSource();
 
         try
@@ -132,9 +141,11 @@ public partial class ComparisonViewModel : ObservableObject
                 DetailLevel = DetailLevel?.Value ?? "detailed"
             };
 
-            var progress = new Progress<string>(msg =>
+            // Posted, so a late step must not overwrite how the comparison ended.
+            var progress = new Progress<ComparisonProgress>(step =>
             {
-                ProgressMessage = msg;
+                if (IsComparing)
+                    CompareOutcome = Outcome.Working(Describe(step));
             });
 
             var report = await _comparisonService.CompareDocumentsAsync(
@@ -155,7 +166,7 @@ public partial class ComparisonViewModel : ObservableObject
             foreach (var c in report.Contradictions) Contradictions.Add(c);
 
             UniquePoints.Clear();
-            foreach (var kvp in report.UniquePoints)
+            foreach (var kvp in report.UniquePoints.Where(points => points.Value.Count > 0))
             {
                 UniquePoints.Add(new UniquePointGroup
                 {
@@ -165,15 +176,16 @@ public partial class ComparisonViewModel : ObservableObject
             }
 
             HasReport = true;
+            CompareOutcome = null;
         }
         catch (OperationCanceledException)
         {
-            StatusMessage = _localization.GetString("Comp_ComparisonCancelled");
+            CompareOutcome = Outcome.Stopped(_localization.GetString("Comp_ComparisonCancelled"));
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Document comparison failed");
-            StatusMessage = _localization.GetString("Comp_ComparisonFailed", ex.Message);
+            CompareOutcome = Outcome.Failed(_localization.GetString("Comp_ComparisonFailed"));
         }
         finally
         {
@@ -183,39 +195,33 @@ public partial class ComparisonViewModel : ObservableObject
         }
     }
 
+    private string Describe(ComparisonProgress step) =>
+        step.ReadingDocument is { } name
+            ? _localization.GetString("Comp_Reading", name)
+            : _localization.GetString("Comp_Comparing");
+
     [RelayCommand]
     private async Task ExportReportAsync()
     {
-        if (_currentReport is null) return;
+        if (_currentReport is null || SaveReportExportAsync is null) return;
 
+        ExportOutcome = null;
         try
         {
-            if (SaveReportExportAsync is null)
-            {
-                StatusMessage = _localization.GetString("Comp_ExportUnavailable");
-                return;
-            }
-
             var markdown = await _comparisonService.ExportComparisonAsMarkdownAsync(_currentReport);
             var result = await SaveReportExportAsync(new ComparisonReportExportRequest(
                 $"agent-x-comparison-{DateTime.Now:yyyyMMdd-HHmmss}.md",
                 markdown));
 
-            if (!result.IsSaved)
+            if (result.IsSaved)
             {
-                StatusMessage = _localization.GetString("Comp_ExportCancelled");
-                return;
+                ExportOutcome = Outcome.Done(_localization.GetString("Comp_ReportSaved"), result.FilePath ?? string.Empty);
             }
-
-            var fileName = string.IsNullOrWhiteSpace(result.FilePath)
-                ? _localization.GetString("Comp_MarkdownFile")
-                : Path.GetFileName(result.FilePath);
-            StatusMessage = _localization.GetString("Comp_ReportSavedTo", fileName);
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to export comparison report");
-            StatusMessage = _localization.GetString("Comp_ExportFailed");
+            ExportOutcome = Outcome.Failed(_localization.GetString("Export_Failed"));
         }
     }
 

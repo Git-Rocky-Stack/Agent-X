@@ -8,19 +8,7 @@ using WinRT.Interop;
 
 namespace AgentX.App.Views;
 
-// =============================================================================
-// SYNC SETTINGS PAGE (Code-Behind)
-//
-// Hosts the SyncSettingsPage XAML. Responsible for:
-//   - Resolving the SyncSettingsViewModel from the DI container
-//   - Triggering ViewModel initialization on page load
-//   - Handling the folder picker dialog (requires WinRT interop / HWND)
-//   - Providing x:Bind helper functions for multi-property visibility logic
-//
-// All business logic lives in the ViewModel. This code-behind only manages
-// platform-specific UI interactions that cannot be expressed in XAML bindings.
-// =============================================================================
-
+/// <summary>Collaborative Sync: its settings, its state and its history.</summary>
 public sealed partial class SyncSettingsPage : Page
 {
     public SyncSettingsViewModel ViewModel { get; }
@@ -30,33 +18,16 @@ public sealed partial class SyncSettingsPage : Page
         ViewModel = PageViewModelFactory.Create<SyncSettingsViewModel>();
         InitializeComponent();
         Loaded += OnPageLoaded;
+        Unloaded += (_, _) => ViewModel.StopFollowing();
     }
 
-    // =========================================================================
-    // PAGE LIFECYCLE
-    // =========================================================================
-
-    /// <summary>
-    /// Called when the page has loaded and the visual tree is available.
-    /// Triggers ViewModel initialization to load configuration, status,
-    /// and sync history data.
-    /// </summary>
     private async void OnPageLoaded(object sender, RoutedEventArgs e)
     {
         Log.Debug("SyncSettingsPage loaded");
         await ViewModel.InitializeAsync();
     }
 
-    // =========================================================================
-    // FOLDER PICKER
-    // =========================================================================
-
-    /// <summary>
-    /// Opens a native folder picker dialog for selecting the sync folder path.
-    /// The folder picker requires WinRT interop to attach to the current window
-    /// handle, which is why this logic lives in the code-behind rather than
-    /// the ViewModel.
-    /// </summary>
+    /// <summary>Lets the user choose the folder. The picker needs the window, so it is opened here.</summary>
     private async void BrowseSyncFolder_Click(object sender, RoutedEventArgs e)
     {
         try
@@ -81,35 +52,19 @@ public sealed partial class SyncSettingsPage : Page
         }
     }
 
-    // =========================================================================
-    // XAML BIND HELPER FUNCTIONS
-    // =========================================================================
+    private Visibility IsSetUp(bool isReady, bool isConfigured) =>
+        isReady && isConfigured ? Visibility.Visible : Visibility.Collapsed;
 
-    /// <summary>
-    /// Returns <see cref="Visibility.Visible"/> when the sync is not configured
-    /// and the page is not currently loading. Used for the unconfigured empty state.
-    /// This exists as an x:Bind function because multi-property visibility logic
-    /// cannot be expressed with a single IValueConverter.
-    /// </summary>
-    public Visibility IsUnconfiguredAndNotLoading(bool isConfigured, bool isLoading)
-    {
-        return !isConfigured && !isLoading ? Visibility.Visible : Visibility.Collapsed;
-    }
+    private Visibility IsNotSetUp(bool isReady, bool isConfigured) =>
+        isReady && !isConfigured ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>
     /// The passes that ran stay readable after sync has been switched off: Operations opens them here.
     /// </summary>
-    public Visibility IsHistoryShown(bool isConfigured, bool hasSyncHistory)
-    {
-        return isConfigured || hasSyncHistory ? Visibility.Visible : Visibility.Collapsed;
-    }
+    private Visibility IsHistoryShown(bool isReady, bool isConfigured, bool hasSyncHistory) =>
+        isReady && (isConfigured || hasSyncHistory) ? Visibility.Visible : Visibility.Collapsed;
 
-    /// <summary>
-    /// Returns <see cref="Visibility.Visible"/> when the history list is empty
-    /// and the page is not currently loading. Used for the empty-history placeholder.
-    /// </summary>
-    public Visibility IsHistoryEmpty(bool hasSyncHistory, bool isLoading)
-    {
-        return !hasSyncHistory && !isLoading ? Visibility.Visible : Visibility.Collapsed;
-    }
+    /// <summary>A history that could not be read is not an empty one.</summary>
+    private Visibility IsHistoryEmpty(bool hasSyncHistory, Outcome? whyNotRead) =>
+        !hasSyncHistory && whyNotRead is null ? Visibility.Visible : Visibility.Collapsed;
 }

@@ -431,10 +431,10 @@
                                 </StackPanel>
                             </controls:Display>
                             <!-- Copying waits for the finished draft. -->
-                            <Button x:Uid="PastSelf_Copy" Content="Copy Draft"
-                                    Click="CopyDraftButton_Click"
-                                    Style="{StaticResource SecondaryButtonStyle}"
-                                    Visibility="{x:Bind ViewModel.DraftBasis, Mode=OneWay, Converter={StaticResource StringToVis}}" />
+                            <controls:CopyButton x:Uid="PastSelf_Copy" Content="Copy Draft"
+                                                 Text="{x:Bind ViewModel.DraftContent, Mode=OneWay}"
+                                                 Style="{StaticResource SecondaryButtonStyle}"
+                                                 Visibility="{x:Bind ViewModel.DraftBasis, Mode=OneWay, Converter={StaticResource StringToVis}}" />
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>

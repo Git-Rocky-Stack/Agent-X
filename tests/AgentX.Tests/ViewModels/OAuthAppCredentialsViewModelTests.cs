@@ -74,6 +74,8 @@ public sealed class OAuthAppCredentialsViewModelTests
 
     // -- Loading --------------------------------------------------------------------------------
 
+    private static readonly Outcome CredentialsSaved = Outcome.Done("OAuthApp_Saved", "OAuthApp_SavedDetail");
+
     [Fact]
     public async Task LoadAsync_ShowsTheSavedCredentials_WithTheSecretMasked()
     {
@@ -89,7 +91,7 @@ public sealed class OAuthAppCredentialsViewModelTests
         vm.MicrosoftRedirectUri.Should().Be("http://localhost:8401/oauth/callback",
             "the Microsoft app registration has to list it");
         vm.IsGoogleClientSecretRevealed.Should().BeFalse("the secret is masked each time the form is shown");
-        vm.HasSaveError.Should().BeFalse();
+        vm.SaveOutcome.Should().BeNull();
     }
 
     [Fact]
@@ -100,8 +102,7 @@ public sealed class OAuthAppCredentialsViewModelTests
 
         await vm.LoadAsync();
 
-        vm.HasSaveError.Should().BeTrue();
-        vm.SaveError.Should().Be("OAuthApp_Failed: settings locked");
+        vm.SaveOutcome.Should().Be(Outcome.Failed("OAuthApp_LoadFailed"));
     }
 
     // -- Saving ---------------------------------------------------------------------------------
@@ -127,9 +128,7 @@ public sealed class OAuthAppCredentialsViewModelTests
         _settings.OAuth.Microsoft.ClientId.Should().Be(MicrosoftId);
         calls.Should().Equal(new[] { "save", "apply" }, "what runs is what was saved");
         vm.GoogleClientId.Should().Be(GoogleId, "the form shows the values as saved");
-        vm.SavedMessage.Should().Be("OAuthApp_Saved");
-        vm.HasSavedMessage.Should().BeTrue();
-        vm.HasSaveError.Should().BeFalse();
+        vm.SaveOutcome.Should().Be(CredentialsSaved);
     }
 
     [Theory]
@@ -163,7 +162,7 @@ public sealed class OAuthAppCredentialsViewModelTests
             message.Should().BeEmpty(otherField);
             shown.Should().BeFalse(otherField);
         }
-        vm.HasSavedMessage.Should().BeFalse();
+        vm.SaveOutcome.Should().BeNull();
         VerifyNothingSavedOrApplied();
     }
 
@@ -211,7 +210,7 @@ public sealed class OAuthAppCredentialsViewModelTests
         _settings.OAuth.Microsoft.ClientSecret.Should().Be("hand-entered-microsoft-secret");
         _oauth.Verify(o => o.ApplyProviderSettings(_settings.OAuth), Times.Once);
         _oauth.Verify(o => o.RevokeAsync(It.IsAny<string>()), Times.Never);
-        vm.SavedMessage.Should().Be("OAuthApp_Saved");
+        vm.SaveOutcome.Should().Be(CredentialsSaved);
     }
 
     [Theory]
@@ -283,7 +282,7 @@ public sealed class OAuthAppCredentialsViewModelTests
     }
 
     [Fact]
-    public async Task SaveCommand_WhenTheSettingsCannotBeSaved_SaysSoAndLeavesTheProvidersAlone()
+    public async Task SaveCommand_WhenTheSettingsCannotBeCredentialsSavedSaysSoAndLeavesTheProvidersAlone()
     {
         _settingsService.Setup(s => s.SaveSettingsAsync(It.IsAny<AppSettings>()))
             .ThrowsAsync(new IOException("disk full"));
@@ -293,9 +292,7 @@ public sealed class OAuthAppCredentialsViewModelTests
 
         await vm.SaveCommand.ExecuteAsync(null);
 
-        vm.SaveError.Should().Be("OAuthApp_Failed: disk full");
-        vm.HasSaveError.Should().BeTrue();
-        vm.HasSavedMessage.Should().BeFalse();
+        vm.SaveOutcome.Should().Be(Outcome.Failed("OAuthApp_SaveFailed"));
         _oauth.Verify(o => o.ApplyProviderSettings(It.IsAny<OAuthSettings>()), Times.Never);
     }
 
@@ -317,11 +314,11 @@ public sealed class OAuthAppCredentialsViewModelTests
         vm.GoogleClientSecret = GoogleSecret;
         vm.MicrosoftClientId = MicrosoftId;
         await vm.SaveCommand.ExecuteAsync(null);
-        vm.HasSavedMessage.Should().BeTrue();
+        vm.SaveOutcome.Should().Be(CredentialsSaved);
 
         vm.GoogleClientSecret = "GOCSPX-another-secret";
 
-        vm.HasSavedMessage.Should().BeFalse("the form no longer shows what was saved");
+        vm.SaveOutcome.Should().BeNull("the form no longer shows what was saved");
     }
 
     [Fact]
@@ -375,7 +372,7 @@ public sealed class OAuthAppCredentialsViewModelTests
         });
 
         offThreadWrites.Should().BeEmpty();
-        vm.SavedMessage.Should().Be("OAuthApp_Saved");
+        vm.SaveOutcome.Should().Be(CredentialsSaved);
         _settings.OAuth.Google.ClientId.Should().Be("987654321098-xyz.apps.googleusercontent.com");
     }
 }

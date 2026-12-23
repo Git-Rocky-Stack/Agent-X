@@ -48,7 +48,7 @@ public sealed class CalendarSettingsViewModelTests
             lifecycle.Object,
             Logger.None, Keys())
         {
-            EnableCalendarSync = true,
+            IsSyncEnabled = true,
             SyncIntervalMinutes = 30,
             DaysPastToSync = 14,
             DaysFutureToSync = 45,
@@ -109,7 +109,7 @@ public sealed class CalendarSettingsViewModelTests
             lifecycle.Object,
             Logger.None, ReswLocalization.For())
         {
-            EnableCalendarSync = true,
+            IsSyncEnabled = true,
         };
 
         await vm.SyncNowCommand.ExecuteAsync(null);
@@ -117,9 +117,89 @@ public sealed class CalendarSettingsViewModelTests
         calendar.Verify(c => c.UpdateSyncSettingsAsync(It.Is<CalendarSyncSettings>(sync =>
             sync.EnabledCalendars["primary"])), Times.Once);
         calendar.Verify(c => c.SyncEventsAsync(It.IsAny<CancellationToken>()), Times.Once);
-        vm.LastSyncTime.Should().NotBe(ReswLocalization.For().GetString("CalSet_NotSyncedYet"));
+        vm.LastSyncTime.Should().NotBe(ReswLocalization.For().GetString("Connector_NotSyncedYet"));
         vm.SyncStatusText.Should().Contain("Added: 2.");
         vm.SyncStatusText.Should().Contain("Updated: 1.");
+    }
+
+    [Fact]
+    public async Task Save_is_live_only_while_something_differs_from_what_is_saved()
+    {
+        var stored = new AppSettings();
+        stored.CalendarConnector.DaysPastToSync = 14;
+        var vm = CreateOver(stored, out _);
+        vm.SaveSettingsCommand.CanExecute(null).Should().BeFalse("nothing was read yet");
+
+        await vm.InitializeAsync();
+        vm.SaveSettingsCommand.CanExecute(null).Should().BeFalse();
+
+        vm.DaysPastToSync = 15;
+        vm.SaveSettingsCommand.CanExecute(null).Should().BeTrue();
+
+        await vm.SaveSettingsCommand.ExecuteAsync(null);
+        vm.SaveOutcome.Should().Be(Outcome.Done("Settings saved"));
+        vm.SaveSettingsCommand.CanExecute(null).Should().BeFalse();
+
+        vm.IncludeDescriptions = !vm.IncludeDescriptions;
+        vm.SaveOutcome.Should().BeNull("there is something to save again");
+        vm.SaveSettingsCommand.CanExecute(null).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task A_save_that_fails_says_so_without_the_programs_reason_and_can_be_tried_again()
+    {
+        var vm = CreateOver(new AppSettings(), out var settings);
+        await vm.InitializeAsync();
+        settings.Setup(s => s.SaveSettingsAsync(It.IsAny<AppSettings>())).ThrowsAsync(new IOException("disk 0x80070070"));
+        vm.DaysPastToSync = 3;
+
+        await vm.SaveSettingsCommand.ExecuteAsync(null);
+
+        vm.SaveOutcome.Should().Be(Outcome.Failed(ReswLocalization.For().GetString("Connector_SaveFailed")));
+        vm.SaveSettingsCommand.CanExecute(null).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task A_sync_by_hand_does_not_switch_the_schedule_on()
+    {
+        var stored = new AppSettings();
+        var vm = CreateOver(stored, out _);
+        await vm.InitializeAsync();
+
+        await vm.SyncNowCommand.ExecuteAsync(null);
+
+        vm.IsSyncEnabled.Should().BeFalse();
+        stored.CalendarConnector.EnableCalendarSync.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task A_sign_in_that_never_arrives_is_not_reported_as_a_fault()
+    {
+        var oauth = new Mock<IOAuthService>();
+        oauth.Setup(o => o.AuthorizeAsync(It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new OperationCanceledException());
+        var vm = CreateOver(new AppSettings(), out _, oauth.Object);
+
+        await vm.ConnectGoogleCommand.ExecuteAsync(null);
+
+        vm.AccountOutcome.Should().Be(Outcome.Stopped(ReswLocalization.For().GetString("Connector_NoSignIn")));
+    }
+
+    private static CalendarSettingsViewModel CreateOver(
+        AppSettings stored, out Mock<ISettingsService> settings, IOAuthService? oauth = null)
+    {
+        settings = new Mock<ISettingsService>();
+        settings.Setup(s => s.GetSettingsAsync()).ReturnsAsync(stored);
+        var calendar = new Mock<ICalendarService>();
+        calendar.Setup(c => c.GetSyncSettingsAsync()).ReturnsAsync(() => new CalendarSyncSettings
+        {
+            EnabledCalendars = { ["primary"] = true },
+        });
+        calendar.Setup(c => c.SyncEventsAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new SyncResult { CompletedAt = DateTime.UtcNow });
+        return new CalendarSettingsViewModel(
+            settings.Object, oauth ?? Mock.Of<IOAuthService>(), calendar.Object,
+            Mock.Of<IBuiltinConnectorLifecycleService>(), Logger.None, ReswLocalization.For());
     }
 
     [Fact]
@@ -135,7 +215,7 @@ public sealed class CalendarSettingsViewModelTests
 
         await vm.InitializeAsync();
 
-        vm.LastSyncTime.Should().NotBe(ReswLocalization.For().GetString("CalSet_NotSyncedYet"));
+        vm.LastSyncTime.Should().NotBe(ReswLocalization.For().GetString("Connector_NotSyncedYet"));
         vm.SyncStatusText.Should().Contain("Added: 7.");
     }
 
@@ -160,8 +240,7 @@ public sealed class CalendarSettingsViewModelTests
 
         await (provider == "google" ? vm.ConnectGoogleCommand : vm.ConnectMicrosoftCommand).ExecuteAsync(null);
 
-        vm.HasError.Should().BeTrue();
-        vm.ErrorMessage.Should().Be(message);
+        vm.AccountOutcome.Should().Be(Outcome.Failed(message));
     }
 
     // -- UI-thread affinity and connection status -------------------------------
@@ -211,11 +290,11 @@ public sealed class CalendarSettingsViewModelTests
     public void DescribeConnection_ACredentialWithoutRefreshToken_NeedsAReconnect()
     {
         var english = ReswLocalization.For();
-        CalendarSettingsViewModel.DescribeConnection(null, english)
+        ConnectorSettingsViewModel.DescribeConnection(null, english)
             .Should().Be((false, "Not connected"));
-        CalendarSettingsViewModel.DescribeConnection(new OAuthCredential { AccessToken = "a", RefreshToken = "" }, english)
+        ConnectorSettingsViewModel.DescribeConnection(new OAuthCredential { AccessToken = "a", RefreshToken = "" }, english)
             .Should().Be((false, "Reconnect required"));
-        CalendarSettingsViewModel.DescribeConnection(new OAuthCredential { AccessToken = "a", RefreshToken = "r" }, english)
+        ConnectorSettingsViewModel.DescribeConnection(new OAuthCredential { AccessToken = "a", RefreshToken = "r" }, english)
             .Should().Be((true, "Connected"));
     }
 

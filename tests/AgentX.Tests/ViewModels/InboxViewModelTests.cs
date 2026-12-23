@@ -60,7 +60,7 @@ public sealed class InboxViewModelTests
         viewModel.InboxItems[0].IsFocused.Should().BeTrue();
         viewModel.FocusedInboxItemId.Should().Be(7);
         viewModel.FocusedInboxSourceLabel.Should().Contain("Board update.docx");
-        viewModel.StatusMessage.Should().BeEmpty("the note says it once");
+        viewModel.Outcome.Should().BeNull("the note says it once");
     }
 
     [Fact]
@@ -203,7 +203,7 @@ public sealed class InboxViewModelTests
 
         viewModel.FocusedInboxItemId.Should().Be(0);
         viewModel.FocusedInboxSourceLabel.Should().BeEmpty();
-        viewModel.StatusMessage.Should().BeEmpty();
+        viewModel.Outcome.Should().BeNull();
         viewModel.InboxItems.Should().OnlyContain(item => !item.IsFocused);
     }
 
@@ -264,7 +264,8 @@ public sealed class InboxViewModelTests
         viewModel.FocusedInboxItemId.Should().Be(0);
         viewModel.FocusedInboxSourceLabel.Should().BeEmpty();
         viewModel.InboxItems.Should().OnlyContain(item => !item.IsFocused);
-        viewModel.StatusMessage.Should().Be("Item accepted and queued for indexing");
+        viewModel.Outcome.Should().Be(Outcome.Done(
+            "Accepted: Board update.docx", "It is in the Knowledge Vault and is being indexed."));
     }
 
     [Fact]
@@ -278,20 +279,94 @@ public sealed class InboxViewModelTests
 
         await viewModel.AcceptItemCommand.ExecuteAsync(3L);
 
-        viewModel.StatusMessage.Should().Contain("already in the vault");
-        viewModel.StatusMessage.Should().NotContain("queued for indexing");
+        viewModel.Outcome!.IsDone.Should().BeTrue();
+        viewModel.Outcome.Detail.Should().Contain("was already in the Knowledge Vault").And.NotContain("being indexed");
     }
 
     [Fact]
-    public async Task AcceptItemCommand_when_accept_fails_reports_the_reason()
+    public async Task AcceptItemCommand_when_the_file_is_gone_says_what_to_do()
     {
+        var viewModel = await CreateWithClipAsync();
         _inboxService.Setup(service => service.AcceptItemAsync(4, null))
             .ThrowsAsync(new FileNotFoundException("The file for 'clip.md' no longer exists."));
-        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For());
 
         await viewModel.AcceptItemCommand.ExecuteAsync(4L);
 
-        viewModel.StatusMessage.Should().Be("Failed to accept item: The file for 'clip.md' no longer exists.");
+        viewModel.Outcome.Should().Be(Outcome.Failed(
+            "The file of clip.md is no longer there. Reject the item, or clip the page again."));
+    }
+
+    [Fact]
+    public async Task An_item_action_that_fails_names_the_item_and_points_to_the_log()
+    {
+        var viewModel = await CreateWithClipAsync();
+        _inboxService.Setup(service => service.AcceptItemAsync(4, null)).ThrowsAsync(new InvalidOperationException("SQLITE_BUSY"));
+        _inboxService.Setup(service => service.RejectItemAsync(4)).ThrowsAsync(new InvalidOperationException("SQLITE_BUSY"));
+        _inboxService.Setup(service => service.DeferItemAsync(4)).ThrowsAsync(new InvalidOperationException("SQLITE_BUSY"));
+
+        await viewModel.AcceptItemCommand.ExecuteAsync(4L);
+        viewModel.Outcome.Should().Be(Outcome.Failed("clip.md was not accepted. Try again; the log has the reason."));
+
+        await viewModel.RejectItemCommand.ExecuteAsync(4L);
+        viewModel.Outcome.Should().Be(Outcome.Failed("clip.md was not rejected. Try again; the log has the reason."));
+
+        await viewModel.DeferItemCommand.ExecuteAsync(4L);
+        viewModel.Outcome.Should().Be(Outcome.Failed("clip.md was not deferred. Try again; the log has the reason."));
+    }
+
+    [Fact]
+    public async Task A_list_that_cannot_be_read_is_not_called_empty()
+    {
+        _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, 100))
+            .ThrowsAsync(new InvalidOperationException("SQLITE_BUSY"));
+        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For());
+
+        await viewModel.InitializeAsync();
+
+        viewModel.IsEmpty.Should().BeFalse();
+        viewModel.Outcome.Should().Be(Outcome.Failed(
+            "The inbox could not be loaded. Choose Refresh to try again; the log has the reason."));
+    }
+
+    [Fact]
+    public async Task Generating_previews_can_be_stopped_and_says_so()
+    {
+        var viewModel = await CreateWithClipAsync();
+        _inboxService.Setup(service => service.GenerateAllPreviewsAsync(It.IsAny<CancellationToken>()))
+            .Returns(async (CancellationToken ct) =>
+            {
+                await Task.Delay(Timeout.Infinite, ct);
+                return new InboxPreviewRun(0, 0);
+            });
+
+        var run = viewModel.GeneratePreviewsCommand.ExecuteAsync(null);
+        viewModel.IsGeneratingPreviews.Should().BeTrue();
+        viewModel.Outcome!.IsWorking.Should().BeTrue();
+        viewModel.GeneratePreviewsCancelCommand.Execute(null);
+        await run;
+
+        viewModel.IsGeneratingPreviews.Should().BeFalse();
+        viewModel.Outcome.Should().Be(Outcome.Stopped("Stopped. The previews made so far are kept."));
+    }
+
+    [Fact]
+    public async Task Accept_all_is_live_only_while_something_waits()
+    {
+        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For());
+        viewModel.AcceptAllCommand.CanExecute(null).Should().BeFalse();
+
+        viewModel = await CreateWithClipAsync();
+        viewModel.AcceptAllCommand.CanExecute(null).Should().BeTrue();
+    }
+
+    private async Task<InboxViewModel> CreateWithClipAsync()
+    {
+        _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, 100))
+            .ReturnsAsync([new InboxItemEntity { Id = 4, FileName = "clip.md", Status = "pending", AddedAt = DateTime.UtcNow }]);
+        _inboxService.Setup(service => service.GetPendingCountAsync()).ReturnsAsync(1);
+        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For());
+        await viewModel.RefreshCommand.ExecuteAsync(null);
+        return viewModel;
     }
 
     [Fact]
@@ -300,28 +375,29 @@ public sealed class InboxViewModelTests
         _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, 100))
             .ReturnsAsync(Array.Empty<InboxItemEntity>());
         _inboxService.Setup(service => service.AcceptAllPendingAsync())
-            .ReturnsAsync(new InboxBatchAcceptResult(2, 1, 0, 1, new[] { "gone.md: file no longer exists" }));
+            .ReturnsAsync(new InboxBatchAcceptResult(2, 1, 0, 1));
         var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For());
 
         await viewModel.AcceptAllCommand.ExecuteAsync(null);
 
-        viewModel.StatusMessage.Should().Be(
-            "Items accepted: 3, already in the vault: 1, not accepted and still waiting: 1. " +
-            "First error: gone.md: file no longer exists");
+        viewModel.Outcome.Should().Be(Outcome.Partly(
+            "Items accepted: 3, already in the vault: 1",
+            "Not accepted and still waiting: 1. Try again; the log has the reason."));
     }
 
     [Fact]
-    public async Task AcceptAllCommand_counts_failures()
+    public async Task AcceptAllCommand_that_accepts_nothing_is_a_failure()
     {
         _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, 100))
             .ReturnsAsync(Array.Empty<InboxItemEntity>());
         _inboxService.Setup(service => service.AcceptAllPendingAsync())
-            .ReturnsAsync(new InboxBatchAcceptResult(1, 0, 0, 2, Array.Empty<string>()));
+            .ReturnsAsync(new InboxBatchAcceptResult(0, 0, 0, 2));
         var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For());
 
         await viewModel.AcceptAllCommand.ExecuteAsync(null);
 
-        viewModel.StatusMessage.Should().Be("Items accepted: 1, not accepted and still waiting: 2");
+        viewModel.Outcome.Should().Be(Outcome.Failed(
+            "Not accepted and still waiting: 2. Try again; the log has the reason."));
     }
 
     [Fact]
@@ -329,7 +405,7 @@ public sealed class InboxViewModelTests
     {
         // Every status line is read by key, so another language never shows English here.
         var localization = new Mock<ILocalizationService>();
-        localization.Setup(l => l.GetString("Inbox_ItemRejected")).Returns("Element abgelehnt");
+        localization.Setup(l => l.GetString("Inbox_ItemRejected", It.IsAny<object[]>())).Returns("Element abgelehnt");
         localization.Setup(l => l.GetString("Inbox_AcceptedCount", It.IsAny<object[]>()))
             .Returns((string _, object[] args) => $"Übernommen: {args[0]}");
         localization.Setup(l => l.GetString("Inbox_AcceptedWithVault", It.IsAny<object[]>()))
@@ -337,14 +413,14 @@ public sealed class InboxViewModelTests
         _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, 100))
             .ReturnsAsync(Array.Empty<InboxItemEntity>());
         _inboxService.Setup(service => service.AcceptAllPendingAsync())
-            .ReturnsAsync(new InboxBatchAcceptResult(0, 1, 0, 0, Array.Empty<string>()));
+            .ReturnsAsync(new InboxBatchAcceptResult(0, 1, 0, 0));
         var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, localization.Object);
 
         await viewModel.RejectItemCommand.ExecuteAsync(5L);
-        viewModel.StatusMessage.Should().Be("Element abgelehnt");
+        viewModel.Outcome!.Text.Should().Be("Element abgelehnt");
 
         await viewModel.AcceptAllCommand.ExecuteAsync(null);
-        viewModel.StatusMessage.Should().Be("Übernommen: 1, bereits im Tresor: 1");
+        viewModel.Outcome!.Text.Should().Be("Übernommen: 1, bereits im Tresor: 1");
     }
 
     // The STATUS list showed the service's English status values ("pending", "deferred", ...)
@@ -359,7 +435,7 @@ public sealed class InboxViewModelTests
         english.StatusFilters.Select(option => option.Label)
             .Should().Equal("Pending", "Accepted", "Rejected", "Deferred", "All");
         german.StatusFilters.Select(option => option.Label)
-            .Should().Equal("Ausstehend", "Übernommen", "Abgelehnt", "Zurückgestellt", "Alle");
+            .Should().Equal("Ausstehend", "Angenommen", "Abgelehnt", "Zurückgestellt", "Alle");
         german.StatusFilters.Select(option => option.Value)
             .Should().Equal("pending", "accepted", "rejected", "deferred", "all");
     }
@@ -432,12 +508,12 @@ public sealed class InboxViewModelTests
             .ReturnsAsync(Array.Empty<CollectionEntity>());
         var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For());
         await viewModel.InitializeAsync();
-        viewModel.HasItems.Should().BeFalse();
+        viewModel.IsEmpty.Should().BeTrue();
 
         await viewModel.RefreshCommand.ExecuteAsync(null);
 
         viewModel.InboxItems.Should().ContainSingle().Which.FileName.Should().Be("clip.md");
-        viewModel.HasItems.Should().BeTrue();
+        viewModel.IsEmpty.Should().BeFalse();
         viewModel.PendingCount.Should().Be(1);
     }
 }

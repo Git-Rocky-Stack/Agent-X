@@ -1,3 +1,4 @@
+using System.Collections.Specialized;
 using System.Text.RegularExpressions;
 using AgentX.App.Services;
 using AgentX.App.ViewModels;
@@ -22,7 +23,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
 {
     private readonly Mock<IWorkflowService> _workflowService = new();
     private readonly Mock<IWorkflowEngine> _workflowEngine = new();
-    private readonly Mock<IModelManager> _modelManager = new();
     private readonly Mock<IDocumentService> _documentService = new();
     private readonly Mock<IExportService> _exportService = new();
     private readonly Mock<IWorkflowLaunchService> _workflowLaunchService = new();
@@ -89,26 +89,18 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
                     ]
                 }
             ]);
-        _modelManager.Setup(service => service.GetAvailableModelsAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(
-            [
-                new AiModel { Id = "llama3.1:8b", Name = "Llama 3.1 8B" }
-            ]);
 
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             ReswLocalization.For());
 
         await viewModel.InitializeAsync();
 
         _workflowService.Verify(service => service.SeedBuiltInWorkflowsAsync(), Times.Once);
-        viewModel.HasWorkflows.Should().BeTrue();
         viewModel.Workflows.Should().ContainSingle();
         viewModel.Workflows[0].StepCount.Should().Be(2);
-        viewModel.AvailableModels.Should().ContainSingle(model => model.Id == "llama3.1:8b");
     }
 
     [Fact]
@@ -129,7 +121,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             ReswLocalization.For());
 
@@ -152,7 +143,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             Times.Once);
 
         viewModel.IsEditing.Should().BeFalse();
-        viewModel.StatusMessage.Should().Be("Workflow \"New Workflow\" saved");
+        viewModel.WorkflowOutcome.Should().Be(Outcome.Done("Workflow saved"));
     }
 
     [Fact]
@@ -229,7 +220,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             ReswLocalization.For())
         {
@@ -262,17 +252,15 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             SynchronizationContext.SetSynchronizationContext(originalContext);
         }
 
-        await WaitForAsync(() => viewModel.StepOutputs.Count == 2 && viewModel.RunCompleted, TimeSpan.FromSeconds(1));
+        await WaitForAsync(() => viewModel.StepOutputs.Count == 2 && !viewModel.IsRunning, TimeSpan.FromSeconds(1));
 
-        viewModel.RunCompleted.Should().BeTrue();
-        viewModel.RunFailed.Should().BeFalse();
         viewModel.RunOutput.Should().Be("final draft");
         viewModel.RunProgress.Should().Be(2);
         viewModel.StepOutputs.Should().HaveCount(2);
         viewModel.StepOutputs.Select(step => step.StepName).Should().BeEquivalentTo(["Analyze", "Draft"]);
         viewModel.StepOutputs.Select(step => step.Output).Should().Contain("final draft");
         viewModel.RunTotalTokens.Should().Be(110);
-        viewModel.StatusMessage.Should().Be("Workflow finished in 300 ms");
+        viewModel.RunOutcome.Should().Be(Outcome.Done("Finished in 300 ms"));
     }
 
     [Fact]
@@ -309,7 +297,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             ReswLocalization.For())
         {
@@ -338,7 +325,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             ReswLocalization.For());
 
@@ -374,19 +360,17 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
 
         viewModel.OpenHistoricalRunCommand.Execute(historicalRun);
 
-        viewModel.RunCompleted.Should().BeFalse();
-        viewModel.RunFailed.Should().BeTrue();
         viewModel.RunOutput.Should().Be("partial result");
         viewModel.RunErrorMessage.Should().Be("Draft step timed out");
         viewModel.HasStepOutputs.Should().BeTrue();
         viewModel.StepOutputs.Should().ContainSingle();
         viewModel.StepOutputs[0].StepName.Should().Be("Analyze");
-        viewModel.RunResultContextText.Should().Contain("Showing stored run from");
+        viewModel.RunResultContextText.Should().StartWith("Result of the run from");
         viewModel.IsShowingStoredRun.Should().BeTrue();
     }
 
     [Fact]
-    public async Task UseTemplateAsync_opens_a_copy_in_the_editor_and_stores_nothing_until_it_is_saved()
+    public async Task Editing_a_built_in_workflow_opens_a_copy_in_the_editor_and_stores_nothing_until_it_is_saved()
     {
         _workflowService.Setup(service => service.GetWorkflowAsync(42))
             .ReturnsAsync(new WorkflowEntity
@@ -406,13 +390,12 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             ReswLocalization.For());
         viewModel.Workflows.Add(new WorkflowListItem { Id = 42, Name = "Research Brief", IsBuiltIn = true });
         viewModel.Workflows.Add(new WorkflowListItem { Id = 43, Name = "Research Brief Copy" });
 
-        await viewModel.UseTemplateCommand.ExecuteAsync(42L);
+        await viewModel.EditWorkflowCommand.ExecuteAsync(42L);
 
         viewModel.IsEditing.Should().BeTrue();
         viewModel.EditName.Should().Be("Research Brief Copy 2", "the first copy's name is taken");
@@ -420,7 +403,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         viewModel.EditCategory.Should().Be("Research");
         viewModel.EditSteps.Select(step => step.Name).Should().Equal("Topic Analysis", "Summary");
         viewModel.EditSteps.Select(step => step.StepOrder).Should().Equal(new[] { 1, 2 }, "steps are numbered from 1 whatever the template stores");
-        viewModel.StatusMessage.Should().Be("This is your copy of \"Research Brief\". Save it to keep it.");
+        viewModel.EditorNote.Should().Be("This is your copy of \"Research Brief\". Save it to keep it.");
 
         viewModel.CancelEditCommand.Execute(null);
 
@@ -437,7 +420,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             ReswLocalization.For());
 
@@ -478,7 +460,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             ReswLocalization.For());
 
@@ -490,7 +471,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         viewModel.SelectedWorkflow!.Id.Should().Be(88);
         viewModel.SelectedWorkflow.Name.Should().Be("Imported Workflow");
         viewModel.ShowWorkflowRunnerSection.Should().BeTrue();
-        viewModel.StatusMessage.Should().Be("Imported workflow \"Imported Workflow\"");
+        viewModel.ListOutcome.Should().Be(Outcome.Done("Workflow imported", "Imported Workflow"));
     }
 
     [Fact]
@@ -502,7 +483,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             ReswLocalization.For())
         {
@@ -527,7 +507,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             ReswLocalization.For());
 
@@ -596,7 +575,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             ReswLocalization.For(),
             appPathService: _appPaths)
@@ -606,8 +584,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
                 Id = 77,
                 Name = "Document Review"
             },
-            RunOutput = "final draft",
-            RunResultContextText = "Showing latest execution result"
+            RunOutput = "final draft"
         };
 
         await viewModel.SaveCurrentResultToVaultCommand.ExecuteAsync(null);
@@ -624,9 +601,9 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         importedPath!.Should().StartWith(_tempRoot,
             "workflow artifacts must be written under the injected temp root, never the real user profile (AX-QA-011)");
         importedText.Should().Contain("Workflow: Document Review");
-        importedText.Should().Contain("Context: Showing latest execution result");
+        importedText.Should().Contain("Status: Completed").And.NotContain("Tokens:");
         importedText.Should().Contain("final draft");
-        viewModel.StatusMessage.Should().Contain("Saved workflow result to Knowledge Vault");
+        viewModel.ResultOutcome.Should().Be(Outcome.Done("Saved to the Knowledge Vault", savedDocument.FileName));
     }
 
     [Fact]
@@ -666,7 +643,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             ReswLocalization.For(),
             appPathService: _appPaths)
@@ -677,18 +653,17 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
                 Name = "Research Brief"
             },
             RunOutput = "stored result",
-            RunResultContextText = $"Showing stored run from {run.StartedAtText}",
+            RunResultContextText = $"Result of the run from {run.StartedAtText}",
             IsShowingStoredRun = true,
-            FocusedWorkflowRunSourceLabel = "Opened stored workflow run for \"Research Brief\" from Operations"
+            ArrivalText = "Opened stored workflow run for \"Research Brief\" from Operations"
         };
         viewModel.RecentRuns.Add(run);
 
         await viewModel.SaveCurrentResultToVaultCommand.ExecuteAsync(null);
 
-        viewModel.FocusedWorkflowRunSourceLabel.Should().BeEmpty();
+        viewModel.ArrivalText.Should().BeEmpty();
         viewModel.RecentRuns.Should().OnlyContain(item => !item.IsFocused);
-        viewModel.StatusMessage.Should().Be(
-            "Saved workflow result to Knowledge Vault as \"Research Brief Result 2026-04-24_103000.txt\"");
+        viewModel.ResultOutcome!.IsDone.Should().BeTrue();
     }
 
     [Fact]
@@ -733,7 +708,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             ReswLocalization.For(),
             appPathService: _appPaths)
@@ -748,9 +722,8 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         await viewModel.SaveHistoricalRunToVaultCommand.ExecuteAsync(run);
 
         importedText.Should().Contain("Workflow: Research Brief");
-        importedText.Should().Contain("Context: Stored run from");
         importedText.Should().Contain("brief summary");
-        viewModel.StatusMessage.Should().Contain("Saved stored workflow result to Knowledge Vault");
+        run.Outcome.Should().Be(Outcome.Done("Saved to the Knowledge Vault", savedDocument.FileName), "it is said on the run's own row");
     }
 
     [Fact]
@@ -771,7 +744,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             ReswLocalization.For(),
             _exportService.Object)
@@ -782,25 +754,22 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
                 Name = "Document Review"
             },
             RunOutput = "final draft",
-            RunResultContextText = "Showing latest execution result",
             RunTotalTokens = 110,
             RunDurationMs = 300
         };
 
-        var result = await viewModel.ExportCurrentResultAsync(new ExportOptions
+        await viewModel.ExportCurrentResultAsync(new ExportOptions
         {
             Format = ExportFormat.Markdown,
             IncludeMetadata = true
         });
 
-        result.Success.Should().BeTrue();
         capturedArtifact.Should().NotBeNull();
         capturedArtifact!.Title.Should().Contain("Document Review Result");
         capturedArtifact.Content.Should().Be("final draft");
         capturedArtifact.Metadata.Should().ContainKey("Workflow");
         capturedArtifact.Metadata!["Workflow"].Should().Be("Document Review");
-        capturedArtifact.Metadata["Context"].Should().Be("Showing latest execution result");
-        viewModel.StatusMessage.Should().Be("Exported workflow result to workflow-result.md");
+        viewModel.ResultOutcome.Should().Be(Outcome.Done("Exported to workflow-result.md"));
     }
 
     [Fact]
@@ -836,7 +805,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             ReswLocalization.For(),
             _exportService.Object)
@@ -848,19 +816,18 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             }
         };
 
-        var result = await viewModel.ExportHistoricalRunAsync(run, new ExportOptions
+        await viewModel.ExportHistoricalRunAsync(run, new ExportOptions
         {
             Format = ExportFormat.Json,
             IncludeMetadata = true
         });
 
-        result.Success.Should().BeTrue();
         capturedArtifact.Should().NotBeNull();
         capturedArtifact!.Content.Should().Be("brief summary");
         capturedArtifact.Metadata.Should().ContainKey("Status");
         capturedArtifact.Metadata!["Status"].Should().Be("Completed");
         capturedArtifact.Metadata["Workflow"].Should().Be("Research Brief");
-        viewModel.StatusMessage.Should().Be("Exported stored workflow result to workflow-history.json");
+        run.Outcome.Should().Be(Outcome.Done("Exported to workflow-history.json"));
     }
 
     [Fact]
@@ -891,7 +858,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             ReswLocalization.For(),
             _exportService.Object)
@@ -901,21 +867,19 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
                 Id = 42,
                 Name = "Research Brief"
             },
-            FocusedWorkflowRunSourceLabel = "Opened stored workflow run for \"Research Brief\" from Operations"
+            ArrivalText = "Opened stored workflow run for \"Research Brief\" from Operations"
         };
         viewModel.RecentRuns.Add(run);
 
-        var result = await viewModel.ExportHistoricalRunAsync(run, new ExportOptions
+        await viewModel.ExportHistoricalRunAsync(run, new ExportOptions
         {
             Format = ExportFormat.Json,
             IncludeMetadata = true
         });
 
-        result.Success.Should().BeTrue();
-        viewModel.FocusedWorkflowRunSourceLabel.Should().BeEmpty();
+        viewModel.ArrivalText.Should().BeEmpty();
         viewModel.RecentRuns.Should().OnlyContain(item => !item.IsFocused);
-        viewModel.StatusMessage.Should().Be(
-            "Exported stored workflow result to focused-workflow-run.json");
+        run.Outcome.Should().Be(Outcome.Done("Exported to focused-workflow-run.json"));
     }
 
     [Fact]
@@ -934,8 +898,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
                     IsBuiltIn = true
                 }
             ]);
-        _modelManager.Setup(service => service.GetAvailableModelsAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<AiModel>());
         _workflowService.Setup(service => service.GetRecentRunsAsync(10, 8, It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<WorkflowRunHistoryItem>());
         _workflowLaunchService.Setup(service => service.ConsumePendingRequest())
@@ -949,7 +911,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             ReswLocalization.For(),
             exportService: null,
@@ -961,7 +922,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         viewModel.RunInput.Should().Be("Source: Knowledge Vault document");
         viewModel.SelectedWorkflow.Should().NotBeNull();
         viewModel.SelectedWorkflow!.Name.Should().Be("Summarize & Act");
-        viewModel.StatusMessage.Should().Be("Loaded document context from \"QuarterlyPlan.pdf\"");
+        viewModel.ArrivalText.Should().Be("Loaded document context from \"QuarterlyPlan.pdf\"");
     }
 
     [Fact]
@@ -972,7 +933,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             ReswLocalization.For())
         {
@@ -999,8 +959,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
                     Category = "Research"
                 }
             ]);
-        _modelManager.Setup(service => service.GetAvailableModelsAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<AiModel>());
         _workflowService.Setup(service => service.GetRecentRunsAsync(42, 8, It.IsAny<CancellationToken>()))
             .ReturnsAsync(
             [
@@ -1035,7 +993,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             ReswLocalization.For(),
             exportService: null,
@@ -1050,9 +1007,8 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         viewModel.RecentRuns[0].RunId.Should().Be(77);
         viewModel.RecentRuns[0].IsFocused.Should().BeTrue();
         viewModel.RunOutput.Should().Be("stored result");
-        viewModel.RunResultContextText.Should().Contain("Showing stored run from");
-        viewModel.FocusedWorkflowRunSourceLabel.Should().Contain("Research Briefing");
-        viewModel.StatusMessage.Should().BeEmpty("the note says it once");
+        viewModel.RunResultContextText.Should().StartWith("Result of the run from");
+        viewModel.ArrivalText.Should().Contain("Research Briefing");
     }
 
     [Fact]
@@ -1070,8 +1026,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
                     Category = "Research"
                 }
             ]);
-        _modelManager.Setup(service => service.GetAvailableModelsAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<AiModel>());
         _workflowService.Setup(service => service.GetRecentRunsAsync(42, 8, It.IsAny<CancellationToken>()))
             .ReturnsAsync(
             [
@@ -1106,7 +1060,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             ReswLocalization.For(),
             exportService: null,
@@ -1118,8 +1071,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
 
         viewModel.DismissFocusedWorkflowRunLandingCommand.Execute(null);
 
-        viewModel.FocusedWorkflowRunSourceLabel.Should().BeEmpty();
-        viewModel.StatusMessage.Should().BeEmpty();
+        viewModel.ArrivalText.Should().BeEmpty();
         viewModel.RecentRuns.Should().OnlyContain(run => !run.IsFocused);
     }
 
@@ -1190,7 +1142,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         return new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             ReswLocalization.For());
     }
@@ -1227,20 +1178,16 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
     [Fact]
     public async Task SaveWorkflowAsync_never_overwrites_a_built_in_workflow()
     {
-        var viewModel = CreateEditingViewModel(12);
-        await viewModel.EditWorkflowCommand.ExecuteAsync(12L);
-
-        // The workflow turned out to be a built-in template by the time it is saved.
-        _workflowService.Setup(service => service.GetWorkflowAsync(12))
-            .ReturnsAsync(new WorkflowEntity { Id = 12, Name = "Research Brief", Category = "Research", IsBuiltIn = true });
+        var viewModel = CreateEditingViewModel(12, isBuiltIn: true);
         _workflowService.Setup(service => service.CreateWorkflowAsync(It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string>()))
-            .ReturnsAsync(new WorkflowEntity { Id = 300, Name = "Workflow 12", Category = "Custom" });
+            .ReturnsAsync(new WorkflowEntity { Id = 300, Name = "Workflow 12 Copy", Category = "Custom" });
 
+        await viewModel.EditWorkflowCommand.ExecuteAsync(12L);
         await viewModel.SaveWorkflowCommand.ExecuteAsync(null);
 
         _workflowService.Verify(service => service.UpdateWorkflowAsync(It.IsAny<WorkflowEntity>()), Times.Never);
+        _workflowService.Verify(service => service.CreateWorkflowAsync("Workflow 12 Copy", It.IsAny<string?>(), "Custom"), Times.Once);
         _workflowService.Verify(service => service.AddStepAsync(300, It.IsAny<WorkflowStepEntity>()), Times.Once);
-        viewModel.StatusMessage.Should().Contain("was not changed");
     }
 
     [Fact]
@@ -1269,7 +1216,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             ReswLocalization.For())
         {
@@ -1278,9 +1224,180 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
 
         await viewModel.RunWorkflowCommand.ExecuteAsync(77L);
 
-        viewModel.StatusMessage.Should().Be("Workflow cancelled");
-        viewModel.RunErrorMessage.Should().Be("Cancelled by user");
-        viewModel.RunResultContextText.Should().Be("Showing the cancelled execution result");
+        viewModel.RunOutcome.Should().Be(Outcome.Stopped("Cancelled. Steps finished before that: 0"));
+    }
+
+    [Fact]
+    public async Task A_finished_run_keeps_its_result_on_screen_when_the_list_is_read_again()
+    {
+        // The list box empties its selection when its rows go. Reading the list again after every
+        // run did that, and with the selection the result that had just been made was cleared.
+        var viewModel = CreateRunningViewModel(new WorkflowRunResult { WorkflowName = "Wf", Success = true, FinalOutput = "result" });
+        viewModel.Workflows.CollectionChanged += (_, change) =>
+        {
+            if (change.Action != NotifyCollectionChangedAction.Add)
+            {
+                viewModel.SelectedWorkflow = null;
+            }
+        };
+
+        await viewModel.RunWorkflowCommand.ExecuteAsync(77L);
+
+        viewModel.RunOutput.Should().Be("result");
+        viewModel.RunOutcome!.IsDone.Should().BeTrue();
+        viewModel.SelectedWorkflow!.RunCount.Should().Be(3, "the row is brought up to date in place");
+        viewModel.RecentRuns.Should().ContainSingle("the run just made is listed");
+    }
+
+    [Fact]
+    public async Task Picking_another_workflow_takes_the_first_ones_result_off_the_screen()
+    {
+        var viewModel = CreateRunningViewModel(new WorkflowRunResult { WorkflowName = "Wf", Success = true, FinalOutput = "result" });
+        await viewModel.RunWorkflowCommand.ExecuteAsync(77L);
+
+        viewModel.SelectedWorkflow = viewModel.Workflows.Single(row => row.Id == 78);
+
+        viewModel.HasRunOutput.Should().BeFalse("it would be saved under the other workflow's name");
+        viewModel.RunOutcome.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task A_failed_step_is_named_and_shown_with_its_reason()
+    {
+        var failed = new WorkflowStepResult { StepName = "Draft", StepOrder = 1, Success = false, ErrorMessage = "Unknown transform" };
+        var viewModel = CreateRunningViewModel(new WorkflowRunResult { WorkflowName = "Wf", Success = false, Steps = [failed] });
+
+        await viewModel.RunWorkflowCommand.ExecuteAsync(77L);
+
+        viewModel.RunOutcome.Should().Be(Outcome.Failed("Step 1 failed. The reason is under Step Outputs."));
+        viewModel.HasRunOutput.Should().BeFalse("there is nothing to save or export");
+    }
+
+    [Fact]
+    public async Task A_run_that_breaks_off_does_not_show_the_programs_reason()
+    {
+        var viewModel = CreateRunningViewModel(new WorkflowRunResult());
+        _workflowEngine.Setup(engine => engine.ExecuteWorkflowAsync(77, "in", It.IsAny<IProgress<WorkflowStepResult>>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("SQLite Error 5: database is locked"));
+
+        await viewModel.RunWorkflowCommand.ExecuteAsync(77L);
+
+        viewModel.RunOutcome.Should().Be(Outcome.Failed("The workflow did not finish. Try again; the log has the reason."));
+    }
+
+    [Fact]
+    public void Run_waits_for_text_to_work_on()
+    {
+        var viewModel = CreateRunningViewModel(new WorkflowRunResult());
+
+        viewModel.RunInput = "  ";
+        viewModel.CanRunSelectedWorkflow.Should().BeFalse();
+
+        viewModel.RunInput = "in";
+        viewModel.CanRunSelectedWorkflow.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("\n## Key points\r\n\r\n- one", "Key points")]
+    [InlineData("- **Cheaper** offer: B", "Cheaper offer: B")]
+    [InlineData(" \n", "")]
+    public void A_runs_row_shows_the_first_line_that_says_something(string output, string shown)
+    {
+        var run = new WorkflowRunHistoryDisplayItem(
+            new WorkflowRunHistoryItem { RunId = 1, Status = "completed", FinalOutput = output }, ReswLocalization.For());
+
+        run.PreviewText.Should().Be(shown);
+        run.HasSomethingToOpen.Should().Be(shown.Length > 0);
+    }
+
+    [Fact]
+    public async Task A_workflow_is_deleted_only_when_that_is_confirmed()
+    {
+        var viewModel = CreateRunningViewModel(new WorkflowRunResult());
+        ConfirmationRequest? asked = null;
+        viewModel.ConfirmDestructiveActionAsync = request =>
+        {
+            asked = request;
+            return Task.FromResult(false);
+        };
+
+        await viewModel.DeleteWorkflowCommand.ExecuteAsync(77L);
+
+        asked!.Message.Should().StartWith("\"Wf\" and the results of its runs will be deleted.");
+        _workflowService.Verify(service => service.DeleteWorkflowAsync(It.IsAny<long>()), Times.Never);
+
+        viewModel.ConfirmDestructiveActionAsync = _ => Task.FromResult(true);
+        await viewModel.DeleteWorkflowCommand.ExecuteAsync(77L);
+
+        _workflowService.Verify(service => service.DeleteWorkflowAsync(77), Times.Once);
+        viewModel.ListOutcome.Should().Be(Outcome.Done("Workflow deleted", "Wf"));
+    }
+
+    [Fact]
+    public async Task A_result_saved_a_second_time_is_said_to_be_there_already()
+    {
+        // From its row in Recent Runs or from the screen, it is the same run and the same document.
+        var viewModel = CreateRunningViewModel(new WorkflowRunResult { WorkflowName = "Wf", Success = true, FinalOutput = "result", TotalDurationMs = 5 });
+        var saved = new List<string>();
+        _documentService.Setup(service => service.ImportExternalContentAsync(
+                It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), null, null, It.IsAny<CancellationToken>()))
+            .Returns(async (string path, string _, string name, string? _, long? _, CancellationToken _) =>
+            {
+                saved.Add(await HashHelper.ComputeFileHashAsync(path));
+                return new DocumentEntity { Id = 9, FileName = name };
+            });
+        _documentService.Setup(service => service.GetDocumentByHashAsync(It.IsAny<string>()))
+            .ReturnsAsync((string hash) => saved.Contains(hash) ? new DocumentEntity { Id = 9, FileName = "Wf Result.txt" } : null);
+        await viewModel.RunWorkflowCommand.ExecuteAsync(77L);
+
+        await viewModel.SaveCurrentResultToVaultCommand.ExecuteAsync(null);
+        viewModel.ResultOutcome!.Text.Should().Be("Saved to the Knowledge Vault");
+
+        await viewModel.SaveHistoricalRunToVaultCommand.ExecuteAsync(viewModel.RecentRuns[0]);
+
+        viewModel.RecentRuns[0].Outcome.Should().Be(Outcome.Done("Already in the Knowledge Vault", "Wf Result.txt"));
+        saved.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Text_that_is_no_workflow_says_where_to_get_one()
+    {
+        var viewModel = CreateRunningViewModel(new WorkflowRunResult());
+        _workflowService.Setup(service => service.ImportWorkflowFromJsonAsync("notes"))
+            .ThrowsAsync(new System.Text.Json.JsonException("'n' is an invalid start of a value."));
+
+        await viewModel.ImportWorkflowCommand.ExecuteAsync("notes");
+
+        viewModel.ListOutcome.Should().Be(Outcome.Failed(
+            "This is not a workflow. In the app that has it, choose Copy as JSON and paste it here again."));
+    }
+
+    /// <summary>Two workflows in the list, 77 selected with text to work on; its run ends with <paramref name="result"/>.</summary>
+    private WorkflowBuilderViewModel CreateRunningViewModel(WorkflowRunResult result)
+    {
+        WorkflowEntity Stored(long id, string name) =>
+            new() { Id = id, Name = name, Category = "Custom", RunCount = 3, Steps = [new WorkflowStepEntity { Id = id, Name = "S" }] };
+
+        _workflowService.Setup(service => service.GetWorkflowAsync(77)).ReturnsAsync(Stored(77, "Wf"));
+        _workflowService.Setup(service => service.GetAllWorkflowsAsync(It.IsAny<bool>())).ReturnsAsync([Stored(77, "Wf"), Stored(78, "Other")]);
+        _workflowService.Setup(service => service.GetRecentRunsAsync(77, It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new WorkflowRunHistoryItem { RunId = 1, WorkflowId = 77, Status = "completed", FinalOutput = "result" }]);
+        _workflowEngine.Setup(engine => engine.ExecuteWorkflowAsync(77, "in", It.IsAny<IProgress<WorkflowStepResult>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(result);
+
+        var viewModel = new WorkflowBuilderViewModel(
+            _workflowService.Object,
+            _workflowEngine.Object,
+            _documentService.Object,
+            ReswLocalization.For(),
+            appPathService: _appPaths)
+        {
+            RunInput = "in",
+        };
+        viewModel.Workflows.Add(new WorkflowListItem { Id = 77, Name = "Wf" });
+        viewModel.Workflows.Add(new WorkflowListItem { Id = 78, Name = "Other" });
+        viewModel.SelectedWorkflow = viewModel.Workflows[0];
+        return viewModel;
     }
 
     // ---- Step settings editor ----
@@ -1291,7 +1408,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             ReswLocalization.For());
 
@@ -1403,7 +1519,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             german);
         viewModel.CreateWorkflowCommand.Execute(null);
@@ -1428,7 +1543,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         _workflowService.Verify(service => service.UpdateWorkflowAsync(It.IsAny<WorkflowEntity>()), Times.Never);
         _workflowService.Verify(service => service.AddStepAsync(It.IsAny<long>(), It.IsAny<WorkflowStepEntity>()), Times.Never);
         viewModel.IsEditing.Should().BeTrue();
-        viewModel.StatusMessage.Should().Be("Step 1 has settings that cannot be used. Fix them before saving the workflow.");
+        viewModel.SaveOutcome.Should().Be(Outcome.Failed("Step 1 has settings that cannot be used. Fix them before saving the workflow."));
 
         viewModel.EditSteps.Single().ConfigText = "{\"transform\": \"uppercase\"}";
         await viewModel.SaveWorkflowCommand.ExecuteAsync(null);
@@ -1464,7 +1579,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             german);
 
@@ -1485,7 +1599,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             ReswLocalization.For());
         viewModel.Workflows.Add(new WorkflowListItem { Id = 1, Name = "Document Review", Category = "Writing", IsBuiltIn = true });
@@ -1511,13 +1624,10 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
                 new WorkflowEntity { Id = 42, Name = "Market Scan", Category = "Research", IsBuiltIn = true },
                 new WorkflowEntity { Id = 43, Name = "Imported", Category = "Marketing" }
             ]);
-        _modelManager.Setup(service => service.GetAvailableModelsAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<AiModel>());
         var german = AgentX.Tests.Helpers.ReswLocalization.For("de");
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             german);
 
@@ -1543,7 +1653,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
             _workflowEngine.Object,
-            _modelManager.Object,
             _documentService.Object,
             ReswLocalization.For());
         var changed = new List<string?>();

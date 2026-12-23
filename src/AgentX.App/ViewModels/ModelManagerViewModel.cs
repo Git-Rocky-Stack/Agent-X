@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
+using AgentX.App.Helpers;
 using AgentX.App.Services;
 using AgentX.Core.AI;
 using AgentX.Core.AI.Models;
@@ -10,7 +11,6 @@ using AgentX.Core.Services.Localization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Serilog;
-using Windows.ApplicationModel.DataTransfer;
 
 namespace AgentX.App.ViewModels;
 
@@ -29,16 +29,20 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
     [ObservableProperty] private double _downloadProgress;
     [ObservableProperty] private string _downloadStatus = string.Empty;
 
-    /// <summary>Lamp word of how the last download ended: "success", "cancelled" or "failed".</summary>
-    [ObservableProperty] private string _downloadOutcome = string.Empty;
+    /// <summary>How the last download ended.</summary>
+    [ObservableProperty] private Outcome? _downloadOutcome;
 
     // "Checking..." in the user's language, set by the constructor.
     [ObservableProperty] private string _connectionStatus;
     [ObservableProperty] private bool _isConnected;
     [ObservableProperty] private int _totalModels;
     [ObservableProperty] private string _totalModelSize = "0 MB";
-    [ObservableProperty] private string _errorMessage = string.Empty;
-    [ObservableProperty] private bool _hasError;
+
+    /// <summary>Why the list could not be read, or a model in it not deleted or made active.</summary>
+    [ObservableProperty] private Outcome? _listOutcome;
+
+    /// <summary>Asks before a model is deleted; set by the page.</summary>
+    public Func<ConfirmationRequest, Task<bool>>? ConfirmDestructiveActionAsync { get; set; }
 
     public ObservableCollection<ModelDisplayItem> InstalledModels { get; } = new();
 
@@ -83,7 +87,7 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
             Log.Error(ex, "ModelManager initialization failed");
             ConnectionStatus = _localization.GetString("ModelMgr_ConnectionFailed");
             IsConnected = false;
-            SetError(_localization.GetString("ModelMgr_ConnectFailed", ActiveProviderName()));
+            ListOutcome = Outcome.Failed(_localization.GetString("ModelMgr_LoadModelsFailed"));
         }
     }
 
@@ -121,7 +125,7 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
     private async Task LoadModelsAsync()
     {
         IsLoading = true;
-        ClearError();
+        ListOutcome = null;
 
         try
         {
@@ -147,7 +151,7 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to load models");
-            SetError(_localization.GetString("ModelMgr_LoadModelsFailed", ActiveProviderName()));
+            ListOutcome = Outcome.Failed(_localization.GetString("ModelMgr_LoadModelsFailed"));
         }
         finally
         {
@@ -175,7 +179,7 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
         IsDownloading = true;
         DownloadProgress = 0;
         DownloadStatus = _localization.GetString("ModelMgr_PreparingDownload", modelName);
-        ClearError();
+        DownloadOutcome = null;
 
         _downloadCts = new CancellationTokenSource();
 
@@ -183,13 +187,12 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
         {
             var progressReporter = new Progress<ModelDownloadProgress>(p =>
             {
+                DownloadStatus = DescribeDownload(p);
                 DownloadProgress = p.PercentComplete;
-                DownloadStatus = FormatDownloadStatus(p);
             });
             await _modelManager.PullModelAsync(modelName, progressReporter, _downloadCts.Token);
 
-            DownloadOutcome = "success";
-            DownloadStatus = _localization.GetString("ModelMgr_Downloaded", modelName);
+            DownloadOutcome = Outcome.Done(_localization.GetString("ModelMgr_Downloaded", modelName));
             DownloadModelName = string.Empty;
 
             // Refresh model list after download
@@ -197,16 +200,13 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
         }
         catch (OperationCanceledException)
         {
-            DownloadOutcome = "cancelled";
-            DownloadStatus = _localization.GetString("ModelMgr_DownloadCancelled");
+            DownloadOutcome = Outcome.Stopped(_localization.GetString("ModelMgr_DownloadCancelled"));
             Log.Information("Model download cancelled: {ModelName}", modelName);
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to pull model: {ModelName}", modelName);
-            DownloadOutcome = "failed";
-            DownloadStatus = _localization.GetString("ModelMgr_DownloadFailedStatus", ex.Message);
-            SetError(_localization.GetString("ModelMgr_DownloadFailed", modelName, ActiveProviderName()));
+            DownloadOutcome = Outcome.Failed(_localization.GetString("ModelMgr_DownloadFailed", modelName));
         }
         finally
         {
@@ -237,8 +237,16 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
     {
         if (string.IsNullOrWhiteSpace(modelId)) return;
 
+        var size = InstalledModels.FirstOrDefault(model => model.Id == modelId)?.Size ?? string.Empty;
+        var confirmed = await new ConfirmationRequest(
+            _localization.GetString("ModelMgr_DeleteConfirmTitle", modelId),
+            _localization.GetString("ModelMgr_DeleteConfirmMessage", size),
+            _localization.GetString("ModelMgr_DeleteConfirmButton"),
+            _localization.GetString("ModelMgr_DeleteConfirmCancel")).IsConfirmedByAsync(ConfirmDestructiveActionAsync);
+        if (!confirmed) return;
+
         Log.Information("Deleting model: {ModelId}", modelId);
-        ClearError();
+        ListOutcome = null;
 
         try
         {
@@ -251,7 +259,7 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to delete model: {ModelId}", modelId);
-            SetError(_localization.GetString("ModelMgr_DeleteFailed", ex.Message));
+            ListOutcome = Outcome.Failed(_localization.GetString("ModelMgr_DeleteFailed", modelId));
         }
     }
 
@@ -262,6 +270,7 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
         if (string.IsNullOrWhiteSpace(modelId)) return;
 
         Log.Information("Setting active model: {ModelId}", modelId);
+        ListOutcome = null;
 
         try
         {
@@ -276,26 +285,7 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to set active model: {ModelId}", modelId);
-            SetError(_localization.GetString("ModelMgr_SetActiveFailed", ex.Message));
-        }
-    }
-
-    // -- Copy Model Name Command --------------------------------
-    [RelayCommand]
-    private void CopyModelName(string? name)
-    {
-        if (string.IsNullOrWhiteSpace(name)) return;
-
-        try
-        {
-            var dataPackage = new DataPackage();
-            dataPackage.SetText(name);
-            Clipboard.SetContent(dataPackage);
-            Log.Debug("Model name copied: {Name}", name);
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to copy model name to clipboard");
+            ListOutcome = Outcome.Failed(_localization.GetString("ModelMgr_SetActiveFailed", modelId));
         }
     }
 
@@ -329,26 +319,20 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
 
     // -- Helpers ------------------------------------------------
 
-    private static string FormatDownloadStatus(ModelDownloadProgress progress)
+    /// <summary>How much has arrived. A model comes in several files, each counted from the start.</summary>
+    private string DescribeDownload(ModelDownloadProgress progress)
     {
-        if (progress.TotalBytes <= 0)
-            return progress.Status;
+        if (progress.TotalBytes > 0)
+        {
+            return _localization.GetString(
+                "ModelMgr_DownloadedSoFar",
+                FormatHelper.FormatBytes(progress.CompletedBytes),
+                FormatHelper.FormatBytes(progress.TotalBytes),
+                Figures.Percent(progress.PercentComplete));
+        }
 
-        var downloaded = FormatHelper.FormatBytes(progress.CompletedBytes);
-        var total = FormatHelper.FormatBytes(progress.TotalBytes);
-        return $"{progress.Status} - {downloaded} / {total} ({progress.PercentComplete:F1}%)";
-    }
-
-    private void SetError(string message)
-    {
-        ErrorMessage = message;
-        HasError = true;
-    }
-
-    private void ClearError()
-    {
-        ErrorMessage = string.Empty;
-        HasError = false;
+        // Before the first file there is nothing to count; after the last one the server checks them.
+        return DownloadProgress > 0 ? _localization.GetString("ModelMgr_CheckingDownload") : DownloadStatus;
     }
 
     public void Dispose()

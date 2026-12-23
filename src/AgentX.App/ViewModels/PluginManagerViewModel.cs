@@ -19,10 +19,16 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
 
     // -- Page Properties --------------------------------------------------
     [ObservableProperty] private bool _isLoading;
-    [ObservableProperty] private string _statusMessage = string.Empty;
     [ObservableProperty] private int _pluginCount;
-    [ObservableProperty] private string _errorMessage = string.Empty;
-    [ObservableProperty] private bool _hasError;
+
+    /// <summary>How the last install ended.</summary>
+    [ObservableProperty] private Outcome? _installOutcome;
+
+    /// <summary>Why the list could not be read, or how the last uninstall or change to the selected plugins ended.</summary>
+    [ObservableProperty] private Outcome? _listOutcome;
+
+    /// <summary>Why the open plugin could not be switched on or off. Its switch shows a change that worked.</summary>
+    [ObservableProperty] private Outcome? _switchOutcome;
 
     // -- Multi-Select State -----------------------------------------------
     [ObservableProperty] private bool _isMultiSelectMode;
@@ -65,6 +71,9 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
     public async Task InitializeAsync()
     {
         Log.Information("PluginManager initializing...");
+        InstallOutcome = null;
+        ListOutcome = null;
+        SwitchOutcome = null;
         await LoadPluginsAsync();
     }
 
@@ -72,7 +81,6 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
     private async Task LoadPluginsAsync()
     {
         IsLoading = true;
-        ClearError();
 
         try
         {
@@ -86,7 +94,6 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
             }
 
             PluginCount = Plugins.Count;
-            StatusMessage = string.Empty;
 
             ApplyPendingOperationsRequest();
 
@@ -95,7 +102,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to load plugins");
-            SetError(_localization.GetString("Plugin_LoadFailed"));
+            ListOutcome = Outcome.Failed(_localization.GetString("Plugin_LoadFailed"));
         }
         finally
         {
@@ -108,6 +115,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
     private async Task RefreshPluginsAsync()
     {
         Log.Debug("Refresh plugins requested");
+        ListOutcome = null;
         await LoadPluginsAsync();
     }
 
@@ -116,7 +124,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
     private async Task InstallPluginAsync()
     {
         Log.Debug("Install plugin requested");
-        ClearError();
+        InstallOutcome = null;
 
         try
         {
@@ -131,8 +139,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
                 return;
             }
 
-            IsLoading = true;
-            StatusMessage = _localization.GetString("Plugin_Installing");
+            InstallOutcome = Outcome.Working(_localization.GetString("Plugin_Installing"));
 
             var installed = await _pluginService.InstallPluginAsync(packagePath);
 
@@ -140,19 +147,16 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
             Plugins.Add(CreateDisplayItem(installed));
             PluginCount = Plugins.Count;
 
-            StatusMessage = _localization.GetString("Plugin_InstallSucceeded", installed.Name);
+            InstallOutcome = Outcome.Done(
+                _localization.GetString("Plugin_InstallSucceeded", installed.Name),
+                _localization.GetString("Plugin_InstallSucceededDetail"));
             Log.Information("Plugin installed: {PluginName} v{Version} (ID: {Id})",
                 installed.Name, installed.Version, installed.Id);
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to install plugin");
-            SetError(_localization.GetString("Plugin_InstallFailedDetail", ex.Message));
-            StatusMessage = _localization.GetString("Plugin_InstallFailed");
-        }
-        finally
-        {
-            IsLoading = false;
+            InstallOutcome = Outcome.Failed(DescribeProblem(ex) ?? _localization.GetString("Plugin_InstallFailed"));
         }
     }
 
@@ -165,7 +169,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
     private async Task UninstallPluginAsync(long id)
     {
         var target = Plugins.FirstOrDefault(p => p.Id == id);
-        var pluginName = target?.Name ?? $"#{id}";
+        var pluginName = NameOf(id);
 
         var confirmed = await new ConfirmationRequest(
             _localization.GetString("Plugin_UninstallConfirmTitle"),
@@ -179,12 +183,10 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
         }
 
         Log.Information("Uninstalling plugin ID: {PluginId}", id);
-        ClearError();
+        ListOutcome = Outcome.Working(_localization.GetString("Plugin_Uninstalling", pluginName));
 
         try
         {
-            StatusMessage = _localization.GetString("Plugin_Uninstalling", pluginName);
-
             var result = await _pluginService.UninstallPluginAsync(id);
 
             // Remove from local collection
@@ -194,25 +196,17 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
             }
 
             PluginCount = Plugins.Count;
-            if (result.LeftoverDirectory is not null)
-            {
-                // The plugin is gone but Windows still held some of its files; say so rather
-                // than report a clean uninstall.
-                SetError(_localization.GetString("Plugin_UninstalledLeftoverError", pluginName, result.LeftoverDirectory));
-                StatusMessage = _localization.GetString("Plugin_UninstalledLeftoverStatus", pluginName);
-            }
-            else
-            {
-                StatusMessage = _localization.GetString("Plugin_UninstallSucceeded", pluginName);
-            }
+            // Windows can still hold some of the files of a plugin that is gone.
+            ListOutcome = DescribeUninstall(
+                _localization.GetString("Plugin_UninstallSucceeded", pluginName),
+                result.LeftoverDirectory);
 
             Log.Information("Plugin uninstalled: {PluginName} (ID: {PluginId})", pluginName, id);
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to uninstall plugin ID: {PluginId}", id);
-            SetError(_localization.GetString("Plugin_UninstallFailedDetail", ex.Message));
-            StatusMessage = _localization.GetString("Plugin_UninstallFailed");
+            ListOutcome = Outcome.Failed(_localization.GetString("Plugin_UninstallFailed", pluginName));
         }
     }
 
@@ -221,7 +215,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
     private async Task EnablePluginAsync(long id)
     {
         Log.Information("Enabling plugin ID: {PluginId}", id);
-        ClearError();
+        SwitchOutcome = null;
 
         try
         {
@@ -243,13 +237,12 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
                 ClearPluginFocus();
             }
 
-            StatusMessage = _localization.GetString("Plugin_Enabled", target?.Name ?? _localization.GetString("Plugin_FallbackName", id));
             Log.Information("Plugin enabled: {PluginId}", id);
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to enable plugin ID: {PluginId}", id);
-            SetError(_localization.GetString("Plugin_EnableFailed", ex.Message));
+            SwitchOutcome = Outcome.Failed(DescribeProblem(ex) ?? _localization.GetString("Plugin_EnableFailed", NameOf(id)));
         }
     }
 
@@ -258,7 +251,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
     private async Task DisablePluginAsync(long id)
     {
         Log.Information("Disabling plugin ID: {PluginId}", id);
-        ClearError();
+        SwitchOutcome = null;
 
         try
         {
@@ -271,14 +264,12 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
                 target.IsEnabled = false;
             }
 
-            var pluginName = target?.Name ?? _localization.GetString("Plugin_FallbackName", id);
-            StatusMessage = _localization.GetString("Plugin_Disabled", pluginName);
             Log.Information("Plugin disabled: {PluginId}", id);
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to disable plugin ID: {PluginId}", id);
-            SetError(_localization.GetString("Plugin_DisableFailed", ex.Message));
+            SwitchOutcome = Outcome.Failed(_localization.GetString("Plugin_DisableFailed", NameOf(id)));
         }
     }
 
@@ -348,98 +339,39 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>
-    /// Enables all currently selected plugins in bulk.
-    /// After completion, the selection is cleared and the plugin list is refreshed.
-    /// </summary>
+    /// <summary>Enables the selected plugins.</summary>
     [RelayCommand]
     private async Task BulkEnableAsync()
     {
         if (SelectedPluginIds.Count == 0) return;
 
-        var count = SelectedPluginIds.Count;
-        var enabledFocusedPlugin = SelectedPluginIds.Contains(FocusedPluginId);
-        Log.Information("Bulk enabling {Count} plugins", count);
-        ClearError();
-        IsLoading = true;
-        StatusMessage = _localization.GetString("Plugin_BulkEnabling", count);
+        var includesFocused = SelectedPluginIds.Contains(FocusedPluginId);
+        ListOutcome = Outcome.Working(_localization.GetString("Plugin_BulkEnabling", SelectedPluginIds.Count));
 
-        try
+        var (changed, failed) = await ForEachSelectedAsync(_pluginService.EnablePluginAsync);
+        if (includesFocused)
         {
-            foreach (var id in SelectedPluginIds.ToList())
-            {
-                await _pluginService.EnablePluginAsync(id);
-            }
+            ClearPluginFocus();
+        }
 
-            await LoadPluginsAsync();
-            Log.Information("Bulk enabled {Count} plugins", count);
-            if (enabledFocusedPlugin)
-            {
-                ClearPluginFocus();
-            }
-
-            StatusMessage = _localization.GetString("Plugin_BulkEnabled", count);
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Bulk enable failed");
-            SetError(_localization.GetString("Plugin_BulkEnableFailedDetail", ex.Message));
-            StatusMessage = _localization.GetString("Plugin_BulkEnableFailed");
-        }
-        finally
-        {
-            SelectedPluginIds.Clear();
-            SetSelectionFlags(isSelected: false);
-            SelectedCount = 0;
-            IsLoading = false;
-        }
+        ListOutcome = DescribeSelection(_localization.GetString("Plugin_BulkEnabled", changed), changed, failed);
     }
 
-    /// <summary>
-    /// Disables all currently selected plugins in bulk.
-    /// After completion, the selection is cleared and the plugin list is refreshed.
-    /// </summary>
+    /// <summary>Disables the selected plugins.</summary>
     [RelayCommand]
     private async Task BulkDisableAsync()
     {
         if (SelectedPluginIds.Count == 0) return;
 
-        var count = SelectedPluginIds.Count;
-        Log.Information("Bulk disabling {Count} plugins", count);
-        ClearError();
-        IsLoading = true;
-        StatusMessage = _localization.GetString("Plugin_BulkDisabling", count);
+        ListOutcome = Outcome.Working(_localization.GetString("Plugin_BulkDisabling", SelectedPluginIds.Count));
 
-        try
-        {
-            foreach (var id in SelectedPluginIds.ToList())
-            {
-                await _pluginService.DisablePluginAsync(id);
-            }
-
-            await LoadPluginsAsync();
-            Log.Information("Bulk disabled {Count} plugins", count);
-            StatusMessage = _localization.GetString("Plugin_BulkDisabled", count);
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Bulk disable failed");
-            SetError(_localization.GetString("Plugin_BulkDisableFailedDetail", ex.Message));
-            StatusMessage = _localization.GetString("Plugin_BulkDisableFailed");
-        }
-        finally
-        {
-            SelectedPluginIds.Clear();
-            SetSelectionFlags(isSelected: false);
-            SelectedCount = 0;
-            IsLoading = false;
-        }
+        var (changed, failed) = await ForEachSelectedAsync(_pluginService.DisablePluginAsync);
+        ListOutcome = DescribeSelection(_localization.GetString("Plugin_BulkDisabled", changed), changed, failed);
     }
 
     /// <summary>
-    /// Uninstalls all currently selected plugins in bulk, once the user confirms.
-    /// After completion, the selection is cleared, multi-select mode is exited,
-    /// and the plugin list is refreshed. Without confirmation the selection is kept.
+    /// Uninstalls the selected plugins once the user confirms, and ends the selecting.
+    /// Without confirmation the selection is kept.
     /// </summary>
     [RelayCommand]
     private async Task BulkUninstallAsync()
@@ -458,47 +390,83 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
             return;
         }
 
-        Log.Information("Bulk uninstalling {Count} plugins", count);
-        ClearError();
-        IsLoading = true;
-        StatusMessage = _localization.GetString("Plugin_BulkUninstalling", count);
+        ListOutcome = Outcome.Working(_localization.GetString("Plugin_BulkUninstalling", count));
 
-        try
+        var leftovers = new List<string>();
+        var (changed, failed) = await ForEachSelectedAsync(async id =>
         {
-            var leftovers = new List<string>();
-            foreach (var id in SelectedPluginIds.ToList())
+            var result = await _pluginService.UninstallPluginAsync(id);
+            if (result.LeftoverDirectory is not null)
             {
-                var result = await _pluginService.UninstallPluginAsync(id);
-                if (result.LeftoverDirectory is not null)
-                {
-                    leftovers.Add(result.LeftoverDirectory);
-                }
+                leftovers.Add(result.LeftoverDirectory);
             }
+        });
 
-            await LoadPluginsAsync();
-            Log.Information("Bulk uninstalled {Count} plugins", count);
-            StatusMessage = _localization.GetString("Plugin_BulkUninstalled", count);
-            if (leftovers.Count > 0)
-            {
-                SetError(_localization.GetString("Plugin_BulkLeftoverError", string.Join("; ", leftovers)));
-                StatusMessage = _localization.GetString("Plugin_BulkUninstalledLeftover", count);
-            }
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Bulk uninstall failed");
-            SetError(_localization.GetString("Plugin_BulkUninstallFailedDetail", ex.Message));
-            StatusMessage = _localization.GetString("Plugin_BulkUninstallFailed");
-        }
-        finally
-        {
-            SelectedPluginIds.Clear();
-            SetSelectionFlags(isSelected: false);
-            SelectedCount = 0;
-            IsMultiSelectMode = false;
-            IsLoading = false;
-        }
+        IsMultiSelectMode = false;
+        var uninstalled = _localization.GetString("Plugin_BulkUninstalled", changed);
+        ListOutcome = failed.Count > 0
+            ? DescribeSelection(uninstalled, changed, failed)
+            : DescribeUninstall(uninstalled, leftovers.Count > 0 ? string.Join("; ", leftovers) : null);
     }
+
+    /// <summary>
+    /// Carries out <paramref name="change"/> for every selected plugin, clears the selection and
+    /// reads the list again. One plugin that fails does not hold up the others.
+    /// </summary>
+    private async Task<(int Changed, IReadOnlyList<string> Failed)> ForEachSelectedAsync(Func<long, Task> change)
+    {
+        var changed = 0;
+        var failed = new List<string>();
+        foreach (var id in SelectedPluginIds.ToList())
+        {
+            try
+            {
+                await change(id);
+                changed++;
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "The change to the selected plugin {PluginId} failed", id);
+                failed.Add(NameOf(id));
+            }
+        }
+
+        SelectedPluginIds.Clear();
+        SelectedCount = 0;
+        await LoadPluginsAsync();
+        return (changed, failed);
+    }
+
+    private Outcome DescribeSelection(string done, int changed, IReadOnlyList<string> failed)
+    {
+        if (failed.Count == 0)
+        {
+            return Outcome.Done(done);
+        }
+
+        var notDone = _localization.GetString("Plugin_BulkFailed", string.Join(", ", failed));
+        return changed == 0 ? Outcome.Failed(notDone) : Outcome.Partly(done, notDone);
+    }
+
+    private Outcome DescribeUninstall(string done, string? leftover) =>
+        leftover is null
+            ? Outcome.Done(done)
+            : Outcome.Partly(done, _localization.GetString("Plugin_FilesLeft", leftover));
+
+    /// <summary>What the user can do about it, or null when only the log can tell.</summary>
+    private string? DescribeProblem(Exception ex) => ex is PluginException problem
+        ? problem.Problem switch
+        {
+            PluginProblem.InvalidPackage => _localization.GetString("Plugin_ProblemInvalidPackage"),
+            PluginProblem.AlreadyInstalled => _localization.GetString("Plugin_ProblemAlreadyInstalled", problem.Subject),
+            PluginProblem.NeedsNewerApp => _localization.GetString("Plugin_ProblemNeedsNewerApp", problem.Subject),
+            PluginProblem.NeedsOtherPlugins => _localization.GetString("Plugin_ProblemNeedsOtherPlugins", problem.Subject),
+            _ => null,
+        }
+        : null;
+
+    private string NameOf(long id) =>
+        Plugins.FirstOrDefault(plugin => plugin.Id == id)?.Name ?? _localization.GetString("Plugin_FallbackName", id);
 
     // -- Helpers ----------------------------------------------------------
 
@@ -593,18 +561,6 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
 
         FocusedPluginId = 0;
         FocusedPluginSourceLabel = string.Empty;
-    }
-
-    private void SetError(string message)
-    {
-        ErrorMessage = message;
-        HasError = true;
-    }
-
-    private void ClearError()
-    {
-        ErrorMessage = string.Empty;
-        HasError = false;
     }
 
     public void Dispose()

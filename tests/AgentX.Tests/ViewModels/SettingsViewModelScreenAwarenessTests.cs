@@ -11,8 +11,8 @@ namespace AgentX.Tests.ViewModels;
 /// read the window in front. Settings now has a switch for it in the Research Mode section,
 /// loaded, saved and reset with the rest of the page.
 /// <para>
-/// SettingsViewModel and SettingsPage live in the WinUI project, which this test project cannot
-/// compile, so the wiring is checked on their source.
+/// SettingsPage lives in the WinUI project, which this test project cannot compile, so the wiring
+/// is checked on the source.
 /// </para>
 /// </summary>
 public sealed class SettingsViewModelScreenAwarenessTests
@@ -28,7 +28,7 @@ public sealed class SettingsViewModelScreenAwarenessTests
         source.Should().Contain("[ObservableProperty] private bool _enableScreenAwareness;");
         ExtractMethod(source, "public async Task InitializeAsync()")
             .Should().Contain("EnableScreenAwareness = settings.EnableScreenAwareness;");
-        ExtractMethod(source, "private async Task SaveSettingsAsync()")
+        ExtractMethod(source, "private void ApplyTo(AppSettings settings)")
             .Should().Contain("settings.EnableScreenAwareness = EnableScreenAwareness;");
 
         // Reset restores the default, which keeps the screen unread.

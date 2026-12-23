@@ -968,7 +968,7 @@ public class MessagingCoordinatorTests
     }
 
     [Theory]
-    [InlineData(false, true, "turned off in Settings")]
+    [InlineData(false, true, "Web search in chat is off in Settings")]
     [InlineData(true, false, "No web search provider")]
     public async Task SendMessageAsync_InResearchMode_WhenWebSearchCannotRun_AnswersLocallyAndSaysWhy(
         bool researchEnabled, bool configured, string reason)
@@ -1101,7 +1101,7 @@ public class MessagingCoordinatorTests
     // --- Localized notices ---
 
     [Theory]
-    [InlineData(false, true, "Der Recherchemodus ist in den Einstellungen ausgeschaltet")]
+    [InlineData(false, true, "„Websuche im Chat“ ist in den Einstellungen ausgeschaltet")]
     [InlineData(true, false, "Es ist kein Websuchanbieter konfiguriert.")]
     public async Task SendMessageAsync_InResearchMode_WhenWebSearchCannotRun_SaysWhyInTheUsersLanguage(
         bool researchEnabled, bool configured, string reason)

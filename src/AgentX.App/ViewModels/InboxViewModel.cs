@@ -18,14 +18,25 @@ public partial class InboxViewModel : ObservableObject
 
     // -- Page State -------------------------------------------
     [ObservableProperty] private bool _isLoading;
-    [ObservableProperty] private bool _isProcessing;
-    [ObservableProperty] private string _statusMessage = string.Empty;
+
+    /// <summary>True while previews are being generated, which can be stopped.</summary>
+    [ObservableProperty] private bool _isGeneratingPreviews;
+
+    /// <summary>How the last action on the inbox ended, or why the list could not be read.</summary>
+    [ObservableProperty] private Outcome? _outcome;
+
+    /// <summary>True when the list was read and nothing is in it.</summary>
+    [ObservableProperty] private bool _isEmpty;
+
     [ObservableProperty] private string _statusFilter = "pending";
 
     // -- Inbox Items ------------------------------------------
     public ObservableCollection<InboxDisplayItem> InboxItems { get; } = new();
-    [ObservableProperty] private bool _hasItems;
-    [ObservableProperty] private int _pendingCount;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(AcceptAllCommand))]
+    private int _pendingCount;
+
     [ObservableProperty] private long _focusedInboxItemId;
     [ObservableProperty] private string _focusedInboxSourceLabel = string.Empty;
 
@@ -38,8 +49,6 @@ public partial class InboxViewModel : ObservableObject
     /// service use) and the name shown for it in the user's language.
     /// </summary>
     public IReadOnlyList<InboxStatusFilterOption> StatusFilters { get; }
-
-    private CancellationTokenSource? _previewCts;
 
     public InboxViewModel(
         IInboxService inboxService,
@@ -61,17 +70,23 @@ public partial class InboxViewModel : ObservableObject
     public async Task InitializeAsync()
     {
         IsLoading = true;
+        if (!IsGeneratingPreviews)
+        {
+            Outcome = null;
+        }
+
         try
         {
             await TargetCollection.LoadAsync();
-            await LoadInboxItemsAsync();
-            PendingCount = await _inboxService.GetPendingCountAsync();
-            await ApplyPendingOperationsRequestAsync();
+            if (await LoadInboxItemsAsync())
+            {
+                await ApplyPendingOperationsRequestAsync();
+            }
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to initialize InboxViewModel");
-            StatusMessage = _localization.GetString("Inbox_LoadFailed");
+            Outcome = Outcome.Failed(_localization.GetString("Inbox_LoadFailed"));
         }
         finally
         {
@@ -79,7 +94,8 @@ public partial class InboxViewModel : ObservableObject
         }
     }
 
-    private async Task LoadInboxItemsAsync()
+    /// <summary>Reads the list again. False, with <see cref="Outcome"/> saying so, when it could not be read.</summary>
+    private async Task<bool> LoadInboxItemsAsync()
     {
         try
         {
@@ -94,13 +110,16 @@ public partial class InboxViewModel : ObservableObject
                     Id = item.Id,
                     FileName = item.FileName,
                     FilePath = item.FilePath,
-                    FileType = item.FileType,
+                    FileTypeText = item.SourceType == "browser-extension"
+                        ? string.Empty
+                        : Path.GetExtension(item.FileName).TrimStart('.').ToUpperInvariant(),
                     FileSizeBytes = item.FileSizeBytes,
                     Status = item.Status,
                     StatusLabel = DescribeStatus(item.Status),
                     Preview = item.Preview ?? string.Empty,
                     SuggestedCollectionName = item.SuggestedCollectionName ?? string.Empty,
-                    SuggestedTags = item.SuggestedTags?.Replace(",", ", ", StringComparison.Ordinal) ?? string.Empty,
+                    SuggestedTags = string.Join(", ", (item.SuggestedTags ?? string.Empty).Split(
+                        ',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)),
                     AddedAt = item.AddedAt,
                     HasPreview = !string.IsNullOrEmpty(item.Preview),
                     SourceType = item.SourceType ?? string.Empty,
@@ -111,12 +130,16 @@ public partial class InboxViewModel : ObservableObject
             }
 
             ReapplyFocusedInboxItem();
-            HasItems = InboxItems.Count > 0;
+            IsEmpty = InboxItems.Count == 0;
             PendingCount = await _inboxService.GetPendingCountAsync();
+            return true;
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to load inbox items");
+            IsEmpty = false;
+            Outcome = Outcome.Failed(_localization.GetString("Inbox_LoadFailed"));
+            return false;
         }
     }
 
@@ -138,7 +161,7 @@ public partial class InboxViewModel : ObservableObject
 
         if (focusedItem is null)
         {
-            StatusMessage = _localization.GetString("Inbox_RequestedItemGone");
+            Outcome = Outcome.Stopped(_localization.GetString("Inbox_RequestedItemGone"));
             return;
         }
 
@@ -202,133 +225,133 @@ public partial class InboxViewModel : ObservableObject
     private async Task FilterByStatusAsync(string status)
     {
         StatusFilter = status;
+        Outcome = null;
         await LoadInboxItemsAsync();
     }
 
     [RelayCommand]
-    private async Task AcceptItemAsync(long itemId)
+    private Task AcceptItemAsync(long itemId)
     {
-        try
-        {
-            var result = await _inboxService.AcceptItemAsync(itemId, TargetCollection.SelectedId);
-            if (itemId == FocusedInboxItemId)
+        var name = NameOf(itemId);
+        return ActAsync(
+            async () =>
             {
-                ClearFocusedInboxLanding();
+                var result = await _inboxService.AcceptItemAsync(itemId, TargetCollection.SelectedId);
+                if (itemId == FocusedInboxItemId)
+                {
+                    ClearFocusedInboxLanding();
+                }
+
+                return Outcome.Done(_localization.GetString("Inbox_ItemAccepted", name), DescribeAccepted(result.Outcome));
+            },
+            ex => ex is FileNotFoundException
+                ? _localization.GetString("Inbox_AcceptFileGone", name)
+                : _localization.GetString("Inbox_AcceptFailed", name));
+    }
+
+    [RelayCommand]
+    private Task RejectItemAsync(long itemId)
+    {
+        var name = NameOf(itemId);
+        return ActAsync(
+            async () =>
+            {
+                await _inboxService.RejectItemAsync(itemId);
+                return Outcome.Done(_localization.GetString("Inbox_ItemRejected", name));
+            },
+            _ => _localization.GetString("Inbox_RejectFailed", name));
+    }
+
+    [RelayCommand]
+    private Task DeferItemAsync(long itemId)
+    {
+        var name = NameOf(itemId);
+        return ActAsync(
+            async () =>
+            {
+                await _inboxService.DeferItemAsync(itemId);
+                return Outcome.Done(_localization.GetString("Inbox_ItemDeferred", name));
+            },
+            _ => _localization.GetString("Inbox_DeferFailed", name));
+    }
+
+    private bool HasPendingItems => PendingCount > 0;
+
+    [RelayCommand(CanExecute = nameof(HasPendingItems))]
+    private Task AcceptAllAsync() => ActAsync(
+        async () => DescribeBatchAccept(await _inboxService.AcceptAllPendingAsync()),
+        _ => _localization.GetString("Inbox_AcceptAllFailed"));
+
+    [RelayCommand(IncludeCancelCommand = true)]
+    private async Task GeneratePreviewsAsync(CancellationToken ct)
+    {
+        IsGeneratingPreviews = true;
+        Outcome = Outcome.Working(_localization.GetString("Inbox_GeneratingPreviews"));
+
+        try
+        {
+            var run = await _inboxService.GenerateAllPreviewsAsync(ct);
+            if (await LoadInboxItemsAsync())
+            {
+                Outcome = InboxPreviewText.Describe(run, _localization);
             }
-
-            await LoadInboxItemsAsync();
-            StatusMessage = DescribeAcceptStatus(result.Outcome);
         }
-        catch (Exception ex)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            Log.Error(ex, "Failed to accept inbox item {Id}", itemId);
-            StatusMessage = _localization.GetString("Inbox_AcceptFailed", ex.Message);
-        }
-    }
-
-    [RelayCommand]
-    private async Task RejectItemAsync(long itemId)
-    {
-        try
-        {
-            await _inboxService.RejectItemAsync(itemId);
-            await LoadInboxItemsAsync();
-            StatusMessage = _localization.GetString("Inbox_ItemRejected");
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Failed to reject inbox item {Id}", itemId);
-            StatusMessage = _localization.GetString("Inbox_RejectFailed");
-        }
-    }
-
-    [RelayCommand]
-    private async Task DeferItemAsync(long itemId)
-    {
-        try
-        {
-            await _inboxService.DeferItemAsync(itemId);
-            await LoadInboxItemsAsync();
-            StatusMessage = _localization.GetString("Inbox_ItemDeferred");
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Failed to defer inbox item {Id}", itemId);
-            StatusMessage = _localization.GetString("Inbox_DeferFailed");
-        }
-    }
-
-    [RelayCommand]
-    private async Task AcceptAllAsync()
-    {
-        IsProcessing = true;
-        try
-        {
-            var result = await _inboxService.AcceptAllPendingAsync();
-            await LoadInboxItemsAsync();
-            StatusMessage = DescribeBatchAccept(result);
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Failed to accept all items");
-            StatusMessage = _localization.GetString("Inbox_AcceptAllFailed");
-        }
-        finally
-        {
-            IsProcessing = false;
-        }
-    }
-
-    [RelayCommand]
-    private async Task GeneratePreviewsAsync()
-    {
-        IsProcessing = true;
-        _previewCts = new CancellationTokenSource();
-
-        try
-        {
-            var run = await _inboxService.GenerateAllPreviewsAsync(_previewCts.Token);
-            await LoadInboxItemsAsync();
-            StatusMessage = InboxPreviewText.Describe(run, _localization).Message;
-        }
-        catch (OperationCanceledException)
-        {
-            StatusMessage = _localization.GetString("Inbox_PreviewsCancelled");
+            // The previews made before the stop are kept.
+            if (await LoadInboxItemsAsync())
+            {
+                Outcome = Outcome.Stopped(_localization.GetString("Inbox_PreviewsCancelled"));
+            }
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to generate previews");
-            StatusMessage = _localization.GetString("Inbox_PreviewsFailed");
+            Outcome = Outcome.Failed(_localization.GetString("Inbox_PreviewsFailed"));
         }
         finally
         {
-            IsProcessing = false;
-            _previewCts?.Dispose();
-            _previewCts = null;
+            IsGeneratingPreviews = false;
         }
     }
 
     [RelayCommand]
-    private async Task CleanupProcessedAsync()
-    {
-        try
+    private Task CleanupProcessedAsync() => ActAsync(
+        async () =>
         {
             await _inboxService.DeleteProcessedItemsAsync();
-            await LoadInboxItemsAsync();
-            StatusMessage = _localization.GetString("Inbox_CleanedUp");
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Failed to cleanup processed items");
-            StatusMessage = _localization.GetString("Inbox_CleanupFailed");
-        }
-    }
+            return Outcome.Done(_localization.GetString("Inbox_CleanedUp"));
+        },
+        _ => _localization.GetString("Inbox_CleanupFailed"));
 
     [RelayCommand]
     private async Task RefreshAsync()
     {
+        Outcome = null;
         await LoadInboxItemsAsync();
     }
+
+    /// <summary>Carries out an action, reads the list again and says how the action ended.</summary>
+    private async Task ActAsync(Func<Task<Outcome>> action, Func<Exception, string> describeFailure)
+    {
+        Outcome = null;
+        try
+        {
+            var outcome = await action();
+            if (await LoadInboxItemsAsync())
+            {
+                Outcome = outcome;
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "An inbox action failed");
+            Outcome = Outcome.Failed(describeFailure(ex));
+        }
+    }
+
+    private string NameOf(long itemId) =>
+        InboxItems.FirstOrDefault(item => item.Id == itemId)?.FileName ?? string.Empty;
 
     [RelayCommand]
     private void DismissFocusedInboxLanding() => ClearFocusedInboxLanding();
@@ -347,44 +370,31 @@ public partial class InboxViewModel : ObservableObject
         _ => status,
     };
 
-    /// <summary>Status line for a single accept, worded after what actually happened.</summary>
-    internal string DescribeAcceptStatus(InboxAcceptOutcome outcome) => outcome switch
+    private string DescribeAccepted(InboxAcceptOutcome outcome) => outcome switch
     {
         InboxAcceptOutcome.Imported => _localization.GetString("Inbox_AcceptedQueued"),
         InboxAcceptOutcome.AlreadyInVault => _localization.GetString("Inbox_AcceptedLinked"),
         _ => _localization.GetString("Inbox_AlreadyAccepted"),
     };
 
-    /// <summary>Status line for accept-all: counts what was imported, linked, and failed.</summary>
-    internal string DescribeBatchAccept(InboxBatchAcceptResult result)
+    /// <summary>Counts what was imported and linked, and what is still waiting.</summary>
+    private Outcome DescribeBatchAccept(InboxBatchAcceptResult result)
     {
-        if (result.Accepted == 0 && result.Failed == 0)
-        {
-            return _localization.GetString("Inbox_NothingToAccept");
-        }
-
-        var message = _localization.GetString("Inbox_AcceptedCount", result.Accepted);
+        var accepted = _localization.GetString("Inbox_AcceptedCount", result.Accepted);
         if (result.AlreadyInVault > 0)
         {
-            message = _localization.GetString("Inbox_AcceptedWithVault", message, result.AlreadyInVault);
+            accepted = _localization.GetString("Inbox_AcceptedWithVault", accepted, result.AlreadyInVault);
         }
 
-        if (result.Failed > 0)
+        if (result.Failed == 0)
         {
-            message = _localization.GetString("Inbox_AcceptedWithFailures", message, result.Failed);
-            if (result.Errors.Count > 0)
-            {
-                message = _localization.GetString("Inbox_AcceptedFirstError", message, result.Errors[0]);
-            }
+            return Outcome.Done(accepted);
         }
 
-        return message;
+        var waiting = _localization.GetString("Inbox_NotAccepted", result.Failed);
+        return result.Accepted == 0 ? Outcome.Failed(waiting) : Outcome.Partly(accepted, waiting);
     }
 
-    /// <summary>
-    /// The status line that replaces the Operations landing once its item is accepted: the item
-    /// by name when it has one, and what accepting it did. Null when another item was accepted.
-    /// </summary>
     partial void OnStatusFilterChanged(string value) => MarkSelectedFilter();
 
     private void MarkSelectedFilter()
@@ -411,10 +421,12 @@ public sealed partial class InboxStatusFilterOption(string value, string label) 
 
 public partial class InboxDisplayItem : ObservableObject
 {
+    /// <summary>"PDF"; empty for a web clip, which says that it is one.</summary>
+    public string FileTypeText { get; init; } = string.Empty;
+
     [ObservableProperty] private long _id;
     [ObservableProperty] private string _fileName = string.Empty;
     [ObservableProperty] private string _filePath = string.Empty;
-    [ObservableProperty] private string _fileType = string.Empty;
     [ObservableProperty] private long _fileSizeBytes;
     [ObservableProperty] private string _status = "pending";
     [ObservableProperty] private string _statusLabel = string.Empty;

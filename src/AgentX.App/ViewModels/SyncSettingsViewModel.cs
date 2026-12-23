@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using AgentX.App.Services;
 using AgentX.App.ViewModels.Sync;
 using AgentX.Core.Data.Entities;
@@ -13,206 +14,114 @@ using Serilog;
 
 namespace AgentX.App.ViewModels;
 
-// =============================================================================
-// SYNC SETTINGS VIEW MODEL
-//
-// Manages the Collaborative Sync settings page. Allows the user to configure
-// an encrypted sync folder, an encryption passphrase, auto-sync scheduling,
-// and sync scope. Drives a manual "Sync Now" pass (ISyncService.SyncNowAsync:
-// export, then import every peer file) and reports what really happened.
-// Exposes discrete Start and Stop commands for the background auto-sync loop;
-// both persist the toggle before acting on the loop, and the loop belongs to the
-// service (it keeps running after the page is closed). Loads paginated sync
-// history via LoadHistoryAsync. The View owns the native folder picker and writes
-// the chosen path straight into SyncFolderPath.
-//
-// Constructor accepts ISyncService via DI. All long-running paths are guarded
-// by IsLoading / IsSyncing flags and surfaced through the SetError / SetStatus
-// / ClearError / ClearStatus helpers that the View binds to its notification
-// strip.
-// =============================================================================
-
-public partial class SyncSettingsViewModel : ObservableObject, IDisposable
+/// <summary>
+/// The Collaborative Sync page: where the shared folder is, what is synced and when, a pass on
+/// demand, and what the passes did.
+/// <para>
+/// The folder, the key, the interval and the scope take effect when they are saved; the switch takes
+/// effect at once. Passes also run in the background, and the loop belongs to the service and outlives
+/// the page, so the page follows <see cref="ISyncService.StatusChanged"/> while it is open.
+/// </para>
+/// </summary>
+public partial class SyncSettingsViewModel : ObservableObject
 {
-    // -- Services --------------------------------------------------------------
+    private const int HistoryLength = 50;
+    private const int AllDataIndex = 0;
+    private const int SelectedCollectionsIndex = 1;
+    private static readonly TimeSpan PassTimeLimit = TimeSpan.FromMinutes(10);
+
+    /// <summary>The minutes behind each entry of <see cref="IntervalOptions"/>.</summary>
+    private static readonly int[] IntervalMinutes = [5, 15, 30, 60, 120];
 
     private readonly ISyncService _syncService;
     private readonly ICollectionService _collectionService;
     private readonly ILocalizationService _localization;
     private readonly IOperationsDrillInService? _operationsDrillInService;
 
-    // -- Page State ------------------------------------------------------------
+    private SyncChoices _saved;
+    private SynchronizationContext? _uiContext;
+    private bool _isFollowing;
+    private bool _applyingAutoSyncState;
 
-    [ObservableProperty] private bool _isLoading;
+    // ---- What the page can show ----
+
+    /// <summary>True once the settings have been read. Until then nothing about them is claimed.</summary>
+    [ObservableProperty] private bool _isReady;
+
+    /// <summary>True when a folder and a key are saved, which is what a pass needs.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SyncNowCommand))]
+    private bool _isConfigured;
+
+    /// <summary>True while a pass runs, whoever started it.</summary>
     [ObservableProperty] private bool _isSyncing;
-    [ObservableProperty] private bool _isSaving;
-    [ObservableProperty] private string _statusMessage = string.Empty;
-    [ObservableProperty] private bool _hasStatusMessage;
-    [ObservableProperty] private string _errorMessage = string.Empty;
-    [ObservableProperty] private bool _hasError;
-    [ObservableProperty] private long _focusedSyncLogId;
-    [ObservableProperty] private string _focusedSyncSourceLabel = string.Empty;
 
-    // -- Configuration Fields -------------------------------------------------
+    /// <summary>How the last pass ended, or why the settings could not be read.</summary>
+    [ObservableProperty] private Outcome? _syncOutcome;
 
-    /// <summary>
-    /// Absolute path to the shared sync folder (OneDrive, Google Drive, NAS, USB, etc.).
-    /// Must be read/write accessible by the application.
-    /// </summary>
-    [ObservableProperty] private string _syncFolderPath = string.Empty;
+    /// <summary>How the last save ended, or what is still missing for one.</summary>
+    [ObservableProperty] private Outcome? _saveOutcome;
 
-    /// <summary>
-    /// User-supplied passphrase used to derive the AES-256 key via PBKDF2.
-    /// Never written to disk in plain text beyond the settings store.
-    /// </summary>
-    [ObservableProperty] private string _encryptionKey = string.Empty;
+    /// <summary>Why the switch did not do what it was moved to.</summary>
+    [ObservableProperty] private Outcome? _autoSyncOutcome;
 
-    /// <summary>Whether the background auto-sync loop should be kept active.</summary>
+    /// <summary>Why the history could not be read, or that the entry asked for is gone.</summary>
+    [ObservableProperty] private Outcome? _historyOutcome;
+
+    // ---- Settings ----
+
+    /// <summary>The folder every installation can reach: a network share, a cloud folder, a USB drive.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveConfigurationCommand))]
+    private string _syncFolderPath = string.Empty;
+
+    /// <summary>The passphrase the files in the folder are encrypted with.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveConfigurationCommand))]
+    private string _encryptionKey = string.Empty;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveConfigurationCommand))]
+    private int _selectedIntervalIndex = NearestIntervalIndex(new SyncConfiguration().SyncIntervalMinutes);
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveConfigurationCommand))]
+    [NotifyPropertyChangedFor(nameof(ShowSelectedCollectionsPicker))]
+    private int _selectedSyncScopeIndex = AllDataIndex;
+
+    /// <summary>The switch. Moving it starts or stops the background loop; see <see cref="AutoSyncChange"/>.</summary>
     [ObservableProperty] private bool _autoSyncEnabled;
 
-    /// <summary>
-    /// Auto-sync polling interval in minutes, held as a string so it binds
-    /// directly to a TextBox without requiring a converter. Validated as a
-    /// positive integer in SaveConfigurationAsync before being stored.
-    /// </summary>
-    [ObservableProperty] private string _syncIntervalMinutes = "15";
+    public IReadOnlyList<string> IntervalOptions { get; }
 
-    /// <summary>
-    /// Which entities are included in a sync export.
-    /// "All" - every supported entity type.
-    /// "SelectedCollections" - only the collections listed in SelectedCollectionIds.
-    /// </summary>
-    [ObservableProperty] private string _syncScope = "All";
+    public IReadOnlyList<string> SyncScopeOptions { get; }
 
-    /// <summary>
-    /// Comma-separated collection IDs to include when SyncScope is
-    /// "SelectedCollections". Null or empty when SyncScope is "All".
-    /// </summary>
-    [ObservableProperty] private string? _selectedCollectionIds;
+    public ObservableCollection<SyncCollectionSelectionItem> AvailableCollections { get; } = [];
 
-    // -- Sync Status Fields ----------------------------------------------------
+    public bool ShowSelectedCollectionsPicker => SelectedSyncScopeIndex == SelectedCollectionsIndex;
 
-    /// <summary>The current sync state in the user's language, e.g. "Idle".</summary>
-    [ObservableProperty] private string _syncState;
-
-    /// <summary>
-    /// Typed mirror of <see cref="SyncState"/> so the view can pick LED tones
-    /// from the enum instead of keying off a display string.
-    /// </summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SyncStateTone))]
-    private AgentX.Core.Services.Sync.Models.SyncState _currentSyncState =
-        AgentX.Core.Services.Sync.Models.SyncState.Idle;
-
-    /// <summary>Relative timestamp of the last successful sync pass, e.g. "3m ago".</summary>
-    [ObservableProperty] private string _lastSyncAt;
-
-    /// <summary>Number of locally-originated changes exported but not yet confirmed received by a peer.</summary>
-    [ObservableProperty] private int _pendingChanges;
-
-    /// <summary>Formatted wall-clock duration of the most recent sync pass, e.g. "1.4s".</summary>
-    [ObservableProperty] private string _lastSyncDurationMs = string.Empty;
-
-    // -- Interval Options ----------------------------------------------------
-
-    /// <summary>
-    /// Display strings for the sync interval dropdown. Indexes map to
-    /// { 5, 15, 30, 60, 120 } minutes respectively.
-    /// </summary>
-    public List<string> IntervalOptions { get; }
-
-    /// <summary>
-    /// Currently selected index in <see cref="IntervalOptions"/>.
-    /// Defaults to 1 (Every 15 minutes).
-    /// </summary>
-    [ObservableProperty] private int _selectedIntervalIndex = 1;
-
-    /// <summary>The stored <see cref="SyncScope"/> values, in the order of <see cref="SyncScopeOptions"/>.</summary>
-    private static readonly string[] SyncScopeValues = { "All", "SelectedCollections" };
-
-    /// <summary>
-    /// Display strings for the sync scope dropdown, one per entry of <see cref="SyncScopeValues"/>.
-    /// The dropdown binds <see cref="SelectedSyncScopeIndex"/>, so the labels are shown in the
-    /// user's language while <see cref="SyncScope"/> keeps the stored value.
-    /// </summary>
-    public List<string> SyncScopeOptions { get; }
-
-    /// <summary>Index of <see cref="SyncScope"/> in <see cref="SyncScopeOptions"/>, bound two-way by the dropdown.</summary>
-    public int SelectedSyncScopeIndex
-    {
-        get => Array.IndexOf(SyncScopeValues, SyncScope);
-        set
-        {
-            if (value >= 0 && value < SyncScopeValues.Length)
-            {
-                SyncScope = SyncScopeValues[value];
-            }
-        }
-    }
-
-    public ObservableCollection<SyncCollectionSelectionItem> AvailableCollections { get; } = new();
-
-    // -- Sync History ----------------------------------------------------------
-
-    /// <summary>
-    /// Ordered newest-first; populated by LoadHistoryAsync.
-    /// Bound to the history ItemsControl / ListView in the View.
-    /// </summary>
-    public ObservableCollection<SyncHistoryItem> SyncHistory { get; } = new();
-
-    // -- Computed Properties ---------------------------------------------------
-
-    /// <summary>
-    /// True when both a sync folder path and an encryption key have been supplied.
-    /// Controls whether configuration-dependent sections of the page are active.
-    /// </summary>
-    public bool HasConfiguration =>
-        !string.IsNullOrWhiteSpace(SyncFolderPath) &&
-        !string.IsNullOrWhiteSpace(EncryptionKey);
-
-    /// <summary>
-    /// True when a manual sync can be launched: the service is configured and
-    /// no sync pass is currently running.
-    /// </summary>
-    public bool CanSync => HasConfiguration && !IsSyncing;
-
-    /// <summary>Alias for <see cref="HasConfiguration"/> used by SyncSettingsPage.xaml.</summary>
-    public bool IsConfigured => HasConfiguration;
-
-    /// <summary>Alias for <see cref="SyncState"/> used by SyncSettingsPage.xaml.</summary>
-    public string SyncStateDisplay => SyncState;
-
-    /// <summary>
-    /// Status token for the header badge dot, mapped to a brush by StatusLamp. The
-    /// converter reads English status words, so the dot follows <see cref="CurrentSyncState"/>
-    /// rather than the translated <see cref="SyncState"/>.
-    /// </summary>
-    public string SyncStateTone => CurrentSyncState switch
-    {
-        AgentX.Core.Services.Sync.Models.SyncState.Idle => "idle",
-        AgentX.Core.Services.Sync.Models.SyncState.Syncing => "syncing",
-        AgentX.Core.Services.Sync.Models.SyncState.Error => "error",
-        AgentX.Core.Services.Sync.Models.SyncState.Conflict => "conflict",
-        _ => "unknown"
-    };
-
-    /// <summary>Alias for <see cref="HasStatusMessage"/> used by SyncSettingsPage.xaml.</summary>
-    public bool HasSuccess => HasStatusMessage;
-
-    /// <summary>Alias for <see cref="StatusMessage"/> used by SyncSettingsPage.xaml.</summary>
-    public string SuccessMessage => StatusMessage;
-
-    /// <summary>Alias for <see cref="LastSyncDurationMs"/> used by SyncSettingsPage.xaml.</summary>
-    public string LastSyncDuration => LastSyncDurationMs;
-
-    /// <summary>True when the sync history collection contains at least one entry.</summary>
-    public bool HasSyncHistory => SyncHistory.Count > 0;
-    public bool ShowSelectedCollectionsPicker => SyncScope == "SelectedCollections";
     public bool HasAvailableCollections => AvailableCollections.Count > 0;
+
     public string SelectedCollectionSummary => _localization.GetString(
         "Sync_CollectionsSelected", AvailableCollections.Count(collection => collection.IsSelected));
 
-    // -- Constructor -----------------------------------------------------------
+    // ---- Figures and history ----
+
+    [ObservableProperty] private string _lastSyncAt;
+
+    /// <summary>Local changes that were sent and that no other installation has confirmed yet.</summary>
+    [ObservableProperty] private int _pendingChanges;
+
+    /// <summary>How long the last pass took, or empty before the first one.</summary>
+    [ObservableProperty] private string _lastSyncDuration = string.Empty;
+
+    /// <summary>The passes that ran, newest first.</summary>
+    public ObservableCollection<SyncHistoryItem> SyncHistory { get; } = [];
+
+    public bool HasSyncHistory => SyncHistory.Count > 0;
+
+    [ObservableProperty] private long _focusedSyncLogId;
+    [ObservableProperty] private string _focusedSyncSourceLabel = string.Empty;
 
     public SyncSettingsViewModel(
         ISyncService syncService,
@@ -225,846 +134,510 @@ public partial class SyncSettingsViewModel : ObservableObject, IDisposable
         _localization = localization;
         _operationsDrillInService = operationsDrillInService;
 
-        _syncState = DescribeSyncState(AgentX.Core.Services.Sync.Models.SyncState.Idle);
         _lastSyncAt = _localization.GetString("Sync_LastSyncNever");
-        IntervalOptions = new List<string>
-        {
+        IntervalOptions =
+        [
             _localization.GetString("Sync_IntervalEvery5Minutes"),
             _localization.GetString("Sync_IntervalEvery15Minutes"),
             _localization.GetString("Sync_IntervalEvery30Minutes"),
             _localization.GetString("Sync_IntervalEveryHour"),
-            _localization.GetString("Sync_IntervalEvery2Hours")
-        };
-        SyncScopeOptions = new List<string>
-        {
+            _localization.GetString("Sync_IntervalEvery2Hours"),
+        ];
+        SyncScopeOptions =
+        [
             _localization.GetString("Sync_ScopeAll"),
-            _localization.GetString("Sync_ScopeSelectedCollections")
-        };
+            _localization.GetString("Sync_ScopeSelectedCollections"),
+        ];
 
-        Log.Debug("SyncSettingsViewModel created");
+        _saved = CurrentChoices;
     }
 
-    // =========================================================================
-    // INITIALIZATION
-    // Called from the page's OnPageLoaded handler.
-    // =========================================================================
-
+    /// <summary>
+    /// Reads the settings, the state and the history, and follows the service from here on. Called each
+    /// time the page is shown; edits that were not saved on an earlier visit are kept.
+    /// </summary>
     public async Task InitializeAsync()
     {
-        Log.Information("SyncSettingsViewModel initializing...");
-
-        IsLoading = true;
-        ClearError();
-        ClearStatus();
+        StartFollowing();
+        SyncOutcome = null;
+        SaveOutcome = null;
+        AutoSyncOutcome = null;
 
         try
         {
-            await LoadConfigurationAsync();
-            await LoadAvailableCollectionsAsync();
-            RefreshStatusFromService();
-            await LoadHistoryAsync();
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "SyncSettingsViewModel initialization failed");
-            SetError(_localization.GetString("Sync_LoadFailed"));
-        }
-        finally
-        {
-            IsLoading = false;
-        }
-
-        Log.Information("SyncSettingsViewModel initialized");
-    }
-
-    // =========================================================================
-    // LOAD CONFIGURATION (private, called from InitializeAsync)
-    // Reads the stored SyncConfiguration and populates all bound fields.
-    // =========================================================================
-
-    private async Task LoadConfigurationAsync()
-    {
-        try
-        {
-            var config = await _syncService.GetConfigurationAsync();
-
-            if (config is not null)
+            if (!HasChanges)
             {
-                SyncFolderPath = config.SyncFolderPath ?? string.Empty;
-                EncryptionKey = config.EncryptionKey ?? string.Empty;
-                SetAutoSyncEnabledSilently(config.AutoSyncEnabled);
-                SyncIntervalMinutes = config.SyncIntervalMinutes.ToString();
-                SyncScope = config.SyncScope == AgentX.Core.Services.Sync.Models.SyncScope.SelectedCollections
-                    ? "SelectedCollections"
-                    : "All";
-                SelectedCollectionIds = config.SelectedCollectionIds;
-
-                // Map the stored interval in minutes back to the dropdown index
-                SelectedIntervalIndex = config.SyncIntervalMinutes switch
-                {
-                    5 => 0,
-                    15 => 1,
-                    30 => 2,
-                    60 => 3,
-                    120 => 4,
-                    _ => 1  // default to "Every 15 minutes" for non-standard values
-                };
-
-                Log.Debug(
-                    "Sync configuration loaded: HasConfiguration={Has}, AutoSync={Auto}, Interval={Interval}min, Scope={Scope}",
-                    HasConfiguration, AutoSyncEnabled, config.SyncIntervalMinutes, SyncScope);
-            }
-            else
-            {
-                Log.Debug("No sync configuration found - first-time setup");
+                await LoadSettingsAsync();
             }
         }
         catch (Exception ex)
         {
-            Log.Warning(ex, "Failed to load sync configuration");
+            Log.Error(ex, "The sync settings could not be read");
+            IsReady = false;
+            SyncOutcome = Outcome.Failed(_localization.GetString("Sync_LoadFailed"));
+            return;
         }
 
-        NotifyComputedProperties();
+        ShowStatus(_syncService.Status);
+        SyncOutcome = DescribeState(_syncService.Status);
+        await LoadHistoryAsync();
+        IsReady = true;
     }
 
-    private async Task LoadAvailableCollectionsAsync()
+    private async Task LoadSettingsAsync()
     {
-        try
-        {
-            var collections = await _collectionService.GetAllCollectionsAsync();
-            var selectedIds = ParseSelectedCollectionIds(SelectedCollectionIds);
+        var stored = await _syncService.GetConfigurationAsync();
+        var settings = stored ?? new SyncConfiguration();
 
-            AvailableCollections.Clear();
-            foreach (var (collection, name) in CollectionPicker.Named(collections))
-            {
-                var detailLabel = _localization.GetString("Dash_CollectionDocs", collection.DocumentCount);
-                AvailableCollections.Add(new SyncCollectionSelectionItem(
-                    collection.Id,
-                    name,
-                    collection.DocumentCount,
-                    detailLabel,
-                    selectedIds.Contains(collection.Id),
-                    UpdateSelectedCollectionIdsFromSelections));
-            }
+        SyncFolderPath = settings.SyncFolderPath ?? string.Empty;
+        EncryptionKey = settings.EncryptionKey ?? string.Empty;
+        SelectedIntervalIndex = NearestIntervalIndex(settings.SyncIntervalMinutes);
+        SelectedSyncScopeIndex = settings.SyncScope == SyncScope.SelectedCollections ? SelectedCollectionsIndex : AllDataIndex;
+        ShowAutoSync(settings.AutoSyncEnabled);
+        await LoadCollectionsAsync(ParseIds(settings.SelectedCollectionIds));
 
-            UpdateSelectedCollectionIdsFromSelections();
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to load collections for sync scope selection");
-            AvailableCollections.Clear();
-            OnPropertyChanged(nameof(HasAvailableCollections));
-            OnPropertyChanged(nameof(SelectedCollectionSummary));
-        }
+        _saved = CurrentChoices;
+        IsConfigured = IsComplete(stored);
+        SaveConfigurationCommand.NotifyCanExecuteChanged();
     }
 
-    // =========================================================================
-    // REFRESH STATUS (private helper)
-    // Reads the live SyncStatus from the service and updates all display fields.
-    // Synchronous because SyncStatus is a thread-safe value property.
-    // =========================================================================
-
-    private void RefreshStatusFromService()
+    private async Task LoadCollectionsAsync(IReadOnlySet<long> selected)
     {
-        try
+        var collections = await _collectionService.GetAllCollectionsAsync();
+
+        AvailableCollections.Clear();
+        foreach (var (collection, name) in CollectionPicker.Named(collections))
         {
-            var status = _syncService.Status;
-
-            ShowSyncState(status.SyncState);
-
-            PendingChanges = status.PendingChanges;
-
-            LastSyncAt = status.LastSyncAt.HasValue
-                ? FormatHelper.TimeAgoWithMonths(status.LastSyncAt.Value)
-                : _localization.GetString("Sync_LastSyncNever");
-
-            LastSyncDurationMs = status.LastSyncDurationMs > 0
-                ? FormatHelper.FormatDuration(status.LastSyncDurationMs)
-                : string.Empty;
-
-            IsSyncing = status.SyncState == AgentX.Core.Services.Sync.Models.SyncState.Syncing;
-
-            // Surface a persistent service-level error into the error banner
-            if (!string.IsNullOrWhiteSpace(status.ErrorMessage))
-                SetError(status.ErrorMessage);
+            AvailableCollections.Add(new SyncCollectionSelectionItem(
+                collection.Id,
+                name,
+                _localization.GetString("Dash_CollectionDocs", collection.DocumentCount),
+                selected.Contains(collection.Id),
+                OnCollectionSelectionChanged));
         }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to refresh sync status display fields");
-        }
+
+        OnPropertyChanged(nameof(HasAvailableCollections));
+        OnPropertyChanged(nameof(SelectedCollectionSummary));
     }
 
-    // =========================================================================
-    // COMMAND: SaveConfigurationAsync
-    // Validates all fields, builds a SyncConfiguration, persists it via the
-    // service, and reconciles the auto-sync loop state with the toggle.
-    // =========================================================================
+    private void OnCollectionSelectionChanged()
+    {
+        OnPropertyChanged(nameof(SelectedCollectionSummary));
+        SaveConfigurationCommand.NotifyCanExecuteChanged();
+    }
 
-    [RelayCommand]
+    // ---- Saving ----
+
+    /// <summary>What the page holds, in the form it is compared and stored.</summary>
+    private SyncChoices CurrentChoices => new(
+        SyncFolderPath.Trim(),
+        EncryptionKey,
+        SelectedIntervalIndex,
+        SelectedSyncScopeIndex,
+        ShowSelectedCollectionsPicker
+            ? string.Join(',', AvailableCollections
+                .Where(collection => collection.IsSelected)
+                .Select(collection => collection.Id.ToString(CultureInfo.InvariantCulture)))
+            : string.Empty);
+
+    private bool HasChanges => CurrentChoices != _saved;
+
+    [RelayCommand(CanExecute = nameof(HasChanges))]
     private async Task SaveConfigurationAsync()
     {
-        UpdateSelectedCollectionIdsFromSelections();
-
-        if (string.IsNullOrWhiteSpace(SyncFolderPath))
+        var choices = CurrentChoices;
+        if (DescribeMissing(choices) is { } missing)
         {
-            SetError(_localization.GetString("Sync_FolderRequired"));
+            SaveOutcome = Outcome.Failed(missing);
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(EncryptionKey))
-        {
-            SetError(_localization.GetString("Sync_KeyRequired"));
-            return;
-        }
-
-        if (!int.TryParse(SyncIntervalMinutes?.Trim(), out int intervalMinutes) || intervalMinutes < 1)
-        {
-            SetError(_localization.GetString("Sync_IntervalInvalid"));
-            return;
-        }
-
-        // If the user picked an interval from the dropdown, override with the mapped value
-        int[] intervalMap = { 5, 15, 30, 60, 120 };
-        if (SelectedIntervalIndex >= 0 && SelectedIntervalIndex < intervalMap.Length)
-        {
-            intervalMinutes = intervalMap[SelectedIntervalIndex];
-            SyncIntervalMinutes = intervalMinutes.ToString();
-        }
-
-        var scope = SyncScope == "SelectedCollections"
-            ? AgentX.Core.Services.Sync.Models.SyncScope.SelectedCollections
-            : AgentX.Core.Services.Sync.Models.SyncScope.All;
-
-        if (scope == AgentX.Core.Services.Sync.Models.SyncScope.SelectedCollections &&
-            string.IsNullOrWhiteSpace(SelectedCollectionIds))
-        {
-            SetError(_localization.GetString("Sync_SelectCollectionRequired"));
-            return;
-        }
-
-        Log.Information(
-            "Saving sync configuration: Folder={Folder}, AutoSync={Auto}, Interval={Interval}min, Scope={Scope}",
-            SyncFolderPath, AutoSyncEnabled, intervalMinutes, scope);
-
-        IsLoading = true;
-        IsSaving = true;
-        ClearError();
-        ClearStatus();
-
+        SaveOutcome = null;
+        AutoSyncOutcome = null;
         try
         {
-            var config = new SyncConfiguration
+            await _syncService.ConfigureAsync(new SyncConfiguration
             {
-                SyncFolderPath = SyncFolderPath.Trim(),
-                EncryptionKey = EncryptionKey,
+                SyncFolderPath = choices.FolderPath,
+                EncryptionKey = choices.EncryptionKey,
                 AutoSyncEnabled = AutoSyncEnabled,
-                SyncIntervalMinutes = intervalMinutes,
-                SyncScope = scope,
-                SelectedCollectionIds = scope == AgentX.Core.Services.Sync.Models.SyncScope.SelectedCollections
-                    ? SelectedCollectionIds?.Trim()
-                    : null
-            };
-
-            await _syncService.ConfigureAsync(config);
-
-            // Reflect the validated interval back so the TextBox shows the
-            // canonical stored value rather than whatever the user typed.
-            SyncIntervalMinutes = intervalMinutes.ToString();
-
-            // Reconcile the auto-sync loop with the persisted toggle state
-            if (AutoSyncEnabled)
-                await StartAutoSyncLoopAsync();
-            else
-                await StopAutoSyncLoopAsync();
-
-            SetStatus(_localization.GetString("Sync_ConfigSaved"));
-            Log.Information("Sync configuration saved");
+                SyncIntervalMinutes = IntervalMinutes[choices.IntervalIndex],
+                SyncScope = choices.ScopeIndex == SelectedCollectionsIndex ? SyncScope.SelectedCollections : SyncScope.All,
+                SelectedCollectionIds = choices.CollectionIds.Length > 0 ? choices.CollectionIds : null,
+            });
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "Failed to save sync configuration");
-            SetError(_localization.GetString("Sync_ConfigSaveFailed", ex.Message));
-        }
-        finally
-        {
-            IsLoading = false;
-            IsSaving = false;
-            NotifyComputedProperties();
-        }
-    }
-
-    // =========================================================================
-    // COMMAND: SyncNowAsync
-    // Runs one complete pass through ISyncService.SyncNowAsync: exports local
-    // changes since the persisted watermark, then imports every peer file in the
-    // sync folder. The status line reports the real outcome (exported, applied,
-    // retried, unreadable) instead of assuming success.
-    // =========================================================================
-
-    [RelayCommand(CanExecute = nameof(CanSync))]
-    private async Task SyncNowAsync()
-    {
-        if (!HasConfiguration)
-        {
-            SetError(_localization.GetString("Sync_SaveBeforeSync"));
+            Log.Error(ex, "The sync settings could not be saved");
+            SaveOutcome = Outcome.Failed(_localization.GetString("Sync_ConfigSaveFailed"));
             return;
         }
 
-        Log.Information("Manual sync requested");
+        SyncFolderPath = choices.FolderPath;
+        _saved = choices;
+        IsConfigured = true;
+        SaveConfigurationCommand.NotifyCanExecuteChanged();
+        SaveOutcome = Outcome.Done(_localization.GetString("Sync_ConfigSaved"));
 
-        IsSyncing = true;
-        ClearError();
-        ClearStatus();
-        ShowSyncState(AgentX.Core.Services.Sync.Models.SyncState.Syncing);
-        NotifyComputedProperties();
+        if (AutoSyncEnabled)
+        {
+            // The loop reads the interval when it starts, so it is started again.
+            await RunLoopAsync(on: true);
+        }
+    }
 
-        using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(10));
+    private string? DescribeMissing(SyncChoices choices)
+    {
+        if (choices.FolderPath.Length == 0)
+        {
+            return _localization.GetString("Sync_FolderRequired");
+        }
+
+        if (string.IsNullOrWhiteSpace(choices.EncryptionKey))
+        {
+            return _localization.GetString("Sync_KeyRequired");
+        }
+
+        return choices is { ScopeIndex: SelectedCollectionsIndex, CollectionIds.Length: 0 }
+            ? _localization.GetString("Sync_SelectCollectionRequired")
+            : null;
+    }
+
+    // ---- The switch ----
+
+    /// <summary>
+    /// The last move of the switch, still being carried out or done. Moves are carried out one after
+    /// the other, so a switch moved twice in a row ends in the state it shows.
+    /// </summary>
+    internal Task AutoSyncChange { get; private set; } = Task.CompletedTask;
+
+    partial void OnAutoSyncEnabledChanged(bool value)
+    {
+        if (!_applyingAutoSyncState)
+        {
+            AutoSyncChange = SwitchAutoSyncAsync(value, AutoSyncChange);
+        }
+    }
+
+    /// <summary>
+    /// Saves the state of the switch first, because the loop runs only while the saved settings say so
+    /// and must not come back after a restart, then starts or stops the loop.
+    /// </summary>
+    private async Task SwitchAutoSyncAsync(bool on, Task previous)
+    {
+        await previous;
+        AutoSyncOutcome = null;
 
         try
         {
-            SetStatus(_localization.GetString("Sync_SyncInProgress"));
-            var result = await _syncService.SyncNowAsync(cts.Token);
-
-            // Refresh the status display and history list from what the pass recorded.
-            RefreshStatusFromService();
-            await LoadHistoryAsync();
-
-            if (result.HasProblems)
+            var stored = await _syncService.GetConfigurationAsync();
+            if (on && !IsComplete(stored))
             {
-                SetError(SyncResultText.Problems(result, _localization));
+                ShowAutoSync(false);
+                AutoSyncOutcome = Outcome.Failed(_localization.GetString("Sync_SaveBeforeAutoSync"));
+                return;
             }
-            else
+
+            if (stored is not null && stored.AutoSyncEnabled != on)
+            {
+                stored.AutoSyncEnabled = on;
+                await _syncService.ConfigureAsync(stored);
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "The automatic sync setting could not be saved");
+            ShowAutoSyncFailure(on);
+            return;
+        }
+
+        await RunLoopAsync(on);
+    }
+
+    /// <summary>Starts or stops the loop, and lets the switch show what the loop really does.</summary>
+    private async Task RunLoopAsync(bool on)
+    {
+        try
+        {
+            await (on ? _syncService.StartAutoSyncAsync() : _syncService.StopAutoSyncAsync());
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "The automatic sync loop could not be switched {State}", on ? "on" : "off");
+        }
+
+        if (_syncService.IsAutoSyncRunning != on)
+        {
+            ShowAutoSyncFailure(on);
+        }
+    }
+
+    private void ShowAutoSyncFailure(bool on)
+    {
+        ShowAutoSync(_syncService.IsAutoSyncRunning);
+        AutoSyncOutcome = Outcome.Failed(on
+            ? _localization.GetString("Sync_AutoSyncNotStarted")
+            : _localization.GetString("Sync_AutoSyncNotStopped"));
+    }
+
+    /// <summary>Shows a state on the switch without that counting as the user moving it.</summary>
+    private void ShowAutoSync(bool on)
+    {
+        _applyingAutoSyncState = true;
+        AutoSyncEnabled = on;
+        _applyingAutoSyncState = false;
+    }
+
+    // ---- A pass ----
+
+    [RelayCommand(CanExecute = nameof(IsConfigured))]
+    private async Task SyncNowAsync()
+    {
+        IsSyncing = true;
+        SyncOutcome = Outcome.Working(_localization.GetString("Sync_Running"));
+
+        Outcome ended;
+        using var limit = new CancellationTokenSource(PassTimeLimit);
+        try
+        {
+            var result = await _syncService.SyncNowAsync(limit.Token);
+            ended = SyncResultText.Describe(result, _localization);
+            if (!result.HasProblems)
             {
                 ClearFocusedSyncLanding();
             }
-
-            SetStatus(SyncResultText.Outcome(result, _localization));
-
-            Log.Information(
-                "Manual sync completed: exported {Exported}, imported {Imported} of {Found} peer file(s), " +
-                "{Applied} applied, {Failed} failed, {Rejected} rejected",
-                result.ExportedChanges, result.PeerFilesImported, result.PeerFilesFound,
-                result.ChangesApplied, result.ChangesFailed, result.ChangesRejected);
         }
         catch (OperationCanceledException)
         {
-            ShowSyncState(AgentX.Core.Services.Sync.Models.SyncState.Error);
-            SetError(_localization.GetString("Sync_SyncTimedOut"));
-            Log.Warning("Manual sync timed out");
+            Log.Warning("The sync was stopped after {Limit}", PassTimeLimit);
+            ended = SyncResultText.TimedOut(_localization);
         }
         catch (Exception ex)
         {
-            ShowSyncState(AgentX.Core.Services.Sync.Models.SyncState.Error);
-            SetError(_localization.GetString("Sync_SyncFailed", ex.Message));
-            Log.Error(ex, "Manual sync failed");
+            Log.Error(ex, "The sync failed");
+            ended = SyncResultText.Failed(_localization);
         }
-        finally
-        {
-            IsSyncing = false;
-            NotifyComputedProperties();
-        }
+
+        ShowStatus(_syncService.Status);
+        await LoadHistoryAsync();
+        SyncOutcome = ended;
     }
 
-    /// <summary>
-    /// Set while the view model itself writes <see cref="AutoSyncEnabled"/> - loading a
-    /// saved configuration, or the start/stop commands recording their own outcome - so
-    /// those writes are not mistaken for the user flipping the switch.
-    /// </summary>
-    private bool _applyingAutoSyncState;
+    // ---- Following the service ----
 
-    /// <summary>
-    /// Starts or stops the background loop when the user moves the Auto-Sync switch.
-    /// The switch binds this property two-way; without this it changed a flag and left
-    /// the loop running, so the control reported a state it did not enforce.
-    /// </summary>
-    partial void OnAutoSyncEnabledChanged(bool value)
+    private void StartFollowing()
     {
-        if (_applyingAutoSyncState)
+        if (_isFollowing)
         {
             return;
         }
 
-        if (value)
+        _uiContext = SynchronizationContext.Current;
+        _syncService.StatusChanged += OnServiceStatusChanged;
+        _isFollowing = true;
+    }
+
+    /// <summary>
+    /// Called when the page is left. The service lives as long as the app, so a page that kept
+    /// listening would never be released.
+    /// </summary>
+    public void StopFollowing()
+    {
+        _syncService.StatusChanged -= OnServiceStatusChanged;
+        _isFollowing = false;
+    }
+
+    /// <summary>Raised on the thread the pass runs on.</summary>
+    private void OnServiceStatusChanged(SyncStatus status)
+    {
+        if (_uiContext is null)
         {
-            StartAutoSyncCommand.Execute(null);
+            _ = FollowAsync(status);
         }
         else
         {
-            StopAutoSyncCommand.Execute(null);
+            _uiContext.Post(_ => _ = FollowAsync(status), null);
         }
     }
 
-    /// <summary>
-    /// Writes <see cref="AutoSyncEnabled"/> without re-entering the toggle handler.
-    /// </summary>
-    private void SetAutoSyncEnabledSilently(bool value)
+    private async Task FollowAsync(SyncStatus status)
     {
-        _applyingAutoSyncState = true;
-        try
+        // A pass started here reports its own end, with what it did.
+        if (!_isFollowing || SyncNowCommand.IsRunning)
         {
-            AutoSyncEnabled = value;
-        }
-        finally
-        {
-            _applyingAutoSyncState = false;
-        }
-    }
-
-    // =========================================================================
-    // COMMAND: StartAutoSyncAsync
-    // Persists AutoSyncEnabled=true on the SAVED configuration first (the
-    // service only runs the loop when the stored flag is on), then starts the
-    // loop and reports whether it is actually running.
-    // =========================================================================
-
-    [RelayCommand]
-    private async Task StartAutoSyncAsync()
-    {
-        Log.Information("Start auto-sync requested");
-        ClearError();
-        ClearStatus();
-
-        if (!HasConfiguration)
-        {
-            SetAutoSyncEnabledSilently(false);
-            SetError(_localization.GetString("Sync_SaveBeforeAutoSync"));
             return;
         }
 
-        try
+        var wasSyncing = IsSyncing;
+        ShowStatus(status);
+        if (wasSyncing == IsSyncing)
         {
-            var stored = await _syncService.GetConfigurationAsync();
-            if (stored is null)
-            {
-                SetAutoSyncEnabledSilently(false);
-                SetError(_localization.GetString("Sync_AutoSyncNeedsSavedConfig"));
-                return;
-            }
-
-            if (!stored.AutoSyncEnabled)
-            {
-                stored.AutoSyncEnabled = true;
-                await _syncService.ConfigureAsync(stored);
-            }
-
-            await StartAutoSyncLoopAsync();
-
-            if (!_syncService.IsAutoSyncRunning)
-            {
-                SetAutoSyncEnabledSilently(false);
-                SetError(_localization.GetString("Sync_AutoSyncNotStarted"));
-                Log.Warning("Auto-sync start requested but the loop is not running");
-                return;
-            }
-
-            SetAutoSyncEnabledSilently(true);
-            SetStatus(BuildAutoSyncStartedMessage(stored.SyncIntervalMinutes));
-            Log.Information("Auto-sync loop started");
+            return;
         }
-        catch (Exception ex)
+
+        SyncOutcome = DescribeState(status);
+        if (wasSyncing)
         {
-            Log.Error(ex, "Failed to start auto-sync");
-            SetAutoSyncEnabledSilently(_syncService.IsAutoSyncRunning);
-            SetError(_localization.GetString("Sync_AutoSyncStartFailed", ex.Message));
+            await LoadHistoryAsync();
         }
     }
 
-    // =========================================================================
-    // COMMAND: StopAutoSyncAsync
-    // Persists AutoSyncEnabled=false (so the loop does not come back after a
-    // restart), then stops the loop.
-    // =========================================================================
+    private void ShowStatus(SyncStatus status)
+    {
+        IsSyncing = status.SyncState == SyncState.Syncing;
+        PendingChanges = status.PendingChanges;
+        LastSyncAt = status.LastSyncAt is { } at
+            ? FormatHelper.TimeAgoWithMonths(at)
+            : _localization.GetString("Sync_LastSyncNever");
+        LastSyncDuration = status.LastSyncDurationMs > 0
+            ? FormatHelper.FormatDuration(status.LastSyncDurationMs)
+            : string.Empty;
+    }
+
+    /// <summary>What a pass that was not started here is doing or left behind; null when all is well.</summary>
+    private Outcome? DescribeState(SyncStatus status) => status.SyncState switch
+    {
+        SyncState.Syncing => Outcome.Working(_localization.GetString("Sync_Running")),
+        SyncState.Error => Outcome.Failed(_localization.GetString("Sync_LastFailed")),
+        _ => null,
+    };
+
+    // ---- History ----
 
     [RelayCommand]
-    private async Task StopAutoSyncAsync()
+    private async Task RefreshAsync()
     {
-        Log.Information("Stop auto-sync requested");
-        ClearError();
-        ClearStatus();
-
-        string? persistError = null;
-        try
-        {
-            var stored = await _syncService.GetConfigurationAsync();
-            if (stored is { AutoSyncEnabled: true })
-            {
-                stored.AutoSyncEnabled = false;
-                await _syncService.ConfigureAsync(stored);
-            }
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to persist the disabled auto-sync setting");
-            persistError = ex.Message;
-        }
-
-        try
-        {
-            await StopAutoSyncLoopAsync();
-            SetAutoSyncEnabledSilently(false);
-
-            if (persistError is null)
-            {
-                SetStatus(_localization.GetString("Sync_AutoSyncStopped"));
-            }
-            else
-            {
-                SetError(_localization.GetString("Sync_AutoSyncStoppedNotSaved", persistError));
-            }
-
-            Log.Information("Auto-sync loop stopped");
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Error while stopping auto-sync");
-            SetError(_localization.GetString("Sync_AutoSyncStopFailed", ex.Message));
-        }
+        ShowStatus(_syncService.Status);
+        SyncOutcome = DescribeState(_syncService.Status);
+        await LoadHistoryAsync();
     }
-
-    // =========================================================================
-    // LOAD HISTORY
-    // Loads the 50 most recent SyncLogEntity records from the service and
-    // rebuilds SyncHistory with presentation-ready SyncLogDisplayItem wrappers.
-    // =========================================================================
 
     private async Task LoadHistoryAsync()
     {
-        Log.Debug("Loading sync history");
-
+        HistoryOutcome = null;
         try
         {
-            var history = await _syncService.GetSyncHistoryAsync(50);
-
+            var history = await _syncService.GetSyncHistoryAsync(HistoryLength);
             SyncHistory.Clear();
-
             foreach (var entry in history)
             {
-                SyncHistory.Add(MapToDisplayItem(entry));
+                SyncHistory.Add(Describe(entry));
             }
 
-            Log.Debug("Sync history loaded: {Count} entries", SyncHistory.Count);
-            ApplyPendingOperationsRequest();
+            ShowEntryOpenedFromOperations();
         }
         catch (Exception ex)
         {
-            // Non-fatal: history unavailability must not block the rest of the page
-            Log.Warning(ex, "Failed to load sync history");
+            Log.Error(ex, "The sync history could not be read");
+            SyncHistory.Clear();
+            HistoryOutcome = Outcome.Failed(_localization.GetString("Sync_HistoryLoadFailed"));
         }
 
         OnPropertyChanged(nameof(HasSyncHistory));
     }
 
-    // =========================================================================
-    // COMMAND: RefreshAsync
-    // Refreshes sync status from the service and reloads sync history.
-    // =========================================================================
-
-    [RelayCommand]
-    private async Task RefreshAsync()
-    {
-        Log.Debug("Refresh requested");
-        ClearError();
-        ClearStatus();
-
-        try
-        {
-            RefreshStatusFromService();
-            await LoadHistoryAsync();
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to refresh sync status");
-            SetError(_localization.GetString("Sync_RefreshFailed", ex.Message));
-        }
-    }
-
-    [RelayCommand]
-    private void DismissFocusedSyncLanding() => ClearFocusedSyncLanding();
-
-    // =========================================================================
-    // PROPERTY CHANGE HOOKS
-    // Keep CanSync and CanExecute guards fresh whenever fields that influence
-    // computed properties change.
-    // =========================================================================
-
-    partial void OnSyncFolderPathChanged(string value)
-    {
-        NotifyComputedProperties();
-    }
-
-    partial void OnEncryptionKeyChanged(string value)
-    {
-        NotifyComputedProperties();
-    }
-
-    partial void OnIsSyncingChanged(bool value)
-    {
-        SyncNowCommand.NotifyCanExecuteChanged();
-        OnPropertyChanged(nameof(CanSync));
-    }
-
-    partial void OnSyncStateChanged(string value)
-    {
-        OnPropertyChanged(nameof(SyncStateDisplay));
-    }
-
-    partial void OnLastSyncDurationMsChanged(string value)
-    {
-        OnPropertyChanged(nameof(LastSyncDuration));
-    }
-
-    partial void OnSyncScopeChanged(string value)
-    {
-        // When the scope is switched back to "All", wipe any stale collection
-        // ID filter so it cannot be accidentally persisted.
-        if (value == "All")
-        {
-            foreach (var collection in AvailableCollections)
-                collection.IsSelected = false;
-
-            SelectedCollectionIds = null;
-        }
-        else
-        {
-            UpdateSelectedCollectionIdsFromSelections();
-        }
-
-        OnPropertyChanged(nameof(SelectedSyncScopeIndex));
-        OnPropertyChanged(nameof(ShowSelectedCollectionsPicker));
-        OnPropertyChanged(nameof(SelectedCollectionSummary));
-    }
-
-    // =========================================================================
-    // PRIVATE HELPERS
-    // =========================================================================
-
-    /// <summary>
-    /// Asks the service to (re)start its background loop from the stored configuration.
-    /// The loop is owned by the service, not by this page: it keeps running after the
-    /// page is closed. Shared by SaveConfigurationAsync and StartAutoSyncAsync.
-    /// </summary>
-    private async Task StartAutoSyncLoopAsync()
-    {
-        await _syncService.StartAutoSyncAsync();
-        Log.Debug("Auto-sync loop start requested from the settings page");
-    }
-
-    /// <summary>
-    /// Calls ISyncService.StopAutoSyncAsync. Safe to call when no loop is active.
-    /// </summary>
-    private async Task StopAutoSyncLoopAsync()
-    {
-        try
-        {
-            await _syncService.StopAutoSyncAsync();
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Exception while stopping auto-sync loop");
-        }
-    }
-
-    private string BuildAutoSyncStartedMessage(int intervalMinutes)
-    {
-        var minutes = Math.Max(1, intervalMinutes);
-        return minutes == 1
-            ? _localization.GetString("Sync_AutoSyncStartedOneMinute")
-            : _localization.GetString("Sync_AutoSyncStartedMinutes", minutes);
-    }
-
-    /// <summary>Shows <paramref name="state"/> in the badge text and the typed state the LEDs read.</summary>
-    private void ShowSyncState(AgentX.Core.Services.Sync.Models.SyncState state)
-    {
-        CurrentSyncState = state;
-        SyncState = DescribeSyncState(state);
-    }
-
-    private string DescribeSyncState(AgentX.Core.Services.Sync.Models.SyncState state) => state switch
-    {
-        AgentX.Core.Services.Sync.Models.SyncState.Idle => _localization.GetString("Sync_StateIdle"),
-        AgentX.Core.Services.Sync.Models.SyncState.Syncing => _localization.GetString("Sync_StateSyncing"),
-        AgentX.Core.Services.Sync.Models.SyncState.Error => _localization.GetString("Sync_StateError"),
-        AgentX.Core.Services.Sync.Models.SyncState.Conflict => _localization.GetString("Sync_StateConflict"),
-        _ => _localization.GetString("Sync_StateUnknown")
-    };
-
-    /// <summary>
-    /// Maps a raw <see cref="SyncLogEntity"/> to a <see cref="SyncHistoryItem"/>
-    /// with all string formatting applied, ready for direct binding.
-    /// </summary>
-    private SyncHistoryItem MapToDisplayItem(SyncLogEntity entry) => new()
+    private SyncHistoryItem Describe(SyncLogEntity entry) => new()
     {
         Id = entry.Id,
-        Direction = entry.Direction,
+        IsSuccess = entry.IsSuccess,
+        StatusText = entry.IsSuccess
+            ? _localization.GetString("Sync_HistoryStatusSuccess")
+            : _localization.GetString("Sync_HistoryStatusFailed"),
+        DirectionText = entry.Direction.Equals("export", StringComparison.OrdinalIgnoreCase)
+            ? _localization.GetString("Sync_HistoryDirectionExport")
+            : _localization.GetString("Sync_HistoryDirectionImport"),
         ChangesApplied = entry.ChangesApplied,
         ConflictsDetected = entry.ConflictsDetected,
-        IsSuccess = entry.IsSuccess,
-        IsFocused = false,
-        SyncedAtFormatted = FormatHelper.TimeAgoWithMonths(entry.SyncedAt),
-        SyncedAtFull = FormatHelper.DateAndTime(entry.SyncedAt),
-        DurationFormatted = FormatHelper.FormatDuration(entry.DurationMs),
-        ErrorMessage = entry.ErrorMessage,
-        ExportLabel = _localization.GetString("Sync_HistoryDirectionExport"),
-        ImportLabel = _localization.GetString("Sync_HistoryDirectionImport"),
-        SuccessLabel = _localization.GetString("Sync_HistoryStatusSuccess"),
-        FailedLabel = _localization.GetString("Sync_HistoryStatusFailed")
+        SyncedAgo = FormatHelper.TimeAgoWithMonths(entry.SyncedAt),
+        SyncedAt = FormatHelper.DateAndTime(entry.SyncedAt),
+        Duration = FormatHelper.FormatDuration(entry.DurationMs),
+        ErrorMessage = entry.ErrorMessage ?? string.Empty,
     };
 
-    private void ApplyPendingOperationsRequest()
+    /// <summary>Marks the entry Operations sent the user to, and puts it first.</summary>
+    private void ShowEntryOpenedFromOperations()
     {
-        var request = _operationsDrillInService?.ConsumePendingSyncRequest();
-        if (request is not null && request.SyncLogId > 0)
+        if (_operationsDrillInService?.ConsumePendingSyncRequest() is { SyncLogId: > 0 } request)
         {
             FocusedSyncLogId = request.SyncLogId;
             FocusedSyncSourceLabel = request.SourceLabel;
         }
 
-        if (FocusedSyncLogId <= 0 || string.IsNullOrWhiteSpace(FocusedSyncSourceLabel))
+        if (FocusedSyncLogId <= 0)
         {
-            ClearSyncHistoryFocus();
             return;
         }
 
-        var focusedItem = SyncHistory.FirstOrDefault(item => item.Id == FocusedSyncLogId);
-        if (focusedItem is null)
+        var opened = SyncHistory.FirstOrDefault(item => item.Id == FocusedSyncLogId);
+        if (opened is null)
         {
             ClearFocusedSyncLanding();
-            SetStatus(_localization.GetString("Sync_FocusedEntryMissing"));
+            HistoryOutcome = Outcome.Stopped(_localization.GetString("Sync_FocusedEntryMissing"));
             return;
         }
 
-        ClearSyncHistoryFocus();
-        focusedItem.IsFocused = true;
-
-        var currentIndex = SyncHistory.IndexOf(focusedItem);
-        if (currentIndex > 0)
-        {
-            SyncHistory.Move(currentIndex, 0);
-        }
+        opened.IsFocused = true;
+        SyncHistory.Move(SyncHistory.IndexOf(opened), 0);
     }
+
+    [RelayCommand]
+    private void DismissFocusedSyncLanding() => ClearFocusedSyncLanding();
 
     private void ClearFocusedSyncLanding()
     {
         FocusedSyncLogId = 0;
         FocusedSyncSourceLabel = string.Empty;
-        ClearSyncHistoryFocus();
-    }
-
-    private void ClearSyncHistoryFocus()
-    {
         foreach (var item in SyncHistory)
         {
             item.IsFocused = false;
         }
     }
 
-    private void UpdateSelectedCollectionIdsFromSelections()
-    {
-        var selected = AvailableCollections
-            .Where(collection => collection.IsSelected)
-            .Select(collection => collection.Id.ToString())
-            .ToArray();
+    // ---- Helpers ----
 
-        SelectedCollectionIds = selected.Length > 0 ? string.Join(",", selected) : null;
-        OnPropertyChanged(nameof(SelectedCollectionSummary));
-        OnPropertyChanged(nameof(HasAvailableCollections));
-    }
+    private static bool IsComplete(SyncConfiguration? settings) =>
+        settings is not null &&
+        !string.IsNullOrWhiteSpace(settings.SyncFolderPath) &&
+        !string.IsNullOrWhiteSpace(settings.EncryptionKey);
 
-    private static HashSet<long> ParseSelectedCollectionIds(string? value)
+    /// <summary>Older versions stored any number of minutes; such a value shows as the nearest entry.</summary>
+    private static int NearestIntervalIndex(int minutes) =>
+        Array.IndexOf(IntervalMinutes, IntervalMinutes.MinBy(option => Math.Abs(option - minutes)));
+
+    private static HashSet<long> ParseIds(string? list)
     {
         var ids = new HashSet<long>();
-        if (string.IsNullOrWhiteSpace(value))
-            return ids;
-
-        foreach (var token in value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        foreach (var part in (list ?? string.Empty).Split(',', StringSplitOptions.TrimEntries))
         {
-            if (long.TryParse(token, out var parsed))
-                ids.Add(parsed);
+            if (long.TryParse(part, CultureInfo.InvariantCulture, out var id))
+            {
+                ids.Add(id);
+            }
         }
 
         return ids;
     }
 
-    private void NotifyComputedProperties()
-    {
-        OnPropertyChanged(nameof(HasConfiguration));
-        OnPropertyChanged(nameof(IsConfigured));
-        OnPropertyChanged(nameof(CanSync));
-        OnPropertyChanged(nameof(SyncStateDisplay));
-        OnPropertyChanged(nameof(HasSuccess));
-        OnPropertyChanged(nameof(SuccessMessage));
-        OnPropertyChanged(nameof(LastSyncDuration));
-        OnPropertyChanged(nameof(HasSyncHistory));
-        OnPropertyChanged(nameof(ShowSelectedCollectionsPicker));
-        OnPropertyChanged(nameof(HasAvailableCollections));
-        OnPropertyChanged(nameof(SelectedCollectionSummary));
-        SyncNowCommand.NotifyCanExecuteChanged();
-        SaveConfigurationCommand.NotifyCanExecuteChanged();
-    }
-
-    // -- Error / Status Management ---------------------------------------------
-
-    private void SetError(string message)
-    {
-        ErrorMessage = message;
-        HasError = true;
-    }
-
-    private void ClearError()
-    {
-        ErrorMessage = string.Empty;
-        HasError = false;
-    }
-
-    private void SetStatus(string message)
-    {
-        StatusMessage = message;
-        HasStatusMessage = true;
-        OnPropertyChanged(nameof(HasSuccess));
-        OnPropertyChanged(nameof(SuccessMessage));
-    }
-
-    private void ClearStatus()
-    {
-        StatusMessage = string.Empty;
-        HasStatusMessage = false;
-        OnPropertyChanged(nameof(HasSuccess));
-        OnPropertyChanged(nameof(SuccessMessage));
-    }
-
-    // =========================================================================
-    // DISPOSAL
-    // =========================================================================
-
-    public void Dispose()
-    {
-        // The auto-sync loop belongs to the service and deliberately outlives this page.
-        Log.Debug("SyncSettingsViewModel disposed");
-    }
+    private sealed record SyncChoices(
+        string FolderPath,
+        string EncryptionKey,
+        int IntervalIndex,
+        int ScopeIndex,
+        string CollectionIds);
 }
 
-public sealed partial class SyncCollectionSelectionItem : ObservableObject
+/// <summary>A collection the user can include when only selected collections are synced.</summary>
+public sealed partial class SyncCollectionSelectionItem(
+    long id, string name, string detailLabel, bool isSelected, Action selectionChanged) : ObservableObject
 {
-    private readonly Action _selectionChanged;
+    public long Id { get; } = id;
 
-    public long Id { get; }
-    public string Name { get; }
-    public int DocumentCount { get; }
+    public string Name { get; } = name;
 
-    /// <summary>The document count as shown under the name, e.g. "3 documents".</summary>
-    public string DetailLabel { get; }
+    /// <summary>The number of documents in it, as shown under the name.</summary>
+    public string DetailLabel { get; } = detailLabel;
 
-    [ObservableProperty] private bool _isSelected;
+    [ObservableProperty] private bool _isSelected = isSelected;
 
-    public SyncCollectionSelectionItem(long id, string name, int documentCount, string detailLabel, bool isSelected, Action selectionChanged)
-    {
-        Id = id;
-        Name = name;
-        DocumentCount = documentCount;
-        DetailLabel = detailLabel;
-        _isSelected = isSelected;
-        _selectionChanged = selectionChanged;
-    }
-
-    partial void OnIsSelectedChanged(bool value) => _selectionChanged();
+    partial void OnIsSelectedChanged(bool value) => selectionChanged();
 }

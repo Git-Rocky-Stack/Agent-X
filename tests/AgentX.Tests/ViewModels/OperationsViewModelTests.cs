@@ -135,7 +135,7 @@ public sealed class OperationsViewModelTests
         viewModel.ConnectorPreviews.Should().ContainSingle();
         viewModel.NextSteps.Should().BeEmpty("nothing needs a fix");
         viewModel.HasSnapshot.Should().BeTrue();
-        viewModel.HasError.Should().BeFalse();
+        viewModel.LoadOutcome.Should().BeNull();
     }
 
     [Fact]
@@ -594,8 +594,8 @@ public sealed class OperationsViewModelTests
         var viewModel = CreateViewModel(ReswLocalization.For("de"));
         await viewModel.LoadAsync();
 
-        viewModel.ErrorMessage.Should().StartWith("Der Status konnte nicht gelesen werden.");
-        viewModel.ErrorMessage.Should().NotContain("boom", "the reason goes to the log");
+        viewModel.LoadOutcome!.Text.Should().StartWith("Der Status konnte nicht gelesen werden.");
+        viewModel.LoadOutcome!.Text.Should().NotContain("boom", "the reason goes to the log");
         viewModel.SummaryHeadline.Should().BeEmpty();
         viewModel.HasSnapshot.Should().BeFalse("the areas were not read, so the page shows none of them");
         viewModel.NextSteps.Should().BeEmpty();
@@ -611,7 +611,7 @@ public sealed class OperationsViewModelTests
 
         await viewModel.LoadAsync();
 
-        viewModel.HasError.Should().BeTrue();
+        viewModel.LoadOutcome!.IsFailure.Should().BeTrue();
         viewModel.SummaryHeadline.Should().BeEmpty("the error above says it");
         viewModel.HasSnapshot.Should().BeFalse();
         viewModel.RecentConversationSummaries.Should().BeEmpty();
@@ -736,7 +736,7 @@ public sealed class OperationsViewModelTests
                 Connectors = new OperationsCardSnapshot()
             });
         _operationsActionService.Setup(service => service.RefreshConversationSummariesAsync(4, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new OperationsActionResult(true, "Refreshed 1 conversation summary."));
+            .ReturnsAsync(Outcome.Done("Refreshed 1 conversation summary."));
 
         var viewModel = CreateViewModel();
         await viewModel.LoadAsync();
@@ -745,8 +745,8 @@ public sealed class OperationsViewModelTests
             ActionOf(NextStepKind.RefreshConversationSummaries));
 
         viewModel.ConversationIntelligence.Status.Should().Be("Durable recall current");
-        viewModel.HasActionMessage.Should().BeTrue();
-        viewModel.ActionMessage.Should().Contain("Refreshed 1 conversation summary");
+        viewModel.ActionOutcome!.IsDone.Should().BeTrue();
+        viewModel.ActionOutcome!.Text.Should().Contain("Refreshed 1 conversation summary");
     }
 
     [Fact]
@@ -818,7 +818,7 @@ public sealed class OperationsViewModelTests
                 Connectors = new OperationsCardSnapshot()
             });
         _operationsActionService.Setup(service => service.GenerateInboxPreviewsAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new OperationsActionResult(true, "Generated AI previews for pending inbox items."));
+            .ReturnsAsync(Outcome.Done("Generated AI previews for pending inbox items."));
 
         var viewModel = CreateViewModel();
         await viewModel.LoadAsync();
@@ -827,8 +827,8 @@ public sealed class OperationsViewModelTests
             ActionOf(NextStepKind.GenerateInboxPreviews));
 
         viewModel.IngestionBacklog.Count.Should().Be(1);
-        viewModel.HasActionMessage.Should().BeTrue();
-        viewModel.ActionMessage.Should().Contain("Generated AI previews");
+        viewModel.ActionOutcome!.IsDone.Should().BeTrue();
+        viewModel.ActionOutcome!.Text.Should().Contain("Generated AI previews");
     }
 
     [Fact]
@@ -900,7 +900,7 @@ public sealed class OperationsViewModelTests
                 ]
             });
         _operationsActionService.Setup(service => service.EnableConnectorAsync(301, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new OperationsActionResult(true, "Enabled Email Connector."));
+            .ReturnsAsync(Outcome.Done("Enabled Email Connector."));
 
         var viewModel = CreateViewModel();
         await viewModel.LoadAsync();
@@ -911,8 +911,8 @@ public sealed class OperationsViewModelTests
         await viewModel.EnableConnectorCommand.ExecuteAsync(preview);
 
         viewModel.Connectors.Status.Should().Be("1 connector enabled");
-        viewModel.HasActionMessage.Should().BeTrue();
-        viewModel.ActionMessage.Should().Be("Enabled Email Connector.");
+        viewModel.ActionOutcome!.IsDone.Should().BeTrue();
+        viewModel.ActionOutcome!.Text.Should().Be("Enabled Email Connector.");
         viewModel.ConnectorPreviews.Single().IsEnabled.Should().BeTrue();
     }
 
@@ -975,7 +975,7 @@ public sealed class OperationsViewModelTests
                 ]
             });
         _operationsActionService.Setup(service => service.EnableConnectorAsync(301, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new OperationsActionResult(true, "Enabled Email Connector."));
+            .ReturnsAsync(Outcome.Done("Enabled Email Connector."));
 
         var viewModel = CreateViewModel();
         await viewModel.LoadAsync();
@@ -984,7 +984,7 @@ public sealed class OperationsViewModelTests
         await viewModel.RunNextStepCommand.ExecuteAsync(action);
 
         _operationsActionService.Verify(service => service.EnableConnectorAsync(301, It.IsAny<CancellationToken>()), Times.Once);
-        viewModel.ActionMessage.Should().Be("Enabled Email Connector.");
+        viewModel.ActionOutcome!.Text.Should().Be("Enabled Email Connector.");
     }
 
     [Fact]
@@ -1030,7 +1030,7 @@ public sealed class OperationsViewModelTests
                 ]
             });
         _operationsActionService.Setup(service => service.ReindexImportedDocumentAsync(501, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new OperationsActionResult(true, "Queued imported document for re-indexing."));
+            .ReturnsAsync(Outcome.Done("Queued imported document for re-indexing."));
 
         var viewModel = CreateViewModel();
         await viewModel.LoadAsync();
@@ -1041,8 +1041,8 @@ public sealed class OperationsViewModelTests
         await viewModel.RetryImportedDocumentIndexingCommand.ExecuteAsync(preview);
 
         viewModel.RecentImportedDocuments.Single().HealthStatus.Should().Be("Processing");
-        viewModel.HasActionMessage.Should().BeTrue();
-        viewModel.ActionMessage.Should().Be("Queued imported document for re-indexing.");
+        viewModel.ActionOutcome!.IsDone.Should().BeTrue();
+        viewModel.ActionOutcome!.Text.Should().Be("Queued imported document for re-indexing.");
         _operationsActionService.Verify(service => service.ReindexImportedDocumentAsync(501, It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -1211,8 +1211,8 @@ public sealed class OperationsViewModelTests
         await viewModel.RunNextStepCommand.ExecuteAsync(
             ActionOf(NextStepKind.RunManualSync));
 
-        viewModel.HasActionError.Should().BeTrue();
-        viewModel.ActionErrorMessage.Should().Be("Sync failed. Check that the sync folder can be reached, then try again.");
+        viewModel.ActionOutcome!.IsFailure.Should().BeTrue();
+        viewModel.ActionOutcome!.Text.Should().Be("Sync failed. Check that the sync folder can be reached, then try again.");
         viewModel.RunNextStepCommand.IsRunning.Should().BeFalse();
     }
 
@@ -1231,8 +1231,8 @@ public sealed class OperationsViewModelTests
         await viewModel.RunNextStepCommand.ExecuteAsync(
             ActionOf(NextStepKind.RefreshConversationSummaries));
 
-        viewModel.HasActionError.Should().BeTrue();
-        viewModel.ActionErrorMessage.Should().Be(
+        viewModel.ActionOutcome!.IsFailure.Should().BeTrue();
+        viewModel.ActionOutcome!.Text.Should().Be(
             "No summaries were written. Check that a model is running, then try again.");
     }
 

@@ -22,10 +22,4 @@ public sealed partial class WebImportPage : Page
         Log.Debug("WebImportPage loaded");
         await ViewModel.InitializeAsync();
     }
-
-    /// <summary>
-    /// Helper for DataTemplate visibility binding.
-    /// </summary>
-    public static Visibility IntToVisibility(int value) =>
-        value > 0 ? Visibility.Visible : Visibility.Collapsed;
 }

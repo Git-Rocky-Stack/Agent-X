@@ -37,19 +37,18 @@
 
   <!-- Plugin Manager (x:Uid format matching en-US) -->
   <data name="Plugin_Manager.Text" xml:space="preserve"><value>プラグイン</value></data>
-  <data name="Plugin_Install.ToolTipService.ToolTip" xml:space="preserve"><value>ファイルからプラグインをインストール</value></data>
   <data name="Plugin_Refresh.ToolTipService.ToolTip" xml:space="preserve"><value>プラグインを更新</value></data>
-  <data name="Plugin_Loading.Text" xml:space="preserve"><value>プラグインを読み込み中...</value></data>
+  <data name="Plugin_Loading.Text" xml:space="preserve"><value>プラグインを読み込んでいます</value></data>
   <data name="Plugin_NoPlugins.Text" xml:space="preserve"><value>プラグインはインストールされていません</value></data>
-  <data name="Plugin_NoPluginsHint.Text" xml:space="preserve"><value>.agentx-pluginまたは.zipパッケージをインストールしてAgent-Xを拡張します。</value></data>
+  <data name="Plugin_NoPluginsHint.Text" xml:space="preserve"><value>[プラグインをインストール] で .agentx-plugin または .zip ファイルから追加できます。</value></data>
   <data name="Plugin_SelectPlugin.Text" xml:space="preserve"><value>プラグインを選ぶ</value></data>
-  <data name="Plugin_SelectPluginHint.Text" xml:space="preserve"><value>詳細と設定がここに開きます。[プラグインをインストール] で .agentx-plugin または .zip ファイルから追加できます。</value></data>
+  <data name="Plugin_SelectPluginHint.Text" xml:space="preserve"><value>詳細と設定がここに開きます。</value></data>
   <data name="Plugin_Active.OnContent" xml:space="preserve"><value>アクティブ</value></data>
   <data name="Plugin_Active.OffContent" xml:space="preserve"><value>無効</value></data>
   <data name="Plugin_Details.Text" xml:space="preserve"><value>詳細</value></data>
   <data name="Plugin_Configuration.Text" xml:space="preserve"><value>設定</value></data>
   <data name="Plugin_DangerZone.Text" xml:space="preserve"><value>アンインストール</value></data>
-  <data name="Plugin_DangerZoneHint.Text" xml:space="preserve"><value>アンインストールするとすべてのファイルと設定が削除されます。この操作は取り消せません。</value></data>
+  <data name="Plugin_DangerZoneHint.Text" xml:space="preserve"><value>ファイルと設定が削除されます。元に戻すことはできません。</value></data>
   <data name="Plugin_Documentation.Text" xml:space="preserve"><value>ドキュメント</value></data>
 
   <!-- Jump-To dialog -->
@@ -100,7 +99,7 @@
   <data name="UserGuide_AiChat_Description.Text" xml:space="preserve"><value>AI Chat はモデルと対話する場所です。設定で選んだプロバイダーが使われます。内蔵のローカル モデル (既定)、Ollama で実行するモデル、または API キーを追加した OpenAI や Anthropic です。応答は生成されるそばから順に表示され、基本的な Markdown (見出し、リスト、太字、インライン コード、構文が強調表示されるコード ブロック) で描画されます。会話はすべてローカル データベースに保存されます。空の会話には、メッセージの送り先が表示されます。内蔵モデルやこの PC 上の Ollama では、メッセージがこのデバイスから出ないことが「100% プライベート」のバッジとともに示されます。OpenAI や Anthropic、別の PC 上の Ollama、クラウドのキーへのモデル ルーティング、リサーチ モードの Web 検索では、送信先が示され、バッジは表示されません。</value></data>
   <data name="UserGuide_AiChat_Using_Title.Text" xml:space="preserve"><value>AI Chat の使い方</value></data>
   <data name="UserGuide_AiChat_Step1.Text" xml:space="preserve"><value>モデルの選択：チャット上部のモデル ボックスには、有効なプロバイダーのモデルが名前で一覧表示されます。1 つ選ぶとそのモデルに切り替わります。別のプロバイダーを使うには、設定で変更します。プロバイダーに接続できなかった場合は、上部バーの [接続を更新] ボタンで再確認し、一覧を読み込み直せます。</value></data>
-  <data name="UserGuide_AiChat_Step2.Text" xml:space="preserve"><value>メッセージの入力：下部のボックスに入力します。Enter で送信し、Shift+Enter で改行します。マイク ボタンで音声を録音すると、文字起こしがボックスに入るので、送信前に確認できます。これにはモデル マネージャー ページの音声テキスト変換モデルが必要です (「音声文字起こし」を参照)。</value></data>
+  <data name="UserGuide_AiChat_Step2.Text" xml:space="preserve"><value>メッセージの入力：下部のボックスに入力します。Enter で送信し、Shift+Enter で改行します。[音声] キーで話した内容を録音すると、文字起こしがボックスに入るので、送信前に確認できます。これにはモデル マネージャー ページの音声テキスト変換モデルが必要です (「音声文字起こし」を参照)。</value></data>
   <data name="UserGuide_AiChat_Step3.Text" xml:space="preserve"><value>応答のストリーミング：応答は生成されるそばから表示されます。[生成を停止] で途中で止めると、それまでに書かれた内容は残ります。各応答には評価、コピー、削除のボタンがあり、最新の応答は再生成もできます。自分のメッセージはコピー、編集 ([保存して再送信] で新しいテキストを送信)、削除ができます。</value></data>
   <data name="UserGuide_AiChat_Conversation_Title.Text" xml:space="preserve"><value>会話の管理</value></data>
   <data name="UserGuide_AiChat_Conversation1.Text" xml:space="preserve"><value>会話はローカルの SQLite データベースに自動的に保存されます (暗号化されるのは、設定でデータベースの暗号化を有効にした場合だけです)。サイドバーにはピン留めした会話が先に、続いて新しい順に会話が表示されます。検索ボックスはタイトルとメッセージ本文の語句を検索し、その下のドロップダウンで一覧を 1 つのフォルダーに絞り込めます。両方を同時に使えます。</value></data>
@@ -317,14 +316,14 @@
   <data name="UserGuide_FirstDocument_Supported_Title.Text" xml:space="preserve"><value>対応ファイル形式</value></data>
   <data name="UserGuide_FirstDocument_Supported.Text" xml:space="preserve"><value>ドキュメント：PDF (テキスト レイヤーのみ、OCR なし)、Word (.docx)、プレーン テキスト、Markdown。.csv、.log、.json、.xml ファイルはプレーン テキストとして読み込まれます。.cs、.py、.js、.ts、.java、.go、.sql、.yaml、.ini などのコード ファイルと構成ファイルはテキストとして読み込まれます。画像 (.png、.jpg、.jpeg、.bmp、.tiff) は Windows 組み込みの OCR で読み取られます。音声 (.mp3、.wav、.m4a、.flac、.ogg、.webm) は、音声認識モデルをインストールすると文字起こしされます。Web ページと YouTube の字幕は Web インポートから取り込みます。Excel、PowerPoint、EPUB、RTF、旧形式の .doc ファイルには対応していません。すべての形式は「対応ファイル形式」を参照してください。</value></data>
   <data name="UserGuide_WebSearch_Title.Text" xml:space="preserve"><value>Web 検索とリサーチ</value></data>
-  <data name="UserGuide_WebSearch_Description.Text" xml:space="preserve"><value>リサーチ モードは、AI Chat の回答にリアルタイムの Web 検索結果を加えます。設定で検索プロバイダー (Brave Search、Serper、または SearXNG インスタンス) を 1 つ選んでリサーチ モードを有効にし、チャットではメッセージ ボックスの横にある地球儀ボタンでオンにします。送信したメッセージのテキストがそのまま検索クエリになり、検索結果のタイトル、アドレス、スニペットが質問とともにモデルに渡されます。結果は、設定の [キャッシュ期間] の間キャッシュされます。</value></data>
+  <data name="UserGuide_WebSearch_Description.Text" xml:space="preserve"><value>リサーチ モードは、AI Chat の回答にリアルタイムの Web 検索結果を加えます。設定で検索プロバイダー (Brave Search、Serper、または SearXNG インスタンス) を 1 つ選んで[チャットの Web 検索] をオンにし、チャットではメッセージ ボックスの横にある [リサーチ] キーを押します。送信したメッセージのテキストがそのまま検索クエリになり、検索結果のタイトル、アドレス、スニペットが質問とともにモデルに渡されます。結果は、設定の [キャッシュ期間] の間キャッシュされます。</value></data>
   <data name="UserGuide_WebSearch_HowItWorks_Title.Text" xml:space="preserve"><value>Web 検索の仕組み</value></data>
   <data name="UserGuide_WebSearch_Step1.Text" xml:space="preserve"><value>プロバイダーの設定：設定の [リサーチ モード] で検索プロバイダーを選びます。Brave Search または Serper (API キーを貼り付け)、SearXNG (インスタンスの URL を入力、例: http://localhost:8080) のいずれかです。使われるのは選んだプロバイダーだけで、失敗しても別のプロバイダーには切り替わりません。[最大検索結果数] (1～20、既定は 10) で、1 回の回答に使う結果の数を指定します。</value></data>
-  <data name="UserGuide_WebSearch_Step2.Text" xml:space="preserve"><value>検索：設定の [リサーチ モードを有効化] と、チャットの地球儀ボタンの両方がオンの場合、送信したメッセージがそのまま検索されます (検索は 15 秒で打ち切られます)。ページを開いたりダウンロードしたりはせず、モデルに渡されるのは各結果のタイトル、アドレス、スニペットだけです。検索が失敗した、時間切れになった、何も見つからなかった場合は、Web の結果なしで回答が作成され、その旨が通知されます。</value></data>
+  <data name="UserGuide_WebSearch_Step2.Text" xml:space="preserve"><value>検索：設定の [チャットの Web 検索] がオンで、チャットの [リサーチ] キーが点灯している場合、送信したメッセージがそのまま検索されます (検索は 15 秒で打ち切られます)。ページを開いたりダウンロードしたりはせず、モデルに渡されるのは各結果のタイトル、アドレス、スニペットだけです。検索が失敗した、時間切れになった、何も見つからなかった場合は、Web の結果なしで回答が作成され、その旨が通知されます。</value></data>
   <data name="UserGuide_WebSearch_Step3.Text" xml:space="preserve"><value>回答：モデルには、使った結果を [1]、[2] のように引用するよう指示されます。回答の下の「Web ソース」に結果が番号付きのチップとして表示され、クリックするとブラウザーでページが開きます (開くのは http と https のアドレスだけです)。ソースはメッセージとともに保存され、会話を開き直しても表示されます。</value></data>
   <data name="UserGuide_WebSearch_Modes_Title.Text" xml:space="preserve"><value>リサーチ モードの使い方</value></data>
   <data name="UserGuide_WebSearch_Mode1_Title.Text" xml:space="preserve"><value>2 つのスイッチ</value></data>
-  <data name="UserGuide_WebSearch_Mode1_Description.Text" xml:space="preserve"><value>リサーチ モードを使うには、設定の [リサーチ モードを有効化] (オンのときは「チャットで Web の結果を追加できます」、オフのときは「Web 検索なし」と表示されます) と、チャットのメッセージ ボックスの横にある地球儀ボタンの両方が必要です。設定のスイッチがオフの場合やプロバイダーが設定されていない場合、チャットは Web 検索を行わなかった理由を一度だけ表示し、Web の結果なしで回答します。質問に最新情報が必要かどうかを自動で判断する機能はありません。</value></data>
+  <data name="UserGuide_WebSearch_Mode1_Description.Text" xml:space="preserve"><value>リサーチ モードを使うには、設定の [チャットの Web 検索] と、チャットのメッセージ ボックスの横にある [リサーチ] キーの両方が必要です。設定のスイッチがオフの場合やプロバイダーが設定されていない場合、チャットは Web 検索を行わなかった理由を一度だけ表示し、Web の結果なしで回答します。質問に最新情報が必要かどうかを自動で判断する機能はありません。</value></data>
   <data name="UserGuide_WebSearch_Mode2_Title.Text" xml:space="preserve"><value>エクスポートでのソース</value></data>
   <data name="UserGuide_WebSearch_Mode2_Description.Text" xml:space="preserve"><value>ソースは回答ごとに保存されるため、会話のエクスポートに含めることができます。エクスポート ダイアログで [引用を含める] をオンにすると、各回答の下にそのソースが [n] の番号どおりに一覧表示されます。メッセージ ボックスに /search プレフィックスや専用の Web ボタンはありません。</value></data>
   <data name="UserGuide_WebSearch_Mode3_Title.Text" xml:space="preserve"><value>Vault と Web は別々</value></data>
@@ -364,7 +363,7 @@
   <data name="UserGuide_BrowserExtension_Description.Text" xml:space="preserve"><value>Agent-X のブラウザー拡張機能 Agent-X Web Clipper は、ブラウザーとデスクトップ アプリをつなぐ橋渡し役です。読んでいるページ、選択したテキストだけ、または整形されたリーダー表示をクリップでき、開いているすべてのタブを一度にクリップすることもできます。各クリップは確認のために Smart Inbox に届きます。拡張機能は http://localhost:9846 のローカル API を通じてデスクトップ アプリと通信し、一度貼り付けたトークンで認証します。クラウド、プロキシ、第三者は一切介在しません。</value></data>
   <data name="UserGuide_BrowserExtension_Installation_Title.Text" xml:space="preserve"><value>インストール</value></data>
   <data name="UserGuide_BrowserExtension_Step1.Text" xml:space="preserve"><value>拡張機能を Chrome または Edge に読み込みます (どちらの Chromium ベースのブラウザーにも対応)。ブラウザーの拡張機能ページを開き、デベロッパー モードをオンにして [パッケージ化されていない拡張機能を読み込む] を選び、Agent-X ビルドの browser-extension/dist フォルダーを選択します。拡張機能はオープンソースで、デスクトップ アプリと同じリポジトリから提供されます。</value></data>
-  <data name="UserGuide_BrowserExtension_Step2.Text" xml:space="preserve"><value>Agent-X で 設定 &gt; 接続 を開き、[ローカル API を有効化] がオンになっていることを確認して、API トークンをコピーします。ローカル API はこのコンピューター上でのみ待ち受け (http://localhost:9846)、オンとオフの切り替えは設定を保存したときに反映されます。</value></data>
+  <data name="UserGuide_BrowserExtension_Step2.Text" xml:space="preserve"><value>Agent-X で 設定 &gt; 接続 を開き、[ローカル API] がオンになっていることを確認して、API トークンをコピーします。ローカル API はこのコンピューター上でのみ待ち受け (http://localhost:9846)、オンとオフの切り替えは設定を保存したときに反映されます。</value></data>
   <data name="UserGuide_BrowserExtension_Step3.Text" xml:space="preserve"><value>拡張機能をツールバーにピン留めし、ポップアップを開いてペアリング欄にトークンを貼り付け、[Save] をクリックします。するとポップアップのヘッダーに Offline ではなく Agent-X のバージョンが表示されます。確認するペアリング コードはなく、トークンそのものがペアリングです。トークンはブラウザーに保存され、設定 &gt; 接続 で再生成するまで有効です。再生成すると、新しいトークンを貼り付けるまですべてのクライアントが切断されます。</value></data>
   <data name="UserGuide_BrowserExtension_Features_Title.Text" xml:space="preserve"><value>拡張の機能</value></data>
   <data name="UserGuide_BrowserExtension_Feature1.Text" xml:space="preserve"><value>クリップ モード：ページ全体は記事全体を、選択範囲はハイライトしたテキストだけを取り込み、リーダー表示はナビゲーションや広告を除いた本文を残します。各クリップにはテキストと共にページのタイトルと URL が含まれます。</value></data>
@@ -372,12 +371,12 @@
   <data name="UserGuide_BrowserExtension_Feature3.Text" xml:space="preserve"><value>最近のクリップ：ポップアップに最近クリップした内容が一覧表示されるため、クリップが Agent-X に届いたかをひと目で確認できます。拡張機能にはコンテキスト メニュー、キーボード ショートカット、サイド パネルはなく、すべての操作はポップアップから行います。</value></data>
   <data name="UserGuide_BrowserExtension_Feature4.Text" xml:space="preserve"><value>ボールトに入る前の確認：クリップは Knowledge Vault に直接入りません。Smart Inbox で待機し、そこで 1 件ずつ確認して、承認、延期、または却下します。</value></data>
   <data name="UserGuide_BrowserExtension_NativeMessaging_Title.Text" xml:space="preserve"><value>ローカル API 接続</value></data>
-  <data name="UserGuide_BrowserExtension_NativeMessaging_Description.Text" xml:space="preserve"><value>各クリップは http://localhost:9846 の Agent-X ローカル API への認証済みリクエストです。このローカル API はこのコンピューター上でのみ応答し、Web ページからのリクエストはブロックします。Agent-X が [ローカル API を有効化] をオンにした状態で実行されている必要があります。そうでない場合、ポップアップには Offline と表示され、クリップは後で送るためにキューに入ることなく失敗します。アプリが戻ってから、もう一度クリップしてください。データがこのコンピューターの外に出ることはありません。</value></data>
+  <data name="UserGuide_BrowserExtension_NativeMessaging_Description.Text" xml:space="preserve"><value>各クリップは http://localhost:9846 の Agent-X ローカル API への認証済みリクエストです。このローカル API はこのコンピューター上でのみ応答し、Web ページからのリクエストはブロックします。Agent-X が [ローカル API] をオンにした状態で実行されている必要があります。そうでない場合、ポップアップには Offline と表示され、クリップは後で送るためにキューに入ることなく失敗します。アプリが戻ってから、もう一度クリップしてください。データがこのコンピューターの外に出ることはありません。</value></data>
   <data name="UserGuide_MobileCompanion_Title.Text" xml:space="preserve"><value>モバイル コンパニオン アプリ</value></data>
   <data name="UserGuide_MobileCompanion_Description.Text" xml:space="preserve"><value>Agent-X Mobile は .NET MAUI で作られた Android 向けのコンパニオン アプリで、デスクトップ アプリのローカル API からデータを読み取ります。ドキュメントや会話を閲覧し、ボールト全体を検索できます。ボールトのコピーは保持せず、チャット、キャプチャ、変更はいずれもできません。デスクトップはこのコンピューター上でのみ待ち受けるため、電話からは Android エミュレーターまたは USB 接続で接続します。Wi-Fi やリモートでの接続にはまだ対応していません。</value></data>
   <data name="UserGuide_MobileCompanion_Pairing_Title.Text" xml:space="preserve"><value>デバイスの接続</value></data>
   <data name="UserGuide_MobileCompanion_Step1.Text" xml:space="preserve"><value>Android スマートフォンまたは Android エミュレーターに Agent-X Mobile アプリをインストールします。iOS 版はまだありません。</value></data>
-  <data name="UserGuide_MobileCompanion_Step2.Text" xml:space="preserve"><value>デスクトップに接続できるようにします。Android エミュレーターからは http://10.0.2.2:9846 でこのコンピューターに接続できます。スマートフォンの場合は USB で接続し、コンピューターで adb reverse tcp:9846 tcp:9846 を実行してから http://localhost:9846 を使います。デスクトップの 設定 &gt; 接続 で [ローカル API を有効化] がオンになっている必要があります。</value></data>
+  <data name="UserGuide_MobileCompanion_Step2.Text" xml:space="preserve"><value>デスクトップに接続できるようにします。Android エミュレーターからは http://10.0.2.2:9846 でこのコンピューターに接続できます。スマートフォンの場合は USB で接続し、コンピューターで adb reverse tcp:9846 tcp:9846 を実行してから http://localhost:9846 を使います。デスクトップの 設定 &gt; 接続 で [ローカル API] がオンになっている必要があります。</value></data>
   <data name="UserGuide_MobileCompanion_Step3.Text" xml:space="preserve"><value>アプリの設定でその URL を入力し、デスクトップの 設定 &gt; 接続 から API トークンを貼り付けて [Save] をタップし、[Test Connection] をタップしてデスクトップが応答することを確認します。QR コードやペアリング コードはなく、トークンそのものがペアリングです。デスクトップでトークンを再生成すると、新しいトークンを貼り付けるまで電話は切断されます。</value></data>
   <data name="UserGuide_MobileCompanion_Features_Title.Text" xml:space="preserve"><value>モバイル機能</value></data>
   <data name="UserGuide_MobileCompanion_Feature1_Title.Text" xml:space="preserve"><value>会話の一覧</value></data>
@@ -393,20 +392,20 @@
   <data name="UserGuide_Workflows_Title.Text" xml:space="preserve"><value>ワークフローと自動化</value></data>
   <data name="UserGuide_Workflows_Description.Text" xml:space="preserve"><value>ワークフローは、5 種類のステップ (AI プロンプト、ドキュメント検索、テキスト変換、条件分岐、出力フォーマット) から組み立て、好きなときに実行する多段階のパイプラインです。各ステップの出力が次のステップに渡されるので、たとえばテキストを要約し、要点を抜き出し、それを行動項目にまとめる、といった処理ができます。ワークフローの作成と実行はワークフロー ページ (Ctrl+Shift+W または Ctrl+7) で行います。</value></data>
   <data name="UserGuide_Workflows_Creating_Title.Text" xml:space="preserve"><value>ワークフローの作成</value></data>
-  <data name="UserGuide_Workflows_CreateStep1.Text" xml:space="preserve"><value>ナビゲーション レールから Workflows を開き (または Ctrl+Shift+W を押し)、[新しいワークフロー] をクリックします。組み込みテンプレートのいずれかを選んで [テンプレートを使用] をクリックし、それを基に始めることもできます。</value></data>
-  <data name="UserGuide_Workflows_CreateStep2.Text" xml:space="preserve"><value>ワークフローに名前を付け、ステップごとに [ステップを追加] をクリックします。[ステップの種類] (一覧での表記は AiPrompt、DocumentLookup、TextTransform、ConditionalBranch、OutputFormat) を選び、プロンプトを書きます。プロンプトでは {{input}} がワークフローの入力を、{{previous_output}} が前のステップの出力を表します。オプションのある種類は「ステップの設定 (JSON)」からオプションを読み取ります。欄の下のヒントにオプションが表示され、入力中に誤りも指摘されます。各ステップの出力は次のステップに渡されます。</value></data>
+  <data name="UserGuide_Workflows_CreateStep1.Text" xml:space="preserve"><value>ナビゲーション レールから Workflows を開き (または Ctrl+Shift+W を押し)、[新しいワークフロー] をクリックします。組み込みテンプレートのいずれかを選んで [コピーを編集] をクリックし、それを基に始めることもできます。</value></data>
+  <data name="UserGuide_Workflows_CreateStep2.Text" xml:space="preserve"><value>ワークフローに名前を付け、ステップごとに [ステップを追加] をクリックします。[ステップの種類] (一覧での表記は AI プロンプト、ドキュメント検索、テキスト変換、条件、出力形式) を選び、プロンプトを書きます。プロンプトでは {{input}} がワークフローの入力を、{{previous_output}} が前のステップの出力を表します。オプションのある種類は「ステップの設定 (JSON)」からオプションを読み取ります。欄の下のヒントにオプションが表示され、入力中に誤りも指摘されます。各ステップの出力は次のステップに渡されます。</value></data>
   <data name="UserGuide_Workflows_CreateStep3.Text" xml:space="preserve"><value>上へ移動と下へ移動のボタンでステップの順序を整え、不要なステップを削除して保存します。ステップはテキストを変換するもので、通知やメッセージを送信するステップはありません。</value></data>
   <data name="UserGuide_Workflows_CreateStep4.Text" xml:space="preserve"><value>ワークフローを実行します。入力テキストを入力して [実行] をクリックすると、最後のステップが終わった時点で最終出力が表示され、Knowledge Vault に保存できます。各実行は実行履歴にも保存されます。ワークフローはユーザーが開始したときにだけ実行され、スケジュールやイベント トリガーはありません。</value></data>
   <data name="UserGuide_Workflows_Triggers_Title.Text" xml:space="preserve"><value>ワークフローの実行</value></data>
   <data name="UserGuide_Workflows_Trigger1_Title.Text" xml:space="preserve"><value>オンデマンド実行</value></data>
   <data name="UserGuide_Workflows_Trigger1_Description.Text" xml:space="preserve"><value>ワークフローを選び、[入力] に処理するテキストを入力または貼り付けて [実行] をクリックします。[キャンセル] で実行を止められます。「ステップの出力」に各ステップが生成したものが、「最終出力」に結果が表示されます。結果は [クリップボードにコピー] でコピー、[ドキュメントとして保存] で Knowledge Vault に追加、[結果をエクスポート] でファイルに保存できます。Knowledge Vault のドキュメント プレビューにある [ワークフロー] ボタンは、ドキュメントの名前、要約、テキストの抜粋を入力にしてこのページを開きます。</value></data>
   <data name="UserGuide_Workflows_Trigger2_Title.Text" xml:space="preserve"><value>ステップライブラリ</value></data>
-  <data name="UserGuide_Workflows_Trigger2_Description.Text" xml:space="preserve"><value>AiPrompt はプロンプトを有効な AI プロバイダーに送ります。DocumentLookup はプロンプトを質問として「ファイルに質問する」と同じ方法でドキュメントに問い合わせ (collectionId 設定で 1 つのコレクションに限定することも可能)、その回答を渡します。TextTransform は 1 つの操作を適用します：uppercase、lowercase、titlecase、trim、extract_lines、word_count、char_count、reverse_lines、deduplicate_lines、sort_lines、number_lines。ConditionalBranch は前の出力を判定し (contains、not_contains、starts_with、ends_with、equals、matches、length_greater_than)、2 つのテキストのどちらかを出力します。ステップを飛ばすことはありません。OutputFormat は出力を json、markdown、html、bullet_list、numbered_list のいずれかに変換し、前後に任意のテキストを付けられます。</value></data>
+  <data name="UserGuide_Workflows_Trigger2_Description.Text" xml:space="preserve"><value>AI プロンプト はプロンプトを有効な AI プロバイダーに送ります。ドキュメント検索 はプロンプトを質問として「ファイルに質問する」と同じ方法でドキュメントに問い合わせ (collectionId 設定で 1 つのコレクションに限定することも可能)、その回答を渡します。テキスト変換 は 1 つの操作を適用します：uppercase、lowercase、titlecase、trim、extract_lines、word_count、char_count、reverse_lines、deduplicate_lines、sort_lines、number_lines。条件 は前の出力を判定し (contains、not_contains、starts_with、ends_with、equals、matches、length_greater_than)、2 つのテキストのどちらかを出力します。ステップを飛ばすことはありません。出力形式 は出力を json、markdown、html、bullet_list、numbered_list のいずれかに変換し、前後に任意のテキストを付けられます。</value></data>
   <data name="UserGuide_Workflows_Trigger3_Title.Text" xml:space="preserve"><value>実行履歴</value></data>
   <data name="UserGuide_Workflows_Trigger3_Description.Text" xml:space="preserve"><value>すべての実行はステップごとの出力・所要時間・成否とともに記録されます。各ステップが何を生成したか、パイプラインのどこを調整すべきかを正確に確認できます。</value></data>
   <data name="UserGuide_Workflows_Examples_Title.Text" xml:space="preserve"><value>ワークフローの例</value></data>
-  <data name="UserGuide_Workflows_Example1.Text" xml:space="preserve"><value>Summarize &amp; Act：会議メモや記事を貼り付けます。組み込みテンプレートの 3 つの AiPrompt ステップが、要約し、要点を番号付きリストとして抜き出し、優先順位付きの行動項目にまとめます。</value></data>
-  <data name="UserGuide_Workflows_Example2.Text" xml:space="preserve"><value>リサーチ ダイジェスト (自分で作成)：DocumentLookup ステップがトピックについてドキュメントに問い合わせ、AiPrompt ステップがその回答を短いブリーフィングにまとめ、形式 bullet_list の OutputFormat ステップが箇条書きにします。</value></data>
+  <data name="UserGuide_Workflows_Example1.Text" xml:space="preserve"><value>Summarize &amp; Act：会議メモや記事を貼り付けます。組み込みテンプレートの 3 つの AI プロンプト ステップが、要約し、要点を番号付きリストとして抜き出し、優先順位付きの行動項目にまとめます。</value></data>
+  <data name="UserGuide_Workflows_Example2.Text" xml:space="preserve"><value>リサーチ ダイジェスト (自分で作成)：ドキュメント検索 ステップがトピックについてドキュメントに問い合わせ、AI プロンプト ステップがその回答を短いブリーフィングにまとめ、形式 bullet_list の 出力形式 ステップが箇条書きにします。</value></data>
   <data name="UserGuide_Workflows_Example3.Text" xml:space="preserve"><value>Content Repurpose：組み込みテンプレートがテキストの核となるメッセージを抜き出してツイート スレッドを書き、次にテキストとスレッドからビジネス メールを、テキストからブログ記事を書きます。「ステップの出力」で各バージョンを確認でき、「最終出力」はブログ記事です。</value></data>
   <data name="UserGuide_AdvancedQueries_Title.Text" xml:space="preserve"><value>高度なクエリ</value></data>
   <data name="UserGuide_AdvancedQueries_Description.Text" xml:space="preserve"><value>Agent-X は質問文から指示を読み取りません。「価格コレクション内で」「先週の」「ARR を必ず含む」のような表現も、ほかの語句と同じように検索されます。範囲、日付、完全一致の語句はページのコントロールで指定し、質問そのものはできるだけ明確に書いてください。</value></data>
@@ -435,15 +434,15 @@
   <data name="UserGuide_Annotations_Surface3.Text" xml:space="preserve"><value>回答には使われない：「ファイルに質問する」と AI Chat は、注釈の付いた箇所を重視したりモデルに示したりしません。</value></data>
   <data name="UserGuide_Annotations_Surface4.Text" xml:space="preserve"><value>インサイト：新しい注釈はそれぞれインサイトにもなります (「Past Self」を参照)。注釈は週次ダイジェストやナレッジ グラフには含まれません。</value></data>
   <data name="UserGuide_AudioTranscription_Title.Text" xml:space="preserve"><value>音声文字起こし</value></data>
-  <data name="UserGuide_AudioTranscription_Description.Text" xml:space="preserve"><value>Agent-X は、モデル マネージャー ページでローカルの Whisper モデルをインストールすると、お使いのコンピューター上で音声を文字起こしします。音声ファイル (WAV、MP3、M4A、FLAC、OGG、WebM) を [フォルダーをインポート]、監視フォルダー、または空の Vault のドロップ ゾーンから Knowledge Vault に取り込むと、それぞれがタイムスタンプ付きのトランスクリプトとしてインポートされ、セマンティック検索、ファイルに質問する、Quick Actions、ワークフローで他のドキュメントと同じように使えます。AI Chat では、マイク ボタンで話した内容をメッセージ ボックスにテキストとして入力できます。</value></data>
+  <data name="UserGuide_AudioTranscription_Description.Text" xml:space="preserve"><value>Agent-X は、モデル マネージャー ページでローカルの Whisper モデルをインストールすると、お使いのコンピューター上で音声を文字起こしします。音声ファイル (WAV、MP3、M4A、FLAC、OGG、WebM) を [フォルダーをインポート]、監視フォルダー、または空の Vault のドロップ ゾーンから Knowledge Vault に取り込むと、それぞれがタイムスタンプ付きのトランスクリプトとしてインポートされ、セマンティック検索、ファイルに質問する、Quick Actions、ワークフローで他のドキュメントと同じように使えます。AI Chat では、[音声] キーで話した内容をメッセージ ボックスにテキストとして入力できます。</value></data>
   <data name="UserGuide_AudioTranscription_HowItWorks_Title.Text" xml:space="preserve"><value>文字起こしの仕組み</value></data>
-  <data name="UserGuide_AudioTranscription_Step1.Text" xml:space="preserve"><value>音声の取り込み：[ファイルをインポート] で音声ファイルを選ぶか、音声ファイルを含むフォルダーに対して [フォルダーをインポート] を使うか、そのフォルダーを設定の「監視フォルダー」に追加するか、Knowledge Vault の一覧が空の間にドロップ ゾーンへ音声ファイルをドラッグします。各ファイルはインポート中に文字起こしされるため、長い録音は表示されるまでに時間がかかります。AI Chat では、マイクをクリックして録音し、停止ボタンで終了します。マイクを右クリックすると既存の音声ファイルを選べます。テキストはメッセージ ボックスに入るので、送信前に確認できます。</value></data>
+  <data name="UserGuide_AudioTranscription_Step1.Text" xml:space="preserve"><value>音声の取り込み：[ファイルをインポート] で音声ファイルを選ぶか、音声ファイルを含むフォルダーに対して [フォルダーをインポート] を使うか、そのフォルダーを設定の「監視フォルダー」に追加するか、Knowledge Vault の一覧が空の間にドロップ ゾーンへ音声ファイルをドラッグします。各ファイルはインポート中に文字起こしされるため、長い録音は表示されるまでに時間がかかります。AI Chat では、[音声] を押して録音し、[停止] で終了します。[音声] を右クリックすると既存の音声ファイルを選べます。テキストはメッセージ ボックスに入るので、送信前に確認できます。</value></data>
   <data name="UserGuide_AudioTranscription_Step2.Text" xml:space="preserve"><value>変換と文字起こし：Whisper が読み取れるのは 16 kHz の PCM WAV だけです。そのため、それ以外の音声はまずデコードされ、モノラルにミックスダウンされ、16 kHz の一時 WAV ファイルにリサンプリングされます (この一時ファイルは後で削除されます)。WAV はアプリ自身がデコードし、MP3、M4A、FLAC、圧縮 WAV は Windows Media Foundation のデコーダーを使います。OGG と WebM は、Windows に対応するコーデックがインストールされている場合にのみデコードできます。文字起こしには常に Whisper の base モデルが使われ、CPU で実行されます。話されている言語は自動検出され、言語を固定する設定はありません。</value></data>
   <data name="UserGuide_AudioTranscription_Step3.Text" xml:space="preserve"><value>トランスクリプト：インポートされた録音は、短いヘッダー (ファイル名、検出された言語、長さ、モデル) の後に、Whisper のセグメントごとに 1 行ずつが続くドキュメントになります。各行の先頭には [00:01:05 --&gt; 00:01:12] のような時間範囲が付きます。他のドキュメントと同じようにチャンク化されてインデックスされるため、検索結果や「ファイルに質問する」のソースに表示される箇所にもこの時間範囲が含まれ、お使いのオーディオ プレーヤーで該当箇所を探せます。Agent-X には音声の再生機能はありません。話者分離 (ダイアライゼーション) は実装されていないため、トランスクリプトに話者ラベルは付きません。</value></data>
   <data name="UserGuide_AudioTranscription_UseCases_Title.Text" xml:space="preserve"><value>ユース ケース</value></data>
   <data name="UserGuide_AudioTranscription_UseCase1.Text" xml:space="preserve"><value>会議の振り返り：会議の録音をインポートしてから「ファイルに質問する」を開き、「第 4 四半期の採用について何を決めたか」と質問します。回答は時間範囲付きでトランスクリプトの箇所を引用するので、元の録音のどこを聞けばよいかがわかります。</value></data>
   <data name="UserGuide_AudioTranscription_UseCase2.Text" xml:space="preserve"><value>ポッドキャストの調査：ポッドキャストのエピソードをインポートしてコレクションにまとめると、他のドキュメントと同じように検索したり質問したりできます。「X について話しているエピソードは?」と尋ねると、エピソードのファイル名と時間範囲付きで引用された箇所が返されます。</value></data>
-  <data name="UserGuide_AudioTranscription_UseCase3.Text" xml:space="preserve"><value>音声入力：AI Chat のマイクを使い、質問や日記の内容をタイプする代わりに話します。送信すると通常のチャット メッセージになるため、会話メモリ、インサイトの検出、「自分らしく下書き」の文章プロファイルは入力したテキストと同じように扱います。</value></data>
+  <data name="UserGuide_AudioTranscription_UseCase3.Text" xml:space="preserve"><value>音声入力：AI Chat の [音声] キーを使い、質問や日記の内容をタイプする代わりに話します。送信すると通常のチャット メッセージになるため、会話メモリ、インサイトの検出、「自分らしく下書き」の文章プロファイルは入力したテキストと同じように扱います。</value></data>
   <data name="UserGuide_AudioTranscription_Note_Label.Text" xml:space="preserve"><value>注意</value></data>
   <data name="UserGuide_AudioTranscription_Note.Text" xml:space="preserve"><value>文字起こしには音声認識モデル (Whisper base モデル) が必要です。モデル マネージャー ページの「音声認識モデル」で [ダウンロード] を選んでインストールしてください。自動ではダウンロードされません。モデルがない場合、AI Chat の音声入力はモデル マネージャーでインストールするよう案内し、インポートした音声ファイルは失敗として扱われ、理由として英語で「The speech-to-text model is not installed. Install it on the Model Manager page to transcribe this audio file.」と表示されます。ダウンロード後は、それらのファイルと、以前のバージョンが仮のトランスクリプトでインポートした音声が、再び文字起こしのキューに入ります。デコードできない音声や、この PC で Whisper ランタイムを読み込めない場合も、ファイルは理由付きで失敗として扱われます。文字起こしのオン/オフを切り替える機能フラグや設定はありません。</value></data>
   <data name="UserGuide_WorkspaceProfiles_Title.Text" xml:space="preserve"><value>ワークスペース プロファイル</value></data>
@@ -579,25 +578,23 @@
   <data name="Vault_StatusProcessing" xml:space="preserve"><value>処理中</value></data>
   <data name="Vault_StatusPending" xml:space="preserve"><value>保留中</value></data>
   <data name="Vault_StatusFailed" xml:space="preserve"><value>失敗</value></data>
-  <data name="Inbox_LoadFailed" xml:space="preserve"><value>受信トレイを読み込めませんでした</value></data>
-  <data name="Inbox_RequestedItemGone" xml:space="preserve"><value>要求された受信アイテムは利用できなくなりました。</value></data>
-  <data name="Inbox_AcceptFailed" xml:space="preserve"><value>アイテムを承認できませんでした: {0}</value></data>
-  <data name="Inbox_ItemRejected" xml:space="preserve"><value>アイテムを却下しました</value></data>
-  <data name="Inbox_RejectFailed" xml:space="preserve"><value>アイテムを却下できませんでした</value></data>
-  <data name="Inbox_ItemDeferred" xml:space="preserve"><value>アイテムを延期しました</value></data>
-  <data name="Inbox_DeferFailed" xml:space="preserve"><value>アイテムを延期できませんでした</value></data>
-  <data name="Inbox_AcceptAllFailed" xml:space="preserve"><value>すべて承認できませんでした</value></data>
+  <data name="Inbox_LoadFailed" xml:space="preserve"><value>受信トレイを読み込めませんでした。[更新] を選んでもう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Inbox_RequestedItemGone" xml:space="preserve"><value>開いたアイテムは受信トレイにもうありません。</value></data>
+  <data name="Inbox_AcceptFailed" xml:space="preserve"><value>{0} は承認されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Inbox_ItemRejected" xml:space="preserve"><value>却下しました: {0}</value></data>
+  <data name="Inbox_RejectFailed" xml:space="preserve"><value>{0} は却下されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Inbox_ItemDeferred" xml:space="preserve"><value>延期しました: {0}</value></data>
+  <data name="Inbox_DeferFailed" xml:space="preserve"><value>{0} は延期されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Inbox_AcceptAllFailed" xml:space="preserve"><value>アイテムは承認されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Inbox_PreviewsGenerated" xml:space="preserve"><value>生成したプレビュー: {0}</value></data>
-  <data name="Inbox_PreviewsCancelled" xml:space="preserve"><value>プレビューの生成をキャンセルしました</value></data>
+  <data name="Inbox_PreviewsCancelled" xml:space="preserve"><value>停止しました。それまでに生成したプレビューは残っています。</value></data>
   <data name="Inbox_PreviewsFailed" xml:space="preserve"><value>プレビューは生成されませんでした。モデルが動作していることと、ファイルにテキストが含まれていることを確認してから、もう一度お試しください。</value></data>
-  <data name="Inbox_CleanedUp" xml:space="preserve"><value>処理済みのアイテムを整理しました</value></data>
-  <data name="Inbox_CleanupFailed" xml:space="preserve"><value>整理に失敗しました</value></data>
-  <data name="Inbox_AcceptedQueued" xml:space="preserve"><value>アイテムを承認し、インデックス作成キューに追加しました</value></data>
-  <data name="Inbox_AcceptedLinked" xml:space="preserve"><value>アイテムを承認しました。同じ内容が Knowledge Vault に既にあったため、再インポートせずにリンクしました</value></data>
-  <data name="Inbox_AlreadyAccepted" xml:space="preserve"><value>アイテムは既に承認されています</value></data>
-  <data name="Inbox_NothingToAccept" xml:space="preserve"><value>承認する保留中のアイテムはありません</value></data>
+  <data name="Inbox_CleanedUp" xml:space="preserve"><value>処理済みのアイテムを削除しました</value></data>
+  <data name="Inbox_CleanupFailed" xml:space="preserve"><value>処理済みのアイテムは削除されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Inbox_AcceptedQueued" xml:space="preserve"><value>Knowledge Vault に入り、インデックスを作成しています。</value></data>
+  <data name="Inbox_AcceptedLinked" xml:space="preserve"><value>同じ内容が Knowledge Vault に既にあったため、二重にはインポートされていません。</value></data>
+  <data name="Inbox_AlreadyAccepted" xml:space="preserve"><value>以前に承認済みです。</value></data>
   <data name="Inbox_AcceptedWithVault" xml:space="preserve"><value>{0}、既に Knowledge Vault にあるもの: {1}</value></data>
-  <data name="Inbox_AcceptedFirstError" xml:space="preserve"><value>{0}。最初のエラー: {1}</value></data>
   <data name="Annot_LoadFailed" xml:space="preserve"><value>注釈を読み込めませんでした。このページを開き直してください。理由はログに記録されています。</value></data>
   <data name="Annot_UnknownDocument" xml:space="preserve"><value>不明</value></data>
   <data name="Annot_UpdateFailed" xml:space="preserve"><value>注釈は保存されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
@@ -609,15 +606,13 @@
   <data name="QuickChat_Thinking" xml:space="preserve"><value>考えています...</value></data>
   <data name="ModelMgr_CheckingConnection" xml:space="preserve"><value>確認しています...</value></data>
   <data name="ModelMgr_ConnectionFailed" xml:space="preserve"><value>接続に失敗しました</value></data>
-  <data name="ModelMgr_ConnectFailed" xml:space="preserve"><value>{0} に接続できませんでした。設定で AI プロバイダーを確認してください。</value></data>
-  <data name="ModelMgr_LoadModelsFailed" xml:space="preserve"><value>モデル一覧を読み込めませんでした。{0} への接続を確認してください。</value></data>
-  <data name="ModelMgr_PreparingDownload" xml:space="preserve"><value>{0} のダウンロードを準備しています...</value></data>
-  <data name="ModelMgr_Downloaded" xml:space="preserve"><value>{0} をダウンロードしました</value></data>
+  <data name="ModelMgr_LoadModelsFailed" xml:space="preserve"><value>モデルの一覧を読み込めませんでした。上の接続を確認して [更新] を選んでください。理由はログに記録されています。</value></data>
+  <data name="ModelMgr_PreparingDownload" xml:space="preserve"><value>{0} のダウンロードを準備しています</value></data>
+  <data name="ModelMgr_Downloaded" xml:space="preserve"><value>ダウンロードしました: {0}</value></data>
   <data name="ModelMgr_DownloadCancelled" xml:space="preserve"><value>ダウンロードをキャンセルしました</value></data>
-  <data name="ModelMgr_DownloadFailedStatus" xml:space="preserve"><value>ダウンロードに失敗しました: {0}</value></data>
-  <data name="ModelMgr_DownloadFailed" xml:space="preserve"><value>{0} をダウンロードできませんでした。{1} が利用可能で、モデル名が正しいことを確認してください。</value></data>
-  <data name="ModelMgr_DeleteFailed" xml:space="preserve"><value>モデルを削除できませんでした。{0}</value></data>
-  <data name="ModelMgr_SetActiveFailed" xml:space="preserve"><value>アクティブなモデルを設定できませんでした。{0}</value></data>
+  <data name="ModelMgr_DownloadFailed" xml:space="preserve"><value>{0} はダウンロードされませんでした。Ollama が実行中で、名前がライブラリにあることを確認して、もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="ModelMgr_DeleteFailed" xml:space="preserve"><value>{0} は削除されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="ModelMgr_SetActiveFailed" xml:space="preserve"><value>{0} は有効になりませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Ops_SummaryRefreshError" xml:space="preserve"><value>作成できませんでした</value></data>
   <data name="Ops_SummaryStale" xml:space="preserve"><value>古くなっています</value></data>
   <data name="Ops_SummaryPending" xml:space="preserve"><value>新しいメッセージ：{0}</value></data>
@@ -665,8 +660,6 @@
   <data name="Ops_ActionReindexFailed" xml:space="preserve"><value>ドキュメントをインデックスできませんでした。Knowledge Vault で開いて確認してください。</value></data>
   <data name="Ops_ActionSummariesFailed" xml:space="preserve"><value>要約は作成されませんでした。モデルが動作していることを確認してから、もう一度お試しください。</value></data>
   <data name="Ops_ActionSyncNotConfigured" xml:space="preserve"><value>同期はまだ設定されていません。先に同期フォルダーを選んでください。</value></data>
-  <data name="Ops_ActionSyncTimedOut" xml:space="preserve"><value>同期は 10 分後に停止しました。同期フォルダーにアクセスできることを確認してから、もう一度お試しください。</value></data>
-  <data name="Ops_ActionSyncFailed" xml:space="preserve"><value>同期に失敗しました。同期フォルダーにアクセスできることを確認してから、もう一度お試しください。</value></data>
   <data name="Main_WindowTitle" xml:space="preserve"><value>Agent-X</value></data>
   <data name="Shortcut_CommandPalette" xml:space="preserve"><value>コマンド パレット</value></data>
   <data name="Shortcut_SemanticSearch" xml:space="preserve"><value>セマンティック検索</value></data>
@@ -693,12 +686,6 @@
   <data name="Inbox_RefreshBtn.Content" xml:space="preserve"><value>更新</value></data>
   <data name="Inbox_TriageSubtitle.Text" xml:space="preserve"><value>届いたものを Knowledge Vault に入れる前に確認します。AI がコレクションとタグを提案できます。</value></data>
   <data name="Inbox_WebClipBadge.Text" xml:space="preserve"><value>Web クリップ</value></data>
-  <data name="Inbox_AcceptBtn.ToolTipService.ToolTip" xml:space="preserve"><value>承認</value></data>
-  <data name="Inbox_AcceptBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>承認</value></data>
-  <data name="Inbox_DeferBtn.ToolTipService.ToolTip" xml:space="preserve"><value>延期</value></data>
-  <data name="Inbox_DeferBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>延期</value></data>
-  <data name="Inbox_RejectBtn.ToolTipService.ToolTip" xml:space="preserve"><value>却下</value></data>
-  <data name="Inbox_RejectBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>却下</value></data>
   <data name="Inbox_EmptyTitle.Text" xml:space="preserve"><value>受信トレイは空です</value></data>
   <data name="Inbox_EmptyHint.Text" xml:space="preserve"><value>Agent-X ブラウザー拡張機能でクリップしたページは、ここで確認を待ちます。監視フォルダーのファイルは直接 Knowledge Vault に取り込まれます。</value></data>
   <data name="Comp_SelectTitle.Text" xml:space="preserve"><value>ドキュメントを選択</value></data>
@@ -715,24 +702,24 @@
   <data name="ModelMgr_SttRemove.Content" xml:space="preserve"><value>削除</value></data>
   <data name="ModelMgr_SttInstalled" xml:space="preserve"><value>インストール済み。ディスク上のサイズ: {0}</value></data>
   <data name="ModelMgr_SttNotInstalled" xml:space="preserve"><value>未インストールです。「ダウンロード」を選択するまで何もダウンロードされません。</value></data>
-  <data name="ModelMgr_SttStatusFailed" xml:space="preserve"><value>モデルがインストールされているか確認できませんでした: {0}</value></data>
+  <data name="ModelMgr_SttStatusFailed" xml:space="preserve"><value>モデルがインストールされているかどうかを読み取れませんでした。[更新] を選んでください。理由はログに記録されています。</value></data>
   <data name="ModelMgr_SttDownloading" xml:space="preserve"><value>ダウンロード中: {0}%</value></data>
   <data name="ModelMgr_SttDownloadCancelled" xml:space="preserve"><value>ダウンロードをキャンセルしました。何もインストールされていません。</value></data>
-  <data name="ModelMgr_SttDownloadFailed" xml:space="preserve"><value>ダウンロードに失敗したため、何もインストールされていません: {0}</value></data>
+  <data name="ModelMgr_SttDownloadFailed" xml:space="preserve"><value>モデルはインストールされませんでした。インターネット接続を確認して、もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="ModelMgr_SttDownloadFailedTitle" xml:space="preserve"><value>音声認識モデルがインストールされていません</value></data>
   <data name="ModelMgr_SttReadyTitle" xml:space="preserve"><value>音声認識モデルをインストールしました</value></data>
   <data name="ModelMgr_SttReady" xml:space="preserve"><value>インポートした音声ファイルと音声入力を文字起こしできるようになりました。</value></data>
   <data name="ModelMgr_SttQueued" xml:space="preserve"><value>文字起こしのキューに追加した音声ファイル: {0} 件。</value></data>
-  <data name="ModelMgr_SttRequeueFailed" xml:space="preserve"><value>モデルはインストールされましたが、モデルを待っていた音声ファイルをキューに追加できませんでした: {0}</value></data>
-  <data name="ModelMgr_SttRemoved" xml:space="preserve"><value>モデルを削除しました。再度ダウンロードするまで、音声ファイルと音声入力は文字起こしできません。</value></data>
-  <data name="ModelMgr_SttRemoveFailed" xml:space="preserve"><value>モデルを削除できませんでした: {0}</value></data>
+  <data name="ModelMgr_SttRequeueFailed" xml:space="preserve"><value>モデルはインストールされましたが、待機中の音声ファイルはキューに追加されませんでした。Knowledge Vault で再インデックスしてください。理由はログに記録されています。</value></data>
+  <data name="ModelMgr_SttRemoved" xml:space="preserve"><value>モデルを削除しました</value></data>
+  <data name="ModelMgr_SttRemoveFailed" xml:space="preserve"><value>モデルは削除されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Voice_ModelRequiredTitle" xml:space="preserve"><value>音声認識モデルが必要です</value></data>
   <data name="Voice_ModelRequiredMessage" xml:space="preserve"><value>モデル マネージャー ページで音声認識モデルをインストールしてから、もう一度お試しください。</value></data>
   <data name="Voice_TranscriptionFailedTitle" xml:space="preserve"><value>文字起こしに失敗しました</value></data>
-  <data name="Voice_FileTranscriptionFailed" xml:space="preserve"><value>選択したファイルを文字起こしできませんでした: {0}</value></data>
-  <data name="Voice_RecordingTranscriptionFailed" xml:space="preserve"><value>録音を文字起こしできませんでした: {0}</value></data>
+  <data name="Voice_FileTranscriptionFailed" xml:space="preserve"><value>ファイルは文字起こしされませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Voice_RecordingTranscriptionFailed" xml:space="preserve"><value>録音は文字起こしされませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Voice_RecordingFailedTitle" xml:space="preserve"><value>録音に失敗しました</value></data>
-  <data name="Voice_RecordingFailedMessage" xml:space="preserve"><value>音声録音を開始できませんでした。マイクが接続され、アクセス許可が付与されていることを確認してください。</value></data>
+  <data name="Voice_RecordingFailedMessage" xml:space="preserve"><value>録音は開始されませんでした。マイクが接続されていること、Windows が Agent-X にマイクの使用を許可していることを確認してください。</value></data>
   <data name="Voice_NoSpeechTitle" xml:space="preserve"><value>音声が検出されませんでした</value></data>
   <data name="Voice_NoSpeechMessage" xml:space="preserve"><value>録音から音声を検出できませんでした。より静かな環境でもう一度お試しください。</value></data>
   <data name="Voice_TooShortTitle" xml:space="preserve"><value>録音が短すぎます</value></data>
@@ -778,7 +765,6 @@
   <data name="Ana_PerfTitle.Text" xml:space="preserve"><value>応答時間</value></data>
   <data name="Sync_Title.Text" xml:space="preserve"><value>Collaborative Sync(コラボ同期)</value></data>
   <data name="Sync_Subtitle.Text" xml:space="preserve"><value>Agent-X インストール間の暗号化同期を設定します。</value></data>
-  <data name="Sync_LoadingSettings.Text" xml:space="preserve"><value>同期設定を読み込んでいます...</value></data>
   <data name="Sync_NotConfiguredTitle.Text" xml:space="preserve"><value>同期は未設定です</value></data>
   <data name="Sync_NotConfiguredHint.Text" xml:space="preserve"><value>共有同期フォルダーと暗号化キーを設定すると、Agent-X インストール間でドキュメントの一覧、コレクション、タグ、注釈、会話、システム プロンプトを同期できます。ドキュメントのファイル、チャットのメッセージ、設定は同期されません。</value></data>
   <data name="Sync_E2ENote.Text" xml:space="preserve"><value>すべての同期データは、お客様のキーでエンドツーエンド暗号化されます。</value></data>
@@ -798,12 +784,8 @@
   <data name="Sync_CollectionsLabel.Text" xml:space="preserve"><value>同期するコレクション</value></data>
   <data name="Sync_ScopedNote.Text" xml:space="preserve"><value>選択したコレクションに割り当てられたドキュメントのみが同期エクスポートに含まれます。</value></data>
   <data name="Sync_NoCollections.Text" xml:space="preserve"><value>コレクションはまだありません。選択コレクション同期を使う前にコレクションを作成してください。</value></data>
-  <data name="Sync_SavingLabel.Text" xml:space="preserve"><value>保存しています...</value></data>
   <data name="Sync_StatusTitle.Text" xml:space="preserve"><value>同期ステータス</value></data>
-  <data name="Sync_RefreshStatusBtn.ToolTipService.ToolTip" xml:space="preserve"><value>同期ステータスを更新</value></data>
-  <data name="Sync_Synchronizing.Text" xml:space="preserve"><value>同期しています...</value></data>
   <data name="Sync_HistoryTitle.Text" xml:space="preserve"><value>同期履歴</value></data>
-  <data name="Sync_LoadingHistory.Text" xml:space="preserve"><value>同期履歴を読み込んでいます...</value></data>
   <data name="Sync_EmptyHistoryHint.Text" xml:space="preserve"><value>同期を実行すると、ここに一覧表示されます。</value></data>
   <data name="Onb_PrivateTitle.Text" xml:space="preserve"><value>この PC に残るもの</value></data>
   <data name="Onb_PrivateDesc.Text" xml:space="preserve"><value>内蔵モデル、またはこの PC 上の Ollama を使う場合、ドキュメントと会話はこの PC 上で処理されます。クラウド プロバイダー、リサーチ モードの Web 検索、メールとカレンダーのコネクターは、設定した場合にのみデータを送信します。</value></data>
@@ -847,20 +829,16 @@
   <data name="Dash_PrivacyDetailCalendarSync" xml:space="preserve"><value>カレンダー同期は、接続済みの Google または Microsoft アカウントとデータをやり取りします。</value></data>
   <data name="Dash_PrivacyDetailEmailSync" xml:space="preserve"><value>メール同期は、接続済みの Gmail または Outlook アカウントとデータをやり取りします。</value></data>
   <data name="Settings_OllamaInvalidEndpoint" xml:space="preserve"><value>アドレスを URL で入力してください。例：http://localhost:11434</value></data>
-  <data name="Settings_ConnectionTesting" xml:space="preserve"><value>テストしています...</value></data>
+  <data name="Settings_ConnectionTesting" xml:space="preserve"><value>テストしています</value></data>
   <data name="Settings_ConnectionConnected" xml:space="preserve"><value>接続済み</value></data>
-  <data name="Settings_ConnectionNotReachable" xml:space="preserve"><value>接続できません</value></data>
-  <data name="Settings_ConnectionAuthFailed" xml:space="preserve"><value>認証に失敗しました</value></data>
-  <data name="Settings_ConnectionApiKeyRequired" xml:space="preserve"><value>API キーが必要です</value></data>
-  <data name="Settings_ConnectionError" xml:space="preserve"><value>エラー: {0}</value></data>
+  <data name="Settings_ConnectionApiKeyRequired" xml:space="preserve"><value>先に API キーを入力してください。</value></data>
   <data name="Settings_EncryptionTurnOffUnsupported" xml:space="preserve"><value>暗号化をオフにすることはできません。データベースは暗号化されたままです。</value></data>
   <data name="Settings_EncryptionUnavailable" xml:space="preserve"><value>このビルドではデータベースの暗号化を利用できません。</value></data>
-  <data name="Settings_EncryptionEncrypting" xml:space="preserve"><value>暗号化しています...</value></data>
+  <data name="Settings_EncryptionEncrypting" xml:space="preserve"><value>暗号化しています。Agent-X を閉じないでください。</value></data>
   <data name="Settings_EncryptionOnWindowsKey" xml:space="preserve"><value>暗号化されています。キーは自動的に管理され、お使いの Windows ユーザー アカウントに紐付けられています。</value></data>
   <data name="Settings_EncryptionOnPassphrase" xml:space="preserve"><value>パスフレーズで暗号化されています。次回の起動時に入力を求められます。</value></data>
-  <data name="Settings_EncryptionReopenFailed" xml:space="preserve"><value>暗号化は適用されましたが、データベースを再度開けませんでした: {0} Agent-X を再起動してください。</value></data>
-  <data name="Settings_EncryptionFailed" xml:space="preserve"><value>暗号化に失敗しました: {0} データベースは暗号化されていないままです。</value></data>
-  <data name="Settings_EncryptionOff" xml:space="preserve"><value>暗号化は有効になっていません。</value></data>
+  <data name="Settings_EncryptionReopenFailed" xml:space="preserve"><value>データベースは暗号化されましたが、再度開けませんでした。Agent-X を再起動してください。理由はログに記録されています。</value></data>
+  <data name="Settings_EncryptionFailed" xml:space="preserve"><value>データベースは暗号化されませんでした。データは元のままです。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Chat_MessageTokenSpeed" xml:space="preserve"><value>{0} トークン/秒</value></data>
   <data name="Settings_EnableScreenAwareness.Header" xml:space="preserve"><value>クイック チャットの画面コンテキスト</value></data>
   <data name="Settings_ScreenAwarenessDescription.Text" xml:space="preserve"><value>クイック チャットは、呼び出したときに前面にあったウィンドウのテキストを、この PC 上で Windows に組み込まれた OCR で読み取り、質問に追加します。</value></data>
@@ -922,7 +900,7 @@
   <data name="Chat_ExplainCompressionExceeded" xml:space="preserve"><value>古いメッセージは短くまとめても長すぎたため、省きました。</value></data>
   <data name="Chat_ExplainRecallNoMatches" xml:space="preserve"><value>ほかの会話に一致するものはありませんでした。</value></data>
   <data name="Chat_ExplainRecallDuplicate" xml:space="preserve"><value>一致したものはすでに使われています。</value></data>
-  <data name="Settings_LocalApiDescription.Text" xml:space="preserve"><value>ローカル API を使うと、AgentX ブラウザー拡張機能で Web ページを Smart Inbox にクリップできます。http://localhost:9846 で動作し、下のトークンが必要です。ペアリングするには、拡張機能のポップアップにトークンを貼り付けてください。使用できるのは AgentX 拡張機能のみで、Web ページからのアクセスはブロックされます。</value></data>
+  <data name="Settings_LocalApiDescription.Text" xml:space="preserve"><value>ローカル API を使うと、Agent-X ブラウザー拡張機能で Web ページを Smart Inbox にクリップできます。http://localhost:9846 で動作し、下のトークンが必要です。ペアリングするには、拡張機能のポップアップにトークンを貼り付けてください。使用できるのは Agent-X 拡張機能のみで、Web ページからのアクセスはブロックされます。</value></data>
   <data name="Settings_ThemeDark" xml:space="preserve"><value>ダーク</value></data>
   <data name="Settings_ThemeLight" xml:space="preserve"><value>ライト</value></data>
   <data name="Settings_ThemeSystemDefault" xml:space="preserve"><value>システム既定</value></data>
@@ -948,7 +926,6 @@
   <data name="Chat_OfflineProviderUnavailable" xml:space="preserve"><value>応答を生成できません。{0} を利用できません。</value></data>
   <data name="Chat_OfflineNoProvider" xml:space="preserve"><value>応答を生成できません。AI プロバイダーを利用できません。</value></data>
   <data name="Chat_CodeCopy" xml:space="preserve"><value>コピー</value></data>
-  <data name="Chat_CodeCopied" xml:space="preserve"><value>コピーしました</value></data>
   <data name="Chat_MemoriesTitle.Text" xml:space="preserve"><value>記憶</value></data>
   <data name="Chat_ClearMemoriesBtn.Content" xml:space="preserve"><value>すべて消去</value></data>
   <data name="Chat_MemoriesHint.Text" xml:space="preserve"><value>Agent-X がチャットから記録した事実です。メッセージを送信すると、それに近いものが最大 8 件、どの会話で得られたものかに関係なくモデルのコンテキストに追加されます。</value></data>
@@ -1117,8 +1094,7 @@
   <data name="OAuthApp_MicrosoftRedirectLabel.Text" xml:space="preserve"><value>リダイレクト URI</value></data>
   <data name="OAuthApp_MicrosoftClientIdLabel.Text" xml:space="preserve"><value>アプリケーション (クライアント) ID</value></data>
   <data name="OAuthApp_Save.Content" xml:space="preserve"><value>資格情報を保存</value></data>
-  <data name="OAuthApp_Saved" xml:space="preserve"><value>保存しました。資格情報は再起動しなくてもすぐに適用されます。</value></data>
-  <data name="OAuthApp_Failed" xml:space="preserve"><value>資格情報の読み込みまたは保存に失敗しました: {0}</value></data>
+  <data name="OAuthApp_Saved" xml:space="preserve"><value>資格情報を保存しました</value></data>
   <data name="OAuthApp_ErrNoSpaces" xml:space="preserve"><value>この値からスペースまたは改行を削除してください。</value></data>
   <data name="OAuthApp_ErrGoogleClientId" xml:space="preserve"><value>Google のクライアント ID ではありません。Google Cloud Console から、末尾が .apps.googleusercontent.com の ID をコピーしてください。</value></data>
   <data name="OAuthApp_ErrGoogleSecretRequired" xml:space="preserve"><value>Google Cloud Console でこのクライアント ID と一緒に表示されるクライアント シークレットを入力してください。</value></data>
@@ -1202,31 +1178,20 @@
   <data name="Annot_NoAnnotationsYet.Text" xml:space="preserve"><value>注釈はまだありません</value></data>
   <data name="Annot_HighlightTextInYour.Text" xml:space="preserve"><value>Knowledge Vault のドキュメント プレビューでテキストを選択すると、注釈を作成できます。</value></data>
   <data name="WebImport_WebImport.Text" xml:space="preserve"><value>Web インポート</value></data>
-  <data name="WebImport_PasteUrlsToExtract.Text" xml:space="preserve"><value>URL を貼り付けると、Web 記事を抽出して Knowledge Vault に取り込めます。</value></data>
+  <data name="WebImport_PasteUrlsToExtract.Text" xml:space="preserve"><value>Web 記事、動画の文字起こし、フィード、サイトマップを Knowledge Vault に保存します。</value></data>
   <data name="WebImport_EnterUrls.Text" xml:space="preserve"><value>URL を入力</value></data>
   <data name="WebImport_OneUrlPerLine.Text" xml:space="preserve"><value>1 行につき 1 つの URL。Web 記事と YouTube 動画に対応しています。</value></data>
   <data name="WebImport_AddToCollectionOptional.Text" xml:space="preserve"><value>コレクションに追加 (省略可)</value></data>
   <data name="WebImport_PreviewFirstUrl.Content" xml:space="preserve"><value>最初の URL をプレビュー</value></data>
   <data name="WebImport_ImportAll.Content" xml:space="preserve"><value>すべてインポート</value></data>
-  <data name="WebImport_Cancel.Content" xml:space="preserve"><value>キャンセル</value></data>
-  <data name="WebImport_Importing.Text" xml:space="preserve"><value>インポート中</value></data>
-  <data name="WebImport_Of.Text" xml:space="preserve"><value>/</value></data>
-  <data name="WebImport_ExtractingContent.Text" xml:space="preserve"><value>コンテンツを抽出しています...</value></data>
-  <data name="WebImport_Preview.Text" xml:space="preserve"><value>プレビュー</value></data>
-  <data name="WebImport_Title.Text" xml:space="preserve"><value>タイトル</value></data>
-  <data name="WebImport_Site.Text" xml:space="preserve"><value>サイト</value></data>
-  <data name="WebImport_Author.Text" xml:space="preserve"><value>著者</value></data>
-  <data name="WebImport_Words.Text" xml:space="preserve"><value>語数</value></data>
   <data name="WebImport_ImportResults.Text" xml:space="preserve"><value>インポート結果</value></data>
-  <data name="WebImport_Imported.Text" xml:space="preserve"><value>件インポート済み</value></data>
-  <data name="WebImport_Failed.Text" xml:space="preserve"><value>件失敗</value></data>
   <data name="WebImport_ClearResults.Content" xml:space="preserve"><value>結果をクリア</value></data>
   <data name="WebImport_RssAtomFeed.Text" xml:space="preserve"><value>RSS / Atom フィード</value></data>
   <data name="WebImport_SubscribeToAFeed.Text" xml:space="preserve"><value>フィードに現在含まれているすべてのアイテムを Knowledge Vault にインポートします。フィードの読み込みは 1 回だけで、新しいアイテムは後から取得されません。</value></data>
   <data name="WebImport_FeedUrl.Header" xml:space="preserve"><value>フィード URL</value></data>
   <data name="WebImport_SubscribeImport.Content" xml:space="preserve"><value>フィードをインポート</value></data>
   <data name="WebImport_SitemapImport.Text" xml:space="preserve"><value>サイトマップ インポート</value></data>
-  <data name="WebImport_ImportPagesDiscoveredFrom.Text" xml:space="preserve"><value>sitemap.xml ファイルから検出されたページをインポートします。最大 100 ページまでインポートされます。</value></data>
+  <data name="WebImport_ImportPagesDiscoveredFrom.Text" xml:space="preserve"><value>sitemap.xml に記載されたページを最大 100 件までインポートします。</value></data>
   <data name="WebImport_SitemapUrl.Header" xml:space="preserve"><value>サイトマップ URL</value></data>
   <data name="WebImport_ImportFromSitemap.Content" xml:space="preserve"><value>サイトマップからインポート</value></data>
   <data name="Digest_WeeklyDigest.Text" xml:space="preserve"><value>週次ダイジェスト</value></data>
@@ -1383,34 +1348,19 @@
   <data name="WfBuilder_Cancel.Content" xml:space="preserve"><value>キャンセル</value></data>
   <data name="WfBuilder_SaveWorkflow.Content" xml:space="preserve"><value>ワークフローを保存</value></data>
   <data name="WfBuilder_RunWorkflow.Text" xml:space="preserve"><value>ワークフローを実行</value></data>
-  <data name="WfBuilder_ExportJson.Content" xml:space="preserve"><value>JSON をエクスポート</value></data>
+  <data name="WfBuilder_ExportJson.Content" xml:space="preserve"><value>JSON としてコピー</value></data>
   <data name="WfBuilder_BestFor.Text" xml:space="preserve"><value>最適な用途</value></data>
   <data name="WfBuilder_YouLlGet.Text" xml:space="preserve"><value>得られる結果</value></data>
   <data name="WfBuilder_TryItWith.Text" xml:space="preserve"><value>試してみる</value></data>
   <data name="WfBuilder_PasteOrTypeThePh.PlaceholderText" xml:space="preserve"><value>処理したいコンテンツを貼り付けまたは入力</value></data>
   <data name="WfBuilder_Run.Content" xml:space="preserve"><value>実行</value></data>
   <data name="WfBuilder_Cancel2.Content" xml:space="preserve"><value>キャンセル</value></data>
-  <data name="WfBuilder_Running.Text" xml:space="preserve"><value>実行中:</value></data>
   <data name="Export_ExportedTo" xml:space="preserve"><value>{0} にエクスポートしました</value></data>
   <data name="Export_Failed" xml:space="preserve"><value>何も保存されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Export_CopyFailedNotFound" xml:space="preserve"><value>何もコピーされませんでした。この会話はもう存在しません。</value></data>
   <data name="Export_CopiedAsMarkdown" xml:space="preserve"><value>Markdown としてクリップボードにコピーしました</value></data>
   <data name="Export_CopyFailed" xml:space="preserve"><value>何もコピーされませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
-  <data name="WebImport_EnterValidUrl" xml:space="preserve"><value>有効な URL を入力してください</value></data>
-  <data name="WebImport_PreviewLoaded" xml:space="preserve"><value>プレビューを読み込みました</value></data>
-  <data name="WebImport_ExtractFailed" xml:space="preserve"><value>抽出に失敗しました: {0}</value></data>
-  <data name="WebImport_PreviewFailed" xml:space="preserve"><value>プレビューに失敗しました: {0}</value></data>
-  <data name="WebImport_NoValidUrls" xml:space="preserve"><value>有効な URL が見つかりません</value></data>
-  <data name="WebImport_ImportCancelled" xml:space="preserve"><value>インポートをキャンセルしました</value></data>
-  <data name="WebImport_ImportFailed" xml:space="preserve"><value>インポートに失敗しました: {0}</value></data>
-  <data name="WebImport_ReadingFeed" xml:space="preserve"><value>フィードを読み込んでいます...</value></data>
-  <data name="WebImport_ImportingProgress" xml:space="preserve"><value>インポート中 {0}/{1}...</value></data>
-  <data name="WebImport_FeedImportCancelled" xml:space="preserve"><value>フィードのインポートをキャンセルしました</value></data>
-  <data name="WebImport_Error" xml:space="preserve"><value>エラー: {0}</value></data>
-  <data name="WebImport_ParsingSitemap" xml:space="preserve"><value>サイトマップを解析しています...</value></data>
-  <data name="WebImport_SitemapNoUrls" xml:space="preserve"><value>サイトマップに URL が見つかりません</value></data>
-  <data name="WebImport_SitemapImportCancelled" xml:space="preserve"><value>サイトマップのインポートをキャンセルしました</value></data>
-  <data name="WebImport_RowFailed" xml:space="preserve"><value>失敗: {0}</value></data>
+  <data name="WebImport_ReadingFeed" xml:space="preserve"><value>フィードを読み込んでいます</value></data>
   <data name="Search_Searching" xml:space="preserve"><value>検索しています...</value></data>
   <data name="Search_SearchFailed" xml:space="preserve"><value>検索に失敗しました。もう一度お試しください。</value></data>
   <data name="Search_FilterSaved" xml:space="preserve"><value>フィルターを保存しました</value></data>
@@ -1428,15 +1378,9 @@
   <data name="Search_HistoryJustNow" xml:space="preserve"><value>たった今</value></data>
   <data name="Comp_DetailLevelSummary" xml:space="preserve"><value>要約</value></data>
   <data name="Comp_DetailLevelDetailed" xml:space="preserve"><value>詳細</value></data>
-  <data name="Comp_LoadDocumentsFailed" xml:space="preserve"><value>ドキュメントを読み込めませんでした</value></data>
-  <data name="Comp_AnalyzingDocuments" xml:space="preserve"><value>ドキュメントを分析しています...</value></data>
+  <data name="Comp_LoadDocumentsFailed" xml:space="preserve"><value>ドキュメントの一覧を読み込めませんでした。このページを開き直してください。理由はログに記録されています。</value></data>
   <data name="Comp_ComparisonCancelled" xml:space="preserve"><value>比較をキャンセルしました</value></data>
-  <data name="Comp_ComparisonFailed" xml:space="preserve"><value>比較に失敗しました: {0}</value></data>
-  <data name="Comp_ExportUnavailable" xml:space="preserve"><value>エクスポートは利用できません</value></data>
-  <data name="Comp_ExportCancelled" xml:space="preserve"><value>エクスポートをキャンセルしました</value></data>
-  <data name="Comp_MarkdownFile" xml:space="preserve"><value>Markdown ファイル</value></data>
-  <data name="Comp_ReportSavedTo" xml:space="preserve"><value>比較レポートを {0} に保存しました</value></data>
-  <data name="Comp_ExportFailed" xml:space="preserve"><value>エクスポートに失敗しました</value></data>
+  <data name="Comp_ComparisonFailed" xml:space="preserve"><value>ドキュメントは比較されませんでした。インデックスが作成済みで、モデルが動作していることを確認して、もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="AskFiles_CitationLabelWithPage" xml:space="preserve"><value>[{0}] {1}、{2} ページ</value></data>
   <data name="AskFiles_AnswerFailed" xml:space="preserve"><value>回答を作成できませんでした。モデル マネージャーでチャット モデルが使えることを確認してから、もう一度質問してください。理由はログに記録されています。</value></data>
   <data name="AskFiles_StatusUnavailable" xml:space="preserve"><value>検索できる範囲を読み取れませんでした。理由はログに記録されています。</value></data>
@@ -1450,39 +1394,19 @@
   <data name="Digest_ShortPeriodFormat" xml:space="preserve"><value>{0:M月d日} から {1:M月d日}</value></data>
   <data name="Digest_TrendChange" xml:space="preserve"><value>前の期間から {0}</value></data>
   <data name="Digest_TrendFlat" xml:space="preserve"><value>前の期間と同じ</value></data>
-  <data name="WfBuilder_NoResultToSave" xml:space="preserve"><value>保存できるワークフローの結果がありません</value></data>
-  <data name="WfBuilder_SavedResultToVault" xml:space="preserve"><value>ワークフローの結果を「{0}」として Knowledge Vault に保存しました</value></data>
-  <data name="WfBuilder_StoredRunNothingToSave" xml:space="preserve"><value>この保存済みの実行には保存できる結果がありません</value></data>
-  <data name="WfBuilder_SavedStoredResultToVault" xml:space="preserve"><value>保存済みのワークフロー結果を「{0}」として Knowledge Vault に保存しました</value></data>
-  <data name="WfBuilder_NoResultToExport" xml:space="preserve"><value>エクスポートできるワークフローの結果がありません。</value></data>
-  <data name="WfBuilder_ExportedResult" xml:space="preserve"><value>ワークフローの結果を {0} にエクスポートしました</value></data>
-  <data name="WfBuilder_NoRunSelectedToExport" xml:space="preserve"><value>エクスポートするワークフロー実行が選択されていません。</value></data>
-  <data name="WfBuilder_StoredRunNothingToExport" xml:space="preserve"><value>この保存済みの実行にはエクスポートできる結果がありません。</value></data>
-  <data name="WfBuilder_ExportedStoredResult" xml:space="preserve"><value>保存済みのワークフロー結果を {0} にエクスポートしました</value></data>
-  <data name="WfBuilder_LoadWorkflowsFailed" xml:space="preserve"><value>ワークフローを読み込めませんでした</value></data>
+  <data name="WfBuilder_LoadWorkflowsFailed" xml:space="preserve"><value>ワークフローを読み込めませんでした。このページを開き直してください。理由はログに記録されています。</value></data>
   <data name="WfBuilder_NewWorkflowName" xml:space="preserve"><value>新しいワークフロー</value></data>
-  <data name="WfBuilder_UseTemplateToCustomize" xml:space="preserve"><value>組み込みのワークフローは変更できません。コピーを編集してください。</value></data>
-  <data name="WfBuilder_ExportWorkflowFailed" xml:space="preserve"><value>エクスポートに失敗しました</value></data>
-  <data name="WfBuilder_CreateFromTemplateFailed" xml:space="preserve"><value>テンプレートからワークフローを作成できませんでした</value></data>
-  <data name="WfBuilder_WorkflowSaved" xml:space="preserve"><value>ワークフロー「{0}」を保存しました</value></data>
-  <data name="WfBuilder_SavedAsNewWorkflow" xml:space="preserve"><value>組み込みのワークフロー「{0}」は変更されていません。編集内容は新しいワークフロー「{1}」として保存されました</value></data>
-  <data name="WfBuilder_SaveWorkflowFailed" xml:space="preserve"><value>ワークフローを保存できませんでした</value></data>
+  <data name="WfBuilder_ExportWorkflowFailed" xml:space="preserve"><value>何もコピーされませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="WfBuilder_WorkflowSaved" xml:space="preserve"><value>ワークフローを保存しました</value></data>
+  <data name="WfBuilder_SaveWorkflowFailed" xml:space="preserve"><value>ワークフローは保存されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="WfBuilder_DefaultStepName" xml:space="preserve"><value>ステップ {0}</value></data>
   <data name="WfBuilder_WorkflowDeleted" xml:space="preserve"><value>ワークフローを削除しました</value></data>
-  <data name="WfBuilder_DeleteWorkflowFailed" xml:space="preserve"><value>ワークフローを削除できませんでした</value></data>
-  <data name="WfBuilder_EnterInputToProcess" xml:space="preserve"><value>処理するテキストを入力してください</value></data>
-  <data name="WfBuilder_ShowingLatestResult" xml:space="preserve"><value>最新の実行結果を表示しています</value></data>
-  <data name="WfBuilder_StepsFailed" xml:space="preserve"><value>1 つ以上のステップが失敗しました。詳細はステップの出力を確認してください。</value></data>
-  <data name="WfBuilder_WorkflowCompleted" xml:space="preserve"><value>ワークフローが完了しました ({0})</value></data>
-  <data name="WfBuilder_WorkflowFailed" xml:space="preserve"><value>ワークフローが失敗しました</value></data>
-  <data name="WfBuilder_ExecutionFailed" xml:space="preserve"><value>ワークフローの実行に失敗しました</value></data>
-  <data name="WfBuilder_ShowingFailedResult" xml:space="preserve"><value>失敗した実行の結果を表示しています</value></data>
-  <data name="WfBuilder_RunCancelledByUser" xml:space="preserve"><value>ユーザーによってキャンセルされました</value></data>
-  <data name="WfBuilder_ShowingCancelledResult" xml:space="preserve"><value>キャンセルされた実行の結果を表示しています</value></data>
-  <data name="WfBuilder_WorkflowCancelled" xml:space="preserve"><value>ワークフローをキャンセルしました</value></data>
-  <data name="WfBuilder_ImportedWorkflow" xml:space="preserve"><value>ワークフロー「{0}」をインポートしました</value></data>
-  <data name="WfBuilder_ImportInvalidJson" xml:space="preserve"><value>インポートに失敗しました: ワークフローの JSON が無効です</value></data>
-  <data name="WfBuilder_LoadRecentRunsFailed" xml:space="preserve"><value>最近のワークフロー実行を読み込めませんでした</value></data>
+  <data name="WfBuilder_DeleteWorkflowFailed" xml:space="preserve"><value>ワークフローは削除されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="WfBuilder_WorkflowCompleted" xml:space="preserve"><value>{0} で完了しました</value></data>
+  <data name="WfBuilder_ExecutionFailed" xml:space="preserve"><value>ワークフローは完了しませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="WfBuilder_WorkflowCancelled" xml:space="preserve"><value>キャンセルしました。それまでに完了したステップ: {0}</value></data>
+  <data name="WfBuilder_ImportInvalidJson" xml:space="preserve"><value>これはワークフローではありません。ワークフローのあるアプリで [JSON としてコピー] を選び、もう一度ここに貼り付けてください。</value></data>
+  <data name="WfBuilder_LoadRecentRunsFailed" xml:space="preserve"><value>以前の実行を読み込めませんでした。このページを開き直してください。理由はログに記録されています。</value></data>
   <data name="WfBuilder_RequestedRunUnavailable" xml:space="preserve"><value>要求されたワークフロー実行は利用できなくなりました。</value></data>
   <data name="WfBuilder_RequestedRunNotInHistory" xml:space="preserve"><value>要求されたワークフロー実行は最近の履歴に含まれなくなりました。</value></data>
   <data name="WfBuilder_GuideSummarizeActSummary" xml:space="preserve"><value>メモ、文字起こし、未整理の資料を、短い要約、要点、実行可能な次のステップに変換します。</value></data>
@@ -1509,12 +1433,8 @@
   <data name="WfBuilder_GuideContentRepurposeExample1" xml:space="preserve"><value>ウェビナーの文字起こしを貼り付けて、配信用の複数の形式を生成します。</value></data>
   <data name="WfBuilder_GuideContentRepurposeExample2" xml:space="preserve"><value>創業者のメモを、SNS、メール、ブログ向けのコンテンツにします。</value></data>
   <data name="WfBuilder_GuideContentRepurposeExample3" xml:space="preserve"><value>長文の記事を、別形式への作り変えの素材として使います。</value></data>
-  <data name="WfBuilder_ShowingStoredRun" xml:space="preserve"><value>{0} の保存済みの実行を表示しています</value></data>
-  <data name="WfBuilder_StoredRunCaptureLabel" xml:space="preserve"><value>{0} の保存済みの実行</value></data>
-  <data name="WfBuilder_DefaultCaptureLabel" xml:space="preserve"><value>ワークフローの結果</value></data>
-  <data name="WfBuilder_RunStatusSaved" xml:space="preserve"><value>保存済み</value></data>
-  <data name="WfBuilder_SaveResultToVaultFailed" xml:space="preserve"><value>ワークフローの結果を Knowledge Vault に保存できませんでした</value></data>
-  <data name="WfBuilder_ExportServiceUnavailable" xml:space="preserve"><value>エクスポート サービスを利用できません。</value></data>
+  <data name="WfBuilder_ShowingStoredRun" xml:space="preserve"><value>{0} の実行結果</value></data>
+  <data name="WfBuilder_SaveResultToVaultFailed" xml:space="preserve"><value>結果は Knowledge Vault に保存されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="WfBuilder_RunStatusCompleted" xml:space="preserve"><value>完了</value></data>
   <data name="WfBuilder_RunStatusFailed" xml:space="preserve"><value>失敗</value></data>
   <data name="WfBuilder_RunStatusCancelled" xml:space="preserve"><value>キャンセル済み</value></data>
@@ -1551,7 +1471,7 @@
   <data name="Workspace_CustomSettings.Text" xml:space="preserve"><value>メモ</value></data>
   <data name="Workspace_JsonOrKeyValuePh.PlaceholderText" xml:space="preserve"><value>例: 温度 0.2、短い回答</value></data>
   <data name="Settings_Settings.Text" xml:space="preserve"><value>設定</value></data>
-  <data name="Settings_ConfigureYourAiProviders.Text" xml:space="preserve"><value>AI プロバイダー、推論パラメーター、Knowledge Vault の設定を構成します。</value></data>
+  <data name="Settings_ConfigureYourAiProviders.Text" xml:space="preserve"><value>変更は保存すると反映されます。テーマ、言語、監視フォルダー、暗号化はすぐに切り替わります。</value></data>
   <data name="Settings_AiProviders.Text" xml:space="preserve"><value>AI プロバイダー</value></data>
   <data name="Settings_ActiveProvider.Text" xml:space="preserve"><value>アクティブなプロバイダー</value></data>
   <data name="Settings_OllamaLocal.Text" xml:space="preserve"><value>Ollama</value></data>
@@ -1565,29 +1485,16 @@
   <data name="Settings_DefaultModel.Text" xml:space="preserve"><value>既定のモデル</value></data>
   <data name="Settings_TestConnection2.Content" xml:space="preserve"><value>接続をテスト</value></data>
   <data name="Settings_Cloud2.Text" xml:space="preserve"><value>クラウド</value></data>
-  <data name="Plugin_LoadFailed" xml:space="preserve"><value>インストール済みのプラグインを読み込めませんでした。もう一度お試しください。</value></data>
-  <data name="Plugin_Installing" xml:space="preserve"><value>プラグインをインストールしています...</value></data>
-  <data name="Plugin_InstallSucceeded" xml:space="preserve"><value>{0} をインストールしました</value></data>
-  <data name="Plugin_InstallFailedDetail" xml:space="preserve"><value>インストールに失敗しました: {0}</value></data>
-  <data name="Plugin_InstallFailed" xml:space="preserve"><value>インストールに失敗しました</value></data>
-  <data name="Plugin_Uninstalling" xml:space="preserve"><value>{0} をアンインストールしています...</value></data>
-  <data name="Plugin_UninstalledLeftoverError" xml:space="preserve"><value>{0} はアンインストールされましたが、一部のファイルを削除できませんでした。Agent-X を再起動してから {1} を削除してください。</value></data>
-  <data name="Plugin_UninstalledLeftoverStatus" xml:space="preserve"><value>{0} をアンインストールしました。削除できなかったファイルが残っています</value></data>
-  <data name="Plugin_UninstallSucceeded" xml:space="preserve"><value>{0} をアンインストールしました</value></data>
-  <data name="Plugin_UninstallFailedDetail" xml:space="preserve"><value>プラグインをアンインストールできませんでした。{0}</value></data>
-  <data name="Plugin_UninstallFailed" xml:space="preserve"><value>アンインストールに失敗しました</value></data>
+  <data name="Plugin_LoadFailed" xml:space="preserve"><value>プラグインの一覧を読み込めませんでした。[更新] を選んでもう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Plugin_Installing" xml:space="preserve"><value>プラグインをインストールしています</value></data>
+  <data name="Plugin_InstallSucceeded" xml:space="preserve"><value>インストールしました: {0}</value></data>
+  <data name="Plugin_InstallFailed" xml:space="preserve"><value>プラグインはインストールされませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Plugin_Uninstalling" xml:space="preserve"><value>{0} をアンインストールしています</value></data>
+  <data name="Plugin_UninstallSucceeded" xml:space="preserve"><value>アンインストールしました: {0}</value></data>
+  <data name="Plugin_UninstallFailed" xml:space="preserve"><value>{0} はアンインストールされませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Plugin_FallbackName" xml:space="preserve"><value>プラグイン #{0}</value></data>
-  <data name="Plugin_Enabled" xml:space="preserve"><value>{0} を有効にしました</value></data>
-  <data name="Plugin_EnableFailed" xml:space="preserve"><value>プラグインを有効にできませんでした。{0}</value></data>
-  <data name="Plugin_Disabled" xml:space="preserve"><value>{0} を無効にしました</value></data>
-  <data name="Plugin_DisableFailed" xml:space="preserve"><value>プラグインを無効にできませんでした。{0}</value></data>
-  <data name="Plugin_BulkEnableFailedDetail" xml:space="preserve"><value>一括有効化に失敗しました: {0}</value></data>
-  <data name="Plugin_BulkEnableFailed" xml:space="preserve"><value>一括有効化に失敗しました</value></data>
-  <data name="Plugin_BulkDisableFailedDetail" xml:space="preserve"><value>一括無効化に失敗しました: {0}</value></data>
-  <data name="Plugin_BulkDisableFailed" xml:space="preserve"><value>一括無効化に失敗しました</value></data>
-  <data name="Plugin_BulkLeftoverError" xml:space="preserve"><value>一部のプラグイン ファイルを削除できませんでした。Agent-X を再起動してから、次を削除してください: {0}</value></data>
-  <data name="Plugin_BulkUninstallFailedDetail" xml:space="preserve"><value>一括アンインストールに失敗しました: {0}</value></data>
-  <data name="Plugin_BulkUninstallFailed" xml:space="preserve"><value>一括アンインストールに失敗しました</value></data>
+  <data name="Plugin_EnableFailed" xml:space="preserve"><value>{0} は起動しませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Plugin_DisableFailed" xml:space="preserve"><value>{0} はオフになりませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Plugin_TypeExtension" xml:space="preserve"><value>拡張機能</value></data>
   <data name="Plugin_NeverActivated" xml:space="preserve"><value>なし</value></data>
   <data name="CollMgr_LoadFailed" xml:space="preserve"><value>コレクションを読み込めませんでした。[更新] を選んでもう一度お試しください。理由はログに記録されています。</value></data>
@@ -1667,8 +1574,8 @@
   <data name="Chat_ConnectionChecking" xml:space="preserve"><value>確認しています...</value></data>
   <data name="Chat_ConnectionConnected" xml:space="preserve"><value>接続済み</value></data>
   <data name="Chat_ConnectionDisconnected" xml:space="preserve"><value>未接続</value></data>
-  <data name="Chat_ResearchModeOnTooltip" xml:space="preserve"><value>リサーチ モード オン: 回答に出典付きの Web 検索結果が加わります (設定でリサーチ モードと Web 検索プロバイダーが必要です)</value></data>
-  <data name="Chat_ResearchModeOffTooltip" xml:space="preserve"><value>リサーチ モード オフ: 回答は AI モデルと会話をもとに作られ、Web 検索結果は加わりません</value></data>
+  <data name="Chat_ResearchModeOnTooltip" xml:space="preserve"><value>オン: 回答に出典付きの Web 検索結果が加わります。設定の [チャットの Web 検索] と検索プロバイダーが必要です。</value></data>
+  <data name="Chat_ResearchModeOffTooltip" xml:space="preserve"><value>オフ: 回答は AI モデルと会話をもとに作られ、Web 検索結果は加わりません。</value></data>
   <data name="Chat_OrchestrationParallelTooltip" xml:space="preserve"><value>マルチエージェント並列モード: リサーチャー、批評家、統合役が一緒に回答します</value></data>
   <data name="Chat_OrchestrationDebateTooltip" xml:space="preserve"><value>マルチエージェント討論モード: 最終的な統合の前に、エージェント同士が主張を検証し合います</value></data>
   <data name="Chat_OrchestrationSoloTooltip" xml:space="preserve"><value>ソロ モード: 通常の Agent-X のチャット応答</value></data>
@@ -1723,7 +1630,7 @@
   <data name="Chat_LimitedReasonDisconnected" xml:space="preserve"><value>AI プロバイダーに接続されていませんでした</value></data>
   <data name="Chat_LimitedReasonSummaryOnly" xml:space="preserve"><value>更新されたのは要約だけです</value></data>
   <data name="Chat_ResearchNoWebSearch" xml:space="preserve"><value>このセッションでは Web 検索を利用できないため、回答は AI モデルと会話だけをもとに作られます。</value></data>
-  <data name="Chat_ResearchTurnedOff" xml:space="preserve"><value>設定でリサーチ モードがオフになっているため、Web 検索は行われませんでした。回答に Web ソースを追加するには、設定でオンにしてください。</value></data>
+  <data name="Chat_ResearchTurnedOff" xml:space="preserve"><value>設定の [チャットの Web 検索] がオフになっているため、Web 検索は行われませんでした。回答に Web ソースを追加するには、設定でオンにしてください。</value></data>
   <data name="Chat_ResearchNoProvider" xml:space="preserve"><value>Web 検索プロバイダーが構成されていません。回答に Web ソースを追加するには、設定で Brave または Serper の API キー、または SearXNG のアドレスを追加してください。</value></data>
   <data name="Chat_ResearchNoResults" xml:space="preserve"><value>Web 検索で結果が見つからなかったため、この回答は AI モデルと会話だけをもとに作られます。</value></data>
   <data name="Chat_ResearchTimedOut" xml:space="preserve"><value>Web 検索がタイムアウトしたため、この回答は AI モデルと会話だけをもとに作られます。</value></data>
@@ -1771,13 +1678,13 @@
   <data name="Settings_ChangesApplyImmediatelySystem.Text" xml:space="preserve"><value>変更は即座に適用されます。「システム既定」は Windows のテーマに従います。</value></data>
   <data name="Settings_MultiModelRouting.Text" xml:space="preserve"><value>マルチモデル ルーティング</value></data>
   <data name="Settings_AutomaticallyRoutePromptsTo.Text" xml:space="preserve"><value>タスクの種類に応じて、プロンプトを最適な AI モデルに自動でルーティングします。抽出とチャットは高速なローカル モデル、分析とコードは高品質なクラウド モデルを優先します。</value></data>
-  <data name="Settings_EnableAutoRouting.Header" xml:space="preserve"><value>自動ルーティングを有効化</value></data>
+  <data name="Settings_EnableAutoRouting.Header" xml:space="preserve"><value>自動ルーティング</value></data>
   <data name="Settings_RoutingProfile.Text" xml:space="preserve"><value>ルーティング プロファイル</value></data>
   <data name="Settings_CostOptimizedLocalModels.Text" xml:space="preserve"><value>コスト最適化: すべてのタスクをローカル モデルで処理し、クラウドはフォールバックのみ</value></data>
   <data name="Settings_QualityOptimizedCloudModels.Text" xml:space="preserve"><value>品質最適化: 分析、コード、クリエイティブにクラウド モデルを使用</value></data>
   <data name="Settings_BalancedLocalForSimple.Text" xml:space="preserve"><value>バランス: 単純なタスクはローカル、品質重視のタスクはクラウド</value></data>
   <data name="Settings_CostTracking.Text" xml:space="preserve"><value>コスト追跡</value></data>
-  <data name="Settings_EstimatedApiCostsFor.Text" xml:space="preserve"><value>クラウド プロバイダーの API コストの概算です。ローカルの Ollama モデルは無料です。</value></data>
+  <data name="Settings_EstimatedApiCostsFor.Text" xml:space="preserve"><value>クラウド プロバイダーの API コストの概算です。ローカル モデルは無料です。</value></data>
   <data name="Settings_Inference.Text" xml:space="preserve"><value>推論</value></data>
   <data name="Settings_Temperature.Text" xml:space="preserve"><value>温度</value></data>
   <data name="Settings_MaxTokens.Text" xml:space="preserve"><value>最大トークン数</value></data>
@@ -1788,10 +1695,8 @@
   <data name="Settings_TopKResults.Text" xml:space="preserve"><value>上位 K 件の結果</value></data>
   <data name="Settings_AutoIndexWatchFolders.Header" xml:space="preserve"><value>監視フォルダーを自動インデックス</value></data>
   <data name="Settings_ResearchMode.Text" xml:space="preserve"><value>リサーチ モード</value></data>
-  <data name="Settings_AugmentAiAnswersWith.Text" xml:space="preserve"><value>チャットの回答をライブの Web ソースで補強します。有効にしてチャットでリサーチ モードをオンにすると、質問が下の検索プロバイダーに送信され、結果が出典付きで回答に追加されます。</value></data>
-  <data name="Settings_EnableResearchMode.Header" xml:space="preserve"><value>リサーチ モードを有効化</value></data>
-  <data name="Settings_EnableResearchMode.OffContent" xml:space="preserve"><value>Web 検索なし</value></data>
-  <data name="Settings_EnableResearchMode.OnContent" xml:space="preserve"><value>チャットで Web の結果を追加できます</value></data>
+  <data name="Settings_AugmentAiAnswersWith.Text" xml:space="preserve"><value>オンにすると、チャットの [リサーチ] キーで質問が下の検索プロバイダーに送信され、結果が出典付きで回答に加わります。</value></data>
+  <data name="Settings_EnableResearchMode.Header" xml:space="preserve"><value>チャットの Web 検索</value></data>
   <data name="Settings_SearchProvider.Text" xml:space="preserve"><value>検索プロバイダー</value></data>
   <data name="Settings_SearchApiKey.Text" xml:space="preserve"><value>API キーまたはインスタンス URL</value></data>
   <data name="Settings_EnterYourSearchApiPh.PlaceholderText" xml:space="preserve"><value>Brave または Serper の API キー、または SearXNG の URL</value></data>
@@ -1802,11 +1707,9 @@
   <data name="Settings_Encrypted.OnContent" xml:space="preserve"><value>暗号化済み</value></data>
   <data name="Settings_Encrypted.OffContent" xml:space="preserve"><value>暗号化なし</value></data>
   <data name="Settings_Connections.Text" xml:space="preserve"><value>接続</value></data>
-  <data name="Settings_EnableLocalApi.Header" xml:space="preserve"><value>ローカル API を有効化</value></data>
-  <data name="Settings_EnableLocalApi.OffContent" xml:space="preserve"><value>無効</value></data>
-  <data name="Settings_EnableLocalApi.OnContent" xml:space="preserve"><value>有効 (認証あり)</value></data>
+  <data name="Settings_EnableLocalApi.Header" xml:space="preserve"><value>ローカル API</value></data>
   <data name="Settings_ApiToken.Text" xml:space="preserve"><value>API トークン</value></data>
-  <data name="Settings_NoTokenYetClickPh.PlaceholderText" xml:space="preserve"><value>トークンがありません。[再生成] をクリックしてください。</value></data>
+  <data name="Settings_NoTokenYetClickPh.PlaceholderText" xml:space="preserve"><value>トークンがまだありません。[再生成] で作成できます。</value></data>
   <data name="Settings_RevealApiToken.Content" xml:space="preserve"><value>表示</value></data>
   <data name="Settings_RevealApiToken.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>API トークンを表示</value></data>
   <data name="Settings_Copy.Content" xml:space="preserve"><value>コピー</value></data>
@@ -1834,7 +1737,6 @@
   <data name="Backup_DeleteBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>バックアップを削除</value></data>
   <data name="EmailSet_EmailConnector.Text" xml:space="preserve"><value>メール</value></data>
   <data name="EmailSet_SyncGmailAndOutlook.Text" xml:space="preserve"><value>Gmail と Outlook のメールを Knowledge Vault に取り込み、検索とチャットで使えるようにします。</value></data>
-  <data name="EmailSet_Error.Title" xml:space="preserve"><value>エラー</value></data>
   <data name="EmailSet_ConnectedAccounts.Text" xml:space="preserve"><value>接続済みアカウント</value></data>
   <data name="EmailSet_Connect.Content" xml:space="preserve"><value>接続</value></data>
   <data name="EmailSet_Disconnect.Content" xml:space="preserve"><value>切断</value></data>
@@ -1858,7 +1760,6 @@
   <data name="EmailSet_SyncNow.Content" xml:space="preserve"><value>今すぐ同期</value></data>
   <data name="CalSet_CalendarConnector.Text" xml:space="preserve"><value>カレンダー</value></data>
   <data name="CalSet_SyncGoogleCalendarAnd.Text" xml:space="preserve"><value>Google カレンダーと Outlook の予定を Knowledge Vault に取り込み、検索とチャットで使えるようにします。</value></data>
-  <data name="CalSet_Error.Title" xml:space="preserve"><value>エラー</value></data>
   <data name="CalSet_ConnectedAccounts.Text" xml:space="preserve"><value>接続済みアカウント</value></data>
   <data name="CalSet_GoogleCalendar.Text" xml:space="preserve"><value>Google カレンダー</value></data>
   <data name="CalSet_Connect.Content" xml:space="preserve"><value>接続</value></data>
@@ -2068,8 +1969,6 @@
   <data name="Backup_DeleteButton" xml:space="preserve"><value>削除</value></data>
   <data name="Backup_TypeManual" xml:space="preserve"><value>手動</value></data>
   <data name="Backup_TypeScheduled" xml:space="preserve"><value>スケジュール</value></data>
-  <data name="WfBuilder_OutputCopied" xml:space="preserve"><value>出力をクリップボードにコピーしました</value></data>
-  <data name="WfBuilder_WorkflowCopied" xml:space="preserve"><value>ワークフロー「{0}」をクリップボードにコピーしました</value></data>
   <data name="WfBuilder_ImportDialogTitle" xml:space="preserve"><value>ワークフローをインポート</value></data>
   <data name="WfBuilder_ImportDialogInstructions" xml:space="preserve"><value>エクスポートしたワークフローを下に貼り付けてください。クリップボードにワークフローがある場合は自動で入力されます。</value></data>
   <data name="WfBuilder_ImportDialogPlaceholder" xml:space="preserve"><value>エクスポートしたワークフローの JSON をここに貼り付けます</value></data>
@@ -2092,15 +1991,7 @@
   <data name="Settings_ResetConfirmMessage" xml:space="preserve"><value>このページの設定を既定値に戻し、入力した API キーとインスタンス URL を消去します。テーマ、言語、監視フォルダー、ローカル API のトークン、データベースの暗号化はそのまま残ります。</value></data>
   <data name="Settings_ResetConfirmButton" xml:space="preserve"><value>リセット</value></data>
   <data name="Settings_ResetCancelButton" xml:space="preserve"><value>キャンセル</value></data>
-  <data name="EmailSet_DisconnectConfirmTitle" xml:space="preserve"><value>{0} を切断しますか?</value></data>
-  <data name="EmailSet_DisconnectConfirmMessage" xml:space="preserve"><value>{0} との接続を削除し、同期を停止します。再び使用するには、再接続して再度承認する必要があります。</value></data>
-  <data name="EmailSet_DisconnectConfirmButton" xml:space="preserve"><value>切断</value></data>
-  <data name="EmailSet_DisconnectCancelButton" xml:space="preserve"><value>キャンセル</value></data>
   <data name="EmailSet_AccountOutlook" xml:space="preserve"><value>Outlook メール</value></data>
-  <data name="CalSet_DisconnectConfirmTitle" xml:space="preserve"><value>{0} を切断しますか?</value></data>
-  <data name="CalSet_DisconnectConfirmMessage" xml:space="preserve"><value>{0} との接続を削除し、同期を停止します。再び使用するには、再接続して再度承認する必要があります。</value></data>
-  <data name="CalSet_DisconnectConfirmButton" xml:space="preserve"><value>切断</value></data>
-  <data name="CalSet_DisconnectCancelButton" xml:space="preserve"><value>キャンセル</value></data>
   <data name="CalSet_AccountGoogle" xml:space="preserve"><value>Google カレンダー</value></data>
   <data name="CalSet_AccountOutlook" xml:space="preserve"><value>Outlook 予定表</value></data>
   <data name="Sync_HistoryDirectionExport" xml:space="preserve"><value>エクスポート</value></data>
@@ -2208,7 +2099,7 @@
   <!-- Guide accuracy pass 2026-07: Comparison / Smart Inbox / Analytics / Operations / Collaborative Sync sections -->
   <data name="Palette_SearchInput.PlaceholderText" xml:space="preserve"><value>ページまたは操作を入力</value></data>
   <data name="Palette_NavigateHint.Text" xml:space="preserve"><value>移動</value></data>
-  <data name="Sync_LoadFailed" xml:space="preserve"><value>同期設定を読み込めませんでした。もう一度お試しください。</value></data>
+  <data name="Sync_LoadFailed" xml:space="preserve"><value>同期設定を読み込めませんでした。このページを開き直してください。理由はログに記録されています。</value></data>
   <data name="Sync_LastSyncNever" xml:space="preserve"><value>未同期</value></data>
   <data name="Sync_IntervalEvery5Minutes" xml:space="preserve"><value>5 分ごと</value></data>
   <data name="Sync_IntervalEvery15Minutes" xml:space="preserve"><value>15 分ごと</value></data>
@@ -2217,65 +2108,19 @@
   <data name="Sync_IntervalEvery2Hours" xml:space="preserve"><value>2 時間ごと</value></data>
   <data name="Sync_ScopeAll" xml:space="preserve"><value>すべて</value></data>
   <data name="Sync_ScopeSelectedCollections" xml:space="preserve"><value>選択したコレクション</value></data>
-  <data name="Sync_FolderRequired" xml:space="preserve"><value>同期フォルダーのパスが必要です。[参照] ボタンを使って選択してください。</value></data>
-  <data name="Sync_KeyRequired" xml:space="preserve"><value>暗号化キーが必要です。このパスフレーズで、同期フォルダーに書き込むすべてのデータが暗号化されます。</value></data>
-  <data name="Sync_IntervalInvalid" xml:space="preserve"><value>同期間隔は分単位の整数で指定してください (最小 1)。</value></data>
-  <data name="Sync_SelectCollectionRequired" xml:space="preserve"><value>同期範囲が [選択したコレクション] の場合は、コレクションを 1 つ以上選択してください。</value></data>
-  <data name="Sync_ConfigSaved" xml:space="preserve"><value>同期構成を保存しました。</value></data>
-  <data name="Sync_ConfigSaveFailed" xml:space="preserve"><value>構成を保存できませんでした: {0}</value></data>
-  <data name="Sync_SaveBeforeSync" xml:space="preserve"><value>同期する前に同期構成を保存してください。</value></data>
-  <data name="Sync_SyncInProgress" xml:space="preserve"><value>ローカルの変更をエクスポートし、他のデバイスの変更をインポートしています...</value></data>
-  <data name="Sync_SyncTimedOut" xml:space="preserve"><value>同期が 10 分でタイムアウトしました。同期フォルダーへの接続を確認して、もう一度お試しください。</value></data>
-  <data name="Sync_SyncFailed" xml:space="preserve"><value>同期に失敗しました: {0}</value></data>
-  <data name="Sync_SaveBeforeAutoSync" xml:space="preserve"><value>自動同期を有効にする前に、同期構成を保存してください。</value></data>
-  <data name="Sync_AutoSyncNeedsSavedConfig" xml:space="preserve"><value>自動同期を有効にするには、先に同期構成を保存してください。</value></data>
-  <data name="Sync_AutoSyncNotStarted" xml:space="preserve"><value>自動同期を開始できませんでした。保存した同期構成を確認して、もう一度お試しください。</value></data>
-  <data name="Sync_AutoSyncStartFailed" xml:space="preserve"><value>自動同期を開始できませんでした: {0}</value></data>
-  <data name="Sync_AutoSyncStopped" xml:space="preserve"><value>自動同期を停止しました。</value></data>
-  <data name="Sync_AutoSyncStoppedNotSaved" xml:space="preserve"><value>自動同期を停止しましたが、設定を保存できなかったため、再起動後に再びオンになる可能性があります: {0}</value></data>
-  <data name="Sync_AutoSyncStopFailed" xml:space="preserve"><value>自動同期を停止できませんでした: {0}</value></data>
-  <data name="Sync_RefreshFailed" xml:space="preserve"><value>更新できませんでした: {0}</value></data>
-  <data name="Sync_AutoSyncStartedOneMinute" xml:space="preserve"><value>自動同期はオンです。最初の自動同期は約 1 分後に実行されます。すぐに同期するには [今すぐ同期] を使用してください。</value></data>
-  <data name="Sync_AutoSyncStartedMinutes" xml:space="preserve"><value>自動同期はオンです。最初の自動同期は約 {0} 分後に実行されます。すぐに同期するには [今すぐ同期] を使用してください。</value></data>
-  <data name="Sync_OutcomeComplete" xml:space="preserve"><value>同期が完了しました。</value></data>
-  <data name="Sync_OutcomeWithProblems" xml:space="preserve"><value>同期は完了しましたが、問題がありました。</value></data>
+  <data name="Sync_FolderRequired" xml:space="preserve"><value>先に同期フォルダーを選択してください。</value></data>
+  <data name="Sync_KeyRequired" xml:space="preserve"><value>暗号化キーを入力してください。同期フォルダーに書き込まれるすべてのデータがこのキーで暗号化されます。</value></data>
+  <data name="Sync_SelectCollectionRequired" xml:space="preserve"><value>コレクションを 1 つ以上選択するか、同期範囲をすべてのデータにしてください。</value></data>
+  <data name="Sync_ConfigSaved" xml:space="preserve"><value>同期設定を保存しました</value></data>
+  <data name="Sync_ConfigSaveFailed" xml:space="preserve"><value>同期設定は保存されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Sync_SaveBeforeAutoSync" xml:space="preserve"><value>先に同期フォルダーとキーを保存してから、オンにしてください。</value></data>
+  <data name="Sync_AutoSyncNotStarted" xml:space="preserve"><value>自動同期はオンになりませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Sync_OutcomeComplete" xml:space="preserve"><value>同期が完了しました</value></data>
+  <data name="Sync_OutcomeWithProblems" xml:space="preserve"><value>同期は完了しましたが、問題がありました</value></data>
   <data name="Sync_ProblemPendingRetry" xml:space="preserve"><value>変更を保存できなかったファイル：{0}。次の同期で再試行します。</value></data>
   <data name="Sync_ProblemUnreadable" xml:space="preserve"><value>読み取れなかったほかのコンピューターのファイル：{0}。すべてのコンピューターで同じ暗号化キーを使っているか確認してください。</value></data>
   <data name="Sync_ProblemRejected" xml:space="preserve"><value>適用できずスキップした変更：{0}。</value></data>
-  <data name="Sync_StateIdle" xml:space="preserve"><value>待機中</value></data>
-  <data name="Sync_StateSyncing" xml:space="preserve"><value>同期中</value></data>
-  <data name="Sync_StateError" xml:space="preserve"><value>エラー</value></data>
-  <data name="Sync_StateConflict" xml:space="preserve"><value>競合</value></data>
-  <data name="Sync_StateUnknown" xml:space="preserve"><value>不明</value></data>
-  <data name="Sync_FocusedEntryMissing" xml:space="preserve"><value>要求された同期履歴エントリはもう利用できません。</value></data>
-  <data name="EmailSet_NotSyncedYet" xml:space="preserve"><value>Agent-X の起動後は未同期</value></data>
-  <data name="EmailSet_LoadFailed" xml:space="preserve"><value>設定を読み込めませんでした: {0}</value></data>
-  <data name="EmailSet_ConnectionCancelled" xml:space="preserve"><value>接続がキャンセルされました。</value></data>
-  <data name="EmailSet_ConnectFailed" xml:space="preserve"><value>接続できませんでした: {0}</value></data>
-  <data name="EmailSet_DisconnectFailed" xml:space="preserve"><value>切断できませんでした: {0}</value></data>
-  <data name="EmailSet_SaveFailed" xml:space="preserve"><value>保存できませんでした: {0}</value></data>
-  <data name="EmailSet_Syncing" xml:space="preserve"><value>同期しています...</value></data>
-  <data name="EmailSet_SyncFailed" xml:space="preserve"><value>同期できませんでした: {0}</value></data>
-  <data name="EmailSet_SyncFailedStatus" xml:space="preserve"><value>同期に失敗しました</value></data>
-  <data name="EmailSet_StatusNotConnected" xml:space="preserve"><value>未接続</value></data>
-  <data name="EmailSet_StatusReconnectRequired" xml:space="preserve"><value>再接続が必要です</value></data>
-  <data name="EmailSet_StatusConnected" xml:space="preserve"><value>接続済み</value></data>
-  <data name="EmailSet_EveryMinutes" xml:space="preserve"><value>{0} 分ごと</value></data>
-  <data name="EmailSet_SyncResult" xml:space="preserve"><value>追加：{0}。更新：{1}。スキップ：{2}。失敗：{3}。</value></data>
-  <data name="CalSet_NotSyncedYet" xml:space="preserve"><value>Agent-X の起動後は未同期</value></data>
-  <data name="CalSet_LoadFailed" xml:space="preserve"><value>設定を読み込めませんでした: {0}</value></data>
-  <data name="CalSet_ConnectionCancelled" xml:space="preserve"><value>接続がキャンセルされました。</value></data>
-  <data name="CalSet_ConnectFailed" xml:space="preserve"><value>接続できませんでした: {0}</value></data>
-  <data name="CalSet_DisconnectFailed" xml:space="preserve"><value>切断できませんでした: {0}</value></data>
-  <data name="CalSet_SaveFailed" xml:space="preserve"><value>保存できませんでした: {0}</value></data>
-  <data name="CalSet_Syncing" xml:space="preserve"><value>同期しています...</value></data>
-  <data name="CalSet_SyncFailed" xml:space="preserve"><value>同期できませんでした: {0}</value></data>
-  <data name="CalSet_SyncFailedStatus" xml:space="preserve"><value>同期に失敗しました</value></data>
-  <data name="CalSet_StatusNotConnected" xml:space="preserve"><value>未接続</value></data>
-  <data name="CalSet_StatusReconnectRequired" xml:space="preserve"><value>再接続が必要です</value></data>
-  <data name="CalSet_StatusConnected" xml:space="preserve"><value>接続済み</value></data>
-  <data name="CalSet_EveryMinutes" xml:space="preserve"><value>{0} 分ごと</value></data>
-  <data name="CalSet_SyncResult" xml:space="preserve"><value>追加：{0}。更新：{1}。スキップ：{2}。失敗：{3}。</value></data>
+  <data name="Sync_FocusedEntryMissing" xml:space="preserve"><value>開いた同期は履歴にもうありません。</value></data>
   <data name="Backup_LoadFailed" xml:space="preserve"><value>バックアップの一覧を読み込めませんでした。このページを開き直してください。理由はログに記録されています。</value></data>
   <data name="Backup_PasswordRequired" xml:space="preserve"><value>バックアップを暗号化するにはパスワードを入力するか、暗号化をオフにしてください。</value></data>
   <data name="Backup_Created" xml:space="preserve"><value>バックアップを作成しました: {0}</value></data>
@@ -2340,7 +2185,6 @@
   <data name="Chat_DeleteConversationConfirm" xml:space="preserve"><value>削除</value></data>
   <data name="Chat_DeleteConversationCancel" xml:space="preserve"><value>キャンセル</value></data>
   <data name="ExportDlg_Close" xml:space="preserve"><value>閉じる</value></data>
-  <data name="Settings_SaveError.Title" xml:space="preserve"><value>設定は保存されませんでした</value></data>
 
   <!-- Settings: web search credential hint (API key or SearXNG URL) -->
   <data name="Settings_SearchCredentialHint.Text" xml:space="preserve"><value>Brave と Serper: API キーを貼り付けてください。SearXNG: 代わりにインスタンスの URL (例: http://localhost:8080) を入力してください。使用されるのは選択したプロバイダーだけです。</value></data>
@@ -2374,14 +2218,14 @@
   <data name="Settings_NoWatchFolders.Text" xml:space="preserve"><value>監視フォルダーはまだありません。</value></data>
   <data name="Settings_AddWatchFolder.Content" xml:space="preserve"><value>フォルダーを追加</value></data>
   <data name="Settings_WatchIncludeSubfolders.Content" xml:space="preserve"><value>サブフォルダーを含める</value></data>
-  <data name="Settings_WatchFoldersLoadFailed" xml:space="preserve"><value>監視フォルダーを読み込めませんでした: {0}</value></data>
+  <data name="Settings_WatchFoldersLoadFailed" xml:space="preserve"><value>監視フォルダーを読み込めませんでした。このページを開き直してください。理由はログに記録されています。</value></data>
   <data name="Settings_WatchFolderNotFound" xml:space="preserve"><value>{0} が見つかりませんでした。</value></data>
   <data name="Settings_WatchFolderAlreadyAdded" xml:space="preserve"><value>{0} は既に監視フォルダーです。</value></data>
-  <data name="Settings_WatchFolderAddFailed" xml:space="preserve"><value>フォルダーを追加できませんでした: {0}</value></data>
-  <data name="Settings_WatchFolderAdded" xml:space="preserve"><value>{0} を監視しています。フォルダー内の既存のサポートされているファイルをインポートしています。</value></data>
-  <data name="Settings_WatchFolderAddedPaused" xml:space="preserve"><value>{0} を追加しました。「監視フォルダーを自動インデックス」がオフの間は何もインポートされません。開始するには、オンにして設定を保存してください。</value></data>
-  <data name="Settings_WatchFolderRemoved" xml:space="preserve"><value>{0} の監視を停止しました。既にインポートされたドキュメントは Knowledge Vault に残ります。</value></data>
-  <data name="Settings_WatchFolderRemoveFailed" xml:space="preserve"><value>フォルダーを削除できませんでした: {0}</value></data>
+  <data name="Settings_WatchFolderAddFailed" xml:space="preserve"><value>{0} は追加されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Settings_WatchFolderAdded" xml:space="preserve"><value>フォルダーを追加しました</value></data>
+  <data name="Settings_WatchFolderAddedPaused" xml:space="preserve"><value>[監視フォルダーを自動インデックス] がオフの間は、{0} から何もインポートされません。始めるには、オンにして設定を保存してください。</value></data>
+  <data name="Settings_WatchFolderRemoved" xml:space="preserve"><value>フォルダーを外しました</value></data>
+  <data name="Settings_WatchFolderRemoveFailed" xml:space="preserve"><value>{0} は外されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Settings_WatchFolderWithSubfolders" xml:space="preserve"><value>サブフォルダーを含む。インポートしたファイル: {0}</value></data>
   <data name="Settings_WatchFolderTopLevelOnly" xml:space="preserve"><value>このフォルダーのみ。インポートしたファイル: {0}</value></data>
   <data name="Settings_Language.Text" xml:space="preserve"><value>言語</value></data>
@@ -2428,7 +2272,6 @@
   <data name="Annot_ColorBlue" xml:space="preserve"><value>青</value></data>
   <data name="Annot_ColorRed" xml:space="preserve"><value>赤</value></data>
   <data name="Annot_ColorPurple" xml:space="preserve"><value>紫</value></data>
-  <data name="WebImport_RowAlreadyInVault" xml:space="preserve"><value>既に Knowledge Vault に「{0}」としてあります</value></data>
   <data name="Notification_Dismiss.Content" xml:space="preserve"><value>閉じる</value></data>
   <data name="AskFiles_SendBtn.Content" xml:space="preserve"><value>送信</value></data>
   <data name="Chat_MergeToMainTip.Content" xml:space="preserve"><value>マージ</value></data>
@@ -2476,8 +2319,6 @@
   <data name="Search_RemoveFilterBtn.Content" xml:space="preserve"><value>外す</value></data>
   <data name="Sync_RefreshStatusBtn.Content" xml:space="preserve"><value>更新</value></data>
   <data name="Chat_PinnedTag.Text" xml:space="preserve"><value>固定</value></data>
-  <data name="WebImport_RowImportedTag.Text" xml:space="preserve"><value>インポート済み</value></data>
-  <data name="WebImport_RowFailedTag.Text" xml:space="preserve"><value>失敗</value></data>
   <data name="Main_RailToggle.ToolTipService.ToolTip" xml:space="preserve"><value>ナビゲーション レールの表示/非表示</value></data>
   <data name="Main_RailToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>ナビゲーション レールの表示/非表示</value></data>
   <data name="Annot_EditAnnotationTip.Content" xml:space="preserve"><value>編集</value></data>
@@ -2486,7 +2327,7 @@
   <data name="Backup_DeleteBackupTip.Content" xml:space="preserve"><value>削除</value></data>
   <data name="Dash_AcknowledgeConflictTip.Content" xml:space="preserve"><value>確認</value></data>
   <data name="Inbox_AcceptBtn.Content" xml:space="preserve"><value>承認</value></data>
-  <data name="Inbox_DeferBtn.Content" xml:space="preserve"><value>保留</value></data>
+  <data name="Inbox_DeferBtn.Content" xml:space="preserve"><value>延期</value></data>
   <data name="Inbox_RejectBtn.Content" xml:space="preserve"><value>却下</value></data>
   <data name="Settings_RemoveWatchFolder.Content" xml:space="preserve"><value>外す</value></data>
   <data name="WfBuilder_MoveUpTip.Content" xml:space="preserve"><value>上へ</value></data>
@@ -2684,14 +2525,12 @@
   <data name="ModelMgr_ReadQuantization.Label" xml:space="preserve"><value>量子化</value></data>
   <data name="EmailSet_IncludeAttachmentNamesIn.OffContent" xml:space="preserve"><value>オフ</value></data>
   <data name="EmailSet_IncludeAttachmentNamesIn.OnContent" xml:space="preserve"><value>オン</value></data>
-  <data name="EmailSet_ScheduleOff" xml:space="preserve"><value>オフ</value></data>
   <data name="EmailSet_LastSynced.Label" xml:space="preserve"><value>最終同期</value></data>
   <data name="EmailSet_Schedule.Label" xml:space="preserve"><value>スケジュール</value></data>
   <data name="CalSet_IncludeAttendeeDetails.OffContent" xml:space="preserve"><value>オフ</value></data>
   <data name="CalSet_IncludeAttendeeDetails.OnContent" xml:space="preserve"><value>オン</value></data>
   <data name="CalSet_IncludeEventDescriptions.OffContent" xml:space="preserve"><value>オフ</value></data>
   <data name="CalSet_IncludeEventDescriptions.OnContent" xml:space="preserve"><value>オン</value></data>
-  <data name="CalSet_ScheduleOff" xml:space="preserve"><value>オフ</value></data>
   <data name="CalSet_LastSynced.Label" xml:space="preserve"><value>最終同期</value></data>
   <data name="CalSet_Schedule.Label" xml:space="preserve"><value>スケジュール</value></data>
   <data name="ModelMgr_NoModelsInstalled.Text" xml:space="preserve"><value>インストール済みのモデルはありません。上に名前を入力するか人気のモデルを選び、「モデルをプル」を選択してください。</value></data>
@@ -2710,7 +2549,6 @@
   <data name="Search_HistoryResultsRun.Text" xml:space="preserve"><value>結果: </value></data>
   <data name="Sync_ChangesRun.Text" xml:space="preserve"><value>変更: </value></data>
   <data name="Sync_ConflictsRun.Text" xml:space="preserve"><value>競合: </value></data>
-  <data name="WebImport_Words2.Text" xml:space="preserve"><value>単語数: </value></data>
   <data name="WfBuilder_Steps.Text" xml:space="preserve"><value>ステップ: </value></data>
   <data name="WfBuilder_Runs.Text" xml:space="preserve"><value>実行: </value></data>
   <data name="WfBuilder_Tok.Text" xml:space="preserve"><value>トークン: </value></data>
@@ -2817,15 +2655,15 @@
   <data name="Onb_SummaryDownloading" xml:space="preserve"><value>ダウンロード中</value></data>
   <data name="Onb_NoModel" xml:space="preserve"><value>使えるモデルがありません。内蔵モデルのインストール、Ollama への接続、クラウドのキーの追加のいずれかを行うと、Agent-X が回答できるようになります。</value></data>
   <data name="Onb_NoModelUntilDownloaded" xml:space="preserve"><value>内蔵モデルはまだダウンロード中です。インストールが終わると、Agent-X が回答できるようになります。</value></data>
-  <data name="Onb_SaveFailed" xml:space="preserve"><value>ディスクの空き容量を確認して、もう一度 [初期設定を完了] を選んでください。</value></data>
+  <data name="Onb_SaveFailed" xml:space="preserve"><value>選択内容は保存されませんでした。ディスクの空き容量を確認して、もう一度 [初期設定を完了] を選んでください。</value></data>
   <data name="Onb_Next" xml:space="preserve"><value>次へ</value></data>
   <data name="Onb_Finish" xml:space="preserve"><value>初期設定を完了</value></data>
   <data name="Terms_MitLicense.Text" xml:space="preserve"><value>Agent-X は MIT ライセンスで公開されている無料のオープンソース ソフトウェアです。MIT ライセンスの条件に従うことのみを条件として、本ソフトウェアの使用、複製、変更、結合、公開、配布、サブライセンス、および複製物の販売を行う、永続的かつ全世界的で無償の権利が付与されます。完全なソースコードと MIT ライセンスは https://github.com/Git-Rocky-Stack/Agent-X で入手できます。</value></data>
   <data name="ModelMgr_NotReported" xml:space="preserve"><value>未報告</value></data>
   <data name="ArrivalNote_Dismiss.Content" xml:space="preserve"><value>閉じる</value></data>
   <data name="Plugin_Installed.Label" xml:space="preserve"><value>インストール済み</value></data>
-  <data name="Plugin_LastActivated.Label" xml:space="preserve"><value>最終アクティブ化</value></data>
-  <data name="Plugin_InstallPath.Label" xml:space="preserve"><value>インストールパス</value></data>
+  <data name="Plugin_LastActivated.Label" xml:space="preserve"><value>最後にオンにした日時</value></data>
+  <data name="Plugin_InstallPath.Label" xml:space="preserve"><value>フォルダー</value></data>
   <data name="Plugin_Kind.Label" xml:space="preserve"><value>種類</value></data>
   <data name="Plugin_Identifier.Label" xml:space="preserve"><value>識別子</value></data>
   <data name="Plugin_TypeDocumentProcessor" xml:space="preserve"><value>ドキュメント形式</value></data>
@@ -2895,7 +2733,6 @@
   <data name="Chat_MessageTokens" xml:space="preserve"><value>トークン: {0}</value></data>
   <data name="Export_ConversationsSaved" xml:space="preserve"><value>エクスポートした会話: {0}。保存先: {1}</value></data>
   <data name="Inbox_AcceptedCount" xml:space="preserve"><value>承認したアイテム: {0}</value></data>
-  <data name="Inbox_AcceptedWithFailures" xml:space="preserve"><value>{0}、承認できず待機中のもの: {1}</value></data>
   <data name="Graph_ConnectionCount" xml:space="preserve"><value>接続: {0}</value></data>
   <data name="Plugin_BulkEnabling" xml:space="preserve"><value>プラグインを有効にしています: {0}</value></data>
   <data name="Plugin_BulkEnabled" xml:space="preserve"><value>有効にしたプラグイン: {0}</value></data>
@@ -2903,14 +2740,8 @@
   <data name="Plugin_BulkDisabled" xml:space="preserve"><value>無効にしたプラグイン: {0}</value></data>
   <data name="Plugin_BulkUninstalling" xml:space="preserve"><value>プラグインをアンインストールしています: {0}</value></data>
   <data name="Plugin_BulkUninstalled" xml:space="preserve"><value>アンインストールしたプラグイン: {0}</value></data>
-  <data name="Plugin_BulkUninstalledLeftover" xml:space="preserve"><value>アンインストールしたプラグイン: {0}。一部のファイルが残っています。</value></data>
   <data name="Search_FoundResults" xml:space="preserve"><value>結果: {0}、{1}</value></data>
   <data name="Sync_CollectionsSelected" xml:space="preserve"><value>選択したコレクション: {0}</value></data>
-  <data name="WebImport_ImportedUrls" xml:space="preserve"><value>インポートした URL: {1} 件中 {0} 件</value></data>
-  <data name="WebImport_FeedRead" xml:space="preserve"><value>フィード「{0}」、アイテム: {1}。インポートは 1 回限りで、新しいアイテムは後から取得されません。</value></data>
-  <data name="WebImport_ImportedFeedItems" xml:space="preserve"><value>インポートしたフィード アイテム: {1} 件中 {0} 件</value></data>
-  <data name="WebImport_SitemapFound" xml:space="preserve"><value>サイトマップの URL: {0}、インポート中: {1}</value></data>
-  <data name="WebImport_ImportedSitemapUrls" xml:space="preserve"><value>インポートしたサイトマップ URL: {1} 件中 {0} 件</value></data>
   <data name="Duration_Milliseconds" xml:space="preserve"><value>{0} ms</value></data>
   <data name="Duration_Seconds" xml:space="preserve"><value>{0} 秒</value></data>
   <data name="Duration_Minutes" xml:space="preserve"><value>{0} 分</value></data>
@@ -3077,4 +2908,116 @@
   <data name="Backup_FileMissing.Text" xml:space="preserve"><value>ファイルが見つかりません</value></data>
   <data name="Backup_ScheduleLoadFailed" xml:space="preserve"><value>スケジュールを読み込めませんでした。このページを開き直してください。理由はログに記録されています。</value></data>
   <data name="Backup_ScheduleSaved" xml:space="preserve"><value>スケジュールを保存しました</value></data>
+  <data name="Connector_NotSyncedYet" xml:space="preserve"><value>Agent-X の起動後は未同期</value></data>
+  <data name="Connector_ScheduleOff" xml:space="preserve"><value>オフ</value></data>
+  <data name="Connector_Syncing" xml:space="preserve"><value>同期しています...</value></data>
+  <data name="Connector_StatusNotConnected" xml:space="preserve"><value>未接続</value></data>
+  <data name="Connector_StatusReconnectRequired" xml:space="preserve"><value>再接続が必要です</value></data>
+  <data name="Connector_StatusConnected" xml:space="preserve"><value>接続済み</value></data>
+  <data name="Connector_EveryMinutes" xml:space="preserve"><value>{0} 分ごと</value></data>
+  <data name="Connector_SyncResult" xml:space="preserve"><value>追加：{0}。更新：{1}。スキップ：{2}。失敗：{3}。</value></data>
+  <data name="Connector_DisconnectConfirmTitle" xml:space="preserve"><value>{0} を切断しますか?</value></data>
+  <data name="Connector_DisconnectConfirmMessage" xml:space="preserve"><value>{0} との接続を削除し、同期を停止します。再び使用するには、再接続して再度承認する必要があります。</value></data>
+  <data name="Connector_DisconnectConfirmButton" xml:space="preserve"><value>切断</value></data>
+  <data name="Connector_DisconnectCancelButton" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="Connector_LoadFailed" xml:space="preserve"><value>設定を読み込めませんでした。このページを開き直してください。理由はログに記録されています。</value></data>
+  <data name="Connector_NoSignIn" xml:space="preserve"><value>サインインを受け取れませんでした。[接続] を選んでやり直してください。</value></data>
+  <data name="Connector_ConnectFailed" xml:space="preserve"><value>アカウントは接続されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Connector_DisconnectFailed" xml:space="preserve"><value>アカウントは切断されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Connector_Saved" xml:space="preserve"><value>設定を保存しました</value></data>
+  <data name="Connector_SaveFailed" xml:space="preserve"><value>設定は保存されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Connector_SyncFailed" xml:space="preserve"><value>同期は完了しませんでした。インターネット接続と接続済みアカウントを確認して、もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="OAuthApp_LoadFailed" xml:space="preserve"><value>保存済みの資格情報を読み込めませんでした。このページを開き直してください。理由はログに記録されています。</value></data>
+  <data name="OAuthApp_SaveFailed" xml:space="preserve"><value>資格情報は保存されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="OAuthApp_SavedDetail" xml:space="preserve"><value>再起動しなくても、すぐに適用されます。</value></data>
+  <data name="Settings_Saved" xml:space="preserve"><value>設定を保存しました</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>設定は保存されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Settings_OverlapTooLarge" xml:space="preserve"><value>設定は保存されませんでした。チャンクの重なりはチャンク サイズより小さくしてください。</value></data>
+  <data name="Settings_AddressInvalid" xml:space="preserve"><value>設定は保存されませんでした。{0} のアドレスを URL で入力してください。例: {1}</value></data>
+  <data name="Settings_KeyMissing" xml:space="preserve"><value>設定は保存されませんでした。{0} の API キーを入力するか、別の有効なプロバイダーを選んでください。</value></data>
+  <data name="Settings_ValueInvalid" xml:space="preserve"><value>設定は保存されませんでした。許可されていない値があります。どの値かはログに記録されています。</value></data>
+  <data name="Settings_LanguageNotSaved" xml:space="preserve"><value>言語は変更されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Settings_OllamaNoAnswer" xml:space="preserve"><value>このアドレスで Ollama が応答しません。Ollama を起動するか、アドレスを確認してください。</value></data>
+  <data name="Settings_CloudRefused" xml:space="preserve"><value>このキーでは {0} に接続できませんでした。キー、アドレス、インターネット接続を確認してください。</value></data>
+  <data name="ModelMgr_DownloadedSoFar" xml:space="preserve"><value>{0} / {1} ({2})</value></data>
+  <data name="ModelMgr_CheckingDownload" xml:space="preserve"><value>ダウンロードを確認しています</value></data>
+  <data name="ModelMgr_DeleteConfirmTitle" xml:space="preserve"><value>{0} を削除しますか?</value></data>
+  <data name="ModelMgr_DeleteConfirmMessage" xml:space="preserve"><value>このコンピューターの {0} が空きます。もう一度使うには、再度ダウンロードしてください。</value></data>
+  <data name="ModelMgr_DeleteConfirmButton" xml:space="preserve"><value>削除</value></data>
+  <data name="ModelMgr_DeleteConfirmCancel" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="ModelMgr_SttRemovedDetail" xml:space="preserve"><value>再度ダウンロードするまで、音声ファイルと音声入力は文字起こしできません。</value></data>
+  <data name="Plugin_InstallSucceededDetail" xml:space="preserve"><value>一覧で開いてオンにするまで、オフのままです。</value></data>
+  <data name="Plugin_ProblemInvalidPackage" xml:space="preserve"><value>このファイルは完全な Agent-X プラグインではありません。作成者から入手し直してください。理由はログに記録されています。</value></data>
+  <data name="Plugin_ProblemAlreadyInstalled" xml:space="preserve"><value>{0} は既にインストールされています。別のバージョンを入れるには、先にアンインストールしてください。</value></data>
+  <data name="Plugin_ProblemNeedsNewerApp" xml:space="preserve"><value>このプラグインには Agent-X {0} 以降が必要です。先に Agent-X を更新してください。</value></data>
+  <data name="Plugin_ProblemNeedsOtherPlugins" xml:space="preserve"><value>このプラグインには、先に次のプラグインをインストールしてオンにする必要があります: {0}</value></data>
+  <data name="Plugin_FilesLeft" xml:space="preserve"><value>一部のファイルを削除できませんでした。Agent-X を再起動してから、次を削除してください: {0}</value></data>
+  <data name="Plugin_BulkFailed" xml:space="preserve"><value>次のプラグインでは実行できませんでした: {0}。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Inbox_ItemAccepted" xml:space="preserve"><value>承認しました: {0}</value></data>
+  <data name="Inbox_AcceptFileGone" xml:space="preserve"><value>{0} のファイルはもうありません。アイテムを却下するか、ページをもう一度クリップしてください。</value></data>
+  <data name="Inbox_NotAccepted" xml:space="preserve"><value>承認できず待機中のもの: {0}。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Inbox_GeneratingPreviews" xml:space="preserve"><value>プレビューを生成しています</value></data>
+  <data name="Inbox_StopPreviewsBtn.Content" xml:space="preserve"><value>生成を停止</value></data>
+  <data name="Inbox_PreviewsSomeMissing" xml:space="preserve"><value>一部のプレビューがありません</value></data>
+  <data name="Comp_Reading" xml:space="preserve"><value>{0} を読み込んでいます</value></data>
+  <data name="Comp_Comparing" xml:space="preserve"><value>ドキュメントを比較しています</value></data>
+  <data name="Comp_ReportSaved" xml:space="preserve"><value>レポートを保存しました</value></data>
+  <data name="Comp_NoDocuments.Text" xml:space="preserve"><value>Knowledge Vault にはまだドキュメントがありません。</value></data>
+  <data name="Settings_WatchFolderNotAdded" xml:space="preserve"><value>何も追加されませんでした</value></data>
+  <data name="Settings_WatchFolderAddedDetail" xml:space="preserve"><value>{0} 内のサポートされているファイルをインポートしています。</value></data>
+  <data name="Settings_WatchFolderRemovedDetail" xml:space="preserve"><value>{0} の監視を終了しました。インポート済みのドキュメントは Knowledge Vault に残ります。</value></data>
+  <data name="Sync_TimedOut" xml:space="preserve"><value>同期は 10 分後に停止しました。同期フォルダーにアクセスできることを確認してから、もう一度お試しください。</value></data>
+  <data name="Sync_Failed" xml:space="preserve"><value>同期に失敗しました。同期フォルダーにアクセスできることを確認してから、もう一度お試しください。</value></data>
+  <data name="Sync_Running" xml:space="preserve"><value>同期しています</value></data>
+  <data name="Sync_LastFailed" xml:space="preserve"><value>前回の同期は完了しませんでした。理由は同期履歴の項目に記録されています。[今すぐ同期] を選んでもう一度お試しください。</value></data>
+  <data name="Sync_AutoSyncNotStopped" xml:space="preserve"><value>自動同期はオフになりませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Sync_HistoryLoadFailed" xml:space="preserve"><value>同期履歴を読み込めませんでした。[更新] を選んでもう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Sync_IntervalHint.Text" xml:space="preserve"><value>[自動的に同期] がオンの間に同期する間隔です。</value></data>
+  <data name="WebImport_CollectionHint.Text" xml:space="preserve"><value>このページでインポートしたものはすべてここに入ります。</value></data>
+  <data name="WebImport_Stop.Content" xml:space="preserve"><value>停止</value></data>
+  <data name="WebImport_ReadingPage" xml:space="preserve"><value>ページを読み込んでいます</value></data>
+  <data name="WebImport_ReadingSitemap" xml:space="preserve"><value>サイトマップを読み込んでいます</value></data>
+  <data name="WebImport_Importing" xml:space="preserve"><value>インポートしています</value></data>
+  <data name="WebImport_Progress" xml:space="preserve"><value>ページ: {0} / {1}</value></data>
+  <data name="WebImport_AllImported" xml:space="preserve"><value>インポート済み: {0}</value></data>
+  <data name="WebImport_SomeImported" xml:space="preserve"><value>一部のページはインポートされませんでした</value></data>
+  <data name="WebImport_SomeImportedCount" xml:space="preserve"><value>インポート済み: {0}。未インポート: {1}。理由はインポート結果に表示されています。</value></data>
+  <data name="WebImport_NoneImported" xml:space="preserve"><value>インポートされたページはありません。理由はインポート結果に表示されています。</value></data>
+  <data name="WebImport_Stopped" xml:space="preserve"><value>停止しました。それまでにインポートしたページ: {0}</value></data>
+  <data name="WebImport_FeedEmpty" xml:space="preserve"><value>このフィードにはページがありません。</value></data>
+  <data name="WebImport_SitemapEmpty" xml:space="preserve"><value>このサイトマップにはページがありません。</value></data>
+  <data name="WebImport_SitemapLimit" xml:space="preserve"><value>サイトマップのページ: {0}。最初の {1} 件だけを対象にしました。</value></data>
+  <data name="WebImport_WordCount" xml:space="preserve"><value>単語数: {0}</value></data>
+  <data name="WebImport_AuthorNamed" xml:space="preserve"><value>著者: {0}</value></data>
+  <data name="WebImport_AlreadyInVault" xml:space="preserve"><value>このページは既に Knowledge Vault にあります。</value></data>
+  <data name="WebImport_InvalidAddress" xml:space="preserve"><value>Web アドレスではありません。Web アドレスは http:// または https:// で始まります。</value></data>
+  <data name="WebImport_NotFound" xml:space="preserve"><value>このアドレスにページはありません。アドレスを確認してください。</value></data>
+  <data name="WebImport_AccessRefused" xml:space="preserve"><value>サイトがアクセスを許可しませんでした。サインインが必要なページかもしれません。</value></data>
+  <data name="WebImport_SiteError" xml:space="preserve"><value>サイトがエラーを返しました。後でもう一度お試しください。</value></data>
+  <data name="WebImport_Unreachable" xml:space="preserve"><value>サイトに接続できませんでした。アドレスとネットワーク接続を確認してください。</value></data>
+  <data name="WebImport_TooSlow" xml:space="preserve"><value>サイトの応答に時間がかかりすぎました。後でもう一度お試しください。</value></data>
+  <data name="WebImport_TooLarge" xml:space="preserve"><value>ページが大きすぎてインポートできません。</value></data>
+  <data name="WebImport_PrivateAddress" xml:space="preserve"><value>このアドレスはこのコンピューターまたはプライベート ネットワークを指しています。公開サイトからは許可されません。</value></data>
+  <data name="WebImport_NothingToRead" xml:space="preserve"><value>ページに記事の本文が見つかりませんでした。</value></data>
+  <data name="WebImport_NoTranscript" xml:space="preserve"><value>この動画にはインポートできる文字起こしがありません。</value></data>
+  <data name="WebImport_UnexpectedFormat" xml:space="preserve"><value>このアドレスはフィードでもサイトマップでもありません。アドレスを確認してください。</value></data>
+  <data name="WebImport_CollectionMissing" xml:space="preserve"><value>コレクションは既に存在しません。別のコレクションを選択してください。</value></data>
+  <data name="WebImport_NotImported" xml:space="preserve"><value>インポートできませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="WfBuilder_OpenWorkflowFailed" xml:space="preserve"><value>ワークフローを開けませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="WfBuilder_ImportFailed" xml:space="preserve"><value>ワークフローはインポートされませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="WfBuilder_NoSteps" xml:space="preserve"><value>このワークフローにはステップがありません。[編集] を選んでステップを追加してください。</value></data>
+  <data name="WfBuilder_StepFailed" xml:space="preserve"><value>ステップ {0} が失敗しました。理由は「ステップの出力」に表示されています。</value></data>
+  <data name="WfBuilder_WorkflowImported" xml:space="preserve"><value>ワークフローをインポートしました</value></data>
+  <data name="WfBuilder_SavedToVault" xml:space="preserve"><value>Knowledge Vault に保存しました</value></data>
+  <data name="WfBuilder_AlreadyInVault" xml:space="preserve"><value>既に Knowledge Vault にあります</value></data>
+  <data name="WfBuilder_DeleteConfirmTitle" xml:space="preserve"><value>ワークフローを削除しますか?</value></data>
+  <data name="WfBuilder_DeleteConfirmMessage" xml:space="preserve"><value>「{0}」とその実行結果が削除されます。ドキュメントとして保存した結果は Knowledge Vault に残ります。この操作は元に戻せません。</value></data>
+  <data name="WfBuilder_DeleteConfirmButton" xml:space="preserve"><value>削除</value></data>
+  <data name="Copy_Done" xml:space="preserve"><value>コピーしました</value></data>
+  <data name="Copy_Failed" xml:space="preserve"><value>コピーできません</value></data>
+  <data name="WebImport_RowImported" xml:space="preserve"><value>インポート済み</value></data>
+  <data name="WebImport_RowAlreadyThere" xml:space="preserve"><value>既にあります</value></data>
+  <data name="WebImport_RowFailed" xml:space="preserve"><value>失敗</value></data>
+  <data name="WebImport_AlreadyThereCount" xml:space="preserve"><value>既に Knowledge Vault にあるもの: {0}</value></data>
+  <data name="WebImport_SomeImportedThereCount" xml:space="preserve"><value>インポート済み: {0}。既に Knowledge Vault にあるもの: {1}。未インポート: {2}。理由はインポート結果に表示されています。</value></data>
 </root>

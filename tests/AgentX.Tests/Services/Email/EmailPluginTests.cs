@@ -145,6 +145,21 @@ public sealed class EmailPluginTests : IDisposable
     }
 
     [Fact]
+    public async Task TriggerSyncAsync_WithoutASchedule_UsesTheConnectedAccounts()
+    {
+        // Only activation prepared a sync, so a sync by hand read no mail and said "Added: 0"
+        // unless the schedule was switched on as well.
+        _oauthService.Setup(o => o.GetCredentialAsync("google"))
+            .ReturnsAsync(new OAuthCredential { AccessToken = "g-token", TokenExpiry = DateTime.UtcNow.AddHours(1) });
+        await _plugin.InitializeAsync(_mockContext.Object);
+        _plugin.UpdateSettings(new EmailSyncSettings { EnabledFolders = new Dictionary<string, bool>() });
+
+        await _plugin.TriggerSyncAsync();
+
+        _plugin.Providers.Select(p => p.ProviderId).Should().Equal("google");
+    }
+
+    [Fact]
     public async Task GetProvidersForFolderListingAsync_CoversConnectedAccountsWhileSyncIsOff()
     {
         // The settings page lists folders before sync is turned on; only activation registers

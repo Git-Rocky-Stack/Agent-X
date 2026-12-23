@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using System.Text.Json;
 using AgentX.App.Services;
 using AgentX.Core.AI;
 using AgentX.Core.AI.Models;
@@ -8,6 +10,7 @@ using AgentX.Core.Services.Localization;
 using AgentX.Core.Services.Search;
 using AgentX.Core.Services.Security;
 using AgentX.Core.Services.Settings;
+using AgentX.Core.Validation;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Serilog;
@@ -40,19 +43,19 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private string _defaultModel = "llama3.2";
     [ObservableProperty] private string _embeddingModel = "all-minilm";
     [ObservableProperty] private string _storagePath = string.Empty;
-    [ObservableProperty] private string _ollamaConnectionStatus = string.Empty;
+    [ObservableProperty] private Outcome? _ollamaConnection;
 
     // -- OpenAI ------------------------------------------------
     [ObservableProperty] private string _openAiApiKey = string.Empty;
     [ObservableProperty] private string _openAiEndpoint = "https://api.openai.com/v1/";
     [ObservableProperty] private string _openAiDefaultModel = "gpt-4o-mini";
-    [ObservableProperty] private string _openAiConnectionStatus = string.Empty;
+    [ObservableProperty] private Outcome? _openAiConnection;
 
     // -- Anthropic ---------------------------------------------
     [ObservableProperty] private string _anthropicApiKey = string.Empty;
     [ObservableProperty] private string _anthropicEndpoint = "https://api.anthropic.com/v1/";
     [ObservableProperty] private string _anthropicDefaultModel = AgentX.Core.AI.Providers.AnthropicProvider.DefaultModelId;
-    [ObservableProperty] private string _anthropicConnectionStatus = string.Empty;
+    [ObservableProperty] private Outcome? _anthropicConnection;
 
     // -- Inference -------------------------------------------
     [ObservableProperty] private double _temperature = 0.7;
@@ -69,7 +72,6 @@ public partial class SettingsViewModel : ObservableObject
     public WatchFolderSettingsViewModel WatchFolders { get; }
 
     // -- Appearance ------------------------------------------
-    [ObservableProperty] private bool _compactMode;
     [ObservableProperty] private int _themeIndex;
 
     // Index into LanguageOptions: 0 follows Windows, then SupportedLanguages in order.
@@ -88,6 +90,9 @@ public partial class SettingsViewModel : ObservableObject
     // -- Database Encryption -----------------------------------
     [ObservableProperty] private bool _encryptionEnabled;
     [ObservableProperty] private string _encryptionStatus = string.Empty;
+
+    /// <summary>That the database is being encrypted, or why it was not. The state itself is <see cref="EncryptionStatus"/>.</summary>
+    [ObservableProperty] private Outcome? _encryptionOutcome;
 
     // -- Multi-Model Routing ------------------------------
     [ObservableProperty] private bool _enableModelRouting;
@@ -143,10 +148,11 @@ public partial class SettingsViewModel : ObservableObject
     // Single source (assembly version) instead of a hardcoded string (AX-QA-014).
     [ObservableProperty] private string _appVersion = AgentX.Core.AppVersionInfo.Display;
 
-    // Save outcome: the settings service rejects invalid values (for example a chunk overlap
-    // that is not smaller than the chunk size) and writes nothing, so the page must say why.
-    [ObservableProperty] private bool _hasSaveError;
-    [ObservableProperty] private string _saveErrorMessage = string.Empty;
+    /// <summary>
+    /// How the last save ended. The settings service rejects invalid values (for example a chunk
+    /// overlap that is not smaller than the chunk size) and writes nothing, so the page says why.
+    /// </summary>
+    [ObservableProperty] private Outcome? _saveOutcome;
 
     /// <summary>
     /// Provider display names for the ComboBox items, in <see cref="ProviderChoices"/> order
@@ -211,6 +217,8 @@ public partial class SettingsViewModel : ObservableObject
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "AgentX");
 
+        BuiltInModel.PropertyChanged += (_, _) => OnChoiceChanged();
+
         Log.Debug("SettingsViewModel created");
     }
 
@@ -273,6 +281,8 @@ public partial class SettingsViewModel : ObservableObject
             LocalApiToken = settings.LocalApiToken ?? string.Empty;
         }
 
+        MarkSaved(CurrentChoices());
+
         // Load cost tracking data
         RefreshCostDisplay();
 
@@ -299,19 +309,52 @@ public partial class SettingsViewModel : ObservableObject
         Log.Information("Settings loaded");
     }
 
-    [RelayCommand]
-    private async Task SaveSettingsAsync()
+    // -- What is saved ---------------------------------------
+
+    /// <summary>What <see cref="CurrentChoices"/> was when it was last read or stored; null before that.</summary>
+    private string? _savedChoices;
+
+    private bool HasChanges => _savedChoices is not null && CurrentChoices() != _savedChoices;
+
+    /// <summary>What Save would store, in a form that can be compared.</summary>
+    private string CurrentChoices()
     {
-        // Load existing settings to preserve fields not managed by this view
-        // (e.g. OnboardingCompleted, StoragePath)
-        var settings = await _settingsService.GetSettingsAsync();
+        var settings = new AppSettings();
+        ApplyTo(settings);
+        return JsonSerializer.Serialize(settings);
+    }
 
-        // Resolve provider ID from the selected ComboBox index (no selection keeps the saved id)
-        var resolvedProviderId = ProviderChoices.ResolveSelection(ActiveProviderIndex, ActiveProviderId);
+    private void MarkSaved(string choices)
+    {
+        _savedChoices = choices;
+        SaveSettingsCommand.NotifyCanExecuteChanged();
+    }
 
-        // Provider
-        settings.ActiveProviderId = resolvedProviderId;
-        ActiveProviderId = resolvedProviderId;
+    protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.PropertyName != nameof(SaveOutcome))
+        {
+            OnChoiceChanged();
+        }
+    }
+
+    /// <summary>Save is live while there is something to save, and what the last save said is over then.</summary>
+    private void OnChoiceChanged()
+    {
+        if (SaveOutcome is { IsDone: true } && HasChanges)
+        {
+            SaveOutcome = null;
+        }
+
+        SaveSettingsCommand.NotifyCanExecuteChanged();
+    }
+
+    /// <summary>Writes the choices on this page into <paramref name="settings"/> and leaves its other settings alone.</summary>
+    private void ApplyTo(AppSettings settings)
+    {
+        // Provider (no selection keeps the saved id)
+        settings.ActiveProviderId = ProviderChoices.ResolveSelection(ActiveProviderIndex, ActiveProviderId);
 
         // Built-in LLM (a changed value reloads the model when the AI service is re-initialized below)
         BuiltInModel.ApplyTo(settings);
@@ -345,7 +388,6 @@ public partial class SettingsViewModel : ObservableObject
         // Multi-Model Routing
         settings.EnableModelRouting = EnableModelRouting;
         settings.ActiveRoutingProfileId = RoutingProfileIndexToId(RoutingProfileIndex);
-        ActiveRoutingProfileId = settings.ActiveRoutingProfileId;
 
         // Deep Research Mode (no selection keeps the saved provider)
         settings.EnableResearchMode = EnableResearchMode;
@@ -357,27 +399,41 @@ public partial class SettingsViewModel : ObservableObject
         // Screen Awareness
         settings.EnableScreenAwareness = EnableScreenAwareness;
 
-        // Local REST API (browser extension). The token is only ever created by the host or by
-        // Regenerate, so never clear a stored token just because this page loaded before the
-        // host provisioned it.
+        // Local REST API (browser extension). Its token is not a choice made here: only the host
+        // and Regenerate make one, and both store it at once.
         settings.LocalApiEnabled = LocalApiEnabled;
-        if (!string.IsNullOrWhiteSpace(LocalApiToken))
-            settings.LocalApiToken = LocalApiToken;
+    }
 
-        HasSaveError = false;
+    [RelayCommand(CanExecute = nameof(HasChanges))]
+    private async Task SaveSettingsAsync()
+    {
+        // The stored settings keep what this page does not show (for example OnboardingCompleted)
+        var settings = await _settingsService.GetSettingsAsync();
+        var choices = CurrentChoices();
+        ApplyTo(settings);
+
+        SaveOutcome = null;
         try
         {
             await _settingsService.SaveSettingsAsync(settings);
         }
         catch (SettingsValidationException ex)
         {
-            // Nothing was written. Without this the exception reached the global handler and
-            // the page looked saved.
-            SaveErrorMessage = ex.Message;
-            HasSaveError = true;
+            // Nothing was written.
+            SaveOutcome = Outcome.Failed(Describe(ex.Errors));
             Log.Warning(ex, "Settings were not saved because a value is invalid");
             return;
         }
+        catch (Exception ex)
+        {
+            SaveOutcome = Outcome.Failed(_localization.GetString("Settings_SaveFailed"));
+            Log.Error(ex, "Settings could not be saved");
+            return;
+        }
+
+        ActiveProviderId = settings.ActiveProviderId;
+        ActiveRoutingProfileId = settings.ActiveRoutingProfileId;
+        MarkSaved(choices);
 
         // Turning the Local API on or off takes effect now, not on the next launch.
         await ApplyLocalApiSettingsAsync();
@@ -395,34 +451,53 @@ public partial class SettingsViewModel : ObservableObject
             Log.Warning(ex, "AI service re-initialization failed after settings save");
         }
 
-        Log.Information("Settings saved with active provider: {Provider}", resolvedProviderId);
+        SaveOutcome = Outcome.Done(_localization.GetString("Settings_Saved"));
+        Log.Information("Settings saved with active provider: {Provider}", settings.ActiveProviderId);
     }
+
+    /// <summary>
+    /// What to change so that the settings can be saved. Most fields cannot hold an invalid value;
+    /// the ones that can are named, and the log names any other.
+    /// </summary>
+    private string Describe(IReadOnlyList<ValidationError> errors)
+    {
+        foreach (var error in errors)
+        {
+            switch (error.FieldName)
+            {
+                case nameof(AppSettings.ChunkOverlap):
+                    return _localization.GetString("Settings_OverlapTooLarge");
+                case nameof(AppSettings.OllamaEndpoint):
+                    return _localization.GetString("Settings_AddressInvalid", "Ollama", "http://localhost:11434");
+                case nameof(AppSettings.OpenAiEndpoint):
+                    return _localization.GetString("Settings_AddressInvalid", "OpenAI", "https://api.openai.com/v1/");
+                case nameof(AppSettings.AnthropicEndpoint):
+                    return _localization.GetString("Settings_AddressInvalid", "Anthropic", "https://api.anthropic.com/v1/");
+                case nameof(AppSettings.OpenAiApiKey):
+                    return _localization.GetString("Settings_KeyMissing", "OpenAI");
+                case nameof(AppSettings.AnthropicApiKey):
+                    return _localization.GetString("Settings_KeyMissing", "Anthropic");
+            }
+        }
+
+        return _localization.GetString("Settings_ValueInvalid");
+    }
+
+    // The tests use the values on the page, which may not be saved yet.
 
     [RelayCommand]
     private async Task TestOllamaConnectionAsync()
     {
         if (!AiService.TryParseHttpEndpoint(OllamaEndpoint, out var endpoint))
         {
-            OllamaConnectionStatus = _localization.GetString("Settings_OllamaInvalidEndpoint");
+            OllamaConnection = Outcome.Failed(_localization.GetString("Settings_OllamaInvalidEndpoint"));
             return;
         }
 
-        OllamaConnectionStatus = _localization.GetString("Settings_ConnectionTesting");
-        try
-        {
-            // Always create a temporary provider with the current endpoint value
-            // (the user may have edited the endpoint but not saved yet)
-            using var tempProvider = new AgentX.Core.AI.Providers.OllamaProvider(endpoint, Log.Logger);
-            var connected = await tempProvider.CheckConnectionAsync();
-            OllamaConnectionStatus = connected
-                ? _localization.GetString("Settings_ConnectionConnected")
-                : _localization.GetString("Settings_ConnectionNotReachable");
-        }
-        catch (Exception ex)
-        {
-            OllamaConnectionStatus = _localization.GetString("Settings_ConnectionError", ex.Message);
-            Log.Warning(ex, "Ollama connection test failed");
-        }
+        OllamaConnection = Outcome.Working(_localization.GetString("Settings_ConnectionTesting"));
+        OllamaConnection = await TestConnectionAsync(
+            () => new AgentX.Core.AI.Providers.OllamaProvider(endpoint, Log.Logger),
+            _localization.GetString("Settings_OllamaNoAnswer"));
     }
 
     [RelayCommand]
@@ -430,25 +505,14 @@ public partial class SettingsViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(OpenAiApiKey))
         {
-            OpenAiConnectionStatus = _localization.GetString("Settings_ConnectionApiKeyRequired");
+            OpenAiConnection = Outcome.Failed(_localization.GetString("Settings_ConnectionApiKeyRequired"));
             return;
         }
 
-        OpenAiConnectionStatus = _localization.GetString("Settings_ConnectionTesting");
-        try
-        {
-            using var tempProvider = new AgentX.Core.AI.Providers.OpenAiProvider(
-                OpenAiApiKey, OpenAiEndpoint, Log.Logger);
-            var connected = await tempProvider.CheckConnectionAsync();
-            OpenAiConnectionStatus = connected
-                ? _localization.GetString("Settings_ConnectionConnected")
-                : _localization.GetString("Settings_ConnectionAuthFailed");
-        }
-        catch (Exception ex)
-        {
-            OpenAiConnectionStatus = _localization.GetString("Settings_ConnectionError", ex.Message);
-            Log.Warning(ex, "OpenAI connection test failed");
-        }
+        OpenAiConnection = Outcome.Working(_localization.GetString("Settings_ConnectionTesting"));
+        OpenAiConnection = await TestConnectionAsync(
+            () => new AgentX.Core.AI.Providers.OpenAiProvider(OpenAiApiKey, OpenAiEndpoint, Log.Logger),
+            _localization.GetString("Settings_CloudRefused", "OpenAI"));
     }
 
     [RelayCommand]
@@ -456,24 +520,29 @@ public partial class SettingsViewModel : ObservableObject
     {
         if (string.IsNullOrWhiteSpace(AnthropicApiKey))
         {
-            AnthropicConnectionStatus = _localization.GetString("Settings_ConnectionApiKeyRequired");
+            AnthropicConnection = Outcome.Failed(_localization.GetString("Settings_ConnectionApiKeyRequired"));
             return;
         }
 
-        AnthropicConnectionStatus = _localization.GetString("Settings_ConnectionTesting");
+        AnthropicConnection = Outcome.Working(_localization.GetString("Settings_ConnectionTesting"));
+        AnthropicConnection = await TestConnectionAsync(
+            () => new AgentX.Core.AI.Providers.AnthropicProvider(AnthropicApiKey, AnthropicEndpoint, Log.Logger),
+            _localization.GetString("Settings_CloudRefused", "Anthropic"));
+    }
+
+    private async Task<Outcome> TestConnectionAsync(Func<AgentX.Core.AI.IAiProvider> create, string noConnection)
+    {
         try
         {
-            using var tempProvider = new AgentX.Core.AI.Providers.AnthropicProvider(
-                AnthropicApiKey, AnthropicEndpoint, Log.Logger);
-            var connected = await tempProvider.CheckConnectionAsync();
-            AnthropicConnectionStatus = connected
-                ? _localization.GetString("Settings_ConnectionConnected")
-                : _localization.GetString("Settings_ConnectionAuthFailed");
+            using var provider = create();
+            return await provider.CheckConnectionAsync()
+                ? Outcome.Done(_localization.GetString("Settings_ConnectionConnected"))
+                : Outcome.Failed(noConnection);
         }
         catch (Exception ex)
         {
-            AnthropicConnectionStatus = _localization.GetString("Settings_ConnectionError", ex.Message);
-            Log.Warning(ex, "Anthropic connection test failed");
+            Log.Warning(ex, "The connection test failed");
+            return Outcome.Failed(noConnection);
         }
     }
 
@@ -527,9 +596,9 @@ public partial class SettingsViewModel : ObservableObject
         EnableScreenAwareness = false;
 
         // Clear connection statuses
-        OllamaConnectionStatus = string.Empty;
-        OpenAiConnectionStatus = string.Empty;
-        AnthropicConnectionStatus = string.Empty;
+        OllamaConnection = null;
+        OpenAiConnection = null;
+        AnthropicConnection = null;
 
         // Local REST API - re-enable by default but keep the existing token so a paired
         // extension is not silently unpaired by a settings reset.
@@ -551,7 +620,6 @@ public partial class SettingsViewModel : ObservableObject
 
         var settings = await _settingsService.GetSettingsAsync();
         settings.LocalApiToken = LocalApiToken;
-        settings.LocalApiEnabled = LocalApiEnabled;
         await _settingsService.SaveSettingsAsync(settings);
 
         await ApplyLocalApiSettingsAsync();
@@ -578,22 +646,6 @@ public partial class SettingsViewModel : ObservableObject
 
         var settings = await _settingsService.GetSettingsAsync();
         LocalApiToken = settings.LocalApiToken ?? string.Empty;
-    }
-
-    /// <summary>
-    /// Copies the local API token to the clipboard so it can be pasted into the browser extension.
-    /// </summary>
-    [RelayCommand]
-    private void CopyApiToken()
-    {
-        if (string.IsNullOrEmpty(LocalApiToken))
-            return;
-
-        var package = new Windows.ApplicationModel.DataTransfer.DataPackage();
-        package.SetText(LocalApiToken);
-        Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(package);
-
-        Log.Debug("Local API token copied to clipboard");
     }
 
     // -- Private Helpers -------------------------------------
@@ -655,13 +707,12 @@ public partial class SettingsViewModel : ObservableObject
     {
         try
         {
-            HasSaveError = false;
+            SaveOutcome = null;
             await _localization.SetLanguageAsync(languageCode);
         }
         catch (Exception ex)
         {
-            SaveErrorMessage = ex.Message;
-            HasSaveError = true;
+            SaveOutcome = Outcome.Failed(_localization.GetString("Settings_LanguageNotSaved"));
             Log.Warning(ex, "Could not save the UI language {Language}", languageCode);
         }
     }
@@ -737,6 +788,7 @@ public partial class SettingsViewModel : ObservableObject
         if (_encryptionChangeInFlight)
             return;
 
+        EncryptionOutcome = null;
         var encrypted = _encryptionStateFile.Exists();
         if (enable == encrypted)
         {
@@ -760,18 +812,19 @@ public partial class SettingsViewModel : ObservableObject
         }
 
         _encryptionChangeInFlight = true;
-        EncryptionStatus = _localization.GetString("Settings_EncryptionEncrypting");
+        EncryptionOutcome = Outcome.Working(_localization.GetString("Settings_EncryptionEncrypting"));
         try
         {
             await _databaseEncryptionManager.EnableEncryptionAsync();
             EncryptionStatus = _localization.GetString("Settings_EncryptionOnWindowsKey");
+            EncryptionOutcome = null;
         }
         catch (System.Exception ex)
         {
             Serilog.Log.Error(ex, "Database encryption enable failed");
-            EncryptionStatus = _encryptionStateFile.Exists()
-                ? _localization.GetString("Settings_EncryptionReopenFailed", ex.Message)
-                : _localization.GetString("Settings_EncryptionFailed", ex.Message);
+            EncryptionOutcome = Outcome.Failed(_encryptionStateFile.Exists()
+                ? _localization.GetString("Settings_EncryptionReopenFailed")
+                : _localization.GetString("Settings_EncryptionFailed"));
         }
         finally
         {
@@ -800,7 +853,8 @@ public partial class SettingsViewModel : ObservableObject
         else
         {
             EncryptionEnabled = false;
-            EncryptionStatus = _localization.GetString("Settings_EncryptionOff");
+            // The switch says so itself.
+            EncryptionStatus = string.Empty;
         }
         return System.Threading.Tasks.Task.CompletedTask;
     }

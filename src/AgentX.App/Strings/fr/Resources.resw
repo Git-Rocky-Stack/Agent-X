@@ -37,19 +37,18 @@
 
   <!-- Plugin Manager (x:Uid format matching en-US) -->
   <data name="Plugin_Manager.Text" xml:space="preserve"><value>Plugins</value></data>
-  <data name="Plugin_Install.ToolTipService.ToolTip" xml:space="preserve"><value>Installer un plugin depuis un fichier</value></data>
   <data name="Plugin_Refresh.ToolTipService.ToolTip" xml:space="preserve"><value>Actualiser les plugins</value></data>
-  <data name="Plugin_Loading.Text" xml:space="preserve"><value>Chargement des plugins...</value></data>
+  <data name="Plugin_Loading.Text" xml:space="preserve"><value>Chargement des plugins</value></data>
   <data name="Plugin_NoPlugins.Text" xml:space="preserve"><value>Aucun plugin installé</value></data>
-  <data name="Plugin_NoPluginsHint.Text" xml:space="preserve"><value>Installez des paquets .agentx-plugin ou .zip pour étendre Agent-X.</value></data>
+  <data name="Plugin_NoPluginsHint.Text" xml:space="preserve"><value>Installer un plugin en ajoute un depuis un fichier .agentx-plugin ou .zip.</value></data>
   <data name="Plugin_SelectPlugin.Text" xml:space="preserve"><value>Choisissez un plugin</value></data>
-  <data name="Plugin_SelectPluginHint.Text" xml:space="preserve"><value>Ses détails et ses réglages s'ouvrent ici. Installer un plugin en ajoute un depuis un fichier .agentx-plugin ou .zip.</value></data>
+  <data name="Plugin_SelectPluginHint.Text" xml:space="preserve"><value>Ses détails et ses réglages s'ouvrent ici.</value></data>
   <data name="Plugin_Active.OnContent" xml:space="preserve"><value>Actif</value></data>
   <data name="Plugin_Active.OffContent" xml:space="preserve"><value>Désactivé</value></data>
   <data name="Plugin_Details.Text" xml:space="preserve"><value>Détails</value></data>
   <data name="Plugin_Configuration.Text" xml:space="preserve"><value>Configuration</value></data>
   <data name="Plugin_DangerZone.Text" xml:space="preserve"><value>Désinstaller</value></data>
-  <data name="Plugin_DangerZoneHint.Text" xml:space="preserve"><value>La désinstallation supprimera tous les fichiers et la configuration. Cette action est irréversible.</value></data>
+  <data name="Plugin_DangerZoneHint.Text" xml:space="preserve"><value>Ses fichiers et ses réglages sont supprimés, de façon irréversible.</value></data>
   <data name="Plugin_Documentation.Text" xml:space="preserve"><value>Documentation</value></data>
 
   <!-- Jump-To dialog -->
@@ -100,7 +99,7 @@
   <data name="UserGuide_AiChat_Description.Text" xml:space="preserve"><value>AI Chat est l'endroit où vous dialoguez avec un modèle. Il utilise le fournisseur choisi dans les Paramètres : le modèle local intégré (par défaut), un modèle que vous exécutez dans Ollama, ou OpenAI ou Anthropic une fois une clé d'API ajoutée. Les réponses s'affichent au fil de leur génération avec un Markdown simple (titres, listes, gras, code en ligne et blocs de code avec coloration syntaxique), et chaque conversation est enregistrée dans la base de données locale. Une conversation vide indique où vont vos messages : avec le modèle intégré ou Ollama sur cet ordinateur, qu'ils restent sur cet appareil, avec le badge 100 % privé ; avec OpenAI ou Anthropic, Ollama sur un autre ordinateur, le routage de modèles vers une clé cloud ou la recherche web du mode Recherche, où ils sont envoyés, sans le badge.</value></data>
   <data name="UserGuide_AiChat_Using_Title.Text" xml:space="preserve"><value>Utiliser AI Chat</value></data>
   <data name="UserGuide_AiChat_Step1.Text" xml:space="preserve"><value>Choisir un modèle : La liste des modèles en haut du chat affiche par leur nom les modèles du fournisseur actif ; choisissez-en un pour basculer dessus. Pour utiliser un autre fournisseur, changez-le dans les Paramètres. Si le fournisseur était injoignable, le bouton Actualiser la connexion de la barre supérieure vérifie à nouveau et recharge la liste.</value></data>
-  <data name="UserGuide_AiChat_Step2.Text" xml:space="preserve"><value>Saisir votre message : Écrivez dans la zone du bas. Entrée envoie le message et Maj+Entrée ajoute une nouvelle ligne. Le bouton du micro enregistre votre voix et place la transcription dans la zone pour que vous puissiez la vérifier avant l'envoi ; il nécessite le modèle de reconnaissance vocale de la page Gestionnaire de modèles (voir Transcription audio).</value></data>
+  <data name="UserGuide_AiChat_Step2.Text" xml:space="preserve"><value>Saisir votre message : Écrivez dans la zone du bas. Entrée envoie le message et Maj+Entrée ajoute une nouvelle ligne. La touche Voix enregistre votre voix et place la transcription dans la zone pour que vous puissiez la vérifier avant l'envoi ; il nécessite le modèle de reconnaissance vocale de la page Gestionnaire de modèles (voir Transcription audio).</value></data>
   <data name="UserGuide_AiChat_Step3.Text" xml:space="preserve"><value>Suivre la réponse : La réponse s'affiche au fil de sa génération ; Arrêter la génération l'interrompt et conserve ce qui a déjà été écrit. Chaque réponse dispose de boutons pour la noter, la copier ou la supprimer, la réponse la plus récente peut aussi être régénérée, et vos propres messages peuvent être copiés, modifiés (Enregistrer et renvoyer envoie le nouveau texte) ou supprimés.</value></data>
   <data name="UserGuide_AiChat_Conversation_Title.Text" xml:space="preserve"><value>Gestion des conversations</value></data>
   <data name="UserGuide_AiChat_Conversation1.Text" xml:space="preserve"><value>Les conversations sont enregistrées automatiquement dans la base de données SQLite locale (chiffrée uniquement si vous avez activé le chiffrement de la base dans les Paramètres). La barre latérale affiche d'abord les conversations épinglées, puis les plus récentes. La zone de recherche trouve des mots dans les titres et le texte des messages, et la liste déroulante en dessous la limite à un dossier ; les deux agissent ensemble.</value></data>
@@ -317,14 +316,14 @@
   <data name="UserGuide_FirstDocument_Supported_Title.Text" xml:space="preserve"><value>Types de fichiers pris en charge</value></data>
   <data name="UserGuide_FirstDocument_Supported.Text" xml:space="preserve"><value>Documents : PDF (couche de texte uniquement, sans OCR), Word (.docx), texte brut et Markdown ; les fichiers .csv, .log, .json et .xml sont lus comme du texte brut. Les fichiers de code et de configuration, comme .cs, .py, .js, .ts, .java, .go, .sql, .yaml et .ini, sont lus comme du texte. Les images (.png, .jpg, .jpeg, .bmp, .tiff) sont lues avec l'OCR intégré à Windows. L'audio (.mp3, .wav, .m4a, .flac, .ogg, .webm) est transcrit une fois le modèle de reconnaissance vocale installé. Les pages web et les sous-titres YouTube passent par Import Web. Les fichiers Excel, PowerPoint, EPUB, RTF et les anciens .doc ne sont pas pris en charge ; la liste complète figure sous Formats de fichiers pris en charge.</value></data>
   <data name="UserGuide_WebSearch_Title.Text" xml:space="preserve"><value>Recherche Web et investigation</value></data>
-  <data name="UserGuide_WebSearch_Description.Text" xml:space="preserve"><value>Le mode recherche ajoute des résultats de recherche web en direct aux réponses d'AI Chat. Choisissez un fournisseur de recherche dans les Paramètres (Brave Search, Serper ou une instance SearXNG) et activez-y le mode recherche, puis activez-le dans le chat avec le bouton en forme de globe à côté de la zone de message. Le texte de chaque message envoyé devient la requête de recherche, et les titres, adresses et extraits des résultats sont transmis au modèle avec votre question. Les résultats sont mis en cache pendant la Durée du cache définie dans les Paramètres.</value></data>
+  <data name="UserGuide_WebSearch_Description.Text" xml:space="preserve"><value>Le mode recherche ajoute des résultats de recherche web en direct aux réponses d'AI Chat. Choisissez un fournisseur de recherche dans les Paramètres (Brave Search, Serper ou une instance SearXNG) et activez-y Recherche web dans le chat, puis appuyez dans le chat sur la touche Recherche à côté de la zone de message. Le texte de chaque message envoyé devient la requête de recherche, et les titres, adresses et extraits des résultats sont transmis au modèle avec votre question. Les résultats sont mis en cache pendant la Durée du cache définie dans les Paramètres.</value></data>
   <data name="UserGuide_WebSearch_HowItWorks_Title.Text" xml:space="preserve"><value>Comment fonctionne la recherche Web</value></data>
   <data name="UserGuide_WebSearch_Step1.Text" xml:space="preserve"><value>Configurer un fournisseur : Dans les Paramètres, sous Mode recherche, choisissez le Fournisseur de recherche : Brave Search ou Serper (collez sa clé d'API) ou SearXNG (saisissez l'URL de votre instance, par exemple http://localhost:8080). Seul le fournisseur sélectionné est utilisé ; s'il échoue, aucun autre ne prend le relais. Résultats de recherche max. (de 1 à 20, 10 par défaut) fixe le nombre de résultats fournis à une réponse.</value></data>
-  <data name="UserGuide_WebSearch_Step2.Text" xml:space="preserve"><value>Recherche : Avec Activer le mode recherche activé dans les Paramètres et le bouton en forme de globe activé dans le chat, chaque message envoyé est recherché tel quel (la recherche abandonne au bout de 15 secondes). Les pages ne sont ni ouvertes ni téléchargées : seuls le titre, l'adresse et l'extrait de chaque résultat parviennent au modèle. Si la recherche échoue, expire ou ne trouve rien, la réponse est rédigée sans résultats web et un avis le signale.</value></data>
+  <data name="UserGuide_WebSearch_Step2.Text" xml:space="preserve"><value>Recherche : Avec Recherche web dans le chat activée dans les Paramètres et la touche Recherche allumée dans le chat, chaque message envoyé est recherché tel quel (la recherche abandonne au bout de 15 secondes). Les pages ne sont ni ouvertes ni téléchargées : seuls le titre, l'adresse et l'extrait de chaque résultat parviennent au modèle. Si la recherche échoue, expire ou ne trouve rien, la réponse est rédigée sans résultats web et un avis le signale.</value></data>
   <data name="UserGuide_WebSearch_Step3.Text" xml:space="preserve"><value>Réponse : Le modèle est invité à citer les résultats qu'il utilise sous la forme [1], [2], etc. Sous la réponse, Sources web liste les résultats sous forme de puces numérotées ; cliquez sur l'une d'elles pour ouvrir la page dans votre navigateur (seules les adresses http et https s'ouvrent). Les sources sont enregistrées avec le message et réapparaissent quand vous rouvrez la conversation.</value></data>
   <data name="UserGuide_WebSearch_Modes_Title.Text" xml:space="preserve"><value>Utiliser le mode recherche</value></data>
   <data name="UserGuide_WebSearch_Mode1_Title.Text" xml:space="preserve"><value>Deux interrupteurs</value></data>
-  <data name="UserGuide_WebSearch_Mode1_Description.Text" xml:space="preserve"><value>Le mode recherche nécessite les deux : Activer le mode recherche dans les Paramètres (l'interrupteur affiche Le chat peut ajouter des résultats web quand il est activé et Aucune recherche web quand il est désactivé) et le bouton en forme de globe à côté de la zone de message du chat. Si l'interrupteur des Paramètres est désactivé ou qu'aucun fournisseur n'est configuré, le chat explique une fois pourquoi aucune recherche web n'a eu lieu et répond sans résultats web. Rien ne détecte de lui-même qu'une question demande des informations récentes.</value></data>
+  <data name="UserGuide_WebSearch_Mode1_Description.Text" xml:space="preserve"><value>Le mode recherche nécessite les deux : Recherche web dans le chat dans les Paramètres et la touche Recherche à côté de la zone de message du chat. Si l'interrupteur des Paramètres est désactivé ou qu'aucun fournisseur n'est configuré, le chat explique une fois pourquoi aucune recherche web n'a eu lieu et répond sans résultats web. Rien ne détecte de lui-même qu'une question demande des informations récentes.</value></data>
   <data name="UserGuide_WebSearch_Mode2_Title.Text" xml:space="preserve"><value>Sources dans les exports</value></data>
   <data name="UserGuide_WebSearch_Mode2_Description.Text" xml:space="preserve"><value>Comme les sources sont enregistrées avec chaque réponse, l'export d'une conversation peut les inclure : activez Inclure les citations dans la boîte d'export pour lister les sources de chaque réponse sous celle-ci, numérotées comme ses repères [n]. Il n'existe ni préfixe /search ni bouton Web distinct dans la zone de message.</value></data>
   <data name="UserGuide_WebSearch_Mode3_Title.Text" xml:space="preserve"><value>Coffre-fort et web restent séparés</value></data>
@@ -364,7 +363,7 @@
   <data name="UserGuide_BrowserExtension_Description.Text" xml:space="preserve"><value>L'extension de navigateur Agent-X, l'Agent-X Web Clipper, fait le lien entre votre navigateur et l'application de bureau. Capturez la page que vous lisez, uniquement le texte sélectionné ou une vue lecture épurée, ou capturez tous les onglets ouverts d'un coup : chaque capture attend votre examen dans la Smart Inbox. L'extension communique avec l'application de bureau via son API locale sur http://localhost:9846, authentifiée par un jeton que vous collez une seule fois : pas de cloud, pas de proxy, aucun tiers.</value></data>
   <data name="UserGuide_BrowserExtension_Installation_Title.Text" xml:space="preserve"><value>Installation</value></data>
   <data name="UserGuide_BrowserExtension_Step1.Text" xml:space="preserve"><value>Chargez l'extension dans Chrome ou Edge (les deux navigateurs basés sur Chromium sont pris en charge) : ouvrez la page des extensions du navigateur, activez le mode développeur, choisissez Charger l'extension non empaquetée et sélectionnez le dossier browser-extension/dist d'une build d'Agent-X. L'extension est open source et provient du même dépôt que l'application de bureau.</value></data>
-  <data name="UserGuide_BrowserExtension_Step2.Text" xml:space="preserve"><value>Dans Agent-X, ouvrez Paramètres &gt; Connexions, vérifiez que Activer l'API locale est activé et copiez le jeton d'API. L'API locale n'écoute que sur cet ordinateur (http://localhost:9846), et son activation ou sa désactivation prend effet à l'enregistrement des paramètres.</value></data>
+  <data name="UserGuide_BrowserExtension_Step2.Text" xml:space="preserve"><value>Dans Agent-X, ouvrez Paramètres &gt; Connexions, vérifiez que API locale est activée et copiez le jeton d'API. L'API locale n'écoute que sur cet ordinateur (http://localhost:9846), et son activation ou sa désactivation prend effet à l'enregistrement des paramètres.</value></data>
   <data name="UserGuide_BrowserExtension_Step3.Text" xml:space="preserve"><value>Épinglez l'extension à votre barre d'outils, ouvrez sa fenêtre contextuelle, collez le jeton dans le champ d'appairage et cliquez sur Save. L'en-tête de la fenêtre affiche alors la version d'Agent-X au lieu de Offline. Il n'y a aucun code d'appairage à confirmer : le jeton fait office d'appairage. Il est enregistré dans le navigateur et reste valide jusqu'à ce que vous le régénériez dans Paramètres &gt; Connexions, ce qui déconnecte tous les clients jusqu'à ce que vous colliez le nouveau jeton.</value></data>
   <data name="UserGuide_BrowserExtension_Features_Title.Text" xml:space="preserve"><value>Fonctionnalités de l’extension</value></data>
   <data name="UserGuide_BrowserExtension_Feature1.Text" xml:space="preserve"><value>Modes de capture : Page entière capture tout l'article, Sélection uniquement le texte surligné, et Vue lecture conserve le contenu principal sans navigation ni publicités. Chaque capture inclut le titre et l'URL de la page en plus du texte.</value></data>
@@ -372,12 +371,12 @@
   <data name="UserGuide_BrowserExtension_Feature3.Text" xml:space="preserve"><value>Captures récentes : La fenêtre contextuelle liste vos captures récentes, pour vérifier d'un coup d'oeil qu'une capture a bien atteint Agent-X. L'extension n'a ni menu contextuel, ni raccourci clavier, ni panneau latéral : tout part de la fenêtre contextuelle.</value></data>
   <data name="UserGuide_BrowserExtension_Feature4.Text" xml:space="preserve"><value>Examen avant le coffre : Les captures n'entrent pas directement dans le Coffre-fort de Connaissances. Elles attendent dans la Smart Inbox, où vous examinez chacune pour l'accepter, la reporter ou la rejeter.</value></data>
   <data name="UserGuide_BrowserExtension_NativeMessaging_Title.Text" xml:space="preserve"><value>Connexion par l'API locale</value></data>
-  <data name="UserGuide_BrowserExtension_NativeMessaging_Description.Text" xml:space="preserve"><value>Chaque capture est une requête authentifiée vers l'API locale d'Agent-X sur http://localhost:9846, qui ne répond que sur cet ordinateur et bloque les requêtes des pages web. Agent-X doit être en cours d'exécution avec Activer l'API locale activé : sinon, la fenêtre contextuelle affiche Offline et la capture échoue au lieu d'être mise en attente, alors recommencez une fois l'application revenue. Rien ne quitte votre machine.</value></data>
+  <data name="UserGuide_BrowserExtension_NativeMessaging_Description.Text" xml:space="preserve"><value>Chaque capture est une requête authentifiée vers l'API locale d'Agent-X sur http://localhost:9846, qui ne répond que sur cet ordinateur et bloque les requêtes des pages web. Agent-X doit être en cours d'exécution avec API locale activée : sinon, la fenêtre contextuelle affiche Offline et la capture échoue au lieu d'être mise en attente, alors recommencez une fois l'application revenue. Rien ne quitte votre machine.</value></data>
   <data name="UserGuide_MobileCompanion_Title.Text" xml:space="preserve"><value>App compagnon mobile</value></data>
   <data name="UserGuide_MobileCompanion_Description.Text" xml:space="preserve"><value>Agent-X Mobile est une application compagnon pour Android, conçue avec .NET MAUI, qui lit les données de l'API locale de l'application de bureau. Elle vous permet de parcourir vos documents et conversations et de lancer des recherches dans votre coffre. Elle ne conserve aucune copie du coffre et ne peut ni discuter, ni capturer, ni rien modifier. Le poste de bureau n'écoute que sur cet ordinateur : le téléphone l'atteint donc via l'émulateur Android ou une connexion USB ; les connexions Wi-Fi et à distance ne sont pas encore prises en charge.</value></data>
   <data name="UserGuide_MobileCompanion_Pairing_Title.Text" xml:space="preserve"><value>Connecter votre appareil</value></data>
   <data name="UserGuide_MobileCompanion_Step1.Text" xml:space="preserve"><value>Installez l'application Agent-X Mobile sur un téléphone Android ou dans l'émulateur Android. Il n'existe pas encore de version iOS.</value></data>
-  <data name="UserGuide_MobileCompanion_Step2.Text" xml:space="preserve"><value>Rendez le poste de bureau joignable. L'émulateur Android atteint cet ordinateur à l'adresse http://10.0.2.2:9846. Pour un téléphone, branchez-le en USB, exécutez adb reverse tcp:9846 tcp:9846 sur l'ordinateur, puis utilisez http://localhost:9846. Activer l'API locale doit être activé dans Paramètres &gt; Connexions sur le poste de bureau.</value></data>
+  <data name="UserGuide_MobileCompanion_Step2.Text" xml:space="preserve"><value>Rendez le poste de bureau joignable. L'émulateur Android atteint cet ordinateur à l'adresse http://10.0.2.2:9846. Pour un téléphone, branchez-le en USB, exécutez adb reverse tcp:9846 tcp:9846 sur l'ordinateur, puis utilisez http://localhost:9846. API locale doit être activée dans Paramètres &gt; Connexions sur le poste de bureau.</value></data>
   <data name="UserGuide_MobileCompanion_Step3.Text" xml:space="preserve"><value>Dans les paramètres de l'application, saisissez cette URL, collez le jeton d'API de Paramètres &gt; Connexions du poste de bureau, touchez Save, puis Test Connection pour vérifier que le poste de bureau répond. Il n'y a ni code QR ni code d'appairage : le jeton fait office d'appairage, et le régénérer sur le poste de bureau déconnecte le téléphone jusqu'à ce que vous colliez le nouveau.</value></data>
   <data name="UserGuide_MobileCompanion_Features_Title.Text" xml:space="preserve"><value>Fonctionnalités mobiles</value></data>
   <data name="UserGuide_MobileCompanion_Feature1_Title.Text" xml:space="preserve"><value>Liste des conversations</value></data>
@@ -393,20 +392,20 @@
   <data name="UserGuide_Workflows_Title.Text" xml:space="preserve"><value>Workflows et automatisation</value></data>
   <data name="UserGuide_Workflows_Description.Text" xml:space="preserve"><value>Les workflows sont des pipelines à plusieurs étapes que vous construisez à partir de cinq types d'étapes (prompts d'IA, recherches dans les documents, transformations de texte, branchements conditionnels et mise en forme de la sortie) et que vous exécutez quand vous le souhaitez. La sortie de chaque étape alimente la suivante : un workflow peut ainsi résumer un texte, en extraire les points clés et en faire des actions à mener. Créez-les et lancez-les sur la page Workflows (Ctrl+Maj+W ou Ctrl+7).</value></data>
   <data name="UserGuide_Workflows_Creating_Title.Text" xml:space="preserve"><value>Créer des Workflows</value></data>
-  <data name="UserGuide_Workflows_CreateStep1.Text" xml:space="preserve"><value>Ouvrez Workflows depuis la barre de navigation (ou appuyez sur Ctrl+Maj+W) et cliquez sur Nouveau flux de travail, ou choisissez l'un des modèles intégrés et cliquez sur Utiliser le modèle pour partir de celui-ci.</value></data>
-  <data name="UserGuide_Workflows_CreateStep2.Text" xml:space="preserve"><value>Nommez le workflow et cliquez sur Ajouter une étape pour chaque étape. Choisissez son Type d'étape (AiPrompt, DocumentLookup, TextTransform, ConditionalBranch ou OutputFormat, tels que la liste les nomme) et écrivez son prompt, où {{input}} représente l'entrée du workflow et {{previous_output}} la sortie de l'étape précédente. Les types qui ont des options les lisent dans Paramètres de l'étape (JSON) ; l'indication sous la zone les liste et signale les erreurs pendant la saisie. La sortie de chaque étape alimente la suivante.</value></data>
+  <data name="UserGuide_Workflows_CreateStep1.Text" xml:space="preserve"><value>Ouvrez Workflows depuis la barre de navigation (ou appuyez sur Ctrl+Maj+W) et cliquez sur Nouveau flux de travail, ou choisissez l'un des modèles intégrés et cliquez sur Personnaliser une copie pour partir de celui-ci.</value></data>
+  <data name="UserGuide_Workflows_CreateStep2.Text" xml:space="preserve"><value>Nommez le workflow et cliquez sur Ajouter une étape pour chaque étape. Choisissez son Type d'étape (Prompt IA, Recherche de documents, Transformation de texte, Condition ou Format de sortie, tels que la liste les nomme) et écrivez son prompt, où {{input}} représente l'entrée du workflow et {{previous_output}} la sortie de l'étape précédente. Les types qui ont des options les lisent dans Paramètres de l'étape (JSON) ; l'indication sous la zone les liste et signale les erreurs pendant la saisie. La sortie de chaque étape alimente la suivante.</value></data>
   <data name="UserGuide_Workflows_CreateStep3.Text" xml:space="preserve"><value>Réorganisez les étapes avec les boutons monter et descendre, supprimez celles dont vous n'avez pas besoin, puis enregistrez. Les étapes transforment du texte ; aucune étape n'envoie de notifications ni de messages.</value></data>
   <data name="UserGuide_Workflows_CreateStep4.Text" xml:space="preserve"><value>Exécutez le workflow : saisissez le texte d'entrée et cliquez sur Exécuter. Le résultat final apparaît quand la dernière étape se termine, et vous pouvez l'enregistrer dans le Coffre-fort de Connaissances ; chaque exécution est aussi conservée dans l'historique des exécutions. Les workflows ne s'exécutent que lorsque vous les lancez : il n'y a ni planification ni déclencheur sur événement.</value></data>
   <data name="UserGuide_Workflows_Triggers_Title.Text" xml:space="preserve"><value>Exécuter des workflows</value></data>
   <data name="UserGuide_Workflows_Trigger1_Title.Text" xml:space="preserve"><value>Exécution à la demande</value></data>
   <data name="UserGuide_Workflows_Trigger1_Description.Text" xml:space="preserve"><value>Sélectionnez un workflow, saisissez ou collez le texte à traiter sous Entrée et cliquez sur Exécuter ; Annuler arrête l'exécution. Sorties des étapes montre ce que chaque étape a produit et Sortie finale le résultat, que Copier dans le presse-papiers copie, Enregistrer comme document ajoute au Coffre-fort de Connaissances et Exporter le résultat enregistre dans un fichier. Le bouton Flux de travail de l'aperçu d'un document du Coffre-fort de Connaissances ouvre cette page avec le nom, le résumé et un extrait du texte du document comme entrée.</value></data>
   <data name="UserGuide_Workflows_Trigger2_Title.Text" xml:space="preserve"><value>Bibliothèque d'étapes</value></data>
-  <data name="UserGuide_Workflows_Trigger2_Description.Text" xml:space="preserve"><value>AiPrompt envoie son prompt au fournisseur d'IA actif. DocumentLookup interroge vos documents comme Interroger vos fichiers, avec le prompt comme question, éventuellement dans une seule collection (réglage collectionId), et transmet la réponse. TextTransform applique une opération : uppercase, lowercase, titlecase, trim, extract_lines, word_count, char_count, reverse_lines, deduplicate_lines, sort_lines ou number_lines. ConditionalBranch teste la sortie précédente (contains, not_contains, starts_with, ends_with, equals, matches ou length_greater_than) et renvoie l'un de deux textes ; il ne saute pas d'étapes. OutputFormat transforme la sortie en json, markdown, html, bullet_list ou numbered_list, avec un préfixe et un suffixe facultatifs.</value></data>
+  <data name="UserGuide_Workflows_Trigger2_Description.Text" xml:space="preserve"><value>Prompt IA envoie son prompt au fournisseur d'IA actif. Recherche de documents interroge vos documents comme Interroger vos fichiers, avec le prompt comme question, éventuellement dans une seule collection (réglage collectionId), et transmet la réponse. Transformation de texte applique une opération : uppercase, lowercase, titlecase, trim, extract_lines, word_count, char_count, reverse_lines, deduplicate_lines, sort_lines ou number_lines. Condition teste la sortie précédente (contains, not_contains, starts_with, ends_with, equals, matches ou length_greater_than) et renvoie l'un de deux textes ; elle ne saute pas d'étapes. Format de sortie transforme la sortie en json, markdown, html, bullet_list ou numbered_list, avec un préfixe et un suffixe facultatifs.</value></data>
   <data name="UserGuide_Workflows_Trigger3_Title.Text" xml:space="preserve"><value>Historique des exécutions</value></data>
   <data name="UserGuide_Workflows_Trigger3_Description.Text" xml:space="preserve"><value>Chaque exécution est enregistrée avec la sortie, la durée et le statut de chaque étape, ce qui permet d'inspecter précisément ce que chaque étape a produit et où un pipeline doit être ajusté.</value></data>
   <data name="UserGuide_Workflows_Examples_Title.Text" xml:space="preserve"><value>Exemples de Workflows</value></data>
-  <data name="UserGuide_Workflows_Example1.Text" xml:space="preserve"><value>Summarize &amp; Act : Collez des notes de réunion ou un article. Les trois étapes AiPrompt du modèle intégré le résument, en extraient les points clés sous forme de liste numérotée et les transforment en actions classées par priorité.</value></data>
-  <data name="UserGuide_Workflows_Example2.Text" xml:space="preserve"><value>Synthèse de recherche (à construire vous-même) : Une étape DocumentLookup interroge vos documents sur un sujet, une étape AiPrompt transforme la réponse en courte note de synthèse, et une étape OutputFormat au format bullet_list en fait une liste.</value></data>
+  <data name="UserGuide_Workflows_Example1.Text" xml:space="preserve"><value>Summarize &amp; Act : Collez des notes de réunion ou un article. Les trois étapes Prompt IA du modèle intégré le résument, en extraient les points clés sous forme de liste numérotée et les transforment en actions classées par priorité.</value></data>
+  <data name="UserGuide_Workflows_Example2.Text" xml:space="preserve"><value>Synthèse de recherche (à construire vous-même) : Une étape Recherche de documents interroge vos documents sur un sujet, une étape Prompt IA transforme la réponse en courte note de synthèse, et une étape Format de sortie au format bullet_list en fait une liste.</value></data>
   <data name="UserGuide_Workflows_Example3.Text" xml:space="preserve"><value>Content Repurpose : Le modèle intégré extrait le message central de votre texte et en tire un fil de tweets, puis un e-mail professionnel à partir de votre texte et du fil, et un article de blog à partir de votre texte. Sorties des étapes montre chaque version ; la Sortie finale est l'article de blog.</value></data>
   <data name="UserGuide_AdvancedQueries_Title.Text" xml:space="preserve"><value>Requêtes avancées</value></data>
   <data name="UserGuide_AdvancedQueries_Description.Text" xml:space="preserve"><value>Agent-X ne tire pas d'instructions de votre question : des expressions comme « dans la collection Tarifs », « de la semaine dernière » ou « doit contenir ARR » sont recherchées comme n'importe quels autres mots. Utilisez les commandes de la page pour la portée, les dates et les termes exacts, et formulez la question elle-même le plus clairement possible.</value></data>
@@ -435,15 +434,15 @@
   <data name="UserGuide_Annotations_Surface3.Text" xml:space="preserve"><value>Pas dans les réponses : Interroger vos fichiers et AI Chat ne donnent pas plus de poids aux passages annotés et ne les signalent pas au modèle.</value></data>
   <data name="UserGuide_Annotations_Surface4.Text" xml:space="preserve"><value>Idées : Chaque nouvelle annotation devient aussi une idée (voir Moi d'avant). Les annotations ne font partie ni du Résumé hebdomadaire ni du Graphe de connaissances.</value></data>
   <data name="UserGuide_AudioTranscription_Title.Text" xml:space="preserve"><value>Transcription audio</value></data>
-  <data name="UserGuide_AudioTranscription_Description.Text" xml:space="preserve"><value>Agent-X transcrit la parole sur votre propre machine avec un modèle Whisper local, une fois que vous l'avez installé depuis la page Gestionnaire de modèles. Importez des fichiers audio (WAV, MP3, M4A, FLAC, OGG, WebM) dans le Coffre-fort de Connaissances avec Importer un dossier, un dossier surveillé ou la zone de dépôt d'un coffre-fort vide : chacun est importé sous forme de transcription horodatée que la Recherche sémantique, Interroger vos fichiers, Quick Actions et les Workflows utilisent comme n'importe quel autre document. Dans AI Chat, le bouton du micro transforme la parole en texte dans la zone de message.</value></data>
+  <data name="UserGuide_AudioTranscription_Description.Text" xml:space="preserve"><value>Agent-X transcrit la parole sur votre propre machine avec un modèle Whisper local, une fois que vous l'avez installé depuis la page Gestionnaire de modèles. Importez des fichiers audio (WAV, MP3, M4A, FLAC, OGG, WebM) dans le Coffre-fort de Connaissances avec Importer un dossier, un dossier surveillé ou la zone de dépôt d'un coffre-fort vide : chacun est importé sous forme de transcription horodatée que la Recherche sémantique, Interroger vos fichiers, Quick Actions et les Workflows utilisent comme n'importe quel autre document. Dans AI Chat, la touche Voix transforme la parole en texte dans la zone de message.</value></data>
   <data name="UserGuide_AudioTranscription_HowItWorks_Title.Text" xml:space="preserve"><value>Comment fonctionne la transcription</value></data>
-  <data name="UserGuide_AudioTranscription_Step1.Text" xml:space="preserve"><value>Importer de l'audio : Choisissez des fichiers audio avec Importer des fichiers, utilisez Importer un dossier sur un dossier qui contient des fichiers audio, ajoutez ce dossier sous Dossiers surveillés dans les Paramètres, ou, tant que la liste du Coffre-fort de Connaissances est vide, faites glisser des fichiers audio sur sa zone de dépôt. Chaque fichier est transcrit pendant son import, si bien qu'un long enregistrement met un moment à apparaître. Dans AI Chat, cliquez sur le micro pour enregistrer et sur le bouton d'arrêt pour terminer, ou faites un clic droit sur le micro pour choisir un fichier audio existant ; le texte arrive dans la zone de message pour que vous puissiez le vérifier avant l'envoi.</value></data>
+  <data name="UserGuide_AudioTranscription_Step1.Text" xml:space="preserve"><value>Importer de l'audio : Choisissez des fichiers audio avec Importer des fichiers, utilisez Importer un dossier sur un dossier qui contient des fichiers audio, ajoutez ce dossier sous Dossiers surveillés dans les Paramètres, ou, tant que la liste du Coffre-fort de Connaissances est vide, faites glisser des fichiers audio sur sa zone de dépôt. Chaque fichier est transcrit pendant son import, si bien qu'un long enregistrement met un moment à apparaître. Dans AI Chat, appuyez sur Voix pour enregistrer et sur Arrêter pour terminer, ou faites un clic droit sur Voix pour choisir un fichier audio existant ; le texte arrive dans la zone de message pour que vous puissiez le vérifier avant l'envoi.</value></data>
   <data name="UserGuide_AudioTranscription_Step2.Text" xml:space="preserve"><value>Conversion et transcription : Whisper ne lit que du WAV PCM à 16 kHz : tout autre audio est donc d'abord décodé, réduit en mono et rééchantillonné dans un fichier WAV temporaire à 16 kHz, supprimé ensuite. L'application décode elle-même le WAV ; MP3, M4A, FLAC et WAV compressé passent par les décodeurs de Windows Media Foundation, et OGG et WebM ne se décodent que si un codec est installé pour eux dans Windows. La transcription utilise toujours le modèle Whisper base et s'exécute sur le processeur. La langue parlée est détectée automatiquement ; aucun réglage ne permet d'en imposer une.</value></data>
   <data name="UserGuide_AudioTranscription_Step3.Text" xml:space="preserve"><value>La transcription : Un enregistrement importé devient un document dont le texte commence par un court en-tête (nom du fichier, langue détectée, durée, modèle), suivi d'une ligne par segment Whisper, précédée de son intervalle de temps, par exemple [00:01:05 --&gt; 00:01:12]. Il est découpé en fragments et indexé comme tout autre document : les passages affichés dans les résultats de recherche et dans les sources d'Interroger vos fichiers contiennent donc ces intervalles, et vous retrouvez l'endroit dans votre propre lecteur audio ; Agent-X ne lit pas l'audio. La diarisation des locuteurs n'est pas implémentée : les transcriptions ne portent aucune étiquette de locuteur.</value></data>
   <data name="UserGuide_AudioTranscription_UseCases_Title.Text" xml:space="preserve"><value>Cas d’usage</value></data>
   <data name="UserGuide_AudioTranscription_UseCase1.Text" xml:space="preserve"><value>Mémoire des réunions : Importez l'enregistrement d'une réunion, ouvrez Interroger vos fichiers et demandez « qu'avons-nous décidé pour les embauches du T4 ? ». La réponse cite des passages de la transcription, intervalles de temps compris, pour que vous sachiez où écouter dans l'enregistrement d'origine.</value></data>
   <data name="UserGuide_AudioTranscription_UseCase2.Text" xml:space="preserve"><value>Recherche dans des podcasts : Importez des épisodes de podcast, regroupez-les dans une collection, puis recherchez-y ou interrogez-les comme n'importe quels documents : « Quels épisodes parlent de X ? » renvoie des passages cités avec le nom de fichier de l'épisode et l'intervalle de temps.</value></data>
-  <data name="UserGuide_AudioTranscription_UseCase3.Text" xml:space="preserve"><value>Dictée : Utilisez le micro d'AI Chat pour dicter une question ou une entrée de journal au lieu de la taper. Une fois envoyée, c'est un message de chat ordinaire : la mémoire des conversations, la détection des idées et le profil d'écriture de Rédiger comme moi la traitent comme du texte saisi.</value></data>
+  <data name="UserGuide_AudioTranscription_UseCase3.Text" xml:space="preserve"><value>Dictée : Utilisez la touche Voix d'AI Chat pour dicter une question ou une entrée de journal au lieu de la taper. Une fois envoyée, c'est un message de chat ordinaire : la mémoire des conversations, la détection des idées et le profil d'écriture de Rédiger comme moi la traitent comme du texte saisi.</value></data>
   <data name="UserGuide_AudioTranscription_Note_Label.Text" xml:space="preserve"><value>Remarque</value></data>
   <data name="UserGuide_AudioTranscription_Note.Text" xml:space="preserve"><value>La transcription a besoin du modèle de reconnaissance vocale (le modèle Whisper base). Installez-le avec Télécharger sous Modèle de reconnaissance vocale, sur la page Gestionnaire de modèles ; rien ne le télécharge de lui-même. Sans lui, la saisie vocale d'AI Chat invite à l'y installer, et un fichier audio importé est marqué en échec avec la raison (en anglais) « The speech-to-text model is not installed. Install it on the Model Manager page to transcribe this audio file. ». Après le téléchargement, ces fichiers, ainsi que l'audio que des versions antérieures avaient importé avec une transcription provisoire, sont remis en file de transcription. Un audio impossible à décoder, ou un moteur Whisper qui ne peut pas se charger sur cet ordinateur, marque aussi le fichier en échec avec sa raison. Aucun feature flag ni réglage n'active ou ne désactive la transcription.</value></data>
   <data name="UserGuide_WorkspaceProfiles_Title.Text" xml:space="preserve"><value>Profils d’espace de travail</value></data>
@@ -579,25 +578,23 @@
   <data name="Vault_StatusProcessing" xml:space="preserve"><value>En cours de traitement</value></data>
   <data name="Vault_StatusPending" xml:space="preserve"><value>En attente</value></data>
   <data name="Vault_StatusFailed" xml:space="preserve"><value>Échec</value></data>
-  <data name="Inbox_LoadFailed" xml:space="preserve"><value>Impossible de charger la boîte de réception</value></data>
-  <data name="Inbox_RequestedItemGone" xml:space="preserve"><value>L'élément demandé de la boîte de réception n'est plus disponible.</value></data>
-  <data name="Inbox_AcceptFailed" xml:space="preserve"><value>Impossible d'accepter l'élément : {0}</value></data>
-  <data name="Inbox_ItemRejected" xml:space="preserve"><value>Élément rejeté</value></data>
-  <data name="Inbox_RejectFailed" xml:space="preserve"><value>Impossible de rejeter l'élément</value></data>
-  <data name="Inbox_ItemDeferred" xml:space="preserve"><value>Élément reporté</value></data>
-  <data name="Inbox_DeferFailed" xml:space="preserve"><value>Impossible de reporter l'élément</value></data>
-  <data name="Inbox_AcceptAllFailed" xml:space="preserve"><value>Impossible de tout accepter</value></data>
+  <data name="Inbox_LoadFailed" xml:space="preserve"><value>Impossible de charger la boîte de réception. Choisissez Actualiser pour réessayer ; le journal en donne la raison.</value></data>
+  <data name="Inbox_RequestedItemGone" xml:space="preserve"><value>L'élément que vous avez ouvert n'est plus dans la boîte de réception.</value></data>
+  <data name="Inbox_AcceptFailed" xml:space="preserve"><value>{0} n'a pas été accepté. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Inbox_ItemRejected" xml:space="preserve"><value>Rejeté : {0}</value></data>
+  <data name="Inbox_RejectFailed" xml:space="preserve"><value>{0} n'a pas été rejeté. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Inbox_ItemDeferred" xml:space="preserve"><value>Reporté : {0}</value></data>
+  <data name="Inbox_DeferFailed" xml:space="preserve"><value>{0} n'a pas été reporté. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Inbox_AcceptAllFailed" xml:space="preserve"><value>Les éléments n'ont pas été acceptés. Réessayez ; le journal en donne la raison.</value></data>
   <data name="Inbox_PreviewsGenerated" xml:space="preserve"><value>Aperçus générés : {0}</value></data>
-  <data name="Inbox_PreviewsCancelled" xml:space="preserve"><value>Génération des aperçus annulée</value></data>
+  <data name="Inbox_PreviewsCancelled" xml:space="preserve"><value>Arrêté. Les aperçus déjà générés sont conservés.</value></data>
   <data name="Inbox_PreviewsFailed" xml:space="preserve"><value>Aucun aperçu n'a été généré. Vérifiez qu'un modèle est en cours d'exécution et que les fichiers contiennent du texte, puis réessayez.</value></data>
-  <data name="Inbox_CleanedUp" xml:space="preserve"><value>Éléments traités nettoyés</value></data>
-  <data name="Inbox_CleanupFailed" xml:space="preserve"><value>Échec du nettoyage</value></data>
-  <data name="Inbox_AcceptedQueued" xml:space="preserve"><value>Élément accepté et mis en file d'attente pour l'indexation</value></data>
-  <data name="Inbox_AcceptedLinked" xml:space="preserve"><value>Élément accepté ; un contenu identique se trouvait déjà dans le Coffre-fort de Connaissances, il a donc été lié au lieu d'être réimporté</value></data>
-  <data name="Inbox_AlreadyAccepted" xml:space="preserve"><value>L'élément était déjà accepté</value></data>
-  <data name="Inbox_NothingToAccept" xml:space="preserve"><value>Aucun élément en attente à accepter</value></data>
+  <data name="Inbox_CleanedUp" xml:space="preserve"><value>Éléments traités supprimés</value></data>
+  <data name="Inbox_CleanupFailed" xml:space="preserve"><value>Les éléments traités n'ont pas été supprimés. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Inbox_AcceptedQueued" xml:space="preserve"><value>Il est dans le Coffre-fort de Connaissances et est en cours d'indexation.</value></data>
+  <data name="Inbox_AcceptedLinked" xml:space="preserve"><value>Le même contenu se trouvait déjà dans le Coffre-fort de Connaissances ; il n'a donc pas été importé deux fois.</value></data>
+  <data name="Inbox_AlreadyAccepted" xml:space="preserve"><value>Il avait déjà été accepté.</value></data>
   <data name="Inbox_AcceptedWithVault" xml:space="preserve"><value>{0}, déjà dans le coffre-fort : {1}</value></data>
-  <data name="Inbox_AcceptedFirstError" xml:space="preserve"><value>{0}. Première erreur : {1}</value></data>
   <data name="Annot_LoadFailed" xml:space="preserve"><value>Impossible de charger les annotations. Rouvrez cette page ; le journal en donne la raison.</value></data>
   <data name="Annot_UnknownDocument" xml:space="preserve"><value>Inconnu</value></data>
   <data name="Annot_UpdateFailed" xml:space="preserve"><value>L'annotation n'a pas été enregistrée. Réessayez ; le journal en donne la raison.</value></data>
@@ -609,15 +606,13 @@
   <data name="QuickChat_Thinking" xml:space="preserve"><value>Réflexion en cours...</value></data>
   <data name="ModelMgr_CheckingConnection" xml:space="preserve"><value>Vérification...</value></data>
   <data name="ModelMgr_ConnectionFailed" xml:space="preserve"><value>Échec de la connexion</value></data>
-  <data name="ModelMgr_ConnectFailed" xml:space="preserve"><value>Impossible de se connecter à {0}. Vérifiez le fournisseur d'IA dans les Paramètres.</value></data>
-  <data name="ModelMgr_LoadModelsFailed" xml:space="preserve"><value>Impossible de charger la liste des modèles. Vérifiez la connexion à {0}.</value></data>
-  <data name="ModelMgr_PreparingDownload" xml:space="preserve"><value>Préparation du téléchargement de {0}...</value></data>
-  <data name="ModelMgr_Downloaded" xml:space="preserve"><value>{0} téléchargé avec succès</value></data>
+  <data name="ModelMgr_LoadModelsFailed" xml:space="preserve"><value>Impossible d'afficher les modèles. Vérifiez la connexion en haut, puis choisissez Actualiser ; le journal en donne la raison.</value></data>
+  <data name="ModelMgr_PreparingDownload" xml:space="preserve"><value>Préparation du téléchargement de {0}</value></data>
+  <data name="ModelMgr_Downloaded" xml:space="preserve"><value>Téléchargé : {0}</value></data>
   <data name="ModelMgr_DownloadCancelled" xml:space="preserve"><value>Téléchargement annulé</value></data>
-  <data name="ModelMgr_DownloadFailedStatus" xml:space="preserve"><value>Échec du téléchargement : {0}</value></data>
-  <data name="ModelMgr_DownloadFailed" xml:space="preserve"><value>Impossible de télécharger {0}. Vérifiez que {1} est disponible et que le nom du modèle est correct.</value></data>
-  <data name="ModelMgr_DeleteFailed" xml:space="preserve"><value>Impossible de supprimer le modèle. {0}</value></data>
-  <data name="ModelMgr_SetActiveFailed" xml:space="preserve"><value>Impossible de définir le modèle actif. {0}</value></data>
+  <data name="ModelMgr_DownloadFailed" xml:space="preserve"><value>{0} n'a pas été téléchargé. Vérifiez qu'Ollama est en cours d'exécution et que le nom figure dans sa bibliothèque, puis réessayez ; le journal en donne la raison.</value></data>
+  <data name="ModelMgr_DeleteFailed" xml:space="preserve"><value>{0} n'a pas été supprimé. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="ModelMgr_SetActiveFailed" xml:space="preserve"><value>{0} n'a pas été activé. Réessayez ; le journal en donne la raison.</value></data>
   <data name="Ops_SummaryRefreshError" xml:space="preserve"><value>N'a pas pu être écrit</value></data>
   <data name="Ops_SummaryStale" xml:space="preserve"><value>Obsolète</value></data>
   <data name="Ops_SummaryPending" xml:space="preserve"><value>Nouveaux messages : {0}</value></data>
@@ -665,8 +660,6 @@
   <data name="Ops_ActionReindexFailed" xml:space="preserve"><value>Le document n'a pas pu être indexé. Ouvrez-le dans le coffre-fort pour le vérifier.</value></data>
   <data name="Ops_ActionSummariesFailed" xml:space="preserve"><value>Aucun résumé n'a été écrit. Vérifiez qu'un modèle est en cours d'exécution, puis réessayez.</value></data>
   <data name="Ops_ActionSyncNotConfigured" xml:space="preserve"><value>La synchronisation n'est pas encore configurée. Choisissez d'abord un dossier de synchronisation.</value></data>
-  <data name="Ops_ActionSyncTimedOut" xml:space="preserve"><value>La synchronisation a été arrêtée au bout de 10 minutes. Vérifiez que le dossier de synchronisation est accessible, puis réessayez.</value></data>
-  <data name="Ops_ActionSyncFailed" xml:space="preserve"><value>La synchronisation a échoué. Vérifiez que le dossier de synchronisation est accessible, puis réessayez.</value></data>
   <data name="Main_WindowTitle" xml:space="preserve"><value>Agent-X</value></data>
   <data name="Shortcut_CommandPalette" xml:space="preserve"><value>Palette de commandes</value></data>
   <data name="Shortcut_SemanticSearch" xml:space="preserve"><value>Recherche sémantique</value></data>
@@ -693,12 +686,6 @@
   <data name="Inbox_RefreshBtn.Content" xml:space="preserve"><value>Actualiser</value></data>
   <data name="Inbox_TriageSubtitle.Text" xml:space="preserve"><value>Examinez ce qui arrive avant son entrée dans le Coffre-fort de Connaissances. L'IA peut suggérer une collection et des étiquettes.</value></data>
   <data name="Inbox_WebClipBadge.Text" xml:space="preserve"><value>Extrait web</value></data>
-  <data name="Inbox_AcceptBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Accepter</value></data>
-  <data name="Inbox_AcceptBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Accepter</value></data>
-  <data name="Inbox_DeferBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Reporter</value></data>
-  <data name="Inbox_DeferBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Reporter</value></data>
-  <data name="Inbox_RejectBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Rejeter</value></data>
-  <data name="Inbox_RejectBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Rejeter</value></data>
   <data name="Inbox_EmptyTitle.Text" xml:space="preserve"><value>La boîte de réception est vide</value></data>
   <data name="Inbox_EmptyHint.Text" xml:space="preserve"><value>Les pages que vous capturez avec l'extension de navigateur Agent-X attendent ici votre examen. Les fichiers des dossiers surveillés vont directement dans le Coffre-fort de Connaissances.</value></data>
   <data name="Comp_SelectTitle.Text" xml:space="preserve"><value>Sélectionner des documents</value></data>
@@ -715,24 +702,24 @@
   <data name="ModelMgr_SttRemove.Content" xml:space="preserve"><value>Supprimer</value></data>
   <data name="ModelMgr_SttInstalled" xml:space="preserve"><value>Installé. {0} sur le disque.</value></data>
   <data name="ModelMgr_SttNotInstalled" xml:space="preserve"><value>Non installé. Rien n'est téléchargé tant que vous ne choisissez pas Télécharger.</value></data>
-  <data name="ModelMgr_SttStatusFailed" xml:space="preserve"><value>Impossible de vérifier si le modèle est installé : {0}</value></data>
+  <data name="ModelMgr_SttStatusFailed" xml:space="preserve"><value>Impossible de lire si le modèle est installé. Choisissez Actualiser ; le journal en donne la raison.</value></data>
   <data name="ModelMgr_SttDownloading" xml:space="preserve"><value>Téléchargement : {0} %</value></data>
   <data name="ModelMgr_SttDownloadCancelled" xml:space="preserve"><value>Téléchargement annulé. Rien n'a été installé.</value></data>
-  <data name="ModelMgr_SttDownloadFailed" xml:space="preserve"><value>Échec du téléchargement, rien n'a été installé : {0}</value></data>
+  <data name="ModelMgr_SttDownloadFailed" xml:space="preserve"><value>Le modèle n'a pas été installé. Vérifiez la connexion Internet, puis réessayez ; le journal en donne la raison.</value></data>
   <data name="ModelMgr_SttDownloadFailedTitle" xml:space="preserve"><value>Modèle de reconnaissance vocale non installé</value></data>
   <data name="ModelMgr_SttReadyTitle" xml:space="preserve"><value>Modèle de reconnaissance vocale installé</value></data>
   <data name="ModelMgr_SttReady" xml:space="preserve"><value>Les fichiers audio importés et la saisie vocale peuvent maintenant être transcrits.</value></data>
   <data name="ModelMgr_SttQueued" xml:space="preserve"><value>Fichiers audio mis en file d'attente pour transcription : {0}.</value></data>
-  <data name="ModelMgr_SttRequeueFailed" xml:space="preserve"><value>Le modèle est installé, mais les fichiers audio qui l'attendaient n'ont pas pu être mis en file d'attente : {0}</value></data>
-  <data name="ModelMgr_SttRemoved" xml:space="preserve"><value>Modèle supprimé. Les fichiers audio et la saisie vocale ne pourront plus être transcrits tant que vous ne l'aurez pas téléchargé à nouveau.</value></data>
-  <data name="ModelMgr_SttRemoveFailed" xml:space="preserve"><value>Impossible de supprimer le modèle : {0}</value></data>
+  <data name="ModelMgr_SttRequeueFailed" xml:space="preserve"><value>Le modèle est installé, mais les fichiers audio qui l'attendaient n'ont pas été mis en file d'attente. Réindexez-les dans le Coffre-fort de Connaissances ; le journal en donne la raison.</value></data>
+  <data name="ModelMgr_SttRemoved" xml:space="preserve"><value>Modèle supprimé</value></data>
+  <data name="ModelMgr_SttRemoveFailed" xml:space="preserve"><value>Le modèle n'a pas été supprimé. Réessayez ; le journal en donne la raison.</value></data>
   <data name="Voice_ModelRequiredTitle" xml:space="preserve"><value>Modèle de reconnaissance vocale requis</value></data>
   <data name="Voice_ModelRequiredMessage" xml:space="preserve"><value>Installez le modèle de reconnaissance vocale sur la page Gestionnaire de modèles, puis réessayez.</value></data>
   <data name="Voice_TranscriptionFailedTitle" xml:space="preserve"><value>Échec de la transcription</value></data>
-  <data name="Voice_FileTranscriptionFailed" xml:space="preserve"><value>Impossible de transcrire le fichier sélectionné : {0}</value></data>
-  <data name="Voice_RecordingTranscriptionFailed" xml:space="preserve"><value>Impossible de transcrire l'enregistrement : {0}</value></data>
+  <data name="Voice_FileTranscriptionFailed" xml:space="preserve"><value>Le fichier n'a pas été transcrit. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Voice_RecordingTranscriptionFailed" xml:space="preserve"><value>L'enregistrement n'a pas été transcrit. Réessayez ; le journal en donne la raison.</value></data>
   <data name="Voice_RecordingFailedTitle" xml:space="preserve"><value>Échec de l'enregistrement</value></data>
-  <data name="Voice_RecordingFailedMessage" xml:space="preserve"><value>Impossible de démarrer l'enregistrement vocal. Vérifiez qu'un microphone est branché et que les autorisations sont accordées.</value></data>
+  <data name="Voice_RecordingFailedMessage" xml:space="preserve"><value>L'enregistrement n'a pas démarré. Vérifiez qu'un microphone est branché et que Windows autorise Agent-X à l'utiliser.</value></data>
   <data name="Voice_NoSpeechTitle" xml:space="preserve"><value>Aucune parole détectée</value></data>
   <data name="Voice_NoSpeechMessage" xml:space="preserve"><value>Aucune parole n'a été détectée dans l'enregistrement. Réessayez dans un environnement plus calme.</value></data>
   <data name="Voice_TooShortTitle" xml:space="preserve"><value>Enregistrement trop court</value></data>
@@ -778,7 +765,6 @@
   <data name="Ana_PerfTitle.Text" xml:space="preserve"><value>Temps de réponse</value></data>
   <data name="Sync_Title.Text" xml:space="preserve"><value>Collaborative Sync</value></data>
   <data name="Sync_Subtitle.Text" xml:space="preserve"><value>Configurez la synchronisation chiffrée entre les installations Agent-X.</value></data>
-  <data name="Sync_LoadingSettings.Text" xml:space="preserve"><value>Chargement des paramètres de synchronisation...</value></data>
   <data name="Sync_NotConfiguredTitle.Text" xml:space="preserve"><value>Synchronisation non configurée</value></data>
   <data name="Sync_NotConfiguredHint.Text" xml:space="preserve"><value>Configurez un dossier de synchronisation partagé et une clé de chiffrement pour synchroniser votre liste de documents, vos collections, tags, annotations, conversations et prompts système entre installations Agent-X. Les fichiers des documents, les messages du chat et les paramètres ne sont pas synchronisés.</value></data>
   <data name="Sync_E2ENote.Text" xml:space="preserve"><value>Toutes les données de synchronisation sont chiffrées de bout en bout avec votre clé.</value></data>
@@ -798,12 +784,8 @@
   <data name="Sync_CollectionsLabel.Text" xml:space="preserve"><value>Collections à synchroniser</value></data>
   <data name="Sync_ScopedNote.Text" xml:space="preserve"><value>Seuls les documents affectés aux collections sélectionnées seront inclus dans les exports de synchronisation.</value></data>
   <data name="Sync_NoCollections.Text" xml:space="preserve"><value>Aucune collection disponible pour le moment. Créez une collection avant d'utiliser la synchronisation par collections sélectionnées.</value></data>
-  <data name="Sync_SavingLabel.Text" xml:space="preserve"><value>Enregistrement...</value></data>
   <data name="Sync_StatusTitle.Text" xml:space="preserve"><value>Statut de synchronisation</value></data>
-  <data name="Sync_RefreshStatusBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Actualiser le statut de synchronisation</value></data>
-  <data name="Sync_Synchronizing.Text" xml:space="preserve"><value>Synchronisation...</value></data>
   <data name="Sync_HistoryTitle.Text" xml:space="preserve"><value>Historique de synchronisation</value></data>
-  <data name="Sync_LoadingHistory.Text" xml:space="preserve"><value>Chargement de l'historique de synchronisation...</value></data>
   <data name="Sync_EmptyHistoryHint.Text" xml:space="preserve"><value>Chaque synchronisation apparaît ici après son exécution.</value></data>
   <data name="Onb_PrivateTitle.Text" xml:space="preserve"><value>Ce qui reste ici</value></data>
   <data name="Onb_PrivateDesc.Text" xml:space="preserve"><value>Avec le modèle intégré, ou Ollama sur cet ordinateur, vos documents et conversations sont traités ici. Les fournisseurs cloud, la recherche web du mode recherche et les connecteurs d'e-mail et d'agenda n'envoient des données que si vous les configurez.</value></data>
@@ -847,20 +829,16 @@
   <data name="Dash_PrivacyDetailCalendarSync" xml:space="preserve"><value>La synchronisation du calendrier échange des données avec votre compte Google ou Microsoft connecté.</value></data>
   <data name="Dash_PrivacyDetailEmailSync" xml:space="preserve"><value>La synchronisation des e-mails échange des données avec votre compte Gmail ou Outlook connecté.</value></data>
   <data name="Settings_OllamaInvalidEndpoint" xml:space="preserve"><value>Saisissez l'adresse sous forme d'URL, par exemple http://localhost:11434.</value></data>
-  <data name="Settings_ConnectionTesting" xml:space="preserve"><value>Test en cours...</value></data>
+  <data name="Settings_ConnectionTesting" xml:space="preserve"><value>Test en cours</value></data>
   <data name="Settings_ConnectionConnected" xml:space="preserve"><value>Connecté</value></data>
-  <data name="Settings_ConnectionNotReachable" xml:space="preserve"><value>Injoignable</value></data>
-  <data name="Settings_ConnectionAuthFailed" xml:space="preserve"><value>Échec de l'authentification</value></data>
-  <data name="Settings_ConnectionApiKeyRequired" xml:space="preserve"><value>Clé API requise</value></data>
-  <data name="Settings_ConnectionError" xml:space="preserve"><value>Erreur : {0}</value></data>
+  <data name="Settings_ConnectionApiKeyRequired" xml:space="preserve"><value>Saisissez d'abord une clé API.</value></data>
   <data name="Settings_EncryptionTurnOffUnsupported" xml:space="preserve"><value>La désactivation du chiffrement n'est pas prise en charge. Votre base de données reste chiffrée.</value></data>
   <data name="Settings_EncryptionUnavailable" xml:space="preserve"><value>Le chiffrement de la base de données n'est pas disponible dans cette version.</value></data>
-  <data name="Settings_EncryptionEncrypting" xml:space="preserve"><value>Chiffrement en cours...</value></data>
+  <data name="Settings_EncryptionEncrypting" xml:space="preserve"><value>Chiffrement en cours. Ne fermez pas Agent-X.</value></data>
   <data name="Settings_EncryptionOnWindowsKey" xml:space="preserve"><value>La base de données est chiffrée. La clé est gérée automatiquement et liée à votre compte d'utilisateur Windows.</value></data>
   <data name="Settings_EncryptionOnPassphrase" xml:space="preserve"><value>La base de données est chiffrée avec votre phrase secrète. Elle vous sera demandée au prochain lancement.</value></data>
-  <data name="Settings_EncryptionReopenFailed" xml:space="preserve"><value>Le chiffrement a été appliqué, mais la base de données n'a pas pu être rouverte : {0} Redémarrez Agent-X.</value></data>
-  <data name="Settings_EncryptionFailed" xml:space="preserve"><value>Échec du chiffrement : {0} Votre base de données n'a pas été chiffrée.</value></data>
-  <data name="Settings_EncryptionOff" xml:space="preserve"><value>Le chiffrement n'est pas activé.</value></data>
+  <data name="Settings_EncryptionReopenFailed" xml:space="preserve"><value>La base de données est chiffrée, mais n'a pas pu être rouverte. Redémarrez Agent-X ; le journal en donne la raison.</value></data>
+  <data name="Settings_EncryptionFailed" xml:space="preserve"><value>La base de données n'a pas été chiffrée ; vos données sont inchangées. Réessayez ; le journal en donne la raison.</value></data>
   <data name="Chat_MessageTokenSpeed" xml:space="preserve"><value>{0} tok/s</value></data>
   <data name="Settings_EnableScreenAwareness.Header" xml:space="preserve"><value>Contexte de l'écran dans le chat rapide</value></data>
   <data name="Settings_ScreenAwarenessDescription.Text" xml:space="preserve"><value>Le chat rapide lit le texte de la fenêtre qui était au premier plan quand vous l'avez ouvert, avec l'OCR intégré à Windows sur cet ordinateur, et l'ajoute à votre question.</value></data>
@@ -922,7 +900,7 @@
   <data name="Chat_ExplainCompressionExceeded" xml:space="preserve"><value>Les messages plus anciens étaient trop longs même raccourcis et ont été laissés de côté.</value></data>
   <data name="Chat_ExplainRecallNoMatches" xml:space="preserve"><value>Rien ne correspondait dans les autres conversations.</value></data>
   <data name="Chat_ExplainRecallDuplicate" xml:space="preserve"><value>Ce qui correspondait était déjà utilisé.</value></data>
-  <data name="Settings_LocalApiDescription.Text" xml:space="preserve"><value>L'API locale permet à l'extension de navigateur AgentX de capturer des pages web dans votre Smart Inbox. Elle s'exécute sur http://localhost:9846 et nécessite le jeton ci-dessous. Collez-le dans la fenêtre contextuelle de l'extension pour l'associer. Seule l'extension AgentX peut l'utiliser ; les pages web sont bloquées.</value></data>
+  <data name="Settings_LocalApiDescription.Text" xml:space="preserve"><value>L'API locale permet à l'extension de navigateur Agent-X de capturer des pages web dans votre Smart Inbox. Elle s'exécute sur http://localhost:9846 et nécessite le jeton ci-dessous. Collez-le dans la fenêtre contextuelle de l'extension pour l'associer. Seule l'extension Agent-X peut l'utiliser ; les pages web sont bloquées.</value></data>
   <data name="Settings_ThemeDark" xml:space="preserve"><value>Sombre</value></data>
   <data name="Settings_ThemeLight" xml:space="preserve"><value>Clair</value></data>
   <data name="Settings_ThemeSystemDefault" xml:space="preserve"><value>Valeur système</value></data>
@@ -948,7 +926,6 @@
   <data name="Chat_OfflineProviderUnavailable" xml:space="preserve"><value>Impossible de générer une réponse : {0} n'est pas disponible.</value></data>
   <data name="Chat_OfflineNoProvider" xml:space="preserve"><value>Impossible de générer une réponse : le fournisseur d'IA n'est pas disponible.</value></data>
   <data name="Chat_CodeCopy" xml:space="preserve"><value>Copier</value></data>
-  <data name="Chat_CodeCopied" xml:space="preserve"><value>Copié !</value></data>
   <data name="Chat_MemoriesTitle.Text" xml:space="preserve"><value>Mémoires</value></data>
   <data name="Chat_ClearMemoriesBtn.Content" xml:space="preserve"><value>Tout effacer</value></data>
   <data name="Chat_MemoriesHint.Text" xml:space="preserve"><value>Faits qu'Agent-X a notés dans vos discussions. Quand vous envoyez un message, jusqu'à huit qui lui correspondent étroitement sont ajoutés au contexte du modèle, quelle que soit la conversation d'où ils viennent.</value></data>
@@ -1117,8 +1094,7 @@
   <data name="OAuthApp_MicrosoftRedirectLabel.Text" xml:space="preserve"><value>URI de redirection</value></data>
   <data name="OAuthApp_MicrosoftClientIdLabel.Text" xml:space="preserve"><value>ID d'application (client)</value></data>
   <data name="OAuthApp_Save.Content" xml:space="preserve"><value>Enregistrer les identifiants</value></data>
-  <data name="OAuthApp_Saved" xml:space="preserve"><value>Enregistré. Les identifiants s'appliquent immédiatement, sans redémarrage.</value></data>
-  <data name="OAuthApp_Failed" xml:space="preserve"><value>Impossible de lire ou d'enregistrer les identifiants : {0}</value></data>
+  <data name="OAuthApp_Saved" xml:space="preserve"><value>Identifiants enregistrés</value></data>
   <data name="OAuthApp_ErrNoSpaces" xml:space="preserve"><value>Supprimez les espaces ou sauts de ligne de cette valeur.</value></data>
   <data name="OAuthApp_ErrGoogleClientId" xml:space="preserve"><value>Ce n'est pas un ID client Google. Copiez depuis la Google Cloud Console celui qui se termine par .apps.googleusercontent.com.</value></data>
   <data name="OAuthApp_ErrGoogleSecretRequired" xml:space="preserve"><value>Saisissez le code secret du client que la Google Cloud Console affiche avec cet ID client.</value></data>
@@ -1202,31 +1178,20 @@
   <data name="Annot_NoAnnotationsYet.Text" xml:space="preserve"><value>Pas encore d'annotations</value></data>
   <data name="Annot_HighlightTextInYour.Text" xml:space="preserve"><value>Sélectionnez du texte dans l'aperçu d'un document du Coffre-fort de Connaissances pour créer des annotations.</value></data>
   <data name="WebImport_WebImport.Text" xml:space="preserve"><value>Import Web</value></data>
-  <data name="WebImport_PasteUrlsToExtract.Text" xml:space="preserve"><value>Collez des URL pour extraire des articles web et les ajouter à votre coffre-fort de connaissances.</value></data>
+  <data name="WebImport_PasteUrlsToExtract.Text" xml:space="preserve"><value>Enregistrez des articles web, des transcriptions de vidéos, des flux et des plans de site dans votre Coffre-fort de Connaissances.</value></data>
   <data name="WebImport_EnterUrls.Text" xml:space="preserve"><value>Saisir des URL</value></data>
   <data name="WebImport_OneUrlPerLine.Text" xml:space="preserve"><value>Une URL par ligne. Prend en charge les articles web et les vidéos YouTube.</value></data>
   <data name="WebImport_AddToCollectionOptional.Text" xml:space="preserve"><value>Ajouter à une collection (facultatif)</value></data>
   <data name="WebImport_PreviewFirstUrl.Content" xml:space="preserve"><value>Aperçu de la première URL</value></data>
   <data name="WebImport_ImportAll.Content" xml:space="preserve"><value>Tout importer</value></data>
-  <data name="WebImport_Cancel.Content" xml:space="preserve"><value>Annuler</value></data>
-  <data name="WebImport_Importing.Text" xml:space="preserve"><value>Importation</value></data>
-  <data name="WebImport_Of.Text" xml:space="preserve"><value>sur</value></data>
-  <data name="WebImport_ExtractingContent.Text" xml:space="preserve"><value>Extraction du contenu...</value></data>
-  <data name="WebImport_Preview.Text" xml:space="preserve"><value>Aperçu</value></data>
-  <data name="WebImport_Title.Text" xml:space="preserve"><value>Titre</value></data>
-  <data name="WebImport_Site.Text" xml:space="preserve"><value>Site</value></data>
-  <data name="WebImport_Author.Text" xml:space="preserve"><value>Auteur</value></data>
-  <data name="WebImport_Words.Text" xml:space="preserve"><value>Mots</value></data>
   <data name="WebImport_ImportResults.Text" xml:space="preserve"><value>Résultats d'importation</value></data>
-  <data name="WebImport_Imported.Text" xml:space="preserve"><value>importés</value></data>
-  <data name="WebImport_Failed.Text" xml:space="preserve"><value>échoués</value></data>
   <data name="WebImport_ClearResults.Content" xml:space="preserve"><value>Effacer les résultats</value></data>
   <data name="WebImport_RssAtomFeed.Text" xml:space="preserve"><value>Flux RSS / Atom</value></data>
   <data name="WebImport_SubscribeToAFeed.Text" xml:space="preserve"><value>Importez dans votre coffre-fort de connaissances tous les éléments qu'un flux contient à cet instant. Le flux n'est lu qu'une fois : les nouveaux éléments ne sont pas récupérés par la suite.</value></data>
   <data name="WebImport_FeedUrl.Header" xml:space="preserve"><value>URL du flux</value></data>
   <data name="WebImport_SubscribeImport.Content" xml:space="preserve"><value>Importer le flux</value></data>
   <data name="WebImport_SitemapImport.Text" xml:space="preserve"><value>Import de sitemap</value></data>
-  <data name="WebImport_ImportPagesDiscoveredFrom.Text" xml:space="preserve"><value>Importez des pages découvertes dans un fichier sitemap.xml. Jusqu'à 100 pages seront importées.</value></data>
+  <data name="WebImport_ImportPagesDiscoveredFrom.Text" xml:space="preserve"><value>Importez les pages répertoriées dans un fichier sitemap.xml, 100 au maximum.</value></data>
   <data name="WebImport_SitemapUrl.Header" xml:space="preserve"><value>URL du sitemap</value></data>
   <data name="WebImport_ImportFromSitemap.Content" xml:space="preserve"><value>Importer depuis le sitemap</value></data>
   <data name="Digest_WeeklyDigest.Text" xml:space="preserve"><value>Résumé hebdomadaire</value></data>
@@ -1383,34 +1348,19 @@
   <data name="WfBuilder_Cancel.Content" xml:space="preserve"><value>Annuler</value></data>
   <data name="WfBuilder_SaveWorkflow.Content" xml:space="preserve"><value>Enregistrer le flux de travail</value></data>
   <data name="WfBuilder_RunWorkflow.Text" xml:space="preserve"><value>Exécuter le flux de travail</value></data>
-  <data name="WfBuilder_ExportJson.Content" xml:space="preserve"><value>Exporter en JSON</value></data>
+  <data name="WfBuilder_ExportJson.Content" xml:space="preserve"><value>Copier en JSON</value></data>
   <data name="WfBuilder_BestFor.Text" xml:space="preserve"><value>Idéal pour</value></data>
   <data name="WfBuilder_YouLlGet.Text" xml:space="preserve"><value>Vous obtiendrez</value></data>
   <data name="WfBuilder_TryItWith.Text" xml:space="preserve"><value>Essayez avec</value></data>
   <data name="WfBuilder_PasteOrTypeThePh.PlaceholderText" xml:space="preserve"><value>Collez ou saisissez le contenu à traiter</value></data>
   <data name="WfBuilder_Run.Content" xml:space="preserve"><value>Exécuter</value></data>
   <data name="WfBuilder_Cancel2.Content" xml:space="preserve"><value>Annuler</value></data>
-  <data name="WfBuilder_Running.Text" xml:space="preserve"><value>En cours :</value></data>
   <data name="Export_ExportedTo" xml:space="preserve"><value>Exporté vers {0}</value></data>
   <data name="Export_Failed" xml:space="preserve"><value>Rien n'a été enregistré. Réessayez ; le journal en donne la raison.</value></data>
   <data name="Export_CopyFailedNotFound" xml:space="preserve"><value>Rien n'a été copié : cette conversation n'existe plus.</value></data>
   <data name="Export_CopiedAsMarkdown" xml:space="preserve"><value>Copiée dans le Presse-papiers en Markdown</value></data>
   <data name="Export_CopyFailed" xml:space="preserve"><value>Rien n'a été copié. Réessayez ; le journal en donne la raison.</value></data>
-  <data name="WebImport_EnterValidUrl" xml:space="preserve"><value>Saisissez une URL valide</value></data>
-  <data name="WebImport_PreviewLoaded" xml:space="preserve"><value>Aperçu chargé</value></data>
-  <data name="WebImport_ExtractFailed" xml:space="preserve"><value>Échec de l'extraction : {0}</value></data>
-  <data name="WebImport_PreviewFailed" xml:space="preserve"><value>Échec de l'aperçu : {0}</value></data>
-  <data name="WebImport_NoValidUrls" xml:space="preserve"><value>Aucune URL valide trouvée</value></data>
-  <data name="WebImport_ImportCancelled" xml:space="preserve"><value>Importation annulée</value></data>
-  <data name="WebImport_ImportFailed" xml:space="preserve"><value>Échec de l'importation : {0}</value></data>
-  <data name="WebImport_ReadingFeed" xml:space="preserve"><value>Lecture du flux...</value></data>
-  <data name="WebImport_ImportingProgress" xml:space="preserve"><value>Importation {0}/{1}...</value></data>
-  <data name="WebImport_FeedImportCancelled" xml:space="preserve"><value>Importation du flux annulée</value></data>
-  <data name="WebImport_Error" xml:space="preserve"><value>Erreur : {0}</value></data>
-  <data name="WebImport_ParsingSitemap" xml:space="preserve"><value>Analyse du sitemap...</value></data>
-  <data name="WebImport_SitemapNoUrls" xml:space="preserve"><value>Aucune URL trouvée dans le sitemap</value></data>
-  <data name="WebImport_SitemapImportCancelled" xml:space="preserve"><value>Importation du sitemap annulée</value></data>
-  <data name="WebImport_RowFailed" xml:space="preserve"><value>Échec : {0}</value></data>
+  <data name="WebImport_ReadingFeed" xml:space="preserve"><value>Lecture du flux</value></data>
   <data name="Search_Searching" xml:space="preserve"><value>Recherche en cours...</value></data>
   <data name="Search_SearchFailed" xml:space="preserve"><value>La recherche a échoué. Réessayez.</value></data>
   <data name="Search_FilterSaved" xml:space="preserve"><value>Filtre enregistré</value></data>
@@ -1428,15 +1378,9 @@
   <data name="Search_HistoryJustNow" xml:space="preserve"><value>à l'instant</value></data>
   <data name="Comp_DetailLevelSummary" xml:space="preserve"><value>Résumé</value></data>
   <data name="Comp_DetailLevelDetailed" xml:space="preserve"><value>Détaillé</value></data>
-  <data name="Comp_LoadDocumentsFailed" xml:space="preserve"><value>Impossible de charger les documents</value></data>
-  <data name="Comp_AnalyzingDocuments" xml:space="preserve"><value>Analyse des documents...</value></data>
+  <data name="Comp_LoadDocumentsFailed" xml:space="preserve"><value>Impossible d'afficher les documents. Rouvrez cette page ; le journal en donne la raison.</value></data>
   <data name="Comp_ComparisonCancelled" xml:space="preserve"><value>Comparaison annulée</value></data>
-  <data name="Comp_ComparisonFailed" xml:space="preserve"><value>Échec de la comparaison : {0}</value></data>
-  <data name="Comp_ExportUnavailable" xml:space="preserve"><value>Exportation indisponible</value></data>
-  <data name="Comp_ExportCancelled" xml:space="preserve"><value>Exportation annulée</value></data>
-  <data name="Comp_MarkdownFile" xml:space="preserve"><value>fichier Markdown</value></data>
-  <data name="Comp_ReportSavedTo" xml:space="preserve"><value>Rapport de comparaison enregistré dans {0}</value></data>
-  <data name="Comp_ExportFailed" xml:space="preserve"><value>Échec de l'exportation</value></data>
+  <data name="Comp_ComparisonFailed" xml:space="preserve"><value>Les documents n'ont pas été comparés. Vérifiez qu'ils sont indexés et qu'un modèle est en cours d'exécution, puis réessayez ; le journal en donne la raison.</value></data>
   <data name="AskFiles_CitationLabelWithPage" xml:space="preserve"><value>[{0}] {1}, p. {2}</value></data>
   <data name="AskFiles_AnswerFailed" xml:space="preserve"><value>La réponse n'a pas pu être rédigée. Vérifiez dans le Gestionnaire de modèles qu'un modèle de chat est prêt, puis reposez la question ; le journal en donne la raison.</value></data>
   <data name="AskFiles_StatusUnavailable" xml:space="preserve"><value>Impossible de savoir ce qui est prêt pour la recherche ; le journal en donne la raison.</value></data>
@@ -1450,39 +1394,19 @@
   <data name="Digest_ShortPeriodFormat" xml:space="preserve"><value>{0:d MMM} au {1:d MMM}</value></data>
   <data name="Digest_TrendChange" xml:space="preserve"><value>{0} par rapport à la période précédente</value></data>
   <data name="Digest_TrendFlat" xml:space="preserve"><value>Identique à la période précédente</value></data>
-  <data name="WfBuilder_NoResultToSave" xml:space="preserve"><value>Aucun résultat de flux de travail à enregistrer</value></data>
-  <data name="WfBuilder_SavedResultToVault" xml:space="preserve"><value>Résultat du flux de travail enregistré dans le Coffre-fort de Connaissances sous « {0} »</value></data>
-  <data name="WfBuilder_StoredRunNothingToSave" xml:space="preserve"><value>Cette exécution enregistrée ne contient aucun résultat à enregistrer</value></data>
-  <data name="WfBuilder_SavedStoredResultToVault" xml:space="preserve"><value>Résultat enregistré du flux de travail ajouté au Coffre-fort de Connaissances sous « {0} »</value></data>
-  <data name="WfBuilder_NoResultToExport" xml:space="preserve"><value>Aucun résultat de flux de travail à exporter.</value></data>
-  <data name="WfBuilder_ExportedResult" xml:space="preserve"><value>Résultat du flux de travail exporté vers {0}</value></data>
-  <data name="WfBuilder_NoRunSelectedToExport" xml:space="preserve"><value>Aucune exécution de flux de travail sélectionnée pour l'exportation.</value></data>
-  <data name="WfBuilder_StoredRunNothingToExport" xml:space="preserve"><value>Cette exécution enregistrée ne contient aucun résultat à exporter.</value></data>
-  <data name="WfBuilder_ExportedStoredResult" xml:space="preserve"><value>Résultat enregistré du flux de travail exporté vers {0}</value></data>
-  <data name="WfBuilder_LoadWorkflowsFailed" xml:space="preserve"><value>Impossible de charger les flux de travail</value></data>
+  <data name="WfBuilder_LoadWorkflowsFailed" xml:space="preserve"><value>Impossible de charger les workflows. Rouvrez cette page ; le journal en donne la raison.</value></data>
   <data name="WfBuilder_NewWorkflowName" xml:space="preserve"><value>Nouveau flux de travail</value></data>
-  <data name="WfBuilder_UseTemplateToCustomize" xml:space="preserve"><value>Les workflows intégrés ne peuvent pas être modifiés. Personnalisez une copie.</value></data>
-  <data name="WfBuilder_ExportWorkflowFailed" xml:space="preserve"><value>Échec de l'exportation</value></data>
-  <data name="WfBuilder_CreateFromTemplateFailed" xml:space="preserve"><value>Impossible de créer le flux de travail à partir du modèle</value></data>
-  <data name="WfBuilder_WorkflowSaved" xml:space="preserve"><value>Flux de travail « {0} » enregistré</value></data>
-  <data name="WfBuilder_SavedAsNewWorkflow" xml:space="preserve"><value>Le flux de travail intégré « {0} » n'a pas été modifié ; vos modifications ont été enregistrées dans le nouveau flux de travail « {1} »</value></data>
-  <data name="WfBuilder_SaveWorkflowFailed" xml:space="preserve"><value>Impossible d'enregistrer le flux de travail</value></data>
+  <data name="WfBuilder_ExportWorkflowFailed" xml:space="preserve"><value>Rien n'a été copié. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="WfBuilder_WorkflowSaved" xml:space="preserve"><value>Workflow enregistré</value></data>
+  <data name="WfBuilder_SaveWorkflowFailed" xml:space="preserve"><value>Le workflow n'a pas été enregistré. Réessayez ; le journal en donne la raison.</value></data>
   <data name="WfBuilder_DefaultStepName" xml:space="preserve"><value>Étape {0}</value></data>
-  <data name="WfBuilder_WorkflowDeleted" xml:space="preserve"><value>Flux de travail supprimé</value></data>
-  <data name="WfBuilder_DeleteWorkflowFailed" xml:space="preserve"><value>Impossible de supprimer le flux de travail</value></data>
-  <data name="WfBuilder_EnterInputToProcess" xml:space="preserve"><value>Saisissez le texte à traiter</value></data>
-  <data name="WfBuilder_ShowingLatestResult" xml:space="preserve"><value>Affichage du résultat de la dernière exécution</value></data>
-  <data name="WfBuilder_StepsFailed" xml:space="preserve"><value>Une ou plusieurs étapes ont échoué. Consultez les sorties des étapes pour plus de détails.</value></data>
-  <data name="WfBuilder_WorkflowCompleted" xml:space="preserve"><value>Workflow terminé en {0}</value></data>
-  <data name="WfBuilder_WorkflowFailed" xml:space="preserve"><value>Échec du flux de travail</value></data>
-  <data name="WfBuilder_ExecutionFailed" xml:space="preserve"><value>Échec de l'exécution du flux de travail</value></data>
-  <data name="WfBuilder_ShowingFailedResult" xml:space="preserve"><value>Affichage du résultat de l'exécution ayant échoué</value></data>
-  <data name="WfBuilder_RunCancelledByUser" xml:space="preserve"><value>Annulé par l'utilisateur</value></data>
-  <data name="WfBuilder_ShowingCancelledResult" xml:space="preserve"><value>Affichage du résultat de l'exécution annulée</value></data>
-  <data name="WfBuilder_WorkflowCancelled" xml:space="preserve"><value>Flux de travail annulé</value></data>
-  <data name="WfBuilder_ImportedWorkflow" xml:space="preserve"><value>Flux de travail « {0} » importé</value></data>
-  <data name="WfBuilder_ImportInvalidJson" xml:space="preserve"><value>Échec de l'importation : JSON de flux de travail non valide</value></data>
-  <data name="WfBuilder_LoadRecentRunsFailed" xml:space="preserve"><value>Impossible de charger les exécutions récentes du flux de travail</value></data>
+  <data name="WfBuilder_WorkflowDeleted" xml:space="preserve"><value>Workflow supprimé</value></data>
+  <data name="WfBuilder_DeleteWorkflowFailed" xml:space="preserve"><value>Le workflow n'a pas été supprimé. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="WfBuilder_WorkflowCompleted" xml:space="preserve"><value>Terminé en {0}</value></data>
+  <data name="WfBuilder_ExecutionFailed" xml:space="preserve"><value>Le workflow ne s'est pas terminé. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="WfBuilder_WorkflowCancelled" xml:space="preserve"><value>Annulé. Étapes terminées avant cela : {0}</value></data>
+  <data name="WfBuilder_ImportInvalidJson" xml:space="preserve"><value>Ce n'est pas un workflow. Dans l'application qui le contient, choisissez Copier en JSON et collez-le ici à nouveau.</value></data>
+  <data name="WfBuilder_LoadRecentRunsFailed" xml:space="preserve"><value>Impossible de charger les exécutions précédentes. Rouvrez cette page ; le journal en donne la raison.</value></data>
   <data name="WfBuilder_RequestedRunUnavailable" xml:space="preserve"><value>L'exécution de flux de travail demandée n'est plus disponible.</value></data>
   <data name="WfBuilder_RequestedRunNotInHistory" xml:space="preserve"><value>L'exécution de flux de travail demandée ne figure plus dans l'historique récent.</value></data>
   <data name="WfBuilder_GuideSummarizeActSummary" xml:space="preserve"><value>Transformez des notes, des transcriptions ou des documents bruts en un résumé court, des points clés et des prochaines étapes concrètes.</value></data>
@@ -1509,12 +1433,8 @@
   <data name="WfBuilder_GuideContentRepurposeExample1" xml:space="preserve"><value>Collez la transcription d'un webinaire et générez plusieurs formats de diffusion.</value></data>
   <data name="WfBuilder_GuideContentRepurposeExample2" xml:space="preserve"><value>Transformez une note du fondateur en contenus pour les réseaux sociaux, l'e-mail et le blog.</value></data>
   <data name="WfBuilder_GuideContentRepurposeExample3" xml:space="preserve"><value>Utilisez un long texte comme base d'une déclinaison de contenu.</value></data>
-  <data name="WfBuilder_ShowingStoredRun" xml:space="preserve"><value>Affichage de l'exécution enregistrée du {0}</value></data>
-  <data name="WfBuilder_StoredRunCaptureLabel" xml:space="preserve"><value>Exécution enregistrée du {0}</value></data>
-  <data name="WfBuilder_DefaultCaptureLabel" xml:space="preserve"><value>Résultat du flux de travail</value></data>
-  <data name="WfBuilder_RunStatusSaved" xml:space="preserve"><value>Enregistré</value></data>
-  <data name="WfBuilder_SaveResultToVaultFailed" xml:space="preserve"><value>Impossible d'enregistrer le résultat du flux de travail dans le Coffre-fort de Connaissances</value></data>
-  <data name="WfBuilder_ExportServiceUnavailable" xml:space="preserve"><value>Le service d'exportation est indisponible.</value></data>
+  <data name="WfBuilder_ShowingStoredRun" xml:space="preserve"><value>Résultat de l'exécution du {0}</value></data>
+  <data name="WfBuilder_SaveResultToVaultFailed" xml:space="preserve"><value>Le résultat n'a pas été enregistré dans le Coffre-fort de Connaissances. Réessayez ; le journal en donne la raison.</value></data>
   <data name="WfBuilder_RunStatusCompleted" xml:space="preserve"><value>Terminée</value></data>
   <data name="WfBuilder_RunStatusFailed" xml:space="preserve"><value>Échouée</value></data>
   <data name="WfBuilder_RunStatusCancelled" xml:space="preserve"><value>Annulée</value></data>
@@ -1551,7 +1471,7 @@
   <data name="Workspace_CustomSettings.Text" xml:space="preserve"><value>Notes</value></data>
   <data name="Workspace_JsonOrKeyValuePh.PlaceholderText" xml:space="preserve"><value>Exemple : température 0,2, réponses courtes</value></data>
   <data name="Settings_Settings.Text" xml:space="preserve"><value>Paramètres</value></data>
-  <data name="Settings_ConfigureYourAiProviders.Text" xml:space="preserve"><value>Configurez vos fournisseurs d'IA, les paramètres d'inférence et les réglages du coffre-fort de connaissances.</value></data>
+  <data name="Settings_ConfigureYourAiProviders.Text" xml:space="preserve"><value>Les modifications prennent effet à l'enregistrement. Le thème, la langue, les dossiers surveillés et le chiffrement changent aussitôt.</value></data>
   <data name="Settings_AiProviders.Text" xml:space="preserve"><value>Fournisseurs d'IA</value></data>
   <data name="Settings_ActiveProvider.Text" xml:space="preserve"><value>Fournisseur actif</value></data>
   <data name="Settings_OllamaLocal.Text" xml:space="preserve"><value>Ollama</value></data>
@@ -1565,29 +1485,16 @@
   <data name="Settings_DefaultModel.Text" xml:space="preserve"><value>Modèle par défaut</value></data>
   <data name="Settings_TestConnection2.Content" xml:space="preserve"><value>Tester la connexion</value></data>
   <data name="Settings_Cloud2.Text" xml:space="preserve"><value>Cloud</value></data>
-  <data name="Plugin_LoadFailed" xml:space="preserve"><value>Impossible de charger les plugins installés. Réessayez.</value></data>
-  <data name="Plugin_Installing" xml:space="preserve"><value>Installation du plugin...</value></data>
-  <data name="Plugin_InstallSucceeded" xml:space="preserve"><value>{0} a été installé</value></data>
-  <data name="Plugin_InstallFailedDetail" xml:space="preserve"><value>Échec de l'installation : {0}</value></data>
-  <data name="Plugin_InstallFailed" xml:space="preserve"><value>Échec de l'installation</value></data>
-  <data name="Plugin_Uninstalling" xml:space="preserve"><value>Désinstallation de {0}...</value></data>
-  <data name="Plugin_UninstalledLeftoverError" xml:space="preserve"><value>{0} a été désinstallé, mais certains fichiers n'ont pas pu être supprimés. Supprimez {1} après avoir redémarré Agent-X.</value></data>
-  <data name="Plugin_UninstalledLeftoverStatus" xml:space="preserve"><value>{0} désinstallé ; des fichiers résiduels subsistent</value></data>
-  <data name="Plugin_UninstallSucceeded" xml:space="preserve"><value>{0} a été désinstallé</value></data>
-  <data name="Plugin_UninstallFailedDetail" xml:space="preserve"><value>Impossible de désinstaller le plugin. {0}</value></data>
-  <data name="Plugin_UninstallFailed" xml:space="preserve"><value>Échec de la désinstallation</value></data>
+  <data name="Plugin_LoadFailed" xml:space="preserve"><value>Impossible d'afficher les plugins. Choisissez Actualiser pour réessayer ; le journal en donne la raison.</value></data>
+  <data name="Plugin_Installing" xml:space="preserve"><value>Installation du plugin</value></data>
+  <data name="Plugin_InstallSucceeded" xml:space="preserve"><value>Installé : {0}</value></data>
+  <data name="Plugin_InstallFailed" xml:space="preserve"><value>Le plugin n'a pas été installé. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Plugin_Uninstalling" xml:space="preserve"><value>Désinstallation de {0}</value></data>
+  <data name="Plugin_UninstallSucceeded" xml:space="preserve"><value>Désinstallé : {0}</value></data>
+  <data name="Plugin_UninstallFailed" xml:space="preserve"><value>{0} n'a pas été désinstallé. Réessayez ; le journal en donne la raison.</value></data>
   <data name="Plugin_FallbackName" xml:space="preserve"><value>plugin #{0}</value></data>
-  <data name="Plugin_Enabled" xml:space="preserve"><value>{0} activé</value></data>
-  <data name="Plugin_EnableFailed" xml:space="preserve"><value>Impossible d'activer le plugin. {0}</value></data>
-  <data name="Plugin_Disabled" xml:space="preserve"><value>{0} désactivé</value></data>
-  <data name="Plugin_DisableFailed" xml:space="preserve"><value>Impossible de désactiver le plugin. {0}</value></data>
-  <data name="Plugin_BulkEnableFailedDetail" xml:space="preserve"><value>Échec de l'activation groupée : {0}</value></data>
-  <data name="Plugin_BulkEnableFailed" xml:space="preserve"><value>Échec de l'activation groupée</value></data>
-  <data name="Plugin_BulkDisableFailedDetail" xml:space="preserve"><value>Échec de la désactivation groupée : {0}</value></data>
-  <data name="Plugin_BulkDisableFailed" xml:space="preserve"><value>Échec de la désactivation groupée</value></data>
-  <data name="Plugin_BulkLeftoverError" xml:space="preserve"><value>Certains fichiers de plugins n'ont pas pu être supprimés. Après avoir redémarré Agent-X, supprimez : {0}</value></data>
-  <data name="Plugin_BulkUninstallFailedDetail" xml:space="preserve"><value>Échec de la désinstallation groupée : {0}</value></data>
-  <data name="Plugin_BulkUninstallFailed" xml:space="preserve"><value>Échec de la désinstallation groupée</value></data>
+  <data name="Plugin_EnableFailed" xml:space="preserve"><value>{0} n'a pas démarré. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Plugin_DisableFailed" xml:space="preserve"><value>{0} n'a pas été désactivé. Réessayez ; le journal en donne la raison.</value></data>
   <data name="Plugin_TypeExtension" xml:space="preserve"><value>Extension</value></data>
   <data name="Plugin_NeverActivated" xml:space="preserve"><value>Jamais</value></data>
   <data name="CollMgr_LoadFailed" xml:space="preserve"><value>Impossible de charger les collections. Choisissez Actualiser pour réessayer ; le journal en donne la raison.</value></data>
@@ -1667,8 +1574,8 @@
   <data name="Chat_ConnectionChecking" xml:space="preserve"><value>Vérification...</value></data>
   <data name="Chat_ConnectionConnected" xml:space="preserve"><value>Connecté</value></data>
   <data name="Chat_ConnectionDisconnected" xml:space="preserve"><value>Déconnecté</value></data>
-  <data name="Chat_ResearchModeOnTooltip" xml:space="preserve"><value>Mode recherche ACTIVÉ : les réponses ajoutent des résultats de recherche web cités (nécessite le mode recherche et un fournisseur de recherche web dans les Paramètres)</value></data>
-  <data name="Chat_ResearchModeOffTooltip" xml:space="preserve"><value>Mode recherche DÉSACTIVÉ : les réponses proviennent du modèle d'IA et de la conversation, sans résultats de recherche web</value></data>
+  <data name="Chat_ResearchModeOnTooltip" xml:space="preserve"><value>Activé : les réponses ajoutent des résultats de recherche web avec leurs sources. Nécessite Recherche web dans le chat et un fournisseur de recherche dans les Paramètres.</value></data>
+  <data name="Chat_ResearchModeOffTooltip" xml:space="preserve"><value>Désactivé : les réponses proviennent du modèle d'IA et de la conversation, sans résultats de recherche web.</value></data>
   <data name="Chat_OrchestrationParallelTooltip" xml:space="preserve"><value>Mode multi-agent en parallèle : le chercheur, le critique et le synthétiseur répondent ensemble</value></data>
   <data name="Chat_OrchestrationDebateTooltip" xml:space="preserve"><value>Mode multi-agent en débat : les agents remettent en cause les positions avant la synthèse finale</value></data>
   <data name="Chat_OrchestrationSoloTooltip" xml:space="preserve"><value>Mode solo : réponse de chat standard d'Agent-X</value></data>
@@ -1723,7 +1630,7 @@
   <data name="Chat_LimitedReasonDisconnected" xml:space="preserve"><value>le fournisseur d'IA n'était pas connecté</value></data>
   <data name="Chat_LimitedReasonSummaryOnly" xml:space="preserve"><value>seul le résumé a été mis à jour</value></data>
   <data name="Chat_ResearchNoWebSearch" xml:space="preserve"><value>La recherche web n'est pas disponible dans cette session : les réponses proviennent donc uniquement du modèle d'IA et de la conversation.</value></data>
-  <data name="Chat_ResearchTurnedOff" xml:space="preserve"><value>Le mode recherche est désactivé dans les Paramètres : aucune recherche web n'a donc été effectuée. Activez-le dans les Paramètres pour ajouter des sources web aux réponses.</value></data>
+  <data name="Chat_ResearchTurnedOff" xml:space="preserve"><value>Recherche web dans le chat est désactivée dans les Paramètres : aucune recherche web n'a donc été effectuée. Activez-la à cet endroit pour ajouter des sources web aux réponses.</value></data>
   <data name="Chat_ResearchNoProvider" xml:space="preserve"><value>Aucun fournisseur de recherche web n'est configuré. Ajoutez une clé API Brave ou Serper, ou une adresse SearXNG, dans les Paramètres pour ajouter des sources web aux réponses.</value></data>
   <data name="Chat_ResearchNoResults" xml:space="preserve"><value>La recherche web n'a renvoyé aucun résultat : cette réponse provient donc uniquement du modèle d'IA et de la conversation.</value></data>
   <data name="Chat_ResearchTimedOut" xml:space="preserve"><value>La recherche web a expiré : cette réponse provient donc uniquement du modèle d'IA et de la conversation.</value></data>
@@ -1771,13 +1678,13 @@
   <data name="Settings_ChangesApplyImmediatelySystem.Text" xml:space="preserve"><value>Les modifications s'appliquent immédiatement. « Valeur système » suit votre thème Windows.</value></data>
   <data name="Settings_MultiModelRouting.Text" xml:space="preserve"><value>Routage multi-modèles</value></data>
   <data name="Settings_AutomaticallyRoutePromptsTo.Text" xml:space="preserve"><value>Achemine automatiquement les prompts vers le meilleur modèle d'IA selon le type de tâche. L'extraction et le chat privilégient les modèles locaux rapides ; l'analyse et le code privilégient les modèles cloud de qualité.</value></data>
-  <data name="Settings_EnableAutoRouting.Header" xml:space="preserve"><value>Activer le routage automatique</value></data>
+  <data name="Settings_EnableAutoRouting.Header" xml:space="preserve"><value>Routage automatique</value></data>
   <data name="Settings_RoutingProfile.Text" xml:space="preserve"><value>Profil de routage</value></data>
   <data name="Settings_CostOptimizedLocalModels.Text" xml:space="preserve"><value>Optimisé coût : Modèles locaux pour toutes les tâches, cloud seulement en secours</value></data>
   <data name="Settings_QualityOptimizedCloudModels.Text" xml:space="preserve"><value>Optimisé qualité : Modèles cloud pour l'analyse, le code et la création</value></data>
   <data name="Settings_BalancedLocalForSimple.Text" xml:space="preserve"><value>Équilibré : Local pour les tâches simples, cloud pour les tâches critiques en qualité</value></data>
   <data name="Settings_CostTracking.Text" xml:space="preserve"><value>Suivi des coûts</value></data>
-  <data name="Settings_EstimatedApiCostsFor.Text" xml:space="preserve"><value>Coûts d'API estimés pour les fournisseurs cloud. Les modèles Ollama locaux sont gratuits.</value></data>
+  <data name="Settings_EstimatedApiCostsFor.Text" xml:space="preserve"><value>Coûts d'API estimés pour les fournisseurs cloud. Les modèles locaux sont gratuits.</value></data>
   <data name="Settings_Inference.Text" xml:space="preserve"><value>Inférence</value></data>
   <data name="Settings_Temperature.Text" xml:space="preserve"><value>Température</value></data>
   <data name="Settings_MaxTokens.Text" xml:space="preserve"><value>Tokens max.</value></data>
@@ -1788,10 +1695,8 @@
   <data name="Settings_TopKResults.Text" xml:space="preserve"><value>Résultats Top-K</value></data>
   <data name="Settings_AutoIndexWatchFolders.Header" xml:space="preserve"><value>Indexer automatiquement les dossiers surveillés</value></data>
   <data name="Settings_ResearchMode.Text" xml:space="preserve"><value>Mode recherche</value></data>
-  <data name="Settings_AugmentAiAnswersWith.Text" xml:space="preserve"><value>Enrichissez les réponses du chat avec des sources web en direct. Lorsque cette option est activée et que le mode recherche est allumé dans le chat, votre question est envoyée au fournisseur de recherche ci-dessous et les résultats sont ajoutés à la réponse avec leurs sources.</value></data>
-  <data name="Settings_EnableResearchMode.Header" xml:space="preserve"><value>Activer le mode recherche</value></data>
-  <data name="Settings_EnableResearchMode.OffContent" xml:space="preserve"><value>Aucune recherche web</value></data>
-  <data name="Settings_EnableResearchMode.OnContent" xml:space="preserve"><value>Le chat peut ajouter des résultats web</value></data>
+  <data name="Settings_AugmentAiAnswersWith.Text" xml:space="preserve"><value>Avec cette option, la touche Recherche du chat envoie votre question au fournisseur de recherche ci-dessous et ajoute les résultats à la réponse, avec leurs sources.</value></data>
+  <data name="Settings_EnableResearchMode.Header" xml:space="preserve"><value>Recherche web dans le chat</value></data>
   <data name="Settings_SearchProvider.Text" xml:space="preserve"><value>Fournisseur de recherche</value></data>
   <data name="Settings_SearchApiKey.Text" xml:space="preserve"><value>Clé API ou URL de l’instance</value></data>
   <data name="Settings_EnterYourSearchApiPh.PlaceholderText" xml:space="preserve"><value>Clé API Brave ou Serper, ou URL SearXNG</value></data>
@@ -1802,11 +1707,9 @@
   <data name="Settings_Encrypted.OnContent" xml:space="preserve"><value>Chiffré</value></data>
   <data name="Settings_Encrypted.OffContent" xml:space="preserve"><value>Non chiffré</value></data>
   <data name="Settings_Connections.Text" xml:space="preserve"><value>Connexions</value></data>
-  <data name="Settings_EnableLocalApi.Header" xml:space="preserve"><value>Activer l'API locale</value></data>
-  <data name="Settings_EnableLocalApi.OffContent" xml:space="preserve"><value>Désactivé</value></data>
-  <data name="Settings_EnableLocalApi.OnContent" xml:space="preserve"><value>Activé (authentifié)</value></data>
+  <data name="Settings_EnableLocalApi.Header" xml:space="preserve"><value>API locale</value></data>
   <data name="Settings_ApiToken.Text" xml:space="preserve"><value>Jeton d'API</value></data>
-  <data name="Settings_NoTokenYetClickPh.PlaceholderText" xml:space="preserve"><value>Pas encore de jeton. Cliquez sur Régénérer.</value></data>
+  <data name="Settings_NoTokenYetClickPh.PlaceholderText" xml:space="preserve"><value>Pas encore de jeton. Régénérer en crée un.</value></data>
   <data name="Settings_RevealApiToken.Content" xml:space="preserve"><value>Afficher</value></data>
   <data name="Settings_RevealApiToken.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Afficher le jeton d'API</value></data>
   <data name="Settings_Copy.Content" xml:space="preserve"><value>Copier</value></data>
@@ -1834,7 +1737,6 @@
   <data name="Backup_DeleteBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Supprimer la sauvegarde</value></data>
   <data name="EmailSet_EmailConnector.Text" xml:space="preserve"><value>E-mail</value></data>
   <data name="EmailSet_SyncGmailAndOutlook.Text" xml:space="preserve"><value>Importe les e-mails de Gmail et d'Outlook dans le Coffre-fort de Connaissances, où la recherche et le chat peuvent les utiliser.</value></data>
-  <data name="EmailSet_Error.Title" xml:space="preserve"><value>Erreur</value></data>
   <data name="EmailSet_ConnectedAccounts.Text" xml:space="preserve"><value>Comptes connectés</value></data>
   <data name="EmailSet_Connect.Content" xml:space="preserve"><value>Connecter</value></data>
   <data name="EmailSet_Disconnect.Content" xml:space="preserve"><value>Déconnecter</value></data>
@@ -1858,7 +1760,6 @@
   <data name="EmailSet_SyncNow.Content" xml:space="preserve"><value>Synchroniser maintenant</value></data>
   <data name="CalSet_CalendarConnector.Text" xml:space="preserve"><value>Calendrier</value></data>
   <data name="CalSet_SyncGoogleCalendarAnd.Text" xml:space="preserve"><value>Importe les événements de Google Agenda et d'Outlook dans le Coffre-fort de Connaissances, où la recherche et le chat peuvent les utiliser.</value></data>
-  <data name="CalSet_Error.Title" xml:space="preserve"><value>Erreur</value></data>
   <data name="CalSet_ConnectedAccounts.Text" xml:space="preserve"><value>Comptes connectés</value></data>
   <data name="CalSet_GoogleCalendar.Text" xml:space="preserve"><value>Google Agenda</value></data>
   <data name="CalSet_Connect.Content" xml:space="preserve"><value>Connecter</value></data>
@@ -2068,8 +1969,6 @@
   <data name="Backup_DeleteButton" xml:space="preserve"><value>Supprimer</value></data>
   <data name="Backup_TypeManual" xml:space="preserve"><value>Manuelle</value></data>
   <data name="Backup_TypeScheduled" xml:space="preserve"><value>Planifiée</value></data>
-  <data name="WfBuilder_OutputCopied" xml:space="preserve"><value>Sortie copiée dans le presse-papiers</value></data>
-  <data name="WfBuilder_WorkflowCopied" xml:space="preserve"><value>Flux de travail « {0} » copié dans le presse-papiers</value></data>
   <data name="WfBuilder_ImportDialogTitle" xml:space="preserve"><value>Importer un flux de travail</value></data>
   <data name="WfBuilder_ImportDialogInstructions" xml:space="preserve"><value>Collez ci-dessous un export de workflow. Un workflow présent dans le presse-papiers est rempli automatiquement.</value></data>
   <data name="WfBuilder_ImportDialogPlaceholder" xml:space="preserve"><value>Collez ici le JSON du flux de travail exporté</value></data>
@@ -2092,15 +1991,7 @@
   <data name="Settings_ResetConfirmMessage" xml:space="preserve"><value>Les paramètres de cette page vont être rétablis à leur valeur par défaut, et les clés API et l'URL de l'instance que vous avez saisies seront effacées. Le thème, la langue, les dossiers surveillés, le jeton de l'API locale et le chiffrement de la base de données restent inchangés.</value></data>
   <data name="Settings_ResetConfirmButton" xml:space="preserve"><value>Rétablir</value></data>
   <data name="Settings_ResetCancelButton" xml:space="preserve"><value>Annuler</value></data>
-  <data name="EmailSet_DisconnectConfirmTitle" xml:space="preserve"><value>Déconnecter {0} ?</value></data>
-  <data name="EmailSet_DisconnectConfirmMessage" xml:space="preserve"><value>La connexion à {0} sera supprimée et la synchronisation arrêtée. Pour l'utiliser de nouveau, vous devrez vous reconnecter et autoriser de nouveau l'accès.</value></data>
-  <data name="EmailSet_DisconnectConfirmButton" xml:space="preserve"><value>Déconnecter</value></data>
-  <data name="EmailSet_DisconnectCancelButton" xml:space="preserve"><value>Annuler</value></data>
   <data name="EmailSet_AccountOutlook" xml:space="preserve"><value>E-mail Outlook</value></data>
-  <data name="CalSet_DisconnectConfirmTitle" xml:space="preserve"><value>Déconnecter {0} ?</value></data>
-  <data name="CalSet_DisconnectConfirmMessage" xml:space="preserve"><value>La connexion à {0} sera supprimée et la synchronisation arrêtée. Pour l'utiliser de nouveau, vous devrez vous reconnecter et autoriser de nouveau l'accès.</value></data>
-  <data name="CalSet_DisconnectConfirmButton" xml:space="preserve"><value>Déconnecter</value></data>
-  <data name="CalSet_DisconnectCancelButton" xml:space="preserve"><value>Annuler</value></data>
   <data name="CalSet_AccountGoogle" xml:space="preserve"><value>Google Agenda</value></data>
   <data name="CalSet_AccountOutlook" xml:space="preserve"><value>Calendrier Outlook</value></data>
   <data name="Sync_HistoryDirectionExport" xml:space="preserve"><value>Export</value></data>
@@ -2208,7 +2099,7 @@
   <!-- Guide accuracy pass 2026-07: Comparison / Smart Inbox / Analytics / Operations / Collaborative Sync sections -->
   <data name="Palette_SearchInput.PlaceholderText" xml:space="preserve"><value>Saisissez une page ou une action</value></data>
   <data name="Palette_NavigateHint.Text" xml:space="preserve"><value>Naviguer</value></data>
-  <data name="Sync_LoadFailed" xml:space="preserve"><value>Impossible de charger les paramètres de synchronisation. Veuillez réessayer.</value></data>
+  <data name="Sync_LoadFailed" xml:space="preserve"><value>Impossible de charger les paramètres de synchronisation. Rouvrez cette page ; le journal en donne la raison.</value></data>
   <data name="Sync_LastSyncNever" xml:space="preserve"><value>Jamais</value></data>
   <data name="Sync_IntervalEvery5Minutes" xml:space="preserve"><value>Toutes les 5 minutes</value></data>
   <data name="Sync_IntervalEvery15Minutes" xml:space="preserve"><value>Toutes les 15 minutes</value></data>
@@ -2217,65 +2108,19 @@
   <data name="Sync_IntervalEvery2Hours" xml:space="preserve"><value>Toutes les 2 heures</value></data>
   <data name="Sync_ScopeAll" xml:space="preserve"><value>Tout</value></data>
   <data name="Sync_ScopeSelectedCollections" xml:space="preserve"><value>Collections sélectionnées</value></data>
-  <data name="Sync_FolderRequired" xml:space="preserve"><value>Un chemin de dossier de synchronisation est requis. Utilisez le bouton Parcourir pour en sélectionner un.</value></data>
-  <data name="Sync_KeyRequired" xml:space="preserve"><value>Une clé de chiffrement est requise. Cette phrase secrète chiffre toutes les données écrites dans le dossier de synchronisation.</value></data>
-  <data name="Sync_IntervalInvalid" xml:space="preserve"><value>L'intervalle de synchronisation doit être un nombre entier de minutes (minimum 1).</value></data>
-  <data name="Sync_SelectCollectionRequired" xml:space="preserve"><value>Sélectionnez au moins une collection lorsque la portée de la synchronisation est définie sur Collections sélectionnées.</value></data>
-  <data name="Sync_ConfigSaved" xml:space="preserve"><value>Configuration de synchronisation enregistrée.</value></data>
-  <data name="Sync_ConfigSaveFailed" xml:space="preserve"><value>Impossible d'enregistrer la configuration : {0}</value></data>
-  <data name="Sync_SaveBeforeSync" xml:space="preserve"><value>Enregistrez une configuration de synchronisation avant de synchroniser.</value></data>
-  <data name="Sync_SyncInProgress" xml:space="preserve"><value>Exportation des modifications locales et importation des modifications des autres appareils...</value></data>
-  <data name="Sync_SyncTimedOut" xml:space="preserve"><value>La synchronisation a expiré au bout de 10 minutes. Vérifiez l'accès au dossier de synchronisation et réessayez.</value></data>
-  <data name="Sync_SyncFailed" xml:space="preserve"><value>Échec de la synchronisation : {0}</value></data>
-  <data name="Sync_SaveBeforeAutoSync" xml:space="preserve"><value>Enregistrez une configuration de synchronisation avant d'activer la synchronisation automatique.</value></data>
-  <data name="Sync_AutoSyncNeedsSavedConfig" xml:space="preserve"><value>Enregistrez la configuration de synchronisation avant d'activer la synchronisation automatique.</value></data>
-  <data name="Sync_AutoSyncNotStarted" xml:space="preserve"><value>Impossible de démarrer la synchronisation automatique. Vérifiez la configuration de synchronisation enregistrée et réessayez.</value></data>
-  <data name="Sync_AutoSyncStartFailed" xml:space="preserve"><value>Impossible de démarrer la synchronisation automatique : {0}</value></data>
-  <data name="Sync_AutoSyncStopped" xml:space="preserve"><value>Synchronisation automatique arrêtée.</value></data>
-  <data name="Sync_AutoSyncStoppedNotSaved" xml:space="preserve"><value>La synchronisation automatique est arrêtée, mais le paramètre n'a pas pu être enregistré et risque de se réactiver après un redémarrage : {0}</value></data>
-  <data name="Sync_AutoSyncStopFailed" xml:space="preserve"><value>Impossible d'arrêter la synchronisation automatique : {0}</value></data>
-  <data name="Sync_RefreshFailed" xml:space="preserve"><value>Échec de l'actualisation : {0}</value></data>
-  <data name="Sync_AutoSyncStartedOneMinute" xml:space="preserve"><value>La synchronisation automatique est activée. La première synchronisation automatique aura lieu dans environ 1 minute ; utilisez Synchroniser maintenant pour synchroniser immédiatement.</value></data>
-  <data name="Sync_AutoSyncStartedMinutes" xml:space="preserve"><value>La synchronisation automatique est activée. La première synchronisation automatique aura lieu dans environ {0} minutes ; utilisez Synchroniser maintenant pour synchroniser immédiatement.</value></data>
-  <data name="Sync_OutcomeComplete" xml:space="preserve"><value>Synchronisation terminée.</value></data>
-  <data name="Sync_OutcomeWithProblems" xml:space="preserve"><value>Synchronisation terminée avec des problèmes.</value></data>
+  <data name="Sync_FolderRequired" xml:space="preserve"><value>Choisissez d'abord un dossier de synchronisation.</value></data>
+  <data name="Sync_KeyRequired" xml:space="preserve"><value>Saisissez une clé de chiffrement. Elle chiffre tout ce qui est écrit dans le dossier de synchronisation.</value></data>
+  <data name="Sync_SelectCollectionRequired" xml:space="preserve"><value>Sélectionnez au moins une collection, ou étendez la portée à toutes les données.</value></data>
+  <data name="Sync_ConfigSaved" xml:space="preserve"><value>Paramètres de synchronisation enregistrés</value></data>
+  <data name="Sync_ConfigSaveFailed" xml:space="preserve"><value>Les paramètres de synchronisation n'ont pas été enregistrés. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Sync_SaveBeforeAutoSync" xml:space="preserve"><value>Enregistrez d'abord le dossier de synchronisation et la clé, puis activez cette option.</value></data>
+  <data name="Sync_AutoSyncNotStarted" xml:space="preserve"><value>La synchronisation automatique n'a pas été activée. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Sync_OutcomeComplete" xml:space="preserve"><value>Synchronisation terminée</value></data>
+  <data name="Sync_OutcomeWithProblems" xml:space="preserve"><value>Synchronisation terminée avec des problèmes</value></data>
   <data name="Sync_ProblemPendingRetry" xml:space="preserve"><value>Fichiers dont les modifications n'ont pas pu être enregistrées : {0}. La prochaine synchronisation réessaiera.</value></data>
   <data name="Sync_ProblemUnreadable" xml:space="preserve"><value>Fichiers d'autres ordinateurs illisibles : {0}. Vérifiez que tous les ordinateurs utilisent la même clé de chiffrement.</value></data>
   <data name="Sync_ProblemRejected" xml:space="preserve"><value>Modifications impossibles à appliquer et ignorées : {0}.</value></data>
-  <data name="Sync_StateIdle" xml:space="preserve"><value>Inactif</value></data>
-  <data name="Sync_StateSyncing" xml:space="preserve"><value>Synchronisation en cours</value></data>
-  <data name="Sync_StateError" xml:space="preserve"><value>Erreur</value></data>
-  <data name="Sync_StateConflict" xml:space="preserve"><value>Conflit</value></data>
-  <data name="Sync_StateUnknown" xml:space="preserve"><value>Inconnu</value></data>
-  <data name="Sync_FocusedEntryMissing" xml:space="preserve"><value>L'entrée d'historique de synchronisation demandée n'est plus disponible.</value></data>
-  <data name="EmailSet_NotSyncedYet" xml:space="preserve"><value>Pas depuis le démarrage d'Agent-X</value></data>
-  <data name="EmailSet_LoadFailed" xml:space="preserve"><value>Impossible de charger les paramètres : {0}</value></data>
-  <data name="EmailSet_ConnectionCancelled" xml:space="preserve"><value>Connexion annulée.</value></data>
-  <data name="EmailSet_ConnectFailed" xml:space="preserve"><value>Échec de la connexion : {0}</value></data>
-  <data name="EmailSet_DisconnectFailed" xml:space="preserve"><value>Échec de la déconnexion : {0}</value></data>
-  <data name="EmailSet_SaveFailed" xml:space="preserve"><value>Échec de l'enregistrement : {0}</value></data>
-  <data name="EmailSet_Syncing" xml:space="preserve"><value>Synchronisation...</value></data>
-  <data name="EmailSet_SyncFailed" xml:space="preserve"><value>Échec de la synchronisation : {0}</value></data>
-  <data name="EmailSet_SyncFailedStatus" xml:space="preserve"><value>Échec de la synchronisation</value></data>
-  <data name="EmailSet_StatusNotConnected" xml:space="preserve"><value>Non connecté</value></data>
-  <data name="EmailSet_StatusReconnectRequired" xml:space="preserve"><value>Reconnexion requise</value></data>
-  <data name="EmailSet_StatusConnected" xml:space="preserve"><value>Connecté</value></data>
-  <data name="EmailSet_EveryMinutes" xml:space="preserve"><value>Toutes les {0} min</value></data>
-  <data name="EmailSet_SyncResult" xml:space="preserve"><value>Ajoutés : {0}. Mis à jour : {1}. Ignorés : {2}. En échec : {3}.</value></data>
-  <data name="CalSet_NotSyncedYet" xml:space="preserve"><value>Pas depuis le démarrage d'Agent-X</value></data>
-  <data name="CalSet_LoadFailed" xml:space="preserve"><value>Impossible de charger les paramètres : {0}</value></data>
-  <data name="CalSet_ConnectionCancelled" xml:space="preserve"><value>Connexion annulée.</value></data>
-  <data name="CalSet_ConnectFailed" xml:space="preserve"><value>Échec de la connexion : {0}</value></data>
-  <data name="CalSet_DisconnectFailed" xml:space="preserve"><value>Échec de la déconnexion : {0}</value></data>
-  <data name="CalSet_SaveFailed" xml:space="preserve"><value>Échec de l'enregistrement : {0}</value></data>
-  <data name="CalSet_Syncing" xml:space="preserve"><value>Synchronisation...</value></data>
-  <data name="CalSet_SyncFailed" xml:space="preserve"><value>Échec de la synchronisation : {0}</value></data>
-  <data name="CalSet_SyncFailedStatus" xml:space="preserve"><value>Échec de la synchronisation</value></data>
-  <data name="CalSet_StatusNotConnected" xml:space="preserve"><value>Non connecté</value></data>
-  <data name="CalSet_StatusReconnectRequired" xml:space="preserve"><value>Reconnexion requise</value></data>
-  <data name="CalSet_StatusConnected" xml:space="preserve"><value>Connecté</value></data>
-  <data name="CalSet_EveryMinutes" xml:space="preserve"><value>Toutes les {0} min</value></data>
-  <data name="CalSet_SyncResult" xml:space="preserve"><value>Ajoutés : {0}. Mis à jour : {1}. Ignorés : {2}. En échec : {3}.</value></data>
+  <data name="Sync_FocusedEntryMissing" xml:space="preserve"><value>La synchronisation que vous avez ouverte n'est plus dans l'historique.</value></data>
   <data name="Backup_LoadFailed" xml:space="preserve"><value>Impossible d'afficher les sauvegardes. Rouvrez cette page ; le journal en donne la raison.</value></data>
   <data name="Backup_PasswordRequired" xml:space="preserve"><value>Saisissez un mot de passe pour chiffrer la sauvegarde, ou désactivez le chiffrement.</value></data>
   <data name="Backup_Created" xml:space="preserve"><value>Sauvegarde créée : {0}</value></data>
@@ -2340,7 +2185,6 @@
   <data name="Chat_DeleteConversationConfirm" xml:space="preserve"><value>Supprimer</value></data>
   <data name="Chat_DeleteConversationCancel" xml:space="preserve"><value>Annuler</value></data>
   <data name="ExportDlg_Close" xml:space="preserve"><value>Fermer</value></data>
-  <data name="Settings_SaveError.Title" xml:space="preserve"><value>Les paramètres n'ont pas été enregistrés</value></data>
 
   <!-- Settings: web search credential hint (API key or SearXNG URL) -->
   <data name="Settings_SearchCredentialHint.Text" xml:space="preserve"><value>Brave et Serper : collez votre clé API. SearXNG : saisissez plutôt l’URL de votre instance, par exemple http://localhost:8080. Seul le fournisseur sélectionné est utilisé.</value></data>
@@ -2374,14 +2218,14 @@
   <data name="Settings_NoWatchFolders.Text" xml:space="preserve"><value>Aucun dossier surveillé pour l’instant.</value></data>
   <data name="Settings_AddWatchFolder.Content" xml:space="preserve"><value>Ajouter un dossier</value></data>
   <data name="Settings_WatchIncludeSubfolders.Content" xml:space="preserve"><value>Inclure les sous-dossiers</value></data>
-  <data name="Settings_WatchFoldersLoadFailed" xml:space="preserve"><value>Impossible de charger les dossiers surveillés : {0}</value></data>
+  <data name="Settings_WatchFoldersLoadFailed" xml:space="preserve"><value>Impossible de charger les dossiers surveillés. Rouvrez cette page ; le journal en donne la raison.</value></data>
   <data name="Settings_WatchFolderNotFound" xml:space="preserve"><value>{0} est introuvable.</value></data>
   <data name="Settings_WatchFolderAlreadyAdded" xml:space="preserve"><value>{0} est déjà un dossier surveillé.</value></data>
-  <data name="Settings_WatchFolderAddFailed" xml:space="preserve"><value>Impossible d’ajouter le dossier : {0}</value></data>
-  <data name="Settings_WatchFolderAdded" xml:space="preserve"><value>{0} est surveillé. Les fichiers pris en charge qu’il contient déjà sont en cours d’importation.</value></data>
-  <data name="Settings_WatchFolderAddedPaused" xml:space="preserve"><value>{0} a été ajouté. Rien n’est importé tant que Indexer automatiquement les dossiers surveillés est désactivé ; activez-le et enregistrez les paramètres pour commencer.</value></data>
-  <data name="Settings_WatchFolderRemoved" xml:space="preserve"><value>{0} n’est plus surveillé. Les documents déjà importés depuis ce dossier restent dans le coffre-fort.</value></data>
-  <data name="Settings_WatchFolderRemoveFailed" xml:space="preserve"><value>Impossible de supprimer le dossier : {0}</value></data>
+  <data name="Settings_WatchFolderAddFailed" xml:space="preserve"><value>{0} n'a pas été ajouté. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Settings_WatchFolderAdded" xml:space="preserve"><value>Dossier ajouté</value></data>
+  <data name="Settings_WatchFolderAddedPaused" xml:space="preserve"><value>Rien n'est importé de {0} tant que « Indexer automatiquement les dossiers surveillés » est désactivé. Activez-le et enregistrez les paramètres pour commencer.</value></data>
+  <data name="Settings_WatchFolderRemoved" xml:space="preserve"><value>Dossier retiré</value></data>
+  <data name="Settings_WatchFolderRemoveFailed" xml:space="preserve"><value>{0} n'a pas été retiré. Réessayez ; le journal en donne la raison.</value></data>
   <data name="Settings_WatchFolderWithSubfolders" xml:space="preserve"><value>Sous-dossiers inclus. Fichiers importés : {0}</value></data>
   <data name="Settings_WatchFolderTopLevelOnly" xml:space="preserve"><value>Ce dossier uniquement. Fichiers importés : {0}</value></data>
   <data name="Settings_Language.Text" xml:space="preserve"><value>Langue</value></data>
@@ -2428,7 +2272,6 @@
   <data name="Annot_ColorBlue" xml:space="preserve"><value>Bleu</value></data>
   <data name="Annot_ColorRed" xml:space="preserve"><value>Rouge</value></data>
   <data name="Annot_ColorPurple" xml:space="preserve"><value>Violet</value></data>
-  <data name="WebImport_RowAlreadyInVault" xml:space="preserve"><value>Déjà dans le coffre-fort de connaissances sous le nom « {0} »</value></data>
   <data name="Notification_Dismiss.Content" xml:space="preserve"><value>Ignorer</value></data>
   <data name="AskFiles_SendBtn.Content" xml:space="preserve"><value>Envoyer</value></data>
   <data name="Chat_MergeToMainTip.Content" xml:space="preserve"><value>Fusionner</value></data>
@@ -2476,8 +2319,6 @@
   <data name="Search_RemoveFilterBtn.Content" xml:space="preserve"><value>Retirer</value></data>
   <data name="Sync_RefreshStatusBtn.Content" xml:space="preserve"><value>Actualiser</value></data>
   <data name="Chat_PinnedTag.Text" xml:space="preserve"><value>Épinglée</value></data>
-  <data name="WebImport_RowImportedTag.Text" xml:space="preserve"><value>Importé</value></data>
-  <data name="WebImport_RowFailedTag.Text" xml:space="preserve"><value>Échec</value></data>
   <data name="Main_RailToggle.ToolTipService.ToolTip" xml:space="preserve"><value>Afficher ou masquer la barre de navigation</value></data>
   <data name="Main_RailToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Afficher ou masquer la barre de navigation</value></data>
   <data name="Annot_EditAnnotationTip.Content" xml:space="preserve"><value>Modifier</value></data>
@@ -2684,14 +2525,12 @@
   <data name="ModelMgr_ReadQuantization.Label" xml:space="preserve"><value>Quantification</value></data>
   <data name="EmailSet_IncludeAttachmentNamesIn.OffContent" xml:space="preserve"><value>Désactivée</value></data>
   <data name="EmailSet_IncludeAttachmentNamesIn.OnContent" xml:space="preserve"><value>Activée</value></data>
-  <data name="EmailSet_ScheduleOff" xml:space="preserve"><value>Désactivée</value></data>
   <data name="EmailSet_LastSynced.Label" xml:space="preserve"><value>Dernière synchronisation</value></data>
   <data name="EmailSet_Schedule.Label" xml:space="preserve"><value>Planification</value></data>
   <data name="CalSet_IncludeAttendeeDetails.OffContent" xml:space="preserve"><value>Désactivée</value></data>
   <data name="CalSet_IncludeAttendeeDetails.OnContent" xml:space="preserve"><value>Activée</value></data>
   <data name="CalSet_IncludeEventDescriptions.OffContent" xml:space="preserve"><value>Désactivée</value></data>
   <data name="CalSet_IncludeEventDescriptions.OnContent" xml:space="preserve"><value>Activée</value></data>
-  <data name="CalSet_ScheduleOff" xml:space="preserve"><value>Désactivée</value></data>
   <data name="CalSet_LastSynced.Label" xml:space="preserve"><value>Dernière synchronisation</value></data>
   <data name="CalSet_Schedule.Label" xml:space="preserve"><value>Planification</value></data>
   <data name="ModelMgr_NoModelsInstalled.Text" xml:space="preserve"><value>Aucun modèle installé. Saisissez un nom ci-dessus ou choisissez un modèle courant, puis sélectionnez Télécharger le modèle.</value></data>
@@ -2710,7 +2549,6 @@
   <data name="Search_HistoryResultsRun.Text" xml:space="preserve"><value>Résultats : </value></data>
   <data name="Sync_ChangesRun.Text" xml:space="preserve"><value>Modifications : </value></data>
   <data name="Sync_ConflictsRun.Text" xml:space="preserve"><value>Conflits : </value></data>
-  <data name="WebImport_Words2.Text" xml:space="preserve"><value>Mots : </value></data>
   <data name="WfBuilder_Steps.Text" xml:space="preserve"><value>Étapes : </value></data>
   <data name="WfBuilder_Runs.Text" xml:space="preserve"><value>Exécutions : </value></data>
   <data name="WfBuilder_Tok.Text" xml:space="preserve"><value>Jetons : </value></data>
@@ -2817,7 +2655,7 @@
   <data name="Onb_SummaryDownloading" xml:space="preserve"><value>Téléchargement en cours</value></data>
   <data name="Onb_NoModel" xml:space="preserve"><value>Aucun modèle n'est prêt. Agent-X pourra répondre dès que le modèle intégré sera installé, qu'Ollama sera connecté ou qu'une clé cloud sera ajoutée.</value></data>
   <data name="Onb_NoModelUntilDownloaded" xml:space="preserve"><value>Le modèle intégré est encore en cours de téléchargement. Agent-X pourra répondre dès qu'il sera installé.</value></data>
-  <data name="Onb_SaveFailed" xml:space="preserve"><value>Vérifiez qu'il reste de l'espace libre sur le disque, puis choisissez à nouveau "Terminer la configuration".</value></data>
+  <data name="Onb_SaveFailed" xml:space="preserve"><value>Vos choix n'ont pas été enregistrés. Vérifiez qu'il reste de l'espace libre sur le disque, puis choisissez à nouveau "Terminer la configuration".</value></data>
   <data name="Onb_Next" xml:space="preserve"><value>Suivant</value></data>
   <data name="Onb_Finish" xml:space="preserve"><value>Terminer la configuration</value></data>
   <data name="Terms_MitLicense.Text" xml:space="preserve"><value>Agent-X est un logiciel libre et open source publié sous licence MIT. Vous disposez d'un droit perpétuel, mondial et gratuit d'utiliser, de copier, de modifier, de fusionner, de publier, de distribuer, de concéder en sous-licence et même de vendre des copies du logiciel, sous réserve uniquement des termes de la licence MIT. Le code source complet et la licence MIT sont disponibles à l'adresse https://github.com/Git-Rocky-Stack/Agent-X.</value></data>
@@ -2825,7 +2663,7 @@
   <data name="ArrivalNote_Dismiss.Content" xml:space="preserve"><value>Ignorer</value></data>
   <data name="Plugin_Installed.Label" xml:space="preserve"><value>Installé</value></data>
   <data name="Plugin_LastActivated.Label" xml:space="preserve"><value>Dernière activation</value></data>
-  <data name="Plugin_InstallPath.Label" xml:space="preserve"><value>Chemin d'installation</value></data>
+  <data name="Plugin_InstallPath.Label" xml:space="preserve"><value>Dossier</value></data>
   <data name="Plugin_Kind.Label" xml:space="preserve"><value>Type</value></data>
   <data name="Plugin_Identifier.Label" xml:space="preserve"><value>Identifiant</value></data>
   <data name="Plugin_TypeDocumentProcessor" xml:space="preserve"><value>Format de document</value></data>
@@ -2895,7 +2733,6 @@
   <data name="Chat_MessageTokens" xml:space="preserve"><value>Tokens : {0}</value></data>
   <data name="Export_ConversationsSaved" xml:space="preserve"><value>Conversations exportées : {0}. Fichier enregistré dans {1}</value></data>
   <data name="Inbox_AcceptedCount" xml:space="preserve"><value>Éléments acceptés : {0}</value></data>
-  <data name="Inbox_AcceptedWithFailures" xml:space="preserve"><value>{0}, non acceptés et toujours en attente : {1}</value></data>
   <data name="Graph_ConnectionCount" xml:space="preserve"><value>Connexions : {0}</value></data>
   <data name="Plugin_BulkEnabling" xml:space="preserve"><value>Activation des plugins : {0}</value></data>
   <data name="Plugin_BulkEnabled" xml:space="preserve"><value>Plugins activés : {0}</value></data>
@@ -2903,14 +2740,8 @@
   <data name="Plugin_BulkDisabled" xml:space="preserve"><value>Plugins désactivés : {0}</value></data>
   <data name="Plugin_BulkUninstalling" xml:space="preserve"><value>Désinstallation des plugins : {0}</value></data>
   <data name="Plugin_BulkUninstalled" xml:space="preserve"><value>Plugins désinstallés : {0}</value></data>
-  <data name="Plugin_BulkUninstalledLeftover" xml:space="preserve"><value>Plugins désinstallés : {0}. Certains fichiers subsistent.</value></data>
   <data name="Search_FoundResults" xml:space="preserve"><value>Résultats : {0}, en {1}</value></data>
   <data name="Sync_CollectionsSelected" xml:space="preserve"><value>Collections sélectionnées : {0}</value></data>
-  <data name="WebImport_ImportedUrls" xml:space="preserve"><value>URL importées : {0} sur {1}</value></data>
-  <data name="WebImport_FeedRead" xml:space="preserve"><value>Flux « {0} », éléments : {1}. Ils sont importés une seule fois ; les nouveaux éléments ne sont pas récupérés ensuite.</value></data>
-  <data name="WebImport_ImportedFeedItems" xml:space="preserve"><value>Éléments du flux importés : {0} sur {1}</value></data>
-  <data name="WebImport_SitemapFound" xml:space="preserve"><value>URL dans le sitemap : {0}, en cours d'importation : {1}</value></data>
-  <data name="WebImport_ImportedSitemapUrls" xml:space="preserve"><value>URL du sitemap importées : {0} sur {1}</value></data>
   <data name="Duration_Milliseconds" xml:space="preserve"><value>{0} ms</value></data>
   <data name="Duration_Seconds" xml:space="preserve"><value>{0} s</value></data>
   <data name="Duration_Minutes" xml:space="preserve"><value>{0} min</value></data>
@@ -3077,4 +2908,116 @@
   <data name="Backup_FileMissing.Text" xml:space="preserve"><value>Fichier introuvable</value></data>
   <data name="Backup_ScheduleLoadFailed" xml:space="preserve"><value>Impossible de lire la planification. Rouvrez cette page ; le journal en donne la raison.</value></data>
   <data name="Backup_ScheduleSaved" xml:space="preserve"><value>Planification enregistrée</value></data>
+  <data name="Connector_NotSyncedYet" xml:space="preserve"><value>Pas depuis le démarrage d'Agent-X</value></data>
+  <data name="Connector_ScheduleOff" xml:space="preserve"><value>Désactivée</value></data>
+  <data name="Connector_Syncing" xml:space="preserve"><value>Synchronisation...</value></data>
+  <data name="Connector_StatusNotConnected" xml:space="preserve"><value>Non connecté</value></data>
+  <data name="Connector_StatusReconnectRequired" xml:space="preserve"><value>Reconnexion requise</value></data>
+  <data name="Connector_StatusConnected" xml:space="preserve"><value>Connecté</value></data>
+  <data name="Connector_EveryMinutes" xml:space="preserve"><value>Toutes les {0} min</value></data>
+  <data name="Connector_SyncResult" xml:space="preserve"><value>Ajoutés : {0}. Mis à jour : {1}. Ignorés : {2}. En échec : {3}.</value></data>
+  <data name="Connector_DisconnectConfirmTitle" xml:space="preserve"><value>Déconnecter {0} ?</value></data>
+  <data name="Connector_DisconnectConfirmMessage" xml:space="preserve"><value>La connexion à {0} sera supprimée et la synchronisation arrêtée. Pour l'utiliser de nouveau, vous devrez vous reconnecter et autoriser de nouveau l'accès.</value></data>
+  <data name="Connector_DisconnectConfirmButton" xml:space="preserve"><value>Déconnecter</value></data>
+  <data name="Connector_DisconnectCancelButton" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Connector_LoadFailed" xml:space="preserve"><value>Impossible de charger les paramètres. Rouvrez cette page ; le journal en donne la raison.</value></data>
+  <data name="Connector_NoSignIn" xml:space="preserve"><value>Aucune connexion n'est arrivée. Choisissez Connecter pour recommencer.</value></data>
+  <data name="Connector_ConnectFailed" xml:space="preserve"><value>Le compte n'a pas été connecté. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Connector_DisconnectFailed" xml:space="preserve"><value>Le compte n'a pas été déconnecté. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Connector_Saved" xml:space="preserve"><value>Paramètres enregistrés</value></data>
+  <data name="Connector_SaveFailed" xml:space="preserve"><value>Les paramètres n'ont pas été enregistrés. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Connector_SyncFailed" xml:space="preserve"><value>La synchronisation n'est pas terminée. Vérifiez la connexion Internet et les comptes connectés, puis réessayez ; le journal en donne la raison.</value></data>
+  <data name="OAuthApp_LoadFailed" xml:space="preserve"><value>Impossible de lire les identifiants enregistrés. Rouvrez cette page ; le journal en donne la raison.</value></data>
+  <data name="OAuthApp_SaveFailed" xml:space="preserve"><value>Les identifiants n'ont pas été enregistrés. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="OAuthApp_SavedDetail" xml:space="preserve"><value>Ils s'appliquent immédiatement, sans redémarrage.</value></data>
+  <data name="Settings_Saved" xml:space="preserve"><value>Paramètres enregistrés</value></data>
+  <data name="Settings_SaveFailed" xml:space="preserve"><value>Les paramètres n'ont pas été enregistrés. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Settings_OverlapTooLarge" xml:space="preserve"><value>Les paramètres n'ont pas été enregistrés : le chevauchement des fragments doit être inférieur à leur taille.</value></data>
+  <data name="Settings_AddressInvalid" xml:space="preserve"><value>Les paramètres n'ont pas été enregistrés : saisissez l'adresse de {0} sous forme d'URL, par exemple {1}</value></data>
+  <data name="Settings_KeyMissing" xml:space="preserve"><value>Les paramètres n'ont pas été enregistrés : saisissez une clé API pour {0} ou choisissez un autre fournisseur actif.</value></data>
+  <data name="Settings_ValueInvalid" xml:space="preserve"><value>Les paramètres n'ont pas été enregistrés : l'une des valeurs n'est pas autorisée. Le journal indique laquelle.</value></data>
+  <data name="Settings_LanguageNotSaved" xml:space="preserve"><value>La langue n'a pas été modifiée. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Settings_OllamaNoAnswer" xml:space="preserve"><value>Ollama ne répond pas à cette adresse. Démarrez Ollama ou vérifiez l'adresse.</value></data>
+  <data name="Settings_CloudRefused" xml:space="preserve"><value>Impossible d'accéder à {0} avec cette clé. Vérifiez la clé, l'adresse et la connexion Internet.</value></data>
+  <data name="ModelMgr_DownloadedSoFar" xml:space="preserve"><value>{0} sur {1} ({2})</value></data>
+  <data name="ModelMgr_CheckingDownload" xml:space="preserve"><value>Vérification du téléchargement</value></data>
+  <data name="ModelMgr_DeleteConfirmTitle" xml:space="preserve"><value>Supprimer {0} ?</value></data>
+  <data name="ModelMgr_DeleteConfirmMessage" xml:space="preserve"><value>Cela libère {0} sur cet ordinateur. Pour réutiliser le modèle, téléchargez-le à nouveau.</value></data>
+  <data name="ModelMgr_DeleteConfirmButton" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="ModelMgr_DeleteConfirmCancel" xml:space="preserve"><value>Annuler</value></data>
+  <data name="ModelMgr_SttRemovedDetail" xml:space="preserve"><value>Les fichiers audio et la saisie vocale ne pourront plus être transcrits tant que vous ne l'aurez pas téléchargé à nouveau.</value></data>
+  <data name="Plugin_InstallSucceededDetail" xml:space="preserve"><value>Il reste désactivé jusqu'à ce que vous l'ouvriez dans la liste et l'activiez.</value></data>
+  <data name="Plugin_ProblemInvalidPackage" xml:space="preserve"><value>Ce fichier n'est pas un plugin Agent-X complet. Récupérez-le à nouveau auprès de son auteur ; le journal en donne la raison.</value></data>
+  <data name="Plugin_ProblemAlreadyInstalled" xml:space="preserve"><value>{0} est déjà installé. Pour installer une autre version, désinstallez-le d'abord.</value></data>
+  <data name="Plugin_ProblemNeedsNewerApp" xml:space="preserve"><value>Ce plugin nécessite Agent-X {0} ou une version ultérieure. Mettez d'abord Agent-X à jour.</value></data>
+  <data name="Plugin_ProblemNeedsOtherPlugins" xml:space="preserve"><value>Ce plugin nécessite que d'autres soient d'abord installés et activés : {0}</value></data>
+  <data name="Plugin_FilesLeft" xml:space="preserve"><value>Certains fichiers n'ont pas pu être supprimés. Après avoir redémarré Agent-X, supprimez : {0}</value></data>
+  <data name="Plugin_BulkFailed" xml:space="preserve"><value>Non effectué pour : {0}. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Inbox_ItemAccepted" xml:space="preserve"><value>Accepté : {0}</value></data>
+  <data name="Inbox_AcceptFileGone" xml:space="preserve"><value>Le fichier de {0} n'est plus là. Rejetez l'élément ou capturez à nouveau la page.</value></data>
+  <data name="Inbox_NotAccepted" xml:space="preserve"><value>Non acceptés et toujours en attente : {0}. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Inbox_GeneratingPreviews" xml:space="preserve"><value>Génération des aperçus</value></data>
+  <data name="Inbox_StopPreviewsBtn.Content" xml:space="preserve"><value>Arrêter la génération</value></data>
+  <data name="Inbox_PreviewsSomeMissing" xml:space="preserve"><value>Certains aperçus manquent</value></data>
+  <data name="Comp_Reading" xml:space="preserve"><value>Lecture de {0}</value></data>
+  <data name="Comp_Comparing" xml:space="preserve"><value>Comparaison des documents</value></data>
+  <data name="Comp_ReportSaved" xml:space="preserve"><value>Rapport enregistré</value></data>
+  <data name="Comp_NoDocuments.Text" xml:space="preserve"><value>Le Coffre-fort de Connaissances ne contient pas encore de documents.</value></data>
+  <data name="Settings_WatchFolderNotAdded" xml:space="preserve"><value>Rien n'a été ajouté</value></data>
+  <data name="Settings_WatchFolderAddedDetail" xml:space="preserve"><value>Les fichiers pris en charge de {0} sont en cours d'importation.</value></data>
+  <data name="Settings_WatchFolderRemovedDetail" xml:space="preserve"><value>{0} n'est plus surveillé. Les documents qui en ont été importés restent dans le Coffre-fort de Connaissances.</value></data>
+  <data name="Sync_TimedOut" xml:space="preserve"><value>La synchronisation a été arrêtée au bout de 10 minutes. Vérifiez que le dossier de synchronisation est accessible, puis réessayez.</value></data>
+  <data name="Sync_Failed" xml:space="preserve"><value>La synchronisation a échoué. Vérifiez que le dossier de synchronisation est accessible, puis réessayez.</value></data>
+  <data name="Sync_Running" xml:space="preserve"><value>Synchronisation en cours</value></data>
+  <data name="Sync_LastFailed" xml:space="preserve"><value>La dernière synchronisation ne s'est pas terminée. Son entrée dans l'historique en donne la raison ; choisissez "Synchroniser maintenant" pour réessayer.</value></data>
+  <data name="Sync_AutoSyncNotStopped" xml:space="preserve"><value>La synchronisation automatique n'a pas été désactivée. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Sync_HistoryLoadFailed" xml:space="preserve"><value>Impossible de charger l'historique de synchronisation. Choisissez Actualiser pour réessayer ; le journal en donne la raison.</value></data>
+  <data name="Sync_IntervalHint.Text" xml:space="preserve"><value>Fréquence des synchronisations tant que "Synchroniser automatiquement" est activé.</value></data>
+  <data name="WebImport_CollectionHint.Text" xml:space="preserve"><value>Tout ce qui est importé sur cette page y est ajouté.</value></data>
+  <data name="WebImport_Stop.Content" xml:space="preserve"><value>Arrêter</value></data>
+  <data name="WebImport_ReadingPage" xml:space="preserve"><value>Lecture de la page</value></data>
+  <data name="WebImport_ReadingSitemap" xml:space="preserve"><value>Lecture du plan de site</value></data>
+  <data name="WebImport_Importing" xml:space="preserve"><value>Importation en cours</value></data>
+  <data name="WebImport_Progress" xml:space="preserve"><value>Pages : {0} sur {1}</value></data>
+  <data name="WebImport_AllImported" xml:space="preserve"><value>Importées : {0}</value></data>
+  <data name="WebImport_SomeImported" xml:space="preserve"><value>Certaines pages n'ont pas été importées</value></data>
+  <data name="WebImport_SomeImportedCount" xml:space="preserve"><value>Importées : {0}. Non importées : {1}. Les raisons figurent dans les résultats de l'importation.</value></data>
+  <data name="WebImport_NoneImported" xml:space="preserve"><value>Aucune page n'a été importée. Les raisons figurent dans les résultats de l'importation.</value></data>
+  <data name="WebImport_Stopped" xml:space="preserve"><value>Arrêté. Pages importées avant cela : {0}</value></data>
+  <data name="WebImport_FeedEmpty" xml:space="preserve"><value>Ce flux ne contient aucune page.</value></data>
+  <data name="WebImport_SitemapEmpty" xml:space="preserve"><value>Ce plan de site ne contient aucune page.</value></data>
+  <data name="WebImport_SitemapLimit" xml:space="preserve"><value>Pages dans le plan de site : {0}. Seules les {1} premières ont été prises.</value></data>
+  <data name="WebImport_WordCount" xml:space="preserve"><value>Mots : {0}</value></data>
+  <data name="WebImport_AuthorNamed" xml:space="preserve"><value>Auteur : {0}</value></data>
+  <data name="WebImport_AlreadyInVault" xml:space="preserve"><value>Cette page est déjà dans le Coffre-fort de Connaissances.</value></data>
+  <data name="WebImport_InvalidAddress" xml:space="preserve"><value>Ce n'est pas une adresse web. Les adresses web commencent par http:// ou https://.</value></data>
+  <data name="WebImport_NotFound" xml:space="preserve"><value>Le site n'a aucune page à cette adresse. Vérifiez l'adresse.</value></data>
+  <data name="WebImport_AccessRefused" xml:space="preserve"><value>Le site n'a pas autorisé l'accès. La page demande peut-être une connexion.</value></data>
+  <data name="WebImport_SiteError" xml:space="preserve"><value>Le site a répondu par une erreur. Réessayez plus tard.</value></data>
+  <data name="WebImport_Unreachable" xml:space="preserve"><value>Le site est injoignable. Vérifiez l'adresse et votre connexion.</value></data>
+  <data name="WebImport_TooSlow" xml:space="preserve"><value>Le site a mis trop de temps à répondre. Réessayez plus tard.</value></data>
+  <data name="WebImport_TooLarge" xml:space="preserve"><value>La page est trop volumineuse pour être importée.</value></data>
+  <data name="WebImport_PrivateAddress" xml:space="preserve"><value>Cette adresse mène à cet ordinateur ou à un réseau privé, ce qu'un site public ne peut pas faire.</value></data>
+  <data name="WebImport_NothingToRead" xml:space="preserve"><value>Aucun texte d'article n'a été trouvé sur la page.</value></data>
+  <data name="WebImport_NoTranscript" xml:space="preserve"><value>Cette vidéo n'a pas de transcription à importer.</value></data>
+  <data name="WebImport_UnexpectedFormat" xml:space="preserve"><value>Cette adresse ne contient ni flux ni plan de site. Vérifiez l'adresse.</value></data>
+  <data name="WebImport_CollectionMissing" xml:space="preserve"><value>La collection n'existe plus. Choisissez-en une autre.</value></data>
+  <data name="WebImport_NotImported" xml:space="preserve"><value>L'importation n'a pas abouti. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="WfBuilder_OpenWorkflowFailed" xml:space="preserve"><value>Le workflow n'a pas pu être ouvert. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="WfBuilder_ImportFailed" xml:space="preserve"><value>Le workflow n'a pas été importé. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="WfBuilder_NoSteps" xml:space="preserve"><value>Ce workflow n'a aucune étape. Choisissez Modifier et ajoutez-en une.</value></data>
+  <data name="WfBuilder_StepFailed" xml:space="preserve"><value>L'étape {0} a échoué. La raison figure dans Sorties des étapes.</value></data>
+  <data name="WfBuilder_WorkflowImported" xml:space="preserve"><value>Workflow importé</value></data>
+  <data name="WfBuilder_SavedToVault" xml:space="preserve"><value>Enregistré dans le Coffre-fort de Connaissances</value></data>
+  <data name="WfBuilder_AlreadyInVault" xml:space="preserve"><value>Déjà dans le Coffre-fort de Connaissances</value></data>
+  <data name="WfBuilder_DeleteConfirmTitle" xml:space="preserve"><value>Supprimer le workflow ?</value></data>
+  <data name="WfBuilder_DeleteConfirmMessage" xml:space="preserve"><value>"{0}" et les résultats de ses exécutions seront supprimés. Les résultats enregistrés comme documents restent dans votre Coffre-fort de Connaissances. Cette action est irréversible.</value></data>
+  <data name="WfBuilder_DeleteConfirmButton" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Copy_Done" xml:space="preserve"><value>Copié</value></data>
+  <data name="Copy_Failed" xml:space="preserve"><value>Non copié</value></data>
+  <data name="WebImport_RowImported" xml:space="preserve"><value>Importée</value></data>
+  <data name="WebImport_RowAlreadyThere" xml:space="preserve"><value>Déjà présente</value></data>
+  <data name="WebImport_RowFailed" xml:space="preserve"><value>Échec</value></data>
+  <data name="WebImport_AlreadyThereCount" xml:space="preserve"><value>Déjà dans le Coffre-fort de Connaissances : {0}</value></data>
+  <data name="WebImport_SomeImportedThereCount" xml:space="preserve"><value>Importées : {0}. Déjà dans le Coffre-fort de Connaissances : {1}. Non importées : {2}. Les raisons figurent dans les résultats de l'importation.</value></data>
 </root>

@@ -621,7 +621,6 @@ public sealed class InboxServiceTests : IDisposable
         var result = await h.Service.AcceptAllPendingAsync();
 
         result.Should().BeEquivalentTo(new { Imported = 1, AlreadyInVault = 1, Failed = 0 });
-        result.Errors.Should().BeEmpty();
     }
 
     [Fact]
@@ -698,7 +697,6 @@ public sealed class InboxServiceTests : IDisposable
 
         result.Imported.Should().Be(1);
         result.Failed.Should().Be(1);
-        result.Errors.Should().ContainSingle().Which.Should().StartWith("gone.txt:");
         using var fresh = h.Fresh();
         (await fresh.InboxItems.FindAsync(goodId))!.Status.Should().Be("accepted");
         (await fresh.InboxItems.FindAsync(goneId))!.Status.Should().Be("pending");
