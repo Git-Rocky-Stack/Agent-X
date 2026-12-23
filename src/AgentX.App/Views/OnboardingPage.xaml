@@ -362,8 +362,7 @@
                                            HorizontalAlignment="Center"
                                            Margin="0,8,0,0">
                                     <Run x:Uid="Onb_DefaultChatRun" Text="Default chat model:" />
-                                    <Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="llama3.2" Foreground="{ThemeResource TextAccentBrush}" FontWeight="SemiBold" />
-                                    <Run x:Uid="Onb_DefaultEmbRun" Text="  |  Default embedding model:" />
+                                    <Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="llama3.2" Foreground="{ThemeResource TextAccentBrush}" FontWeight="SemiBold" /><Run x:Uid="Onb_DefaultEmbRun" Text="  |  Default embedding model:" />
                                     <Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="all-minilm" Foreground="{ThemeResource TextAccentBrush}" FontWeight="SemiBold" />
                                 </TextBlock>
                             </StackPanel>

@@ -1,6 +1,7 @@
 <Page
     x:Class="AgentX.App.Views.HardwareAdvisorPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:helpers="using:AgentX.App.Helpers"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:AgentX.App.Controls"
     xmlns:vm="using:AgentX.App.ViewModels"
@@ -14,25 +15,16 @@
         <converters:InverseBoolConverter x:Key="InverseBool" />
     </Page.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto"
+    <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled"
                   Padding="0">
 
-        <Grid Padding="{StaticResource PaddingPage}" RowSpacing="24" MaxWidth="1200" HorizontalAlignment="Center">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-
+        <StackPanel Padding="{StaticResource PaddingPage}" Spacing="24" MaxWidth="1200" HorizontalAlignment="Center"
+                    MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1200), Mode=OneWay}">
             <!-- =======================================================
                  ROW 0: PAGE HEADER
                  ======================================================= -->
-            <Grid Grid.Row="0">
+            <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -57,7 +49,7 @@
             <!-- =======================================================
                  ROW 1: DETECTING SPINNER (shown while scanning)
                  ======================================================= -->
-            <controls:Faceplate Grid.Row="1" Visibility="{x:Bind ViewModel.IsDetecting, Mode=OneWay, Converter={StaticResource BoolToVis}}" Padding="40,48" Kicker="MOD - HW - 01">
+            <controls:Faceplate Visibility="{x:Bind ViewModel.IsDetecting, Mode=OneWay, Converter={StaticResource BoolToVis}}" Padding="40,48" Kicker="MOD - HW - 01">
                 <StackPanel Spacing="16" HorizontalAlignment="Center">
                     <ProgressRing IsActive="{x:Bind ViewModel.IsDetecting, Mode=OneWay}"
                                   Width="48" Height="48"
@@ -82,8 +74,7 @@
                  vs !IsDetecting && IsDetectionIncomplete), so sharing the row
                  never causes overlap.
                  ======================================================= -->
-            <InfoBar Grid.Row="1"
-                     Severity="Informational"
+            <InfoBar Severity="Informational"
                      IsOpen="{x:Bind ViewModel.IsDetectionIncomplete, Mode=OneWay}"
                      IsClosable="False"
                      x:Uid="HwAdvisor_SomeHardwareDetailsAre" Title="Some hardware details are unavailable"
@@ -92,7 +83,7 @@
             <!-- =======================================================
                  ROW 2: HARDWARE OVERVIEW CARDS (3-column grid)
                  ======================================================= -->
-            <Grid Grid.Row="2" ColumnSpacing="16" RowSpacing="16"
+            <Grid ColumnSpacing="16" RowSpacing="16"
                   Visibility="{x:Bind ViewModel.IsDetecting, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -250,7 +241,7 @@
             <!-- =======================================================
                  ROW 3: RECOMMENDATION CARD (Accent Hero)
                  ======================================================= -->
-            <controls:Faceplate Grid.Row="3" Visibility="{x:Bind ViewModel.IsDetecting, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" Kicker="MOD - HW - 05">
+            <controls:Faceplate Visibility="{x:Bind ViewModel.IsDetecting, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" Kicker="MOD - HW - 05">
                 <Grid ColumnSpacing="24">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -266,7 +257,7 @@
                                    Style="{StaticResource MetricMediumStyle}" />
 
                         <!-- Advisory message -->
-                        <TextBlock Text="{x:Bind ViewModel.AdvisoryMessage, Mode=OneWay}"
+                        <TextBlock HorizontalAlignment="Left" Text="{x:Bind ViewModel.AdvisoryMessage, Mode=OneWay}"
                                    Style="{StaticResource BodySecondaryStyle}"
                                    MaxWidth="700"
                                    TextWrapping="Wrap" />
@@ -295,8 +286,7 @@
             <!-- =======================================================
                  ROW 4: ERROR MESSAGE (conditional)
                  ======================================================= -->
-            <Border Grid.Row="4"
-                    Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+            <Border Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                     Background="{ThemeResource ErrorSubtleBrush}"
                     BorderBrush="{ThemeResource ErrorBrush}"
                     BorderThickness="1"
@@ -311,7 +301,7 @@
             <!-- =======================================================
                  ROW 5: RECOMMENDED MODELS
                  ======================================================= -->
-            <StackPanel Grid.Row="5" Spacing="24"
+            <StackPanel Spacing="24"
                         Visibility="{x:Bind ViewModel.IsDetecting, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
 
                 <!-- Section heading -->
@@ -595,17 +585,15 @@
             <!-- =======================================================
                  ROW 6: PRIVACY FOOTER
                  ======================================================= -->
-            <Border Grid.Row="6"
-                    Style="{StaticResource CardInsetStyle}"
+            <Border Style="{StaticResource CardInsetStyle}"
                     Padding="20,12"
                     Visibility="{x:Bind ViewModel.IsDetecting, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
                 <TextBlock Style="{StaticResource BodySmallStyle}"
                            Foreground="{ThemeResource TextTertiaryBrush}">
-                    <Run FontFamily="{StaticResource FontPrimarySemiBold}" x:Uid="HwAdvisor_LocalAiOnly" Text="Local AI Only" FontWeight="SemiBold" Foreground="{ThemeResource TextSecondaryBrush}" />
-                    <Run x:Uid="HwAdvisor_AllModelsRunEntirely" Text=" - All models run entirely on your hardware. No data is sent to external servers. Your hardware information never leaves this machine." />
+                    <Run FontFamily="{StaticResource FontPrimarySemiBold}" x:Uid="HwAdvisor_LocalAiOnly" Text="Local AI Only" FontWeight="SemiBold" Foreground="{ThemeResource TextSecondaryBrush}" /><Run x:Uid="HwAdvisor_AllModelsRunEntirely" Text=" - All models run entirely on your hardware. No data is sent to external servers. Your hardware information never leaves this machine." />
                 </TextBlock>
             </Border>
 
-        </Grid>
+        </StackPanel>
     </ScrollViewer>
 </Page>

@@ -31,18 +31,12 @@
                       Padding="0">
 
             <!-- Content column: fills up to the cap and centers (see Helpers/ContentColumn.cs) -->
-            <Grid Padding="{StaticResource PaddingPage}" RowSpacing="24" MaxWidth="1200" HorizontalAlignment="Center"
-                  MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1200), Mode=OneWay}">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" /> <!-- Row 0: Header -->
-                    <RowDefinition Height="Auto" /> <!-- Row 1: Stats bar -->
-                    <RowDefinition Height="Auto" /> <!-- Row 2: Main content sections -->
-                </Grid.RowDefinitions>
-
+            <StackPanel Padding="{StaticResource PaddingPage}" Spacing="24" MaxWidth="1200" HorizontalAlignment="Center"
+                        MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1200), Mode=OneWay}">
                 <!-- =======================================================
                      ROW 0: PAGE HEADER
                      ======================================================= -->
-                <Grid Grid.Row="0">
+                <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -86,8 +80,7 @@
                 <!-- =======================================================
                      ROW 1: STATS BAR (4 columns)
                      ======================================================= -->
-                <StackPanel Grid.Row="1"
-                            Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                <StackPanel Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                     <StackPanel Orientation="Horizontal" Spacing="12">
 
                         <!-- New Documents -->
@@ -148,7 +141,7 @@
                 <!-- =======================================================
                      ROW 2: MAIN CONTENT SECTIONS
                      ======================================================= -->
-                <Grid Grid.Row="2">
+                <Grid>
 
                     <!-- Loading state -->
                     <StackPanel Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVis}}"
@@ -271,8 +264,7 @@
                                                     </StackPanel>
                                                     <TextBlock Grid.Column="1"
                                                                Style="{StaticResource CaptionStyle}">
-                                                        <Run Text="{x:Bind DocumentCount}" />
-                                                        <Run x:Uid="Digest_Docs" Text=" docs" />
+                                                        <Run Text="{x:Bind DocumentCount}" /><Run x:Uid="Digest_Docs" Text=" docs" />
                                                     </TextBlock>
                                                 </Grid>
                                             </DataTemplate>
@@ -331,8 +323,7 @@
                                                                VerticalAlignment="Center" />
                                                     <TextBlock Grid.Column="2"
                                                                Style="{StaticResource BodyStyle}">
-                                                        <Run Text="{x:Bind Count}" />
-                                                        <Run x:Uid="Digest_Files" Text=" files" />
+                                                        <Run Text="{x:Bind Count}" /><Run x:Uid="Digest_Files" Text=" files" />
                                                     </TextBlock>
                                                 </Grid>
                                             </DataTemplate>
@@ -371,12 +362,10 @@
                                                                    MaxLines="1" />
                                                         <StackPanel Orientation="Horizontal" Spacing="16">
                                                             <TextBlock Style="{StaticResource CaptionStyle}">
-                                                                <Run Text="{x:Bind MessageCount}" />
-                                                                <Run x:Uid="Digest_Messages" Text=" messages" />
+                                                                <Run Text="{x:Bind MessageCount}" /><Run x:Uid="Digest_Messages" Text=" messages" />
                                                             </TextBlock>
                                                             <TextBlock Style="{StaticResource CaptionStyle}">
-                                                                <Run Text="{x:Bind TokensUsed}" />
-                                                                <Run x:Uid="Digest_Tokens" Text=" tokens" />
+                                                                <Run Text="{x:Bind TokensUsed}" /><Run x:Uid="Digest_Tokens" Text=" tokens" />
                                                             </TextBlock>
                                                         </StackPanel>
                                                     </StackPanel>
@@ -395,7 +384,7 @@
                         </Grid>
                     </StackPanel>
                 </Grid>
-            </Grid>
+            </StackPanel>
         </ScrollViewer>
 
         <!-- ===========================================================
@@ -446,12 +435,10 @@
                                                    Style="{StaticResource BodySmallStrongStyle}" />
                                         <StackPanel Orientation="Horizontal" Spacing="12">
                                             <TextBlock Style="{StaticResource CaptionStyle}">
-                                                <Run Text="{x:Bind NewDocumentsCount}" />
-                                                <Run x:Uid="Digest_Docs2" Text=" docs" />
+                                                <Run Text="{x:Bind NewDocumentsCount}" /><Run x:Uid="Digest_Docs2" Text=" docs" />
                                             </TextBlock>
                                             <TextBlock Style="{StaticResource CaptionStyle}">
-                                                <Run Text="{x:Bind TotalSearches}" />
-                                                <Run x:Uid="Digest_Searches2" Text=" searches" />
+                                                <Run Text="{x:Bind TotalSearches}" /><Run x:Uid="Digest_Searches2" Text=" searches" />
                                             </TextBlock>
                                         </StackPanel>
                                         <TextBlock Text="{x:Bind GeneratedAtFormatted}"

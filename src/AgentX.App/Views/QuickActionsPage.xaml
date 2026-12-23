@@ -1,6 +1,7 @@
 <Page
     x:Class="AgentX.App.Views.QuickActionsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:helpers="using:AgentX.App.Helpers"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:AgentX.App.Controls"
     xmlns:vm="using:AgentX.App.ViewModels"
@@ -21,22 +22,16 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <ScrollViewer Grid.Row="0"
+        <ScrollViewer x:Name="PageScroller" Grid.Row="0"
                       VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled">
 
-            <Grid Padding="{StaticResource PaddingPage}" RowSpacing="24" MaxWidth="1200" HorizontalAlignment="Center">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
-
+            <StackPanel Padding="{StaticResource PaddingPage}" Spacing="24" MaxWidth="1200" HorizontalAlignment="Center"
+                        MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1200), Mode=OneWay}">
                 <!-- ==========================================================
                      ROW 0: PAGE HEADER
                      ========================================================== -->
-                <StackPanel Grid.Row="0" Spacing="4">
+                <StackPanel Spacing="4">
                     <TextBlock x:Uid="QuickAct_QuickActions" Text="Quick Actions"
                                Style="{StaticResource DisplaySmallStyle}" />
                     <TextBlock x:Uid="QuickAct_AiPoweredDocumentIntelligence" Text="AI-powered document intelligence tools. Summarize, translate, detect duplicates, and organize."
@@ -46,7 +41,7 @@
                 <!-- ==========================================================
                      ROW 1: CONTEXTUAL ACTIONS
                      ========================================================== -->
-                <controls:Faceplate Grid.Row="1" Visibility="{x:Bind ViewModel.HasRecommendedActions, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - QACT - 01">
+                <controls:Faceplate Visibility="{x:Bind ViewModel.HasRecommendedActions, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - QACT - 01">
                     <StackPanel Spacing="16">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -138,7 +133,7 @@
                 <!-- ==========================================================
                      ROW 2: TAB NAVIGATION
                      ========================================================== -->
-                <controls:Faceplate Grid.Row="2" Padding="4" Kicker="MOD - QACT - 02">
+                <controls:Faceplate Padding="4" Kicker="MOD - QACT - 02">
                     <Grid ColumnSpacing="4">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -204,7 +199,7 @@
                 <!-- ==========================================================
                      ROW 3: TAB CONTENT PANELS
                      ========================================================== -->
-                <Grid Grid.Row="3">
+                <Grid>
 
                     <!-- ======================================================
                          SUMMARIZE TAB
@@ -480,8 +475,7 @@
                                                             VerticalAlignment="Center">
                                                         <TextBlock Style="{StaticResource CaptionStyle}"
                                                                    Foreground="{ThemeResource TextAccentBrush}">
-                                                            <Run Text="{x:Bind WastedStorage}" />
-                                                            <Run x:Uid="QuickAct_Wasted" Text=" wasted" />
+                                                            <Run Text="{x:Bind WastedStorage}" /><Run x:Uid="QuickAct_Wasted" Text=" wasted" />
                                                         </TextBlock>
                                                     </Border>
                                                 </Grid>
@@ -510,9 +504,7 @@
                                                                                    MaxLines="1"
                                                                                    TextTrimming="CharacterEllipsis" />
                                                                         <TextBlock Style="{StaticResource CaptionStyle}">
-                                                                            <Run Text="{x:Bind FileSize}" />
-                                                                            <Run x:Uid="QuickAct_Imported" Text=" | Imported " />
-                                                                            <Run Text="{x:Bind ImportedAt}" />
+                                                                            <Run Text="{x:Bind FileSize}" /><Run x:Uid="QuickAct_Imported" Text=" | Imported " /><Run Text="{x:Bind ImportedAt}" />
                                                                         </TextBlock>
                                                                         <TextBlock Text="{x:Bind EvidenceLabel}"
                                                                                    Style="{StaticResource CaptionStyle}"
@@ -595,8 +587,7 @@
                                                             Style="{StaticResource BadgeDefaultStyle}"
                                                             VerticalAlignment="Center">
                                                         <TextBlock Style="{StaticResource CaptionStrongStyle}">
-                                                            <Run Text="{x:Bind ConfidenceLabel}" />
-                                                            <Run Text=" (" /><Run Text="{x:Bind ConfidencePercent}" /><Run Text="%)" />
+                                                            <Run Text="{x:Bind ConfidenceLabel}" /><Run Text=" (" /><Run Text="{x:Bind ConfidencePercent}" /><Run Text="%)" />
                                                         </TextBlock>
                                                     </Border>
                                                 </Grid>
@@ -659,7 +650,7 @@
                     </StackPanel>
 
                 </Grid>
-            </Grid>
+            </StackPanel>
         </ScrollViewer>
 
         <!-- ==========================================================
@@ -690,8 +681,7 @@
                 <TextBlock Grid.Column="2"
                            Style="{StaticResource CaptionStyle}"
                            VerticalAlignment="Center">
-                    <Run Text="{x:Bind ViewModel.AvailableDocuments.Count, Mode=OneWay}" />
-                    <Run x:Uid="QuickAct_DocumentsAvailable" Text=" documents available" />
+                    <Run Text="{x:Bind ViewModel.AvailableDocuments.Count, Mode=OneWay}" /><Run x:Uid="QuickAct_DocumentsAvailable" Text=" documents available" />
                 </TextBlock>
             </Grid>
         </Border>

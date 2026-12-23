@@ -1,6 +1,7 @@
 <Page
     x:Class="AgentX.App.Views.ComparisonPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:helpers="using:AgentX.App.Helpers"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:AgentX.App.Controls"
     xmlns:vm="using:AgentX.App.ViewModels"
@@ -133,21 +134,11 @@
              RIGHT PANEL: Comparison Report
              ========================================================== -->
         <Grid Grid.Column="1">
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <Grid Padding="{StaticResource PaddingPage}" RowSpacing="20" MaxWidth="900" HorizontalAlignment="Center">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-
+            <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto">
+                <StackPanel Padding="{StaticResource PaddingPage}" Spacing="20" MaxWidth="880" HorizontalAlignment="Center"
+                            MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
                     <!-- Header -->
-                    <StackPanel Grid.Row="0" Spacing="4">
+                    <StackPanel Spacing="4">
                         <TextBlock x:Uid="Comp_Title" Text="Comparative Analysis"
                                    Style="{StaticResource DisplaySmallStyle}" />
                         <TextBlock x:Uid="Comp_Subtitle" Text="Select 2+ documents to generate a structured side-by-side comparison."
@@ -155,7 +146,7 @@
                     </StackPanel>
 
                     <!-- Progress -->
-                    <controls:Faceplate Grid.Row="1" Padding="24" Visibility="{x:Bind ViewModel.IsComparing, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - CMP - 01">
+                    <controls:Faceplate Padding="24" Visibility="{x:Bind ViewModel.IsComparing, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - CMP - 01">
                         <StackPanel Spacing="12" HorizontalAlignment="Center">
                             <ProgressRing IsActive="True" Width="32" Height="32" />
                             <TextBlock Text="{x:Bind ViewModel.ProgressMessage, Mode=OneWay}"
@@ -165,7 +156,7 @@
                     </controls:Faceplate>
 
                     <!-- Summary -->
-                    <controls:Faceplate Grid.Row="2" Padding="24" Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - CMP - 02">
+                    <controls:Faceplate Padding="24" Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - CMP - 02">
                         <StackPanel Spacing="12">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -193,7 +184,7 @@
                     </controls:Faceplate>
 
                     <!-- Similarities -->
-                    <controls:Faceplate Grid.Row="3" Padding="24" Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - CMP - 03">
+                    <controls:Faceplate Padding="24" Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - CMP - 03">
                         <StackPanel Spacing="12">
                             <TextBlock x:Uid="Comp_SimilaritiesTitle" Text="Similarities" Style="{StaticResource HeadingSmallStyle}" />
                             <ItemsRepeater ItemsSource="{x:Bind ViewModel.Similarities}">
@@ -212,7 +203,7 @@
                     </controls:Faceplate>
 
                     <!-- Differences -->
-                    <controls:Faceplate Grid.Row="4" Padding="24" Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - CMP - 04">
+                    <controls:Faceplate Padding="24" Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - CMP - 04">
                         <StackPanel Spacing="12">
                             <TextBlock x:Uid="Comp_DifferencesTitle" Text="Differences" Style="{StaticResource HeadingSmallStyle}" />
                             <ItemsRepeater ItemsSource="{x:Bind ViewModel.Differences}">
@@ -231,7 +222,7 @@
                     </controls:Faceplate>
 
                     <!-- Contradictions -->
-                    <controls:Faceplate Grid.Row="5" Padding="24" Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - CMP - 05">
+                    <controls:Faceplate Padding="24" Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - CMP - 05">
                         <StackPanel Spacing="12">
                             <TextBlock x:Uid="Comp_ContradictionsTitle" Text="Contradictions" Style="{StaticResource HeadingSmallStyle}" />
                             <ItemsRepeater ItemsSource="{x:Bind ViewModel.Contradictions}">
@@ -250,7 +241,7 @@
                     </controls:Faceplate>
 
                     <!-- Export -->
-                    <controls:Faceplate Grid.Row="6" Padding="24" Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - CMP - 06">
+                    <controls:Faceplate Padding="24" Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - CMP - 06">
                         <StackPanel Spacing="12">
                             <TextBlock x:Uid="Comp_UniqueTitle" Text="Unique Points by Document"
                                        Style="{StaticResource HeadingSmallStyle}" />
@@ -294,8 +285,7 @@
                         </StackPanel>
                     </controls:Faceplate>
 
-                    <StackPanel Grid.Row="7"
-                                Spacing="8">
+                    <StackPanel Spacing="8">
                         <Button x:Uid="Comp_ExportBtn" Content="Export Report"
                                 Command="{x:Bind ViewModel.ExportReportCommand}"
                                 Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}"
@@ -310,10 +300,9 @@
                     <TextBlock Margin="0,40,0,0"
                                HorizontalAlignment="Center"
                                Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}"
-                               Grid.Row="2"
                                x:Uid="Comp_EmptyState" Text="Select documents and compare"
                                Style="{StaticResource BodySecondaryStyle}" />
-                </Grid>
+                </StackPanel>
             </ScrollViewer>
         </Grid>
     </Grid>

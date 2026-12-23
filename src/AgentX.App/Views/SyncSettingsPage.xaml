@@ -1,6 +1,7 @@
 <Page
     x:Class="AgentX.App.Views.SyncSettingsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:helpers="using:AgentX.App.Helpers"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:AgentX.App.Controls"
     xmlns:vm="using:AgentX.App.ViewModels"
@@ -27,24 +28,12 @@
         <converters:StatusToColorConverter x:Key="StatusToColor" />
     </Page.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto"
+    <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled"
                   Padding="0">
 
-        <Grid Padding="{StaticResource PaddingPage}" RowSpacing="24" MaxWidth="900" HorizontalAlignment="Center">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />  <!-- Row 0: Header -->
-                <RowDefinition Height="Auto" />  <!-- Row 1: Error bar -->
-                <RowDefinition Height="Auto" />  <!-- Row 2: Success bar -->
-                <RowDefinition Height="Auto" />  <!-- Row 3: Status message bar -->
-                <RowDefinition Height="Auto" />  <!-- Row 4: Loading overlay -->
-                <RowDefinition Height="Auto" />  <!-- Row 5: Unconfigured empty state -->
-                <RowDefinition Height="Auto" />  <!-- Row 6: Configuration card -->
-                <RowDefinition Height="Auto" />  <!-- Row 7: Save Configuration button -->
-                <RowDefinition Height="Auto" />  <!-- Row 8: Sync Status card -->
-                <RowDefinition Height="Auto" />  <!-- Row 9: Sync History section -->
-            </Grid.RowDefinitions>
-
+        <StackPanel Padding="{StaticResource PaddingPage}" Spacing="24" MaxWidth="880" HorizontalAlignment="Center"
+                    MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
 
             <!-- =======================================================
                  ROW 0: PAGE HEADER
@@ -52,7 +41,7 @@
                  Title "Collaborative Sync", subtitle, status badge
                  showing sync state, and a Sync Now action button.
                  ======================================================= -->
-            <Grid Grid.Row="0">
+            <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -105,8 +94,7 @@
                  Red-tinted bar showing error messages from sync
                  operations or configuration failures.
                  ======================================================= -->
-            <Border Grid.Row="1"
-                    Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+            <Border Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                     Background="{ThemeResource ErrorSubtleBrush}"
                     BorderBrush="{ThemeResource ErrorBrush}"
                     BorderThickness="1"
@@ -126,8 +114,7 @@
                  Green-tinted bar showing success messages after
                  operations complete successfully.
                  ======================================================= -->
-            <Border Grid.Row="2"
-                    Visibility="{x:Bind ViewModel.HasSuccess, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+            <Border Visibility="{x:Bind ViewModel.HasSuccess, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                     Background="{ThemeResource SuccessSubtleBrush}"
                     BorderBrush="{ThemeResource SuccessBrush}"
                     BorderThickness="1"
@@ -147,8 +134,7 @@
                  Transient status bar (e.g. "Synchronizing...") with
                  an inline ProgressRing when syncing is active.
                  ======================================================= -->
-            <Border Grid.Row="3"
-                    Visibility="{x:Bind ViewModel.StatusMessage, Mode=OneWay, Converter={StaticResource StringToVis}}"
+            <Border Visibility="{x:Bind ViewModel.StatusMessage, Mode=OneWay, Converter={StaticResource StringToVis}}"
                     Background="{ThemeResource InfoSubtleBrush}"
                     BorderBrush="{ThemeResource InfoBrush}"
                     BorderThickness="1"
@@ -174,8 +160,7 @@
                  Centered ProgressRing shown during initial page load
                  or refresh operations.
                  ======================================================= -->
-            <StackPanel Grid.Row="4"
-                        Spacing="12"
+            <StackPanel Spacing="12"
                         HorizontalAlignment="Center"
                         Margin="0,24,0,24"
                         Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVis}}">
@@ -195,8 +180,7 @@
                  the page is not loading. Guides the user with a
                  description and security note.
                  ======================================================= -->
-            <Border Grid.Row="5"
-                    Style="{StaticResource CardInsetStyle}"
+            <Border Style="{StaticResource CardInsetStyle}"
                     Padding="40,48"
                     Visibility="{x:Bind IsUnconfiguredAndNotLoading(ViewModel.IsConfigured, ViewModel.IsLoading), Mode=OneWay}">
                 <StackPanel Spacing="16" HorizontalAlignment="Center">
@@ -229,7 +213,7 @@
                  - Sync scope selector (ComboBox: All / Selected)
                  - Selected collection picker when scoped sync is enabled
                  ======================================================= -->
-            <controls:Faceplate Grid.Row="6" Kicker="MOD - SYNC - 01">
+            <controls:Faceplate Kicker="MOD - SYNC - 01">
                 <StackPanel Spacing="20">
 
                     <!-- Section heading with icon -->
@@ -237,8 +221,7 @@
                         <TextBlock x:Uid="Sync_ConfigTitle" Text="Configuration"
                                    Style="{StaticResource HeadingMediumStyle}" />
                         <TextBlock x:Uid="Sync_ConfigSubtitle" Text="Set the shared folder path and encryption key used to sync data between devices."
-                                   Style="{StaticResource BodySecondaryStyle}"
-                                   Margin="28,0,0,0" />
+                                   Style="{StaticResource BodySecondaryStyle}" />
                     </StackPanel>
 
                     <Border Style="{StaticResource SeparatorStyle}" />
@@ -350,18 +333,12 @@
                         </StackPanel>
 
                         <Border Style="{StaticResource CardInsetStyle}" Padding="12">
-                            <Grid RowSpacing="8">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-
+                            <StackPanel Spacing="8">
                                 <TextBlock x:Uid="Sync_ScopedNote" Text="Only documents assigned to the selected collections will be included in sync exports."
                                            Style="{StaticResource BodySecondaryStyle}"
                                            TextWrapping="Wrap" />
 
-                                <ScrollViewer Grid.Row="1"
-                                              MaxHeight="220"
+                                <ScrollViewer MaxHeight="220"
                                               VerticalScrollBarVisibility="Auto"
                                               Visibility="{x:Bind ViewModel.HasAvailableCollections, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                                     <ItemsRepeater ItemsSource="{x:Bind ViewModel.AvailableCollections, Mode=OneWay}">
@@ -384,12 +361,11 @@
                                     </ItemsRepeater>
                                 </ScrollViewer>
 
-                                <TextBlock Grid.Row="1"
-                                           x:Uid="Sync_NoCollections" Text="No collections are available yet. Create a collection before using selected-collection sync."
+                                <TextBlock x:Uid="Sync_NoCollections" Text="No collections are available yet. Create a collection before using selected-collection sync."
                                            Style="{StaticResource CaptionStyle}"
                                            TextWrapping="Wrap"
                                            Visibility="{x:Bind ViewModel.HasAvailableCollections, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
-                            </Grid>
+                            </StackPanel>
                         </Border>
                     </StackPanel>
 
@@ -404,7 +380,7 @@
                  saving indicator with ProgressRing while the operation
                  is in progress.
                  ======================================================= -->
-            <Grid Grid.Row="7" ColumnSpacing="12">
+            <Grid ColumnSpacing="12">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
@@ -439,7 +415,7 @@
                  Includes Refresh button and auto-sync badge.
                  Only visible when sync is configured.
                  ======================================================= -->
-            <controls:Faceplate Grid.Row="8" Visibility="{x:Bind ViewModel.IsConfigured, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - SYNC - 02">
+            <controls:Faceplate Visibility="{x:Bind ViewModel.IsConfigured, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - SYNC - 02">
                 <StackPanel Spacing="20">
 
                     <!-- Section heading with refresh action -->
@@ -551,7 +527,7 @@
                  shows direction glyph, timestamp, changes applied,
                  conflicts, duration, and success/fail status.
                  ======================================================= -->
-            <StackPanel Grid.Row="9" Spacing="16"
+            <StackPanel Spacing="16"
                         Visibility="{x:Bind ViewModel.IsConfigured, Mode=OneWay, Converter={StaticResource BoolToVis}}">
 
                 <!-- Section heading with count badge and clear button -->
@@ -699,8 +675,7 @@
                                         <!-- Changes applied badge -->
                                         <Border Style="{StaticResource BadgeDefaultStyle}">
                                             <TextBlock Style="{StaticResource TelemetryStyle}">
-                                                <Run Text="{x:Bind ChangesApplied, Mode=OneWay}" />
-                                                <Run x:Uid="Sync_ChangesRun" Text=" changes" />
+                                                <Run Text="{x:Bind ChangesApplied, Mode=OneWay}" /><Run x:Uid="Sync_ChangesRun" Text=" changes" />
                                             </TextBlock>
                                         </Border>
 
@@ -715,8 +690,7 @@
                                                 Visibility="{x:Bind HasConflicts, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                                             <TextBlock Style="{StaticResource TelemetryStyle}"
                                                        Foreground="{ThemeResource WarningBrush}">
-                                                <Run Text="{x:Bind ConflictsDetected, Mode=OneWay}" />
-                                                <Run x:Uid="Sync_ConflictsRun" Text=" conflicts" />
+                                                <Run Text="{x:Bind ConflictsDetected, Mode=OneWay}" /><Run x:Uid="Sync_ConflictsRun" Text=" conflicts" />
                                             </TextBlock>
                                         </Border>
 
@@ -761,6 +735,6 @@
                 </Border>
             </StackPanel>
 
-        </Grid>
+        </StackPanel>
     </ScrollViewer>
 </Page>

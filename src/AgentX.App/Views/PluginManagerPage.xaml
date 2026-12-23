@@ -1,6 +1,7 @@
 <Page
     x:Class="AgentX.App.Views.PluginManagerPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:helpers="using:AgentX.App.Helpers"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:AgentX.App.ViewModels"
     xmlns:converters="using:AgentX.App.Converters"
@@ -369,22 +370,13 @@
                           Visibility="Collapsed"
                           VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled">
-                <Grid Padding="32,24,32,24" RowSpacing="24" MaxWidth="900" HorizontalAlignment="Center">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-
+                <StackPanel Padding="{StaticResource PaddingPage}" Spacing="24" MaxWidth="880" HorizontalAlignment="Center"
+                            MinWidth="{x:Bind helpers:ContentColumn.Fill(DetailPanel.ViewportWidth, 880), Mode=OneWay}">
                     <!-- =======================================================
                          DETAIL ROW 0: PLUGIN HEADER
                          Icon + Name + Author + Action controls
                          ======================================================= -->
-                    <Grid Grid.Row="0">
+                    <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
@@ -452,7 +444,7 @@
                          DETAIL ROW 1: METADATA BADGES
                          Version, Type, Status, Plugin ID
                          ======================================================= -->
-                    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
                         <!-- Version badge -->
                         <Border Style="{StaticResource BadgeDefaultStyle}">
                             <TextBlock x:Name="DetailVersionBadge"
@@ -489,12 +481,12 @@
                     <!-- =======================================================
                          DETAIL ROW 2: DESCRIPTION CARD
                          ======================================================= -->
-                    <controls:Faceplate Grid.Row="2" Kicker="MOD - PLUG - 01">
+                    <controls:Faceplate Kicker="MOD - PLUG - 01">
                         <StackPanel Spacing="12">
                             <TextBlock x:Uid="Plugin_Description"
                                        Style="{StaticResource HeadingSmallStyle}" />
 
-                            <TextBlock x:Name="DetailDescription"
+                            <TextBlock HorizontalAlignment="Left" x:Name="DetailDescription"
                                        Style="{StaticResource BodyStyle}"
                                        Foreground="{ThemeResource TextSecondaryBrush}"
                                        TextWrapping="Wrap"
@@ -506,7 +498,7 @@
                          DETAIL ROW 3: DETAILS CARD
                          Install Path, Installed date, Last Activated date
                          ======================================================= -->
-                    <controls:Faceplate Grid.Row="3" Kicker="MOD - PLUG - 02">
+                    <controls:Faceplate Kicker="MOD - PLUG - 02">
                         <StackPanel Spacing="16">
                             <!-- Section header -->
                             <TextBlock x:Uid="Plugin_Details"
@@ -577,7 +569,7 @@
                          DETAIL ROW 4: CONFIGURATION CARD
                          Only visible when SettingsJson is not null/empty
                          ======================================================= -->
-                    <controls:Faceplate Grid.Row="4" x:Name="DetailSettingsCard" Visibility="Collapsed" Kicker="MOD - PLUG - 03">
+                    <controls:Faceplate x:Name="DetailSettingsCard" Visibility="Collapsed" Kicker="MOD - PLUG - 03">
                         <StackPanel Spacing="12">
                             <TextBlock x:Uid="Plugin_Configuration"
                                        Style="{StaticResource HeadingSmallStyle}" />
@@ -602,7 +594,7 @@
                          README / documentation rendered as Markdown.
                          Only visible when ReadmeContent is not null/empty.
                          ======================================================= -->
-                    <controls:Faceplate Grid.Row="5" x:Name="DetailDocumentationCard" Visibility="Collapsed" Kicker="MOD - PLUG - 04">
+                    <controls:Faceplate x:Name="DetailDocumentationCard" Visibility="Collapsed" Kicker="MOD - PLUG - 04">
                         <StackPanel Spacing="16">
                             <TextBlock x:Uid="Plugin_Documentation"
                                        Style="{StaticResource LabelStyle}" />
@@ -614,8 +606,7 @@
                          DETAIL ROW 6: DANGER ZONE
                          Prominent uninstall action with warning messaging
                          ======================================================= -->
-                    <Border Grid.Row="6"
-                            Background="{ThemeResource ErrorSubtleBrush}"
+                    <Border Background="{ThemeResource ErrorSubtleBrush}"
                             BorderBrush="{ThemeResource ErrorBrush}"
                             BorderThickness="1"
                             CornerRadius="{StaticResource ROverlay}"
@@ -630,7 +621,7 @@
                                 <TextBlock x:Uid="Plugin_DangerZone"
                                            Style="{StaticResource HeadingSmallStyle}"
                                            Foreground="{ThemeResource ErrorBrush}" />
-                                <TextBlock x:Uid="Plugin_DangerZoneHint"
+                                <TextBlock HorizontalAlignment="Left" x:Uid="Plugin_DangerZoneHint"
                                            Style="{StaticResource BodySmallStyle}"
                                            Foreground="{ThemeResource TextTertiaryBrush}"
                                            MaxWidth="480" />
@@ -648,7 +639,7 @@
                         </Grid>
                     </Border>
 
-                </Grid>
+                </StackPanel>
             </ScrollViewer>
         </Grid>
     </Grid>

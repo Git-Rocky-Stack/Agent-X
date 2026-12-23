@@ -40,24 +40,12 @@
                       Padding="0">
 
         <!-- Content column: fills up to the cap and centers (see Helpers/ContentColumn.cs) -->
-        <Grid Padding="{StaticResource PaddingPage}" RowSpacing="24" MaxWidth="1200" HorizontalAlignment="Center"
-              MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1200), Mode=OneWay}">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" /> <!-- Row 0: Header -->
-                <RowDefinition Height="Auto" /> <!-- Row 1: Duplicate warning banner (Feature 14) -->
-                <RowDefinition Height="Auto" /> <!-- Row 2: Stats -->
-                <RowDefinition Height="Auto" /> <!-- Row 3: Filter bar -->
-                <RowDefinition Height="Auto" /> <!-- Row 4: Batch action bar -->
-                <RowDefinition Height="Auto" /> <!-- Row 5: Error message -->
-                <RowDefinition Height="Auto" /> <!-- Row 6: Drop zone -->
-                <RowDefinition Height="Auto" /> <!-- Row 7: Documents grid -->
-                <RowDefinition Height="Auto" /> <!-- Row 8: Indexing status -->
-            </Grid.RowDefinitions>
-
+        <StackPanel Padding="{StaticResource PaddingPage}" Spacing="24" MaxWidth="1200" HorizontalAlignment="Center"
+                    MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1200), Mode=OneWay}">
             <!-- =======================================================
                  ROW 0: PAGE HEADER
                  ======================================================= -->
-            <Grid Grid.Row="0">
+            <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -112,8 +100,7 @@
                  ROW 1: DUPLICATE WARNING BANNER (Feature 14)
                  Visible when duplicate documents are detected during import.
                  ======================================================= -->
-            <Border Grid.Row="1"
-                    Visibility="{x:Bind ViewModel.ShowDuplicateWarning, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+            <Border Visibility="{x:Bind ViewModel.ShowDuplicateWarning, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                     Background="{ThemeResource WarningSubtleBrush}" CornerRadius="{StaticResource RControl}" Padding="16,12"
                     BorderBrush="{ThemeResource WarningBrush}" BorderThickness="1">
                 <Grid>
@@ -144,7 +131,7 @@
                  ROW 2: STATS BAR
                  3 inline stat badges + import progress bar
                  ======================================================= -->
-            <StackPanel Grid.Row="2" Spacing="12">
+            <StackPanel Spacing="12">
                 <StackPanel Orientation="Horizontal" Spacing="12">
 
                     <!-- Document count stat -->
@@ -208,7 +195,7 @@
             <!-- =======================================================
                  ROW 3: TOOLBAR / FILTER BAR
                  ======================================================= -->
-            <Border Grid.Row="3" Style="{StaticResource CardInsetStyle}">
+            <Border Style="{StaticResource CardInsetStyle}">
                 <StackPanel Spacing="12">
 
                     <!-- File type filter chips -->
@@ -413,8 +400,7 @@
                  ROW 4: BATCH ACTION BAR (Feature 8)
                  Visible only in multi-select mode.
                  ======================================================= -->
-            <Border Grid.Row="4"
-                    Visibility="{x:Bind ViewModel.IsMultiSelectMode, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+            <Border Visibility="{x:Bind ViewModel.IsMultiSelectMode, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                     Background="{ThemeResource ErrorSubtleBrush}"
                     BorderBrush="{ThemeResource BorderSubtleBrush}"
                     BorderThickness="1"
@@ -427,8 +413,7 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                         <TextBlock Style="{StaticResource BodyStyle}">
-                            <Run Text="{x:Bind ViewModel.SelectedCount, Mode=OneWay}" />
-                            <Run x:Uid="Vault_Selected" Text=" selected" />
+                            <Run Text="{x:Bind ViewModel.SelectedCount, Mode=OneWay}" /><Run x:Uid="Vault_Selected" Text=" selected" />
                         </TextBlock>
                         <Button x:Uid="Vault_SelectAll" Content="Select All" Style="{StaticResource GhostButtonStyle}"
                                 Command="{x:Bind ViewModel.SelectAllDocumentsCommand}"
@@ -453,8 +438,7 @@
             <!-- =======================================================
                  ROW 5: ERROR MESSAGE (conditional)
                  ======================================================= -->
-            <Border Grid.Row="5"
-                    Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+            <Border Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                     Background="{ThemeResource ErrorSubtleBrush}"
                     BorderBrush="{ThemeResource ErrorBrush}"
                     BorderThickness="1"
@@ -471,8 +455,7 @@
                  Visible when no documents exist or always as
                  an inviting import area.
                  ======================================================= -->
-            <Border Grid.Row="6"
-                    x:Name="DropZoneBorder"
+            <Border x:Name="DropZoneBorder"
                     Style="{StaticResource DropZoneStyle}"
                     Visibility="{x:Bind ViewModel.ShowDropZone, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                     AllowDrop="True"
@@ -521,7 +504,7 @@
             <!-- =======================================================
                  ROW 7: DOCUMENTS GRID
                  ======================================================= -->
-            <StackPanel Grid.Row="7" Spacing="16">
+            <StackPanel Spacing="16">
 
                 <!-- Loading indicator -->
                 <StackPanel Spacing="12"
@@ -665,6 +648,7 @@
 
                                     <!-- Row 4: Tags row -->
                                     <ItemsRepeater Grid.Row="4"
+                                                   VerticalAlignment="Top"
                                                    ItemsSource="{x:Bind Tags}">
                                         <ItemsRepeater.Layout>
                                             <StackLayout Orientation="Horizontal" Spacing="4" />
@@ -777,8 +761,7 @@
                  ROW 8: INDEXING STATUS BAR
                  Visible when indexing is active.
                  ======================================================= -->
-            <Border Grid.Row="8"
-                    Style="{StaticResource IndexingStatusBarStyle}"
+            <Border Style="{StaticResource IndexingStatusBarStyle}"
                     Visibility="{x:Bind ViewModel.IsIndexing, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                 <Grid ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
@@ -814,7 +797,7 @@
                 </Grid>
             </Border>
 
-        </Grid>
+        </StackPanel>
         </ScrollViewer>
 
         <!-- ===========================================================

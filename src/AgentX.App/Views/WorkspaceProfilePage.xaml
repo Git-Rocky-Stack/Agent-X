@@ -1,6 +1,7 @@
 <Page
     x:Class="AgentX.App.Views.WorkspaceProfilePage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:helpers="using:AgentX.App.Helpers"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:AgentX.App.Controls"
     xmlns:vm="using:AgentX.App.ViewModels"
@@ -251,23 +252,15 @@
             </Border>
 
             <!-- Profile editor (visible when a profile is selected) -->
-            <ScrollViewer Visibility="{x:Bind ViewModel.SelectedProfile, Mode=OneWay, Converter={StaticResource NullToVis}}"
+            <ScrollViewer x:Name="PageScroller" Visibility="{x:Bind ViewModel.SelectedProfile, Mode=OneWay, Converter={StaticResource NullToVis}}"
                           VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled">
-                <Grid Padding="32,24,32,24" RowSpacing="24" MaxWidth="800" HorizontalAlignment="Center">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />   <!-- Header -->
-                        <RowDefinition Height="Auto" />   <!-- Status / Error -->
-                        <RowDefinition Height="Auto" />   <!-- Metadata badges -->
-                        <RowDefinition Height="Auto" />   <!-- Separator -->
-                        <RowDefinition Height="Auto" />   <!-- Editor form -->
-                        <RowDefinition Height="Auto" />   <!-- Action buttons -->
-                    </Grid.RowDefinitions>
-
+                <StackPanel Padding="{StaticResource PaddingPage}" Spacing="24" MaxWidth="880" HorizontalAlignment="Center"
+                            MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
                     <!-- =======================================================
                          ROW 0: PROFILE HEADER
                          ======================================================= -->
-                    <Grid Grid.Row="0">
+                    <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
@@ -292,8 +285,7 @@
                             </StackPanel>
 
                             <TextBlock Text="{x:Bind ViewModel.SelectedProfile.Description, Mode=OneWay}"
-                                       Style="{StaticResource BodySecondaryStyle}"
-                                       Margin="36,0,0,0" />
+                                       Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
 
                         <!-- Duplicate button in header -->
@@ -309,7 +301,7 @@
                     <!-- =======================================================
                          ROW 1: STATUS AND ERROR MESSAGES
                          ======================================================= -->
-                    <StackPanel Grid.Row="1" Spacing="8">
+                    <StackPanel Spacing="8">
                         <!-- Success / Status message -->
                         <Border Visibility="{x:Bind ViewModel.HasStatusMessage, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                                 Background="{ThemeResource SuccessSubtleBrush}"
@@ -340,20 +332,18 @@
                     <!-- =======================================================
                          ROW 2: METADATA BADGES
                          ======================================================= -->
-                    <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="12">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
                         <!-- Created date badge -->
                         <Border Style="{StaticResource BadgeDefaultStyle}">
                             <TextBlock Style="{StaticResource TelemetryStyle}">
-                                <Run x:Uid="Workspace_Created" Text="Created " />
-                                <Run Text="{x:Bind ViewModel.SelectedProfile.CreatedAtFormatted, Mode=OneWay}" />
+                                <Run x:Uid="Workspace_Created" Text="Created " /><Run Text="{x:Bind ViewModel.SelectedProfile.CreatedAtFormatted, Mode=OneWay}" />
                             </TextBlock>
                         </Border>
 
                         <!-- Updated date badge -->
                         <Border Style="{StaticResource BadgeDefaultStyle}">
                             <TextBlock Style="{StaticResource TelemetryStyle}">
-                                <Run x:Uid="Workspace_Updated" Text="Updated " />
-                                <Run Text="{x:Bind ViewModel.SelectedProfile.UpdatedAtFormatted, Mode=OneWay}" />
+                                <Run x:Uid="Workspace_Updated" Text="Updated " /><Run Text="{x:Bind ViewModel.SelectedProfile.UpdatedAtFormatted, Mode=OneWay}" />
                             </TextBlock>
                         </Border>
 
@@ -369,20 +359,19 @@
                     <!-- =======================================================
                          ROW 3: SEPARATOR
                          ======================================================= -->
-                    <Border Grid.Row="3" Style="{StaticResource SeparatorStyle}" />
+                    <Border Style="{StaticResource SeparatorStyle}" />
 
                     <!-- =======================================================
                          ROW 4: EDITOR FORM
                          ======================================================= -->
-                    <controls:Faceplate Grid.Row="4" Kicker="MOD - PROF - 01">
+                    <controls:Faceplate Kicker="MOD - PROF - 01">
                         <StackPanel Spacing="24">
                             <!-- Section heading -->
                             <StackPanel Spacing="4">
                                 <TextBlock x:Uid="Workspace_ProfileConfiguration" Text="Profile Configuration"
                                            Style="{StaticResource HeadingMediumStyle}" />
                                 <TextBlock x:Uid="Workspace_EditThisProfileS" Text="Edit this profile's workspace settings. Changes are saved when you click Save."
-                                           Style="{StaticResource BodySecondaryStyle}"
-                                           Margin="28,0,0,0" />
+                                           Style="{StaticResource BodySecondaryStyle}" />
                             </StackPanel>
 
                             <!-- Name field -->
@@ -477,7 +466,7 @@
                     <!-- =======================================================
                          ROW 5: ACTION BUTTONS
                          ======================================================= -->
-                    <Grid Grid.Row="5" ColumnSpacing="12">
+                    <Grid ColumnSpacing="12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="Auto" />
@@ -512,7 +501,7 @@
                         </Button>
                     </Grid>
 
-                </Grid>
+                </StackPanel>
             </ScrollViewer>
         </Grid>
     </Grid>

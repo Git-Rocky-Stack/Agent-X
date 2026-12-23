@@ -1117,20 +1117,13 @@
                                                    Style="{StaticResource CaptionStyle}"
                                                    Foreground="{ThemeResource TextAccentBrush}" />
                                         <TextBlock Style="{StaticResource CaptionStyle}">
-                                            <Run x:Uid="Chat_ModeRun" Text="Mode: " />
-                                            <Run Text="{x:Bind ViewModel.ContextAssemblyMode, Mode=OneWay}" />
+                                            <Run x:Uid="Chat_ModeRun" Text="Mode: " /><Run Text="{x:Bind ViewModel.ContextAssemblyMode, Mode=OneWay}" />
                                         </TextBlock>
                                         <TextBlock Style="{StaticResource CaptionStyle}">
-                                            <Run x:Uid="Chat_SelectedRun" Text="Selected: " />
-                                            <Run Text="{x:Bind ViewModel.ContextSelectedMessages, Mode=OneWay}" />
-                                            <Run x:Uid="Chat_AnchorsRun" Text=" | Anchors: " />
-                                            <Run Text="{x:Bind ViewModel.ContextAnchorMessages, Mode=OneWay}" />
+                                            <Run x:Uid="Chat_SelectedRun" Text="Selected: " /><Run Text="{x:Bind ViewModel.ContextSelectedMessages, Mode=OneWay}" /><Run x:Uid="Chat_AnchorsRun" Text=" | Anchors: " /><Run Text="{x:Bind ViewModel.ContextAnchorMessages, Mode=OneWay}" />
                                         </TextBlock>
                                         <TextBlock Style="{StaticResource CaptionStyle}">
-                                            <Run x:Uid="Chat_OverflowRun" Text="Overflow: " />
-                                            <Run Text="{x:Bind ViewModel.ContextOverflowMessages, Mode=OneWay}" />
-                                            <Run x:Uid="Chat_PromptEstRun" Text=" | Prompt est: " />
-                                            <Run Text="{x:Bind ViewModel.ContextEstimatedPromptTokens, Mode=OneWay}" />
+                                            <Run x:Uid="Chat_OverflowRun" Text="Overflow: " /><Run Text="{x:Bind ViewModel.ContextOverflowMessages, Mode=OneWay}" /><Run x:Uid="Chat_PromptEstRun" Text=" | Prompt est: " /><Run Text="{x:Bind ViewModel.ContextEstimatedPromptTokens, Mode=OneWay}" />
                                         </TextBlock>
                                         <TextBlock Text="{x:Bind ViewModel.ContextAssemblyExplanation, Mode=OneWay}"
                                                    Style="{StaticResource CaptionStyle}"
@@ -1192,8 +1185,7 @@
                                                 <DataTemplate x:DataType="x:String">
                                                     <TextBlock Style="{StaticResource CaptionStyle}"
                                                                TextWrapping="WrapWholeWords">
-                                                        <Run Text="- " />
-                                                        <Run Text="{x:Bind}" />
+                                                        <Run Text="- " /><Run Text="{x:Bind}" />
                                                     </TextBlock>
                                                 </DataTemplate>
                                             </ItemsRepeater.ItemTemplate>
@@ -1234,9 +1226,7 @@
                                                                        Style="{StaticResource CaptionStyle}"
                                                                        TextWrapping="WrapWholeWords" />
                                                             <TextBlock Style="{StaticResource CaptionStyle}">
-                                                                <Run Text="{x:Bind SimilarityLabel}" />
-                                                                <Run Text=" | " />
-                                                                <Run Text="{x:Bind TimestampLabel}" />
+                                                                <Run Text="{x:Bind SimilarityLabel}" /><Run Text=" | " /><Run Text="{x:Bind TimestampLabel}" />
                                                             </TextBlock>
                                                         </StackPanel>
                                                     </Border>
@@ -1263,8 +1253,7 @@
                                                Style="{StaticResource CaptionStyle}"
                                                TextWrapping="WrapWholeWords" />
                                     <TextBlock Style="{StaticResource CaptionStyle}">
-                                        <Run x:Uid="Chat_CapturedRun" Text="Captured " />
-                                        <Run Text="{x:Bind ViewModel.ContextCapturedAt, Mode=OneWay}" />
+                                        <Run x:Uid="Chat_CapturedRun" Text="Captured " /><Run Text="{x:Bind ViewModel.ContextCapturedAt, Mode=OneWay}" />
                                     </TextBlock>
                                 </StackPanel>
                             </Border>

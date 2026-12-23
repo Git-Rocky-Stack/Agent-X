@@ -1,6 +1,7 @@
 <Page
     x:Class="AgentX.App.Views.CalendarSettingsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:helpers="using:AgentX.App.Helpers"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:AgentX.App.Controls"
     xmlns:c="using:AgentX.App.Converters"
@@ -15,27 +16,18 @@
         <c:BoolToVisibilityConverter x:Key="InverseBoolToVisibility" IsInverted="True"/>
     </Page.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto"
+    <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled"
                   Padding="0">
-        <Grid Padding="{StaticResource PaddingPage}"
-              RowSpacing="24"
-              MaxWidth="900"
-              HorizontalAlignment="Center">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
-
+        <StackPanel Padding="{StaticResource PaddingPage}"
+              Spacing="24"
+              MaxWidth="880"
+              HorizontalAlignment="Center"
+                    MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
             <!-- ==========================================================
                  ROW 0: PAGE HEADER
                  ========================================================== -->
-            <StackPanel Grid.Row="0" Spacing="4">
+            <StackPanel Spacing="4">
                 <TextBlock x:Uid="CalSet_CalendarConnector" Text="Calendar Connector"
                            Style="{StaticResource DisplaySmallStyle}"
                            AutomationProperties.HeadingLevel="Level1"/>
@@ -46,8 +38,7 @@
             <!-- ==========================================================
                  ROW 1: ERROR BAR
                  ========================================================== -->
-            <InfoBar Grid.Row="1"
-                     x:Uid="CalSet_Error" Title="Error"
+            <InfoBar x:Uid="CalSet_Error" Title="Error"
                      Severity="Error"
                      IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
                      Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
@@ -56,7 +47,7 @@
             <!-- ==========================================================
                  ROW 2: CONNECTED ACCOUNTS
                  ========================================================== -->
-            <controls:Faceplate Grid.Row="2" Kicker="MOD - CAL - 01">
+            <controls:Faceplate Kicker="MOD - CAL - 01">
                 <StackPanel Spacing="16">
                     <TextBlock x:Uid="CalSet_ConnectedAccounts" Text="Connected Accounts"
                                Style="{StaticResource HeadingSmallStyle}"
@@ -121,14 +112,14 @@
             <!-- ==========================================================
                  ROW 3: OAUTH APP CREDENTIALS (the same form as on the Email page)
                  ========================================================== -->
-            <controls:Faceplate Grid.Row="3" Kicker="MOD - CAL - 02">
+            <controls:Faceplate Kicker="MOD - CAL - 02">
                 <controls:OAuthAppCredentialsPanel/>
             </controls:Faceplate>
 
             <!-- ==========================================================
                  ROW 4: SYNC SETTINGS
                  ========================================================== -->
-            <controls:Faceplate Grid.Row="4" Kicker="MOD - CAL - 03">
+            <controls:Faceplate Kicker="MOD - CAL - 03">
                 <StackPanel Spacing="16">
                     <TextBlock x:Uid="CalSet_SyncSettings" Text="Sync Settings"
                                Style="{StaticResource HeadingSmallStyle}"
@@ -177,7 +168,7 @@
             <!-- ==========================================================
                  ROW 5: ACTIONS
                  ========================================================== -->
-            <StackPanel Grid.Row="5" Orientation="Horizontal" Spacing="12">
+            <StackPanel Orientation="Horizontal" Spacing="12">
                 <Button x:Uid="CalSet_SaveSettings" Content="Save Settings"
                         Command="{x:Bind ViewModel.SaveSettingsCommand, Mode=OneWay}"
                         Style="{StaticResource AccentButtonStyle}"/>
@@ -194,7 +185,7 @@
             <!-- ==========================================================
                  ROW 6: STATUS (3-column metric strip)
                  ========================================================== -->
-            <controls:Faceplate Grid.Row="6" Kicker="MOD - CAL - 04">
+            <controls:Faceplate Kicker="MOD - CAL - 04">
                 <Grid ColumnSpacing="24">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -222,6 +213,6 @@
                     </StackPanel>
                 </Grid>
             </controls:Faceplate>
-        </Grid>
+        </StackPanel>
     </ScrollViewer>
 </Page>

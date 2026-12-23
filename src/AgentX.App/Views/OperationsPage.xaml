@@ -1,6 +1,7 @@
 <Page
     x:Class="AgentX.App.Views.OperationsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:helpers="using:AgentX.App.Helpers"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:AgentX.App.Controls"
     xmlns:converters="using:AgentX.App.Converters"
@@ -335,22 +336,13 @@
         </DataTemplate>
     </Page.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto"
+    <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled"
                   Padding="0">
 
-            <Grid Padding="{StaticResource PaddingPage}" RowSpacing="24" MaxWidth="1200" HorizontalAlignment="Center">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-
-            <Grid Grid.Row="0">
+            <StackPanel Padding="{StaticResource PaddingPage}" Spacing="24" MaxWidth="1200" HorizontalAlignment="Center"
+                        MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1200), Mode=OneWay}">
+            <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -379,7 +371,7 @@
                         VerticalAlignment="Center" />
             </Grid>
 
-            <controls:Faceplate Grid.Row="1" Visibility="{x:Bind ViewModel.IsLoading, Converter={StaticResource BoolToVis}, Mode=OneWay}" Kicker="MOD - OPS - 01">
+            <controls:Faceplate Visibility="{x:Bind ViewModel.IsLoading, Converter={StaticResource BoolToVis}, Mode=OneWay}" Kicker="MOD - OPS - 01">
                 <StackPanel Orientation="Horizontal" Spacing="12"
                             HorizontalAlignment="Center" Padding="8">
                     <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
@@ -391,7 +383,7 @@
                 </StackPanel>
             </controls:Faceplate>
 
-            <controls:Faceplate Grid.Row="2" Visibility="{x:Bind ViewModel.IsLoading, Converter={StaticResource InverseBoolToVis}, Mode=OneWay}" Kicker="MOD - OPS - 02">
+            <controls:Faceplate Visibility="{x:Bind ViewModel.IsLoading, Converter={StaticResource InverseBoolToVis}, Mode=OneWay}" Kicker="MOD - OPS - 02">
                 <Grid RowSpacing="20">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
@@ -404,7 +396,7 @@
                         <TextBlock Text="{x:Bind ViewModel.SummaryHeadline, Mode=OneWay}"
                                    Style="{StaticResource HeadingLargeStyle}"
                                    TextWrapping="Wrap" />
-                        <TextBlock Text="{x:Bind ViewModel.SummaryDetail, Mode=OneWay}"
+                        <TextBlock HorizontalAlignment="Left" Text="{x:Bind ViewModel.SummaryDetail, Mode=OneWay}"
                                    Style="{StaticResource BodySecondaryStyle}"
                                    TextWrapping="Wrap"
                                    MaxWidth="780" />
@@ -426,7 +418,7 @@
                 </Grid>
             </controls:Faceplate>
 
-            <StackPanel Grid.Row="3" Spacing="12">
+            <StackPanel Spacing="12">
                 <controls:Faceplate Visibility="{x:Bind ViewModel.HasError, Converter={StaticResource BoolToVis}, Mode=OneWay}" Kicker="MOD - OPS - 03">
                     <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
                                Style="{StaticResource BodySecondaryStyle}"
@@ -485,8 +477,7 @@
                 </controls:Faceplate>
             </StackPanel>
 
-            <Grid Grid.Row="4"
-                  ColumnSpacing="16"
+            <Grid ColumnSpacing="16"
                   RowSpacing="16"
                   Visibility="{x:Bind ViewModel.IsLoading, Converter={StaticResource InverseBoolToVis}, Mode=OneWay}">
                 <Grid.ColumnDefinitions>
@@ -705,6 +696,6 @@
                     </Grid>
                 </controls:Faceplate>
             </Grid>
-        </Grid>
+        </StackPanel>
     </ScrollViewer>
 </Page>

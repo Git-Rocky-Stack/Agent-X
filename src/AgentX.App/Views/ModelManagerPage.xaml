@@ -22,21 +22,12 @@
                   Padding="0">
 
         <!-- Content column: fills up to the cap and centers (see Helpers/ContentColumn.cs) -->
-        <Grid Padding="{StaticResource PaddingPage}" RowSpacing="24" MaxWidth="1200" HorizontalAlignment="Center"
-              MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1200), Mode=OneWay}">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-
+        <StackPanel Padding="{StaticResource PaddingPage}" Spacing="24" MaxWidth="1200" HorizontalAlignment="Center"
+                    MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1200), Mode=OneWay}">
             <!-- =======================================================
                  ROW 0: PAGE HEADER
                  ======================================================= -->
-            <Grid Grid.Row="0">
+            <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -59,7 +50,7 @@
             <!-- =======================================================
                  ROW 1: CONNECTION STATUS CARD (Accent Hero)
                  ======================================================= -->
-            <controls:Faceplate Grid.Row="1" Kicker="MOD - MDL - 01">
+            <controls:Faceplate Kicker="MOD - MDL - 01">
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -81,8 +72,7 @@
                             <!-- Model count badge -->
                             <Border Style="{StaticResource BadgeDefaultStyle}">
                                 <TextBlock Style="{StaticResource TelemetryStyle}">
-                                    <Run Text="{x:Bind ViewModel.TotalModels, Mode=OneWay}" />
-                                    <Run x:Uid="ModelMgr_Models" Text=" Models" />
+                                    <Run Text="{x:Bind ViewModel.TotalModels, Mode=OneWay}" /><Run x:Uid="ModelMgr_Models" Text=" Models" />
                                 </TextBlock>
                             </Border>
 
@@ -108,15 +98,14 @@
             <!-- =======================================================
                  ROW 2: DOWNLOAD NEW MODEL CARD
                  ======================================================= -->
-            <controls:Faceplate Grid.Row="2" Kicker="MOD - MDL - 02">
+            <controls:Faceplate Kicker="MOD - MDL - 02">
                 <StackPanel Spacing="20">
                     <!-- Section heading -->
                     <StackPanel Spacing="4">
                         <TextBlock x:Uid="ModelMgr_PullNewModel" Text="Pull New Model"
                                    Style="{StaticResource HeadingMediumStyle}" />
                         <TextBlock x:Uid="ModelMgr_EnterAModelName" Text="Enter a model name from the Ollama library to download it to your machine."
-                                   Style="{StaticResource BodySecondaryStyle}"
-                                   Margin="28,0,0,0" />
+                                   Style="{StaticResource BodySecondaryStyle}" />
                     </StackPanel>
 
                     <!-- Input row -->
@@ -239,8 +228,7 @@
             <!-- =======================================================
                  ROW 3: ERROR MESSAGE (conditional)
                  ======================================================= -->
-            <Border Grid.Row="3"
-                    Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+            <Border Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                     Background="{ThemeResource ErrorSubtleBrush}"
                     BorderBrush="{ThemeResource ErrorBrush}"
                     BorderThickness="1"
@@ -255,7 +243,7 @@
             <!-- =======================================================
                  ROW 4: INSTALLED MODELS
                  ======================================================= -->
-            <StackPanel Grid.Row="4" Spacing="16">
+            <StackPanel Spacing="16">
                 <!-- Section heading with count -->
                 <StackPanel Orientation="Horizontal" Spacing="12">
                     <TextBlock x:Uid="ModelMgr_InstalledModels" Text="Installed Models"
@@ -437,7 +425,7 @@
                  The Whisper model behind audio import and voice input. It is
                  downloaded only when the user presses Download.
                  ======================================================= -->
-            <controls:Faceplate Grid.Row="5" Kicker="MOD - MDL - 03">
+            <controls:Faceplate Kicker="MOD - MDL - 03">
                 <StackPanel Spacing="20">
                     <!-- Section heading, purpose, and the model's lamp: GO installed,
                          HOLD downloading, STBY (unlit) not installed. The stencil
@@ -460,8 +448,7 @@
                             </StackPanel>
                             <TextBlock x:Uid="ModelMgr_SttPurpose" Text="Transcribes the audio files you import and your voice input in AI Chat, on this computer."
                                        Style="{StaticResource BodySecondaryStyle}"
-                                       TextWrapping="Wrap"
-                                       Margin="28,0,0,0" />
+                                       TextWrapping="Wrap" />
                         </StackPanel>
 
                         <controls:LampTile Grid.Column="1"
@@ -525,6 +512,6 @@
                 </StackPanel>
             </controls:Faceplate>
 
-        </Grid>
+        </StackPanel>
     </ScrollViewer>
 </Page>

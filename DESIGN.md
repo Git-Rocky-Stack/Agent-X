@@ -177,6 +177,8 @@ Sp7: 84   (canvas)
 
 **Density: professional compact.** Density is respect for the operator. The grid rule, as guarded by `SpacingIsOnTheFourPixelGridTests`: a Margin, Padding or Spacing component of 5 or more sits on a multiple of 4; components 0 to 4 are optical fine adjustments (hairline offsets, 1px bevels, 2px label-to-value stacks) and negatives are overlaps, both left to the designer. The legacy `Spacing*` tokens retired 2026-09-06 with no consumers; views carry literal stops.
 
+**Page columns.** Three widths, and every page column fills to its cap (`ContentColumn.Fill`) so a page with little on it is as wide as its neighbor: 1200 for consoles and lists, 880 for forms and single-subject pages, 760 for reading (Privacy, Terms, User Guide). Sections stack 24 apart in a StackPanel, never in a row-spaced Grid: a Grid still pays the spacing around a hidden row. Guarded by `PageColumnsKeepOneRhythmTests`.
+
 ## Border Radius - machined
 
 ```
@@ -310,6 +312,8 @@ Checkpoint after each tier: x64 build green, UIA AutomationId smoke pass, screen
 | 2026-09-06 | Width-capped content columns declare their alignment | Weekly Digest and Model Manager rendered up to 540px right of center: their 1200px MaxWidth grids had no HorizontalAlignment while Dashboard's declared Center. Sixteen such columns across twelve pages now declare Center, guarded by `WidthCappedColumnsDeclareAlignmentTests`. Center sizes a column to its content, so the three widest pages (Weekly Digest, Knowledge Vault, Model Manager) additionally bind MinWidth to `ContentColumn.Fill(viewport, cap)` (`Helpers/ContentColumn.cs`), which keeps the full column width while staying centered. A page-level content column is centered in the content frame; master-detail panes keep their own alignment. |
 | 2026-09-06 | Plugin status is a lamp | The Plugin Manager's ACTIVE/DISABLED pill was hand-rolled with Tailwind green and red in code-behind and hardcoded English. It is now a `LampTile`: GO while enabled, STBY unlit while parked. |
 | 2026-12-23 | Icons retired everywhere, navigation included | Rocky's call: zero icons, zero glyphs, zero em dashes. The navigation exception had grown to more than 650 font icons across 38 files, most of them repeating the label beside them, and 57 buttons had no words at all. Every icon-only button now carries its label, state that lived in an icon is a word (`PINNED`, `FAVORITE`, `IMPORTED`, `FAILED`), bulleted lists are hairline-ruled rows, and the collapsed icon rail is replaced by a `MENU` cap that hides the rail. Persisted icon columns stay in the database, unread, so no migration is needed. `NoIconsAnywhereTests` reads XAML, C# and all six languages, escapes included. |
+| 2026-12-23 | Three page widths, one rhythm | Pages used six different column caps, and most of them shrank to their content, so page width changed at every click. Hidden error bars and progress plates left gaps of 48 to 96px because they sat in row-spaced Grids. Columns are now 1200, 880 or 760 and always filled, and page sections stack in StackPanels. |
+| 2026-12-23 | Type comes from the named styles | More than 150 text blocks carried their own size or weight. They now take a style; `BodySmallStrong`, `CaptionStrong` and `StepNumber` were added for the gaps. Values (sizes, dates, counts, versions) are set in Departure Mono, words in Archivo caps are stored or converted to upper case. Guarded by `TypographyComesFromStylesTests`. |
 
 ---
 

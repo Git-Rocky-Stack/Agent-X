@@ -1,6 +1,7 @@
 <Page
     x:Class="AgentX.App.Views.DashboardPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:helpers="using:AgentX.App.Helpers"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:AgentX.App.ViewModels"
     xmlns:converters="using:AgentX.App.Converters"
@@ -15,29 +16,16 @@
         <converters:DoubleToStringConverter x:Key="DoubleToStringConverter" />
     </Page.Resources>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto"
+    <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled"
                   Padding="0">
 
-        <Grid Padding="{StaticResource PaddingPage}" RowSpacing="24" MaxWidth="1200" HorizontalAlignment="Center">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-
+        <StackPanel Padding="{StaticResource PaddingPage}" Spacing="24" MaxWidth="1200" HorizontalAlignment="Center"
+                    MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1200), Mode=OneWay}">
             <!-- ==========================================================
                  ROW 0: PAGE HEADER
                  ========================================================== -->
-            <Grid Grid.Row="0">
+            <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -60,7 +48,7 @@
             <!-- ==========================================================
                  ROW 1: AI CONNECTION STATUS (Hero Card)
                  ========================================================== -->
-            <controls:Faceplate Grid.Row="1" Kicker="MOD - LINK - 01">
+            <controls:Faceplate Kicker="MOD - LINK - 01">
                 <Grid ColumnSpacing="24">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -90,7 +78,7 @@
                                    Style="{StaticResource HeadingLargeStyle}" />
 
                         <!-- Advice for the active provider, only while it cannot be reached -->
-                        <TextBlock Text="{x:Bind ViewModel.ProviderAttentionHint, Mode=OneWay}"
+                        <TextBlock HorizontalAlignment="Left" Text="{x:Bind ViewModel.ProviderAttentionHint, Mode=OneWay}"
                                    Visibility="{x:Bind ViewModel.HasProviderAttentionHint, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                                    Style="{StaticResource BodySecondaryStyle}"
                                    MaxWidth="500"
@@ -111,7 +99,7 @@
             <!-- Quick search: a recessed dark well carved into the chassis. Enter searches; it has
                  no shortcut of its own (Ctrl+K opens the Command Palette, which the instrument
                  strip hints at). -->
-            <Border Grid.Row="2" Style="{StaticResource WellStyle}" Padding="16,4">
+            <Border Style="{StaticResource WellStyle}" Padding="16,4">
                 <TextBox x:Uid="Dash_SearchBox" PlaceholderText="Search your knowledge vault..."
                          Style="{StaticResource SearchInputStyle}"
                          Text="{x:Bind ViewModel.QuickSearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -123,7 +111,7 @@
             <!-- ==========================================================
                  ROW 3: HERO STAT CARDS (4 columns with gradient icons)
                  ========================================================== -->
-            <Grid Grid.Row="3" ColumnSpacing="16" RowSpacing="16">
+            <Grid ColumnSpacing="16" RowSpacing="16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
@@ -142,10 +130,8 @@
                                            Foreground="{ThemeResource LcdPhosphorBrush}" />
                             </Border>
                             <TextBlock Style="{StaticResource CaptionStyle}">
-                                <Run x:Uid="Dash_AcrossRun" Text="across " />
-                                <Run FontFamily="{StaticResource FontTelemetry}" Text="{x:Bind ViewModel.TotalCollections, Mode=OneWay}"
-                                     Foreground="{ThemeResource TextSecondaryBrush}" />
-                                <Run x:Uid="Dash_CollectionsRun" Text=" collections" />
+                                <Run x:Uid="Dash_AcrossRun" Text="across " /><Run FontFamily="{StaticResource FontTelemetry}" Text="{x:Bind ViewModel.TotalCollections, Mode=OneWay}"
+                                     Foreground="{ThemeResource TextSecondaryBrush}" /><Run x:Uid="Dash_CollectionsRun" Text=" collections" />
                             </TextBlock>
                         </StackPanel>
                     </Grid>
@@ -187,8 +173,7 @@
                             </Border>
                             <TextBlock Style="{StaticResource CaptionStyle}">
                                 <Run FontFamily="{StaticResource FontTelemetry}" Text="{x:Bind ViewModel.TotalTokensUsed, Mode=OneWay}"
-                                     Foreground="{ThemeResource TextSecondaryBrush}" />
-                                <Run x:Uid="Dash_TokensUsedRun" Text=" tokens used" />
+                                     Foreground="{ThemeResource TextSecondaryBrush}" /><Run x:Uid="Dash_TokensUsedRun" Text=" tokens used" />
                             </TextBlock>
                         </StackPanel>
                     </Grid>
@@ -217,7 +202,7 @@
             <!-- ==========================================================
                  ROW 4: OPERATIONS OVERVIEW
                  ========================================================== -->
-            <StackPanel Grid.Row="4" Spacing="16">
+            <StackPanel Spacing="16">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -412,7 +397,7 @@
             <!-- ==========================================================
                  ROW 5: RECENT ACTIVITY (2 columns)
                  ========================================================== -->
-            <Grid Grid.Row="5" ColumnSpacing="16">
+            <Grid ColumnSpacing="16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
@@ -471,9 +456,7 @@
                                                            MaxLines="1"
                                                            TextTrimming="CharacterEllipsis" />
                                                 <TextBlock Style="{StaticResource CaptionStyle}">
-                                                    <Run Text="{x:Bind FileType}" />
-                                                    <Run Text=" | " />
-                                                    <Run Text="{x:Bind FileSize}" />
+                                                    <Run Text="{x:Bind FileType}" /><Run Text=" | " /><Run Text="{x:Bind FileSize}" />
                                                 </TextBlock>
                                             </StackPanel>
 
@@ -560,8 +543,7 @@
                                                         Padding="4,2"
                                                         HorizontalAlignment="Right">
                                                     <TextBlock Style="{StaticResource CaptionStyle}">
-                                                        <Run Text="{x:Bind MessageCount}" />
-                                                        <Run x:Uid="Dash_MsgsRun" Text=" msgs" />
+                                                        <Run Text="{x:Bind MessageCount}" /><Run x:Uid="Dash_MsgsRun" Text=" msgs" />
                                                     </TextBlock>
                                                 </Border>
                                             </StackPanel>
@@ -577,7 +559,7 @@
             <!-- ==========================================================
                  ROW 6: KNOWLEDGE INSIGHTS (2 columns)
                  ========================================================== -->
-            <Grid Grid.Row="6" ColumnSpacing="16">
+            <Grid ColumnSpacing="16">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
@@ -706,7 +688,7 @@
             <!-- ==========================================================
                  ROW 7: BELIEF CONFLICTS (Temporal Identity)
                  ========================================================== -->
-            <controls:Faceplate Grid.Row="7" Kicker="MOD - TID - 15">
+            <controls:Faceplate Kicker="MOD - TID - 15">
                 <StackPanel Spacing="12">
                     <!-- Header -->
                     <Grid>
@@ -767,8 +749,7 @@
                                                 <TextBlock Style="{StaticResource CaptionStyle}"
                                                            VerticalAlignment="Center"
                                                            Foreground="{ThemeResource WarningBrush}">
-                                                    <Run x:Uid="Dash_MagnitudeRun" Text="Magnitude: " />
-                                                    <Run Text="{x:Bind ConflictMagnitude, Mode=OneWay, Converter={StaticResource DoubleToStringConverter}}" />
+                                                    <Run x:Uid="Dash_MagnitudeRun" Text="Magnitude: " /><Run Text="{x:Bind ConflictMagnitude, Mode=OneWay, Converter={StaticResource DoubleToStringConverter}}" />
                                                 </TextBlock>
 
                                                 <Button Content="Acknowledge"
@@ -783,16 +764,14 @@
                                         <TextBlock Grid.Row="1"
                                                    Style="{StaticResource BodySecondaryStyle}"
                                                    TextWrapping="Wrap">
-                                            <Run x:Uid="Dash_PreviouslyRun" Text="Previously: " />
-                                            <Run Text="{x:Bind PreviousStance, Mode=OneWay}"
+                                            <Run x:Uid="Dash_PreviouslyRun" Text="Previously: " /><Run Text="{x:Bind PreviousStance, Mode=OneWay}"
                                                  Foreground="{ThemeResource TextSecondaryBrush}" />
                                         </TextBlock>
 
                                         <TextBlock Grid.Row="2"
                                                    Style="{StaticResource BodySecondaryStyle}"
                                                    TextWrapping="Wrap">
-                                            <Run x:Uid="Dash_CurrentlyRun" Text="Currently: " />
-                                            <Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="{x:Bind CurrentStance, Mode=OneWay}"
+                                            <Run x:Uid="Dash_CurrentlyRun" Text="Currently: " /><Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="{x:Bind CurrentStance, Mode=OneWay}"
                                                  Foreground="{ThemeResource TextPrimaryBrush}"
                                                  FontWeight="SemiBold" />
                                         </TextBlock>
@@ -824,7 +803,7 @@
             <!-- ==========================================================
                  ROW 8: RECOMMENDED NEXT STEPS + QUICK LAUNCH
                  ========================================================== -->
-            <StackPanel Grid.Row="8" Spacing="16">
+            <StackPanel Spacing="16">
                 <controls:Faceplate Kicker="MOD - NEXT - 16">
                     <StackPanel Spacing="16">
                         <Grid>
@@ -981,7 +960,7 @@
             <!-- ==========================================================
                  ROW 9: SYSTEM INFO (compact horizontal bar)
                  ========================================================== -->
-            <controls:Faceplate Grid.Row="9" StripeVisibility="Collapsed" BoltsVisibility="Collapsed">
+            <controls:Faceplate StripeVisibility="Collapsed" BoltsVisibility="Collapsed">
                 <Grid ColumnSpacing="24">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -1031,8 +1010,7 @@
             <!-- Privacy annunciator: a dark module row in both shifts
                  (DESIGN.md annunciator alerts) with an LED dot carrying
                  the posture - green LOCAL, amber when cloud is opted in. -->
-            <Border Grid.Row="10"
-                    Style="{StaticResource WellStyle}"
+            <Border Style="{StaticResource WellStyle}"
                     Padding="20,12">
                 <Grid>
                     <!-- Fully local: the strong privacy assurance is accurate. -->
@@ -1045,9 +1023,7 @@
                         <TextBlock Style="{StaticResource BodySmallStyle}"
                                    Foreground="{ThemeResource WellTextSecondaryBrush}"
                                    TextWrapping="Wrap">
-                            <Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="{x:Bind ViewModel.PrivacyTitle, Mode=OneWay}" FontWeight="SemiBold" Foreground="{ThemeResource WellTextBrush}" />
-                            <Run Text=" - " />
-                            <Run Text="{x:Bind ViewModel.PrivacySummary, Mode=OneWay}" />
+                            <Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="{x:Bind ViewModel.PrivacyTitle, Mode=OneWay}" FontWeight="SemiBold" Foreground="{ThemeResource WellTextBrush}" /><Run Text=" - " /><Run Text="{x:Bind ViewModel.PrivacySummary, Mode=OneWay}" />
                         </TextBlock>
                     </StackPanel>
 
@@ -1062,9 +1038,7 @@
                             <TextBlock Style="{StaticResource BodySmallStyle}"
                                        Foreground="{ThemeResource WellTextSecondaryBrush}"
                                        TextWrapping="Wrap">
-                                <Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="{x:Bind ViewModel.PrivacyTitle, Mode=OneWay}" FontWeight="SemiBold" Foreground="{ThemeResource WellTextBrush}" />
-                                <Run Text=" - " />
-                                <Run Text="{x:Bind ViewModel.PrivacySummary, Mode=OneWay}" />
+                                <Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="{x:Bind ViewModel.PrivacyTitle, Mode=OneWay}" FontWeight="SemiBold" Foreground="{ThemeResource WellTextBrush}" /><Run Text=" - " /><Run Text="{x:Bind ViewModel.PrivacySummary, Mode=OneWay}" />
                             </TextBlock>
                         </StackPanel>
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.PrivacyDisclosures, Mode=OneWay}"
@@ -1077,9 +1051,7 @@
                                     <TextBlock Style="{StaticResource CaptionStyle}"
                                                Foreground="{ThemeResource WellTextSecondaryBrush}"
                                                TextWrapping="Wrap">
-                                        <Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="{x:Bind Surface}" FontWeight="SemiBold" Foreground="{ThemeResource WellTextBrush}" />
-                                        <Run Text=" - " />
-                                        <Run Text="{x:Bind Detail}" />
+                                        <Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="{x:Bind Surface}" FontWeight="SemiBold" Foreground="{ThemeResource WellTextBrush}" /><Run Text=" - " /><Run Text="{x:Bind Detail}" />
                                     </TextBlock>
                                 </DataTemplate>
                             </ItemsRepeater.ItemTemplate>
@@ -1088,6 +1060,6 @@
                 </Grid>
             </Border>
 
-        </Grid>
+        </StackPanel>
     </ScrollViewer>
 </Page>

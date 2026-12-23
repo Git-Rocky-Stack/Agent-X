@@ -1,6 +1,7 @@
 <Page
     x:Class="AgentX.App.Views.WorkflowBuilderPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:helpers="using:AgentX.App.Helpers"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:AgentX.App.Controls"
     xmlns:vm="using:AgentX.App.ViewModels"
@@ -125,8 +126,7 @@
                                         <TextBlock Text="{x:Bind CategoryLabel}"
                                                    Style="{StaticResource CaptionStyle}" />
                                         <TextBlock Style="{StaticResource CaptionStyle}">
-                                            <Run Text="{x:Bind StepCount}" />
-                                            <Run x:Uid="WfBuilder_Steps" Text=" steps" />
+                                            <Run Text="{x:Bind StepCount}" /><Run x:Uid="WfBuilder_Steps" Text=" steps" />
                                         </TextBlock>
                                         <Border CornerRadius="{StaticResource RControl}"
                                                 Background="{ThemeResource AccentSubtleBrush}"
@@ -138,8 +138,7 @@
                                         </Border>
                                         <TextBlock Style="{StaticResource CaptionStyle}"
                                                    Visibility="{x:Bind views:WorkflowBuilderPage.IntToVisibility(RunCount)}">
-                                            <Run Text="{x:Bind RunCount}" />
-                                            <Run x:Uid="WfBuilder_Runs" Text=" runs" />
+                                            <Run Text="{x:Bind RunCount}" /><Run x:Uid="WfBuilder_Runs" Text=" runs" />
                                         </TextBlock>
                                     </StackPanel>
                                 </StackPanel>
@@ -178,21 +177,12 @@
              RIGHT PANEL: Editor / Runner
              ========================================================== -->
         <Grid Grid.Column="1">
-            <ScrollViewer VerticalScrollBarVisibility="Auto"
+            <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled">
-                <Grid Padding="{StaticResource PaddingPage}" RowSpacing="24" MaxWidth="900" HorizontalAlignment="Center">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-
+                <StackPanel Padding="{StaticResource PaddingPage}" Spacing="24" MaxWidth="1200" HorizontalAlignment="Center"
+                            MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1200), Mode=OneWay}">
                     <!-- === PAGE HEADER === -->
-                    <StackPanel Grid.Row="0" Spacing="4">
+                    <StackPanel Spacing="4">
                         <TextBlock x:Uid="WfBuilder_PageTitle" Text="Prompt Workflows"
                                    Style="{StaticResource DisplaySmallStyle}" />
                         <TextBlock x:Uid="WfBuilder_BuildMultiStepAi" Text="Build multi-step AI pipelines. Each step's output feeds the next."
@@ -200,7 +190,7 @@
                     </StackPanel>
 
                     <!-- === EDITOR SECTION === -->
-                    <controls:Faceplate Grid.Row="1" Padding="24" Visibility="{x:Bind ViewModel.IsEditing, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - WFLW - 01">
+                    <controls:Faceplate Padding="24" Visibility="{x:Bind ViewModel.IsEditing, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - WFLW - 01">
                         <StackPanel Spacing="20">
                             <TextBlock x:Uid="WfBuilder_WorkflowEditor" Text="Workflow Editor"
                                        Style="{StaticResource HeadingSmallStyle}" />
@@ -362,7 +352,7 @@
                     </controls:Faceplate>
 
                     <!-- === RUNNER SECTION === -->
-                    <controls:Faceplate Grid.Row="2" Padding="24" Visibility="{x:Bind ViewModel.ShowWorkflowRunnerSection, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - WFLW - 02">
+                    <controls:Faceplate Padding="24" Visibility="{x:Bind ViewModel.ShowWorkflowRunnerSection, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - WFLW - 02">
                         <StackPanel Spacing="20">
                             <Border Background="{ThemeResource AccentSubtleBrush}"
                                     BorderBrush="{ThemeResource AccentPrimaryBrush}"
@@ -524,7 +514,7 @@
                     </controls:Faceplate>
 
                     <!-- === RECENT RUNS === -->
-                    <controls:Faceplate Grid.Row="3" Padding="24" Visibility="{x:Bind ViewModel.HasSelectedWorkflow, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - WFLW - 03">
+                    <controls:Faceplate Padding="24" Visibility="{x:Bind ViewModel.HasSelectedWorkflow, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - WFLW - 03">
                         <StackPanel Spacing="16">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -622,7 +612,7 @@
                     </controls:Faceplate>
 
                     <!-- === STEP OUTPUTS === -->
-                    <controls:Faceplate Grid.Row="4" Padding="24" Visibility="{x:Bind ViewModel.HasStepOutputs, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - WFLW - 04">
+                    <controls:Faceplate Padding="24" Visibility="{x:Bind ViewModel.HasStepOutputs, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - WFLW - 04">
                         <StackPanel Spacing="16">
                             <Grid>
                                 <Grid.ColumnDefinitions>
@@ -694,7 +684,7 @@
                     </controls:Faceplate>
 
                     <!-- === FINAL OUTPUT === -->
-                    <controls:Faceplate Grid.Row="5" Padding="24" Visibility="{x:Bind ViewModel.HasRunOutputOrError, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - WFLW - 05">
+                    <controls:Faceplate Padding="24" Visibility="{x:Bind ViewModel.HasRunOutputOrError, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - WFLW - 05">
                         <StackPanel Spacing="12">
                             <TextBlock x:Uid="WfBuilder_FinalOutput" Text="Final Output"
                                        Style="{StaticResource HeadingSmallStyle}" />
@@ -729,14 +719,13 @@
                     </controls:Faceplate>
 
                     <!-- === STATUS MESSAGE === -->
-                    <TextBlock Grid.Row="6"
-                               Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                    <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
                                Style="{StaticResource CaptionStyle}"
                                Margin="0,8,0,0"
                                Visibility="{x:Bind ViewModel.StatusMessage, Mode=OneWay, Converter={StaticResource StringToVis}}" />
 
                     <!-- === EMPTY STATE === -->
-                    <controls:Faceplate Grid.Row="2" Padding="28" Visibility="{x:Bind ViewModel.ShowWorkflowStarterEmptyState, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - WFLW - 06">
+                    <controls:Faceplate Padding="28" Visibility="{x:Bind ViewModel.ShowWorkflowStarterEmptyState, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - WFLW - 06">
                         <StackPanel Spacing="20">
                             <StackPanel Spacing="8">
                                 <TextBlock x:Uid="WfBuilder_StartWithATemplate" Text="Start with a template"
@@ -792,8 +781,7 @@
 
                                                 <TextBlock Style="{StaticResource CaptionStyle}"
                                                            TextWrapping="Wrap">
-                                                    <Run x:Uid="WfBuilder_BestFor2" Text="Best for: " />
-                                                    <Run Text="{x:Bind BestFor}" />
+                                                    <Run x:Uid="WfBuilder_BestFor2" Text="Best for: " /><Run Text="{x:Bind BestFor}" />
                                                 </TextBlock>
                                             </StackPanel>
                                         </Border>
@@ -817,7 +805,7 @@
                             </StackPanel>
                         </StackPanel>
                     </controls:Faceplate>
-                </Grid>
+                </StackPanel>
             </ScrollViewer>
         </Grid>
     </Grid>
