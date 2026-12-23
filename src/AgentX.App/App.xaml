@@ -18,7 +18,6 @@
             </ResourceDictionary.MergedDictionaries>
 
             <!-- App-wide because every page sets view-model labels in the caps styles. -->
-            <converters:UpperCaseConverter x:Key="UpperCase" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

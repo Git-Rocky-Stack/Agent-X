@@ -93,7 +93,7 @@
                                 Visibility="{x:Bind ViewModel.NeedsAiSetup, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                                 Command="{x:Bind ViewModel.SetupAiCommand}" />
                         <Button Grid.Column="1"
-                                x:Uid="Dash_NewChatLabel" Content="New Chat"
+                                x:Uid="Dash_NewChatLabel" Content="New Conversation"
                                 Style="{StaticResource AccentButtonStyle}"
                                 VerticalAlignment="Center"
                                 Visibility="{x:Bind ViewModel.IsProviderConnected, Mode=OneWay, Converter={StaticResource BoolToVis}}"

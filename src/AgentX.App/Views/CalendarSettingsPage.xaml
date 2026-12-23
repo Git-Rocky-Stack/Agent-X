@@ -151,8 +151,7 @@
                                AutomationProperties.HeadingLevel="Level2"/>
 
                     <ToggleSwitch x:Uid="CalSet_CalendarSync" Header="Calendar sync"
-                                  IsOn="{x:Bind ViewModel.IsSyncEnabled, Mode=TwoWay}"
-                                  OffContent="Off" OnContent="On"/>
+                                  IsOn="{x:Bind ViewModel.IsSyncEnabled, Mode=TwoWay}"/>
 
                     <Grid ColumnSpacing="36">
                         <Grid.ColumnDefinitions>
@@ -187,12 +186,10 @@
                     </Grid>
 
                     <ToggleSwitch x:Uid="CalSet_IncludeAttendeeDetails" Header="Include attendee details"
-                                  IsOn="{x:Bind ViewModel.IncludeAttendeeDetails, Mode=TwoWay}"
-                                  OffContent="Off" OnContent="On"/>
+                                  IsOn="{x:Bind ViewModel.IncludeAttendeeDetails, Mode=TwoWay}"/>
 
                     <ToggleSwitch x:Uid="CalSet_IncludeEventDescriptions" Header="Include event descriptions"
-                                  IsOn="{x:Bind ViewModel.IncludeDescriptions, Mode=TwoWay}"
-                                  OffContent="Off" OnContent="On"/>
+                                  IsOn="{x:Bind ViewModel.IncludeDescriptions, Mode=TwoWay}"/>
                 </StackPanel>
 
                 <!-- ==========================================================

@@ -184,7 +184,7 @@
   <data name="UserGuide_Dashboard_QuickActions_Description.Text" xml:space="preserve"><value>The lit button beside the AI status is the next thing to do. It has one of two names:</value></data>
   <data name="UserGuide_Dashboard_QuickAction1_Title.Text" xml:space="preserve"><value>Set Up AI</value></data>
   <data name="UserGuide_Dashboard_QuickAction1_Description.Text" xml:space="preserve"><value>Open Settings to choose the AI provider and its models. It stands there while the provider cannot be reached.</value></data>
-  <data name="UserGuide_Dashboard_QuickAction3_Title.Text" xml:space="preserve"><value>New Chat</value></data>
+  <data name="UserGuide_Dashboard_QuickAction3_Title.Text" xml:space="preserve"><value>New Conversation</value></data>
   <data name="UserGuide_Dashboard_QuickAction3_Description.Text" xml:space="preserve"><value>Start a new conversation in AI Chat, like Ctrl+N.</value></data>
 
   <!-- UserGuide: AI Chat (Row 4) -->
@@ -205,7 +205,7 @@
   <data name="UserGuide_AiChat_Advanced4.Text" xml:space="preserve"><value>Suggested Follow-Ups and Token Counts: After each reply, Agent-X asks the model for up to three follow-up questions and shows them as chips; clicking one puts it in the message box. That is an extra model call, which cloud providers bill like any other. A counter in the chat header adds up the tokens of the replies you generate, and the Cost Tracking card in Settings estimates OpenAI and Anthropic spend (total and today) from the app's built-in price table and keeps it across restarts; local models cost nothing.</value></data>
 
   <!-- UserGuide: Ask Your Files (Row 5) -->
-  <data name="UserGuide_AskYourFiles_Title.Text" xml:space="preserve"><value>Ask Your Files (RAG)</value></data>
+  <data name="UserGuide_AskYourFiles_Title.Text" xml:space="preserve"><value>Ask Your Files</value></data>
   <data name="UserGuide_AskYourFiles_Description.Text" xml:space="preserve"><value>Ask Your Files is the Retrieval-Augmented Generation (RAG) page of Agent-X. Ask a natural-language question and Agent-X retrieves the most relevant passages from your indexed documents, gives them to the active chat model as context, and streams an answer with numbered citations such as [1] that point to the source documents. The model is told to answer only from those passages and to say when they are not enough, but check the cited sources for anything that matters.</value></data>
   <data name="UserGuide_AskYourFiles_HowItWorks_Title.Text" xml:space="preserve"><value>How It Works</value></data>
   <data name="UserGuide_AskYourFiles_Step1.Text" xml:space="preserve"><value>Choose a scope: Pick a Collection in the list at the top, or leave it on All collections to search the whole vault. Narrowing the scope helps when the vault is large; you cannot pick individual documents.</value></data>
@@ -477,7 +477,7 @@
   <data name="UserGuide_WebSearch_Tip2.Text" xml:space="preserve"><value>Fresh results: The same query within the Cache Duration (60 minutes by default) reuses the cached results, so shorten the duration in Settings when a topic changes quickly. Wording such as 'as of today' does not start a search on its own; Research Mode has to be on.</value></data>
 
   <!-- UserGuide: Web Content Import (Row 14) -->
-  <data name="UserGuide_WebImport_Title.Text" xml:space="preserve"><value>Web Content Import</value></data>
+  <data name="UserGuide_WebImport_Title.Text" xml:space="preserve"><value>Web Import</value></data>
   <data name="UserGuide_WebImport_Description.Text" xml:space="preserve"><value>Besides local files, Agent-X imports web pages into your Knowledge Vault: articles and other pages by URL, the items of an RSS or Atom feed, the pages listed in a sitemap, and the captions of YouTube videos. Each page is saved as a Markdown file in the WebImports folder of the data folder and then indexed like a local file (chunks, embeddings, keyword index and up to five AI tags), so Semantic Search, Ask Your Files, Quick Actions and Workflows can use it. A page whose text is already in the vault is listed as already there and not imported again.</value></data>
   <data name="UserGuide_WebImport_Methods_Title.Text" xml:space="preserve"><value>Import Methods</value></data>
   <data name="UserGuide_WebImport_Method1.Text" xml:space="preserve"><value>Enter URLs: On the Web Import page (Ctrl+Shift+E), paste one or more URLs, one per line, under Enter URLs and, if you like, pick a collection under Add to Collection (optional). Preview First URL shows the first page's title, site, author and word count without importing it. Import All fetches, extracts and imports each URL in turn and lists every result, with the saved file's name or the reason it failed. There is no tag field; tags come from indexing.</value></data>
@@ -547,7 +547,7 @@
        ===================================================================== -->
 
   <!-- UserGuide: Workflows (Row 23) -->
-  <data name="UserGuide_Workflows_Title.Text" xml:space="preserve"><value>Workflows &amp; Automation</value></data>
+  <data name="UserGuide_Workflows_Title.Text" xml:space="preserve"><value>Workflows</value></data>
   <data name="UserGuide_Workflows_Description.Text" xml:space="preserve"><value>Workflows are multi-step pipelines you build from five step types (AI prompts, document lookups, text transforms, conditional branches and output formatting) and run when you choose. Each step's output feeds the next, so a workflow can, for example, summarize a text, pull out its key points and turn them into action items. Build and run them on the Workflows page (Ctrl+Shift+W or Ctrl+7).</value></data>
   <data name="UserGuide_Workflows_Creating_Title.Text" xml:space="preserve"><value>Creating Workflows</value></data>
   <data name="UserGuide_Workflows_CreateStep1.Text" xml:space="preserve"><value>Open Workflows from the navigation rail (or press Ctrl+Shift+W) and click New Workflow, or pick one of the built-in templates and click Customize a copy to start from it.</value></data>
@@ -598,7 +598,7 @@
        ===================================================================== -->
 
   <!-- UserGuide: Annotations & Highlights -->
-  <data name="UserGuide_Annotations_Title.Text" xml:space="preserve"><value>Annotations &amp; Highlights</value></data>
+  <data name="UserGuide_Annotations_Title.Text" xml:space="preserve"><value>Annotations</value></data>
   <data name="UserGuide_Annotations_Description.Text" xml:space="preserve"><value>Annotations are highlights and notes on the text of vault documents. To add one, open a document's preview in the Knowledge Vault with Details, select text in the passage shown under Document Text, add a note if you like and click Save Annotation. The Annotations page lists every annotation and lets you search, edit, delete and export them.</value></data>
   <data name="UserGuide_Annotations_Creating_Title.Text" xml:space="preserve"><value>Working with Annotations</value></data>
   <data name="UserGuide_Annotations_Create1.Text" xml:space="preserve"><value>Search and filter: Type in the search box to find annotations whose highlighted text or note contains your words, or pick a color under FILTER BY COLOR; each color says how many annotations it has.</value></data>
@@ -637,7 +637,7 @@
   <data name="UserGuide_WorkspaceProfiles_UseCase3.Text" xml:space="preserve"><value>Variations: duplicate a profile to record a variation without changing the original.</value></data>
 
   <!-- UserGuide: Plugins -->
-  <data name="UserGuide_Plugins_Title.Text" xml:space="preserve"><value>Plugins &amp; Extensibility</value></data>
+  <data name="UserGuide_Plugins_Title.Text" xml:space="preserve"><value>Plugin Manager</value></data>
   <data name="UserGuide_Plugins_Description.Text" xml:space="preserve"><value>Plugins add capabilities to Agent-X. A plugin is a .agentx-plugin package (a ZIP archive with a manifest.json at its root; a plain .zip works too) that you install and manage on the Plugin Manager page. Today the app integrates two kinds: document processors, which teach the Knowledge Vault new file formats, and data connectors, which push items into the Smart Inbox. Plugins run inside Agent-X with your Windows account's rights and are not sandboxed, so install only plugins you trust. The built-in Calendar and Email connectors have their own pages and are not managed here.</value></data>
   <data name="UserGuide_Plugins_Manager_Title.Text" xml:space="preserve"><value>Plugin Manager</value></data>
   <data name="UserGuide_Plugins_Manager1.Text" xml:space="preserve"><value>Install: Click Install Plugin (or Install above the list) and choose a .agentx-plugin or .zip file. Agent-X checks the manifest, refuses a plugin that needs a newer version of the app (minAppVersion) or a dependency that is not installed, extracts the package to %LOCALAPPDATA%\AgentX\Plugins\&lt;plugin id&gt;, and records the plugin as disabled; nothing is loaded yet. Permissions listed in the manifest are informational only: nothing asks you to approve them and nothing enforces them.</value></data>
@@ -650,7 +650,7 @@
   <data name="UserGuide_Plugins_Capability4.Text" xml:space="preserve"><value>Isolation, not a sandbox: Each plugin loads into its own collectible assembly context, which keeps its dependencies apart from the app's and lets it be unloaded when you disable it. That separates code, not permissions: a plugin can reach your files and the network like any program you run.</value></data>
 
   <!-- UserGuide: Calendar & Email Integrations -->
-  <data name="UserGuide_Integrations_Title.Text" xml:space="preserve"><value>Calendar &amp; Email Integrations</value></data>
+  <data name="UserGuide_Integrations_Title.Text" xml:space="preserve"><value>Calendar &amp; Email</value></data>
   <data name="UserGuide_Integrations_Description.Text" xml:space="preserve"><value>Connect Microsoft Outlook or Google (Gmail and Google Calendar) and Agent-X brings your calendar events and emails in alongside your documents: each synced event or message is added to the Smart Inbox and imported into the Knowledge Vault as a searchable document. These are the only supported providers; there is no CalDAV, IMAP, or Exchange Web Services connector. The connectors only read: Agent-X never sends, replies to, or changes anything in your account. Agent-X ships no OAuth client, so before you connect an account, enter your own under OAuth App Credentials (below Connected Accounts on the Calendar and Email pages, which share it) and click Save Credentials; they apply right away, with no restart.</value></data>
   <data name="UserGuide_Integrations_Calendar_Title.Text" xml:space="preserve"><value>Calendar Integration</value></data>
   <data name="UserGuide_Integrations_Calendar1.Text" xml:space="preserve"><value>Connect Outlook (OAuth via Microsoft Graph) or Google Calendar (OAuth via Google). The calendar connector syncs events on a schedule (every 15 minutes by default) across a window of past and future days you choose (90 and 30 by default), and you can run a manual sync at any time.</value></data>
@@ -690,8 +690,8 @@
 
 
   <!-- Guide accuracy pass 2026-07: Comparison / Smart Inbox / Analytics / Operations / Collaborative Sync sections -->
-  <data name="UserGuide_Comparison_Title.Text" xml:space="preserve"><value>Document Comparison</value></data>
-  <data name="UserGuide_Comparison_Description.Text" xml:space="preserve"><value>The Comparison page generates a structured, AI-written comparative analysis of two or more documents from your Knowledge Vault. Select the documents, optionally set a focus topic to steer the analysis, and Agent-X retrieves each document's most relevant passages and synthesizes a side-by-side report.</value></data>
+  <data name="UserGuide_Comparison_Title.Text" xml:space="preserve"><value>Compare Documents</value></data>
+  <data name="UserGuide_Comparison_Description.Text" xml:space="preserve"><value>The Compare Documents page generates a structured, AI-written comparative analysis of two or more documents from your Knowledge Vault. Select the documents, optionally set a focus topic to steer the analysis, and Agent-X retrieves each document's most relevant passages and synthesizes a side-by-side report.</value></data>
   <data name="UserGuide_Comparison_Feature1_Title.Text" xml:space="preserve"><value>Structured Analysis</value></data>
   <data name="UserGuide_Comparison_Feature1_Description.Text" xml:space="preserve"><value>A report has five parts: a Summary at the top, with the tokens used and the time taken, then Similarities, Differences, Contradictions and Unique Points by Document. The Detail Level list (summary or detailed) does not change the report in this version.</value></data>
   <data name="UserGuide_Comparison_Feature2_Title.Text" xml:space="preserve"><value>Focus Topics</value></data>
@@ -958,8 +958,6 @@
   <data name="Sync_KeyLabel.Text" xml:space="preserve"><value>Encryption Key</value></data>
   <data name="Sync_KeyBox.PlaceholderText" xml:space="preserve"><value>Enter a strong passphrase for AES-256 encryption</value></data>
   <data name="Sync_KeyHint.Text" xml:space="preserve"><value>Must be identical on all installations. Use a strong passphrase you will remember.</value></data>
-  <data name="Sync_AutoToggle.OnContent" xml:space="preserve"><value>On</value></data>
-  <data name="Sync_AutoToggle.OffContent" xml:space="preserve"><value>Off</value></data>
   <data name="Sync_IntervalLabel.Text" xml:space="preserve"><value>Sync Interval</value></data>
   <data name="Sync_ScopeLabel.Text" xml:space="preserve"><value>Sync Scope</value></data>
   <data name="Sync_ScopeHint.Text" xml:space="preserve"><value>Choose whether to sync all data or only selected collections.</value></data>
@@ -1890,8 +1888,6 @@
   <data name="EmailSet_Disconnect2.Content" xml:space="preserve"><value>Disconnect</value></data>
   <data name="EmailSet_SyncSettings.Text" xml:space="preserve"><value>Sync Settings</value></data>
   <data name="EmailSet_EmailSync.Header" xml:space="preserve"><value>Email sync</value></data>
-  <data name="EmailSet_EmailSync.OffContent" xml:space="preserve"><value>Off</value></data>
-  <data name="EmailSet_EmailSync.OnContent" xml:space="preserve"><value>On</value></data>
   <data name="EmailSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>Interval (minutes)</value></data>
   <data name="EmailSet_MaxMessagesPerSync.Text" xml:space="preserve"><value>Messages per sync, at most</value></data>
   <data name="EmailSet_SyncDaysBack.Text" xml:space="preserve"><value>Days back</value></data>
@@ -1914,8 +1910,6 @@
   <data name="CalSet_Disconnect2.Content" xml:space="preserve"><value>Disconnect</value></data>
   <data name="CalSet_SyncSettings.Text" xml:space="preserve"><value>Sync Settings</value></data>
   <data name="CalSet_CalendarSync.Header" xml:space="preserve"><value>Calendar sync</value></data>
-  <data name="CalSet_CalendarSync.OffContent" xml:space="preserve"><value>Off</value></data>
-  <data name="CalSet_CalendarSync.OnContent" xml:space="preserve"><value>On</value></data>
   <data name="CalSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>Interval (minutes)</value></data>
   <data name="CalSet_SyncRangePastDays.Text" xml:space="preserve"><value>Days back</value></data>
   <data name="CalSet_SyncRangeFutureDays.Text" xml:space="preserve"><value>Days ahead</value></data>
@@ -2474,7 +2468,7 @@
   <data name="CollMgr_CreateCollection.Content" xml:space="preserve"><value>Create Collection</value></data>
   <data name="CollMgr_MoveInto.Content" xml:space="preserve"><value>Move</value></data>
   <data name="CollMgr_AddDocuments.Content" xml:space="preserve"><value>Add Documents</value></data>
-  <data name="Dash_NewChatLabel.Content" xml:space="preserve"><value>New Chat</value></data>
+  <data name="Dash_NewChatLabel.Content" xml:space="preserve"><value>New Conversation</value></data>
   <data name="HwAdvisor_ReScan.Content" xml:space="preserve"><value>Re-scan</value></data>
   <data name="HwAdvisor_Install.Content" xml:space="preserve"><value>Install</value></data>
   <data name="Graph_RebuildTheKnowledgeGraphTip.Content" xml:space="preserve"><value>Refresh</value></data>
@@ -2577,14 +2571,8 @@
   <data name="ModelMgr_ReadParameters.Label" xml:space="preserve"><value>Parameters</value></data>
   <data name="ModelMgr_ReadContext.Label" xml:space="preserve"><value>Context</value></data>
   <data name="ModelMgr_ReadQuantization.Label" xml:space="preserve"><value>Quantization</value></data>
-  <data name="EmailSet_IncludeAttachmentNamesIn.OffContent" xml:space="preserve"><value>Off</value></data>
-  <data name="EmailSet_IncludeAttachmentNamesIn.OnContent" xml:space="preserve"><value>On</value></data>
   <data name="EmailSet_LastSynced.Label" xml:space="preserve"><value>Last synced</value></data>
   <data name="EmailSet_Schedule.Label" xml:space="preserve"><value>Schedule</value></data>
-  <data name="CalSet_IncludeAttendeeDetails.OffContent" xml:space="preserve"><value>Off</value></data>
-  <data name="CalSet_IncludeAttendeeDetails.OnContent" xml:space="preserve"><value>On</value></data>
-  <data name="CalSet_IncludeEventDescriptions.OffContent" xml:space="preserve"><value>Off</value></data>
-  <data name="CalSet_IncludeEventDescriptions.OnContent" xml:space="preserve"><value>On</value></data>
   <data name="CalSet_LastSynced.Label" xml:space="preserve"><value>Last synced</value></data>
   <data name="CalSet_Schedule.Label" xml:space="preserve"><value>Schedule</value></data>
   <data name="ModelMgr_NoModelsInstalled.Text" xml:space="preserve"><value>No models installed. Enter a name above, or pick a popular model, then select Pull Model.</value></data>
@@ -3111,4 +3099,5 @@
   <data name="Workspace_NotSaved.Text" xml:space="preserve"><value>Not saved</value></data>
   <data name="Vault_NotIndexed.Content" xml:space="preserve"><value>Not indexed</value></data>
   <data name="Dash_AiService" xml:space="preserve"><value>AI service</value></data>
+  <data name="Main_RailToggle.Content" xml:space="preserve"><value>Menu</value></data>
 </root>

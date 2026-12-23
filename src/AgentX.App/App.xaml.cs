@@ -140,6 +140,7 @@ public partial class App : Application
         {
             var localization = GetService<ILocalizationService>();
             await localization.InitializeAsync();
+            AppCulture.Follow(localization.CurrentLanguage, localization.SupportedLanguages.Select(language => language.Code));
 
             // Relative times ("5m ago"), the chat context inspector and the dashboard's privacy
             // disclosures are worded in Core, which cannot read the app's resources.

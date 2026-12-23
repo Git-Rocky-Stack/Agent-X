@@ -1,4 +1,4 @@
-using System.Globalization;
+using AgentX.App.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
@@ -79,7 +79,7 @@ public sealed partial class EngravedLabel : Control
     {
         if (_ink is null || _light is null || _shadow is null) return;
 
-        _ink.Text = _light.Text = _shadow.Text = (Text ?? string.Empty).ToUpper(CultureInfo.CurrentUICulture);
+        _ink.Text = _light.Text = _shadow.Text = Capitals.Of(Text);
     }
 
     private void ShowForm()

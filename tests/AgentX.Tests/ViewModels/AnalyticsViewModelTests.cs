@@ -135,8 +135,8 @@ public sealed class AnalyticsViewModelTests
             .Setup(service => service.GetDailyWorkflowRunMetricsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(
             [
-                new DailyMetric { Date = DateTime.UtcNow.Date.AddDays(-1), Count = 1, Label = "Apr 22" },
-                new DailyMetric { Date = DateTime.UtcNow.Date, Count = 2, Label = "Apr 23" }
+                new DailyMetric { Date = DateTime.UtcNow.Date.AddDays(-1), Count = 1 },
+                new DailyMetric { Date = DateTime.UtcNow.Date, Count = 2 }
             ]);
         _analyticsService
             .Setup(service => service.GetConversationIntelligenceAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
@@ -397,8 +397,8 @@ public sealed class AnalyticsViewModelTests
             .Setup(service => service.GetDailyWorkflowRunMetricsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(
             [
-                new DailyMetric { Date = DateTime.UtcNow.Date.AddDays(-1), Count = 1, Label = "Apr 22" },
-                new DailyMetric { Date = DateTime.UtcNow.Date, Count = 2, Label = "Apr 23" }
+                new DailyMetric { Date = DateTime.UtcNow.Date.AddDays(-1), Count = 1 },
+                new DailyMetric { Date = DateTime.UtcNow.Date, Count = 2 }
             ]);
 
         var viewModel = CreateViewModel();

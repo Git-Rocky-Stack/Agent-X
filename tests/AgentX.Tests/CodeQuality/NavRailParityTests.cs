@@ -187,6 +187,61 @@ public sealed class NavRailParityTests
     [InlineData("de")]
     [InlineData("es")]
     [InlineData("fr")]
+    [InlineData("ja")]
+    [InlineData("zh-CN")]
+    public void TheGuide_CallsAPageByItsRailName(string locale)
+    {
+        // Guide section to rail item, where the two are not named alike. Calendar and Email share a section.
+        var railItems = new Dictionary<string, string>
+        {
+            ["Comparison"] = "CompareDocuments",
+            ["Plugins"] = "PluginManager",
+            ["Inbox"] = "SmartInbox",
+            ["Sync"] = "CollaborativeSync",
+        };
+        var texts = ReswLocalization.Values(locale);
+        const string prefix = "UserGuide_";
+        const string suffix = "_Title.Text";
+
+        var renamed = texts.Keys
+            .Where(key => key.StartsWith(prefix, StringComparison.Ordinal) && key.EndsWith(suffix, StringComparison.Ordinal))
+            .Select(key => key[prefix.Length..^suffix.Length])
+            .Select(section => (Section: section, Rail: $"Main_{railItems.GetValueOrDefault(section, section)}.Content"))
+            .Where(pair => texts.ContainsKey(pair.Rail) && texts[pair.Rail] != texts[$"{prefix}{pair.Section}{suffix}"])
+            .Select(pair => pair.Section)
+            .ToList();
+
+        renamed.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("en-US")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
+    [InlineData("ja")]
+    [InlineData("zh-CN")]
+    public void EveryRailName_FitsItsRow(string locale)
+    {
+        // NavigationView cuts a name that is too long, without an ellipsis: "Backup & Wiederherstel".
+        // A row has room for 185 pixels; a Consolas letter at 14 is 7.7 wide, a CJK character 14.
+        const double room = 185;
+        var texts = ReswLocalization.Values(locale);
+
+        var tooLong = MenuItemsElement().Document!.Descendants()
+            .Where(element => element.Name.LocalName == "NavigationViewItem")
+            .Select(item => texts[item.Attribute(Xaml + "Uid")!.Value + ".Content"])
+            .Where(name => name.Sum(letter => letter >= 0x2E80 ? 14 : 7.7) > room)
+            .ToList();
+
+        tooLong.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("en-US")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
     public void EngravedTexts_AreStoredInOrdinaryCase(string locale)
     {
         // The label engraves the capitals itself; stored capitals reach screen readers and every

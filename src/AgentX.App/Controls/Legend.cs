@@ -1,4 +1,4 @@
-using System.Globalization;
+using AgentX.App.Helpers;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 
@@ -70,6 +70,6 @@ public sealed partial class Legend : Control
     {
         _other!.Content = null;
         _words!.Visibility = Visibility.Visible;
-        _words.Text = words.ToUpper(CultureInfo.CurrentUICulture);
+        _words.Text = Capitals.Of(words);
     }
 }

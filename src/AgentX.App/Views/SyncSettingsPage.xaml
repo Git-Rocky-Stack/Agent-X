@@ -215,7 +215,7 @@
 
                     <!-- Takes effect at once, so it stands apart from the settings that are saved -->
                     <StackPanel Spacing="12">
-                        <ToggleSwitch x:Uid="Sync_AutoToggle" Header="Sync automatically" OnContent="On" OffContent="Off"
+                        <ToggleSwitch x:Uid="Sync_AutoToggle" Header="Sync automatically"
                                       IsOn="{x:Bind ViewModel.AutoSyncEnabled, Mode=TwoWay}" />
                         <controls:OutcomeNote Outcome="{x:Bind ViewModel.AutoSyncOutcome, Mode=OneWay}" />
                     </StackPanel>

@@ -92,6 +92,10 @@
     <!-- 32px rows: 28 of face and Fluent's own 2 above and below -->
     <x:Double x:Key="NavigationViewItemOnLeftMinHeight">28</x:Double>
 
+    <!-- Fluent keeps 22 free at the end of a row for a chevron no row here has. A page's name
+         gets that room: 24 letters fit, and the longest name in any language has 24. -->
+    <Thickness x:Key="NavigationViewItemContentPresenterMargin">4,-1,-10,-1</Thickness>
+
     <Thickness x:Key="NavigationViewContentGridBorderThickness">0</Thickness>
     <Thickness x:Key="NavigationViewContentPresenterMargin">0</Thickness>
     <Thickness x:Key="NavigationViewContentMargin">0</Thickness>
@@ -104,7 +108,13 @@
         <Setter Property="MinHeight" Value="32" />
         <Setter Property="Height" Value="32" />
         <Setter Property="CornerRadius" Value="{StaticResource RCard}" />
-        <Setter Property="Margin" Value="0" />
+        <!-- The scroll bar runs in the lane this leaves at the end of the row (MainWindow.Rail.cs) -->
+        <Setter Property="Margin" Value="0,0,5,0" />
+        <!-- The row's face is inset 4 at the ends and 2 above and below; the ring sits against it all round -->
+        <Setter Property="FocusVisualMargin" Value="2,0,2,0" />
+        <!-- Ring and lit row are both blue: a dark line between them shows which row has the keyboard -->
+        <Setter Property="FocusVisualSecondaryBrush" Value="{ThemeResource VoidBrush}" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="1" />
     </Style>
 
     <!-- Group names, dim on the glass -->

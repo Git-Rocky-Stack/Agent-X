@@ -883,7 +883,6 @@ public sealed class AnalyticsService : IAnalyticsService
             {
                 Date = date,
                 Count = count,
-                Label = date.ToString("MMM d"),
             });
         }
 

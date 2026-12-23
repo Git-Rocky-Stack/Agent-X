@@ -1357,6 +1357,14 @@
         <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
         <Setter Property="MaxDropDownHeight" Value="420" />
         <Setter Property="ItemContainerStyle" Value="{StaticResource DisplayComboRowStyle}" />
+        <!-- A choice is an object whose ToString is its name. Fluent would cut a long one mid-letter. -->
+        <Setter Property="ItemTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
         <Setter Property="Background" Value="{ThemeResource ScreenAmberBrush}" />
         <Setter Property="Foreground" Value="{ThemeResource LcdAmberBrush}" />
         <Setter Property="FontFamily" Value="{StaticResource FontMono}" />

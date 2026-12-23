@@ -78,6 +78,8 @@
     <Compile Include="..\..\src\AgentX.App\Controls\DayCount.cs" Link="Controls\DayCount.cs" />
     <Compile Include="..\..\src\AgentX.App\Helpers\GraphGeometry.cs" Link="Helpers\GraphGeometry.cs" />
     <Compile Include="..\..\src\AgentX.App\Helpers\Figures.cs" Link="Helpers\Figures.cs" />
+    <Compile Include="..\..\src\AgentX.App\Helpers\Capitals.cs" Link="Helpers\Capitals.cs" />
+    <Compile Include="..\..\src\AgentX.App\Services\AppCulture.cs" Link="Services\AppCulture.cs" />
     <Compile Include="..\..\src\AgentX.App\Helpers\FileExplorer.cs" Link="Helpers\FileExplorer.cs" />
     <!-- DashboardViewModel is pure orchestration/state logic; link it for dashboard cohesion tests. -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\NavigateHandler.cs" Link="ViewModels\NavigateHandler.cs" />

@@ -562,7 +562,7 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// The New Chat tile starts a conversation the way Ctrl+N and the palette's New Conversation
+    /// The New Conversation key starts a conversation the way Ctrl+N and the palette's New Conversation
     /// do. A plain navigation reopened whatever thread the cached Chat page had open.
     /// </summary>
     [RelayCommand]

@@ -87,13 +87,13 @@
   <data name="UserGuide_Dashboard_Features_Title.Text" xml:space="preserve"><value>Was Sie auf dem Dashboard finden:</value></data>
   <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>KI-Status und Schnellsuche: Oben auf der Seite stehen der aktive KI-Anbieter (standardmäßig das integrierte Modell), ob er erreichbar ist, und das aktuelle Modell; ist der Anbieter nicht erreichbar, steht dort, was bei diesem Anbieter zu prüfen ist. „KI einrichten“ öffnet die Einstellungen. Geben Sie darunter einen Begriff in das Suchfeld ein und drücken Sie die Eingabetaste, um die Semantische Suche mit Ihrer Anfrage zu öffnen.</value></data>
   <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Tresor- und Systemkennzahlen: Eine Anzeige nennt die Anzahl Ihrer Dokumente und Sammlungen, den Speicherplatz Ihrer Dokumente und den bereits indexierten Anteil, Ihre Unterhaltungen und die verbrauchten Tokens sowie GPU, Arbeitsspeicher und Grafikspeicher. „Dokumenttypen“ und „Top-Sammlungen“ schlüsseln den Tresor weiter auf. Die letzten Zeilen der Seite sagen, ob ein Dienst Daten von Ihrem Computer sendet, und welcher.</value></data>
-  <data name="UserGuide_Dashboard_Feature3.Text" xml:space="preserve"><value>Letzte Arbeit und Betrieb: „Neueste Dokumente“ und „Neueste Konversationen“ listen Ihre letzten Importe und Chats auf; klicken Sie auf einen Eintrag, um ihn zu öffnen, oder auf „Alle anzeigen“, um den Wissens-Tresor bzw. AI Chat zu öffnen. Der „Operations-Überblick“ hat je eine Lampe für Konversationszusammenfassungen, die Smart Inbox, die Synchronisierung, Workflows sowie Connectoren und Plugins; „Operations öffnen“ zeigt die Einzelheiten.</value></data>
+  <data name="UserGuide_Dashboard_Feature3.Text" xml:space="preserve"><value>Letzte Arbeit und Betrieb: „Neueste Dokumente“ und „Neueste Unterhaltungen“ listen Ihre letzten Importe und Chats auf; klicken Sie auf einen Eintrag, um ihn zu öffnen, oder auf „Alle anzeigen“, um den Wissens-Tresor bzw. AI Chat zu öffnen. Der „Operations-Überblick“ hat je eine Lampe für Zusammenfassungen, die Smart Inbox, die Synchronisierung, Workflows sowie Connectoren und Plugins; „Operations öffnen“ zeigt die Einzelheiten.</value></data>
   <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>Nächste Schritte und Überzeugungsentwicklung: Die Liste schlägt vor, was als Nächstes zu tun ist, etwa wartende Dokumente indexieren, die Smart Inbox sortieren oder einen Workflow anlegen. „Ihre Überzeugungsentwicklung“ erscheint, sobald sich eine erfasste Haltung geändert hat. Sie listet bis zu fünf Themen mit früherer und aktueller Haltung auf; bestätigen Sie einen Eintrag, um ihn dauerhaft auszublenden, oder öffnen Sie „Vergangenes Ich“.</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Title.Text" xml:space="preserve"><value>Die leuchtende Schaltfläche</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Description.Text" xml:space="preserve"><value>Die leuchtende Schaltfläche neben dem KI-Status ist der nächste Schritt. Sie hat einen von zwei Namen:</value></data>
   <data name="UserGuide_Dashboard_QuickAction1_Title.Text" xml:space="preserve"><value>KI einrichten</value></data>
   <data name="UserGuide_Dashboard_QuickAction1_Description.Text" xml:space="preserve"><value>Öffnet die Einstellungen, in denen Sie den KI-Anbieter und seine Modelle wählen. Sie steht dort, solange der Anbieter nicht erreichbar ist.</value></data>
-  <data name="UserGuide_Dashboard_QuickAction3_Title.Text" xml:space="preserve"><value>Neuer Chat</value></data>
+  <data name="UserGuide_Dashboard_QuickAction3_Title.Text" xml:space="preserve"><value>Neue Unterhaltung</value></data>
   <data name="UserGuide_Dashboard_QuickAction3_Description.Text" xml:space="preserve"><value>Beginnen Sie eine neue Unterhaltung in AI Chat, wie mit Strg+N.</value></data>
   <data name="UserGuide_AiChat_Title.Text" xml:space="preserve"><value>AI Chat</value></data>
   <data name="UserGuide_AiChat_Description.Text" xml:space="preserve"><value>In AI Chat unterhalten Sie sich mit einem Modell. Verwendet wird der in den Einstellungen gewählte Anbieter: das integrierte lokale Modell (Standard), ein Modell, das Sie in Ollama ausführen, oder OpenAI bzw. Anthropic, sobald Sie einen API-Schlüssel hinterlegt haben. Antworten erscheinen fortlaufend, während sie entstehen, und werden mit einfachem Markdown dargestellt (Überschriften, Listen, Fettdruck, Inline-Code und Codeblöcke mit Syntaxhervorhebung); jede Unterhaltung wird in der lokalen Datenbank gespeichert. Eine leere Unterhaltung zeigt, wohin Ihre Nachrichten gehen: beim integrierten Modell oder bei Ollama auf diesem Computer, dass sie auf diesem Gerät bleiben, mit der Plakette „100 % privat“; bei OpenAI oder Anthropic, bei Ollama auf einem anderen Computer, bei Modell-Routing zu einem Cloud-Schlüssel oder bei der Websuche des Recherchemodus, wohin sie gesendet werden, ohne die Plakette.</value></data>
@@ -101,16 +101,16 @@
   <data name="UserGuide_AiChat_Step1.Text" xml:space="preserve"><value>Modell auswählen: Das Modellfeld oben im Chat listet die Modelle des aktiven Anbieters mit ihrem Namen auf; wählen Sie eines aus, um dazu zu wechseln. Einen anderen Anbieter stellen Sie in den Einstellungen ein. War der Anbieter nicht erreichbar, prüft die Schaltfläche „Verbindung aktualisieren“ in der oberen Leiste die Verbindung erneut und lädt die Liste neu.</value></data>
   <data name="UserGuide_AiChat_Step2.Text" xml:space="preserve"><value>Nachricht eingeben: Schreiben Sie in das Feld unten. Die Eingabetaste sendet die Nachricht, Umschalt+Eingabe beginnt eine neue Zeile. Die Taste „Sprache“ nimmt Gesprochenes auf und setzt die Transkription in das Feld, sodass Sie sie vor dem Senden prüfen können; dafür wird das Sprache-zu-Text-Modell von der Seite „Modellverwaltung“ benötigt (siehe Audio-Transkription).</value></data>
   <data name="UserGuide_AiChat_Step3.Text" xml:space="preserve"><value>Antwort verfolgen: Die Antwort erscheint, während sie generiert wird; „Generierung stoppen“ beendet sie vorzeitig und behält den bisherigen Text. Jede Antwort hat Schaltflächen zum Bewerten, Kopieren und Löschen, die neueste Antwort lässt sich außerdem neu generieren, und Ihre eigenen Nachrichten können Sie kopieren, bearbeiten („Speichern &amp; erneut senden“ sendet den neuen Text) oder löschen.</value></data>
-  <data name="UserGuide_AiChat_Conversation_Title.Text" xml:space="preserve"><value>Konversationsverwaltung</value></data>
+  <data name="UserGuide_AiChat_Conversation_Title.Text" xml:space="preserve"><value>Unterhaltungen verwalten</value></data>
   <data name="UserGuide_AiChat_Conversation1.Text" xml:space="preserve"><value>Unterhaltungen werden automatisch in der lokalen SQLite-Datenbank gespeichert (verschlüsselt nur, wenn Sie die Datenbankverschlüsselung in den Einstellungen aktiviert haben). Die Seitenleiste zeigt zuerst angeheftete Unterhaltungen, dann die neuesten. Das Suchfeld findet Wörter in Titeln und Nachrichtentexten, und die Auswahl darunter grenzt die Liste auf einen Ordner ein; beides wirkt zusammen.</value></data>
   <data name="UserGuide_AiChat_Conversation2.Text" xml:space="preserve"><value>Drücken Sie Strg+N an beliebiger Stelle oder Strg+Umschalt+N auf der Chatseite, um eine neue Unterhaltung zu beginnen, und Strg+B, um die Unterhaltungsliste ein- oder auszublenden. Jede Unterhaltung hat ihren eigenen Verlauf, sodass sich das Modell auf früher darin Gesagtes beziehen kann.</value></data>
-  <data name="UserGuide_AiChat_Conversation3.Text" xml:space="preserve"><value>Klicken Sie mit der rechten Maustaste auf eine Unterhaltung in der Liste, um sie anzuheften, loszulösen oder zu löschen; vor dem Löschen fragt Agent-X nach. Die Taste „Ordner“ über der Unterhaltung zeigt, in welchem Ordner sie liegt, und verschiebt die geöffnete Unterhaltung nach „Arbeit“, „Forschung“, „Privat“, „Archiv“ oder in einen selbst benannten Ordner. „Konversation exportieren“ in der oberen Leiste und „Alle Unterhaltungen exportieren“ in der Seitenleiste speichern Unterhaltungen in einer Datei (siehe Export &amp; Datenportabilität). Unterhaltungen lassen sich nicht umbenennen, und es gibt keinen Befehl, der den gesamten Verlauf löscht.</value></data>
+  <data name="UserGuide_AiChat_Conversation3.Text" xml:space="preserve"><value>Klicken Sie mit der rechten Maustaste auf eine Unterhaltung in der Liste, um sie anzuheften, loszulösen oder zu löschen; vor dem Löschen fragt Agent-X nach. Die Taste „Ordner“ über der Unterhaltung zeigt, in welchem Ordner sie liegt, und verschiebt die geöffnete Unterhaltung nach „Arbeit“, „Forschung“, „Privat“, „Archiv“ oder in einen selbst benannten Ordner. „Unterhaltung exportieren“ in der oberen Leiste und „Alle Unterhaltungen exportieren“ in der Seitenleiste speichern Unterhaltungen in einer Datei (siehe Export &amp; Datenportabilität). Unterhaltungen lassen sich nicht umbenennen, und es gibt keinen Befehl, der den gesamten Verlauf löscht.</value></data>
   <data name="UserGuide_AiChat_Advanced_Title.Text" xml:space="preserve"><value>Erweiterte Chat-Funktionen</value></data>
   <data name="UserGuide_AiChat_Advanced1.Text" xml:space="preserve"><value>Verzweigen von Unterhaltungen: Wählen Sie bei einer Ihrer eigenen Nachrichten „Ab hier verzweigen“, um an dieser Stelle in einem eigenen Zweig weiterzumachen, der sofort geöffnet wird; die ursprüngliche Unterhaltung bleibt unverändert. Hat eine Unterhaltung Zweige, erscheint unter der Unterhaltungsliste die Liste „Zweige“ mit der Hauptunterhaltung an erster Stelle. Wählen Sie eine Zeile aus, um sie zu öffnen. Ist ein Zweig geöffnet, können Sie ihn mit den Tasten unter der Liste mit der ursprünglichen Unterhaltung vergleichen (ein Fenster zeigt die letzte gemeinsame Nachricht und was jede danach sagt), in die Hauptunterhaltung zusammenführen oder löschen. Vor dem Zusammenführen und Löschen fragt Agent-X nach.</value></data>
   <data name="UserGuide_AiChat_Advanced2.Text" xml:space="preserve"><value>Systemprompts und Codeblöcke: Mit der Taste „Prompt“ unter dem Nachrichtenfeld folgt die geöffnete Unterhaltung ab der nächsten Antwort einem von zehn integrierten Systemprompts, etwa „Code Helper“, „Summarizer“ oder „Socratic Teacher“; eine neue Unterhaltung beginnt ohne Systemprompt, und eigene Prompts können Sie noch nicht hinzufügen. Codeblöcke in Antworten zeigen ihre Sprache, Syntaxhervorhebung und eine Schaltfläche „Copy“.</value></data>
   <data name="UserGuide_AiChat_Advanced3.Text" xml:space="preserve"><value>Gedächtnis und Kontext: Nach jeder Antwort bittet Agent-X das Modell im Hintergrund, festhaltenswerte Fakten (Vorlieben, Projektdetails, Anweisungen) zu notieren, und speichert sie auf Ihrem Computer. Wenn Sie eine Nachricht senden, werden bis zu acht gespeicherte Fakten, die eng zu ihr passen, dem Kontext des Modells hinzugefügt, egal aus welcher Unterhaltung sie stammen. Bei einem Cloud-Anbieter ist das ein zusätzlicher kostenpflichtiger Aufruf pro Antwort. „Kontext einsehen“ zeigt, was für eine Antwort zusammengestellt wurde, darunter die „Dauerhafte Zusammenfassung“ der Unterhaltung (die Sie dort aktualisieren können) und aus früheren Unterhaltungen abgerufene Nachrichten. Die Karte „Erinnerungen“ listet dort alle notierten Fakten und ihre Anzahl auf: Die Schaltfläche zum Löschen entfernt einen endgültig, und „Alle löschen“ fragt zuerst nach und löscht dann alle. Ihre Unterhaltungen bleiben erhalten, sodass aus neuen Nachrichten wieder Fakten notiert werden können.</value></data>
   <data name="UserGuide_AiChat_Advanced4.Text" xml:space="preserve"><value>Vorgeschlagene Folgefragen und Token-Zähler: Nach jeder Antwort bittet Agent-X das Modell um bis zu drei Folgefragen und zeigt sie als Chips an; ein Klick setzt eine davon ins Nachrichtenfeld. Das ist ein zusätzlicher Modellaufruf, den Cloud-Anbieter wie jeden anderen abrechnen. Ein Zähler in der Kopfzeile des Chats summiert die Tokens der erzeugten Antworten, und die Karte „Kostenverfolgung“ in den Einstellungen schätzt die Ausgaben für OpenAI und Anthropic (gesamt und heute) anhand der integrierten Preistabelle der App und behält sie über Neustarts hinweg; lokale Modelle kosten nichts.</value></data>
-  <data name="UserGuide_AskYourFiles_Title.Text" xml:space="preserve"><value>Fragen Sie Ihre Dateien (RAG)</value></data>
+  <data name="UserGuide_AskYourFiles_Title.Text" xml:space="preserve"><value>Fragen Sie Ihre Dateien</value></data>
   <data name="UserGuide_AskYourFiles_Description.Text" xml:space="preserve"><value>„Fragen Sie Ihre Dateien“ ist die Retrieval-Augmented-Generation-Seite (RAG) von Agent-X. Stellen Sie eine Frage in natürlicher Sprache, und Agent-X holt die relevantesten Passagen aus Ihren indexierten Dokumenten, gibt sie dem aktiven Chatmodell als Kontext und streamt eine Antwort mit nummerierten Zitaten wie [1], die auf die Quelldokumente verweisen. Das Modell ist angewiesen, nur aus diesen Passagen zu antworten und zu sagen, wenn sie nicht ausreichen; prüfen Sie bei allem Wichtigen dennoch die zitierten Quellen.</value></data>
   <data name="UserGuide_AskYourFiles_HowItWorks_Title.Text" xml:space="preserve"><value>So funktioniert es</value></data>
   <data name="UserGuide_AskYourFiles_Step1.Text" xml:space="preserve"><value>Umfang wählen: Wählen Sie oben in der Liste eine Sammlung aus, oder lassen Sie „Alle Sammlungen“ stehen, um den gesamten Tresor zu durchsuchen. Ein engerer Umfang hilft bei großen Tresoren; einzelne Dokumente lassen sich nicht auswählen.</value></data>
@@ -171,12 +171,12 @@
   <data name="UserGuide_KnowledgeGraph_Interaction2.Text" xml:space="preserve"><value>Zoomen, filtern und finden: Zoomen Sie mit dem Mausrad oder den Tasten bis 400 % und ziehen Sie den Graphen, um ihn zu verschieben. Die Kästchen unter dem Graphen blenden Dokumente, Sammlungen und Tags aus oder ein. Eine Eingabe im Suchfeld lässt die Treffer aufleuchten und listet sie auf; die Eingabetaste wählt den ersten aus.</value></data>
   <data name="UserGuide_KnowledgeGraph_Interaction3.Text" xml:space="preserve"><value>Anordnung: Verbundene Einträge ziehen sich an, alle anderen stoßen sich ab, in 100 Schritten bei jedem Zeichnen des Graphen. Danach bleibt alles an seinem Platz, bis Sie Aktualisieren wählen; dann wird der Tresor neu gelesen.</value></data>
   <data name="UserGuide_WeeklyDigest_Title.Text" xml:space="preserve"><value>Wochen-Digest</value></data>
-  <data name="UserGuide_WeeklyDigest_Description.Text" xml:space="preserve"><value>Der Wochen-Digest ist ein statistischer Bericht über die letzten sieben Tage in Agent-X, berechnet aus Ihrem Wissens-Tresor, Ihren Konversationen und Ihrem Suchverlauf. Er zählt, was Sie importiert, besprochen und gesucht haben, vergleicht die Woche mit den sieben Tagen davor und bewahrt jeden Bericht auf, damit Sie zurückblicken können. Kein KI-Modell schreibt ihn: Jede Zahl stammt direkt aus der Datenbank.</value></data>
+  <data name="UserGuide_WeeklyDigest_Description.Text" xml:space="preserve"><value>Der Wochen-Digest ist ein statistischer Bericht über die letzten sieben Tage in Agent-X, berechnet aus Ihrem Wissens-Tresor, Ihren Unterhaltungen und Ihrem Suchverlauf. Er zählt, was Sie importiert, besprochen und gesucht haben, vergleicht die Woche mit den sieben Tagen davor und bewahrt jeden Bericht auf, damit Sie zurückblicken können. Kein KI-Modell schreibt ihn: Jede Zahl stammt direkt aus der Datenbank.</value></data>
   <data name="UserGuide_WeeklyDigest_Features_Title.Text" xml:space="preserve"><value>Digest-Funktionen</value></data>
-  <data name="UserGuide_WeeklyDigest_Feature1.Text" xml:space="preserve"><value>Aktivitätssummen: Jeder Bericht zeigt die neuen Dokumente, neuen Konversationen, Suchanfragen und in Chatnachrichten verwendeten Tokens der Woche sowie den Speicherplatz, den die neuen Dokumente hinzugefügt haben.</value></data>
+  <data name="UserGuide_WeeklyDigest_Feature1.Text" xml:space="preserve"><value>Aktivitätssummen: Jeder Bericht zeigt die neuen Dokumente, neuen Unterhaltungen, Suchanfragen und in Chatnachrichten verwendeten Tokens der Woche sowie den Speicherplatz, den die neuen Dokumente hinzugefügt haben.</value></data>
   <data name="UserGuide_WeeklyDigest_Feature2.Text" xml:space="preserve"><value>Top-Listen mit Trends: Bis zu fünf der häufigsten Suchanfragen, der Sammlungen mit den meisten neuen Dokumenten und der am häufigsten importierten Dateitypen, jeweils mit der Veränderung gegenüber den sieben Tagen davor, wenn es etwas zu vergleichen gibt.</value></data>
   <data name="UserGuide_WeeklyDigest_Feature3.Text" xml:space="preserve"><value>Berichte auf Abruf: Klicken Sie auf der Seite „Wochen-Digest“ auf „Digest erstellen“, um einen Bericht über die letzten sieben Tage zu erzeugen. Jeder Bericht bleibt im Digest-Verlauf erhalten, sodass Sie frühere Wochen wieder öffnen können. Digests werden nicht zeitgesteuert erstellt, und der Zeitraum von sieben Tagen ist fest.</value></data>
-  <data name="UserGuide_WeeklyDigest_Feature4.Text" xml:space="preserve"><value>Aktivste Konversationen: Die drei aktivsten Konversationen der Woche mit ihrer Anzahl an Nachrichten und Tokens. Ein Bericht existiert nur auf dieser Seite: Es gibt keinen Export, keine Freigabe und keinen E-Mail-Versand.</value></data>
+  <data name="UserGuide_WeeklyDigest_Feature4.Text" xml:space="preserve"><value>Aktivste Unterhaltungen: Die drei aktivsten Unterhaltungen der Woche mit ihrer Anzahl an Nachrichten und Tokens. Ein Bericht existiert nur auf dieser Seite: Es gibt keinen Export, keine Freigabe und keinen E-Mail-Versand.</value></data>
   <data name="UserGuide_WeeklyDigest_Feature5.Text" xml:space="preserve"><value>Berichtsverlauf: Frühere Berichte werden mit Zeitraum sowie Anzahl der Dokumente und Suchanfragen aufgelistet; wählen Sie einen aus, um ihn erneut zu öffnen. Der Digest markiert weder ungenutzte Dokumente noch Konflikte zwischen Überzeugungen oder Wissenslücken.</value></data>
   <data name="UserGuide_SemanticSearch_Title.Text" xml:space="preserve"><value>Semantische Suche</value></data>
   <data name="UserGuide_SemanticSearch_Description.Text" xml:space="preserve"><value>Die semantische Suche erfasst die Bedeutung Ihrer Anfrage, nicht nur deren Wörter. Fragen Sie „Wie geht unser Login-Ablauf mit abgelaufenen Sitzungen um?“, und Agent-X findet Passagen über Token-Erneuerung, Sitzungs-Timeouts und erneute Authentifizierung, selbst wenn darin die Wörter „abgelaufen“ oder „Login“ nie vorkommen. Der Hybridmodus ergänzt die FTS5-Stichwortsuche und führt beide Ergebnislisten per Reciprocal Rank Fusion zusammen, sodass exakte Begriffe und Bedeutung in eine gemeinsame Rangfolge eingehen.</value></data>
@@ -268,7 +268,7 @@
   <data name="UserGuide_Privacy_Point1.Text" xml:space="preserve"><value>Lokal gespeichert: Extrahierter Dokumenttext, Chunks und Embeddings, Unterhaltungen, Erinnerungen, Annotationen, Überzeugungen, Erkenntnisse und das Stilprofil liegen in einer SQLite-Datenbank (agentx.db) unter %LOCALAPPDATA%\AgentX. Die Einstellungen stehen in settings.json im selben Ordner, API-Schlüssel und der Google-Clientschlüssel darin von Windows verschlüsselt (DPAPI). Die Datenbankverschlüsselung (SQLCipher, AES-256) ist aus, bis Sie sie in den Einstellungen einschalten; ihr Schlüssel ist an Ihr Windows-Konto gebunden und kann von niemand anderem wiederhergestellt werden.</value></data>
   <data name="UserGuide_Privacy_Point2.Text" xml:space="preserve"><value>Standardmäßig lokal: Das integrierte Modell läuft auf Ihrem Computer und ist der Standardanbieter. OpenAI oder Anthropic werden erst verwendet, wenn Sie einen Schlüssel hinterlegen und einen davon in den Einstellungen als aktiven Anbieter wählen; der Anbieter gilt für die ganze App, nicht für einzelne Unterhaltungen. Recherchemodus, Kalender- und E-Mail-Connectors, Modell-Routing und Sync haben jeweils einen eigenen Schalter, und der Web-Import ruft nur ab, was Sie anfordern.</value></data>
   <data name="UserGuide_Privacy_Point3.Text" xml:space="preserve"><value>Keine Telemetrie: Agent-X sendet keine Nutzungsanalysen, Absturzberichte oder Protokolle Ihrer KI-Aufrufe. Es verbindet sich nur für das mit dem Netzwerk, was Sie einrichten: den aktiven KI-Anbieter (Ollama unter seiner Adresse oder OpenAI bzw. Anthropic), die Websuche des Recherchemodus, den Web-Import, die Kalender- und E-Mail-Connectors samt ihrer Anmeldung und den Download des integrierten Modells oder des Spracherkennungsmodells, wenn Sie ihn anfordern. Die lokale API für die Browsererweiterung und die Android-App lauscht nur auf diesem Computer (Port 9846) und verlangt ihr Token. Eine Seite zur Netzwerkprüfung gibt es nicht.</value></data>
-  <data name="UserGuide_Privacy_Point4.Text" xml:space="preserve"><value>Ihre Daten, Ihre Kontrolle: Agent-X lädt Ihre Daten nicht hoch und verwendet sie nicht zum Training. Sichern Sie die Datenbank auf der Seite „Backup &amp; Wiederherstellung“. Vor dem Löschen eines Dokuments fragt Agent-X nach und entfernt es dann aus dem Tresor (die Originaldatei bleibt auf dem Datenträger), und auch vor dem Löschen einer Unterhaltung fragt es nach. Einen Befehl, der alle Daten löscht, gibt es nicht; um neu zu beginnen, schließen Sie Agent-X und entfernen den Ordner AgentX unter %LOCALAPPDATA%, nachdem Sie gesichert haben, was Sie behalten möchten.</value></data>
+  <data name="UserGuide_Privacy_Point4.Text" xml:space="preserve"><value>Ihre Daten, Ihre Kontrolle: Agent-X lädt Ihre Daten nicht hoch und verwendet sie nicht zum Training. Sichern Sie die Datenbank auf der Seite „Backups“. Vor dem Löschen eines Dokuments fragt Agent-X nach und entfernt es dann aus dem Tresor (die Originaldatei bleibt auf dem Datenträger), und auch vor dem Löschen einer Unterhaltung fragt es nach. Einen Befehl, der alle Daten löscht, gibt es nicht; um neu zu beginnen, schließen Sie Agent-X und entfernen den Ordner AgentX unter %LOCALAPPDATA%, nachdem Sie gesichert haben, was Sie behalten möchten.</value></data>
   <data name="UserGuide_Privacy_Point5.Text" xml:space="preserve"><value>Cloud-Anbieter: Ist OpenAI oder Anthropic aktiv, gehen Ihre Prompts und der Kontext der Unterhaltung an diesen Anbieter, und die Datenschutzzeile im Dashboard sowie die leere Unterhaltung im Chat weisen darauf hin. Jede Antwort wird mit dem Namen des Modells gespeichert, das sie geschrieben hat (Exporte können ihn mit „Modellinformationen einschließen“ enthalten), und die Karte „Kostenverfolgung“ in den Einstellungen schätzt die Kosten der Aufrufe an OpenAI und Anthropic und behält ihre Summen über Neustarts hinweg. Wie ein Anbieter Ihre Daten speichert oder verwendet, regeln dessen eigene Bedingungen.</value></data>
   <data name="UserGuide_GettingHelp_Title.Text" xml:space="preserve"><value>Hilfe erhalten</value></data>
   <data name="UserGuide_GettingHelp_Description.Text" xml:space="preserve"><value>Wenn dieses Handbuch Ihre Frage nicht beantwortet, sehen Sie zuerst unter „Fehlerbehebung“ und in der Liste „Tastenkombinationen“ (F1) nach. Für alles andere schreiben Sie dem Support eine E-Mail.</value></data>
@@ -298,7 +298,7 @@
   <data name="UserGuide_FirstChat_Step1_Title.Text" xml:space="preserve"><value>Schritt 1: AI Chat öffnen</value></data>
   <data name="UserGuide_FirstChat_Step1.Text" xml:space="preserve"><value>Klicken Sie in der Navigationsleiste auf „AI Chat“, drücken Sie Strg+2, oder drücken Sie Strg+K und tippen Sie „chat“. Strg+1 bis Strg+9 öffnen Dashboard, AI Chat, „Fragen Sie Ihre Dateien“, Semantische Suche, Wissens-Tresor, Sammlungen, Workflows, Modellverwaltung und Einstellungen. Die Seite zeigt links Ihre Unterhaltungen (Strg+B blendet die Liste aus oder ein), in der Mitte die geöffnete Unterhaltung mit dem Modellfeld oben und unten das Nachrichtenfeld.</value></data>
   <data name="UserGuide_FirstChat_Step2_Title.Text" xml:space="preserve"><value>Schritt 2: Modell auswählen</value></data>
-  <data name="UserGuide_FirstChat_Step2.Text" xml:space="preserve"><value>Verwenden Sie das Modell-Dropdown oben in der Konversation. Es listet die Modelle des KI-Anbieters, der in den Einstellungen aktiv ist: das integrierte lokale Modell (Standard), Ollama, OpenAI oder Anthropic. Um einen anderen Anbieter zu verwenden, wechseln Sie ihn zuerst in den Einstellungen. Mit Ollama ist llama3.2 ein gutes lokales Allzweckmodell. Das Dropdown zeigt nur Modellnamen, keine Kontextlängen oder Preise.</value></data>
+  <data name="UserGuide_FirstChat_Step2.Text" xml:space="preserve"><value>Verwenden Sie das Modell-Dropdown oben in der Unterhaltung. Es listet die Modelle des KI-Anbieters, der in den Einstellungen aktiv ist: das integrierte lokale Modell (Standard), Ollama, OpenAI oder Anthropic. Um einen anderen Anbieter zu verwenden, wechseln Sie ihn zuerst in den Einstellungen. Mit Ollama ist llama3.2 ein gutes lokales Allzweckmodell. Das Dropdown zeigt nur Modellnamen, keine Kontextlängen oder Preise.</value></data>
   <data name="UserGuide_FirstChat_Step3_Title.Text" xml:space="preserve"><value>Schritt 3: Loslegen</value></data>
   <data name="UserGuide_FirstChat_Step3.Text" xml:space="preserve"><value>Geben Sie unten im Feld eine Nachricht ein. Eingabe sendet sie, Umschalt+Eingabe beginnt eine neue Zeile. Die Antwort erscheint, während sie geschrieben wird, und zeigt Überschriften, Listen, Fettdruck und Codeblöcke, hervorgehoben für Sprachen wie C#, Python, JavaScript und SQL; die Schaltfläche „Generierung stoppen“ beendet sie vorzeitig und behält, was bis dahin geschrieben wurde. Danach erscheinen darunter bis zu drei vorgeschlagene Folgefragen; ein Klick setzt eine davon in das Nachrichtenfeld.</value></data>
   <data name="UserGuide_FirstChat_Tips_Title.Text" xml:space="preserve"><value>Tipps für den ersten Chat</value></data>
@@ -331,7 +331,7 @@
   <data name="UserGuide_WebSearch_Tips_Title.Text" xml:space="preserve"><value>Tipps zur Websuche</value></data>
   <data name="UserGuide_WebSearch_Tip1.Text" xml:space="preserve"><value>Quelle öffnen: Klicken Sie unter einer Antwort auf einen nummerierten Chip, um die Seite in Ihrem Standardbrowser zu lesen. Um eine Seite zu behalten, importieren Sie sie mit dem Web-Import; Quellenangaben lassen sich nicht per Rechtsklick importieren.</value></data>
   <data name="UserGuide_WebSearch_Tip2.Text" xml:space="preserve"><value>Aktuelle Ergebnisse: Dieselbe Anfrage innerhalb der Cache-Dauer (standardmäßig 60 Minuten) verwendet die zwischengespeicherten Ergebnisse erneut; verkürzen Sie die Dauer daher in den Einstellungen, wenn sich ein Thema schnell ändert. Formulierungen wie „Stand heute“ starten von sich aus keine Suche; der Recherchemodus muss eingeschaltet sein.</value></data>
-  <data name="UserGuide_WebImport_Title.Text" xml:space="preserve"><value>Web-Inhalts-Import</value></data>
+  <data name="UserGuide_WebImport_Title.Text" xml:space="preserve"><value>Web-Import</value></data>
   <data name="UserGuide_WebImport_Description.Text" xml:space="preserve"><value>Neben lokalen Dateien importiert Agent-X Webseiten in Ihren Wissens-Tresor: Artikel und andere Seiten per URL, die Einträge eines RSS- oder Atom-Feeds, die in einer Sitemap aufgeführten Seiten und die Untertitel von YouTube-Videos. Jede Seite wird als Markdown-Datei im Ordner WebImports des Datenordners gespeichert und dann wie eine lokale Datei indexiert (Chunks, Embeddings, Stichwortindex und bis zu fünf KI-Tags), sodass die semantische Suche, „Fragen Sie Ihre Dateien“, Quick Actions und Workflows sie nutzen können. Eine Seite, deren Text schon im Tresor ist, wird als bereits vorhanden aufgeführt und nicht erneut importiert.</value></data>
   <data name="UserGuide_WebImport_Methods_Title.Text" xml:space="preserve"><value>Importmethoden</value></data>
   <data name="UserGuide_WebImport_Method1.Text" xml:space="preserve"><value>URLs eingeben: Fügen Sie auf der Seite „Web-Import“ (Strg+Umschalt+E) unter „URLs eingeben“ eine oder mehrere URLs ein, eine pro Zeile, und wählen Sie auf Wunsch unter „Zu Sammlung hinzufügen (optional)“ eine Sammlung. „Erste URL in Vorschau“ zeigt Titel, Website, Autor und Wortzahl der ersten Seite, ohne sie zu importieren. „Alle importieren“ ruft jede URL nacheinander ab, extrahiert und importiert sie und listet jedes Ergebnis mit dem Namen der gespeicherten Datei oder dem Grund des Fehlschlags auf. Ein Tag-Feld gibt es nicht; Tags entstehen bei der Indexierung.</value></data>
@@ -373,14 +373,14 @@
   <data name="UserGuide_BrowserExtension_NativeMessaging_Title.Text" xml:space="preserve"><value>Verbindung über die lokale API</value></data>
   <data name="UserGuide_BrowserExtension_NativeMessaging_Description.Text" xml:space="preserve"><value>Jede Erfassung ist eine authentifizierte Anfrage an die lokale Agent-X-API unter http://localhost:9846, die nur auf diesem Computer antwortet und Anfragen von Webseiten blockiert. Agent-X muss mit eingeschalteter „Lokale API“ laufen: Andernfalls steht im Popup „Not running“, und seine Tasten zum Erfassen bleiben aus. Erfassen Sie, sobald die App wieder läuft. Nichts verlässt Ihren Rechner.</value></data>
   <data name="UserGuide_MobileCompanion_Title.Text" xml:space="preserve"><value>Mobile Companion-App</value></data>
-  <data name="UserGuide_MobileCompanion_Description.Text" xml:space="preserve"><value>Agent-X Mobile ist eine mit .NET MAUI erstellte Begleit-App für Android, die aus der lokalen API der Desktop-App liest. Damit durchsuchen Sie Ihre Dokumente und Konversationen und führen Suchen in Ihrem Tresor aus. Sie speichert keine Kopie des Tresors und kann weder chatten noch Inhalte erfassen oder etwas ändern. Der Desktop lauscht nur auf diesem Computer, daher erreicht ihn das Telefon über den Android-Emulator oder eine USB-Verbindung; WLAN- und Fernverbindungen werden noch nicht unterstützt.</value></data>
+  <data name="UserGuide_MobileCompanion_Description.Text" xml:space="preserve"><value>Agent-X Mobile ist eine mit .NET MAUI erstellte Begleit-App für Android, die aus der lokalen API der Desktop-App liest. Damit durchsuchen Sie Ihre Dokumente und Unterhaltungen und führen Suchen in Ihrem Tresor aus. Sie speichert keine Kopie des Tresors und kann weder chatten noch Inhalte erfassen oder etwas ändern. Der Desktop lauscht nur auf diesem Computer, daher erreicht ihn das Telefon über den Android-Emulator oder eine USB-Verbindung; WLAN- und Fernverbindungen werden noch nicht unterstützt.</value></data>
   <data name="UserGuide_MobileCompanion_Pairing_Title.Text" xml:space="preserve"><value>Gerät verbinden</value></data>
   <data name="UserGuide_MobileCompanion_Step1.Text" xml:space="preserve"><value>Installieren Sie die App Agent-X Mobile auf einem Android-Telefon oder im Android-Emulator. Eine iOS-Version gibt es noch nicht.</value></data>
   <data name="UserGuide_MobileCompanion_Step2.Text" xml:space="preserve"><value>Machen Sie den Desktop erreichbar. Der Android-Emulator erreicht diesen Computer unter http://10.0.2.2:9846. Ein Telefon verbinden Sie per USB, führen auf dem Computer adb reverse tcp:9846 tcp:9846 aus und verwenden dann http://localhost:9846. In den Einstellungen des Desktops unter Verbindungen muss „Lokale API“ eingeschaltet sein.</value></data>
   <data name="UserGuide_MobileCompanion_Step3.Text" xml:space="preserve"><value>Fügen Sie in den Einstellungen der App das API-Token aus den Desktop-Einstellungen unter Verbindungen ein, ändern Sie die Adresse, wenn Sie den Emulator verwenden, und tippen Sie auf „Connect“. Die App sagt sofort, ob der Desktop antwortet. Es gibt keinen QR-Code und keinen Kopplungscode: Das Token ist die Kopplung. Wenn Sie es am Desktop neu erzeugen, ist das Telefon getrennt, bis Sie das neue Token einfügen.</value></data>
   <data name="UserGuide_MobileCompanion_Features_Title.Text" xml:space="preserve"><value>Mobile Funktionen</value></data>
-  <data name="UserGuide_MobileCompanion_Feature1_Title.Text" xml:space="preserve"><value>Konversationsliste</value></data>
-  <data name="UserGuide_MobileCompanion_Feature1_Description.Text" xml:space="preserve"><value>Sehen Sie die auf dem Desktop gespeicherten Konversationen mit Titel, Modell, Anzahl der Nachrichten und letzter Aktualisierung. Nachrichten lesen und chatten ist auf dem Telefon nicht möglich; öffnen Sie die Konversation am Desktop.</value></data>
+  <data name="UserGuide_MobileCompanion_Feature1_Title.Text" xml:space="preserve"><value>Unterhaltungsliste</value></data>
+  <data name="UserGuide_MobileCompanion_Feature1_Description.Text" xml:space="preserve"><value>Sehen Sie die auf dem Desktop gespeicherten Unterhaltungen mit Titel, Modell, Anzahl der Nachrichten und letzter Aktualisierung. Nachrichten lesen und chatten ist auf dem Telefon nicht möglich; öffnen Sie die Unterhaltung am Desktop.</value></data>
   <data name="UserGuide_MobileCompanion_Feature2_Title.Text" xml:space="preserve"><value>Wissenssuche</value></data>
   <data name="UserGuide_MobileCompanion_Feature2_Description.Text" xml:space="preserve"><value>Durchsuchen Sie Ihren Wissens-Tresor vom Telefon aus. Die Suche läuft auf dem Desktop, und jedes Ergebnis zeigt die passende Textstelle, ihr Dokument und eine Relevanzbewertung.</value></data>
   <data name="UserGuide_MobileCompanion_Feature3_Title.Text" xml:space="preserve"><value>Dokumentliste</value></data>
@@ -389,7 +389,7 @@
   <data name="UserGuide_MobileCompanion_Feature4_Description.Text" xml:space="preserve"><value>Für die Offline-Nutzung wird nichts zwischengespeichert. Die App braucht einen laufenden, erreichbaren Desktop und meldet einen Verbindungsfehler, statt veraltete Daten anzuzeigen.</value></data>
   <data name="UserGuide_MobileCompanion_Sync_Title.Text" xml:space="preserve"><value>Verbindung und Sicherheit</value></data>
   <data name="UserGuide_MobileCompanion_Sync_Description.Text" xml:space="preserve"><value>Das Telefon liest alles bei Bedarf aus der lokalen API des Desktops und speichert nur seine eigenen Verbindungseinstellungen. Der Desktop lauscht nur auf localhost, und die App verweigert unverschlüsseltes HTTP zu jedem anderen Host, sodass der Datenverkehr auf der Emulator-Brücke oder der USB-Verbindung bleibt. Jede Anfrage trägt das API-Token; erzeugen Sie es unter Einstellungen &gt; Verbindungen neu, um alle verbundenen Clients auf einmal zu trennen.</value></data>
-  <data name="UserGuide_Workflows_Title.Text" xml:space="preserve"><value>Workflows &amp; Automatisierung</value></data>
+  <data name="UserGuide_Workflows_Title.Text" xml:space="preserve"><value>Workflows</value></data>
   <data name="UserGuide_Workflows_Description.Text" xml:space="preserve"><value>Workflows sind mehrstufige Pipelines, die Sie aus fünf Schritttypen zusammensetzen (KI-Prompts, Dokumentabfragen, Texttransformationen, bedingte Verzweigungen und Ausgabeformatierung) und ausführen, wann Sie wollen. Die Ausgabe jedes Schritts fließt in den nächsten; so kann ein Workflow etwa einen Text zusammenfassen, seine Kernpunkte herausziehen und daraus Aufgaben machen. Erstellen und starten Sie Workflows auf der Seite „Workflows“ (Strg+Umschalt+W oder Strg+7).</value></data>
   <data name="UserGuide_Workflows_Creating_Title.Text" xml:space="preserve"><value>Workflows erstellen</value></data>
   <data name="UserGuide_Workflows_CreateStep1.Text" xml:space="preserve"><value>Öffnen Sie Workflows über die Navigationsleiste (oder mit Strg+Umschalt+W) und klicken Sie auf „Neuer Workflow“, oder wählen Sie eine der integrierten Vorlagen und klicken Sie auf „Kopie anpassen“, um davon auszugehen.</value></data>
@@ -422,7 +422,7 @@
   <data name="UserGuide_PerformanceTuning_Queries.Text" xml:space="preserve"><value>Legen Sie unter Einstellungen &gt; Wissens-Tresor mit „Top-K-Ergebnisse“ (standardmäßig 5, von 1 bis 20) fest, wie viele Passagen „Fragen Sie Ihre Dateien“ für eine Antwort behält. Niedrigere Werte antworten schneller und mit weniger Prompt-Tokens; höhere Werte helfen bei breiten Fragen, kosten aber mehr Tokens und Zeit. Eine MMR- oder Cache-Einstellung gibt es nicht: Passagen werden automatisch auf mehrere Dokumente verteilt, und Suchergebnisse werden fünf Minuten zwischengespeichert.</value></data>
   <data name="UserGuide_PerformanceTuning_Local_Title.Text" xml:space="preserve"><value>Lokales Modell-Tuning</value></data>
   <data name="UserGuide_PerformanceTuning_Local.Text" xml:space="preserve"><value>Bei Ollama-Modellen braucht eine Q4_K_M-Quantisierung weit weniger Speicher als Q8_0 oder FP16, bei geringem Qualitätsverlust. „Kontextfenster“ unter „Inferenz“ in den Einstellungen (standardmäßig 8.192) wird an Ollama übergeben und begrenzt, wie viel Unterhaltungskontext zusammengestellt wird; senken Sie es für kurze Fragen und erhöhen Sie es für lange Dokumente, wenn der Speicher reicht. Ollama entscheidet selbst über die GPU-Auslagerung. Das integrierte Modell lagert Schichten auf eine NVIDIA-GPU aus, wenn das CUDA 12 Toolkit installiert ist: „GPU-Schichten automatisch“ wählt 16, 28 oder 33 Schichten für 2 bis 4, 4 bis 6 oder ab 6 GB Grafikspeicher (unter 2 GB keine), oder Sie legen „GPU-Schichten“ selbst fest, wobei 0 das Modell auf der CPU hält. Für Embeddings ist all-minilm viel kleiner und schneller als mxbai-embed-large. Jede Antwort in AI Chat zeigt ihre Token-Anzahl und Geschwindigkeit, sodass Sie Modelle auf Ihrem Computer vergleichen können.</value></data>
-  <data name="UserGuide_Annotations_Title.Text" xml:space="preserve"><value>Annotationen &amp; Hervorhebungen</value></data>
+  <data name="UserGuide_Annotations_Title.Text" xml:space="preserve"><value>Annotationen</value></data>
   <data name="UserGuide_Annotations_Description.Text" xml:space="preserve"><value>Annotationen sind Hervorhebungen und Notizen zum Text von Tresor-Dokumenten. Um eine anzulegen, öffnen Sie im Wissens-Tresor mit „Details“ die Vorschau eines Dokuments, markieren Text im Abschnitt unter „Dokumenttext“, fügen bei Bedarf eine Notiz hinzu und klicken auf „Annotation speichern“. Die Seite „Annotationen“ listet alle Annotationen auf und lässt Sie sie durchsuchen, bearbeiten, löschen und exportieren.</value></data>
   <data name="UserGuide_Annotations_Creating_Title.Text" xml:space="preserve"><value>Mit Annotationen arbeiten</value></data>
   <data name="UserGuide_Annotations_Create1.Text" xml:space="preserve"><value>Suchen und filtern: Geben Sie Begriffe in das Suchfeld ein, um Annotationen zu finden, deren hervorgehobener Text oder Notiz sie enthält, oder wählen Sie unter „NACH FARBE FILTERN“ eine Farbe; bei jeder Farbe steht, wie viele Annotationen sie hat.</value></data>
@@ -455,7 +455,7 @@
   <data name="UserGuide_WorkspaceProfiles_UseCase1.Text" xml:space="preserve"><value>Modellnotizen: Halten Sie fest, welches Ollama-Modell zu welchem Projekt passt, und wählen Sie dieses Modell beim Projektwechsel selbst in den Einstellungen aus.</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCase2.Text" xml:space="preserve"><value>Projektreferenzen: Bewahren Sie die Sammlungen und Notizen eines Kunden oder Projekts an einem Ort auf, damit Sie sie griffbereit haben, wenn Sie diese Arbeit wieder aufnehmen.</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCase3.Text" xml:space="preserve"><value>Varianten: Duplizieren Sie ein Profil, um eine Variante festzuhalten, ohne das Original zu ändern.</value></data>
-  <data name="UserGuide_Plugins_Title.Text" xml:space="preserve"><value>Plugins &amp; Erweiterbarkeit</value></data>
+  <data name="UserGuide_Plugins_Title.Text" xml:space="preserve"><value>Plugin-Verwaltung</value></data>
   <data name="UserGuide_Plugins_Description.Text" xml:space="preserve"><value>Plugins erweitern Agent-X um zusätzliche Fähigkeiten. Ein Plugin ist ein .agentx-plugin-Paket (ein ZIP-Archiv mit einer manifest.json im Stammverzeichnis; eine normale .zip-Datei funktioniert ebenfalls), das Sie auf der Seite „Plugin-Verwaltung“ installieren und verwalten. Derzeit bindet die App zwei Arten ein: Dokumentprozessoren, die dem Wissens-Tresor neue Dateiformate beibringen, und Datenconnectoren, die Einträge in die Smart Inbox übertragen. Plugins laufen innerhalb von Agent-X mit den Rechten Ihres Windows-Kontos und nicht in einer Sandbox; installieren Sie daher nur Plugins, denen Sie vertrauen. Die integrierten Kalender- und E-Mail-Connectoren haben eigene Seiten und werden hier nicht verwaltet.</value></data>
   <data name="UserGuide_Plugins_Manager_Title.Text" xml:space="preserve"><value>Plugin-Verwaltung</value></data>
   <data name="UserGuide_Plugins_Manager1.Text" xml:space="preserve"><value>Installieren: Klicken Sie auf „Plugin installieren“ (oder „Installieren“ über der Liste) und wählen Sie eine .agentx-plugin- oder .zip-Datei. Agent-X prüft das Manifest, lehnt ein Plugin ab, das eine neuere App-Version (minAppVersion) oder eine nicht installierte Abhängigkeit benötigt, entpackt das Paket nach %LOCALAPPDATA%\AgentX\Plugins\&lt;Plugin-ID&gt; und erfasst das Plugin als deaktiviert; geladen wird noch nichts. Die im Manifest aufgeführten Berechtigungen sind rein informativ: Nichts fragt Sie nach einer Freigabe, und nichts setzt sie durch.</value></data>
@@ -466,7 +466,7 @@
   <data name="UserGuide_Plugins_Capability2.Text" xml:space="preserve"><value>Datenconnectoren: Ein Plugin kann externe Einträge wie Nachrichten oder Feed-Einträge über den Inbox-Dienst, den Agent-X ihm bereitstellt, in die Smart Inbox übertragen; jeder neue Eintrag wird außerdem als durchsuchbares Dokument in den Wissens-Tresor importiert. Dieser Inbox-Dienst ist der einzige App-Dienst, den ein Plugin erhält: Ihre gespeicherten Google- oder Microsoft-Anmeldetoken gibt die App nicht an Plugins weiter.</value></data>
   <data name="UserGuide_Plugins_Capability3.Text" xml:space="preserve"><value>Weitere Plugin-Typen: Ein Manifest kann ein Plugin auch als KI-Anbieter, Quick Action, Workflow-Schritt oder Design kennzeichnen, und die Plugin-Verwaltung listet es auf, aber Agent-X ruft solche Plugins noch nicht auf: Sie fügen keine Modelle, Aktionen, Workflow-Schritte oder Designs hinzu.</value></data>
   <data name="UserGuide_Plugins_Capability4.Text" xml:space="preserve"><value>Isolierung, keine Sandbox: Jedes Plugin wird in einen eigenen, entladbaren Assembly-Kontext geladen, der seine Abhängigkeiten von denen der App trennt und es beim Deaktivieren entladen lässt. Das trennt Code, nicht Berechtigungen: Ein Plugin kann wie jedes Programm, das Sie ausführen, auf Ihre Dateien und das Netzwerk zugreifen.</value></data>
-  <data name="UserGuide_Integrations_Title.Text" xml:space="preserve"><value>Kalender- &amp; E-Mail-Integrationen</value></data>
+  <data name="UserGuide_Integrations_Title.Text" xml:space="preserve"><value>Kalender &amp; E-Mail</value></data>
   <data name="UserGuide_Integrations_Description.Text" xml:space="preserve"><value>Verbinden Sie Microsoft Outlook oder Google (Gmail und Google Kalender), und Agent-X holt Ihre Kalenderereignisse und E-Mails neben Ihre Dokumente: Jedes synchronisierte Ereignis und jede Nachricht wird der Smart Inbox hinzugefügt und als durchsuchbares Dokument in den Wissens-Tresor importiert. Andere Anbieter werden nicht unterstützt; es gibt keinen CalDAV-, IMAP- oder Exchange-Web-Services-Connector. Die Connectors lesen nur: Agent-X sendet, beantwortet oder ändert nie etwas in Ihrem Konto. Agent-X bringt keinen eigenen OAuth-Client mit; bevor Sie ein Konto verbinden, tragen Sie daher unter „OAuth-App-Anmeldedaten“ Ihre eigenen ein (unter „Verbundene Konten“ auf den Seiten „Kalender“ und „E-Mail“, die sie gemeinsam nutzen) und klicken auf „Anmeldedaten speichern“; sie gelten sofort, ohne Neustart.</value></data>
   <data name="UserGuide_Integrations_Calendar_Title.Text" xml:space="preserve"><value>Kalender-Integration</value></data>
   <data name="UserGuide_Integrations_Calendar1.Text" xml:space="preserve"><value>Verbinden Sie Outlook (OAuth über Microsoft Graph) oder Google Kalender (OAuth über Google). Der Kalender-Connector synchronisiert Ereignisse zeitgesteuert (standardmäßig alle 15 Minuten) über einen von Ihnen gewählten Zeitraum vergangener und künftiger Tage (standardmäßig 90 und 30), und Sie können jederzeit manuell synchronisieren.</value></data>
@@ -476,10 +476,10 @@
   <data name="UserGuide_Integrations_Email1.Text" xml:space="preserve"><value>Verbinden Sie Outlook (OAuth über Microsoft Graph) oder Gmail (OAuth über Google); IMAP wird nicht unterstützt. Wählen Sie, welche Ordner synchronisiert werden, wie viele Nachrichten pro Synchronisierung abgerufen werden (standardmäßig 50) und wie viele Tage zurück (standardmäßig 30). E-Mails werden standardmäßig alle 10 Minuten synchronisiert, und jede Nachricht wird zu einem durchsuchbaren Dokument.</value></data>
   <data name="UserGuide_Integrations_Email2.Text" xml:space="preserve"><value>Microsoft-Anmeldedaten (für Outlook-E-Mail und -Kalender): Registrieren Sie im Microsoft Entra Admin Center (App-Registrierungen) eine App für Konten in einem beliebigen Organisationsverzeichnis und persönliche Microsoft-Konten, und fügen Sie unter „Authentifizierung“ die Plattform „Mobile Anwendungen und Desktopanwendungen“ mit der auf der Seite angezeigten Umleitungs-URI hinzu (standardmäßig http://localhost:8401/oauth/callback). Geben Sie ihre Anwendungs-ID (Client) ein; ein Schlüssel ist nicht nötig. Das Formular lehnt Leerzeichen oder Zeilenumbrüche ab, ebenso eine Google-Client-ID, die nicht auf .apps.googleusercontent.com endet, eine Google-Client-ID ohne ihren Schlüssel und eine Microsoft-ID, die nicht die Form 00000000-0000-0000-0000-000000000000 hat, jeweils mit einer Meldung unter dem Feld. Um eine Client-ID zu ändern, klicken Sie zuerst unter „Verbundene Konten“ auf „Trennen“, speichern dann und verbinden erneut; ändern Sie nur den Google-Schlüssel, bleibt das Konto verbunden.</value></data>
   <data name="UserGuide_Integrations_Email3.Text" xml:space="preserve"><value>E-Mails lösen keine Automatisierung aus: Es gibt keine E-Mail-gesteuerten Workflows, und Agent-X entwirft, plant oder sendet keine Antworten. Jede Nachricht wird nach festen Stichwort- und Absenderregeln einer Kategorie zugeordnet, etwa Handlungsbedarf, Besprechung, Finanzen, Newsletter oder Benachrichtigung; kein KI-Modell sortiert Ihre E-Mails. Eine Nachricht ohne Nur-Text-Teil wird als lesbarer, aus ihrem HTML umgewandelter Text gespeichert und indexiert.</value></data>
-  <data name="UserGuide_BackupRestore_Title.Text" xml:space="preserve"><value>Backup &amp; Wiederherstellung</value></data>
-  <data name="UserGuide_BackupRestore_Description.Text" xml:space="preserve"><value>„Backup &amp; Wiederherstellung“ speichert Ihre Agent-X-Datenbank und optional die per Web-Import gespeicherten Seiten in einer einzigen .agentxbak-Datei, die Sie mit einem Passwort schützen können. Beim Wiederherstellen wird die aktuelle Datenbank durch den Inhalt eines Backups ersetzt. Einstellungen, API-Schlüssel, Protokolle, heruntergeladene Modelle und Plugins sind nicht Teil eines Backups.</value></data>
+  <data name="UserGuide_BackupRestore_Title.Text" xml:space="preserve"><value>Backups</value></data>
+  <data name="UserGuide_BackupRestore_Description.Text" xml:space="preserve"><value>Die Seite „Backups“ speichert Ihre Agent-X-Datenbank und optional die per Web-Import gespeicherten Seiten in einer einzigen .agentxbak-Datei, die Sie mit einem Passwort schützen können. Beim Wiederherstellen wird die aktuelle Datenbank durch den Inhalt eines Backups ersetzt. Einstellungen, API-Schlüssel, Protokolle, heruntergeladene Modelle und Plugins sind nicht Teil eines Backups.</value></data>
   <data name="UserGuide_BackupRestore_Backup_Title.Text" xml:space="preserve"><value>Backups erstellen</value></data>
-  <data name="UserGuide_BackupRestore_Backup1.Text" xml:space="preserve"><value>Manuelles Backup: Wählen Sie auf der Seite „Backup &amp; Wiederherstellung“ einen Zielordner und klicken Sie auf „Backup erstellen“. Um die Datei zu schützen, aktivieren Sie „Backup verschlüsseln (AES-256)“ und geben Sie ein Passwort ein. Das Passwort wird für die Wiederherstellung benötigt und kann nicht wiederhergestellt werden.</value></data>
+  <data name="UserGuide_BackupRestore_Backup1.Text" xml:space="preserve"><value>Manuelles Backup: Wählen Sie auf der Seite „Backups“ einen Zielordner und klicken Sie auf „Backup erstellen“. Um die Datei zu schützen, aktivieren Sie „Backup verschlüsseln (AES-256)“ und geben Sie ein Passwort ein. Das Passwort wird für die Wiederherstellung benötigt und kann nicht wiederhergestellt werden.</value></data>
   <data name="UserGuide_BackupRestore_Backup2.Text" xml:space="preserve"><value>Geplante Backups: standardmäßig aus. Schalten Sie auf dieser Seite unter „Geplante Backups“ die Option „Automatisch sichern“ ein, legen Sie das Intervall in Stunden, die Anzahl der aufzubewahrenden geplanten Backups, den Ordner und optional ein Passwort fest, und wählen Sie dann „Zeitplan speichern“. Der Zeitplan gilt sofort, und ein fälliges Backup startet etwa fünf Minuten später. Gelöscht werden nur die ältesten geplanten Backups über dem Limit; manuelle Backups bleiben erhalten.</value></data>
   <data name="UserGuide_BackupRestore_Backup3.Text" xml:space="preserve"><value>Enthalten: die Agent-X-Datenbank (Dokumenttext und Abschnitte, Embeddings, Unterhaltungen, Workflows, Sammlungen, Annotationen und Verlauf) und, wenn „Per Web-Import gespeicherte Seiten einbeziehen“ aktiviert ist, die per Web-Import gespeicherten Seiten. Aus anderen Ordnern importierte Dateien werden nicht kopiert. Ist die Datenbankverschlüsselung aktiviert, bleibt die Datenbank im Backup mit dem Schlüssel dieser Installation verschlüsselt; nur diese Installation kann sie unter demselben Windows-Konto wiederherstellen.</value></data>
   <data name="UserGuide_BackupRestore_Restore_Title.Text" xml:space="preserve"><value>Aus einem Backup wiederherstellen</value></data>
@@ -489,19 +489,19 @@
   <data name="UserGuide_BackupRestore_Migration_Title.Text" xml:space="preserve"><value>Versionsübergreifende Migration</value></data>
   <data name="UserGuide_BackupRestore_Migration_Description.Text" xml:space="preserve"><value>Ein Backup einer früheren Agent-X-Version kann wiederhergestellt werden: Die wiederhergestellte Datenbank wird beim nächsten Start von Agent-X auf die aktuelle Version aktualisiert. Das Wiederherstellen eines Backups aus einer neueren als der installierten Version wird nicht unterstützt.</value></data>
   <data name="UserGuide_Export_Title.Text" xml:space="preserve"><value>Export &amp; Datenportabilität</value></data>
-  <data name="UserGuide_Export_Description.Text" xml:space="preserve"><value>Exportieren können Sie Unterhaltungen (einzeln in mehreren Formaten oder alle zusammen in einer Markdown-Datei), die Dokumentliste einer Sammlung, Annotationen als Markdown, Vergleichsberichte als Markdown sowie Workflows und ihre Ergebnisse. Für alles andere gibt es „Backup &amp; Wiederherstellung“, dessen Sicherungen die ganze Datenbank enthalten. Einen Export des ganzen Tresors, des extrahierten Dokumenttexts oder der Embeddings, Ihres Stilprofils, Ihrer Überzeugungen oder Erkenntnisse oder der Einstellungen gibt es nicht.</value></data>
-  <data name="UserGuide_Export_Conversations_Title.Text" xml:space="preserve"><value>Konversations-Export</value></data>
-  <data name="UserGuide_Export_Conversations.Text" xml:space="preserve"><value>Die Schaltfläche „Konversation exportieren“ oben in AI Chat speichert die geöffnete Konversation als Markdown, HTML, PDF, JSON, reinen Text, CSV, Word (.docx) oder PowerPoint (.pptx). Wählen Sie, ob Quellenangaben (die Webquellen jeder Antwort im Recherchemodus, direkt bei der Antwort aufgeführt), Modellinformationen (das Modell, das die Antwort geschrieben hat), Metadaten und Zeitstempel enthalten sein sollen. JSON bewahrt die vollständige Struktur einschließlich des Systemprompts. Ein Markdown-Export kann einer Vorlage folgen (Research Report, Executive Summary oder Annotated Bibliography), und „Als Markdown kopieren“ legt die Konversation in der Zwischenablage statt in einer Datei ab. „Alle Unterhaltungen exportieren“ unten in der Konversationsliste speichert alle aufgeführten Konversationen in einer Markdown-Datei und zeigt an, wo sie gespeichert wurde.</value></data>
+  <data name="UserGuide_Export_Description.Text" xml:space="preserve"><value>Exportieren können Sie Unterhaltungen (einzeln in mehreren Formaten oder alle zusammen in einer Markdown-Datei), die Dokumentliste einer Sammlung, Annotationen als Markdown, Vergleichsberichte als Markdown sowie Workflows und ihre Ergebnisse. Für alles andere gibt es die Seite „Backups“, deren Sicherungen die ganze Datenbank enthalten. Einen Export des ganzen Tresors, des extrahierten Dokumenttexts oder der Embeddings, Ihres Stilprofils, Ihrer Überzeugungen oder Erkenntnisse oder der Einstellungen gibt es nicht.</value></data>
+  <data name="UserGuide_Export_Conversations_Title.Text" xml:space="preserve"><value>Unterhaltungen exportieren</value></data>
+  <data name="UserGuide_Export_Conversations.Text" xml:space="preserve"><value>Die Schaltfläche „Unterhaltung exportieren“ oben in AI Chat speichert die geöffnete Unterhaltung als Markdown, HTML, PDF, JSON, reinen Text, CSV, Word (.docx) oder PowerPoint (.pptx). Wählen Sie, ob Quellenangaben (die Webquellen jeder Antwort im Recherchemodus, direkt bei der Antwort aufgeführt), Modellinformationen (das Modell, das die Antwort geschrieben hat), Metadaten und Zeitstempel enthalten sein sollen. JSON bewahrt die vollständige Struktur einschließlich des Systemprompts. Ein Markdown-Export kann einer Vorlage folgen (Research Report, Executive Summary oder Annotated Bibliography), und „Als Markdown kopieren“ legt die Unterhaltung in der Zwischenablage statt in einer Datei ab. „Alle Unterhaltungen exportieren“ unten in der Unterhaltungsliste speichert alle aufgeführten Unterhaltungen in einer Markdown-Datei und zeigt an, wo sie gespeichert wurde.</value></data>
   <data name="UserGuide_Export_Documents_Title.Text" xml:space="preserve"><value>Sammlungsexport</value></data>
   <data name="UserGuide_Export_Documents.Text" xml:space="preserve"><value>Die Export-Schaltfläche einer Sammlung auf der Seite „Sammlungen“ speichert eine nach der Sammlung benannte ZIP-Datei im Ordner Exports des Datenordners. Sie enthält manifest.json mit den Angaben zur Sammlung und zu jedem Dokument Name, Pfad, Typ, Größe, Importdatum, Seiten- und Wortzahl, Zusammenfassung, Sprache, Indexierungsstatus und Inhalts-Hash, sowie README.txt, eine lesbare Zusammenfassung davon. Die Dateien selbst, ihr Text, ihre Chunks und Embeddings sind nicht enthalten, und die ZIP-Datei lässt sich nicht importieren.</value></data>
   <data name="UserGuide_Export_Backup_Title.Text" xml:space="preserve"><value>Automatische Backups</value></data>
-  <data name="UserGuide_Export_Backup.Text" xml:space="preserve"><value>Geplante Backups sind standardmäßig aus und werden auf der Seite „Backup &amp; Wiederherstellung“ unter „Geplante Backups“ eingerichtet. Ein Backup enthält die Agent-X-Datenbank und optional die per Web-Import gespeicherten Seiten; Einstellungen, API-Schlüssel und Plugins sind nicht enthalten. Schützen Sie ein Backup mit einem Passwort, bevor Sie es in einem mit der Cloud synchronisierten Ordner ablegen.</value></data>
+  <data name="UserGuide_Export_Backup.Text" xml:space="preserve"><value>Geplante Backups sind standardmäßig aus und werden auf der Seite „Backups“ unter „Geplante Backups“ eingerichtet. Ein Backup enthält die Agent-X-Datenbank und optional die per Web-Import gespeicherten Seiten; Einstellungen, API-Schlüssel und Plugins sind nicht enthalten. Schützen Sie ein Backup mit einem Passwort, bevor Sie es in einem mit der Cloud synchronisierten Ordner ablegen.</value></data>
   <data name="UserGuide_Export_Restore_Title.Text" xml:space="preserve"><value>Daten wiederherstellen</value></data>
-  <data name="UserGuide_Export_Restore.Text" xml:space="preserve"><value>Stellen Sie ein Backup auf der Seite „Backup &amp; Wiederherstellung“ wieder her. Die Wiederherstellung ersetzt die gesamte Datenbank; ein Zusammenführen oder eine Auswahl einzelner Daten gibt es nicht. Ein Backup einer früheren Agent-X-Version wird beim nächsten Start von Agent-X nach der Wiederherstellung aktualisiert.</value></data>
+  <data name="UserGuide_Export_Restore.Text" xml:space="preserve"><value>Stellen Sie ein Backup auf der Seite „Backups“ wieder her. Die Wiederherstellung ersetzt die gesamte Datenbank; ein Zusammenführen oder eine Auswahl einzelner Daten gibt es nicht. Ein Backup einer früheren Agent-X-Version wird beim nächsten Start von Agent-X nach der Wiederherstellung aktualisiert.</value></data>
 
   <!-- Guide accuracy pass 2026-07: Comparison / Smart Inbox / Analytics / Operations / Collaborative Sync sections -->
-  <data name="UserGuide_Comparison_Title.Text" xml:space="preserve"><value>Dokumentvergleich (Comparison)</value></data>
-  <data name="UserGuide_Comparison_Description.Text" xml:space="preserve"><value>Die Comparison-Seite erzeugt eine strukturierte, KI-verfasste Vergleichsanalyse von zwei oder mehr Dokumenten aus Ihrem Wissens-Tresor. Wählen Sie die Dokumente aus, geben Sie optional ein Fokusthema vor, und Agent-X ruft die relevantesten Passagen jedes Dokuments ab und synthetisiert einen Seite-an-Seite-Bericht.</value></data>
+  <data name="UserGuide_Comparison_Title.Text" xml:space="preserve"><value>Dokumente vergleichen</value></data>
+  <data name="UserGuide_Comparison_Description.Text" xml:space="preserve"><value>Die Seite „Dokumente vergleichen“ erzeugt eine strukturierte, KI-verfasste Vergleichsanalyse von zwei oder mehr Dokumenten aus Ihrem Wissens-Tresor. Wählen Sie die Dokumente aus, geben Sie optional ein Fokusthema vor, und Agent-X ruft die relevantesten Passagen jedes Dokuments ab und synthetisiert einen Seite-an-Seite-Bericht.</value></data>
   <data name="UserGuide_Comparison_Feature1_Title.Text" xml:space="preserve"><value>Strukturierte Analyse</value></data>
   <data name="UserGuide_Comparison_Feature1_Description.Text" xml:space="preserve"><value>Ein Bericht hat fünf Teile: oben eine Zusammenfassung mit den verbrauchten Tokens und der benötigten Zeit, dann Gemeinsamkeiten, Unterschiede, Widersprüche und Einzigartige Punkte nach Dokument. Die Liste „Detailgrad“ (Zusammenfassung oder ausführlich) ändert den Bericht in dieser Version nicht.</value></data>
   <data name="UserGuide_Comparison_Feature2_Title.Text" xml:space="preserve"><value>Fokusthemen</value></data>
@@ -519,17 +519,17 @@
   <data name="UserGuide_Analytics_Title.Text" xml:space="preserve"><value>Analytics</value></data>
   <data name="UserGuide_Analytics_Description.Text" xml:space="preserve"><value>Die Seite „Analytics“ (Strg+Umschalt+A) zeigt, wie Sie Agent-X nutzen, berechnet auf diesem Computer aus Ihren eigenen Daten, wenn die Seite geöffnet wird und wenn Sie auf „Aktualisieren“ klicken: Nutzungszähler, Workflow- und Unterhaltungsstatistiken, die Aktivität der letzten 30 Tage, Modellnutzung, Dokumenttypen und Antwortzeiten.</value></data>
   <data name="UserGuide_Analytics_Feature1_Title.Text" xml:space="preserve"><value>Gesamtzahlen</value></data>
-  <data name="UserGuide_Analytics_Feature1_Description.Text" xml:space="preserve"><value>Die Anzeige oben zählt Konversationen, Nachrichten, verbrauchte Tokens (im Durchschnitt pro Nachricht und pro Konversation), Dokumente und wie viele davon indexiert sind, Suchen und Workflow-Ausführungen.</value></data>
+  <data name="UserGuide_Analytics_Feature1_Description.Text" xml:space="preserve"><value>Die Anzeige oben zählt Unterhaltungen, Nachrichten, verbrauchte Tokens (im Durchschnitt pro Nachricht und pro Unterhaltung), Dokumente und wie viele davon indexiert sind, Suchen und Workflow-Ausführungen.</value></data>
   <data name="UserGuide_Analytics_Feature2_Title.Text" xml:space="preserve"><value>Aktivität und Details</value></data>
-  <data name="UserGuide_Analytics_Feature2_Description.Text" xml:space="preserve"><value>Aktivität zeigt Konversationen, importierte Dokumente, Suchen und Workflow-Ausführungen für jeden der letzten 30 Tage; zeigen Sie auf einen Balken, um seinen Tag zu lesen. Darunter folgen Workflows, Antwortzeiten, Modelle, Dokumenttypen, Konversationszusammenfassungen und Konversationsthemen. Ein leerer Abschnitt wird weggelassen.</value></data>
+  <data name="UserGuide_Analytics_Feature2_Description.Text" xml:space="preserve"><value>Aktivität zeigt Unterhaltungen, importierte Dokumente, Suchen und Workflow-Ausführungen für jeden der letzten 30 Tage; zeigen Sie auf einen Balken, um seinen Tag zu lesen. Darunter folgen Workflows, Antwortzeiten, Modelle, Dokumenttypen, Zusammenfassungen und Themen der Unterhaltungen. Ein leerer Abschnitt wird weggelassen.</value></data>
   <data name="UserGuide_Analytics_Feature3_Title.Text" xml:space="preserve"><value>Frühere Nachrichten finden</value></data>
-  <data name="UserGuide_Analytics_Feature3_Description.Text" xml:space="preserve"><value>Beschreiben Sie, worum es ging, und „Frühere Nachrichten finden“ listet Nachrichten mit derselben Bedeutung aus früheren Konversationen auf; „Chat öffnen“ führt Sie dorthin. Ihr KI-Modell aktualisiert die Zusammenfassungen, die Themen und die durchsuchbaren Nachrichten beim Öffnen der Seite und wenn Sie auf Aktualisieren klicken.</value></data>
+  <data name="UserGuide_Analytics_Feature3_Description.Text" xml:space="preserve"><value>Beschreiben Sie, worum es ging, und „Frühere Nachrichten finden“ listet Nachrichten mit derselben Bedeutung aus früheren Unterhaltungen auf; „Chat öffnen“ führt Sie dorthin. Ihr KI-Modell aktualisiert die Zusammenfassungen, die Themen und die durchsuchbaren Nachrichten beim Öffnen der Seite und wenn Sie auf Aktualisieren klicken.</value></data>
   <data name="UserGuide_Operations_Title.Text" xml:space="preserve"><value>Operations</value></data>
-  <data name="UserGuide_Operations_Description.Text" xml:space="preserve"><value>Die Seite „Operations“ (Strg+Umschalt+O) zeigt, wie es um die Arbeit steht, die Agent-X im Hintergrund erledigt, in fünf Bereichen: „Konversationszusammenfassungen“, „Smart Inbox“ (wartende Elemente und zuletzt importierte Dokumente), „Collaborative Sync“, „Workflows“ (letzte Ausführungen) und „Connectoren &amp; Plugins“. Den Status liest sie beim Öffnen der Seite und wenn Sie auf „Aktualisieren“ klicken.</value></data>
+  <data name="UserGuide_Operations_Description.Text" xml:space="preserve"><value>Die Seite „Operations“ (Strg+Umschalt+O) zeigt, wie es um die Arbeit steht, die Agent-X im Hintergrund erledigt, in fünf Bereichen: „Zusammenfassungen“, „Smart Inbox“ (wartende Elemente und zuletzt importierte Dokumente), „Collaborative Sync“, „Workflows“ (letzte Ausführungen) und „Connectoren &amp; Plugins“. Den Status liest sie beim Öffnen der Seite und wenn Sie auf „Aktualisieren“ klicken.</value></data>
   <data name="UserGuide_Operations_Feature1_Title.Text" xml:space="preserve"><value>Status</value></data>
   <data name="UserGuide_Operations_Feature1_Description.Text" xml:space="preserve"><value>Die Anzeige oben sagt, wie viele Bereiche Aufmerksamkeit brauchen, und welche. Darunter hat jeder Bereich eine Lampe: Grün heißt in Ordnung, Gelb heißt wartend, Rot heißt Störung, und eine dunkle Lampe heißt ausgeschaltet oder noch nichts vorhanden. Eine nie eingerichtete Synchronisierung und ein von Ihnen ausgeschalteter Connector zählen nicht dazu.</value></data>
   <data name="UserGuide_Operations_Feature2_Title.Text" xml:space="preserve"><value>Nächste Schritte</value></data>
-  <data name="UserGuide_Operations_Feature2_Description.Text" xml:space="preserve"><value>„Nächste Schritte“ listet, was Sie jetzt tun könnten, jeweils mit einer Schaltfläche, die es erledigt. Zuerst kommt, was gestört ist oder wartet: nach einem Fehler erneut synchronisieren, eine fehlgeschlagene Workflow-Ausführung prüfen, ein Dokument erneut indizieren, Konversationszusammenfassungen aktualisieren und Vorschauen für wartende Elemente der Smart Inbox generieren. Danach folgt, was Sie noch einrichten könnten: einen ausgeschalteten Connector, ein erstes Plugin oder die Synchronisierung. Gibt es nichts zu tun, wird die Liste nicht angezeigt.</value></data>
+  <data name="UserGuide_Operations_Feature2_Description.Text" xml:space="preserve"><value>„Nächste Schritte“ listet, was Sie jetzt tun könnten, jeweils mit einer Schaltfläche, die es erledigt. Zuerst kommt, was gestört ist oder wartet: nach einem Fehler erneut synchronisieren, eine fehlgeschlagene Workflow-Ausführung prüfen, ein Dokument erneut indizieren, Zusammenfassungen aktualisieren und Vorschauen für wartende Elemente der Smart Inbox generieren. Danach folgt, was Sie noch einrichten könnten: einen ausgeschalteten Connector, ein erstes Plugin oder die Synchronisierung. Gibt es nichts zu tun, wird die Liste nicht angezeigt.</value></data>
   <data name="UserGuide_Operations_Feature3_Title.Text" xml:space="preserve"><value>Aktualisieren und verwandte Seiten</value></data>
   <data name="UserGuide_Operations_Feature3_Description.Text" xml:space="preserve"><value>Die Seite aktualisiert sich nicht von selbst: Klicken Sie auf „Aktualisieren“, um den Status erneut zu lesen, etwa während eines großen Imports oder einer Neuindexierung. Die Schaltflächen jedes Bereichs öffnen die zugehörige Seite. Ein von hier geöffneter Eintrag ist dort markiert, und ein Hinweis oben auf der Seite sagt, woher Sie kommen.</value></data>
   <data name="UserGuide_Sync_Title.Text" xml:space="preserve"><value>Collaborative Sync</value></data>
@@ -573,8 +573,8 @@
   <data name="Vault_StatusProcessing" xml:space="preserve"><value>In Verarbeitung</value></data>
   <data name="Vault_StatusPending" xml:space="preserve"><value>Ausstehend</value></data>
   <data name="Vault_StatusFailed" xml:space="preserve"><value>Fehlgeschlagen</value></data>
-  <data name="Inbox_LoadFailed" xml:space="preserve"><value>Der Posteingang konnte nicht geladen werden. Wählen Sie Aktualisieren, um es erneut zu versuchen; der Grund steht im Protokoll.</value></data>
-  <data name="Inbox_RequestedItemGone" xml:space="preserve"><value>Das geöffnete Element ist nicht mehr im Posteingang.</value></data>
+  <data name="Inbox_LoadFailed" xml:space="preserve"><value>Die Smart Inbox konnte nicht geladen werden. Wählen Sie Aktualisieren, um es erneut zu versuchen; der Grund steht im Protokoll.</value></data>
+  <data name="Inbox_RequestedItemGone" xml:space="preserve"><value>Das geöffnete Element ist nicht mehr in der Smart Inbox.</value></data>
   <data name="Inbox_AcceptFailed" xml:space="preserve"><value>{0} wurde nicht angenommen. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
   <data name="Inbox_ItemRejected" xml:space="preserve"><value>Abgelehnt: {0}</value></data>
   <data name="Inbox_RejectFailed" xml:space="preserve"><value>{0} wurde nicht abgelehnt. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
@@ -610,7 +610,7 @@
   <data name="Ops_SummaryStale" xml:space="preserve"><value>Veraltet</value></data>
   <data name="Ops_SummaryPending" xml:space="preserve"><value>Neue Nachrichten: {0}</value></data>
   <data name="Ops_SummaryCurrent" xml:space="preserve"><value>Aktuell</value></data>
-  <data name="Ops_SummaryUntitled" xml:space="preserve"><value>Unbenannte Konversation</value></data>
+  <data name="Ops_SummaryUntitled" xml:space="preserve"><value>Unbenannte Unterhaltung</value></data>
   <data name="Ops_SyncOff" xml:space="preserve"><value>Collaborative Sync ist aus</value></data>
   <data name="Ops_SyncSetupHint" xml:space="preserve"><value>Richten Sie einen gemeinsamen Ordner ein, damit Agent-X auf mehreren Computern gleich bleibt.</value></data>
   <data name="Ops_SyncStatusRunning" xml:space="preserve"><value>Synchronisierung läuft</value></data>
@@ -621,7 +621,7 @@
   <data name="Ops_SyncScopeSelected" xml:space="preserve"><value>Ausgewählte Sammlungen werden synchronisiert.</value></data>
   <data name="Ops_SyncScopeFull" xml:space="preserve"><value>Alles wird synchronisiert.</value></data>
   <data name="Ops_BacklogClear" xml:space="preserve"><value>Nichts wartet</value></data>
-  <data name="Ops_InboxUntitled" xml:space="preserve"><value>Unbenanntes Posteingangselement</value></data>
+  <data name="Ops_InboxUntitled" xml:space="preserve"><value>Unbenanntes Element</value></data>
   <data name="Ops_ImportedUntitled" xml:space="preserve"><value>Importiertes Dokument</value></data>
   <data name="Ops_HealthSearchable" xml:space="preserve"><value>Durchsuchbar</value></data>
   <data name="Ops_HealthQueued" xml:space="preserve"><value>Wartet auf Indizierung</value></data>
@@ -678,7 +678,7 @@
   <data name="Inbox_RefreshBtn.Content" xml:space="preserve"><value>Aktualisieren</value></data>
   <data name="Inbox_TriageSubtitle.Text" xml:space="preserve"><value>Prüfen Sie Neuzugänge, bevor sie in den Wissens-Tresor gelangen. Die KI kann eine Sammlung und Tags vorschlagen.</value></data>
   <data name="Inbox_WebClipBadge.Text" xml:space="preserve"><value>Web-Clip</value></data>
-  <data name="Inbox_EmptyTitle.Text" xml:space="preserve"><value>Der Posteingang ist leer</value></data>
+  <data name="Inbox_EmptyTitle.Text" xml:space="preserve"><value>Die Smart Inbox ist leer</value></data>
   <data name="Inbox_EmptyHint.Text" xml:space="preserve"><value>Seiten, die Sie mit der Agent-X-Browsererweiterung erfassen, warten hier auf Ihre Prüfung. Dateien aus überwachten Ordnern gelangen direkt in den Wissens-Tresor.</value></data>
   <data name="Comp_SelectTitle.Text" xml:space="preserve"><value>Dokumente auswählen</value></data>
   <data name="Comp_SelectedRun.Text" xml:space="preserve"><value>Ausgewählt:</value></data>
@@ -734,7 +734,7 @@
   <data name="Ops_OpenSyncBtn.Content" xml:space="preserve"><value>Sync öffnen</value></data>
   <data name="Ops_PendingItemsLabel.Text" xml:space="preserve"><value>Wartende Elemente</value></data>
   <data name="Ops_RecentImportedLabel.Text" xml:space="preserve"><value>Zuletzt importierte Dokumente</value></data>
-  <data name="Ops_OpenInboxBtn.Content" xml:space="preserve"><value>Posteingang öffnen</value></data>
+  <data name="Ops_OpenInboxBtn.Content" xml:space="preserve"><value>Smart Inbox öffnen</value></data>
   <data name="Ops_OpenVaultBtn.Content" xml:space="preserve"><value>Tresor öffnen</value></data>
   <data name="Ops_RecentRunsLabel.Text" xml:space="preserve"><value>Letzte Ausführungen</value></data>
   <data name="Ops_OpenWorkflowsBtn.Content" xml:space="preserve"><value>Workflows öffnen</value></data>
@@ -745,12 +745,12 @@
   <data name="Ana_WorkflowIntelTitle.Text" xml:space="preserve"><value>Workflows</value></data>
   <data name="Ana_TopWfTitle.Text" xml:space="preserve"><value>Am häufigsten genutzt</value></data>
   <data name="Ana_RecentWfTitle.Text" xml:space="preserve"><value>Letzte Ausführungen</value></data>
-  <data name="Ana_ConvIntelTitle.Text" xml:space="preserve"><value>Konversationszusammenfassungen</value></data>
+  <data name="Ana_ConvIntelTitle.Text" xml:space="preserve"><value>Zusammenfassungen</value></data>
   <data name="Ana_RefreshSummaryBtn.Content" xml:space="preserve"><value>Zusammenfassung aktualisieren</value></data>
   <data name="Ana_RecallTitle.Text" xml:space="preserve"><value>Frühere Nachrichten finden</value></data>
   <data name="Ana_RecallQueryBox.PlaceholderText" xml:space="preserve"><value>Worum es ging, in Ihren eigenen Worten</value></data>
   <data name="Ana_SearchRecallBtn.Content" xml:space="preserve"><value>Suchen</value></data>
-  <data name="Ana_ThemesTitle.Text" xml:space="preserve"><value>Konversationsthemen</value></data>
+  <data name="Ana_ThemesTitle.Text" xml:space="preserve"><value>Themen der Unterhaltungen</value></data>
   <data name="Ana_ActivityTitle.Text" xml:space="preserve"><value>Aktivität</value></data>
   <data name="Ana_ModelUsageTitle.Text" xml:space="preserve"><value>Modelle</value></data>
   <data name="Ana_DocTypesTitle.Text" xml:space="preserve"><value>Dokumenttypen</value></data>
@@ -768,8 +768,6 @@
   <data name="Sync_KeyLabel.Text" xml:space="preserve"><value>Verschlüsselungsschlüssel</value></data>
   <data name="Sync_KeyBox.PlaceholderText" xml:space="preserve"><value>Geben Sie eine starke Passphrase für die AES-256-Verschlüsselung ein</value></data>
   <data name="Sync_KeyHint.Text" xml:space="preserve"><value>Muss auf allen Installationen identisch sein. Verwenden Sie eine starke Passphrase, die Sie sich merken können.</value></data>
-  <data name="Sync_AutoToggle.OnContent" xml:space="preserve"><value>Ein</value></data>
-  <data name="Sync_AutoToggle.OffContent" xml:space="preserve"><value>Aus</value></data>
   <data name="Sync_IntervalLabel.Text" xml:space="preserve"><value>Sync-Intervall</value></data>
   <data name="Sync_ScopeLabel.Text" xml:space="preserve"><value>Sync-Umfang</value></data>
   <data name="Sync_ScopeHint.Text" xml:space="preserve"><value>Wählen Sie, ob alle Daten oder nur ausgewählte Sammlungen synchronisiert werden.</value></data>
@@ -865,7 +863,7 @@
   <data name="Ops_FixRunSyncTitle" xml:space="preserve"><value>Erneut synchronisieren</value></data>
   <data name="Ops_FixRunSyncDetail" xml:space="preserve"><value>Die letzte Synchronisierung ist fehlgeschlagen oder hatte einen Konflikt.</value></data>
   <data name="Ops_FixRunSyncNow" xml:space="preserve"><value>Jetzt synchronisieren</value></data>
-  <data name="Ops_FixPreviewsTitle" xml:space="preserve"><value>Posteingangs-Vorschauen generieren</value></data>
+  <data name="Ops_FixPreviewsTitle" xml:space="preserve"><value>Vorschauen für die Smart Inbox generieren</value></data>
   <data name="Ops_FixPreviewsDetail" xml:space="preserve"><value>Eine Vorschau zeigt, worum es in jedem wartenden Element geht.</value></data>
   <data name="Ops_FixGeneratePreviews" xml:space="preserve"><value>Vorschauen generieren</value></data>
   <data name="Ops_FixRetryIndexingTitle" xml:space="preserve"><value>Indexierung von {0} wiederholen</value></data>
@@ -949,7 +947,7 @@
   <data name="Main_System.Content" xml:space="preserve"><value>SYSTEM</value></data>
   <data name="Main_ModelManager.Content" xml:space="preserve"><value>Modellverwaltung</value></data>
   <data name="Main_HardwareAdvisor.Content" xml:space="preserve"><value>Hardware-Berater</value></data>
-  <data name="Main_BackupRestore.Content" xml:space="preserve"><value>Backup &amp; Wiederherstellung</value></data>
+  <data name="Main_BackupRestore.Content" xml:space="preserve"><value>Backups</value></data>
   <data name="Main_WorkspaceProfiles.Content" xml:space="preserve"><value>Workspace-Profile</value></data>
   <data name="Main_PluginManager.Content" xml:space="preserve"><value>Plugin-Verwaltung</value></data>
   <data name="Main_CollaborativeSync.Content" xml:space="preserve"><value>Collaborative Sync</value></data>
@@ -976,10 +974,10 @@
   <data name="Dash_ViewAllDocsBtn.Content" xml:space="preserve"><value>Alle anzeigen</value></data>
   <data name="Dash_NoDocsTitle.Text" xml:space="preserve"><value>Noch keine Dokumente importiert</value></data>
   <data name="Dash_NoDocsHint.Text" xml:space="preserve"><value>Importieren Sie Dateien, um Ihren Wissens-Tresor aufzubauen</value></data>
-  <data name="Dash_RecentConvTitle.Text" xml:space="preserve"><value>Neueste Konversationen</value></data>
+  <data name="Dash_RecentConvTitle.Text" xml:space="preserve"><value>Neueste Unterhaltungen</value></data>
   <data name="Dash_ViewAllConvBtn.Content" xml:space="preserve"><value>Alle anzeigen</value></data>
-  <data name="Dash_NoConvTitle.Text" xml:space="preserve"><value>Noch keine Konversationen</value></data>
-  <data name="Dash_NoConvHint.Text" xml:space="preserve"><value>Starten Sie einen Chat, um Ihre Konversationen hier zu sehen</value></data>
+  <data name="Dash_NoConvTitle.Text" xml:space="preserve"><value>Noch keine Unterhaltungen</value></data>
+  <data name="Dash_NoConvHint.Text" xml:space="preserve"><value>Starten Sie einen Chat, um Ihre Unterhaltungen hier zu sehen</value></data>
   <data name="Dash_TopCollectionsTitle.Text" xml:space="preserve"><value>Top-Sammlungen</value></data>
   <data name="Dash_BeliefTitle.Text" xml:space="preserve"><value>Ihre Überzeugungsentwicklung</value></data>
   <data name="Dash_PreviouslyRun.Text" xml:space="preserve"><value>Früher: </value></data>
@@ -989,8 +987,8 @@
   <data name="Chat_InspectContextTip.ToolTipService.ToolTip" xml:space="preserve"><value>Zeigen, woraus diese Antwort entstand</value></data>
   <data name="Chat_WebSourcesLabel.Text" xml:space="preserve"><value>Webquellen</value></data>
   <data name="Chat_ConversationsTitle.Text" xml:space="preserve"><value>AI Chat</value></data>
-  <data name="Chat_NewConversationTip.ToolTipService.ToolTip" xml:space="preserve"><value>Neue Konversation</value></data>
-  <data name="Chat_SearchConvBox.PlaceholderText" xml:space="preserve"><value>Konversationen durchsuchen</value></data>
+  <data name="Chat_NewConversationTip.ToolTipService.ToolTip" xml:space="preserve"><value>Neue Unterhaltung</value></data>
+  <data name="Chat_SearchConvBox.PlaceholderText" xml:space="preserve"><value>Unterhaltungen suchen</value></data>
   <data name="Chat_MergeToMainTip.ToolTipService.ToolTip" xml:space="preserve"><value>In Hauptzweig zusammenführen</value></data>
   <data name="Chat_DeleteBranchTip.ToolTipService.ToolTip" xml:space="preserve"><value>Zweig löschen</value></data>
   <data name="Chat_ToggleSidebarBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Seitenleiste umschalten</value></data>
@@ -1004,8 +1002,8 @@
   <data name="Chat_CompareBranchesBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Zweige vergleichen</value></data>
   <data name="Chat_RefreshConnBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Verbindung aktualisieren</value></data>
   <data name="Chat_RefreshConnBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Verbindung aktualisieren</value></data>
-  <data name="Chat_ExportConvBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Konversation exportieren</value></data>
-  <data name="Chat_ExportConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Konversation exportieren</value></data>
+  <data name="Chat_ExportConvBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Unterhaltung exportieren</value></data>
+  <data name="Chat_ExportConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Unterhaltung exportieren</value></data>
   <data name="Chat_EmptyTitle.Text" xml:space="preserve"><value>Unterhaltung beginnen</value></data>
   <data name="Chat_CancelEditBtn.Content" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="Chat_SaveResendBtn.Content" xml:space="preserve"><value>Speichern und erneut senden</value></data>
@@ -1034,8 +1032,8 @@
   <data name="Chat_StopGenBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Generierung stoppen</value></data>
   <data name="Chat_StopGenBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Generierung stoppen</value></data>
   <data name="AskFiles_Title.Text" xml:space="preserve"><value>Fragen Sie Ihre Dateien</value></data>
-  <data name="AskFiles_ClearConvBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Konversation leeren</value></data>
-  <data name="AskFiles_ClearConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Konversation leeren</value></data>
+  <data name="AskFiles_ClearConvBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Unterhaltung leeren</value></data>
+  <data name="AskFiles_ClearConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Unterhaltung leeren</value></data>
   <data name="AskFiles_TryAskingOverline.Text" xml:space="preserve"><value>Fragen Sie zum Beispiel</value></data>
   <data name="AskFiles_QuestionBox.PlaceholderText" xml:space="preserve"><value>Stellen Sie eine Frage zu Ihren Dokumenten</value></data>
   <data name="AskFiles_SendBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Frage senden (Enter)</value></data>
@@ -1231,8 +1229,8 @@
   <data name="Digest_TopCollections.Text" xml:space="preserve"><value>Top-Sammlungen</value></data>
   <data name="Digest_FileTypesImported.Text" xml:space="preserve"><value>Importierte Dateitypen</value></data>
   <data name="Digest_NoFilesImportedThis.Text" xml:space="preserve"><value>In diesem Zeitraum keine Dateien importiert</value></data>
-  <data name="Digest_ConversationHighlights.Text" xml:space="preserve"><value>Aktivste Konversationen</value></data>
-  <data name="Digest_NoConversationsThisPeriod.Text" xml:space="preserve"><value>In diesem Zeitraum keine Konversationen</value></data>
+  <data name="Digest_ConversationHighlights.Text" xml:space="preserve"><value>Aktivste Unterhaltungen</value></data>
+  <data name="Digest_NoConversationsThisPeriod.Text" xml:space="preserve"><value>In diesem Zeitraum keine Unterhaltungen</value></data>
   <data name="Digest_ReportHistory.Text" xml:space="preserve"><value>Berichtsverlauf</value></data>
   <data name="PastSelf_PastSelf.Text" xml:space="preserve"><value>Vergangenes Ich</value></data>
   <data name="PastSelf_DraftAsMe.Text" xml:space="preserve"><value>Als ich entwerfen</value></data>
@@ -1314,7 +1312,7 @@
   <data name="WfBuilder_Cancel2.Content" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="Export_ExportedTo" xml:space="preserve"><value>Exportiert nach {0}</value></data>
   <data name="Export_Failed" xml:space="preserve"><value>Es wurde nichts gespeichert. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
-  <data name="Export_CopyFailedNotFound" xml:space="preserve"><value>Es wurde nichts kopiert: Diese Konversation gibt es nicht mehr.</value></data>
+  <data name="Export_CopyFailedNotFound" xml:space="preserve"><value>Es wurde nichts kopiert: Diese Unterhaltung gibt es nicht mehr.</value></data>
   <data name="Export_CopiedAsMarkdown" xml:space="preserve"><value>Als Markdown in die Zwischenablage kopiert</value></data>
   <data name="Export_CopyFailed" xml:space="preserve"><value>Es wurde nichts kopiert. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
   <data name="WebImport_ReadingFeed" xml:space="preserve"><value>Feed wird gelesen</value></data>
@@ -1499,12 +1497,12 @@
   <data name="Dash_PrivacyUnavailableSummary" xml:space="preserve"><value>Öffnen Sie die Einstellungen, um zu sehen, welche eingeschaltet sind.</value></data>
   <data name="Dash_SetupRequired" xml:space="preserve"><value>Einrichtung erforderlich</value></data>
   <data name="Dash_AiStarting" xml:space="preserve"><value>Wird gestartet</value></data>
-  <data name="Dash_UntitledConversation" xml:space="preserve"><value>Unbenannte Konversation</value></data>
+  <data name="Dash_UntitledConversation" xml:space="preserve"><value>Unbenannte Unterhaltung</value></data>
   <data name="Dash_ActionOpenAnalytics" xml:space="preserve"><value>Analytics öffnen</value></data>
   <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>Indexierung abschließen</value></data>
   <data name="Dash_ActionReviewDocument" xml:space="preserve"><value>Dokument prüfen</value></data>
   <data name="Dash_ActionTriageTitle" xml:space="preserve"><value>Smart Inbox sortieren</value></data>
-  <data name="Dash_ActionOpenInbox" xml:space="preserve"><value>Posteingang öffnen</value></data>
+  <data name="Dash_ActionOpenInbox" xml:space="preserve"><value>Smart Inbox öffnen</value></data>
   <data name="Dash_ActionSyncTitle" xml:space="preserve"><value>Sync einrichten</value></data>
   <data name="Dash_ActionSyncDetail" xml:space="preserve"><value>Wählen Sie einen gemeinsamen Ordner, damit Ihre Computer auf demselben Stand bleiben.</value></data>
   <data name="Dash_ActionOpenSync" xml:space="preserve"><value>Sync öffnen</value></data>
@@ -1512,7 +1510,7 @@
   <data name="Dash_ActionConnectDetail" xml:space="preserve"><value>Ein Plugin kann E-Mails, Kalender und andere externe Inhalte hereinholen.</value></data>
   <data name="Dash_ActionOpenPlugins" xml:space="preserve"><value>Plugins öffnen</value></data>
   <data name="Dash_ActionOpenConnector" xml:space="preserve"><value>Connector öffnen</value></data>
-  <data name="Dash_ActionRecallTitle" xml:space="preserve"><value>Konversationszusammenfassungen aktualisieren</value></data>
+  <data name="Dash_ActionRecallTitle" xml:space="preserve"><value>Zusammenfassungen aktualisieren</value></data>
   <data name="Dash_ActionRecallDetail" xml:space="preserve"><value>Einige Zusammenfassungen fehlen oder sind veraltet.</value></data>
   <data name="Dash_ActionReviewRunTitle" xml:space="preserve"><value>Workflow-Ausführung: {0}</value></data>
   <data name="Dash_ActionReviewRunDetail" xml:space="preserve"><value>Diese Ausführung ist fehlgeschlagen oder wurde abgebrochen.</value></data>
@@ -1673,7 +1671,7 @@
   <data name="Settings_KeepThisTokenSecret.Text" xml:space="preserve"><value>Halten Sie dieses Token geheim. Beim Neugenerieren wird das alte Token sofort widerrufen, gekoppelte Clients funktionieren erst wieder, wenn Sie das neue Token einfügen. Das Ein- oder Ausschalten der API wird beim Speichern der Einstellungen wirksam.</value></data>
   <data name="Settings_SaveSettings.Content" xml:space="preserve"><value>Einstellungen speichern</value></data>
   <data name="Settings_ResetToDefaults.Content" xml:space="preserve"><value>Auf Standard zurücksetzen</value></data>
-  <data name="Backup_BackupRestore.Text" xml:space="preserve"><value>Backup &amp; Wiederherstellung</value></data>
+  <data name="Backup_BackupRestore.Text" xml:space="preserve"><value>Backups</value></data>
   <data name="Backup_CreateBackup.Text" xml:space="preserve"><value>Backup erstellen</value></data>
   <data name="Backup_DestinationFolder.Text" xml:space="preserve"><value>Zielordner</value></data>
   <data name="Backup_SelectBackupDestinationPh.PlaceholderText" xml:space="preserve"><value>Backup-Ziel auswählen</value></data>
@@ -1700,8 +1698,6 @@
   <data name="EmailSet_Disconnect2.Content" xml:space="preserve"><value>Trennen</value></data>
   <data name="EmailSet_SyncSettings.Text" xml:space="preserve"><value>Synchronisierungseinstellungen</value></data>
   <data name="EmailSet_EmailSync.Header" xml:space="preserve"><value>E-Mail-Synchronisierung</value></data>
-  <data name="EmailSet_EmailSync.OffContent" xml:space="preserve"><value>Aus</value></data>
-  <data name="EmailSet_EmailSync.OnContent" xml:space="preserve"><value>Ein</value></data>
   <data name="EmailSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>Intervall (Minuten)</value></data>
   <data name="EmailSet_MaxMessagesPerSync.Text" xml:space="preserve"><value>Nachrichten pro Sync, höchstens</value></data>
   <data name="EmailSet_SyncDaysBack.Text" xml:space="preserve"><value>Tage zurück</value></data>
@@ -1724,8 +1720,6 @@
   <data name="CalSet_Disconnect2.Content" xml:space="preserve"><value>Trennen</value></data>
   <data name="CalSet_SyncSettings.Text" xml:space="preserve"><value>Synchronisierungseinstellungen</value></data>
   <data name="CalSet_CalendarSync.Header" xml:space="preserve"><value>Kalendersynchronisierung</value></data>
-  <data name="CalSet_CalendarSync.OffContent" xml:space="preserve"><value>Aus</value></data>
-  <data name="CalSet_CalendarSync.OnContent" xml:space="preserve"><value>Ein</value></data>
   <data name="CalSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>Intervall (Minuten)</value></data>
   <data name="CalSet_SyncRangePastDays.Text" xml:space="preserve"><value>Tage zurück</value></data>
   <data name="CalSet_SyncRangeFutureDays.Text" xml:space="preserve"><value>Tage voraus</value></data>
@@ -1733,7 +1727,7 @@
   <data name="CalSet_IncludeEventDescriptions.Header" xml:space="preserve"><value>Terminbeschreibungen einbeziehen</value></data>
   <data name="CalSet_SaveSettings.Content" xml:space="preserve"><value>Einstellungen speichern</value></data>
   <data name="CalSet_SyncNow.Content" xml:space="preserve"><value>Jetzt synchronisieren</value></data>
-  <data name="ExportDlg_ExportConversation.Title" xml:space="preserve"><value>Konversation exportieren</value></data>
+  <data name="ExportDlg_ExportConversation.Title" xml:space="preserve"><value>Unterhaltung exportieren</value></data>
   <data name="ExportDlg_ExportConversation.PrimaryButtonText" xml:space="preserve"><value>Exportieren</value></data>
   <data name="ExportDlg_ExportConversation.CloseButtonText" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="ExportDlg_Format.Header" xml:space="preserve"><value>Format</value></data>
@@ -1747,7 +1741,7 @@
   <data name="Privacy_EffectiveDateFebruary26.Text" xml:space="preserve"><value>Gültig ab: 26. Februar 2026</value></data>
   <data name="Privacy_StrategiaXWeUs.Text" xml:space="preserve"><value>Strategia-X („wir“, „uns“, „unser“) betreibt Agent-X. Diese Datenschutzerklärung erläutert, wie wir mit Ihren Informationen umgehen, wenn Sie unsere Desktop-Anwendung nutzen.</value></data>
   <data name="Privacy_LocalFirstPrivacy.Text" xml:space="preserve"><value>Local-First-Datenschutz</value></data>
-  <data name="Privacy_YourDataNeverLeaves.Text" xml:space="preserve"><value>Ihre Daten verlassen niemals Ihr Gerät. Sämtliche KI-Verarbeitung, Dokumentenspeicherung und Konversationen verbleiben vollständig auf Ihrem Rechner.</value></data>
+  <data name="Privacy_YourDataNeverLeaves.Text" xml:space="preserve"><value>Ihre Daten verlassen niemals Ihr Gerät. Sämtliche KI-Verarbeitung, Dokumentenspeicherung und Unterhaltungen verbleiben vollständig auf Ihrem Rechner.</value></data>
   <data name="Privacy_OurCommitmentToPrivacy.Text" xml:space="preserve"><value>Unser Datenschutzversprechen</value></data>
   <data name="TimeAgo_JustNow" xml:space="preserve"><value>gerade eben</value></data>
   <data name="TimeAgo_MinuteAgo" xml:space="preserve"><value>vor 1 Min.</value></data>
@@ -1763,13 +1757,13 @@
   <data name="TimeAgo_DateFormat" xml:space="preserve"><value>d. MMM yyyy</value></data>
   <data name="PastSelf_ViewSince" xml:space="preserve"><value>Ihre Sichtweise seit {0}</value></data>
   <data name="PastSelf_TopicRecorded" xml:space="preserve"><value>Erfasst: {0}</value></data>
-  <data name="Privacy_AgentXIsDesigned.Text" xml:space="preserve"><value>Agent-X wurde mit Datenschutz als Grundprinzip entwickelt. Alle Ihre Daten (Dokumente, Konversationen, Embeddings und Einstellungen) werden lokal auf Ihrem Gerät gespeichert. Wir betreiben keine Cloud-Server, die Ihre personenbezogenen Daten verarbeiten oder speichern.</value></data>
+  <data name="Privacy_AgentXIsDesigned.Text" xml:space="preserve"><value>Agent-X wurde mit Datenschutz als Grundprinzip entwickelt. Alle Ihre Daten (Dokumente, Unterhaltungen, Embeddings und Einstellungen) werden lokal auf Ihrem Gerät gespeichert. Wir betreiben keine Cloud-Server, die Ihre personenbezogenen Daten verarbeiten oder speichern.</value></data>
   <data name="Privacy_OurLocalFirstArchitecture.Text" xml:space="preserve"><value>Unsere Local-First-Architektur bedeutet, dass Sie die volle Eigentümerschaft und Kontrolle über jede Information behalten, die Sie in Agent-X erstellen oder importieren. Es gibt keine Konten, keine Datensynchronisierung und keine Telemetrie-Übertragung.</value></data>
   <data name="Privacy_InformationWeCollect.Text" xml:space="preserve"><value>Welche Informationen wir erfassen</value></data>
   <data name="Privacy_InformationYouProvide.Text" xml:space="preserve"><value>Von Ihnen bereitgestellte Informationen</value></data>
   <data name="Privacy_WhenYouUseAgent.Text" xml:space="preserve"><value>Bei der Nutzung von Agent-X werden folgende Informationen erstellt und lokal auf Ihrem Gerät gespeichert:</value></data>
   <data name="Privacy_DocumentsYouImportInto.Text" xml:space="preserve"><value>Dokumente, die Sie in den Wissens-Tresor importieren</value></data>
-  <data name="Privacy_ConversationsWithAiModels.Text" xml:space="preserve"><value>Konversationen mit KI-Modellen</value></data>
+  <data name="Privacy_ConversationsWithAiModels.Text" xml:space="preserve"><value>Unterhaltungen mit KI-Modellen</value></data>
   <data name="Privacy_SettingsAndPreferencesYou.Text" xml:space="preserve"><value>Von Ihnen konfigurierte Einstellungen und Präferenzen</value></data>
   <data name="Privacy_CollectionNamesAndOrganization.Text" xml:space="preserve"><value>Sammlungsnamen und Organisations-Tags</value></data>
   <data name="Privacy_AutomaticallyCollectedInformat.Text" xml:space="preserve"><value>Automatisch erfasste Informationen</value></data>
@@ -1804,7 +1798,7 @@
   <data name="Privacy_RightToRectification.Text" xml:space="preserve"><value>Recht auf Berichtigung</value></data>
   <data name="Privacy_YouCanModifyYour.Text" xml:space="preserve"><value>Sie können Ihre Daten jederzeit über die Anwendungsoberfläche ändern.</value></data>
   <data name="Privacy_RightToErasureRight.Text" xml:space="preserve"><value>Recht auf Löschung („Recht auf Vergessenwerden“)</value></data>
-  <data name="Privacy_DeleteDocumentsConversationsAn.Text" xml:space="preserve"><value>Löschen Sie Dokumente, Konversationen und alle Daten über die App oder durch Entfernen des Anwendungsdatenordners.</value></data>
+  <data name="Privacy_DeleteDocumentsConversationsAn.Text" xml:space="preserve"><value>Löschen Sie Dokumente, Unterhaltungen und alle Daten über die App oder durch Entfernen des Anwendungsdatenordners.</value></data>
   <data name="Privacy_RightToDataPortability.Text" xml:space="preserve"><value>Recht auf Datenübertragbarkeit</value></data>
   <data name="Privacy_YourDataIsStored.Text" xml:space="preserve"><value>Ihre Daten liegen im Standard-SQLite-Format vor und können frei exportiert oder verschoben werden.</value></data>
   <data name="Privacy_RightToRestrictProcessing.Text" xml:space="preserve"><value>Recht auf Einschränkung der Verarbeitung</value></data>
@@ -1824,7 +1818,7 @@
   <data name="Privacy_WeDoNotDiscriminate.Text" xml:space="preserve"><value>Wir benachteiligen keine Nutzer, die ihre Datenschutzrechte ausüben.</value></data>
   <data name="Privacy_CategoriesOfPersonalInformatio.Text" xml:space="preserve"><value>Kategorien personenbezogener Informationen</value></data>
   <data name="Privacy_DocumentsAndFilesYou.Text" xml:space="preserve"><value>Von Ihnen importierte Dokumente und Dateien</value></data>
-  <data name="Privacy_AiConversationHistory.Text" xml:space="preserve"><value>KI-Konversationsverlauf</value></data>
+  <data name="Privacy_AiConversationHistory.Text" xml:space="preserve"><value>Verlauf der KI-Unterhaltungen</value></data>
   <data name="Privacy_ApplicationPreferences.Text" xml:space="preserve"><value>Anwendungseinstellungen</value></data>
   <data name="Privacy_NoSaleOfData.Text" xml:space="preserve"><value>Kein Datenverkauf</value></data>
   <data name="Privacy_StrategiaXDoesNot.Text" xml:space="preserve"><value>Strategia-X verkauft, vermietet oder handelt mit keinerlei Nutzerdaten. Ihre Informationen gehören allein Ihnen.</value></data>
@@ -2319,7 +2313,7 @@
   <data name="Ana_ActiveWfOverline.Label" xml:space="preserve"><value>In 30 Tagen genutzt</value></data>
   <data name="Ana_AvgOverline.Label" xml:space="preserve"><value>Durchschnitt</value></data>
   <data name="Ana_AvgRunDurOverline.Label" xml:space="preserve"><value>Durchschnittliche Dauer</value></data>
-  <data name="Ana_ConvOverline.Label" xml:space="preserve"><value>Konversationen</value></data>
+  <data name="Ana_ConvOverline.Label" xml:space="preserve"><value>Unterhaltungen</value></data>
   <data name="Ana_DocsOverline.Label" xml:space="preserve"><value>Dokumente</value></data>
   <data name="Ana_FastestOverline.Label" xml:space="preserve"><value>Schnellste</value></data>
   <data name="Ana_MedianOverline.Label" xml:space="preserve"><value>Median</value></data>
@@ -2335,11 +2329,11 @@
   <data name="Ana_ThroughputOverline.Label" xml:space="preserve"><value>Geschwindigkeit</value></data>
   <data name="Ana_TokensOverline.Label" xml:space="preserve"><value>Verbrauchte Tokens</value></data>
   <data name="Ana_TotalRunsOverline.Label" xml:space="preserve"><value>Workflow-Ausführungen</value></data>
-  <data name="Dash_AiSessionsOverline.Label" xml:space="preserve"><value>Konversationen</value></data>
+  <data name="Dash_AiSessionsOverline.Label" xml:space="preserve"><value>Unterhaltungen</value></data>
   <data name="Dash_DocsOverline.Label" xml:space="preserve"><value>Dokumente</value></data>
   <data name="Dash_StorageOverline.Label" xml:space="preserve"><value>Speicher</value></data>
   <data name="Dash_SystemOverline.Label" xml:space="preserve"><value>System</value></data>
-  <data name="Digest_Conversations.Label" xml:space="preserve"><value>Konversationen</value></data>
+  <data name="Digest_Conversations.Label" xml:space="preserve"><value>Unterhaltungen</value></data>
   <data name="Digest_NewDocuments.Label" xml:space="preserve"><value>Neue Dokumente</value></data>
   <data name="Digest_Searches.Label" xml:space="preserve"><value>Suchanfragen</value></data>
   <data name="Digest_StorageDelta.Label" xml:space="preserve"><value>Zusätzlicher Speicher</value></data>
@@ -2360,11 +2354,11 @@
   <data name="HwAdvisor_RamMeter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Belegter Arbeitsspeicher</value></data>
   <data name="Inbox_AiPreviewReadout.Label" xml:space="preserve"><value>KI-Vorschau</value></data>
   <data name="AskFiles_ClearConvBtn.Content" xml:space="preserve"><value>Leeren</value></data>
-  <data name="Chat_NewConversationTip.Content" xml:space="preserve"><value>Neue Konversation</value></data>
+  <data name="Chat_NewConversationTip.Content" xml:space="preserve"><value>Neue Unterhaltung</value></data>
   <data name="CollMgr_CreateCollection.Content" xml:space="preserve"><value>Sammlung erstellen</value></data>
   <data name="CollMgr_MoveInto.Content" xml:space="preserve"><value>Verschieben</value></data>
   <data name="CollMgr_AddDocuments.Content" xml:space="preserve"><value>Dokumente hinzufügen</value></data>
-  <data name="Dash_NewChatLabel.Content" xml:space="preserve"><value>Neuer Chat</value></data>
+  <data name="Dash_NewChatLabel.Content" xml:space="preserve"><value>Neue Unterhaltung</value></data>
   <data name="HwAdvisor_ReScan.Content" xml:space="preserve"><value>Erneut scannen</value></data>
   <data name="HwAdvisor_Install.Content" xml:space="preserve"><value>Installieren</value></data>
   <data name="Graph_RebuildTheKnowledgeGraphTip.Content" xml:space="preserve"><value>Aktualisieren</value></data>
@@ -2467,19 +2461,13 @@
   <data name="ModelMgr_ReadParameters.Label" xml:space="preserve"><value>Parameter</value></data>
   <data name="ModelMgr_ReadContext.Label" xml:space="preserve"><value>Kontext</value></data>
   <data name="ModelMgr_ReadQuantization.Label" xml:space="preserve"><value>Quantisierung</value></data>
-  <data name="EmailSet_IncludeAttachmentNamesIn.OffContent" xml:space="preserve"><value>Aus</value></data>
-  <data name="EmailSet_IncludeAttachmentNamesIn.OnContent" xml:space="preserve"><value>Ein</value></data>
   <data name="EmailSet_LastSynced.Label" xml:space="preserve"><value>Zuletzt synchronisiert</value></data>
   <data name="EmailSet_Schedule.Label" xml:space="preserve"><value>Zeitplan</value></data>
-  <data name="CalSet_IncludeAttendeeDetails.OffContent" xml:space="preserve"><value>Aus</value></data>
-  <data name="CalSet_IncludeAttendeeDetails.OnContent" xml:space="preserve"><value>Ein</value></data>
-  <data name="CalSet_IncludeEventDescriptions.OffContent" xml:space="preserve"><value>Aus</value></data>
-  <data name="CalSet_IncludeEventDescriptions.OnContent" xml:space="preserve"><value>Ein</value></data>
   <data name="CalSet_LastSynced.Label" xml:space="preserve"><value>Zuletzt synchronisiert</value></data>
   <data name="CalSet_Schedule.Label" xml:space="preserve"><value>Zeitplan</value></data>
   <data name="ModelMgr_NoModelsInstalled.Text" xml:space="preserve"><value>Keine Modelle installiert. Gib oben einen Namen ein oder wähle ein beliebtes Modell und dann „Modell laden“.</value></data>
-  <data name="Search_Subtitle.Text" xml:space="preserve"><value>Durchsuche alle Dokumente deiner Bibliothek.</value></data>
-  <data name="Search_EmptyBody.Text" xml:space="preserve"><value>Semantisch findet Stellen mit derselben Bedeutung wie deine Frage. Stichwort findet die genauen Wörter. Hybrid nutzt beides.</value></data>
+  <data name="Search_Subtitle.Text" xml:space="preserve"><value>Durchsuchen Sie alle Dokumente Ihrer Bibliothek.</value></data>
+  <data name="Search_EmptyBody.Text" xml:space="preserve"><value>Semantisch findet Stellen mit derselben Bedeutung wie Ihre Frage. Stichwort findet die genauen Wörter. Hybrid nutzt beides.</value></data>
   <data name="Search_NoResultsHint.Text" xml:space="preserve"><value>Versuchen Sie andere Wörter oder einen anderen Modus.</value></data>
   <data name="Search_SavedFilterModeSemantic" xml:space="preserve"><value>Semantisch</value></data>
   <data name="Search_SavedFilterModeKeyword" xml:space="preserve"><value>Stichwort</value></data>
@@ -2487,7 +2475,7 @@
   <data name="HwAdvisor_NpuFound" xml:space="preserve"><value>Neuronaler Prozessor: {0}. Die Modelle hier nutzen ihn nicht.</value></data>
   <data name="Chat_MsgsLabel.Text" xml:space="preserve"><value>Nachrichten: </value></data>
   <data name="Digest_Messages.Text" xml:space="preserve"><value>Nachrichten: </value></data>
-  <data name="Digest_Tokens.Text" xml:space="preserve"><value>Token: </value></data>
+  <data name="Digest_Tokens.Text" xml:space="preserve"><value>Tokens: </value></data>
   <data name="Digest_Docs2.Text" xml:space="preserve"><value>Dokumente: </value></data>
   <data name="Digest_Searches2.Text" xml:space="preserve"><value>Suchen: </value></data>
   <data name="Search_HistoryResultsRun.Text" xml:space="preserve"><value>Ergebnisse: </value></data>
@@ -2495,18 +2483,18 @@
   <data name="Sync_ConflictsRun.Text" xml:space="preserve"><value>Konflikte: </value></data>
   <data name="WfBuilder_Steps.Text" xml:space="preserve"><value>Schritte: </value></data>
   <data name="WfBuilder_Runs.Text" xml:space="preserve"><value>Ausführungen: </value></data>
-  <data name="WfBuilder_Tok.Text" xml:space="preserve"><value>Token: </value></data>
-  <data name="WfBuilder_Tokens.Text" xml:space="preserve"><value>Token: </value></data>
-  <data name="Comp_TokensRun.Text" xml:space="preserve"><value>Token: </value></data>
+  <data name="WfBuilder_Tok.Text" xml:space="preserve"><value>Tokens: </value></data>
+  <data name="WfBuilder_Tokens.Text" xml:space="preserve"><value>Tokens: </value></data>
+  <data name="Comp_TokensRun.Text" xml:space="preserve"><value>Tokens: </value></data>
   <data name="Dash_CollectionsRun.Text" xml:space="preserve"><value>Sammlungen: </value></data>
-  <data name="Dash_TokensUsedRun.Text" xml:space="preserve"><value>Verbrauchte Token: </value></data>
+  <data name="Dash_TokensUsedRun.Text" xml:space="preserve"><value>Verbrauchte Tokens: </value></data>
   <data name="Digest_Docs.Text" xml:space="preserve"><value>Dokumente</value></data>
   <data name="Digest_Files.Text" xml:space="preserve"><value>Dateien</value></data>
   <data name="Docs_IndexedOf" xml:space="preserve"><value>Indexiert: {0} von {1}</value></data>
   <data name="Ana_TokensPerMessage" xml:space="preserve"><value>Pro Nachricht: {0}</value></data>
-  <data name="Ana_TokensPerConversation" xml:space="preserve"><value>Pro Konversation: {0}</value></data>
+  <data name="Ana_TokensPerConversation" xml:space="preserve"><value>Pro Unterhaltung: {0}</value></data>
   <data name="Ana_BusyReading" xml:space="preserve"><value>Zahlen werden gelesen</value></data>
-  <data name="Ana_BusySummaries" xml:space="preserve"><value>Konversationszusammenfassungen werden aktualisiert</value></data>
+  <data name="Ana_BusySummaries" xml:space="preserve"><value>Zusammenfassungen werden aktualisiert</value></data>
   <data name="Ana_ReadFailed.Text" xml:space="preserve"><value>Einige Zahlen konnten nicht gelesen werden und fehlen hier. Wählen Sie Aktualisieren, um es erneut zu versuchen.</value></data>
   <data name="Ana_ActivityNote.Text" xml:space="preserve"><value>Letzte 30 Tage</value></data>
   <data name="Ana_DocsImported" xml:space="preserve"><value>Importierte Dokumente</value></data>
@@ -2517,10 +2505,10 @@
   <data name="Ana_RunsOverline.Label" xml:space="preserve"><value>Ausführungen</value></data>
   <data name="Ana_WorkflowUse" xml:space="preserve"><value>Ausführungen: {0}, erfolgreich: {1}</value></data>
   <data name="Ana_WorkflowUseUnfinished" xml:space="preserve"><value>Ausführungen: {0}</value></data>
-  <data name="Ana_ModelDetail" xml:space="preserve"><value>Konversationen: {0}, Tokens: {1}</value></data>
+  <data name="Ana_ModelDetail" xml:space="preserve"><value>Unterhaltungen: {0}, Tokens: {1}</value></data>
   <data name="Ana_FileTypeDetail" xml:space="preserve"><value>Dateien: {0}, {1}</value></data>
   <data name="Ana_SummaryCovers" xml:space="preserve"><value>Abgedeckte Nachrichten: {0}</value></data>
-  <data name="Ana_ThemeDetail" xml:space="preserve"><value>Konversationen: {0}, in 7 Tagen aktiv: {1}</value></data>
+  <data name="Ana_ThemeDetail" xml:space="preserve"><value>Unterhaltungen: {0}, in 7 Tagen aktiv: {1}</value></data>
   <data name="Ana_ThemeConversations" xml:space="preserve"><value>Zuletzt: {0}</value></data>
   <data name="Ana_RecallCoverage" xml:space="preserve"><value>Durchsuchbare Nachrichten: {0} von {1}</value></data>
   <data name="Ana_RecallFromYou" xml:space="preserve"><value>Sie, {0}</value></data>
@@ -2630,17 +2618,17 @@
   <data name="Chat_CloseContext.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Kontext schließen</value></data>
   <data name="Chat_SuggestedTitle.Text" xml:space="preserve"><value>Als Nächstes fragen</value></data>
   <data name="Chat_SummaryCreate" xml:space="preserve"><value>Zusammenfassen</value></data>
-  <data name="Ops_AreaSummaries.Text" xml:space="preserve"><value>Konversationszusammenfassungen</value></data>
+  <data name="Ops_AreaSummaries.Text" xml:space="preserve"><value>Zusammenfassungen</value></data>
   <data name="Ops_AreaInbox.Text" xml:space="preserve"><value>Smart Inbox</value></data>
   <data name="Ops_AreaSync.Text" xml:space="preserve"><value>Collaborative Sync</value></data>
   <data name="Ops_AreaWorkflows.Text" xml:space="preserve"><value>Workflows</value></data>
   <data name="Ops_AreaPlugins.Text" xml:space="preserve"><value>Connectoren &amp; Plugins</value></data>
   <data name="Ops_SummaryAttention" xml:space="preserve"><value>Braucht Aufmerksamkeit: {0}</value></data>
   <data name="Ops_NotRead" xml:space="preserve"><value>Konnte nicht gelesen werden</value></data>
-  <data name="Ops_SummariesWaiting" xml:space="preserve"><value>Warten auf eine Zusammenfassung: {0}</value></data>
+  <data name="Ops_SummariesWaiting" xml:space="preserve"><value>Zusammenfassung offen: {0}</value></data>
   <data name="Ops_SummariesCurrent" xml:space="preserve"><value>Zusammenfassungen sind aktuell</value></data>
   <data name="Ops_SummariesNone" xml:space="preserve"><value>Noch keine Zusammenfassungen</value></data>
-  <data name="Ops_SummariesWritten" xml:space="preserve"><value>Konversationen mit Zusammenfassung: {0}</value></data>
+  <data name="Ops_SummariesWritten" xml:space="preserve"><value>Unterhaltungen mit Zusammenfassung: {0}</value></data>
   <data name="Ops_SyncErrorHint" xml:space="preserve"><value>Prüfen Sie, ob der Sync-Ordner erreichbar ist, und synchronisieren Sie dann erneut.</value></data>
   <data name="Ops_SyncPassConflicts" xml:space="preserve"><value>Konflikte: {0}</value></data>
   <data name="Ops_SyncPassChanges" xml:space="preserve"><value>Änderungen: {0}</value></data>
@@ -2672,7 +2660,7 @@
   <data name="Dash_BeliefAcknowledgeFailed" xml:space="preserve"><value>Das konnte nicht gespeichert werden. Versuchen Sie es erneut.</value></data>
   <data name="Annot_Exported" xml:space="preserve"><value>Nach {1} exportierte Annotationen: {0}</value></data>
   <data name="Chat_MessageTokens" xml:space="preserve"><value>Tokens: {0}</value></data>
-  <data name="Export_ConversationsSaved" xml:space="preserve"><value>Exportierte Konversationen: {0}. Gespeichert unter {1}</value></data>
+  <data name="Export_ConversationsSaved" xml:space="preserve"><value>Exportierte Unterhaltungen: {0}. Gespeichert unter {1}</value></data>
   <data name="Inbox_AcceptedCount" xml:space="preserve"><value>Angenommene Elemente: {0}</value></data>
   <data name="Graph_ConnectionCount" xml:space="preserve"><value>Verbindungen: {0}</value></data>
   <data name="Plugin_BulkEnabling" xml:space="preserve"><value>Plugins werden aktiviert: {0}</value></data>
@@ -2795,13 +2783,13 @@
   <data name="Shortcut_CategoryPages" xml:space="preserve"><value>Seiten</value></data>
   <data name="JumpTo_Title.CloseButtonText" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="Cheatsheet_Dialog.CloseButtonText" xml:space="preserve"><value>Schließen</value></data>
-  <data name="JumpTo_NoMatch.Text" xml:space="preserve"><value>Keine Seite, kein Dokument und keine Konversation heißt so.</value></data>
+  <data name="JumpTo_NoMatch.Text" xml:space="preserve"><value>Keine Seite, kein Dokument und keine Unterhaltung heißt so.</value></data>
   <data name="ExportDlg_ExportConversation.SecondaryButtonText" xml:space="preserve"><value>Als Markdown kopieren</value></data>
   <data name="ExportDlg_ShowInFolder.Content" xml:space="preserve"><value>Im Ordner anzeigen</value></data>
-  <data name="Export_AllConversationsTitle" xml:space="preserve"><value>Alle Konversationen</value></data>
+  <data name="Export_AllConversationsTitle" xml:space="preserve"><value>Alle Unterhaltungen</value></data>
   <data name="Chat_PromptUnnamed" xml:space="preserve"><value>Eigener Prompt</value></data>
   <data name="Chat_PromptFailedTitle" xml:space="preserve"><value>Prompt nicht geändert</value></data>
-  <data name="Chat_PromptFailedBody" xml:space="preserve"><value>Die Konversation behält ihren bisherigen Prompt. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
+  <data name="Chat_PromptFailedBody" xml:space="preserve"><value>Die Unterhaltung behält ihren bisherigen Prompt. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
   <data name="Chat_AllConversations" xml:space="preserve"><value>Alle Unterhaltungen</value></data>
   <data name="Chat_FolderFilter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Ordner</value></data>
   <data name="Chat_NoMatchingConversation.Text" xml:space="preserve"><value>Keine Unterhaltung passt dazu.</value></data>
@@ -2849,7 +2837,7 @@
   <data name="Backup_FileMissing.Text" xml:space="preserve"><value>Datei nicht gefunden</value></data>
   <data name="Backup_ScheduleLoadFailed" xml:space="preserve"><value>Der Zeitplan konnte nicht gelesen werden. Öffnen Sie diese Seite erneut; der Grund steht im Protokoll.</value></data>
   <data name="Backup_ScheduleSaved" xml:space="preserve"><value>Zeitplan gespeichert</value></data>
-  <data name="Connector_NotSyncedYet" xml:space="preserve"><value>Nicht seit dem Start von Agent-X</value></data>
+  <data name="Connector_NotSyncedYet" xml:space="preserve"><value>Seit dem Start nicht</value></data>
   <data name="Connector_ScheduleOff" xml:space="preserve"><value>Aus</value></data>
   <data name="Connector_Syncing" xml:space="preserve"><value>Wird synchronisiert</value></data>
   <data name="Connector_StatusNotConnected" xml:space="preserve"><value>Nicht verbunden</value></data>
@@ -3001,4 +2989,5 @@
   <data name="Workspace_NotSaved.Text" xml:space="preserve"><value>Nicht gespeichert</value></data>
   <data name="Vault_NotIndexed.Content" xml:space="preserve"><value>Nicht indexiert</value></data>
   <data name="Dash_AiService" xml:space="preserve"><value>KI-Dienst</value></data>
+  <data name="Main_RailToggle.Content" xml:space="preserve"><value>Menü</value></data>
 </root>

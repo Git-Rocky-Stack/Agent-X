@@ -85,7 +85,7 @@ public sealed class ExportViewModelTests
         _exportService
             .Setup(service => service.ExportConversationsAsync(
                 It.IsAny<IReadOnlyList<long>>(),
-                It.Is<ExportOptions>(options => options.Title == "Alle Konversationen"),
+                It.Is<ExportOptions>(options => options.Title == "Alle Unterhaltungen"),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(ExportResult.Ok(SavedPath, 12));
 

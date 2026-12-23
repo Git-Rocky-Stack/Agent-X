@@ -13,6 +13,9 @@ public sealed partial class MainWindow
     /// <summary>Plate edge to list: the plate's margin, the display's, its bezel, and a little air.</summary>
     private const double ListInset = 6 + 14 + 5 + 3;
 
+    /// <summary>Plate edge to glass: the display's margin and its bezel.</summary>
+    private const double PlateToGlass = 14 + 5;
+
     private const double ScreenPadding = 6;
 
     private void ConfigureRail()
@@ -32,8 +35,9 @@ public sealed partial class MainWindow
             return;
         }
 
-        // The pane is 262 wide and the plate ends at 262, so the inset is the same on both sides.
-        list.Margin = new Thickness(ListInset, 8, ListInset - 6, 44);
+        // The pane and the plate both end at 262. The list reaches to the glass on the right, where the
+        // scroll bar has its lane; the rows end before it (AgentXNavItemStyle).
+        list.Margin = new Thickness(ListInset, 8, PlateToGlass, 44);
         CutGlass();
     }
 
