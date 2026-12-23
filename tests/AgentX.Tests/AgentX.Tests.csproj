@@ -78,6 +78,9 @@
     <Compile Include="..\..\src\AgentX.App\Helpers\Capitals.cs" Link="Helpers\Capitals.cs" />
     <Compile Include="..\..\src\AgentX.App\Helpers\CodeTokenizer.cs" Link="Helpers\CodeTokenizer.cs" />
     <Compile Include="..\..\src\AgentX.App\Services\AgentPassageText.cs" Link="Services\AgentPassageText.cs" />
+    <Compile Include="..\..\src\AgentX.App\Controls\LampState.cs" Link="Controls\LampState.cs" />
+    <Compile Include="..\..\src\AgentX.App\Services\StripLamps.cs" Link="Services\StripLamps.cs" />
+    <Compile Include="..\..\src\AgentX.App\Services\IAnnunciatorService.cs" Link="Services\IAnnunciatorService.cs" />
     <Compile Include="..\..\src\AgentX.App\Services\AppCulture.cs" Link="Services\AppCulture.cs" />
     <Compile Include="..\..\src\AgentX.App\Helpers\FileExplorer.cs" Link="Helpers\FileExplorer.cs" />
     <!-- DashboardViewModel is pure orchestration/state logic; link it for dashboard cohesion tests. -->

@@ -6,32 +6,10 @@ using Windows.UI.ViewManagement;
 
 namespace AgentX.App.Controls;
 
-/// <summary>What an LED says. The colour never carries it alone: a word always stands beside the light.</summary>
-public enum LampState
-{
-    /// <summary>Dark: nothing to report.</summary>
-    Off,
-
-    /// <summary>Green: running, healthy, on.</summary>
-    Go,
-
-    /// <summary>Amber: waiting, or worth a look.</summary>
-    Hold,
-
-    /// <summary>Red, blinking: a fault nobody has acknowledged.</summary>
-    Warn,
-
-    /// <summary>Red, steady: a fault that has been seen, or that ended the work.</summary>
-    NoGo,
-
-    /// <summary>Blue: working on it, or selected.</summary>
-    Scope,
-}
-
 /// <summary>
 /// A domed LED in a chrome collar. It strikes with three quick flashes as it comes on, then holds
-/// steady; only an unacknowledged fault, or work in progress when <see cref="IsBusy"/> is set, keeps
-/// blinking. With animations turned off in Windows it simply changes.
+/// steady; only work in progress, when <see cref="IsBusy"/> is set, keeps blinking. With animations
+/// turned off in Windows it simply changes.
 /// </summary>
 public sealed partial class Led : Control
 {
@@ -106,12 +84,12 @@ public sealed partial class Led : Control
         {
             LampState.Go => "green",
             LampState.Hold => "amber",
-            LampState.Warn or LampState.NoGo => "red",
+            LampState.NoGo => "red",
             LampState.Scope => "blue",
             _ => null,
         };
 
-        var calls = State is LampState.Hold or LampState.Warn or LampState.NoGo;
+        var calls = State is LampState.Hold or LampState.NoGo;
         var (flat, other) = calls ? (_flatCall, _flatDisc) : (_flatDisc, _flatCall);
         other.Opacity = 0;
         _lit.Opacity = flat.Opacity = colour is null ? 0 : 1;
@@ -120,7 +98,7 @@ public sealed partial class Led : Control
         _lit.Source = Art.Get($"led-{colour}");
         if (!AnimationsEnabled) return;
 
-        if (IsBusy || State == LampState.Warn) Play(flat, BlinkKeys, RepeatBehavior.Forever);
+        if (IsBusy) Play(flat, BlinkKeys, RepeatBehavior.Forever);
         else if (strike && IsLoaded) Play(flat, StrikeKeys, new RepeatBehavior(1));
     }
 

@@ -98,17 +98,17 @@
   <data name="UserGuide_AiChat_Title.Text" xml:space="preserve"><value>AI Chat</value></data>
   <data name="UserGuide_AiChat_Description.Text" xml:space="preserve"><value>AI Chat はモデルと対話する場所です。設定で選んだプロバイダーが使われます。内蔵のローカル モデル (既定)、Ollama で実行するモデル、または API キーを追加した OpenAI や Anthropic です。応答は生成されるそばから順に表示され、基本的な Markdown (見出し、リスト、太字、インライン コード、構文が強調表示されるコード ブロック) で描画されます。会話はすべてローカル データベースに保存されます。空の会話には、メッセージの送り先が表示されます。内蔵モデルやこの PC 上の Ollama では、メッセージがこのデバイスから出ないことが示されます。OpenAI や Anthropic、別の PC 上の Ollama、クラウドのキーへのモデル ルーティング、リサーチ モードの Web 検索では、送信先が示されます。</value></data>
   <data name="UserGuide_AiChat_Using_Title.Text" xml:space="preserve"><value>AI Chat の使い方</value></data>
-  <data name="UserGuide_AiChat_Step1.Text" xml:space="preserve"><value>モデルの選択：チャット上部のモデル ボックスには、アクティブなプロバイダーのモデルが名前で一覧表示されます。1 つ選ぶとそのモデルに切り替わります。別のプロバイダーを使うには、設定で変更します。プロバイダーに接続できなかった場合は、会話の上にある [再接続] キーで再確認し、一覧を読み込み直せます。</value></data>
-  <data name="UserGuide_AiChat_Step2.Text" xml:space="preserve"><value>メッセージの入力：下部のボックスに入力します。Enter で送信し、Shift+Enter で改行します。[音声] キーで話した内容を録音すると、文字起こしがボックスに入るので、送信前に確認できます。これにはモデル マネージャー ページの音声テキスト変換モデルが必要です (「音声文字起こし」を参照)。</value></data>
+  <data name="UserGuide_AiChat_Step1.Text" xml:space="preserve"><value>モデルの選択：チャット上部のモデル ボックスには、アクティブなプロバイダーのモデルが名前で一覧表示されます。1 つ選ぶとそのモデルに切り替わります。別のプロバイダーを使うには、設定で変更します。プロバイダーに接続できなかった場合は、会話の上にある [再接続] ボタンで再確認し、一覧を読み込み直せます。</value></data>
+  <data name="UserGuide_AiChat_Step2.Text" xml:space="preserve"><value>メッセージの入力：下部のボックスに入力します。Enter で送信し、Shift+Enter で改行します。[音声] ボタンで話した内容を録音すると、文字起こしがボックスに入るので、送信前に確認できます。これにはモデル マネージャー ページの音声テキスト変換モデルが必要です (「音声文字起こし」を参照)。</value></data>
   <data name="UserGuide_AiChat_Step3.Text" xml:space="preserve"><value>応答のストリーミング：応答は生成されるそばから表示されます。[停止] で途中で止めると、それまでに書かれた内容は残ります。各応答には評価、コピー、削除のボタンがあり、最新の応答は再生成もできます。自分のメッセージはコピー、編集 ([保存して再送信] で新しいテキストを送信)、削除ができます。</value></data>
   <data name="UserGuide_AiChat_Conversation_Title.Text" xml:space="preserve"><value>会話の管理</value></data>
   <data name="UserGuide_AiChat_Conversation1.Text" xml:space="preserve"><value>会話はローカルの SQLite データベースに自動的に保存されます (暗号化されるのは、設定でデータベースの暗号化を有効にした場合だけです)。サイドバーにはピン留めした会話が先に、続いて新しい順に会話が表示されます。検索ボックスはタイトルとメッセージ本文の語句を検索し、その下のドロップダウンで一覧を 1 つのフォルダーに絞り込めます。両方を同時に使えます。</value></data>
   <data name="UserGuide_AiChat_Conversation2.Text" xml:space="preserve"><value>新しい会話を始めるには、どこからでも Ctrl+N、チャット ページでは Ctrl+Shift+N を押します。Ctrl+B で会話一覧の表示と非表示を切り替えます。会話ごとに履歴が保持されるため、モデルはその会話で前に話した内容を踏まえて応答できます。</value></data>
-  <data name="UserGuide_AiChat_Conversation3.Text" xml:space="preserve"><value>一覧の会話を右クリックすると、ピン留め、ピン留めの解除、削除ができます。削除の前には確認が表示されます。会話の上にある [フォルダー] キーには現在のフォルダーが表示され、開いている会話を「仕事」「リサーチ」「プライベート」「アーカイブ」または自分で名前を付けたフォルダーに移動できます。会話の上の [エクスポート] と一覧の下の [すべてエクスポート] で会話をファイルに保存できます (「エクスポートとデータ ポータビリティ」を参照)。会話の名前は変更できず、履歴全体を消去するコマンドもありません。</value></data>
+  <data name="UserGuide_AiChat_Conversation3.Text" xml:space="preserve"><value>一覧の会話を右クリックすると、ピン留め、ピン留めの解除、削除ができます。削除の前には確認が表示されます。会話の上にある [フォルダー] ボタンには現在のフォルダーが表示され、開いている会話を「仕事」「リサーチ」「プライベート」「アーカイブ」または自分で名前を付けたフォルダーに移動できます。会話の上の [エクスポート] と一覧の下の [すべてエクスポート] で会話をファイルに保存できます (「エクスポートとデータ ポータビリティ」を参照)。会話の名前は変更できず、履歴全体を消去するコマンドもありません。</value></data>
   <data name="UserGuide_AiChat_Advanced_Title.Text" xml:space="preserve"><value>高度なチャット機能</value></data>
-  <data name="UserGuide_AiChat_Advanced1.Text" xml:space="preserve"><value>会話の分岐：自分のメッセージで [ここから分岐] を選ぶと、その時点から別のブランチで続けられ、そのブランチがすぐに開きます。元の会話はそのまま残ります。会話にブランチがあると、会話一覧の下に「ブランチ」一覧が表示され、先頭にメインの会話が並びます。行を選ぶと開きます。ブランチを開いている間は、一覧の下のキーで分岐元の会話と比較 (共通の最後のメッセージと、その後のそれぞれの内容をウィンドウに表示)、メインの会話へのマージ、または削除ができます。マージと削除の前には確認があります。</value></data>
-  <data name="UserGuide_AiChat_Advanced2.Text" xml:space="preserve"><value>システム プロンプトとコード ブロック：メッセージ欄の下にある [プロンプト] キーで、Code Helper、Summarizer、Socratic Teacher など 10 種類の組み込みシステム プロンプトから 1 つを選ぶと、開いている会話は次の回答からそれに従います。新しい会話はプロンプトなしで始まり、独自のプロンプトはまだ追加できません。応答内のコード ブロックには、言語名、構文の強調表示、[Copy] ボタンが表示されます。</value></data>
-  <data name="UserGuide_AiChat_Advanced3.Text" xml:space="preserve"><value>記憶とコンテキスト：Agent-X は応答のたびに、残しておく価値のある事実 (好み、プロジェクトの詳細、指示など) をバックグラウンドでモデルに抽出させ、PC に保存します。メッセージを送信すると、それに近い保存済みの事実が最大 8 件、どの会話で得られたものかに関係なくモデルのコンテキストに追加されます。クラウド プロバイダーでは、応答ごとに課金対象の呼び出しが 1 回増えます。[コンテキスト] キーでは、応答が何をもとに作られたかを確認できます。会話の要約 (ここで更新できます) や、他の会話のメッセージも含まれます。「記憶」には、記録されたすべての事実が表示されます。[削除] で 1 件ずつ完全に削除でき、[すべて消去] は確認のうえですべて削除します。会話は残るため、新しいメッセージから再び事実が記録されることがあります。</value></data>
+  <data name="UserGuide_AiChat_Advanced1.Text" xml:space="preserve"><value>会話の分岐：自分のメッセージで [ここから分岐] を選ぶと、その時点から別のブランチで続けられ、そのブランチがすぐに開きます。元の会話はそのまま残ります。会話にブランチがあると、会話一覧の下に「ブランチ」一覧が表示され、先頭にメインの会話が並びます。行を選ぶと開きます。ブランチを開いている間は、一覧の下のボタンで分岐元の会話と比較 (共通の最後のメッセージと、その後のそれぞれの内容をウィンドウに表示)、メインの会話へのマージ、または削除ができます。マージと削除の前には確認があります。</value></data>
+  <data name="UserGuide_AiChat_Advanced2.Text" xml:space="preserve"><value>システム プロンプトとコード ブロック：メッセージ欄の下にある [プロンプト] ボタンで、Code Helper、Summarizer、Socratic Teacher など 10 種類の組み込みシステム プロンプトから 1 つを選ぶと、開いている会話は次の回答からそれに従います。新しい会話はプロンプトなしで始まり、独自のプロンプトはまだ追加できません。応答内のコード ブロックには、言語名、構文の強調表示、[Copy] ボタンが表示されます。</value></data>
+  <data name="UserGuide_AiChat_Advanced3.Text" xml:space="preserve"><value>記憶とコンテキスト：Agent-X は応答のたびに、残しておく価値のある事実 (好み、プロジェクトの詳細、指示など) をバックグラウンドでモデルに抽出させ、PC に保存します。メッセージを送信すると、それに近い保存済みの事実が最大 8 件、どの会話で得られたものかに関係なくモデルのコンテキストに追加されます。クラウド プロバイダーでは、応答ごとに課金対象の呼び出しが 1 回増えます。[コンテキスト] ボタンでは、応答が何をもとに作られたかを確認できます。会話の要約 (ここで更新できます) や、他の会話のメッセージも含まれます。「記憶」には、記録されたすべての事実が表示されます。[削除] で 1 件ずつ完全に削除でき、[すべて消去] は確認のうえですべて削除します。会話は残るため、新しいメッセージから再び事実が記録されることがあります。</value></data>
   <data name="UserGuide_AiChat_Advanced4.Text" xml:space="preserve"><value>フォローアップの提案とトークン数：各回答の後、Agent-X はモデルに最大 3 つのフォローアップの質問を作成させ、「次の質問」に表示します。クリックすると、その質問がメッセージ ボックスに入ります。これはモデルの追加の呼び出しで、クラウド プロバイダーでは通常どおり課金されます。各回答にはトークン数と速度が表示され、設定の「コスト追跡」は、アプリに組み込まれた価格表から OpenAI と Anthropic の支出 (合計と今日) を見積もり、アプリを再起動しても保持します。ローカル モデルは無料です。</value></data>
   <data name="UserGuide_AskYourFiles_Title.Text" xml:space="preserve"><value>ファイルに質問する</value></data>
   <data name="UserGuide_AskYourFiles_Description.Text" xml:space="preserve"><value>「ファイルに質問する」は Agent-X の検索拡張生成 (RAG) ページです。自然言語で質問すると、Agent-X はインデックス済みのドキュメントから最も関連性の高い箇所を取得し、アクティブなチャット モデルにコンテキストとして渡して、[1] のような番号付きの引用で元のドキュメントを示す回答をストリーミングします。モデルにはこれらの箇所だけに基づいて回答し、情報が足りない場合はそう伝えるよう指示されていますが、重要な内容は引用元を確認してください。</value></data>
@@ -168,7 +168,7 @@
   <data name="UserGuide_KnowledgeGraph_Element4.Text" xml:space="preserve"><value>線: コレクションやタグへの線はその色になります。2 つのドキュメントを結ぶ線は無彩色で、共有するコレクションやタグが多いほど太くなります。グラフが示すのはコレクションとタグであり、内容がどれだけ似ているかではありません。</value></data>
   <data name="UserGuide_KnowledgeGraph_Interaction_Title.Text" xml:space="preserve"><value>操作</value></data>
   <data name="UserGuide_KnowledgeGraph_Interaction1.Text" xml:space="preserve"><value>項目を選ぶ: グラフ上の項目、または右側の一覧にあるその行をクリックします。その項目とつながっているものがすべて点灯し、一覧に種類別で表示されます。[Knowledge Vault で開く] で、選んだドキュメントを開けます。何もない場所をクリックするか [閉じる] を選ぶと、つながりの多い項目とつながりのない項目の一覧に戻ります。</value></data>
-  <data name="UserGuide_KnowledgeGraph_Interaction2.Text" xml:space="preserve"><value>ズーム、絞り込み、検索: マウス ホイールまたはキーで 400% まで拡大でき、グラフをドラッグして動かせます。グラフの下のチェック ボックスで、ドキュメント、コレクション、タグの表示を切り替えます。検索欄に入力すると一致した項目が点灯して一覧に表示され、Enter で最初の項目を選べます。</value></data>
+  <data name="UserGuide_KnowledgeGraph_Interaction2.Text" xml:space="preserve"><value>ズーム、絞り込み、検索: マウス ホイールまたはボタンで 400% まで拡大でき、グラフをドラッグして動かせます。グラフの下のチェック ボックスで、ドキュメント、コレクション、タグの表示を切り替えます。検索欄に入力すると一致した項目が点灯して一覧に表示され、Enter で最初の項目を選べます。</value></data>
   <data name="UserGuide_KnowledgeGraph_Interaction3.Text" xml:space="preserve"><value>配置: グラフを描くたびに、つながった項目は引き寄せ合い、それ以外は離れ合う計算を 100 回行います。その後は、[更新] を選んで Knowledge Vault を読み直すまで位置は変わりません。</value></data>
   <data name="UserGuide_WeeklyDigest_Title.Text" xml:space="preserve"><value>週次ダイジェスト</value></data>
   <data name="UserGuide_WeeklyDigest_Description.Text" xml:space="preserve"><value>週次ダイジェストは、Agent-X での直近 7 日間の統計レポートで、Knowledge Vault、会話、検索履歴から計算されます。インポート、会話、検索の件数を数え、その週をさらに前の 7 日間と比較し、各レポートを保存するので後から振り返れます。AI モデルが書くものではなく、すべての数値はデータベースから直接取得されます。</value></data>
@@ -203,7 +203,7 @@
   <data name="UserGuide_HardwareAdvisor_Detect1.Text" xml:space="preserve"><value>グラフィックス カード：名前と専用メモリは Windows から取得されます。プロセッサ内蔵のグラフィックスには専用メモリがなく、その場合はコンピューターの RAM を使用すると表示されます。CUDA、ROCm、oneAPI への対応は確認しません。</value></data>
   <data name="UserGuide_HardwareAdvisor_Detect2.Text" xml:space="preserve"><value>プロセッサとメモリ：プロセッサの名前とコア数、コンピューターの RAM とその空き容量が表示されます。ニューラル プロセッサがある場合は名前が表示されますが、ここにあるモデルでは使用されません。Windows が報告しない項目は「検出されません」と表示されます。</value></data>
   <data name="UserGuide_HardwareAdvisor_Detect3.Text" xml:space="preserve"><value>推奨モデル：モデルが使えるメモリの量と、一般的なモデルの最大サイズが表示されます。続いて、それに収まるチャット モデルが最大 4 個、コード モデルが 2 個、埋め込みモデルが 4 個、大きい順に並びます。たとえばグラフィックス カードのメモリが 8 GB なら llama3.1:8b と qwen2.5-coder:7b、24 GB なら qwen2.5:32b が合います。</value></data>
-  <data name="UserGuide_HardwareAdvisor_Detect4.Text" xml:space="preserve"><value>インストール：すでにあるモデルには「インストール済み」と表示されます。[インストール] を選ぶと Ollama 経由でダウンロードされ、同じ行に進行状況とキャンセル用のキーが表示されます。Ollama 以外のプロバイダーがアクティブな間はキーが無効になり、その理由がページに表示されます。</value></data>
+  <data name="UserGuide_HardwareAdvisor_Detect4.Text" xml:space="preserve"><value>インストール：すでにあるモデルには「インストール済み」と表示されます。[インストール] を選ぶと Ollama 経由でダウンロードされ、同じ行に進行状況とキャンセル用のボタンが表示されます。Ollama 以外のプロバイダーがアクティブな間はボタンが無効になり、その理由がページに表示されます。</value></data>
   <data name="UserGuide_Settings_Title.Text" xml:space="preserve"><value>設定</value></data>
   <data name="UserGuide_Settings_Description.Text" xml:space="preserve"><value>設定は 1 つのスクロール ページで、次のセクションがあります：AI プロバイダー、外観 (テーマと言語)、マルチモデル ルーティング、コスト追跡、推論、Knowledge Vault、リサーチ モード、ストレージ (データ フォルダーの場所)、データベースの暗号化、接続 (ブラウザー拡張機能と Android アプリ用のローカル API)。テーマと言語は選ぶとすぐに保存され (新しい言語ですべてのページを表示するには Agent-X を再起動します)、データベースの暗号化には専用のスイッチがあります。それ以外は [設定を保存] でデータ フォルダーの settings.json に保存され (API キーは Windows で暗号化されます)、すぐに適用されます。[既定値にリセット] は確認のうえで既定値に戻して保存します。バックアップに設定は含まれません。</value></data>
   <data name="UserGuide_Settings_Group1_Title.Text" xml:space="preserve"><value>AI プロバイダー</value></data>
@@ -300,7 +300,7 @@
   <data name="UserGuide_FirstChat_Step2_Title.Text" xml:space="preserve"><value>ステップ 2: モデルを選択</value></data>
   <data name="UserGuide_FirstChat_Step2.Text" xml:space="preserve"><value>会話上部のモデル ドロップダウンを使います。設定でアクティブになっている AI プロバイダーのモデル (既定の組み込みローカル モデル、Ollama、OpenAI、Anthropic のいずれか) が一覧表示されます。別のプロバイダーを使うには、先に設定で切り替えてください。Ollama では llama3.2 が汎用のローカル モデルとして適しています。ドロップダウンに表示されるのはモデル名だけで、コンテキスト長や料金は表示されません。</value></data>
   <data name="UserGuide_FirstChat_Step3_Title.Text" xml:space="preserve"><value>ステップ 3: チャットを開始</value></data>
-  <data name="UserGuide_FirstChat_Step3.Text" xml:space="preserve"><value>下部のボックスにメッセージを入力します。Enter で送信し、Shift+Enter で改行します。応答は書かれるそばから表示され、見出し、リスト、太字、コード ブロック (C#、Python、JavaScript、SQL などの言語は色分け表示) が反映されます。[停止] キーで途中で止めると、それまでに書かれた部分が残ります。その後、応答の下に最大 3 件のフォローアップ質問の候補が表示され、クリックするとメッセージ ボックスに入ります。</value></data>
+  <data name="UserGuide_FirstChat_Step3.Text" xml:space="preserve"><value>下部のボックスにメッセージを入力します。Enter で送信し、Shift+Enter で改行します。応答は書かれるそばから表示され、見出し、リスト、太字、コード ブロック (C#、Python、JavaScript、SQL などの言語は色分け表示) が反映されます。[停止] ボタンで途中で止めると、それまでに書かれた部分が残ります。その後、応答の下に最大 3 件のフォローアップ質問の候補が表示され、クリックするとメッセージ ボックスに入ります。</value></data>
   <data name="UserGuide_FirstChat_Tips_Title.Text" xml:space="preserve"><value>最初のチャットのコツ</value></data>
   <data name="UserGuide_FirstChat_Tip1.Text" xml:space="preserve"><value>具体的に書きましょう。「この記事をコストに絞って 5 つの箇条書きで要約して」のほうが「これを要約して」より役に立つ回答が得られます。小型のローカル モデルでは特にそうです。</value></data>
   <data name="UserGuide_FirstChat_Tip2.Text" xml:space="preserve"><value>話題を変えるときは、Ctrl+N (チャット ページでは Ctrl+Shift+N も可) で新しい会話を始めます。会話ごとに履歴は別々です。ただし、以前の会話から Agent-X が記録した事実は、引き続きモデルのコンテキストに追加されることがあります (AI Chat の「記憶とコンテキスト」を参照)。会話を一覧の上部に固定するには、右クリックして [会話をピン留め] を選びます。</value></data>
@@ -316,14 +316,14 @@
   <data name="UserGuide_FirstDocument_Supported_Title.Text" xml:space="preserve"><value>対応ファイル形式</value></data>
   <data name="UserGuide_FirstDocument_Supported.Text" xml:space="preserve"><value>ドキュメント：PDF (テキスト レイヤーのみ、OCR なし)、Word (.docx)、プレーン テキスト、Markdown。.csv、.log、.json、.xml ファイルはプレーン テキストとして読み込まれます。.cs、.py、.js、.ts、.java、.go、.sql、.yaml、.ini などのコード ファイルと構成ファイルはテキストとして読み込まれます。画像 (.png、.jpg、.jpeg、.bmp、.tiff) は Windows 組み込みの OCR で読み取られます。音声 (.mp3、.wav、.m4a、.flac、.ogg、.webm) は、音声認識モデルをインストールすると文字起こしされます。Web ページと YouTube の字幕は Web インポートから取り込みます。Excel、PowerPoint、EPUB、RTF、旧形式の .doc ファイルには対応していません。すべての形式は「対応ファイル形式」を参照してください。</value></data>
   <data name="UserGuide_WebSearch_Title.Text" xml:space="preserve"><value>Web 検索とリサーチ</value></data>
-  <data name="UserGuide_WebSearch_Description.Text" xml:space="preserve"><value>リサーチ モードは、AI Chat の回答にリアルタイムの Web 検索結果を加えます。設定で検索プロバイダー (Brave Search、Serper、または SearXNG インスタンス) を 1 つ選んで[チャットの Web 検索] をオンにし、チャットではメッセージ ボックスの横にある [リサーチ] キーを押します。送信したメッセージのテキストがそのまま検索クエリになり、検索結果のタイトル、アドレス、スニペットが質問とともにモデルに渡されます。結果は、設定の [キャッシュ期間] の間キャッシュされます。</value></data>
+  <data name="UserGuide_WebSearch_Description.Text" xml:space="preserve"><value>リサーチ モードは、AI Chat の回答にリアルタイムの Web 検索結果を加えます。設定で検索プロバイダー (Brave Search、Serper、または SearXNG インスタンス) を 1 つ選んで[チャットの Web 検索] をオンにし、チャットではメッセージ ボックスの横にある [リサーチ] ボタンを押します。送信したメッセージのテキストがそのまま検索クエリになり、検索結果のタイトル、アドレス、スニペットが質問とともにモデルに渡されます。結果は、設定の [キャッシュ期間] の間キャッシュされます。</value></data>
   <data name="UserGuide_WebSearch_HowItWorks_Title.Text" xml:space="preserve"><value>Web 検索の仕組み</value></data>
   <data name="UserGuide_WebSearch_Step1.Text" xml:space="preserve"><value>プロバイダーの設定：設定の [リサーチ モード] で検索プロバイダーを選びます。Brave Search または Serper (API キーを貼り付け)、SearXNG (インスタンスの URL を入力、例: http://localhost:8080) のいずれかです。使われるのは選んだプロバイダーだけで、失敗しても別のプロバイダーには切り替わりません。[最大検索結果数] (1～20、既定は 10) で、1 回の回答に使う結果の数を指定します。</value></data>
-  <data name="UserGuide_WebSearch_Step2.Text" xml:space="preserve"><value>検索：設定の [チャットの Web 検索] がオンで、チャットの [リサーチ] キーが点灯している場合、送信したメッセージがそのまま検索されます (検索は 15 秒で打ち切られます)。ページを開いたりダウンロードしたりはせず、モデルに渡されるのは各結果のタイトル、アドレス、スニペットだけです。検索が失敗した、時間切れになった、何も見つからなかった場合は、Web の結果なしで回答が作成され、その旨が通知されます。</value></data>
+  <data name="UserGuide_WebSearch_Step2.Text" xml:space="preserve"><value>検索：設定の [チャットの Web 検索] がオンで、チャットの [リサーチ] ボタンが点灯している場合、送信したメッセージがそのまま検索されます (検索は 15 秒で打ち切られます)。ページを開いたりダウンロードしたりはせず、モデルに渡されるのは各結果のタイトル、アドレス、スニペットだけです。検索が失敗した、時間切れになった、何も見つからなかった場合は、Web の結果なしで回答が作成され、その旨が通知されます。</value></data>
   <data name="UserGuide_WebSearch_Step3.Text" xml:space="preserve"><value>回答：モデルには、使った結果を [1]、[2] のように引用するよう指示されます。回答の下の「Web ソース」に結果が番号付きで表示され、クリックするとブラウザーでページが開きます (開くのは http と https のアドレスだけです)。ソースはメッセージとともに保存され、会話を開き直しても表示されます。</value></data>
   <data name="UserGuide_WebSearch_Modes_Title.Text" xml:space="preserve"><value>リサーチ モードの使い方</value></data>
   <data name="UserGuide_WebSearch_Mode1_Title.Text" xml:space="preserve"><value>2 つのスイッチ</value></data>
-  <data name="UserGuide_WebSearch_Mode1_Description.Text" xml:space="preserve"><value>リサーチ モードを使うには、設定の [チャットの Web 検索] と、チャットのメッセージ ボックスの横にある [リサーチ] キーの両方が必要です。設定のスイッチがオフの場合やプロバイダーが設定されていない場合、チャットは Web 検索を行わなかった理由を一度だけ表示し、Web の結果なしで回答します。質問に最新情報が必要かどうかを自動で判断する機能はありません。</value></data>
+  <data name="UserGuide_WebSearch_Mode1_Description.Text" xml:space="preserve"><value>リサーチ モードを使うには、設定の [チャットの Web 検索] と、チャットのメッセージ ボックスの横にある [リサーチ] ボタンの両方が必要です。設定のスイッチがオフの場合やプロバイダーが設定されていない場合、チャットは Web 検索を行わなかった理由を一度だけ表示し、Web の結果なしで回答します。質問に最新情報が必要かどうかを自動で判断する機能はありません。</value></data>
   <data name="UserGuide_WebSearch_Mode2_Title.Text" xml:space="preserve"><value>エクスポートでのソース</value></data>
   <data name="UserGuide_WebSearch_Mode2_Description.Text" xml:space="preserve"><value>ソースは回答ごとに保存されるため、会話のエクスポートに含めることができます。エクスポート ダイアログで [引用を含める] をオンにすると、各回答の下にそのソースが [n] の番号どおりに一覧表示されます。メッセージ ボックスに /search プレフィックスや専用の Web ボタンはありません。</value></data>
   <data name="UserGuide_WebSearch_Mode3_Title.Text" xml:space="preserve"><value>Vault と Web は別々</value></data>
@@ -367,11 +367,11 @@
   <data name="UserGuide_BrowserExtension_Step3.Text" xml:space="preserve"><value>拡張機能をツールバーにピン留めし、ポップアップを開いてペアリング欄にトークンを貼り付け、[Pair] をクリックします。するとポップアップの上部に Connected と表示されます。確認するペアリング コードはなく、トークンそのものがペアリングです。トークンはブラウザーに保存され、設定 &gt; 接続 で再生成するまで有効です。再生成すると、新しいトークンを貼り付けるまですべてのクライアントが切断されます。</value></data>
   <data name="UserGuide_BrowserExtension_Features_Title.Text" xml:space="preserve"><value>拡張の機能</value></data>
   <data name="UserGuide_BrowserExtension_Feature1.Text" xml:space="preserve"><value>クリップ モード：Full Page は記事全体を、Selection はハイライトしたテキストだけを取り込み、Reader Mode はナビゲーションや広告を除いた本文を残します。各クリップにはテキストと共にページのタイトルと URL が含まれます。</value></data>
-  <data name="UserGuide_BrowserExtension_Feature2.Text" xml:space="preserve"><value>すべてのタブ：[All Tabs] キーで現在のブラウザー ウィンドウのすべてのタブをクリップし、それぞれを個別の Smart Inbox アイテムにします。調べものの締めくくりに便利です。</value></data>
+  <data name="UserGuide_BrowserExtension_Feature2.Text" xml:space="preserve"><value>すべてのタブ：[All Tabs] ボタンで現在のブラウザー ウィンドウのすべてのタブをクリップし、それぞれを個別の Smart Inbox アイテムにします。調べものの締めくくりに便利です。</value></data>
   <data name="UserGuide_BrowserExtension_Feature3.Text" xml:space="preserve"><value>最近のクリップ：ポップアップに最近クリップした内容が一覧表示されるため、クリップが Agent-X に届いたかをひと目で確認できます。拡張機能にはコンテキスト メニュー、キーボード ショートカット、サイド パネルはなく、すべての操作はポップアップから行います。</value></data>
   <data name="UserGuide_BrowserExtension_Feature4.Text" xml:space="preserve"><value>ボールトに入る前の確認：クリップは Knowledge Vault に直接入りません。Smart Inbox で待機し、そこで 1 件ずつ確認して、承認、延期、または却下します。</value></data>
   <data name="UserGuide_BrowserExtension_NativeMessaging_Title.Text" xml:space="preserve"><value>ローカル API 接続</value></data>
-  <data name="UserGuide_BrowserExtension_NativeMessaging_Description.Text" xml:space="preserve"><value>各クリップは http://localhost:9846 の Agent-X ローカル API への認証済みリクエストです。このローカル API はこのコンピューター上でのみ応答し、Web ページからのリクエストはブロックします。Agent-X が [ローカル API] をオンにした状態で実行されている必要があります。そうでない場合、ポップアップには Not running と表示され、クリップのキーは使えません。アプリが起動してからクリップしてください。データがこのコンピューターの外に出ることはありません。</value></data>
+  <data name="UserGuide_BrowserExtension_NativeMessaging_Description.Text" xml:space="preserve"><value>各クリップは http://localhost:9846 の Agent-X ローカル API への認証済みリクエストです。このローカル API はこのコンピューター上でのみ応答し、Web ページからのリクエストはブロックします。Agent-X が [ローカル API] をオンにした状態で実行されている必要があります。そうでない場合、ポップアップには Not running と表示され、クリップのボタンは使えません。アプリが起動してからクリップしてください。データがこのコンピューターの外に出ることはありません。</value></data>
   <data name="UserGuide_MobileCompanion_Title.Text" xml:space="preserve"><value>モバイル コンパニオン アプリ</value></data>
   <data name="UserGuide_MobileCompanion_Description.Text" xml:space="preserve"><value>Agent-X Mobile は .NET MAUI で作られた Android 向けのコンパニオン アプリで、デスクトップ アプリのローカル API からデータを読み取ります。ドキュメントや会話を閲覧し、ボールト全体を検索できます。ボールトのコピーは保持せず、チャット、キャプチャ、変更はいずれもできません。デスクトップはこのコンピューター上でのみ待ち受けるため、電話からは Android エミュレーターまたは USB 接続で接続します。Wi-Fi やリモートでの接続にはまだ対応していません。</value></data>
   <data name="UserGuide_MobileCompanion_Pairing_Title.Text" xml:space="preserve"><value>デバイスの接続</value></data>
@@ -434,7 +434,7 @@
   <data name="UserGuide_Annotations_Surface3.Text" xml:space="preserve"><value>回答には使われない：「ファイルに質問する」と AI Chat は、注釈の付いた箇所を重視したりモデルに示したりしません。</value></data>
   <data name="UserGuide_Annotations_Surface4.Text" xml:space="preserve"><value>インサイト：新しい注釈はそれぞれインサイトにもなります (「Past Self」を参照)。注釈は週次ダイジェストやナレッジ グラフには含まれません。</value></data>
   <data name="UserGuide_AudioTranscription_Title.Text" xml:space="preserve"><value>音声文字起こし</value></data>
-  <data name="UserGuide_AudioTranscription_Description.Text" xml:space="preserve"><value>Agent-X は、モデル マネージャー ページでローカルの Whisper モデルをインストールすると、お使いのコンピューター上で音声を文字起こしします。音声ファイル (WAV、MP3、M4A、FLAC、OGG、WebM) を [ファイルをインポート]、[フォルダーをインポート]、監視フォルダー、または空の Vault のドロップ ゾーンから Knowledge Vault に取り込むと、それぞれがタイムスタンプ付きのトランスクリプトとしてインポートされ、セマンティック検索、ファイルに質問する、Quick Actions、ワークフローで他のドキュメントと同じように使えます。AI Chat では、[音声] キーで話した内容をメッセージ ボックスにテキストとして入力できます。</value></data>
+  <data name="UserGuide_AudioTranscription_Description.Text" xml:space="preserve"><value>Agent-X は、モデル マネージャー ページでローカルの Whisper モデルをインストールすると、お使いのコンピューター上で音声を文字起こしします。音声ファイル (WAV、MP3、M4A、FLAC、OGG、WebM) を [ファイルをインポート]、[フォルダーをインポート]、監視フォルダー、または空の Vault のドロップ ゾーンから Knowledge Vault に取り込むと、それぞれがタイムスタンプ付きのトランスクリプトとしてインポートされ、セマンティック検索、ファイルに質問する、Quick Actions、ワークフローで他のドキュメントと同じように使えます。AI Chat では、[音声] ボタンで話した内容をメッセージ ボックスにテキストとして入力できます。</value></data>
   <data name="UserGuide_AudioTranscription_HowItWorks_Title.Text" xml:space="preserve"><value>文字起こしの仕組み</value></data>
   <data name="UserGuide_AudioTranscription_Step1.Text" xml:space="preserve"><value>音声の取り込み：[ファイルをインポート] で音声ファイルを選ぶか、音声ファイルを含むフォルダーに対して [フォルダーをインポート] を使うか、そのフォルダーを設定の「監視フォルダー」に追加するか、Knowledge Vault の一覧が空の間にドロップ ゾーンへ音声ファイルをドラッグします。各ファイルはインポート中に文字起こしされるため、長い録音は表示されるまでに時間がかかります。AI Chat では、[音声] を押して録音し、[停止] で終了します。[音声] を右クリックすると既存の音声ファイルを選べます。テキストはメッセージ ボックスに入るので、送信前に確認できます。</value></data>
   <data name="UserGuide_AudioTranscription_Step2.Text" xml:space="preserve"><value>変換と文字起こし：Whisper が読み取れるのは 16 kHz の PCM WAV だけです。そのため、それ以外の音声はまずデコードされ、モノラルにミックスダウンされ、16 kHz の一時 WAV ファイルにリサンプリングされます (この一時ファイルは後で削除されます)。WAV はアプリ自身がデコードし、MP3、M4A、FLAC、圧縮 WAV は Windows Media Foundation のデコーダーを使います。OGG と WebM は、Windows に対応するコーデックがインストールされている場合にのみデコードできます。文字起こしには常に Whisper の base モデルが使われ、CPU で実行されます。話されている言語は自動検出され、言語を固定する設定はありません。</value></data>
@@ -442,7 +442,7 @@
   <data name="UserGuide_AudioTranscription_UseCases_Title.Text" xml:space="preserve"><value>ユース ケース</value></data>
   <data name="UserGuide_AudioTranscription_UseCase1.Text" xml:space="preserve"><value>会議の振り返り：会議の録音をインポートしてから「ファイルに質問する」を開き、「第 4 四半期の採用について何を決めたか」と質問します。回答は時間範囲付きでトランスクリプトの箇所を引用するので、元の録音のどこを聞けばよいかがわかります。</value></data>
   <data name="UserGuide_AudioTranscription_UseCase2.Text" xml:space="preserve"><value>ポッドキャストの調査：ポッドキャストのエピソードをインポートしてコレクションにまとめると、他のドキュメントと同じように検索したり質問したりできます。「X について話しているエピソードは?」と尋ねると、エピソードのファイル名と時間範囲付きで引用された箇所が返されます。</value></data>
-  <data name="UserGuide_AudioTranscription_UseCase3.Text" xml:space="preserve"><value>音声入力：AI Chat の [音声] キーを使い、質問や日記の内容をタイプする代わりに話します。送信すると通常のチャット メッセージになるため、会話メモリ、インサイトの検出、「自分らしく下書き」の文章プロファイルは入力したテキストと同じように扱います。</value></data>
+  <data name="UserGuide_AudioTranscription_UseCase3.Text" xml:space="preserve"><value>音声入力：AI Chat の [音声] ボタンを使い、質問や日記の内容をタイプする代わりに話します。送信すると通常のチャット メッセージになるため、会話メモリ、インサイトの検出、「自分らしく下書き」の文章プロファイルは入力したテキストと同じように扱います。</value></data>
   <data name="UserGuide_AudioTranscription_Note_Label.Text" xml:space="preserve"><value>注意</value></data>
   <data name="UserGuide_AudioTranscription_Note.Text" xml:space="preserve"><value>文字起こしには音声認識モデル (Whisper base モデル) が必要です。モデル マネージャー ページの「音声認識モデル」で [ダウンロード] を選んでインストールしてください。自動ではダウンロードされません。モデルがない場合、AI Chat の音声入力はモデル マネージャーでインストールするよう案内し、インポートした音声ファイルは失敗として扱われ、理由として英語で「The speech-to-text model is not installed. Install it on the Model Manager page to transcribe this audio file.」と表示されます。ダウンロード後は、それらのファイルと、以前のバージョンが仮のトランスクリプトでインポートした音声が、再び文字起こしのキューに入ります。デコードできない音声や、この PC で Whisper ランタイムを読み込めない場合も、ファイルは理由付きで失敗として扱われます。文字起こしのオン/オフを切り替える機能フラグや設定はありません。</value></data>
   <data name="UserGuide_WorkspaceProfiles_Title.Text" xml:space="preserve"><value>プロファイル</value></data>
@@ -1645,7 +1645,7 @@
   <data name="Settings_TopKResults.Text" xml:space="preserve"><value>上位 K 件の結果</value></data>
   <data name="Settings_AutoIndexWatchFolders.Header" xml:space="preserve"><value>監視フォルダーを自動インデックス</value></data>
   <data name="Settings_ResearchMode.Text" xml:space="preserve"><value>リサーチ モード</value></data>
-  <data name="Settings_AugmentAiAnswersWith.Text" xml:space="preserve"><value>オンにすると、チャットの [リサーチ] キーが、ここで選んだ検索プロバイダーに質問を送り、結果を出典とともに回答に加えます。</value></data>
+  <data name="Settings_AugmentAiAnswersWith.Text" xml:space="preserve"><value>オンにすると、チャットの [リサーチ] ボタンが、ここで選んだ検索プロバイダーに質問を送り、結果を出典とともに回答に加えます。</value></data>
   <data name="Settings_EnableResearchMode.Header" xml:space="preserve"><value>チャットの Web 検索</value></data>
   <data name="Settings_SearchProvider.Text" xml:space="preserve"><value>検索プロバイダー</value></data>
   <data name="Settings_SearchApiKey.Text" xml:space="preserve"><value>API キーまたはインスタンス URL</value></data>
@@ -2702,7 +2702,7 @@
   <data name="UserGuide_PastSelf_Topics2.Text" xml:space="preserve"><value>すべてお使いのコンピューターに保存されます。一部を AI プロバイダーに送信するのは「自分らしく下書き」だけです。</value></data>
   <data name="UserGuide_PastSelf_LookUp_Title.Text" xml:space="preserve"><value>以前の見方を調べる</value></data>
   <data name="UserGuide_PastSelf_LookUp1.Text" xml:space="preserve"><value>一覧からトピックを選びます。「トピックを検索」で、入力した語を含むものに絞り込めます。</value></data>
-  <data name="UserGuide_PastSelf_LookUp2.Text" xml:space="preserve"><value>「最初の記録」では最初に示した見方が表示されます。ほかのキーでは、1 週間前、1 か月前、1 年前、または選んだ日付の時点の見方が表示されます。</value></data>
+  <data name="UserGuide_PastSelf_LookUp2.Text" xml:space="preserve"><value>「最初の記録」では最初に示した見方が表示されます。ほかのボタンでは、1 週間前、1 か月前、1 年前、または選んだ日付の時点の見方が表示されます。</value></data>
   <data name="UserGuide_PastSelf_LookUp3.Text" xml:space="preserve"><value>その後に見方が変わった場合は、変わった日付とともに現在の見方が下に表示されます。最近の変化はダッシュボードの「信念の変化」にも一覧されます。</value></data>
   <data name="UserGuide_PastSelf_LookUp4.Text" xml:space="preserve"><value>見方の下には、最初に読み取られたメッセージ、その時点の前後 30 日以内の関連する会話とドキュメント、保存済みのインサイトが表示されます。インサイトは、あなたの注釈と、「important」や「key insight」などの語を含む AI の返信です。</value></data>
   <data name="UserGuide_PastSelf_Draft_Title.Text" xml:space="preserve"><value>自分らしく下書き</value></data>
@@ -2995,4 +2995,17 @@
   <data name="UserGuide_AiChat_Advanced5.Text" xml:space="preserve"><value>回答モード：メッセージ欄の下のドロップダウンで、次のメッセージへの回答方法を選びます。「ソロ」は 1 つの回答を返します。「マルチ」では、モデルが事実と反論を別々に書き、その両方をまとめた回答を作ります。「ディベート」では、事実、反論、アイデアが 2 ラウンドにわたって互いに応えてから、まとめの回答を作ります。各部分は書き上がるとすぐに表示されます。「マルチ」はモデルを 3 回、「ディベート」は 7 回呼び出します。クラウド プロバイダーではその分の料金がかかり、お使いのコンピューターではその分時間がかかります。</value></data>
   <data name="Chat_ReplyStopped.Text" xml:space="preserve"><value>停止しました</value></data>
   <data name="Chat_StoppedEmpty" xml:space="preserve"><value>回答が始まる前に停止しました。</value></data>
+  <data name="Main_LampModelReady" xml:space="preserve"><value>{0} を使えます</value></data>
+  <data name="Main_LampInboxWaiting" xml:space="preserve"><value>保留中のアイテム：{0}</value></data>
+  <data name="Main_LampInboxEmpty" xml:space="preserve"><value>保留中のアイテムはありません</value></data>
+  <data name="Main_LampSyncOff" xml:space="preserve"><value>未設定</value></data>
+  <data name="Main_LampSyncFailed" xml:space="preserve"><value>前回の同期に失敗しました</value></data>
+  <data name="Main_LampSyncRunning" xml:space="preserve"><value>同期しています</value></data>
+  <data name="Main_LampSyncReady" xml:space="preserve"><value>設定済み、問題はありません</value></data>
+  <data name="Main_LampJobsRunning" xml:space="preserve"><value>ワークフローを実行しています</value></data>
+  <data name="Main_LampJobsFailed" xml:space="preserve"><value>最後に実行したワークフローは失敗しました</value></data>
+  <data name="Main_LampJobsIdle" xml:space="preserve"><value>実行中のワークフローはありません</value></data>
+  <data name="Main_LampBackupNone" xml:space="preserve"><value>バックアップはまだありません</value></data>
+  <data name="Main_LampBackupLatest" xml:space="preserve"><value>最新：{0}</value></data>
+  <data name="Main_LampBackupOld" xml:space="preserve"><value>最新：{0}（1 週間以上前）</value></data>
 </root>

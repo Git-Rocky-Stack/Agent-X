@@ -22,6 +22,9 @@ public sealed class TextsKeepOneVoiceTests
     [InlineData("de", "Konversation")]
     [InlineData("de", "[Ii]ndizier")]
     [InlineData("fr", "[\u00c9\u00e9]tiquette(?! (de locuteur|Coffre-fort))")]
+    [InlineData("de", @"\bTasten?\b(?! Zeit sparen)")]
+    [InlineData("es", @"\bteclas?\b(?! ahorran tiempo)")]
+    [InlineData("fr", @"\btouches?\b(?! font gagner du temps)")]
     public void One_thing_has_one_name(string locale, string otherName) =>
         TextsWith(locale, otherName).Should().BeEmpty();
 

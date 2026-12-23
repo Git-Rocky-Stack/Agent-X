@@ -98,17 +98,17 @@
   <data name="UserGuide_AiChat_Title.Text" xml:space="preserve"><value>AI Chat</value></data>
   <data name="UserGuide_AiChat_Description.Text" xml:space="preserve"><value>AI Chat 是您与模型对话的地方。它使用在“设置”中选择的提供商：内置本地模型（默认）、您在 Ollama 中运行的模型，或添加 API 密钥后的 OpenAI 或 Anthropic。回复会在生成的同时逐步显示，并以基本 Markdown 呈现（标题、列表、粗体、行内代码以及带语法高亮的代码块），每个对话都保存在本地数据库中。空对话会说明您的消息发往何处：使用内置模型或本机上的 Ollama 时，会说明消息留在本设备上；使用 OpenAI 或 Anthropic、其他电脑上的 Ollama、路由到云端密钥的模型路由或研究模式的网页搜索时，会说明消息发送到哪里。</value></data>
   <data name="UserGuide_AiChat_Using_Title.Text" xml:space="preserve"><value>使用 AI Chat</value></data>
-  <data name="UserGuide_AiChat_Step1.Text" xml:space="preserve"><value>选择模型：聊天顶部的模型框按名称列出当前提供商的模型，选择一个即可切换到该模型。要使用其他提供商，请在“设置”中更改。如果之前无法连接提供商，对话上方的“重新连接”按键会重新检查并重新加载列表。</value></data>
-  <data name="UserGuide_AiChat_Step2.Text" xml:space="preserve"><value>输入消息：在底部的输入框中书写。按 Enter 发送消息，按 Shift+Enter 换行。“语音”按键可录制语音，并将转录文字放入输入框，方便您在发送前检查；此功能需要“模型管理器”页面上的语音转文字模型（参见“音频转录”）。</value></data>
+  <data name="UserGuide_AiChat_Step1.Text" xml:space="preserve"><value>选择模型：聊天顶部的模型框按名称列出当前提供商的模型，选择一个即可切换到该模型。要使用其他提供商，请在“设置”中更改。如果之前无法连接提供商，对话上方的“重新连接”按钮会重新检查并重新加载列表。</value></data>
+  <data name="UserGuide_AiChat_Step2.Text" xml:space="preserve"><value>输入消息：在底部的输入框中书写。按 Enter 发送消息，按 Shift+Enter 换行。“语音”按钮可录制语音，并将转录文字放入输入框，方便您在发送前检查；此功能需要“模型管理器”页面上的语音转文字模型（参见“音频转录”）。</value></data>
   <data name="UserGuide_AiChat_Step3.Text" xml:space="preserve"><value>查看流式回复：回复会在生成的同时显示；“停止”可提前结束，并保留已生成的内容。每条回复都有评价、复制和删除按钮，最新的回复还可以重新生成；您自己的消息可以复制、编辑（“保存并重新发送”会发送新文本）或删除。</value></data>
   <data name="UserGuide_AiChat_Conversation_Title.Text" xml:space="preserve"><value>对话管理</value></data>
   <data name="UserGuide_AiChat_Conversation1.Text" xml:space="preserve"><value>对话会自动保存到本地 SQLite 数据库中（只有在“设置”中开启了数据库加密时才会加密）。侧边栏先列出已固定的对话，然后按时间从新到旧列出其他对话。搜索框可在标题和消息正文中查找字词，其下方的下拉列表可将列表限定为某个文件夹；两者可同时使用。</value></data>
   <data name="UserGuide_AiChat_Conversation2.Text" xml:space="preserve"><value>在任意位置按 Ctrl+N，或在聊天页面按 Ctrl+Shift+N，即可开始新对话；按 Ctrl+B 可显示或隐藏对话列表。每个对话都保留自己的历史记录，因此模型可以引用该对话中之前说过的内容。</value></data>
-  <data name="UserGuide_AiChat_Conversation3.Text" xml:space="preserve"><value>在列表中右键点击对话，可将其固定、取消固定或删除；删除前 Agent-X 会先确认。对话上方的“文件夹”按键显示其所在的文件夹，并可将当前对话移到“工作”“研究”“个人”“归档”或您命名的文件夹。对话上方的“导出”和列表下方的“全部导出”可将对话保存为文件（参见“导出与数据可携性”）。对话无法重命名，也没有清除全部历史记录的命令。</value></data>
+  <data name="UserGuide_AiChat_Conversation3.Text" xml:space="preserve"><value>在列表中右键点击对话，可将其固定、取消固定或删除；删除前 Agent-X 会先确认。对话上方的“文件夹”按钮显示其所在的文件夹，并可将当前对话移到“工作”“研究”“个人”“归档”或您命名的文件夹。对话上方的“导出”和列表下方的“全部导出”可将对话保存为文件（参见“导出与数据可携性”）。对话无法重命名，也没有清除全部历史记录的命令。</value></data>
   <data name="UserGuide_AiChat_Advanced_Title.Text" xml:space="preserve"><value>进阶对话功能</value></data>
-  <data name="UserGuide_AiChat_Advanced1.Text" xml:space="preserve"><value>对话分支：在您自己的某条消息上选择“从此处创建分支”，即可从该处在单独的分支中继续，新分支会立即打开；原对话保持不变。当对话有分支时，对话列表下方会出现“分支”列表，主对话排在第一位。选择某一行即可打开。打开分支后，可用列表下方的按键将其与原对话对比（窗口会显示两者最后一条共同消息以及各自之后的内容）、合并到主对话或删除。合并和删除前 Agent-X 会先确认。</value></data>
-  <data name="UserGuide_AiChat_Advanced2.Text" xml:space="preserve"><value>系统提示词与代码块：使用消息框下方的“提示词”按键，可让当前对话从下一次回答起遵循十个内置系统提示词之一（例如 Code Helper、Summarizer 或 Socratic Teacher）；新对话开始时不使用任何提示词，目前也无法添加您自己的提示词。回复中的代码块会显示语言名称、语法高亮和“Copy”按钮。</value></data>
-  <data name="UserGuide_AiChat_Advanced3.Text" xml:space="preserve"><value>记忆与上下文：每次回复后，Agent-X 都会在后台让模型记下值得保留的事实（偏好、项目细节、指示），并将其保存在您的电脑上。当您发送消息时，最多八条与之高度相关的已保存事实会被加入模型的上下文，无论它们来自哪个对话。使用云提供商时，这意味着每次回复多一次计费调用。“上下文”按键会显示某条回复所依据的内容，包括该对话的摘要（可在此处刷新）以及其他对话中的消息。其中的“记忆”列出所有已记下的事实：“删除”会永久删除一条，“全部清除”会先确认，然后全部删除。您的对话会保留，因此之后仍可能从新消息中重新记下事实。</value></data>
+  <data name="UserGuide_AiChat_Advanced1.Text" xml:space="preserve"><value>对话分支：在您自己的某条消息上选择“从此处创建分支”，即可从该处在单独的分支中继续，新分支会立即打开；原对话保持不变。当对话有分支时，对话列表下方会出现“分支”列表，主对话排在第一位。选择某一行即可打开。打开分支后，可用列表下方的按钮将其与原对话对比（窗口会显示两者最后一条共同消息以及各自之后的内容）、合并到主对话或删除。合并和删除前 Agent-X 会先确认。</value></data>
+  <data name="UserGuide_AiChat_Advanced2.Text" xml:space="preserve"><value>系统提示词与代码块：使用消息框下方的“提示词”按钮，可让当前对话从下一次回答起遵循十个内置系统提示词之一（例如 Code Helper、Summarizer 或 Socratic Teacher）；新对话开始时不使用任何提示词，目前也无法添加您自己的提示词。回复中的代码块会显示语言名称、语法高亮和“Copy”按钮。</value></data>
+  <data name="UserGuide_AiChat_Advanced3.Text" xml:space="preserve"><value>记忆与上下文：每次回复后，Agent-X 都会在后台让模型记下值得保留的事实（偏好、项目细节、指示），并将其保存在您的电脑上。当您发送消息时，最多八条与之高度相关的已保存事实会被加入模型的上下文，无论它们来自哪个对话。使用云提供商时，这意味着每次回复多一次计费调用。“上下文”按钮会显示某条回复所依据的内容，包括该对话的摘要（可在此处刷新）以及其他对话中的消息。其中的“记忆”列出所有已记下的事实：“删除”会永久删除一条，“全部清除”会先确认，然后全部删除。您的对话会保留，因此之后仍可能从新消息中重新记下事实。</value></data>
   <data name="UserGuide_AiChat_Advanced4.Text" xml:space="preserve"><value>建议的追问与 Token 计数：每次回复后，Agent-X 会让模型生成最多三个追问，并显示在“接着问”下；单击其中一个即可将其放入消息框。这是一次额外的模型调用，云提供商会像其他调用一样计费。每条回复都会显示其 Token 数和速度，“设置”中的“成本跟踪”会根据应用内置的价格表估算 OpenAI 和 Anthropic 的花费（总计和今日），并在重启后保留；本地模型不产生费用。</value></data>
   <data name="UserGuide_AskYourFiles_Title.Text" xml:space="preserve"><value>向您的文件提问</value></data>
   <data name="UserGuide_AskYourFiles_Description.Text" xml:space="preserve"><value>“向您的文件提问”是 Agent-X 的检索增强生成（RAG）页面。用自然语言提出问题，Agent-X 会从您已编入索引的文档中检索最相关的段落，将其作为上下文提供给当前的聊天模型，并以流式方式输出带有 [1] 这类编号引用、指向来源文档的回答。模型被要求只依据这些段落作答，并在信息不足时说明；但对于重要内容，仍请核对所引用的来源。</value></data>
@@ -168,7 +168,7 @@
   <data name="UserGuide_KnowledgeGraph_Element4.Text" xml:space="preserve"><value>线条：通往合集或标签的线条采用其颜色。两个文档之间的线条为中性色，共享的合集和标签越多，线条越粗。图谱显示的是合集和标签，而不是两个文档内容的相似程度。</value></data>
   <data name="UserGuide_KnowledgeGraph_Interaction_Title.Text" xml:space="preserve"><value>交互</value></data>
   <data name="UserGuide_KnowledgeGraph_Interaction1.Text" xml:space="preserve"><value>选择项目：在图中单击它，或单击它在右侧列表中的行。该项目及与其相连的所有内容会一同亮起，列表按类型显示这些项目。“在 Knowledge Vault 中打开”可打开所选文档。单击空白处或选择“关闭”，即可返回连接最多的项目和完全没有连接的项目。</value></data>
-  <data name="UserGuide_KnowledgeGraph_Interaction2.Text" xml:space="preserve"><value>缩放、筛选和查找：使用鼠标滚轮或按键缩放，最大 400%，并可拖动图谱来移动。图谱下方的复选框可隐藏或显示文档、合集和标签。在搜索框中输入内容，匹配项会亮起并列出；按 Enter 选择第一个。</value></data>
+  <data name="UserGuide_KnowledgeGraph_Interaction2.Text" xml:space="preserve"><value>缩放、筛选和查找：使用鼠标滚轮或按钮缩放，最大 400%，并可拖动图谱来移动。图谱下方的复选框可隐藏或显示文档、合集和标签。在搜索框中输入内容，匹配项会亮起并列出；按 Enter 选择第一个。</value></data>
   <data name="UserGuide_KnowledgeGraph_Interaction3.Text" xml:space="preserve"><value>布局：每次绘制图谱时，相连的项目相互靠近，其他项目相互推开，共 100 步。之后各项目保持不动，直到您选择“刷新”重新读取 Knowledge Vault。</value></data>
   <data name="UserGuide_WeeklyDigest_Title.Text" xml:space="preserve"><value>每周摘要</value></data>
   <data name="UserGuide_WeeklyDigest_Description.Text" xml:space="preserve"><value>每周摘要是 Agent-X 最近七天的统计报告，根据您的 Knowledge Vault、对话和搜索历史计算得出。它统计您导入、讨论和搜索的内容，将本周与之前的七天进行比较，并保存每份报告供您回顾。报告不是由 AI 模型撰写的：每个数字都直接来自数据库。</value></data>
@@ -203,7 +203,7 @@
   <data name="UserGuide_HardwareAdvisor_Detect1.Text" xml:space="preserve"><value>显卡：名称和自身的内存来自 Windows。处理器内置的显卡没有自己的内存，页面会说明它使用计算机的内存。硬件顾问不会检查 CUDA、ROCm 或 oneAPI 支持。</value></data>
   <data name="UserGuide_HardwareAdvisor_Detect2.Text" xml:space="preserve"><value>处理器与内存：处理器的名称和核心数，以及计算机的内存和其中的空闲量。如果有神经处理器，会显示其名称；此处的模型不使用它。Windows 未报告的内容会显示为未检测到。</value></data>
   <data name="UserGuide_HardwareAdvisor_Detect3.Text" xml:space="preserve"><value>推荐模型：页面会显示模型可占用的内存和常见模型的最大规模，然后列出放得下的模型，最多四个聊天模型、两个代码模型和四个嵌入模型，从大到小排列。例如，显卡有 8 GB 内存时适合 llama3.1:8b 和 qwen2.5-coder:7b，24 GB 时适合 qwen2.5:32b。</value></data>
-  <data name="UserGuide_HardwareAdvisor_Detect4.Text" xml:space="preserve"><value>安装：已有的模型会标为“已安装”。“安装”会通过 Ollama 下载其他模型，并在同一行显示进度和取消按键。当前提供商不是 Ollama 时，这些按键不可用，页面会说明原因。</value></data>
+  <data name="UserGuide_HardwareAdvisor_Detect4.Text" xml:space="preserve"><value>安装：已有的模型会标为“已安装”。“安装”会通过 Ollama 下载其他模型，并在同一行显示进度和取消按钮。当前提供商不是 Ollama 时，这些按钮不可用，页面会说明原因。</value></data>
   <data name="UserGuide_Settings_Title.Text" xml:space="preserve"><value>设置</value></data>
   <data name="UserGuide_Settings_Description.Text" xml:space="preserve"><value>“设置”是一个可滚动的页面，包含以下部分：AI 提供商、外观（主题和语言）、多模型路由、成本跟踪、推理、Knowledge Vault、研究模式、存储（数据文件夹所在位置）、数据库加密和连接（供浏览器扩展和 Android 应用使用的本地 API）。主题和语言在选择后立即保存（重新启动 Agent-X 后所有页面才会显示新语言），数据库加密有单独的开关；页面上的其余设置由“保存设置”写入数据文件夹中的 settings.json（API 密钥由 Windows 加密）并立即生效。“恢复默认值”会先确认，然后恢复并保存默认值。备份不包含设置。</value></data>
   <data name="UserGuide_Settings_Group1_Title.Text" xml:space="preserve"><value>AI 提供商</value></data>
@@ -300,7 +300,7 @@
   <data name="UserGuide_FirstChat_Step2_Title.Text" xml:space="preserve"><value>步骤 2:选择模型</value></data>
   <data name="UserGuide_FirstChat_Step2.Text" xml:space="preserve"><value>使用对话顶部的模型下拉列表。它列出“设置”中当前 AI 提供商的模型：内置本地模型（默认）、Ollama、OpenAI 或 Anthropic。要使用其他提供商，请先在“设置”中切换。使用 Ollama 时，llama3.2 是不错的通用本地模型。下拉列表只显示模型名称，不显示上下文长度或价格。</value></data>
   <data name="UserGuide_FirstChat_Step3_Title.Text" xml:space="preserve"><value>步骤 3:开始对话</value></data>
-  <data name="UserGuide_FirstChat_Step3.Text" xml:space="preserve"><value>在底部的框中输入消息。按 Enter 发送，按 Shift+Enter 换行。回复会边生成边显示，支持标题、列表、粗体和代码块（C#、Python、JavaScript、SQL 等语言会高亮显示）；“停止”按键可提前结束回复，并保留已生成的内容。随后回复下方会出现最多三个建议的追问，点击其中一个即可将其放入消息框。</value></data>
+  <data name="UserGuide_FirstChat_Step3.Text" xml:space="preserve"><value>在底部的框中输入消息。按 Enter 发送，按 Shift+Enter 换行。回复会边生成边显示，支持标题、列表、粗体和代码块（C#、Python、JavaScript、SQL 等语言会高亮显示）；“停止”按钮可提前结束回复，并保留已生成的内容。随后回复下方会出现最多三个建议的追问，点击其中一个即可将其放入消息框。</value></data>
   <data name="UserGuide_FirstChat_Tips_Title.Text" xml:space="preserve"><value>首次对话小贴士</value></data>
   <data name="UserGuide_FirstChat_Tip1.Text" xml:space="preserve"><value>要具体。“用五个要点总结这篇文章，重点放在成本上”比“总结一下”能得到更有用的回答，在较小的本地模型上尤其如此。</value></data>
   <data name="UserGuide_FirstChat_Tip2.Text" xml:space="preserve"><value>切换话题时，按 Ctrl+N（在聊天页面上也可按 Ctrl+Shift+N）开始新的对话：每个对话都有自己的历史记录。不过，Agent-X 从之前对话中记下的事实仍可能被加入模型的上下文（参见 AI Chat 下的“记忆与上下文”）。要让某个对话保持在列表顶部，请右键点击它并选择“固定对话”。</value></data>
@@ -316,14 +316,14 @@
   <data name="UserGuide_FirstDocument_Supported_Title.Text" xml:space="preserve"><value>支持的文件类型</value></data>
   <data name="UserGuide_FirstDocument_Supported.Text" xml:space="preserve"><value>文档：PDF（仅文本层，无 OCR）、Word（.docx）、纯文本和 Markdown；.csv、.log、.json 和 .xml 文件按纯文本读取。代码和配置文件（如 .cs、.py、.js、.ts、.java、.go、.sql、.yaml 和 .ini）按文本读取。图像（.png、.jpg、.jpeg、.bmp、.tiff）使用 Windows 内置的 OCR 读取。音频（.mp3、.wav、.m4a、.flac、.ogg、.webm）在安装语音转文字模型后进行转录。网页和 YouTube 字幕通过“网页导入”导入。不支持 Excel、PowerPoint、EPUB、RTF 和旧版 .doc 文件；完整列表参见“支持的文件格式”。</value></data>
   <data name="UserGuide_WebSearch_Title.Text" xml:space="preserve"><value>网页搜索与调研</value></data>
-  <data name="UserGuide_WebSearch_Description.Text" xml:space="preserve"><value>研究模式会在 AI Chat 的回答中加入实时网页搜索结果。在“设置”中选择一个搜索提供商（Brave Search、Serper 或 SearXNG 实例）并开启“聊天中的网络搜索”，然后在聊天中按下消息框旁的“研究”按键。您发送的每条消息的文本都会作为搜索查询，搜索结果的标题、地址和摘要会与您的问题一起发送给模型。结果会在“设置”中指定的缓存时长内被缓存。</value></data>
+  <data name="UserGuide_WebSearch_Description.Text" xml:space="preserve"><value>研究模式会在 AI Chat 的回答中加入实时网页搜索结果。在“设置”中选择一个搜索提供商（Brave Search、Serper 或 SearXNG 实例）并开启“聊天中的网络搜索”，然后在聊天中按下消息框旁的“研究”按钮。您发送的每条消息的文本都会作为搜索查询，搜索结果的标题、地址和摘要会与您的问题一起发送给模型。结果会在“设置”中指定的缓存时长内被缓存。</value></data>
   <data name="UserGuide_WebSearch_HowItWorks_Title.Text" xml:space="preserve"><value>网页搜索的工作方式</value></data>
   <data name="UserGuide_WebSearch_Step1.Text" xml:space="preserve"><value>设置提供商：在“设置”的“研究模式”下选择搜索提供商：Brave Search 或 Serper（粘贴其 API 密钥），或 SearXNG（输入实例 URL，例如 http://localhost:8080）。只会使用所选的提供商，失败时不会改用其他提供商。“最多搜索结果数”（1 到 20，默认 10）决定每个回答获得多少条结果。</value></data>
-  <data name="UserGuide_WebSearch_Step2.Text" xml:space="preserve"><value>搜索：当“设置”中的“聊天中的网络搜索”已开启且聊天中的“研究”按键亮起时，您发送的每条消息都会原样作为查询进行搜索（搜索 15 秒后放弃）。不会打开或下载网页：只有每条结果的标题、地址和摘要会发送给模型。如果搜索失败、超时或没有结果，回答将不使用网页结果，并会显示提示说明原因。</value></data>
+  <data name="UserGuide_WebSearch_Step2.Text" xml:space="preserve"><value>搜索：当“设置”中的“聊天中的网络搜索”已开启且聊天中的“研究”按钮亮起时，您发送的每条消息都会原样作为查询进行搜索（搜索 15 秒后放弃）。不会打开或下载网页：只有每条结果的标题、地址和摘要会发送给模型。如果搜索失败、超时或没有结果，回答将不使用网页结果，并会显示提示说明原因。</value></data>
   <data name="UserGuide_WebSearch_Step3.Text" xml:space="preserve"><value>回答：模型会被要求以 [1]、[2] 等形式引用所用的结果。回答下方的“网页来源”按编号列出这些结果；点击其中一个即可在浏览器中打开该网页（仅打开 http 和 https 地址）。来源会随消息一起保存，重新打开对话时仍会显示。</value></data>
   <data name="UserGuide_WebSearch_Modes_Title.Text" xml:space="preserve"><value>使用研究模式</value></data>
   <data name="UserGuide_WebSearch_Mode1_Title.Text" xml:space="preserve"><value>两个开关</value></data>
-  <data name="UserGuide_WebSearch_Mode1_Description.Text" xml:space="preserve"><value>研究模式需要两个开关同时打开：“设置”中的“聊天中的网络搜索”和聊天消息框旁的“研究”按键。如果“设置”中的开关关闭或未配置提供商，聊天会提示一次未进行网页搜索的原因，并在不使用网页结果的情况下回答。系统不会自动判断问题是否需要最新信息。</value></data>
+  <data name="UserGuide_WebSearch_Mode1_Description.Text" xml:space="preserve"><value>研究模式需要两个开关同时打开：“设置”中的“聊天中的网络搜索”和聊天消息框旁的“研究”按钮。如果“设置”中的开关关闭或未配置提供商，聊天会提示一次未进行网页搜索的原因，并在不使用网页结果的情况下回答。系统不会自动判断问题是否需要最新信息。</value></data>
   <data name="UserGuide_WebSearch_Mode2_Title.Text" xml:space="preserve"><value>导出中的来源</value></data>
   <data name="UserGuide_WebSearch_Mode2_Description.Text" xml:space="preserve"><value>由于来源随每个回答一起保存，导出对话时可以包含它们：在导出对话框中打开“包含引用”，即可在每个回答下方按其 [n] 标记的编号列出来源。消息框中没有 /search 前缀，也没有单独的 Web 按钮。</value></data>
   <data name="UserGuide_WebSearch_Mode3_Title.Text" xml:space="preserve"><value>Vault 与网页分开</value></data>
@@ -367,11 +367,11 @@
   <data name="UserGuide_BrowserExtension_Step3.Text" xml:space="preserve"><value>将扩展固定到工具栏，打开其弹出窗口，把令牌粘贴到配对字段中，然后点击 Pair。随后弹出窗口顶部会显示 Connected。无需确认任何配对码：令牌本身就是配对凭据。令牌保存在浏览器中，在您于“设置 &gt; 连接”中重新生成之前一直有效；重新生成后，所有客户端都会断开，直到您粘贴新令牌。</value></data>
   <data name="UserGuide_BrowserExtension_Features_Title.Text" xml:space="preserve"><value>扩展功能</value></data>
   <data name="UserGuide_BrowserExtension_Feature1.Text" xml:space="preserve"><value>剪藏模式：“Full Page”会捕获整篇文章，“Selection”只捕获您高亮的文本，“Reader Mode”保留去除导航和广告后的正文。每条剪藏都会随文本一起附带页面标题和 URL。</value></data>
-  <data name="UserGuide_BrowserExtension_Feature2.Text" xml:space="preserve"><value>所有标签页：All Tabs 按键可剪藏当前浏览器窗口中的所有标签页，每个标签页都会成为单独的 Smart Inbox 条目，适合在一轮资料收集结束时使用。</value></data>
+  <data name="UserGuide_BrowserExtension_Feature2.Text" xml:space="preserve"><value>所有标签页：All Tabs 按钮可剪藏当前浏览器窗口中的所有标签页，每个标签页都会成为单独的 Smart Inbox 条目，适合在一轮资料收集结束时使用。</value></data>
   <data name="UserGuide_BrowserExtension_Feature3.Text" xml:space="preserve"><value>最近剪藏：弹出窗口会列出您最近剪藏的内容，便于一眼确认剪藏已到达 Agent-X。该扩展没有右键菜单、键盘快捷键或侧边栏：所有操作都从弹出窗口开始。</value></data>
   <data name="UserGuide_BrowserExtension_Feature4.Text" xml:space="preserve"><value>入库前查看：剪藏内容不会直接进入 Knowledge Vault，而是在 Smart Inbox 中等待，由您逐条查看并接受、推迟或拒绝。</value></data>
   <data name="UserGuide_BrowserExtension_NativeMessaging_Title.Text" xml:space="preserve"><value>本地 API 连接</value></data>
-  <data name="UserGuide_BrowserExtension_NativeMessaging_Description.Text" xml:space="preserve"><value>每条剪藏都是发往位于 http://localhost:9846 的 Agent-X 本地 API 的一次经过身份验证的请求；该 API 只在本机上响应，并会阻止来自网页的请求。Agent-X 必须处于运行状态且已开启“本地 API”：否则弹出窗口会显示 Not running，剪藏按键不可用，请在应用恢复后再剪藏。任何数据都不会离开您的计算机。</value></data>
+  <data name="UserGuide_BrowserExtension_NativeMessaging_Description.Text" xml:space="preserve"><value>每条剪藏都是发往位于 http://localhost:9846 的 Agent-X 本地 API 的一次经过身份验证的请求；该 API 只在本机上响应，并会阻止来自网页的请求。Agent-X 必须处于运行状态且已开启“本地 API”：否则弹出窗口会显示 Not running，剪藏按钮不可用，请在应用恢复后再剪藏。任何数据都不会离开您的计算机。</value></data>
   <data name="UserGuide_MobileCompanion_Title.Text" xml:space="preserve"><value>移动伴侣应用</value></data>
   <data name="UserGuide_MobileCompanion_Description.Text" xml:space="preserve"><value>Agent-X Mobile 是使用 .NET MAUI 构建的 Android 伴侣应用，从桌面应用的本地 API 读取数据。您可以用它浏览文档和对话，并在 Knowledge Vault 中执行搜索。它不保存 Knowledge Vault 的副本，也无法聊天、捕获内容或更改任何内容。桌面端只在本机上监听，因此手机需要通过 Android 模拟器或 USB 连接访问它；目前尚不支持 Wi-Fi 和远程连接。</value></data>
   <data name="UserGuide_MobileCompanion_Pairing_Title.Text" xml:space="preserve"><value>连接您的设备</value></data>
@@ -434,7 +434,7 @@
   <data name="UserGuide_Annotations_Surface3.Text" xml:space="preserve"><value>不会用于回答：“向您的文件提问”和 AI Chat 不会提高带注释段落的权重，也不会向模型特别指出它们。</value></data>
   <data name="UserGuide_Annotations_Surface4.Text" xml:space="preserve"><value>洞见：每条新注释也会成为洞见（参见“过往的自己”）。注释不会出现在每周摘要或知识图谱中。</value></data>
   <data name="UserGuide_AudioTranscription_Title.Text" xml:space="preserve"><value>音频转录</value></data>
-  <data name="UserGuide_AudioTranscription_Description.Text" xml:space="preserve"><value>在“模型管理器”页面安装本地 Whisper 模型后，Agent-X 会在您自己的计算机上将语音转录为文本。通过“导入文件”、“导入文件夹”、监视文件夹或空 Vault 的拖放区将音频文件（WAV、MP3、M4A、FLAC、OGG、WebM）导入 Knowledge Vault，每个文件都会作为带时间戳的转录文本导入，语义搜索、向您的文件提问、Quick Actions 和工作流都能像使用其他文档一样使用它。在 AI Chat 中，“语音”按键可将语音转换为消息框中的文字。</value></data>
+  <data name="UserGuide_AudioTranscription_Description.Text" xml:space="preserve"><value>在“模型管理器”页面安装本地 Whisper 模型后，Agent-X 会在您自己的计算机上将语音转录为文本。通过“导入文件”、“导入文件夹”、监视文件夹或空 Vault 的拖放区将音频文件（WAV、MP3、M4A、FLAC、OGG、WebM）导入 Knowledge Vault，每个文件都会作为带时间戳的转录文本导入，语义搜索、向您的文件提问、Quick Actions 和工作流都能像使用其他文档一样使用它。在 AI Chat 中，“语音”按钮可将语音转换为消息框中的文字。</value></data>
   <data name="UserGuide_AudioTranscription_HowItWorks_Title.Text" xml:space="preserve"><value>转录的工作方式</value></data>
   <data name="UserGuide_AudioTranscription_Step1.Text" xml:space="preserve"><value>导入音频：通过“导入文件”选择音频文件，对包含音频文件的文件夹使用“导入文件夹”，或在“设置”的“监视文件夹”中添加该文件夹，或在 Knowledge Vault 列表为空时将音频文件拖到其拖放区。每个文件在导入时即进行转录，因此较长的录音需要一段时间才会出现。在 AI Chat 中，按“语音”开始录音，按“停止”结束；也可以右键点击“语音”选择现有的音频文件。文字会出现在消息框中，您可以在发送前检查。</value></data>
   <data name="UserGuide_AudioTranscription_Step2.Text" xml:space="preserve"><value>转换与转录：Whisper 只能读取 16 kHz 的 PCM WAV，因此其他音频会先被解码、混缩为单声道，并重采样为临时的 16 kHz WAV 文件，该文件随后会被删除。WAV 由应用自行解码；MP3、M4A、FLAC 和压缩 WAV 通过 Windows Media Foundation 解码器处理，而 OGG 和 WebM 只有在 Windows 安装了相应编解码器时才能解码。转录始终使用 Whisper base 模型，并在 CPU 上运行。语音的语言会自动检测，没有用于强制指定语言的设置。</value></data>
@@ -442,7 +442,7 @@
   <data name="UserGuide_AudioTranscription_UseCases_Title.Text" xml:space="preserve"><value>使用场景</value></data>
   <data name="UserGuide_AudioTranscription_UseCase1.Text" xml:space="preserve"><value>会议回顾：导入会议录音，然后打开“向您的文件提问”并提问“我们对第四季度招聘做了什么决定？”。回答会引用转录文本中的段落并附带时间范围，让您知道应在原始录音的哪个位置收听。</value></data>
   <data name="UserGuide_AudioTranscription_UseCase2.Text" xml:space="preserve"><value>播客研究：导入播客节目并将其归入一个合集，然后像其他文档一样搜索或提问：“哪些节目讨论了 X？”会返回带有节目文件名和时间范围的引用段落。</value></data>
-  <data name="UserGuide_AudioTranscription_UseCase3.Text" xml:space="preserve"><value>语音输入：在 AI Chat 中使用“语音”按键说出问题或日记内容，而不必打字。发送后，它就是一条普通的聊天消息，因此对话记忆、洞见检测以及“以我的口吻起草”所用的写作画像都会像对待输入的文字一样对待它。</value></data>
+  <data name="UserGuide_AudioTranscription_UseCase3.Text" xml:space="preserve"><value>语音输入：在 AI Chat 中使用“语音”按钮说出问题或日记内容，而不必打字。发送后，它就是一条普通的聊天消息，因此对话记忆、洞见检测以及“以我的口吻起草”所用的写作画像都会像对待输入的文字一样对待它。</value></data>
   <data name="UserGuide_AudioTranscription_Note_Label.Text" xml:space="preserve"><value>提示</value></data>
   <data name="UserGuide_AudioTranscription_Note.Text" xml:space="preserve"><value>转录需要语音转文字模型（Whisper base 模型）。请在“模型管理器”页面的“语音转文字模型”下点击“下载”进行安装；不会自动下载。缺少该模型时，AI Chat 的语音输入会提示您到那里安装，导入的音频文件会被标记为失败，原因（英文）为“The speech-to-text model is not installed. Install it on the Model Manager page to transcribe this audio file.”。下载完成后，这些文件以及早期版本以占位转录导入的音频都会重新排队转录。无法解码的音频，或在本机上无法加载的 Whisper 运行时，也会使文件被标记为失败并注明原因。没有用于开启或关闭转录的功能开关或设置。</value></data>
   <data name="UserGuide_WorkspaceProfiles_Title.Text" xml:space="preserve"><value>工作区配置文件</value></data>
@@ -1645,7 +1645,7 @@
   <data name="Settings_TopKResults.Text" xml:space="preserve"><value>Top-K 结果数</value></data>
   <data name="Settings_AutoIndexWatchFolders.Header" xml:space="preserve"><value>自动索引监视文件夹</value></data>
   <data name="Settings_ResearchMode.Text" xml:space="preserve"><value>研究模式</value></data>
-  <data name="Settings_AugmentAiAnswersWith.Text" xml:space="preserve"><value>开启后，聊天中的“研究”按键会将您的问题发送到您在此处选择的搜索提供商，并将结果连同来源加入回答。</value></data>
+  <data name="Settings_AugmentAiAnswersWith.Text" xml:space="preserve"><value>开启后，聊天中的“研究”按钮会将您的问题发送到您在此处选择的搜索提供商，并将结果连同来源加入回答。</value></data>
   <data name="Settings_EnableResearchMode.Header" xml:space="preserve"><value>聊天中的网络搜索</value></data>
   <data name="Settings_SearchProvider.Text" xml:space="preserve"><value>搜索提供商</value></data>
   <data name="Settings_SearchApiKey.Text" xml:space="preserve"><value>API 密钥或实例 URL</value></data>
@@ -2702,7 +2702,7 @@
   <data name="UserGuide_PastSelf_Topics2.Text" xml:space="preserve"><value>所有内容都保存在您的电脑上。只有“以我的口吻起草”会将其中一部分发送给您的 AI 提供商。</value></data>
   <data name="UserGuide_PastSelf_LookUp_Title.Text" xml:space="preserve"><value>查看以前的观点</value></data>
   <data name="UserGuide_PastSelf_LookUp1.Text" xml:space="preserve"><value>从列表中选择一个主题。“查找主题”会将列表缩小到包含您所输入词语的主题。</value></data>
-  <data name="UserGuide_PastSelf_LookUp2.Text" xml:space="preserve"><value>“首次记录”显示您最早的观点。其他按键显示一周、一个月或一年前，或您所选日期时的观点。</value></data>
+  <data name="UserGuide_PastSelf_LookUp2.Text" xml:space="preserve"><value>“首次记录”显示您最早的观点。其他按钮显示一周、一个月或一年前，或您所选日期时的观点。</value></data>
   <data name="UserGuide_PastSelf_LookUp3.Text" xml:space="preserve"><value>如果您的观点后来发生了变化，当前观点会连同变化日期显示在下方。仪表板的“您的观点演变”会列出最近的变化。</value></data>
   <data name="UserGuide_PastSelf_LookUp4.Text" xml:space="preserve"><value>观点下方依次是最初读取该观点的消息、该时间前后 30 天内与主题相关的对话和文档，以及已保存的洞见：您的注释，以及包含“important”或“key insight”等词的 AI 回复。</value></data>
   <data name="UserGuide_PastSelf_Draft_Title.Text" xml:space="preserve"><value>以我的口吻起草</value></data>
@@ -2995,4 +2995,17 @@
   <data name="UserGuide_AiChat_Advanced5.Text" xml:space="preserve"><value>回答模式：消息框下方的下拉列表决定如何回答您的下一条消息。“单次”给出一个回答。“多角度”让模型分别写出事实和异议，再写出综合两者的最终回答。“辩论”让事实、异议和想法在两轮中相互回应，然后给出最终回答。每一部分写好后立即显示。“多角度”调用模型三次，“辩论”调用七次；云提供商会按次计费，在您自己的电脑上则需要相应更长的时间。</value></data>
   <data name="Chat_ReplyStopped.Text" xml:space="preserve"><value>已停止</value></data>
   <data name="Chat_StoppedEmpty" xml:space="preserve"><value>在回答开始前已停止。</value></data>
+  <data name="Main_LampModelReady" xml:space="preserve"><value>{0} 已就绪</value></data>
+  <data name="Main_LampInboxWaiting" xml:space="preserve"><value>待处理的项：{0}</value></data>
+  <data name="Main_LampInboxEmpty" xml:space="preserve"><value>没有待处理的项</value></data>
+  <data name="Main_LampSyncOff" xml:space="preserve"><value>未设置</value></data>
+  <data name="Main_LampSyncFailed" xml:space="preserve"><value>上次同步失败</value></data>
+  <data name="Main_LampSyncRunning" xml:space="preserve"><value>正在同步</value></data>
+  <data name="Main_LampSyncReady" xml:space="preserve"><value>已设置，没有问题</value></data>
+  <data name="Main_LampJobsRunning" xml:space="preserve"><value>正在运行工作流</value></data>
+  <data name="Main_LampJobsFailed" xml:space="preserve"><value>最近一次工作流运行失败</value></data>
+  <data name="Main_LampJobsIdle" xml:space="preserve"><value>没有正在运行的工作流</value></data>
+  <data name="Main_LampBackupNone" xml:space="preserve"><value>尚无备份</value></data>
+  <data name="Main_LampBackupLatest" xml:space="preserve"><value>最近一次：{0}</value></data>
+  <data name="Main_LampBackupOld" xml:space="preserve"><value>最近一次：{0}，已超过一周</value></data>
 </root>

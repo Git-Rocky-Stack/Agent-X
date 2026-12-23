@@ -16,15 +16,12 @@ public sealed partial class MainWindow
     {
         LocalLamp.Code = App.GetService<ILocalizationService>().GetString("Main_LampLocal");
 
-        LocalLamp.Code = App.GetService<ILocalizationService>().GetString("Main_LampLocal");
-
-        // Lit lamps teleport to their source view (DESIGN.md annunciator rule).
-        WireTeleport(MdlLamp, "ModelManager");
-        WireTeleport(LocalLamp, "Settings");
-        WireTeleport(InboxLamp, "Inbox");
-        WireTeleport(SyncLamp, "SyncSettings");
-        WireTeleport(JobsLamp, "Operations");
-        WireTeleport(BakLamp, "BackupRestore");
+        OpensPage(MdlLamp, "ModelManager");
+        OpensPage(LocalLamp, "Settings");
+        OpensPage(InboxLamp, "Inbox");
+        OpensPage(SyncLamp, "SyncSettings");
+        OpensPage(JobsLamp, "Operations");
+        OpensPage(BakLamp, "BackupRestore");
 
         _statusBarService.StateChanged += OnStatusBarStateChanged;
         _statusBarService.StartPolling();
@@ -34,19 +31,24 @@ public sealed partial class MainWindow
     }
 
     /// <summary>
-    /// Only a lit lamp is a teleport. LampTile raises Invoked in every state, and an
-    /// unlit lamp has nothing to report, so a click on one stays put instead of
-    /// navigating (and, during first run, instead of silently ending onboarding).
+    /// A click on a lamp opens the page it reports on, whatever it shows. During the setup wizard
+    /// the lamps stay put: leaving it by a lamp would end it without a word.
     /// </summary>
-    private void WireTeleport(LampTile lamp, string pageTag)
+    private void OpensPage(LampTile lamp, string pageTag)
     {
         lamp.Invoked += (_, _) =>
         {
-            if (lamp.State != LampState.Off)
+            if (ContentFrame.Content is not OnboardingPage)
             {
                 _navigationService.NavigateToPage(pageTag);
             }
         };
+    }
+
+    private static void Light(LampTile tile, StripLamp lamp)
+    {
+        tile.State = lamp.State;
+        tile.Status = lamp.Status;
     }
 
     private void OnAnnunciatorStateChanged(object? sender, AnnunciatorState state)
@@ -57,31 +59,11 @@ public sealed partial class MainWindow
             return;
         }
 
-        // Inbox: amber while something waits to be sorted, dark when nothing does
-        InboxLamp.State = state.InboxPendingCount > 0 ? LampState.Hold : LampState.Off;
-
-        // Sync: dark until it is set up, red after an error, blue while it runs, green otherwise
-        SyncLamp.State = !state.SyncConfigured
-            ? LampState.Off
-            : state.SyncState switch
-            {
-                AgentX.Core.Services.Sync.Models.SyncState.Error => LampState.NoGo,
-                AgentX.Core.Services.Sync.Models.SyncState.Syncing => LampState.Scope,
-                _ => LampState.Go,
-            };
-
-        // Jobs: blue while a workflow runs, red while the latest run is a failed one
-        JobsLamp.State = state.JobsRunning
-            ? LampState.Scope
-            : state.JobsLastRunFailed ? LampState.NoGo : LampState.Off;
-
-        // BAK: fresh backup (7 days) is GO; a stale one holds amber;
-        // no backup history stays unlit.
-        BakLamp.State = state.LastBackupUtc is null
-            ? LampState.Off
-            : DateTime.UtcNow - state.LastBackupUtc.Value <= TimeSpan.FromDays(7)
-                ? LampState.Go
-                : LampState.Hold;
+        var localization = App.GetService<ILocalizationService>();
+        Light(InboxLamp, StripLamps.Inbox(state, localization));
+        Light(SyncLamp, StripLamps.Sync(state, localization));
+        Light(JobsLamp, StripLamps.Jobs(state, localization));
+        Light(BakLamp, StripLamps.Backup(state, DateTime.UtcNow, localization));
     }
 
     internal void ConfigureWindowLifecycleServices()
@@ -132,7 +114,7 @@ public sealed partial class MainWindow
             : state.ConnectionStatus;
         StatusText.Foreground = (Brush)Application.Current.Resources[
             state.IsConnected ? "LcdPhosphorBrush" : "LcdAmberBrush"];
-        MdlLamp.State = state.IsConnected ? LampState.Go : LampState.Hold;
+        Light(MdlLamp, StripLamps.Model(state, App.GetService<ILocalizationService>()));
 
         // Counts always read a number, zero included: a dark readout would look broken.
         QueueDigits.Value = state.IsIndexing ? state.IndexingQueueLength : 0;
@@ -175,7 +157,7 @@ public sealed partial class MainWindow
         LocalLamp.Code = isFullyLocal
             ? localization.GetString("Main_LampLocal")
             : localization.GetString("Main_LampNetwork");
-        LocalLamp.State = isFullyLocal ? LampState.Go : LampState.Hold;
+        Light(LocalLamp, StripLamps.Privacy(isFullyLocal, localization));
     }
 
     private void ConfigureSystemTray()

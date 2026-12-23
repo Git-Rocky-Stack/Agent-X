@@ -145,7 +145,7 @@ Yes. **Import Folder** imports every supported file in a folder and its subfolde
 | **Collections** | Groups you create on the Collections page and fill with **Add Documents**. A document can be in several; a Collection can be moved into another one level deep with **Move into...** |
 | **Tags** | Assigned by auto-tagging after indexing (up to five per document) |
 | **Saved Filters** | Searches saved on the Search page with their mode and settings |
-| **Conversation Folders** | Work, Research, Personal, Archive or a name you type, set with the **Folder** key above the conversation; the drop-down over the list shows one folder |
+| **Conversation Folders** | Work, Research, Personal, Archive or a name you type, set with the **Folder** button above the conversation; the drop-down over the list shows one folder |
 
 Quick Actions > Organize suggests Collections and tags for documents that are in none, but applies nothing.
 

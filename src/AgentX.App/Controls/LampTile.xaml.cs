@@ -7,28 +7,23 @@ using Microsoft.UI.Xaml.Controls;
 namespace AgentX.App.Controls;
 
 /// <summary>
-/// An <see cref="Led"/> with its name beside it. A fault blinks until it is clicked; any other click
+/// An <see cref="Led"/> with its name beside it. Pointing at it says its state in words, and a click
 /// raises <see cref="Invoked"/>, which the shell uses to open the page the lamp reports on.
 /// </summary>
 public sealed partial class LampTile : UserControl
 {
-    private bool _acknowledged;
-
-    /// <summary>Raised when a blinking fault is clicked.</summary>
-    public event EventHandler? Acknowledged;
-
-    /// <summary>Raised on click, Enter or Space, except for the click that acknowledges a fault.</summary>
+    /// <summary>Raised on click, Enter or Space.</summary>
     public event EventHandler? Invoked;
 
     public LampTile()
     {
         InitializeComponent();
 
-        Tapped += (_, _) => Activate();
+        Tapped += (_, _) => Invoked?.Invoke(this, EventArgs.Empty);
         KeyDown += (_, e) =>
         {
             if (e.Key is not (Windows.System.VirtualKey.Enter or Windows.System.VirtualKey.Space)) return;
-            Activate();
+            Invoked?.Invoke(this, EventArgs.Empty);
             e.Handled = true;
         };
     }
@@ -46,11 +41,7 @@ public sealed partial class LampTile : UserControl
 
     public static readonly DependencyProperty StateProperty = DependencyProperty.Register(
         nameof(State), typeof(LampState), typeof(LampTile),
-        new PropertyMetadata(LampState.Off, static (d, _) =>
-        {
-            ((LampTile)d)._acknowledged = false;
-            ((LampTile)d).Show();
-        }));
+        new PropertyMetadata(LampState.Off, static (d, e) => ((LampTile)d).Lamp.State = (LampState)e.NewValue));
 
     public LampState State
     {
@@ -58,34 +49,30 @@ public sealed partial class LampTile : UserControl
         set => SetValue(StateProperty, value);
     }
 
+    public static readonly DependencyProperty StatusProperty = DependencyProperty.Register(
+        nameof(Status), typeof(string), typeof(LampTile),
+        new PropertyMetadata(string.Empty, static (d, _) => ((LampTile)d).Show()));
+
+    /// <summary>What the light means at this moment, in words.</summary>
+    public string Status
+    {
+        get => (string)GetValue(StatusProperty);
+        set => SetValue(StatusProperty, value);
+    }
+
     protected override AutomationPeer OnCreateAutomationPeer() => new LampPeer(this);
 
     private void Show()
     {
         CodeText.Text = Code;
-        Lamp.State = State == LampState.Warn && _acknowledged ? LampState.NoGo : State;
-
-        var state = State == LampState.Warn && !_acknowledged ? "Warn, not acknowledged" : State.ToString();
-        AutomationProperties.SetName(this, $"{Code} lamp: {state}");
-    }
-
-    private void Activate()
-    {
-        if (State == LampState.Warn && !_acknowledged)
-        {
-            _acknowledged = true;
-            Show();
-            Acknowledged?.Invoke(this, EventArgs.Empty);
-            return;
-        }
-
-        Invoked?.Invoke(this, EventArgs.Empty);
+        AutomationProperties.SetName(this, Status.Length > 0 ? $"{Code}, {Status}" : Code);
+        ToolTipService.SetToolTip(this, Status.Length > 0 ? Status : null);
     }
 
     /// <summary>Lets assistive technology press the lamp like the button it behaves as.</summary>
     private sealed partial class LampPeer(LampTile owner) : FrameworkElementAutomationPeer(owner), IInvokeProvider
     {
-        public void Invoke() => owner.Activate();
+        public void Invoke() => owner.Invoked?.Invoke(owner, EventArgs.Empty);
 
         protected override object? GetPatternCore(PatternInterface patternInterface) =>
             patternInterface == PatternInterface.Invoke ? this : base.GetPatternCore(patternInterface);

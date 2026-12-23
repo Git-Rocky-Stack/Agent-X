@@ -232,7 +232,12 @@
                 <Frame x:Name="ContentFrame"
                        Margin="0"
                        Background="Transparent"
-                       IsNavigationStackEnabled="False" />
+                       IsNavigationStackEnabled="False">
+                    <!-- A page stands where the last one stood: plates do not slide in -->
+                    <Frame.ContentTransitions>
+                        <TransitionCollection />
+                    </Frame.ContentTransitions>
+                </Frame>
             </Grid>
 
         </NavigationView>
