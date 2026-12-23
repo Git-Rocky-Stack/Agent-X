@@ -901,12 +901,12 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
                         "One or more steps failed. Check step outputs for details.");
                 }
 
-                var duration = result.TotalDurationMs.ToString("F0");
+                var duration = FormatHelper.FormatDuration(result.TotalDurationMs);
                 StatusMessage = result.Success
                     ? WorkflowBuilderText.Resolve(
                         _localization?.GetString("WfBuilder_WorkflowCompleted", duration),
                         "WfBuilder_WorkflowCompleted",
-                        "Workflow completed in {0}ms",
+                        "Workflow finished in {0}",
                         duration)
                     : WorkflowBuilderText.Resolve(
                         _localization?.GetString("WfBuilder_WorkflowFailed"),
@@ -1968,42 +1968,19 @@ public sealed partial class WorkflowRunHistoryDisplayItem : ObservableObject
     {
         get
         {
-            var parts = new List<string>
-            {
-                TotalSteps == 1
-                    ? WorkflowBuilderText.Resolve(
-                        _localization?.GetString("WfBuilder_RunDetailStepsOne", StepsCompleted, TotalSteps),
-                        "WfBuilder_RunDetailStepsOne",
-                        "{0}/{1} step",
-                        StepsCompleted, TotalSteps)
-                    : WorkflowBuilderText.Resolve(
-                        _localization?.GetString("WfBuilder_RunDetailStepsMany", StepsCompleted, TotalSteps),
-                        "WfBuilder_RunDetailStepsMany",
-                        "{0}/{1} steps",
-                        StepsCompleted, TotalSteps)
-            };
+            var detail = TotalTokensUsed > 0
+                ? WorkflowBuilderText.Resolve(
+                    _localization?.GetString("WfBuilder_RunDetailTokens", StepsCompleted, TotalSteps, TotalTokensUsed),
+                    "WfBuilder_RunDetailTokens",
+                    "Steps: {0} of {1}, tokens: {2}",
+                    StepsCompleted, TotalSteps, TotalTokensUsed)
+                : WorkflowBuilderText.Resolve(
+                    _localization?.GetString("WfBuilder_RunDetailSteps", StepsCompleted, TotalSteps),
+                    "WfBuilder_RunDetailSteps",
+                    "Steps: {0} of {1}",
+                    StepsCompleted, TotalSteps);
 
-            if (TotalTokensUsed > 0)
-            {
-                parts.Add(TotalTokensUsed == 1
-                    ? WorkflowBuilderText.Resolve(
-                        _localization?.GetString("WfBuilder_RunDetailTokensOne", TotalTokensUsed),
-                        "WfBuilder_RunDetailTokensOne",
-                        "{0} token",
-                        TotalTokensUsed)
-                    : WorkflowBuilderText.Resolve(
-                        _localization?.GetString("WfBuilder_RunDetailTokensMany", TotalTokensUsed),
-                        "WfBuilder_RunDetailTokensMany",
-                        "{0} tokens",
-                        TotalTokensUsed));
-            }
-
-            if (DurationMs is double durationMs && durationMs > 0)
-            {
-                parts.Add($"{durationMs:F0} ms");
-            }
-
-            return string.Join(" | ", parts);
+            return DurationMs is > 0 ? $"{detail}, {FormatHelper.FormatDuration(DurationMs.Value)}" : detail;
         }
     }
 

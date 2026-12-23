@@ -86,7 +86,6 @@ public class ChatMessageItem : ObservableObject
         {
             if (SetProperty(ref _generationTimeMs, value))
             {
-                OnPropertyChanged(nameof(FormattedGenerationTime));
                 OnPropertyChanged(nameof(FormattedTokenSpeed));
             }
         }
@@ -165,18 +164,9 @@ public class ChatMessageItem : ObservableObject
     /// <summary>The time of day the message was sent, in the user's short time format.</summary>
     public string FormattedTime => Timestamp.ToLocalTime().ToString("t", CultureInfo.CurrentCulture);
 
-    /// <summary>The response's token count, for example "12 tokens".</summary>
-    public string FormattedTokens => TokenCount switch
-    {
-        <= 0 => string.Empty,
-        1 => Wording(
-            Localization?.GetString("Chat_MessageTokensOne", TokenCount), "Chat_MessageTokensOne", "1 token"),
-        _ => Wording(
-            Localization?.GetString("Chat_MessageTokensMany", TokenCount), "Chat_MessageTokensMany", $"{TokenCount} tokens"),
-    };
-
-    public string FormattedGenerationTime => GenerationTimeMs > 0
-        ? $"{GenerationTimeMs:F0}ms"
+    /// <summary>The response's token count, for example "Tokens: 12".</summary>
+    public string FormattedTokens => TokenCount > 0
+        ? Wording(Localization?.GetString("Chat_MessageTokens", TokenCount), "Chat_MessageTokens", $"Tokens: {TokenCount}")
         : string.Empty;
 
     /// <summary>How fast the response was generated, for example "24.5 tok/s".</summary>

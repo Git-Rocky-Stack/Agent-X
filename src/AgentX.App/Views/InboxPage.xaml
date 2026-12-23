@@ -68,7 +68,7 @@
 
                     <!-- Status Filters -->
                     <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="Inbox_StatusOverline" Text="STATUS"
+                        <controls:EngravedLabel x:Uid="Inbox_StatusOverline" Text="Status"
                                    Style="{StaticResource PlateLabelStyle}" />
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.StatusFilters}">
                             <ItemsRepeater.Layout>
@@ -91,7 +91,7 @@
 
                     <!-- Collection Target -->
                     <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Name="TargetCollectionLabel" x:Uid="Inbox_TargetCollectionOverline" Text="TARGET COLLECTION"
+                        <controls:EngravedLabel x:Name="TargetCollectionLabel" x:Uid="Inbox_TargetCollectionOverline" Text="Target collection"
                                    Style="{StaticResource PlateLabelStyle}" />
                         <ComboBox AutomationProperties.LabeledBy="{x:Bind TargetCollectionLabel}" ItemsSource="{x:Bind ViewModel.Collections}"
                                   SelectedItem="{x:Bind ViewModel.SelectedCollection, Mode=TwoWay}"
@@ -102,7 +102,7 @@
 
                     <!-- Batch Actions -->
                     <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="Inbox_ActionsOverline" Text="ACTIONS"
+                        <controls:EngravedLabel x:Uid="Inbox_ActionsOverline" Text="Actions"
                                    Style="{StaticResource PlateLabelStyle}" />
                         <Button x:Uid="Inbox_AcceptAllBtn" Content="Accept All Pending"
                                 Command="{x:Bind ViewModel.AcceptAllCommand}"

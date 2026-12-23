@@ -27,7 +27,7 @@
                         MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 760), Mode=OneWay}"
                         HorizontalAlignment="Left">
                 <StackPanel>
-                    <controls:EngravedLabel x:Uid="Terms_TermsOfService" Text="TERMS OF SERVICE"
+                    <controls:EngravedLabel x:Uid="Terms_TermsOfService" Text="Terms of Service"
                                             Style="{StaticResource PageTitleStyle}" />
                     <TextBlock x:Uid="Terms_EffectiveDateFebruary26" Text="Effective Date: February 26, 2026"
                                Style="{StaticResource CaptionStyle}" />

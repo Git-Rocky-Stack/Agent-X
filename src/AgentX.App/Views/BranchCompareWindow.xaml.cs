@@ -151,9 +151,7 @@ public sealed class BranchCompareWindow : Window
         });
 
         var subLabel = branch.Conversation?.Title ?? _localization.GetString("BranchCompare_Untitled");
-        var summary = branch.Children.Count == 1
-            ? _localization.GetString("BranchCompare_HeaderSummaryOne", subLabel, branch.Children.Count)
-            : _localization.GetString("BranchCompare_HeaderSummaryMany", subLabel, branch.Children.Count);
+        var summary = _localization.GetString("BranchCompare_HeaderSummary", subLabel, branch.Children.Count);
         panel.Children.Add(new TextBlock
         {
             Text = summary,
@@ -211,9 +209,7 @@ public sealed class BranchCompareWindow : Window
 
             metaPanel.Children.Add(new TextBlock
             {
-                Text = branch.Children.Count == 1
-                    ? _localization.GetString("BranchCompare_SubBranchesOne", branch.Children.Count)
-                    : _localization.GetString("BranchCompare_SubBranchesMany", branch.Children.Count),
+                Text = _localization.GetString("BranchCompare_SubBranches", branch.Children.Count),
                 FontSize = 11,
                 Foreground = ThemeBrush("TextSecondaryBrush")
             });

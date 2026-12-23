@@ -269,7 +269,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         viewModel.StepOutputs.Select(step => step.StepName).Should().BeEquivalentTo(["Analyze", "Draft"]);
         viewModel.StepOutputs.Select(step => step.Output).Should().Contain("final draft");
         viewModel.RunTotalTokens.Should().Be(110);
-        viewModel.StatusMessage.Should().Be("Workflow completed in 300ms");
+        viewModel.StatusMessage.Should().Be("Workflow finished in 300 ms");
     }
 
     [Fact]
@@ -1470,9 +1470,9 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             new WorkflowRunHistoryItem { RunId = 2, Status = "completed", StepsCompleted = 2, TotalSteps = 3, TotalTokensUsed = 180, DurationMs = 42 });
 
         single.StatusText.Should().Be("Cancelled");
-        single.DetailText.Should().Be("0/1 step | 1 token");
+        single.DetailText.Should().Be("Steps: 0 of 1, tokens: 1");
         several.StatusText.Should().Be("Completed");
-        several.DetailText.Should().Be("2/3 steps | 180 tokens | 42 ms");
+        several.DetailText.Should().Be("Steps: 2 of 3, tokens: 180, 42 ms");
     }
 
     [Fact]

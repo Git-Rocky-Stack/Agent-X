@@ -67,12 +67,9 @@ public sealed class SearchViewModelTests
     }
 
     // -- Status wording -------------------------------------------------------
-    // The status line reads from the resources, with separate wording for one result.
-
     [Theory]
-    [InlineData(0, "No results found in ")]
-    [InlineData(1, "Found 1 result in ")]
-    [InlineData(2, "Found 2 results in ")]
+    [InlineData(0, "Results: 0, in ")]
+    [InlineData(1, "Results: 1, in ")]
     public async Task SearchAsync_ReportsTheResultCountInTheStatusLine(int count, string expectedStart)
     {
         _hybridSearch
@@ -84,7 +81,7 @@ public sealed class SearchViewModelTests
 
         await viewModel.SearchCommand.ExecuteAsync(null);
 
-        viewModel.StatusMessage.Should().StartWith(expectedStart).And.EndWith("ms");
+        viewModel.StatusMessage.Should().StartWith(expectedStart).And.EndWith(" ms");
     }
 
     [Fact]
@@ -139,12 +136,14 @@ public sealed class SearchViewModelTests
         viewModel.SelectedCollectionOption = viewModel.CollectionOptions[1];
         queries.Should().ContainSingle().Which.CollectionId.Should().Be(7);
         queries.Clear();
+        viewModel.HasFilters.Should().BeTrue();
 
         await viewModel.ClearFiltersCommand.ExecuteAsync(null);
 
         viewModel.SelectedFileTypeFilter.Should().BeNull();
         viewModel.SelectedCollectionOption.Should().Be(viewModel.CollectionOptions[0]);
         queries.Should().ContainSingle().Which.CollectionId.Should().BeNull();
+        viewModel.HasFilters.Should().BeFalse("nothing is left for Clear Filters to lift");
     }
 
     // -- Navigation payload ---------------------------------------------------
@@ -251,6 +250,43 @@ public sealed class SearchViewModelTests
 
         viewModel.Results.Select(r => r.FileName).Should().Equal("new.md");
         viewModel.IsSearching.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task ClearSearchCommand_StopsARunningSearch()
+    {
+        // Its results arrived on the page that had just been cleared.
+        var slow = new TaskCompletionSource<IReadOnlyList<SearchResult>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _hybridSearch
+            .Setup(service => service.SearchAsync(It.IsAny<SearchQuery>(), It.IsAny<CancellationToken>()))
+            .Returns(slow.Task);
+        var viewModel = CreateViewModel();
+        viewModel.QueryText = "plan";
+        var search = viewModel.SearchCommand.ExecuteAsync(null);
+
+        viewModel.ClearSearchCommand.Execute(null);
+        viewModel.IsSearching.Should().BeFalse();
+        slow.SetResult([Result(1, "plan.md", 0.9f)]);
+        await search;
+
+        viewModel.Results.Should().BeEmpty();
+        viewModel.StatusMessage.Should().BeEmpty();
+        viewModel.IsSearching.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task SearchAsync_AFailureIsNotShownAsNothingFound()
+    {
+        _hybridSearch
+            .Setup(service => service.SearchAsync(It.IsAny<SearchQuery>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("no model"));
+        var viewModel = CreateViewModel();
+        viewModel.QueryText = "plan";
+
+        await viewModel.SearchCommand.ExecuteAsync(null);
+
+        viewModel.StatusMessage.Should().Be(ReswLocalization.For().GetString("Search_SearchFailedModel"));
+        viewModel.ShowNoResults.Should().BeFalse("\"try different words\" is no help when the search itself failed");
     }
 
     // Filters

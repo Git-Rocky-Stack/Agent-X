@@ -77,7 +77,7 @@
 
                     <!-- Color Filter -->
                     <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="Annot_FilterByColor" Text="FILTER BY COLOR"
+                        <controls:EngravedLabel x:Uid="Annot_FilterByColor" Text="Filter by color"
                                    Style="{StaticResource PlateLabelStyle}" />
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.ColorOptions}">
                             <ItemsRepeater.Layout>
@@ -101,7 +101,7 @@
                     <!-- Color Stats -->
                     <StackPanel Spacing="8"
                                 Visibility="{x:Bind ViewModel.HasAnnotations, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                        <controls:EngravedLabel x:Uid="Annot_Distribution" Text="DISTRIBUTION"
+                        <controls:EngravedLabel x:Uid="Annot_Distribution" Text="Distribution"
                                    Style="{StaticResource PlateLabelStyle}" />
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.ColorStats}">
                             <ItemsRepeater.Layout>

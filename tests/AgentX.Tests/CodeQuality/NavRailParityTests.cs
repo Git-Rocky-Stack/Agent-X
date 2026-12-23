@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -126,6 +127,92 @@ public sealed class NavRailParityTests
         problems.Should().BeEmpty(
             "a rail item must resolve to a page and to a localized label. Problems:\n  " +
             string.Join("\n  ", problems));
+    }
+
+    /// <summary>
+    /// Two list plates are 280 wide, too narrow for the rail's full name in most languages. They are
+    /// titled with what the list below holds.
+    /// </summary>
+    private static readonly HashSet<string> TitledByTheirList = ["PluginManager", "WorkspaceProfiles"];
+
+    [Theory]
+    [InlineData("en-US")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
+    [InlineData("ja")]
+    [InlineData("zh-CN")]
+    public void EveryPage_IsTitledWithItsRailName(string locale)
+    {
+        // The rail said "AI Chat" and "Calendar" where the pages said "Chat" and "Calendar Connector".
+        var texts = ReswLocalization.Values(locale);
+        var codeBehind = File.ReadAllText(Path.Combine(ReswLocalization.SourceRoot(), "AgentX.App", "MainWindow.xaml.cs"));
+        var pages = Regex.Matches(codeBehind, @"\[""(?<tag>\w+)""\]\s*=\s*typeof\(Views\.(?<page>\w+)\)")
+            .ToDictionary(match => match.Groups["tag"].Value, match => match.Groups["page"].Value);
+        var problems = new List<string>();
+        var compared = 0;
+
+        foreach (var item in MenuItemsElement().Elements().Where(element => element.Name.LocalName == "NavigationViewItem"))
+        {
+            var tag = item.Attribute("Tag")!.Value;
+            if (TitledByTheirList.Contains(tag))
+            {
+                continue;
+            }
+
+            var page = XDocument.Load(Path.Combine(ReswLocalization.SourceRoot(), "AgentX.App", "Views", pages[tag] + ".xaml"));
+            var title = page.Descendants()
+                .FirstOrDefault(element => element.Attribute("Style")?.Value == "{StaticResource PageTitleStyle}");
+            if (title is null)
+            {
+                problems.Add($"{pages[tag]} has no page title");
+                continue;
+            }
+
+            compared++;
+            var railName = texts[item.Attribute(Xaml + "Uid")!.Value + ".Content"];
+            var pageTitle = texts[title.Attribute(Xaml + "Uid")!.Value + ".Text"];
+            if (pageTitle != railName)
+            {
+                problems.Add($"{pages[tag]} is titled \"{pageTitle}\" but the rail says \"{railName}\"");
+            }
+        }
+
+        problems.Should().BeEmpty();
+        compared.Should().BeGreaterThan(20, "the walk must reach the whole rail");
+    }
+
+    [Theory]
+    [InlineData("en-US")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
+    public void EngravedTexts_AreStoredInOrdinaryCase(string locale)
+    {
+        // The label engraves the capitals itself; stored capitals reach screen readers and every
+        // other place that shows the same text.
+        var texts = ReswLocalization.Values(locale);
+        var shouted = new List<string>();
+        foreach (var file in Directory.EnumerateFiles(Path.Combine(ReswLocalization.SourceRoot(), "AgentX.App"), "*.xaml", SearchOption.AllDirectories)
+                     .Where(file => !file.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)
+                         && !file.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}", StringComparison.Ordinal)))
+        {
+            foreach (var element in XDocument.Load(file).Descendants()
+                         .Where(element => element.Name.LocalName is "EngravedLabel" or "Readout" or "Legend"))
+            {
+                var uid = element.Attribute(Xaml + "Uid")?.Value;
+                foreach (var key in new[] { uid + ".Text", uid + ".Label" })
+                {
+                    if (uid is not null && texts.TryGetValue(key, out var text)
+                        && text.Count(char.IsLetter) > 4 && !text.Any(char.IsLower))
+                    {
+                        shouted.Add($"{key}: {text}");
+                    }
+                }
+            }
+        }
+
+        shouted.Distinct().Should().BeEmpty();
     }
 
     [Fact]

@@ -139,7 +139,7 @@
 
                             <!-- Example question cards -->
                             <StackPanel Spacing="8" MaxWidth="440">
-                                <controls:EngravedLabel x:Uid="AskFiles_TryAskingOverline" Text="TRY ASKING"
+                                <controls:EngravedLabel x:Uid="AskFiles_TryAskingOverline" Text="Try asking"
                                            Style="{StaticResource PlateLabelStyle}" />
 
                                 <Button x:Uid="AskFiles_Example1" Content="What are the key findings in my research?"

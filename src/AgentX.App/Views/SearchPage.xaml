@@ -114,6 +114,7 @@
                                         ToolTipService.ToolTip="Search (Enter)"
                                         Style="{StaticResource AccentButtonStyle}"
                                         VerticalAlignment="Stretch"
+                                        Click="OnSearchOrClearClick"
                                         Command="{x:Bind ViewModel.SearchCommand}"
                                         IsEnabled="{x:Bind ViewModel.IsSearching, Mode=OneWay, Converter={StaticResource InverseBool}}" />
 
@@ -122,6 +123,7 @@
                                         AutomationProperties.Name="Clear search"
                                         Style="{StaticResource SecondaryButtonStyle}"
                                         VerticalAlignment="Stretch"
+                                        Click="OnSearchOrClearClick"
                                         Command="{x:Bind ViewModel.ClearSearchCommand}"
                                         Visibility="{x:Bind ViewModel.QueryText, Mode=OneWay, Converter={StaticResource StringToVis}}" />
                             </StackPanel>
@@ -135,7 +137,7 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Spacing="8">
-                                <controls:EngravedLabel x:Uid="Search_SearchModeOverline" Text="SEARCH MODE"
+                                <controls:EngravedLabel x:Uid="Search_SearchModeOverline" Text="Search mode"
                                            Style="{StaticResource PlateLabelStyle}" />
                                 <StackPanel Orientation="Horizontal" Spacing="4">
                                     <RadioButton x:Name="ModeSemanticBtn"
@@ -243,7 +245,7 @@
                                 <!-- Min Score Slider -->
                                 <StackPanel Spacing="8">
                                     <StackPanel Orientation="Horizontal" Spacing="12">
-                                        <controls:EngravedLabel x:Name="MinRelevanceLabel" x:Uid="Search_MinRelevanceOverline" Text="MIN RELEVANCE"
+                                        <controls:EngravedLabel x:Name="MinRelevanceLabel" x:Uid="Search_MinRelevanceOverline" Text="Min relevance"
                                                    Style="{StaticResource PlateLabelStyle}" />
                                         <TextBlock Style="{StaticResource MonoSmallStyle}"
                                                    Foreground="{ThemeResource TextPrimaryBrush}"
@@ -255,7 +257,7 @@
 
                                 <!-- Max Results -->
                                 <StackPanel Grid.Column="1" Spacing="8">
-                                    <controls:EngravedLabel x:Name="MaxResultsLabel" x:Uid="Search_MaxResultsOverline" Text="MAX RESULTS"
+                                    <controls:EngravedLabel x:Name="MaxResultsLabel" x:Uid="Search_MaxResultsOverline" Text="Max results"
                                                Style="{StaticResource PlateLabelStyle}" />
                                     <NumberBox AutomationProperties.LabeledBy="{x:Bind MaxResultsLabel}" Minimum="1" Maximum="100"
                                                SpinButtonPlacementMode="Inline"
@@ -272,22 +274,22 @@
 
                                 <!-- Date After -->
                                 <StackPanel Grid.Row="1" Spacing="8">
-                                    <controls:EngravedLabel x:Name="CreatedAfterCaption" x:Uid="Search_CreatedAfterOverline" Text="CREATED AFTER"
+                                    <controls:EngravedLabel x:Name="CreatedAfterCaption" x:Uid="Search_CreatedAfterOverline" Text="Imported after"
                                                Style="{StaticResource PlateLabelStyle}" />
                                     <CalendarDatePicker Date="{x:Bind ViewModel.CreatedAfterDate, Mode=TwoWay}"
                                                         AutomationProperties.LabeledBy="{x:Bind CreatedAfterCaption}"
                                                         x:Uid="Search_CreatedAfterPicker" PlaceholderText="Any date"
-                                                        MinWidth="180" />
+                                                        HorizontalAlignment="Stretch" />
                                 </StackPanel>
 
                                 <!-- Date Before -->
                                 <StackPanel Grid.Row="1" Grid.Column="1" Spacing="8">
-                                    <controls:EngravedLabel x:Name="CreatedBeforeCaption" x:Uid="Search_CreatedBeforeOverline" Text="CREATED BEFORE"
+                                    <controls:EngravedLabel x:Name="CreatedBeforeCaption" x:Uid="Search_CreatedBeforeOverline" Text="Imported before"
                                                Style="{StaticResource PlateLabelStyle}" />
                                     <CalendarDatePicker Date="{x:Bind ViewModel.CreatedBeforeDate, Mode=TwoWay}"
                                                         AutomationProperties.LabeledBy="{x:Bind CreatedBeforeCaption}"
                                                         x:Uid="Search_CreatedBeforePicker" PlaceholderText="Any date"
-                                                        MinWidth="180" />
+                                                        HorizontalAlignment="Stretch" />
                                 </StackPanel>
                             </Grid>
                         </controls:Tray>
@@ -322,8 +324,8 @@
                             <ComboBoxItem x:Uid="Search_SortFileName" Content="File Name" />
                         </ComboBox>
                         <Button Grid.Column="2"
-                                x:Uid="Search_SaveFilterBtn" Content="Save"
-                                ToolTipService.ToolTip="Save this search filter"
+                                x:Uid="Search_SaveFilterBtn" Content="Save Search"
+                                ToolTipService.ToolTip="Keep these words, the mode, the filters and the order"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 Command="{x:Bind ViewModel.SaveCurrentFilterCommand}"
                                 Visibility="{x:Bind ViewModel.HasResults, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
@@ -339,13 +341,14 @@
                         <Border Style="{StaticResource WelcomeCardStyle}"
                                 Visibility="{x:Bind ViewModel.ShowNoResults, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                             <StackPanel Spacing="8">
-                                <TextBlock x:Uid="Search_NoResultsHint" Text="Try different words, another mode, or fewer filters."
+                                <TextBlock x:Uid="Search_NoResultsHint" Text="Try different words or another mode."
                                            Style="{StaticResource BodySecondaryStyle}" />
                                 <Button x:Uid="Search_ClearFiltersBtn" Content="Clear Filters"
                                         Style="{StaticResource SecondaryButtonStyle}"
                                         HorizontalAlignment="Left"
                                         Margin="0,12,0,0"
-                                        Command="{x:Bind ViewModel.ClearFiltersCommand}" />
+                                        Command="{x:Bind ViewModel.ClearFiltersCommand}"
+                                        Visibility="{x:Bind ViewModel.HasFilters, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
                             </StackPanel>
                         </Border>
 
@@ -373,7 +376,7 @@
                                                                    MaxLines="1"
                                                                    TextTrimming="CharacterEllipsis" />
                                                         <StackPanel Orientation="Horizontal" Spacing="16">
-                                                            <TextBlock Style="{StaticResource CaptionStyle}" Text="{x:Bind FileType}" />
+                                                            <TextBlock Style="{StaticResource CaptionStyle}" Text="{x:Bind FileTypeLabel}" />
                                                             <TextBlock Visibility="{x:Bind local:SearchPage.PageNumberToVisibility(PageNumber)}"
                                                                        Style="{StaticResource CaptionStyle}">
                                                                 <Run x:Uid="Search_PageRun" Text="Page" />
@@ -441,7 +444,7 @@
                     <!-- Kept on purpose, so above what merely happened -->
                     <StackPanel Spacing="16"
                                 Visibility="{x:Bind ViewModel.HasSavedFilters, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                        <controls:EngravedLabel x:Uid="Search_SavedFiltersTitle" Text="Saved Filters"
+                        <controls:EngravedLabel x:Uid="Search_SavedFiltersTitle" Text="Saved Searches"
                                                 Style="{StaticResource SectionTitleStyle}" />
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.SavedFilters, Mode=OneWay}">
                             <ItemsRepeater.Layout>

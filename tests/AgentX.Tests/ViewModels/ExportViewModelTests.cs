@@ -59,12 +59,10 @@ public sealed class ExportViewModelTests
         viewModel.StatusMessage.Should().Be("Export failed: locked");
     }
 
-    [Theory]
-    [InlineData(1, "Exported 1 conversation")]
-    [InlineData(3, "Exported 3 conversations")]
-    public async Task ExportConversations_names_the_count_with_one_and_many_wording(int count, string expected)
+    [Fact]
+    public async Task ExportConversations_names_the_count()
     {
-        var ids = Enumerable.Range(1, count).Select(id => (long)id).ToList();
+        var ids = Enumerable.Range(1, 3).Select(id => (long)id).ToList();
         _exportService
             .Setup(service => service.ExportConversationsAsync(It.IsAny<IReadOnlyList<long>>(), It.IsAny<ExportOptions>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(ExportResult.Ok(Path.Combine(Path.GetTempPath(), "all.md"), 12));
@@ -73,7 +71,7 @@ public sealed class ExportViewModelTests
         await viewModel.ExportConversationsCommand.ExecuteAsync(new ExportBatchRequest(ids));
 
         viewModel.LastExportSucceeded.Should().BeTrue();
-        viewModel.StatusMessage.Should().Be(expected);
+        viewModel.StatusMessage.Should().Be("Conversations exported: 3");
     }
 
     [Fact]

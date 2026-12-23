@@ -550,9 +550,7 @@ public sealed partial class ChatPage : Page
             var savedPath = exportViewModel.LastExportPath ?? string.Empty;
             notifications.ShowSuccess(
                 localization.GetString("Export_CompleteTitle"),
-                conversationIds.Count == 1
-                    ? localization.GetString("Export_ConversationsSavedOne", conversationIds.Count, savedPath)
-                    : localization.GetString("Export_ConversationsSavedMany", conversationIds.Count, savedPath),
+                localization.GetString("Export_ConversationsSaved", conversationIds.Count, savedPath),
                 durationMs: 8000);
         }
         else

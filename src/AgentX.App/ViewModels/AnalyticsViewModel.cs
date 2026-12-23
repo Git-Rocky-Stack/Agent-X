@@ -300,7 +300,7 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
             ? Figures.Percent(overview.SuccessRate)
             : _localization.GetString("Ana_NotAvailable");
         WorkflowAverageRunDuration = overview.AverageRunDurationMs > 0
-            ? FormatDuration(overview.AverageRunDurationMs)
+            ? FormatHelper.FormatDuration(overview.AverageRunDurationMs)
             : _localization.GetString("Ana_NotAvailable");
         WorkflowsUsedRecently = FormatNumber(overview.ActiveWorkflowsRecently);
 
@@ -319,7 +319,7 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
             Status = run.Status,
             StatusLabel = BuildWorkflowStatusLabel(run.Status),
             TimeLabel = run.DurationMs is > 0
-                ? $"{FormatHelper.TimeAgoWithMonths(run.StartedAt)}, {FormatDuration(run.DurationMs.Value)}"
+                ? $"{FormatHelper.TimeAgoWithMonths(run.StartedAt)}, {FormatHelper.FormatDuration(run.DurationMs.Value)}"
                 : FormatHelper.TimeAgoWithMonths(run.StartedAt),
             PreviewText = run.PreviewText
         }).ToList();
@@ -331,11 +331,11 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
     {
         var perf = await _analyticsService.GetPerformanceMetricsAsync(ct);
 
-        PerfAverage = FormatDuration(perf.AverageResponseTimeMs);
-        PerfMedian = FormatDuration(perf.MedianResponseTimeMs);
-        PerfP95 = FormatDuration(perf.P95ResponseTimeMs);
-        PerfFastest = FormatDuration(perf.FastestResponseMs);
-        PerfSlowest = FormatDuration(perf.SlowestResponseMs);
+        PerfAverage = FormatHelper.FormatDuration(perf.AverageResponseTimeMs);
+        PerfMedian = FormatHelper.FormatDuration(perf.MedianResponseTimeMs);
+        PerfP95 = FormatHelper.FormatDuration(perf.P95ResponseTimeMs);
+        PerfFastest = FormatHelper.FormatDuration(perf.FastestResponseMs);
+        PerfSlowest = FormatHelper.FormatDuration(perf.SlowestResponseMs);
         PerfTokensPerSecond = perf.AverageTokensPerSecond > 0
             ? _localization.GetString("Ana_TokensPerSecond", perf.AverageTokensPerSecond.ToString("F1", CultureInfo.CurrentCulture))
             : _localization.GetString("Ana_NotAvailable");
@@ -600,13 +600,6 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
         >= 1_000_000 => (value / 1_000_000.0).ToString("F1", CultureInfo.CurrentCulture) + "M",
         >= 10_000 => (value / 1_000.0).ToString("F1", CultureInfo.CurrentCulture) + "K",
         _ => Figures.Grouped(value)
-    };
-
-    private string FormatDuration(double ms) => ms switch
-    {
-        >= 60_000 => _localization.GetString("Ana_DurationMinutes", (ms / 60_000.0).ToString("F1", CultureInfo.CurrentCulture)),
-        >= 1_000 => _localization.GetString("Ana_DurationSeconds", (ms / 1_000.0).ToString("F1", CultureInfo.CurrentCulture)),
-        _ => _localization.GetString("Ana_DurationMilliseconds", ms.ToString("F0", CultureInfo.CurrentCulture))
     };
 
     public void Dispose()

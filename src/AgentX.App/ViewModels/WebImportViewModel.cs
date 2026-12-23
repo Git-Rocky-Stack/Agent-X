@@ -12,6 +12,9 @@ namespace AgentX.App.ViewModels;
 
 public partial class WebImportViewModel : ObservableObject
 {
+    /// <summary>How many addresses of one sitemap are imported; the page says so.</summary>
+    private const int MaxSitemapUrls = 100;
+
     // -- Services ---------------------------------------------
     private readonly IWebImportService _webImportService;
     private readonly IWebScraperService _webScraperService;
@@ -165,9 +168,7 @@ public partial class WebImportViewModel : ObservableObject
                 urls, collectionId, progress, _importCts.Token);
 
             ShowImportResults(results);
-            StatusMessage = urls.Count == 1
-                ? _localization.GetString("WebImport_ImportedUrlsOne", SuccessCount, urls.Count)
-                : _localization.GetString("WebImport_ImportedUrlsMany", SuccessCount, urls.Count);
+            StatusMessage = _localization.GetString("WebImport_ImportedUrls", SuccessCount, urls.Count);
         }
         catch (OperationCanceledException)
         {
@@ -218,9 +219,7 @@ public partial class WebImportViewModel : ObservableObject
             var feed = await feedService.ParseFeedAsync(FeedUrl);
 
             // No subscription is stored: this imports the items the feed lists right now, once.
-            FeedStatusMessage = feed.Items.Count == 1
-                ? _localization.GetString("WebImport_FeedReadOne", feed.Title, feed.Items.Count)
-                : _localization.GetString("WebImport_FeedReadMany", feed.Title, feed.Items.Count);
+            FeedStatusMessage = _localization.GetString("WebImport_FeedRead", feed.Title, feed.Items.Count);
 
             var urls = feed.Items
                 .Select(i => i.Url)
@@ -252,9 +251,7 @@ public partial class WebImportViewModel : ObservableObject
                         FeedUrl, urls, collectionId, progress, _importCts.Token);
 
                     ShowImportResults(results);
-                    StatusMessage = urls.Count == 1
-                        ? _localization.GetString("WebImport_ImportedFeedItemsOne", SuccessCount, urls.Count)
-                        : _localization.GetString("WebImport_ImportedFeedItemsMany", SuccessCount, urls.Count);
+                    StatusMessage = _localization.GetString("WebImport_ImportedFeedItems", SuccessCount, urls.Count);
                 }
                 catch (OperationCanceledException)
                 {
@@ -293,17 +290,14 @@ public partial class WebImportViewModel : ObservableObject
         {
             var sitemapParser = App.GetService<ISitemapParser>();
             var urls = await sitemapParser.ParseSitemapAsync(SitemapUrl);
-            StatusMessage = urls.Count == 1
-                ? _localization.GetString("WebImport_SitemapFoundOne", urls.Count)
-                : _localization.GetString("WebImport_SitemapFoundMany", urls.Count);
-
-            var urlsToImport = urls.Take(100).ToList();
+            var urlsToImport = urls.Take(MaxSitemapUrls).ToList();
             if (urlsToImport.Count == 0)
             {
                 StatusMessage = _localization.GetString("WebImport_SitemapNoUrls");
                 return;
             }
 
+            StatusMessage = _localization.GetString("WebImport_SitemapFound", urls.Count, urlsToImport.Count);
             ImportProgress = 0;
             ImportTotal = urlsToImport.Count;
             ImportResults.Clear();
@@ -326,9 +320,7 @@ public partial class WebImportViewModel : ObservableObject
                     SitemapUrl, urlsToImport, collectionId, progress, _importCts.Token);
 
                 ShowImportResults(results);
-                StatusMessage = urlsToImport.Count == 1
-                    ? _localization.GetString("WebImport_ImportedSitemapUrlsOne", SuccessCount, urlsToImport.Count)
-                    : _localization.GetString("WebImport_ImportedSitemapUrlsMany", SuccessCount, urlsToImport.Count);
+                StatusMessage = _localization.GetString("WebImport_ImportedSitemapUrls", SuccessCount, urlsToImport.Count);
             }
             catch (OperationCanceledException)
             {

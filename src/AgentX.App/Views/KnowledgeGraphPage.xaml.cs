@@ -430,9 +430,7 @@ public sealed partial class KnowledgeGraphPage : Page
         TooltipLabel.Text = node.Label;
         TooltipType.Text = NodeTypeName(node.NodeType);
         TooltipTypeIndicator.Fill = NodeBrush(node.NodeType);
-        TooltipConnections.Text = node.ConnectionCount == 1
-            ? localization.GetString("Graph_ConnectionCountOne", node.ConnectionCount)
-            : localization.GetString("Graph_ConnectionCountMany", node.ConnectionCount);
+        TooltipConnections.Text = localization.GetString("Graph_ConnectionCount", node.ConnectionCount);
 
         var point = e.GetCurrentPoint(GraphCanvas).Position;
         NodeTooltip.Margin = new Thickness(point.X + 16, point.Y - 8, 0, 0);
@@ -609,9 +607,7 @@ public sealed partial class KnowledgeGraphPage : Page
     public static string FormatMatchCount(int count)
     {
         var localization = App.GetService<ILocalizationService>();
-        return count == 1
-            ? localization.GetString("Graph_MatchCountOne", count)
-            : localization.GetString("Graph_MatchCountMany", count);
+        return localization.GetString("Graph_MatchCount", count);
     }
 
     /// <summary>The name shown for a node type, in the user's language.</summary>

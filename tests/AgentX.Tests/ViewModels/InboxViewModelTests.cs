@@ -306,11 +306,12 @@ public sealed class InboxViewModelTests
         await viewModel.AcceptAllCommand.ExecuteAsync(null);
 
         viewModel.StatusMessage.Should().Be(
-            "Accepted 3 items (1 already in the vault); 1 failed and stayed pending: gone.md: file no longer exists");
+            "Items accepted: 3, already in the vault: 1, not accepted and still waiting: 1. " +
+            "First error: gone.md: file no longer exists");
     }
 
     [Fact]
-    public async Task AcceptAllCommand_counts_one_item_and_several_failures()
+    public async Task AcceptAllCommand_counts_failures()
     {
         _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, 100))
             .ReturnsAsync(Array.Empty<InboxItemEntity>());
@@ -320,7 +321,7 @@ public sealed class InboxViewModelTests
 
         await viewModel.AcceptAllCommand.ExecuteAsync(null);
 
-        viewModel.StatusMessage.Should().Be("Accepted 1 item; 2 failed and stayed pending");
+        viewModel.StatusMessage.Should().Be("Items accepted: 1, not accepted and still waiting: 2");
     }
 
     [Fact]
@@ -329,9 +330,10 @@ public sealed class InboxViewModelTests
         // Every status line is read by key, so another language never shows English here.
         var localization = new Mock<ILocalizationService>();
         localization.Setup(l => l.GetString("Inbox_ItemRejected")).Returns("Element abgelehnt");
-        localization.Setup(l => l.GetString("Inbox_AcceptedCountOne")).Returns("1 Element übernommen");
+        localization.Setup(l => l.GetString("Inbox_AcceptedCount", It.IsAny<object[]>()))
+            .Returns((string _, object[] args) => $"Übernommen: {args[0]}");
         localization.Setup(l => l.GetString("Inbox_AcceptedWithVault", It.IsAny<object[]>()))
-            .Returns((string _, object[] args) => $"{args[0]} ({args[1]} bereits im Wissens-Tresor)");
+            .Returns((string _, object[] args) => $"{args[0]}, bereits im Tresor: {args[1]}");
         _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, 100))
             .ReturnsAsync(Array.Empty<InboxItemEntity>());
         _inboxService.Setup(service => service.AcceptAllPendingAsync())
@@ -342,7 +344,7 @@ public sealed class InboxViewModelTests
         viewModel.StatusMessage.Should().Be("Element abgelehnt");
 
         await viewModel.AcceptAllCommand.ExecuteAsync(null);
-        viewModel.StatusMessage.Should().Be("1 Element übernommen (1 bereits im Wissens-Tresor)");
+        viewModel.StatusMessage.Should().Be("Übernommen: 1, bereits im Tresor: 1");
     }
 
     // The STATUS list showed the service's English status values ("pending", "deferred", ...)

@@ -1,5 +1,6 @@
 using AgentX.App.Services;
 using AgentX.App.ViewModels;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.Analytics;
 using AgentX.Core.Services.Analytics.Models;
 using AgentX.Core.Services.Chat;
@@ -406,7 +407,7 @@ public sealed class AnalyticsViewModelTests
 
         viewModel.WorkflowRunsTotal.Should().Be("4");
         viewModel.WorkflowSuccessRate.Should().Be("75%");
-        viewModel.WorkflowAverageRunDuration.Should().Be("45.0 s");
+        viewModel.WorkflowAverageRunDuration.Should().Be("45 s");
         viewModel.WorkflowsUsedRecently.Should().Be("2");
         viewModel.HasWorkflowRuns.Should().BeTrue();
         viewModel.TopWorkflows.Should().ContainSingle();
@@ -414,7 +415,7 @@ public sealed class AnalyticsViewModelTests
         viewModel.TopWorkflows[0].UseLabel.Should().Be("Runs: 3, succeeded: 67%");
         viewModel.RecentWorkflowRuns.Should().ContainSingle();
         viewModel.RecentWorkflowRuns[0].StatusLabel.Should().Be("Failed");
-        viewModel.RecentWorkflowRuns[0].TimeLabel.Should().EndWith(", 30.0 s");
+        viewModel.RecentWorkflowRuns[0].TimeLabel.Should().EndWith(", 30 s");
         viewModel.RecentWorkflowRuns[0].PreviewText.Should().Contain("timed out");
     }
 
@@ -775,6 +776,6 @@ public sealed class AnalyticsViewModelTests
         viewModel.RecentWorkflowRuns.Should().ContainSingle();
         viewModel.RecentWorkflowRuns[0].StatusLabel.Should().Be(german.GetString("Ana_RunStatusCompleted"));
         viewModel.RecentWorkflowRuns[0].TimeLabel.Should()
-            .EndWith(german.GetString("Ana_DurationSeconds", 1.5.ToString("F1")));
+            .EndWith($", {FormatHelper.FormatDuration(1500)}");
     }
 }

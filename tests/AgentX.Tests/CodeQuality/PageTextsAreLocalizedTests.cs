@@ -182,8 +182,7 @@ public sealed class PageTextsAreLocalizedTests
     [InlineData("Settings_ConnectionError")]
     [InlineData("Settings_EncryptionReopenFailed")]
     [InlineData("Settings_EncryptionFailed")]
-    [InlineData("Export_ConversationsSavedOne")]
-    [InlineData("Export_ConversationsSavedMany")]
+    [InlineData("Export_ConversationsSaved")]
     [InlineData("Export_CollectionSaved")]
     [InlineData("Inbox_PreviewsPartly")]
     [InlineData("Ops_FixRetryIndexingTitle")]
@@ -213,10 +212,10 @@ public sealed class PageTextsAreLocalizedTests
         var source = ReadView("KnowledgeGraphPage.xaml.cs");
 
         source.Should().NotContain("node.NodeType.ToString()", "the enum member name is English");
-        source.Should().NotContain(" connection{", "the tooltip count comes from Graph_ConnectionCount*");
-        source.Should().NotContain("} found\"", "the match count comes from Graph_MatchCount*");
-        source.Should().Contain("GetString(\"Graph_ConnectionCountOne\"")
-            .And.Contain("GetString(\"Graph_MatchCountMany\"")
+        source.Should().NotContain(" connection{", "the tooltip count comes from Graph_ConnectionCount");
+        source.Should().NotContain("} found\"", "the match count comes from Graph_MatchCount");
+        source.Should().Contain("GetString(\"Graph_ConnectionCount\"")
+            .And.Contain("GetString(\"Graph_MatchCount\"")
             .And.Contain("GetString(\"Graph_NodeTypeDocument\")");
     }
 
@@ -255,8 +254,7 @@ public sealed class PageTextsAreLocalizedTests
             "CalSet_DisconnectConfirmMessage",
             "WfBuilder_WorkflowCopied",
             "WfBuilder_ExportStoredRunTitle",
-            "Graph_MatchCountOne",
-            "Graph_MatchCountMany",
+            "Graph_MatchCount",
         };
 
         foreach (var locale in Locales)

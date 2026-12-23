@@ -25,7 +25,7 @@
                         MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
                 <!-- === PAGE HEADER === -->
                 <StackPanel>
-                    <controls:EngravedLabel x:Uid="WebImport_WebImport" Text="WEB IMPORT"
+                    <controls:EngravedLabel x:Uid="WebImport_WebImport" Text="Web Import"
                                Style="{StaticResource PageTitleStyle}" />
                     <TextBlock x:Uid="WebImport_PasteUrlsToExtract" Text="Paste URLs to extract and ingest web articles into your Knowledge Vault."
                                Style="{StaticResource BodySecondaryStyle}" />

@@ -93,9 +93,7 @@ public partial class ExportViewModel : ObservableObject
         var count = request.ConversationIds.Count;
         IsExporting = true;
         LastExportSucceeded = false;
-        StatusMessage = count == 1
-            ? _localization.GetString("Export_ExportingConversationsOne", count)
-            : _localization.GetString("Export_ExportingConversationsMany", count);
+        StatusMessage = _localization.GetString("Export_ExportingConversations", count);
 
         try
         {
@@ -107,9 +105,7 @@ public partial class ExportViewModel : ObservableObject
             {
                 LastExportPath = result.FilePath;
                 LastExportSucceeded = true;
-                StatusMessage = count == 1
-                    ? _localization.GetString("Export_ExportedConversationsOne", count)
-                    : _localization.GetString("Export_ExportedConversationsMany", count);
+                StatusMessage = _localization.GetString("Export_ExportedConversations", count);
             }
             else
             {

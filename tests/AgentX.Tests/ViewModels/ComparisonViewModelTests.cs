@@ -109,7 +109,7 @@ public sealed class ComparisonViewModelTests
         viewModel.UniquePoints[0].Points.Should().ContainSingle()
             .Which.Should().Be("Contains milestone sequencing for rollout.");
         viewModel.UniquePoints[1].DocumentName.Should().Be("research.md");
-        viewModel.ReportDurationMs.Should().Be(321);
+        viewModel.ReportDuration.Should().Be("321 ms");
         viewModel.StatusMessage.Should().BeEmpty("the report is the news, and its duration stands beside the summary");
     }
 

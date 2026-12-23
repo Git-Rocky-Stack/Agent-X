@@ -35,7 +35,7 @@
                     </Grid.ColumnDefinitions>
 
                     <StackPanel>
-                        <controls:EngravedLabel x:Uid="ModelMgr_PageTitle" Text="MODEL MANAGER"
+                        <controls:EngravedLabel x:Uid="ModelMgr_PageTitle" Text="Model Manager"
                                    Style="{StaticResource PageTitleStyle}" />
                         <TextBlock x:Uid="ModelMgr_ManageYourLocalAi" Text="Manage the AI models that run on this computer: Ollama models and the speech-to-text model."
                                    Style="{StaticResource BodySecondaryStyle}" />

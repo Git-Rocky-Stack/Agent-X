@@ -79,6 +79,13 @@ public sealed partial class SearchPage : Page
         }
     }
 
+    /// <summary>
+    /// Puts the cursor back in the search field. Search switches itself off while it runs and Clear
+    /// goes away once it has cleared, and either would pass the keyboard on to its neighbour.
+    /// </summary>
+    private void OnSearchOrClearClick(object sender, RoutedEventArgs e) =>
+        SearchInputBox.Focus(FocusState.Programmatic);
+
     // =================================================================
     // FILE TYPE KEYS
     // =================================================================

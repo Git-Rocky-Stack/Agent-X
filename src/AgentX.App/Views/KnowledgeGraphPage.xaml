@@ -52,7 +52,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel>
-                        <controls:EngravedLabel x:Uid="Graph_KnowledgeGraph" Text="KNOWLEDGE GRAPH"
+                        <controls:EngravedLabel x:Uid="Graph_KnowledgeGraph" Text="Knowledge Graph"
                                    Style="{StaticResource PageTitleStyle}" />
                         <TextBlock x:Uid="Graph_VisualizeRelationshipsBetweenD" Text="Visualize relationships between documents, collections, and tags."
                                    Style="{StaticResource BodySecondaryStyle}" />
@@ -268,14 +268,14 @@
                         <!-- Subtitle -->
                         <StackPanel Spacing="4"
                                     x:Name="SubtitlePanel">
-                            <controls:EngravedLabel x:Uid="Graph_Type" Text="TYPE"
+                            <controls:EngravedLabel x:Uid="Graph_Type" Text="Type"
                                        Style="{StaticResource PlateLabelStyle}" />
                             <TextBlock x:Name="NodeSubtitleText"
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
 
                         <controls:Display Padding="16,12">
-                            <controls:Readout x:Name="NodeConnections" x:Uid="Graph_Connections2" Label="CONNECTIONS" />
+                            <controls:Readout x:Name="NodeConnections" x:Uid="Graph_Connections2" Label="Connections" />
                         </controls:Display>
                     </StackPanel>
                 </ScrollViewer>

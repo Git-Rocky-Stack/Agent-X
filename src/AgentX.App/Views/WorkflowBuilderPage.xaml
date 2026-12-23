@@ -4,6 +4,7 @@
     xmlns:helpers="using:AgentX.App.Helpers"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:AgentX.App.Controls"
+    xmlns:format="using:AgentX.Core.Helpers"
     xmlns:vm="using:AgentX.App.ViewModels"
     xmlns:views="using:AgentX.App.Views"
     xmlns:converters="using:AgentX.App.Converters"
@@ -469,10 +470,8 @@
                                         <TextBlock Style="{StaticResource CaptionStyle}">
                                             <Run x:Uid="WfBuilder_Tokens" Text="Tokens: " /><Run Text="{x:Bind ViewModel.RunTotalTokens, Mode=OneWay}" />
                                         </TextBlock>
-                                        <TextBlock Style="{StaticResource CaptionStyle}">
-                                            <Run Text="{x:Bind ViewModel.RunDurationMs, Mode=OneWay}" />
-                                            <Run Text="ms" />
-                                        </TextBlock>
+                                        <TextBlock Text="{x:Bind format:FormatHelper.FormatDuration(ViewModel.RunDurationMs), Mode=OneWay}"
+                                                   Style="{StaticResource CaptionStyle}" />
                                     </StackPanel>
                                 </Grid>
                                 <TextBlock Text="{x:Bind ViewModel.RunResultContextText, Mode=OneWay}"

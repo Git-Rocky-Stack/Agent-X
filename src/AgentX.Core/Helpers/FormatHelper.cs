@@ -5,7 +5,7 @@ namespace AgentX.Core.Helpers;
 public static class FormatHelper
 {
     /// <summary>
-    /// Words the text Core builds for the user in the user's language: <see cref="TimeAgo(DateTime)"/>,
+    /// Words the text Core builds for the user in the user's language: <see cref="FormatDuration(double)"/>, <see cref="TimeAgo(DateTime)"/>,
     /// <see cref="TimeAgoWithMonths(DateTime)"/>, the chat context inspector's story, chips and
     /// explanations, and the dashboard's privacy disclosures. Given a resource key such as
     /// "TimeAgo_MinutesAgo" it returns that resource, or null, an empty string or the key itself
@@ -23,26 +23,19 @@ public static class FormatHelper
         _ => $"{bytes / (1024.0 * 1024 * 1024):F2} GB"
     };
 
-    public static string FormatDuration(double milliseconds) => milliseconds switch
-    {
-        < 1000 => $"{milliseconds:F0}ms",
-        < 60_000 => $"{milliseconds / 1000:F1}s",
-        _ => $"{milliseconds / 60_000:F1}m"
-    };
+    /// <summary>How long something took: "128 ms", "3.2 s", "42 s", "1.5 min".</summary>
+    public static string FormatDuration(double milliseconds) => FormatDuration(milliseconds, LocalizedText);
 
-    public static string FormatNumber(long number) => number switch
+    internal static string FormatDuration(double milliseconds, Func<string, string?>? localizedText)
     {
-        < 1_000 => number.ToString(),
-        < 1_000_000 => $"{number / 1_000.0:F1}K",
-        _ => $"{number / 1_000_000.0:F1}M"
-    };
-
-    public static string FormatTokens(long tokens) => tokens switch
-    {
-        < 1_000 => $"{tokens} tokens",
-        < 1_000_000 => $"{tokens / 1_000.0:F1}K tokens",
-        _ => $"{tokens / 1_000_000.0:F1}M tokens"
-    };
+        var words = new LocalizedWords(localizedText);
+        return milliseconds switch
+        {
+            < 1_000 => words.GetString("Duration_Milliseconds", "{0} ms", milliseconds.ToString("F0", CultureInfo.CurrentCulture)),
+            < 60_000 => words.GetString("Duration_Seconds", "{0} s", (milliseconds / 1_000).ToString("0.#", CultureInfo.CurrentCulture)),
+            _ => words.GetString("Duration_Minutes", "{0} min", (milliseconds / 60_000).ToString("0.#", CultureInfo.CurrentCulture))
+        };
+    }
 
     public static string TimeAgo(DateTime dateTime) => TimeAgo(dateTime, DateTime.UtcNow, LocalizedText);
 
@@ -66,14 +59,6 @@ public static class FormatHelper
     }
 
     public static string FormatPercent(double value) => $"{value:F0}%";
-
-    public static string FormatLatency(double milliseconds) => milliseconds switch
-    {
-        < 1000 => $"{milliseconds:F0}ms",
-        < 60_000 => $"{milliseconds / 1000:F1}s",
-        < 3_600_000 => $"{milliseconds / 60_000:F1}m",
-        _ => $"{milliseconds / 3_600_000:F1}h"
-    };
 
     public static string TimeAgoWithMonths(DateTime dateTime) =>
         TimeAgoWithMonths(dateTime, DateTime.UtcNow, LocalizedText);

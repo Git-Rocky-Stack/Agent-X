@@ -224,7 +224,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <controls:EngravedLabel x:Uid="Ops_Title" Text="OPERATIONS"
+                    <controls:EngravedLabel x:Uid="Ops_Title" Text="Operations"
                                             Style="{StaticResource PageTitleStyle}" />
 
 

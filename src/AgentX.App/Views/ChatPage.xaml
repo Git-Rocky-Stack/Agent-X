@@ -97,7 +97,7 @@
                     </StackPanel>
 
                     <controls:EngravedLabel Margin="8,0,0,0" Grid.Column="1"
-                               x:Uid="Chat_FavoriteTag" Text="FAVORITE"
+                               x:Uid="Chat_FavoriteTag" Text="Favorite"
                                Style="{StaticResource NoteLabelStyle}"
                                Visibility="{x:Bind IsFavorite, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
                                VerticalAlignment="Center" />
@@ -173,7 +173,7 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <controls:EngravedLabel x:Uid="Chat_ConversationsTitle" Text="Chat"
+                    <controls:EngravedLabel x:Uid="Chat_ConversationsTitle" Text="AI Chat"
                                Style="{StaticResource PageTitleStyle}" />
                     <TextBlock Grid.Column="1"
                                Text="{x:Bind ViewModel.Conversations.Count, Mode=OneWay}"

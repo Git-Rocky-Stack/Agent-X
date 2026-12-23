@@ -23,7 +23,7 @@
                         MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
                 <!-- === PAGE HEADER === -->
                 <StackPanel>
-                    <controls:EngravedLabel x:Uid="Backup_BackupRestore" Text="BACKUP &amp; RESTORE"
+                    <controls:EngravedLabel x:Uid="Backup_BackupRestore" Text="Backup &amp; Restore"
                                Style="{StaticResource PageTitleStyle}" />
                     <TextBlock x:Uid="Backup_ProtectYourKnowledgeBase" Text="Protect your knowledge base with encrypted backups and one-click restore."
                                Style="{StaticResource BodySecondaryStyle}" />

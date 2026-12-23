@@ -113,13 +113,7 @@ public partial class KnowledgeGraphViewModel : ObservableObject
             CollectionCount = GraphData.CollectionCount;
             TagCount = GraphData.TagCount;
             EdgeCount = GraphData.Edges.Count;
-            var nodes = GraphData.Nodes.Count == 1
-                ? _localization.GetString("Graph_NodeCountOne", GraphData.Nodes.Count)
-                : _localization.GetString("Graph_NodeCountMany", GraphData.Nodes.Count);
-            var connections = GraphData.Edges.Count == 1
-                ? _localization.GetString("Graph_ConnectionCountOne", GraphData.Edges.Count)
-                : _localization.GetString("Graph_ConnectionCountMany", GraphData.Edges.Count);
-            StatusMessage = _localization.GetString("Graph_GraphSummary", nodes, connections);
+            StatusMessage = _localization.GetString("Graph_GraphSummary", GraphData.Nodes.Count, GraphData.Edges.Count);
 
             Log.Information(
                 "Knowledge graph loaded: {Nodes} nodes, {Edges} edges",

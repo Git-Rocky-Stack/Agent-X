@@ -13,9 +13,8 @@ public sealed class KnowledgeGraphViewModelTests
     private readonly Mock<IKnowledgeGraphService> _graphService = new();
 
     [Theory]
-    [InlineData(1, 1, "1 node, 1 connection")]
-    [InlineData(3, 2, "3 nodes, 2 connections")]
-    [InlineData(1, 0, "1 node, 0 connections")]
+    [InlineData(1, 0, "Nodes: 1, connections: 0")]
+    [InlineData(3, 2, "Nodes: 3, connections: 2")]
     public async Task InitializeAsync_summarizes_the_graph_from_the_resources(int nodes, int edges, string expected)
     {
         _graphService

@@ -47,7 +47,7 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <controls:EngravedLabel x:Uid="Sync_Title" Text="COLLABORATIVE SYNC"
+                        <controls:EngravedLabel x:Uid="Sync_Title" Text="Collaborative Sync"
                                    Style="{StaticResource PageTitleStyle}" />
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16"
                                     Visibility="{x:Bind ViewModel.IsConfigured, Mode=OneWay, Converter={StaticResource BoolToVis}}">
@@ -331,11 +331,11 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <controls:Readout x:Uid="Sync_LastSyncedOverline" Label="LAST SYNCED"
+                            <controls:Readout x:Uid="Sync_LastSyncedOverline" Label="Last synced"
                                               Value="{x:Bind ViewModel.LastSyncAt, Mode=OneWay}" />
-                            <controls:Readout Grid.Column="1" x:Uid="Sync_PendingOverline" Label="PENDING CHANGES"
+                            <controls:Readout Grid.Column="1" x:Uid="Sync_PendingOverline" Label="Pending changes"
                                               Value="{x:Bind ViewModel.PendingChanges, Mode=OneWay}" />
-                            <controls:Readout Grid.Column="2" x:Uid="Sync_DurationOverline" Label="DURATION"
+                            <controls:Readout Grid.Column="2" x:Uid="Sync_DurationOverline" Label="Duration"
                                               Value="{x:Bind ViewModel.LastSyncDuration, Mode=OneWay}"
                                               Visibility="{x:Bind ViewModel.LastSyncDuration, Mode=OneWay, Converter={StaticResource StringToVis}}" />
                         </Grid>

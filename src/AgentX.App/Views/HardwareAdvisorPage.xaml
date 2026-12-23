@@ -74,7 +74,7 @@
                     </Grid.ColumnDefinitions>
 
                     <StackPanel>
-                        <controls:EngravedLabel x:Uid="HwAdvisor_PageTitle" Text="HARDWARE ADVISOR"
+                        <controls:EngravedLabel x:Uid="HwAdvisor_PageTitle" Text="Hardware Advisor"
                                    Style="{StaticResource PageTitleStyle}" />
                         <TextBlock x:Uid="HwAdvisor_AnalyzeYourSystemTo" Text="Analyze your system to find the best AI models for your hardware."
                                    Style="{StaticResource BodySecondaryStyle}" />
@@ -183,7 +183,7 @@
                             <controls:Readout Grid.Column="0" x:Uid="HwAdvisor_ModelSize" Label="Model size"
                                               Value="{x:Bind ViewModel.RecommendedModelSize, Mode=OneWay}" />
 
-                            <controls:Readout Grid.Column="1" x:Uid="HwAdvisor_PerformanceTier" Label="PERFORMANCE TIER"
+                            <controls:Readout Grid.Column="1" x:Uid="HwAdvisor_PerformanceTier" Label="Performance tier"
                                               Value="{x:Bind ViewModel.PerformanceTier, Mode=OneWay}" />
                         </Grid>
                     </controls:Display>

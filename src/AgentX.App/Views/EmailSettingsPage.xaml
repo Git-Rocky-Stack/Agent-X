@@ -37,7 +37,7 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel>
-                        <controls:EngravedLabel x:Uid="EmailSet_EmailConnector" Text="EMAIL CONNECTOR"
+                        <controls:EngravedLabel x:Uid="EmailSet_EmailConnector" Text="Email"
                                    Style="{StaticResource PageTitleStyle}"
                                    AutomationProperties.HeadingLevel="Level1"/>
                         <TextBlock x:Uid="EmailSet_SyncGmailAndOutlook" Text="Sync Gmail and Outlook emails into your knowledge vault for AI-powered search and triage."

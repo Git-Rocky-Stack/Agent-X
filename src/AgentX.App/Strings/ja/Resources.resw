@@ -31,29 +31,29 @@
   <!-- Search -->
 
   <!-- Cheatsheet -->
-  <data name="Cheatsheet_Dialog.Title" xml:space="preserve"><value>&#12461;&#12540;&#12508;&#12540;&#12489;&#12471;&#12519;&#12540;&#12488;&#12459;&#12483;&#12488;</value></data>
+  <data name="Cheatsheet_Dialog.Title" xml:space="preserve"><value>キーボードショートカット</value></data>
 
   <!-- Command Palette -->
 
   <!-- Plugin Manager (x:Uid format matching en-US) -->
-  <data name="Plugin_Manager.Text" xml:space="preserve"><value>&#12503;&#12521;&#12464;&#12452;&#12531;&#31649;&#29702;</value></data>
-  <data name="Plugin_Install.ToolTipService.ToolTip" xml:space="preserve"><value>&#12501;&#12449;&#12452;&#12523;&#12363;&#12425;&#12503;&#12521;&#12464;&#12452;&#12531;&#12434;&#12452;&#12531;&#12473;&#12488;&#12540;&#12523;</value></data>
-  <data name="Plugin_Refresh.ToolTipService.ToolTip" xml:space="preserve"><value>&#12503;&#12521;&#12464;&#12452;&#12531;&#12434;&#26356;&#26032;</value></data>
-  <data name="Plugin_Loading.Text" xml:space="preserve"><value>&#12503;&#12521;&#12464;&#12452;&#12531;&#12434;&#35501;&#12415;&#36796;&#12415;&#20013;...</value></data>
-  <data name="Plugin_NoPlugins.Text" xml:space="preserve"><value>&#12503;&#12521;&#12464;&#12452;&#12531;&#12399;&#12452;&#12531;&#12473;&#12488;&#12540;&#12523;&#12373;&#12428;&#12390;&#12356;&#12414;&#12379;&#12435;</value></data>
-  <data name="Plugin_NoPluginsHint.Text" xml:space="preserve"><value>.agentx-plugin&#12414;&#12383;&#12399;.zip&#12497;&#12483;&#12465;&#12540;&#12472;&#12434;&#12452;&#12531;&#12473;&#12488;&#12540;&#12523;&#12375;&#12390;Agent-X&#12434;&#25313;&#24373;&#12375;&#12414;&#12377;&#12290;</value></data>
-  <data name="Plugin_SelectPlugin.Text" xml:space="preserve"><value>&#12503;&#12521;&#12464;&#12452;&#12531;&#12434;&#36984;&#25246;</value></data>
-  <data name="Plugin_SelectPluginHint.Text" xml:space="preserve"><value>&#24038;&#12497;&#12493;&#12523;&#12363;&#12425;&#12503;&#12521;&#12464;&#12452;&#12531;&#12434;&#36984;&#25246;&#12375;&#12390;&#12289;&#35443;&#32048;&#12289;&#35373;&#23450;&#12289;&#29366;&#24907;&#12434;&#31649;&#29702;&#12375;&#12414;&#12377;&#12290;</value></data>
-  <data name="Plugin_Active.OnContent" xml:space="preserve"><value>&#12450;&#12463;&#12486;&#12451;&#12502;</value></data>
-  <data name="Plugin_Active.OffContent" xml:space="preserve"><value>&#28961;&#21177;</value></data>
-  <data name="Plugin_Details.Text" xml:space="preserve"><value>&#35443;&#32048;</value></data>
-  <data name="Plugin_Configuration.Text" xml:space="preserve"><value>&#35373;&#23450;</value></data>
+  <data name="Plugin_Manager.Text" xml:space="preserve"><value>プラグイン</value></data>
+  <data name="Plugin_Install.ToolTipService.ToolTip" xml:space="preserve"><value>ファイルからプラグインをインストール</value></data>
+  <data name="Plugin_Refresh.ToolTipService.ToolTip" xml:space="preserve"><value>プラグインを更新</value></data>
+  <data name="Plugin_Loading.Text" xml:space="preserve"><value>プラグインを読み込み中...</value></data>
+  <data name="Plugin_NoPlugins.Text" xml:space="preserve"><value>プラグインはインストールされていません</value></data>
+  <data name="Plugin_NoPluginsHint.Text" xml:space="preserve"><value>.agentx-pluginまたは.zipパッケージをインストールしてAgent-Xを拡張します。</value></data>
+  <data name="Plugin_SelectPlugin.Text" xml:space="preserve"><value>プラグインを選ぶ</value></data>
+  <data name="Plugin_SelectPluginHint.Text" xml:space="preserve"><value>詳細と設定がここに開きます。[プラグインをインストール] で .agentx-plugin または .zip ファイルから追加できます。</value></data>
+  <data name="Plugin_Active.OnContent" xml:space="preserve"><value>アクティブ</value></data>
+  <data name="Plugin_Active.OffContent" xml:space="preserve"><value>無効</value></data>
+  <data name="Plugin_Details.Text" xml:space="preserve"><value>詳細</value></data>
+  <data name="Plugin_Configuration.Text" xml:space="preserve"><value>設定</value></data>
   <data name="Plugin_DangerZone.Text" xml:space="preserve"><value>アンインストール</value></data>
-  <data name="Plugin_DangerZoneHint.Text" xml:space="preserve"><value>&#12450;&#12531;&#12452;&#12531;&#12473;&#12488;&#12540;&#12523;&#12377;&#12427;&#12392;&#12377;&#12409;&#12390;&#12398;&#12501;&#12449;&#12452;&#12523;&#12392;&#35373;&#23450;&#12364;&#21066;&#38500;&#12373;&#12428;&#12414;&#12377;&#12290;&#12371;&#12398;&#25805;&#20316;&#12399;&#21462;&#12426;&#28040;&#12379;&#12414;&#12379;&#12435;&#12290;</value></data>
-  <data name="Plugin_Documentation.Text" xml:space="preserve"><value>&#12489;&#12461;&#12517;&#12513;&#12531;&#12488;</value></data>
+  <data name="Plugin_DangerZoneHint.Text" xml:space="preserve"><value>アンインストールするとすべてのファイルと設定が削除されます。この操作は取り消せません。</value></data>
+  <data name="Plugin_Documentation.Text" xml:space="preserve"><value>ドキュメント</value></data>
 
   <!-- Jump-To dialog -->
-  <data name="JumpTo_Title.Title" xml:space="preserve"><value>&#12472;&#12515;&#12531;&#12503;</value></data>
+  <data name="JumpTo_Title.Title" xml:space="preserve"><value>ジャンプ</value></data>
 
   <!-- Sync -->
 
@@ -186,7 +186,7 @@
   <data name="UserGuide_SemanticSearch_Using_Title.Text" xml:space="preserve"><value>セマンティック検索の使い方</value></data>
   <data name="UserGuide_SemanticSearch_Using1.Text" xml:space="preserve"><value>自然言語のクエリ：質問、トピック、フレーズを入力します。たとえば「認証システムはどのように動作する?」「地域別の第 3 四半期の売上高」「モノレポに反対した箇所」などです。セマンティック モードはキーワードだけでなく意味で照合します。</value></data>
   <data name="UserGuide_SemanticSearch_Using2.Text" xml:space="preserve"><value>関連度：各結果には関連度のバーとパーセンテージが表示されます。セマンティック モードではコサイン類似度、キーワード モードでは最上位の結果に対する BM25 スコアの比率、ハイブリッド モードでは統合された順位スコアです。内訳のスコアは表示されません。[詳細] の「最小関連度」(既定は 30%) より弱い一致は除外されます。</value></data>
-  <data name="UserGuide_SemanticSearch_Using3.Text" xml:space="preserve"><value>フィルター：コレクションとファイルの種類 (PDF、DOCX、テキスト、コード、Markdown、カレンダー イベント、メール) で結果を絞り込めます。[詳細] では、最小関連度、最大結果数 (既定は 20、最大 100)、インポート日の範囲 (「作成日 (以降)」と「作成日 (以前)」) を設定し、関連度、日付、ファイル名で並べ替えられます。[保存] を押すと、現在のクエリがモード、詳細設定、並べ替え順とともに「保存済みフィルター」に保存されます。</value></data>
+  <data name="UserGuide_SemanticSearch_Using3.Text" xml:space="preserve"><value>フィルター：コレクションとファイルの種類 (PDF、DOCX、テキスト、コード、Markdown、カレンダー イベント、メール) で結果を絞り込めます。[詳細] では、最小関連度、最大結果数 (既定は 20、最大 100)、インポート日の範囲 (「取り込み日 (以降)」と「取り込み日 (以前)」) を設定し、関連度、日付、ファイル名で並べ替えられます。[検索を保存] を押すと、現在のクエリがモード、詳細設定、並べ替え順とともに「保存した検索」に保存されます。</value></data>
   <data name="UserGuide_SemanticSearch_Using4.Text" xml:space="preserve"><value>結果：各結果には、ファイル名と種類、関連度のバー、一致したチャンクの抜粋、ページのある形式ではページ番号、チャンク番号、ドキュメントのコレクションが表示されます。[開く] はファイルをエクスプローラーで表示し、[ワークフロー] は結果を入力として読み込んだ状態でワークフロー ページを開きます。</value></data>
   <data name="UserGuide_SemanticSearch_Using5.Text" xml:space="preserve"><value>3 つの検索モード：セマンティック (ベクトル類似度。概念の検索に最適)、キーワード (FTS5 全文検索。正確な語句、名前、ID、コードに最適)、ハイブリッド (両方を Reciprocal Rank Fusion、k=60 で統合) があります。「検索モード」で選択します。ページはセマンティック モードで開きます。「ファイルに質問する」はハイブリッド検索を使います。</value></data>
   <data name="UserGuide_SemanticSearch_Using6.Text" xml:space="preserve"><value>履歴とキャッシュ：検索はセッションをまたいで保持される履歴に保存されます。「検索履歴」の一覧には最近のクエリが表示され (クリックすると再実行されます)、[クリア] で空にできます。結果は 5 分間キャッシュされ、ドキュメントがインデックス、再インデックス、削除されるたびにキャッシュはクリアされます。</value></data>
@@ -302,7 +302,7 @@
   <data name="UserGuide_PastSelf_Timeline3.Text" xml:space="preserve"><value>2 つの期間を並べて比較する機能はありません。考えが変わったかどうかは、[考えの変遷を表示] かダッシュボードの信念カードで確認します。</value></data>
   <data name="UserGuide_PastSelf_Querying_Title.Text" xml:space="preserve"><value>Past Self への問い合わせ</value></data>
   <data name="UserGuide_PastSelf_Querying_Description.Text" xml:space="preserve"><value>トピックを入力して [Past Self を検索] をクリックします。見つかった場合は、選んだ時点でのあなたの立場が確信度バーとともに表示され、その信念が最初に記録されたメッセージの抜粋と、タイトルまたはファイル名にトピックを含み、その時点の前後 30 日以内の会話とドキュメント (それぞれ最大 3 件) も表示されます。「関連する会話」と「関連ドキュメント」は該当するものがある場合にだけ表示されます。選んだ時点の後に考えが変わっている場合は「あなたの見方は変化しています」というタグが付き、当時の立場の下に「&lt;日付&gt; 以降のあなたの見方」として現在の立場が表示されます。その時点までに何も記録されていなかった場合は、記録が見つからなかったというメッセージだけが表示されます。[関連するインサイトを取得] では、入力した単語のいずれかに一致するインサイトが最大 5 件追加されます。</value></data>
-  <data name="UserGuide_PastSelf_QueryExample_Label.Text" xml:space="preserve"><value>検索の例 (記録済みのトピックと [期間] の選択肢)：</value></data>
+  <data name="UserGuide_PastSelf_QueryExample_Label.Text" xml:space="preserve"><value>検索の例: 記録されたトピックと期間</value></data>
   <data name="UserGuide_PastSelf_UseCases_Title.Text" xml:space="preserve"><value>ユース ケース</value></data>
   <data name="UserGuide_PastSelf_UseCase1_Title.Text" xml:space="preserve"><value>知的考古学</value></data>
   <data name="UserGuide_PastSelf_UseCase1_Description.Text" xml:space="preserve"><value>意見を述べたことのあるトピックを調べると、最初に記録された立場 ([全期間]) と、その元になったメッセージの抜粋を確認できます。</value></data>
@@ -472,7 +472,7 @@
   <data name="UserGuide_AdvancedQueries_Description.Text" xml:space="preserve"><value>Agent-X は質問文から指示を読み取りません。「価格コレクション内で」「先週の」「ARR を必ず含む」のような表現も、ほかの語句と同じように検索されます。範囲、日付、完全一致の語句はページのコントロールで指定し、質問そのものはできるだけ明確に書いてください。</value></data>
   <data name="UserGuide_AdvancedQueries_Techniques_Title.Text" xml:space="preserve"><value>クエリ技法</value></data>
   <data name="UserGuide_AdvancedQueries_Technique1.Text" xml:space="preserve"><value>コントロールで範囲を指定する：「ファイルに質問する」では、上部の一覧でコレクションを選びます (または [すべてのコレクション] のまま)。個々のドキュメントやタグは選べません。セマンティック検索はコレクションとファイルの種類で絞り込めます。どちらのページもブール演算子は解釈しません。完全一致の語句、名前、ID を探すときは、セマンティック検索をキーワード モードかハイブリッド モードに切り替えます。</value></data>
-  <data name="UserGuide_AdvancedQueries_Technique2.Text" xml:space="preserve"><value>日付：「ファイルに質問する」には日付の絞り込みがなく、新しいパッセージを優先することもありません。セマンティック検索では [詳細] の「作成日 (以降)」と「作成日 (以前)」で結果を絞り込めますが、比較されるのはドキュメントをインポートした日であり、文書中の日付ではありません。特定の期間について質問するには、その期間のドキュメントをコレクションにまとめ、そのコレクションを範囲として選びます。</value></data>
+  <data name="UserGuide_AdvancedQueries_Technique2.Text" xml:space="preserve"><value>日付：「ファイルに質問する」には日付の絞り込みがなく、新しいパッセージを優先することもありません。セマンティック検索では [詳細] の「取り込み日 (以降)」と「取り込み日 (以前)」で結果を絞り込めますが、比較されるのはドキュメントをインポートした日であり、文書中の日付ではありません。特定の期間について質問するには、その期間のドキュメントをコレクションにまとめ、そのコレクションを範囲として選びます。</value></data>
   <data name="UserGuide_AdvancedQueries_Technique3.Text" xml:space="preserve"><value>比較：「ファイルに質問する」は範囲全体から最もよく一致するパッセージを保持し (上位 K 件の結果、既定は 5 件)、ドキュメントごとに決まった数を取るわけではありません。そのため、ドキュメントを比較する質問では、すべてのドキュメントからパッセージが得られないことがあります。ドキュメントを並べて比較するには「ドキュメント比較」を使います。選択した各ドキュメントからパッセージを取り出し、類似点、相違点、矛盾点をまとめます。</value></data>
   <data name="UserGuide_AdvancedQueries_Technique4.Text" xml:space="preserve"><value>構造化出力：「Feature / Price / Pros / Cons の列を持つ Markdown テーブルで回答して」「四半期ごとにグループ化した箇条書きで」「これらのフィールドを持つ JSON オブジェクトで回答して」のように、欲しい形を指定します。チャットは依頼を通常のテキストとしてモデルに渡し、どのプロバイダーでも JSON 形式やスキーマを強制しません。構造化された出力は、Workflow や他のツールに貼り付ける前に確認してください。</value></data>
   <data name="UserGuide_PerformanceTuning_Title.Text" xml:space="preserve"><value>パフォーマンス チューニング</value></data>
@@ -656,12 +656,8 @@
   <data name="Inbox_AcceptedLinked" xml:space="preserve"><value>アイテムを承認しました。同じ内容が Knowledge Vault に既にあったため、再インポートせずにリンクしました</value></data>
   <data name="Inbox_AlreadyAccepted" xml:space="preserve"><value>アイテムは既に承認されています</value></data>
   <data name="Inbox_NothingToAccept" xml:space="preserve"><value>承認する保留中のアイテムはありません</value></data>
-  <data name="Inbox_AcceptedCountOne" xml:space="preserve"><value>1 件のアイテムを承認しました</value></data>
-  <data name="Inbox_AcceptedCountMany" xml:space="preserve"><value>{0} 件のアイテムを承認しました</value></data>
-  <data name="Inbox_AcceptedWithVault" xml:space="preserve"><value>{0} ({1} 件は Knowledge Vault に既に存在)</value></data>
-  <data name="Inbox_AcceptedWithFailureOne" xml:space="preserve"><value>{0}。1 件は失敗し、保留中のままです</value></data>
-  <data name="Inbox_AcceptedWithFailuresMany" xml:space="preserve"><value>{0}。{1} 件は失敗し、保留中のままです</value></data>
-  <data name="Inbox_AcceptedFirstError" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Inbox_AcceptedWithVault" xml:space="preserve"><value>{0}、既に Knowledge Vault にあるもの: {1}</value></data>
+  <data name="Inbox_AcceptedFirstError" xml:space="preserve"><value>{0}。最初のエラー: {1}</value></data>
   <data name="Annot_LoadFailed" xml:space="preserve"><value>注釈を読み込めませんでした</value></data>
   <data name="Annot_UnknownDocument" xml:space="preserve"><value>不明</value></data>
   <data name="Annot_Updated" xml:space="preserve"><value>注釈を更新しました</value></data>
@@ -671,8 +667,6 @@
   <data name="Annot_ExportUnavailable" xml:space="preserve"><value>エクスポートを利用できません</value></data>
   <data name="Annot_ExportCancelled" xml:space="preserve"><value>エクスポートをキャンセルしました</value></data>
   <data name="Annot_MarkdownFile" xml:space="preserve"><value>Markdown ファイル</value></data>
-  <data name="Annot_ExportedOne" xml:space="preserve"><value>1 件の注釈を {0} にエクスポートしました</value></data>
-  <data name="Annot_ExportedMany" xml:space="preserve"><value>{0} 件の注釈を {1} にエクスポートしました</value></data>
   <data name="Annot_ExportFailed" xml:space="preserve"><value>エクスポートに失敗しました</value></data>
   <data name="QuickChat_Ready" xml:space="preserve"><value>準備完了</value></data>
   <data name="QuickChat_Thinking" xml:space="preserve"><value>考えています...</value></data>
@@ -728,9 +722,6 @@
   <data name="Ops_PluginTypePlugin" xml:space="preserve"><value>プラグイン</value></data>
   <data name="Ops_PluginTypeConnector" xml:space="preserve"><value>コネクタ</value></data>
   <data name="Ops_PluginTypeWorkflowStep" xml:space="preserve"><value>ワークフロー ステップ</value></data>
-  <data name="Ops_DurationMinutes" xml:space="preserve"><value>{0} 分</value></data>
-  <data name="Ops_DurationSeconds" xml:space="preserve"><value>{0} 秒</value></data>
-  <data name="Ops_DurationMilliseconds" xml:space="preserve"><value>{0} ミリ秒</value></data>
   <data name="Ops_ActionSelectConnector" xml:space="preserve"><value>有効にする前にコネクタを選択してください。</value></data>
   <data name="Ops_ActionConnectorGone" xml:space="preserve"><value>そのコネクタはインストールされていません。</value></data>
   <data name="Ops_ActionEnableInPluginManager" xml:space="preserve"><value>{0} はプラグイン マネージャーからのみ有効にできます。</value></data>
@@ -790,7 +781,7 @@
   <data name="Comp_DetailLevelBox.Header" xml:space="preserve"><value>詳細レベル</value></data>
   <data name="Comp_CompareBtn.Content" xml:space="preserve"><value>比較</value></data>
   <data name="Comp_CancelBtn.Content" xml:space="preserve"><value>キャンセル</value></data>
-  <data name="Comp_Title.Text" xml:space="preserve"><value>ドキュメントを比較</value></data>
+  <data name="Comp_Title.Text" xml:space="preserve"><value>ドキュメント比較</value></data>
   <data name="Comp_Subtitle.Text" xml:space="preserve"><value>左側で 2 つ以上のドキュメントを選択すると、共通点、相違点、矛盾点を確認できます。</value></data>
   <data name="ModelMgr_SttTitle.Text" xml:space="preserve"><value>音声認識モデル</value></data>
   <data name="ModelMgr_SttPurpose.Text" xml:space="preserve"><value>インポートした音声ファイルと AI Chat での音声入力を、このコンピューター上で文字起こしします。</value></data>
@@ -822,7 +813,6 @@
   <data name="Voice_TooShortTitle" xml:space="preserve"><value>録音が短すぎます</value></data>
   <data name="Voice_TooShortMessage" xml:space="preserve"><value>録音が短すぎて文字起こしできません。録音を停止する前に、もう少し長く話してください。</value></data>
   <data name="Comp_SummaryTitle.Text" xml:space="preserve"><value>要約</value></data>
-  <data name="Comp_MsRun.Text" xml:space="preserve"><value>ms</value></data>
   <data name="Comp_SimilaritiesTitle.Text" xml:space="preserve"><value>類似点</value></data>
   <data name="Comp_DifferencesTitle.Text" xml:space="preserve"><value>相違点</value></data>
   <data name="Comp_ContradictionsTitle.Text" xml:space="preserve"><value>矛盾点</value></data>
@@ -946,8 +936,6 @@
   <data name="Settings_EncryptionReopenFailed" xml:space="preserve"><value>暗号化は適用されましたが、データベースを再度開けませんでした: {0} Agent-X を再起動してください。</value></data>
   <data name="Settings_EncryptionFailed" xml:space="preserve"><value>暗号化に失敗しました: {0} データベースは暗号化されていないままです。</value></data>
   <data name="Settings_EncryptionOff" xml:space="preserve"><value>暗号化は有効になっていません。</value></data>
-  <data name="Chat_MessageTokensOne" xml:space="preserve"><value>{0} トークン</value></data>
-  <data name="Chat_MessageTokensMany" xml:space="preserve"><value>{0} トークン</value></data>
   <data name="Chat_MessageTokenSpeed" xml:space="preserve"><value>{0} トークン/秒</value></data>
   <data name="Settings_EnableScreenAwareness.Header" xml:space="preserve"><value>クイック チャットの画面コンテキスト</value></data>
   <data name="Settings_ScreenAwarenessDescription.Text" xml:space="preserve"><value>クイック チャットは、呼び出したときに前面にあったウィンドウのテキストを、この PC 上で Windows に組み込まれた OCR で読み取り、質問に追加します。</value></data>
@@ -966,8 +954,6 @@
   <data name="Chat_ExportUntitledConversation" xml:space="preserve"><value>会話</value></data>
   <data name="Export_CompleteTitle" xml:space="preserve"><value>エクスポートが完了しました</value></data>
   <data name="Export_FailedTitle" xml:space="preserve"><value>エクスポートに失敗しました</value></data>
-  <data name="Export_ConversationsSavedOne" xml:space="preserve"><value>{0} 件の会話をエクスポートしました。保存先: {1}</value></data>
-  <data name="Export_ConversationsSavedMany" xml:space="preserve"><value>{0} 件の会話をエクスポートしました。保存先: {1}</value></data>
   <data name="Export_CollectionSaved" xml:space="preserve"><value>コレクションを {0} にエクスポートしました。保存先: {1}</value></data>
   <data name="QuickChat_Title" xml:space="preserve"><value>クイック チャット</value></data>
   <data name="QuickChat_Placeholder" xml:space="preserve"><value>何でも質問してください</value></data>
@@ -1116,7 +1102,7 @@
   <data name="Dash_NextStepsTitle.Text" xml:space="preserve"><value>次のステップ</value></data>
   <data name="Chat_InspectContextTip.ToolTipService.ToolTip" xml:space="preserve"><value>この回答の元になった情報を表示</value></data>
   <data name="Chat_WebSourcesLabel.Text" xml:space="preserve"><value>Web ソース</value></data>
-  <data name="Chat_ConversationsTitle.Text" xml:space="preserve"><value>チャット</value></data>
+  <data name="Chat_ConversationsTitle.Text" xml:space="preserve"><value>AI Chat</value></data>
   <data name="Chat_NewConversationTip.ToolTipService.ToolTip" xml:space="preserve"><value>新しい会話</value></data>
   <data name="Chat_SearchConvBox.PlaceholderText" xml:space="preserve"><value>会話を検索</value></data>
   <data name="Chat_AllFilterBtn.Content" xml:space="preserve"><value>すべて</value></data>
@@ -1192,11 +1178,11 @@
   <data name="Search_ClearBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>検索をクリア</value></data>
   <data name="Search_SearchModeOverline.Text" xml:space="preserve"><value>検索モード</value></data>
   <data name="Search_ModeSemantic.Content" xml:space="preserve"><value>セマンティック</value></data>
-  <data name="Search_ModeSemantic.ToolTipService.ToolTip" xml:space="preserve"><value>AI 埋め込みによるベクトル類似検索</value></data>
+  <data name="Search_ModeSemantic.ToolTipService.ToolTip" xml:space="preserve"><value>質問と同じ意味の箇所を探します</value></data>
   <data name="Search_ModeKeyword.Content" xml:space="preserve"><value>キーワード</value></data>
-  <data name="Search_ModeKeyword.ToolTipService.ToolTip" xml:space="preserve"><value>BM25 ランキングによる全文キーワード検索</value></data>
+  <data name="Search_ModeKeyword.ToolTipService.ToolTip" xml:space="preserve"><value>入力した言葉そのものを探します</value></data>
   <data name="Search_ModeHybrid.Content" xml:space="preserve"><value>ハイブリッド</value></data>
-  <data name="Search_ModeHybrid.ToolTipService.ToolTip" xml:space="preserve"><value>セマンティック検索とキーワード検索を組み合わせて最良の結果を取得</value></data>
+  <data name="Search_ModeHybrid.ToolTipService.ToolTip" xml:space="preserve"><value>両方を使います</value></data>
   <data name="Search_CollectionOverline.Text" xml:space="preserve"><value>コレクション</value></data>
   <data name="Search_AdvancedBtn.ToolTipService.ToolTip" xml:space="preserve"><value>詳細検索フィルターの表示切り替え</value></data>
   <data name="Search_FileTypeOverline.Text" xml:space="preserve"><value>ファイルの種類</value></data>
@@ -1204,15 +1190,15 @@
   <data name="Search_MinRelevanceOverline.Text" xml:space="preserve"><value>最小関連度</value></data>
   <data name="Search_MaxResultsOverline.Text" xml:space="preserve"><value>最大結果数</value></data>
   <data name="Search_ResetBtn.ToolTipService.ToolTip" xml:space="preserve"><value>すべての詳細フィルターをリセット</value></data>
-  <data name="Search_CreatedAfterOverline.Text" xml:space="preserve"><value>作成日 (以降)</value></data>
+  <data name="Search_CreatedAfterOverline.Text" xml:space="preserve"><value>取り込み日 (以降)</value></data>
   <data name="Search_CreatedAfterPicker.PlaceholderText" xml:space="preserve"><value>任意の日付</value></data>
-  <data name="Search_CreatedBeforeOverline.Text" xml:space="preserve"><value>作成日 (以前)</value></data>
+  <data name="Search_CreatedBeforeOverline.Text" xml:space="preserve"><value>取り込み日 (以前)</value></data>
   <data name="Search_CreatedBeforePicker.PlaceholderText" xml:space="preserve"><value>任意の日付</value></data>
   <data name="Search_SortRelevance.Content" xml:space="preserve"><value>関連度</value></data>
   <data name="Search_SortNewest.Content" xml:space="preserve"><value>新しい順</value></data>
   <data name="Search_SortOldest.Content" xml:space="preserve"><value>古い順</value></data>
   <data name="Search_SortFileName.Content" xml:space="preserve"><value>ファイル名</value></data>
-  <data name="Search_SaveFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>現在の検索をフィルターとして保存</value></data>
+  <data name="Search_SaveFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>言葉、モード、フィルター、並び順を残します</value></data>
   <data name="Search_ClearFiltersBtn.Content" xml:space="preserve"><value>フィルターをクリア</value></data>
   <data name="Search_PageRun.Text" xml:space="preserve"><value>ページ</value></data>
   <data name="OAuthApp_Title.Text" xml:space="preserve"><value>OAuth アプリの資格情報</value></data>
@@ -1243,11 +1229,11 @@
   <data name="Search_WorkflowBtn.ToolTipService.ToolTip" xml:space="preserve"><value>この結果をワークフローで使用</value></data>
   <data name="Search_HistoryTitle.Text" xml:space="preserve"><value>検索履歴</value></data>
   <data name="Search_ClearHistoryBtn.ToolTipService.ToolTip" xml:space="preserve"><value>検索履歴をクリア</value></data>
-  <data name="Search_SavedFiltersTitle.Text" xml:space="preserve"><value>保存済みフィルター</value></data>
+  <data name="Search_SavedFiltersTitle.Text" xml:space="preserve"><value>保存した検索</value></data>
   <data name="Search_ApplyFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>このフィルターを適用</value></data>
   <data name="Search_ApplyFilterBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>このフィルターを適用</value></data>
-  <data name="Search_RemoveFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>保存済みフィルターを削除</value></data>
-  <data name="Search_RemoveFilterBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>保存済みフィルターを削除</value></data>
+  <data name="Search_RemoveFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>保存した検索を削除</value></data>
+  <data name="Search_RemoveFilterBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>保存した検索を削除</value></data>
   <data name="Vault_ToggleMultiSelectModeTip.ToolTipService.ToolTip" xml:space="preserve"><value>複数のドキュメントを選択</value></data>
   <data name="Vault_RefreshDocumentsTip.ToolTipService.ToolTip" xml:space="preserve"><value>ドキュメントを更新</value></data>
   <data name="Vault_RefreshDocumentsTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>ドキュメントを更新</value></data>
@@ -1547,10 +1533,6 @@
   <data name="Export_ExportingConversation" xml:space="preserve"><value>会話をエクスポートしています...</value></data>
   <data name="Export_ExportedTo" xml:space="preserve"><value>{0} にエクスポートしました</value></data>
   <data name="Export_Failed" xml:space="preserve"><value>エクスポートに失敗しました: {0}</value></data>
-  <data name="Export_ExportingConversationsOne" xml:space="preserve"><value>{0} 件の会話をエクスポートしています...</value></data>
-  <data name="Export_ExportingConversationsMany" xml:space="preserve"><value>{0} 件の会話をエクスポートしています...</value></data>
-  <data name="Export_ExportedConversationsOne" xml:space="preserve"><value>{0} 件の会話をエクスポートしました</value></data>
-  <data name="Export_ExportedConversationsMany" xml:space="preserve"><value>{0} 件の会話をエクスポートしました</value></data>
   <data name="Export_ExportingCollection" xml:space="preserve"><value>コレクションをエクスポートしています...</value></data>
   <data name="Export_CollectionExportedTo" xml:space="preserve"><value>コレクションを {0} にエクスポートしました</value></data>
   <data name="Export_CopyFailedNotFound" xml:space="preserve"><value>コピーに失敗しました: 会話が見つかりませんでした</value></data>
@@ -1561,30 +1543,17 @@
   <data name="WebImport_ExtractFailed" xml:space="preserve"><value>抽出に失敗しました: {0}</value></data>
   <data name="WebImport_PreviewFailed" xml:space="preserve"><value>プレビューに失敗しました: {0}</value></data>
   <data name="WebImport_NoValidUrls" xml:space="preserve"><value>有効な URL が見つかりません</value></data>
-  <data name="WebImport_ImportedUrlsOne" xml:space="preserve"><value>{1} 件中 {0} 件の URL をインポートしました</value></data>
-  <data name="WebImport_ImportedUrlsMany" xml:space="preserve"><value>{1} 件中 {0} 件の URL をインポートしました</value></data>
   <data name="WebImport_ImportCancelled" xml:space="preserve"><value>インポートをキャンセルしました</value></data>
   <data name="WebImport_ImportFailed" xml:space="preserve"><value>インポートに失敗しました: {0}</value></data>
   <data name="WebImport_ReadingFeed" xml:space="preserve"><value>フィードを読み込んでいます...</value></data>
-  <data name="WebImport_FeedReadOne" xml:space="preserve"><value>フィード「{0}」を読み込みました ({1} 件のアイテム)。これは 1 回限りのインポートで、新しいアイテムは自動的には取得されません。</value></data>
-  <data name="WebImport_FeedReadMany" xml:space="preserve"><value>フィード「{0}」を読み込みました ({1} 件のアイテム)。これは 1 回限りのインポートで、新しいアイテムは自動的には取得されません。</value></data>
   <data name="WebImport_ImportingProgress" xml:space="preserve"><value>インポート中 {0}/{1}...</value></data>
-  <data name="WebImport_ImportedFeedItemsOne" xml:space="preserve"><value>{1} 件中 {0} 件のフィード アイテムをインポートしました</value></data>
-  <data name="WebImport_ImportedFeedItemsMany" xml:space="preserve"><value>{1} 件中 {0} 件のフィード アイテムをインポートしました</value></data>
   <data name="WebImport_FeedImportCancelled" xml:space="preserve"><value>フィードのインポートをキャンセルしました</value></data>
   <data name="WebImport_Error" xml:space="preserve"><value>エラー: {0}</value></data>
   <data name="WebImport_ParsingSitemap" xml:space="preserve"><value>サイトマップを解析しています...</value></data>
-  <data name="WebImport_SitemapFoundOne" xml:space="preserve"><value>{0} 件の URL が見つかりました。インポートしています...</value></data>
-  <data name="WebImport_SitemapFoundMany" xml:space="preserve"><value>{0} 件の URL が見つかりました。インポートしています...</value></data>
   <data name="WebImport_SitemapNoUrls" xml:space="preserve"><value>サイトマップに URL が見つかりません</value></data>
-  <data name="WebImport_ImportedSitemapUrlsOne" xml:space="preserve"><value>{1} 件中 {0} 件のサイトマップ URL をインポートしました</value></data>
-  <data name="WebImport_ImportedSitemapUrlsMany" xml:space="preserve"><value>{1} 件中 {0} 件のサイトマップ URL をインポートしました</value></data>
   <data name="WebImport_SitemapImportCancelled" xml:space="preserve"><value>サイトマップのインポートをキャンセルしました</value></data>
   <data name="WebImport_RowFailed" xml:space="preserve"><value>失敗: {0}</value></data>
   <data name="Search_Searching" xml:space="preserve"><value>検索しています...</value></data>
-  <data name="Search_NoResultsIn" xml:space="preserve"><value>結果は見つかりませんでした ({0} ms)</value></data>
-  <data name="Search_FoundResultsOne" xml:space="preserve"><value>{0} 件の結果が見つかりました ({1} ms)</value></data>
-  <data name="Search_FoundResultsMany" xml:space="preserve"><value>{0} 件の結果が見つかりました ({1} ms)</value></data>
   <data name="Search_SearchFailed" xml:space="preserve"><value>検索に失敗しました。もう一度お試しください。</value></data>
   <data name="Search_FilterSaved" xml:space="preserve"><value>フィルターを保存しました</value></data>
   <data name="Search_FilterSaveFailed" xml:space="preserve"><value>フィルターを保存できませんでした</value></data>
@@ -1623,11 +1592,7 @@
   <data name="AskFiles_StatusUnavailable" xml:space="preserve"><value>状態を取得できません</value></data>
   <data name="Graph_LoadingGraph" xml:space="preserve"><value>グラフを読み込んでいます...</value></data>
   <data name="Graph_BuildingGraph" xml:space="preserve"><value>ナレッジ グラフを構築しています...</value></data>
-  <data name="Graph_NodeCountOne" xml:space="preserve"><value>{0} 個のノード</value></data>
-  <data name="Graph_NodeCountMany" xml:space="preserve"><value>{0} 個のノード</value></data>
-  <data name="Graph_ConnectionCountOne" xml:space="preserve"><value>{0} 個の接続</value></data>
-  <data name="Graph_ConnectionCountMany" xml:space="preserve"><value>{0} 個の接続</value></data>
-  <data name="Graph_GraphSummary" xml:space="preserve"><value>{0}、{1}</value></data>
+  <data name="Graph_GraphSummary" xml:space="preserve"><value>ノード: {0}、接続: {1}</value></data>
   <data name="Graph_BuildFailed" xml:space="preserve"><value>グラフを構築できませんでした</value></data>
   <data name="Digest_NoReportsYetGenerateOne" xml:space="preserve"><value>ダイジェスト レポートはまだありません。生成すると週次のまとめを確認できます。</value></data>
   <data name="Digest_LoadReportsFailed" xml:space="preserve"><value>レポートを読み込めませんでした</value></data>
@@ -1662,7 +1627,7 @@
   <data name="WfBuilder_EnterInputToProcess" xml:space="preserve"><value>処理するテキストを入力してください</value></data>
   <data name="WfBuilder_ShowingLatestResult" xml:space="preserve"><value>最新の実行結果を表示しています</value></data>
   <data name="WfBuilder_StepsFailed" xml:space="preserve"><value>1 つ以上のステップが失敗しました。詳細はステップの出力を確認してください。</value></data>
-  <data name="WfBuilder_WorkflowCompleted" xml:space="preserve"><value>ワークフローが完了しました ({0} ms)</value></data>
+  <data name="WfBuilder_WorkflowCompleted" xml:space="preserve"><value>ワークフローが完了しました ({0})</value></data>
   <data name="WfBuilder_WorkflowFailed" xml:space="preserve"><value>ワークフローが失敗しました</value></data>
   <data name="WfBuilder_ExecutionFailed" xml:space="preserve"><value>ワークフローの実行に失敗しました</value></data>
   <data name="WfBuilder_ShowingFailedResult" xml:space="preserve"><value>失敗した実行の結果を表示しています</value></data>
@@ -1709,10 +1674,6 @@
   <data name="WfBuilder_RunStatusCancelled" xml:space="preserve"><value>キャンセル済み</value></data>
   <data name="WfBuilder_RunStatusRunning" xml:space="preserve"><value>実行中</value></data>
   <data name="WfBuilder_RunStatusPending" xml:space="preserve"><value>保留中</value></data>
-  <data name="WfBuilder_RunDetailStepsOne" xml:space="preserve"><value>{0}/{1} ステップ</value></data>
-  <data name="WfBuilder_RunDetailStepsMany" xml:space="preserve"><value>{0}/{1} ステップ</value></data>
-  <data name="WfBuilder_RunDetailTokensOne" xml:space="preserve"><value>{0} トークン</value></data>
-  <data name="WfBuilder_RunDetailTokensMany" xml:space="preserve"><value>{0} トークン</value></data>
   <data name="WfBuilder_RecentRuns.Text" xml:space="preserve"><value>最近の実行</value></data>
   <data name="WfBuilder_OpenResult.Content" xml:space="preserve"><value>結果を開く</value></data>
   <data name="WfBuilder_SaveAsDocument.Content" xml:space="preserve"><value>ドキュメントとして保存</value></data>
@@ -1785,25 +1746,11 @@
   <data name="Plugin_EnableFailed" xml:space="preserve"><value>プラグインを有効にできませんでした。{0}</value></data>
   <data name="Plugin_Disabled" xml:space="preserve"><value>{0} を無効にしました</value></data>
   <data name="Plugin_DisableFailed" xml:space="preserve"><value>プラグインを無効にできませんでした。{0}</value></data>
-  <data name="Plugin_BulkEnablingOne" xml:space="preserve"><value>1 件のプラグインを有効にしています...</value></data>
-  <data name="Plugin_BulkEnablingMany" xml:space="preserve"><value>{0} 件のプラグインを有効にしています...</value></data>
-  <data name="Plugin_BulkEnabledOne" xml:space="preserve"><value>1 件のプラグインを有効にしました</value></data>
-  <data name="Plugin_BulkEnabledMany" xml:space="preserve"><value>{0} 件のプラグインを有効にしました</value></data>
   <data name="Plugin_BulkEnableFailedDetail" xml:space="preserve"><value>一括有効化に失敗しました: {0}</value></data>
   <data name="Plugin_BulkEnableFailed" xml:space="preserve"><value>一括有効化に失敗しました</value></data>
-  <data name="Plugin_BulkDisablingOne" xml:space="preserve"><value>1 件のプラグインを無効にしています...</value></data>
-  <data name="Plugin_BulkDisablingMany" xml:space="preserve"><value>{0} 件のプラグインを無効にしています...</value></data>
-  <data name="Plugin_BulkDisabledOne" xml:space="preserve"><value>1 件のプラグインを無効にしました</value></data>
-  <data name="Plugin_BulkDisabledMany" xml:space="preserve"><value>{0} 件のプラグインを無効にしました</value></data>
   <data name="Plugin_BulkDisableFailedDetail" xml:space="preserve"><value>一括無効化に失敗しました: {0}</value></data>
   <data name="Plugin_BulkDisableFailed" xml:space="preserve"><value>一括無効化に失敗しました</value></data>
-  <data name="Plugin_BulkUninstallingOne" xml:space="preserve"><value>1 件のプラグインをアンインストールしています...</value></data>
-  <data name="Plugin_BulkUninstallingMany" xml:space="preserve"><value>{0} 件のプラグインをアンインストールしています...</value></data>
-  <data name="Plugin_BulkUninstalledOne" xml:space="preserve"><value>1 件のプラグインをアンインストールしました</value></data>
-  <data name="Plugin_BulkUninstalledMany" xml:space="preserve"><value>{0} 件のプラグインをアンインストールしました</value></data>
   <data name="Plugin_BulkLeftoverError" xml:space="preserve"><value>一部のプラグイン ファイルを削除できませんでした。Agent-X を再起動してから、次を削除してください: {0}</value></data>
-  <data name="Plugin_BulkUninstalledLeftoverOne" xml:space="preserve"><value>1 件のプラグインをアンインストールしました。削除できなかったファイルが残っています</value></data>
-  <data name="Plugin_BulkUninstalledLeftoverMany" xml:space="preserve"><value>{0} 件のプラグインをアンインストールしました。削除できなかったファイルが残っています</value></data>
   <data name="Plugin_BulkUninstallFailedDetail" xml:space="preserve"><value>一括アンインストールに失敗しました: {0}</value></data>
   <data name="Plugin_BulkUninstallFailed" xml:space="preserve"><value>一括アンインストールに失敗しました</value></data>
   <data name="Plugin_TypeExtension" xml:space="preserve"><value>拡張機能</value></data>
@@ -1964,12 +1911,8 @@
   <data name="BranchCompare_BranchLabel" xml:space="preserve"><value>ブランチ: {0}</value></data>
   <data name="BranchCompare_Untitled" xml:space="preserve"><value>無題</value></data>
   <data name="BranchCompare_UntitledConversation" xml:space="preserve"><value>無題の会話</value></data>
-  <data name="BranchCompare_HeaderSummaryOne" xml:space="preserve"><value>{0}、サブブランチ {1} 件</value></data>
-  <data name="BranchCompare_HeaderSummaryMany" xml:space="preserve"><value>{0}、サブブランチ {1} 件</value></data>
   <data name="BranchCompare_Label" xml:space="preserve"><value>ラベル: {0}</value></data>
   <data name="BranchCompare_BranchedFrom" xml:space="preserve"><value>メッセージ #{0} から分岐</value></data>
-  <data name="BranchCompare_SubBranchesOne" xml:space="preserve"><value>サブブランチ {0} 件</value></data>
-  <data name="BranchCompare_SubBranchesMany" xml:space="preserve"><value>サブブランチ {0} 件</value></data>
   <data name="BranchCompare_BranchAtMessage" xml:space="preserve"><value>メッセージ #{0} のブランチ</value></data>
   <data name="Main_JumpToKindPage" xml:space="preserve"><value>ページ</value></data>
   <data name="Main_JumpToKindDocument" xml:space="preserve"><value>ドキュメント</value></data>
@@ -2096,7 +2039,7 @@
   <data name="Backup_RestoreThisBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>このバックアップを復元</value></data>
   <data name="Backup_DeleteBackupTip.ToolTipService.ToolTip" xml:space="preserve"><value>バックアップを削除</value></data>
   <data name="Backup_DeleteBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>バックアップを削除</value></data>
-  <data name="EmailSet_EmailConnector.Text" xml:space="preserve"><value>メール コネクタ</value></data>
+  <data name="EmailSet_EmailConnector.Text" xml:space="preserve"><value>メール</value></data>
   <data name="EmailSet_SyncGmailAndOutlook.Text" xml:space="preserve"><value>Gmail と Outlook のメールを Knowledge Vault に同期して、AI 検索と仕分けに活用します。</value></data>
   <data name="EmailSet_Error.Title" xml:space="preserve"><value>エラー</value></data>
   <data name="EmailSet_ConnectedAccounts.Text" xml:space="preserve"><value>接続済みアカウント</value></data>
@@ -2120,7 +2063,7 @@
   <data name="EmailSet_NoFolderSelected.Text" xml:space="preserve"><value>フォルダーが選択されていないため、メールは同期されません。</value></data>
   <data name="EmailSet_SaveSettings.Content" xml:space="preserve"><value>設定を保存</value></data>
   <data name="EmailSet_SyncNow.Content" xml:space="preserve"><value>今すぐ同期</value></data>
-  <data name="CalSet_CalendarConnector.Text" xml:space="preserve"><value>カレンダー コネクタ</value></data>
+  <data name="CalSet_CalendarConnector.Text" xml:space="preserve"><value>カレンダー</value></data>
   <data name="CalSet_SyncGoogleCalendarAnd.Text" xml:space="preserve"><value>Google カレンダーと Microsoft Outlook の予定を Knowledge Vault に同期して、AI 検索に活用します。</value></data>
   <data name="CalSet_Error.Title" xml:space="preserve"><value>エラー</value></data>
   <data name="CalSet_ConnectedAccounts.Text" xml:space="preserve"><value>接続済みアカウント</value></data>
@@ -2378,8 +2321,6 @@
   <data name="Graph_NodeTypeDocument" xml:space="preserve"><value>ドキュメント</value></data>
   <data name="Graph_NodeTypeCollection" xml:space="preserve"><value>コレクション</value></data>
   <data name="Graph_NodeTypeTag" xml:space="preserve"><value>タグ</value></data>
-  <data name="Graph_MatchCountOne" xml:space="preserve"><value>{0} 件一致</value></data>
-  <data name="Graph_MatchCountMany" xml:space="preserve"><value>{0} 件一致</value></data>
   <data name="Vault_SearchScopeHint.Text" xml:space="preserve"><value>ファイル名とタグで絞り込みます。ドキュメントの内容を検索するには、「セマンティック検索」または「ファイルに質問する」を使用してください。</value></data>
   <data name="Vault_DocumentText.Text" xml:space="preserve"><value>ドキュメントのテキスト</value></data>
   <data name="Vault_PreviousPassageTip.ToolTipService.ToolTip" xml:space="preserve"><value>前のパッセージ</value></data>
@@ -2402,7 +2343,7 @@
   <data name="Vault_DeleteDocumentTitle" xml:space="preserve"><value>ドキュメントを削除しますか?</value></data>
   <data name="Vault_DeleteDocumentBody" xml:space="preserve"><value>「{0}」は、インデックスと注釈とともに Knowledge Vault から削除されます。ディスク上のファイルは削除されません。この操作は元に戻せません。</value></data>
   <data name="Vault_DeleteDocumentsTitle" xml:space="preserve"><value>選択したドキュメントを削除しますか?</value></data>
-  <data name="Vault_DeleteDocumentsBody" xml:space="preserve"><value>{0} 件のドキュメントが、インデックスと注釈とともに Knowledge Vault から削除されます。ディスク上のファイルは削除されません。この操作は元に戻せません。</value></data>
+  <data name="Vault_DeleteDocumentsBody" xml:space="preserve"><value>Knowledge Vault から削除するドキュメント: {0}。インデックスと注釈も一緒に削除されます。ディスク上のファイルは削除されません。この操作は元に戻せません。</value></data>
   <data name="Vault_DeleteConfirm" xml:space="preserve"><value>削除</value></data>
   <data name="Vault_DeleteCancel" xml:space="preserve"><value>キャンセル</value></data>
   <data name="Terms_12Termination.Text" xml:space="preserve"><value>12. 終了</value></data>
@@ -2488,8 +2429,8 @@
   <data name="Graph_ResetZoomTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>ズームをリセット</value></data>
   <data name="Graph_ClearClusterHighlightTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>クラスターの強調表示を解除</value></data>
   <data name="Graph_CloseDetailsPanelTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>詳細パネルを閉じる</value></data>
-  <data name="Plugin_Install.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>&amp;#12501;&amp;#12449;&amp;#12452;&amp;#12523;&amp;#12363;&amp;#12425;&amp;#12503;&amp;#12521;&amp;#12464;&amp;#12452;&amp;#12531;&amp;#12434;&amp;#12452;&amp;#12531;&amp;#12473;&amp;#12488;&amp;#12540;&amp;#12523;</value></data>
-  <data name="Plugin_Refresh.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>&amp;#12503;&amp;#12521;&amp;#12464;&amp;#12452;&amp;#12531;&amp;#12434;&amp;#26356;&amp;#26032;</value></data>
+  <data name="Plugin_Install.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>プラグインをインストール</value></data>
+  <data name="Plugin_Refresh.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>プラグインを更新</value></data>
   <data name="Sync_RefreshStatusBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>同期ステータスを更新</value></data>
   <data name="Workspace_RefreshProfilesTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>プロファイルを更新</value></data>
   <data name="Plugin_Active.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>プラグインを有効化</value></data>
@@ -2498,9 +2439,6 @@
   <data name="Palette_SearchInput.PlaceholderText" xml:space="preserve"><value>ページまたは操作を入力</value></data>
   <data name="Palette_NavigateHint.Text" xml:space="preserve"><value>移動</value></data>
   <data name="Sync_LoadFailed" xml:space="preserve"><value>同期設定を読み込めませんでした。もう一度お試しください。</value></data>
-  <data name="Sync_CollectionsSelectedNone" xml:space="preserve"><value>コレクションが選択されていません</value></data>
-  <data name="Sync_CollectionsSelectedOne" xml:space="preserve"><value>1 個のコレクションを選択済み</value></data>
-  <data name="Sync_CollectionsSelectedMany" xml:space="preserve"><value>{0} 個のコレクションを選択済み</value></data>
   <data name="Sync_LastSyncNever" xml:space="preserve"><value>未同期</value></data>
   <data name="Sync_IntervalEvery5Minutes" xml:space="preserve"><value>5 分ごと</value></data>
   <data name="Sync_IntervalEvery15Minutes" xml:space="preserve"><value>15 分ごと</value></data>
@@ -2509,8 +2447,6 @@
   <data name="Sync_IntervalEvery2Hours" xml:space="preserve"><value>2 時間ごと</value></data>
   <data name="Sync_ScopeAll" xml:space="preserve"><value>すべて</value></data>
   <data name="Sync_ScopeSelectedCollections" xml:space="preserve"><value>選択したコレクション</value></data>
-  <data name="Sync_CollectionDocumentCountOne" xml:space="preserve"><value>1 件のドキュメント</value></data>
-  <data name="Sync_CollectionDocumentCountMany" xml:space="preserve"><value>{0} 件のドキュメント</value></data>
   <data name="Sync_FolderRequired" xml:space="preserve"><value>同期フォルダーのパスが必要です。[参照] ボタンを使って選択してください。</value></data>
   <data name="Sync_KeyRequired" xml:space="preserve"><value>暗号化キーが必要です。このパスフレーズで、同期フォルダーに書き込むすべてのデータが暗号化されます。</value></data>
   <data name="Sync_IntervalInvalid" xml:space="preserve"><value>同期間隔は分単位の整数で指定してください (最小 1)。</value></data>
@@ -2583,7 +2519,7 @@
   <data name="Backup_PhaseValidating" xml:space="preserve"><value>検証しています...</value></data>
   <data name="Backup_InvalidFile" xml:space="preserve"><value>バックアップ ファイルが無効か破損しています</value></data>
   <data name="Backup_RestorePasswordCancelled" xml:space="preserve"><value>復元をキャンセルしました: このバックアップは暗号化されており、パスワードが必要です。</value></data>
-  <data name="Backup_RestoreSummary" xml:space="preserve"><value>{0} 件の会話、{1} 件のドキュメント、{2} 件のワークフローを {3} ms で復元しました</value></data>
+  <data name="Backup_RestoreSummary" xml:space="preserve"><value>復元しました。会話: {0}、ドキュメント: {1}、ワークフロー: {2}</value></data>
   <data name="Backup_RestoreCompletedRestart" xml:space="preserve"><value>復元が完了しました。復元したデータを読み込むには、今すぐ Agent-X を再起動してください。</value></data>
   <data name="Backup_RestoreCompleted" xml:space="preserve"><value>復元が完了しました。</value></data>
   <data name="Backup_RestoreWarningsHeading" xml:space="preserve"><value>警告:</value></data>
@@ -2618,9 +2554,6 @@
   <data name="Onb_DownloadStarting" xml:space="preserve"><value>ダウンロードを開始しています</value></data>
   <data name="Onb_DownloadFailed" xml:space="preserve"><value>ダウンロードが完了しませんでした。インターネット接続とディスクの空き容量を確認して、もう一度お試しください。</value></data>
   <data name="Onb_DownloadProgress" xml:space="preserve"><value>ダウンロード中: {0} / {1}</value></data>
-  <data name="Ana_DurationMilliseconds" xml:space="preserve"><value>{0} ms</value></data>
-  <data name="Ana_DurationSeconds" xml:space="preserve"><value>{0} 秒</value></data>
-  <data name="Ana_DurationMinutes" xml:space="preserve"><value>{0} 分</value></data>
   <data name="Ana_NotAvailable" xml:space="preserve"><value>データなし</value></data>
   <data name="Ana_TokensPerSecond" xml:space="preserve"><value>{0} トークン/秒</value></data>
   <data name="Ana_UnknownModel" xml:space="preserve"><value>不明</value></data>
@@ -2786,7 +2719,7 @@
   <data name="Vault_DeleteAnnotationTip.Content" xml:space="preserve"><value>削除</value></data>
   <data name="ModelMgr_CopyModelNameTip.Content" xml:space="preserve"><value>コピー</value></data>
   <data name="ModelMgr_DeleteModelTip.Content" xml:space="preserve"><value>削除</value></data>
-  <data name="Plugin_Install.Content" xml:space="preserve"><value>&amp;#12503;&amp;#12521;&amp;#12464;&amp;#12452;&amp;#12531;&amp;#12434;&amp;#12452;&amp;#12531;&amp;#12473;&amp;#12488;&amp;#12540;&amp;#12523;</value></data>
+  <data name="Plugin_Install.Content" xml:space="preserve"><value>プラグインをインストール</value></data>
   <data name="Plugin_MultiSelectTip.Content" xml:space="preserve"><value>選択</value></data>
   <data name="Plugin_Refresh.Content" xml:space="preserve"><value>更新</value></data>
   <data name="Search_ClearBtn.Content" xml:space="preserve"><value>クリア</value></data>
@@ -2937,7 +2870,7 @@
   <data name="Search_FilterCalendar.Content" xml:space="preserve"><value>カレンダー</value></data>
   <data name="Search_FilterEmail.Content" xml:space="preserve"><value>メール</value></data>
   <data name="Search_ResetBtn.Content" xml:space="preserve"><value>リセット</value></data>
-  <data name="Search_SaveFilterBtn.Content" xml:space="preserve"><value>保存</value></data>
+  <data name="Search_SaveFilterBtn.Content" xml:space="preserve"><value>検索を保存</value></data>
   <data name="Search_OpenBtn.Content" xml:space="preserve"><value>開く</value></data>
   <data name="Search_WorkflowBtn.Content" xml:space="preserve"><value>ワークフロー</value></data>
   <data name="Search_ClearHistoryBtn.Content" xml:space="preserve"><value>クリア</value></data>
@@ -2954,8 +2887,8 @@
   <data name="Ops_CurrentStatusReadout.Label" xml:space="preserve"><value>状態</value></data>
   <data name="Onb_ModelSizeUpTo" xml:space="preserve"><value>この PC のメモリは、最大 {0} パラメーターのモデルに適しています。</value></data>
   <data name="Vault_ViewDetailsTip.Content" xml:space="preserve"><value>詳細</value></data>
-  <data name="Plugin_UninstallButton.Content" xml:space="preserve"><value>&amp;#12503;&amp;#12521;&amp;#12464;&amp;#12452;&amp;#12531;&amp;#12434;&amp;#12450;&amp;#12531;&amp;#12452;&amp;#12531;&amp;#12473;&amp;#12488;&amp;#12540;&amp;#12523;</value></data>
-  <data name="Plugin_RowDisabled.Text" xml:space="preserve"><value>&amp;#28961;&amp;#21177;</value></data>
+  <data name="Plugin_UninstallButton.Content" xml:space="preserve"><value>プラグインをアンインストール</value></data>
+  <data name="Plugin_RowDisabled.Text" xml:space="preserve"><value>無効</value></data>
   <data name="AskFiles_Example1.Content" xml:space="preserve"><value>私のリサーチの主要な発見は何ですか?</value></data>
   <data name="AskFiles_Example2.Content" xml:space="preserve"><value>会議メモの要点をまとめて</value></data>
   <data name="AskFiles_Example3.Content" xml:space="preserve"><value>論文で扱われているアプローチを比較して</value></data>
@@ -3026,7 +2959,7 @@
   <data name="ModelMgr_NoModelsInstalled.Text" xml:space="preserve"><value>インストール済みのモデルはありません。上に名前を入力するか人気のモデルを選び、「モデルをプル」を選択してください。</value></data>
   <data name="Search_Subtitle.Text" xml:space="preserve"><value>ライブラリのすべてのドキュメントを検索します。</value></data>
   <data name="Search_EmptyBody.Text" xml:space="preserve"><value>「セマンティック」は質問と同じ意味の箇所を、「キーワード」はその言葉を含む箇所を探します。「ハイブリッド」は両方を使います。</value></data>
-  <data name="Search_NoResultsHint.Text" xml:space="preserve"><value>別の言葉や別のモードを試すか、フィルターを減らしてください。</value></data>
+  <data name="Search_NoResultsHint.Text" xml:space="preserve"><value>別の言葉か別のモードを試してください。</value></data>
   <data name="Search_SavedFilterModeSemantic" xml:space="preserve"><value>セマンティック</value></data>
   <data name="Search_SavedFilterModeKeyword" xml:space="preserve"><value>キーワード</value></data>
   <data name="Search_SavedFilterModeHybrid" xml:space="preserve"><value>ハイブリッド</value></data>
@@ -3156,9 +3089,9 @@
   <data name="Terms_MitLicense.Text" xml:space="preserve"><value>Agent-X は MIT ライセンスで公開されている無料のオープンソース ソフトウェアです。MIT ライセンスの条件に従うことのみを条件として、本ソフトウェアの使用、複製、変更、結合、公開、配布、サブライセンス、および複製物の販売を行う、永続的かつ全世界的で無償の権利が付与されます。完全なソースコードと MIT ライセンスは https://github.com/Git-Rocky-Stack/Agent-X で入手できます。</value></data>
   <data name="ModelMgr_NotReported" xml:space="preserve"><value>未報告</value></data>
   <data name="ArrivalNote_Dismiss.Content" xml:space="preserve"><value>閉じる</value></data>
-  <data name="Plugin_Installed.Label" xml:space="preserve"><value>&amp;#12452;&amp;#12531;&amp;#12473;&amp;#12488;&amp;#12540;&amp;#12523;&amp;#28168;&amp;#12415;</value></data>
-  <data name="Plugin_LastActivated.Label" xml:space="preserve"><value>&amp;#26368;&amp;#32066;&amp;#12450;&amp;#12463;&amp;#12486;&amp;#12451;&amp;#12502;&amp;#21270;</value></data>
-  <data name="Plugin_InstallPath.Label" xml:space="preserve"><value>&amp;#12452;&amp;#12531;&amp;#12473;&amp;#12488;&amp;#12540;&amp;#12523;&amp;#12497;&amp;#12473;</value></data>
+  <data name="Plugin_Installed.Label" xml:space="preserve"><value>インストール済み</value></data>
+  <data name="Plugin_LastActivated.Label" xml:space="preserve"><value>最終アクティブ化</value></data>
+  <data name="Plugin_InstallPath.Label" xml:space="preserve"><value>インストールパス</value></data>
   <data name="Plugin_Kind.Label" xml:space="preserve"><value>種類</value></data>
   <data name="Plugin_Identifier.Label" xml:space="preserve"><value>識別子</value></data>
   <data name="Plugin_TypeDocumentProcessor" xml:space="preserve"><value>ドキュメント形式</value></data>
@@ -3224,4 +3157,35 @@
   <data name="Dash_ConversationMessages" xml:space="preserve"><value>メッセージ: {0}</value></data>
   <data name="Dash_BeliefTopicsChanged" xml:space="preserve"><value>見方が変わったトピック: {0}</value></data>
   <data name="Dash_BeliefAcknowledgeFailed" xml:space="preserve"><value>保存できませんでした。もう一度お試しください。</value></data>
+  <data name="Annot_Exported" xml:space="preserve"><value>{1} にエクスポートした注釈: {0}</value></data>
+  <data name="Chat_MessageTokens" xml:space="preserve"><value>トークン: {0}</value></data>
+  <data name="Export_ExportingConversations" xml:space="preserve"><value>会話をエクスポートしています: {0}</value></data>
+  <data name="Export_ExportedConversations" xml:space="preserve"><value>エクスポートした会話: {0}</value></data>
+  <data name="Export_ConversationsSaved" xml:space="preserve"><value>エクスポートした会話: {0}。保存先: {1}</value></data>
+  <data name="Inbox_AcceptedCount" xml:space="preserve"><value>承認したアイテム: {0}</value></data>
+  <data name="Inbox_AcceptedWithFailures" xml:space="preserve"><value>{0}、承認できず待機中のもの: {1}</value></data>
+  <data name="Graph_ConnectionCount" xml:space="preserve"><value>接続: {0}</value></data>
+  <data name="Graph_MatchCount" xml:space="preserve"><value>一致: {0}</value></data>
+  <data name="Plugin_BulkEnabling" xml:space="preserve"><value>プラグインを有効にしています: {0}</value></data>
+  <data name="Plugin_BulkEnabled" xml:space="preserve"><value>有効にしたプラグイン: {0}</value></data>
+  <data name="Plugin_BulkDisabling" xml:space="preserve"><value>プラグインを無効にしています: {0}</value></data>
+  <data name="Plugin_BulkDisabled" xml:space="preserve"><value>無効にしたプラグイン: {0}</value></data>
+  <data name="Plugin_BulkUninstalling" xml:space="preserve"><value>プラグインをアンインストールしています: {0}</value></data>
+  <data name="Plugin_BulkUninstalled" xml:space="preserve"><value>アンインストールしたプラグイン: {0}</value></data>
+  <data name="Plugin_BulkUninstalledLeftover" xml:space="preserve"><value>アンインストールしたプラグイン: {0}。一部のファイルが残っています。</value></data>
+  <data name="Search_FoundResults" xml:space="preserve"><value>結果: {0}、{1}</value></data>
+  <data name="Sync_CollectionsSelected" xml:space="preserve"><value>選択したコレクション: {0}</value></data>
+  <data name="WebImport_ImportedUrls" xml:space="preserve"><value>インポートした URL: {1} 件中 {0} 件</value></data>
+  <data name="WebImport_FeedRead" xml:space="preserve"><value>フィード「{0}」、アイテム: {1}。インポートは 1 回限りで、新しいアイテムは後から取得されません。</value></data>
+  <data name="WebImport_ImportedFeedItems" xml:space="preserve"><value>インポートしたフィード アイテム: {1} 件中 {0} 件</value></data>
+  <data name="WebImport_SitemapFound" xml:space="preserve"><value>サイトマップの URL: {0}、インポート中: {1}</value></data>
+  <data name="WebImport_ImportedSitemapUrls" xml:space="preserve"><value>インポートしたサイトマップ URL: {1} 件中 {0} 件</value></data>
+  <data name="BranchCompare_HeaderSummary" xml:space="preserve"><value>{0}、サブブランチ: {1}</value></data>
+  <data name="BranchCompare_SubBranches" xml:space="preserve"><value>サブブランチ: {0}</value></data>
+  <data name="Duration_Milliseconds" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="Duration_Seconds" xml:space="preserve"><value>{0} 秒</value></data>
+  <data name="Duration_Minutes" xml:space="preserve"><value>{0} 分</value></data>
+  <data name="WfBuilder_RunDetailSteps" xml:space="preserve"><value>ステップ: {1} 中 {0}</value></data>
+  <data name="WfBuilder_RunDetailTokens" xml:space="preserve"><value>ステップ: {1} 中 {0}、トークン: {2}</value></data>
+  <data name="Search_SearchFailedModel" xml:space="preserve"><value>検索に失敗しました。このモードには埋め込みモデルが必要です。モデル マネージャーで確認するか、キーワードを使用してください。</value></data>
 </root>

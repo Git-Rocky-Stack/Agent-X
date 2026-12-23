@@ -380,9 +380,7 @@ public partial class InboxViewModel : ObservableObject
             return _localization.GetString("Inbox_NothingToAccept");
         }
 
-        var message = result.Accepted == 1
-            ? _localization.GetString("Inbox_AcceptedCountOne")
-            : _localization.GetString("Inbox_AcceptedCountMany", result.Accepted);
+        var message = _localization.GetString("Inbox_AcceptedCount", result.Accepted);
         if (result.AlreadyInVault > 0)
         {
             message = _localization.GetString("Inbox_AcceptedWithVault", message, result.AlreadyInVault);
@@ -390,9 +388,7 @@ public partial class InboxViewModel : ObservableObject
 
         if (result.Failed > 0)
         {
-            message = result.Failed == 1
-                ? _localization.GetString("Inbox_AcceptedWithFailureOne", message)
-                : _localization.GetString("Inbox_AcceptedWithFailuresMany", message, result.Failed);
+            message = _localization.GetString("Inbox_AcceptedWithFailures", message, result.Failed);
             if (result.Errors.Count > 0)
             {
                 message = _localization.GetString("Inbox_AcceptedFirstError", message, result.Errors[0]);

@@ -36,20 +36,20 @@
   <!-- Command Palette -->
 
   <!-- Plugin Manager (x:Uid format matching en-US) -->
-  <data name="Plugin_Manager.Text" xml:space="preserve"><value>Plugin-Verwaltung</value></data>
+  <data name="Plugin_Manager.Text" xml:space="preserve"><value>Plugins</value></data>
   <data name="Plugin_Install.ToolTipService.ToolTip" xml:space="preserve"><value>Plugin installieren</value></data>
   <data name="Plugin_Refresh.ToolTipService.ToolTip" xml:space="preserve"><value>Plugins aktualisieren</value></data>
   <data name="Plugin_Loading.Text" xml:space="preserve"><value>Plugins werden geladen...</value></data>
   <data name="Plugin_NoPlugins.Text" xml:space="preserve"><value>Keine Plugins installiert</value></data>
   <data name="Plugin_NoPluginsHint.Text" xml:space="preserve"><value>.agentx-plugin- oder .zip-Pakete installieren, um Agent-X zu erweitern.</value></data>
-  <data name="Plugin_SelectPlugin.Text" xml:space="preserve"><value>Plugin ausw&#228;hlen</value></data>
-  <data name="Plugin_SelectPluginHint.Text" xml:space="preserve"><value>W&#228;hlen Sie ein Plugin im linken Bereich, um Details, Konfiguration und Status zu verwalten.</value></data>
+  <data name="Plugin_SelectPlugin.Text" xml:space="preserve"><value>Plugin auswählen</value></data>
+  <data name="Plugin_SelectPluginHint.Text" xml:space="preserve"><value>Seine Details und Einstellungen öffnen sich hier. „Plugin installieren“ fügt eines aus einer .agentx-plugin- oder .zip-Datei hinzu.</value></data>
   <data name="Plugin_Active.OnContent" xml:space="preserve"><value>Aktiv</value></data>
   <data name="Plugin_Active.OffContent" xml:space="preserve"><value>Deaktiviert</value></data>
   <data name="Plugin_Details.Text" xml:space="preserve"><value>Details</value></data>
   <data name="Plugin_Configuration.Text" xml:space="preserve"><value>Konfiguration</value></data>
   <data name="Plugin_DangerZone.Text" xml:space="preserve"><value>Deinstallieren</value></data>
-  <data name="Plugin_DangerZoneHint.Text" xml:space="preserve"><value>Das Deinstallieren entfernt alle Dateien und Konfigurationen. Diese Aktion kann nicht r&#252;ckg&#228;ngig gemacht werden.</value></data>
+  <data name="Plugin_DangerZoneHint.Text" xml:space="preserve"><value>Das Deinstallieren entfernt alle Dateien und Konfigurationen. Diese Aktion kann nicht rückgängig gemacht werden.</value></data>
   <data name="Plugin_Documentation.Text" xml:space="preserve"><value>Dokumentation</value></data>
 
   <!-- Jump-To dialog -->
@@ -69,7 +69,7 @@
   <data name="Encryption_SectionHeader.Text" xml:space="preserve"><value>Datenbankverschlüsselung</value></data>
   <data name="Encryption_Description.Text" xml:space="preserve"><value>Verschlüsseln Sie Ihren Wissens-Tresor mit AES-256 (SQLCipher). Der Schlüssel wird automatisch verwaltet und ist an Ihr Windows-Konto gebunden.</value></data>
 
-  <data name="UserGuide_PageHeaderTitle.Text" xml:space="preserve"><value>BENUTZERHANDBUCH</value></data>
+  <data name="UserGuide_PageHeaderTitle.Text" xml:space="preserve"><value>Benutzerhandbuch</value></data>
   <data name="UserGuide_Welcome_Title.Text" xml:space="preserve"><value>Willkommen bei Agent-X</value></data>
   <data name="UserGuide_Welcome_Description1.Text" xml:space="preserve"><value>Agent-X ist ein Local-First-KI-Arbeitsbereich zum Denken, Recherchieren und Schreiben mit Ihren eigenen Dokumenten. Standardmäßig chattet es mit einem integrierten Modell, das auf Ihrem Computer läuft, und speichert Ihre Dokumente und Unterhaltungen in einer lokalen SQLite-Datenbank, die Sie in den Einstellungen verschlüsseln können. Nichts verlässt Ihren Computer, es sei denn, Sie wählen einen Cloud-KI-Anbieter, richten eine Websuche oder einen Kalender- oder E-Mail-Connector ein oder importieren Seiten aus dem Web; unten im Dashboard sehen Sie, welche Dienste eingeschaltet sind.</value></data>
   <data name="UserGuide_Welcome_Description2.Text" xml:space="preserve"><value>In einer einzigen App können Sie mit dem integrierten Modell, mit in Ollama ausgeführten Modellen oder, nach Eingabe eines API-Schlüssels, mit Modellen von OpenAI und Anthropic chatten; Fragen zu Ihren eigenen Dokumenten stellen und Antworten erhalten, die auf ihnen beruhen (Retrieval-Augmented Generation, RAG); einen Wissens-Tresor mit automatischer Verschlagwortung, Duplikaterkennung und einem Wissensgraphen aufbauen; nach Bedeutung, nach Stichwörtern oder beidem suchen (die hybride Suche führt FTS5-Stichworttreffer und semantische Ergebnisse per Reciprocal Rank Fusion zusammen); Webseiten mit der Browsererweiterung oder über Web-Import übernehmen; Audiodateien transkribieren; mehrstufige Workflows ausführen; und Agent-X mit Plugins, Kalender- und E-Mail-Connectors sowie einer Android-Begleit-App erweitern, mit der Sie Ihren Tresor durchblättern und durchsuchen.</value></data>
@@ -186,7 +186,7 @@
   <data name="UserGuide_SemanticSearch_Using_Title.Text" xml:space="preserve"><value>Semantische Suche verwenden</value></data>
   <data name="UserGuide_SemanticSearch_Using1.Text" xml:space="preserve"><value>Anfragen in natürlicher Sprache: Geben Sie eine Frage, ein Thema oder eine Wendung ein: „Wie funktioniert das Authentifizierungssystem?“, „Umsatzzahlen Q3 nach Region“, „Passagen, in denen ich gegen Monorepos argumentiert habe“. Der semantische Modus vergleicht Bedeutungen, nicht nur Stichwörter.</value></data>
   <data name="UserGuide_SemanticSearch_Using2.Text" xml:space="preserve"><value>Relevanz: Jedes Ergebnis zeigt einen Relevanzbalken und einen Prozentwert: die Kosinus-Ähnlichkeit im semantischen Modus, den BM25-Wert relativ zum besten Treffer im Stichwortmodus und den fusionierten Rangwert im Hybridmodus. Teilwerte werden nicht angezeigt. „MIN. RELEVANZ“ unter „Erweitert“ (standardmäßig 30 %) blendet schwächere Treffer aus.</value></data>
-  <data name="UserGuide_SemanticSearch_Using3.Text" xml:space="preserve"><value>Filter: Grenzen Sie Ergebnisse nach Sammlung und nach Dateityp ein (PDF, DOCX, Text, Code, Markdown, Kalenderereignisse oder E-Mail). Unter „Erweitert“ legen Sie die Mindestrelevanz, die maximale Anzahl an Ergebnissen (standardmäßig 20, höchstens 100) und einen Importzeitraum („ERSTELLT NACH“ und „ERSTELLT VOR“) fest und sortieren nach Relevanz, Datum oder Dateiname. „Speichern“ legt die aktuelle Anfrage mit Modus, erweiterten Einstellungen und Sortierung unter „Gespeicherte Filter“ ab.</value></data>
+  <data name="UserGuide_SemanticSearch_Using3.Text" xml:space="preserve"><value>Filter: Grenzen Sie Ergebnisse nach Sammlung und nach Dateityp ein (PDF, DOCX, Text, Code, Markdown, Kalenderereignisse oder E-Mail). Unter „Erweitert“ legen Sie die Mindestrelevanz, die maximale Anzahl an Ergebnissen (standardmäßig 20, höchstens 100) und einen Importzeitraum („Importiert nach“ und „Importiert vor“) fest und sortieren nach Relevanz, Datum oder Dateiname. „Suche speichern“ legt die aktuelle Anfrage mit Modus, erweiterten Einstellungen und Sortierung unter „Gespeicherte Suchen“ ab.</value></data>
   <data name="UserGuide_SemanticSearch_Using4.Text" xml:space="preserve"><value>Ergebnisse: Jedes Ergebnis zeigt Dateiname und Typ, den Relevanzbalken, einen Auszug aus dem passenden Chunk, die Seitenzahl, sofern das Format Seiten hat, die Chunk-Nummer und die Sammlungen des Dokuments. „Öffnen“ zeigt die Datei im Datei-Explorer, und „Workflow“ öffnet die Workflows-Seite mit dem Ergebnis als Eingabe.</value></data>
   <data name="UserGuide_SemanticSearch_Using5.Text" xml:space="preserve"><value>Drei Suchmodi: Semantisch (Vektorähnlichkeit, am besten für Konzepte), Stichwort (FTS5-Volltext, am besten für exakte Begriffe, Namen, IDs und Code) und Hybrid (beides, zusammengeführt per Reciprocal Rank Fusion, k=60). Wählen Sie einen unter „SUCHMODUS“; die Seite öffnet sich im semantischen Modus. „Fragen Sie Ihre Dateien“ verwendet die hybride Suche.</value></data>
   <data name="UserGuide_SemanticSearch_Using6.Text" xml:space="preserve"><value>Verlauf und Cache: Suchanfragen werden in einem Verlauf gespeichert, der über Sitzungen hinweg erhalten bleibt. Die Liste „Suchverlauf“ zeigt die letzten Anfragen (ein Klick führt eine erneut aus), und „Löschen“ leert sie. Ergebnisse werden fünf Minuten zwischengespeichert, und der Cache wird geleert, sobald Dokumente indexiert, neu indexiert oder gelöscht werden.</value></data>
@@ -218,8 +218,8 @@
   <data name="UserGuide_Settings_Shortcut.Text" xml:space="preserve"><value>Drücken Sie überall in der App Strg+, um die Einstellungen zu öffnen, und auf der Seite Strg+S, um sie zu speichern. Die Seite hat kein Suchfeld; scrollen Sie zum gewünschten Abschnitt.</value></data>
   <data name="UserGuide_KeyboardShortcuts_Title.Text" xml:space="preserve"><value>Tastenkombinationen</value></data>
   <data name="UserGuide_KeyboardShortcuts_Description.Text" xml:space="preserve"><value>Agent-X lässt sich per Tastatur bedienen. Die Befehlspalette (Strg+K) öffnet jede Seite und einige Aktionen, „Springen zu“ (Strg+P) öffnet eine Seite, ein Dokument oder eine Unterhaltung, und die folgenden Tastenkürzel funktionieren überall in der App. F1 öffnet die Liste „Tastenkombinationen“, die auch die Kürzel der aktuellen Seite zeigt.</value></data>
-  <data name="UserGuide_KeyboardShortcuts_Table_Shortcut.Text" xml:space="preserve"><value>TASTENKOMBINATION</value></data>
-  <data name="UserGuide_KeyboardShortcuts_Table_Action.Text" xml:space="preserve"><value>AKTION</value></data>
+  <data name="UserGuide_KeyboardShortcuts_Table_Shortcut.Text" xml:space="preserve"><value>Tastenkombination</value></data>
+  <data name="UserGuide_KeyboardShortcuts_Table_Action.Text" xml:space="preserve"><value>Aktion</value></data>
   <data name="UserGuide_KeyboardShortcuts_Action1.Text" xml:space="preserve"><value>Befehlspalette öffnen (Seiten, einige Aktionen und die Tastenkürzel der aktuellen Seite)</value></data>
   <data name="UserGuide_KeyboardShortcuts_Action2.Text" xml:space="preserve"><value>Neue Unterhaltung in AI Chat</value></data>
   <data name="UserGuide_KeyboardShortcuts_Action3.Text" xml:space="preserve"><value>Wissens-Tresor öffnen</value></data>
@@ -236,9 +236,9 @@
   <data name="UserGuide_CommandPalette_Coverage.Text" xml:space="preserve"><value>Die Palette führt jede Seite der Navigationsleiste unter denselben Namen und Gruppenschildern auf, mit dem Tastenkürzel neben jeder Seite, die eines hat. Hinzu kommen drei Aktionen (Neue Unterhaltung, Dateien importieren, Design wechseln) sowie die Tastenkürzel der gerade geöffneten Seite. Eine neu zur Leiste hinzugefügte Seite erscheint automatisch in der Palette. Dokumente und Unterhaltungen öffnen Sie über Springen zu (Strg+P), nicht über die Palette.</value></data>
   <data name="UserGuide_FileFormats_Title.Text" xml:space="preserve"><value>Unterstützte Dateiformate</value></data>
   <data name="UserGuide_FileFormats_Description.Text" xml:space="preserve"><value>Agent-X übernimmt aus den folgenden Formaten nur den Text; Layout, Formatierung und Bilder in Dokumenten entfallen. Jede Datei wird auf dieselbe Weise in Chunks geteilt (nach Absätzen, dann Sätzen, dann Wörtern, bis zur in den Einstellungen festgelegten Chunk-Größe); PDFs werden Seite für Seite geteilt, Code in etwas kleinere und Tabellen in größere Chunks. Audiodateien werden transkribiert (siehe Audio-Transkription), und .url- und .webloc-Verknüpfungen importieren die Seite, auf die sie zeigen. Einstellungen für Parser oder Texterkennung gibt es nicht.</value></data>
-  <data name="UserGuide_FileFormats_Table_Format.Text" xml:space="preserve"><value>FORMAT</value></data>
-  <data name="UserGuide_FileFormats_Table_Extension.Text" xml:space="preserve"><value>ERWEITERUNG</value></data>
-  <data name="UserGuide_FileFormats_Table_Extraction.Text" xml:space="preserve"><value>EXTRAKTIONSMETHODE</value></data>
+  <data name="UserGuide_FileFormats_Table_Format.Text" xml:space="preserve"><value>Format</value></data>
+  <data name="UserGuide_FileFormats_Table_Extension.Text" xml:space="preserve"><value>Erweiterung</value></data>
+  <data name="UserGuide_FileFormats_Table_Extraction.Text" xml:space="preserve"><value>Extraktionsmethode</value></data>
   <data name="UserGuide_FileFormats_PDF.Text" xml:space="preserve"><value>PDF</value></data>
   <data name="UserGuide_FileFormats_PDF_Extraction.Text" xml:space="preserve"><value>Der Text wird Seite für Seite aus der Textebene der PDF gelesen, sodass Suchergebnisse Seitenzahlen zeigen können, und der Titel stammt aus den Dateieigenschaften. Gescannte PDFs ohne Textebene, verschlüsselte oder beschädigte Dateien und Schriften, deren Kodierung nicht entschlüsselt werden kann, lassen sich nicht importieren; eine Meldung nennt den Grund. Eine Texterkennung für PDFs gibt es nicht.</value></data>
   <data name="UserGuide_FileFormats_Word.Text" xml:space="preserve"><value>Word-Dokument</value></data>
@@ -302,7 +302,7 @@
   <data name="UserGuide_PastSelf_Timeline3.Text" xml:space="preserve"><value>Einen Vergleich zweier Zeiträume nebeneinander gibt es nicht. Ob sich eine Sichtweise geändert hat, zeigen „Entwicklung der Überzeugungen anzeigen“ oder die Überzeugungskarte im Dashboard.</value></data>
   <data name="UserGuide_PastSelf_Querying_Title.Text" xml:space="preserve"><value>Das vergangene Ich abfragen</value></data>
   <data name="UserGuide_PastSelf_Querying_Description.Text" xml:space="preserve"><value>Geben Sie ein Thema ein und klicken Sie auf „Vergangenes Ich durchsuchen“. Wird es gefunden, zeigt die Seite Ihre Haltung zum gewählten Zeitpunkt mit einem Konfidenzbalken, einen Auszug aus der Nachricht, in der die Überzeugung zuerst erfasst wurde, und bis zu drei Unterhaltungen und Dokumente, deren Titel oder Dateiname das Thema enthält und die aus den 30 Tagen um diesen Zeitpunkt stammen; „Zugehörige Konversationen“ und „Zugehörige Dokumente“ erscheinen nur, wenn es welche gibt. Hat sich Ihre Sichtweise nach dem gewählten Zeitpunkt geändert, erscheint die Markierung „Ihre Sichtweise hat sich weiterentwickelt“, und unter der damaligen Haltung nennt „Ihre Sichtweise seit &lt;Datum&gt;“ Ihre heutige Haltung. Wurde bis dahin nichts erfasst, erscheint nur die Meldung, dass keine Einträge gefunden wurden. „Relevante Erkenntnisse abrufen“ ergänzt bis zu fünf Erkenntnisse, die zu einem der eingegebenen Wörter passen.</value></data>
-  <data name="UserGuide_PastSelf_QueryExample_Label.Text" xml:space="preserve"><value>BEISPIEL FÜR EINE SUCHE (EIN ERFASSTES THEMA UND EINE OPTION UNTER „ZEITRAUM“):</value></data>
+  <data name="UserGuide_PastSelf_QueryExample_Label.Text" xml:space="preserve"><value>Beispiel für eine Suche: ein erfasstes Thema und ein Zeitraum</value></data>
   <data name="UserGuide_PastSelf_UseCases_Title.Text" xml:space="preserve"><value>Anwendungsfälle</value></data>
   <data name="UserGuide_PastSelf_UseCase1_Title.Text" xml:space="preserve"><value>Intellektuelle Archäologie</value></data>
   <data name="UserGuide_PastSelf_UseCase1_Description.Text" xml:space="preserve"><value>Schlagen Sie ein Thema nach, zu dem Sie eine Meinung geäußert haben, um die zuerst erfasste Haltung („Gesamter Zeitraum“) und einen Auszug aus der zugehörigen Nachricht zu sehen.</value></data>
@@ -405,7 +405,7 @@
   <data name="UserGuide_WebImport_Extraction3.Text" xml:space="preserve"><value>Metadaten: Titel, Autor, Veröffentlichungsdatum, Website-Name und Beschreibung stammen aus den Meta-Tags, OpenGraph- und JSON-LD-Daten der Seite und werden zusammen mit der Quell-URL beim Dokument gespeichert; die gespeicherte Datei beginnt mit Titel und Beschreibung. Bei einer YouTube-URL importiert Agent-X die Untertitel des Videos als Text; ein Video ohne Untertitel schlägt mit einer Meldung fehl.</value></data>
   <data name="UserGuide_WebImport_JsRendering_Title.Text" xml:space="preserve"><value>JavaScript-Rendering</value></data>
   <data name="UserGuide_WebImport_JsRendering_Description.Text" xml:space="preserve"><value>Manche Seiten erzeugen ihren Text erst nach dem Laden per JavaScript. Ist die heruntergeladene Seite leer oder führt sie Skripte aus und zeigt weniger als 200 sichtbare Zeichen, lädt Agent-X sie erneut in einem Headless-Chromium-Browser (Playwright), wartet, bis die Seite fertig geladen ist, und extrahiert den Text aus der gerenderten Seite. Das geschieht von selbst; es gibt dafür weder eine Einstellung noch eine Auswahl pro Website. Eine so gerenderte öffentliche Seite kann weder diesen Computer noch Ihr lokales Netzwerk erreichen.</value></data>
-  <data name="UserGuide_WebImport_JsRendering_Note_Label.Text" xml:space="preserve"><value>HINWEIS</value></data>
+  <data name="UserGuide_WebImport_JsRendering_Note_Label.Text" xml:space="preserve"><value>Hinweis</value></data>
   <data name="UserGuide_WebImport_JsRendering_Note.Text" xml:space="preserve"><value>Das JavaScript-Rendering braucht einen Playwright-Chromium-Browser auf diesem Computer, den Agent-X nicht installiert. Fehlt er oder schlägt das Rendern fehl, verwendet Agent-X die Seite so, wie sie heruntergeladen wurde; eine Seite, die ihren Text nur per Skript anzeigt, wird dann mit wenig oder gar keinem Text importiert oder schlägt mit einer Meldung fehl. Eine gerenderte Seite braucht länger zum Importieren als ein einfacher Download.</value></data>
   <data name="UserGuide_Citations_Title.Text" xml:space="preserve"><value>Zitate &amp; Quellen</value></data>
   <data name="UserGuide_Citations_Description.Text" xml:space="preserve"><value>Antworten, die auf Quellen beruhen, nennen ihre Herkunft. In „Fragen Sie Ihre Dateien“ werden die Abschnitte, die das Modell erhält, nummeriert, und das Modell soll sie als [1], [2] usw. zitieren; jede Nummer, die zu einem Abschnitt passt, wird zu einer Karte im Bereich „Quellen“, und Nummern ohne passenden Abschnitt fehlen dort. Im AI Chat listet eine Antwort im Recherchemodus die Webergebnisse, die sie erhalten hat, als nummerierte Chips unter „Webquellen“. Das Modell schreibt die Nummern selbst; prüfen Sie daher die zitierte Quelle, bevor Sie sich auf eine Aussage verlassen.</value></data>
@@ -472,7 +472,7 @@
   <data name="UserGuide_AdvancedQueries_Description.Text" xml:space="preserve"><value>Agent-X liest keine Anweisungen aus Ihrer Frage heraus: Formulierungen wie „in der Sammlung Preise“, „aus der letzten Woche“ oder „muss ARR enthalten“ werden wie alle anderen Wörter gesucht. Verwenden Sie für Umfang, Zeitraum und exakte Begriffe die Bedienelemente der Seite, und formulieren Sie die Frage selbst so klar wie möglich.</value></data>
   <data name="UserGuide_AdvancedQueries_Techniques_Title.Text" xml:space="preserve"><value>Abfragetechniken</value></data>
   <data name="UserGuide_AdvancedQueries_Technique1.Text" xml:space="preserve"><value>Umfang über die Bedienelemente: Wählen Sie in „Fragen Sie Ihre Dateien“ oben in der Liste eine Sammlung (oder lassen Sie „Alle Sammlungen“); einzelne Dokumente oder Tags lassen sich dort nicht wählen. Die semantische Suche filtert nach Sammlung und Dateityp. Keine der beiden Seiten versteht boolesche Operatoren; für einen exakten Begriff, Namen oder eine ID schalten Sie die semantische Suche in den Modus „Stichwort“ oder „Hybrid“.</value></data>
-  <data name="UserGuide_AdvancedQueries_Technique2.Text" xml:space="preserve"><value>Datum: „Fragen Sie Ihre Dateien“ hat keinen Datumsfilter und gewichtet neuere Abschnitte nicht stärker. Die semantische Suche kann Ergebnisse unter „Erweitert“ mit „ERSTELLT NACH“ und „ERSTELLT VOR“ eingrenzen; verglichen wird das Datum, an dem ein Dokument importiert wurde, nicht ein Datum im Text. Um nach einem bestimmten Zeitraum zu fragen, legen Sie dessen Dokumente in eine Sammlung und wählen diese Sammlung als Umfang.</value></data>
+  <data name="UserGuide_AdvancedQueries_Technique2.Text" xml:space="preserve"><value>Datum: „Fragen Sie Ihre Dateien“ hat keinen Datumsfilter und gewichtet neuere Abschnitte nicht stärker. Die semantische Suche kann Ergebnisse unter „Erweitert“ mit „Importiert nach“ und „Importiert vor“ eingrenzen; verglichen wird das Datum, an dem ein Dokument importiert wurde, nicht ein Datum im Text. Um nach einem bestimmten Zeitraum zu fragen, legen Sie dessen Dokumente in eine Sammlung und wählen diese Sammlung als Umfang.</value></data>
   <data name="UserGuide_AdvancedQueries_Technique3.Text" xml:space="preserve"><value>Vergleiche: „Fragen Sie Ihre Dateien“ behält die am besten passenden Abschnitte aus dem ganzen Umfang (Top-K-Ergebnisse, standardmäßig 5), nicht eine feste Anzahl pro Dokument; eine vergleichende Frage erhält daher unter Umständen nicht aus jedem Dokument Abschnitte. Um Dokumente nebeneinander zu vergleichen, verwenden Sie „Dokumente vergleichen“: Es nimmt Abschnitte aus jedem ausgewählten Dokument und berichtet über Gemeinsamkeiten, Unterschiede und Widersprüche.</value></data>
   <data name="UserGuide_AdvancedQueries_Technique4.Text" xml:space="preserve"><value>Strukturierte Ausgabe: Nennen Sie die gewünschte Form: „antworte als Markdown-Tabelle mit den Spalten Feature / Preis / Pro / Contra“, „gib mir eine Aufzählung, gruppiert nach Quartal“ oder „antworte mit einem JSON-Objekt mit diesen Feldern“. Der Chat gibt die Anfrage als normalen Text an das Modell weiter und erzwingt bei keinem Anbieter ein JSON-Format oder Schema. Prüfen Sie strukturierte Ausgaben deshalb, bevor Sie sie in einen Workflow oder ein anderes Tool übernehmen.</value></data>
   <data name="UserGuide_PerformanceTuning_Title.Text" xml:space="preserve"><value>Performance-Tuning</value></data>
@@ -604,7 +604,7 @@
 
   <!-- Page localization pass 2026-07: Smart Inbox / Comparison / Operations / Analytics / Collaborative Sync / Onboarding -->
   <data name="Inbox_Title.Text" xml:space="preserve"><value>Smart Inbox</value></data>
-  <data name="Inbox_StatusOverline.Text" xml:space="preserve"><value>STATUS</value></data>
+  <data name="Inbox_StatusOverline.Text" xml:space="preserve"><value>Status</value></data>
   <data name="Vault_LoadFailed" xml:space="preserve"><value>Die Dokumente konnten nicht gelesen werden. Aktualisieren Sie, um es erneut zu versuchen.</value></data>
   <data name="Vault_ImportingFiles" xml:space="preserve"><value>Dateien werden importiert: {0}</value></data>
   <data name="Vault_ImportingFileProgress" xml:space="preserve"><value>Dateien werden importiert: {0} von {1}</value></data>
@@ -656,12 +656,8 @@
   <data name="Inbox_AcceptedLinked" xml:space="preserve"><value>Element übernommen; identischer Inhalt war bereits im Wissens-Tresor, daher wurde er verknüpft statt erneut importiert</value></data>
   <data name="Inbox_AlreadyAccepted" xml:space="preserve"><value>Element war bereits übernommen</value></data>
   <data name="Inbox_NothingToAccept" xml:space="preserve"><value>Keine ausstehenden Elemente zum Übernehmen</value></data>
-  <data name="Inbox_AcceptedCountOne" xml:space="preserve"><value>1 Element übernommen</value></data>
-  <data name="Inbox_AcceptedCountMany" xml:space="preserve"><value>{0} Elemente übernommen</value></data>
-  <data name="Inbox_AcceptedWithVault" xml:space="preserve"><value>{0} ({1} bereits im Wissens-Tresor)</value></data>
-  <data name="Inbox_AcceptedWithFailureOne" xml:space="preserve"><value>{0}; 1 ist fehlgeschlagen und bleibt ausstehend</value></data>
-  <data name="Inbox_AcceptedWithFailuresMany" xml:space="preserve"><value>{0}; {1} sind fehlgeschlagen und bleiben ausstehend</value></data>
-  <data name="Inbox_AcceptedFirstError" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Inbox_AcceptedWithVault" xml:space="preserve"><value>{0}, bereits im Tresor: {1}</value></data>
+  <data name="Inbox_AcceptedFirstError" xml:space="preserve"><value>{0}. Erster Fehler: {1}</value></data>
   <data name="Annot_LoadFailed" xml:space="preserve"><value>Die Annotationen konnten nicht geladen werden</value></data>
   <data name="Annot_UnknownDocument" xml:space="preserve"><value>Unbekannt</value></data>
   <data name="Annot_Updated" xml:space="preserve"><value>Annotation aktualisiert</value></data>
@@ -671,8 +667,6 @@
   <data name="Annot_ExportUnavailable" xml:space="preserve"><value>Export nicht verfügbar</value></data>
   <data name="Annot_ExportCancelled" xml:space="preserve"><value>Export abgebrochen</value></data>
   <data name="Annot_MarkdownFile" xml:space="preserve"><value>Markdown-Datei</value></data>
-  <data name="Annot_ExportedOne" xml:space="preserve"><value>1 Annotation nach {0} exportiert</value></data>
-  <data name="Annot_ExportedMany" xml:space="preserve"><value>{0} Annotationen nach {1} exportiert</value></data>
   <data name="Annot_ExportFailed" xml:space="preserve"><value>Export fehlgeschlagen</value></data>
   <data name="QuickChat_Ready" xml:space="preserve"><value>Bereit</value></data>
   <data name="QuickChat_Thinking" xml:space="preserve"><value>Denkt nach...</value></data>
@@ -728,9 +722,6 @@
   <data name="Ops_PluginTypePlugin" xml:space="preserve"><value>Plugin</value></data>
   <data name="Ops_PluginTypeConnector" xml:space="preserve"><value>Connector</value></data>
   <data name="Ops_PluginTypeWorkflowStep" xml:space="preserve"><value>Workflow-Schritt</value></data>
-  <data name="Ops_DurationMinutes" xml:space="preserve"><value>{0} Min.</value></data>
-  <data name="Ops_DurationSeconds" xml:space="preserve"><value>{0} s</value></data>
-  <data name="Ops_DurationMilliseconds" xml:space="preserve"><value>{0} ms</value></data>
   <data name="Ops_ActionSelectConnector" xml:space="preserve"><value>Wählen Sie einen Connector aus, bevor Sie ihn aktivieren.</value></data>
   <data name="Ops_ActionConnectorGone" xml:space="preserve"><value>Dieser Connector ist nicht mehr installiert.</value></data>
   <data name="Ops_ActionEnableInPluginManager" xml:space="preserve"><value>{0} kann nur in der Plugin-Verwaltung aktiviert werden.</value></data>
@@ -768,9 +759,9 @@
   <data name="Shortcut_ShowKeyboardShortcuts" xml:space="preserve"><value>Tastenkombinationen anzeigen</value></data>
   <data name="Shortcut_KeyboardShortcuts" xml:space="preserve"><value>Tastenkombinationen</value></data>
   <data name="Shortcut_JumpTo" xml:space="preserve"><value>Springen zu</value></data>
-  <data name="Inbox_TargetCollectionOverline.Text" xml:space="preserve"><value>ZIELSAMMLUNG</value></data>
+  <data name="Inbox_TargetCollectionOverline.Text" xml:space="preserve"><value>Zielsammlung</value></data>
   <data name="Inbox_AutoSuggestPlaceholder.PlaceholderText" xml:space="preserve"><value>Automatisch vorschlagen</value></data>
-  <data name="Inbox_ActionsOverline.Text" xml:space="preserve"><value>AKTIONEN</value></data>
+  <data name="Inbox_ActionsOverline.Text" xml:space="preserve"><value>Aktionen</value></data>
   <data name="Inbox_AcceptAllBtn.Content" xml:space="preserve"><value>Alle Ausstehenden übernehmen</value></data>
   <data name="Inbox_GeneratePreviewsBtn.Content" xml:space="preserve"><value>KI-Vorschauen generieren</value></data>
   <data name="Inbox_CleanupBtn.Content" xml:space="preserve"><value>Verarbeitete bereinigen</value></data>
@@ -822,7 +813,6 @@
   <data name="Voice_TooShortTitle" xml:space="preserve"><value>Aufnahme zu kurz</value></data>
   <data name="Voice_TooShortMessage" xml:space="preserve"><value>Die Aufnahme war zu kurz zum Transkribieren. Sprechen Sie länger, bevor Sie die Aufnahme beenden.</value></data>
   <data name="Comp_SummaryTitle.Text" xml:space="preserve"><value>Zusammenfassung</value></data>
-  <data name="Comp_MsRun.Text" xml:space="preserve"><value>ms</value></data>
   <data name="Comp_SimilaritiesTitle.Text" xml:space="preserve"><value>Gemeinsamkeiten</value></data>
   <data name="Comp_DifferencesTitle.Text" xml:space="preserve"><value>Unterschiede</value></data>
   <data name="Comp_ContradictionsTitle.Text" xml:space="preserve"><value>Widersprüche</value></data>
@@ -831,7 +821,7 @@
   <data name="Ops_RetryIndexBtn.Content" xml:space="preserve"><value>Indizierung wiederholen</value></data>
   <data name="Ops_EnableConnectorBtn.Content" xml:space="preserve"><value>Connector aktivieren</value></data>
   <data name="Ops_OpenPluginBtn.Content" xml:space="preserve"><value>Plugin öffnen</value></data>
-  <data name="Ops_Title.Text" xml:space="preserve"><value>OPERATIONS</value></data>
+  <data name="Ops_Title.Text" xml:space="preserve"><value>Operations</value></data>
   <data name="Ops_RefreshBtn.Content" xml:space="preserve"><value>Aktualisieren</value></data>
   <data name="Ops_Loading.Text" xml:space="preserve"><value>Status wird gelesen...</value></data>
   <data name="Ops_RecentSummariesLabel.Text" xml:space="preserve"><value>Aktuelle Zusammenfassungen</value></data>
@@ -861,7 +851,7 @@
   <data name="Ana_ModelUsageTitle.Text" xml:space="preserve"><value>Modelle</value></data>
   <data name="Ana_DocTypesTitle.Text" xml:space="preserve"><value>Dokumenttypen</value></data>
   <data name="Ana_PerfTitle.Text" xml:space="preserve"><value>Antwortzeit</value></data>
-  <data name="Sync_Title.Text" xml:space="preserve"><value>COLLABORATIVE SYNC</value></data>
+  <data name="Sync_Title.Text" xml:space="preserve"><value>Collaborative Sync</value></data>
   <data name="Sync_Subtitle.Text" xml:space="preserve"><value>Konfigurieren Sie die verschlüsselte Synchronisierung zwischen Agent-X-Installationen.</value></data>
   <data name="Sync_LoadingSettings.Text" xml:space="preserve"><value>Sync-Einstellungen werden geladen...</value></data>
   <data name="Sync_NotConfiguredTitle.Text" xml:space="preserve"><value>Synchronisierung nicht konfiguriert</value></data>
@@ -946,8 +936,6 @@
   <data name="Settings_EncryptionReopenFailed" xml:space="preserve"><value>Die Verschlüsselung wurde angewendet, aber die Datenbank konnte nicht erneut geöffnet werden: {0} Starten Sie Agent-X neu.</value></data>
   <data name="Settings_EncryptionFailed" xml:space="preserve"><value>Die Verschlüsselung ist fehlgeschlagen: {0} Ihre Datenbank bleibt unverschlüsselt.</value></data>
   <data name="Settings_EncryptionOff" xml:space="preserve"><value>Die Verschlüsselung ist nicht aktiviert.</value></data>
-  <data name="Chat_MessageTokensOne" xml:space="preserve"><value>{0} Token</value></data>
-  <data name="Chat_MessageTokensMany" xml:space="preserve"><value>{0} Tokens</value></data>
   <data name="Chat_MessageTokenSpeed" xml:space="preserve"><value>{0} Tok./s</value></data>
   <data name="Settings_EnableScreenAwareness.Header" xml:space="preserve"><value>Bildschirmkontext in Quick Chat</value></data>
   <data name="Settings_ScreenAwarenessDescription.Text" xml:space="preserve"><value>Quick Chat liest den Text des Fensters, das beim Aufrufen im Vordergrund war, mit der in Windows integrierten Texterkennung auf diesem Computer und fügt ihn Ihrer Frage hinzu.</value></data>
@@ -966,8 +954,6 @@
   <data name="Chat_ExportUntitledConversation" xml:space="preserve"><value>Unterhaltung</value></data>
   <data name="Export_CompleteTitle" xml:space="preserve"><value>Export abgeschlossen</value></data>
   <data name="Export_FailedTitle" xml:space="preserve"><value>Export fehlgeschlagen</value></data>
-  <data name="Export_ConversationsSavedOne" xml:space="preserve"><value>{0} Konversation exportiert. Gespeichert unter {1}</value></data>
-  <data name="Export_ConversationsSavedMany" xml:space="preserve"><value>{0} Konversationen exportiert. Gespeichert unter {1}</value></data>
   <data name="Export_CollectionSaved" xml:space="preserve"><value>Sammlung exportiert nach {0}. Gespeichert unter {1}</value></data>
   <data name="QuickChat_Title" xml:space="preserve"><value>Quick Chat</value></data>
   <data name="QuickChat_Placeholder" xml:space="preserve"><value>Stellen Sie eine beliebige Frage</value></data>
@@ -1094,7 +1080,7 @@
   <data name="Main_QuickChat.Text" xml:space="preserve"><value>Quick Chat</value></data>
   <data name="Main_Settings2.Text" xml:space="preserve"><value>Einstellungen</value></data>
   <data name="Main_Exit.Text" xml:space="preserve"><value>Beenden</value></data>
-  <data name="Dash_Title.Text" xml:space="preserve"><value>DASHBOARD</value></data>
+  <data name="Dash_Title.Text" xml:space="preserve"><value>Dashboard</value></data>
   <data name="Dash_RefreshBtn.Content" xml:space="preserve"><value>Aktualisieren</value></data>
   <data name="Dash_SetupAiBtn.Content" xml:space="preserve"><value>KI einrichten</value></data>
   <data name="Dash_SearchBox.PlaceholderText" xml:space="preserve"><value>Wissens-Tresor durchsuchen</value></data>
@@ -1116,7 +1102,7 @@
   <data name="Dash_NextStepsTitle.Text" xml:space="preserve"><value>Nächste Schritte</value></data>
   <data name="Chat_InspectContextTip.ToolTipService.ToolTip" xml:space="preserve"><value>Zeigen, woraus diese Antwort entstand</value></data>
   <data name="Chat_WebSourcesLabel.Text" xml:space="preserve"><value>Webquellen</value></data>
-  <data name="Chat_ConversationsTitle.Text" xml:space="preserve"><value>Chat</value></data>
+  <data name="Chat_ConversationsTitle.Text" xml:space="preserve"><value>AI Chat</value></data>
   <data name="Chat_NewConversationTip.ToolTipService.ToolTip" xml:space="preserve"><value>Neue Konversation</value></data>
   <data name="Chat_SearchConvBox.PlaceholderText" xml:space="preserve"><value>Konversationen durchsuchen</value></data>
   <data name="Chat_AllFilterBtn.Content" xml:space="preserve"><value>Alle</value></data>
@@ -1174,7 +1160,7 @@
   <data name="AskFiles_ClearConvBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Konversation leeren</value></data>
   <data name="AskFiles_ClearConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Konversation leeren</value></data>
   <data name="AskFiles_EmptyTitle.Text" xml:space="preserve"><value>Stellen Sie Fragen zu Ihren Dokumenten</value></data>
-  <data name="AskFiles_TryAskingOverline.Text" xml:space="preserve"><value>FRAGEN SIE ZUM BEISPIEL</value></data>
+  <data name="AskFiles_TryAskingOverline.Text" xml:space="preserve"><value>Fragen Sie zum Beispiel</value></data>
   <data name="AskFiles_QuestionBox.PlaceholderText" xml:space="preserve"><value>Stellen Sie eine Frage zu Ihren Dokumenten</value></data>
   <data name="AskFiles_SendBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Frage senden (Enter)</value></data>
   <data name="AskFiles_SendBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Frage senden</value></data>
@@ -1190,29 +1176,29 @@
   <data name="Search_SearchBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Suchen (Enter)</value></data>
   <data name="Search_ClearBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Suche leeren</value></data>
   <data name="Search_ClearBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Suche leeren</value></data>
-  <data name="Search_SearchModeOverline.Text" xml:space="preserve"><value>SUCHMODUS</value></data>
+  <data name="Search_SearchModeOverline.Text" xml:space="preserve"><value>Suchmodus</value></data>
   <data name="Search_ModeSemantic.Content" xml:space="preserve"><value>Semantisch</value></data>
-  <data name="Search_ModeSemantic.ToolTipService.ToolTip" xml:space="preserve"><value>Vektor-Ähnlichkeitssuche mit KI-Embeddings</value></data>
+  <data name="Search_ModeSemantic.ToolTipService.ToolTip" xml:space="preserve"><value>Findet Stellen, die dasselbe bedeuten wie Ihre Frage</value></data>
   <data name="Search_ModeKeyword.Content" xml:space="preserve"><value>Stichwort</value></data>
-  <data name="Search_ModeKeyword.ToolTipService.ToolTip" xml:space="preserve"><value>Volltext-Stichwortsuche mit BM25-Ranking</value></data>
+  <data name="Search_ModeKeyword.ToolTipService.ToolTip" xml:space="preserve"><value>Findet genau diese Wörter</value></data>
   <data name="Search_ModeHybrid.Content" xml:space="preserve"><value>Hybrid</value></data>
-  <data name="Search_ModeHybrid.ToolTipService.ToolTip" xml:space="preserve"><value>Kombinierte semantische + Stichwortsuche für beste Ergebnisse</value></data>
+  <data name="Search_ModeHybrid.ToolTipService.ToolTip" xml:space="preserve"><value>Verwendet beides</value></data>
   <data name="Search_CollectionOverline.Text" xml:space="preserve"><value>Sammlung</value></data>
   <data name="Search_AdvancedBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Erweiterte Suchfilter ein-/ausblenden</value></data>
   <data name="Search_FileTypeOverline.Text" xml:space="preserve"><value>Dateityp</value></data>
   <data name="Search_FilterAllTypes.Content" xml:space="preserve"><value>Alle Typen</value></data>
-  <data name="Search_MinRelevanceOverline.Text" xml:space="preserve"><value>MIN. RELEVANZ</value></data>
-  <data name="Search_MaxResultsOverline.Text" xml:space="preserve"><value>MAX. ERGEBNISSE</value></data>
+  <data name="Search_MinRelevanceOverline.Text" xml:space="preserve"><value>Min. Relevanz</value></data>
+  <data name="Search_MaxResultsOverline.Text" xml:space="preserve"><value>Max. Ergebnisse</value></data>
   <data name="Search_ResetBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Alle erweiterten Filter zurücksetzen</value></data>
-  <data name="Search_CreatedAfterOverline.Text" xml:space="preserve"><value>ERSTELLT NACH</value></data>
+  <data name="Search_CreatedAfterOverline.Text" xml:space="preserve"><value>Importiert nach</value></data>
   <data name="Search_CreatedAfterPicker.PlaceholderText" xml:space="preserve"><value>Beliebiges Datum</value></data>
-  <data name="Search_CreatedBeforeOverline.Text" xml:space="preserve"><value>ERSTELLT VOR</value></data>
+  <data name="Search_CreatedBeforeOverline.Text" xml:space="preserve"><value>Importiert vor</value></data>
   <data name="Search_CreatedBeforePicker.PlaceholderText" xml:space="preserve"><value>Beliebiges Datum</value></data>
   <data name="Search_SortRelevance.Content" xml:space="preserve"><value>Relevanz</value></data>
   <data name="Search_SortNewest.Content" xml:space="preserve"><value>Neueste zuerst</value></data>
   <data name="Search_SortOldest.Content" xml:space="preserve"><value>Älteste zuerst</value></data>
   <data name="Search_SortFileName.Content" xml:space="preserve"><value>Dateiname</value></data>
-  <data name="Search_SaveFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Aktuelle Suche als Filter speichern</value></data>
+  <data name="Search_SaveFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Wörter, Modus, Filter und Reihenfolge behalten</value></data>
   <data name="Search_ClearFiltersBtn.Content" xml:space="preserve"><value>Filter zurücksetzen</value></data>
   <data name="Search_PageRun.Text" xml:space="preserve"><value>Seite</value></data>
   <data name="OAuthApp_Title.Text" xml:space="preserve"><value>OAuth-App-Anmeldedaten</value></data>
@@ -1243,11 +1229,11 @@
   <data name="Search_WorkflowBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Dieses Ergebnis in einem Workflow verwenden</value></data>
   <data name="Search_HistoryTitle.Text" xml:space="preserve"><value>Suchverlauf</value></data>
   <data name="Search_ClearHistoryBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Suchverlauf löschen</value></data>
-  <data name="Search_SavedFiltersTitle.Text" xml:space="preserve"><value>Gespeicherte Filter</value></data>
+  <data name="Search_SavedFiltersTitle.Text" xml:space="preserve"><value>Gespeicherte Suchen</value></data>
   <data name="Search_ApplyFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Diesen Filter anwenden</value></data>
   <data name="Search_ApplyFilterBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Diesen Filter anwenden</value></data>
-  <data name="Search_RemoveFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Gespeicherten Filter entfernen</value></data>
-  <data name="Search_RemoveFilterBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Gespeicherten Filter entfernen</value></data>
+  <data name="Search_RemoveFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Gespeicherte Suche entfernen</value></data>
+  <data name="Search_RemoveFilterBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Gespeicherte Suche entfernen</value></data>
   <data name="Vault_ToggleMultiSelectModeTip.ToolTipService.ToolTip" xml:space="preserve"><value>Mehrere Dokumente auswählen</value></data>
   <data name="Vault_RefreshDocumentsTip.ToolTipService.ToolTip" xml:space="preserve"><value>Dokumente aktualisieren</value></data>
   <data name="Vault_RefreshDocumentsTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Dokumente aktualisieren</value></data>
@@ -1299,7 +1285,7 @@
   <data name="CollMgr_RemoveFromCollectionTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Aus Sammlung entfernen</value></data>
   <data name="CollMgr_NoDocumentsInThis.Text" xml:space="preserve"><value>Keine Dokumente in dieser Sammlung</value></data>
   <data name="CollMgr_ClickAddDocumentsTo.Text" xml:space="preserve"><value>Klicken Sie auf „Dokumente hinzufügen“, um Dateien aus Ihrem Wissens-Tresor dieser Sammlung zuzuweisen.</value></data>
-  <data name="Graph_KnowledgeGraph.Text" xml:space="preserve"><value>WISSENSGRAPH</value></data>
+  <data name="Graph_KnowledgeGraph.Text" xml:space="preserve"><value>Wissensgraph</value></data>
   <data name="Graph_VisualizeRelationshipsBetweenD.Text" xml:space="preserve"><value>Visualisieren Sie Beziehungen zwischen Dokumenten, Sammlungen und Tags.</value></data>
   <data name="Graph_SearchNodesPh.PlaceholderText" xml:space="preserve"><value>Knoten suchen</value></data>
   <data name="Graph_RebuildTheKnowledgeGraphTip.ToolTipService.ToolTip" xml:space="preserve"><value>Wissensgraph neu aufbauen</value></data>
@@ -1311,19 +1297,19 @@
   <data name="Graph_ClearClusterHighlightTip.ToolTipService.ToolTip" xml:space="preserve"><value>Cluster-Hervorhebung aufheben</value></data>
   <data name="Graph_NodeDetails.Text" xml:space="preserve"><value>Knotendetails</value></data>
   <data name="Graph_CloseDetailsPanelTip.ToolTipService.ToolTip" xml:space="preserve"><value>Detailbereich schließen</value></data>
-  <data name="Graph_Type.Text" xml:space="preserve"><value>TYP</value></data>
+  <data name="Graph_Type.Text" xml:space="preserve"><value>Typ</value></data>
   <data name="Annot_Annotations.Text" xml:space="preserve"><value>Annotationen</value></data>
   <data name="Annot_SearchAnnotationsPh.PlaceholderText" xml:space="preserve"><value>Annotationen durchsuchen</value></data>
   <data name="Annot_Search.Content" xml:space="preserve"><value>Suchen</value></data>
-  <data name="Annot_FilterByColor.Text" xml:space="preserve"><value>NACH FARBE FILTERN</value></data>
-  <data name="Annot_Distribution.Text" xml:space="preserve"><value>VERTEILUNG</value></data>
+  <data name="Annot_FilterByColor.Text" xml:space="preserve"><value>Nach Farbe filtern</value></data>
+  <data name="Annot_Distribution.Text" xml:space="preserve"><value>Verteilung</value></data>
   <data name="Annot_ExportAsMarkdown.Content" xml:space="preserve"><value>Als Markdown exportieren</value></data>
   <data name="Annot_YourHighlightsAndNotes.Text" xml:space="preserve"><value>Ihre Hervorhebungen und Notizen aus allen Dokumenten.</value></data>
   <data name="Annot_DeleteAnnotationTip.ToolTipService.ToolTip" xml:space="preserve"><value>Annotation löschen</value></data>
   <data name="Annot_DeleteAnnotationTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Annotation löschen</value></data>
   <data name="Annot_NoAnnotationsYet.Text" xml:space="preserve"><value>Noch keine Annotationen</value></data>
   <data name="Annot_HighlightTextInYour.Text" xml:space="preserve"><value>Markieren Sie Text in der Dokumentvorschau im Wissens-Tresor, um Annotationen zu erstellen.</value></data>
-  <data name="WebImport_WebImport.Text" xml:space="preserve"><value>WEB-IMPORT</value></data>
+  <data name="WebImport_WebImport.Text" xml:space="preserve"><value>Web-Import</value></data>
   <data name="WebImport_PasteUrlsToExtract.Text" xml:space="preserve"><value>Fügen Sie URLs ein, um Webartikel zu extrahieren und in Ihren Wissens-Tresor aufzunehmen.</value></data>
   <data name="WebImport_EnterUrls.Text" xml:space="preserve"><value>URLs eingeben</value></data>
   <data name="WebImport_OneUrlPerLine.Text" xml:space="preserve"><value>Eine URL pro Zeile. Unterstützt Webartikel und YouTube-Videos.</value></data>
@@ -1352,7 +1338,7 @@
   <data name="WebImport_ImportPagesDiscoveredFrom.Text" xml:space="preserve"><value>Importieren Sie Seiten aus einer sitemap.xml-Datei. Bis zu 100 Seiten werden importiert.</value></data>
   <data name="WebImport_SitemapUrl.Header" xml:space="preserve"><value>Sitemap-URL</value></data>
   <data name="WebImport_ImportFromSitemap.Content" xml:space="preserve"><value>Aus Sitemap importieren</value></data>
-  <data name="Digest_WeeklyDigest.Text" xml:space="preserve"><value>WOCHEN-DIGEST</value></data>
+  <data name="Digest_WeeklyDigest.Text" xml:space="preserve"><value>Wochen-Digest</value></data>
   <data name="CollMgr_DeleteConfirmTitle" xml:space="preserve"><value>Sammlung löschen?</value></data>
   <data name="CollMgr_DeleteConfirmMessage" xml:space="preserve"><value>"{0}" wird gelöscht. Die Dokumente bleiben in Ihrem Wissens-Tresor, und die Untersammlungen rücken eine Ebene nach oben. Dies kann nicht rückgängig gemacht werden.</value></data>
   <data name="CollMgr_BulkDeleteConfirmTitle" xml:space="preserve"><value>Sammlungen löschen?</value></data>
@@ -1432,8 +1418,8 @@
   <data name="Digest_NoFilesImportedThis.Text" xml:space="preserve"><value>In diesem Zeitraum keine Dateien importiert</value></data>
   <data name="Digest_ConversationHighlights.Text" xml:space="preserve"><value>Konversations-Highlights</value></data>
   <data name="Digest_NoConversationsThisPeriod.Text" xml:space="preserve"><value>In diesem Zeitraum keine Konversationen</value></data>
-  <data name="Digest_ReportHistory.Text" xml:space="preserve"><value>BERICHTSVERLAUF</value></data>
-  <data name="PastSelf_PastSelf.Text" xml:space="preserve"><value>VERGANGENES ICH</value></data>
+  <data name="Digest_ReportHistory.Text" xml:space="preserve"><value>Berichtsverlauf</value></data>
+  <data name="PastSelf_PastSelf.Text" xml:space="preserve"><value>Vergangenes Ich</value></data>
   <data name="PastSelf_QueryYourBeliefsInsights.Text" xml:space="preserve"><value>Fragen Sie Ihre Überzeugungen, Erkenntnisse und Entwicklung im Zeitverlauf ab.</value></data>
   <data name="PastSelf_WhatDidIThink.Text" xml:space="preserve"><value>Was dachte ich?</value></data>
   <data name="PastSelf_EnterATopicEPh.PlaceholderText" xml:space="preserve"><value>Thema eingeben (z. B. „Remote-Arbeit“, „KI-Sicherheit“, „Microservices“)</value></data>
@@ -1547,10 +1533,6 @@
   <data name="Export_ExportingConversation" xml:space="preserve"><value>Konversation wird exportiert...</value></data>
   <data name="Export_ExportedTo" xml:space="preserve"><value>Exportiert nach {0}</value></data>
   <data name="Export_Failed" xml:space="preserve"><value>Export fehlgeschlagen: {0}</value></data>
-  <data name="Export_ExportingConversationsOne" xml:space="preserve"><value>{0} Konversation wird exportiert...</value></data>
-  <data name="Export_ExportingConversationsMany" xml:space="preserve"><value>{0} Konversationen werden exportiert...</value></data>
-  <data name="Export_ExportedConversationsOne" xml:space="preserve"><value>{0} Konversation exportiert</value></data>
-  <data name="Export_ExportedConversationsMany" xml:space="preserve"><value>{0} Konversationen exportiert</value></data>
   <data name="Export_ExportingCollection" xml:space="preserve"><value>Sammlung wird exportiert...</value></data>
   <data name="Export_CollectionExportedTo" xml:space="preserve"><value>Sammlung exportiert nach {0}</value></data>
   <data name="Export_CopyFailedNotFound" xml:space="preserve"><value>Kopieren fehlgeschlagen: Die Konversation wurde nicht gefunden</value></data>
@@ -1561,31 +1543,18 @@
   <data name="WebImport_ExtractFailed" xml:space="preserve"><value>Extrahieren fehlgeschlagen: {0}</value></data>
   <data name="WebImport_PreviewFailed" xml:space="preserve"><value>Vorschau fehlgeschlagen: {0}</value></data>
   <data name="WebImport_NoValidUrls" xml:space="preserve"><value>Keine gültigen URLs gefunden</value></data>
-  <data name="WebImport_ImportedUrlsOne" xml:space="preserve"><value>{0} von {1} URL importiert</value></data>
-  <data name="WebImport_ImportedUrlsMany" xml:space="preserve"><value>{0} von {1} URLs importiert</value></data>
   <data name="WebImport_ImportCancelled" xml:space="preserve"><value>Import abgebrochen</value></data>
   <data name="WebImport_ImportFailed" xml:space="preserve"><value>Import fehlgeschlagen: {0}</value></data>
   <data name="WebImport_ReadingFeed" xml:space="preserve"><value>Feed wird gelesen...</value></data>
-  <data name="WebImport_FeedReadOne" xml:space="preserve"><value>Feed „{0}“ gelesen ({1} Eintrag). Dies ist ein einmaliger Import; neue Einträge werden nicht automatisch abgerufen.</value></data>
-  <data name="WebImport_FeedReadMany" xml:space="preserve"><value>Feed „{0}“ gelesen ({1} Einträge). Dies ist ein einmaliger Import; neue Einträge werden nicht automatisch abgerufen.</value></data>
   <data name="WebImport_ImportingProgress" xml:space="preserve"><value>Importiere {0}/{1}...</value></data>
-  <data name="WebImport_ImportedFeedItemsOne" xml:space="preserve"><value>{0} von {1} Feed-Eintrag importiert</value></data>
-  <data name="WebImport_ImportedFeedItemsMany" xml:space="preserve"><value>{0} von {1} Feed-Einträgen importiert</value></data>
   <data name="WebImport_FeedImportCancelled" xml:space="preserve"><value>Feed-Import abgebrochen</value></data>
   <data name="WebImport_Error" xml:space="preserve"><value>Fehler: {0}</value></data>
   <data name="WebImport_ParsingSitemap" xml:space="preserve"><value>Sitemap wird analysiert...</value></data>
-  <data name="WebImport_SitemapFoundOne" xml:space="preserve"><value>{0} URL gefunden. Import läuft...</value></data>
-  <data name="WebImport_SitemapFoundMany" xml:space="preserve"><value>{0} URLs gefunden. Import läuft...</value></data>
   <data name="WebImport_SitemapNoUrls" xml:space="preserve"><value>Keine URLs in der Sitemap gefunden</value></data>
-  <data name="WebImport_ImportedSitemapUrlsOne" xml:space="preserve"><value>{0} von {1} Sitemap-URL importiert</value></data>
-  <data name="WebImport_ImportedSitemapUrlsMany" xml:space="preserve"><value>{0} von {1} Sitemap-URLs importiert</value></data>
   <data name="WebImport_SitemapImportCancelled" xml:space="preserve"><value>Sitemap-Import abgebrochen</value></data>
   <data name="WebImport_RowFailed" xml:space="preserve"><value>Fehlgeschlagen: {0}</value></data>
   <data name="Search_Searching" xml:space="preserve"><value>Suche läuft...</value></data>
-  <data name="Search_NoResultsIn" xml:space="preserve"><value>Keine Ergebnisse in {0} ms gefunden</value></data>
-  <data name="Search_FoundResultsOne" xml:space="preserve"><value>{0} Ergebnis in {1} ms gefunden</value></data>
-  <data name="Search_FoundResultsMany" xml:space="preserve"><value>{0} Ergebnisse in {1} ms gefunden</value></data>
-  <data name="Search_SearchFailed" xml:space="preserve"><value>Suche fehlgeschlagen. Bitte versuchen Sie es erneut.</value></data>
+  <data name="Search_SearchFailed" xml:space="preserve"><value>Die Suche ist fehlgeschlagen. Versuchen Sie es erneut.</value></data>
   <data name="Search_FilterSaved" xml:space="preserve"><value>Filter gespeichert</value></data>
   <data name="Search_FilterSaveFailed" xml:space="preserve"><value>Filter konnte nicht gespeichert werden</value></data>
   <data name="Search_FilterRemoved" xml:space="preserve"><value>Filter entfernt</value></data>
@@ -1623,11 +1592,7 @@
   <data name="AskFiles_StatusUnavailable" xml:space="preserve"><value>Status nicht verfügbar</value></data>
   <data name="Graph_LoadingGraph" xml:space="preserve"><value>Graph wird geladen...</value></data>
   <data name="Graph_BuildingGraph" xml:space="preserve"><value>Wissensgraph wird aufgebaut...</value></data>
-  <data name="Graph_NodeCountOne" xml:space="preserve"><value>{0} Knoten</value></data>
-  <data name="Graph_NodeCountMany" xml:space="preserve"><value>{0} Knoten</value></data>
-  <data name="Graph_ConnectionCountOne" xml:space="preserve"><value>{0} Verbindung</value></data>
-  <data name="Graph_ConnectionCountMany" xml:space="preserve"><value>{0} Verbindungen</value></data>
-  <data name="Graph_GraphSummary" xml:space="preserve"><value>{0}, {1}</value></data>
+  <data name="Graph_GraphSummary" xml:space="preserve"><value>Knoten: {0}, Verbindungen: {1}</value></data>
   <data name="Graph_BuildFailed" xml:space="preserve"><value>Graph konnte nicht aufgebaut werden</value></data>
   <data name="Digest_NoReportsYetGenerateOne" xml:space="preserve"><value>Noch keine Digest-Berichte. Erstellen Sie einen, um Ihre Wochenzusammenfassung zu sehen.</value></data>
   <data name="Digest_LoadReportsFailed" xml:space="preserve"><value>Berichte konnten nicht geladen werden</value></data>
@@ -1662,7 +1627,7 @@
   <data name="WfBuilder_EnterInputToProcess" xml:space="preserve"><value>Bitte geben Sie den zu verarbeitenden Text ein</value></data>
   <data name="WfBuilder_ShowingLatestResult" xml:space="preserve"><value>Neuestes Ausführungsergebnis wird angezeigt</value></data>
   <data name="WfBuilder_StepsFailed" xml:space="preserve"><value>Mindestens ein Schritt ist fehlgeschlagen. Details finden Sie in den Schritt-Ausgaben.</value></data>
-  <data name="WfBuilder_WorkflowCompleted" xml:space="preserve"><value>Workflow in {0} ms abgeschlossen</value></data>
+  <data name="WfBuilder_WorkflowCompleted" xml:space="preserve"><value>Workflow abgeschlossen in {0}</value></data>
   <data name="WfBuilder_WorkflowFailed" xml:space="preserve"><value>Workflow fehlgeschlagen</value></data>
   <data name="WfBuilder_ExecutionFailed" xml:space="preserve"><value>Workflow-Ausführung fehlgeschlagen</value></data>
   <data name="WfBuilder_ShowingFailedResult" xml:space="preserve"><value>Ergebnis der fehlgeschlagenen Ausführung wird angezeigt</value></data>
@@ -1709,10 +1674,6 @@
   <data name="WfBuilder_RunStatusCancelled" xml:space="preserve"><value>Abgebrochen</value></data>
   <data name="WfBuilder_RunStatusRunning" xml:space="preserve"><value>Läuft</value></data>
   <data name="WfBuilder_RunStatusPending" xml:space="preserve"><value>Ausstehend</value></data>
-  <data name="WfBuilder_RunDetailStepsOne" xml:space="preserve"><value>{0}/{1} Schritt</value></data>
-  <data name="WfBuilder_RunDetailStepsMany" xml:space="preserve"><value>{0}/{1} Schritte</value></data>
-  <data name="WfBuilder_RunDetailTokensOne" xml:space="preserve"><value>{0} Token</value></data>
-  <data name="WfBuilder_RunDetailTokensMany" xml:space="preserve"><value>{0} Tokens</value></data>
   <data name="WfBuilder_RecentRuns.Text" xml:space="preserve"><value>Letzte Ausführungen</value></data>
   <data name="WfBuilder_OpenResult.Content" xml:space="preserve"><value>Ergebnis öffnen</value></data>
   <data name="WfBuilder_SaveAsDocument.Content" xml:space="preserve"><value>Als Dokument speichern</value></data>
@@ -1739,22 +1700,22 @@
   <data name="Workspace_Updated.Text" xml:space="preserve"><value>Aktualisiert </value></data>
   <data name="Workspace_ProfileConfiguration.Text" xml:space="preserve"><value>Profilkonfiguration</value></data>
   <data name="Workspace_EditThisProfileS.Text" xml:space="preserve"><value>Bearbeiten Sie die Workspace-Einstellungen dieses Profils. Änderungen werden beim Klick auf „Speichern“ gesichert.</value></data>
-  <data name="Workspace_ProfileName.Text" xml:space="preserve"><value>PROFILNAME</value></data>
+  <data name="Workspace_ProfileName.Text" xml:space="preserve"><value>Profilname</value></data>
   <data name="Workspace_EnterADisplayNamePh.PlaceholderText" xml:space="preserve"><value>Anzeigenamen für dieses Profil eingeben</value></data>
-  <data name="Workspace_Description.Text" xml:space="preserve"><value>BESCHREIBUNG</value></data>
+  <data name="Workspace_Description.Text" xml:space="preserve"><value>Beschreibung</value></data>
   <data name="Workspace_OptionalDescriptionOfThisPh.PlaceholderText" xml:space="preserve"><value>Optionale Beschreibung des Zwecks dieses Profils</value></data>
-  <data name="Workspace_ActiveModelId.Text" xml:space="preserve"><value>AKTIVE MODELL-ID</value></data>
+  <data name="Workspace_ActiveModelId.Text" xml:space="preserve"><value>Aktive Modell-ID</value></data>
   <data name="Workspace_EGLlama32Ph.PlaceholderText" xml:space="preserve"><value>z. B. llama3.2, mistral, phi3</value></data>
   <data name="Workspace_TheOllamaModelIdentifier.Text" xml:space="preserve"><value>Die mit diesem Profil gespeicherte Ollama-Modellkennung. Das Auswählen des Profils wechselt das Modell nicht.</value></data>
-  <data name="Workspace_ActiveCollectionIds.Text" xml:space="preserve"><value>AKTIVE SAMMLUNGS-IDS</value></data>
+  <data name="Workspace_ActiveCollectionIds.Text" xml:space="preserve"><value>Aktive Sammlungs-IDs</value></data>
   <data name="Workspace_EG13Ph.PlaceholderText" xml:space="preserve"><value>z. B. 1,3,7 (kommagetrennt)</value></data>
   <data name="Workspace_CommaSeparatedListOf.Text" xml:space="preserve"><value>Kommagetrennte Liste der mit diesem Profil gespeicherten Sammlungs-IDs. Das Auswählen des Profils ändert die Sammlungen nicht.</value></data>
-  <data name="Workspace_CustomSettings.Text" xml:space="preserve"><value>BENUTZERDEFINIERTE EINSTELLUNGEN</value></data>
+  <data name="Workspace_CustomSettings.Text" xml:space="preserve"><value>Benutzerdefinierte Einstellungen</value></data>
   <data name="Workspace_JsonOrKeyValuePh.PlaceholderText" xml:space="preserve"><value>JSON oder key=value-Paare für zusätzliche Konfiguration</value></data>
   <data name="Workspace_FreeFormSettingsStored.Text" xml:space="preserve"><value>Frei definierbare Einstellungen, die mit diesem Profil gespeichert werden. Verwenden Sie JSON oder ein beliebiges strukturiertes Format.</value></data>
   <data name="Workspace_DefaultProfile.Text" xml:space="preserve"><value>Standardprofil</value></data>
   <data name="Workspace_ThisProfileWillBe.Text" xml:space="preserve"><value>Markiert dieses Profil als Standard. Profile sind gespeicherte Voreinstellungen; Agent-X wendet sie nicht automatisch an.</value></data>
-  <data name="Settings_Settings.Text" xml:space="preserve"><value>EINSTELLUNGEN</value></data>
+  <data name="Settings_Settings.Text" xml:space="preserve"><value>Einstellungen</value></data>
   <data name="Settings_ConfigureYourAiProviders.Text" xml:space="preserve"><value>Konfigurieren Sie Ihre KI-Anbieter, Inferenzparameter und Wissens-Tresor-Einstellungen.</value></data>
   <data name="Settings_AiProviders.Text" xml:space="preserve"><value>KI-Anbieter</value></data>
   <data name="Settings_ActiveProvider.Text" xml:space="preserve"><value>Aktiver Anbieter</value></data>
@@ -1785,25 +1746,11 @@
   <data name="Plugin_EnableFailed" xml:space="preserve"><value>Das Plugin konnte nicht aktiviert werden. {0}</value></data>
   <data name="Plugin_Disabled" xml:space="preserve"><value>{0} deaktiviert</value></data>
   <data name="Plugin_DisableFailed" xml:space="preserve"><value>Das Plugin konnte nicht deaktiviert werden. {0}</value></data>
-  <data name="Plugin_BulkEnablingOne" xml:space="preserve"><value>1 Plugin wird aktiviert...</value></data>
-  <data name="Plugin_BulkEnablingMany" xml:space="preserve"><value>{0} Plugins werden aktiviert...</value></data>
-  <data name="Plugin_BulkEnabledOne" xml:space="preserve"><value>1 Plugin aktiviert</value></data>
-  <data name="Plugin_BulkEnabledMany" xml:space="preserve"><value>{0} Plugins aktiviert</value></data>
   <data name="Plugin_BulkEnableFailedDetail" xml:space="preserve"><value>Aktivieren der Auswahl fehlgeschlagen: {0}</value></data>
   <data name="Plugin_BulkEnableFailed" xml:space="preserve"><value>Aktivieren der Auswahl fehlgeschlagen</value></data>
-  <data name="Plugin_BulkDisablingOne" xml:space="preserve"><value>1 Plugin wird deaktiviert...</value></data>
-  <data name="Plugin_BulkDisablingMany" xml:space="preserve"><value>{0} Plugins werden deaktiviert...</value></data>
-  <data name="Plugin_BulkDisabledOne" xml:space="preserve"><value>1 Plugin deaktiviert</value></data>
-  <data name="Plugin_BulkDisabledMany" xml:space="preserve"><value>{0} Plugins deaktiviert</value></data>
   <data name="Plugin_BulkDisableFailedDetail" xml:space="preserve"><value>Deaktivieren der Auswahl fehlgeschlagen: {0}</value></data>
   <data name="Plugin_BulkDisableFailed" xml:space="preserve"><value>Deaktivieren der Auswahl fehlgeschlagen</value></data>
-  <data name="Plugin_BulkUninstallingOne" xml:space="preserve"><value>1 Plugin wird deinstalliert...</value></data>
-  <data name="Plugin_BulkUninstallingMany" xml:space="preserve"><value>{0} Plugins werden deinstalliert...</value></data>
-  <data name="Plugin_BulkUninstalledOne" xml:space="preserve"><value>1 Plugin deinstalliert</value></data>
-  <data name="Plugin_BulkUninstalledMany" xml:space="preserve"><value>{0} Plugins deinstalliert</value></data>
   <data name="Plugin_BulkLeftoverError" xml:space="preserve"><value>Einige Plugin-Dateien konnten nicht gelöscht werden. Löschen Sie nach einem Neustart von Agent-X: {0}</value></data>
-  <data name="Plugin_BulkUninstalledLeftoverOne" xml:space="preserve"><value>1 Plugin deinstalliert; Restdateien sind noch vorhanden</value></data>
-  <data name="Plugin_BulkUninstalledLeftoverMany" xml:space="preserve"><value>{0} Plugins deinstalliert; Restdateien sind noch vorhanden</value></data>
   <data name="Plugin_BulkUninstallFailedDetail" xml:space="preserve"><value>Deinstallieren der Auswahl fehlgeschlagen: {0}</value></data>
   <data name="Plugin_BulkUninstallFailed" xml:space="preserve"><value>Deinstallieren der Auswahl fehlgeschlagen</value></data>
   <data name="Plugin_TypeExtension" xml:space="preserve"><value>Erweiterung</value></data>
@@ -1964,12 +1911,8 @@
   <data name="BranchCompare_BranchLabel" xml:space="preserve"><value>Zweig: {0}</value></data>
   <data name="BranchCompare_Untitled" xml:space="preserve"><value>Unbenannt</value></data>
   <data name="BranchCompare_UntitledConversation" xml:space="preserve"><value>Unbenannte Unterhaltung</value></data>
-  <data name="BranchCompare_HeaderSummaryOne" xml:space="preserve"><value>{0}, {1} Unterzweig</value></data>
-  <data name="BranchCompare_HeaderSummaryMany" xml:space="preserve"><value>{0}, {1} Unterzweige</value></data>
   <data name="BranchCompare_Label" xml:space="preserve"><value>Bezeichnung: {0}</value></data>
   <data name="BranchCompare_BranchedFrom" xml:space="preserve"><value>Abgezweigt von Nachricht #{0}</value></data>
-  <data name="BranchCompare_SubBranchesOne" xml:space="preserve"><value>{0} Unterzweig</value></data>
-  <data name="BranchCompare_SubBranchesMany" xml:space="preserve"><value>{0} Unterzweige</value></data>
   <data name="BranchCompare_BranchAtMessage" xml:space="preserve"><value>Zweig bei Nachricht #{0}</value></data>
   <data name="Main_JumpToKindPage" xml:space="preserve"><value>Seite</value></data>
   <data name="Main_JumpToKindDocument" xml:space="preserve"><value>Dokument</value></data>
@@ -2073,7 +2016,7 @@
   <data name="Settings_KeepThisTokenSecret.Text" xml:space="preserve"><value>Halten Sie dieses Token geheim. Beim Neugenerieren wird das alte Token sofort widerrufen, gekoppelte Clients funktionieren erst wieder, wenn Sie das neue Token einfügen. Das Ein- oder Ausschalten der API wird beim Speichern der Einstellungen wirksam.</value></data>
   <data name="Settings_SaveSettings.Content" xml:space="preserve"><value>Einstellungen speichern</value></data>
   <data name="Settings_ResetToDefaults.Content" xml:space="preserve"><value>Auf Standard zurücksetzen</value></data>
-  <data name="Backup_BackupRestore.Text" xml:space="preserve"><value>BACKUP &amp; WIEDERHERSTELLUNG</value></data>
+  <data name="Backup_BackupRestore.Text" xml:space="preserve"><value>Backup &amp; Wiederherstellung</value></data>
   <data name="Backup_ProtectYourKnowledgeBase.Text" xml:space="preserve"><value>Schützen Sie Ihre Wissensbasis mit verschlüsselten Backups und Ein-Klick-Wiederherstellung.</value></data>
   <data name="Backup_CreateBackup.Text" xml:space="preserve"><value>Backup erstellen</value></data>
   <data name="Backup_DestinationFolder.Text" xml:space="preserve"><value>Zielordner</value></data>
@@ -2096,7 +2039,7 @@
   <data name="Backup_RestoreThisBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Dieses Backup wiederherstellen</value></data>
   <data name="Backup_DeleteBackupTip.ToolTipService.ToolTip" xml:space="preserve"><value>Backup löschen</value></data>
   <data name="Backup_DeleteBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Backup löschen</value></data>
-  <data name="EmailSet_EmailConnector.Text" xml:space="preserve"><value>E-MAIL-CONNECTOR</value></data>
+  <data name="EmailSet_EmailConnector.Text" xml:space="preserve"><value>E-Mail</value></data>
   <data name="EmailSet_SyncGmailAndOutlook.Text" xml:space="preserve"><value>Synchronisieren Sie Gmail- und Outlook-E-Mails in Ihren Wissens-Tresor für KI-gestützte Suche und Triage.</value></data>
   <data name="EmailSet_Error.Title" xml:space="preserve"><value>Fehler</value></data>
   <data name="EmailSet_ConnectedAccounts.Text" xml:space="preserve"><value>Verbundene Konten</value></data>
@@ -2120,7 +2063,7 @@
   <data name="EmailSet_NoFolderSelected.Text" xml:space="preserve"><value>Es ist kein Ordner ausgewählt, daher werden keine E-Mails synchronisiert.</value></data>
   <data name="EmailSet_SaveSettings.Content" xml:space="preserve"><value>Einstellungen speichern</value></data>
   <data name="EmailSet_SyncNow.Content" xml:space="preserve"><value>Jetzt synchronisieren</value></data>
-  <data name="CalSet_CalendarConnector.Text" xml:space="preserve"><value>KALENDER-CONNECTOR</value></data>
+  <data name="CalSet_CalendarConnector.Text" xml:space="preserve"><value>Kalender</value></data>
   <data name="CalSet_SyncGoogleCalendarAnd.Text" xml:space="preserve"><value>Synchronisieren Sie Google Kalender- und Microsoft Outlook-Termine in Ihren Wissens-Tresor für die KI-gestützte Suche.</value></data>
   <data name="CalSet_Error.Title" xml:space="preserve"><value>Fehler</value></data>
   <data name="CalSet_ConnectedAccounts.Text" xml:space="preserve"><value>Verbundene Konten</value></data>
@@ -2151,7 +2094,7 @@
   <data name="ExportDlg_IncludeMetadata.Header" xml:space="preserve"><value>Metadaten einschließen</value></data>
   <data name="ExportDlg_IncludeTimestamps.Header" xml:space="preserve"><value>Zeitstempel einschließen</value></data>
   <data name="JumpTo_JumpToPageDocumentPh.PlaceholderText" xml:space="preserve"><value>Zu Seite, Dokument oder Konversation springen</value></data>
-  <data name="Privacy_PrivacyPolicy.Text" xml:space="preserve"><value>DATENSCHUTZERKLÄRUNG</value></data>
+  <data name="Privacy_PrivacyPolicy.Text" xml:space="preserve"><value>Datenschutzerklärung</value></data>
   <data name="Privacy_EffectiveDateFebruary26.Text" xml:space="preserve"><value>Gültig ab: 26. Februar 2026</value></data>
   <data name="Privacy_StrategiaXWeUs.Text" xml:space="preserve"><value>Strategia-X („wir“, „uns“, „unser“) betreibt Agent-X. Diese Datenschutzerklärung erläutert, wie wir mit Ihren Informationen umgehen, wenn Sie unsere Desktop-Anwendung nutzen.</value></data>
   <data name="Privacy_LocalFirstPrivacy.Text" xml:space="preserve"><value>Local-First-Datenschutz</value></data>
@@ -2260,7 +2203,7 @@
   <data name="Privacy_CaliforniaResidentsMayContact.Text" xml:space="preserve"><value>Einwohner Kaliforniens können uns für CCPA-bezogene Anfragen unter support@strategia-x.com kontaktieren.</value></data>
   <data name="Privacy_2026RockyElsalaymehFree.Text" xml:space="preserve"><value>(c) 2026 Rocky Elsalaymeh. Kostenlos und Open Source unter der MIT-Lizenz.</value></data>
   <data name="Privacy_AgentXLocalFirst.Text" xml:space="preserve"><value>Agent-X: Local-First-KI-Hub für persönliche Intelligenz</value></data>
-  <data name="Terms_TermsOfService.Text" xml:space="preserve"><value>NUTZUNGSBEDINGUNGEN</value></data>
+  <data name="Terms_TermsOfService.Text" xml:space="preserve"><value>Nutzungsbedingungen</value></data>
   <data name="Terms_EffectiveDateFebruary26.Text" xml:space="preserve"><value>Gültig ab: 26. Februar 2026</value></data>
   <data name="Terms_PleaseReadTheseTerms.Text" xml:space="preserve"><value>Bitte lesen Sie diese Nutzungsbedingungen („Bedingungen“) sorgfältig, bevor Sie Agent-X verwenden, eine von Strategia-X („Unternehmen“, „wir“, „uns“, „unser“) entwickelte Desktop-Anwendung. Durch Installation oder Nutzung von Agent-X erklären Sie sich mit diesen Bedingungen einverstanden.</value></data>
   <data name="Terms_1AcceptanceOfTerms.Text" xml:space="preserve"><value>1. Annahme der Bedingungen</value></data>
@@ -2378,8 +2321,6 @@
   <data name="Graph_NodeTypeDocument" xml:space="preserve"><value>Dokument</value></data>
   <data name="Graph_NodeTypeCollection" xml:space="preserve"><value>Sammlung</value></data>
   <data name="Graph_NodeTypeTag" xml:space="preserve"><value>Tag</value></data>
-  <data name="Graph_MatchCountOne" xml:space="preserve"><value>{0} gefunden</value></data>
-  <data name="Graph_MatchCountMany" xml:space="preserve"><value>{0} gefunden</value></data>
   <data name="Vault_SearchScopeHint.Text" xml:space="preserve"><value>Durchsucht Dateinamen und Tags. Um in Dokumenten zu suchen, verwenden Sie „Semantische Suche“ oder „Fragen Sie Ihre Dateien“.</value></data>
   <data name="Vault_DocumentText.Text" xml:space="preserve"><value>Dokumenttext</value></data>
   <data name="Vault_PreviousPassageTip.ToolTipService.ToolTip" xml:space="preserve"><value>Vorheriger Abschnitt</value></data>
@@ -2402,7 +2343,7 @@
   <data name="Vault_DeleteDocumentTitle" xml:space="preserve"><value>Dokument löschen?</value></data>
   <data name="Vault_DeleteDocumentBody" xml:space="preserve"><value>"{0}" wird zusammen mit seinem Index und seinen Annotationen aus dem Wissens-Tresor entfernt. Die Datei auf dem Datenträger wird nicht gelöscht. Dies kann nicht rückgängig gemacht werden.</value></data>
   <data name="Vault_DeleteDocumentsTitle" xml:space="preserve"><value>Dokumente löschen?</value></data>
-  <data name="Vault_DeleteDocumentsBody" xml:space="preserve"><value>{0} Dokumente werden zusammen mit ihrem Index und ihren Annotationen aus dem Wissens-Tresor entfernt. Die Dateien auf dem Datenträger werden nicht gelöscht. Dies kann nicht rückgängig gemacht werden.</value></data>
+  <data name="Vault_DeleteDocumentsBody" xml:space="preserve"><value>Dokumente, die aus dem Tresor entfernt werden: {0}. Ihr Index und ihre Annotationen werden mit entfernt. Die Dateien auf dem Datenträger werden nicht gelöscht. Dies kann nicht rückgängig gemacht werden.</value></data>
   <data name="Vault_DeleteConfirm" xml:space="preserve"><value>Löschen</value></data>
   <data name="Vault_DeleteCancel" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="Terms_12Termination.Text" xml:space="preserve"><value>12. Beendigung</value></data>
@@ -2425,8 +2366,8 @@
   <data name="Terms_Company.Text" xml:space="preserve"><value>Unternehmen</value></data>
   <data name="Terms_AgentXByStrategia.Text" xml:space="preserve"><value>Agent-X von Strategia-X</value></data>
   <data name="Terms_TheseTermsOfService.Text" xml:space="preserve"><value>Diese Nutzungsbedingungen wurden zuletzt am 26. Februar 2026 aktualisiert.</value></data>
-  <data name="ModelMgr_PageTitle.Text" xml:space="preserve"><value>MODELLVERWALTUNG</value></data>
-  <data name="HwAdvisor_PageTitle.Text" xml:space="preserve"><value>HARDWARE-BERATER</value></data>
+  <data name="ModelMgr_PageTitle.Text" xml:space="preserve"><value>Modellverwaltung</value></data>
+  <data name="HwAdvisor_PageTitle.Text" xml:space="preserve"><value>Hardware-Berater</value></data>
   <data name="Vault_PageTitle.Text" xml:space="preserve"><value>Wissens-Tresor</value></data>
   <data name="Annot_EditAnnotationTip.ToolTipService.ToolTip" xml:space="preserve"><value>Annotation bearbeiten</value></data>
   <data name="Annot_EditAnnotationTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Annotation bearbeiten</value></data>
@@ -2498,9 +2439,6 @@
   <data name="Palette_SearchInput.PlaceholderText" xml:space="preserve"><value>Seite oder Aktion eingeben</value></data>
   <data name="Palette_NavigateHint.Text" xml:space="preserve"><value>Navigieren</value></data>
   <data name="Sync_LoadFailed" xml:space="preserve"><value>Die Sync-Einstellungen konnten nicht geladen werden. Bitte versuchen Sie es erneut.</value></data>
-  <data name="Sync_CollectionsSelectedNone" xml:space="preserve"><value>Keine Sammlungen ausgewählt</value></data>
-  <data name="Sync_CollectionsSelectedOne" xml:space="preserve"><value>1 Sammlung ausgewählt</value></data>
-  <data name="Sync_CollectionsSelectedMany" xml:space="preserve"><value>{0} Sammlungen ausgewählt</value></data>
   <data name="Sync_LastSyncNever" xml:space="preserve"><value>Nie</value></data>
   <data name="Sync_IntervalEvery5Minutes" xml:space="preserve"><value>Alle 5 Minuten</value></data>
   <data name="Sync_IntervalEvery15Minutes" xml:space="preserve"><value>Alle 15 Minuten</value></data>
@@ -2509,8 +2447,6 @@
   <data name="Sync_IntervalEvery2Hours" xml:space="preserve"><value>Alle 2 Stunden</value></data>
   <data name="Sync_ScopeAll" xml:space="preserve"><value>Alle</value></data>
   <data name="Sync_ScopeSelectedCollections" xml:space="preserve"><value>Ausgewählte Sammlungen</value></data>
-  <data name="Sync_CollectionDocumentCountOne" xml:space="preserve"><value>1 Dokument</value></data>
-  <data name="Sync_CollectionDocumentCountMany" xml:space="preserve"><value>{0} Dokumente</value></data>
   <data name="Sync_FolderRequired" xml:space="preserve"><value>Ein Pfad zum Sync-Ordner ist erforderlich. Wählen Sie über „Durchsuchen“ einen Ordner aus.</value></data>
   <data name="Sync_KeyRequired" xml:space="preserve"><value>Ein Verschlüsselungsschlüssel ist erforderlich. Diese Passphrase verschlüsselt alle Daten, die in den Sync-Ordner geschrieben werden.</value></data>
   <data name="Sync_IntervalInvalid" xml:space="preserve"><value>Das Sync-Intervall muss eine ganze Zahl von Minuten sein (mindestens 1).</value></data>
@@ -2583,7 +2519,7 @@
   <data name="Backup_PhaseValidating" xml:space="preserve"><value>Wird geprüft...</value></data>
   <data name="Backup_InvalidFile" xml:space="preserve"><value>Ungültige oder beschädigte Backup-Datei</value></data>
   <data name="Backup_RestorePasswordCancelled" xml:space="preserve"><value>Wiederherstellung abgebrochen: Dieses Backup ist verschlüsselt und benötigt sein Passwort.</value></data>
-  <data name="Backup_RestoreSummary" xml:space="preserve"><value>{0} Unterhaltungen, {1} Dokumente und {2} Workflows in {3} ms wiederhergestellt</value></data>
+  <data name="Backup_RestoreSummary" xml:space="preserve"><value>Wiederhergestellt. Konversationen: {0}, Dokumente: {1}, Workflows: {2}</value></data>
   <data name="Backup_RestoreCompletedRestart" xml:space="preserve"><value>Wiederherstellung abgeschlossen. Starten Sie Agent-X jetzt neu, um die wiederhergestellten Daten zu laden.</value></data>
   <data name="Backup_RestoreCompleted" xml:space="preserve"><value>Wiederherstellung erfolgreich abgeschlossen.</value></data>
   <data name="Backup_RestoreWarningsHeading" xml:space="preserve"><value>Warnungen:</value></data>
@@ -2618,9 +2554,6 @@
   <data name="Onb_DownloadStarting" xml:space="preserve"><value>Download wird gestartet</value></data>
   <data name="Onb_DownloadFailed" xml:space="preserve"><value>Der Download wurde nicht abgeschlossen. Prüfen Sie die Internetverbindung und den freien Speicherplatz und versuchen Sie es erneut.</value></data>
   <data name="Onb_DownloadProgress" xml:space="preserve"><value>Wird heruntergeladen: {0} von {1}</value></data>
-  <data name="Ana_DurationMilliseconds" xml:space="preserve"><value>{0} ms</value></data>
-  <data name="Ana_DurationSeconds" xml:space="preserve"><value>{0} s</value></data>
-  <data name="Ana_DurationMinutes" xml:space="preserve"><value>{0} Min.</value></data>
   <data name="Ana_NotAvailable" xml:space="preserve"><value>Noch keine Daten</value></data>
   <data name="Ana_TokensPerSecond" xml:space="preserve"><value>{0} Tok./s</value></data>
   <data name="Ana_UnknownModel" xml:space="preserve"><value>Unbekannt</value></data>
@@ -2795,7 +2728,7 @@
   <data name="Sync_RefreshStatusBtn.Content" xml:space="preserve"><value>Aktualisieren</value></data>
   <data name="Workspace_RefreshProfilesTip.Content" xml:space="preserve"><value>Aktualisieren</value></data>
   <data name="Chat_PinnedTag.Text" xml:space="preserve"><value>Angeheftet</value></data>
-  <data name="Chat_FavoriteTag.Text" xml:space="preserve"><value>FAVORIT</value></data>
+  <data name="Chat_FavoriteTag.Text" xml:space="preserve"><value>Favorit</value></data>
   <data name="WebImport_RowImportedTag.Text" xml:space="preserve"><value>Importiert</value></data>
   <data name="WebImport_RowFailedTag.Text" xml:space="preserve"><value>Fehlgeschlagen</value></data>
   <data name="Main_RailToggle.ToolTipService.ToolTip" xml:space="preserve"><value>Navigationsleiste ein- oder ausblenden</value></data>
@@ -2866,25 +2799,25 @@
   <data name="Ana_TokensOverline.Label" xml:space="preserve"><value>Verbrauchte Tokens</value></data>
   <data name="Ana_TotalRunsOverline.Label" xml:space="preserve"><value>Workflow-Ausführungen</value></data>
   <data name="Dash_AiSessionsOverline.Label" xml:space="preserve"><value>Konversationen</value></data>
-  <data name="Dash_DocsOverline.Label" xml:space="preserve"><value>DOKUMENTE</value></data>
-  <data name="Dash_StorageOverline.Label" xml:space="preserve"><value>SPEICHER</value></data>
-  <data name="Dash_SystemOverline.Label" xml:space="preserve"><value>SYSTEM</value></data>
+  <data name="Dash_DocsOverline.Label" xml:space="preserve"><value>Dokumente</value></data>
+  <data name="Dash_StorageOverline.Label" xml:space="preserve"><value>Speicher</value></data>
+  <data name="Dash_SystemOverline.Label" xml:space="preserve"><value>System</value></data>
   <data name="Digest_Conversations.Label" xml:space="preserve"><value>Konversationen</value></data>
   <data name="Digest_NewDocuments.Label" xml:space="preserve"><value>Neue Dokumente</value></data>
   <data name="Digest_Searches.Label" xml:space="preserve"><value>Suchanfragen</value></data>
   <data name="Digest_StorageDelta.Label" xml:space="preserve"><value>Zusätzlicher Speicher</value></data>
   <data name="Digest_TokensUsed.Label" xml:space="preserve"><value>Verwendete Tokens</value></data>
-  <data name="Graph_Connections2.Label" xml:space="preserve"><value>VERBINDUNGEN</value></data>
+  <data name="Graph_Connections2.Label" xml:space="preserve"><value>Verbindungen</value></data>
   <data name="HwAdvisor_LogicalCores.Label" xml:space="preserve"><value>Logische Kerne</value></data>
-  <data name="HwAdvisor_PerformanceTier.Label" xml:space="preserve"><value>LEISTUNGSSTUFE</value></data>
+  <data name="HwAdvisor_PerformanceTier.Label" xml:space="preserve"><value>Leistungsstufe</value></data>
   <data name="HwAdvisor_TotalRam.Label" xml:space="preserve"><value>RAM gesamt</value></data>
   <data name="HwAdvisor_VideoMemory.Label" xml:space="preserve"><value>Videospeicher</value></data>
   <data name="PastSelf_AvgSentenceLength.Label" xml:space="preserve"><value>Ø Satzlänge</value></data>
   <data name="PastSelf_Samples.Label" xml:space="preserve"><value>Beispiele</value></data>
   <data name="PastSelf_Style.Label" xml:space="preserve"><value>Stil</value></data>
-  <data name="Settings_Today.Label" xml:space="preserve"><value>HEUTE</value></data>
-  <data name="Settings_TotalSpend.Label" xml:space="preserve"><value>GESAMTAUSGABEN</value></data>
-  <data name="Settings_TotalTokens.Label" xml:space="preserve"><value>TOKENS GESAMT</value></data>
+  <data name="Settings_Today.Label" xml:space="preserve"><value>Heute</value></data>
+  <data name="Settings_TotalSpend.Label" xml:space="preserve"><value>Gesamtausgaben</value></data>
+  <data name="Settings_TotalTokens.Label" xml:space="preserve"><value>Tokens gesamt</value></data>
   <data name="Vault_Documents.Label" xml:space="preserve"><value>Dokumente</value></data>
   <data name="Vault_InQueue.Label" xml:space="preserve"><value>In Warteschlange</value></data>
   <data name="Vault_StorageUsed.Label" xml:space="preserve"><value>Belegter Speicher</value></data>
@@ -2937,7 +2870,7 @@
   <data name="Search_FilterCalendar.Content" xml:space="preserve"><value>Kalender</value></data>
   <data name="Search_FilterEmail.Content" xml:space="preserve"><value>E-Mail</value></data>
   <data name="Search_ResetBtn.Content" xml:space="preserve"><value>Zurücksetzen</value></data>
-  <data name="Search_SaveFilterBtn.Content" xml:space="preserve"><value>Speichern</value></data>
+  <data name="Search_SaveFilterBtn.Content" xml:space="preserve"><value>Suche speichern</value></data>
   <data name="Search_OpenBtn.Content" xml:space="preserve"><value>Öffnen</value></data>
   <data name="Search_WorkflowBtn.Content" xml:space="preserve"><value>Workflow</value></data>
   <data name="Search_ClearHistoryBtn.Content" xml:space="preserve"><value>Löschen</value></data>
@@ -2988,9 +2921,9 @@
   <data name="WfBuilder_StepTypeTextTransform" xml:space="preserve"><value>Textumwandlung</value></data>
   <data name="WfBuilder_StepTypeConditionalBranch" xml:space="preserve"><value>Bedingung</value></data>
   <data name="WfBuilder_StepTypeOutputFormat" xml:space="preserve"><value>Ausgabeformat</value></data>
-  <data name="Sync_LastSyncedOverline.Label" xml:space="preserve"><value>ZULETZT SYNCHRONISIERT</value></data>
-  <data name="Sync_PendingOverline.Label" xml:space="preserve"><value>AUSSTEHENDE ÄNDERUNGEN</value></data>
-  <data name="Sync_DurationOverline.Label" xml:space="preserve"><value>DAUER</value></data>
+  <data name="Sync_LastSyncedOverline.Label" xml:space="preserve"><value>Zuletzt synchronisiert</value></data>
+  <data name="Sync_PendingOverline.Label" xml:space="preserve"><value>Ausstehende Änderungen</value></data>
+  <data name="Sync_DurationOverline.Label" xml:space="preserve"><value>Dauer</value></data>
   <data name="Sync_AutoToggle.Header" xml:space="preserve"><value>Automatisch synchronisieren</value></data>
   <data name="WfBuilder_CopyName" xml:space="preserve"><value>{0} Kopie</value></data>
   <data name="WfBuilder_CopyNameNumbered" xml:space="preserve"><value>{0} Kopie {1}</value></data>
@@ -3026,7 +2959,7 @@
   <data name="ModelMgr_NoModelsInstalled.Text" xml:space="preserve"><value>Keine Modelle installiert. Gib oben einen Namen ein oder wähle ein beliebtes Modell und dann „Modell laden“.</value></data>
   <data name="Search_Subtitle.Text" xml:space="preserve"><value>Durchsuche alle Dokumente deiner Bibliothek.</value></data>
   <data name="Search_EmptyBody.Text" xml:space="preserve"><value>Semantisch findet Stellen mit derselben Bedeutung wie deine Frage. Stichwort findet die genauen Wörter. Hybrid nutzt beides.</value></data>
-  <data name="Search_NoResultsHint.Text" xml:space="preserve"><value>Versuche andere Wörter, einen anderen Modus oder weniger Filter.</value></data>
+  <data name="Search_NoResultsHint.Text" xml:space="preserve"><value>Versuchen Sie andere Wörter oder einen anderen Modus.</value></data>
   <data name="Search_SavedFilterModeSemantic" xml:space="preserve"><value>Semantisch</value></data>
   <data name="Search_SavedFilterModeKeyword" xml:space="preserve"><value>Stichwort</value></data>
   <data name="Search_SavedFilterModeHybrid" xml:space="preserve"><value>Hybrid</value></data>
@@ -3224,4 +3157,35 @@
   <data name="Dash_ConversationMessages" xml:space="preserve"><value>Nachrichten: {0}</value></data>
   <data name="Dash_BeliefTopicsChanged" xml:space="preserve"><value>Themen, zu denen sich Ihre Sicht geändert hat: {0}</value></data>
   <data name="Dash_BeliefAcknowledgeFailed" xml:space="preserve"><value>Das konnte nicht gespeichert werden. Versuchen Sie es erneut.</value></data>
+  <data name="Annot_Exported" xml:space="preserve"><value>Nach {1} exportierte Annotationen: {0}</value></data>
+  <data name="Chat_MessageTokens" xml:space="preserve"><value>Tokens: {0}</value></data>
+  <data name="Export_ExportingConversations" xml:space="preserve"><value>Konversationen werden exportiert: {0}</value></data>
+  <data name="Export_ExportedConversations" xml:space="preserve"><value>Exportierte Konversationen: {0}</value></data>
+  <data name="Export_ConversationsSaved" xml:space="preserve"><value>Exportierte Konversationen: {0}. Gespeichert unter {1}</value></data>
+  <data name="Inbox_AcceptedCount" xml:space="preserve"><value>Übernommene Elemente: {0}</value></data>
+  <data name="Inbox_AcceptedWithFailures" xml:space="preserve"><value>{0}, nicht übernommen und weiterhin wartend: {1}</value></data>
+  <data name="Graph_ConnectionCount" xml:space="preserve"><value>Verbindungen: {0}</value></data>
+  <data name="Graph_MatchCount" xml:space="preserve"><value>Gefunden: {0}</value></data>
+  <data name="Plugin_BulkEnabling" xml:space="preserve"><value>Plugins werden aktiviert: {0}</value></data>
+  <data name="Plugin_BulkEnabled" xml:space="preserve"><value>Aktivierte Plugins: {0}</value></data>
+  <data name="Plugin_BulkDisabling" xml:space="preserve"><value>Plugins werden deaktiviert: {0}</value></data>
+  <data name="Plugin_BulkDisabled" xml:space="preserve"><value>Deaktivierte Plugins: {0}</value></data>
+  <data name="Plugin_BulkUninstalling" xml:space="preserve"><value>Plugins werden deinstalliert: {0}</value></data>
+  <data name="Plugin_BulkUninstalled" xml:space="preserve"><value>Deinstallierte Plugins: {0}</value></data>
+  <data name="Plugin_BulkUninstalledLeftover" xml:space="preserve"><value>Deinstallierte Plugins: {0}. Einige Dateien sind noch vorhanden.</value></data>
+  <data name="Search_FoundResults" xml:space="preserve"><value>Ergebnisse: {0}, in {1}</value></data>
+  <data name="Sync_CollectionsSelected" xml:space="preserve"><value>Ausgewählte Sammlungen: {0}</value></data>
+  <data name="WebImport_ImportedUrls" xml:space="preserve"><value>Importierte URLs: {0} von {1}</value></data>
+  <data name="WebImport_FeedRead" xml:space="preserve"><value>Feed „{0}“, Einträge: {1}. Sie werden einmalig importiert; neue Einträge werden später nicht abgerufen.</value></data>
+  <data name="WebImport_ImportedFeedItems" xml:space="preserve"><value>Importierte Feed-Einträge: {0} von {1}</value></data>
+  <data name="WebImport_SitemapFound" xml:space="preserve"><value>URLs in der Sitemap: {0}, davon werden importiert: {1}</value></data>
+  <data name="WebImport_ImportedSitemapUrls" xml:space="preserve"><value>Importierte Sitemap-URLs: {0} von {1}</value></data>
+  <data name="BranchCompare_HeaderSummary" xml:space="preserve"><value>{0}, Unterzweige: {1}</value></data>
+  <data name="BranchCompare_SubBranches" xml:space="preserve"><value>Unterzweige: {0}</value></data>
+  <data name="Duration_Milliseconds" xml:space="preserve"><value>{0} ms</value></data>
+  <data name="Duration_Seconds" xml:space="preserve"><value>{0} s</value></data>
+  <data name="Duration_Minutes" xml:space="preserve"><value>{0} Min.</value></data>
+  <data name="WfBuilder_RunDetailSteps" xml:space="preserve"><value>Schritte: {0} von {1}</value></data>
+  <data name="WfBuilder_RunDetailTokens" xml:space="preserve"><value>Schritte: {0} von {1}, Tokens: {2}</value></data>
+  <data name="Search_SearchFailedModel" xml:space="preserve"><value>Die Suche ist fehlgeschlagen. Dieser Modus braucht ein Embedding-Modell: Prüfen Sie es in der Modellverwaltung oder verwenden Sie „Stichwort“.</value></data>
 </root>

@@ -39,7 +39,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <controls:EngravedLabel x:Uid="Dash_Title" Text="DASHBOARD"
+                    <controls:EngravedLabel x:Uid="Dash_Title" Text="Dashboard"
                                             Style="{StaticResource PageTitleStyle}" />
 
                     <Button Grid.Column="1"
@@ -122,7 +122,7 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
 
-                        <controls:Readout Grid.Column="0" x:Uid="Dash_DocsOverline" Label="DOCUMENTS"
+                        <controls:Readout Grid.Column="0" x:Uid="Dash_DocsOverline" Label="Documents"
                                           Value="{x:Bind ViewModel.TotalDocuments, Mode=OneWay}">
                             <StackPanel Spacing="2">
                                 <TextBlock Text="{x:Bind ViewModel.IndexedLabel, Mode=OneWay}"
@@ -134,7 +134,7 @@
                             </StackPanel>
                         </controls:Readout>
 
-                        <controls:Readout Grid.Column="1" x:Uid="Dash_StorageOverline" Label="STORAGE"
+                        <controls:Readout Grid.Column="1" x:Uid="Dash_StorageOverline" Label="Storage"
                                           Value="{x:Bind ViewModel.TotalStorageSize, Mode=OneWay}" />
 
                         <controls:Readout Grid.Column="2" x:Uid="Dash_AiSessionsOverline" Label="Conversations"
@@ -144,7 +144,7 @@
                             </TextBlock>
                         </controls:Readout>
 
-                        <controls:Readout Grid.Column="3" x:Uid="Dash_SystemOverline" Label="SYSTEM">
+                        <controls:Readout Grid.Column="3" x:Uid="Dash_SystemOverline" Label="System">
                             <StackPanel Spacing="2">
                                 <TextBlock Text="{x:Bind ViewModel.GpuName, Mode=OneWay}"
                                            Style="{StaticResource LcdStyle}"

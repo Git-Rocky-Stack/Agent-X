@@ -26,7 +26,7 @@
                             MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
                     <!-- Header -->
                     <StackPanel>
-                        <controls:EngravedLabel x:Uid="Settings_Settings" Text="SETTINGS"
+                        <controls:EngravedLabel x:Uid="Settings_Settings" Text="Settings"
                                    Style="{StaticResource PageTitleStyle}" />
                         <TextBlock x:Uid="Settings_ConfigureYourAiProviders" Text="Configure your AI providers, inference parameters, and knowledge vault settings."
                                    Style="{StaticResource BodySecondaryStyle}" />
@@ -326,15 +326,15 @@
                                 </Grid.ColumnDefinitions>
 
                                 <!-- Total Cost -->
-                                <controls:Readout x:Uid="Settings_TotalSpend" Label="TOTAL SPEND"
+                                <controls:Readout x:Uid="Settings_TotalSpend" Label="Total spend"
                                                   Value="{x:Bind ViewModel.TotalCostDisplay, Mode=OneWay}" />
 
                                 <!-- Today's Cost -->
-                                <controls:Readout Grid.Column="1" x:Uid="Settings_Today" Label="TODAY"
+                                <controls:Readout Grid.Column="1" x:Uid="Settings_Today" Label="Today"
                                                   Value="{x:Bind ViewModel.TodayCostDisplay, Mode=OneWay}" />
 
                                 <!-- Total Tokens -->
-                                <controls:Readout Grid.Column="2" x:Uid="Settings_TotalTokens" Label="TOTAL TOKENS"
+                                <controls:Readout Grid.Column="2" x:Uid="Settings_TotalTokens" Label="Total tokens"
                                                   Value="{x:Bind ViewModel.TotalTokensDisplay, Mode=OneWay}" />
                             </Grid>
                         </controls:Display>

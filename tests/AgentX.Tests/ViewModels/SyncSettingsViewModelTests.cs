@@ -547,7 +547,7 @@ public sealed class SyncSettingsViewModelTests
 
         viewModel.IntervalOptions.Should().Equal(
             "Every 5 minutes", "Every 15 minutes", "Every 30 minutes", "Every hour", "Every 2 hours");
-        viewModel.SelectedCollectionSummary.Should().Be("No collections selected");
+        viewModel.SelectedCollectionSummary.Should().Be("Collections selected: 0");
         viewModel.LastSyncAt.Should().Be("Never");
         viewModel.SyncState.Should().Be("Idle");
     }

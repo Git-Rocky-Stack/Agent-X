@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Documents;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.Intelligence;
 using AgentX.Core.Services.Intelligence.Models;
 using AgentX.Core.Services.Localization;
@@ -45,7 +46,7 @@ public partial class ComparisonViewModel : ObservableObject
     public ObservableCollection<string> Contradictions { get; } = new();
     public ObservableCollection<UniquePointGroup> UniquePoints { get; } = new();
     [ObservableProperty] private long _reportTokensUsed;
-    [ObservableProperty] private double _reportDurationMs;
+    [ObservableProperty] private string _reportDuration = string.Empty;
 
     private ComparisonReport? _currentReport;
     private CancellationTokenSource? _compareCts;
@@ -142,7 +143,7 @@ public partial class ComparisonViewModel : ObservableObject
             _currentReport = report;
             ReportSummary = report.Summary;
             ReportTokensUsed = report.TotalTokensUsed;
-            ReportDurationMs = report.DurationMs;
+            ReportDuration = FormatHelper.FormatDuration(report.DurationMs);
 
             Similarities.Clear();
             foreach (var s in report.Similarities) Similarities.Add(s);

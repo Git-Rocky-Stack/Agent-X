@@ -31,29 +31,29 @@
   <!-- Search -->
 
   <!-- Cheatsheet -->
-  <data name="Cheatsheet_Dialog.Title" xml:space="preserve"><value>&#38190;&#30424;&#24555;&#25463;&#38190;</value></data>
+  <data name="Cheatsheet_Dialog.Title" xml:space="preserve"><value>键盘快捷键</value></data>
 
   <!-- Command Palette -->
 
   <!-- Plugin Manager (x:Uid format matching en-US) -->
-  <data name="Plugin_Manager.Text" xml:space="preserve"><value>&#25554;&#20214;&#31649;&#29702;</value></data>
-  <data name="Plugin_Install.ToolTipService.ToolTip" xml:space="preserve"><value>&#20174;&#25991;&#20214;&#23433;&#35013;&#25554;&#20214;</value></data>
-  <data name="Plugin_Refresh.ToolTipService.ToolTip" xml:space="preserve"><value>&#21047;&#26032;&#25554;&#20214;</value></data>
-  <data name="Plugin_Loading.Text" xml:space="preserve"><value>&#27491;&#22312;&#21152;&#36733;&#25554;&#20214;...</value></data>
-  <data name="Plugin_NoPlugins.Text" xml:space="preserve"><value>&#26410;&#23433;&#35013;&#25554;&#20214;</value></data>
-  <data name="Plugin_NoPluginsHint.Text" xml:space="preserve"><value>&#23433;&#35013; .agentx-plugin &#25110; .zip &#21253;&#20197;&#25193;&#23637; Agent-X&#12290;</value></data>
-  <data name="Plugin_SelectPlugin.Text" xml:space="preserve"><value>&#36873;&#25321;&#25554;&#20214;</value></data>
-  <data name="Plugin_SelectPluginHint.Text" xml:space="preserve"><value>&#20174;&#24038;&#20391;&#38754;&#26495;&#36873;&#25321;&#25554;&#20214;&#20197;&#26597;&#30475;&#35814;&#32454;&#20449;&#24687;&#12289;&#37197;&#32622;&#21644;&#31649;&#29702;&#20854;&#29366;&#24577;&#12290;</value></data>
-  <data name="Plugin_Active.OnContent" xml:space="preserve"><value>&#27963;&#36291;</value></data>
-  <data name="Plugin_Active.OffContent" xml:space="preserve"><value>&#24050;&#31105;&#29992;</value></data>
-  <data name="Plugin_Details.Text" xml:space="preserve"><value>&#35814;&#32454;&#20449;&#24687;</value></data>
-  <data name="Plugin_Configuration.Text" xml:space="preserve"><value>&#37197;&#32622;</value></data>
+  <data name="Plugin_Manager.Text" xml:space="preserve"><value>插件</value></data>
+  <data name="Plugin_Install.ToolTipService.ToolTip" xml:space="preserve"><value>从文件安装插件</value></data>
+  <data name="Plugin_Refresh.ToolTipService.ToolTip" xml:space="preserve"><value>刷新插件</value></data>
+  <data name="Plugin_Loading.Text" xml:space="preserve"><value>正在加载插件...</value></data>
+  <data name="Plugin_NoPlugins.Text" xml:space="preserve"><value>未安装插件</value></data>
+  <data name="Plugin_NoPluginsHint.Text" xml:space="preserve"><value>安装 .agentx-plugin 或 .zip 包以扩展 Agent-X。</value></data>
+  <data name="Plugin_SelectPlugin.Text" xml:space="preserve"><value>选择一个插件</value></data>
+  <data name="Plugin_SelectPluginHint.Text" xml:space="preserve"><value>其详细信息和设置会在此处打开。“安装插件”可从 .agentx-plugin 或 .zip 文件添加。</value></data>
+  <data name="Plugin_Active.OnContent" xml:space="preserve"><value>活跃</value></data>
+  <data name="Plugin_Active.OffContent" xml:space="preserve"><value>已禁用</value></data>
+  <data name="Plugin_Details.Text" xml:space="preserve"><value>详细信息</value></data>
+  <data name="Plugin_Configuration.Text" xml:space="preserve"><value>配置</value></data>
   <data name="Plugin_DangerZone.Text" xml:space="preserve"><value>卸载</value></data>
-  <data name="Plugin_DangerZoneHint.Text" xml:space="preserve"><value>&#21368;&#36733;&#25554;&#20214;&#23558;&#21024;&#38500;&#25152;&#26377;&#25991;&#20214;&#21644;&#37197;&#32622;&#12290;&#27492;&#25805;&#20316;&#19981;&#21487;&#25764;&#38144;&#12290;</value></data>
-  <data name="Plugin_Documentation.Text" xml:space="preserve"><value>&#25991;&#26723;</value></data>
+  <data name="Plugin_DangerZoneHint.Text" xml:space="preserve"><value>卸载插件将删除所有文件和配置。此操作不可撤销。</value></data>
+  <data name="Plugin_Documentation.Text" xml:space="preserve"><value>文档</value></data>
 
   <!-- Jump-To dialog -->
-  <data name="JumpTo_Title.Title" xml:space="preserve"><value>&#36339;&#36716;</value></data>
+  <data name="JumpTo_Title.Title" xml:space="preserve"><value>跳转</value></data>
 
   <!-- Sync -->
 
@@ -186,7 +186,7 @@
   <data name="UserGuide_SemanticSearch_Using_Title.Text" xml:space="preserve"><value>使用语义搜索</value></data>
   <data name="UserGuide_SemanticSearch_Using1.Text" xml:space="preserve"><value>自然语言查询：输入问题、主题或短语，例如“身份验证系统是如何工作的？”“按地区划分的第三季度收入”“我反对单体仓库的段落”。语义模式按含义匹配，而不仅仅是关键词。</value></data>
   <data name="UserGuide_SemanticSearch_Using2.Text" xml:space="preserve"><value>相关性：每个结果都会显示相关性条和百分比：语义模式下为余弦相似度，关键词模式下为相对于最佳结果的 BM25 分数，混合模式下为融合后的排名分数。不显示分项分数。“高级”中的“最低相关性”（默认 30%）会排除较弱的匹配。</value></data>
-  <data name="UserGuide_SemanticSearch_Using3.Text" xml:space="preserve"><value>筛选：可按合集和文件类型（PDF、DOCX、文本、代码、Markdown、日历事件或邮件）缩小结果范围。在“高级”中可设置最低相关性、最多结果数（默认 20，最多 100）和导入日期范围（“创建于之后”和“创建于之前”），并按相关性、日期或文件名排序。“保存”会将当前查询连同其模式、高级设置和排序方式保存到“已保存的筛选器”中。</value></data>
+  <data name="UserGuide_SemanticSearch_Using3.Text" xml:space="preserve"><value>筛选：可按合集和文件类型（PDF、DOCX、文本、代码、Markdown、日历事件或邮件）缩小结果范围。在“高级”中可设置最低相关性、最多结果数（默认 20，最多 100）和导入日期范围（“导入时间（晚于）”和“导入时间（早于）”），并按相关性、日期或文件名排序。“保存搜索”会将当前查询连同其模式、高级设置和排序方式保存到“已保存的搜索”中。</value></data>
   <data name="UserGuide_SemanticSearch_Using4.Text" xml:space="preserve"><value>结果：每个结果显示文件名和类型、相关性条、匹配块的摘录、页码（如果格式有页）、块编号以及文档所属的合集。“打开”会在文件资源管理器中显示该文件，“工作流”会打开工作流页面并将该结果作为输入载入。</value></data>
   <data name="UserGuide_SemanticSearch_Using5.Text" xml:space="preserve"><value>三种搜索模式：语义（向量相似度，最适合概念）、关键词（FTS5 全文检索，最适合精确词语、名称、ID 和代码）和混合（两者结合，以 Reciprocal Rank Fusion 合并，k=60）。在“搜索模式”下选择；页面打开时为语义模式。“向您的文件提问”使用混合检索。</value></data>
   <data name="UserGuide_SemanticSearch_Using6.Text" xml:space="preserve"><value>历史记录和缓存：搜索会保存在跨会话保留的历史记录中。“搜索历史”列表显示最近的查询（单击即可重新运行），“清空”会清除它。结果会缓存五分钟，每当文档被编入索引、重新索引或删除时，缓存都会被清除。</value></data>
@@ -302,7 +302,7 @@
   <data name="UserGuide_PastSelf_Timeline3.Text" xml:space="preserve"><value>没有并排比较两个时间段的功能。要查看某个观点是否发生了变化，请使用“显示观点演变”或仪表板上的观点卡片。</value></data>
   <data name="UserGuide_PastSelf_Querying_Title.Text" xml:space="preserve"><value>查询过往的自己</value></data>
   <data name="UserGuide_PastSelf_Querying_Description.Text" xml:space="preserve"><value>输入一个主题，然后点击“搜索过往的自己”。找到后，页面会显示您在所选时间点的立场及置信度条、该观点最初被记录时那条消息的摘录，以及标题或文件名包含该主题且时间在该时间点前后 30 天内的对话和文档（各最多三个）；“相关会话”和“相关文档”只在有内容时显示。如果您的观点在所选时间点之后发生了变化，会显示“您的观点已发生演变”标签，并在当时的立场下方以“自 &lt;日期&gt; 起您的观点”显示您现在的立场。如果到那时还没有任何记录，则只显示未找到记录的提示。“获取相关洞见”会追加最多五条与您输入的任一词语匹配的洞见。</value></data>
-  <data name="UserGuide_PastSelf_QueryExample_Label.Text" xml:space="preserve"><value>查找示例（一个已记录的主题和一个“时间范围”选项）：</value></data>
+  <data name="UserGuide_PastSelf_QueryExample_Label.Text" xml:space="preserve"><value>查询示例：已记录的主题和时间段</value></data>
   <data name="UserGuide_PastSelf_UseCases_Title.Text" xml:space="preserve"><value>使用场景</value></data>
   <data name="UserGuide_PastSelf_UseCase1_Title.Text" xml:space="preserve"><value>思想考古</value></data>
   <data name="UserGuide_PastSelf_UseCase1_Description.Text" xml:space="preserve"><value>查询您曾表达过看法的主题，即可看到最早记录的立场（“全部时间”）以及其来源消息的摘录。</value></data>
@@ -472,7 +472,7 @@
   <data name="UserGuide_AdvancedQueries_Description.Text" xml:space="preserve"><value>Agent-X 不会从您的问题中解读指令：诸如“在定价合集中”“上周的”或“必须包含 ARR”之类的说法会像其他词语一样被搜索。请使用页面自带的控件来设置范围、日期和精确词语，并尽量把问题本身写清楚。</value></data>
   <data name="UserGuide_AdvancedQueries_Techniques_Title.Text" xml:space="preserve"><value>查询技巧</value></data>
   <data name="UserGuide_AdvancedQueries_Technique1.Text" xml:space="preserve"><value>用控件设定范围：在“向您的文件提问”中，从顶部的列表中选择一个合集（或保留“全部合集”）；这里不能选择单个文档或标签。语义搜索可按合集和文件类型筛选。两个页面都不理解布尔运算符；要查找精确的词语、名称或 ID，请将语义搜索切换到关键词或混合模式。</value></data>
-  <data name="UserGuide_AdvancedQueries_Technique2.Text" xml:space="preserve"><value>日期：“向您的文件提问”没有日期筛选，也不会给较新的段落更高权重。语义搜索可在“高级”下用“创建于之后”和“创建于之前”限制结果，比较的是文档的导入日期，而不是文档中的日期。要询问某一时期的问题，请把该时期的文档放进一个合集，并将该合集选为范围。</value></data>
+  <data name="UserGuide_AdvancedQueries_Technique2.Text" xml:space="preserve"><value>日期：“向您的文件提问”没有日期筛选，也不会给较新的段落更高权重。语义搜索可在“高级”下用“导入时间（晚于）”和“导入时间（早于）”限制结果，比较的是文档的导入日期，而不是文档中的日期。要询问某一时期的问题，请把该时期的文档放进一个合集，并将该合集选为范围。</value></data>
   <data name="UserGuide_AdvancedQueries_Technique3.Text" xml:space="preserve"><value>比较：“向您的文件提问”会从整个范围中保留最匹配的段落（Top-K 结果数，默认 5），而不是从每个文档中取固定数量，因此比较多个文档的问题可能无法从每个文档都获得段落。要并排比较文档，请使用“文档对比”，它会从每个选中的文档中提取段落，并报告相同点、差异和矛盾。</value></data>
   <data name="UserGuide_AdvancedQueries_Technique4.Text" xml:space="preserve"><value>结构化输出：说明您想要的形式，例如“以 Markdown 表格作答，列为 功能 / 价格 / 优点 / 缺点”“按季度分组列出要点”或“用包含这些字段的 JSON 对象作答”。聊天会把请求作为普通文本交给模型，不会对任何提供方强制 JSON 格式或 schema，因此在把结构化输出粘贴到 Workflow 或其他工具之前，请先检查。</value></data>
   <data name="UserGuide_PerformanceTuning_Title.Text" xml:space="preserve"><value>性能调优</value></data>
@@ -656,12 +656,8 @@
   <data name="Inbox_AcceptedLinked" xml:space="preserve"><value>已接受该项；Knowledge Vault 中已有相同内容，因此已关联而未重新导入</value></data>
   <data name="Inbox_AlreadyAccepted" xml:space="preserve"><value>该项已被接受</value></data>
   <data name="Inbox_NothingToAccept" xml:space="preserve"><value>没有可接受的待处理项</value></data>
-  <data name="Inbox_AcceptedCountOne" xml:space="preserve"><value>已接受 1 项</value></data>
-  <data name="Inbox_AcceptedCountMany" xml:space="preserve"><value>已接受 {0} 项</value></data>
-  <data name="Inbox_AcceptedWithVault" xml:space="preserve"><value>{0}（其中 {1} 项已在 Knowledge Vault 中）</value></data>
-  <data name="Inbox_AcceptedWithFailureOne" xml:space="preserve"><value>{0}；1 项失败，仍为待处理</value></data>
-  <data name="Inbox_AcceptedWithFailuresMany" xml:space="preserve"><value>{0}；{1} 项失败，仍为待处理</value></data>
-  <data name="Inbox_AcceptedFirstError" xml:space="preserve"><value>{0}：{1}</value></data>
+  <data name="Inbox_AcceptedWithVault" xml:space="preserve"><value>{0}，已在 Knowledge Vault 中：{1}</value></data>
+  <data name="Inbox_AcceptedFirstError" xml:space="preserve"><value>{0}。第一个错误：{1}</value></data>
   <data name="Annot_LoadFailed" xml:space="preserve"><value>无法加载注释</value></data>
   <data name="Annot_UnknownDocument" xml:space="preserve"><value>未知</value></data>
   <data name="Annot_Updated" xml:space="preserve"><value>注释已更新</value></data>
@@ -671,8 +667,6 @@
   <data name="Annot_ExportUnavailable" xml:space="preserve"><value>无法导出</value></data>
   <data name="Annot_ExportCancelled" xml:space="preserve"><value>已取消导出</value></data>
   <data name="Annot_MarkdownFile" xml:space="preserve"><value>Markdown 文件</value></data>
-  <data name="Annot_ExportedOne" xml:space="preserve"><value>已将 1 条注释导出到 {0}</value></data>
-  <data name="Annot_ExportedMany" xml:space="preserve"><value>已将 {0} 条注释导出到 {1}</value></data>
   <data name="Annot_ExportFailed" xml:space="preserve"><value>导出失败</value></data>
   <data name="QuickChat_Ready" xml:space="preserve"><value>就绪</value></data>
   <data name="QuickChat_Thinking" xml:space="preserve"><value>正在思考...</value></data>
@@ -728,9 +722,6 @@
   <data name="Ops_PluginTypePlugin" xml:space="preserve"><value>插件</value></data>
   <data name="Ops_PluginTypeConnector" xml:space="preserve"><value>连接器</value></data>
   <data name="Ops_PluginTypeWorkflowStep" xml:space="preserve"><value>工作流步骤</value></data>
-  <data name="Ops_DurationMinutes" xml:space="preserve"><value>{0} 分钟</value></data>
-  <data name="Ops_DurationSeconds" xml:space="preserve"><value>{0} 秒</value></data>
-  <data name="Ops_DurationMilliseconds" xml:space="preserve"><value>{0} 毫秒</value></data>
   <data name="Ops_ActionSelectConnector" xml:space="preserve"><value>请先选择一个连接器，再启用它。</value></data>
   <data name="Ops_ActionConnectorGone" xml:space="preserve"><value>该连接器已不再安装。</value></data>
   <data name="Ops_ActionEnableInPluginManager" xml:space="preserve"><value>{0} 只能在插件管理器中启用。</value></data>
@@ -790,7 +781,7 @@
   <data name="Comp_DetailLevelBox.Header" xml:space="preserve"><value>详细程度</value></data>
   <data name="Comp_CompareBtn.Content" xml:space="preserve"><value>对比</value></data>
   <data name="Comp_CancelBtn.Content" xml:space="preserve"><value>取消</value></data>
-  <data name="Comp_Title.Text" xml:space="preserve"><value>对比文档</value></data>
+  <data name="Comp_Title.Text" xml:space="preserve"><value>文档对比</value></data>
   <data name="Comp_Subtitle.Text" xml:space="preserve"><value>在左侧选择至少两份文档，查看它们的共同点、差异和相互矛盾之处。</value></data>
   <data name="ModelMgr_SttTitle.Text" xml:space="preserve"><value>语音转文字模型</value></data>
   <data name="ModelMgr_SttPurpose.Text" xml:space="preserve"><value>在这台电脑上转录您导入的音频文件和您在 AI Chat 中的语音输入。</value></data>
@@ -822,7 +813,6 @@
   <data name="Voice_TooShortTitle" xml:space="preserve"><value>录音太短</value></data>
   <data name="Voice_TooShortMessage" xml:space="preserve"><value>录音太短，无法转录。请在停止录音前多说一会儿。</value></data>
   <data name="Comp_SummaryTitle.Text" xml:space="preserve"><value>摘要</value></data>
-  <data name="Comp_MsRun.Text" xml:space="preserve"><value>ms</value></data>
   <data name="Comp_SimilaritiesTitle.Text" xml:space="preserve"><value>相同点</value></data>
   <data name="Comp_DifferencesTitle.Text" xml:space="preserve"><value>差异</value></data>
   <data name="Comp_ContradictionsTitle.Text" xml:space="preserve"><value>矛盾</value></data>
@@ -946,8 +936,6 @@
   <data name="Settings_EncryptionReopenFailed" xml:space="preserve"><value>已应用加密，但无法重新打开数据库：{0} 请重新启动 Agent-X。</value></data>
   <data name="Settings_EncryptionFailed" xml:space="preserve"><value>加密失败：{0} 您的数据库仍未加密。</value></data>
   <data name="Settings_EncryptionOff" xml:space="preserve"><value>未启用加密。</value></data>
-  <data name="Chat_MessageTokensOne" xml:space="preserve"><value>{0} 个 Token</value></data>
-  <data name="Chat_MessageTokensMany" xml:space="preserve"><value>{0} 个 Token</value></data>
   <data name="Chat_MessageTokenSpeed" xml:space="preserve"><value>{0} token/秒</value></data>
   <data name="Settings_EnableScreenAwareness.Header" xml:space="preserve"><value>快速聊天的屏幕上下文</value></data>
   <data name="Settings_ScreenAwarenessDescription.Text" xml:space="preserve"><value>快速聊天会在这台电脑上使用 Windows 内置的 OCR 读取您调出它时位于前台的窗口中的文字，并将其添加到您的问题中。</value></data>
@@ -966,8 +954,6 @@
   <data name="Chat_ExportUntitledConversation" xml:space="preserve"><value>对话</value></data>
   <data name="Export_CompleteTitle" xml:space="preserve"><value>导出完成</value></data>
   <data name="Export_FailedTitle" xml:space="preserve"><value>导出失败</value></data>
-  <data name="Export_ConversationsSavedOne" xml:space="preserve"><value>已导出 {0} 个会话。已保存到 {1}</value></data>
-  <data name="Export_ConversationsSavedMany" xml:space="preserve"><value>已导出 {0} 个会话。已保存到 {1}</value></data>
   <data name="Export_CollectionSaved" xml:space="preserve"><value>合集已导出到 {0}。已保存到 {1}</value></data>
   <data name="QuickChat_Title" xml:space="preserve"><value>快速聊天</value></data>
   <data name="QuickChat_Placeholder" xml:space="preserve"><value>输入您的问题</value></data>
@@ -1116,7 +1102,7 @@
   <data name="Dash_NextStepsTitle.Text" xml:space="preserve"><value>后续步骤</value></data>
   <data name="Chat_InspectContextTip.ToolTipService.ToolTip" xml:space="preserve"><value>显示此回答所依据的内容</value></data>
   <data name="Chat_WebSourcesLabel.Text" xml:space="preserve"><value>网页来源</value></data>
-  <data name="Chat_ConversationsTitle.Text" xml:space="preserve"><value>聊天</value></data>
+  <data name="Chat_ConversationsTitle.Text" xml:space="preserve"><value>AI Chat</value></data>
   <data name="Chat_NewConversationTip.ToolTipService.ToolTip" xml:space="preserve"><value>新建会话</value></data>
   <data name="Chat_SearchConvBox.PlaceholderText" xml:space="preserve"><value>搜索会话</value></data>
   <data name="Chat_AllFilterBtn.Content" xml:space="preserve"><value>全部</value></data>
@@ -1192,11 +1178,11 @@
   <data name="Search_ClearBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>清空搜索</value></data>
   <data name="Search_SearchModeOverline.Text" xml:space="preserve"><value>搜索模式</value></data>
   <data name="Search_ModeSemantic.Content" xml:space="preserve"><value>语义</value></data>
-  <data name="Search_ModeSemantic.ToolTipService.ToolTip" xml:space="preserve"><value>基于 AI 嵌入的向量相似度搜索</value></data>
+  <data name="Search_ModeSemantic.ToolTipService.ToolTip" xml:space="preserve"><value>查找与您的问题含义相同的段落</value></data>
   <data name="Search_ModeKeyword.Content" xml:space="preserve"><value>关键词</value></data>
-  <data name="Search_ModeKeyword.ToolTipService.ToolTip" xml:space="preserve"><value>基于 BM25 排序的全文关键词搜索</value></data>
+  <data name="Search_ModeKeyword.ToolTipService.ToolTip" xml:space="preserve"><value>查找完全相同的词语</value></data>
   <data name="Search_ModeHybrid.Content" xml:space="preserve"><value>混合</value></data>
-  <data name="Search_ModeHybrid.ToolTipService.ToolTip" xml:space="preserve"><value>语义 + 关键词组合搜索,获得最佳结果</value></data>
+  <data name="Search_ModeHybrid.ToolTipService.ToolTip" xml:space="preserve"><value>两者都用</value></data>
   <data name="Search_CollectionOverline.Text" xml:space="preserve"><value>合集</value></data>
   <data name="Search_AdvancedBtn.ToolTipService.ToolTip" xml:space="preserve"><value>切换高级搜索筛选器</value></data>
   <data name="Search_FileTypeOverline.Text" xml:space="preserve"><value>文件类型</value></data>
@@ -1204,15 +1190,15 @@
   <data name="Search_MinRelevanceOverline.Text" xml:space="preserve"><value>最低相关性</value></data>
   <data name="Search_MaxResultsOverline.Text" xml:space="preserve"><value>最多结果数</value></data>
   <data name="Search_ResetBtn.ToolTipService.ToolTip" xml:space="preserve"><value>重置所有高级筛选器</value></data>
-  <data name="Search_CreatedAfterOverline.Text" xml:space="preserve"><value>创建于之后</value></data>
+  <data name="Search_CreatedAfterOverline.Text" xml:space="preserve"><value>导入时间（晚于）</value></data>
   <data name="Search_CreatedAfterPicker.PlaceholderText" xml:space="preserve"><value>任意日期</value></data>
-  <data name="Search_CreatedBeforeOverline.Text" xml:space="preserve"><value>创建于之前</value></data>
+  <data name="Search_CreatedBeforeOverline.Text" xml:space="preserve"><value>导入时间（早于）</value></data>
   <data name="Search_CreatedBeforePicker.PlaceholderText" xml:space="preserve"><value>任意日期</value></data>
   <data name="Search_SortRelevance.Content" xml:space="preserve"><value>相关性</value></data>
   <data name="Search_SortNewest.Content" xml:space="preserve"><value>最新优先</value></data>
   <data name="Search_SortOldest.Content" xml:space="preserve"><value>最早优先</value></data>
   <data name="Search_SortFileName.Content" xml:space="preserve"><value>文件名</value></data>
-  <data name="Search_SaveFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>将当前搜索保存为筛选器</value></data>
+  <data name="Search_SaveFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>保留词语、模式、筛选条件和排序</value></data>
   <data name="Search_ClearFiltersBtn.Content" xml:space="preserve"><value>清除筛选器</value></data>
   <data name="Search_PageRun.Text" xml:space="preserve"><value>页</value></data>
   <data name="OAuthApp_Title.Text" xml:space="preserve"><value>OAuth 应用凭据</value></data>
@@ -1243,11 +1229,11 @@
   <data name="Search_WorkflowBtn.ToolTipService.ToolTip" xml:space="preserve"><value>在工作流中使用此结果</value></data>
   <data name="Search_HistoryTitle.Text" xml:space="preserve"><value>搜索历史</value></data>
   <data name="Search_ClearHistoryBtn.ToolTipService.ToolTip" xml:space="preserve"><value>清空搜索历史</value></data>
-  <data name="Search_SavedFiltersTitle.Text" xml:space="preserve"><value>已保存的筛选器</value></data>
+  <data name="Search_SavedFiltersTitle.Text" xml:space="preserve"><value>已保存的搜索</value></data>
   <data name="Search_ApplyFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>应用此筛选器</value></data>
   <data name="Search_ApplyFilterBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>应用此筛选器</value></data>
-  <data name="Search_RemoveFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>删除已保存的筛选器</value></data>
-  <data name="Search_RemoveFilterBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>删除已保存的筛选器</value></data>
+  <data name="Search_RemoveFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>删除已保存的搜索</value></data>
+  <data name="Search_RemoveFilterBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>删除已保存的搜索</value></data>
   <data name="Vault_ToggleMultiSelectModeTip.ToolTipService.ToolTip" xml:space="preserve"><value>选择多个文档</value></data>
   <data name="Vault_RefreshDocumentsTip.ToolTipService.ToolTip" xml:space="preserve"><value>刷新文档</value></data>
   <data name="Vault_RefreshDocumentsTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>刷新文档</value></data>
@@ -1547,10 +1533,6 @@
   <data name="Export_ExportingConversation" xml:space="preserve"><value>正在导出会话...</value></data>
   <data name="Export_ExportedTo" xml:space="preserve"><value>已导出到 {0}</value></data>
   <data name="Export_Failed" xml:space="preserve"><value>导出失败：{0}</value></data>
-  <data name="Export_ExportingConversationsOne" xml:space="preserve"><value>正在导出 {0} 个会话...</value></data>
-  <data name="Export_ExportingConversationsMany" xml:space="preserve"><value>正在导出 {0} 个会话...</value></data>
-  <data name="Export_ExportedConversationsOne" xml:space="preserve"><value>已导出 {0} 个会话</value></data>
-  <data name="Export_ExportedConversationsMany" xml:space="preserve"><value>已导出 {0} 个会话</value></data>
   <data name="Export_ExportingCollection" xml:space="preserve"><value>正在导出合集...</value></data>
   <data name="Export_CollectionExportedTo" xml:space="preserve"><value>合集已导出到 {0}</value></data>
   <data name="Export_CopyFailedNotFound" xml:space="preserve"><value>复制失败：找不到该会话</value></data>
@@ -1561,30 +1543,17 @@
   <data name="WebImport_ExtractFailed" xml:space="preserve"><value>提取失败：{0}</value></data>
   <data name="WebImport_PreviewFailed" xml:space="preserve"><value>预览失败：{0}</value></data>
   <data name="WebImport_NoValidUrls" xml:space="preserve"><value>未找到有效的 URL</value></data>
-  <data name="WebImport_ImportedUrlsOne" xml:space="preserve"><value>已导入 {0}/{1} 个 URL</value></data>
-  <data name="WebImport_ImportedUrlsMany" xml:space="preserve"><value>已导入 {0}/{1} 个 URL</value></data>
   <data name="WebImport_ImportCancelled" xml:space="preserve"><value>导入已取消</value></data>
   <data name="WebImport_ImportFailed" xml:space="preserve"><value>导入失败：{0}</value></data>
   <data name="WebImport_ReadingFeed" xml:space="preserve"><value>正在读取源...</value></data>
-  <data name="WebImport_FeedReadOne" xml:space="preserve"><value>已读取源“{0}”（{1} 个条目）。这是一次性导入，不会自动获取新条目。</value></data>
-  <data name="WebImport_FeedReadMany" xml:space="preserve"><value>已读取源“{0}”（{1} 个条目）。这是一次性导入，不会自动获取新条目。</value></data>
   <data name="WebImport_ImportingProgress" xml:space="preserve"><value>正在导入 {0}/{1}...</value></data>
-  <data name="WebImport_ImportedFeedItemsOne" xml:space="preserve"><value>已导入 {0}/{1} 个源条目</value></data>
-  <data name="WebImport_ImportedFeedItemsMany" xml:space="preserve"><value>已导入 {0}/{1} 个源条目</value></data>
   <data name="WebImport_FeedImportCancelled" xml:space="preserve"><value>源导入已取消</value></data>
   <data name="WebImport_Error" xml:space="preserve"><value>错误：{0}</value></data>
   <data name="WebImport_ParsingSitemap" xml:space="preserve"><value>正在解析站点地图...</value></data>
-  <data name="WebImport_SitemapFoundOne" xml:space="preserve"><value>找到 {0} 个 URL。正在导入...</value></data>
-  <data name="WebImport_SitemapFoundMany" xml:space="preserve"><value>找到 {0} 个 URL。正在导入...</value></data>
   <data name="WebImport_SitemapNoUrls" xml:space="preserve"><value>站点地图中未找到 URL</value></data>
-  <data name="WebImport_ImportedSitemapUrlsOne" xml:space="preserve"><value>已导入 {0}/{1} 个站点地图 URL</value></data>
-  <data name="WebImport_ImportedSitemapUrlsMany" xml:space="preserve"><value>已导入 {0}/{1} 个站点地图 URL</value></data>
   <data name="WebImport_SitemapImportCancelled" xml:space="preserve"><value>站点地图导入已取消</value></data>
   <data name="WebImport_RowFailed" xml:space="preserve"><value>失败：{0}</value></data>
   <data name="Search_Searching" xml:space="preserve"><value>正在搜索...</value></data>
-  <data name="Search_NoResultsIn" xml:space="preserve"><value>未找到结果（{0} ms）</value></data>
-  <data name="Search_FoundResultsOne" xml:space="preserve"><value>找到 {0} 条结果（{1} ms）</value></data>
-  <data name="Search_FoundResultsMany" xml:space="preserve"><value>找到 {0} 条结果（{1} ms）</value></data>
   <data name="Search_SearchFailed" xml:space="preserve"><value>搜索失败。请重试。</value></data>
   <data name="Search_FilterSaved" xml:space="preserve"><value>筛选器已保存</value></data>
   <data name="Search_FilterSaveFailed" xml:space="preserve"><value>无法保存筛选器</value></data>
@@ -1623,11 +1592,7 @@
   <data name="AskFiles_StatusUnavailable" xml:space="preserve"><value>状态不可用</value></data>
   <data name="Graph_LoadingGraph" xml:space="preserve"><value>正在加载图谱...</value></data>
   <data name="Graph_BuildingGraph" xml:space="preserve"><value>正在构建知识图谱...</value></data>
-  <data name="Graph_NodeCountOne" xml:space="preserve"><value>{0} 个节点</value></data>
-  <data name="Graph_NodeCountMany" xml:space="preserve"><value>{0} 个节点</value></data>
-  <data name="Graph_ConnectionCountOne" xml:space="preserve"><value>{0} 个连接</value></data>
-  <data name="Graph_ConnectionCountMany" xml:space="preserve"><value>{0} 个连接</value></data>
-  <data name="Graph_GraphSummary" xml:space="preserve"><value>{0}，{1}</value></data>
+  <data name="Graph_GraphSummary" xml:space="preserve"><value>节点：{0}，连接：{1}</value></data>
   <data name="Graph_BuildFailed" xml:space="preserve"><value>无法构建图谱</value></data>
   <data name="Digest_NoReportsYetGenerateOne" xml:space="preserve"><value>暂无摘要报告。生成一份即可查看您的每周总结。</value></data>
   <data name="Digest_LoadReportsFailed" xml:space="preserve"><value>无法加载报告</value></data>
@@ -1662,7 +1627,7 @@
   <data name="WfBuilder_EnterInputToProcess" xml:space="preserve"><value>请输入要处理的文本</value></data>
   <data name="WfBuilder_ShowingLatestResult" xml:space="preserve"><value>正在显示最新的运行结果</value></data>
   <data name="WfBuilder_StepsFailed" xml:space="preserve"><value>一个或多个步骤失败。请查看步骤输出了解详情。</value></data>
-  <data name="WfBuilder_WorkflowCompleted" xml:space="preserve"><value>工作流已完成（{0} ms）</value></data>
+  <data name="WfBuilder_WorkflowCompleted" xml:space="preserve"><value>工作流已完成（{0}）</value></data>
   <data name="WfBuilder_WorkflowFailed" xml:space="preserve"><value>工作流失败</value></data>
   <data name="WfBuilder_ExecutionFailed" xml:space="preserve"><value>工作流运行失败</value></data>
   <data name="WfBuilder_ShowingFailedResult" xml:space="preserve"><value>正在显示失败的运行结果</value></data>
@@ -1709,10 +1674,6 @@
   <data name="WfBuilder_RunStatusCancelled" xml:space="preserve"><value>已取消</value></data>
   <data name="WfBuilder_RunStatusRunning" xml:space="preserve"><value>运行中</value></data>
   <data name="WfBuilder_RunStatusPending" xml:space="preserve"><value>等待中</value></data>
-  <data name="WfBuilder_RunDetailStepsOne" xml:space="preserve"><value>{0}/{1} 个步骤</value></data>
-  <data name="WfBuilder_RunDetailStepsMany" xml:space="preserve"><value>{0}/{1} 个步骤</value></data>
-  <data name="WfBuilder_RunDetailTokensOne" xml:space="preserve"><value>{0} 个 Token</value></data>
-  <data name="WfBuilder_RunDetailTokensMany" xml:space="preserve"><value>{0} 个 Token</value></data>
   <data name="WfBuilder_RecentRuns.Text" xml:space="preserve"><value>最近运行</value></data>
   <data name="WfBuilder_OpenResult.Content" xml:space="preserve"><value>打开结果</value></data>
   <data name="WfBuilder_SaveAsDocument.Content" xml:space="preserve"><value>另存为文档</value></data>
@@ -1785,25 +1746,11 @@
   <data name="Plugin_EnableFailed" xml:space="preserve"><value>无法启用插件。{0}</value></data>
   <data name="Plugin_Disabled" xml:space="preserve"><value>已禁用 {0}</value></data>
   <data name="Plugin_DisableFailed" xml:space="preserve"><value>无法禁用插件。{0}</value></data>
-  <data name="Plugin_BulkEnablingOne" xml:space="preserve"><value>正在启用 1 个插件...</value></data>
-  <data name="Plugin_BulkEnablingMany" xml:space="preserve"><value>正在启用 {0} 个插件...</value></data>
-  <data name="Plugin_BulkEnabledOne" xml:space="preserve"><value>已成功启用 1 个插件</value></data>
-  <data name="Plugin_BulkEnabledMany" xml:space="preserve"><value>已成功启用 {0} 个插件</value></data>
   <data name="Plugin_BulkEnableFailedDetail" xml:space="preserve"><value>批量启用失败：{0}</value></data>
   <data name="Plugin_BulkEnableFailed" xml:space="preserve"><value>批量启用失败</value></data>
-  <data name="Plugin_BulkDisablingOne" xml:space="preserve"><value>正在禁用 1 个插件...</value></data>
-  <data name="Plugin_BulkDisablingMany" xml:space="preserve"><value>正在禁用 {0} 个插件...</value></data>
-  <data name="Plugin_BulkDisabledOne" xml:space="preserve"><value>已成功禁用 1 个插件</value></data>
-  <data name="Plugin_BulkDisabledMany" xml:space="preserve"><value>已成功禁用 {0} 个插件</value></data>
   <data name="Plugin_BulkDisableFailedDetail" xml:space="preserve"><value>批量禁用失败：{0}</value></data>
   <data name="Plugin_BulkDisableFailed" xml:space="preserve"><value>批量禁用失败</value></data>
-  <data name="Plugin_BulkUninstallingOne" xml:space="preserve"><value>正在卸载 1 个插件...</value></data>
-  <data name="Plugin_BulkUninstallingMany" xml:space="preserve"><value>正在卸载 {0} 个插件...</value></data>
-  <data name="Plugin_BulkUninstalledOne" xml:space="preserve"><value>已成功卸载 1 个插件</value></data>
-  <data name="Plugin_BulkUninstalledMany" xml:space="preserve"><value>已成功卸载 {0} 个插件</value></data>
   <data name="Plugin_BulkLeftoverError" xml:space="preserve"><value>部分插件文件无法删除。请在重新启动 Agent-X 后删除：{0}</value></data>
-  <data name="Plugin_BulkUninstalledLeftoverOne" xml:space="preserve"><value>已卸载 1 个插件；仍有残留文件</value></data>
-  <data name="Plugin_BulkUninstalledLeftoverMany" xml:space="preserve"><value>已卸载 {0} 个插件；仍有残留文件</value></data>
   <data name="Plugin_BulkUninstallFailedDetail" xml:space="preserve"><value>批量卸载失败：{0}</value></data>
   <data name="Plugin_BulkUninstallFailed" xml:space="preserve"><value>批量卸载失败</value></data>
   <data name="Plugin_TypeExtension" xml:space="preserve"><value>扩展</value></data>
@@ -1964,12 +1911,8 @@
   <data name="BranchCompare_BranchLabel" xml:space="preserve"><value>分支：{0}</value></data>
   <data name="BranchCompare_Untitled" xml:space="preserve"><value>未命名</value></data>
   <data name="BranchCompare_UntitledConversation" xml:space="preserve"><value>未命名对话</value></data>
-  <data name="BranchCompare_HeaderSummaryOne" xml:space="preserve"><value>{0}，{1} 个子分支</value></data>
-  <data name="BranchCompare_HeaderSummaryMany" xml:space="preserve"><value>{0}，{1} 个子分支</value></data>
   <data name="BranchCompare_Label" xml:space="preserve"><value>标签：{0}</value></data>
   <data name="BranchCompare_BranchedFrom" xml:space="preserve"><value>从消息 #{0} 分支</value></data>
-  <data name="BranchCompare_SubBranchesOne" xml:space="preserve"><value>{0} 个子分支</value></data>
-  <data name="BranchCompare_SubBranchesMany" xml:space="preserve"><value>{0} 个子分支</value></data>
   <data name="BranchCompare_BranchAtMessage" xml:space="preserve"><value>消息 #{0} 处的分支</value></data>
   <data name="Main_JumpToKindPage" xml:space="preserve"><value>页面</value></data>
   <data name="Main_JumpToKindDocument" xml:space="preserve"><value>文档</value></data>
@@ -2096,7 +2039,7 @@
   <data name="Backup_RestoreThisBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>还原此备份</value></data>
   <data name="Backup_DeleteBackupTip.ToolTipService.ToolTip" xml:space="preserve"><value>删除备份</value></data>
   <data name="Backup_DeleteBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>删除备份</value></data>
-  <data name="EmailSet_EmailConnector.Text" xml:space="preserve"><value>邮件连接器</value></data>
+  <data name="EmailSet_EmailConnector.Text" xml:space="preserve"><value>邮件</value></data>
   <data name="EmailSet_SyncGmailAndOutlook.Text" xml:space="preserve"><value>将 Gmail 和 Outlook 邮件同步到 Knowledge Vault,用于 AI 搜索和分拣。</value></data>
   <data name="EmailSet_Error.Title" xml:space="preserve"><value>错误</value></data>
   <data name="EmailSet_ConnectedAccounts.Text" xml:space="preserve"><value>已连接的账户</value></data>
@@ -2120,7 +2063,7 @@
   <data name="EmailSet_NoFolderSelected.Text" xml:space="preserve"><value>未选择任何文件夹，因此不会同步任何邮件。</value></data>
   <data name="EmailSet_SaveSettings.Content" xml:space="preserve"><value>保存设置</value></data>
   <data name="EmailSet_SyncNow.Content" xml:space="preserve"><value>立即同步</value></data>
-  <data name="CalSet_CalendarConnector.Text" xml:space="preserve"><value>日历连接器</value></data>
+  <data name="CalSet_CalendarConnector.Text" xml:space="preserve"><value>日历</value></data>
   <data name="CalSet_SyncGoogleCalendarAnd.Text" xml:space="preserve"><value>将 Google 日历和 Microsoft Outlook 事件同步到 Knowledge Vault,用于 AI 搜索。</value></data>
   <data name="CalSet_Error.Title" xml:space="preserve"><value>错误</value></data>
   <data name="CalSet_ConnectedAccounts.Text" xml:space="preserve"><value>已连接的账户</value></data>
@@ -2378,8 +2321,6 @@
   <data name="Graph_NodeTypeDocument" xml:space="preserve"><value>文档</value></data>
   <data name="Graph_NodeTypeCollection" xml:space="preserve"><value>合集</value></data>
   <data name="Graph_NodeTypeTag" xml:space="preserve"><value>标签</value></data>
-  <data name="Graph_MatchCountOne" xml:space="preserve"><value>找到 {0} 个</value></data>
-  <data name="Graph_MatchCountMany" xml:space="preserve"><value>找到 {0} 个</value></data>
   <data name="Vault_SearchScopeHint.Text" xml:space="preserve"><value>匹配文件名和标签。要搜索文档内容，请使用“语义搜索”或“向您的文件提问”。</value></data>
   <data name="Vault_DocumentText.Text" xml:space="preserve"><value>文档文本</value></data>
   <data name="Vault_PreviousPassageTip.ToolTipService.ToolTip" xml:space="preserve"><value>上一段</value></data>
@@ -2402,7 +2343,7 @@
   <data name="Vault_DeleteDocumentTitle" xml:space="preserve"><value>删除文档？</value></data>
   <data name="Vault_DeleteDocumentBody" xml:space="preserve"><value>“{0}”将连同其索引和注释一起从 Knowledge Vault 中移除。磁盘上的文件不会被删除。此操作无法撤消。</value></data>
   <data name="Vault_DeleteDocumentsTitle" xml:space="preserve"><value>删除所选文档？</value></data>
-  <data name="Vault_DeleteDocumentsBody" xml:space="preserve"><value>{0} 个文档将连同其索引和注释一起从 Knowledge Vault 中移除。磁盘上的文件不会被删除。此操作无法撤消。</value></data>
+  <data name="Vault_DeleteDocumentsBody" xml:space="preserve"><value>要从 Knowledge Vault 中移除的文档：{0}。其索引和注释会一并移除。磁盘上的文件不会被删除。此操作无法撤消。</value></data>
   <data name="Vault_DeleteConfirm" xml:space="preserve"><value>删除</value></data>
   <data name="Vault_DeleteCancel" xml:space="preserve"><value>取消</value></data>
   <data name="Terms_12Termination.Text" xml:space="preserve"><value>12. 终止</value></data>
@@ -2488,8 +2429,8 @@
   <data name="Graph_ResetZoomTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>重置缩放</value></data>
   <data name="Graph_ClearClusterHighlightTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>清除聚类高亮</value></data>
   <data name="Graph_CloseDetailsPanelTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>关闭详情面板</value></data>
-  <data name="Plugin_Install.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>&amp;#20174;&amp;#25991;&amp;#20214;&amp;#23433;&amp;#35013;&amp;#25554;&amp;#20214;</value></data>
-  <data name="Plugin_Refresh.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>&amp;#21047;&amp;#26032;&amp;#25554;&amp;#20214;</value></data>
+  <data name="Plugin_Install.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>安装插件</value></data>
+  <data name="Plugin_Refresh.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>刷新插件</value></data>
   <data name="Sync_RefreshStatusBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>刷新同步状态</value></data>
   <data name="Workspace_RefreshProfilesTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>刷新配置文件</value></data>
   <data name="Plugin_Active.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>启用插件</value></data>
@@ -2498,9 +2439,6 @@
   <data name="Palette_SearchInput.PlaceholderText" xml:space="preserve"><value>输入页面或操作</value></data>
   <data name="Palette_NavigateHint.Text" xml:space="preserve"><value>导航</value></data>
   <data name="Sync_LoadFailed" xml:space="preserve"><value>无法加载同步设置。请重试。</value></data>
-  <data name="Sync_CollectionsSelectedNone" xml:space="preserve"><value>未选择合集</value></data>
-  <data name="Sync_CollectionsSelectedOne" xml:space="preserve"><value>已选择 1 个合集</value></data>
-  <data name="Sync_CollectionsSelectedMany" xml:space="preserve"><value>已选择 {0} 个合集</value></data>
   <data name="Sync_LastSyncNever" xml:space="preserve"><value>从未</value></data>
   <data name="Sync_IntervalEvery5Minutes" xml:space="preserve"><value>每 5 分钟</value></data>
   <data name="Sync_IntervalEvery15Minutes" xml:space="preserve"><value>每 15 分钟</value></data>
@@ -2509,8 +2447,6 @@
   <data name="Sync_IntervalEvery2Hours" xml:space="preserve"><value>每 2 小时</value></data>
   <data name="Sync_ScopeAll" xml:space="preserve"><value>全部</value></data>
   <data name="Sync_ScopeSelectedCollections" xml:space="preserve"><value>所选合集</value></data>
-  <data name="Sync_CollectionDocumentCountOne" xml:space="preserve"><value>1 个文档</value></data>
-  <data name="Sync_CollectionDocumentCountMany" xml:space="preserve"><value>{0} 个文档</value></data>
   <data name="Sync_FolderRequired" xml:space="preserve"><value>需要同步文件夹路径。请使用“浏览”按钮选择一个。</value></data>
   <data name="Sync_KeyRequired" xml:space="preserve"><value>需要加密密钥。此密码短语用于加密写入同步文件夹的所有数据。</value></data>
   <data name="Sync_IntervalInvalid" xml:space="preserve"><value>同步间隔必须是整数分钟（至少为 1）。</value></data>
@@ -2583,7 +2519,7 @@
   <data name="Backup_PhaseValidating" xml:space="preserve"><value>正在验证...</value></data>
   <data name="Backup_InvalidFile" xml:space="preserve"><value>备份文件无效或已损坏</value></data>
   <data name="Backup_RestorePasswordCancelled" xml:space="preserve"><value>已取消还原：此备份已加密，需要其密码。</value></data>
-  <data name="Backup_RestoreSummary" xml:space="preserve"><value>已在 {3} ms 内还原 {0} 个会话、{1} 个文档和 {2} 个工作流</value></data>
+  <data name="Backup_RestoreSummary" xml:space="preserve"><value>已恢复。会话：{0}，文档：{1}，工作流：{2}</value></data>
   <data name="Backup_RestoreCompletedRestart" xml:space="preserve"><value>还原完成。请立即重启 Agent-X 以加载还原的数据。</value></data>
   <data name="Backup_RestoreCompleted" xml:space="preserve"><value>还原成功完成。</value></data>
   <data name="Backup_RestoreWarningsHeading" xml:space="preserve"><value>警告：</value></data>
@@ -2618,9 +2554,6 @@
   <data name="Onb_DownloadStarting" xml:space="preserve"><value>正在开始下载</value></data>
   <data name="Onb_DownloadFailed" xml:space="preserve"><value>下载未完成。请检查网络连接和可用磁盘空间，然后重试。</value></data>
   <data name="Onb_DownloadProgress" xml:space="preserve"><value>正在下载：{0} / {1}</value></data>
-  <data name="Ana_DurationMilliseconds" xml:space="preserve"><value>{0} 毫秒</value></data>
-  <data name="Ana_DurationSeconds" xml:space="preserve"><value>{0} 秒</value></data>
-  <data name="Ana_DurationMinutes" xml:space="preserve"><value>{0} 分钟</value></data>
   <data name="Ana_NotAvailable" xml:space="preserve"><value>暂无数据</value></data>
   <data name="Ana_TokensPerSecond" xml:space="preserve"><value>{0} token/秒</value></data>
   <data name="Ana_UnknownModel" xml:space="preserve"><value>未知</value></data>
@@ -2786,7 +2719,7 @@
   <data name="Vault_DeleteAnnotationTip.Content" xml:space="preserve"><value>删除</value></data>
   <data name="ModelMgr_CopyModelNameTip.Content" xml:space="preserve"><value>复制</value></data>
   <data name="ModelMgr_DeleteModelTip.Content" xml:space="preserve"><value>删除</value></data>
-  <data name="Plugin_Install.Content" xml:space="preserve"><value>&amp;#23433;&amp;#35013;&amp;#25554;&amp;#20214;</value></data>
+  <data name="Plugin_Install.Content" xml:space="preserve"><value>安装插件</value></data>
   <data name="Plugin_MultiSelectTip.Content" xml:space="preserve"><value>选择</value></data>
   <data name="Plugin_Refresh.Content" xml:space="preserve"><value>刷新</value></data>
   <data name="Search_ClearBtn.Content" xml:space="preserve"><value>清除</value></data>
@@ -2937,7 +2870,7 @@
   <data name="Search_FilterCalendar.Content" xml:space="preserve"><value>日历</value></data>
   <data name="Search_FilterEmail.Content" xml:space="preserve"><value>邮件</value></data>
   <data name="Search_ResetBtn.Content" xml:space="preserve"><value>重置</value></data>
-  <data name="Search_SaveFilterBtn.Content" xml:space="preserve"><value>保存</value></data>
+  <data name="Search_SaveFilterBtn.Content" xml:space="preserve"><value>保存搜索</value></data>
   <data name="Search_OpenBtn.Content" xml:space="preserve"><value>打开</value></data>
   <data name="Search_WorkflowBtn.Content" xml:space="preserve"><value>工作流</value></data>
   <data name="Search_ClearHistoryBtn.Content" xml:space="preserve"><value>清空</value></data>
@@ -2954,8 +2887,8 @@
   <data name="Ops_CurrentStatusReadout.Label" xml:space="preserve"><value>状态</value></data>
   <data name="Onb_ModelSizeUpTo" xml:space="preserve"><value>本机内存适合最多 {0} 参数的模型。</value></data>
   <data name="Vault_ViewDetailsTip.Content" xml:space="preserve"><value>详情</value></data>
-  <data name="Plugin_UninstallButton.Content" xml:space="preserve"><value>&amp;#21368;&amp;#36733;&amp;#25554;&amp;#20214;</value></data>
-  <data name="Plugin_RowDisabled.Text" xml:space="preserve"><value>&amp;#24050;&amp;#31105;&amp;#29992;</value></data>
+  <data name="Plugin_UninstallButton.Content" xml:space="preserve"><value>卸载插件</value></data>
+  <data name="Plugin_RowDisabled.Text" xml:space="preserve"><value>已禁用</value></data>
   <data name="AskFiles_Example1.Content" xml:space="preserve"><value>我的研究中有哪些关键发现?</value></data>
   <data name="AskFiles_Example2.Content" xml:space="preserve"><value>总结我会议记录中的要点</value></data>
   <data name="AskFiles_Example3.Content" xml:space="preserve"><value>比较我论文中讨论的方法</value></data>
@@ -3026,7 +2959,7 @@
   <data name="ModelMgr_NoModelsInstalled.Text" xml:space="preserve"><value>尚未安装模型。请在上方输入名称或选择常用模型，然后选择“拉取模型”。</value></data>
   <data name="Search_Subtitle.Text" xml:space="preserve"><value>搜索资料库中的所有文档。</value></data>
   <data name="Search_EmptyBody.Text" xml:space="preserve"><value>“语义”查找与问题含义相同的段落，“关键词”查找完全匹配的词语，“混合”同时使用两者。</value></data>
-  <data name="Search_NoResultsHint.Text" xml:space="preserve"><value>请尝试其他词语、其他模式，或减少筛选条件。</value></data>
+  <data name="Search_NoResultsHint.Text" xml:space="preserve"><value>请尝试其他词语或其他模式。</value></data>
   <data name="Search_SavedFilterModeSemantic" xml:space="preserve"><value>语义</value></data>
   <data name="Search_SavedFilterModeKeyword" xml:space="preserve"><value>关键词</value></data>
   <data name="Search_SavedFilterModeHybrid" xml:space="preserve"><value>混合</value></data>
@@ -3156,9 +3089,9 @@
   <data name="Terms_MitLicense.Text" xml:space="preserve"><value>Agent-X 是依据 MIT 许可证发布的免费开源软件。您被授予永久、全球范围、免版税的权利，可以使用、复制、修改、合并、发布、分发、再许可，乃至销售本软件的副本，仅需遵守 MIT 许可证的条款。完整的源代码和 MIT 许可证可在 https://github.com/Git-Rocky-Stack/Agent-X 获取。</value></data>
   <data name="ModelMgr_NotReported" xml:space="preserve"><value>未报告</value></data>
   <data name="ArrivalNote_Dismiss.Content" xml:space="preserve"><value>关闭</value></data>
-  <data name="Plugin_Installed.Label" xml:space="preserve"><value>&amp;#24050;&amp;#23433;&amp;#35013;</value></data>
-  <data name="Plugin_LastActivated.Label" xml:space="preserve"><value>&amp;#26368;&amp;#21518;&amp;#28608;&amp;#27963;</value></data>
-  <data name="Plugin_InstallPath.Label" xml:space="preserve"><value>&amp;#23433;&amp;#35013;&amp;#36335;&amp;#24452;</value></data>
+  <data name="Plugin_Installed.Label" xml:space="preserve"><value>已安装</value></data>
+  <data name="Plugin_LastActivated.Label" xml:space="preserve"><value>最后激活</value></data>
+  <data name="Plugin_InstallPath.Label" xml:space="preserve"><value>安装路径</value></data>
   <data name="Plugin_Kind.Label" xml:space="preserve"><value>类型</value></data>
   <data name="Plugin_Identifier.Label" xml:space="preserve"><value>标识符</value></data>
   <data name="Plugin_TypeDocumentProcessor" xml:space="preserve"><value>文档格式</value></data>
@@ -3224,4 +3157,35 @@
   <data name="Dash_ConversationMessages" xml:space="preserve"><value>消息: {0}</value></data>
   <data name="Dash_BeliefTopicsChanged" xml:space="preserve"><value>看法发生变化的主题: {0}</value></data>
   <data name="Dash_BeliefAcknowledgeFailed" xml:space="preserve"><value>无法保存。请重试。</value></data>
+  <data name="Annot_Exported" xml:space="preserve"><value>已导出到 {1} 的注释：{0}</value></data>
+  <data name="Chat_MessageTokens" xml:space="preserve"><value>Token：{0}</value></data>
+  <data name="Export_ExportingConversations" xml:space="preserve"><value>正在导出会话：{0}</value></data>
+  <data name="Export_ExportedConversations" xml:space="preserve"><value>已导出的会话：{0}</value></data>
+  <data name="Export_ConversationsSaved" xml:space="preserve"><value>已导出的会话：{0}。已保存到 {1}</value></data>
+  <data name="Inbox_AcceptedCount" xml:space="preserve"><value>已接受的项：{0}</value></data>
+  <data name="Inbox_AcceptedWithFailures" xml:space="preserve"><value>{0}，未接受且仍在等待：{1}</value></data>
+  <data name="Graph_ConnectionCount" xml:space="preserve"><value>连接：{0}</value></data>
+  <data name="Graph_MatchCount" xml:space="preserve"><value>找到：{0}</value></data>
+  <data name="Plugin_BulkEnabling" xml:space="preserve"><value>正在启用插件：{0}</value></data>
+  <data name="Plugin_BulkEnabled" xml:space="preserve"><value>已启用的插件：{0}</value></data>
+  <data name="Plugin_BulkDisabling" xml:space="preserve"><value>正在禁用插件：{0}</value></data>
+  <data name="Plugin_BulkDisabled" xml:space="preserve"><value>已禁用的插件：{0}</value></data>
+  <data name="Plugin_BulkUninstalling" xml:space="preserve"><value>正在卸载插件：{0}</value></data>
+  <data name="Plugin_BulkUninstalled" xml:space="preserve"><value>已卸载的插件：{0}</value></data>
+  <data name="Plugin_BulkUninstalledLeftover" xml:space="preserve"><value>已卸载的插件：{0}。仍有部分文件残留。</value></data>
+  <data name="Search_FoundResults" xml:space="preserve"><value>结果：{0}，用时 {1}</value></data>
+  <data name="Sync_CollectionsSelected" xml:space="preserve"><value>已选合集：{0}</value></data>
+  <data name="WebImport_ImportedUrls" xml:space="preserve"><value>已导入的 URL：{0}/{1}</value></data>
+  <data name="WebImport_FeedRead" xml:space="preserve"><value>源“{0}”，条目：{1}。仅导入一次，之后不会获取新条目。</value></data>
+  <data name="WebImport_ImportedFeedItems" xml:space="preserve"><value>已导入的源条目：{0}/{1}</value></data>
+  <data name="WebImport_SitemapFound" xml:space="preserve"><value>站点地图中的 URL：{0}，正在导入：{1}</value></data>
+  <data name="WebImport_ImportedSitemapUrls" xml:space="preserve"><value>已导入的站点地图 URL：{0}/{1}</value></data>
+  <data name="BranchCompare_HeaderSummary" xml:space="preserve"><value>{0}，子分支：{1}</value></data>
+  <data name="BranchCompare_SubBranches" xml:space="preserve"><value>子分支：{0}</value></data>
+  <data name="Duration_Milliseconds" xml:space="preserve"><value>{0} 毫秒</value></data>
+  <data name="Duration_Seconds" xml:space="preserve"><value>{0} 秒</value></data>
+  <data name="Duration_Minutes" xml:space="preserve"><value>{0} 分钟</value></data>
+  <data name="WfBuilder_RunDetailSteps" xml:space="preserve"><value>步骤：{0}/{1}</value></data>
+  <data name="WfBuilder_RunDetailTokens" xml:space="preserve"><value>步骤：{0}/{1}，Token：{2}</value></data>
+  <data name="Search_SearchFailedModel" xml:space="preserve"><value>搜索失败。此模式需要嵌入模型：请在模型管理器中检查，或使用关键词模式。</value></data>
 </root>

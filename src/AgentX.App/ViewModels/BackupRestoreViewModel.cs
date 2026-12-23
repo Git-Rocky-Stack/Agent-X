@@ -299,8 +299,7 @@ public partial class BackupRestoreViewModel : ObservableObject
                     "Backup_RestoreSummary",
                     result.RestoredConversationCount,
                     result.RestoredDocumentCount,
-                    result.RestoredWorkflowCount,
-                    result.DurationMs.ToString("F0"));
+                    result.RestoredWorkflowCount);
                 // Search caches, vector indexes and open pages still hold the replaced data, and
                 // the restored database's schema is upgraded at startup.
                 StatusMessage = result.RequiresRestart

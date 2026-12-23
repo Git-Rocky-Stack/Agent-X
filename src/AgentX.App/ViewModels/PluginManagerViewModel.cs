@@ -362,9 +362,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
         Log.Information("Bulk enabling {Count} plugins", count);
         ClearError();
         IsLoading = true;
-        StatusMessage = count == 1
-            ? _localization.GetString("Plugin_BulkEnablingOne")
-            : _localization.GetString("Plugin_BulkEnablingMany", count);
+        StatusMessage = _localization.GetString("Plugin_BulkEnabling", count);
 
         try
         {
@@ -380,9 +378,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
                 ClearPluginFocus();
             }
 
-            StatusMessage = count == 1
-                ? _localization.GetString("Plugin_BulkEnabledOne")
-                : _localization.GetString("Plugin_BulkEnabledMany", count);
+            StatusMessage = _localization.GetString("Plugin_BulkEnabled", count);
         }
         catch (Exception ex)
         {
@@ -412,9 +408,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
         Log.Information("Bulk disabling {Count} plugins", count);
         ClearError();
         IsLoading = true;
-        StatusMessage = count == 1
-            ? _localization.GetString("Plugin_BulkDisablingOne")
-            : _localization.GetString("Plugin_BulkDisablingMany", count);
+        StatusMessage = _localization.GetString("Plugin_BulkDisabling", count);
 
         try
         {
@@ -425,9 +419,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
 
             await LoadPluginsAsync();
             Log.Information("Bulk disabled {Count} plugins", count);
-            StatusMessage = count == 1
-                ? _localization.GetString("Plugin_BulkDisabledOne")
-                : _localization.GetString("Plugin_BulkDisabledMany", count);
+            StatusMessage = _localization.GetString("Plugin_BulkDisabled", count);
         }
         catch (Exception ex)
         {
@@ -469,9 +461,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
         Log.Information("Bulk uninstalling {Count} plugins", count);
         ClearError();
         IsLoading = true;
-        StatusMessage = count == 1
-            ? _localization.GetString("Plugin_BulkUninstallingOne")
-            : _localization.GetString("Plugin_BulkUninstallingMany", count);
+        StatusMessage = _localization.GetString("Plugin_BulkUninstalling", count);
 
         try
         {
@@ -487,15 +477,11 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
 
             await LoadPluginsAsync();
             Log.Information("Bulk uninstalled {Count} plugins", count);
-            StatusMessage = count == 1
-                ? _localization.GetString("Plugin_BulkUninstalledOne")
-                : _localization.GetString("Plugin_BulkUninstalledMany", count);
+            StatusMessage = _localization.GetString("Plugin_BulkUninstalled", count);
             if (leftovers.Count > 0)
             {
                 SetError(_localization.GetString("Plugin_BulkLeftoverError", string.Join("; ", leftovers)));
-                StatusMessage = count == 1
-                    ? _localization.GetString("Plugin_BulkUninstalledLeftoverOne")
-                    : _localization.GetString("Plugin_BulkUninstalledLeftoverMany", count);
+                StatusMessage = _localization.GetString("Plugin_BulkUninstalledLeftover", count);
             }
         }
         catch (Exception ex)

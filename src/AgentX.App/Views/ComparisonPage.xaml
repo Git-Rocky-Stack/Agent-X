@@ -178,10 +178,8 @@
                                     <TextBlock Style="{StaticResource CaptionStyle}">
                                         <Run x:Uid="Comp_TokensRun" Text="Tokens: " /><Run Text="{x:Bind ViewModel.ReportTokensUsed, Mode=OneWay}" />
                                     </TextBlock>
-                                    <TextBlock Style="{StaticResource CaptionStyle}">
-                                        <Run Text="{x:Bind ViewModel.ReportDurationMs, Mode=OneWay}" />
-                                        <Run x:Uid="Comp_MsRun" Text="ms" />
-                                    </TextBlock>
+                                    <TextBlock Text="{x:Bind ViewModel.ReportDuration, Mode=OneWay}"
+                                               Style="{StaticResource CaptionStyle}" />
                                 </StackPanel>
                             </Grid>
                             <controls:Display Padding="20,16">

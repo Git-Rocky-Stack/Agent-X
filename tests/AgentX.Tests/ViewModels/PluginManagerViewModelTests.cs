@@ -70,7 +70,7 @@ public sealed class PluginManagerViewModelTests
         viewModel.SelectedCount.Should().Be(0);
         viewModel.SelectedPluginIds.Should().BeEmpty();
         viewModel.Plugins.Should().OnlyContain(plugin => plugin.IsEnabled);
-        viewModel.StatusMessage.Should().Be("Successfully enabled 2 plugins");
+        viewModel.StatusMessage.Should().Be("Plugins enabled: 2");
         viewModel.IsLoading.Should().BeFalse();
     }
 
@@ -212,7 +212,7 @@ public sealed class PluginManagerViewModelTests
         _pluginService.Verify(service => service.EnablePluginAsync(12L), Times.Once);
         viewModel.FocusedPluginId.Should().Be(0);
         viewModel.FocusedPluginSourceLabel.Should().BeEmpty();
-        viewModel.StatusMessage.Should().Be("Successfully enabled 2 plugins");
+        viewModel.StatusMessage.Should().Be("Plugins enabled: 2");
         viewModel.SelectedPluginIds.Should().BeEmpty();
         viewModel.SelectedCount.Should().Be(0);
         viewModel.Plugins.Should().OnlyContain(plugin => !plugin.IsFocused && plugin.IsEnabled);

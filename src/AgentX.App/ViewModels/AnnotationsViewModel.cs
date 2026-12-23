@@ -296,9 +296,7 @@ public partial class AnnotationsViewModel : ObservableObject
             var fileName = string.IsNullOrWhiteSpace(result.FilePath)
                 ? _localization.GetString("Annot_MarkdownFile")
                 : Path.GetFileName(result.FilePath);
-            StatusMessage = TotalCount == 1
-                ? _localization.GetString("Annot_ExportedOne", fileName)
-                : _localization.GetString("Annot_ExportedMany", TotalCount, fileName);
+            StatusMessage = _localization.GetString("Annot_Exported", TotalCount, fileName);
         }
         catch (Exception ex)
         {

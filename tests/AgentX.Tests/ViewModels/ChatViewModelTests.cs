@@ -1406,7 +1406,7 @@ public sealed class ChatViewModelTests
         var viewModel = await SendFirstExchangeAsync();
         var answer = viewModel.Messages[1];
 
-        answer.FormattedTokens.Should().Be("12 tokens");
+        answer.FormattedTokens.Should().Be("Tokens: 12");
         answer.FormattedTokenSpeed.Should().NotBeEmpty();
     }
 
@@ -1426,16 +1426,15 @@ public sealed class ChatViewModelTests
             nameof(ChatMessageItem.TokenCount),
             nameof(ChatMessageItem.FormattedTokens),
             nameof(ChatMessageItem.GenerationTimeMs),
-            nameof(ChatMessageItem.FormattedGenerationTime),
             nameof(ChatMessageItem.FormattedTokenSpeed)
         ]);
-        item.FormattedTokens.Should().Be("12 tokens");
+        item.FormattedTokens.Should().Be("Tokens: 12");
     }
 
     [Fact]
     public async Task SendMessageAsync_WordsTheReplyStatsInTheUsersLanguage()
     {
-        // The bubble read "12 tokens" and "25.0 tok/s" in every language.
+        // The bubble read its token count and "25.0 tok/s" in every language.
         SetupSend("Wie gehe ich vor?", new SendMessageResult
         {
             ConversationId = 42,
@@ -1455,7 +1454,7 @@ public sealed class ChatViewModelTests
         await viewModel.SendMessageCommand.ExecuteAsync(null);
 
         var answer = viewModel.Messages[1];
-        answer.FormattedTokens.Should().Be("12 Tokens");
+        answer.FormattedTokens.Should().Be("Tokens: 12");
         answer.FormattedTokenSpeed.Should().Be(
             25.0.ToString("F1", System.Globalization.CultureInfo.CurrentCulture) + " Tok./s");
     }
@@ -1493,20 +1492,16 @@ public sealed class ChatViewModelTests
 
         await viewModel.SelectConversationCommand.ExecuteAsync(42L);
 
-        viewModel.Messages[1].FormattedTokens.Should().Be("1 トークン");
+        viewModel.Messages[1].FormattedTokens.Should().Be("トークン: 1");
         viewModel.Messages[1].FormattedTokenSpeed.Should().EndWith(" トークン/秒");
     }
 
-    [Theory]
-    [InlineData(0, "")]
-    [InlineData(1, "1 token")]
-    [InlineData(1234, "1234 tokens")]
-    public void ChatMessageItem_FormattedTokens_InEnglish_IsSingularForOneToken(int tokens, string expected)
+    [Fact]
+    public void ChatMessageItem_FormattedTokens_read_the_same_with_and_without_a_localization_service()
     {
-        // A bubble built without the view model's localization service words its stats in English,
-        // and one token is no longer "1 tokens".
-        new ChatMessageItem { TokenCount = tokens }.FormattedTokens.Should().Be(expected);
-        new ChatMessageItem { TokenCount = tokens, Localization = _localization }.FormattedTokens.Should().Be(expected);
+        new ChatMessageItem { TokenCount = 1234 }.FormattedTokens.Should().Be("Tokens: 1234");
+        new ChatMessageItem { TokenCount = 1234, Localization = _localization }.FormattedTokens.Should().Be("Tokens: 1234");
+        new ChatMessageItem().FormattedTokens.Should().BeEmpty();
     }
 
     [Fact]

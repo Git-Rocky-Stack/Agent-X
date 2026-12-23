@@ -38,17 +38,29 @@ public partial class SearchViewModel : ObservableObject
     [ObservableProperty] private bool _showNoResults;
     [ObservableProperty] private int _totalResults;
     [ObservableProperty] private double _searchLatencyMs;
-    [ObservableProperty] private string? _selectedFileTypeFilter;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasFilters))] private string? _selectedFileTypeFilter;
     [ObservableProperty] private string _statusMessage = string.Empty;
     [ObservableProperty] private SearchMode _searchMode = SearchMode.Semantic;
 
     // -- Advanced Filters -----------------------------------------
     [ObservableProperty] private bool _isAdvancedFiltersOpen;
-    [ObservableProperty] private double _minScoreFilter = 30;
-    [ObservableProperty] private int _topKFilter = 20;
-    [ObservableProperty] private DateTimeOffset? _createdAfterDate;
-    [ObservableProperty] private DateTimeOffset? _createdBeforeDate;
-    [ObservableProperty] private long? _selectedCollectionId;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasFilters))] private double _minScoreFilter = DefaultMinScore;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasFilters))] private int _topKFilter = DefaultMaxResults;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasFilters))] private DateTimeOffset? _createdAfterDate;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasFilters))] private DateTimeOffset? _createdBeforeDate;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasFilters))] private long? _selectedCollectionId;
+
+    private const double DefaultMinScore = 30;
+    private const int DefaultMaxResults = 20;
+
+    /// <summary>True when any filter is set, so there is something for Clear Filters to lift.</summary>
+    public bool HasFilters =>
+        SelectedFileTypeFilter is not null
+        || SelectedCollectionId is not null
+        || CreatedAfterDate is not null
+        || CreatedBeforeDate is not null
+        || MinScoreFilter != DefaultMinScore
+        || TopKFilter != DefaultMaxResults;
 
     // -- Sort -----------------------------------------------------
     [ObservableProperty] private int _selectedSortIndex;
@@ -314,13 +326,7 @@ public partial class SearchViewModel : ObservableObject
             HasResults = Results.Count > 0;
             ShowNoResults = Results.Count == 0;
 
-            var latency = SearchLatencyMs.ToString("F0");
-            StatusMessage = Results.Count switch
-            {
-                0 => _localization.GetString("Search_NoResultsIn", latency),
-                1 => _localization.GetString("Search_FoundResultsOne", Results.Count, latency),
-                _ => _localization.GetString("Search_FoundResultsMany", Results.Count, latency)
-            };
+            StatusMessage = _localization.GetString("Search_FoundResults", Results.Count, FormatHelper.FormatDuration(SearchLatencyMs));
 
             // Save to history
             AddToHistory(query, Results.Count);
@@ -334,8 +340,9 @@ public partial class SearchViewModel : ObservableObject
             if (generation == Volatile.Read(ref _searchGeneration))
             {
                 _logger.Error(ex, "{SearchMode} search failed for query: {Query}", SearchMode, query);
-                StatusMessage = _localization.GetString("Search_SearchFailed");
-                ShowNoResults = true;
+                StatusMessage = SearchMode == SearchMode.Keyword
+                    ? _localization.GetString("Search_SearchFailed")
+                    : _localization.GetString("Search_SearchFailedModel");
             }
         }
         finally
@@ -363,11 +370,16 @@ public partial class SearchViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Clears the current query text and all results.
+    /// Clears the current query text and all results, and stops a search that is still running so
+    /// that its results do not arrive on the cleared page.
     /// </summary>
     [RelayCommand]
     private void ClearSearch()
     {
+        Interlocked.Increment(ref _searchGeneration);
+        CancelQuietly(_searchCts);
+        IsSearching = false;
+
         QueryText = string.Empty;
         Results.Clear();
         HasResults = false;
@@ -564,8 +576,8 @@ public partial class SearchViewModel : ObservableObject
     [RelayCommand]
     private void ClearAdvancedFilters()
     {
-        MinScoreFilter = 30;
-        TopKFilter = 20;
+        MinScoreFilter = DefaultMinScore;
+        TopKFilter = DefaultMaxResults;
         CreatedAfterDate = null;
         CreatedBeforeDate = null;
         SelectedCollectionId = null;
@@ -894,6 +906,7 @@ public partial class SearchResultItem : ObservableObject
     public string FileName { get; init; } = string.Empty;
     public string FilePath { get; init; } = string.Empty;
     public string FileType { get; init; } = string.Empty;
+    public string FileTypeLabel => FileType.ToUpperInvariant();
     public string Excerpt { get; init; } = string.Empty;
     public int RelevancePercent { get; init; }
     public int? PageNumber { get; init; }

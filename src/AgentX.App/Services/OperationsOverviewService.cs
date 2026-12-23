@@ -254,7 +254,7 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
                         ? OnOneLine(entry.ErrorMessage)
                         : Join(
                             _localization.GetString("Ops_SyncPassChanges", entry.ChangesApplied),
-                            _localization.GetString("Ops_Took", FormatDuration(entry.DurationMs)))
+                            _localization.GetString("Ops_Took", FormatHelper.FormatDuration(entry.DurationMs)))
                 };
             })
             .ToArray();
@@ -404,7 +404,7 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
                     ? _localization.GetString("Ops_WorkflowSuccessRate", Figures.Percent(overview.SuccessRate))
                     : null,
                 overview.AverageRunDurationMs > 0
-                    ? _localization.GetString("Ops_WorkflowAverage", FormatDuration(overview.AverageRunDurationMs))
+                    ? _localization.GetString("Ops_WorkflowAverage", FormatHelper.FormatDuration(overview.AverageRunDurationMs))
                     : null)
         };
     }
@@ -429,7 +429,7 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
                     Detail = !string.IsNullOrWhiteSpace(run.PreviewText)
                         ? OnOneLine(run.PreviewText)
                         : run.DurationMs is { } duration
-                            ? _localization.GetString("Ops_Took", FormatDuration(duration))
+                            ? _localization.GetString("Ops_Took", FormatHelper.FormatDuration(duration))
                             : string.Empty
                 };
             })
@@ -592,21 +592,4 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
         string.Join(
             _localization.GetString("Ops_SummarySeparator"),
             parts.Where(part => !string.IsNullOrWhiteSpace(part)));
-
-    private string FormatDuration(double milliseconds)
-    {
-        if (milliseconds >= 60_000)
-        {
-            return _localization.GetString(
-                "Ops_DurationMinutes", (milliseconds / 60_000.0).ToString("F1", CultureInfo.CurrentCulture));
-        }
-
-        if (milliseconds >= 1_000)
-        {
-            return _localization.GetString(
-                "Ops_DurationSeconds", (milliseconds / 1_000.0).ToString("F0", CultureInfo.CurrentCulture));
-        }
-
-        return _localization.GetString("Ops_DurationMilliseconds", milliseconds.ToString("F0", CultureInfo.CurrentCulture));
-    }
 }

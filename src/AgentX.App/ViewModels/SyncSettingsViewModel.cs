@@ -209,19 +209,8 @@ public partial class SyncSettingsViewModel : ObservableObject, IDisposable
     public bool HasSyncHistory => SyncHistory.Count > 0;
     public bool ShowSelectedCollectionsPicker => SyncScope == "SelectedCollections";
     public bool HasAvailableCollections => AvailableCollections.Count > 0;
-    public string SelectedCollectionSummary
-    {
-        get
-        {
-            var selectedCount = AvailableCollections.Count(collection => collection.IsSelected);
-            return selectedCount switch
-            {
-                0 => _localization.GetString("Sync_CollectionsSelectedNone"),
-                1 => _localization.GetString("Sync_CollectionsSelectedOne"),
-                _ => _localization.GetString("Sync_CollectionsSelectedMany", selectedCount)
-            };
-        }
-    }
+    public string SelectedCollectionSummary => _localization.GetString(
+        "Sync_CollectionsSelected", AvailableCollections.Count(collection => collection.IsSelected));
 
     // -- Constructor -----------------------------------------------------------
 
@@ -348,9 +337,7 @@ public partial class SyncSettingsViewModel : ObservableObject, IDisposable
             AvailableCollections.Clear();
             foreach (var collection in collections.OrderBy(collection => collection.SortOrder).ThenBy(collection => collection.Name))
             {
-                var detailLabel = collection.DocumentCount == 1
-                    ? _localization.GetString("Sync_CollectionDocumentCountOne")
-                    : _localization.GetString("Sync_CollectionDocumentCountMany", collection.DocumentCount);
+                var detailLabel = _localization.GetString("Dash_CollectionDocs", collection.DocumentCount);
                 AvailableCollections.Add(new SyncCollectionSelectionItem(
                     collection.Id,
                     collection.Name,

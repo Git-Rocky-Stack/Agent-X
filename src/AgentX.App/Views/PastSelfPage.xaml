@@ -29,7 +29,7 @@
                      ROW 0: PAGE HEADER
                      ========================================================== -->
                 <StackPanel>
-                    <controls:EngravedLabel x:Uid="PastSelf_PastSelf" Text="PAST SELF"
+                    <controls:EngravedLabel x:Uid="PastSelf_PastSelf" Text="Past Self"
                                Style="{StaticResource PageTitleStyle}"
                                AutomationProperties.HeadingLevel="Level1"/>
                     <TextBlock x:Uid="PastSelf_QueryYourBeliefsInsights" Text="Query your beliefs, insights, and evolution across time."

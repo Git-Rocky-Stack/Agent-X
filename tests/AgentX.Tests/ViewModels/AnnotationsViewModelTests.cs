@@ -37,7 +37,7 @@ public sealed class AnnotationsViewModelTests
         capturedRequest!.Markdown.Should().Be("# Agent-X Annotations");
         capturedRequest.SuggestedFileName.Should().StartWith("agent-x-annotations-");
         capturedRequest.SuggestedFileName.Should().EndWith(".md");
-        vm.StatusMessage.Should().Be("Exported 3 annotations to annotations.md");
+        vm.StatusMessage.Should().Be("Annotations exported to annotations.md: 3");
     }
 
     [Fact]
@@ -57,25 +57,6 @@ public sealed class AnnotationsViewModelTests
         await vm.ExportAnnotationsCommand.ExecuteAsync(null);
 
         vm.StatusMessage.Should().Be("Export cancelled");
-    }
-
-    [Fact]
-    public async Task ExportAnnotationsCommand_CountsASingleAnnotation()
-    {
-        var annotations = new Mock<IAnnotationService>();
-        annotations
-            .Setup(service => service.ExportAnnotationsAsMarkdownAsync(It.IsAny<long?>()))
-            .ReturnsAsync("# Agent-X Annotations");
-        var saved = Path.Combine(Path.GetTempPath(), "notes.md");
-        var vm = new AnnotationsViewModel(annotations.Object, ReswLocalization.For())
-        {
-            TotalCount = 1,
-            SaveMarkdownExportAsync = _ => Task.FromResult(AnnotationMarkdownExportResult.Saved(saved)),
-        };
-
-        await vm.ExportAnnotationsCommand.ExecuteAsync(null);
-
-        vm.StatusMessage.Should().Be("Exported 1 annotation to notes.md");
     }
 
     [Fact]
