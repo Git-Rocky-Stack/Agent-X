@@ -351,7 +351,7 @@ public sealed class LocalLlmProvider : IAiProvider
 
                 await foreach (var token in tokenStream.ConfigureAwait(false))
                 {
-                    if (ct.IsCancellationRequested) yield break;
+                    ct.ThrowIfCancellationRequested();
                     emittedTokens++;
 
                     var text = token;
@@ -361,6 +361,10 @@ public sealed class LocalLlmProvider : IAiProvider
                     if (text.Length > 0)
                         yield return text;
                 }
+
+                // The executor ends its stream without a word when it is cancelled; a caller
+                // would take the part that arrived for the whole answer.
+                ct.ThrowIfCancellationRequested();
             }
             finally
             {

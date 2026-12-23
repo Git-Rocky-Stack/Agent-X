@@ -576,18 +576,22 @@ public sealed class LocalLlmProviderTests : IDisposable
     }
 
     [Fact]
-    public async Task StreamChat_stops_yielding_after_cancellation_and_releases_lock()
+    public async Task StreamChat_reports_a_cancellation_and_releases_the_lock()
     {
         var p = NewProvider();
         using var cts = new CancellationTokenSource();
         p.InferenceOverride = (_, _, _) => CancelAfterFirst(cts);
 
         var received = new List<string>();
-        await foreach (var t in p.StreamChatAsync(Msgs(("user", "hi")), null, cts.Token))
+        var act = async () =>
         {
-            received.Add(t);
-        }
+            await foreach (var t in p.StreamChatAsync(Msgs(("user", "hi")), null, cts.Token))
+            {
+                received.Add(t);
+            }
+        };
 
+        await act.Should().ThrowAsync<OperationCanceledException>("the part that arrived is not the whole answer");
         received.Should().Equal("a"); // "b" arrives after cancel and must not surface
 
         // Lock must have been released by the finally - a second call proceeds.
@@ -600,6 +604,25 @@ public sealed class LocalLlmProviderTests : IDisposable
             cts.Cancel();
             await Task.Yield();
             yield return "b";
+        }
+    }
+
+    [Fact]
+    public async Task StreamChat_reports_a_cancellation_that_only_ends_the_token_stream()
+    {
+        var p = NewProvider();
+        using var cts = new CancellationTokenSource();
+        p.InferenceOverride = (_, _, _) => EndQuietly(cts);
+
+        var act = () => p.ChatAsync(Msgs(("user", "hi")), null, cts.Token);
+
+        await act.Should().ThrowAsync<OperationCanceledException>();
+
+        static async IAsyncEnumerable<string> EndQuietly(CancellationTokenSource cts)
+        {
+            yield return "a";
+            await Task.Yield();
+            cts.Cancel();
         }
     }
 

@@ -254,7 +254,7 @@ public sealed class OllamaProvider : IAiProvider
                 }
             }
 
-            ThrowIfIncomplete(completed, chatRequest.Model);
+            ThrowIfIncomplete(completed, chatRequest.Model, ct);
 
             if (!string.IsNullOrEmpty(doneReason)
                 && !string.Equals(doneReason, "stop", StringComparison.OrdinalIgnoreCase))
@@ -308,7 +308,7 @@ public sealed class OllamaProvider : IAiProvider
                 }
             }
 
-            ThrowIfIncomplete(completed, chatRequest.Model);
+            ThrowIfIncomplete(completed, chatRequest.Model, ct);
 
             var result = sb.ToString();
 
@@ -457,10 +457,13 @@ public sealed class OllamaProvider : IAiProvider
     /// crashes) OllamaSharp skips that line, so the stream simply ends early; without this check
     /// the partial text would be returned as a complete answer.
     /// </summary>
-    private static void ThrowIfIncomplete(bool completed, string? model)
+    private static void ThrowIfIncomplete(bool completed, string? model, CancellationToken ct)
     {
         if (!completed)
         {
+            // OllamaSharp also ends the stream without a word when it is cancelled between two lines.
+            ct.ThrowIfCancellationRequested();
+
             throw new HttpRequestException(
                 $"Ollama stopped the response for model '{model}' before it finished. " +
                 "The model may have failed while generating; check the Ollama log.");

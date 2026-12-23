@@ -58,6 +58,25 @@ public sealed class OllamaProviderTests
     }
 
     [Fact]
+    public async Task A_stopped_answer_is_reported_as_stopped_and_not_as_a_failure_of_the_model()
+    {
+        const string Line = "{\"model\":\"llama3.2\",\"created_at\":\"2026-09-26T00:00:00Z\",\"message\":{\"role\":\"assistant\",\"content\":\"Partial\"},\"done\":false}";
+        using var provider = StreamingProvider(Line, Line, Line);
+        using var stop = new CancellationTokenSource();
+
+        var act = async () =>
+        {
+            await foreach (var _ in provider.StreamChatAsync(
+                new List<AgentX.Core.AI.Models.ChatMessage> { AgentX.Core.AI.Models.ChatMessage.User("hi") }, null, stop.Token))
+            {
+                stop.Cancel();
+            }
+        };
+
+        await act.Should().ThrowAsync<OperationCanceledException>();
+    }
+
+    [Fact]
     public async Task Mid_stream_error_fails_the_response_instead_of_returning_a_partial_answer()
     {
         using var provider = StreamingProvider(
