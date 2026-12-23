@@ -256,16 +256,10 @@ public sealed class ChatServiceContextAssemblyTests
             match.MessageId == 77 &&
             match.ConversationId == 64 &&
             match.ConversationTitle == "Previous Startup Review");
-        snapshot.ContextStoryText.Should().Be("Using a current durable summary, 1 recalled message from another conversation, and compressed overflow context.");
-        snapshot.ContextStorySourceChips.Select(chip => chip.Label).Should().ContainInOrder(
-        [
-            "Current Summary",
-            "1 Recall Match",
-            "Compressed Overflow"
-        ]);
+        snapshot.ContextStoryText.Should().Be("Used the conversation summary. Messages from other conversations: 1. Older messages were shortened to fit.");
         snapshot.AssemblyExplanation.Should().NotBeEmpty();
-        snapshot.CompressionExplanation.Should().Contain("compressed overflow summary");
-        snapshot.RecallExplanation.Should().Contain("added 1 recalled message");
+        snapshot.CompressionExplanation.Should().Contain("shortened and added");
+        snapshot.RecallExplanation.Should().Be("Messages used: 1");
     }
 
     [Fact]
@@ -497,7 +491,7 @@ public sealed class ChatServiceContextAssemblyTests
         var result = await sut.RefreshConversationSummaryInspectionAsync(42);
 
         result.Succeeded.Should().BeFalse();
-        result.ErrorMessage.Should().Contain("Keeping the previous summary state");
+        result.FailureReason.Should().Be(ConversationSummaryRefreshFailure.Failed);
         result.Snapshot.Should().BeSameAs(originalSnapshot);
         sut.GetLatestContextInspection(42).Should().BeSameAs(originalSnapshot);
         sut.GetLatestContextInspection(42)!.Summary.Should().BeEquivalentTo(initialInspection);

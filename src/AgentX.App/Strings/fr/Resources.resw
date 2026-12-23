@@ -1095,57 +1095,23 @@
   <data name="Ops_DrillInSyncEntry" xml:space="preserve"><value>Entrée de l'historique de synchronisation « {0} » ouverte depuis Operations</value></data>
   <data name="Ops_DrillInConnector" xml:space="preserve"><value>Connecteur « {0} » ouvert depuis Operations</value></data>
   <data name="Ops_DrillInRecommendation" xml:space="preserve"><value>Recommandation Operations « {0} » ouverte</value></data>
-  <data name="Chat_StorySummaryOnly" xml:space="preserve"><value>Seul le résumé est affiché, car aucun contexte de réponse nouvellement assemblé n'a encore été capturé.</value></data>
-  <data name="Chat_StoryLimited" xml:space="preserve"><value>Cette réponse a utilisé un mode à visibilité limitée ; seuls certains détails du contexte de la conversation sont disponibles.</value></data>
-  <data name="Chat_StoryLegacy" xml:space="preserve"><value>Cette réponse a utilisé le mode de contexte hérité ; le récit du contexte assemblé n'est que partiellement consultable.</value></data>
-  <data name="Chat_StoryLeadLexical" xml:space="preserve"><value>Contexte utilisé : le contexte du fil sélectionné avec le repli lexical</value></data>
-  <data name="Chat_StoryLeadStaleOne" xml:space="preserve"><value>Contexte utilisé : un résumé durable obsolète (1 message plus récent pas encore intégré)</value></data>
-  <data name="Chat_StoryLeadStaleMany" xml:space="preserve"><value>Contexte utilisé : un résumé durable obsolète ({0} messages plus récents pas encore intégrés)</value></data>
-  <data name="Chat_StoryLeadStale" xml:space="preserve"><value>Contexte utilisé : un résumé durable obsolète (les modifications récentes du fil attendent d'être intégrées)</value></data>
-  <data name="Chat_StoryLeadCurrent" xml:space="preserve"><value>Contexte utilisé : un résumé durable à jour</value></data>
-  <data name="Chat_StoryLeadLive" xml:space="preserve"><value>Contexte utilisé : le contexte du fil en direct (sans instantané du résumé durable)</value></data>
-  <data name="Chat_StoryRecallOne" xml:space="preserve"><value>1 message rappelé d'une autre conversation</value></data>
-  <data name="Chat_StoryRecallMany" xml:space="preserve"><value>{0} messages rappelés d'autres conversations</value></data>
-  <data name="Chat_StoryOverflow" xml:space="preserve"><value>un contexte de débordement compressé</value></data>
-  <data name="Chat_StorySentence" xml:space="preserve"><value>{0}.</value></data>
-  <data name="Chat_StorySentenceOne" xml:space="preserve"><value>{0} et {1}.</value></data>
-  <data name="Chat_StorySentenceTwo" xml:space="preserve"><value>{0}, {1} et {2}.</value></data>
-  <data name="Chat_ChipLimitedVisibility" xml:space="preserve"><value>Visibilité limitée</value></data>
-  <data name="Chat_ChipSummaryOnly" xml:space="preserve"><value>Résumé seul</value></data>
-  <data name="Chat_ChipLegacyFallback" xml:space="preserve"><value>Repli hérité</value></data>
-  <data name="Chat_ChipLexicalFallback" xml:space="preserve"><value>Repli lexical</value></data>
-  <data name="Chat_ChipStaleSummary" xml:space="preserve"><value>Résumé obsolète</value></data>
-  <data name="Chat_ChipCurrentSummary" xml:space="preserve"><value>Résumé à jour</value></data>
-  <data name="Chat_ChipRecallMatchOne" xml:space="preserve"><value>1 correspondance de rappel</value></data>
-  <data name="Chat_ChipRecallMatchesMany" xml:space="preserve"><value>{0} correspondances de rappel</value></data>
-  <data name="Chat_ChipCompressedOverflow" xml:space="preserve"><value>Débordement compressé</value></data>
-  <data name="Chat_ExplainAssemblyLimited" xml:space="preserve"><value>Agent-X a généré une réponse sans le pipeline complet d'assemblage du contexte.</value></data>
-  <data name="Chat_ExplainCompressionLimited" xml:space="preserve"><value>Les détails de compression ne sont pas disponibles pour ce mode de réponse.</value></data>
-  <data name="Chat_ExplainRecallLimited" xml:space="preserve"><value>Les détails du rappel durable ne sont pas disponibles pour ce mode de réponse.</value></data>
-  <data name="Chat_ExplainAssemblySummaryOnly" xml:space="preserve"><value>Un résumé durable a été actualisé sans contexte de réponse nouvellement capturé.</value></data>
-  <data name="Chat_ExplainCompressionSummaryOnly" xml:space="preserve"><value>Les détails de compression seront disponibles une fois qu'une réponse aura été assemblée dans le chat.</value></data>
-  <data name="Chat_ExplainRecallSummaryOnly" xml:space="preserve"><value>Les détails du rappel durable seront disponibles une fois qu'une réponse aura été assemblée dans le chat.</value></data>
-  <data name="Chat_ExplainAssemblyLegacy" xml:space="preserve"><value>Agent-X a utilisé le mode hérité d'ajustement du contexte pour cette réponse.</value></data>
-  <data name="Chat_ExplainAssemblyLexical" xml:space="preserve"><value>Agent-X a utilisé le repli lexical pour sélectionner le contexte des messages de cette réponse.</value></data>
-  <data name="Chat_ExplainAssemblyBounded" xml:space="preserve"><value>Agent-X a sélectionné un sous-ensemble limité du fil et évalué le contexte de débordement par rapport au budget restant.</value></data>
-  <data name="Chat_ExplainAssemblyFit" xml:space="preserve"><value>Agent-X a pu intégrer le fil actif sans rien couper ni recourir à un repli.</value></data>
-  <data name="Chat_ExplainCompressionAdded" xml:space="preserve"><value>Agent-X a ajouté un résumé de débordement compressé pour conserver le contexte plus ancien dans le budget disponible.</value></data>
-  <data name="Chat_ExplainCompressionHistoryFit" xml:space="preserve"><value>L'historique actif tenait dans le budget disponible ; aucun résumé de débordement n'a donc été nécessaire.</value></data>
-  <data name="Chat_ExplainCompressionError" xml:space="preserve"><value>La compression du débordement a été ignorée, car la compression a échoué.</value></data>
-  <data name="Chat_ExplainCompressionExceeded" xml:space="preserve"><value>La compression du débordement a été générée, mais elle dépassait le budget de tokens restant.</value></data>
-  <data name="Chat_ExplainCompressionNone" xml:space="preserve"><value>Aucun résumé de débordement n'a été ajouté pour cette réponse.</value></data>
-  <data name="Chat_ExplainCompressionSkipped" xml:space="preserve"><value>Aucun résumé de débordement n'a été ajouté ({0}).</value></data>
-  <data name="Chat_ExplainRecallAddedOne" xml:space="preserve"><value>Agent-X a ajouté 1 message rappelé d'une autre conversation comme contexte d'appui.</value></data>
-  <data name="Chat_ExplainRecallAddedMany" xml:space="preserve"><value>Agent-X a ajouté {0} messages rappelés d'autres conversations comme contexte d'appui.</value></data>
-  <data name="Chat_ExplainRecallNoMatches" xml:space="preserve"><value>Le rappel durable n'a trouvé aucune correspondance pertinente dans d'autres conversations pour cette réponse.</value></data>
-  <data name="Chat_ExplainRecallDuplicate" xml:space="preserve"><value>Le rappel durable a trouvé des correspondances, mais elles faisaient doublon avec le contexte déjà sélectionné.</value></data>
-  <data name="Chat_ExplainRecallInsufficientBudget" xml:space="preserve"><value>Le rappel durable a été ignoré, car il restait trop peu de budget de tokens après la sélection du contexte principal.</value></data>
-  <data name="Chat_ExplainRecallBudgetExceeded" xml:space="preserve"><value>Le rappel durable a trouvé des correspondances utiles, mais les ajouter aurait dépassé le budget de tokens restant.</value></data>
-  <data name="Chat_ExplainRecallLegacy" xml:space="preserve"><value>Les détails du rappel durable ne sont pas disponibles, car le mode de repli hérité du contexte a été utilisé.</value></data>
-  <data name="Chat_ExplainRecallUnavailable" xml:space="preserve"><value>Le rappel durable n'était pas disponible pour cette réponse.</value></data>
-  <data name="Chat_ExplainRecallNoConversation" xml:space="preserve"><value>Le rappel durable n'était pas disponible, car la réponse n'était pas liée à une conversation enregistrée.</value></data>
-  <data name="Chat_ExplainRecallNone" xml:space="preserve"><value>Aucun rappel durable n'a été ajouté pour cette réponse.</value></data>
-  <data name="Chat_ExplainRecallSkipped" xml:space="preserve"><value>Aucun rappel durable n'a été ajouté ({0}).</value></data>
+  <data name="Chat_StoryLegacy" xml:space="preserve"><value>Les messages les plus récents qui tenaient ont été utilisés.</value></data>
+  <data name="Chat_StoryLeadLexical" xml:space="preserve"><value>Les messages de cette conversation ont été choisis par mots communs.</value></data>
+  <data name="Chat_StoryLeadStale" xml:space="preserve"><value>Le résumé de la conversation a été utilisé, mais il n'est plus à jour.</value></data>
+  <data name="Chat_StoryLeadCurrent" xml:space="preserve"><value>Le résumé de la conversation a été utilisé.</value></data>
+  <data name="Chat_StoryOverflow" xml:space="preserve"><value>Les messages plus anciens ont été raccourcis pour tenir.</value></data>
+  <data name="Chat_ExplainAssemblyLimited" xml:space="preserve"><value>La façon dont les messages ont été choisis n'a pas été enregistrée pour cette réponse.</value></data>
+  <data name="Chat_ExplainRecallLimited" xml:space="preserve"><value>L'utilisation d'autres conversations n'a pas été enregistrée.</value></data>
+  <data name="Chat_ExplainAssemblySummaryOnly" xml:space="preserve"><value>Seul le résumé a été mis à jour. Posez une question pour voir sur quoi repose la réponse.</value></data>
+  <data name="Chat_ExplainAssemblyLegacy" xml:space="preserve"><value>Agent-X a utilisé les messages les plus récents qui tenaient.</value></data>
+  <data name="Chat_ExplainAssemblyLexical" xml:space="preserve"><value>Agent-X a choisi les messages par mots communs, car la comparaison par le sens n'a pas fonctionné.</value></data>
+  <data name="Chat_ExplainAssemblyBounded" xml:space="preserve"><value>La conversation est plus longue que ce que le modèle peut lire en une fois ; Agent-X a donc choisi les messages les plus adaptés à la question.</value></data>
+  <data name="Chat_ExplainAssemblyFit" xml:space="preserve"><value>Toute la conversation tient, rien n'a donc été laissé de côté.</value></data>
+  <data name="Chat_ExplainCompressionAdded" xml:space="preserve"><value>Les messages plus anciens qui ne tenaient pas ont été ajoutés en version courte.</value></data>
+  <data name="Chat_ExplainCompressionError" xml:space="preserve"><value>Les messages plus anciens n'ont pas pu être raccourcis et ont été laissés de côté.</value></data>
+  <data name="Chat_ExplainCompressionExceeded" xml:space="preserve"><value>Les messages plus anciens étaient trop longs même raccourcis et ont été laissés de côté.</value></data>
+  <data name="Chat_ExplainRecallNoMatches" xml:space="preserve"><value>Rien ne correspondait dans les autres conversations.</value></data>
+  <data name="Chat_ExplainRecallDuplicate" xml:space="preserve"><value>Ce qui correspondait était déjà utilisé.</value></data>
   <data name="Settings_LocalApiDescription.Text" xml:space="preserve"><value>L'API locale permet à l'extension de navigateur AgentX de capturer des pages web dans votre Smart Inbox. Elle s'exécute sur http://localhost:9846 et nécessite le jeton ci-dessous. Collez-le dans la fenêtre contextuelle de l'extension pour l'associer. Seule l'extension AgentX peut l'utiliser ; les pages web sont bloquées.</value></data>
   <data name="Settings_ThemeDark" xml:space="preserve"><value>Sombre</value></data>
   <data name="Settings_ThemeLight" xml:space="preserve"><value>Clair</value></data>
@@ -1187,7 +1153,6 @@
   <data name="Chat_CodeCopy" xml:space="preserve"><value>Copier</value></data>
   <data name="Chat_CodeCopied" xml:space="preserve"><value>Copié !</value></data>
   <data name="Chat_MemoriesTitle.Text" xml:space="preserve"><value>Mémoires</value></data>
-  <data name="Chat_MemoriesCountRun.Text" xml:space="preserve"><value>enregistrées</value></data>
   <data name="Chat_ClearMemoriesBtn.Content" xml:space="preserve"><value>Tout effacer</value></data>
   <data name="Chat_MemoriesHint.Text" xml:space="preserve"><value>Faits qu'Agent-X a notés dans vos discussions. Quand vous envoyez un message, jusqu'à huit qui lui correspondent étroitement sont ajoutés au contexte du modèle, quelle que soit la conversation d'où ils viennent.</value></data>
   <data name="Chat_DeleteMemoryTip.ToolTipService.ToolTip" xml:space="preserve"><value>Supprimer la mémoire</value></data>
@@ -1262,8 +1227,7 @@
   <data name="Dash_CurrentlyRun.Text" xml:space="preserve"><value>Actuellement : </value></data>
   <data name="Dash_ExplorePastSelfBtn.Content" xml:space="preserve"><value>Explorer votre moi d'avant</value></data>
   <data name="Dash_NextStepsTitle.Text" xml:space="preserve"><value>Prochaines étapes recommandées</value></data>
-  <data name="Chat_InspectContextTip.ToolTipService.ToolTip" xml:space="preserve"><value>Inspecter le contexte complet utilisé pour cette réponse</value></data>
-  <data name="Chat_ContextUsedLabel.Text" xml:space="preserve"><value>Contexte utilisé</value></data>
+  <data name="Chat_InspectContextTip.ToolTipService.ToolTip" xml:space="preserve"><value>Afficher ce sur quoi repose cette réponse</value></data>
   <data name="Chat_WebSourcesLabel.Text" xml:space="preserve"><value>Sources web</value></data>
   <data name="Chat_ConversationsTitle.Text" xml:space="preserve"><value>Chat</value></data>
   <data name="Chat_NewConversationTip.ToolTipService.ToolTip" xml:space="preserve"><value>Nouvelle conversation</value></data>
@@ -1285,14 +1249,12 @@
   <data name="Chat_FolderPersonal.Content" xml:space="preserve"><value>Personnel</value></data>
   <data name="Chat_FolderArchive.Content" xml:space="preserve"><value>Archives</value></data>
   <data name="Chat_CustomFolderBox.PlaceholderText" xml:space="preserve"><value>Nom de dossier personnalisé</value></data>
-  <data name="Chat_TokLabel.Text" xml:space="preserve"><value>tok</value></data>
   <data name="Chat_CompareBranchesBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Comparer les branches</value></data>
   <data name="Chat_CompareBranchesBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Comparer les branches</value></data>
   <data name="Chat_RefreshConnBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Actualiser la connexion</value></data>
   <data name="Chat_RefreshConnBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Actualiser la connexion</value></data>
   <data name="Chat_ExportConvBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Exporter la conversation</value></data>
   <data name="Chat_ExportConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Exporter la conversation</value></data>
-  <data name="Chat_RefreshSummaryTip.ToolTipService.ToolTip" xml:space="preserve"><value>Actualiser le résumé durable de cette conversation</value></data>
   <data name="Chat_EmptyTitle.Text" xml:space="preserve"><value>Démarrer une conversation</value></data>
   <data name="Chat_CancelEditBtn.Content" xml:space="preserve"><value>Annuler</value></data>
   <data name="Chat_SaveResendBtn.Content" xml:space="preserve"><value>Enregistrer et renvoyer</value></data>
@@ -1305,17 +1267,14 @@
   <data name="Chat_CopyAiMsgTip.ToolTipService.ToolTip" xml:space="preserve"><value>Copier dans le presse-papiers</value></data>
   <data name="Chat_RegenerateTip.ToolTipService.ToolTip" xml:space="preserve"><value>Régénérer la réponse</value></data>
   <data name="Chat_DeleteAiMsgTip.ToolTipService.ToolTip" xml:space="preserve"><value>Supprimer le message</value></data>
-  <data name="Chat_ContextInspectionTitle.Text" xml:space="preserve"><value>Inspection du contexte</value></data>
-  <data name="Chat_ContextStoryTitle.Text" xml:space="preserve"><value>Récit du contexte</value></data>
-  <data name="Chat_DurableSummaryTitle.Text" xml:space="preserve"><value>Résumé durable</value></data>
-  <data name="Chat_RefreshSummaryTip2.ToolTipService.ToolTip" xml:space="preserve"><value>Actualiser le résumé durable de cette conversation</value></data>
-  <data name="Chat_DurableRecallTitle.Text" xml:space="preserve"><value>Rappel durable</value></data>
-  <data name="Chat_WhyThisContextTitle.Text" xml:space="preserve"><value>Pourquoi ce contexte</value></data>
-  <data name="Chat_CapturedRun.Text" xml:space="preserve"><value>Capturé </value></data>
+  <data name="Chat_ContextInspectionTitle.Text" xml:space="preserve"><value>Contexte</value></data>
+  <data name="Chat_DurableSummaryTitle.Text" xml:space="preserve"><value>Résumé de la conversation</value></data>
+  <data name="Chat_DurableRecallTitle.Text" xml:space="preserve"><value>D'autres conversations</value></data>
+  <data name="Chat_WhyThisContextTitle.Text" xml:space="preserve"><value>Comment les messages ont été choisis</value></data>
   <data name="Chat_MessageBox.PlaceholderText" xml:space="preserve"><value>Message à Agent-X</value></data>
   <data name="Chat_VoiceInputTip.ToolTipService.ToolTip" xml:space="preserve"><value>Saisie vocale : cliquez pour enregistrer</value></data>
   <data name="Chat_StopRecordingTip.ToolTipService.ToolTip" xml:space="preserve"><value>Arrêter l'enregistrement et transcrire</value></data>
-  <data name="Chat_InspectAssembledTip.ToolTipService.ToolTip" xml:space="preserve"><value>Inspecter le dernier contexte de discussion assemblé</value></data>
+  <data name="Chat_InspectAssembledTip.ToolTipService.ToolTip" xml:space="preserve"><value>Afficher ce sur quoi repose la dernière réponse, et les souvenirs enregistrés</value></data>
   <data name="Chat_ModeSolo.Text" xml:space="preserve"><value>Solo</value></data>
   <data name="Chat_ModeMulti.Text" xml:space="preserve"><value>Multi</value></data>
   <data name="Chat_ModeDebate.Text" xml:space="preserve"><value>Débat</value></data>
@@ -2043,7 +2002,6 @@
   <data name="Dash_ActionOpenVault" xml:space="preserve"><value>Ouvrir le coffre-fort</value></data>
   <data name="Dash_DrillInSourceLabel" xml:space="preserve"><value>Recommandation du tableau de bord « {0} » ouverte</value></data>
   <data name="Dash_UnknownTopic" xml:space="preserve"><value>Sujet inconnu</value></data>
-  <data name="Chat_NoModelSelected" xml:space="preserve"><value>Aucun modèle sélectionné</value></data>
   <data name="Chat_NewConversationTitle" xml:space="preserve"><value>Nouvelle conversation</value></data>
   <data name="Chat_ConnectionChecking" xml:space="preserve"><value>Vérification...</value></data>
   <data name="Chat_ConnectionConnected" xml:space="preserve"><value>Connecté</value></data>
@@ -2053,23 +2011,11 @@
   <data name="Chat_OrchestrationParallelTooltip" xml:space="preserve"><value>Mode multi-agent en parallèle : le chercheur, le critique et le synthétiseur répondent ensemble</value></data>
   <data name="Chat_OrchestrationDebateTooltip" xml:space="preserve"><value>Mode multi-agent en débat : les agents remettent en cause les positions avant la synthèse finale</value></data>
   <data name="Chat_OrchestrationSoloTooltip" xml:space="preserve"><value>Mode solo : réponse de chat standard d'Agent-X</value></data>
-  <data name="Chat_ContextStoryUnavailable" xml:space="preserve"><value>Aucun récit du contexte n'est disponible tant qu'Agent-X n'a pas assemblé de réponse pour cette conversation.</value></data>
-  <data name="Chat_IntelBadgeCurrent" xml:space="preserve"><value>À jour</value></data>
-  <data name="Chat_IntelBadgeStale" xml:space="preserve"><value>Obsolète</value></data>
-  <data name="Chat_IntelBadgePending" xml:space="preserve"><value>En attente</value></data>
-  <data name="Chat_IntelBadgeUnavailable" xml:space="preserve"><value>Indisponible</value></data>
-  <data name="Chat_SummaryRefreshing" xml:space="preserve"><value>Actualisation du résumé durable...</value></data>
-  <data name="Chat_SummaryCurrentKeyPointsOne" xml:space="preserve"><value>Résumé à jour | 1 point clé disponible</value></data>
-  <data name="Chat_SummaryCurrentKeyPointsMany" xml:space="preserve"><value>Résumé à jour | {0} points clés disponibles</value></data>
-  <data name="Chat_SummaryCurrentReady" xml:space="preserve"><value>Résumé à jour | Prêt pour un examen approfondi</value></data>
-  <data name="Chat_SummaryStaleMessagesOne" xml:space="preserve"><value>Résumé obsolète | 1 message plus récent non intégré</value></data>
-  <data name="Chat_SummaryStaleMessagesMany" xml:space="preserve"><value>Résumé obsolète | {0} messages plus récents non intégrés</value></data>
-  <data name="Chat_SummaryStaleWaiting" xml:space="preserve"><value>Résumé obsolète | En attente de la prochaine actualisation</value></data>
-  <data name="Chat_SummaryRefreshPending" xml:space="preserve"><value>Actualisation du résumé en attente</value></data>
-  <data name="Chat_SummaryUnavailablePath" xml:space="preserve"><value>Résumé indisponible pour ce mode de réponse</value></data>
-  <data name="Chat_ConversationContextNone" xml:space="preserve"><value>Aucun contexte de conversation capturé pour le moment</value></data>
+  <data name="Chat_IntelBadgeCurrent" xml:space="preserve"><value>Résumé à jour</value></data>
+  <data name="Chat_IntelBadgeStale" xml:space="preserve"><value>Résumé plus à jour</value></data>
+  <data name="Chat_IntelBadgePending" xml:space="preserve"><value>Pas encore de résumé</value></data>
+  <data name="Chat_SummaryRefreshing" xml:space="preserve"><value>Mise à jour du résumé...</value></data>
   <data name="Chat_SummaryRefreshingShort" xml:space="preserve"><value>Actualisation...</value></data>
-  <data name="Chat_SummaryRetry" xml:space="preserve"><value>Réessayer le résumé</value></data>
   <data name="Chat_SummaryRefresh" xml:space="preserve"><value>Actualiser le résumé</value></data>
   <data name="Chat_GenerationError" xml:space="preserve"><value>Une erreur s'est produite lors de la génération d'une réponse.</value></data>
   <data name="Chat_ResponseKeptTitle" xml:space="preserve"><value>Réponse conservée</value></data>
@@ -2100,42 +2046,23 @@
   <data name="Chat_BranchCreatedBody" xml:space="preserve"><value>Branche créée : {0}</value></data>
   <data name="Chat_MainThread" xml:space="preserve"><value>Fil principal</value></data>
   <data name="Chat_BranchFallbackTitle" xml:space="preserve"><value>Branche</value></data>
-  <data name="Chat_SummaryRefreshFailed" xml:space="preserve"><value>Échec de l'actualisation du résumé. L'état précédent est conservé.</value></data>
-  <data name="Chat_SummaryRefreshUnavailable" xml:space="preserve"><value>L'actualisation du résumé n'est pas disponible dans cette configuration de l'application.</value></data>
-  <data name="Chat_SummaryRefreshNoUpdate" xml:space="preserve"><value>L'actualisation est terminée, mais aucun résumé plus récent n'était disponible.</value></data>
-  <data name="Chat_MinutesAgo" xml:space="preserve"><value>il y a {0} min</value></data>
-  <data name="Chat_HoursAgo" xml:space="preserve"><value>il y a {0} h</value></data>
-  <data name="Chat_DayAgo" xml:space="preserve"><value>il y a 1 jour</value></data>
-  <data name="Chat_DaysAgo" xml:space="preserve"><value>il y a {0} jours</value></data>
-  <data name="Chat_AssemblyLimited" xml:space="preserve"><value>Visibilité limitée</value></data>
-  <data name="Chat_AssemblyLegacy" xml:space="preserve"><value>Repli hérité</value></data>
-  <data name="Chat_AssemblyLexical" xml:space="preserve"><value>Repli lexical</value></data>
-  <data name="Chat_AssemblyStructured" xml:space="preserve"><value>Assemblage structuré du contexte</value></data>
-  <data name="Chat_ContextSummaryMissing" xml:space="preserve"><value>Aucun instantané du résumé durable n'était disponible pour cette réponse.</value></data>
-  <data name="Chat_ContextSummaryStale" xml:space="preserve"><value>Un résumé durable existe, mais il peut être en retard sur le fil le plus récent.</value></data>
-  <data name="Chat_ContextSummaryCurrent" xml:space="preserve"><value>Le résumé durable était à jour lors de l'assemblage de cette réponse.</value></data>
-  <data name="Chat_SummaryPendingOne" xml:space="preserve"><value>1 message plus récent pas encore intégré</value></data>
-  <data name="Chat_SummaryPendingMany" xml:space="preserve"><value>{0} messages plus récents pas encore intégrés</value></data>
-  <data name="Chat_SummaryCapturedAt" xml:space="preserve"><value>Capturé {0}</value></data>
+  <data name="Chat_SummaryRefreshFailed" xml:space="preserve"><value>Le résumé n'a pas pu être mis à jour. L'ancien reste.</value></data>
+  <data name="Chat_SummaryRefreshUnavailable" xml:space="preserve"><value>Les résumés ne peuvent pas être mis à jour pour le moment.</value></data>
+  <data name="Chat_SummaryRefreshNoUpdate" xml:space="preserve"><value>Aucun nouveau résumé n'a été écrit.</value></data>
+  <data name="Chat_SummaryCapturedAt" xml:space="preserve"><value>Écrit {0}</value></data>
   <data name="Chat_RecallRoleAssistant" xml:space="preserve"><value>Assistant</value></data>
   <data name="Chat_RecallRoleUser" xml:space="preserve"><value>Utilisateur</value></data>
   <data name="Chat_RecallSimilarity" xml:space="preserve"><value>{0} % de correspondance</value></data>
-  <data name="Chat_RecallUsedOne" xml:space="preserve"><value>1 message rappelé utilisé</value></data>
-  <data name="Chat_RecallUsedMany" xml:space="preserve"><value>{0} messages rappelés utilisés</value></data>
-  <data name="Chat_ContextNoneCaptured" xml:space="preserve"><value>Aucun contexte de génération capturé pour le moment.</value></data>
-  <data name="Chat_ContextNotCaptured" xml:space="preserve"><value>Aucun contexte capturé</value></data>
-  <data name="Chat_ContextAssemblyNone" xml:space="preserve"><value>Aucun contexte disponible</value></data>
-  <data name="Chat_ContextSummaryNone" xml:space="preserve"><value>Aucun résumé durable capturé pour le moment.</value></data>
-  <data name="Chat_ContextRecallNone" xml:space="preserve"><value>Aucun contexte de rappel durable capturé pour le moment.</value></data>
-  <data name="Chat_ContextSelectedLimited" xml:space="preserve"><value>Contexte capturé pour la réponse de l'assistant sélectionnée (visibilité limitée : {0}).</value></data>
-  <data name="Chat_ContextLimited" xml:space="preserve"><value>Visibilité limitée : {0}</value></data>
-  <data name="Chat_ContextSelected" xml:space="preserve"><value>Contexte capturé pour la réponse de l'assistant sélectionnée.</value></data>
-  <data name="Chat_ContextLatest" xml:space="preserve"><value>Contexte de la dernière réponse capturé</value></data>
-  <data name="Chat_LimitedReasonDefault" xml:space="preserve"><value>chemin réduit</value></data>
-  <data name="Chat_LimitedReasonMultiAgent" xml:space="preserve"><value>orchestration multi-agent</value></data>
-  <data name="Chat_LimitedReasonNoProvider" xml:space="preserve"><value>aucun fournisseur actif</value></data>
-  <data name="Chat_LimitedReasonDisconnected" xml:space="preserve"><value>fournisseur déconnecté</value></data>
-  <data name="Chat_LimitedReasonSummaryOnly" xml:space="preserve"><value>actualisation du résumé seul</value></data>
+  <data name="Chat_ContextNoneCaptured" xml:space="preserve"><value>Rien d'enregistré pour l'instant. Posez une question, et ce sur quoi repose la réponse apparaît ici.</value></data>
+  <data name="Chat_ContextSelectedLimited" xml:space="preserve"><value>Pour la réponse choisie, enregistrée en partie seulement : {0}.</value></data>
+  <data name="Chat_ContextLimited" xml:space="preserve"><value>Pour la dernière réponse, enregistrée en partie seulement : {0}.</value></data>
+  <data name="Chat_ContextSelected" xml:space="preserve"><value>Pour la réponse choisie.</value></data>
+  <data name="Chat_ContextLatest" xml:space="preserve"><value>Pour la dernière réponse.</value></data>
+  <data name="Chat_LimitedReasonDefault" xml:space="preserve"><value>certains détails n'ont pas été conservés</value></data>
+  <data name="Chat_LimitedReasonMultiAgent" xml:space="preserve"><value>plusieurs agents y ont travaillé</value></data>
+  <data name="Chat_LimitedReasonNoProvider" xml:space="preserve"><value>aucun fournisseur d'IA n'était actif</value></data>
+  <data name="Chat_LimitedReasonDisconnected" xml:space="preserve"><value>le fournisseur d'IA n'était pas connecté</value></data>
+  <data name="Chat_LimitedReasonSummaryOnly" xml:space="preserve"><value>seul le résumé a été mis à jour</value></data>
   <data name="Chat_ResearchNoWebSearch" xml:space="preserve"><value>La recherche web n'est pas disponible dans cette session : les réponses proviennent donc uniquement du modèle d'IA et de la conversation.</value></data>
   <data name="Chat_ResearchTurnedOff" xml:space="preserve"><value>Le mode recherche est désactivé dans les Paramètres : aucune recherche web n'a donc été effectuée. Activez-le dans les Paramètres pour ajouter des sources web aux réponses.</value></data>
   <data name="Chat_ResearchNoProvider" xml:space="preserve"><value>Aucun fournisseur de recherche web n'est configuré. Ajoutez une clé API Brave ou Serper, ou une adresse SearXNG, dans les Paramètres pour ajouter des sources web aux réponses.</value></data>
@@ -2676,7 +2603,7 @@
   <data name="Chat_DeleteAiMsgTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Supprimer le message</value></data>
   <data name="Chat_VoiceInputTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Saisie vocale : cliquez pour enregistrer</value></data>
   <data name="Chat_StopRecordingTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Arrêter l'enregistrement et transcrire</value></data>
-  <data name="Chat_InspectAssembledTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Inspecter le dernier contexte de discussion assemblé</value></data>
+  <data name="Chat_InspectAssembledTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Contexte</value></data>
   <data name="Graph_ZoomOutTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Zoom arrière</value></data>
   <data name="Graph_ZoomInTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Zoom avant</value></data>
   <data name="Graph_ResetZoomTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Réinitialiser le zoom</value></data>
@@ -3165,9 +3092,9 @@
   <data name="Graph_Tags2Text.Text" xml:space="preserve"><value>Tags</value></data>
   <data name="Graph_Tags2.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Tags</value></data>
   <data name="Chat_FigureSelected.Label" xml:space="preserve"><value>Messages utilisés</value></data>
-  <data name="Chat_FigureAnchors.Label" xml:space="preserve"><value>Messages d'ancrage</value></data>
-  <data name="Chat_FigureOverflow.Label" xml:space="preserve"><value>Dépassement</value></data>
-  <data name="Chat_FigurePrompt.Label" xml:space="preserve"><value>Jetons du prompt, estimés</value></data>
+  <data name="Chat_FigureAnchors.Label" xml:space="preserve"><value>Récents, toujours inclus</value></data>
+  <data name="Chat_FigureOverflow.Label" xml:space="preserve"><value>Hors limite</value></data>
+  <data name="Chat_FigurePrompt.Label" xml:space="preserve"><value>Tokens, estimés</value></data>
   <data name="Chat_SelectModelBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Modèle</value></data>
   <data name="Chat_ModePicker.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Mode de réponse</value></data>
   <data name="WfBuilder_PickOne.Text" xml:space="preserve"><value>Choisissez un workflow</value></data>
@@ -3378,4 +3305,14 @@
   <data name="Provider_BuiltIn" xml:space="preserve"><value>Modèle intégré</value></data>
   <data name="Dash_CollectionDocs" xml:space="preserve"><value>Documents : {0}</value></data>
   <data name="AskFiles_PassagesReady" xml:space="preserve"><value>Passages prêts pour la recherche : {0}</value></data>
+  <data name="Chat_StoryLeadStaleMessages" xml:space="preserve"><value>Le résumé de la conversation a été utilisé. Messages plus récents absents du résumé : {0}.</value></data>
+  <data name="Chat_StoryRecall" xml:space="preserve"><value>Messages d'autres conversations : {0}.</value></data>
+  <data name="Chat_ExplainRecallNoRoom" xml:space="preserve"><value>Il ne restait pas de place pour des messages d'autres conversations.</value></data>
+  <data name="Chat_ExplainRecallNotSearched" xml:space="preserve"><value>Les autres conversations n'ont pas été consultées.</value></data>
+  <data name="Chat_RecallUsed" xml:space="preserve"><value>Messages utilisés : {0}</value></data>
+  <data name="Chat_SummaryPending" xml:space="preserve"><value>Messages plus récents absents du résumé : {0}</value></data>
+  <data name="Chat_CloseContext.Content" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Chat_CloseContext.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Fermer le contexte</value></data>
+  <data name="Chat_SuggestedTitle.Text" xml:space="preserve"><value>Question suivante</value></data>
+  <data name="Chat_SummaryCreate" xml:space="preserve"><value>Écrire le résumé</value></data>
 </root>

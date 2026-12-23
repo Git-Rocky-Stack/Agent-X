@@ -1095,57 +1095,23 @@
   <data name="Ops_DrillInSyncEntry" xml:space="preserve"><value>Operations から同期履歴のエントリ「{0}」を開きました</value></data>
   <data name="Ops_DrillInConnector" xml:space="preserve"><value>Operations からコネクタ「{0}」を開きました</value></data>
   <data name="Ops_DrillInRecommendation" xml:space="preserve"><value>Operations のおすすめ「{0}」を開きました</value></data>
-  <data name="Chat_StorySummaryOnly" xml:space="preserve"><value>新しく組み立てた応答のコンテキストがまだ記録されていないため、要約のみを表示しています。</value></data>
-  <data name="Chat_StoryLimited" xml:space="preserve"><value>この応答は表示が制限された経路を使用したため、チャットのコンテキストの詳細は一部しか確認できません。</value></data>
-  <data name="Chat_StoryLegacy" xml:space="preserve"><value>この応答は従来方式のコンテキスト経路を使用したため、組み立てたコンテキスト ストーリーは一部しか確認できません。</value></data>
-  <data name="Chat_StoryLeadLexical" xml:space="preserve"><value>Agent-X は語彙ベースのフォールバックでスレッドのコンテキストを選択しました</value></data>
-  <data name="Chat_StoryLeadStaleOne" xml:space="preserve"><value>古い永続的な要約を使用しています (新しいメッセージ 1 件が未反映)</value></data>
-  <data name="Chat_StoryLeadStaleMany" xml:space="preserve"><value>古い永続的な要約を使用しています (新しいメッセージ {0} 件が未反映)</value></data>
-  <data name="Chat_StoryLeadStale" xml:space="preserve"><value>古い永続的な要約を使用しています (スレッドの新しい変更は反映待ち)</value></data>
-  <data name="Chat_StoryLeadCurrent" xml:space="preserve"><value>最新の永続的な要約を使用しています</value></data>
-  <data name="Chat_StoryLeadLive" xml:space="preserve"><value>永続的な要約のスナップショットなしで、スレッドの現在のコンテキストを使用しています</value></data>
-  <data name="Chat_StoryRecallOne" xml:space="preserve"><value>別の会話からリコールしたメッセージ 1 件</value></data>
-  <data name="Chat_StoryRecallMany" xml:space="preserve"><value>他の会話からリコールしたメッセージ {0} 件</value></data>
-  <data name="Chat_StoryOverflow" xml:space="preserve"><value>圧縮したオーバーフローのコンテキスト</value></data>
-  <data name="Chat_StorySentence" xml:space="preserve"><value>{0}。</value></data>
-  <data name="Chat_StorySentenceOne" xml:space="preserve"><value>{0}。さらに、{1}も加えています。</value></data>
-  <data name="Chat_StorySentenceTwo" xml:space="preserve"><value>{0}。さらに、{1}と{2}も加えています。</value></data>
-  <data name="Chat_ChipLimitedVisibility" xml:space="preserve"><value>表示制限あり</value></data>
-  <data name="Chat_ChipSummaryOnly" xml:space="preserve"><value>要約のみ</value></data>
-  <data name="Chat_ChipLegacyFallback" xml:space="preserve"><value>従来方式へのフォールバック</value></data>
-  <data name="Chat_ChipLexicalFallback" xml:space="preserve"><value>語彙ベースのフォールバック</value></data>
-  <data name="Chat_ChipStaleSummary" xml:space="preserve"><value>古い要約</value></data>
-  <data name="Chat_ChipCurrentSummary" xml:space="preserve"><value>最新の要約</value></data>
-  <data name="Chat_ChipRecallMatchOne" xml:space="preserve"><value>リコール一致 1 件</value></data>
-  <data name="Chat_ChipRecallMatchesMany" xml:space="preserve"><value>リコール一致 {0} 件</value></data>
-  <data name="Chat_ChipCompressedOverflow" xml:space="preserve"><value>圧縮したオーバーフロー</value></data>
-  <data name="Chat_ExplainAssemblyLimited" xml:space="preserve"><value>Agent-X は、完全なコンテキスト組み立てパイプラインを使わずに応答を生成しました。</value></data>
-  <data name="Chat_ExplainCompressionLimited" xml:space="preserve"><value>この応答経路では圧縮の詳細を確認できません。</value></data>
-  <data name="Chat_ExplainRecallLimited" xml:space="preserve"><value>この応答経路では永続リコールの詳細を確認できません。</value></data>
-  <data name="Chat_ExplainAssemblySummaryOnly" xml:space="preserve"><value>新しく記録した応答のコンテキストなしで、永続的な要約が更新されました。</value></data>
-  <data name="Chat_ExplainCompressionSummaryOnly" xml:space="preserve"><value>チャットで応答が組み立てられるまで、圧縮の詳細は確認できません。</value></data>
-  <data name="Chat_ExplainRecallSummaryOnly" xml:space="preserve"><value>チャットで応答が組み立てられるまで、永続リコールの詳細は確認できません。</value></data>
-  <data name="Chat_ExplainAssemblyLegacy" xml:space="preserve"><value>Agent-X はこの応答に、従来方式のコンテキスト調整経路を使用しました。</value></data>
-  <data name="Chat_ExplainAssemblyLexical" xml:space="preserve"><value>Agent-X はこの応答のメッセージ コンテキストを選択する際に、語彙ベースのフォールバックを使用しました。</value></data>
-  <data name="Chat_ExplainAssemblyBounded" xml:space="preserve"><value>Agent-X はスレッドの一部に絞って選択し、残りの予算に照らしてオーバーフローのコンテキストを評価しました。</value></data>
-  <data name="Chat_ExplainAssemblyFit" xml:space="preserve"><value>Agent-X は、切り詰めやフォールバックなしで現在のスレッドを収めました。</value></data>
-  <data name="Chat_ExplainCompressionAdded" xml:space="preserve"><value>Agent-X は、使用可能な予算内で古いコンテキストを残すために、圧縮したオーバーフローの要約を追加しました。</value></data>
-  <data name="Chat_ExplainCompressionHistoryFit" xml:space="preserve"><value>現在の履歴が使用可能な予算内に収まったため、オーバーフローの要約は不要でした。</value></data>
-  <data name="Chat_ExplainCompressionError" xml:space="preserve"><value>圧縮に失敗したため、オーバーフローの圧縮はスキップされました。</value></data>
-  <data name="Chat_ExplainCompressionExceeded" xml:space="preserve"><value>オーバーフローの圧縮は生成されましたが、残りのトークン予算を超えていました。</value></data>
-  <data name="Chat_ExplainCompressionNone" xml:space="preserve"><value>この応答にはオーバーフローの要約は追加されませんでした。</value></data>
-  <data name="Chat_ExplainCompressionSkipped" xml:space="preserve"><value>オーバーフローの要約は追加されませんでした ({0})。</value></data>
-  <data name="Chat_ExplainRecallAddedOne" xml:space="preserve"><value>Agent-X は、別の会話からリコールしたメッセージ 1 件を補足コンテキストとして追加しました。</value></data>
-  <data name="Chat_ExplainRecallAddedMany" xml:space="preserve"><value>Agent-X は、他の会話からリコールしたメッセージ {0} 件を補足コンテキストとして追加しました。</value></data>
-  <data name="Chat_ExplainRecallNoMatches" xml:space="preserve"><value>永続リコールでは、この応答に関連する他の会話の一致は見つかりませんでした。</value></data>
-  <data name="Chat_ExplainRecallDuplicate" xml:space="preserve"><value>永続リコールで一致が見つかりましたが、既に選択済みのコンテキストと重複していました。</value></data>
-  <data name="Chat_ExplainRecallInsufficientBudget" xml:space="preserve"><value>主要なコンテキストの選択後に残ったトークン予算が少なすぎたため、永続リコールはスキップされました。</value></data>
-  <data name="Chat_ExplainRecallBudgetExceeded" xml:space="preserve"><value>永続リコールで有用な一致が見つかりましたが、追加すると残りのトークン予算を超えてしまうため追加しませんでした。</value></data>
-  <data name="Chat_ExplainRecallLegacy" xml:space="preserve"><value>従来方式のコンテキストへのフォールバック経路が使われたため、永続リコールの詳細は確認できません。</value></data>
-  <data name="Chat_ExplainRecallUnavailable" xml:space="preserve"><value>この応答では永続リコールを利用できませんでした。</value></data>
-  <data name="Chat_ExplainRecallNoConversation" xml:space="preserve"><value>応答が保存済みの会話に関連付けられていなかったため、永続リコールを利用できませんでした。</value></data>
-  <data name="Chat_ExplainRecallNone" xml:space="preserve"><value>この応答には永続リコールは追加されませんでした。</value></data>
-  <data name="Chat_ExplainRecallSkipped" xml:space="preserve"><value>永続リコールは追加されませんでした ({0})。</value></data>
+  <data name="Chat_StoryLegacy" xml:space="preserve"><value>入りきる範囲で新しいメッセージを使いました。</value></data>
+  <data name="Chat_StoryLeadLexical" xml:space="preserve"><value>この会話のメッセージを単語の一致で選びました。</value></data>
+  <data name="Chat_StoryLeadStale" xml:space="preserve"><value>会話の要約を使いましたが、内容が古くなっています。</value></data>
+  <data name="Chat_StoryLeadCurrent" xml:space="preserve"><value>会話の要約を使いました。</value></data>
+  <data name="Chat_StoryOverflow" xml:space="preserve"><value>古いメッセージは短くまとめました。</value></data>
+  <data name="Chat_ExplainAssemblyLimited" xml:space="preserve"><value>この回答では、メッセージの選び方は記録されていません。</value></data>
+  <data name="Chat_ExplainRecallLimited" xml:space="preserve"><value>ほかの会話を使ったかどうかは記録されていません。</value></data>
+  <data name="Chat_ExplainAssemblySummaryOnly" xml:space="preserve"><value>更新されたのは要約だけです。質問すると、回答の元になった情報が表示されます。</value></data>
+  <data name="Chat_ExplainAssemblyLegacy" xml:space="preserve"><value>Agent-X は入りきる範囲で新しいメッセージを使いました。</value></data>
+  <data name="Chat_ExplainAssemblyLexical" xml:space="preserve"><value>意味の比較ができなかったため、Agent-X は単語の一致でメッセージを選びました。</value></data>
+  <data name="Chat_ExplainAssemblyBounded" xml:space="preserve"><value>会話がモデルの一度に読める長さを超えているため、Agent-X は質問に最も合うメッセージを選びました。</value></data>
+  <data name="Chat_ExplainAssemblyFit" xml:space="preserve"><value>会話全体が収まるため、省いたものはありません。</value></data>
+  <data name="Chat_ExplainCompressionAdded" xml:space="preserve"><value>入りきらない古いメッセージは短くまとめて加えました。</value></data>
+  <data name="Chat_ExplainCompressionError" xml:space="preserve"><value>古いメッセージを短くまとめられなかったため、省きました。</value></data>
+  <data name="Chat_ExplainCompressionExceeded" xml:space="preserve"><value>古いメッセージは短くまとめても長すぎたため、省きました。</value></data>
+  <data name="Chat_ExplainRecallNoMatches" xml:space="preserve"><value>ほかの会話に一致するものはありませんでした。</value></data>
+  <data name="Chat_ExplainRecallDuplicate" xml:space="preserve"><value>一致したものはすでに使われています。</value></data>
   <data name="Settings_LocalApiDescription.Text" xml:space="preserve"><value>ローカル API を使うと、AgentX ブラウザー拡張機能で Web ページを Smart Inbox にクリップできます。http://localhost:9846 で動作し、下のトークンが必要です。ペアリングするには、拡張機能のポップアップにトークンを貼り付けてください。使用できるのは AgentX 拡張機能のみで、Web ページからのアクセスはブロックされます。</value></data>
   <data name="Settings_ThemeDark" xml:space="preserve"><value>ダーク</value></data>
   <data name="Settings_ThemeLight" xml:space="preserve"><value>ライト</value></data>
@@ -1187,7 +1153,6 @@
   <data name="Chat_CodeCopy" xml:space="preserve"><value>コピー</value></data>
   <data name="Chat_CodeCopied" xml:space="preserve"><value>コピーしました</value></data>
   <data name="Chat_MemoriesTitle.Text" xml:space="preserve"><value>記憶</value></data>
-  <data name="Chat_MemoriesCountRun.Text" xml:space="preserve"><value>件保存</value></data>
   <data name="Chat_ClearMemoriesBtn.Content" xml:space="preserve"><value>すべて消去</value></data>
   <data name="Chat_MemoriesHint.Text" xml:space="preserve"><value>Agent-X がチャットから記録した事実です。メッセージを送信すると、それに近いものが最大 8 件、どの会話で得られたものかに関係なくモデルのコンテキストに追加されます。</value></data>
   <data name="Chat_DeleteMemoryTip.ToolTipService.ToolTip" xml:space="preserve"><value>記憶を削除</value></data>
@@ -1262,8 +1227,7 @@
   <data name="Dash_CurrentlyRun.Text" xml:space="preserve"><value>現在: </value></data>
   <data name="Dash_ExplorePastSelfBtn.Content" xml:space="preserve"><value>Past Self を見る</value></data>
   <data name="Dash_NextStepsTitle.Text" xml:space="preserve"><value>推奨される次のステップ</value></data>
-  <data name="Chat_InspectContextTip.ToolTipService.ToolTip" xml:space="preserve"><value>この応答に使われた完全なコンテキストを確認</value></data>
-  <data name="Chat_ContextUsedLabel.Text" xml:space="preserve"><value>使用されたコンテキスト</value></data>
+  <data name="Chat_InspectContextTip.ToolTipService.ToolTip" xml:space="preserve"><value>この回答の元になった情報を表示</value></data>
   <data name="Chat_WebSourcesLabel.Text" xml:space="preserve"><value>Web ソース</value></data>
   <data name="Chat_ConversationsTitle.Text" xml:space="preserve"><value>チャット</value></data>
   <data name="Chat_NewConversationTip.ToolTipService.ToolTip" xml:space="preserve"><value>新しい会話</value></data>
@@ -1285,14 +1249,12 @@
   <data name="Chat_FolderPersonal.Content" xml:space="preserve"><value>プライベート</value></data>
   <data name="Chat_FolderArchive.Content" xml:space="preserve"><value>アーカイブ</value></data>
   <data name="Chat_CustomFolderBox.PlaceholderText" xml:space="preserve"><value>カスタム フォルダー名</value></data>
-  <data name="Chat_TokLabel.Text" xml:space="preserve"><value>トークン</value></data>
   <data name="Chat_CompareBranchesBtn.ToolTipService.ToolTip" xml:space="preserve"><value>ブランチを比較</value></data>
   <data name="Chat_CompareBranchesBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>ブランチを比較</value></data>
   <data name="Chat_RefreshConnBtn.ToolTipService.ToolTip" xml:space="preserve"><value>接続を更新</value></data>
   <data name="Chat_RefreshConnBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>接続を更新</value></data>
   <data name="Chat_ExportConvBtn.ToolTipService.ToolTip" xml:space="preserve"><value>会話をエクスポート</value></data>
   <data name="Chat_ExportConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>会話をエクスポート</value></data>
-  <data name="Chat_RefreshSummaryTip.ToolTipService.ToolTip" xml:space="preserve"><value>この会話の永続的な要約を更新</value></data>
   <data name="Chat_EmptyTitle.Text" xml:space="preserve"><value>会話を始めましょう</value></data>
   <data name="Chat_CancelEditBtn.Content" xml:space="preserve"><value>キャンセル</value></data>
   <data name="Chat_SaveResendBtn.Content" xml:space="preserve"><value>保存して再送信</value></data>
@@ -1305,17 +1267,14 @@
   <data name="Chat_CopyAiMsgTip.ToolTipService.ToolTip" xml:space="preserve"><value>クリップボードにコピー</value></data>
   <data name="Chat_RegenerateTip.ToolTipService.ToolTip" xml:space="preserve"><value>応答を再生成</value></data>
   <data name="Chat_DeleteAiMsgTip.ToolTipService.ToolTip" xml:space="preserve"><value>メッセージを削除</value></data>
-  <data name="Chat_ContextInspectionTitle.Text" xml:space="preserve"><value>コンテキストの検査</value></data>
-  <data name="Chat_ContextStoryTitle.Text" xml:space="preserve"><value>コンテキスト ストーリー</value></data>
-  <data name="Chat_DurableSummaryTitle.Text" xml:space="preserve"><value>永続的な要約</value></data>
-  <data name="Chat_RefreshSummaryTip2.ToolTipService.ToolTip" xml:space="preserve"><value>この会話の永続的な要約を更新</value></data>
-  <data name="Chat_DurableRecallTitle.Text" xml:space="preserve"><value>永続リコール</value></data>
-  <data name="Chat_WhyThisContextTitle.Text" xml:space="preserve"><value>このコンテキストの理由</value></data>
-  <data name="Chat_CapturedRun.Text" xml:space="preserve"><value>取得: </value></data>
+  <data name="Chat_ContextInspectionTitle.Text" xml:space="preserve"><value>コンテキスト</value></data>
+  <data name="Chat_DurableSummaryTitle.Text" xml:space="preserve"><value>会話の要約</value></data>
+  <data name="Chat_DurableRecallTitle.Text" xml:space="preserve"><value>ほかの会話から</value></data>
+  <data name="Chat_WhyThisContextTitle.Text" xml:space="preserve"><value>メッセージの選び方</value></data>
   <data name="Chat_MessageBox.PlaceholderText" xml:space="preserve"><value>Agent-X にメッセージ</value></data>
   <data name="Chat_VoiceInputTip.ToolTipService.ToolTip" xml:space="preserve"><value>音声入力: クリックで録音</value></data>
   <data name="Chat_StopRecordingTip.ToolTipService.ToolTip" xml:space="preserve"><value>録音を停止して文字起こし</value></data>
-  <data name="Chat_InspectAssembledTip.ToolTipService.ToolTip" xml:space="preserve"><value>最新のチャット コンテキストを確認</value></data>
+  <data name="Chat_InspectAssembledTip.ToolTipService.ToolTip" xml:space="preserve"><value>最新の回答の元になった情報と、保存されたメモリを表示</value></data>
   <data name="Chat_ModeSolo.Text" xml:space="preserve"><value>ソロ</value></data>
   <data name="Chat_ModeMulti.Text" xml:space="preserve"><value>マルチ</value></data>
   <data name="Chat_ModeDebate.Text" xml:space="preserve"><value>ディベート</value></data>
@@ -2043,7 +2002,6 @@
   <data name="Dash_ActionOpenVault" xml:space="preserve"><value>Knowledge Vault を開く</value></data>
   <data name="Dash_DrillInSourceLabel" xml:space="preserve"><value>ダッシュボードのおすすめ「{0}」を開きました</value></data>
   <data name="Dash_UnknownTopic" xml:space="preserve"><value>不明なトピック</value></data>
-  <data name="Chat_NoModelSelected" xml:space="preserve"><value>モデルが選択されていません</value></data>
   <data name="Chat_NewConversationTitle" xml:space="preserve"><value>新しい会話</value></data>
   <data name="Chat_ConnectionChecking" xml:space="preserve"><value>確認しています...</value></data>
   <data name="Chat_ConnectionConnected" xml:space="preserve"><value>接続済み</value></data>
@@ -2053,23 +2011,11 @@
   <data name="Chat_OrchestrationParallelTooltip" xml:space="preserve"><value>マルチエージェント並列モード: リサーチャー、批評家、統合役が一緒に回答します</value></data>
   <data name="Chat_OrchestrationDebateTooltip" xml:space="preserve"><value>マルチエージェント討論モード: 最終的な統合の前に、エージェント同士が主張を検証し合います</value></data>
   <data name="Chat_OrchestrationSoloTooltip" xml:space="preserve"><value>ソロ モード: 通常の Agent-X のチャット応答</value></data>
-  <data name="Chat_ContextStoryUnavailable" xml:space="preserve"><value>Agent-X がこの会話の応答を組み立てるまで、コンテキスト ストーリーはありません。</value></data>
-  <data name="Chat_IntelBadgeCurrent" xml:space="preserve"><value>最新</value></data>
-  <data name="Chat_IntelBadgeStale" xml:space="preserve"><value>古い</value></data>
-  <data name="Chat_IntelBadgePending" xml:space="preserve"><value>保留中</value></data>
-  <data name="Chat_IntelBadgeUnavailable" xml:space="preserve"><value>利用不可</value></data>
-  <data name="Chat_SummaryRefreshing" xml:space="preserve"><value>永続的な要約を更新しています...</value></data>
-  <data name="Chat_SummaryCurrentKeyPointsOne" xml:space="preserve"><value>要約は最新 | 要点 1 件</value></data>
-  <data name="Chat_SummaryCurrentKeyPointsMany" xml:space="preserve"><value>要約は最新 | 要点 {0} 件</value></data>
-  <data name="Chat_SummaryCurrentReady" xml:space="preserve"><value>要約は最新 | 詳しく確認できます</value></data>
-  <data name="Chat_SummaryStaleMessagesOne" xml:space="preserve"><value>要約が古い | 新しいメッセージ 1 件が未反映</value></data>
-  <data name="Chat_SummaryStaleMessagesMany" xml:space="preserve"><value>要約が古い | 新しいメッセージ {0} 件が未反映</value></data>
-  <data name="Chat_SummaryStaleWaiting" xml:space="preserve"><value>要約が古い | 次の更新を待っています</value></data>
-  <data name="Chat_SummaryRefreshPending" xml:space="preserve"><value>要約の更新を待っています</value></data>
-  <data name="Chat_SummaryUnavailablePath" xml:space="preserve"><value>この応答経路では要約を利用できません</value></data>
-  <data name="Chat_ConversationContextNone" xml:space="preserve"><value>会話のコンテキストはまだ記録されていません</value></data>
+  <data name="Chat_IntelBadgeCurrent" xml:space="preserve"><value>要約は最新</value></data>
+  <data name="Chat_IntelBadgeStale" xml:space="preserve"><value>要約が古い</value></data>
+  <data name="Chat_IntelBadgePending" xml:space="preserve"><value>要約はまだありません</value></data>
+  <data name="Chat_SummaryRefreshing" xml:space="preserve"><value>要約を更新しています...</value></data>
   <data name="Chat_SummaryRefreshingShort" xml:space="preserve"><value>更新しています...</value></data>
-  <data name="Chat_SummaryRetry" xml:space="preserve"><value>要約を再試行</value></data>
   <data name="Chat_SummaryRefresh" xml:space="preserve"><value>要約を更新</value></data>
   <data name="Chat_GenerationError" xml:space="preserve"><value>応答の生成中にエラーが発生しました。</value></data>
   <data name="Chat_ResponseKeptTitle" xml:space="preserve"><value>応答を残しました</value></data>
@@ -2100,42 +2046,23 @@
   <data name="Chat_BranchCreatedBody" xml:space="preserve"><value>ブランチを作成しました: {0}</value></data>
   <data name="Chat_MainThread" xml:space="preserve"><value>メイン スレッド</value></data>
   <data name="Chat_BranchFallbackTitle" xml:space="preserve"><value>ブランチ</value></data>
-  <data name="Chat_SummaryRefreshFailed" xml:space="preserve"><value>要約の更新に失敗しました。以前の要約をそのまま使います。</value></data>
-  <data name="Chat_SummaryRefreshUnavailable" xml:space="preserve"><value>このアプリの構成では要約を更新できません。</value></data>
-  <data name="Chat_SummaryRefreshNoUpdate" xml:space="preserve"><value>更新は完了しましたが、新しい要約はありませんでした。</value></data>
-  <data name="Chat_MinutesAgo" xml:space="preserve"><value>{0} 分前</value></data>
-  <data name="Chat_HoursAgo" xml:space="preserve"><value>{0} 時間前</value></data>
-  <data name="Chat_DayAgo" xml:space="preserve"><value>1 日前</value></data>
-  <data name="Chat_DaysAgo" xml:space="preserve"><value>{0} 日前</value></data>
-  <data name="Chat_AssemblyLimited" xml:space="preserve"><value>表示が制限されています</value></data>
-  <data name="Chat_AssemblyLegacy" xml:space="preserve"><value>従来方式へのフォールバック</value></data>
-  <data name="Chat_AssemblyLexical" xml:space="preserve"><value>語彙ベースのフォールバック</value></data>
-  <data name="Chat_AssemblyStructured" xml:space="preserve"><value>構造化されたコンテキストの組み立て</value></data>
-  <data name="Chat_ContextSummaryMissing" xml:space="preserve"><value>この応答には永続的な要約のスナップショットがありませんでした。</value></data>
-  <data name="Chat_ContextSummaryStale" xml:space="preserve"><value>永続的な要約はありますが、最新のスレッドに追いついていない可能性があります。</value></data>
-  <data name="Chat_ContextSummaryCurrent" xml:space="preserve"><value>この応答を組み立てた時点で、永続的な要約は最新でした。</value></data>
-  <data name="Chat_SummaryPendingOne" xml:space="preserve"><value>新しいメッセージ 1 件がまだ反映されていません</value></data>
-  <data name="Chat_SummaryPendingMany" xml:space="preserve"><value>新しいメッセージ {0} 件がまだ反映されていません</value></data>
-  <data name="Chat_SummaryCapturedAt" xml:space="preserve"><value>記録: {0}</value></data>
+  <data name="Chat_SummaryRefreshFailed" xml:space="preserve"><value>要約を更新できませんでした。以前の要約はそのままです。</value></data>
+  <data name="Chat_SummaryRefreshUnavailable" xml:space="preserve"><value>現在、要約を更新できません。</value></data>
+  <data name="Chat_SummaryRefreshNoUpdate" xml:space="preserve"><value>新しい要約は作成されませんでした。</value></data>
+  <data name="Chat_SummaryCapturedAt" xml:space="preserve"><value>作成：{0}</value></data>
   <data name="Chat_RecallRoleAssistant" xml:space="preserve"><value>アシスタント</value></data>
   <data name="Chat_RecallRoleUser" xml:space="preserve"><value>ユーザー</value></data>
   <data name="Chat_RecallSimilarity" xml:space="preserve"><value>{0}% 一致</value></data>
-  <data name="Chat_RecallUsedOne" xml:space="preserve"><value>リコールしたメッセージ 1 件を使用</value></data>
-  <data name="Chat_RecallUsedMany" xml:space="preserve"><value>リコールしたメッセージ {0} 件を使用</value></data>
-  <data name="Chat_ContextNoneCaptured" xml:space="preserve"><value>生成のコンテキストはまだ記録されていません。</value></data>
-  <data name="Chat_ContextNotCaptured" xml:space="preserve"><value>コンテキストは記録されていません</value></data>
-  <data name="Chat_ContextAssemblyNone" xml:space="preserve"><value>利用できるコンテキストはありません</value></data>
-  <data name="Chat_ContextSummaryNone" xml:space="preserve"><value>永続的な要約はまだ記録されていません。</value></data>
-  <data name="Chat_ContextRecallNone" xml:space="preserve"><value>永続リコールのコンテキストはまだ記録されていません。</value></data>
-  <data name="Chat_ContextSelectedLimited" xml:space="preserve"><value>選択したアシスタントの応答のコンテキストを記録しました (表示の制限: {0})。</value></data>
-  <data name="Chat_ContextLimited" xml:space="preserve"><value>表示の制限: {0}</value></data>
-  <data name="Chat_ContextSelected" xml:space="preserve"><value>選択したアシスタントの応答のコンテキストを記録しました。</value></data>
-  <data name="Chat_ContextLatest" xml:space="preserve"><value>最新の応答のコンテキストを記録しました</value></data>
-  <data name="Chat_LimitedReasonDefault" xml:space="preserve"><value>簡略化された経路</value></data>
-  <data name="Chat_LimitedReasonMultiAgent" xml:space="preserve"><value>マルチエージェント オーケストレーション</value></data>
-  <data name="Chat_LimitedReasonNoProvider" xml:space="preserve"><value>有効なプロバイダーがありません</value></data>
-  <data name="Chat_LimitedReasonDisconnected" xml:space="preserve"><value>プロバイダーに接続されていません</value></data>
-  <data name="Chat_LimitedReasonSummaryOnly" xml:space="preserve"><value>要約のみの更新</value></data>
+  <data name="Chat_ContextNoneCaptured" xml:space="preserve"><value>まだ記録はありません。質問すると、回答の元になった情報がここに表示されます。</value></data>
+  <data name="Chat_ContextSelectedLimited" xml:space="preserve"><value>選んだ回答について。記録は一部のみ：{0}。</value></data>
+  <data name="Chat_ContextLimited" xml:space="preserve"><value>最新の回答について。記録は一部のみ：{0}。</value></data>
+  <data name="Chat_ContextSelected" xml:space="preserve"><value>選んだ回答について。</value></data>
+  <data name="Chat_ContextLatest" xml:space="preserve"><value>最新の回答について。</value></data>
+  <data name="Chat_LimitedReasonDefault" xml:space="preserve"><value>一部の詳細は保存されていません</value></data>
+  <data name="Chat_LimitedReasonMultiAgent" xml:space="preserve"><value>複数のエージェントが作業しました</value></data>
+  <data name="Chat_LimitedReasonNoProvider" xml:space="preserve"><value>有効な AI プロバイダーがありませんでした</value></data>
+  <data name="Chat_LimitedReasonDisconnected" xml:space="preserve"><value>AI プロバイダーに接続されていませんでした</value></data>
+  <data name="Chat_LimitedReasonSummaryOnly" xml:space="preserve"><value>更新されたのは要約だけです</value></data>
   <data name="Chat_ResearchNoWebSearch" xml:space="preserve"><value>このセッションでは Web 検索を利用できないため、回答は AI モデルと会話だけをもとに作られます。</value></data>
   <data name="Chat_ResearchTurnedOff" xml:space="preserve"><value>設定でリサーチ モードがオフになっているため、Web 検索は行われませんでした。回答に Web ソースを追加するには、設定でオンにしてください。</value></data>
   <data name="Chat_ResearchNoProvider" xml:space="preserve"><value>Web 検索プロバイダーが構成されていません。回答に Web ソースを追加するには、設定で Brave または Serper の API キー、または SearXNG のアドレスを追加してください。</value></data>
@@ -2676,7 +2603,7 @@
   <data name="Chat_DeleteAiMsgTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>メッセージを削除</value></data>
   <data name="Chat_VoiceInputTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>音声入力: クリックで録音</value></data>
   <data name="Chat_StopRecordingTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>録音を停止して文字起こし</value></data>
-  <data name="Chat_InspectAssembledTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>最新のチャット コンテキストを確認</value></data>
+  <data name="Chat_InspectAssembledTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>コンテキスト</value></data>
   <data name="Graph_ZoomOutTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>縮小</value></data>
   <data name="Graph_ZoomInTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>拡大</value></data>
   <data name="Graph_ResetZoomTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>ズームをリセット</value></data>
@@ -3165,9 +3092,9 @@
   <data name="Graph_Tags2Text.Text" xml:space="preserve"><value>タグ</value></data>
   <data name="Graph_Tags2.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>タグ</value></data>
   <data name="Chat_FigureSelected.Label" xml:space="preserve"><value>使用メッセージ</value></data>
-  <data name="Chat_FigureAnchors.Label" xml:space="preserve"><value>アンカー</value></data>
-  <data name="Chat_FigureOverflow.Label" xml:space="preserve"><value>オーバーフロー</value></data>
-  <data name="Chat_FigurePrompt.Label" xml:space="preserve"><value>プロンプト トークン (推定)</value></data>
+  <data name="Chat_FigureAnchors.Label" xml:space="preserve"><value>最新（常に使用）</value></data>
+  <data name="Chat_FigureOverflow.Label" xml:space="preserve"><value>入りきらず</value></data>
+  <data name="Chat_FigurePrompt.Label" xml:space="preserve"><value>トークン（推定）</value></data>
   <data name="Chat_SelectModelBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>モデル</value></data>
   <data name="Chat_ModePicker.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>回答モード</value></data>
   <data name="WfBuilder_PickOne.Text" xml:space="preserve"><value>ワークフローを選択</value></data>
@@ -3378,4 +3305,14 @@
   <data name="Provider_BuiltIn" xml:space="preserve"><value>内蔵モデル</value></data>
   <data name="Dash_CollectionDocs" xml:space="preserve"><value>ドキュメント：{0}</value></data>
   <data name="AskFiles_PassagesReady" xml:space="preserve"><value>検索できる箇所：{0}</value></data>
+  <data name="Chat_StoryLeadStaleMessages" xml:space="preserve"><value>会話の要約を使いました。まだ含まれていない新しいメッセージ：{0}。</value></data>
+  <data name="Chat_StoryRecall" xml:space="preserve"><value>ほかの会話からのメッセージ：{0}。</value></data>
+  <data name="Chat_ExplainRecallNoRoom" xml:space="preserve"><value>ほかの会話のメッセージを入れる余裕がありませんでした。</value></data>
+  <data name="Chat_ExplainRecallNotSearched" xml:space="preserve"><value>ほかの会話は検索していません。</value></data>
+  <data name="Chat_RecallUsed" xml:space="preserve"><value>使ったメッセージ：{0}</value></data>
+  <data name="Chat_SummaryPending" xml:space="preserve"><value>まだ含まれていない新しいメッセージ：{0}</value></data>
+  <data name="Chat_CloseContext.Content" xml:space="preserve"><value>閉じる</value></data>
+  <data name="Chat_CloseContext.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>コンテキストを閉じる</value></data>
+  <data name="Chat_SuggestedTitle.Text" xml:space="preserve"><value>次の質問</value></data>
+  <data name="Chat_SummaryCreate" xml:space="preserve"><value>要約を作成</value></data>
 </root>

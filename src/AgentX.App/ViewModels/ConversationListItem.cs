@@ -11,6 +11,8 @@ public class ConversationListItem : ObservableObject
     private bool _isPinned;
     private string _lastMessage = string.Empty;
     private string? _folderName;
+    private DateTime _updatedAt;
+    private int _messageCount;
 
     public long Id { get; set; }
     public string Title { get; set; } = string.Empty;
@@ -21,7 +23,17 @@ public class ConversationListItem : ObservableObject
         set => SetProperty(ref _lastMessage, value);
     }
 
-    public DateTime UpdatedAt { get; set; }
+    public DateTime UpdatedAt
+    {
+        get => _updatedAt;
+        set
+        {
+            if (SetProperty(ref _updatedAt, value))
+            {
+                OnPropertyChanged(nameof(FormattedTime));
+            }
+        }
+    }
 
     public bool IsPinned
     {
@@ -35,7 +47,11 @@ public class ConversationListItem : ObservableObject
         set => SetProperty(ref _folderName, value);
     }
 
-    public int MessageCount { get; set; }
+    public int MessageCount
+    {
+        get => _messageCount;
+        set => SetProperty(ref _messageCount, value);
+    }
 
     /// <summary>
     /// How long ago the conversation last changed ("5m ago", then weeks, months and the date), in

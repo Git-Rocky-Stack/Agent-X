@@ -17,7 +17,6 @@ public class ChatMessageItem : ObservableObject
     private bool _isEditing;
     private string _editContent = string.Empty;
     private string _inlineContextStoryText = string.Empty;
-    private IReadOnlyList<string> _inlineContextStorySourceChips = Array.Empty<string>();
     private int _tokenCount;
     private double _generationTimeMs;
     private IReadOnlyList<WebCitation>? _webCitations;
@@ -117,24 +116,10 @@ public class ChatMessageItem : ObservableObject
         }
     }
 
-    public IReadOnlyList<string> InlineContextStorySourceChips
-    {
-        get => _inlineContextStorySourceChips;
-        set
-        {
-            if (SetProperty(ref _inlineContextStorySourceChips, value))
-            {
-                OnPropertyChanged(nameof(HasInlineContextStorySourceChips));
-            }
-        }
-    }
-
     public bool HasInlineContextNote =>
         IsAssistant &&
         !IsStreaming &&
         !string.IsNullOrWhiteSpace(InlineContextStoryText);
-
-    public bool HasInlineContextStorySourceChips => InlineContextStorySourceChips.Count > 0;
 
     /// <summary>
     /// Feedback rating for assistant messages: "positive", "negative", or "none".

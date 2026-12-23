@@ -1095,57 +1095,23 @@
   <data name="Ops_DrillInSyncEntry" xml:space="preserve"><value>已从 Operations 打开同步历史记录条目“{0}”</value></data>
   <data name="Ops_DrillInConnector" xml:space="preserve"><value>已从 Operations 打开连接器“{0}”</value></data>
   <data name="Ops_DrillInRecommendation" xml:space="preserve"><value>已打开 Operations 推荐“{0}”</value></data>
-  <data name="Chat_StorySummaryOnly" xml:space="preserve"><value>尚未捕获新组装的回复上下文，因此仅显示摘要。</value></data>
-  <data name="Chat_StoryLimited" xml:space="preserve"><value>此回复使用了可见性受限的路径，因此只能查看部分聊天上下文详情。</value></data>
-  <data name="Chat_StoryLegacy" xml:space="preserve"><value>此回复使用了旧版上下文路径，因此只能部分查看组装的上下文脉络。</value></data>
-  <data name="Chat_StoryLeadLexical" xml:space="preserve"><value>Agent-X 通过词法回退选择了对话上下文</value></data>
-  <data name="Chat_StoryLeadStaleOne" xml:space="preserve"><value>正在使用已过时的持久摘要（还有 1 条较新的消息未纳入）</value></data>
-  <data name="Chat_StoryLeadStaleMany" xml:space="preserve"><value>正在使用已过时的持久摘要（还有 {0} 条较新的消息未纳入）</value></data>
-  <data name="Chat_StoryLeadStale" xml:space="preserve"><value>正在使用已过时的持久摘要（较新的对话更改正等待纳入）</value></data>
-  <data name="Chat_StoryLeadCurrent" xml:space="preserve"><value>正在使用最新的持久摘要</value></data>
-  <data name="Chat_StoryLeadLive" xml:space="preserve"><value>正在使用实时对话上下文（没有持久摘要快照）</value></data>
-  <data name="Chat_StoryRecallOne" xml:space="preserve"><value>来自其他对话的 1 条回忆消息</value></data>
-  <data name="Chat_StoryRecallMany" xml:space="preserve"><value>来自其他对话的 {0} 条回忆消息</value></data>
-  <data name="Chat_StoryOverflow" xml:space="preserve"><value>压缩的溢出上下文</value></data>
-  <data name="Chat_StorySentence" xml:space="preserve"><value>{0}。</value></data>
-  <data name="Chat_StorySentenceOne" xml:space="preserve"><value>{0}，并加入了{1}。</value></data>
-  <data name="Chat_StorySentenceTwo" xml:space="preserve"><value>{0}，并加入了{1}和{2}。</value></data>
-  <data name="Chat_ChipLimitedVisibility" xml:space="preserve"><value>可见性受限</value></data>
-  <data name="Chat_ChipSummaryOnly" xml:space="preserve"><value>仅摘要</value></data>
-  <data name="Chat_ChipLegacyFallback" xml:space="preserve"><value>旧版回退</value></data>
-  <data name="Chat_ChipLexicalFallback" xml:space="preserve"><value>词法回退</value></data>
-  <data name="Chat_ChipStaleSummary" xml:space="preserve"><value>摘要已过时</value></data>
-  <data name="Chat_ChipCurrentSummary" xml:space="preserve"><value>摘要为最新</value></data>
-  <data name="Chat_ChipRecallMatchOne" xml:space="preserve"><value>1 条回忆匹配</value></data>
-  <data name="Chat_ChipRecallMatchesMany" xml:space="preserve"><value>{0} 条回忆匹配</value></data>
-  <data name="Chat_ChipCompressedOverflow" xml:space="preserve"><value>已压缩溢出</value></data>
-  <data name="Chat_ExplainAssemblyLimited" xml:space="preserve"><value>Agent-X 在未使用完整上下文组装流程的情况下生成了回复。</value></data>
-  <data name="Chat_ExplainCompressionLimited" xml:space="preserve"><value>此回复路径不提供压缩详情。</value></data>
-  <data name="Chat_ExplainRecallLimited" xml:space="preserve"><value>此回复路径不提供持久回忆详情。</value></data>
-  <data name="Chat_ExplainAssemblySummaryOnly" xml:space="preserve"><value>持久摘要已刷新，但未捕获新的回复上下文。</value></data>
-  <data name="Chat_ExplainCompressionSummaryOnly" xml:space="preserve"><value>在聊天中组装回复之前，无法查看压缩详情。</value></data>
-  <data name="Chat_ExplainRecallSummaryOnly" xml:space="preserve"><value>在聊天中组装回复之前，无法查看持久回忆详情。</value></data>
-  <data name="Chat_ExplainAssemblyLegacy" xml:space="preserve"><value>Agent-X 为此回复使用了旧版上下文适配路径。</value></data>
-  <data name="Chat_ExplainAssemblyLexical" xml:space="preserve"><value>Agent-X 在为此回复选择消息上下文时使用了词法回退。</value></data>
-  <data name="Chat_ExplainAssemblyBounded" xml:space="preserve"><value>Agent-X 选择了对话中有限的一部分，并根据剩余预算评估了溢出上下文。</value></data>
-  <data name="Chat_ExplainAssemblyFit" xml:space="preserve"><value>Agent-X 无需裁剪或回退即可容纳当前对话。</value></data>
-  <data name="Chat_ExplainCompressionAdded" xml:space="preserve"><value>Agent-X 添加了压缩的溢出摘要，以便在可用预算内保留较早的上下文。</value></data>
-  <data name="Chat_ExplainCompressionHistoryFit" xml:space="preserve"><value>当前历史记录未超出可用预算，因此无需溢出摘要。</value></data>
-  <data name="Chat_ExplainCompressionError" xml:space="preserve"><value>由于压缩失败，已跳过溢出压缩。</value></data>
-  <data name="Chat_ExplainCompressionExceeded" xml:space="preserve"><value>已生成溢出压缩，但超出了剩余的 Token 预算。</value></data>
-  <data name="Chat_ExplainCompressionNone" xml:space="preserve"><value>此回复未添加溢出摘要。</value></data>
-  <data name="Chat_ExplainCompressionSkipped" xml:space="preserve"><value>未添加溢出摘要（{0}）。</value></data>
-  <data name="Chat_ExplainRecallAddedOne" xml:space="preserve"><value>Agent-X 添加了来自其他对话的 1 条回忆消息作为辅助上下文。</value></data>
-  <data name="Chat_ExplainRecallAddedMany" xml:space="preserve"><value>Agent-X 添加了来自其他对话的 {0} 条回忆消息作为辅助上下文。</value></data>
-  <data name="Chat_ExplainRecallNoMatches" xml:space="preserve"><value>持久回忆未在其他对话中找到与此回复相关的匹配项。</value></data>
-  <data name="Chat_ExplainRecallDuplicate" xml:space="preserve"><value>持久回忆找到了匹配项，但它们与已选择的上下文重复。</value></data>
-  <data name="Chat_ExplainRecallInsufficientBudget" xml:space="preserve"><value>选择核心上下文后剩余的 Token 预算太少，因此跳过了持久回忆。</value></data>
-  <data name="Chat_ExplainRecallBudgetExceeded" xml:space="preserve"><value>持久回忆找到了有用的匹配项，但添加它们会超出剩余的 Token 预算。</value></data>
-  <data name="Chat_ExplainRecallLegacy" xml:space="preserve"><value>由于使用了旧版上下文回退路径，无法查看持久回忆详情。</value></data>
-  <data name="Chat_ExplainRecallUnavailable" xml:space="preserve"><value>此回复无法使用持久回忆。</value></data>
-  <data name="Chat_ExplainRecallNoConversation" xml:space="preserve"><value>由于此回复未关联到已保存的对话，无法使用持久回忆。</value></data>
-  <data name="Chat_ExplainRecallNone" xml:space="preserve"><value>此回复未添加持久回忆。</value></data>
-  <data name="Chat_ExplainRecallSkipped" xml:space="preserve"><value>未添加持久回忆（{0}）。</value></data>
+  <data name="Chat_StoryLegacy" xml:space="preserve"><value>使用了放得下的最新消息。</value></data>
+  <data name="Chat_StoryLeadLexical" xml:space="preserve"><value>按词语匹配从此对话中挑选了消息。</value></data>
+  <data name="Chat_StoryLeadStale" xml:space="preserve"><value>使用了对话摘要，但它已过时。</value></data>
+  <data name="Chat_StoryLeadCurrent" xml:space="preserve"><value>使用了对话摘要。</value></data>
+  <data name="Chat_StoryOverflow" xml:space="preserve"><value>较早的消息已缩短以便放入。</value></data>
+  <data name="Chat_ExplainAssemblyLimited" xml:space="preserve"><value>此回答未记录消息的选择方式。</value></data>
+  <data name="Chat_ExplainRecallLimited" xml:space="preserve"><value>未记录是否使用了其他对话。</value></data>
+  <data name="Chat_ExplainAssemblySummaryOnly" xml:space="preserve"><value>只更新了摘要。提出问题即可查看回答所依据的内容。</value></data>
+  <data name="Chat_ExplainAssemblyLegacy" xml:space="preserve"><value>Agent-X 使用了放得下的最新消息。</value></data>
+  <data name="Chat_ExplainAssemblyLexical" xml:space="preserve"><value>由于无法按含义比较，Agent-X 按词语匹配选择了消息。</value></data>
+  <data name="Chat_ExplainAssemblyBounded" xml:space="preserve"><value>对话超出了模型一次能读取的长度，因此 Agent-X 选择了最符合问题的消息。</value></data>
+  <data name="Chat_ExplainAssemblyFit" xml:space="preserve"><value>整个对话都放得下，因此没有省略任何内容。</value></data>
+  <data name="Chat_ExplainCompressionAdded" xml:space="preserve"><value>放不下的较早消息已缩短后加入。</value></data>
+  <data name="Chat_ExplainCompressionError" xml:space="preserve"><value>无法缩短较早的消息，因此已省略。</value></data>
+  <data name="Chat_ExplainCompressionExceeded" xml:space="preserve"><value>较早的消息缩短后仍然过长，因此已省略。</value></data>
+  <data name="Chat_ExplainRecallNoMatches" xml:space="preserve"><value>其他对话中没有匹配的内容。</value></data>
+  <data name="Chat_ExplainRecallDuplicate" xml:space="preserve"><value>匹配的内容已在使用。</value></data>
   <data name="Settings_LocalApiDescription.Text" xml:space="preserve"><value>本地 API 让 AgentX 浏览器扩展可以将网页剪藏到您的 Smart Inbox。它运行在 http://localhost:9846 上，需要使用下方的令牌。请将令牌粘贴到扩展的弹出窗口中完成配对。只有 AgentX 扩展可以使用它；来自网页的请求会被阻止。</value></data>
   <data name="Settings_ThemeDark" xml:space="preserve"><value>深色</value></data>
   <data name="Settings_ThemeLight" xml:space="preserve"><value>浅色</value></data>
@@ -1187,7 +1153,6 @@
   <data name="Chat_CodeCopy" xml:space="preserve"><value>复制</value></data>
   <data name="Chat_CodeCopied" xml:space="preserve"><value>已复制</value></data>
   <data name="Chat_MemoriesTitle.Text" xml:space="preserve"><value>记忆</value></data>
-  <data name="Chat_MemoriesCountRun.Text" xml:space="preserve"><value>条已保存</value></data>
   <data name="Chat_ClearMemoriesBtn.Content" xml:space="preserve"><value>全部清除</value></data>
   <data name="Chat_MemoriesHint.Text" xml:space="preserve"><value>Agent-X 从您的聊天中记下的事实。当您发送消息时，最多八条与之高度相关的事实会被加入模型的上下文，无论它们来自哪个对话。</value></data>
   <data name="Chat_DeleteMemoryTip.ToolTipService.ToolTip" xml:space="preserve"><value>删除记忆</value></data>
@@ -1262,8 +1227,7 @@
   <data name="Dash_CurrentlyRun.Text" xml:space="preserve"><value>现在: </value></data>
   <data name="Dash_ExplorePastSelfBtn.Content" xml:space="preserve"><value>探索过往的自己</value></data>
   <data name="Dash_NextStepsTitle.Text" xml:space="preserve"><value>建议的后续步骤</value></data>
-  <data name="Chat_InspectContextTip.ToolTipService.ToolTip" xml:space="preserve"><value>查看此回复所用的完整上下文</value></data>
-  <data name="Chat_ContextUsedLabel.Text" xml:space="preserve"><value>已用上下文</value></data>
+  <data name="Chat_InspectContextTip.ToolTipService.ToolTip" xml:space="preserve"><value>显示此回答所依据的内容</value></data>
   <data name="Chat_WebSourcesLabel.Text" xml:space="preserve"><value>网页来源</value></data>
   <data name="Chat_ConversationsTitle.Text" xml:space="preserve"><value>聊天</value></data>
   <data name="Chat_NewConversationTip.ToolTipService.ToolTip" xml:space="preserve"><value>新建会话</value></data>
@@ -1285,14 +1249,12 @@
   <data name="Chat_FolderPersonal.Content" xml:space="preserve"><value>个人</value></data>
   <data name="Chat_FolderArchive.Content" xml:space="preserve"><value>归档</value></data>
   <data name="Chat_CustomFolderBox.PlaceholderText" xml:space="preserve"><value>自定义文件夹名称</value></data>
-  <data name="Chat_TokLabel.Text" xml:space="preserve"><value>token</value></data>
   <data name="Chat_CompareBranchesBtn.ToolTipService.ToolTip" xml:space="preserve"><value>对比分支</value></data>
   <data name="Chat_CompareBranchesBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>对比分支</value></data>
   <data name="Chat_RefreshConnBtn.ToolTipService.ToolTip" xml:space="preserve"><value>刷新连接</value></data>
   <data name="Chat_RefreshConnBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>刷新连接</value></data>
   <data name="Chat_ExportConvBtn.ToolTipService.ToolTip" xml:space="preserve"><value>导出会话</value></data>
   <data name="Chat_ExportConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>导出会话</value></data>
-  <data name="Chat_RefreshSummaryTip.ToolTipService.ToolTip" xml:space="preserve"><value>刷新此会话的持久摘要</value></data>
   <data name="Chat_EmptyTitle.Text" xml:space="preserve"><value>开始会话</value></data>
   <data name="Chat_CancelEditBtn.Content" xml:space="preserve"><value>取消</value></data>
   <data name="Chat_SaveResendBtn.Content" xml:space="preserve"><value>保存并重新发送</value></data>
@@ -1305,17 +1267,14 @@
   <data name="Chat_CopyAiMsgTip.ToolTipService.ToolTip" xml:space="preserve"><value>复制到剪贴板</value></data>
   <data name="Chat_RegenerateTip.ToolTipService.ToolTip" xml:space="preserve"><value>重新生成回复</value></data>
   <data name="Chat_DeleteAiMsgTip.ToolTipService.ToolTip" xml:space="preserve"><value>删除消息</value></data>
-  <data name="Chat_ContextInspectionTitle.Text" xml:space="preserve"><value>上下文检查</value></data>
-  <data name="Chat_ContextStoryTitle.Text" xml:space="preserve"><value>上下文脉络</value></data>
-  <data name="Chat_DurableSummaryTitle.Text" xml:space="preserve"><value>持久摘要</value></data>
-  <data name="Chat_RefreshSummaryTip2.ToolTipService.ToolTip" xml:space="preserve"><value>刷新此会话的持久摘要</value></data>
-  <data name="Chat_DurableRecallTitle.Text" xml:space="preserve"><value>持久回忆</value></data>
-  <data name="Chat_WhyThisContextTitle.Text" xml:space="preserve"><value>为何选用此上下文</value></data>
-  <data name="Chat_CapturedRun.Text" xml:space="preserve"><value>捕获于 </value></data>
+  <data name="Chat_ContextInspectionTitle.Text" xml:space="preserve"><value>上下文</value></data>
+  <data name="Chat_DurableSummaryTitle.Text" xml:space="preserve"><value>对话摘要</value></data>
+  <data name="Chat_DurableRecallTitle.Text" xml:space="preserve"><value>来自其他对话</value></data>
+  <data name="Chat_WhyThisContextTitle.Text" xml:space="preserve"><value>消息的选择方式</value></data>
   <data name="Chat_MessageBox.PlaceholderText" xml:space="preserve"><value>给 Agent-X 发消息</value></data>
   <data name="Chat_VoiceInputTip.ToolTipService.ToolTip" xml:space="preserve"><value>语音输入: 点击开始录音</value></data>
   <data name="Chat_StopRecordingTip.ToolTipService.ToolTip" xml:space="preserve"><value>停止录音并转写</value></data>
-  <data name="Chat_InspectAssembledTip.ToolTipService.ToolTip" xml:space="preserve"><value>查看最近组装的聊天上下文</value></data>
+  <data name="Chat_InspectAssembledTip.ToolTipService.ToolTip" xml:space="preserve"><value>显示最新回答所依据的内容以及已存储的记忆</value></data>
   <data name="Chat_ModeSolo.Text" xml:space="preserve"><value>单模型</value></data>
   <data name="Chat_ModeMulti.Text" xml:space="preserve"><value>多模型</value></data>
   <data name="Chat_ModeDebate.Text" xml:space="preserve"><value>辩论</value></data>
@@ -2043,7 +2002,6 @@
   <data name="Dash_ActionOpenVault" xml:space="preserve"><value>打开 Knowledge Vault</value></data>
   <data name="Dash_DrillInSourceLabel" xml:space="preserve"><value>已打开仪表板推荐“{0}”</value></data>
   <data name="Dash_UnknownTopic" xml:space="preserve"><value>未知主题</value></data>
-  <data name="Chat_NoModelSelected" xml:space="preserve"><value>未选择模型</value></data>
   <data name="Chat_NewConversationTitle" xml:space="preserve"><value>新对话</value></data>
   <data name="Chat_ConnectionChecking" xml:space="preserve"><value>正在检查...</value></data>
   <data name="Chat_ConnectionConnected" xml:space="preserve"><value>已连接</value></data>
@@ -2053,23 +2011,11 @@
   <data name="Chat_OrchestrationParallelTooltip" xml:space="preserve"><value>多智能体并行模式：研究者、评论者和综合者共同回答</value></data>
   <data name="Chat_OrchestrationDebateTooltip" xml:space="preserve"><value>多智能体辩论模式：各智能体在最终综合前相互质疑观点</value></data>
   <data name="Chat_OrchestrationSoloTooltip" xml:space="preserve"><value>单一模式：标准的 Agent-X 聊天回复</value></data>
-  <data name="Chat_ContextStoryUnavailable" xml:space="preserve"><value>在 Agent-X 为此对话组装回复之前，没有可用的上下文脉络。</value></data>
-  <data name="Chat_IntelBadgeCurrent" xml:space="preserve"><value>最新</value></data>
-  <data name="Chat_IntelBadgeStale" xml:space="preserve"><value>已过时</value></data>
-  <data name="Chat_IntelBadgePending" xml:space="preserve"><value>待处理</value></data>
-  <data name="Chat_IntelBadgeUnavailable" xml:space="preserve"><value>不可用</value></data>
-  <data name="Chat_SummaryRefreshing" xml:space="preserve"><value>正在刷新持久摘要...</value></data>
-  <data name="Chat_SummaryCurrentKeyPointsOne" xml:space="preserve"><value>摘要为最新 | 1 个要点可用</value></data>
-  <data name="Chat_SummaryCurrentKeyPointsMany" xml:space="preserve"><value>摘要为最新 | {0} 个要点可用</value></data>
-  <data name="Chat_SummaryCurrentReady" xml:space="preserve"><value>摘要为最新 | 可深入查看</value></data>
-  <data name="Chat_SummaryStaleMessagesOne" xml:space="preserve"><value>摘要已过时 | 1 条较新的消息尚未纳入</value></data>
-  <data name="Chat_SummaryStaleMessagesMany" xml:space="preserve"><value>摘要已过时 | {0} 条较新的消息尚未纳入</value></data>
-  <data name="Chat_SummaryStaleWaiting" xml:space="preserve"><value>摘要已过时 | 等待下次刷新</value></data>
-  <data name="Chat_SummaryRefreshPending" xml:space="preserve"><value>摘要刷新待处理</value></data>
-  <data name="Chat_SummaryUnavailablePath" xml:space="preserve"><value>此回复路径不提供摘要</value></data>
-  <data name="Chat_ConversationContextNone" xml:space="preserve"><value>尚未捕获对话上下文</value></data>
+  <data name="Chat_IntelBadgeCurrent" xml:space="preserve"><value>摘要是最新的</value></data>
+  <data name="Chat_IntelBadgeStale" xml:space="preserve"><value>摘要已过时</value></data>
+  <data name="Chat_IntelBadgePending" xml:space="preserve"><value>尚无摘要</value></data>
+  <data name="Chat_SummaryRefreshing" xml:space="preserve"><value>正在更新摘要...</value></data>
   <data name="Chat_SummaryRefreshingShort" xml:space="preserve"><value>正在刷新...</value></data>
-  <data name="Chat_SummaryRetry" xml:space="preserve"><value>重试摘要</value></data>
   <data name="Chat_SummaryRefresh" xml:space="preserve"><value>刷新摘要</value></data>
   <data name="Chat_GenerationError" xml:space="preserve"><value>生成回复时出错。</value></data>
   <data name="Chat_ResponseKeptTitle" xml:space="preserve"><value>已保留回复</value></data>
@@ -2100,42 +2046,23 @@
   <data name="Chat_BranchCreatedBody" xml:space="preserve"><value>已创建分支：{0}</value></data>
   <data name="Chat_MainThread" xml:space="preserve"><value>主线</value></data>
   <data name="Chat_BranchFallbackTitle" xml:space="preserve"><value>分支</value></data>
-  <data name="Chat_SummaryRefreshFailed" xml:space="preserve"><value>摘要刷新失败。保留之前的摘要状态。</value></data>
-  <data name="Chat_SummaryRefreshUnavailable" xml:space="preserve"><value>此应用配置不支持刷新摘要。</value></data>
-  <data name="Chat_SummaryRefreshNoUpdate" xml:space="preserve"><value>刷新已完成，但没有可用的更新摘要。</value></data>
-  <data name="Chat_MinutesAgo" xml:space="preserve"><value>{0} 分钟前</value></data>
-  <data name="Chat_HoursAgo" xml:space="preserve"><value>{0} 小时前</value></data>
-  <data name="Chat_DayAgo" xml:space="preserve"><value>1 天前</value></data>
-  <data name="Chat_DaysAgo" xml:space="preserve"><value>{0} 天前</value></data>
-  <data name="Chat_AssemblyLimited" xml:space="preserve"><value>可见性受限</value></data>
-  <data name="Chat_AssemblyLegacy" xml:space="preserve"><value>旧版回退</value></data>
-  <data name="Chat_AssemblyLexical" xml:space="preserve"><value>词法回退</value></data>
-  <data name="Chat_AssemblyStructured" xml:space="preserve"><value>结构化上下文组装</value></data>
-  <data name="Chat_ContextSummaryMissing" xml:space="preserve"><value>此回复没有可用的持久摘要快照。</value></data>
-  <data name="Chat_ContextSummaryStale" xml:space="preserve"><value>已有持久摘要，但可能落后于最新的对话进展。</value></data>
-  <data name="Chat_ContextSummaryCurrent" xml:space="preserve"><value>组装此回复时，持久摘要是最新的。</value></data>
-  <data name="Chat_SummaryPendingOne" xml:space="preserve"><value>1 条较新的消息尚未纳入</value></data>
-  <data name="Chat_SummaryPendingMany" xml:space="preserve"><value>{0} 条较新的消息尚未纳入</value></data>
-  <data name="Chat_SummaryCapturedAt" xml:space="preserve"><value>捕获于{0}</value></data>
+  <data name="Chat_SummaryRefreshFailed" xml:space="preserve"><value>无法更新摘要。旧摘要保持不变。</value></data>
+  <data name="Chat_SummaryRefreshUnavailable" xml:space="preserve"><value>现在无法更新摘要。</value></data>
+  <data name="Chat_SummaryRefreshNoUpdate" xml:space="preserve"><value>没有写入新的摘要。</value></data>
+  <data name="Chat_SummaryCapturedAt" xml:space="preserve"><value>写于 {0}</value></data>
   <data name="Chat_RecallRoleAssistant" xml:space="preserve"><value>助手</value></data>
   <data name="Chat_RecallRoleUser" xml:space="preserve"><value>用户</value></data>
   <data name="Chat_RecallSimilarity" xml:space="preserve"><value>{0}% 匹配</value></data>
-  <data name="Chat_RecallUsedOne" xml:space="preserve"><value>使用了 1 条回忆消息</value></data>
-  <data name="Chat_RecallUsedMany" xml:space="preserve"><value>使用了 {0} 条回忆消息</value></data>
-  <data name="Chat_ContextNoneCaptured" xml:space="preserve"><value>尚未捕获生成上下文。</value></data>
-  <data name="Chat_ContextNotCaptured" xml:space="preserve"><value>未捕获上下文</value></data>
-  <data name="Chat_ContextAssemblyNone" xml:space="preserve"><value>没有可用的上下文</value></data>
-  <data name="Chat_ContextSummaryNone" xml:space="preserve"><value>尚未捕获持久摘要。</value></data>
-  <data name="Chat_ContextRecallNone" xml:space="preserve"><value>尚未捕获持久回忆上下文。</value></data>
-  <data name="Chat_ContextSelectedLimited" xml:space="preserve"><value>已捕获所选助手回复的上下文（可见性受限：{0}）。</value></data>
-  <data name="Chat_ContextLimited" xml:space="preserve"><value>可见性受限：{0}</value></data>
-  <data name="Chat_ContextSelected" xml:space="preserve"><value>已捕获所选助手回复的上下文。</value></data>
-  <data name="Chat_ContextLatest" xml:space="preserve"><value>已捕获最新回复的上下文</value></data>
-  <data name="Chat_LimitedReasonDefault" xml:space="preserve"><value>精简路径</value></data>
-  <data name="Chat_LimitedReasonMultiAgent" xml:space="preserve"><value>多智能体编排</value></data>
-  <data name="Chat_LimitedReasonNoProvider" xml:space="preserve"><value>没有活动的提供商</value></data>
-  <data name="Chat_LimitedReasonDisconnected" xml:space="preserve"><value>提供商已断开连接</value></data>
-  <data name="Chat_LimitedReasonSummaryOnly" xml:space="preserve"><value>仅刷新摘要</value></data>
+  <data name="Chat_ContextNoneCaptured" xml:space="preserve"><value>尚无记录。提出问题后，这里会显示回答所依据的内容。</value></data>
+  <data name="Chat_ContextSelectedLimited" xml:space="preserve"><value>针对您选择的回答，仅部分记录：{0}。</value></data>
+  <data name="Chat_ContextLimited" xml:space="preserve"><value>针对最新的回答，仅部分记录：{0}。</value></data>
+  <data name="Chat_ContextSelected" xml:space="preserve"><value>针对您选择的回答。</value></data>
+  <data name="Chat_ContextLatest" xml:space="preserve"><value>针对最新的回答。</value></data>
+  <data name="Chat_LimitedReasonDefault" xml:space="preserve"><value>部分细节未保留</value></data>
+  <data name="Chat_LimitedReasonMultiAgent" xml:space="preserve"><value>由多个智能体共同完成</value></data>
+  <data name="Chat_LimitedReasonNoProvider" xml:space="preserve"><value>没有启用的 AI 提供商</value></data>
+  <data name="Chat_LimitedReasonDisconnected" xml:space="preserve"><value>AI 提供商未连接</value></data>
+  <data name="Chat_LimitedReasonSummaryOnly" xml:space="preserve"><value>只更新了摘要</value></data>
   <data name="Chat_ResearchNoWebSearch" xml:space="preserve"><value>此会话中无法使用网络搜索，因此回答仅来自 AI 模型和对话内容。</value></data>
   <data name="Chat_ResearchTurnedOff" xml:space="preserve"><value>研究模式已在“设置”中关闭，因此未进行网络搜索。请在“设置”中开启它，以便为回答添加网页来源。</value></data>
   <data name="Chat_ResearchNoProvider" xml:space="preserve"><value>未配置网络搜索提供商。请在“设置”中添加 Brave 或 Serper API 密钥，或 SearXNG 地址，以便为回答添加网页来源。</value></data>
@@ -2676,7 +2603,7 @@
   <data name="Chat_DeleteAiMsgTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>删除消息</value></data>
   <data name="Chat_VoiceInputTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>语音输入: 点击开始录音</value></data>
   <data name="Chat_StopRecordingTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>停止录音并转写</value></data>
-  <data name="Chat_InspectAssembledTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>查看最近组装的聊天上下文</value></data>
+  <data name="Chat_InspectAssembledTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>上下文</value></data>
   <data name="Graph_ZoomOutTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>缩小</value></data>
   <data name="Graph_ZoomInTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>放大</value></data>
   <data name="Graph_ResetZoomTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>重置缩放</value></data>
@@ -3165,9 +3092,9 @@
   <data name="Graph_Tags2Text.Text" xml:space="preserve"><value>标签</value></data>
   <data name="Graph_Tags2.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>标签</value></data>
   <data name="Chat_FigureSelected.Label" xml:space="preserve"><value>已用消息</value></data>
-  <data name="Chat_FigureAnchors.Label" xml:space="preserve"><value>锚点消息</value></data>
-  <data name="Chat_FigureOverflow.Label" xml:space="preserve"><value>溢出</value></data>
-  <data name="Chat_FigurePrompt.Label" xml:space="preserve"><value>提示词令牌 (估算)</value></data>
+  <data name="Chat_FigureAnchors.Label" xml:space="preserve"><value>最新，始终使用</value></data>
+  <data name="Chat_FigureOverflow.Label" xml:space="preserve"><value>放不下</value></data>
+  <data name="Chat_FigurePrompt.Label" xml:space="preserve"><value>词元（估计）</value></data>
   <data name="Chat_SelectModelBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>模型</value></data>
   <data name="Chat_ModePicker.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>回答模式</value></data>
   <data name="WfBuilder_PickOne.Text" xml:space="preserve"><value>选择工作流</value></data>
@@ -3378,4 +3305,14 @@
   <data name="Provider_BuiltIn" xml:space="preserve"><value>内置模型</value></data>
   <data name="Dash_CollectionDocs" xml:space="preserve"><value>文档：{0}</value></data>
   <data name="AskFiles_PassagesReady" xml:space="preserve"><value>可搜索的段落：{0}</value></data>
+  <data name="Chat_StoryLeadStaleMessages" xml:space="preserve"><value>使用了对话摘要。尚未包含的新消息：{0}。</value></data>
+  <data name="Chat_StoryRecall" xml:space="preserve"><value>来自其他对话的消息：{0}。</value></data>
+  <data name="Chat_ExplainRecallNoRoom" xml:space="preserve"><value>没有空间容纳其他对话的消息。</value></data>
+  <data name="Chat_ExplainRecallNotSearched" xml:space="preserve"><value>未搜索其他对话。</value></data>
+  <data name="Chat_RecallUsed" xml:space="preserve"><value>使用的消息：{0}</value></data>
+  <data name="Chat_SummaryPending" xml:space="preserve"><value>尚未包含的新消息：{0}</value></data>
+  <data name="Chat_CloseContext.Content" xml:space="preserve"><value>关闭</value></data>
+  <data name="Chat_CloseContext.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>关闭上下文</value></data>
+  <data name="Chat_SuggestedTitle.Text" xml:space="preserve"><value>接着问</value></data>
+  <data name="Chat_SummaryCreate" xml:space="preserve"><value>生成摘要</value></data>
 </root>

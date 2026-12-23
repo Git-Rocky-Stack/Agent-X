@@ -29,8 +29,12 @@ public sealed partial class ChatPage : Page
 
     private readonly IShortcutRegistry _shortcutRegistry;
     private IDisposable? _shortcutScope;
-    private DispatcherTimer? _cursorBlinkTimer;
-    private bool _cursorVisible = true;
+
+    // The transcript follows an arriving answer while its end is in view, and stays put for a
+    // reader who has scrolled back.
+    private const double FollowTolerance = 80;
+    private const double ThreePlateWidth = 1160;
+    private bool _followTranscript = true;
 
     // The sidebar row whose context menu is open.
     private ConversationListItem? _contextConversation;
@@ -105,9 +109,6 @@ public sealed partial class ChatPage : Page
         await ViewModel.InitializeAsync();
         SyncConversationSelection();
 
-        // Start the streaming cursor blink timer
-        StartCursorBlinkTimer();
-
         // Subscribe to collection changes for auto-scroll
         ViewModel.Messages.CollectionChanged += OnMessagesCollectionChanged;
 
@@ -120,8 +121,6 @@ public sealed partial class ChatPage : Page
     private void OnPageUnloaded(object sender, RoutedEventArgs e)
     {
         Log.Debug("ChatPage unloaded");
-
-        StopCursorBlinkTimer();
 
         // Stop any active voice recording when navigating away
         if (ViewModel.IsRecording)
@@ -139,6 +138,12 @@ public sealed partial class ChatPage : Page
         {
             SyncConversationSelection();
         }
+        else if (e.PropertyName == nameof(ChatViewModel.IsContextInspectorOpen) &&
+                 ViewModel.IsContextInspectorOpen && ActualWidth < ThreePlateWidth)
+        {
+            // No room for three plates: the list makes way, and its key brings it back
+            ViewModel.IsConversationPaneOpen = false;
+        }
     }
 
     /// <summary>The folder being shown, or the word for the choice while none is.</summary>
@@ -153,9 +158,9 @@ public sealed partial class ChatPage : Page
     private Visibility ReconnectVisibility(ChatConnectionState state) =>
         state == ChatConnectionState.Connected ? Visibility.Collapsed : Visibility.Visible;
 
-    /// <summary>The lamp for how fresh the conversation's stored summary is.</summary>
-    private string SummaryToken(bool isCurrent, bool isStale, bool isPending) =>
-        isCurrent ? "current" : isStale ? "stale" : isPending ? "pending" : "off";
+    /// <summary>The lamp for the conversation's stored summary. Having none is no fault, so it is dark.</summary>
+    private string SummaryToken(bool isCurrent, bool isStale) =>
+        isCurrent ? "current" : isStale ? "stale" : "off";
 
     /// <summary>The system prompt in use, or the word for the choice while there is none.</summary>
     private string PromptKeyText(string? prompt) =>
@@ -192,94 +197,44 @@ public sealed partial class ChatPage : Page
         }
     }
 
+    /// <summary>
+    /// Send and Stop replace each other, and a key that disappears takes the keyboard with it.
+    /// Clicking either one leaves it in the message field, ready for the next message.
+    /// </summary>
+    private void OnGenerationKeyClick(object sender, RoutedEventArgs e) =>
+        ChatInputBox.Focus(FocusState.Programmatic);
+
     // ===============================================================
     // AUTO-SCROLL
     // ===============================================================
 
-    /// <summary>
-    /// Scrolls to the bottom of the messages list when new messages are added
-    /// or existing streaming messages are updated.
-    /// </summary>
+    /// <summary>A message just sent, or a conversation just opened, is shown from its end.</summary>
     private void OnMessagesCollectionChanged(object? sender,
         System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
     {
-        // Use DispatcherQueue to ensure the scroll happens after the UI update
-        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        if (e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Add)
         {
-            try
-            {
-                if (MessagesScrollViewer is not null)
-                {
-                    MessagesScrollViewer.ChangeView(null, MessagesScrollViewer.ScrollableHeight, null);
-                }
-            }
-            catch (Exception ex)
-            {
-                Log.Warning(ex, "Failed to auto-scroll messages");
-            }
-        });
-    }
-
-    // ===============================================================
-    // STREAMING CURSOR BLINK EFFECT
-    // ===============================================================
-
-    /// <summary>
-    /// Starts a DispatcherTimer that toggles the visibility of streaming cursor
-    /// elements to create a blinking effect during active AI generation.
-    /// </summary>
-    private void StartCursorBlinkTimer()
-    {
-        _cursorBlinkTimer = new DispatcherTimer
-        {
-            Interval = TimeSpan.FromMilliseconds(530)
-        };
-        _cursorBlinkTimer.Tick += OnCursorBlinkTick;
-        _cursorBlinkTimer.Start();
-    }
-
-    private void StopCursorBlinkTimer()
-    {
-        if (_cursorBlinkTimer is not null)
-        {
-            _cursorBlinkTimer.Stop();
-            _cursorBlinkTimer.Tick -= OnCursorBlinkTick;
-            _cursorBlinkTimer = null;
+            _followTranscript = true;
         }
     }
 
-    /// <summary>
-    /// Toggles cursor visibility on each tick. The actual cursor elements
-    /// in the ItemsRepeater DataTemplate are controlled via the IsStreaming
-    /// property on ChatMessageItem, combined with this opacity toggle.
-    /// </summary>
-    private void OnCursorBlinkTick(object? sender, object e)
+    private void OnMessagesViewChanged(object? sender, ScrollViewerViewChangedEventArgs e)
     {
-        if (!ViewModel.IsGenerating) return;
-
-        _cursorVisible = !_cursorVisible;
-
-        // Walk through messages to find any that are currently streaming
-        // and toggle their cursor visibility via property change notification
-        // The cursor opacity is toggled by updating the streaming response,
-        // which triggers UI refresh in the bound ItemsRepeater.
-        // This is a lightweight approach that avoids walking the visual tree.
-
-        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        if (!e.IsIntermediate)
         {
-            try
-            {
-                // Trigger a scroll update which also refreshes streaming display
-                if (MessagesScrollViewer is not null && ViewModel.IsGenerating)
-                {
-                    MessagesScrollViewer.ChangeView(null, MessagesScrollViewer.ScrollableHeight, null);
-                }
-            }
-            catch
-            {
-                // Silently ignore - cursor blink is non-critical visual effect
-            }
-        });
+            _followTranscript =
+                MessagesScrollViewer.ScrollableHeight - MessagesScrollViewer.VerticalOffset <= FollowTolerance;
+        }
+    }
+
+    private void OnTranscriptSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (_followTranscript && e.NewSize.Height > e.PreviousSize.Height)
+        {
+            // The new height reaches the scroll viewer after this layout pass
+            DispatcherQueue.TryEnqueue(() =>
+                MessagesScrollViewer.ChangeView(null, MessagesScrollViewer.ScrollableHeight, null, disableAnimation: true));
+        }
     }
 
     // ===============================================================
@@ -295,6 +250,8 @@ public sealed partial class ChatPage : Page
         if (sender is Button { Tag: string question })
         {
             ViewModel.UseSuggestedQuestionCommand.Execute(question);
+            ChatInputBox.Focus(FocusState.Programmatic);
+            ChatInputBox.SelectionStart = ChatInputBox.Text.Length;
         }
     }
 
@@ -617,18 +574,6 @@ public sealed partial class ChatPage : Page
         dialog.XamlRoot = this.XamlRoot;
 
         await dialog.ShowAsync();
-    }
-
-    /// <summary>
-    /// Applies the model chosen in the header picker. The ComboBox only reported its
-    /// selection to itself before this, so switching models silently did nothing.
-    /// </summary>
-    private void OnModelSelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (e.AddedItems.FirstOrDefault() is AgentX.Core.AI.Models.AiModel model)
-        {
-            ViewModel.SelectModelCommand.Execute(model.Id);
-        }
     }
 
     /// <summary>

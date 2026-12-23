@@ -32,21 +32,21 @@
                                MaxLines="1"
                                TextWrapping="NoWrap"
                                TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{x:Bind LastMessage}"
+                    <TextBlock Text="{x:Bind LastMessage, Mode=OneWay}"
                                Style="{StaticResource CaptionStyle}"
-                               Visibility="{x:Bind LastMessage, Converter={StaticResource StringToVisibility}}"
+                               Visibility="{x:Bind LastMessage, Mode=OneWay, Converter={StaticResource StringToVisibility}}"
                                MaxLines="1"
                                TextWrapping="NoWrap"
                                TextTrimming="CharacterEllipsis" />
                     <controls:FlowPanel ColumnSpacing="12" RowSpacing="2">
-                        <TextBlock Text="{x:Bind FormattedTime}"
+                        <TextBlock Text="{x:Bind FormattedTime, Mode=OneWay}"
                                    Style="{StaticResource CaptionStyle}" />
                         <TextBlock Style="{StaticResource CaptionStyle}">
-                            <Run x:Uid="Chat_MsgsLabel" Text="Messages: " /><Run Text="{x:Bind MessageCount}" />
+                            <Run x:Uid="Chat_MsgsLabel" Text="Messages: " /><Run Text="{x:Bind MessageCount, Mode=OneWay}" />
                         </TextBlock>
-                        <TextBlock Text="{x:Bind FolderName}"
+                        <TextBlock Text="{x:Bind FolderName, Mode=OneWay}"
                                    Style="{StaticResource CaptionStyle}"
-                                   Visibility="{x:Bind FolderName, Converter={StaticResource StringToVisibility}}" />
+                                   Visibility="{x:Bind FolderName, Mode=OneWay, Converter={StaticResource StringToVisibility}}" />
                         <TextBlock x:Uid="Chat_PinnedTag" Text="Pinned"
                                    Style="{StaticResource CaptionStyle}"
                                    Foreground="{ThemeResource TextPrimaryBrush}"
@@ -105,22 +105,10 @@
             </Border>
         </DataTemplate>
 
-        <DataTemplate x:Key="ContextStoryChipTemplate" x:DataType="vm:ChatContextStorySourceDisplayItem">
-            <TextBlock Text="{x:Bind Label}"
-                       Style="{StaticResource CaptionStyle}"
-                       Foreground="{ThemeResource TextSecondaryBrush}" />
-        </DataTemplate>
-
-        <DataTemplate x:Key="InlineContextStoryChipTemplate" x:DataType="x:String">
-            <TextBlock Text="{x:Bind}"
-                       Style="{StaticResource CaptionStyle}"
-                       Foreground="{ThemeResource TextSecondaryBrush}" />
-        </DataTemplate>
-
     </Page.Resources>
 
     <!-- ===============================================================
-         ROOT LAYOUT: 2-column grid (sidebar + chat area)
+         ROOT LAYOUT: the conversation list, the conversation, and what an answer was built from
          =============================================================== -->
 
     <Grid>
@@ -128,9 +116,9 @@
         <!-- ===========================================================
              ADAPTIVE LAYOUT (Tier 3)
              Breakpoints follow Tokens.xaml: Medium=960, Wide=1280.
-             - Narrow  (<960):  sidebar shrinks to 240 and the token count goes.
-             - Medium (>=960):  sidebar at 260; full top-bar labels.
-             - Wide   (>=1280): full design - sidebar 280, all labels.
+             - Narrow  (<960):  the list shrinks to 240.
+             - Medium (>=960):  the list at 260.
+             - Wide   (>=1280): the list at 280.
              =========================================================== -->
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="LayoutStates">
@@ -139,8 +127,7 @@
                         <AdaptiveTrigger MinWindowWidth="0" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="SidebarColumn.Width" Value="240" />
-                        <Setter Target="TokenCountBadge.Visibility" Value="Collapsed" />
+                        <Setter Target="ConversationPlate.Width" Value="240" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="MediumState">
@@ -149,7 +136,7 @@
                         <AdaptiveTrigger MinWindowWidth="960" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="SidebarColumn.Width" Value="260" />
+                        <Setter Target="ConversationPlate.Width" Value="260" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="WideState">
@@ -157,24 +144,22 @@
                         <!-- BreakpointWide -->
                         <AdaptiveTrigger MinWindowWidth="1280" />
                     </VisualState.StateTriggers>
-                    <!-- Empty: design-time defaults apply (sidebar 280, labels visible). -->
+                    <!-- Empty: the width set on the plate applies. -->
                 </VisualState>
             </VisualStateGroup>
         </VisualStateManager.VisualStateGroups>
 
         <Grid.ColumnDefinitions>
-            <!-- Conversation sidebar (collapsible) -->
-            <ColumnDefinition x:Name="SidebarColumn"
-                              Width="280" />
-            <!-- Chat area -->
+            <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
         </Grid.ColumnDefinitions>
 
         <!-- ===========================================================
              COLUMN 0: CONVERSATION SIDEBAR
              =========================================================== -->
 
-        <controls:Faceplate Grid.Column="0" Visibility="{x:Bind ViewModel.IsConversationPaneOpen, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource LeftPlateStyle}">
+        <controls:Faceplate x:Name="ConversationPlate" Grid.Column="0" Width="280" Visibility="{x:Bind ViewModel.IsConversationPaneOpen, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource LeftPlateStyle}">
             <Grid RowSpacing="20">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -308,8 +293,6 @@
                 <Grid.RowDefinitions>
                     <!-- Top bar -->
                     <RowDefinition Height="Auto" />
-                    <!-- Intelligence strip -->
-                    <RowDefinition Height="Auto" />
                     <!-- Message area -->
                     <RowDefinition Height="*" />
                     <!-- Input bar -->
@@ -338,7 +321,6 @@
                                   x:Name="ModelSelector"
                                   ItemsSource="{x:Bind ViewModel.AvailableModels, Mode=OneWay}"
                                   SelectedItem="{x:Bind ViewModel.SelectedModel, Mode=TwoWay}"
-                                  SelectionChanged="OnModelSelectionChanged"
                                   DisplayMemberPath="Name"
                                   x:Uid="Chat_SelectModelBox" PlaceholderText="Select model"
                                   MinWidth="220"
@@ -355,15 +337,6 @@
                         </controls:FlowPanel>
 
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0" VerticalAlignment="Center">
-                            <controls:Display x:Name="TokenCountBadge"
-                                          Padding="12,8"
-                                          VerticalAlignment="Center"
-                                          Visibility="{x:Bind ViewModel.TokenCount, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
-                            <TextBlock Style="{StaticResource LcdStyle}">
-                                <Run Text="{x:Bind ViewModel.TokenCount, Mode=OneWay}" />
-                                <Run x:Uid="Chat_TokLabel" Text="tok" />
-                            </TextBlock>
-                        </controls:Display>
 
                             <Button
                                 Style="{StaticResource GhostButtonStyle}"
@@ -436,61 +409,11 @@
                     </Grid>
                 </Border>
 
-                <Border Grid.Row="1"
-                        Margin="0,0,0,20"
-                        Style="{StaticResource CardInsetStyle}"
-                        Visibility="{x:Bind ViewModel.ShowConversationIntelligenceStrip, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
-                    <Grid ColumnSpacing="16">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <controls:StatusLamp Status="{x:Bind SummaryToken(ViewModel.ConversationIntelligenceIsCurrent, ViewModel.ConversationIntelligenceIsStale, ViewModel.ConversationIntelligenceIsPending), Mode=OneWay}"
-                                             Text="{x:Bind ViewModel.ConversationIntelligenceBadgeText, Mode=OneWay}"
-                                             VerticalAlignment="Center" />
-
-                        <StackPanel Grid.Column="1"
-                                    Spacing="4"
-                                    VerticalAlignment="Center">
-                            <TextBlock Text="{x:Bind ViewModel.ConversationIntelligenceStatusText, Mode=OneWay}"
-                                       Style="{StaticResource CaptionStyle}"
-                                       TextTrimming="CharacterEllipsis"
-                                       MaxLines="1" />
-                            <TextBlock Text="{x:Bind ViewModel.ConversationIntelligenceStoryText, Mode=OneWay}"
-                                       Style="{StaticResource CaptionStyle}"
-                                       Foreground="{ThemeResource TextSecondaryBrush}"
-                                       TextTrimming="CharacterEllipsis"
-                                       MaxLines="2"
-                                       Visibility="{x:Bind ViewModel.HasConversationIntelligenceStory, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
-                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.ConversationIntelligenceStorySourceChips, Mode=OneWay}"
-                                           ItemTemplate="{StaticResource ContextStoryChipTemplate}"
-                                           Visibility="{x:Bind ViewModel.HasConversationIntelligenceStorySourceChips, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
-                                <ItemsRepeater.Layout>
-                                    <StackLayout Orientation="Horizontal" Spacing="4" />
-                                </ItemsRepeater.Layout>
-                            </ItemsRepeater>
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="2"
-                                    Orientation="Horizontal"
-                                    Spacing="8" VerticalAlignment="Center">
-                            <Button Content="{x:Bind ViewModel.ConversationSummaryRefreshActionText, Mode=OneWay}" Style="{StaticResource CompactButtonStyle}"
-                                    Command="{x:Bind ViewModel.RefreshConversationSummaryCommand}"
-                                    IsEnabled="{x:Bind ViewModel.CanRefreshConversationSummary, Mode=OneWay}"
-                                    Visibility="{x:Bind ViewModel.ShowConversationSummaryRefreshAction, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
-                                    x:Uid="Chat_RefreshSummaryTip" ToolTipService.ToolTip="Refresh the durable summary for this conversation" />
-
-                        </StackPanel>
-                    </Grid>
-                </Border>
-
                 <!-- ===================================================
                      CENTER: Messages ScrollViewer
                      =================================================== -->
 
-                <Grid Grid.Row="2">
+                <Grid Grid.Row="1">
 
                     <!-- Empty state: Welcome card (visible when no messages) -->
                     <Border Style="{StaticResource WelcomeCardStyle}"
@@ -513,10 +436,12 @@
                     <ScrollViewer x:Name="MessagesScrollViewer"
                                   VerticalScrollBarVisibility="Auto"
                                   HorizontalScrollBarVisibility="Disabled"
+                                  Margin="-12,0,-16,0"
+                                  ViewChanged="OnMessagesViewChanged"
                                   Visibility="{x:Bind ViewModel.HasNoMessages, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}">
+                        <StackPanel Padding="12,0,16,20" Spacing="20" SizeChanged="OnTranscriptSizeChanged">
                         <ItemsRepeater x:Name="MessagesRepeater"
-                                       ItemsSource="{x:Bind ViewModel.Messages, Mode=OneWay}"
-                                       Margin="0,0,16,16">
+                                       ItemsSource="{x:Bind ViewModel.Messages, Mode=OneWay}">
                             <ItemsRepeater.Layout>
                                 <StackLayout Spacing="16" />
                             </ItemsRepeater.Layout>
@@ -636,35 +561,24 @@
                                                 </Grid>
                                             </controls:Display>
 
-                                            <!-- Context note: what the answer was built from. A click opens the
-                                                 context inspector for this answer. -->
+                                            <!-- What the answer was built from beyond this conversation's own
+                                                 messages. A click opens the context plate for this answer. -->
                                             <Button Style="{StaticResource RowButtonStyle}"
-                                                    Margin="0,4,0,0"
+                                                    Margin="-12,4,0,0"
+                                                    HorizontalAlignment="Left"
                                                     Click="OnInspectInlineContextClick"
                                                     Tag="{x:Bind}"
-                                                    x:Uid="Chat_InspectContextTip" ToolTipService.ToolTip="Inspect the full context used for this response"
+                                                    x:Uid="Chat_InspectContextTip" ToolTipService.ToolTip="Show what this answer was built from"
                                                     Visibility="{x:Bind HasInlineContextNote, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
-                                                    AutomationProperties.LabeledBy="{Binding ElementName=ContextUsedLabel}">
-                                                <StackPanel Spacing="4">
-                                                    <TextBlock x:Name="ContextUsedLabel" x:Uid="Chat_ContextUsedLabel" Text="Context Used"
-                                                               Style="{StaticResource CaptionStyle}"
-                                                               Foreground="{ThemeResource TextSecondaryBrush}" />
-                                                    <TextBlock Text="{x:Bind InlineContextStoryText, Mode=OneWay}"
-                                                               Style="{StaticResource CaptionStyle}"
-                                                               TextWrapping="WrapWholeWords" />
-                                                    <ItemsRepeater ItemsSource="{x:Bind InlineContextStorySourceChips, Mode=OneWay}"
-                                                                   ItemTemplate="{StaticResource InlineContextStoryChipTemplate}"
-                                                                   Visibility="{x:Bind HasInlineContextStorySourceChips, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
-                                                        <ItemsRepeater.Layout>
-                                                            <StackLayout Orientation="Horizontal" Spacing="4" />
-                                                        </ItemsRepeater.Layout>
-                                                    </ItemsRepeater>
-                                                </StackPanel>
+                                                    AutomationProperties.Name="{x:Bind InlineContextStoryText, Mode=OneWay}">
+                                                <TextBlock Text="{x:Bind InlineContextStoryText, Mode=OneWay}"
+                                                           Style="{StaticResource CaptionStyle}"
+                                                           TextWrapping="WrapWholeWords" />
                                             </Button>
 
                                             <!-- Web sources: the pages Research Mode gave this answer, numbered as its [n]
                                                  markers. A streamed reply gets them when it completes, after this bubble
-                                                 is realized. Chips are raised controls (Layer 3); a click opens the page. -->
+                                                 is realized. A click opens the page. -->
                                             <StackPanel Margin="0,8,0,0"
                                                         Spacing="4"
                                                         Visibility="{x:Bind HasWebCitations, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
@@ -673,6 +587,7 @@
                                                            Style="{StaticResource CaptionStyle}"
                                                            Foreground="{ThemeResource TextSecondaryBrush}" />
                                                 <ItemsRepeater ItemsSource="{x:Bind WebCitationChips, Mode=OneWay}"
+                                                               Margin="-12,0,0,0"
                                                                AutomationProperties.LabeledBy="{Binding ElementName=WebSourcesLabel}">
                                                     <ItemsRepeater.Layout>
                                                         <StackLayout Orientation="Vertical" Spacing="4" />
@@ -699,31 +614,28 @@
                                             </StackPanel>
 
                                             <!-- Meta info + action bar -->
-                                            <Grid Margin="0,8,0,0">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-
-                                                <!-- Left: timestamps and meta -->
+                                            <!-- The keys go under the figures where there is no room beside them -->
+                                            <controls:FlowPanel Margin="0,8,0,0" ColumnSpacing="16" RowSpacing="8">
                                                 <StackPanel Orientation="Horizontal"
                                                             Spacing="12"
+                                                            MinHeight="36"
                                                             VerticalAlignment="Center">
                                                     <TextBlock Text="{x:Bind FormattedTime}"
+                                                               VerticalAlignment="Center"
                                                                Style="{StaticResource ChatTimestampStyle}" />
                                                     <!-- The stats arrive when a streamed reply completes,
                                                          after this bubble is already realized. -->
                                                     <TextBlock Text="{x:Bind FormattedTokens, Mode=OneWay}"
+                                                               VerticalAlignment="Center"
                                                                Style="{StaticResource MessageMetaStyle}"
                                                                Visibility="{x:Bind FormattedTokens, Mode=OneWay, Converter={StaticResource StringToVisibility}}" />
                                                     <TextBlock Text="{x:Bind FormattedTokenSpeed, Mode=OneWay}"
+                                                               VerticalAlignment="Center"
                                                                Style="{StaticResource MessageMetaStyle}"
                                                                Visibility="{x:Bind FormattedTokenSpeed, Mode=OneWay, Converter={StaticResource StringToVisibility}}" />
                                                 </StackPanel>
 
-                                                <!-- Right: action buttons -->
-                                                <StackPanel Grid.Column="1"
-                                                            Orientation="Horizontal"
+                                                <StackPanel Orientation="Horizontal"
                                                             Spacing="8">
 
                                                     <!-- Thumbs up -->
@@ -758,12 +670,40 @@
                                                             Tag="{x:Bind}"
                                                             x:Uid="Chat_DeleteAiMsgTip" Content="Delete" ToolTipService.ToolTip="Delete message" />
                                                 </StackPanel>
-                                            </Grid>
+                                            </controls:FlowPanel>
                                         </StackPanel>
                                     </Grid>
                                 </DataTemplate>
                             </ItemsRepeater.ItemTemplate>
                         </ItemsRepeater>
+
+                        <!-- What the user might ask next. A click puts the question in the message field. -->
+                        <StackPanel Spacing="4"
+                                    MaxWidth="720"
+                                    HorizontalAlignment="Left"
+                                    Visibility="{x:Bind ViewModel.SuggestedQuestions.Count, Mode=OneWay, Converter={StaticResource CountToVisibility}}">
+                            <controls:EngravedLabel x:Uid="Chat_SuggestedTitle" Text="Ask next"
+                                                    Style="{StaticResource PlateLabelStyle}" />
+                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.SuggestedQuestions, Mode=OneWay}"
+                                           Margin="-12,0,0,0">
+                                <ItemsRepeater.Layout>
+                                    <StackLayout />
+                                </ItemsRepeater.Layout>
+                                <ItemsRepeater.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <Button Style="{StaticResource RowButtonStyle}"
+                                                Tag="{x:Bind}"
+                                                Click="OnSuggestedQuestionClick"
+                                                AutomationProperties.Name="{x:Bind}">
+                                            <TextBlock Text="{x:Bind}"
+                                                       Style="{StaticResource BodyStyle}"
+                                                       TextWrapping="Wrap" />
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsRepeater.ItemTemplate>
+                            </ItemsRepeater>
+                        </StackPanel>
+                        </StackPanel>
                     </ScrollViewer>
                 </Grid>
 
@@ -771,257 +711,10 @@
                      BOTTOM: Input bar
                      =================================================== -->
 
-                <Border Grid.Row="3" Style="{StaticResource ChatInputBarStyle}">
-                    <Grid >
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-
-                        <Border Grid.Row="0"
-                                Visibility="{x:Bind ViewModel.IsContextInspectorOpen, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
-                                Margin="0,0,0,20"
-                                Style="{StaticResource CardInsetStyle}">
-                            <ScrollViewer MaxHeight="360" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                            <StackPanel Padding="0,0,16,0" Spacing="20">
-                                <StackPanel Spacing="8">
-                                    <controls:EngravedLabel x:Uid="Chat_ContextInspectionTitle" Text="Context Inspection"
-                                           Style="{StaticResource SectionTitleStyle}" />
-                                    <TextBlock Text="{x:Bind ViewModel.ContextInspectionStatus, Mode=OneWay}"
-                                           Style="{StaticResource CaptionStyle}"
-                                           TextWrapping="WrapWholeWords" />
-                                    <TextBlock Text="{x:Bind ViewModel.ConversationSummaryRefreshStatusText, Mode=OneWay}"
-                                           Style="{StaticResource CaptionStyle}"
-                                           TextWrapping="WrapWholeWords"
-                                           Visibility="{x:Bind ViewModel.HasConversationSummaryRefreshStatus, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
-                                    <Button Content="{x:Bind ViewModel.ConversationSummaryRefreshActionText, Mode=OneWay}"
-                                            Style="{StaticResource CompactButtonStyle}"
-                                            Command="{x:Bind ViewModel.RefreshConversationSummaryCommand}"
-                                            IsEnabled="{x:Bind ViewModel.CanRefreshConversationSummary, Mode=OneWay}"
-                                            Visibility="{x:Bind ViewModel.HasConversationIntelligenceStrip, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
-                                            x:Uid="Chat_RefreshSummaryTip2" ToolTipService.ToolTip="Refresh the durable summary for this conversation" />
-                                </StackPanel>
-
-                                <!-- What went into the latest answer. Nothing captured yet: the line above says so, and this stays away. -->
-                                <StackPanel Spacing="20" Visibility="{x:Bind ViewModel.HasContextInspection, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
-                                    <controls:Display Padding="16,12">
-                                        <Grid ColumnSpacing="24">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <controls:Readout Grid.Column="0" x:Uid="Chat_FigureSelected" Label="Messages used"
-                                                              Value="{x:Bind ViewModel.ContextSelectedMessages, Mode=OneWay}" />
-                                            <controls:Readout Grid.Column="1" x:Uid="Chat_FigureAnchors" Label="Anchor messages"
-                                                              Value="{x:Bind ViewModel.ContextAnchorMessages, Mode=OneWay}" />
-                                            <controls:Readout Grid.Column="2" x:Uid="Chat_FigureOverflow" Label="Overflow"
-                                                              Value="{x:Bind ViewModel.ContextOverflowMessages, Mode=OneWay}" />
-                                            <controls:Readout Grid.Column="3" x:Uid="Chat_FigurePrompt" Label="Prompt tokens, estimated"
-                                                              Value="{x:Bind ViewModel.ContextEstimatedPromptTokens, Mode=OneWay}" />
-                                        </Grid>
-                                    </controls:Display>
-
-                                    <StackPanel Visibility="{x:Bind ViewModel.HasContextStory, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" Spacing="8">
-                                        <controls:EngravedLabel x:Uid="Chat_ContextStoryTitle" Text="Context Story"
-                                                                Style="{StaticResource PlateLabelStyle}" />
-                                        <TextBlock Text="{x:Bind ViewModel.ContextStoryText, Mode=OneWay}"
-                                           Style="{StaticResource CaptionStyle}"
-                                           TextWrapping="WrapWholeWords" />
-                                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.ContextStorySourceChips, Mode=OneWay}"
-                                                       ItemTemplate="{StaticResource ContextStoryChipTemplate}"
-                                                       Visibility="{x:Bind ViewModel.HasContextStorySourceChips, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
-                                            <ItemsRepeater.Layout>
-                                                <StackLayout Orientation="Horizontal" Spacing="16" />
-                                            </ItemsRepeater.Layout>
-                                        </ItemsRepeater>
-                                    </StackPanel>
-
-                                    <Grid ColumnSpacing="24">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <StackPanel Grid.Column="0" Spacing="8">
-                                            <controls:EngravedLabel x:Uid="Chat_DurableSummaryTitle" Text="Durable Summary"
-                                                                    Style="{StaticResource PlateLabelStyle}" />
-                                            <TextBlock Text="{x:Bind ViewModel.ContextSummaryStatus, Mode=OneWay}"
-                                           Style="{StaticResource CaptionStyle}"
-                                           TextWrapping="WrapWholeWords" />
-                                            <TextBlock Text="{x:Bind ViewModel.ContextSummaryFreshness, Mode=OneWay}"
-                                           Style="{StaticResource CaptionStyle}"
-                                           TextWrapping="WrapWholeWords"
-                                           Visibility="{x:Bind ViewModel.HasContextSummary, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
-                                            <TextBlock Text="{x:Bind ViewModel.ContextSummaryPreview, Mode=OneWay}"
-                                           Style="{StaticResource CaptionStyle}"
-                                           TextWrapping="WrapWholeWords"
-                                           Visibility="{x:Bind ViewModel.HasContextSummary, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
-                                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.ContextSummaryKeyPoints, Mode=OneWay}"
-                                                       Visibility="{x:Bind ViewModel.HasContextSummaryKeyPoints, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
-                                            <ItemsRepeater.Layout>
-                                                <StackLayout Orientation="Vertical" Spacing="4" />
-                                            </ItemsRepeater.Layout>
-                                            <ItemsRepeater.ItemTemplate>
-                                                <DataTemplate x:DataType="x:String">
-                                                    <TextBlock Style="{StaticResource CaptionStyle}"
-                                                               Text="{x:Bind}"
-                                                               TextWrapping="WrapWholeWords" />
-                                                </DataTemplate>
-                                            </ItemsRepeater.ItemTemplate>
-                                        </ItemsRepeater>
-                                        </StackPanel>
-
-                                        <StackPanel Grid.Column="1" Spacing="8">
-                                            <controls:EngravedLabel x:Uid="Chat_DurableRecallTitle" Text="Durable Recall"
-                                                                    Style="{StaticResource PlateLabelStyle}" />
-                                            <TextBlock Text="{x:Bind ViewModel.ContextRecallStatus, Mode=OneWay}"
-                                           Style="{StaticResource CaptionStyle}"
-                                           TextWrapping="WrapWholeWords" />
-                                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.ContextRecallItems, Mode=OneWay}"
-                                                       Visibility="{x:Bind ViewModel.HasContextRecallItems, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
-                                            <ItemsRepeater.Layout>
-                                                <StackLayout Orientation="Vertical" Spacing="8" />
-                                            </ItemsRepeater.Layout>
-                                            <ItemsRepeater.ItemTemplate>
-                                                <DataTemplate x:DataType="vm:ChatContextRecallDisplayItem">
-                                                    <StackPanel Spacing="4">
-                                                        <TextBlock Text="{x:Bind ConversationLabel}"
-                                                                   Style="{StaticResource CaptionStrongStyle}"
-                                                                   TextWrapping="WrapWholeWords" />
-                                                        <TextBlock Text="{x:Bind PreviewText}"
-                                                                   Style="{StaticResource CaptionStyle}"
-                                                                   TextWrapping="WrapWholeWords" />
-                                                        <TextBlock Style="{StaticResource CaptionStyle}">
-                                                            <Run Text="{x:Bind SimilarityLabel}" />, <Run Text="{x:Bind TimestampLabel}" />
-                                                        </TextBlock>
-                                                    </StackPanel>
-                                                </DataTemplate>
-                                            </ItemsRepeater.ItemTemplate>
-                                        </ItemsRepeater>
-                                        </StackPanel>
-                                    </Grid>
-
-                                    <StackPanel Spacing="8">
-                                        <controls:EngravedLabel x:Uid="Chat_WhyThisContextTitle" Text="Why This Context"
-                                                                Style="{StaticResource PlateLabelStyle}" />
-                                        <TextBlock Text="{x:Bind ViewModel.ContextAssemblyMode, Mode=OneWay}"
-                                           Style="{StaticResource CaptionStyle}"
-                                           TextWrapping="WrapWholeWords" />
-                                        <TextBlock Text="{x:Bind ViewModel.ContextAssemblyExplanation, Mode=OneWay}"
-                                           Style="{StaticResource CaptionStyle}"
-                                           TextWrapping="WrapWholeWords" />
-                                        <TextBlock Text="{x:Bind ViewModel.ContextCompressionExplanation, Mode=OneWay}"
-                                           Style="{StaticResource CaptionStyle}"
-                                           TextWrapping="WrapWholeWords" />
-                                        <TextBlock Style="{StaticResource CaptionStyle}">
-                                            <Run x:Uid="Chat_CapturedRun" Text="Captured " /><Run Text="{x:Bind ViewModel.ContextCapturedAt, Mode=OneWay}" />
-                                        </TextBlock>
-                                    </StackPanel>
-                                </StackPanel>
-
-                                <!-- Memories: facts noted from chats, shared by every conversation.
-                                     Read when the inspector opens; each can be deleted, or all. -->
-                                <StackPanel Spacing="8">
-                                    <Grid ColumnSpacing="8">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <controls:EngravedLabel x:Uid="Chat_MemoriesTitle" Text="Memories"
-                                                Style="{StaticResource PlateLabelStyle}" VerticalAlignment="Center" />
-
-                                        <TextBlock Grid.Column="1" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center">
-                                            <Run Text="{x:Bind ViewModel.MemoryCount, Mode=OneWay}" />
-                                            <Run x:Uid="Chat_MemoriesCountRun" Text="stored" />
-                                        </TextBlock>
-
-                                        <Button Grid.Column="2"
-                                                x:Uid="Chat_ClearMemoriesBtn" Content="Clear all"
-                                                Style="{StaticResource ToolbarButtonStyle}"
-                                                Command="{x:Bind ViewModel.ClearMemoriesCommand}"
-                                                Visibility="{x:Bind ViewModel.HasMemories, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
-                                    </Grid>
-
-                                    <TextBlock x:Uid="Chat_MemoriesHint"
-                                               Text="Facts Agent-X noted from your chats. When you send a message, up to eight that closely match it are added to the model's context, whichever conversation they came from."
-                                               Style="{StaticResource CaptionStyle}"
-                                               TextWrapping="WrapWholeWords" />
-
-                                    <TextBlock Text="{x:Bind ViewModel.MemoriesStatus, Mode=OneWay}"
-                                               Style="{StaticResource CaptionStyle}"
-                                               Foreground="{ThemeResource TextSecondaryBrush}"
-                                               TextWrapping="WrapWholeWords"
-                                               Visibility="{x:Bind ViewModel.HasMemoriesStatus, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
-
-                                    <ScrollViewer MaxHeight="200"
-                                                  VerticalScrollBarVisibility="Auto"
-                                                  HorizontalScrollBarVisibility="Disabled"
-                                                  Visibility="{x:Bind ViewModel.HasMemories, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
-                                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Memories, Mode=OneWay}">
-                                            <ItemsRepeater.Layout>
-                                                <StackLayout Orientation="Vertical" Spacing="4" />
-                                            </ItemsRepeater.Layout>
-                                            <ItemsRepeater.ItemTemplate>
-                                                <DataTemplate x:DataType="vm:ChatMemoryItem">
-                                                    <Grid ColumnSpacing="8">
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="*" />
-                                                            <ColumnDefinition Width="Auto" />
-                                                        </Grid.ColumnDefinitions>
-
-                                                        <TextBlock Text="{x:Bind Content}"
-                                                                   Style="{StaticResource CaptionStyle}"
-                                                                   TextWrapping="WrapWholeWords"
-                                                                   VerticalAlignment="Center" />
-
-                                                        <Button Grid.Column="1"
-                                                                Style="{StaticResource MessageActionButtonStyle}"
-                                                                Click="OnDeleteMemoryClick"
-                                                                Tag="{x:Bind}"
-                                                                x:Uid="Chat_DeleteMemoryTip" Content="Delete" ToolTipService.ToolTip="Delete memory"
-                                                                VerticalAlignment="Center" />
-                                                    </Grid>
-                                                </DataTemplate>
-                                            </ItemsRepeater.ItemTemplate>
-                                        </ItemsRepeater>
-                                    </ScrollViewer>
-                                </StackPanel>
-                            </StackPanel>
-                            </ScrollViewer>
-                        </Border>
-
-                        <!-- Suggested Follow-up Questions -->
-                        <ItemsRepeater Grid.Row="1"
-                                       ItemsSource="{x:Bind ViewModel.SuggestedQuestions, Mode=OneWay}"
-                                       Margin="0,0,0,8"
-                                       Visibility="{x:Bind ViewModel.SuggestedQuestions.Count, Mode=OneWay, Converter={StaticResource CountToVisibility}}">
-                            <ItemsRepeater.Layout>
-                                <StackLayout Orientation="Horizontal" Spacing="8" />
-                            </ItemsRepeater.Layout>
-                            <ItemsRepeater.ItemTemplate>
-                                <DataTemplate x:DataType="x:String">
-                                    <Button Style="{StaticResource ToolbarButtonStyle}"
-                                            Tag="{x:Bind}"
-                                            Click="OnSuggestedQuestionClick"
-                                            ToolTipService.ToolTip="{x:Bind}"
-                                            AutomationProperties.Name="{x:Bind}">
-                                        <TextBlock Text="{x:Bind}"
-                                                   MaxWidth="280"
-                                                   TextWrapping="NoWrap"
-                                                   TextTrimming="CharacterEllipsis" />
-                                    </Button>
-                                </DataTemplate>
-                            </ItemsRepeater.ItemTemplate>
-                        </ItemsRepeater>
-
-
+                <Border Grid.Row="2" Style="{StaticResource ChatInputBarStyle}">
+                    <Grid>
                         <!-- Input row -->
-                        <Grid Grid.Row="2" RowSpacing="12">
+                        <Grid RowSpacing="12">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="Auto" />
@@ -1138,6 +831,7 @@
                                 <Button Style="{StaticResource AccentButtonStyle}"
                                         Command="{x:Bind ViewModel.SendMessageCommand}"
                                         Visibility="{x:Bind ViewModel.IsGenerating, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}"
+                                        Click="OnGenerationKeyClick"
                                         x:Uid="Chat_SendBtn" Content="Send" ToolTipService.ToolTip="Send message (Enter)"
                                         AutomationProperties.Name="Send message" />
 
@@ -1145,6 +839,7 @@
                                 <Button Style="{StaticResource SecondaryButtonStyle}"
                                         Command="{x:Bind ViewModel.StopGenerationCommand}"
                                         Visibility="{x:Bind ViewModel.IsGenerating, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
+                                        Click="OnGenerationKeyClick"
                                         x:Uid="Chat_StopGenBtn" Content="Stop" ToolTipService.ToolTip="Stop generation"
                                         AutomationProperties.Name="Stop generation" />
                             </StackPanel>
@@ -1152,6 +847,207 @@
                     </Grid>
                 </Border>
 
+            </Grid>
+        </controls:Faceplate>
+
+        <!-- ===========================================================
+             COLUMN 2: WHAT AN ANSWER WAS BUILT FROM
+             =========================================================== -->
+        <controls:Faceplate Grid.Column="2" Width="340" Style="{StaticResource DetailPlateStyle}"
+                            Visibility="{x:Bind ViewModel.IsContextInspectorOpen, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+            <Grid RowSpacing="20">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <controls:EngravedLabel x:Uid="Chat_ContextInspectionTitle" Text="Context"
+                                            Style="{StaticResource SectionTitleStyle}"
+                                            VerticalAlignment="Center" />
+                    <Button Grid.Column="1" x:Uid="Chat_CloseContext" Content="Close"
+                            Style="{StaticResource ToolbarButtonStyle}"
+                            Command="{x:Bind ViewModel.ToggleContextInspectorCommand}" />
+                </Grid>
+
+                <!-- The scroll bar runs in the plate's margin, and so does the glow of a lamp -->
+                <ScrollViewer Grid.Row="1" Margin="-8,0,-16,0"
+                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Padding="8,0,16,0" Spacing="28">
+
+                        <!-- The answer. Nothing recorded yet: the line says so, and the figures stay away. -->
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="{x:Bind ViewModel.ContextInspectionStatus, Mode=OneWay}"
+                                       Style="{StaticResource CaptionStyle}" TextWrapping="WrapWholeWords" />
+                            <controls:Display Padding="16,12"
+                                              Visibility="{x:Bind ViewModel.HasContextInspection, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                                <Grid ColumnSpacing="16" RowSpacing="16">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <controls:Readout x:Uid="Chat_FigureSelected" Label="Messages used"
+                                                      Value="{x:Bind ViewModel.ContextSelectedMessages, Mode=OneWay}" />
+                                    <controls:Readout Grid.Column="1" x:Uid="Chat_FigureAnchors" Label="Newest, always used"
+                                                      Value="{x:Bind ViewModel.ContextAnchorMessages, Mode=OneWay}" />
+                                    <controls:Readout Grid.Row="1" x:Uid="Chat_FigureOverflow" Label="Did not fit"
+                                                      Value="{x:Bind ViewModel.ContextOverflowMessages, Mode=OneWay}" />
+                                    <controls:Readout Grid.Row="1" Grid.Column="1" x:Uid="Chat_FigurePrompt" Label="Tokens, estimated"
+                                                      Value="{x:Bind ViewModel.ContextEstimatedPromptTokens, Mode=OneWay}" />
+                                </Grid>
+                            </controls:Display>
+                        </StackPanel>
+
+                        <StackPanel Spacing="8"
+                                    Visibility="{x:Bind ViewModel.HasContextInspection, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                            <controls:EngravedLabel x:Uid="Chat_WhyThisContextTitle" Text="How messages were chosen"
+                                                    Style="{StaticResource PlateLabelStyle}" />
+                            <TextBlock Text="{x:Bind ViewModel.ContextAssemblyExplanation, Mode=OneWay}"
+                                       Style="{StaticResource CaptionStyle}" TextWrapping="WrapWholeWords" />
+                            <TextBlock Text="{x:Bind ViewModel.ContextCompressionExplanation, Mode=OneWay}"
+                                       Style="{StaticResource CaptionStyle}" TextWrapping="WrapWholeWords"
+                                       Visibility="{x:Bind ViewModel.ContextCompressionExplanation, Mode=OneWay, Converter={StaticResource StringToVisibility}}" />
+                        </StackPanel>
+
+                        <!-- The stored summary of this conversation: its state now, and the text the answer had -->
+                        <StackPanel Spacing="8"
+                                    Visibility="{x:Bind ViewModel.SummaryStateText, Mode=OneWay, Converter={StaticResource StringToVisibility}}">
+                            <controls:EngravedLabel x:Uid="Chat_DurableSummaryTitle" Text="Conversation summary"
+                                                    Style="{StaticResource PlateLabelStyle}" />
+                            <controls:StatusLamp Status="{x:Bind SummaryToken(ViewModel.SummaryIsCurrent, ViewModel.SummaryIsStale), Mode=OneWay}"
+                                                 Text="{x:Bind ViewModel.SummaryStateText, Mode=OneWay}" />
+                            <TextBlock Text="{x:Bind ViewModel.SummaryDetailText, Mode=OneWay}"
+                                       Style="{StaticResource CaptionStyle}" TextWrapping="WrapWholeWords"
+                                       Visibility="{x:Bind ViewModel.SummaryDetailText, Mode=OneWay, Converter={StaticResource StringToVisibility}}" />
+                            <TextBlock Text="{x:Bind ViewModel.ContextSummaryPreview, Mode=OneWay}"
+                                       Style="{StaticResource BodySmallStyle}" TextWrapping="WrapWholeWords"
+                                       Visibility="{x:Bind ViewModel.HasContextSummary, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
+                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.ContextSummaryKeyPoints, Mode=OneWay}"
+                                           Visibility="{x:Bind ViewModel.ContextSummaryKeyPoints.Count, Mode=OneWay, Converter={StaticResource CountToVisibility}}">
+                                <ItemsRepeater.Layout>
+                                    <StackLayout Spacing="4" />
+                                </ItemsRepeater.Layout>
+                                <ItemsRepeater.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <TextBlock Text="{x:Bind}"
+                                                   Style="{StaticResource CaptionStyle}" TextWrapping="WrapWholeWords" />
+                                    </DataTemplate>
+                                </ItemsRepeater.ItemTemplate>
+                            </ItemsRepeater>
+                            <TextBlock Text="{x:Bind ViewModel.ContextSummaryFreshness, Mode=OneWay}"
+                                       Style="{StaticResource CaptionStyle}" TextWrapping="WrapWholeWords"
+                                       Visibility="{x:Bind ViewModel.HasContextSummary, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
+                            <Button Content="{x:Bind ViewModel.ConversationSummaryRefreshActionText, Mode=OneWay}"
+                                    Style="{StaticResource CompactButtonStyle}"
+                                    Margin="0,4,0,0"
+                                    Command="{x:Bind ViewModel.RefreshConversationSummaryCommand}"
+                                    IsEnabled="{x:Bind ViewModel.CanRefreshConversationSummary, Mode=OneWay}"
+                                    Visibility="{x:Bind ViewModel.ShowConversationSummaryRefreshAction, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="8"
+                                    Visibility="{x:Bind ViewModel.HasContextInspection, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                            <controls:EngravedLabel x:Uid="Chat_DurableRecallTitle" Text="From other conversations"
+                                                    Style="{StaticResource PlateLabelStyle}" />
+                            <TextBlock Text="{x:Bind ViewModel.ContextRecallStatus, Mode=OneWay}"
+                                       Style="{StaticResource CaptionStyle}" TextWrapping="WrapWholeWords" />
+                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.ContextRecallItems, Mode=OneWay}"
+                                       Visibility="{x:Bind ViewModel.HasContextRecallItems, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Orientation="Vertical" Spacing="8" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ChatContextRecallDisplayItem">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="{x:Bind ConversationLabel}"
+                                                   Style="{StaticResource CaptionStrongStyle}"
+                                                   TextWrapping="WrapWholeWords" />
+                                        <TextBlock Text="{x:Bind PreviewText}"
+                                                   Style="{StaticResource CaptionStyle}"
+                                                   TextWrapping="WrapWholeWords" />
+                                        <TextBlock Style="{StaticResource CaptionStyle}">
+                                            <Run Text="{x:Bind RoleLabel}" />, <Run Text="{x:Bind SimilarityLabel}" />, <Run Text="{x:Bind TimestampLabel}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                        </StackPanel>
+
+                        <!-- Memories: facts noted from chats, shared by every conversation.
+                             Read when the inspector opens; each can be deleted, or all. -->
+                        <StackPanel Spacing="8">
+                            <Grid ColumnSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <controls:EngravedLabel x:Uid="Chat_MemoriesTitle" Text="Memories"
+                                        Style="{StaticResource PlateLabelStyle}" VerticalAlignment="Center" />
+
+                                <TextBlock Grid.Column="1" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center">
+                                    <Run Text="{x:Bind ViewModel.MemoryCount, Mode=OneWay}" />
+                                </TextBlock>
+
+                                <Button Grid.Column="2"
+                                        x:Uid="Chat_ClearMemoriesBtn" Content="Clear all"
+                                        Style="{StaticResource ToolbarButtonStyle}"
+                                        Command="{x:Bind ViewModel.ClearMemoriesCommand}"
+                                        Visibility="{x:Bind ViewModel.HasMemories, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
+                            </Grid>
+
+                            <TextBlock x:Uid="Chat_MemoriesHint"
+                                       Text="Facts Agent-X noted from your chats. When you send a message, up to eight that closely match it are added to the model's context, whichever conversation they came from."
+                                       Style="{StaticResource CaptionStyle}"
+                                       TextWrapping="WrapWholeWords" />
+
+                            <TextBlock Text="{x:Bind ViewModel.MemoriesStatus, Mode=OneWay}"
+                                       Style="{StaticResource CaptionStyle}"
+                                       Foreground="{ThemeResource TextSecondaryBrush}"
+                                       TextWrapping="WrapWholeWords"
+                                       Visibility="{x:Bind ViewModel.HasMemoriesStatus, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
+
+                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.Memories, Mode=OneWay}"
+                                           Visibility="{x:Bind ViewModel.HasMemories, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                                    <ItemsRepeater.Layout>
+                                        <StackLayout Orientation="Vertical" Spacing="4" />
+                                    </ItemsRepeater.Layout>
+                                    <ItemsRepeater.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ChatMemoryItem">
+                                            <Grid ColumnSpacing="8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <TextBlock Text="{x:Bind Content}"
+                                                           Style="{StaticResource CaptionStyle}"
+                                                           TextWrapping="WrapWholeWords"
+                                                           VerticalAlignment="Center" />
+
+                                                <Button Grid.Column="1"
+                                                        Style="{StaticResource MessageActionButtonStyle}"
+                                                        Click="OnDeleteMemoryClick"
+                                                        Tag="{x:Bind}"
+                                                        x:Uid="Chat_DeleteMemoryTip" Content="Delete" ToolTipService.ToolTip="Delete memory"
+                                                        VerticalAlignment="Center" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsRepeater.ItemTemplate>
+                                </ItemsRepeater>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
             </Grid>
         </controls:Faceplate>
 

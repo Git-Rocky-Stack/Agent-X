@@ -78,7 +78,7 @@ public class ChatService : IChatService
         {
             return ConversationSummaryRefreshResult.Failure(
                 existingSnapshot,
-                "Summary refresh is unavailable in this app configuration.");
+                ConversationSummaryRefreshFailure.Unavailable);
         }
 
         try
@@ -91,7 +91,7 @@ public class ChatService : IChatService
             {
                 return ConversationSummaryRefreshResult.Failure(
                     existingSnapshot,
-                    "Summary refresh failed. Keeping the previous summary state.");
+                    ConversationSummaryRefreshFailure.Failed);
             }
 
             var summaryInspection = await _conversationSummaryService
@@ -102,7 +102,7 @@ public class ChatService : IChatService
             {
                 return ConversationSummaryRefreshResult.Failure(
                     existingSnapshot,
-                    "Summary refresh completed, but no updated summary was available.");
+                    ConversationSummaryRefreshFailure.NoSummaryWritten);
             }
 
             ChatContextInspectionSnapshot updatedSnapshot;
@@ -126,13 +126,10 @@ public class ChatService : IChatService
                     LimitedVisibilityReason = "summary_only_refresh",
                     AssemblyExplanation = words.GetString(
                         "Chat_ExplainAssemblySummaryOnly",
-                        "A durable summary was refreshed without a newly captured response context."),
-                    CompressionExplanation = words.GetString(
-                        "Chat_ExplainCompressionSummaryOnly",
-                        "Compression details are unavailable until a response has been assembled in chat."),
+                        "Only the summary was updated. Ask something to see what the answer is built from."),
                     RecallExplanation = words.GetString(
-                        "Chat_ExplainRecallSummaryOnly",
-                        "Durable recall details are unavailable until a response has been assembled in chat.")
+                        "Chat_ExplainRecallLimited",
+                        "Whether other conversations were used was not recorded.")
                 };
             }
 
@@ -148,7 +145,7 @@ public class ChatService : IChatService
             _log.Warning(ex, "Failed to refresh summary inspection for conversation {ConversationId}", conversationId);
             return ConversationSummaryRefreshResult.Failure(
                 existingSnapshot,
-                "Summary refresh failed. Keeping the previous summary state.");
+                ConversationSummaryRefreshFailure.Failed);
         }
     }
 
@@ -742,8 +739,7 @@ public class ChatService : IChatService
     }
 
     // The explanations are shown in the chat context inspector, so they are worded in the
-    // user's language (English until the app sets FormatHelper.LocalizedText). A skip reason
-    // this code does not know is shown as its code, with spaces for underscores.
+    // user's language (English until the app sets FormatHelper.LocalizedText).
 
     internal static string BuildAssemblyExplanation(ContextAssemblyDiagnostics diagnostics)
     {
@@ -751,27 +747,26 @@ public class ChatService : IChatService
 
         if (diagnostics.UsedLegacyFallback)
         {
-            return words.GetString(
-                "Chat_ExplainAssemblyLegacy",
-                "Agent-X used the legacy context fitting path for this response.");
+            return words.GetString("Chat_ExplainAssemblyLegacy", "Agent-X used the newest messages that fit.");
         }
 
         if (diagnostics.UsedLexicalFallback)
         {
             return words.GetString(
                 "Chat_ExplainAssemblyLexical",
-                "Agent-X used lexical fallback while selecting message context for this response.");
+                "Agent-X chose messages by matching words, because comparing their meaning did not work.");
         }
 
         return diagnostics.OverflowMessageCount > 0
             ? words.GetString(
                 "Chat_ExplainAssemblyBounded",
-                "Agent-X selected a bounded subset of the thread and evaluated overflow context against the remaining budget.")
+                "The conversation is longer than the model can read at once, so Agent-X chose the messages that suit the question best.")
             : words.GetString(
                 "Chat_ExplainAssemblyFit",
-                "Agent-X fit the active thread without needing to trim or fall back.");
+                "The whole conversation fits, so nothing was left out.");
     }
 
+    /// <summary>What became of the messages that did not fit, or an empty text when there is nothing to say.</summary>
     internal static string BuildCompressionExplanation(ContextAssemblyDiagnostics diagnostics)
     {
         var words = LocalizedWords.Current;
@@ -780,27 +775,18 @@ public class ChatService : IChatService
         {
             return words.GetString(
                 "Chat_ExplainCompressionAdded",
-                "Agent-X added a compressed overflow summary to preserve older context within the available budget.");
+                "Older messages that did not fit were shortened and added.");
         }
 
         return diagnostics.CompressionSkipReason switch
         {
-            "history_fit_without_recall" => words.GetString(
-                "Chat_ExplainCompressionHistoryFit",
-                "The active history fit inside the available budget, so no overflow summary was needed."),
             "compression_error" => words.GetString(
                 "Chat_ExplainCompressionError",
-                "Overflow compression was skipped because compression failed."),
+                "Older messages could not be shortened, so they were left out."),
             "summary_exceeded_unused_budget" => words.GetString(
                 "Chat_ExplainCompressionExceeded",
-                "Overflow compression was generated but exceeded the remaining token budget."),
-            null or "" => words.GetString(
-                "Chat_ExplainCompressionNone",
-                "No overflow summary was added for this response."),
-            _ => words.GetString(
-                "Chat_ExplainCompressionSkipped",
-                "No overflow summary was added ({0}).",
-                diagnostics.CompressionSkipReason.Replace('_', ' '))
+                "Older messages were too long even when shortened, so they were left out."),
+            _ => string.Empty
         };
     }
 
@@ -810,46 +796,23 @@ public class ChatService : IChatService
 
         if (diagnostics.AddedDurableRecall)
         {
-            return diagnostics.RecalledMessageCount == 1
-                ? words.GetString(
-                    "Chat_ExplainRecallAddedOne",
-                    "Agent-X added 1 recalled message from another conversation as supporting context.")
-                : words.GetString(
-                    "Chat_ExplainRecallAddedMany",
-                    "Agent-X added {0} recalled messages from other conversations as supporting context.",
-                    diagnostics.RecalledMessageCount);
+            return words.GetString("Chat_RecallUsed", "Messages used: {0}", diagnostics.RecalledMessageCount);
         }
 
         return diagnostics.DurableRecallSkipReason switch
         {
             "no_recall_matches" => words.GetString(
                 "Chat_ExplainRecallNoMatches",
-                "Durable recall found no relevant cross-conversation matches for this response."),
+                "Nothing in other conversations matched."),
             "duplicate_to_selected_context" => words.GetString(
                 "Chat_ExplainRecallDuplicate",
-                "Durable recall found matches, but they duplicated the already selected context."),
-            "insufficient_recall_budget" => words.GetString(
-                "Chat_ExplainRecallInsufficientBudget",
-                "Durable recall was skipped because too little token budget remained after core context selection."),
-            "recall_budget_exceeded" => words.GetString(
-                "Chat_ExplainRecallBudgetExceeded",
-                "Durable recall found useful matches, but adding them would have exceeded the remaining token budget."),
-            "legacy_fallback" => words.GetString(
-                "Chat_ExplainRecallLegacy",
-                "Durable recall details are unavailable because the legacy context fallback path was used."),
-            "recall_service_unavailable" => words.GetString(
-                "Chat_ExplainRecallUnavailable",
-                "Durable recall was unavailable for this response."),
-            "no_conversation_id" => words.GetString(
-                "Chat_ExplainRecallNoConversation",
-                "Durable recall was unavailable because the response was not tied to a persisted conversation."),
-            null or "" => words.GetString(
-                "Chat_ExplainRecallNone",
-                "Durable recall was not added for this response."),
+                "What matched was already in use."),
+            "insufficient_recall_budget" or "recall_budget_exceeded" => words.GetString(
+                "Chat_ExplainRecallNoRoom",
+                "No room was left for messages from other conversations."),
             _ => words.GetString(
-                "Chat_ExplainRecallSkipped",
-                "Durable recall was not added ({0}).",
-                diagnostics.DurableRecallSkipReason.Replace('_', ' '))
+                "Chat_ExplainRecallNotSearched",
+                "Other conversations were not searched.")
         };
     }
 

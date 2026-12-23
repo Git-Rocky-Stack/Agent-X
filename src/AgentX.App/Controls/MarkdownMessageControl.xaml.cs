@@ -70,9 +70,10 @@ public sealed partial class MarkdownMessageControl : UserControl
         var segments = Segments;
         if (segments is null || segments.Count == 0) return;
 
+        SegmentType? previous = null;
         foreach (var segment in segments)
         {
-            UIElement element = segment.Type switch
+            FrameworkElement element = segment.Type switch
             {
                 SegmentType.CodeBlock => CreateCodeBlock(segment),
                 SegmentType.Heading => CreateHeading(segment),
@@ -80,9 +81,24 @@ public sealed partial class MarkdownMessageControl : UserControl
                 _ => CreateTextBlock(segment)
             };
 
+            element.Margin = new Thickness(element.Margin.Left, SpaceBetween(previous, segment.Type), 0, 0);
             ContentPanel.Children.Add(element);
+            previous = segment.Type;
         }
     }
+
+    /// <summary>
+    /// The space above a block. Lines of one list stand close together, a list belongs to the
+    /// paragraph before it, and a heading keeps its distance from what came before.
+    /// </summary>
+    private static double SpaceBetween(SegmentType? previous, SegmentType current) => (previous, current) switch
+    {
+        (null, _) => 0,
+        (_, SegmentType.Heading) => 20,
+        (SegmentType.ListItem, SegmentType.ListItem) => 4,
+        (SegmentType.Heading, _) or (_, SegmentType.ListItem) => 8,
+        _ => 12
+    };
 
     // ===================================================================
     // CODE BLOCK RENDERING
@@ -93,7 +109,7 @@ public sealed partial class MarkdownMessageControl : UserControl
     /// - A dark header bar showing the language label and a copy button
     /// - A scrollable monospace code content area
     /// </summary>
-    private static UIElement CreateCodeBlock(MarkdownSegment segment)
+    private static FrameworkElement CreateCodeBlock(MarkdownSegment segment)
     {
         var grid = new Grid();
         grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -216,7 +232,7 @@ public sealed partial class MarkdownMessageControl : UserControl
         {
             // Fallback: plain stream text (no highlighting). StreamStyle is the
             // Typography.xaml recipe for token streams and code inside wells:
-            // Iosevka Term 13 on WellTextBrush. Only wrapping differs here.
+            // the display face at 13 on WellTextBrush. Only wrapping differs here.
             var codeText = new TextBlock
             {
                 Text = segment.Content,
@@ -231,7 +247,6 @@ public sealed partial class MarkdownMessageControl : UserControl
         Grid.SetRow(codeBorder, 1);
         grid.Children.Add(codeBorder);
 
-        grid.Margin = new Thickness(0, 4, 0, 4);
         return grid;
     }
 
@@ -256,17 +271,16 @@ public sealed partial class MarkdownMessageControl : UserControl
     // HEADING RENDERING
     // ===================================================================
 
-    private static UIElement CreateHeading(MarkdownSegment segment)
+    private static FrameworkElement CreateHeading(MarkdownSegment segment)
     {
         return new TextBlock
         {
             Text = segment.Content,
             Style = (Style)Application.Current.Resources["StreamStyle"],
-            FontSize = 16,
+            FontSize = 15,
             FontWeight = FontWeights.SemiBold,
             Foreground = ThemeResources.Brush("LcdPhosphorBrush"),
-            TextWrapping = TextWrapping.Wrap,
-            Margin = new Thickness(0, 8, 0, 4)
+            TextWrapping = TextWrapping.Wrap
         };
     }
 
@@ -274,14 +288,14 @@ public sealed partial class MarkdownMessageControl : UserControl
     // LIST ITEM RENDERING
     // ===================================================================
 
-    private static UIElement CreateListItem(MarkdownSegment segment)
+    private static FrameworkElement CreateListItem(MarkdownSegment segment)
     {
         // A grid, not a horizontal panel: the panel measured the text with unlimited width,
         // so a long list item ran off the edge of the message instead of wrapping.
         var row = new Grid
         {
             ColumnSpacing = 8,
-            Margin = new Thickness(8, 4, 0, 4),
+            Margin = new Thickness(8 + 16 * segment.Level, 0, 0, 0),
             ColumnDefinitions =
             {
                 new ColumnDefinition { Width = GridLength.Auto },
@@ -289,10 +303,10 @@ public sealed partial class MarkdownMessageControl : UserControl
             },
         };
 
-        // A plain hyphen, as the markdown source writes it
+        // A plain hyphen or the item's number, as the markdown source writes it
         row.Children.Add(new TextBlock
         {
-            Text = "-",
+            Text = segment.Number ?? "-",
             Style = (Style)Application.Current.Resources["StreamStyle"],
             Foreground = ThemeResources.Brush("WellTextSecondaryBrush"),
             VerticalAlignment = VerticalAlignment.Top,
@@ -309,7 +323,7 @@ public sealed partial class MarkdownMessageControl : UserControl
     // PLAIN TEXT RENDERING
     // ===================================================================
 
-    private static UIElement CreateTextBlock(MarkdownSegment segment)
+    private static FrameworkElement CreateTextBlock(MarkdownSegment segment)
     {
         return CreateInlineFormattedText(segment.Content);
     }

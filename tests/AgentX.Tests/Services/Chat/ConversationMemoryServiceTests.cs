@@ -121,4 +121,13 @@ public sealed class ConversationMemoryServiceTests : IDisposable
         _db.ChangeTracker.Entries<MemoryEntity>().Should().BeEmpty(
             "the shared context's change tracker is also used by the background extraction");
     }
+
+    [Fact]
+    public void ReadQuestions_KeepsOnlyQuestions_WithoutTheModelsListMarks()
+    {
+        ConversationMemoryService.ReadQuestions(
+            "Here are three questions:\r\n\r\n1. How often is the folder read?\r\n- **What** happens to duplicates?\r\n" +
+            "\"Can I change it later?\"\nThe folder is read every five minutes.\nhow often is the folder read?\nWas noch\uFF1F")
+            .Should().Equal("How often is the folder read?", "What happens to duplicates?", "Can I change it later?");
+    }
 }

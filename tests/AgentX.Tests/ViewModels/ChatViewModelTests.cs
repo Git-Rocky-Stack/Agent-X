@@ -87,27 +87,17 @@ public sealed class ChatViewModelTests
         await viewModel.SelectConversationCommand.ExecuteAsync(42L);
 
         viewModel.ActiveConversationId.Should().Be(42);
-        viewModel.HasConversationIntelligenceStrip.Should().BeTrue();
-        viewModel.ConversationIntelligenceBadgeText.Should().Be("Current");
-        viewModel.ConversationIntelligenceStatusText.Should().Be("Summary current | 2 key points available");
+        viewModel.SummaryStateText.Should().Be("Summary up to date");
+        viewModel.SummaryDetailText.Should().BeEmpty();
         viewModel.ShowConversationSummaryRefreshAction.Should().BeFalse();
         viewModel.HasContextInspection.Should().BeTrue();
-        viewModel.HasContextStory.Should().BeTrue();
-        viewModel.ContextStoryText.Should().Be("Using a current durable summary and 1 recalled message from another conversation.");
-        viewModel.ContextStorySourceChips.Select(chip => chip.Label).Should().ContainInOrder(
-        [
-            "Current Summary",
-            "1 Recall Match"
-        ]);
-        viewModel.ContextAssemblyMode.Should().Be("Structured context assembly");
         viewModel.ContextSelectedMessages.Should().Be("3");
         viewModel.ContextSummaryPreview.Should().Be("Focused on startup retries and backoff behavior.");
-        viewModel.HasContextSummaryKeyPoints.Should().BeTrue();
         viewModel.ContextSummaryKeyPoints.Should().Contain("Retry path");
         viewModel.HasContextRecallItems.Should().BeTrue();
-        viewModel.ContextRecallStatus.Should().Be("1 recalled message used");
+        viewModel.ContextRecallStatus.Should().Be("Messages used: 1");
         viewModel.ContextRecallItems.Should().ContainSingle();
-        viewModel.ContextRecallItems[0].ConversationLabel.Should().Contain("Previous Startup Review");
+        viewModel.ContextRecallItems[0].ConversationLabel.Should().Be("Previous Startup Review");
     }
 
     [Fact]
@@ -134,13 +124,9 @@ public sealed class ChatViewModelTests
         await viewModel.NewConversationCommand.ExecuteAsync(null);
 
         viewModel.ActiveConversationId.Should().BeNull();
-        viewModel.HasConversationIntelligenceStrip.Should().BeFalse();
         viewModel.HasContextInspection.Should().BeFalse();
-        viewModel.ContextInspectionStatus.Should().Be("No generation context captured yet.");
-        viewModel.HasContextStory.Should().BeFalse();
-        viewModel.ContextStoryText.Should().BeEmpty();
-        viewModel.ContextSummaryStatus.Should().Be("No durable summary captured yet.");
-        viewModel.ContextRecallStatus.Should().Be("No durable recall context captured yet.");
+        viewModel.ContextInspectionStatus.Should().Be("Nothing recorded yet. Ask something, and what the answer is built from appears here.");
+        viewModel.ContextRecallStatus.Should().BeEmpty();
         viewModel.ContextSummaryKeyPoints.Should().BeEmpty();
         viewModel.ContextRecallItems.Should().BeEmpty();
     }
@@ -176,13 +162,10 @@ public sealed class ChatViewModelTests
 
         viewModel.ActiveConversationId.Should().Be(84);
         viewModel.ActiveConversationTitle.Should().Be("Recovered Thread");
-        viewModel.TokenCount.Should().Be(12);
-        viewModel.GenerationTimeMs.Should().Be(48);
         viewModel.HasContextInspection.Should().BeTrue();
-        viewModel.ContextInspectionStatus.Should().Be("Latest response context captured");
-        viewModel.ContextStoryText.Should().Be("Using a current durable summary and 1 recalled message from another conversation.");
+        viewModel.ContextInspectionStatus.Should().Be("For the latest answer.");
         viewModel.ContextSummaryPreview.Should().Be("Focused on startup retries and backoff behavior.");
-        viewModel.ContextRecallStatus.Should().Be("1 recalled message used");
+        viewModel.ContextRecallStatus.Should().Be("Messages used: 1");
         viewModel.Conversations.Should().ContainSingle(item => item.Id == 84 && item.Title == "Recovered Thread");
     }
 
@@ -208,16 +191,14 @@ public sealed class ChatViewModelTests
 
         await viewModel.SelectConversationCommand.ExecuteAsync(42L);
 
-        viewModel.ConversationIntelligenceBadgeText.Should().Be("Stale");
-        viewModel.ConversationIntelligenceIsStale.Should().BeTrue();
-        viewModel.ConversationIntelligenceStatusText.Should().Be("Summary stale | 3 newer messages not folded in");
-        viewModel.ContextStoryText.Should().Be("Using a stale durable summary with 3 newer messages still outside it and 1 recalled message from another conversation.");
-        viewModel.ContextStorySourceChips.Select(chip => chip.Label).Should().Contain("Stale Summary");
+        viewModel.SummaryStateText.Should().Be("Summary out of date");
+        viewModel.SummaryIsStale.Should().BeTrue();
+        viewModel.SummaryDetailText.Should().Be("Newer messages not in it: 3");
         viewModel.ShowConversationSummaryRefreshAction.Should().BeTrue();
     }
 
     [Fact]
-    public async Task SelectConversationAsync_WithoutSnapshot_ShowsUnavailableStrip()
+    public async Task SelectConversationAsync_WithoutSnapshot_SaysThereIsNoSummaryYet()
     {
         _conversationCoordinator
             .Setup(service => service.LoadMessagesAsync(42))
@@ -236,17 +217,13 @@ public sealed class ChatViewModelTests
 
         await viewModel.SelectConversationCommand.ExecuteAsync(42L);
 
-        viewModel.HasConversationIntelligenceStrip.Should().BeTrue();
-        viewModel.ConversationIntelligenceIsUnavailable.Should().BeTrue();
-        viewModel.ConversationIntelligenceBadgeText.Should().Be("Unavailable");
-        viewModel.ConversationIntelligenceStatusText.Should().Be("No conversation context captured yet");
-        viewModel.ContextStoryText.Should().Be("No context story is available until Agent-X assembles a response for this conversation.");
-        viewModel.HasContextStorySourceChips.Should().BeFalse();
+        viewModel.SummaryStateText.Should().Be("No summary yet");
+        viewModel.SummaryDetailText.Should().BeEmpty();
         viewModel.ShowConversationSummaryRefreshAction.Should().BeTrue();
     }
 
     [Fact]
-    public async Task SelectConversationAsync_WithLimitedVisibilitySnapshot_ShowsReducedContextStory()
+    public async Task SelectConversationAsync_WithLimitedVisibilitySnapshot_SaysWhatIsMissing()
     {
         var snapshot = ChatContextInspectionSnapshot.CreateLimited(
             42,
@@ -270,9 +247,8 @@ public sealed class ChatViewModelTests
 
         await viewModel.SelectConversationCommand.ExecuteAsync(42L);
 
-        viewModel.ConversationIntelligenceIsUnavailable.Should().BeTrue();
-        viewModel.ContextStoryText.Should().Be("This response used a limited-visibility path, so only partial chat context details are available.");
-        viewModel.ContextStorySourceChips.Select(chip => chip.Label).Should().ContainSingle().Which.Should().Be("Limited Visibility");
+        viewModel.ContextInspectionStatus.Should().Be(
+            "For the latest answer, only partly recorded: the AI provider was not connected.");
     }
 
     [Fact]
@@ -318,8 +294,7 @@ public sealed class ChatViewModelTests
         var assistantMessage = viewModel.Messages.Last(message => message.IsAssistant);
         assistantMessage.MessageId.Should().Be(5001);
         assistantMessage.HasInlineContextNote.Should().BeTrue();
-        assistantMessage.InlineContextStoryText.Should().Be("Using a current durable summary and 1 recalled message from another conversation.");
-        assistantMessage.InlineContextStorySourceChips.Should().ContainInOrder("Current Summary", "1 Recall Match");
+        assistantMessage.InlineContextStoryText.Should().Be("Used the conversation summary. Messages from other conversations: 1.");
     }
 
     [Fact]
@@ -442,8 +417,7 @@ public sealed class ChatViewModelTests
 
         var assistantMessage = viewModel.Messages.Single(message => message.MessageId == 5001);
         assistantMessage.HasInlineContextNote.Should().BeTrue();
-        assistantMessage.InlineContextStoryText.Should().Be("Using a current durable summary and 1 recalled message from another conversation.");
-        assistantMessage.InlineContextStorySourceChips.Should().Contain("Current Summary");
+        assistantMessage.InlineContextStoryText.Should().Be("Used the conversation summary. Messages from other conversations: 1.");
     }
 
     [Fact]
@@ -525,17 +499,14 @@ public sealed class ChatViewModelTests
         await viewModel.SelectConversationCommand.ExecuteAsync(42L);
         var assistantMessage = viewModel.Messages.Single(message => message.MessageId == 5001);
 
-        viewModel.ConversationIntelligenceBadgeText.Should().Be("Current");
-        viewModel.ConversationIntelligenceStoryText.Should().Be("Using a current durable summary and 1 recalled message from another conversation.");
+        viewModel.SummaryStateText.Should().Be("Summary up to date");
         viewModel.IsContextInspectorOpen.Should().BeFalse();
 
         viewModel.InspectInlineContextCommand.Execute(assistantMessage);
 
         viewModel.IsContextInspectorOpen.Should().BeTrue();
-        viewModel.ContextInspectionStatus.Should().Be("Context captured for the selected assistant response.");
-        viewModel.ContextStoryText.Should().Be("Using a stale durable summary with 2 newer messages still outside it and 1 recalled message from another conversation.");
-        viewModel.ConversationIntelligenceBadgeText.Should().Be("Current");
-        viewModel.ConversationIntelligenceStoryText.Should().Be("Using a current durable summary and 1 recalled message from another conversation.");
+        viewModel.ContextInspectionStatus.Should().Be("For the answer you chose.");
+        viewModel.SummaryStateText.Should().Be("Summary up to date");
     }
 
     [Fact]
@@ -584,9 +555,7 @@ public sealed class ChatViewModelTests
         viewModel.InspectInlineContextCommand.Execute(assistantMessage);
 
         viewModel.IsContextInspectorOpen.Should().BeFalse();
-        viewModel.ContextInspectionStatus.Should().Be("Latest response context captured");
-        viewModel.ContextStoryText.Should().Be("Using a current durable summary and 1 recalled message from another conversation.");
-        viewModel.ConversationIntelligenceStoryText.Should().Be("Using a current durable summary and 1 recalled message from another conversation.");
+        viewModel.ContextInspectionStatus.Should().Be("For the latest answer.");
     }
 
     [Fact]
@@ -638,15 +607,13 @@ public sealed class ChatViewModelTests
     }
 
     [Fact]
-    public void ChatWithoutActiveConversation_HidesIntelligenceStrip()
+    public void ChatWithoutActiveConversation_HasNoSummaryToReportOn()
     {
         var viewModel = CreateViewModel();
 
         viewModel.ActiveConversationId.Should().BeNull();
-        viewModel.HasConversationIntelligenceStrip.Should().BeFalse();
-        viewModel.ConversationIntelligenceBadgeText.Should().BeEmpty();
-        viewModel.ConversationIntelligenceStatusText.Should().BeEmpty();
-        viewModel.ConversationIntelligenceStoryText.Should().BeEmpty();
+        viewModel.SummaryStateText.Should().BeEmpty();
+        viewModel.SummaryDetailText.Should().BeEmpty();
     }
 
     [Fact]
@@ -678,9 +645,9 @@ public sealed class ChatViewModelTests
 
         viewModel.IsRefreshingConversationSummary.Should().BeFalse();
         viewModel.HasConversationSummaryRefreshError.Should().BeFalse();
-        viewModel.ConversationIntelligenceIsCurrent.Should().BeTrue();
-        viewModel.ConversationIntelligenceBadgeText.Should().Be("Current");
-        viewModel.ConversationIntelligenceStatusText.Should().Be("Summary current | 2 key points available");
+        viewModel.SummaryIsCurrent.Should().BeTrue();
+        viewModel.SummaryStateText.Should().Be("Summary up to date");
+        viewModel.SummaryDetailText.Should().BeEmpty();
         viewModel.ShowConversationSummaryRefreshAction.Should().BeFalse();
         viewModel.ContextSummaryPreview.Should().Be("Focused on startup retries and backoff behavior.");
     }
@@ -700,7 +667,7 @@ public sealed class ChatViewModelTests
             .Setup(service => service.RefreshConversationSummaryInspectionAsync(42, It.IsAny<CancellationToken>()))
             .ReturnsAsync(ConversationSummaryRefreshResult.Failure(
                 staleSnapshot,
-                "Summary refresh failed. Keeping the previous summary state."));
+                ConversationSummaryRefreshFailure.Failed));
 
         var viewModel = CreateViewModel();
         viewModel.Conversations.Add(new ConversationListItem
@@ -715,44 +682,112 @@ public sealed class ChatViewModelTests
 
         viewModel.IsRefreshingConversationSummary.Should().BeFalse();
         viewModel.HasConversationSummaryRefreshError.Should().BeTrue();
-        viewModel.ConversationSummaryRefreshStatusText.Should().Be("Summary refresh failed. Keeping the previous summary state.");
-        viewModel.ConversationIntelligenceIsStale.Should().BeTrue();
-        viewModel.ConversationIntelligenceStatusText.Should().Be("Summary refresh failed. Keeping the previous summary state.");
+        viewModel.SummaryIsStale.Should().BeTrue();
+        viewModel.SummaryDetailText.Should().Be("The summary could not be updated. The old one stays.");
         viewModel.ShowConversationSummaryRefreshAction.Should().BeTrue();
-        viewModel.ConversationSummaryRefreshActionText.Should().Be("Retry Summary");
+        viewModel.ConversationSummaryRefreshActionText.Should().Be("Refresh Summary");
         viewModel.ContextSummaryPreview.Should().Be("Focused on startup retries and backoff behavior.");
     }
 
     // -- Model selection ------------------------------------------------------
-    // The chat header's model picker is the only way to switch models mid-session.
-    // It bound ItemsSource but never surfaced the selection, so choosing a model was
-    // silently discarded; these cover the selection path end to end.
+    // The chat header's model picker is the only way to switch models mid-session, and it says
+    // which one is answering.
 
-    [Fact]
-    public async Task SelectModelCommand_ActivatesAndPersistsTheChosenModel()
+    [Theory]
+    [InlineData("llama3.2:latest")]
+    [InlineData("llama3.2")] // Ollama takes the name without its tag, so settings may hold it that way
+    public async Task TheModelPicker_ShowsTheActiveModelWithoutActivatingItAgain(string activeModelId)
     {
+        SetupInstalledModels(activeModelId);
         var viewModel = CreateViewModel();
-        viewModel.AvailableModels.Add(new AiModel { Id = "llama-3.2-3b", Name = "Llama 3.2 3B" });
 
-        await viewModel.SelectModelCommand.ExecuteAsync("llama-3.2-3b");
+        await viewModel.RefreshConnectionCommand.ExecuteAsync(null);
 
-        viewModel.ActiveModelName.Should().Be("Llama 3.2 3B");
-        _aiService.Verify(
-            service => service.SetActiveModelAsync("llama-3.2-3b", It.IsAny<CancellationToken>()),
-            Times.Once);
+        viewModel.SelectedModel!.Id.Should().Be("llama3.2:latest");
+        VerifyActivated(It.IsAny<string>(), Times.Never());
     }
 
     [Fact]
-    public async Task SelectModelCommand_WithUnknownModelId_LeavesTheActiveModelUnchanged()
+    public async Task TheModelPicker_IsEmptyWhenTheActiveModelIsNotInstalled()
     {
+        SetupInstalledModels("removed-model");
         var viewModel = CreateViewModel();
 
-        await viewModel.SelectModelCommand.ExecuteAsync("not-installed");
+        await viewModel.RefreshConnectionCommand.ExecuteAsync(null);
 
-        viewModel.ActiveModelName.Should().Be("No model selected");
-        _aiService.Verify(
-            service => service.SetActiveModelAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()),
-            Times.Never);
+        viewModel.SelectedModel.Should().BeNull();
+        VerifyActivated(It.IsAny<string>(), Times.Never());
+    }
+
+    [Fact]
+    public async Task PickingAModel_ActivatesIt()
+    {
+        SetupInstalledModels("llama3.2");
+        var viewModel = CreateViewModel();
+        await viewModel.RefreshConnectionCommand.ExecuteAsync(null);
+
+        viewModel.SelectedModel = viewModel.AvailableModels.Single(model => model.Id == "qwen2.5:7b");
+
+        VerifyActivated("qwen2.5:7b", Times.Once());
+    }
+
+    private void SetupInstalledModels(string activeModelId)
+    {
+        _aiService.Setup(service => service.ActiveModelId).Returns(activeModelId);
+        _modelManager
+            .Setup(manager => manager.GetInstalledModelsAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(
+            [
+                new AiModel { Id = "llama3.2:latest", Name = "llama3.2:latest" },
+                new AiModel { Id = "qwen2.5:7b", Name = "qwen2.5:7b" }
+            ]);
+    }
+
+    private void VerifyActivated(string modelId, Times times) =>
+        _aiService.Verify(service => service.SetActiveModelAsync(modelId, It.IsAny<CancellationToken>()), times);
+
+    // -- The conversation's row in the list -----------------------------------
+
+    [Fact]
+    public async Task AFinishedAnswer_BringsTheConversationsRowUpToDate()
+    {
+        SetupSend("What now?", new SendMessageResult
+        {
+            ConversationId = 42,
+            ResponseContent = "The answer",
+            UserMessageId = 7,
+            AssistantMessageId = 8
+        });
+        var viewModel = CreateViewModel();
+        var row = new ConversationListItem { Id = 42, Title = "Plans", UpdatedAt = DateTime.UtcNow.AddDays(-3) };
+        viewModel.Conversations.Add(row);
+        viewModel.ActiveConversationId = 42;
+        viewModel.UserInput = "What now?";
+        var changed = new List<string?>();
+        row.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        await viewModel.SendMessageCommand.ExecuteAsync(null);
+
+        row.MessageCount.Should().Be(2);
+        row.LastMessage.Should().Be("The answer");
+        row.UpdatedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
+        changed.Should().Contain([nameof(row.MessageCount), nameof(row.LastMessage), nameof(row.FormattedTime)]);
+    }
+
+    [Fact]
+    public async Task ANewConversation_IsListedBeforeItIsTheOpenOne()
+    {
+        SetupSend("First words", new SendMessageResult { ConversationId = 77, ResponseContent = "Hello" });
+        var viewModel = CreateViewModel();
+        var listedWhenOpened = false;
+        viewModel.PropertyChanged += (_, e) => listedWhenOpened |=
+            e.PropertyName == nameof(viewModel.ActiveConversationId) && viewModel.Conversations.Any(row => row.Id == 77);
+        viewModel.UserInput = "First words";
+
+        await viewModel.SendMessageCommand.ExecuteAsync(null);
+
+        viewModel.ActiveConversationId.Should().Be(77);
+        listedWhenOpened.Should().BeTrue("the page marks the open conversation's row when this property changes");
     }
 
     // -- Navigation payload ---------------------------------------------------
@@ -870,8 +905,6 @@ public sealed class ChatViewModelTests
         viewModel.ActiveConversationTitle.Should().Be("New Conversation");
         viewModel.Conversations.Should().BeEmpty(
             "a stream the operator walked away from must not file a sidebar row");
-        viewModel.TokenCount.Should().Be(0,
-            "the abandoned stream's tokens belong to the old thread, not the blank one");
         viewModel.HasContextInspection.Should().BeFalse(
             "the blank conversation has assembled no context of its own yet");
 
@@ -912,7 +945,7 @@ public sealed class ChatViewModelTests
 
         viewModel.HasContextInspection.Should().BeFalse(
             "the blank conversation must not inherit the abandoned thread's context story");
-        viewModel.ContextInspectionStatus.Should().Be("No generation context captured yet.");
+        viewModel.ContextInspectionStatus.Should().Be("Nothing recorded yet. Ask something, and what the answer is built from appears here.");
         viewModel.ActiveConversationId.Should().BeNull();
     }
 
@@ -1672,7 +1705,6 @@ public sealed class ChatViewModelTests
 
         viewModel.ActiveConversationId.Should().BeNull();
         viewModel.Conversations.Should().BeEmpty();
-        viewModel.TokenCount.Should().Be(0);
         _temporalIdentity.Verify(
             service => service.LearnFromMessageAsync(It.IsAny<long>(), It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -2452,9 +2484,7 @@ public sealed class ChatViewModelTests
         viewModel.ActiveConversationTitle.Should().Be("Neue Unterhaltung");
         viewModel.ConnectionStatus.Should().Be("Getrennt");
         viewModel.ConnectionState.Should().Be(ChatConnectionState.Disconnected);
-        viewModel.ContextInspectionStatus.Should().Be("Noch kein Erstellungskontext erfasst.");
-        viewModel.ContextAssemblyMode.Should().Be("Kein Kontext verfügbar");
-        viewModel.ContextRecallStatus.Should().Be("Noch kein Kontext aus dauerhaftem Recall erfasst.");
+        viewModel.ContextInspectionStatus.Should().Be("Noch nichts erfasst. Stellen Sie eine Frage, und hier erscheint, woraus die Antwort entsteht.");
         viewModel.ResearchModeTooltip.Should().StartWith("Recherchemodus AUS");
     }
 
@@ -2491,19 +2521,19 @@ public sealed class ChatViewModelTests
     }
 
     [Fact]
-    public async Task RefreshConversationSummaryCommand_WordsTheServicesReasonInTheUsersLanguage()
+    public async Task RefreshConversationSummaryCommand_WordsTheReasonInTheUsersLanguage()
     {
         _chatService
             .Setup(service => service.RefreshConversationSummaryInspectionAsync(42, It.IsAny<CancellationToken>()))
             .ReturnsAsync(ConversationSummaryRefreshResult.Failure(
-                null, "Summary refresh is unavailable in this app configuration."));
+                null, ConversationSummaryRefreshFailure.Unavailable));
         var viewModel = CreateViewModel(ReswLocalization.For("ja"));
         viewModel.ActiveConversationId = 42;
 
         await viewModel.RefreshConversationSummaryCommand.ExecuteAsync(null);
 
-        viewModel.ConversationSummaryRefreshError.Should().Be("このアプリの構成では要約を更新できません。");
-        viewModel.ConversationSummaryRefreshActionText.Should().Be("要約を再試行");
+        viewModel.ConversationSummaryRefreshError.Should().Be("現在、要約を更新できません。");
+        viewModel.ConversationSummaryRefreshActionText.Should().Be("要約を作成");
     }
 
     [Fact]
@@ -2517,8 +2547,7 @@ public sealed class ChatViewModelTests
 
         viewModel.ToggleContextInspectorCommand.Execute(null);
 
-        viewModel.ContextInspectionStatus.Should().Be("可见性受限：多智能体编排");
-        viewModel.ContextAssemblyMode.Should().Be("可见性受限");
+        viewModel.ContextInspectionStatus.Should().Be("针对最新的回答，仅部分记录：由多个智能体共同完成。");
     }
 
     private void SetupSend(string content, SendMessageResult result) =>

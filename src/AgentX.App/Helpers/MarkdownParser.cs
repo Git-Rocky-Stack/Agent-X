@@ -24,6 +24,12 @@ public class MarkdownSegment
     public SegmentType Type { get; set; }
     public string Content { get; set; } = string.Empty;
     public string? Language { get; set; }
+
+    /// <summary>The number an answer gave a list item ("2."), or null for an item without one.</summary>
+    public string? Number { get; set; }
+
+    /// <summary>How deep a list item is nested, 0 for the outermost list.</summary>
+    public int Level { get; set; }
 }
 
 /// <summary>
@@ -102,9 +108,6 @@ public static class MarkdownParser
         var segments = new List<MarkdownSegment>();
         if (string.IsNullOrWhiteSpace(text))
         {
-            // Preserve whitespace-only text (e.g., newlines between code blocks)
-            if (!string.IsNullOrEmpty(text))
-                segments.Add(new MarkdownSegment { Type = SegmentType.Text, Content = text });
             return segments;
         }
 
@@ -133,7 +136,7 @@ public static class MarkdownParser
                 FlushTextBlock(currentBlock, segments);
 
                 var itemContent = trimmedLine[2..].Trim();
-                segments.Add(new MarkdownSegment { Type = SegmentType.ListItem, Content = itemContent });
+                segments.Add(new MarkdownSegment { Type = SegmentType.ListItem, Content = itemContent, Level = LevelOf(rawLine, trimmedLine) });
                 continue;
             }
 
@@ -142,8 +145,22 @@ public static class MarkdownParser
             {
                 FlushTextBlock(currentBlock, segments);
 
-                var itemContent = NumberedListRegex.Replace(trimmedLine, "").Trim();
-                segments.Add(new MarkdownSegment { Type = SegmentType.ListItem, Content = itemContent });
+                var number = NumberedListRegex.Match(trimmedLine).Value;
+                segments.Add(new MarkdownSegment
+                {
+                    Type = SegmentType.ListItem,
+                    Content = trimmedLine[number.Length..].Trim(),
+                    Number = number.Trim(),
+                    Level = LevelOf(rawLine, trimmedLine)
+                });
+                continue;
+            }
+
+            // A blank line ends a paragraph. The space between two blocks is the renderer's, so
+            // the blank line itself is not kept.
+            if (trimmedLine.Length == 0)
+            {
+                FlushTextBlock(currentBlock, segments);
                 continue;
             }
 
@@ -154,6 +171,13 @@ public static class MarkdownParser
         // Flush any remaining accumulated text
         FlushTextBlock(currentBlock, segments);
         return segments;
+    }
+
+    /// <summary>Two spaces or a tab of indent nest a list item one level, down to the third.</summary>
+    private static int LevelOf(string line, string trimmedLine)
+    {
+        var indent = line[..^trimmedLine.Length].Replace("\t", "  ").Length;
+        return Math.Min(indent / 2, 2);
     }
 
     /// <summary>

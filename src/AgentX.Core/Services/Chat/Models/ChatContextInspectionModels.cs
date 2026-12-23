@@ -5,7 +5,7 @@ namespace AgentX.Core.Services.Chat.Models;
 
 /// <summary>
 /// Latest in-memory inspection snapshot for one conversation's assembled chat
-/// context. This is intentionally ephemeral and is not persisted. Its story, chips and
+/// context. This is intentionally ephemeral and is not persisted. Its story and
 /// explanations are worded in the user's language through <see cref="FormatHelper.LocalizedText"/>
 /// (English until the app sets it).
 /// </summary>
@@ -23,7 +23,6 @@ public sealed record ChatContextInspectionSnapshot
     public bool HasLimitedVisibility { get; init; }
     public string? LimitedVisibilityReason { get; init; }
     public string ContextStoryText => BuildContextStoryText(this);
-    public IReadOnlyList<ChatContextStorySourceChip> ContextStorySourceChips => BuildContextStorySourceChips(this);
 
     public static ChatContextInspectionSnapshot CreateLimited(
         long conversationId,
@@ -40,172 +39,66 @@ public sealed record ChatContextInspectionSnapshot
             LimitedVisibilityReason = reason,
             AssemblyExplanation = words.GetString(
                 "Chat_ExplainAssemblyLimited",
-                "Agent-X generated a response without the full context assembly pipeline."),
-            CompressionExplanation = words.GetString(
-                "Chat_ExplainCompressionLimited",
-                "Compression details are unavailable for this response path."),
+                "How messages were chosen was not recorded for this answer."),
             RecallExplanation = words.GetString(
                 "Chat_ExplainRecallLimited",
-                "Durable recall details are unavailable for this response path.")
+                "Whether other conversations were used was not recorded.")
         };
     }
 
+    /// <summary>
+    /// What an answer was built from beyond the messages of its own conversation, one short sentence
+    /// for each part. Empty when there was nothing else, or when it was not recorded.
+    /// </summary>
     private static string BuildContextStoryText(ChatContextInspectionSnapshot snapshot)
     {
         var words = LocalizedWords.Current;
 
         if (snapshot.HasLimitedVisibility)
         {
-            return snapshot.LimitedVisibilityReason switch
-            {
-                "summary_only_refresh" => words.GetString(
-                    "Chat_StorySummaryOnly",
-                    "Showing a summary-only view because no newly assembled response context has been captured yet."),
-                _ => words.GetString(
-                    "Chat_StoryLimited",
-                    "This response used a limited-visibility path, so only partial chat context details are available.")
-            };
+            return string.Empty;
         }
 
         if (snapshot.Diagnostics.UsedLegacyFallback)
         {
-            return words.GetString(
-                "Chat_StoryLegacy",
-                "This response used the legacy context path, so the assembled context story is only partially inspectable.");
+            return words.GetString("Chat_StoryLegacy", "Used the newest messages that fit.");
         }
+
+        var sentences = new List<string>(3);
 
         if (snapshot.Diagnostics.UsedLexicalFallback)
         {
-            return AppendContextIngredients(
-                words.GetString("Chat_StoryLeadLexical", "Agent-X selected thread context with lexical fallback"),
-                snapshot,
-                words);
+            sentences.Add(words.GetString(
+                "Chat_StoryLeadLexical", "Picked messages from this conversation by matching words."));
         }
-
-        var leadClause = snapshot.Summary switch
+        else if (snapshot.Summary is { } summary)
         {
-            { IsStale: true, PendingMessageCount: 1 } => words.GetString(
-                "Chat_StoryLeadStaleOne",
-                "Using a stale durable summary with 1 newer message still outside it"),
-            { IsStale: true, PendingMessageCount: > 1 } summary => words.GetString(
-                "Chat_StoryLeadStaleMany",
-                "Using a stale durable summary with {0} newer messages still outside it",
-                summary.PendingMessageCount),
-            { IsStale: true } => words.GetString(
-                "Chat_StoryLeadStale",
-                "Using a stale durable summary while newer thread changes wait to be folded in"),
-            not null => words.GetString("Chat_StoryLeadCurrent", "Using a current durable summary"),
-            _ => words.GetString("Chat_StoryLeadLive", "Using live thread context without a durable summary snapshot")
-        };
-
-        return AppendContextIngredients(leadClause, snapshot, words);
-    }
-
-    private static IReadOnlyList<ChatContextStorySourceChip> BuildContextStorySourceChips(
-        ChatContextInspectionSnapshot snapshot)
-    {
-        var words = LocalizedWords.Current;
-        var chips = new List<ChatContextStorySourceChip>(5);
-
-        if (snapshot.HasLimitedVisibility)
-        {
-            chips.Add(new ChatContextStorySourceChip
+            sentences.Add(summary switch
             {
-                Label = words.GetString("Chat_ChipLimitedVisibility", "Limited Visibility")
-            });
-            if (string.Equals(snapshot.LimitedVisibilityReason, "summary_only_refresh", StringComparison.Ordinal))
-            {
-                chips.Add(new ChatContextStorySourceChip
-                {
-                    Label = words.GetString("Chat_ChipSummaryOnly", "Summary Only")
-                });
-            }
-        }
-
-        if (snapshot.Diagnostics.UsedLegacyFallback)
-        {
-            chips.Add(new ChatContextStorySourceChip
-            {
-                Label = words.GetString("Chat_ChipLegacyFallback", "Legacy Fallback")
-            });
-        }
-        else if (snapshot.Diagnostics.UsedLexicalFallback)
-        {
-            chips.Add(new ChatContextStorySourceChip
-            {
-                Label = words.GetString("Chat_ChipLexicalFallback", "Lexical Fallback")
-            });
-        }
-
-        if (snapshot.Summary is not null)
-        {
-            chips.Add(new ChatContextStorySourceChip
-            {
-                Label = snapshot.Summary.IsStale
-                    ? words.GetString("Chat_ChipStaleSummary", "Stale Summary")
-                    : words.GetString("Chat_ChipCurrentSummary", "Current Summary")
+                { IsStale: true, PendingMessageCount: > 0 } => words.GetString(
+                    "Chat_StoryLeadStaleMessages",
+                    "Used the conversation summary. Newer messages not in it: {0}.",
+                    summary.PendingMessageCount),
+                { IsStale: true } => words.GetString(
+                    "Chat_StoryLeadStale",
+                    "Used the conversation summary, which is out of date."),
+                _ => words.GetString("Chat_StoryLeadCurrent", "Used the conversation summary.")
             });
         }
 
         if (snapshot.RecallMatches.Count > 0)
         {
-            chips.Add(new ChatContextStorySourceChip
-            {
-                Label = snapshot.RecallMatches.Count == 1
-                    ? words.GetString("Chat_ChipRecallMatchOne", "1 Recall Match")
-                    : words.GetString("Chat_ChipRecallMatchesMany", "{0} Recall Matches", snapshot.RecallMatches.Count)
-            });
+            sentences.Add(words.GetString(
+                "Chat_StoryRecall", "Messages from other conversations: {0}.", snapshot.RecallMatches.Count));
         }
 
         if (snapshot.Diagnostics.AddedOverflowSummary)
         {
-            chips.Add(new ChatContextStorySourceChip
-            {
-                Label = words.GetString("Chat_ChipCompressedOverflow", "Compressed Overflow")
-            });
+            sentences.Add(words.GetString("Chat_StoryOverflow", "Older messages were shortened to fit."));
         }
 
-        return chips;
+        return string.Join(' ', sentences);
     }
-
-    /// <summary>
-    /// Ends the story's lead clause with what else went into the context. The whole sentence is
-    /// a resource template, so each language joins the parts its own way.
-    /// </summary>
-    private static string AppendContextIngredients(
-        string leadClause,
-        ChatContextInspectionSnapshot snapshot,
-        LocalizedWords words)
-    {
-        var ingredients = new List<string>(2);
-
-        if (snapshot.RecallMatches.Count > 0)
-        {
-            ingredients.Add(snapshot.RecallMatches.Count == 1
-                ? words.GetString("Chat_StoryRecallOne", "1 recalled message from another conversation")
-                : words.GetString(
-                    "Chat_StoryRecallMany",
-                    "{0} recalled messages from other conversations",
-                    snapshot.RecallMatches.Count));
-        }
-
-        if (snapshot.Diagnostics.AddedOverflowSummary)
-        {
-            ingredients.Add(words.GetString("Chat_StoryOverflow", "compressed overflow context"));
-        }
-
-        return ingredients.Count switch
-        {
-            0 => words.GetString("Chat_StorySentence", "{0}.", leadClause),
-            1 => words.GetString("Chat_StorySentenceOne", "{0} and {1}.", leadClause, ingredients[0]),
-            _ => words.GetString("Chat_StorySentenceTwo", "{0}, {1}, and {2}.", leadClause, ingredients[0], ingredients[1])
-        };
-    }
-}
-
-public sealed record ChatContextStorySourceChip
-{
-    public string Label { get; init; } = string.Empty;
 }
 
 /// <summary>
@@ -238,6 +131,19 @@ public sealed record ChatContextRecallInspectionItem
     public float Similarity { get; init; }
 }
 
+/// <summary>Why a user-triggered summary refresh wrote nothing. The caller words it.</summary>
+public enum ConversationSummaryRefreshFailure
+{
+    /// <summary>The refresh ran and failed; the previous summary stands. The log has the reason.</summary>
+    Failed,
+
+    /// <summary>There is no summary service to run it.</summary>
+    Unavailable,
+
+    /// <summary>The refresh ran, but no summary came out of it.</summary>
+    NoSummaryWritten
+}
+
 /// <summary>
 /// Result of a user-triggered durable summary refresh for one conversation.
 /// Carries the latest cached inspection snapshot when available.
@@ -246,7 +152,7 @@ public sealed record ConversationSummaryRefreshResult
 {
     public bool Succeeded { get; init; }
     public ChatContextInspectionSnapshot? Snapshot { get; init; }
-    public string? ErrorMessage { get; init; }
+    public ConversationSummaryRefreshFailure? FailureReason { get; init; }
 
     public static ConversationSummaryRefreshResult Success(ChatContextInspectionSnapshot snapshot) =>
         new()
@@ -257,11 +163,11 @@ public sealed record ConversationSummaryRefreshResult
 
     public static ConversationSummaryRefreshResult Failure(
         ChatContextInspectionSnapshot? snapshot,
-        string errorMessage) =>
+        ConversationSummaryRefreshFailure reason) =>
         new()
         {
             Succeeded = false,
             Snapshot = snapshot,
-            ErrorMessage = errorMessage
+            FailureReason = reason
         };
 }

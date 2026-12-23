@@ -9,6 +9,7 @@ using AgentX.App.ViewModels.Coordinators;
 using AgentX.App.Views;
 using AgentX.Core.AI;
 using AgentX.Core.AI.Models;
+using AgentX.Core.Helpers;
 using AgentX.Core.Search.Models;
 using AgentX.Core.Services.Audio;
 using AgentX.Core.Services.Audio.Models;
@@ -43,7 +44,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     // -- Page State ---------------------------------------------
     [ObservableProperty] private bool _isConnected;
     [ObservableProperty] private bool _isGenerating;
-    [ObservableProperty] private string _activeModelName = string.Empty;
 
     /// <summary>The connection status in the user's language, shown beside the header dot.</summary>
     [ObservableProperty] private string _connectionStatus = string.Empty;
@@ -62,8 +62,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string _activeConversationTitle = string.Empty;
     [ObservableProperty] private string? _activeSystemPrompt;
     [ObservableProperty] private string? _activeSystemPromptName;
-    [ObservableProperty] private int _tokenCount;
-    [ObservableProperty] private double _generationTimeMs;
 
     // -- Panel State --------------------------------------------
     [ObservableProperty] private bool _isConversationPaneOpen = true;
@@ -156,26 +154,17 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     // -- Context Inspector -------------------------------------
     // The texts start empty; the constructor fills them in the user's language (ResetContextInspection).
     [ObservableProperty] private bool _hasContextInspection;
-    [ObservableProperty] private bool _hasLimitedContextInspection;
     [ObservableProperty] private string _contextInspectionStatus = string.Empty;
-    [ObservableProperty] private string _contextCapturedAt = string.Empty;
-    [ObservableProperty] private string _contextStoryText = string.Empty;
-    [ObservableProperty] private ObservableCollection<ChatContextStorySourceDisplayItem> _contextStorySourceChips = new();
     [ObservableProperty] private string _contextSelectedMessages = "0";
     [ObservableProperty] private string _contextAnchorMessages = "0";
     [ObservableProperty] private string _contextOverflowMessages = "0";
     [ObservableProperty] private string _contextEstimatedPromptTokens = "0";
-    [ObservableProperty] private string _contextEstimatedMessageTokens = "0";
-    [ObservableProperty] private string _contextAssemblyMode = string.Empty;
     [ObservableProperty] private string _contextAssemblyExplanation = string.Empty;
     [ObservableProperty] private string _contextCompressionExplanation = string.Empty;
-    [ObservableProperty] private string _contextRecallExplanation = string.Empty;
-    [ObservableProperty] private string _contextSummaryStatus = string.Empty;
     [ObservableProperty] private string _contextSummaryPreview = string.Empty;
     [ObservableProperty] private string _contextSummaryFreshness = string.Empty;
     [ObservableProperty] private ObservableCollection<string> _contextSummaryKeyPoints = new();
     [ObservableProperty] private bool _hasContextSummary;
-    [ObservableProperty] private bool _hasContextSummaryKeyPoints;
     [ObservableProperty] private bool _isRefreshingConversationSummary;
     [ObservableProperty] private string _conversationSummaryRefreshError = string.Empty;
     [ObservableProperty] private string _contextRecallStatus = string.Empty;
@@ -195,6 +184,18 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     /// setting it activates that model (see <see cref="OnSelectedModelChanged"/>).
     /// </summary>
     [ObservableProperty] private AiModel? _selectedModel;
+
+    /// <summary>
+    /// Activates a model the user picked. The picker also reports the model that is active
+    /// already (when the list loads) and nothing at all (while it reloads); neither is a choice.
+    /// </summary>
+    partial void OnSelectedModelChanged(AiModel? value)
+    {
+        if (value is not null && !value.IsNamed(_aiService.ActiveModelId))
+        {
+            _ = ActivateModelAsync(value.Id);
+        }
+    }
 
     public ObservableCollection<SystemPromptItem> SystemPrompts { get; } = new();
     public ObservableCollection<string> SuggestedQuestions { get; } = new();
@@ -220,23 +221,10 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     public bool HasActiveSystemPrompt => !string.IsNullOrEmpty(ActiveSystemPromptName);
     public bool CanSend => !string.IsNullOrWhiteSpace(UserInput) && !IsGenerating;
     public bool IsVoiceActive => IsRecording || IsTranscribing;
-    public bool HasConversationIntelligenceStrip => ActiveConversationId.HasValue;
-    public string ConversationIntelligenceStoryText =>
-        !ActiveConversationId.HasValue
-            ? string.Empty
-            : _latestContextInspection?.ContextStoryText ?? string.Empty;
-    public IReadOnlyList<ChatContextStorySourceDisplayItem> ConversationIntelligenceStorySourceChips =>
-        _latestContextInspection?.ContextStorySourceChips
-            .Select(chip => new ChatContextStorySourceDisplayItem { Label = chip.Label })
-            .ToArray()
-        ?? Array.Empty<ChatContextStorySourceDisplayItem>();
-    public bool HasConversationIntelligenceStory =>
-        !string.IsNullOrWhiteSpace(ConversationIntelligenceStoryText);
-    public bool HasConversationIntelligenceStorySourceChips =>
-        ConversationIntelligenceStorySourceChips.Count > 0;
-    public bool HasContextStory => !string.IsNullOrWhiteSpace(ContextStoryText);
-    public bool HasContextStorySourceChips => ContextStorySourceChips.Count > 0;
-    public string ConversationIntelligenceBadgeText
+    /// <summary>
+    /// The state of the open conversation's stored summary, in words. Empty while no conversation is open.
+    /// </summary>
+    public string SummaryStateText
     {
         get
         {
@@ -245,25 +233,17 @@ public partial class ChatViewModel : ObservableObject, IDisposable
                 return string.Empty;
             }
 
-            if (ConversationIntelligenceIsCurrent)
+            return _latestContextInspection?.Summary switch
             {
-                return _localization.GetString("Chat_IntelBadgeCurrent");
-            }
-
-            if (ConversationIntelligenceIsStale)
-            {
-                return _localization.GetString("Chat_IntelBadgeStale");
-            }
-
-            if (ConversationIntelligenceIsPending)
-            {
-                return _localization.GetString("Chat_IntelBadgePending");
-            }
-
-            return _localization.GetString("Chat_IntelBadgeUnavailable");
+                null => _localization.GetString("Chat_IntelBadgePending"),
+                { IsStale: true } => _localization.GetString("Chat_IntelBadgeStale"),
+                _ => _localization.GetString("Chat_IntelBadgeCurrent")
+            };
         }
     }
-    public string ConversationIntelligenceStatusText
+
+    /// <summary>What there is to say beside that state: a refresh running or failed, or what the summary lacks.</summary>
+    public string SummaryDetailText
     {
         get
         {
@@ -282,83 +262,28 @@ public partial class ChatViewModel : ObservableObject, IDisposable
                 return ConversationSummaryRefreshError;
             }
 
-            if (ConversationIntelligenceIsCurrent)
-            {
-                var keyPointCount = _latestContextInspection?.Summary?.KeyPoints.Count ?? 0;
-                return keyPointCount switch
-                {
-                    <= 0 => _localization.GetString("Chat_SummaryCurrentReady"),
-                    1 => _localization.GetString("Chat_SummaryCurrentKeyPointsOne"),
-                    _ => _localization.GetString("Chat_SummaryCurrentKeyPointsMany", keyPointCount)
-                };
-            }
-
-            if (ConversationIntelligenceIsStale)
-            {
-                var pendingMessageCount = _latestContextInspection?.Summary?.PendingMessageCount ?? 0;
-                return pendingMessageCount switch
-                {
-                    <= 0 => _localization.GetString("Chat_SummaryStaleWaiting"),
-                    1 => _localization.GetString("Chat_SummaryStaleMessagesOne"),
-                    _ => _localization.GetString("Chat_SummaryStaleMessagesMany", pendingMessageCount)
-                };
-            }
-
-            if (ConversationIntelligenceIsPending)
-            {
-                return _localization.GetString("Chat_SummaryRefreshPending");
-            }
-
-            return _latestContextInspection?.HasLimitedVisibility == true
-                ? _localization.GetString("Chat_SummaryUnavailablePath")
-                : _localization.GetString("Chat_ConversationContextNone");
+            return _latestContextInspection?.Summary is { IsStale: true, PendingMessageCount: > 0 } summary
+                ? _localization.GetString("Chat_SummaryPending", summary.PendingMessageCount)
+                : string.Empty;
         }
     }
-    public bool ConversationIntelligenceIsCurrent =>
-        ActiveConversationId.HasValue &&
-        _latestContextInspection?.Summary is { IsStale: false };
-    public bool ConversationIntelligenceIsStale =>
-        ActiveConversationId.HasValue &&
-        _latestContextInspection?.Summary is { IsStale: true };
-    public bool ConversationIntelligenceIsPending =>
-        ActiveConversationId.HasValue &&
-        _latestContextInspection is not null &&
-        !_latestContextInspection.HasLimitedVisibility &&
-        _latestContextInspection.Summary is null;
-    public bool ConversationIntelligenceIsUnavailable =>
-        HasConversationIntelligenceStrip &&
-        !ConversationIntelligenceIsCurrent &&
-        !ConversationIntelligenceIsStale &&
-        !ConversationIntelligenceIsPending;
 
-    /// <summary>
-    /// The strip over the messages reports on the stored summary. A conversation with nothing captured
-    /// has nothing to report, so the strip stays away until there is, or until a refresh runs or fails.
-    /// </summary>
-    public bool ShowConversationIntelligenceStrip =>
-        HasConversationIntelligenceStrip &&
-        (!ConversationIntelligenceIsUnavailable || HasConversationSummaryRefreshStatus);
+    public bool SummaryIsCurrent =>
+        ActiveConversationId.HasValue && _latestContextInspection?.Summary is { IsStale: false };
 
-    public bool ShowConversationSummaryRefreshAction =>
-        ActiveConversationId.HasValue &&
-        (ConversationIntelligenceIsStale
-         || ConversationIntelligenceIsPending
-         || ConversationIntelligenceIsUnavailable
-         || IsRefreshingConversationSummary
-         || HasConversationSummaryRefreshError);
+    public bool SummaryIsStale =>
+        ActiveConversationId.HasValue && _latestContextInspection?.Summary is { IsStale: true };
+
+    /// <summary>A refresh is offered unless the summary already has every message.</summary>
+    public bool ShowConversationSummaryRefreshAction => ActiveConversationId.HasValue && !SummaryIsCurrent;
+
     public bool HasConversationSummaryRefreshError =>
         !string.IsNullOrWhiteSpace(ConversationSummaryRefreshError);
-    public bool HasConversationSummaryRefreshStatus =>
-        IsRefreshingConversationSummary || HasConversationSummaryRefreshError;
-    public string ConversationSummaryRefreshStatusText =>
-        IsRefreshingConversationSummary
-            ? _localization.GetString("Chat_SummaryRefreshing")
-            : ConversationSummaryRefreshError;
     public string ConversationSummaryRefreshActionText =>
         IsRefreshingConversationSummary
             ? _localization.GetString("Chat_SummaryRefreshingShort")
-            : ConversationIntelligenceIsUnavailable || HasConversationSummaryRefreshError
-                ? _localization.GetString("Chat_SummaryRetry")
+            : _latestContextInspection?.Summary is null
+                ? _localization.GetString("Chat_SummaryCreate")
                 : _localization.GetString("Chat_SummaryRefresh");
     public bool CanRefreshConversationSummary =>
         ActiveConversationId.HasValue && !IsRefreshingConversationSummary;
@@ -446,7 +371,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         _conversationEngagement = new EngagementTracker(
             temporalIdentity, EngagementTargetType.Conversation, () => UtcNow());
 
-        ActiveModelName = localization.GetString("Chat_NoModelSelected");
         ActiveConversationTitle = localization.GetString("Chat_NewConversationTitle");
         ShowConnectionState(ChatConnectionState.Disconnected);
         ResetContextInspection();
@@ -614,16 +538,12 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             var connected = await _aiService.ActiveProvider.CheckConnectionAsync();
             IsConnected = connected;
             ShowConnectionState(connected ? ChatConnectionState.Connected : ChatConnectionState.Disconnected);
-            ActiveModelName = connected && !string.IsNullOrEmpty(_aiService.ActiveModelId)
-                ? _aiService.ActiveModelId
-                : _localization.GetString("Chat_NoModelSelected");
         }
         catch (Exception ex)
         {
             Log.Warning(ex, "Failed to check AI connection status");
             IsConnected = false;
             ShowConnectionState(ChatConnectionState.Disconnected);
-            ActiveModelName = _localization.GetString("Chat_NoModelSelected");
         }
     }
 
@@ -646,6 +566,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         {
             var models = await _modelManager.GetInstalledModelsAsync();
             foreach (var model in models) AvailableModels.Add(model);
+            SelectedModel = AvailableModels.FirstOrDefault(model => model.IsNamed(_aiService.ActiveModelId));
         }
         catch (Exception ex) { Log.Warning(ex, "Failed to load available models"); }
     }
@@ -888,7 +809,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     partial void OnActiveConversationIdChanged(long? value)
     {
         ConversationSummaryRefreshError = string.Empty;
-        NotifyConversationIntelligenceStripChanged();
+        NotifySummaryStateChanged();
         NotifyConversationSummaryRefreshStateChanged();
 
         // Moving off a conversation records the time it was read; the next one starts timing.
@@ -940,12 +861,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(OrchestrationModeIndex));
         OnPropertyChanged(nameof(OrchestrationModeTooltip));
     }
-
-    partial void OnContextStoryTextChanged(string value)
-        => OnPropertyChanged(nameof(HasContextStory));
-
-    partial void OnContextStorySourceChipsChanged(ObservableCollection<ChatContextStorySourceDisplayItem> value)
-        => OnPropertyChanged(nameof(HasContextStorySourceChips));
 
     partial void OnConversationSearchQueryChanged(string value)
         => _ = FilterConversationsAsync(value);
@@ -1110,6 +1025,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             // that created its conversation keeps that conversation rather than orphaning it.
             StampPersistedIdentity(generation.UserMessage, result.UserMessageId, result.UserMessageSortOrder, result.ConversationId);
             AdoptConversation(result.ConversationId, result.ConversationTitle, lastMessage: null);
+            UpdateConversationRow(lastMessage: null);
 
             if (result.ContextInspection is not null)
             {
@@ -1188,20 +1104,9 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             completion.UserMessageSortOrder,
             completion.ConversationId);
 
-        TokenCount += completion.TokenCount;
-        GenerationTimeMs = completion.GenerationTimeMs;
-
         AdoptConversation(completion.ConversationId, completion.ConversationTitle, completion.ResponseContent);
 
-        // Update sidebar last message
-        if (ActiveConversationId.HasValue && !string.IsNullOrEmpty(completion.ResponseContent))
-        {
-            var convItem = Conversations.FirstOrDefault(c => c.Id == ActiveConversationId);
-            if (convItem is not null)
-            {
-                convItem.LastMessage = PreviewOf(completion.ResponseContent);
-            }
-        }
+        UpdateConversationRow(completion.ResponseContent);
 
         // Temporal Identity learns from each prompt once. A regeneration answers a prompt it
         // has already learned from; learning again would count the same message twice.
@@ -1229,9 +1134,9 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             return;
         }
 
-        ActiveConversationId = id;
         ActiveConversationTitle = conversationTitle ?? ActiveConversationTitle;
 
+        // Listed before it becomes the open one, so the list finds the row to mark as open.
         if (Conversations.All(c => c.Id != id))
         {
             Conversations.Insert(0, new ConversationListItem
@@ -1240,10 +1145,31 @@ public partial class ChatViewModel : ObservableObject, IDisposable
                 Title = ActiveConversationTitle,
                 LastMessage = PreviewOf(lastMessage),
                 UpdatedAt = DateTime.UtcNow,
-                IsPinned = false,
-                MessageCount = 0
+                IsPinned = false
             });
             OnPropertyChanged(nameof(HasNoConversations));
+        }
+
+        ActiveConversationId = id;
+    }
+
+    /// <summary>
+    /// Brings the open conversation's row up to date: its saved messages, when it last changed, and
+    /// the latest answer when there is a new one.
+    /// </summary>
+    private void UpdateConversationRow(string? lastMessage)
+    {
+        var row = Conversations.FirstOrDefault(c => c.Id == ActiveConversationId);
+        if (row is null)
+        {
+            return;
+        }
+
+        row.MessageCount = Messages.Count(message => message.MessageId > 0);
+        row.UpdatedAt = DateTime.UtcNow;
+        if (!string.IsNullOrEmpty(lastMessage))
+        {
+            row.LastMessage = PreviewOf(lastMessage);
         }
     }
 
@@ -1366,8 +1292,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         ActiveConversationTitle = _localization.GetString("Chat_NewConversationTitle");
         ActiveSystemPrompt = null;
         ActiveSystemPromptName = null;
-        TokenCount = 0;
-        GenerationTimeMs = 0;
         Messages.Clear();
         SuggestedQuestions.Clear();
         ConversationSummaryRefreshError = string.Empty;
@@ -1549,25 +1473,15 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         await SelectConversationAsync(conversationId);
     }
 
-    [RelayCommand]
-    private async Task SelectModelAsync(string modelId)
+    private async Task ActivateModelAsync(string modelId)
     {
-        var model = AvailableModels.FirstOrDefault(m => m.Id == modelId);
-        if (model is null)
-        {
-            Log.Debug("Ignoring selection of unknown model {ModelId}", modelId);
-            return;
-        }
-
-        ActiveModelName = model.Name;
-
         try
         {
             await _aiService.SetActiveModelAsync(modelId);
         }
         catch (Exception ex)
         {
-            Log.Warning(ex, "Failed to persist active model selection");
+            Log.Warning(ex, "Failed to activate the chosen model");
         }
     }
 
@@ -1631,6 +1545,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
 
         _assistantMessageContextSnapshots.Remove(message.MessageId);
         Messages.Remove(message);
+        UpdateConversationRow(lastMessage: null);
         OnPropertyChanged(nameof(HasNoMessages));
         _notificationService.ShowInfo(
             _localization.GetString("Chat_MessageDeletedTitle"),
@@ -2027,7 +1942,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
                 return;
             }
 
-            ConversationSummaryRefreshError = DescribeSummaryRefreshFailure(result.ErrorMessage);
+            ConversationSummaryRefreshError = DescribeSummaryRefreshFailure(result.FailureReason);
         }
         catch (OperationCanceledException)
         {
@@ -2044,17 +1959,11 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>
-    /// Why the summary refresh failed, in the user's language. The chat service words its three
-    /// reasons in English, so those are matched here; any other reason is shown as it came.
-    /// </summary>
-    private string DescribeSummaryRefreshFailure(string? reason) => reason switch
+    private string DescribeSummaryRefreshFailure(ConversationSummaryRefreshFailure? reason) => reason switch
     {
-        _ when string.IsNullOrWhiteSpace(reason) => _localization.GetString("Chat_SummaryRefreshFailed"),
-        "Summary refresh failed. Keeping the previous summary state." => _localization.GetString("Chat_SummaryRefreshFailed"),
-        "Summary refresh is unavailable in this app configuration." => _localization.GetString("Chat_SummaryRefreshUnavailable"),
-        "Summary refresh completed, but no updated summary was available." => _localization.GetString("Chat_SummaryRefreshNoUpdate"),
-        _ => reason
+        ConversationSummaryRefreshFailure.Unavailable => _localization.GetString("Chat_SummaryRefreshUnavailable"),
+        ConversationSummaryRefreshFailure.NoSummaryWritten => _localization.GetString("Chat_SummaryRefreshNoUpdate"),
+        _ => _localization.GetString("Chat_SummaryRefreshFailed")
     };
 
     /// <summary>
@@ -2168,41 +2077,11 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         }
 
         message.InlineContextStoryText = snapshot.ContextStoryText;
-        message.InlineContextStorySourceChips = snapshot.ContextStorySourceChips
-            .Select(chip => chip.Label)
-            .ToArray();
     }
 
     private static void ClearInlineContextNote(ChatMessageItem message)
     {
         message.InlineContextStoryText = string.Empty;
-        message.InlineContextStorySourceChips = Array.Empty<string>();
-    }
-
-    private string BuildRelativeTimeLabel(DateTime timestamp)
-    {
-        var elapsed = DateTime.UtcNow - timestamp;
-        if (elapsed < TimeSpan.FromMinutes(1))
-        {
-            return _localization.GetString("TimeAgo_JustNow");
-        }
-
-        if (elapsed < TimeSpan.FromHours(1))
-        {
-            var minutes = Math.Max(1, (int)elapsed.TotalMinutes);
-            return _localization.GetString("Chat_MinutesAgo", minutes);
-        }
-
-        if (elapsed < TimeSpan.FromDays(1))
-        {
-            var hours = Math.Max(1, (int)elapsed.TotalHours);
-            return _localization.GetString("Chat_HoursAgo", hours);
-        }
-
-        var days = Math.Max(1, (int)elapsed.TotalDays);
-        return days == 1
-            ? _localization.GetString("Chat_DayAgo")
-            : _localization.GetString("Chat_DaysAgo", days);
     }
 
     private void LoadContextInspectionForConversation(long conversationId) =>
@@ -2225,86 +2104,39 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         }
 
         HasContextInspection = true;
-        HasLimitedContextInspection = snapshot.HasLimitedVisibility;
         ContextInspectionStatus = BuildContextInspectionStatus(snapshot, selectedAssistantResponse);
-        ContextCapturedAt = BuildRelativeTimeLabel(snapshot.CapturedAt);
-        ContextStoryText = snapshot.ContextStoryText;
-        ContextStorySourceChips = new ObservableCollection<ChatContextStorySourceDisplayItem>(
-            snapshot.ContextStorySourceChips.Select(chip => new ChatContextStorySourceDisplayItem
-            {
-                Label = chip.Label
-            }));
         ContextSelectedMessages = snapshot.Diagnostics.SelectedMessageCount.ToString();
         ContextAnchorMessages = snapshot.Diagnostics.AnchorMessageCount.ToString();
         ContextOverflowMessages = snapshot.Diagnostics.OverflowMessageCount.ToString();
         ContextEstimatedPromptTokens = snapshot.Diagnostics.EstimatedPromptTokens.ToString();
-        ContextEstimatedMessageTokens = snapshot.Diagnostics.EstimatedMessageTokens.ToString();
-        ContextAssemblyMode = snapshot.HasLimitedVisibility
-            ? _localization.GetString("Chat_AssemblyLimited")
-            : snapshot.Diagnostics.UsedLegacyFallback
-                ? _localization.GetString("Chat_AssemblyLegacy")
-                : snapshot.Diagnostics.UsedLexicalFallback
-                    ? _localization.GetString("Chat_AssemblyLexical")
-                    : _localization.GetString("Chat_AssemblyStructured");
         ContextAssemblyExplanation = snapshot.AssemblyExplanation;
         ContextCompressionExplanation = snapshot.CompressionExplanation;
-        ContextRecallExplanation = snapshot.RecallExplanation;
 
-        if (snapshot.Summary is null)
-        {
-            HasContextSummary = false;
-            HasContextSummaryKeyPoints = false;
-            ContextSummaryStatus = _localization.GetString("Chat_ContextSummaryMissing");
-            ContextSummaryPreview = string.Empty;
-            ContextSummaryFreshness = string.Empty;
-            ContextSummaryKeyPoints = new ObservableCollection<string>();
-        }
-        else
-        {
-            HasContextSummary = true;
-            ContextSummaryStatus = snapshot.Summary.IsStale
-                ? _localization.GetString("Chat_ContextSummaryStale")
-                : _localization.GetString("Chat_ContextSummaryCurrent");
-            ContextSummaryPreview = string.IsNullOrWhiteSpace(snapshot.Summary.PreviewText)
-                ? snapshot.Summary.SummaryText
-                : snapshot.Summary.PreviewText;
-            ContextSummaryFreshness = BuildSummaryFreshness(snapshot.Summary);
-            ContextSummaryKeyPoints = new ObservableCollection<string>(snapshot.Summary.KeyPoints);
-            HasContextSummaryKeyPoints = ContextSummaryKeyPoints.Count > 0;
-        }
+        HasContextSummary = snapshot.Summary is not null;
+        ContextSummaryPreview = string.IsNullOrWhiteSpace(snapshot.Summary?.PreviewText)
+            ? snapshot.Summary?.SummaryText ?? string.Empty
+            : snapshot.Summary.PreviewText;
+        ContextSummaryFreshness = snapshot.Summary is null
+            ? string.Empty
+            : _localization.GetString("Chat_SummaryCapturedAt", FormatHelper.TimeAgoWithMonths(snapshot.Summary.GeneratedAt));
+        ContextSummaryKeyPoints = new ObservableCollection<string>(snapshot.Summary?.KeyPoints ?? []);
 
         var assistantRole = _localization.GetString("Chat_RecallRoleAssistant");
         var userRole = _localization.GetString("Chat_RecallRoleUser");
         ContextRecallItems = new ObservableCollection<ChatContextRecallDisplayItem>(
             snapshot.RecallMatches.Select(match => new ChatContextRecallDisplayItem
             {
-                ConversationLabel = $"{match.ConversationTitle} | {(match.Role == "assistant" ? assistantRole : userRole)}",
+                ConversationLabel = match.ConversationTitle,
+                RoleLabel = match.Role == "assistant" ? assistantRole : userRole,
                 PreviewText = match.ContentPreview,
                 SimilarityLabel = _localization.GetString("Chat_RecallSimilarity", Math.Round(match.Similarity * 100)),
-                TimestampLabel = BuildRelativeTimeLabel(match.Timestamp)
+                TimestampLabel = FormatHelper.TimeAgoWithMonths(match.Timestamp)
             }));
         HasContextRecallItems = ContextRecallItems.Count > 0;
-        ContextRecallStatus = ContextRecallItems.Count switch
-        {
-            0 => snapshot.RecallExplanation,
-            1 => _localization.GetString("Chat_RecallUsedOne"),
-            _ => _localization.GetString("Chat_RecallUsedMany", ContextRecallItems.Count)
-        };
-        NotifyConversationIntelligenceStripChanged();
-    }
-
-    /// <summary>How current the durable summary behind a response was.</summary>
-    private string BuildSummaryFreshness(ConversationSummaryInspection summary)
-    {
-        if (summary.IsStale && summary.PendingMessageCount > 0)
-        {
-            return summary.PendingMessageCount == 1
-                ? _localization.GetString("Chat_SummaryPendingOne")
-                : _localization.GetString("Chat_SummaryPendingMany", summary.PendingMessageCount);
-        }
-
-        var capturedAt = BuildRelativeTimeLabel(summary.GeneratedAt);
-        return _localization.GetString("Chat_SummaryCapturedAt", capturedAt);
+        ContextRecallStatus = HasContextRecallItems
+            ? _localization.GetString("Chat_RecallUsed", ContextRecallItems.Count)
+            : snapshot.RecallExplanation;
+        NotifySummaryStateChanged();
     }
 
     private void ResetContextInspection(bool updateLatestContextSnapshot = true)
@@ -2315,32 +2147,21 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         }
 
         HasContextInspection = false;
-        HasLimitedContextInspection = false;
         ContextInspectionStatus = _localization.GetString("Chat_ContextNoneCaptured");
-        ContextCapturedAt = _localization.GetString("Chat_ContextNotCaptured");
-        ContextStoryText = ActiveConversationId.HasValue
-            ? _localization.GetString("Chat_ContextStoryUnavailable")
-            : string.Empty;
-        ContextStorySourceChips = new ObservableCollection<ChatContextStorySourceDisplayItem>();
         ContextSelectedMessages = "0";
         ContextAnchorMessages = "0";
         ContextOverflowMessages = "0";
         ContextEstimatedPromptTokens = "0";
-        ContextEstimatedMessageTokens = "0";
-        ContextAssemblyMode = _localization.GetString("Chat_ContextAssemblyNone");
         ContextAssemblyExplanation = string.Empty;
         ContextCompressionExplanation = string.Empty;
-        ContextRecallExplanation = string.Empty;
-        ContextSummaryStatus = _localization.GetString("Chat_ContextSummaryNone");
         ContextSummaryPreview = string.Empty;
         ContextSummaryFreshness = string.Empty;
         ContextSummaryKeyPoints = new ObservableCollection<string>();
         HasContextSummary = false;
-        HasContextSummaryKeyPoints = false;
-        ContextRecallStatus = _localization.GetString("Chat_ContextRecallNone");
+        ContextRecallStatus = string.Empty;
         ContextRecallItems = new ObservableCollection<ChatContextRecallDisplayItem>();
         HasContextRecallItems = false;
-        NotifyConversationIntelligenceStripChanged();
+        NotifySummaryStateChanged();
     }
 
     private string BuildContextInspectionStatus(
@@ -2374,20 +2195,12 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         _ => reason.Replace('_', ' ')
     };
 
-    private void NotifyConversationIntelligenceStripChanged()
+    private void NotifySummaryStateChanged()
     {
-        OnPropertyChanged(nameof(HasConversationIntelligenceStrip));
-        OnPropertyChanged(nameof(ConversationIntelligenceBadgeText));
-        OnPropertyChanged(nameof(ConversationIntelligenceStatusText));
-        OnPropertyChanged(nameof(ConversationIntelligenceStoryText));
-        OnPropertyChanged(nameof(ConversationIntelligenceStorySourceChips));
-        OnPropertyChanged(nameof(HasConversationIntelligenceStory));
-        OnPropertyChanged(nameof(HasConversationIntelligenceStorySourceChips));
-        OnPropertyChanged(nameof(ConversationIntelligenceIsCurrent));
-        OnPropertyChanged(nameof(ConversationIntelligenceIsStale));
-        OnPropertyChanged(nameof(ConversationIntelligenceIsPending));
-        OnPropertyChanged(nameof(ConversationIntelligenceIsUnavailable));
-        OnPropertyChanged(nameof(ShowConversationIntelligenceStrip));
+        OnPropertyChanged(nameof(SummaryStateText));
+        OnPropertyChanged(nameof(SummaryDetailText));
+        OnPropertyChanged(nameof(SummaryIsCurrent));
+        OnPropertyChanged(nameof(SummaryIsStale));
         OnPropertyChanged(nameof(ShowConversationSummaryRefreshAction));
         OnPropertyChanged(nameof(ConversationSummaryRefreshActionText));
         RefreshConversationSummaryCommand.NotifyCanExecuteChanged();
@@ -2396,11 +2209,8 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     private void NotifyConversationSummaryRefreshStateChanged()
     {
         OnPropertyChanged(nameof(HasConversationSummaryRefreshError));
-        OnPropertyChanged(nameof(HasConversationSummaryRefreshStatus));
-        OnPropertyChanged(nameof(ConversationSummaryRefreshStatusText));
         OnPropertyChanged(nameof(ConversationSummaryRefreshActionText));
-        OnPropertyChanged(nameof(ConversationIntelligenceStatusText));
-        OnPropertyChanged(nameof(ShowConversationIntelligenceStrip));
+        OnPropertyChanged(nameof(SummaryDetailText));
         OnPropertyChanged(nameof(ShowConversationSummaryRefreshAction));
         OnPropertyChanged(nameof(CanRefreshConversationSummary));
         RefreshConversationSummaryCommand.NotifyCanExecuteChanged();
@@ -2501,14 +2311,10 @@ public partial class ChatViewModel : ObservableObject, IDisposable
 public sealed class ChatContextRecallDisplayItem
 {
     public string ConversationLabel { get; init; } = string.Empty;
+    public string RoleLabel { get; init; } = string.Empty;
     public string PreviewText { get; init; } = string.Empty;
     public string SimilarityLabel { get; init; } = string.Empty;
     public string TimestampLabel { get; init; } = string.Empty;
-}
-
-public sealed class ChatContextStorySourceDisplayItem
-{
-    public string Label { get; init; } = string.Empty;
 }
 
 /// <summary>A stored memory as the context inspector lists it.</summary>
