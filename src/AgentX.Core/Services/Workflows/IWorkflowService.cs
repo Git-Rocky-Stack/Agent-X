@@ -11,13 +11,26 @@ namespace AgentX.Core.Services.Workflows;
 public interface IWorkflowService
 {
     /// <summary>
-    /// Creates a new empty workflow with the specified name, description, and category.
+    /// Saves a workflow and its steps in one write: either all of it is stored, or the workflow
+    /// stays as it was. The given steps replace the stored ones and are numbered from 1 in the
+    /// order of the list.
     /// </summary>
+    /// <param name="workflowId">The workflow to change, or null to create a new one.</param>
     /// <param name="name">The display name for the workflow.</param>
     /// <param name="description">Optional description of what the workflow does.</param>
     /// <param name="category">The category for grouping (e.g., Custom, Research, Writing, Analysis).</param>
-    /// <returns>The newly created workflow entity with its generated ID.</returns>
-    Task<WorkflowEntity> CreateWorkflowAsync(string name, string? description, string category);
+    /// <param name="steps">All steps of the workflow, as new entities, in execution order.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>The stored workflow with its steps.</returns>
+    /// <exception cref="ArgumentException">The name or the category is empty.</exception>
+    /// <exception cref="InvalidOperationException">The workflow to change does not exist.</exception>
+    Task<WorkflowEntity> SaveWorkflowAsync(
+        long? workflowId,
+        string name,
+        string? description,
+        string category,
+        IReadOnlyList<WorkflowStepEntity> steps,
+        CancellationToken ct = default);
 
     /// <summary>
     /// Retrieves a workflow by ID, including all of its steps ordered by <see cref="WorkflowStepEntity.StepOrder"/>.
@@ -48,7 +61,7 @@ public interface IWorkflowService
 
     /// <summary>
     /// Updates an existing workflow's metadata (name, description, category, icon, enabled state).
-    /// Does not modify the workflow's steps; use step-specific methods for that.
+    /// Does not modify the workflow's steps; <see cref="SaveWorkflowAsync"/> does.
     /// </summary>
     /// <param name="workflow">The workflow entity with updated property values.</param>
     Task UpdateWorkflowAsync(WorkflowEntity workflow);
@@ -59,35 +72,6 @@ public interface IWorkflowService
     /// </summary>
     /// <param name="workflowId">The ID of the workflow to delete.</param>
     Task DeleteWorkflowAsync(long workflowId);
-
-    /// <summary>
-    /// Adds a new step to an existing workflow. The step's <see cref="WorkflowStepEntity.WorkflowId"/>
-    /// will be set automatically.
-    /// </summary>
-    /// <param name="workflowId">The ID of the workflow to add the step to.</param>
-    /// <param name="step">The step entity to add.</param>
-    Task AddStepAsync(long workflowId, WorkflowStepEntity step);
-
-    /// <summary>
-    /// Updates an existing step's properties (name, type, prompt template, overrides, config).
-    /// </summary>
-    /// <param name="step">The step entity with updated property values.</param>
-    Task UpdateStepAsync(WorkflowStepEntity step);
-
-    /// <summary>
-    /// Removes a step from its workflow by ID.
-    /// Remaining steps are not automatically reordered.
-    /// </summary>
-    /// <param name="stepId">The ID of the step to remove.</param>
-    Task RemoveStepAsync(long stepId);
-
-    /// <summary>
-    /// Reorders the steps within a workflow by assigning new <see cref="WorkflowStepEntity.StepOrder"/>
-    /// values based on the position of each step ID in the provided list.
-    /// </summary>
-    /// <param name="workflowId">The ID of the workflow whose steps to reorder.</param>
-    /// <param name="stepIdsInOrder">Step IDs in the desired execution order.</param>
-    Task ReorderStepsAsync(long workflowId, IReadOnlyList<long> stepIdsInOrder);
 
     /// <summary>
     /// Exports a workflow and all its steps as a JSON string suitable for

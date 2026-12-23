@@ -139,43 +139,91 @@ public sealed class WorkflowServiceTests : IDisposable
         runs[0].StepResults.Should().BeEmpty();
     }
 
-    // -- CreateWorkflowAsync --
+    // -- SaveWorkflowAsync --
 
     [Fact]
-    public async Task CreateWorkflowAsync_persists_trimmed_metadata()
+    public async Task SaveWorkflowAsync_creates_a_workflow_with_its_steps_in_list_order()
+    {
+        using var db = _dbFactory.CreateContext();
+
+        var created = await Sut(db).SaveWorkflowAsync(
+            null, "  My Flow  ", "  does things  ", "  Research  ", [NewStep("Analyze"), NewStep("Draft")]);
+
+        using var verify = _dbFactory.CreateContext();
+        var stored = await verify.Workflows.Include(w => w.Steps).SingleAsync();
+        stored.Id.Should().Be(created.Id);
+        stored.Name.Should().Be("My Flow");
+        stored.Description.Should().Be("does things");
+        stored.Category.Should().Be("Research");
+        stored.IsBuiltIn.Should().BeFalse();
+        stored.IsEnabled.Should().BeTrue();
+        stored.RunCount.Should().Be(0);
+        stored.Steps.OrderBy(s => s.StepOrder).Select(s => (s.StepOrder, s.Name))
+            .Should().Equal((1, "Analyze"), (2, "Draft"));
+    }
+
+    [Fact]
+    public async Task SaveWorkflowAsync_replaces_the_steps_of_an_existing_workflow()
     {
         using var db = _dbFactory.CreateContext();
         var sut = Sut(db);
+        var workflow = await sut.SaveWorkflowAsync(
+            null, "Flow", null, "Custom", [NewStep("One"), NewStep("Two"), NewStep("Three")]);
 
-        var created = await sut.CreateWorkflowAsync("  My Flow  ", "  does things  ", "  Research  ");
+        await sut.SaveWorkflowAsync(workflow.Id, "Renamed", "new", "Writing", [NewStep("Three"), NewStep("Four")]);
 
-        created.Name.Should().Be("My Flow");
-        created.Description.Should().Be("does things");
-        created.Category.Should().Be("Research");
-        created.IsBuiltIn.Should().BeFalse();
-        created.IsEnabled.Should().BeTrue();
-        created.RunCount.Should().Be(0);
-        (await _dbFactory.CreateContext().Workflows.CountAsync()).Should().Be(1);
+        using var verify = _dbFactory.CreateContext();
+        var stored = await verify.Workflows.Include(w => w.Steps).SingleAsync();
+        stored.Name.Should().Be("Renamed");
+        stored.Description.Should().Be("new");
+        stored.Category.Should().Be("Writing");
+        stored.Steps.OrderBy(s => s.StepOrder).Select(s => s.Name).Should().Equal("Three", "Four");
+        (await verify.WorkflowSteps.CountAsync()).Should().Be(2);
+    }
+
+    [Fact]
+    public async Task SaveWorkflowAsync_that_fails_leaves_the_workflow_and_its_steps_as_they_were()
+    {
+        using var db = _dbFactory.CreateContext();
+        var sut = Sut(db);
+        var workflow = await sut.SaveWorkflowAsync(null, "Flow", null, "Custom", [NewStep("One"), NewStep("Two")]);
+        await db.Database.ExecuteSqlRawAsync(
+            "CREATE TRIGGER refuse_step BEFORE INSERT ON workflow_steps WHEN NEW.Name = 'Refused' " +
+            "BEGIN SELECT RAISE(ABORT, 'refused'); END");
+
+        var act = () => sut.SaveWorkflowAsync(
+            workflow.Id, "Renamed", null, "Custom", [NewStep("Accepted"), NewStep("Refused")]);
+        await act.Should().ThrowAsync<DbUpdateException>();
+
+        // An unrelated save on the same context must not write the rejected edit after all.
+        db.Workflows.Add(NewWorkflow("Another", "Custom"));
+        await db.SaveChangesAsync();
+
+        (await sut.GetWorkflowAsync(workflow.Id))!.Steps.Select(s => s.Name).Should().BeEquivalentTo("One", "Two");
+        using var verify = _dbFactory.CreateContext();
+        var stored = await verify.Workflows.Include(w => w.Steps).SingleAsync(w => w.Id == workflow.Id);
+        stored.Name.Should().Be("Flow");
+        stored.Steps.Select(s => s.Name).Should().BeEquivalentTo("One", "Two");
     }
 
     [Theory]
-    [InlineData("")]
-    [InlineData("   ")]
-    public async Task CreateWorkflowAsync_rejects_blank_name(string name)
+    [InlineData("", "Research")]
+    [InlineData("   ", "Research")]
+    [InlineData("Name", "")]
+    [InlineData("Name", "   ")]
+    public async Task SaveWorkflowAsync_rejects_a_blank_name_or_category(string name, string category)
     {
         using var db = _dbFactory.CreateContext();
-        var act = () => Sut(db).CreateWorkflowAsync(name, null, "Research");
+        var act = () => Sut(db).SaveWorkflowAsync(null, name, null, category, [NewStep("One")]);
         await act.Should().ThrowAsync<ArgumentException>();
     }
 
-    [Theory]
-    [InlineData("")]
-    [InlineData("   ")]
-    public async Task CreateWorkflowAsync_rejects_blank_category(string category)
+    [Fact]
+    public async Task SaveWorkflowAsync_throws_when_the_workflow_is_gone()
     {
         using var db = _dbFactory.CreateContext();
-        var act = () => Sut(db).CreateWorkflowAsync("Name", null, category);
-        await act.Should().ThrowAsync<ArgumentException>();
+        var act = () => Sut(db).SaveWorkflowAsync(99999, "Flow", null, "Custom", [NewStep("One")]);
+        await act.Should().ThrowAsync<InvalidOperationException>();
     }
 
     // -- GetWorkflowAsync / GetAllWorkflowsAsync --
@@ -384,186 +432,6 @@ public sealed class WorkflowServiceTests : IDisposable
         (await verify.WorkflowRuns.CountAsync()).Should().Be(0);
     }
 
-    // -- AddStepAsync / UpdateStepAsync / RemoveStepAsync --
-
-    [Fact]
-    public async Task AddStepAsync_rejects_null_step()
-    {
-        using var db = _dbFactory.CreateContext();
-        var act = () => Sut(db).AddStepAsync(1, null!);
-        await act.Should().ThrowAsync<ArgumentNullException>();
-    }
-
-    [Fact]
-    public async Task AddStepAsync_throws_when_workflow_missing()
-    {
-        using var db = _dbFactory.CreateContext();
-        var step = new WorkflowStepEntity { Name = "S", StepType = "AiPrompt", PromptTemplate = "x" };
-        var act = () => Sut(db).AddStepAsync(99999, step);
-        await act.Should().ThrowAsync<InvalidOperationException>();
-    }
-
-    [Fact]
-    public async Task AddStepAsync_auto_assigns_next_order()
-    {
-        using var db = _dbFactory.CreateContext();
-        var workflow = NewWorkflow("Flow", "Custom");
-        workflow.Steps.Add(new WorkflowStepEntity { StepOrder = 0, Name = "A", StepType = "AiPrompt", PromptTemplate = "x" });
-        workflow.Steps.Add(new WorkflowStepEntity { StepOrder = 1, Name = "B", StepType = "AiPrompt", PromptTemplate = "x" });
-        db.Workflows.Add(workflow);
-        await db.SaveChangesAsync();
-
-        var added = new WorkflowStepEntity { StepOrder = 0, Name = "C", StepType = "AiPrompt", PromptTemplate = "x" };
-        await Sut(db).AddStepAsync(workflow.Id, added);
-
-        added.StepOrder.Should().Be(2);
-    }
-
-    [Fact]
-    public async Task AddStepAsync_keeps_explicit_order()
-    {
-        using var db = _dbFactory.CreateContext();
-        var workflow = NewWorkflow("Flow", "Custom");
-        workflow.Steps.Add(new WorkflowStepEntity { StepOrder = 0, Name = "A", StepType = "AiPrompt", PromptTemplate = "x" });
-        db.Workflows.Add(workflow);
-        await db.SaveChangesAsync();
-
-        var added = new WorkflowStepEntity { StepOrder = 5, Name = "C", StepType = "AiPrompt", PromptTemplate = "x" };
-        await Sut(db).AddStepAsync(workflow.Id, added);
-
-        added.StepOrder.Should().Be(5);
-    }
-
-    [Fact]
-    public async Task UpdateStepAsync_rejects_null()
-    {
-        using var db = _dbFactory.CreateContext();
-        var act = () => Sut(db).UpdateStepAsync(null!);
-        await act.Should().ThrowAsync<ArgumentNullException>();
-    }
-
-    [Fact]
-    public async Task UpdateStepAsync_throws_when_missing()
-    {
-        using var db = _dbFactory.CreateContext();
-        var step = new WorkflowStepEntity { Id = 99999, Name = "S", StepType = "AiPrompt", PromptTemplate = "x" };
-        var act = () => Sut(db).UpdateStepAsync(step);
-        await act.Should().ThrowAsync<InvalidOperationException>();
-    }
-
-    [Fact]
-    public async Task UpdateStepAsync_applies_changes_and_touches_parent()
-    {
-        using var db = _dbFactory.CreateContext();
-        var workflow = NewWorkflow("Flow", "Custom");
-        workflow.UpdatedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-        var step = new WorkflowStepEntity { StepOrder = 0, Name = "Old", StepType = "AiPrompt", PromptTemplate = "old" };
-        workflow.Steps.Add(step);
-        db.Workflows.Add(workflow);
-        await db.SaveChangesAsync();
-
-        await Sut(db).UpdateStepAsync(new WorkflowStepEntity
-        {
-            Id = step.Id,
-            Name = "New",
-            StepType = "TextTransform",
-            PromptTemplate = "new",
-            TemperatureOverride = 0.5,
-            StepOrder = 3,
-        });
-
-        await using var verify = _dbFactory.CreateContext();
-        var reloadedStep = await verify.WorkflowSteps.FirstAsync(s => s.Id == step.Id);
-        reloadedStep.Name.Should().Be("New");
-        reloadedStep.StepType.Should().Be("TextTransform");
-        reloadedStep.StepOrder.Should().Be(3);
-        var reloadedWorkflow = await verify.Workflows.FirstAsync(w => w.Id == workflow.Id);
-        reloadedWorkflow.UpdatedAt.Should().BeAfter(new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
-    }
-
-    [Fact]
-    public async Task RemoveStepAsync_missing_is_no_op()
-    {
-        using var db = _dbFactory.CreateContext();
-        var act = () => Sut(db).RemoveStepAsync(99999);
-        await act.Should().NotThrowAsync();
-    }
-
-    [Fact]
-    public async Task RemoveStepAsync_removes_step()
-    {
-        using var db = _dbFactory.CreateContext();
-        var workflow = NewWorkflow("Flow", "Custom");
-        var step = new WorkflowStepEntity { StepOrder = 0, Name = "S", StepType = "AiPrompt", PromptTemplate = "x" };
-        workflow.Steps.Add(step);
-        db.Workflows.Add(workflow);
-        await db.SaveChangesAsync();
-
-        await Sut(db).RemoveStepAsync(step.Id);
-
-        (await _dbFactory.CreateContext().WorkflowSteps.CountAsync()).Should().Be(0);
-    }
-
-    // -- ReorderStepsAsync --
-
-    [Fact]
-    public async Task ReorderStepsAsync_rejects_empty_list()
-    {
-        using var db = _dbFactory.CreateContext();
-        var act = () => Sut(db).ReorderStepsAsync(1, Array.Empty<long>());
-        await act.Should().ThrowAsync<ArgumentException>();
-    }
-
-    [Fact]
-    public async Task ReorderStepsAsync_no_steps_is_no_op()
-    {
-        using var db = _dbFactory.CreateContext();
-        var workflow = NewWorkflow("Flow", "Custom");
-        db.Workflows.Add(workflow);
-        await db.SaveChangesAsync();
-
-        var act = () => Sut(db).ReorderStepsAsync(workflow.Id, new long[] { 1, 2 });
-        await act.Should().NotThrowAsync();
-    }
-
-    [Fact]
-    public async Task ReorderStepsAsync_rejects_foreign_step_id()
-    {
-        using var db = _dbFactory.CreateContext();
-        var workflow = NewWorkflow("Flow", "Custom");
-        var step = new WorkflowStepEntity { StepOrder = 0, Name = "S", StepType = "AiPrompt", PromptTemplate = "x" };
-        workflow.Steps.Add(step);
-        db.Workflows.Add(workflow);
-        await db.SaveChangesAsync();
-
-        var act = () => Sut(db).ReorderStepsAsync(workflow.Id, new[] { step.Id, 99999L });
-
-        await act.Should().ThrowAsync<InvalidOperationException>();
-    }
-
-    [Fact]
-    public async Task ReorderStepsAsync_assigns_order_by_position()
-    {
-        using var db = _dbFactory.CreateContext();
-        var workflow = NewWorkflow("Flow", "Custom");
-        var s1 = new WorkflowStepEntity { StepOrder = 0, Name = "S1", StepType = "AiPrompt", PromptTemplate = "x" };
-        var s2 = new WorkflowStepEntity { StepOrder = 1, Name = "S2", StepType = "AiPrompt", PromptTemplate = "x" };
-        var s3 = new WorkflowStepEntity { StepOrder = 2, Name = "S3", StepType = "AiPrompt", PromptTemplate = "x" };
-        workflow.Steps.Add(s1);
-        workflow.Steps.Add(s2);
-        workflow.Steps.Add(s3);
-        db.Workflows.Add(workflow);
-        await db.SaveChangesAsync();
-
-        await Sut(db).ReorderStepsAsync(workflow.Id, new[] { s3.Id, s1.Id, s2.Id });
-
-        await using var verify = _dbFactory.CreateContext();
-        var steps = await verify.WorkflowSteps.Where(s => s.WorkflowId == workflow.Id).ToListAsync();
-        steps.First(s => s.Id == s3.Id).StepOrder.Should().Be(0);
-        steps.First(s => s.Id == s1.Id).StepOrder.Should().Be(1);
-        steps.First(s => s.Id == s2.Id).StepOrder.Should().Be(2);
-    }
-
     // -- Export / Import --
 
     [Fact]
@@ -757,6 +625,9 @@ public sealed class WorkflowServiceTests : IDisposable
     }
 
     private WorkflowService Sut(AgentXDbContext db) => new(db, Log.ForContext<WorkflowServiceTests>());
+
+    private static WorkflowStepEntity NewStep(string name) =>
+        new() { Name = name, StepType = "AiPrompt", PromptTemplate = "{{input}}" };
 
     private static WorkflowEntity NewWorkflow(string name, string category, bool isBuiltIn = false, long id = 0) => new()
     {

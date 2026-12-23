@@ -525,29 +525,9 @@ public partial class WorkflowBuilderViewModel : ObservableObject
     /// </summary>
     private async Task<long> StoreEditedWorkflowAsync()
     {
-        WorkflowEntity workflow;
-        if (_editingWorkflowId is { } editingId)
-        {
-            workflow = await _workflowService.GetWorkflowAsync(editingId)
-                ?? throw new InvalidOperationException($"Workflow {editingId} not found");
-            workflow.Name = EditName;
-            workflow.Description = EditDescription;
-            workflow.Category = EditCategory;
-        }
-        else
-        {
-            workflow = await _workflowService.CreateWorkflowAsync(EditName, EditDescription, EditCategory);
-
-            // From here on a second try writes to this workflow instead of creating another one.
-            _editingWorkflowId = workflow.Id;
-        }
-
-        workflow.Steps.Clear();
-        foreach (var step in EditSteps)
-        {
-            workflow.Steps.Add(new WorkflowStepEntity
+        var steps = EditSteps
+            .Select(step => new WorkflowStepEntity
             {
-                StepOrder = workflow.Steps.Count + 1,
                 Name = step.Name,
                 StepType = step.StepType,
                 PromptTemplate = step.PromptTemplate,
@@ -555,10 +535,11 @@ public partial class WorkflowBuilderViewModel : ObservableObject
                 TemperatureOverride = step.TemperatureOverride,
                 MaxTokensOverride = step.MaxTokensOverride,
                 ConfigJson = SavedConfigJson(step)
-            });
-        }
+            })
+            .ToList();
 
-        await _workflowService.UpdateWorkflowAsync(workflow);
+        var workflow = await _workflowService.SaveWorkflowAsync(
+            _editingWorkflowId, EditName, EditDescription, EditCategory, steps);
         return workflow.Id;
     }
 

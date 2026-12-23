@@ -1359,17 +1359,12 @@ Stores workflows, their steps and their runs.
 
 | Member | Description |
 |--------|-------------|
-| `Task<WorkflowEntity> CreateWorkflowAsync(string name, string? description, string category)` | A new empty workflow. Throws `ArgumentException` for an empty name or category. |
+| `Task<WorkflowEntity> SaveWorkflowAsync(long? workflowId, string name, string? description, string category, IReadOnlyList<WorkflowStepEntity> steps, CancellationToken ct = default)` | Creates a workflow (null id) or changes one, and replaces its steps, in one write: all of it is stored, or nothing changes. The steps are numbered from 1 in list order. Throws `ArgumentException` for an empty name or category and `InvalidOperationException` when the workflow does not exist. |
 | `Task<WorkflowEntity?> GetWorkflowAsync(long workflowId)` | A workflow with its steps in order, or null. |
 | `Task<IReadOnlyList<WorkflowEntity>> GetAllWorkflowsAsync(bool includeBuiltIn = true)` | All workflows by category, then name. |
 | `Task<IReadOnlyList<WorkflowRunHistoryItem>> GetRecentRunsAsync(long workflowId, int maxCount = 8, CancellationToken ct = default)` | Recent runs, newest first: status, input, final output, error, times, steps completed of total, tokens, duration and per-step results. |
-| `Task<WorkflowEntity> CreateWorkflowFromTemplateAsync(long sourceWorkflowId, string? nameOverride = null, CancellationToken ct = default)` | Copies a workflow and its steps into a new editable one (used to start from a built-in). Throws `InvalidOperationException` when the source does not exist. |
 | `Task UpdateWorkflowAsync(WorkflowEntity workflow)` | Saves name, description, category, icon and enabled state (steps are not touched). Throws `InvalidOperationException` when the workflow does not exist. |
 | `Task DeleteWorkflowAsync(long workflowId)` | Deletes a workflow with its steps and runs. Throws `InvalidOperationException` for a built-in workflow. |
-| `Task AddStepAsync(long workflowId, WorkflowStepEntity step)` | Adds a step. |
-| `Task UpdateStepAsync(WorkflowStepEntity step)` | Saves a step's name, type, prompt template, overrides and settings. |
-| `Task RemoveStepAsync(long stepId)` | Removes a step; the others keep their order numbers. |
-| `Task ReorderStepsAsync(long workflowId, IReadOnlyList<long> stepIdsInOrder)` | Renumbers the steps in the given order. |
 | `Task<string> ExportWorkflowAsJsonAsync(long workflowId)` | The workflow and its steps as JSON. |
 | `Task<WorkflowEntity> ImportWorkflowFromJsonAsync(string json)` | Creates a new, non-built-in workflow from exported JSON. Throws `ArgumentException` for empty text and `InvalidOperationException` for JSON that is not a workflow export or has no name. |
 | `Task SeedBuiltInWorkflowsAsync()` | Adds the built-in workflows when none exist (the Workflow Builder calls it when it loads) and repairs known defects in seeded ones the user has not changed. The built-ins are "Summarize & Act", "Research Brief", "Document Review" and "Content Repurpose", all made of AI prompt steps. |
