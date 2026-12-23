@@ -92,7 +92,7 @@ Agent-X works on CPU-only systems; CPU inference is slower, so choose smaller mo
 
 There are two installers for each release:
 
-- `AgentX-Setup-<version>-x64.exe` does not include the built-in model. Onboarding offers **Download built-in model (~1.9 GB)**, and OpenAI or Anthropic keys work at once without it.
+- `AgentX-Setup-<version>-x64.exe` does not include the built-in model. Setup offers **Download Model** (about 1.9 GB), and OpenAI or Anthropic keys work at once without it.
 - `AgentX-Setup-<version>-x64-offline.exe` includes the built-in model (Llama 3.2 3B, Q4_K_M) for a first run without internet access.
 
 1. Run the installer.
@@ -128,23 +128,23 @@ Any other Ollama embedding model name in the Embedding Model setting (for exampl
 
 ## 4. First Run Onboarding
 
-On first launch, Agent-X hides the navigation pane and shows a five-step wizard. Back and Next move between the steps, and **Launch Agent-X** on the last step saves your choices.
+On first launch, Agent-X hides the navigation pane and shows a five-step wizard. The plate at the left lists the steps: blue is the one in front of you, green the ones behind. Next and Back move between them, and **Finish Setup** on the last step saves your choices.
 
-### Step 0: Welcome
+### Overview
 
-Three cards summarize the product:
+What is processed on this computer and what is sent elsewhere, what each kind of model costs, and what to do after setup.
 
-- **Private & Secure**: with the built-in model, or Ollama on this computer, your documents and conversations are processed here; cloud providers, Research Mode web search, and the email and calendar connectors send data only when you set them up.
-- **Free Local Models**: local models cost nothing to use; OpenAI and Anthropic Claude are optional and bill you for what you use.
-- **Your Data, Your Rules**: index your documents, search them, and ask questions about them.
+### Built-in Model
 
-### Step 1: Connect to Ollama (optional)
+The model that ships with Agent-X: its name, its size, and what it runs on. Below them stands **Installed** or **Not installed**. **Download Model** downloads it with a progress meter, can be cancelled, and goes on while you continue with setup; when it finishes, the built-in model becomes the active provider. A line under the display explains what it runs on:
 
-Ollama is optional. The step shows the **OLLAMA ENDPOINT**, `http://localhost:11434` by default, and **Test Connection** checks it. If you do not use Ollama, choose **Skip for now, I'll set it up later**; the built-in model is offered on a later step.
+- the graphics card, with its video memory and the number of layers it takes;
+- the processor, because the NVIDIA CUDA 12 Toolkit is not installed;
+- the processor, because there is no NVIDIA graphics card or it has less than 2 GB of video memory.
 
-### Step 2: Choose Your Models
+### Ollama (optional)
 
-When Ollama is connected, the step lists its models under **CHAT MODEL** and **EMBEDDING MODEL**; a model whose name contains `minilm`, `nomic`, `embed`, or `bge` is offered as an embedding model. A line above the lists shows your GPU, RAM, and the largest model size that fits. Without Ollama the step reads **No models available**, and you can pick models later in Settings or the Model Manager.
+The step looks for Ollama at the saved address, `http://localhost:11434` by default. If it finds none it says nothing: Ollama is optional, and Next goes on without it. For another address, type it and choose **Test Connection**. Once Ollama answers, its models appear under **Chat model** and **Embedding model**, with the models from your settings chosen, or else the first that suit; a model whose name contains `minilm`, `nomic`, `embed`, or `bge` is taken for an embedding model. A line above them says how large a model the memory of this computer suits.
 
 | Model role | Purpose | Used by |
 | --- | --- | --- |
@@ -153,27 +153,21 @@ When Ollama is connected, the step lists its models under **CHAT MODEL** and **E
 
 Embedding model sizes, for reference: `all-minilm` about 46 MB (384 dimensions, the default setting), `nomic-embed-text` about 274 MB (768 dimensions), `mxbai-embed-large` about 670 MB (1024 dimensions). Changing the embedding model changes the vector space, so re-index existing documents afterwards.
 
-### Step 3: Your AI is Ready
+### Cloud Providers (optional)
 
-**BUILT-IN LOCAL MODEL** shows whether the built-in model file is installed (**Ready** with its size, or **Not installed yet**). **Download built-in model (~1.9 GB)** downloads it with a progress bar and makes it the active provider when it finishes. A line under it says how the model will run:
+Takes an OpenAI and an Anthropic API key. Keys are stored in `settings.json`, encrypted with Windows DPAPI, and are sent only to their provider. When a cloud model answers, your question and the document passages it needs go to that provider.
 
-- **CUDA acceleration available** with the video memory and the number of layers it will offload;
-- **NVIDIA GPU detected**, but GPU acceleration needs the NVIDIA CUDA 12 Toolkit;
-- **CPU inference**, when there is no NVIDIA GPU or it has less than 2 GB of video memory.
+### Summary
 
-**CLOUD PROVIDERS (OPTIONAL)** takes an OpenAI and an Anthropic API key. Keys are stored in `settings.json`, encrypted with Windows DPAPI, and are sent only to their provider.
-
-### Step 4: You're All Set!
-
-**CONFIGURATION SUMMARY** lists the Ollama status, chat model, embedding model, built-in model, cloud providers, and data storage (`%LOCALAPPDATA%\AgentX`). **Launch Agent-X** saves the Ollama address, the API keys, and the models you picked, and chooses the active provider: the built-in model when it is installed, otherwise Ollama when it is connected, otherwise OpenAI or Anthropic when you entered a key. Everything can be changed later in Settings.
+Shows what will answer your questions, the state of the built-in model, Ollama and the cloud keys, the chosen Ollama models, and the data folder. If nothing can answer yet, a line says what is missing. **Finish Setup** saves the Ollama address, the API keys and the models, and sets the active provider: the one already in use if it can answer, otherwise the built-in model when it is installed, otherwise Ollama when it is connected, otherwise OpenAI or Anthropic when you entered a key. Everything can be changed later in Settings.
 
 After launch, the background indexer queues documents that were left pending or interrupted, and, with **Auto-index watch folders** on, Agent-X catches up on files added or changed in your watch folders while it was closed. The Dashboard opens.
 
 ### Re-running Onboarding
 
-- **Reopen the wizard**: press `Ctrl+P` (Jump To) and choose **Onboarding**.
+- **Reopen the wizard**: press `Ctrl+P` (Jump To) and choose **Onboarding**. It starts from your saved settings, so only what you change is changed.
 - **Dashboard > Setup AI** opens Settings, where the provider, models, and keys can be changed at any time.
-- **Leaving early**: leaving the wizard before its final **Launch Agent-X** step (with a shortcut, the command palette, Jump To, the tray menu, or a status lamp) counts as skipping it, so it does not reappear on the next launch.
+- **Leaving early**: leaving the wizard before **Finish Setup** (with a shortcut, the command palette, Jump To, the tray menu, or a status lamp) counts as skipping it, so it does not reappear on the next launch.
 - **Force onboarding**: delete `%LocalAppData%\AgentX\settings.json` while the app is closed.
 - **Skip onboarding**: set `"onboardingCompleted": true` in `settings.json` while the app is closed.
 

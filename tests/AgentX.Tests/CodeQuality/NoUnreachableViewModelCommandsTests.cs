@@ -30,15 +30,6 @@ namespace AgentX.Tests.CodeQuality;
 public sealed class NoUnreachableViewModelCommandsTests
 {
     /// <summary>
-    /// Unreachable commands another workstream is fixing. Temporary: remove each entry with
-    /// its fix. Comparison selection is in flight.
-    /// </summary>
-    private static readonly HashSet<string> KnownUnreachableCommands = new(StringComparer.Ordinal)
-    {
-        "ComparisonViewModel.ToggleDocumentSelectionCommand",
-    };
-
-    /// <summary>
     /// Locates <c>[RelayCommand]</c> methods and captures the method name, tolerating
     /// interleaved attributes and any return type.
     /// </summary>
@@ -66,16 +57,13 @@ public sealed class NoUnreachableViewModelCommandsTests
 
                 if (IsUsedByAHost(hosts, $@"\.{Regex.Escape(command)}\b") ||
                     IsUsedByAHost(hosts, $@"\.{Regex.Escape(method)}\s*\(") ||
-                    IsDrivenByABoundProperty(hosts, viewModelText, command))
+                    IsDrivenByABoundProperty(hosts, viewModelText, command) ||
+                    IsHandedOutByABoundProperty(hosts, viewModelText, command))
                 {
                     continue;
                 }
 
-                var name = $"{viewModelType}.{command}";
-                if (!KnownUnreachableCommands.Contains(name))
-                {
-                    unreachable.Add(name);
-                }
+                unreachable.Add($"{viewModelType}.{command}");
             }
         }
 
@@ -104,6 +92,17 @@ public sealed class NoUnreachableViewModelCommandsTests
 
         return stem + "Command";
     }
+
+    /// <summary>
+    /// Recognises a command property that picks between commands, such as the one key of a wizard that
+    /// is Next and then Finish: the view binds the property, and through it reaches each of them.
+    /// </summary>
+    private static bool IsHandedOutByABoundProperty(
+        IReadOnlyDictionary<string, string> hosts,
+        string viewModelText,
+        string command) =>
+        Regex.Matches(viewModelText, $@"Command\s+(?<property>\w+)\s*=>[^;]*\b{Regex.Escape(command)}\b")
+            .Any(match => IsUsedByAHost(hosts, $@"\.{match.Groups["property"].Value}\b"));
 
     /// <summary>
     /// Recognises the MVVM path where a control binds a property two-way and the

@@ -124,12 +124,12 @@ ollama pull all-minilm
 ### 2.3 First Run Configuration
 
 On first run (`OnboardingCompleted` is `false`) the onboarding wizard hides the navigation rail and
-walks through five steps: a welcome, the Ollama connection (Test, or Skip), model selection, the
-built-in model and cloud API keys, and a summary. The built-in model step checks for the model file
+walks through five steps: an overview, the built-in model, Ollama and its models, cloud API keys,
+and a summary. The built-in model step checks for the model file
 and offers to download it (`OnboardingViewModel.DownloadLocalModelAsync`, which calls
-`IBuiltInModelBootstrap.EnsureInstalledAsync`). Finishing sets the active provider to the first
-that is usable: the built-in model if its file is installed, otherwise Ollama if the connection test
-passed, otherwise OpenAI or Anthropic if a key was entered.
+`IBuiltInModelBootstrap.EnsureInstalledAsync`). Finishing keeps the active provider if it is usable,
+and otherwise sets the first that is: the built-in model if its file is installed, Ollama if it
+answered, OpenAI or Anthropic if a key was entered.
 
 To skip the wizard during development, edit the settings file (camelCase JSON):
 

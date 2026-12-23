@@ -1,6 +1,8 @@
-using System.Collections.ObjectModel;
+using AgentX.App.Services;
 using AgentX.Core.AI;
 using AgentX.Core.AI.Models;
+using AgentX.Core.AI.Providers;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.Localization;
 using AgentX.Core.Services.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -9,374 +11,315 @@ using Serilog;
 
 namespace AgentX.App.ViewModels;
 
+/// <summary>
+/// First-run setup: an overview, the built-in model, Ollama and its models, cloud keys, and a
+/// summary. It starts from the saved settings, so walking through it again changes only what the
+/// user changes, and it saves on the last step. The one exception is a finished download of the
+/// built-in model, which becomes the active provider at once.
+/// </summary>
 public partial class OnboardingViewModel : ObservableObject
 {
-    // -- Services ---------------------------------------------
+    /// <summary>How many steps there are; the last one saves.</summary>
+    public const int StepCount = 5;
+
+    private const int BuiltInModelStep = 1;
+    private const int OllamaStep = 2;
+    private const int SummaryStep = StepCount - 1;
+
     private readonly IAiService _aiService;
     private readonly ISettingsService _settingsService;
     private readonly IHardwareDetector _hardwareDetector;
     private readonly IBuiltInModelBootstrap _bootstrap;
+    private readonly IOnboardingService _onboarding;
     private readonly ILocalizationService _localization;
+    private readonly Func<Uri, IAiProvider> _ollamaAt;
 
-    // -- Step Navigation --------------------------------------
-    [ObservableProperty] private int _currentStep;
-    [ObservableProperty] private bool _canGoBack;
-    [ObservableProperty] private bool _canGoNext = true;
+    private string _activeProviderId = string.Empty;
+    private string _savedChatModel = string.Empty;
+    private string _savedEmbeddingModel = string.Empty;
+    private HardwareCapability? _hardware;
 
-    // -- Step Visibility --------------------------------------
-    [ObservableProperty] private bool _isStep0Visible = true;
-    [ObservableProperty] private bool _isStep1Visible;
-    [ObservableProperty] private bool _isStep2Visible;
-    [ObservableProperty] private bool _isStep3Visible;
-    [ObservableProperty] private bool _isStep4Visible;
-    [ObservableProperty] private bool _showNextButton;
-
-    // -- Step 1: Ollama Connection ----------------------------
-    [ObservableProperty] private string _ollamaEndpoint = "http://localhost:11434";
-    [ObservableProperty] private bool _isTestingConnection;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ConnectionStatusTone))]
-    private bool? _isOllamaConnected;
-
-    [ObservableProperty] private string _connectionStatusText = "";
-    [ObservableProperty] private bool _showConnectionStatus;
-
-    /// <summary>
-    /// Status token for the connection-result dot, mapped to a brush by
-    /// StatusLamp: connected = green, failed = red, untested = neutral
-    /// (the offline default) instead of a constant green.
-    /// </summary>
-    public string ConnectionStatusTone => IsOllamaConnected switch
-    {
-        true => "connected",
-        false => "offline",
-        _ => "idle"
-    };
-
-    // -- Step 2: Model Selection ------------------------------
-    [ObservableProperty] private ObservableCollection<OnboardingModelItem> _availableModels = new();
-    [ObservableProperty] private string _selectedChatModel = "";
-    [ObservableProperty] private string _selectedEmbeddingModel = "";
-    [ObservableProperty] private bool _hasModels;
-    [ObservableProperty] private bool _isLoadingModels;
-    [ObservableProperty] private string _hardwareInfo = "";
-
-    // -- Step 3: Built-in AI & Cloud API Keys -----------------
-    [ObservableProperty] private bool _isLocalModelAvailable;
-    [ObservableProperty] private string _gpuAccelerationInfo;
-    [ObservableProperty] private string _localModelName = "Llama 3.2 3B Instruct";
-    [ObservableProperty] private string _localModelStatusText;
-    [ObservableProperty] private string _openAiApiKey = "";
-    [ObservableProperty] private string _anthropicApiKey = "";
-
-    // First-run built-in model download (SLIM installer ships without the GGUF)
-    [ObservableProperty] private bool _canDownloadLocalModel;
-    [ObservableProperty] private bool _isDownloadingLocalModel;
-    [ObservableProperty] private double _localModelDownloadProgress;
-    [ObservableProperty] private string _localModelDownloadStatus = "";
-
-    // -- Step 4: Summary --------------------------------------
-    [ObservableProperty] private string _summaryOllamaStatus;
-    [ObservableProperty] private string _summaryChatModel;
-    [ObservableProperty] private string _summaryEmbeddingModel;
-    [ObservableProperty] private string _summaryLocalModel;
-    [ObservableProperty] private string _summaryCloudProviders;
-
+    /// <param name="ollamaAt">Opens the Ollama server at an address; tests supply their own.</param>
     public OnboardingViewModel(
         IAiService aiService,
         ISettingsService settingsService,
         IHardwareDetector hardwareDetector,
         IBuiltInModelBootstrap builtInModelBootstrap,
-        ILocalizationService localization)
+        IOnboardingService onboarding,
+        ILocalizationService localization,
+        Func<Uri, IAiProvider>? ollamaAt = null)
     {
         _aiService = aiService;
         _settingsService = settingsService;
         _hardwareDetector = hardwareDetector;
         _bootstrap = builtInModelBootstrap;
+        _onboarding = onboarding;
         _localization = localization;
-
-        _gpuAccelerationInfo = _localization.GetString("Onb_DetectingHardware");
-        _localModelStatusText = _localization.GetString("Onb_Checking");
-        _summaryOllamaStatus = _localization.GetString("Onb_SummaryNotConfigured");
-        _summaryChatModel = _localization.GetString("Onb_SummaryDefaultModel", "llama3.2");
-        _summaryEmbeddingModel = _localization.GetString("Onb_SummaryDefaultModel", "all-minilm");
-        _summaryLocalModel = _localization.GetString("Onb_SummaryNotDetected");
-        _summaryCloudProviders = _localization.GetString("Onb_SummaryNoneConfigured");
-        Log.Debug("OnboardingViewModel created");
+        _ollamaAt = ollamaAt ?? (static address => new OllamaProvider(address, Log.Logger));
     }
 
+    // -- Steps ------------------------------------------------
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StepCountText), nameof(CanGoBack), nameof(ForwardText), nameof(ForwardCommand))]
+    private int _currentStep;
+
+    public string StepCountText => _localization.GetString("Onb_StepCount", CurrentStep + 1, StepCount);
+    public bool CanGoBack => CurrentStep > 0;
+    private bool IsLastStep => CurrentStep == SummaryStep;
+
+    /// <summary>
+    /// The one key that goes on: Next, and on the last step Finish Setup. Being one key, it keeps its
+    /// place and the keyboard focus.
+    /// </summary>
+    public IAsyncRelayCommand ForwardCommand => IsLastStep ? FinishCommand : NextStepCommand;
+    public string ForwardText => IsLastStep ? _localization.GetString("Onb_Finish") : _localization.GetString("Onb_Next");
+
+    // -- Built-in model ---------------------------------------
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanDownloadLocalModel))]
+    private bool _isLocalModelAvailable;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanDownloadLocalModel))]
+    private bool _isDownloadingLocalModel;
+
+    [ObservableProperty] private double _localModelDownloadProgress;
+    [ObservableProperty] private string _localModelSize = string.Empty;
+    [ObservableProperty] private string _localModelStatus = string.Empty;
+    [ObservableProperty] private string _localModelStatusText = string.Empty;
+    [ObservableProperty] private string _runsOn = string.Empty;
+    [ObservableProperty] private string _runsOnReason = string.Empty;
+
+    public string LocalModelName => _bootstrap.ModelDisplayName;
+    public bool CanDownloadLocalModel => !IsLocalModelAvailable && !IsDownloadingLocalModel;
+
+    // -- Ollama -----------------------------------------------
+
+    [ObservableProperty] private string _ollamaEndpoint = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNoModels))]
+    private bool _isOllamaConnected;
+
+    /// <summary>The state token of the last test (see StatusToneResolver); empty when there is nothing to report.</summary>
+    [ObservableProperty] private string _connectionStatus = string.Empty;
+    [ObservableProperty] private string _connectionStatusText = string.Empty;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasModels), nameof(HasNoModels))]
+    private IReadOnlyList<OnboardingModelItem> _availableModels = [];
+
+    [ObservableProperty] private string? _selectedChatModel;
+    [ObservableProperty] private string? _selectedEmbeddingModel;
+    [ObservableProperty] private string _suitableModels = string.Empty;
+
+    public bool HasModels => AvailableModels.Count > 0;
+    public bool HasNoModels => IsOllamaConnected && !HasModels;
+
+    // -- Cloud keys -------------------------------------------
+
+    [ObservableProperty] private string _openAiApiKey = string.Empty;
+    [ObservableProperty] private string _anthropicApiKey = string.Empty;
+
+    // -- Summary ----------------------------------------------
+
+    [ObservableProperty] private string _summaryProvider = string.Empty;
+    [ObservableProperty] private string _summaryLocalModel = string.Empty;
+    [ObservableProperty] private string _summaryOllama = string.Empty;
+    [ObservableProperty] private string _summaryCloudKeys = string.Empty;
+
+    /// <summary>Why nothing can answer yet; empty when something can.</summary>
+    [ObservableProperty] private string _noModelText = string.Empty;
+    [ObservableProperty] private string _saveError = string.Empty;
+
+    public string DataFolder => PathHelper.GetAppDataPath();
+
     // ===========================================================
-    //  STEP NAVIGATION
+    //  Steps
     // ===========================================================
 
-    [RelayCommand]
+    /// <summary>Starts from what is saved. Call it once, when the page opens.</summary>
+    public async Task InitializeAsync()
+    {
+        try
+        {
+            var settings = await _settingsService.GetSettingsAsync();
+            _activeProviderId = settings.ActiveProviderId;
+            OllamaEndpoint = settings.OllamaEndpoint;
+            _savedChatModel = settings.DefaultModel;
+            _savedEmbeddingModel = settings.EmbeddingModel;
+            OpenAiApiKey = settings.OpenAiApiKey ?? string.Empty;
+            AnthropicApiKey = settings.AnthropicApiKey ?? string.Empty;
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Setup could not read the saved settings");
+        }
+    }
+
+    // Concurrent, so that Next stays live while the step it opened is still looking something up.
+    [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task NextStepAsync()
     {
-        if (CurrentStep >= 4) return;
+        if (IsLastStep || (CurrentStep == OllamaStep && !IsOllamaAddressUsable())) return;
 
         CurrentStep++;
-        UpdateStepVisibility();
-        UpdateNavigationState();
 
-        Log.Debug("Onboarding advanced to step {Step}", CurrentStep);
-
-        // Trigger step-specific logic when entering a step
-        if (CurrentStep == 2)
+        switch (CurrentStep)
         {
-            await LoadModelsAsync();
-        }
-        else if (CurrentStep == 3)
-        {
-            await CheckBuiltInModelAsync();
-        }
-        else if (CurrentStep == 4)
-        {
-            BuildSummary();
+            case BuiltInModelStep:
+                await CheckBuiltInModelAsync();
+                break;
+            case OllamaStep when !IsOllamaConnected:
+                // Ollama is optional: finding none is not a fault until the user asks for a test.
+                await ProbeOllamaAsync(reportFailure: false);
+                break;
+            case SummaryStep:
+                Summarize();
+                break;
         }
     }
 
     [RelayCommand]
     private void PreviousStep()
     {
-        if (CurrentStep <= 0) return;
-
-        CurrentStep--;
-        UpdateStepVisibility();
-        UpdateNavigationState();
-
-        Log.Debug("Onboarding returned to step {Step}", CurrentStep);
-    }
-
-    [RelayCommand]
-    private async Task SkipOllamaSetupAsync()
-    {
-        Log.Information("User skipped Ollama setup during onboarding");
-        IsOllamaConnected = null;
-        ConnectionStatusText = "";
-        ShowConnectionStatus = false;
-
-        // Advance to model selection step
-        CurrentStep = 2;
-        UpdateStepVisibility();
-        UpdateNavigationState();
-        await LoadModelsAsync();
-    }
-
-    private void UpdateStepVisibility()
-    {
-        IsStep0Visible = CurrentStep == 0;
-        IsStep1Visible = CurrentStep == 1;
-        IsStep2Visible = CurrentStep == 2;
-        IsStep3Visible = CurrentStep == 3;
-        IsStep4Visible = CurrentStep == 4;
-        ShowNextButton = CurrentStep >= 1 && CurrentStep <= 3;
-    }
-
-    private void UpdateNavigationState()
-    {
-        CanGoBack = CurrentStep > 0;
-        CanGoNext = CurrentStep < 4;
+        if (CanGoBack) CurrentStep--;
     }
 
     // ===========================================================
-    //  STEP 1: OLLAMA CONNECTION
-    // ===========================================================
-
-    [RelayCommand]
-    private async Task TestConnectionAsync()
-    {
-        if (IsTestingConnection) return;
-
-        IsTestingConnection = true;
-        ShowConnectionStatus = true;
-        ConnectionStatusText = _localization.GetString("Onb_TestingConnection");
-        Log.Information("Testing Ollama connection at {Endpoint}", OllamaEndpoint);
-
-        try
-        {
-            if (!AiService.TryParseHttpEndpoint(OllamaEndpoint, out var endpoint))
-            {
-                IsOllamaConnected = false;
-                ConnectionStatusText = _localization.GetString("Onb_EndpointInvalid");
-                return;
-            }
-
-            // Test the typed endpoint with a temporary Ollama provider. The active provider is
-            // usually the built-in model, so testing it said nothing about Ollama, and nothing
-            // is saved until the wizard completes.
-            using var ollama = new AgentX.Core.AI.Providers.OllamaProvider(endpoint, Log.Logger);
-            var connected = await ollama.CheckConnectionAsync();
-            IsOllamaConnected = connected;
-            ConnectionStatusText = connected
-                ? _localization.GetString("Onb_OllamaConnected")
-                : _localization.GetString("Onb_OllamaNotReachable");
-
-            Log.Information("Ollama connection test result: {Connected}", connected);
-        }
-        catch (Exception ex)
-        {
-            IsOllamaConnected = false;
-            ConnectionStatusText = _localization.GetString("Onb_ConnectionFailed");
-            Log.Warning(ex, "Ollama connection test failed");
-        }
-        finally
-        {
-            IsTestingConnection = false;
-        }
-    }
-
-    // ===========================================================
-    //  STEP 2: MODEL SELECTION
-    // ===========================================================
-
-    private async Task LoadModelsAsync()
-    {
-        IsLoadingModels = true;
-        AvailableModels.Clear();
-
-        try
-        {
-            // Load hardware info
-            var hw = await _hardwareDetector.DetectAsync();
-            var maxModelSize = _localization.GetString("Onb_ModelSizeUpTo", hw.RecommendedMaxModelParameters);
-            HardwareInfo = _localization.GetString("Onb_HardwareSummary", hw.GpuName, hw.TotalRamFormatted, maxModelSize);
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to detect hardware during onboarding");
-            HardwareInfo = _localization.GetString("Onb_HardwareUnavailable");
-        }
-
-        // Only load models if Ollama is connected. They are listed from the tested Ollama
-        // endpoint, not from the active provider (usually the built-in model).
-        if (IsOllamaConnected == true && AiService.TryParseHttpEndpoint(OllamaEndpoint, out var ollamaEndpoint))
-        {
-            try
-            {
-                using var ollama = new AgentX.Core.AI.Providers.OllamaProvider(ollamaEndpoint, Log.Logger);
-                var models = await ollama.ListModelsAsync();
-                foreach (var model in models)
-                {
-                    var isEmbedding = model.Name.Contains("minilm", StringComparison.OrdinalIgnoreCase)
-                        || model.Name.Contains("nomic", StringComparison.OrdinalIgnoreCase)
-                        || model.Name.Contains("embed", StringComparison.OrdinalIgnoreCase)
-                        || model.Name.Contains("bge", StringComparison.OrdinalIgnoreCase);
-
-                    var isRecommended = model.Name.Contains("llama3", StringComparison.OrdinalIgnoreCase)
-                        || model.Name.Contains("mistral", StringComparison.OrdinalIgnoreCase)
-                        || model.Name.Contains("phi", StringComparison.OrdinalIgnoreCase)
-                        || isEmbedding;
-
-                    AvailableModels.Add(new OnboardingModelItem
-                    {
-                        ModelId = model.Id,
-                        DisplayName = model.Name,
-                        Description = $"{model.SizeFormatted} | {model.Family}",
-                        IsRecommended = isRecommended,
-                        IsEmbeddingModel = isEmbedding
-                    });
-                }
-
-                HasModels = AvailableModels.Count > 0;
-
-                // Auto-select first recommended chat and embedding models
-                if (string.IsNullOrEmpty(SelectedChatModel))
-                {
-                    var recommended = AvailableModels
-                        .FirstOrDefault(m => m.IsRecommended && !m.IsEmbeddingModel);
-                    if (recommended != null) SelectedChatModel = recommended.ModelId;
-                }
-
-                if (string.IsNullOrEmpty(SelectedEmbeddingModel))
-                {
-                    var embedding = AvailableModels
-                        .FirstOrDefault(m => m.IsEmbeddingModel);
-                    if (embedding != null) SelectedEmbeddingModel = embedding.ModelId;
-                }
-
-                Log.Information("Loaded {Count} models during onboarding", AvailableModels.Count);
-            }
-            catch (Exception ex)
-            {
-                Log.Warning(ex, "Failed to load models during onboarding");
-                HasModels = false;
-            }
-        }
-        else
-        {
-            HasModels = false;
-        }
-
-        IsLoadingModels = false;
-    }
-
-    // ===========================================================
-    //  STEP 3: BUILT-IN AI MODEL & CLOUD API KEYS
+    //  Built-in model
     // ===========================================================
 
     private async Task CheckBuiltInModelAsync()
     {
-        LocalModelStatusText = _localization.GetString("Onb_Checking");
-        CanDownloadLocalModel = false;
+        if (!IsDownloadingLocalModel) ShowBuiltInModel();
 
-        try
+        if (await DetectHardwareAsync() is { } hardware)
         {
-            // The SLIM installer ships without the model; the OFFLINE installer pre-places it.
-            // IsInstalled() treats a truncated leftover as "not installed", so we re-offer download.
-            IsLocalModelAvailable = _bootstrap.IsInstalled();
-
-            if (IsLocalModelAvailable)
-            {
-                var sizeMb = new FileInfo(_bootstrap.ModelPath).Length / 1_000_000.0;
-                LocalModelStatusText = _localization.GetString("Onb_LocalModelReady", sizeMb.ToString("F0"));
-            }
-            else
-            {
-                LocalModelStatusText = _localization.GetString("Onb_LocalModelNotInstalled");
-                CanDownloadLocalModel = true;
-            }
-
-            // Load any existing API keys from settings
-            var settings = await _settingsService.GetSettingsAsync();
-            if (!string.IsNullOrEmpty(settings.OpenAiApiKey))
-            {
-                OpenAiApiKey = settings.OpenAiApiKey;
-            }
-            if (!string.IsNullOrEmpty(settings.AnthropicApiKey))
-            {
-                AnthropicApiKey = settings.AnthropicApiKey;
-            }
-
-            // Detect hardware for GPU info
-            var hw = await _hardwareDetector.DetectAsync();
-            GpuAccelerationInfo = DescribeGpuAcceleration(hw);
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to check built-in model during onboarding");
-            LocalModelStatusText = _localization.GetString("Onb_LocalModelUnverified");
-            GpuAccelerationInfo = _localization.GetString("Onb_HardwareUnavailable");
+            (RunsOn, RunsOnReason) = DescribeAcceleration(hardware);
         }
     }
 
     /// <summary>
-    /// What the built-in model runs on. Its layers reach an NVIDIA GPU only when LLamaSharp loads
-    /// its CUDA 12 backend, which needs the NVIDIA CUDA 12 Toolkit (Agent-X does not ship the CUDA
-    /// runtime), and the automatic layer count gives a GPU under 2 GB of video memory no layers.
-    /// "Available" is said only when both hold.
+    /// The SLIM installer ships without the model; the OFFLINE installer pre-places it. A truncated
+    /// leftover counts as not installed, so the download is offered again.
     /// </summary>
-    private string DescribeGpuAcceleration(HardwareCapability hw)
+    private void ShowBuiltInModel()
     {
-        if (!hw.IsNvidiaGpu)
-            return _localization.GetString("Onb_GpuCpuOnly");
+        try
+        {
+            IsLocalModelAvailable = _bootstrap.IsInstalled();
+            LocalModelSize = FormatHelper.FormatBytes(
+                IsLocalModelAvailable ? new FileInfo(_bootstrap.ModelPath).Length : _bootstrap.ExpectedSizeBytes);
+            LocalModelStatus = IsLocalModelAvailable ? "ready" : "inactive";
+            LocalModelStatusText = IsLocalModelAvailable
+                ? _localization.GetString("Onb_LocalModelReady")
+                : _localization.GetString("Onb_LocalModelNotInstalled");
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "The built-in model file could not be checked");
+            LocalModelStatus = "failed";
+            LocalModelStatusText = _localization.GetString("Onb_LocalModelUnverified");
+        }
+    }
 
-        if (hw.RecommendedGpuLayers <= 0)
-            return _localization.GetString("Onb_GpuTooLittleMemory");
+    [RelayCommand(IncludeCancelCommand = true)]
+    private async Task DownloadLocalModelAsync(CancellationToken ct)
+    {
+        IsDownloadingLocalModel = true;
+        LocalModelDownloadProgress = 0;
+        LocalModelStatus = "downloading";
+        LocalModelStatusText = _localization.GetString("Onb_DownloadStarting");
+
+        try
+        {
+            await _bootstrap.EnsureInstalledAsync(new Progress<ModelDownloadProgress>(ShowDownload), ct);
+            IsDownloadingLocalModel = false;
+            ShowBuiltInModel();
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            IsDownloadingLocalModel = false;
+            ShowBuiltInModel();
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "The built-in model could not be downloaded");
+            IsDownloadingLocalModel = false;
+            LocalModelStatus = "failed";
+            LocalModelStatusText = _localization.GetString("Onb_DownloadFailed");
+        }
+
+        if (IsLocalModelAvailable) await UseBuiltInModelAsync();
+        if (IsLastStep) Summarize();
+    }
+
+    private void ShowDownload(ModelDownloadProgress progress)
+    {
+        // A last report can arrive after the download has ended.
+        if (!IsDownloadingLocalModel || progress.TotalBytes <= 0) return;
+
+        LocalModelDownloadProgress = progress.PercentComplete;
+        LocalModelStatusText = _localization.GetString(
+            "Onb_DownloadProgress",
+            FormatHelper.FormatBytes(progress.CompletedBytes),
+            FormatHelper.FormatBytes(progress.TotalBytes));
+    }
+
+    /// <summary>
+    /// Makes the downloaded model the active provider now, because the download can outlast the wizard.
+    /// </summary>
+    private async Task UseBuiltInModelAsync()
+    {
+        try
+        {
+            var settings = await _settingsService.GetSettingsAsync();
+            settings.ActiveProviderId = _activeProviderId = "local";
+            await _settingsService.SaveSettingsAsync(settings);
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "The downloaded model could not be made the active provider");
+            return;
+        }
+
+        await ReloadProvidersAsync();
+    }
+
+    private async Task<HardwareCapability?> DetectHardwareAsync()
+    {
+        try
+        {
+            return _hardware ??= await _hardwareDetector.DetectAsync();
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "Hardware could not be detected during setup");
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// What the built-in model runs on, and why. Its layers reach an NVIDIA GPU only when LLamaSharp
+    /// loads its CUDA 12 backend, which needs the NVIDIA CUDA 12 Toolkit (Agent-X does not ship the
+    /// CUDA runtime), and the automatic layer count gives a GPU under 2 GB of video memory no layers.
+    /// </summary>
+    private (string RunsOn, string Reason) DescribeAcceleration(HardwareCapability hardware)
+    {
+        var processor = _localization.GetString("Onb_RunsOnProcessor");
+
+        if (!hardware.IsNvidiaGpu)
+            return (processor, _localization.GetString("Onb_GpuCpuOnly"));
+
+        if (hardware.RecommendedGpuLayers <= 0)
+            return (processor, _localization.GetString("Onb_GpuTooLittleMemory"));
 
         return IsCuda12ToolkitInstalled()
-            ? _localization.GetString("Onb_GpuCudaAvailable", hw.GpuVramFormatted, hw.RecommendedGpuLayers)
-            : _localization.GetString("Onb_GpuNeedsCudaToolkit", hw.GpuVramFormatted);
+            ? (hardware.GpuName, _localization.GetString("Onb_GpuCudaAvailable", hardware.GpuVramFormatted, hardware.RecommendedGpuLayers))
+            : (processor, _localization.GetString("Onb_GpuNeedsCudaToolkit", hardware.GpuName));
     }
 
     /// <summary>
@@ -390,210 +333,197 @@ public partial class OnboardingViewModel : ObservableObject
             && File.Exists(Path.Combine(cudaPath, "bin", "cudart64_12.dll"));
     }
 
-    /// <summary>
-    /// Downloads the built-in GGUF model on demand (first-run flow for the SLIM installer).
-    /// Progress is marshalled to the UI thread; on success the local provider becomes active.
-    /// </summary>
-    [RelayCommand]
-    private async Task DownloadLocalModelAsync()
+    // ===========================================================
+    //  Ollama
+    // ===========================================================
+
+    /// <summary>A result belongs to the address it was read from.</summary>
+    partial void OnOllamaEndpointChanged(string value)
     {
-        if (IsDownloadingLocalModel) return;
+        IsOllamaConnected = false;
+        AvailableModels = [];
+        ShowConnection(string.Empty, string.Empty);
+    }
 
-        IsDownloadingLocalModel = true;
-        CanDownloadLocalModel = false;
-        LocalModelDownloadProgress = 0;
-        LocalModelDownloadStatus = _localization.GetString("Onb_DownloadStarting");
-        Log.Information("User started built-in model download during onboarding");
+    [RelayCommand]
+    private Task TestConnectionAsync() => ProbeOllamaAsync(reportFailure: true);
 
+    /// <summary>
+    /// Asks the typed address, not the active provider (usually the built-in model), and saves nothing.
+    /// </summary>
+    private async Task ProbeOllamaAsync(bool reportFailure)
+    {
+        if (!IsOllamaAddressUsable()) return;
+
+        var tested = OllamaEndpoint;
+        ShowConnection("running", _localization.GetString("Onb_TestingConnection"));
+
+        var models = await ReadOllamaModelsAsync(new Uri(tested.Trim()));
+        var hardware = await DetectHardwareAsync();
+
+        // The address changed meanwhile: this answer is about another one.
+        if (tested != OllamaEndpoint) return;
+
+        IsOllamaConnected = models is not null;
+        OfferModels(models ?? []);
+        SuitableModels = hardware is null
+            ? string.Empty
+            : _localization.GetString("Onb_ModelSizeUpTo", hardware.RecommendedMaxModelParameters);
+
+        if (IsOllamaConnected) ShowConnection("connected", _localization.GetString("Onb_OllamaConnected"));
+        else if (reportFailure) ShowConnection("offline", _localization.GetString("Onb_OllamaNotReachable"));
+        else ShowConnection(string.Empty, string.Empty);
+
+        // The user may have gone on while Ollama was still answering.
+        if (IsLastStep) Summarize();
+    }
+
+    /// <summary>The models the server has, or null when it does not answer.</summary>
+    private async Task<IReadOnlyList<AiModel>?> ReadOllamaModelsAsync(Uri address)
+    {
         try
         {
-            var dispatcher = App.MainWindow?.DispatcherQueue;
-            var progress = new Progress<ModelDownloadProgress>(p =>
-            {
-                void Apply()
-                {
-                    LocalModelDownloadProgress = p.PercentComplete;
-                    LocalModelDownloadStatus = FormatModelDownloadStatus(p);
-                }
-
-                if (dispatcher is not null) dispatcher.TryEnqueue(Apply);
-                else Apply();
-            });
-
-            await _bootstrap.EnsureInstalledAsync(progress);
-
-            IsLocalModelAvailable = _bootstrap.IsInstalled();
-            if (IsLocalModelAvailable)
-            {
-                var sizeMb = new FileInfo(_bootstrap.ModelPath).Length / 1_000_000.0;
-                LocalModelStatusText = _localization.GetString("Onb_LocalModelReady", sizeMb.ToString("F0"));
-                LocalModelDownloadStatus = _localization.GetString("Onb_DownloadComplete");
-
-                // Make the freshly-downloaded built-in model the active provider.
-                var settings = await _settingsService.GetSettingsAsync();
-                settings.ActiveProviderId = "local";
-                await _settingsService.SaveSettingsAsync(settings);
-                try
-                {
-                    await _aiService.InitializeAsync();
-                }
-                catch (Exception ex)
-                {
-                    Log.Warning(ex, "AI service re-init after model download failed");
-                }
-            }
-            else
-            {
-                LocalModelDownloadStatus = _localization.GetString("Onb_DownloadIncomplete");
-                CanDownloadLocalModel = true;
-            }
+            using var ollama = _ollamaAt(address);
+            return await ollama.CheckConnectionAsync() ? await ollama.ListModelsAsync() : null;
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "Built-in model download failed during onboarding");
-            LocalModelDownloadStatus = _localization.GetString("Onb_DownloadFailed", ex.Message);
-            CanDownloadLocalModel = true;
+            Log.Warning(ex, "Ollama could not be read during setup");
+            return null;
         }
-        finally
+    }
+
+    /// <summary>
+    /// Lists the models with the saved ones chosen, or else the first that suit the job. A choice made
+    /// since is read before the list changes, because a drop-down clears its choice with its list.
+    /// </summary>
+    private void OfferModels(IReadOnlyList<AiModel> models)
+    {
+        var (chat, embedding) = (SelectedChatModel ?? _savedChatModel, SelectedEmbeddingModel ?? _savedEmbeddingModel);
+        AvailableModels = models.Select(model => new OnboardingModelItem(model.Id, model.Name)).ToList();
+
+        SelectedChatModel = Installed(chat)
+            ?? AvailableModels.FirstOrDefault(model => model is { IsRecommendedForChat: true, IsForEmbeddings: false })?.ModelId
+            ?? AvailableModels.FirstOrDefault(model => !model.IsForEmbeddings)?.ModelId;
+        SelectedEmbeddingModel = Installed(embedding)
+            ?? AvailableModels.FirstOrDefault(model => model.IsForEmbeddings)?.ModelId;
+
+        // Ollama names a model with its tag, "llama3.2:latest", and accepts it without.
+        string? Installed(string? name) => string.IsNullOrEmpty(name)
+            ? null
+            : AvailableModels.FirstOrDefault(model => model.ModelId == name || model.ModelId == name + ":latest")?.ModelId;
+    }
+
+    private bool IsOllamaAddressUsable()
+    {
+        if (AiService.TryParseHttpEndpoint(OllamaEndpoint, out _)) return true;
+
+        ShowConnection("failed", _localization.GetString("Onb_EndpointInvalid"));
+        return false;
+    }
+
+    private void ShowConnection(string status, string text) => (ConnectionStatus, ConnectionStatusText) = (status, text);
+
+    // ===========================================================
+    //  Summary
+    // ===========================================================
+
+    private void Summarize()
+    {
+        var cloudKeys = new[] { ("openai", "OpenAI"), ("anthropic", "Anthropic") }
+            .Where(provider => CanAnswer(provider.Item1))
+            .Select(provider => provider.Item2)
+            .ToList();
+
+        SummaryLocalModel = IsLocalModelAvailable ? _localization.GetString("Onb_LocalModelReady")
+            : IsDownloadingLocalModel ? _localization.GetString("Onb_SummaryDownloading")
+            : _localization.GetString("Onb_LocalModelNotInstalled");
+        SummaryOllama = IsOllamaConnected ? OllamaEndpoint.Trim() : _localization.GetString("Onb_SummaryNotConnected");
+        SummaryCloudKeys = cloudKeys.Count > 0
+            ? string.Join(", ", cloudKeys)
+            : _localization.GetString("Onb_SummaryNone");
+
+        var provider = ChooseProvider();
+        SummaryProvider = provider switch
         {
-            IsDownloadingLocalModel = false;
-        }
+            "local" => _localization.GetString("Onb_ProviderBuiltIn"),
+            "ollama" => "Ollama",
+            "openai" => "OpenAI",
+            "anthropic" => "Anthropic",
+            _ => _localization.GetString("Onb_SummaryNone"),
+        };
+        NoModelText = provider is not null ? string.Empty
+            : IsDownloadingLocalModel ? _localization.GetString("Onb_NoModelUntilDownloaded")
+            : _localization.GetString("Onb_NoModel");
     }
 
-    private string FormatModelDownloadStatus(ModelDownloadProgress p)
+    /// <summary>
+    /// The provider already in use if it can answer, otherwise the first that can, the local ones
+    /// first. Null when none can.
+    /// </summary>
+    private string? ChooseProvider() =>
+        new[] { _activeProviderId, "local", "ollama", "openai", "anthropic" }.FirstOrDefault(CanAnswer);
+
+    private bool CanAnswer(string providerId) => providerId switch
     {
-        if (p.TotalBytes <= 0) return p.Status;
-        var done = p.CompletedBytes / 1_000_000_000.0;
-        var total = p.TotalBytes / 1_000_000_000.0;
-        return _localization.GetString(
-            "Onb_DownloadProgress", done.ToString("F2"), total.ToString("F2"), p.PercentComplete.ToString("F0"));
-    }
-
-    // ===========================================================
-    //  STEP 4: SUMMARY & COMPLETION
-    // ===========================================================
-
-    private void BuildSummary()
-    {
-        SummaryOllamaStatus = IsOllamaConnected == true
-            ? _localization.GetString("Onb_SummaryOllamaConnected", OllamaEndpoint)
-            : _localization.GetString("Onb_SummaryOllamaNotConnected");
-
-        SummaryChatModel = !string.IsNullOrEmpty(SelectedChatModel)
-            ? SelectedChatModel
-            : _localization.GetString("Onb_SummaryDefaultModel", "llama3.2");
-
-        SummaryEmbeddingModel = !string.IsNullOrEmpty(SelectedEmbeddingModel)
-            ? SelectedEmbeddingModel
-            : _localization.GetString("Onb_SummaryDefaultModel", "all-minilm");
-
-        SummaryLocalModel = IsLocalModelAvailable
-            ? _localization.GetString("Onb_SummaryLocalModelReady", LocalModelName)
-            : _localization.GetString("Onb_SummaryLocalModelMissing");
-
-        var cloudProviders = new List<string>();
-        if (!string.IsNullOrWhiteSpace(OpenAiApiKey))
-            cloudProviders.Add("OpenAI");
-        if (!string.IsNullOrWhiteSpace(AnthropicApiKey))
-            cloudProviders.Add("Anthropic");
-
-        SummaryCloudProviders = cloudProviders.Count > 0
-            ? string.Join(", ", cloudProviders)
-            : _localization.GetString("Onb_SummaryNoCloudProviders");
-    }
+        "local" => IsLocalModelAvailable,
+        "ollama" => IsOllamaConnected,
+        "openai" => !string.IsNullOrWhiteSpace(OpenAiApiKey),
+        "anthropic" => !string.IsNullOrWhiteSpace(AnthropicApiKey),
+        _ => false,
+    };
 
     [RelayCommand]
-    private async Task CompleteOnboardingAsync()
+    private async Task FinishAsync()
     {
-        Log.Information("Completing onboarding wizard");
+        SaveError = string.Empty;
 
         try
         {
             var settings = await _settingsService.GetSettingsAsync();
-
-            // Save Ollama endpoint
-            settings.OllamaEndpoint = OllamaEndpoint;
-
-            // Save API keys (trimmed, null if empty)
-            var openAiKey = OpenAiApiKey?.Trim();
-            var anthropicKey = AnthropicApiKey?.Trim();
-            settings.OpenAiApiKey = string.IsNullOrEmpty(openAiKey) ? null : openAiKey;
-            settings.AnthropicApiKey = string.IsNullOrEmpty(anthropicKey) ? null : anthropicKey;
-
-            // Set active provider based on what's available
-            if (IsLocalModelAvailable)
-            {
-                settings.ActiveProviderId = "local";
-            }
-            else if (IsOllamaConnected == true)
-            {
-                settings.ActiveProviderId = "ollama";
-            }
-            else if (!string.IsNullOrEmpty(settings.OpenAiApiKey))
-            {
-                settings.ActiveProviderId = "openai";
-            }
-            else if (!string.IsNullOrEmpty(settings.AnthropicApiKey))
-            {
-                settings.ActiveProviderId = "anthropic";
-            }
-
-            // Save selected models (if user picked any)
-            if (!string.IsNullOrEmpty(SelectedChatModel))
-            {
-                settings.DefaultModel = SelectedChatModel;
-            }
-
-            if (!string.IsNullOrEmpty(SelectedEmbeddingModel))
-            {
-                settings.EmbeddingModel = SelectedEmbeddingModel;
-            }
-
-            // Mark onboarding as complete
-            settings.OnboardingCompleted = true;
-
+            settings.OllamaEndpoint = OllamaEndpoint.Trim();
+            settings.OpenAiApiKey = KeyOrNull(OpenAiApiKey);
+            settings.AnthropicApiKey = KeyOrNull(AnthropicApiKey);
+            settings.ActiveProviderId = ChooseProvider() ?? settings.ActiveProviderId;
+            if (!string.IsNullOrEmpty(SelectedChatModel)) settings.DefaultModel = SelectedChatModel;
+            if (!string.IsNullOrEmpty(SelectedEmbeddingModel)) settings.EmbeddingModel = SelectedEmbeddingModel;
             await _settingsService.SaveSettingsAsync(settings);
-
-            // Re-initialize AI service to pick up new settings
-            try
-            {
-                await _aiService.InitializeAsync();
-            }
-            catch (Exception ex)
-            {
-                Log.Warning(ex, "AI service re-initialization failed during onboarding completion");
-            }
-
-            Log.Information("Onboarding settings saved. Navigating to Dashboard");
-
-            // Navigate to Dashboard via MainWindow
-            if (App.MainWindow is MainWindow mainWindow)
-            {
-                mainWindow.CompleteOnboarding();
-            }
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "Failed to complete onboarding");
+            Log.Error(ex, "Setup choices could not be saved");
+            SaveError = _localization.GetString("Onb_SaveFailed");
+            return;
+        }
+
+        await ReloadProvidersAsync();
+        await _onboarding.CompleteOnboardingAsync();
+
+        static string? KeyOrNull(string key) => string.IsNullOrWhiteSpace(key) ? null : key.Trim();
+    }
+
+    /// <summary>Has the AI service read the new settings. A failure shows on the Dashboard as the provider's state.</summary>
+    private async Task ReloadProvidersAsync()
+    {
+        try
+        {
+            await _aiService.InitializeAsync();
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "The AI service could not be reloaded after setup");
         }
     }
 }
 
-// ===================================================================
-//  DISPLAY ITEM CLASSES
-// ===================================================================
-
-/// <summary>
-/// Represents an AI model available for selection during onboarding.
-/// </summary>
-public class OnboardingModelItem
+/// <summary>A model on the Ollama server. What it is for is read from its name; Ollama does not say.</summary>
+public sealed record OnboardingModelItem(string ModelId, string DisplayName)
 {
-    public string ModelId { get; init; } = string.Empty;
-    public string DisplayName { get; init; } = string.Empty;
-    public string Description { get; init; } = string.Empty;
-    public bool IsRecommended { get; init; }
-    public bool IsEmbeddingModel { get; init; }
-    public bool IsSelected { get; set; }
+    public bool IsForEmbeddings => NameHasAny("embed", "minilm", "nomic", "bge");
+    public bool IsRecommendedForChat => NameHasAny("llama3", "mistral", "phi");
+
+    private bool NameHasAny(params string[] parts) =>
+        Array.Exists(parts, part => DisplayName.Contains(part, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>What a screen reader says for this choice.</summary>
     public override string ToString() => DisplayName;

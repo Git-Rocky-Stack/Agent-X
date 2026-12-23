@@ -85,9 +85,9 @@
   <data name="UserGuide_GettingStarted_Prereq2_Title.Text" xml:space="preserve"><value>至少拉取一个聊天模型：打开终端并运行</value></data>
   <data name="UserGuide_GettingStarted_Prereq2_Description.Text" xml:space="preserve"><value>llama3.2 是一款出色的通用聊天模型，在 8 GB 显存上运行良好。索引、语义搜索和“向您的文件提问”还需要嵌入：在嵌入模型设置保持默认值（all-minilm）时，如果已安装内置模型，Agent-X 会使用它，否则会向 Ollama 请求 all-minilm。all-minilm 是一个小型嵌入模型（约 46 MB），可以用以下命令拉取：</value></data>
   <data name="UserGuide_GettingStarted_Prereq3_Title.Text" xml:space="preserve"><value>保持 Ollama 运行：当 Agent-X 使用 Ollama 时，Ollama 必须在 http://localhost:11434（默认地址）上提供服务。如果它尚未在后台运行，请使用以下命令启动</value></data>
-  <data name="UserGuide_GettingStarted_FirstLaunch_Title.Text" xml:space="preserve"><value>首次启动与初始引导</value></data>
-  <data name="UserGuide_GettingStarted_FirstLaunch_Description.Text" xml:space="preserve"><value>首次打开 Agent-X 时，初始引导向导会接管界面。它会测试与 Ollama 端点的连接（此步骤可跳过），列出本地已安装的 Ollama 模型供您选择默认聊天模型和默认嵌入模型，检查内置本地模型和 GPU 加速（如果安装程序未包含该模型，会提供下载），并在最终摘要之前接收可选的 OpenAI 和 Anthropic API 密钥。文档随后在 Knowledge Vault 中导入。</value></data>
-  <data name="UserGuide_GettingStarted_FirstLaunch_Tip.Text" xml:space="preserve"><value>仪表板上的“设置 AI”按钮会打开设置，您可以随时在其中更改 AI 提供商、模型和 API 密钥。要再次运行向导，请按 Ctrl+P 并选择 Onboarding。如果在最后的“启动 Agent-X”步骤之前离开向导（通过快捷键、命令面板或 Jump To），则视为跳过，下次启动时不会再出现。</value></data>
+  <data name="UserGuide_GettingStarted_FirstLaunch_Title.Text" xml:space="preserve"><value>首次启动与初始设置</value></data>
+  <data name="UserGuide_GettingStarted_FirstLaunch_Description.Text" xml:space="preserve"><value>首次打开 Agent-X 时，会进入包含五个步骤的初始设置。“内置模型”显示 Agent-X 附带的模型是否已安装以及运行于何处，如果安装程序未包含该模型，可在此下载。“Ollama”在默认地址查找服务器，测试您输入的其他地址，并让您从找到的模型中选择聊天模型和嵌入模型。“云提供商”接收可选的 OpenAI 和 Anthropic API 密钥。“摘要”在保存之前显示将由什么来回答您的问题。文档随后在 Knowledge Vault 中导入。</value></data>
+  <data name="UserGuide_GettingStarted_FirstLaunch_Tip.Text" xml:space="preserve"><value>仪表板上的“设置 AI”按钮会打开设置，您可以随时在其中更改 AI 提供商、模型和 API 密钥。要再次进行初始设置，请按 Ctrl+P 并选择“新手引导”：它会从已保存的内容开始。如果在“完成设置”之前离开，则视为跳过，下次启动时不会再出现。</value></data>
   <data name="UserGuide_Dashboard_Title.Text" xml:space="preserve"><value>仪表板</value></data>
   <data name="UserGuide_Dashboard_Description.Text" xml:space="preserve"><value>仪表板是 Agent-X 启动时打开的页面，按 Ctrl+D 可随时返回。它在一个可滚动的页面上显示 AI 提供商、Knowledge Vault 以及近期工作的状态，并提供按钮跳转到各项数据对应的页面。</value></data>
   <data name="UserGuide_Dashboard_Features_Title.Text" xml:space="preserve"><value>您将在仪表板上看到：</value></data>
@@ -984,54 +984,25 @@
   <data name="Sync_LoadingHistory.Text" xml:space="preserve"><value>正在加载同步历史...</value></data>
   <data name="Sync_OpenedFromOpsBadge.Text" xml:space="preserve"><value>从 Operations 打开</value></data>
   <data name="Sync_EmptyHistoryHint.Text" xml:space="preserve"><value>每次同步运行后都会列在这里。</value></data>
-  <data name="Onb_WelcomeTitle.Text" xml:space="preserve"><value>欢迎使用 Agent-X</value></data>
-  <data name="Onb_WelcomeSubtitle.Text" xml:space="preserve"><value>您的本地优先 AI 智能中心</value></data>
-  <data name="Onb_PrivateTitle.Text" xml:space="preserve"><value>私密且安全</value></data>
+  <data name="Onb_PrivateTitle.Text" xml:space="preserve"><value>哪些内容留在本机</value></data>
   <data name="Onb_PrivateDesc.Text" xml:space="preserve"><value>使用内置模型或本机上的 Ollama 时，您的文档和对话都在本机上处理。云提供商、研究模式的网页搜索以及邮件和日历连接器只有在您设置后才会发送数据。</value></data>
-  <data name="Onb_FreeTitle.Text" xml:space="preserve"><value>免费的本地模型</value></data>
+  <data name="Onb_FreeTitle.Text" xml:space="preserve"><value>费用</value></data>
   <data name="Onb_FreeDesc.Text" xml:space="preserve"><value>本地模型（内置模型或在 Ollama 中运行的模型）可免费使用。OpenAI 和 Anthropic Claude 为可选项，这些提供商会按您的用量收费。</value></data>
-  <data name="Onb_DataTitle.Text" xml:space="preserve"><value>您的数据,您做主</value></data>
-  <data name="Onb_DataDesc.Text" xml:space="preserve"><value>为文档建立索引、进行语义搜索并与文件对话。使用本地 AI 获得完全隐私,或选用云服务商获取更多模型选择。</value></data>
-  <data name="Onb_OllamaTitle.Text" xml:space="preserve"><value>连接 Ollama</value></data>
-  <data name="Onb_OllamaDesc.Text" xml:space="preserve"><value>Ollama 是一款在您的电脑上运行开源模型的免费工具。它是可选的：Agent-X 还有一个内置模型，会在后面几步中提供，因此如果您不使用 Ollama，可以跳过此步骤。OpenAI 和 Anthropic 的密钥可以在后面的步骤中或在“设置”中添加。</value></data>
-  <data name="Onb_EndpointOverline.Text" xml:space="preserve"><value>OLLAMA 端点</value></data>
+  <data name="Onb_DataTitle.Text" xml:space="preserve"><value>接下来做什么</value></data>
+  <data name="Onb_DataDesc.Text" xml:space="preserve"><value>设置完成后，在 Knowledge Vault 中导入文档，然后在“向您的文件提问”中提问。</value></data>
+  <data name="Onb_OllamaDesc.Text" xml:space="preserve"><value>Ollama 是 ollama.com 提供的免费程序，可在本机或您的网络上运行其他模型。如果不使用，请选择“下一步”。</value></data>
+  <data name="Onb_EndpointOverline.Text" xml:space="preserve"><value>Ollama 地址</value></data>
   <data name="Onb_TestConnBtn.Content" xml:space="preserve"><value>测试连接</value></data>
-  <data name="Onb_OllamaHelpRun1.Text" xml:space="preserve"><value>没有 Ollama?请访问</value></data>
-  <data name="Onb_OllamaHelpRun2.Text" xml:space="preserve"><value>进行安装。</value></data>
-  <data name="Onb_SkipBtn.Content" xml:space="preserve"><value>暂时跳过，稍后再设置</value></data>
-  <data name="Onb_ModelsTitle.Text" xml:space="preserve"><value>选择您的模型</value></data>
-  <data name="Onb_ModelsDesc.Text" xml:space="preserve"><value>选择默认聊天模型和用于语义搜索的嵌入模型。</value></data>
-  <data name="Onb_LoadingModels.Text" xml:space="preserve"><value>正在加载可用模型...</value></data>
+  <data name="Onb_ModelsTitle.Text" xml:space="preserve"><value>模型</value></data>
   <data name="Onb_ChatModelOverline.Text" xml:space="preserve"><value>聊天模型</value></data>
-  <data name="Onb_ChatModelDesc.Text" xml:space="preserve"><value>选择用于 AI 对话和文本生成的模型。</value></data>
+  <data name="Onb_ChatModelDesc.Text" xml:space="preserve"><value>撰写回答、摘要和草稿。</value></data>
   <data name="Onb_EmbModelOverline.Text" xml:space="preserve"><value>嵌入模型</value></data>
-  <data name="Onb_EmbModelDesc.Text" xml:space="preserve"><value>选择用于语义搜索和文档索引的模型。</value></data>
-  <data name="Onb_NoModelsTitle.Text" xml:space="preserve"><value>没有可用模型</value></data>
-  <data name="Onb_NoModelsDesc.Text" xml:space="preserve"><value>无法列出 Ollama 模型：Ollama 未连接，或未安装任何模型。您可以稍后在设置或模型管理器中配置模型。</value></data>
-  <data name="Onb_DefaultChatRun.Text" xml:space="preserve"><value>默认聊天模型:</value></data>
-  <data name="Onb_DefaultEmbRun.Text" xml:space="preserve"><value>  |  默认嵌入模型:</value></data>
-  <data name="Onb_ReadyTitle.Text" xml:space="preserve"><value>您的 AI 已就绪</value></data>
-  <data name="Onb_ReadyDesc.Text" xml:space="preserve"><value>Agent-X 内置 AI 模型,可完全离线运行。您也可选择添加云 API 密钥以使用更多模型。</value></data>
-  <data name="Onb_BuiltinOverline.Text" xml:space="preserve"><value>内置本地模型</value></data>
-  <data name="Onb_QuantCaption.Text" xml:space="preserve"><value>Q4_K_M 量化  |  约 2 GB  |  完全在您的设备上运行</value></data>
-  <data name="Onb_DownloadModelBtn.Content" xml:space="preserve"><value>下载内置模型(约 1.9 GB)</value></data>
-  <data name="Onb_CloudOverline.Text" xml:space="preserve"><value>云服务商(可选)</value></data>
-  <data name="Onb_CloudDesc.Text" xml:space="preserve"><value>连接云 AI 服务商即可使用 GPT-4o、Claude 及其他先进模型。</value></data>
-  <data name="Onb_ApiKeysNote.Text" xml:space="preserve"><value>API 密钥保存在您的设备本地,除相应服务商外不会发送到任何地方。</value></data>
-  <data name="Onb_AllSetTitle.Text" xml:space="preserve"><value>一切就绪!</value></data>
-  <data name="Onb_AllSetDesc.Text" xml:space="preserve"><value>Agent-X 已配置完毕,随时可用。所有设置均可随时在设置页面中更改。</value></data>
-  <data name="Onb_SummaryOverline.Text" xml:space="preserve"><value>配置摘要</value></data>
-  <data name="Onb_OllamaStatusLabel.Text" xml:space="preserve"><value>Ollama 状态</value></data>
-  <data name="Onb_ChatModelLabel.Text" xml:space="preserve"><value>聊天模型</value></data>
-  <data name="Onb_EmbModelLabel.Text" xml:space="preserve"><value>嵌入模型</value></data>
-  <data name="Onb_BuiltinModelLabel.Text" xml:space="preserve"><value>内置模型</value></data>
-  <data name="Onb_CloudProvidersLabel.Text" xml:space="preserve"><value>云服务商</value></data>
-  <data name="Onb_StorageLabel.Text" xml:space="preserve"><value>数据存储</value></data>
-  <data name="Onb_StorageValue.Text" xml:space="preserve"><value>本地 (%LOCALAPPDATA%\AgentX)</value></data>
+  <data name="Onb_EmbModelDesc.Text" xml:space="preserve"><value>为您的文档建立索引并进行搜索。</value></data>
+  <data name="Onb_NoModelsDesc.Text" xml:space="preserve"><value>Ollama 尚无模型。请在终端中运行“ollama pull llama3.2”，然后重新测试。</value></data>
+  <data name="Onb_DownloadModelBtn.Content" xml:space="preserve"><value>下载模型</value></data>
+  <data name="Onb_CloudDesc.Text" xml:space="preserve"><value>可选。添加密钥后可使用 OpenAI 或 Anthropic 的模型，它们会按您的用量收费。由这类模型回答时，您的问题和所需的文档片段会发送给该提供商。</value></data>
+  <data name="Onb_ApiKeysNote.Text" xml:space="preserve"><value>密钥加密保存在本机，仅发送给对应的提供商。</value></data>
   <data name="Onb_BackBtn.Content" xml:space="preserve"><value>返回</value></data>
-  <data name="Onb_GetStartedBtn.Content" xml:space="preserve"><value>开始使用</value></data>
-  <data name="Onb_NextBtn.Content" xml:space="preserve"><value>下一步</value></data>
-  <data name="Onb_LaunchBtn.Content" xml:space="preserve"><value>启动 Agent-X</value></data>
 
   <!-- Localization changeset: app-l10n-2026-07 -->
   <data name="Main_Intelligence.Content" xml:space="preserve"><value>智能</value></data>
@@ -2875,36 +2846,20 @@
   <data name="Workspace_CopyName" xml:space="preserve"><value>{0}（副本）</value></data>
   <data name="Workspace_ProfileDuplicated" xml:space="preserve"><value>已将配置文件复制为“{0}”。</value></data>
   <data name="Workspace_DuplicateFailed" xml:space="preserve"><value>无法复制配置文件：{0}</value></data>
-  <data name="Onb_DetectingHardware" xml:space="preserve"><value>正在检测硬件...</value></data>
-  <data name="Onb_Checking" xml:space="preserve"><value>正在检查...</value></data>
-  <data name="Onb_SummaryNotConfigured" xml:space="preserve"><value>未配置</value></data>
-  <data name="Onb_SummaryDefaultModel" xml:space="preserve"><value>默认（{0}）</value></data>
-  <data name="Onb_SummaryNotDetected" xml:space="preserve"><value>未检测到</value></data>
-  <data name="Onb_SummaryNoneConfigured" xml:space="preserve"><value>未配置任何服务商</value></data>
-  <data name="Onb_TestingConnection" xml:space="preserve"><value>正在测试连接...</value></data>
+  <data name="Onb_TestingConnection" xml:space="preserve"><value>正在测试连接</value></data>
   <data name="Onb_EndpointInvalid" xml:space="preserve"><value>请以 URL 形式输入 Ollama 地址，例如 http://localhost:11434。</value></data>
-  <data name="Onb_OllamaConnected" xml:space="preserve"><value>已成功连接到 Ollama！</value></data>
-  <data name="Onb_OllamaNotReachable" xml:space="preserve"><value>无法连接到 Ollama。请确保 Ollama 正在运行。</value></data>
-  <data name="Onb_ConnectionFailed" xml:space="preserve"><value>连接失败。请检查 Ollama 是否已安装并正在运行。</value></data>
-  <data name="Onb_HardwareSummary" xml:space="preserve"><value>{0}  |  {1} 内存  |  {2}</value></data>
-  <data name="Onb_HardwareUnavailable" xml:space="preserve"><value>硬件检测不可用</value></data>
-  <data name="Onb_LocalModelReady" xml:space="preserve"><value>已就绪（{0} MB）</value></data>
-  <data name="Onb_LocalModelNotInstalled" xml:space="preserve"><value>尚未安装。可下载以使用完全离线的 AI（约 1.9 GB），或直接在下方添加云 API 密钥。</value></data>
-  <data name="Onb_LocalModelUnverified" xml:space="preserve"><value>无法验证模型</value></data>
-  <data name="Onb_GpuCpuOnly" xml:space="preserve"><value>CPU 推理（未检测到 NVIDIA GPU）</value></data>
-  <data name="Onb_GpuTooLittleMemory" xml:space="preserve"><value>CPU 推理（GPU 层需要至少 2 GB 显存的 NVIDIA GPU）</value></data>
-  <data name="Onb_GpuCudaAvailable" xml:space="preserve"><value>可使用 CUDA 加速（{0} 显存，{1} 层）</value></data>
-  <data name="Onb_GpuNeedsCudaToolkit" xml:space="preserve"><value>检测到 NVIDIA GPU（{0} 显存）。GPU 加速需要安装 NVIDIA CUDA 12 Toolkit。</value></data>
-  <data name="Onb_DownloadStarting" xml:space="preserve"><value>正在开始下载...</value></data>
-  <data name="Onb_DownloadComplete" xml:space="preserve"><value>下载完成。</value></data>
-  <data name="Onb_DownloadIncomplete" xml:space="preserve"><value>下载未完成。您可以重试或使用云端模型。</value></data>
-  <data name="Onb_DownloadFailed" xml:space="preserve"><value>下载失败：{0}</value></data>
-  <data name="Onb_DownloadProgress" xml:space="preserve"><value>{0} / {1} GB（{2}%）</value></data>
-  <data name="Onb_SummaryOllamaConnected" xml:space="preserve"><value>已连接（{0}）</value></data>
-  <data name="Onb_SummaryOllamaNotConnected" xml:space="preserve"><value>未连接（可在设置中配置）</value></data>
-  <data name="Onb_SummaryLocalModelReady" xml:space="preserve"><value>{0}（已就绪）</value></data>
-  <data name="Onb_SummaryLocalModelMissing" xml:space="preserve"><value>未找到（重新安装即可恢复）</value></data>
-  <data name="Onb_SummaryNoCloudProviders" xml:space="preserve"><value>无（可稍后在设置中添加）</value></data>
+  <data name="Onb_OllamaConnected" xml:space="preserve"><value>已连接</value></data>
+  <data name="Onb_OllamaNotReachable" xml:space="preserve"><value>此地址的 Ollama 没有响应。请确认它正在运行，然后重新测试。</value></data>
+  <data name="Onb_LocalModelReady" xml:space="preserve"><value>已安装</value></data>
+  <data name="Onb_LocalModelNotInstalled" xml:space="preserve"><value>未安装</value></data>
+  <data name="Onb_LocalModelUnverified" xml:space="preserve"><value>无法检查模型文件。</value></data>
+  <data name="Onb_GpuCpuOnly" xml:space="preserve"><value>使用显卡会更快，但未找到 NVIDIA 显卡。</value></data>
+  <data name="Onb_GpuTooLittleMemory" xml:space="preserve"><value>NVIDIA 显卡的显存不足 2 GB，因此不会使用。</value></data>
+  <data name="Onb_GpuCudaAvailable" xml:space="preserve"><value>显卡有 {0} 显存，承担模型的 {1} 层。</value></data>
+  <data name="Onb_GpuNeedsCudaToolkit" xml:space="preserve"><value>要改用 {0}，请安装 NVIDIA CUDA 12 Toolkit 并重新启动 Agent-X。</value></data>
+  <data name="Onb_DownloadStarting" xml:space="preserve"><value>正在开始下载</value></data>
+  <data name="Onb_DownloadFailed" xml:space="preserve"><value>下载未完成。请检查网络连接和可用磁盘空间，然后重试。</value></data>
+  <data name="Onb_DownloadProgress" xml:space="preserve"><value>正在下载：{0} / {1}</value></data>
   <data name="Ana_DurationMilliseconds" xml:space="preserve"><value>{0} 毫秒</value></data>
   <data name="Ana_DurationSeconds" xml:space="preserve"><value>{0} 秒</value></data>
   <data name="Ana_DurationMinutes" xml:space="preserve"><value>{0} 分钟</value></data>
@@ -3241,7 +3196,7 @@
   <data name="Search_SortCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>结果排序</value></data>
   <data name="Search_RelevanceReadout.Label" xml:space="preserve"><value>相关性</value></data>
   <data name="Ops_CurrentStatusReadout.Label" xml:space="preserve"><value>当前运行状况</value></data>
-  <data name="Onb_ModelSizeUpTo" xml:space="preserve"><value>最多 {0} 参数的模型</value></data>
+  <data name="Onb_ModelSizeUpTo" xml:space="preserve"><value>本机内存适合最多 {0} 参数的模型。</value></data>
   <data name="Vault_ViewDetailsTip.Content" xml:space="preserve"><value>详情</value></data>
   <data name="Plugin_UninstallButton.Content" xml:space="preserve"><value>&amp;#21368;&amp;#36733;&amp;#25554;&amp;#20214;</value></data>
   <data name="Plugin_RowDisabled.Text" xml:space="preserve"><value>&amp;#24050;&amp;#31105;&amp;#29992;</value></data>
@@ -3417,4 +3372,39 @@
   <data name="Vault_DetailSize.Label" xml:space="preserve"><value>大小</value></data>
   <data name="Vault_DetailAdded.Label" xml:space="preserve"><value>添加</value></data>
   <data name="Vault_DetailType.Label" xml:space="preserve"><value>类型</value></data>
+  <data name="Onb_StepCount" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="Onb_SetupTitle.Text" xml:space="preserve"><value>初始设置</value></data>
+  <data name="Onb_StepOverview.Text" xml:space="preserve"><value>概览</value></data>
+  <data name="Onb_StepBuiltIn.Text" xml:space="preserve"><value>内置模型</value></data>
+  <data name="Onb_StepOllama.Text" xml:space="preserve"><value>Ollama</value></data>
+  <data name="Onb_StepCloud.Text" xml:space="preserve"><value>云提供商</value></data>
+  <data name="Onb_StepSummary.Text" xml:space="preserve"><value>摘要</value></data>
+  <data name="Onb_OverviewLead.Text" xml:space="preserve"><value>Agent-X 回答与您自己的文档有关的问题。接下来的步骤选择负责处理的模型。所有选择以后都可以在设置中更改。</value></data>
+  <data name="Onb_BuiltInLead.Text" xml:space="preserve"><value>在本机上运行的语言模型。安装后无需账户，也无需联网。</value></data>
+  <data name="Onb_BuiltInName.Label" xml:space="preserve"><value>模型</value></data>
+  <data name="Onb_BuiltInSize.Label" xml:space="preserve"><value>大小</value></data>
+  <data name="Onb_RunsOn.Label" xml:space="preserve"><value>运行于</value></data>
+  <data name="Onb_RunsOnProcessor" xml:space="preserve"><value>处理器</value></data>
+  <data name="Onb_CancelDownloadBtn.Content" xml:space="preserve"><value>取消下载</value></data>
+  <data name="Onb_DownloadMeter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>下载进度</value></data>
+  <data name="Onb_DownloadContinues.Text" xml:space="preserve"><value>模型下载期间，您可以继续设置。</value></data>
+  <data name="Onb_OpenAiKey.Text" xml:space="preserve"><value>OpenAI API 密钥</value></data>
+  <data name="Onb_AnthropicKey.Text" xml:space="preserve"><value>Anthropic API 密钥</value></data>
+  <data name="Onb_SummaryLead.Text" xml:space="preserve"><value>“完成设置”会保存这些选择并打开仪表板。</value></data>
+  <data name="Onb_SumProvider.Label" xml:space="preserve"><value>回答来自</value></data>
+  <data name="Onb_SumBuiltIn.Label" xml:space="preserve"><value>内置模型</value></data>
+  <data name="Onb_SumOllama.Label" xml:space="preserve"><value>Ollama</value></data>
+  <data name="Onb_SumCloud.Label" xml:space="preserve"><value>云密钥</value></data>
+  <data name="Onb_SumChatModel.Label" xml:space="preserve"><value>聊天模型</value></data>
+  <data name="Onb_SumEmbModel.Label" xml:space="preserve"><value>嵌入模型</value></data>
+  <data name="Onb_SumData.Label" xml:space="preserve"><value>数据文件夹</value></data>
+  <data name="Onb_ProviderBuiltIn" xml:space="preserve"><value>内置模型</value></data>
+  <data name="Onb_SummaryNotConnected" xml:space="preserve"><value>未连接</value></data>
+  <data name="Onb_SummaryNone" xml:space="preserve"><value>无</value></data>
+  <data name="Onb_SummaryDownloading" xml:space="preserve"><value>正在下载</value></data>
+  <data name="Onb_NoModel" xml:space="preserve"><value>没有可用的模型。安装内置模型、连接 Ollama 或添加云密钥后，Agent-X 才能回答。</value></data>
+  <data name="Onb_NoModelUntilDownloaded" xml:space="preserve"><value>内置模型仍在下载。安装完成后，Agent-X 才能回答。</value></data>
+  <data name="Onb_SaveFailed" xml:space="preserve"><value>请检查磁盘是否有可用空间，然后再次选择“完成设置”。</value></data>
+  <data name="Onb_Next" xml:space="preserve"><value>下一步</value></data>
+  <data name="Onb_Finish" xml:space="preserve"><value>完成设置</value></data>
 </root>

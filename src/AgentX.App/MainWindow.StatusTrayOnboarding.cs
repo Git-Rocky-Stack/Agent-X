@@ -270,27 +270,6 @@ public sealed partial class MainWindow
         }
     }
 
-    /// <summary>
-    /// Finish button entry point, called by OnboardingViewModel. It is async void, so
-    /// nothing may escape it: an exception here would reach the dispatcher unobserved.
-    /// </summary>
-    public async void CompleteOnboarding()
-    {
-        try
-        {
-            await _onboardingService.CompleteOnboardingAsync();
-
-            // One navigation that also moves the rail highlight. Setting SelectedItem and
-            // then calling Frame.Navigate as well navigated to the Dashboard twice.
-            _navigationService.NavigateToPage("Dashboard");
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Failed to finish onboarding and return to the Dashboard");
-            _navigationService.EnsureNavPaneVisible();
-        }
-    }
-
     private sealed class DelegateCommand : System.Windows.Input.ICommand
     {
         private readonly Action _execute;

@@ -73,7 +73,6 @@
             <SolidColorBrush x:Key="SuccessBrush" Color="#FF62E695" />
             <SolidColorBrush x:Key="WarningBrush" Color="#FFFFB020" />
             <SolidColorBrush x:Key="ErrorBrush" Color="#FFFF8A83" />
-            <SolidColorBrush x:Key="SuccessSubtleBrush" Color="#1F3BFF7A" />
             <SolidColorBrush x:Key="ErrorSubtleBrush" Color="#24FF4242" />
 
             <!-- The spinning LED of a ProgressRing. The other lamps are pictures: see Assets/Hardware. -->
@@ -244,7 +243,6 @@
             <SolidColorBrush x:Key="SuccessBrush" Color="#FF0B4F27" />
             <SolidColorBrush x:Key="WarningBrush" Color="#FF5C3700" />
             <SolidColorBrush x:Key="ErrorBrush" Color="#FF7A0E0E" />
-            <SolidColorBrush x:Key="SuccessSubtleBrush" Color="#2B0E7A35" />
             <SolidColorBrush x:Key="ErrorSubtleBrush" Color="#2B7A0E0E" />
 
             <!-- The spinning LED of a ProgressRing. The other lamps are pictures: see Assets/Hardware. -->
@@ -404,7 +402,6 @@
             <SolidColorBrush x:Key="SuccessBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="WarningBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="ErrorBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <SolidColorBrush x:Key="SuccessSubtleBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="ErrorSubtleBrush" Color="{ThemeResource SystemColorWindowColor}" />
 
             <!-- LED lamp brushes (HC: state is carried by the stencil

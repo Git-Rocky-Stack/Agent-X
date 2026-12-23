@@ -437,7 +437,8 @@ restored").
 
 **Onboarding:** on first run (`OnboardingCompleted == false`) `IOnboardingService.BeginOnboarding()`
 suppresses rail navigation, the frame shows `OnboardingPage`, and the pane is hidden. Finish calls
-`MainWindow.CompleteOnboarding()`, which marks onboarding complete and navigates to the Dashboard.
+`IOnboardingService.CompleteOnboardingAsync()`, which marks onboarding complete and raises
+`OnboardingCompleted`; `MainWindow` then navigates to the Dashboard.
 Leaving the wizard any other way (a shortcut, the palette, Jump-To, the tray, a lamp) ends it as
 skipped: the rail comes back and the wizard does not return at the next launch.
 

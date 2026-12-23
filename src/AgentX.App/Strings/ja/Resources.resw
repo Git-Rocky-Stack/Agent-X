@@ -85,9 +85,9 @@
   <data name="UserGuide_GettingStarted_Prereq2_Title.Text" xml:space="preserve"><value>チャット モデルを少なくとも 1 つ取得：ターミナルを開いて次を実行します</value></data>
   <data name="UserGuide_GettingStarted_Prereq2_Description.Text" xml:space="preserve"><value>llama3.2 は汎用のチャット モデルとして優れており、VRAM 8 GB でも快適に動作します。インデックス作成、セマンティック検索、「ファイルに質問する」には埋め込みも必要です。埋め込みモデルの設定が既定 (all-minilm) のままの場合、Agent-X は内蔵モデルがインストールされていればそれを使い、なければ Ollama に all-minilm を要求します。all-minilm は小さな埋め込みモデル (約 46 MB) で、次のコマンドで取得します：</value></data>
   <data name="UserGuide_GettingStarted_Prereq3_Title.Text" xml:space="preserve"><value>Ollama を起動しておく：Agent-X が Ollama を使う場合、Ollama は http://localhost:11434 (既定のアドレス) で待ち受けている必要があります。バックグラウンドでまだ実行されていない場合は、次のコマンドで起動します</value></data>
-  <data name="UserGuide_GettingStarted_FirstLaunch_Title.Text" xml:space="preserve"><value>初回起動とオンボーディング</value></data>
-  <data name="UserGuide_GettingStarted_FirstLaunch_Description.Text" xml:space="preserve"><value>Agent-X を初めて開くと、オンボーディング ウィザードが起動します。Ollama エンドポイントへの接続をテストし (この手順はスキップできます)、ローカルにインストールされた Ollama モデルを一覧表示して既定のチャット モデルと埋め込みモデルを選べるようにし、内蔵ローカル モデルと GPU アクセラレーションを確認し (インストーラーにモデルが含まれていなかった場合はダウンロードを提案します)、最後の概要の前に任意で OpenAI と Anthropic の API キーを受け付けます。ドキュメントのインポートはその後、Knowledge Vault から行います。</value></data>
-  <data name="UserGuide_GettingStarted_FirstLaunch_Tip.Text" xml:space="preserve"><value>ダッシュボードの [AI をセットアップ] ボタンは設定を開き、AI プロバイダー、モデル、API キーをいつでも変更できます。ウィザードをもう一度実行するには、Ctrl+P を押して Onboarding を選択します。最後の [Agent-X を起動] の手順より前に (ショートカット、コマンド パレット、Jump To などで) ウィザードを離れるとスキップしたものと見なされ、次回の起動時には表示されません。</value></data>
+  <data name="UserGuide_GettingStarted_FirstLaunch_Title.Text" xml:space="preserve"><value>初回起動と初期設定</value></data>
+  <data name="UserGuide_GettingStarted_FirstLaunch_Description.Text" xml:space="preserve"><value>Agent-X を初めて開くと、5 つの手順の初期設定が始まります。[内蔵モデル] では、Agent-X に付属するモデルがインストール済みかどうかと実行場所を確認でき、インストーラーに含まれていなかった場合はダウンロードできます。[Ollama] では、通常のアドレスでサーバーを探し、入力した別のアドレスもテストして、見つかったモデルからチャット モデルと埋め込みモデルを選べます。[クラウド プロバイダー] では、任意で OpenAI と Anthropic の API キーを入力できます。[まとめ] では、保存する前に、何が質問に答えるかを確認できます。ドキュメントのインポートはその後、Knowledge Vault で行います。</value></data>
+  <data name="UserGuide_GettingStarted_FirstLaunch_Tip.Text" xml:space="preserve"><value>ダッシュボードの [AI をセットアップ] ボタンは設定を開き、AI プロバイダー、モデル、API キーをいつでも変更できます。初期設定をもう一度行うには、Ctrl+P を押して [初期設定] を選びます。保存済みの内容から始まります。[初期設定を完了] より前に離れるとスキップしたものと見なされ、次回の起動時には表示されません。</value></data>
   <data name="UserGuide_Dashboard_Title.Text" xml:space="preserve"><value>ダッシュボード</value></data>
   <data name="UserGuide_Dashboard_Description.Text" xml:space="preserve"><value>ダッシュボードは Agent-X の起動時に最初に表示されるページで、Ctrl+D でいつでも戻れます。1 つのスクロール ページに、AI プロバイダー、Knowledge Vault、最近の作業の状態がまとめて表示され、各項目の詳細ページへ移動するボタンもあります。</value></data>
   <data name="UserGuide_Dashboard_Features_Title.Text" xml:space="preserve"><value>ダッシュボードで確認できること:</value></data>
@@ -984,54 +984,25 @@
   <data name="Sync_LoadingHistory.Text" xml:space="preserve"><value>同期履歴を読み込んでいます...</value></data>
   <data name="Sync_OpenedFromOpsBadge.Text" xml:space="preserve"><value>Operations から開きました</value></data>
   <data name="Sync_EmptyHistoryHint.Text" xml:space="preserve"><value>同期を実行すると、ここに一覧表示されます。</value></data>
-  <data name="Onb_WelcomeTitle.Text" xml:space="preserve"><value>Agent-X へようこそ</value></data>
-  <data name="Onb_WelcomeSubtitle.Text" xml:space="preserve"><value>ローカルファーストの AI インテリジェンス ハブ</value></data>
-  <data name="Onb_PrivateTitle.Text" xml:space="preserve"><value>プライベートで安全</value></data>
+  <data name="Onb_PrivateTitle.Text" xml:space="preserve"><value>この PC に残るもの</value></data>
   <data name="Onb_PrivateDesc.Text" xml:space="preserve"><value>内蔵モデル、またはこの PC 上の Ollama を使う場合、ドキュメントと会話はこの PC 上で処理されます。クラウド プロバイダー、リサーチ モードの Web 検索、メールとカレンダーのコネクターは、設定した場合にのみデータを送信します。</value></data>
-  <data name="Onb_FreeTitle.Text" xml:space="preserve"><value>無料のローカル モデル</value></data>
+  <data name="Onb_FreeTitle.Text" xml:space="preserve"><value>費用</value></data>
   <data name="Onb_FreeDesc.Text" xml:space="preserve"><value>ローカル モデル (内蔵モデルや Ollama で実行するモデル) は無料で使えます。OpenAI と Anthropic Claude は任意で、利用分はそれぞれのプロバイダーから請求されます。</value></data>
-  <data name="Onb_DataTitle.Text" xml:space="preserve"><value>あなたのデータ、あなたのルール</value></data>
-  <data name="Onb_DataDesc.Text" xml:space="preserve"><value>ドキュメントをインデックス化し、セマンティック検索を行い、ファイルとチャットできます。完全なプライバシーにはローカル AI を、モデルの選択肢を増やすには任意のクラウド プロバイダーを利用してください。</value></data>
-  <data name="Onb_OllamaTitle.Text" xml:space="preserve"><value>Ollama に接続</value></data>
-  <data name="Onb_OllamaDesc.Text" xml:space="preserve"><value>Ollama は、オープンソースのモデルを PC 上で実行する無料のツールです。使用は任意で、Agent-X には数ステップ後で案内する内蔵モデルもあります。Ollama を使わない場合はこのステップをスキップしてください。OpenAI と Anthropic のキーは、その後のステップまたは設定で追加できます。</value></data>
-  <data name="Onb_EndpointOverline.Text" xml:space="preserve"><value>OLLAMA エンドポイント</value></data>
+  <data name="Onb_DataTitle.Text" xml:space="preserve"><value>次にすること</value></data>
+  <data name="Onb_DataDesc.Text" xml:space="preserve"><value>初期設定の後、Knowledge Vault にドキュメントをインポートし、[ファイルに質問する] で質問します。</value></data>
+  <data name="Onb_OllamaDesc.Text" xml:space="preserve"><value>Ollama は、この PC またはネットワーク上でほかのモデルを実行する無料のプログラムです (ollama.com)。使わない場合は [次へ] を選んでください。</value></data>
+  <data name="Onb_EndpointOverline.Text" xml:space="preserve"><value>Ollama のアドレス</value></data>
   <data name="Onb_TestConnBtn.Content" xml:space="preserve"><value>接続をテスト</value></data>
-  <data name="Onb_OllamaHelpRun1.Text" xml:space="preserve"><value>Ollama をお持ちでない場合は</value></data>
-  <data name="Onb_OllamaHelpRun2.Text" xml:space="preserve"><value>からインストールしてください。</value></data>
-  <data name="Onb_SkipBtn.Content" xml:space="preserve"><value>今はスキップ (後で設定します)</value></data>
-  <data name="Onb_ModelsTitle.Text" xml:space="preserve"><value>モデルを選択</value></data>
-  <data name="Onb_ModelsDesc.Text" xml:space="preserve"><value>既定のチャット モデルと、セマンティック検索用の埋め込みモデルを選択します。</value></data>
-  <data name="Onb_LoadingModels.Text" xml:space="preserve"><value>利用可能なモデルを読み込んでいます...</value></data>
+  <data name="Onb_ModelsTitle.Text" xml:space="preserve"><value>モデル</value></data>
   <data name="Onb_ChatModelOverline.Text" xml:space="preserve"><value>チャット モデル</value></data>
-  <data name="Onb_ChatModelDesc.Text" xml:space="preserve"><value>AI との会話とテキスト生成に使用するモデルを選択します。</value></data>
+  <data name="Onb_ChatModelDesc.Text" xml:space="preserve"><value>回答、要約、下書きを書きます。</value></data>
   <data name="Onb_EmbModelOverline.Text" xml:space="preserve"><value>埋め込みモデル</value></data>
-  <data name="Onb_EmbModelDesc.Text" xml:space="preserve"><value>セマンティック検索とドキュメントのインデックス作成に使用するモデルを選択します。</value></data>
-  <data name="Onb_NoModelsTitle.Text" xml:space="preserve"><value>利用可能なモデルがありません</value></data>
-  <data name="Onb_NoModelsDesc.Text" xml:space="preserve"><value>Ollama のモデルを一覧表示できませんでした。Ollama が接続されていないか、モデルがインストールされていません。モデルは後から設定またはモデル マネージャーで構成できます。</value></data>
-  <data name="Onb_DefaultChatRun.Text" xml:space="preserve"><value>既定のチャット モデル:</value></data>
-  <data name="Onb_DefaultEmbRun.Text" xml:space="preserve"><value>  |  既定の埋め込みモデル:</value></data>
-  <data name="Onb_ReadyTitle.Text" xml:space="preserve"><value>AI の準備ができました</value></data>
-  <data name="Onb_ReadyDesc.Text" xml:space="preserve"><value>Agent-X には完全オフラインで動作する組み込み AI モデルが含まれています。必要に応じてクラウド API キーを追加し、モデルを増やせます。</value></data>
-  <data name="Onb_BuiltinOverline.Text" xml:space="preserve"><value>組み込みローカル モデル</value></data>
-  <data name="Onb_QuantCaption.Text" xml:space="preserve"><value>Q4_K_M 量子化  |  約 2 GB  |  完全にデバイス上で動作</value></data>
-  <data name="Onb_DownloadModelBtn.Content" xml:space="preserve"><value>組み込みモデルをダウンロード(約 1.9 GB)</value></data>
-  <data name="Onb_CloudOverline.Text" xml:space="preserve"><value>クラウド プロバイダー(任意)</value></data>
-  <data name="Onb_CloudDesc.Text" xml:space="preserve"><value>クラウド AI プロバイダーに接続すると、GPT-4o、Claude などの高度なモデルを利用できます。</value></data>
-  <data name="Onb_ApiKeysNote.Text" xml:space="preserve"><value>API キーはデバイスにローカル保存され、該当プロバイダー以外に送信されることはありません。</value></data>
-  <data name="Onb_AllSetTitle.Text" xml:space="preserve"><value>準備完了!</value></data>
-  <data name="Onb_AllSetDesc.Text" xml:space="preserve"><value>Agent-X の構成が完了し、使用できる状態になりました。設定はいつでも設定ページから変更できます。</value></data>
-  <data name="Onb_SummaryOverline.Text" xml:space="preserve"><value>構成の概要</value></data>
-  <data name="Onb_OllamaStatusLabel.Text" xml:space="preserve"><value>Ollama の状態</value></data>
-  <data name="Onb_ChatModelLabel.Text" xml:space="preserve"><value>チャット モデル</value></data>
-  <data name="Onb_EmbModelLabel.Text" xml:space="preserve"><value>埋め込みモデル</value></data>
-  <data name="Onb_BuiltinModelLabel.Text" xml:space="preserve"><value>組み込みモデル</value></data>
-  <data name="Onb_CloudProvidersLabel.Text" xml:space="preserve"><value>クラウド プロバイダー</value></data>
-  <data name="Onb_StorageLabel.Text" xml:space="preserve"><value>データの保存先</value></data>
-  <data name="Onb_StorageValue.Text" xml:space="preserve"><value>ローカル (%LOCALAPPDATA%\AgentX)</value></data>
+  <data name="Onb_EmbModelDesc.Text" xml:space="preserve"><value>ドキュメントのインデックス作成と検索に使います。</value></data>
+  <data name="Onb_NoModelsDesc.Text" xml:space="preserve"><value>Ollama にはまだモデルがありません。ターミナルで "ollama pull llama3.2" を実行して、もう一度テストしてください。</value></data>
+  <data name="Onb_DownloadModelBtn.Content" xml:space="preserve"><value>モデルをダウンロード</value></data>
+  <data name="Onb_CloudDesc.Text" xml:space="preserve"><value>任意です。キーを追加すると OpenAI または Anthropic のモデルを使えます。利用分は各社から請求されます。これらのモデルが回答するときは、質問と必要なドキュメントの一部がそのプロバイダーに送信されます。</value></data>
+  <data name="Onb_ApiKeysNote.Text" xml:space="preserve"><value>キーは暗号化してこの PC に保存され、該当するプロバイダーにのみ送信されます。</value></data>
   <data name="Onb_BackBtn.Content" xml:space="preserve"><value>戻る</value></data>
-  <data name="Onb_GetStartedBtn.Content" xml:space="preserve"><value>始める</value></data>
-  <data name="Onb_NextBtn.Content" xml:space="preserve"><value>次へ</value></data>
-  <data name="Onb_LaunchBtn.Content" xml:space="preserve"><value>Agent-X を起動</value></data>
 
   <!-- Localization changeset: app-l10n-2026-07 -->
   <data name="Main_Intelligence.Content" xml:space="preserve"><value>インテリジェンス</value></data>
@@ -2875,36 +2846,20 @@
   <data name="Workspace_CopyName" xml:space="preserve"><value>{0} (コピー)</value></data>
   <data name="Workspace_ProfileDuplicated" xml:space="preserve"><value>プロファイルを「{0}」として複製しました。</value></data>
   <data name="Workspace_DuplicateFailed" xml:space="preserve"><value>プロファイルを複製できませんでした: {0}</value></data>
-  <data name="Onb_DetectingHardware" xml:space="preserve"><value>ハードウェアを検出しています...</value></data>
-  <data name="Onb_Checking" xml:space="preserve"><value>確認しています...</value></data>
-  <data name="Onb_SummaryNotConfigured" xml:space="preserve"><value>未構成</value></data>
-  <data name="Onb_SummaryDefaultModel" xml:space="preserve"><value>既定 ({0})</value></data>
-  <data name="Onb_SummaryNotDetected" xml:space="preserve"><value>検出されません</value></data>
-  <data name="Onb_SummaryNoneConfigured" xml:space="preserve"><value>構成されていません</value></data>
-  <data name="Onb_TestingConnection" xml:space="preserve"><value>接続をテストしています...</value></data>
+  <data name="Onb_TestingConnection" xml:space="preserve"><value>接続をテストしています</value></data>
   <data name="Onb_EndpointInvalid" xml:space="preserve"><value>Ollama のアドレスを URL で入力してください (例: http://localhost:11434)。</value></data>
-  <data name="Onb_OllamaConnected" xml:space="preserve"><value>Ollama に接続しました。</value></data>
-  <data name="Onb_OllamaNotReachable" xml:space="preserve"><value>Ollama に接続できませんでした。Ollama が実行中であることを確認してください。</value></data>
-  <data name="Onb_ConnectionFailed" xml:space="preserve"><value>接続に失敗しました。Ollama がインストールされ、実行されていることを確認してください。</value></data>
-  <data name="Onb_HardwareSummary" xml:space="preserve"><value>{0}  |  RAM {1}  |  {2}</value></data>
-  <data name="Onb_HardwareUnavailable" xml:space="preserve"><value>ハードウェアを検出できません</value></data>
-  <data name="Onb_LocalModelReady" xml:space="preserve"><value>準備完了 ({0} MB)</value></data>
-  <data name="Onb_LocalModelNotInstalled" xml:space="preserve"><value>まだインストールされていません。完全オフラインの AI 用にダウンロードする (約 1.9 GB) か、下でクラウド API キーを追加してください。</value></data>
-  <data name="Onb_LocalModelUnverified" xml:space="preserve"><value>モデルを確認できません</value></data>
-  <data name="Onb_GpuCpuOnly" xml:space="preserve"><value>CPU で推論 (NVIDIA GPU は検出されませんでした)</value></data>
-  <data name="Onb_GpuTooLittleMemory" xml:space="preserve"><value>CPU で推論 (GPU レイヤーには 2 GB 以上のビデオ メモリを備えた NVIDIA GPU が必要です)</value></data>
-  <data name="Onb_GpuCudaAvailable" xml:space="preserve"><value>CUDA アクセラレーションを利用できます (VRAM {0}、{1} レイヤー)</value></data>
-  <data name="Onb_GpuNeedsCudaToolkit" xml:space="preserve"><value>NVIDIA GPU を検出しました (VRAM {0})。GPU アクセラレーションには NVIDIA CUDA 12 Toolkit のインストールが必要です。</value></data>
-  <data name="Onb_DownloadStarting" xml:space="preserve"><value>ダウンロードを開始しています...</value></data>
-  <data name="Onb_DownloadComplete" xml:space="preserve"><value>ダウンロードが完了しました。</value></data>
-  <data name="Onb_DownloadIncomplete" xml:space="preserve"><value>ダウンロードが完了しませんでした。再試行するか、クラウド モデルを使用してください。</value></data>
-  <data name="Onb_DownloadFailed" xml:space="preserve"><value>ダウンロードに失敗しました: {0}</value></data>
-  <data name="Onb_DownloadProgress" xml:space="preserve"><value>{0} / {1} GB  ({2}%)</value></data>
-  <data name="Onb_SummaryOllamaConnected" xml:space="preserve"><value>接続済み ({0})</value></data>
-  <data name="Onb_SummaryOllamaNotConnected" xml:space="preserve"><value>未接続 (設定で構成できます)</value></data>
-  <data name="Onb_SummaryLocalModelReady" xml:space="preserve"><value>{0} (準備完了)</value></data>
-  <data name="Onb_SummaryLocalModelMissing" xml:space="preserve"><value>見つかりません (再インストールで復元できます)</value></data>
-  <data name="Onb_SummaryNoCloudProviders" xml:space="preserve"><value>なし (後で設定から追加できます)</value></data>
+  <data name="Onb_OllamaConnected" xml:space="preserve"><value>接続済み</value></data>
+  <data name="Onb_OllamaNotReachable" xml:space="preserve"><value>このアドレスの Ollama から応答がありませんでした。実行中であることを確認して、もう一度テストしてください。</value></data>
+  <data name="Onb_LocalModelReady" xml:space="preserve"><value>インストール済み</value></data>
+  <data name="Onb_LocalModelNotInstalled" xml:space="preserve"><value>未インストール</value></data>
+  <data name="Onb_LocalModelUnverified" xml:space="preserve"><value>モデル ファイルを確認できませんでした。</value></data>
+  <data name="Onb_GpuCpuOnly" xml:space="preserve"><value>グラフィックス カードがあれば高速になりますが、NVIDIA のカードは見つかりませんでした。</value></data>
+  <data name="Onb_GpuTooLittleMemory" xml:space="preserve"><value>NVIDIA のグラフィックス カードは、ビデオ メモリが 2 GB 未満のため使用されません。</value></data>
+  <data name="Onb_GpuCudaAvailable" xml:space="preserve"><value>グラフィックス カードのビデオ メモリは {0} で、モデルの {1} レイヤーを処理します。</value></data>
+  <data name="Onb_GpuNeedsCudaToolkit" xml:space="preserve"><value>代わりに {0} を使うには、NVIDIA CUDA 12 Toolkit をインストールして Agent-X を再起動してください。</value></data>
+  <data name="Onb_DownloadStarting" xml:space="preserve"><value>ダウンロードを開始しています</value></data>
+  <data name="Onb_DownloadFailed" xml:space="preserve"><value>ダウンロードが完了しませんでした。インターネット接続とディスクの空き容量を確認して、もう一度お試しください。</value></data>
+  <data name="Onb_DownloadProgress" xml:space="preserve"><value>ダウンロード中: {0} / {1}</value></data>
   <data name="Ana_DurationMilliseconds" xml:space="preserve"><value>{0} ms</value></data>
   <data name="Ana_DurationSeconds" xml:space="preserve"><value>{0} 秒</value></data>
   <data name="Ana_DurationMinutes" xml:space="preserve"><value>{0} 分</value></data>
@@ -3241,7 +3196,7 @@
   <data name="Search_SortCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>結果の並べ替え</value></data>
   <data name="Search_RelevanceReadout.Label" xml:space="preserve"><value>関連度</value></data>
   <data name="Ops_CurrentStatusReadout.Label" xml:space="preserve"><value>現在の運用状況</value></data>
-  <data name="Onb_ModelSizeUpTo" xml:space="preserve"><value>最大 {0} パラメーターのモデル</value></data>
+  <data name="Onb_ModelSizeUpTo" xml:space="preserve"><value>この PC のメモリは、最大 {0} パラメーターのモデルに適しています。</value></data>
   <data name="Vault_ViewDetailsTip.Content" xml:space="preserve"><value>詳細</value></data>
   <data name="Plugin_UninstallButton.Content" xml:space="preserve"><value>&amp;#12503;&amp;#12521;&amp;#12464;&amp;#12452;&amp;#12531;&amp;#12434;&amp;#12450;&amp;#12531;&amp;#12452;&amp;#12531;&amp;#12473;&amp;#12488;&amp;#12540;&amp;#12523;</value></data>
   <data name="Plugin_RowDisabled.Text" xml:space="preserve"><value>&amp;#28961;&amp;#21177;</value></data>
@@ -3417,4 +3372,39 @@
   <data name="Vault_DetailSize.Label" xml:space="preserve"><value>サイズ</value></data>
   <data name="Vault_DetailAdded.Label" xml:space="preserve"><value>追加</value></data>
   <data name="Vault_DetailType.Label" xml:space="preserve"><value>種類</value></data>
+  <data name="Onb_StepCount" xml:space="preserve"><value>{0} / {1}</value></data>
+  <data name="Onb_SetupTitle.Text" xml:space="preserve"><value>初期設定</value></data>
+  <data name="Onb_StepOverview.Text" xml:space="preserve"><value>概要</value></data>
+  <data name="Onb_StepBuiltIn.Text" xml:space="preserve"><value>内蔵モデル</value></data>
+  <data name="Onb_StepOllama.Text" xml:space="preserve"><value>Ollama</value></data>
+  <data name="Onb_StepCloud.Text" xml:space="preserve"><value>クラウド プロバイダー</value></data>
+  <data name="Onb_StepSummary.Text" xml:space="preserve"><value>まとめ</value></data>
+  <data name="Onb_OverviewLead.Text" xml:space="preserve"><value>Agent-X は、お手元のドキュメントに関する質問に答えます。次の手順で、処理を行うモデルを選びます。どの選択も、後から設定で変更できます。</value></data>
+  <data name="Onb_BuiltInLead.Text" xml:space="preserve"><value>この PC 上で動作する言語モデルです。インストール後は、アカウントもインターネット接続も必要ありません。</value></data>
+  <data name="Onb_BuiltInName.Label" xml:space="preserve"><value>モデル</value></data>
+  <data name="Onb_BuiltInSize.Label" xml:space="preserve"><value>サイズ</value></data>
+  <data name="Onb_RunsOn.Label" xml:space="preserve"><value>実行場所</value></data>
+  <data name="Onb_RunsOnProcessor" xml:space="preserve"><value>プロセッサ</value></data>
+  <data name="Onb_CancelDownloadBtn.Content" xml:space="preserve"><value>ダウンロードをキャンセル</value></data>
+  <data name="Onb_DownloadMeter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>ダウンロードの進行状況</value></data>
+  <data name="Onb_DownloadContinues.Text" xml:space="preserve"><value>モデルのダウンロード中も、初期設定を続けられます。</value></data>
+  <data name="Onb_OpenAiKey.Text" xml:space="preserve"><value>OpenAI の API キー</value></data>
+  <data name="Onb_AnthropicKey.Text" xml:space="preserve"><value>Anthropic の API キー</value></data>
+  <data name="Onb_SummaryLead.Text" xml:space="preserve"><value>[初期設定を完了] を選ぶと、これらの選択を保存してダッシュボードを開きます。</value></data>
+  <data name="Onb_SumProvider.Label" xml:space="preserve"><value>回答に使うもの</value></data>
+  <data name="Onb_SumBuiltIn.Label" xml:space="preserve"><value>内蔵モデル</value></data>
+  <data name="Onb_SumOllama.Label" xml:space="preserve"><value>Ollama</value></data>
+  <data name="Onb_SumCloud.Label" xml:space="preserve"><value>クラウドのキー</value></data>
+  <data name="Onb_SumChatModel.Label" xml:space="preserve"><value>チャット モデル</value></data>
+  <data name="Onb_SumEmbModel.Label" xml:space="preserve"><value>埋め込みモデル</value></data>
+  <data name="Onb_SumData.Label" xml:space="preserve"><value>データ フォルダー</value></data>
+  <data name="Onb_ProviderBuiltIn" xml:space="preserve"><value>内蔵モデル</value></data>
+  <data name="Onb_SummaryNotConnected" xml:space="preserve"><value>未接続</value></data>
+  <data name="Onb_SummaryNone" xml:space="preserve"><value>なし</value></data>
+  <data name="Onb_SummaryDownloading" xml:space="preserve"><value>ダウンロード中</value></data>
+  <data name="Onb_NoModel" xml:space="preserve"><value>使えるモデルがありません。内蔵モデルのインストール、Ollama への接続、クラウドのキーの追加のいずれかを行うと、Agent-X が回答できるようになります。</value></data>
+  <data name="Onb_NoModelUntilDownloaded" xml:space="preserve"><value>内蔵モデルはまだダウンロード中です。インストールが終わると、Agent-X が回答できるようになります。</value></data>
+  <data name="Onb_SaveFailed" xml:space="preserve"><value>ディスクの空き容量を確認して、もう一度 [初期設定を完了] を選んでください。</value></data>
+  <data name="Onb_Next" xml:space="preserve"><value>次へ</value></data>
+  <data name="Onb_Finish" xml:space="preserve"><value>初期設定を完了</value></data>
 </root>

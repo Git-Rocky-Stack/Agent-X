@@ -85,9 +85,9 @@
   <data name="UserGuide_GettingStarted_Prereq2_Title.Text" xml:space="preserve"><value>Téléchargez au moins un modèle de chat : ouvrez un terminal et exécutez</value></data>
   <data name="UserGuide_GettingStarted_Prereq2_Description.Text" xml:space="preserve"><value>llama3.2 est un bon modèle de conversation généraliste et fonctionne bien avec 8 Go de VRAM. L'indexation, la Recherche sémantique et Interroger vos fichiers ont aussi besoin d'embeddings : avec le réglage par défaut du modèle d'embeddings (all-minilm), Agent-X utilise son modèle intégré s'il est installé, et sinon demande à Ollama all-minilm, un petit modèle d'embeddings (environ 46 Mo) que vous récupérez avec :</value></data>
   <data name="UserGuide_GettingStarted_Prereq3_Title.Text" xml:space="preserve"><value>Laisser Ollama tourner : Quand Agent-X utilise Ollama, Ollama doit être à l'écoute sur http://localhost:11434 (l'adresse par défaut). S'il ne tourne pas déjà en arrière-plan, lancez-le avec</value></data>
-  <data name="UserGuide_GettingStarted_FirstLaunch_Title.Text" xml:space="preserve"><value>Premier lancement et intégration</value></data>
-  <data name="UserGuide_GettingStarted_FirstLaunch_Description.Text" xml:space="preserve"><value>Au premier lancement d'Agent-X, l'assistant d'intégration prend la main. Il teste la connexion à votre point de terminaison Ollama (vous pouvez passer cette étape), liste vos modèles Ollama installés localement pour que vous choisissiez un modèle de chat et un modèle d'embedding par défaut, vérifie le modèle local intégré et l'accélération GPU (et propose de télécharger le modèle si votre installateur ne l'incluait pas), puis recueille des clés d'API OpenAI et Anthropic facultatives avant un récapitulatif final. Vous importez ensuite vos documents depuis le Coffre-fort de Connaissances.</value></data>
-  <data name="UserGuide_GettingStarted_FirstLaunch_Tip.Text" xml:space="preserve"><value>Le bouton Configurer l'IA du tableau de bord ouvre les Paramètres, où vous pouvez modifier à tout moment le fournisseur d'IA, les modèles et les clés d'API. Pour refaire l'assistant, appuyez sur Ctrl+P et choisissez Onboarding. Quitter l'assistant avant sa dernière étape Lancer Agent-X (par un raccourci, la palette de commandes ou Jump To) revient à l'ignorer : il ne réapparaît pas au lancement suivant.</value></data>
+  <data name="UserGuide_GettingStarted_FirstLaunch_Title.Text" xml:space="preserve"><value>Premier lancement et configuration</value></data>
+  <data name="UserGuide_GettingStarted_FirstLaunch_Description.Text" xml:space="preserve"><value>Au premier lancement d'Agent-X, la configuration vous guide en cinq étapes. "Modèle intégré" indique si le modèle livré avec Agent-X est installé et sur quoi il s'exécute, et le télécharge si votre installateur ne l'incluait pas. "Ollama" cherche un serveur à l'adresse habituelle, teste toute autre adresse saisie et vous laisse choisir un modèle de chat et un modèle d'embedding parmi ceux qu'il trouve. "Fournisseurs cloud" recueille des clés d'API OpenAI et Anthropic facultatives. "Récapitulatif" montre ce qui répondra à vos questions avant tout enregistrement. Vous importez ensuite vos documents dans le Coffre-fort de Connaissances.</value></data>
+  <data name="UserGuide_GettingStarted_FirstLaunch_Tip.Text" xml:space="preserve"><value>Le bouton Configurer l'IA du tableau de bord ouvre les Paramètres, où vous pouvez modifier à tout moment le fournisseur d'IA, les modèles et les clés d'API. Pour refaire la configuration, appuyez sur Ctrl+P et choisissez "Prise en main" : elle part de ce que vous avez enregistré. La quitter avant "Terminer la configuration" revient à l'ignorer : elle ne réapparaît pas au lancement suivant.</value></data>
   <data name="UserGuide_Dashboard_Title.Text" xml:space="preserve"><value>Tableau de bord</value></data>
   <data name="UserGuide_Dashboard_Description.Text" xml:space="preserve"><value>Le tableau de bord est la page sur laquelle Agent-X s'ouvre au démarrage, et Ctrl+D vous y ramène. Sur une seule page que l'on fait défiler, il présente l'état de votre fournisseur d'IA, de votre Coffre-fort de Connaissances et de votre travail récent, avec des boutons vers les pages correspondant à chaque indicateur.</value></data>
   <data name="UserGuide_Dashboard_Features_Title.Text" xml:space="preserve"><value>Ce que vous trouverez sur le Tableau de bord :</value></data>
@@ -984,54 +984,25 @@
   <data name="Sync_LoadingHistory.Text" xml:space="preserve"><value>Chargement de l'historique de synchronisation...</value></data>
   <data name="Sync_OpenedFromOpsBadge.Text" xml:space="preserve"><value>Ouvert depuis Operations</value></data>
   <data name="Sync_EmptyHistoryHint.Text" xml:space="preserve"><value>Chaque synchronisation apparaît ici après son exécution.</value></data>
-  <data name="Onb_WelcomeTitle.Text" xml:space="preserve"><value>BIENVENUE DANS AGENT-X</value></data>
-  <data name="Onb_WelcomeSubtitle.Text" xml:space="preserve"><value>Votre hub d'intelligence IA local-first</value></data>
-  <data name="Onb_PrivateTitle.Text" xml:space="preserve"><value>Privé et sécurisé</value></data>
+  <data name="Onb_PrivateTitle.Text" xml:space="preserve"><value>Ce qui reste ici</value></data>
   <data name="Onb_PrivateDesc.Text" xml:space="preserve"><value>Avec le modèle intégré, ou Ollama sur cet ordinateur, vos documents et conversations sont traités ici. Les fournisseurs cloud, la recherche web du mode recherche et les connecteurs d'e-mail et d'agenda n'envoient des données que si vous les configurez.</value></data>
-  <data name="Onb_FreeTitle.Text" xml:space="preserve"><value>Modèles locaux gratuits</value></data>
+  <data name="Onb_FreeTitle.Text" xml:space="preserve"><value>Ce que cela coûte</value></data>
   <data name="Onb_FreeDesc.Text" xml:space="preserve"><value>Les modèles locaux, le modèle intégré ou ceux que vous exécutez dans Ollama, ne coûtent rien à l'usage. OpenAI et Anthropic Claude sont facultatifs, et ces fournisseurs vous facturent ce que vous utilisez.</value></data>
-  <data name="Onb_DataTitle.Text" xml:space="preserve"><value>Vos données, vos règles</value></data>
-  <data name="Onb_DataDesc.Text" xml:space="preserve"><value>Indexez vos documents, recherchez sémantiquement et discutez avec vos fichiers. Utilisez l'IA locale pour une confidentialité totale, ou des fournisseurs cloud optionnels pour plus de choix de modèles.</value></data>
-  <data name="Onb_OllamaTitle.Text" xml:space="preserve"><value>SE CONNECTER À OLLAMA</value></data>
-  <data name="Onb_OllamaDesc.Text" xml:space="preserve"><value>Ollama est un outil gratuit qui exécute des modèles open source sur votre ordinateur. Il est facultatif : Agent-X dispose aussi d'un modèle intégré, proposé quelques étapes plus loin ; passez donc cette étape si vous n'utilisez pas Ollama. Les clés OpenAI et Anthropic peuvent être ajoutées à cette étape ultérieure ou dans les Paramètres.</value></data>
-  <data name="Onb_EndpointOverline.Text" xml:space="preserve"><value>POINT DE TERMINAISON OLLAMA</value></data>
+  <data name="Onb_DataTitle.Text" xml:space="preserve"><value>Et ensuite</value></data>
+  <data name="Onb_DataDesc.Text" xml:space="preserve"><value>Après la configuration, importez des documents dans le Coffre-fort de Connaissances, puis posez vos questions dans "Interroger vos fichiers".</value></data>
+  <data name="Onb_OllamaDesc.Text" xml:space="preserve"><value>Ollama est un programme gratuit d'ollama.com qui exécute d'autres modèles, sur cet ordinateur ou sur votre réseau. Si vous ne l'utilisez pas, choisissez Suivant.</value></data>
+  <data name="Onb_EndpointOverline.Text" xml:space="preserve"><value>Adresse d'Ollama</value></data>
   <data name="Onb_TestConnBtn.Content" xml:space="preserve"><value>Tester la connexion</value></data>
-  <data name="Onb_OllamaHelpRun1.Text" xml:space="preserve"><value>Vous n'avez pas Ollama ? Rendez-vous sur</value></data>
-  <data name="Onb_OllamaHelpRun2.Text" xml:space="preserve"><value>pour l'installer.</value></data>
-  <data name="Onb_SkipBtn.Content" xml:space="preserve"><value>Ignorer pour l'instant, je le configurerai plus tard</value></data>
-  <data name="Onb_ModelsTitle.Text" xml:space="preserve"><value>CHOISISSEZ VOS MODÈLES</value></data>
-  <data name="Onb_ModelsDesc.Text" xml:space="preserve"><value>Sélectionnez un modèle de discussion par défaut et un modèle d'embedding pour la recherche sémantique.</value></data>
-  <data name="Onb_LoadingModels.Text" xml:space="preserve"><value>Chargement des modèles disponibles...</value></data>
-  <data name="Onb_ChatModelOverline.Text" xml:space="preserve"><value>MODÈLE DE CHAT</value></data>
-  <data name="Onb_ChatModelDesc.Text" xml:space="preserve"><value>Sélectionnez le modèle utilisé pour les conversations IA et la génération de texte.</value></data>
-  <data name="Onb_EmbModelOverline.Text" xml:space="preserve"><value>MODÈLE D'EMBEDDING</value></data>
-  <data name="Onb_EmbModelDesc.Text" xml:space="preserve"><value>Sélectionnez le modèle utilisé pour la recherche sémantique et l'indexation des documents.</value></data>
-  <data name="Onb_NoModelsTitle.Text" xml:space="preserve"><value>Aucun modèle disponible</value></data>
-  <data name="Onb_NoModelsDesc.Text" xml:space="preserve"><value>Aucun modèle Ollama n'a pu être listé : Ollama n'est pas connecté ou aucun modèle n'y est installé. Vous pourrez les configurer plus tard dans les Paramètres ou le Gestionnaire de modèles.</value></data>
-  <data name="Onb_DefaultChatRun.Text" xml:space="preserve"><value>Modèle de chat par défaut :</value></data>
-  <data name="Onb_DefaultEmbRun.Text" xml:space="preserve"><value>  |  Modèle d'embedding par défaut :</value></data>
-  <data name="Onb_ReadyTitle.Text" xml:space="preserve"><value>VOTRE IA EST PRÊTE</value></data>
-  <data name="Onb_ReadyDesc.Text" xml:space="preserve"><value>Agent-X inclut un modèle d'IA intégré pour un fonctionnement entièrement hors ligne. Ajoutez éventuellement des clés d'API cloud pour des modèles supplémentaires.</value></data>
-  <data name="Onb_BuiltinOverline.Text" xml:space="preserve"><value>MODÈLE LOCAL INTÉGRÉ</value></data>
-  <data name="Onb_QuantCaption.Text" xml:space="preserve"><value>Quantification Q4_K_M  |  ~2 Go  |  S'exécute entièrement sur votre appareil</value></data>
-  <data name="Onb_DownloadModelBtn.Content" xml:space="preserve"><value>Télécharger le modèle intégré (~1,9 Go)</value></data>
-  <data name="Onb_CloudOverline.Text" xml:space="preserve"><value>FOURNISSEURS CLOUD (FACULTATIF)</value></data>
-  <data name="Onb_CloudDesc.Text" xml:space="preserve"><value>Connectez des fournisseurs d'IA cloud pour accéder à GPT-4o, Claude et d'autres modèles avancés.</value></data>
-  <data name="Onb_ApiKeysNote.Text" xml:space="preserve"><value>Les clés d'API sont stockées localement sur votre appareil et ne sont envoyées qu'au fournisseur concerné.</value></data>
-  <data name="Onb_AllSetTitle.Text" xml:space="preserve"><value>TOUT EST PRÊT !</value></data>
-  <data name="Onb_AllSetDesc.Text" xml:space="preserve"><value>Agent-X est configuré et prêt à l'emploi. Tous les paramètres peuvent être modifiés à tout moment depuis la page Paramètres.</value></data>
-  <data name="Onb_SummaryOverline.Text" xml:space="preserve"><value>RÉCAPITULATIF DE LA CONFIGURATION</value></data>
-  <data name="Onb_OllamaStatusLabel.Text" xml:space="preserve"><value>Statut d'Ollama</value></data>
-  <data name="Onb_ChatModelLabel.Text" xml:space="preserve"><value>Modèle de chat</value></data>
-  <data name="Onb_EmbModelLabel.Text" xml:space="preserve"><value>Modèle d'embedding</value></data>
-  <data name="Onb_BuiltinModelLabel.Text" xml:space="preserve"><value>Modèle intégré</value></data>
-  <data name="Onb_CloudProvidersLabel.Text" xml:space="preserve"><value>Fournisseurs cloud</value></data>
-  <data name="Onb_StorageLabel.Text" xml:space="preserve"><value>Stockage des données</value></data>
-  <data name="Onb_StorageValue.Text" xml:space="preserve"><value>Local (%LOCALAPPDATA%\AgentX)</value></data>
+  <data name="Onb_ModelsTitle.Text" xml:space="preserve"><value>Modèles</value></data>
+  <data name="Onb_ChatModelOverline.Text" xml:space="preserve"><value>Modèle de chat</value></data>
+  <data name="Onb_ChatModelDesc.Text" xml:space="preserve"><value>Rédige les réponses, les résumés et les brouillons.</value></data>
+  <data name="Onb_EmbModelOverline.Text" xml:space="preserve"><value>Modèle d'embedding</value></data>
+  <data name="Onb_EmbModelDesc.Text" xml:space="preserve"><value>Indexe vos documents et y fait les recherches.</value></data>
+  <data name="Onb_NoModelsDesc.Text" xml:space="preserve"><value>Ollama n'a pas encore de modèles. Exécutez "ollama pull llama3.2" dans un terminal, puis testez à nouveau.</value></data>
+  <data name="Onb_DownloadModelBtn.Content" xml:space="preserve"><value>Télécharger le modèle</value></data>
+  <data name="Onb_CloudDesc.Text" xml:space="preserve"><value>Facultatif. Une clé ajoute les modèles d'OpenAI ou d'Anthropic, qui vous facturent ce que vous utilisez. Quand un tel modèle répond, votre question et les passages de documents nécessaires sont envoyés à ce fournisseur.</value></data>
+  <data name="Onb_ApiKeysNote.Text" xml:space="preserve"><value>Les clés sont stockées chiffrées sur cet ordinateur et envoyées uniquement à leur fournisseur.</value></data>
   <data name="Onb_BackBtn.Content" xml:space="preserve"><value>Retour</value></data>
-  <data name="Onb_GetStartedBtn.Content" xml:space="preserve"><value>Commencer</value></data>
-  <data name="Onb_NextBtn.Content" xml:space="preserve"><value>Suivant</value></data>
-  <data name="Onb_LaunchBtn.Content" xml:space="preserve"><value>Lancer Agent-X</value></data>
 
   <!-- Localization changeset: app-l10n-2026-07 -->
   <data name="Main_Intelligence.Content" xml:space="preserve"><value>INTELLIGENCE</value></data>
@@ -2875,36 +2846,20 @@
   <data name="Workspace_CopyName" xml:space="preserve"><value>{0} (copie)</value></data>
   <data name="Workspace_ProfileDuplicated" xml:space="preserve"><value>Profil dupliqué sous le nom « {0} ».</value></data>
   <data name="Workspace_DuplicateFailed" xml:space="preserve"><value>Impossible de dupliquer le profil : {0}</value></data>
-  <data name="Onb_DetectingHardware" xml:space="preserve"><value>Détection du matériel...</value></data>
-  <data name="Onb_Checking" xml:space="preserve"><value>Vérification...</value></data>
-  <data name="Onb_SummaryNotConfigured" xml:space="preserve"><value>Non configuré</value></data>
-  <data name="Onb_SummaryDefaultModel" xml:space="preserve"><value>Par défaut ({0})</value></data>
-  <data name="Onb_SummaryNotDetected" xml:space="preserve"><value>Non détecté</value></data>
-  <data name="Onb_SummaryNoneConfigured" xml:space="preserve"><value>Aucun configuré</value></data>
-  <data name="Onb_TestingConnection" xml:space="preserve"><value>Test de la connexion...</value></data>
+  <data name="Onb_TestingConnection" xml:space="preserve"><value>Test de la connexion</value></data>
   <data name="Onb_EndpointInvalid" xml:space="preserve"><value>Saisissez l'adresse d'Ollama sous forme d'URL, par exemple http://localhost:11434.</value></data>
-  <data name="Onb_OllamaConnected" xml:space="preserve"><value>Connexion à Ollama réussie !</value></data>
-  <data name="Onb_OllamaNotReachable" xml:space="preserve"><value>Impossible de se connecter à Ollama. Vérifiez qu'Ollama est en cours d'exécution.</value></data>
-  <data name="Onb_ConnectionFailed" xml:space="preserve"><value>Échec de la connexion. Vérifiez qu'Ollama est installé et en cours d'exécution.</value></data>
-  <data name="Onb_HardwareSummary" xml:space="preserve"><value>{0}  |  {1} de RAM  |  {2}</value></data>
-  <data name="Onb_HardwareUnavailable" xml:space="preserve"><value>Détection du matériel indisponible</value></data>
-  <data name="Onb_LocalModelReady" xml:space="preserve"><value>Prêt ({0} Mo)</value></data>
-  <data name="Onb_LocalModelNotInstalled" xml:space="preserve"><value>Pas encore installé. Téléchargez-le pour une IA entièrement hors ligne (~1,9 Go), ou ajoutez simplement une clé d'API cloud ci-dessous.</value></data>
-  <data name="Onb_LocalModelUnverified" xml:space="preserve"><value>Impossible de vérifier le modèle</value></data>
-  <data name="Onb_GpuCpuOnly" xml:space="preserve"><value>Inférence sur le processeur (aucun GPU NVIDIA détecté)</value></data>
-  <data name="Onb_GpuTooLittleMemory" xml:space="preserve"><value>Inférence sur le processeur (les couches GPU nécessitent un GPU NVIDIA doté d'au moins 2 Go de mémoire vidéo)</value></data>
-  <data name="Onb_GpuCudaAvailable" xml:space="preserve"><value>Accélération CUDA disponible ({0} de VRAM, {1} couches)</value></data>
-  <data name="Onb_GpuNeedsCudaToolkit" xml:space="preserve"><value>GPU NVIDIA détecté ({0} de VRAM). L'accélération GPU nécessite que NVIDIA CUDA 12 Toolkit soit installé.</value></data>
-  <data name="Onb_DownloadStarting" xml:space="preserve"><value>Démarrage du téléchargement...</value></data>
-  <data name="Onb_DownloadComplete" xml:space="preserve"><value>Téléchargement terminé.</value></data>
-  <data name="Onb_DownloadIncomplete" xml:space="preserve"><value>Le téléchargement ne s'est pas terminé. Vous pouvez réessayer ou utiliser des modèles cloud.</value></data>
-  <data name="Onb_DownloadFailed" xml:space="preserve"><value>Échec du téléchargement : {0}</value></data>
-  <data name="Onb_DownloadProgress" xml:space="preserve"><value>{0} / {1} Go  ({2} %)</value></data>
-  <data name="Onb_SummaryOllamaConnected" xml:space="preserve"><value>Connecté ({0})</value></data>
-  <data name="Onb_SummaryOllamaNotConnected" xml:space="preserve"><value>Non connecté (configurable dans les Paramètres)</value></data>
-  <data name="Onb_SummaryLocalModelReady" xml:space="preserve"><value>{0} (prêt)</value></data>
-  <data name="Onb_SummaryLocalModelMissing" xml:space="preserve"><value>Introuvable (réinstallez pour le restaurer)</value></data>
-  <data name="Onb_SummaryNoCloudProviders" xml:space="preserve"><value>Aucun (vous pourrez en ajouter plus tard dans les Paramètres)</value></data>
+  <data name="Onb_OllamaConnected" xml:space="preserve"><value>Connecté</value></data>
+  <data name="Onb_OllamaNotReachable" xml:space="preserve"><value>Ollama n'a pas répondu à cette adresse. Vérifiez qu'il est en cours d'exécution, puis testez à nouveau.</value></data>
+  <data name="Onb_LocalModelReady" xml:space="preserve"><value>Installé</value></data>
+  <data name="Onb_LocalModelNotInstalled" xml:space="preserve"><value>Non installé</value></data>
+  <data name="Onb_LocalModelUnverified" xml:space="preserve"><value>Le fichier du modèle n'a pas pu être vérifié.</value></data>
+  <data name="Onb_GpuCpuOnly" xml:space="preserve"><value>Une carte graphique l'accélérerait, mais aucune carte NVIDIA n'a été trouvée.</value></data>
+  <data name="Onb_GpuTooLittleMemory" xml:space="preserve"><value>La carte graphique NVIDIA n'est pas utilisée, car elle a moins de 2 Go de mémoire vidéo.</value></data>
+  <data name="Onb_GpuCudaAvailable" xml:space="preserve"><value>La carte graphique a {0} de mémoire vidéo et prend en charge {1} couches du modèle.</value></data>
+  <data name="Onb_GpuNeedsCudaToolkit" xml:space="preserve"><value>Pour utiliser la {0} à la place, installez NVIDIA CUDA 12 Toolkit et redémarrez Agent-X.</value></data>
+  <data name="Onb_DownloadStarting" xml:space="preserve"><value>Démarrage du téléchargement</value></data>
+  <data name="Onb_DownloadFailed" xml:space="preserve"><value>Le téléchargement n'est pas allé au bout. Vérifiez la connexion Internet et l'espace disque libre, puis réessayez.</value></data>
+  <data name="Onb_DownloadProgress" xml:space="preserve"><value>Téléchargement : {0} sur {1}</value></data>
   <data name="Ana_DurationMilliseconds" xml:space="preserve"><value>{0} ms</value></data>
   <data name="Ana_DurationSeconds" xml:space="preserve"><value>{0} s</value></data>
   <data name="Ana_DurationMinutes" xml:space="preserve"><value>{0} min</value></data>
@@ -3241,7 +3196,7 @@
   <data name="Search_SortCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Trier les résultats</value></data>
   <data name="Search_RelevanceReadout.Label" xml:space="preserve"><value>Pertinence</value></data>
   <data name="Ops_CurrentStatusReadout.Label" xml:space="preserve"><value>Statut actuel des opérations</value></data>
-  <data name="Onb_ModelSizeUpTo" xml:space="preserve"><value>Modèles jusqu'à {0} paramètres</value></data>
+  <data name="Onb_ModelSizeUpTo" xml:space="preserve"><value>La mémoire de cet ordinateur convient à des modèles allant jusqu'à {0} paramètres.</value></data>
   <data name="Vault_ViewDetailsTip.Content" xml:space="preserve"><value>Détails</value></data>
   <data name="Plugin_UninstallButton.Content" xml:space="preserve"><value>D&amp;#233;sinstaller le plugin</value></data>
   <data name="Plugin_RowDisabled.Text" xml:space="preserve"><value>D&amp;#233;sactiv&amp;#233;</value></data>
@@ -3417,4 +3372,39 @@
   <data name="Vault_DetailSize.Label" xml:space="preserve"><value>Taille</value></data>
   <data name="Vault_DetailAdded.Label" xml:space="preserve"><value>Ajouté</value></data>
   <data name="Vault_DetailType.Label" xml:space="preserve"><value>Type</value></data>
+  <data name="Onb_StepCount" xml:space="preserve"><value>{0} sur {1}</value></data>
+  <data name="Onb_SetupTitle.Text" xml:space="preserve"><value>Configuration</value></data>
+  <data name="Onb_StepOverview.Text" xml:space="preserve"><value>Présentation</value></data>
+  <data name="Onb_StepBuiltIn.Text" xml:space="preserve"><value>Modèle intégré</value></data>
+  <data name="Onb_StepOllama.Text" xml:space="preserve"><value>Ollama</value></data>
+  <data name="Onb_StepCloud.Text" xml:space="preserve"><value>Fournisseurs cloud</value></data>
+  <data name="Onb_StepSummary.Text" xml:space="preserve"><value>Récapitulatif</value></data>
+  <data name="Onb_OverviewLead.Text" xml:space="preserve"><value>Agent-X répond aux questions sur vos propres documents. Les étapes suivantes choisissent le modèle qui fait le travail. Vous pourrez modifier chaque choix plus tard dans les Paramètres.</value></data>
+  <data name="Onb_BuiltInLead.Text" xml:space="preserve"><value>Un modèle de langage qui s'exécute sur cet ordinateur. Une fois installé, il ne demande ni compte ni connexion Internet.</value></data>
+  <data name="Onb_BuiltInName.Label" xml:space="preserve"><value>Modèle</value></data>
+  <data name="Onb_BuiltInSize.Label" xml:space="preserve"><value>Taille</value></data>
+  <data name="Onb_RunsOn.Label" xml:space="preserve"><value>S'exécute sur</value></data>
+  <data name="Onb_RunsOnProcessor" xml:space="preserve"><value>Processeur</value></data>
+  <data name="Onb_CancelDownloadBtn.Content" xml:space="preserve"><value>Annuler le téléchargement</value></data>
+  <data name="Onb_DownloadMeter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Progression du téléchargement</value></data>
+  <data name="Onb_DownloadContinues.Text" xml:space="preserve"><value>Vous pouvez poursuivre la configuration pendant le téléchargement du modèle.</value></data>
+  <data name="Onb_OpenAiKey.Text" xml:space="preserve"><value>Clé d'API OpenAI</value></data>
+  <data name="Onb_AnthropicKey.Text" xml:space="preserve"><value>Clé d'API Anthropic</value></data>
+  <data name="Onb_SummaryLead.Text" xml:space="preserve"><value>"Terminer la configuration" enregistre ces choix et ouvre le tableau de bord.</value></data>
+  <data name="Onb_SumProvider.Label" xml:space="preserve"><value>Les réponses viennent de</value></data>
+  <data name="Onb_SumBuiltIn.Label" xml:space="preserve"><value>Modèle intégré</value></data>
+  <data name="Onb_SumOllama.Label" xml:space="preserve"><value>Ollama</value></data>
+  <data name="Onb_SumCloud.Label" xml:space="preserve"><value>Clés cloud</value></data>
+  <data name="Onb_SumChatModel.Label" xml:space="preserve"><value>Modèle de chat</value></data>
+  <data name="Onb_SumEmbModel.Label" xml:space="preserve"><value>Modèle d'embedding</value></data>
+  <data name="Onb_SumData.Label" xml:space="preserve"><value>Dossier de données</value></data>
+  <data name="Onb_ProviderBuiltIn" xml:space="preserve"><value>Modèle intégré</value></data>
+  <data name="Onb_SummaryNotConnected" xml:space="preserve"><value>Non connecté</value></data>
+  <data name="Onb_SummaryNone" xml:space="preserve"><value>Aucun</value></data>
+  <data name="Onb_SummaryDownloading" xml:space="preserve"><value>Téléchargement en cours</value></data>
+  <data name="Onb_NoModel" xml:space="preserve"><value>Aucun modèle n'est prêt. Agent-X pourra répondre dès que le modèle intégré sera installé, qu'Ollama sera connecté ou qu'une clé cloud sera ajoutée.</value></data>
+  <data name="Onb_NoModelUntilDownloaded" xml:space="preserve"><value>Le modèle intégré est encore en cours de téléchargement. Agent-X pourra répondre dès qu'il sera installé.</value></data>
+  <data name="Onb_SaveFailed" xml:space="preserve"><value>Vérifiez qu'il reste de l'espace libre sur le disque, puis choisissez à nouveau "Terminer la configuration".</value></data>
+  <data name="Onb_Next" xml:space="preserve"><value>Suivant</value></data>
+  <data name="Onb_Finish" xml:space="preserve"><value>Terminer la configuration</value></data>
 </root>

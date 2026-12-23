@@ -79,6 +79,7 @@ public sealed partial class MainWindow : Window
         _annunciatorService = App.GetService<IAnnunciatorService>();
         _privacyStatusService = App.GetService<AgentX.Core.Services.Privacy.IPrivacyStatusService>();
         _onboardingService = App.GetService<IOnboardingService>();
+        _onboardingService.OnboardingCompleted += () => _navigationService.NavigateToPage("Dashboard");
         _chromeService = App.GetService<IChromeService>();
         _systemTrayService = App.GetService<SystemTrayService>();
         _shortcutRegistry = App.GetService<IShortcutRegistry>();
