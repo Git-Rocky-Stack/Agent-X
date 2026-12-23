@@ -9,20 +9,21 @@ namespace AgentX.Tests.CodeQuality;
 /// Guards the type system: text takes its size, weight and face from the named styles in
 /// <c>Styles/Typography.xaml</c>, not from numbers typed onto the element.
 /// <para>
-/// Two defects led here. More than a hundred and fifty text blocks carried their own size or
-/// weight, so the same kind of label was 10, 11, 12 or 13 pixels depending on the page. And
-/// the font files are single-weight: asking the Regular file for SemiBold makes the renderer
-/// smear it into a fake bold, so a heavy weight is only right next to a face that has one.
+/// More than a hundred and fifty text blocks carried their own size or weight, so the same kind
+/// of label was 10, 11, 12 or 13 pixels depending on the page. And a page could name any face:
+/// the app now has two, both part of Windows, and a third is a mistake rather than a choice.
 /// </para>
 /// </summary>
 public sealed class TypographyComesFromStylesTests
 {
     private static readonly XNamespace X = "http://schemas.microsoft.com/winfx/2006/xaml";
 
-    /// <summary>Every size DESIGN.md allows, including the 13px stream wells.</summary>
-    private static readonly HashSet<double> Scale = [10, 11, 12, 13, 14, 16, 20, 24, 28, 32, 40];
+    /// <summary>Every size DESIGN.md allows, on the metal and on the displays.</summary>
+    private static readonly HashSet<double> Scale = [10, 11, 12, 13, 14, 15, 18, 20, 22, 24];
 
-    private static readonly string[] HeavyWeights = ["SemiBold", "Bold", "ExtraBold", "Black"];
+    /// <summary>The two faces, by token and by the names a control's own defaults have to spell out.</summary>
+    private static readonly HashSet<string> Faces =
+        ["{StaticResource FontPrimary}", "{StaticResource FontMono}", "Segoe UI", "Consolas"];
 
     [Fact]
     public void TextBlocks_DoNotOverridePartOfAStyle()
@@ -38,17 +39,14 @@ public sealed class TypographyComesFromStylesTests
     }
 
     [Fact]
-    public void HeavyWeights_AreSetTogetherWithAFaceThatHasThem()
+    public void Text_IsSetInOneOfTheTwoFaces()
     {
-        var offenders = Scan(element => element.Name.LocalName == "Style"
-            ? HeavyWeights.Contains(SetterValue(element, "FontWeight")) &&
-              !IsHeavyFace(SetterValue(element, "FontFamily"))
-            : HeavyWeights.Contains(element.Attribute("FontWeight")?.Value) &&
-              !IsHeavyFace(element.Attribute("FontFamily")?.Value));
+        var offenders = Scan(element =>
+            IsAnotherFace(element.Attribute("FontFamily")?.Value) ||
+            (element.Name.LocalName == "Style" && IsAnotherFace(SetterValue(element, "FontFamily"))));
 
         offenders.Should().BeEmpty(
-            "the font files are single-weight, so a heavy weight on the Regular file is a synthetic bold. " +
-            "Offenders:\n  " + string.Join("\n  ", offenders));
+            "DESIGN.md has one face for metal and one for displays. Offenders:\n  " + string.Join("\n  ", offenders));
     }
 
     [Fact]
@@ -68,9 +66,8 @@ public sealed class TypographyComesFromStylesTests
         element.Attribute("FontWeight") is not null &&
         element.Attribute("Style") is null;
 
-    /// <summary>Archivo ships only in heavy cuts, so every FontDisplay key counts.</summary>
-    private static bool IsHeavyFace(string? family) =>
-        family is not null && (family.Contains("Bold") || family.Contains("FontDisplay"));
+    private static bool IsAnotherFace(string? family) =>
+        family is not null && !family.StartsWith("{TemplateBinding", StringComparison.Ordinal) && !Faces.Contains(family);
 
     private static bool OffScale(string? value) =>
         double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var size) && !Scale.Contains(size);

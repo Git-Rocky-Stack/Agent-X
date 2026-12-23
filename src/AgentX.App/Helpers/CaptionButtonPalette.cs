@@ -2,15 +2,10 @@ namespace AgentX.App.Helpers;
 
 /// <summary>
 /// The theme tokens that paint the system caption buttons (minimize, maximize, close).
-/// <para>
-/// Those buttons are drawn by the system over the extended title bar, so XAML
-/// ThemeResource bindings never reach them: the colors have to be pushed to
-/// AppWindowTitleBar in code, and pushed again on every shift change. They used to be
-/// hardcoded near-white, which read fine on Night Ops and nearly vanished on Day Shift
-/// silver. Each key below is defined in both the Default (Night Ops) and Light (Day
-/// Shift) ThemeDictionaries of Styles/Colors.xaml, so each shift gets its own silver
-/// text ramp and hairline tints (DESIGN.md Color: Text and Hairlines).
-/// </para>
+/// The system draws them over the extended title bar, so XAML bindings never reach them:
+/// the colours are pushed to AppWindowTitleBar in code, and pushed again when the mode
+/// changes. They sit on the chassis, which is dark in both modes, so the Chassis* tokens
+/// hold the same light ink in both halves of Styles/Colors.xaml.
 /// </summary>
 public static class CaptionButtonPalette
 {
@@ -23,14 +18,14 @@ public static class CaptionButtonPalette
         string HoverBackground,
         string PressedBackground);
 
-    /// <summary>The Night Ops and Day Shift mapping. Resting backgrounds stay transparent.</summary>
+    /// <summary>The mapping for both modes. Resting backgrounds stay transparent.</summary>
     public static readonly Tokens Hardware = new(
-        Foreground: "TextSecondaryBrush",
-        HoverForeground: "TextPrimaryBrush",
-        PressedForeground: "TextSecondaryBrush",
-        InactiveForeground: "TextTertiaryBrush",
-        HoverBackground: "HairlineBrush",
-        PressedBackground: "HairlineStrongBrush");
+        Foreground: "ChassisTextBrush",
+        HoverForeground: "ChassisTextHoverBrush",
+        PressedForeground: "ChassisTextBrush",
+        InactiveForeground: "ChassisTextIdleBrush",
+        HoverBackground: "ChassisHoverBrush",
+        PressedBackground: "ChassisPressedBrush");
 
     /// <summary>
     /// The tokens for the current contrast mode, or null under HighContrast. HighContrast

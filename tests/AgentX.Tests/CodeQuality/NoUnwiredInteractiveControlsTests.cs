@@ -14,6 +14,10 @@ namespace AgentX.Tests.CodeQuality;
 /// and invisible to view-model unit tests, so it needs a structural guard.
 /// </para>
 /// <para>
+/// The named parts of a control template are exempt: the control that owns the template finds
+/// a part by its name and handles the press itself.
+/// </para>
+/// <para>
 /// A control counts as wired when it carries any of: a Click handler, a Command binding,
 /// a NavigateUri, a checked/toggled state binding, an explicit IsEnabled="False"
 /// (deliberately inert, e.g. a progress affordance), or a nested attached Flyout that the
@@ -102,6 +106,11 @@ public sealed class NoUnwiredInteractiveControlsTests
                     continue;
                 }
 
+                if (attributes.Contains("x:Name=", StringComparison.Ordinal) && IsInsideATemplate(text, match.Index))
+                {
+                    continue;
+                }
+
                 // A control that hosts a flyout acts on press by opening it.
                 if (match.Groups["close"].Value == ">" && OpensAFlyout(text, match.Index, tag))
                 {
@@ -130,6 +139,10 @@ public sealed class NoUnwiredInteractiveControlsTests
         return body.Contains($"<{tag}.Flyout", StringComparison.Ordinal) ||
                body.Contains("FlyoutBase.AttachedFlyout", StringComparison.Ordinal);
     }
+
+    // Counted, not searched backwards: a template may hold a part that has a template of its own.
+    private static bool IsInsideATemplate(string text, int index) =>
+        Regex.Count(text[..index], "<ControlTemplate[ >]") > Regex.Count(text[..index], "</ControlTemplate>");
 
     private static int LineNumberAt(string text, int index) =>
         text.Take(index).Count(c => c == '\n') + 1;

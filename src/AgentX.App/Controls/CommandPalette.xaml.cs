@@ -352,19 +352,12 @@ public sealed partial class CommandPalette : UserControl
         UpdateSelectionVisuals();
     }
 
-    /// <summary>
-    /// Group placard: the same Archivo stencil the rail's group headers wear
-    /// (Navigation.xaml NavHeaderStyle), so the two surfaces read as one instrument.
-    /// </summary>
+    /// <summary>The group's name, dim on the glass, as the rail writes its own groups.</summary>
     private static TextBlock CreateGroupPlacard(string text) => new()
     {
         Text = text,
-        FontFamily = (FontFamily)Application.Current.Resources["FontDisplayBold"],
-        FontSize = 10,
-        FontWeight = Microsoft.UI.Text.FontWeights.Bold,
-        CharacterSpacing = 100,
-        Foreground = ThemeResources.Brush("TextTertiaryBrush"),
-        Padding = new Thickness(8, 8, 8, 4),
+        Style = (Style)Application.Current.Resources["StreamDimStyle"],
+        Padding = new Thickness(12, 12, 8, 4),
     };
 
     private void RenderEmptyState()
@@ -380,105 +373,55 @@ public sealed partial class CommandPalette : UserControl
         emptyPanel.Children.Add(new TextBlock
         {
             Text = Localization.GetString("Palette_NoMatches"),
-            FontFamily = (FontFamily)Application.Current.Resources["FontPrimary"],
-            FontSize = 14,
-            Foreground = ThemeResources.Brush("TextTertiaryBrush"),
+            Style = (Style)Application.Current.Resources["StreamStyle"],
+            Foreground = ThemeResources.Brush("WellTextSecondaryBrush"),
             HorizontalAlignment = HorizontalAlignment.Center,
         });
 
         ResultsPanel.Children.Add(emptyPanel);
     }
 
-    /// <summary>
-    /// Radius tokens from the machined scale, never literals. A miss throws instead of
-    /// falling back, because 0 is itself a radius on that scale: a silent fallback renders
-    /// the wrong shape where neither the compiler nor MachinedRadiusStopsTests can see it.
-    /// A missing StaticResource fails the same way in XAML.
-    /// </summary>
-    private static CornerRadius Radius(string token) =>
-        ThemeResources.Get(token) is CornerRadius radius
-            ? radius
-            : throw new KeyNotFoundException(
-                $"Radius token '{token}' is not defined in the style dictionaries.");
-
     private Border CreateItemElement(CommandItem item, int index)
     {
-        // Outer border (the selectable row): a raised control, so RControl
-        var border = new Border
+        var name = new TextBlock
         {
-            CornerRadius = Radius("RControl"),
-            Padding = new Thickness(12, 8, 12, 8),
-            Margin = new Thickness(0, 1, 0, 1),
-            Background = UnlitBrush(),
-            Tag = index,
+            Text = item.Name,
+            Style = (Style)Application.Current.Resources["LcdStyle"],
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            VerticalAlignment = VerticalAlignment.Center,
         };
 
-        // Content grid: [AccentBar] [Name] [Shortcut]
-        var grid = new Grid
+        var row = new Grid
         {
+            ColumnSpacing = 12,
             ColumnDefinitions =
             {
-                new ColumnDefinition { Width = new GridLength(3, GridUnitType.Pixel) },
                 new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) },
                 new ColumnDefinition { Width = GridLength.Auto },
             },
         };
+        row.Children.Add(name);
 
-        // Accent left bar (visible only when selected)
-        var accentBar = new Border
-        {
-            Width = 3,
-            CornerRadius = Radius("RCard"),
-            Background = UnlitBrush(),
-            Margin = new Thickness(0, 2, 0, 2),
-            VerticalAlignment = VerticalAlignment.Stretch,
-            Tag = "AccentBar",
-        };
-        Grid.SetColumn(accentBar, 0);
-        grid.Children.Add(accentBar);
-
-        var name = new TextBlock
-        {
-            Text = item.Name,
-            FontFamily = (FontFamily)Application.Current.Resources["FontPrimary"],
-            FontSize = 14,
-            FontWeight = Microsoft.UI.Text.FontWeights.Normal,
-            Foreground = ThemeResources.Brush("TextPrimaryBrush"),
-            TextTrimming = TextTrimming.CharacterEllipsis,
-            VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(12, 0, 0, 0),
-        };
-        Grid.SetColumn(name, 1);
-        grid.Children.Add(name);
-
-        // Keyboard chord hint: a well, void-black in both shifts, like the sibling
-        // chord hints in CommandPalette.xaml.
         if (!string.IsNullOrEmpty(item.ShortcutHint))
         {
-            var shortcutBorder = new Border
-            {
-                Background = ThemeResources.Brush("VoidBrush"),
-                BorderBrush = ThemeResources.Brush("HairlineBrush"),
-                BorderThickness = new Thickness(1),
-                CornerRadius = Radius("RCard"),
-                Padding = new Thickness(8, 4, 8, 4),
-                VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(8, 0, 0, 0),
-            };
-
-            shortcutBorder.Child = new TextBlock
+            var chord = new TextBlock
             {
                 Text = item.ShortcutHint,
-                FontFamily = (FontFamily)Application.Current.Resources["FontTelemetry"],
-                FontSize = 10,
-                Foreground = ThemeResources.Brush("WellTextSecondaryBrush"),
+                Style = (Style)Application.Current.Resources["StreamDimStyle"],
+                VerticalAlignment = VerticalAlignment.Center,
             };
-
-            Grid.SetColumn(shortcutBorder, 2);
-            grid.Children.Add(shortcutBorder);
+            Grid.SetColumn(chord, 1);
+            row.Children.Add(chord);
         }
 
-        border.Child = grid;
+        var border = new Border
+        {
+            Height = 32,
+            Padding = new Thickness(12, 0, 12, 0),
+            Background = UnlitBrush(),
+            Tag = index,
+            Child = row,
+        };
 
         border.PointerEntered += (s, _) =>
         {
@@ -495,9 +438,8 @@ public sealed partial class CommandPalette : UserControl
     }
 
     /// <summary>
-    /// A fully transparent fill for unlit surfaces (unselected rows, the dark
-    /// accent bar). Transparent rather than null so the row still hit-tests for
-    /// the pointer handlers.
+    /// The fill of a row that is not chosen. Transparent rather than null, so the row still
+    /// answers the pointer.
     /// </summary>
     private static SolidColorBrush UnlitBrush() =>
         new(Microsoft.UI.Colors.Transparent);
@@ -509,24 +451,16 @@ public sealed partial class CommandPalette : UserControl
             var border = _renderedItemBorders[i];
             bool isSelected = (i == _selectedIndex);
 
-            // The selected row rides the shift-following selection surface; an
-            // unselected row stays transparent but must remain hit-testable.
-            border.Background = isSelected
-                ? ThemeResources.Brush("CardHoverBrush")
-                : UnlitBrush();
+            // The chosen row is lit solid and its lettering goes dark, as in the rail. The other
+            // rows stay transparent, not null, so that they still answer the pointer.
+            border.Background = isSelected ? ThemeResources.Brush("LcdPhosphorBrush") : UnlitBrush();
 
-            if (border.Child is Grid grid)
+            if (border.Child is not Grid row) continue;
+            foreach (var text in row.Children.OfType<TextBlock>())
             {
-                foreach (var child in grid.Children)
-                {
-                    if (child is Border accentBar && accentBar.Tag is string tagStr && tagStr == "AccentBar")
-                    {
-                        accentBar.Background = isSelected
-                            ? ThemeResources.Brush("AccentPrimaryBrush")
-                            : UnlitBrush();
-                        break;
-                    }
-                }
+                var isName = Grid.GetColumn(text) == 0;
+                text.Foreground = ThemeResources.Brush(
+                    isSelected ? "VoidBrush" : isName ? "LcdPhosphorBrush" : "WellTextSecondaryBrush");
             }
         }
 

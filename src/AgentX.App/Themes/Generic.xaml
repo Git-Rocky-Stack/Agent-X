@@ -5,128 +5,277 @@
 
     <!--
     ====================================================================
-       DEFAULT STYLES FOR AGENT-X TEMPLATED CONTROLS (DESIGN.md)
+      DEFAULT TEMPLATES FOR THE HARDWARE PARTS (DESIGN.md)
     ====================================================================
-    Self-contained by design: templated-control resources resolve here
-    at parse time, so fonts and shadows are declared locally. Brushes
-    resolve dynamically via ThemeResource against Colors/Hardware.xaml
-    theme dictionaries (Night Ops / Day Shift / HighContrast).
+    Materials are ThemeResources from Styles/Hardware.xaml, so each part
+    follows the mode it sits in. A StaticResource from the app cannot be
+    reached from here; sizes and radii are therefore written out.
     -->
 
-    <FontFamily x:Key="FaceplateKickerFont">ms-appx:///Assets/Fonts/DepartureMono-Regular.otf#Departure Mono</FontFamily>
-    <ThemeShadow x:Key="FaceplateControlShadow" />
-
+    <!-- Plate: metal, grain, sheen, a bright top edge and a dark bottom one, four screws -->
     <Style TargetType="controls:Faceplate">
-        <Setter Property="Padding" Value="20" />
+        <!-- Clear of the screws: a page scrolls between them, never under them -->
+        <Setter Property="Padding" Value="0,28,0,28" />
         <Setter Property="HorizontalContentAlignment" Value="Stretch" />
         <Setter Property="VerticalContentAlignment" Value="Stretch" />
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="controls:Faceplate">
-                    <Grid>
-                        <!-- The plate: brushed aluminum, machined radius,
-                             ambient depth (raised 24 units off the chassis) -->
-                        <Border x:Name="Plate"
-                                Background="{ThemeResource FaceplateBrush}"
-                                BorderBrush="{ThemeResource FaceplateBorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="2"
-                                Shadow="{StaticResource FaceplateControlShadow}"
-                                Translation="0,0,24">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
+                    <Grid Background="{ThemeResource FaceplateBrush}">
+                        <controls:TileLayer Source="{ThemeResource GrainImage}" TilePixels="512" Opacity="{ThemeResource MetalworkOpacity}" />
+                        <Border Background="{ThemeResource PlateSheenBrush}" IsHitTestVisible="False" />
+                        <Border BorderBrush="{ThemeResource FaceplateBorderBrush}" BorderThickness="1" IsHitTestVisible="False" />
 
-                                <!-- Brushed stripe header; side padding clears the bolts -->
-                                <Border Grid.Row="0"
-                                        Visibility="{TemplateBinding StripeVisibility}"
-                                        Background="{ThemeResource StripeBrush}"
-                                        BorderBrush="{ThemeResource StripeRuleBrush}"
-                                        BorderThickness="0,0,0,1"
-                                        Height="36"
-                                        Padding="40,0"
-                                        CornerRadius="2,2,0,0">
-                                    <TextBlock Text="{TemplateBinding Kicker}"
-                                               FontFamily="{StaticResource FaceplateKickerFont}"
-                                               FontSize="10"
-                                               FontWeight="Normal"
-                                               CharacterSpacing="50"
-                                               Foreground="{ThemeResource TextTertiaryBrush}"
-                                               VerticalAlignment="Center" />
-                                </Border>
+                        <ContentPresenter Padding="{TemplateBinding Padding}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
 
-                                <!-- machined top bevel -->
-                                <Border Grid.Row="0"
-                                        Height="1"
-                                        VerticalAlignment="Top"
-                                        Background="{ThemeResource FaceplateHighlightBrush}"
-                                        Margin="1,1,1,0"
-                                        IsHitTestVisible="False" />
-
-                                <ContentPresenter Grid.Row="1"
-                                                  Content="{TemplateBinding Content}"
-                                                  ContentTemplate="{TemplateBinding ContentTemplate}"
-                                                  Padding="{TemplateBinding Padding}"
-                                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
-
-                                <!-- Lower bolt rail. The bottom bolts occupy 8 to 28px off
-                                     the edge while body padding is 20, so without this rail
-                                     they sat on top of the last row of content. The stripe
-                                     does the same job for the top pair. -->
-                                <Border Grid.Row="2"
-                                        Height="16"
-                                        Visibility="{TemplateBinding BoltsVisibility}" />
-                            </Grid>
-                        </Border>
-
-                        <!-- 4 corner hex socket bolts (decorative metalwork:
-                             hidden from hit-testing and AT; the HC theme
-                             dictionaries render them window-colored) -->
-                        <Grid IsHitTestVisible="False"
-                              Visibility="{TemplateBinding BoltsVisibility}">
-                            <Grid Width="20" Height="20" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8">
-                                <Ellipse Width="20" Height="20" Fill="{ThemeResource BoltHaloBrush}" />
-                                <Ellipse Width="16" Height="16" Fill="{ThemeResource BoltOuterBrush}" />
-                                <Ellipse Width="16" Height="16" Stroke="{ThemeResource BoltRimBrush}" StrokeThickness="1" />
-                                <Path Fill="{ThemeResource BoltSocketBrush}"
-                                      Stroke="{ThemeResource BoltSocketRimBrush}"
-                                      StrokeThickness="0.75"
-                                      Data="M 10,5.1 L 14.3,7.5 L 14.3,12.5 L 10,14.9 L 5.7,12.5 L 5.7,7.5 Z" />
-                            </Grid>
-                            <Grid Width="20" Height="20" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8">
-                                <Ellipse Width="20" Height="20" Fill="{ThemeResource BoltHaloBrush}" />
-                                <Ellipse Width="16" Height="16" Fill="{ThemeResource BoltOuterBrush}" />
-                                <Ellipse Width="16" Height="16" Stroke="{ThemeResource BoltRimBrush}" StrokeThickness="1" />
-                                <Path Fill="{ThemeResource BoltSocketBrush}"
-                                      Stroke="{ThemeResource BoltSocketRimBrush}"
-                                      StrokeThickness="0.75"
-                                      Data="M 10,5.1 L 14.3,7.5 L 14.3,12.5 L 10,14.9 L 5.7,12.5 L 5.7,7.5 Z" />
-                            </Grid>
-                            <Grid Width="20" Height="20" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8">
-                                <Ellipse Width="20" Height="20" Fill="{ThemeResource BoltHaloBrush}" />
-                                <Ellipse Width="16" Height="16" Fill="{ThemeResource BoltOuterBrush}" />
-                                <Ellipse Width="16" Height="16" Stroke="{ThemeResource BoltRimBrush}" StrokeThickness="1" />
-                                <Path Fill="{ThemeResource BoltSocketBrush}"
-                                      Stroke="{ThemeResource BoltSocketRimBrush}"
-                                      StrokeThickness="0.75"
-                                      Data="M 10,5.1 L 14.3,7.5 L 14.3,12.5 L 10,14.9 L 5.7,12.5 L 5.7,7.5 Z" />
-                            </Grid>
-                            <Grid Width="20" Height="20" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="8">
-                                <Ellipse Width="20" Height="20" Fill="{ThemeResource BoltHaloBrush}" />
-                                <Ellipse Width="16" Height="16" Fill="{ThemeResource BoltOuterBrush}" />
-                                <Ellipse Width="16" Height="16" Stroke="{ThemeResource BoltRimBrush}" StrokeThickness="1" />
-                                <Path Fill="{ThemeResource BoltSocketBrush}"
-                                      Stroke="{ThemeResource BoltSocketRimBrush}"
-                                      StrokeThickness="0.75"
-                                      Data="M 10,5.1 L 14.3,7.5 L 14.3,12.5 L 10,14.9 L 5.7,12.5 L 5.7,7.5 Z" />
-                            </Grid>
+                        <!-- No two screws are ever turned to the same angle -->
+                        <Grid IsHitTestVisible="False" Opacity="{ThemeResource MetalworkOpacity}">
+                            <Image Source="ms-appx:///Assets/Hardware/screw-1.png" Width="18" Height="18" Margin="6" HorizontalAlignment="Left" VerticalAlignment="Top" />
+                            <Image Source="ms-appx:///Assets/Hardware/screw-2.png" Width="18" Height="18" Margin="6" HorizontalAlignment="Right" VerticalAlignment="Top" />
+                            <Image Source="ms-appx:///Assets/Hardware/screw-3.png" Width="18" Height="18" Margin="6" HorizontalAlignment="Left" VerticalAlignment="Bottom" />
+                            <Image Source="ms-appx:///Assets/Hardware/screw-4.png" Width="18" Height="18" Margin="6" HorizontalAlignment="Right" VerticalAlignment="Bottom" />
                         </Grid>
                     </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Tray: a shallow recess, dark along its top edge and lit along the bottom -->
+    <Style TargetType="controls:Tray">
+        <Setter Property="Background" Value="{ThemeResource CardBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource TrayBorderBrush}" />
+        <Setter Property="Padding" Value="20" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:Tray">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="4">
+                        <ContentPresenter Padding="{TemplateBinding Padding}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Display: bezel, screen, pixel raster, content, glass -->
+    <Style TargetType="controls:Display">
+        <Setter Property="Background" Value="{ThemeResource ScreenCyanBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource WellTextBrush}" />
+        <Setter Property="Padding" Value="16,12" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:Display">
+                    <Border Background="{ThemeResource BezelBrush}"
+                            BorderBrush="{ThemeResource BezelBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="4"
+                            Padding="4">
+                        <Grid CornerRadius="2" Background="{TemplateBinding Background}">
+                            <controls:TileLayer Source="ms-appx:///Assets/Hardware/raster.png" TilePixels="256" Opacity="{ThemeResource MetalworkOpacity}" />
+                            <ContentPresenter Padding="{TemplateBinding Padding}"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Foreground="{TemplateBinding Foreground}"
+                                              HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            <controls:GlassPane Opacity="{ThemeResource MetalworkOpacity}" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Engraved lettering, and the milled line that can follow it -->
+    <Style TargetType="controls:EngravedLabel">
+        <Setter Property="FontFamily" Value="Segoe UI" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="CharacterSpacing" Value="120" />
+        <Setter Property="Foreground" Value="{ThemeResource TextTertiaryBrush}" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:EngravedLabel">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition x:Name="PART_TextColumn" Width="*" />
+                            <ColumnDefinition x:Name="PART_RuleColumn" Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="PART_Light" Foreground="{ThemeResource EngraveHighBrush}" AutomationProperties.AccessibilityView="Raw" VerticalAlignment="Center">
+                            <TextBlock.RenderTransform><TranslateTransform Y="1" /></TextBlock.RenderTransform>
+                        </TextBlock>
+                        <TextBlock x:Name="PART_Shadow" Foreground="{ThemeResource EngraveLowBrush}" AutomationProperties.AccessibilityView="Raw" VerticalAlignment="Center">
+                            <TextBlock.RenderTransform><TranslateTransform Y="-1" /></TextBlock.RenderTransform>
+                        </TextBlock>
+                        <TextBlock x:Name="PART_Ink" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" />
+                        <StackPanel x:Name="PART_Rule" Grid.Column="1" Margin="8,1,0,0" VerticalAlignment="Center">
+                            <Border Height="1" Background="{ThemeResource MilledLineLowBrush}" />
+                            <Border Height="1" Background="{ThemeResource MilledLineHighBrush}" />
+                        </StackPanel>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- What is written on a pad -->
+    <Style TargetType="controls:Legend">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:Legend">
+                    <Grid>
+                        <TextBlock x:Name="PART_Words"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   AutomationProperties.AccessibilityView="Raw"
+                                   TextTrimming="CharacterEllipsis"
+                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                   VerticalAlignment="Center" />
+                        <ContentPresenter x:Name="PART_Other"
+                                          HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="Center" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- A lit value -->
+    <Style TargetType="controls:GlowText">
+        <Setter Property="FontFamily" Value="Consolas" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{ThemeResource LcdPhosphorBrush}" />
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:GlowText">
+                    <!-- The text hugs its letters: the glow is cut from its shape, and a stretched box would smear it -->
+                    <Grid HorizontalAlignment="Left" VerticalAlignment="Center">
+                        <Grid x:Name="PART_Glow" IsHitTestVisible="False" />
+                        <TextBlock x:Name="PART_Text"
+                                   Text="{TemplateBinding Text}"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   HorizontalAlignment="Left"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- One figure on a display. Its content is the small print under the value. -->
+    <Style TargetType="controls:Readout">
+        <Setter Property="IsTabStop" Value="False" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:Readout">
+                    <StackPanel Spacing="4">
+                        <controls:EngravedLabel Text="{TemplateBinding Label}"
+                                                FontFamily="Consolas"
+                                                FontSize="11"
+                                                CharacterSpacing="80"
+                                                Foreground="{ThemeResource WellTextSecondaryBrush}" />
+                        <controls:GlowText x:Name="PART_Value" Text="{TemplateBinding Value}" FontSize="24" />
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- LED: the pictures are four times the lens, to leave room for the bloom -->
+    <Style TargetType="controls:Led">
+        <Setter Property="Width" Value="16" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:Led">
+                    <Grid>
+                        <Grid Margin="-24" IsHitTestVisible="False" Opacity="{ThemeResource MetalworkOpacity}">
+                            <Image Source="ms-appx:///Assets/Hardware/led-housing.png" />
+                            <Image x:Name="PART_Lit" Opacity="0" />
+                        </Grid>
+                        <Grid Opacity="{ThemeResource FlatStandInOpacity}" IsHitTestVisible="False" Margin="3">
+                            <Ellipse Stroke="{ThemeResource TextPrimaryBrush}" StrokeThickness="1" />
+                            <Ellipse x:Name="PART_Flat" Fill="{ThemeResource TextPrimaryBrush}" Opacity="0" />
+                        </Grid>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- A state in words, its LED in front -->
+    <Style TargetType="controls:StatusLamp">
+        <Setter Property="Foreground" Value="{ThemeResource TextPrimaryBrush}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:StatusLamp">
+                    <Grid ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <controls:Led x:Name="PART_Lamp" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{TemplateBinding Text}"
+                                   FontFamily="{TemplateBinding FontFamily}"
+                                   FontSize="{TemplateBinding FontSize}"
+                                   FontWeight="{TemplateBinding FontWeight}"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Seven-segment count -->
+    <Style TargetType="controls:DigitReadout">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:DigitReadout">
+                    <Border Background="{ThemeResource VoidBrush}"
+                            BorderBrush="{ThemeResource BezelBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="2"
+                            Padding="7,1"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center">
+                        <Grid CornerRadius="2">
+                            <StackPanel x:Name="PART_Digits" Orientation="Horizontal" />
+                        </Grid>
+                    </Border>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

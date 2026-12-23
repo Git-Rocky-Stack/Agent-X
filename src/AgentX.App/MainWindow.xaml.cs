@@ -68,7 +68,7 @@ public sealed partial class MainWindow : Window
 
         // Footer version label - single source (assembly version via AppVersionInfo) so it
         // never drifts from the shipped build (AX-QA-014).
-        AppVersionText.Text = $"Agent-X v{AgentX.Core.AppVersionInfo.Display}";
+        AppVersionText.Text = $"v{AgentX.Core.AppVersionInfo.Display}";
 
         // A1 - Bind root FlowDirection to the current UI culture
         RootGrid.FlowDirection = FlowDirectionHelper.Current();
@@ -127,6 +127,7 @@ public sealed partial class MainWindow : Window
         SetTitleBar(AppTitleBar);
 
         ConfigureStatusBar();
+        ConfigureRail();
 
         QueueInitialNavigation();
     }

@@ -27,16 +27,16 @@ public static class SyntaxHighlighter
     // categories by the LED hues. Every value clears 4.5:1 on the void-black
     // well, including comments, which One Dark left at roughly 2.6:1.
 
-    private static readonly Color KeywordColor = Color.FromArgb(255, 0x58, 0xC4, 0xBC);   // LedScope
-    private static readonly Color TypeColor = Color.FromArgb(255, 0xFF, 0xB0, 0x00);      // LedHold
-    private static readonly Color StringColor = Color.FromArgb(255, 0x41, 0xE2, 0x5E);    // LedGo
-    private static readonly Color CommentColor = Color.FromArgb(255, 0x88, 0x88, 0x88);   // SilverMute
-    private static readonly Color NumberColor = Color.FromArgb(255, 0xFF, 0xB0, 0x00);    // LedHold
-    private static readonly Color FunctionColor = Color.FromArgb(255, 0xF5, 0xF5, 0xF5);  // Platinum
-    private static readonly Color OperatorColor = Color.FromArgb(255, 0xB3, 0xB3, 0xB3);  // Silver
-    private static readonly Color DefaultColor = Color.FromArgb(255, 0xD1, 0xD1, 0xD1);   // SilverBright
-    private static readonly Color TagColor = Color.FromArgb(255, 0x58, 0xC4, 0xBC);       // LedScope
-    private static readonly Color AttrColor = Color.FromArgb(255, 0xFF, 0xB0, 0x00);      // LedHold
+    private static readonly Color KeywordColor = Color.FromArgb(255, 0x6F, 0xD6, 0xF2);
+    private static readonly Color TypeColor = Color.FromArgb(255, 0xFF, 0xC4, 0x66);
+    private static readonly Color StringColor = Color.FromArgb(255, 0x8C, 0xE0, 0x9E);
+    private static readonly Color CommentColor = Color.FromArgb(255, 0x7F, 0x9A, 0xA3);
+    private static readonly Color NumberColor = Color.FromArgb(255, 0xFF, 0xC4, 0x66);
+    private static readonly Color FunctionColor = Color.FromArgb(255, 0xF2, 0xFB, 0xFF);
+    private static readonly Color OperatorColor = Color.FromArgb(255, 0xA9, 0xC4, 0xCC);
+    private static readonly Color DefaultColor = Color.FromArgb(255, 0xD6, 0xE8, 0xEE);
+    private static readonly Color TagColor = Color.FromArgb(255, 0x6F, 0xD6, 0xF2);
+    private static readonly Color AttrColor = Color.FromArgb(255, 0xFF, 0xC4, 0x66);
 
     // -- Language definitions --
 

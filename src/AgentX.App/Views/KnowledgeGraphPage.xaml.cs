@@ -148,7 +148,7 @@ public sealed partial class KnowledgeGraphPage : Page
             ? Visibility.Visible : Visibility.Collapsed;
 
         // Stats
-        NodeConnectionCountText.Text = node.ConnectionCount.ToString();
+        NodeConnections.Value = node.ConnectionCount.ToString();
         NodePositionText.Text = $"X: {node.X:F1}  Y: {node.Y:F1}";
     }
 

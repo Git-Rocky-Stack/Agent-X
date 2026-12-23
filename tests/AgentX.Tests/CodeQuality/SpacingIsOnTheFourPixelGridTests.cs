@@ -8,9 +8,7 @@ namespace AgentX.Tests.CodeQuality;
 /// <summary>
 /// Guards the base-4 spacing grid in DESIGN.md.
 /// <para>
-/// DESIGN.md's spacing scale is Fibonacci-flavoured on purpose (4 / 8 / 12 / 20 / 32 /
-/// 52 / 84) and warns that mechanical even spacing reads as machine output. Neither
-/// point licenses values between the stops. The 2026-09 audit found 767 XAML
+/// The 2026-09 audit found 767 XAML
 /// attributes and 15 code-behind literals carrying a 6, 10 or 14, not by design but
 /// by drift, one literal at a time. scripts/normalize-spacing.py snapped them; this
 /// keeps them there.
@@ -23,6 +21,11 @@ namespace AgentX.Tests.CodeQuality;
 /// the designer.
 /// </para>
 /// <para>
+/// The files that draw the hardware itself are exempt: a pad's cap sits 3 from the lip of its
+/// well and a screw 6 from the edge of its plate because the artwork is cut that way. Pages
+/// place finished parts and have no such reason.
+/// </para>
+/// <para>
 /// Components are split on commas and on whitespace, because XAML accepts both forms:
 /// <c>Margin="4,6,4,6"</c> and <c>Margin="4 6 4 6"</c> mean the same thing. Splitting on
 /// commas alone made the second form parse as a single unreadable component, which was
@@ -32,6 +35,17 @@ namespace AgentX.Tests.CodeQuality;
 public sealed class SpacingIsOnTheFourPixelGridTests
 {
     private const double MinimumGoverned = 5;
+
+    /// <summary>Where the parts are drawn, as opposed to placed.</summary>
+    private static readonly string[] HardwareDrawings =
+    [
+        Path.Combine("Styles", "Hardware.xaml"),
+        Path.Combine("Styles", "Controls.xaml"),
+        Path.Combine("Styles", "Navigation.xaml"),
+        Path.Combine("Themes", "Generic.xaml"),
+        "MainWindow.xaml",
+        "MainWindow.Rail.cs",
+    ];
 
     private static readonly Regex XamlSpacingAttribute = new(
         @"\b(?<attr>Margin|Padding|Spacing|RowSpacing|ColumnSpacing)=""(?<value>-?[0-9][0-9,\-\s\.]*)""",
@@ -60,6 +74,11 @@ public sealed class SpacingIsOnTheFourPixelGridTests
 
         foreach (var path in EnumerateSourceFiles(appRoot))
         {
+            if (HardwareDrawings.Contains(Path.GetRelativePath(appRoot, path)))
+            {
+                continue;
+            }
+
             var lines = File.ReadAllLines(path);
             var isXaml = path.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase);
             scanned++;

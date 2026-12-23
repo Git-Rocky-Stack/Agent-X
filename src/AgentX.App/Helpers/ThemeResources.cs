@@ -13,7 +13,7 @@ namespace AgentX.App.Helpers;
 /// switches to Day Shift - light-on-silver text, and the hardware skin leaking
 /// into HighContrast. This resolver reads the root's ActualTheme (and the
 /// system high-contrast flag) and selects the matching ThemeDictionary, which is
-/// the same technique StatusToColorConverter uses for LED tones.
+/// the same technique StatusLamp uses for LED tones.
 ///
 /// Prefer a XAML Style with {ThemeResource} setters where the element has one:
 /// ThemeResource re-evaluates on a live shift change, whereas a resolved brush

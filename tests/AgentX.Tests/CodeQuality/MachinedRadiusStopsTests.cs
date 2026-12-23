@@ -7,8 +7,9 @@ using Xunit;
 namespace AgentX.Tests.CodeQuality;
 
 /// <summary>
-/// Guards the machined radius scale in DESIGN.md: plates 2, caps 4, overlays 8,
-/// true circles 9999, and nothing else.
+/// Guards the machined radius scale in DESIGN.md: plates 2, trays and wells 4, pads 6,
+/// overlays 8, and nothing else. There is no pill stop: a lamp is a picture, and no
+/// control has round ends.
 /// <para>
 /// The rule that matters is the one underneath the numbers: "NEVER uniform radius
 /// across surface types". The hierarchy is the anti-slop signal, so the failure mode
@@ -22,7 +23,7 @@ namespace AgentX.Tests.CodeQuality;
 public sealed class MachinedRadiusStopsTests
 {
     /// <summary>The machined stops, plus 0 for a deliberately square edge.</summary>
-    private static readonly HashSet<double> MachinedStops = [0, 2, 4, 8, 9999];
+    private static readonly HashSet<double> MachinedStops = [0, 2, 4, 6, 8];
 
     private static readonly XNamespace XamlNamespace =
         "http://schemas.microsoft.com/winfx/2006/xaml";
@@ -56,8 +57,8 @@ public sealed class MachinedRadiusStopsTests
             .ToList();
 
         offGrid.Should().BeEmpty(
-            "DESIGN.md defines exactly four machined stops (2 plate, 4 cap, 8 overlay, " +
-            "9999 circle). A token resolving to anything else puts a surface on a radius " +
+            "DESIGN.md defines exactly four machined stops (2 plate, 4 tray and well, 6 pad, " +
+            "8 overlay). A token resolving to anything else puts a surface on a radius " +
             "the system does not have. Off-grid:\n  " + string.Join("\n  ", offGrid));
     }
 
@@ -110,8 +111,8 @@ public sealed class MachinedRadiusStopsTests
 
         offenders.Should().BeEmpty(
             "a literal radius off the machined scale bypasses the token layer, so it " +
-            "cannot be re-cut when the scale moves. Use RCard, RControl, ROverlay or " +
-            "RPill. Offenders:\n  " + string.Join("\n  ", offenders));
+            "cannot be re-cut when the scale moves. Use RCard, RControl, RPad or " +
+            "ROverlay. Offenders:\n  " + string.Join("\n  ", offenders));
     }
 
     private static readonly Regex CodeCornerRadius = new(

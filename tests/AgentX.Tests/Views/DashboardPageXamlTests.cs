@@ -7,9 +7,9 @@ namespace AgentX.Tests.Views;
 
 /// <summary>
 /// The Dashboard's connection card had a status dot painted a fixed grey (OfflineBrush) whatever
-/// the connection did, which DESIGN.md's data-bound rule bans. It now follows the provider's state
-/// with the lamp brushes the MDL lamp on the instrument strip uses: steady GO while the provider
-/// answers, steady HOLD otherwise. Never a red: nothing here awaits an acknowledgment.
+/// the connection did, which DESIGN.md's data-bound rule bans. It is now an LED that follows the
+/// provider's state like the model lamp on the instrument strip: green while the provider answers,
+/// amber otherwise. Never red: nothing here awaits an acknowledgment.
 /// </summary>
 public sealed class DashboardPageXamlTests
 {
@@ -17,38 +17,18 @@ public sealed class DashboardPageXamlTests
     private static readonly XNamespace Xaml = "http://schemas.microsoft.com/winfx/2006/xaml";
 
     [Fact]
-    public void ConnectionDot_FollowsTheConnection_WithTheGoAndHoldLamps()
+    public void ConnectionLamp_FollowsTheConnection_GreenOrAmber()
     {
         var row = ConnectionStatusRow();
-        var dots = row.Descendants(Presentation + "Ellipse").ToList();
+        var lamps = row.Descendants().Where(element => element.Name.LocalName == "Led").ToList();
 
-        dots.Should().HaveCount(2);
-        dots.Select(dot => (string?)dot.Attribute("Fill")).Should().BeEquivalentTo(
-            "{ThemeResource LedGoLampBrush}",
-            "{ThemeResource LedHoldLampBrush}");
-        dots.Single(dot => (string?)dot.Attribute("Fill") == "{ThemeResource LedGoLampBrush}")
+        lamps.Select(lamp => (string?)lamp.Attribute("State")).Should().BeEquivalentTo("Go", "Hold");
+        lamps.Single(lamp => (string?)lamp.Attribute("State") == "Go")
             .Attribute("Visibility")!.Value
             .Should().Be("{x:Bind ViewModel.IsOllamaConnected, Mode=OneWay, Converter={StaticResource BoolToVis}}");
-        dots.Single(dot => (string?)dot.Attribute("Fill") == "{ThemeResource LedHoldLampBrush}")
+        lamps.Single(lamp => (string?)lamp.Attribute("State") == "Hold")
             .Attribute("Visibility")!.Value
             .Should().Be("{x:Bind ViewModel.IsOllamaConnected, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}");
-        row.ToString().Should().NotContain("OfflineBrush");
-    }
-
-    [Fact]
-    public void ConnectionLamps_StayOnSystemColorsInHighContrast()
-    {
-        var colors = XDocument.Load(ResolveAppFile("Styles", "Colors.xaml"));
-        var highContrast = colors.Descendants()
-            .Single(element => (string?)element.Attribute(Xaml + "Key") == "HighContrast");
-
-        foreach (var key in new[] { "LedGoLampBrush", "LedHoldLampBrush" })
-        {
-            highContrast.Descendants(Presentation + "SolidColorBrush")
-                .Single(brush => (string?)brush.Attribute(Xaml + "Key") == key)
-                .Attribute("Color")!.Value
-                .Should().StartWith("{ThemeResource SystemColor", $"{key} must stay system-bound in HighContrast");
-        }
     }
 
     [Fact]

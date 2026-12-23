@@ -32,6 +32,7 @@ public sealed class NoOrphanKeyedResourcesTests
     {
         "TextControl", "ComboBox", "ToggleSwitch", "NavigationView", "InfoBar", "CalendarDatePicker",
         "SystemAccentColor", "AccentButton", "CheckBox", "RadioButton", "ContentControlThemeFontFamily",
+        "CalendarView", "ContentDialog", "ListViewItem", "MenuFlyout", "Flyout", "ScrollBar", "ToolTip",
     };
 
     /// <summary>
@@ -41,23 +42,9 @@ public sealed class NoOrphanKeyedResourcesTests
     /// </summary>
     private static readonly HashSet<string> DesignVocabulary = new(StringComparer.Ordinal)
     {
-        // Carbon ramp (DESIGN.md Color / Carbon ramp)
-        "Void", "Carbon950", "Carbon900", "Carbon850", "Carbon800", "Carbon750", "Carbon700",
-        // Silver text ramp (DESIGN.md Color / Text - silver ramp)
-        "Silver300", "Silver400", "Silver500", "Silver600", "Silver700",
-        // Armed red (DESIGN.md Color / Agent-X brand)
-        "ArmedLit", "ArmedDeep", "ArmedCapTop",
-        // LED semantics and the chrome accent (DESIGN.md Color / LED semantics)
-        "LedGo", "LedHold", "LedWarn", "LedNoGo", "LedScope", "ChromeAccent", "ChromeBrush",
-        "LedGoTextBrush", "LedHoldTextBrush", "LedWarnTextBrush", "LedNoGoTextBrush", "LedScopeTextBrush",
-        "LcdHotBrush", "HairlineStrongBrush",
-        // Spacing scale and breakpoints (DESIGN.md Spacing / Layout)
-        "Sp1", "Sp2", "Sp3", "Sp4", "Sp5", "Sp6", "Sp7",
+        // The widths at which a page changes its layout. AdaptiveTrigger cannot take a resource,
+        // so pages repeat the number and name the key in a comment.
         "BreakpointMedium", "BreakpointWide", "BreakpointXWide",
-        // Radius stop for true circles (DESIGN.md Layout / Radii)
-        "RPill",
-        // Bundled static font instances (DESIGN.md Typography: static instances, never runtime downloads)
-        "FontPrimaryBold", "FontPrimaryMedium", "FontStreamBold",
     };
 
     private static readonly Regex KeyedElement = new(

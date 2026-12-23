@@ -45,11 +45,7 @@ public sealed partial class ModelManagerPage : Page
     /// when not detected. Mirrors the MDL lamp on the instrument strip so the
     /// page indicator can never contradict the annunciator.
     /// </summary>
-    private Microsoft.UI.Xaml.Media.Brush ConnectionBrush(bool isConnected)
-    {
-        return (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources[
-            isConnected ? "LedGoLampBrush" : "LedHoldLampBrush"];
-    }
+    private string ConnectionToken(bool isConnected) => isConnected ? "connected" : "pending";
 
     /// <summary>
     /// Handles the Set Active Model button click from within the ItemsRepeater DataTemplate.

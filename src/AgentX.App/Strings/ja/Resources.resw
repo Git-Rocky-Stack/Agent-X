@@ -979,42 +979,31 @@
   <data name="Ops_CurrentStatusOverline.Text" xml:space="preserve"><value>現在の運用状況</value></data>
   <data name="Ops_SuggestedFixesTitle.Text" xml:space="preserve"><value>推奨される修正</value></data>
   <data name="Ops_SuggestedFixesSubtitle.Text" xml:space="preserve"><value>現在の運用スナップショットに基づく、効果の高い修復手順です。</value></data>
-  <data name="Ops_ConvIntelOverline.Text" xml:space="preserve"><value>会話インテリジェンス</value></data>
   <data name="Ops_RecentSummariesLabel.Text" xml:space="preserve"><value>最近の要約</value></data>
   <data name="Ops_RefreshSummariesBtn.Content" xml:space="preserve"><value>要約を更新</value></data>
   <data name="Ops_OpenAnalyticsBtn.Content" xml:space="preserve"><value>Analytics を開く</value></data>
-  <data name="Ops_SyncHealthOverline.Text" xml:space="preserve"><value>同期の状態</value></data>
   <data name="Ops_RecentSyncPassesLabel.Text" xml:space="preserve"><value>最近の同期実行</value></data>
   <data name="Ops_SyncNowBtn.Content" xml:space="preserve"><value>今すぐ同期</value></data>
   <data name="Ops_OpenSyncBtn.Content" xml:space="preserve"><value>同期設定を開く</value></data>
-  <data name="Ops_IngestionOverline.Text" xml:space="preserve"><value>取り込みバックログ</value></data>
   <data name="Ops_PendingItemsLabel.Text" xml:space="preserve"><value>保留中のアイテム</value></data>
   <data name="Ops_RecentImportedLabel.Text" xml:space="preserve"><value>最近インポートしたドキュメント</value></data>
   <data name="Ops_GeneratePreviewsBtn.Content" xml:space="preserve"><value>プレビューを生成</value></data>
   <data name="Ops_OpenInboxBtn.Content" xml:space="preserve"><value>受信トレイを開く</value></data>
   <data name="Ops_OpenVaultBtn.Content" xml:space="preserve"><value>Vault を開く</value></data>
-  <data name="Ops_WorkflowOverline.Text" xml:space="preserve"><value>ワークフロー アクティビティ</value></data>
   <data name="Ops_RecentRunsLabel.Text" xml:space="preserve"><value>最近の実行</value></data>
   <data name="Ops_OpenWorkflowsBtn.Content" xml:space="preserve"><value>ワークフローを開く</value></data>
-  <data name="Ops_ConnectorsOverline.Text" xml:space="preserve"><value>コネクタとプラグイン</value></data>
   <data name="Ops_ConnectorPreviewLabel.Text" xml:space="preserve"><value>コネクタのプレビュー</value></data>
   <data name="Ops_OpenPluginManagerBtn.Content" xml:space="preserve"><value>プラグイン マネージャーを開く</value></data>
   <data name="Ana_Title.Text" xml:space="preserve"><value>Analytics(分析)</value></data>
   <data name="Ana_Subtitle.Text" xml:space="preserve"><value>利用統計、パフォーマンス指標、アクティビティの傾向</value></data>
   <data name="Ana_RefreshBtn.Content" xml:space="preserve"><value>更新</value></data>
   <data name="Ana_Loading.Text" xml:space="preserve"><value>分析データを読み込んでいます...</value></data>
-  <data name="Ana_ConvOverline.Text" xml:space="preserve"><value>会話</value></data>
   <data name="Ana_ConvCaption.Text" xml:space="preserve"><value>開始したセッションの合計</value></data>
-  <data name="Ana_MsgOverline.Text" xml:space="preserve"><value>メッセージ</value></data>
   <data name="Ana_MsgCaption.Text" xml:space="preserve"><value>送受信の合計</value></data>
-  <data name="Ana_TokensOverline.Text" xml:space="preserve"><value>使用トークン</value></data>
   <data name="Ana_AvgPerMsgLabel.Text" xml:space="preserve"><value>平均 / メッセージ</value></data>
-  <data name="Ana_DocsOverline.Text" xml:space="preserve"><value>ドキュメント</value></data>
   <data name="Ana_IndexedDotLabel.Text" xml:space="preserve"><value>件インデックス済み |</value></data>
   <data name="Ana_PendingLabel.Text" xml:space="preserve"><value>件待機中</value></data>
-  <data name="Ana_SearchesOverline.Text" xml:space="preserve"><value>検索</value></data>
   <data name="Ana_SearchesCaption.Text" xml:space="preserve"><value>セマンティック検索とキーワード検索</value></data>
-  <data name="Ana_AvgRespOverline.Text" xml:space="preserve"><value>平均応答</value></data>
   <data name="Ana_AvgRespCaption.Text" xml:space="preserve"><value>AI 生成のレイテンシ</value></data>
   <data name="Ana_IndexingOverline.Text" xml:space="preserve"><value>ナレッジのインデックス作成</value></data>
   <data name="Ana_IndexedRun.Text" xml:space="preserve"><value> 件インデックス済み</value></data>
@@ -1022,13 +1011,9 @@
   <data name="Ana_TokensPerConvOverline.Text" xml:space="preserve"><value>トークン / 会話</value></data>
   <data name="Ana_WorkflowIntelTitle.Text" xml:space="preserve"><value>ワークフロー インテリジェンス</value></data>
   <data name="Ana_WorkflowIntelSubtitle.Text" xml:space="preserve"><value>保存されたワークフロー実行履歴から導出した、利用状況・信頼性・最近の結果</value></data>
-  <data name="Ana_TotalRunsOverline.Text" xml:space="preserve"><value>実行回数合計</value></data>
   <data name="Ana_TotalRunsCaption.Text" xml:space="preserve"><value>記録されたすべてのワークフロー実行</value></data>
-  <data name="Ana_SuccessRateOverline.Text" xml:space="preserve"><value>成功率</value></data>
   <data name="Ana_SuccessRateCaption.Text" xml:space="preserve"><value>完了した実行のうち成功した割合</value></data>
-  <data name="Ana_AvgRunDurOverline.Text" xml:space="preserve"><value>平均実行時間</value></data>
   <data name="Ana_AvgRunDurCaption.Text" xml:space="preserve"><value>完了したワークフロー実行の平均時間</value></data>
-  <data name="Ana_ActiveWfOverline.Text" xml:space="preserve"><value>アクティブなワークフロー(30日)</value></data>
   <data name="Ana_ActiveWfCaption.Text" xml:space="preserve"><value>直近 30 日間に使用された個別のワークフロー数</value></data>
   <data name="Ana_WfTrendLabel.Text" xml:space="preserve"><value>ワークフロー実行の 30 日間トレンド</value></data>
   <data name="Ana_WfTrendEmpty.Text" xml:space="preserve"><value>過去 30 日間のワークフロー実行はまだありません。</value></data>
@@ -1040,13 +1025,9 @@
   <data name="Ana_RecentWfEmpty.Text" xml:space="preserve"><value>最近のワークフロー実行はまだありません。</value></data>
   <data name="Ana_ConvIntelTitle.Text" xml:space="preserve"><value>会話インテリジェンス</value></data>
   <data name="Ana_ConvIntelSubtitle.Text" xml:space="preserve"><value>長期にわたる会話の永続的な要約。鮮度とカバレッジを 1 か所で確認できます</value></data>
-  <data name="Ana_SummarizedOverline.Text" xml:space="preserve"><value>要約済みの会話</value></data>
   <data name="Ana_SummarizedCaption.Text" xml:space="preserve"><value>スナップショットが保存された個別の会話</value></data>
-  <data name="Ana_SnapshotsOverline.Text" xml:space="preserve"><value>現在のスナップショット</value></data>
   <data name="Ana_SnapshotsCaption.Text" xml:space="preserve"><value>ディスクに保存された不変の要約バージョン</value></data>
-  <data name="Ana_StaleOverline.Text" xml:space="preserve"><value>古くなった要約</value></data>
   <data name="Ana_StaleCaption.Text" xml:space="preserve"><value>スレッドの最新状態を反映しなくなった保存済み要約</value></data>
-  <data name="Ana_PendingRefreshOverline.Text" xml:space="preserve"><value>保留中の更新</value></data>
   <data name="Ana_PendingRefreshCaption.Text" xml:space="preserve"><value>初回またはインクリメンタルな更新を待つ会話</value></data>
   <data name="Ana_FocusedConvTitle.Text" xml:space="preserve"><value>フォーカス中の会話要約</value></data>
   <data name="Ana_FocusedConvHint.Text" xml:space="preserve"><value>該当する永続的な要約をリストの先頭に移動しました。Analytics 内を探し回らずに確認できます。</value></data>
@@ -1056,34 +1037,23 @@
   <data name="Ana_OpenedFromOpsBadge.Text" xml:space="preserve"><value>Operations から開きました</value></data>
   <data name="Ana_RecallTitle.Text" xml:space="preserve"><value>セマンティック リコール プローブ</value></data>
   <data name="Ana_RecallSubtitle.Text" xml:space="preserve"><value>永続的なメッセージ埋め込みにより、一時的なチャット メモリに頼らず、会話をまたいで意味的に類似した過去の発言を探索できます。</value></data>
-  <data name="Ana_EmbeddedOverline.Text" xml:space="preserve"><value>埋め込み済みメッセージ</value></data>
   <data name="Ana_EmbeddedCaption.Text" xml:space="preserve"><value>現在リコール可能なメッセージ</value></data>
-  <data name="Ana_PendingEmbOverline.Text" xml:space="preserve"><value>保留中の埋め込み</value></data>
   <data name="Ana_PendingEmbCaption.Text" xml:space="preserve"><value>永続的な埋め込みを待っている対象メッセージ</value></data>
-  <data name="Ana_RecallReadyOverline.Text" xml:space="preserve"><value>リコール可能な会話</value></data>
   <data name="Ana_RecallQueryBox.PlaceholderText" xml:space="preserve"><value>例: 製品ロードマップの変化、価格の議論、ダッシュボード分析、要約の更新</value></data>
   <data name="Ana_SearchRecallBtn.Content" xml:space="preserve"><value>リコールを検索</value></data>
   <data name="Ana_NoRecallMatches.Text" xml:space="preserve"><value>リコールの一致はまだありません。チャットの埋め込み後にプローブ クエリを実行してください。</value></data>
   <data name="Ana_ThemesTitle.Text" xml:space="preserve"><value>会話テーマ</value></data>
   <data name="Ana_ThemesSubtitle.Text" xml:space="preserve"><value>永続的な要約から構築された、会話横断のクラスター。保存済み要約とリコールの上に位置する初の永続テーマ層です。</value></data>
-  <data name="Ana_ActiveClustersOverline.Text" xml:space="preserve"><value>アクティブなテーマ クラスター</value></data>
   <data name="Ana_ActiveClustersCaption.Text" xml:space="preserve"><value>現在マテリアライズされている永続的な会話テーマ</value></data>
-  <data name="Ana_ClusteredConvOverline.Text" xml:space="preserve"><value>クラスター化された会話</value></data>
   <data name="Ana_ClusteredConvCaption.Text" xml:space="preserve"><value>現在有効な永続テーマが割り当てられた会話</value></data>
-  <data name="Ana_NewThemesOverline.Text" xml:space="preserve"><value>新しいテーマ(7日)</value></data>
   <data name="Ana_NewThemesCaption.Text" xml:space="preserve"><value>過去 7 日間に初めて出現したテーマ クラスター</value></data>
-  <data name="Ana_LastMaterializedOverline.Text" xml:space="preserve"><value>最終マテリアライズ</value></data>
   <data name="Ana_LastMaterializedCaption.Text" xml:space="preserve"><value>最新の永続クラスター再計算</value></data>
   <data name="Ana_NoThemes.Text" xml:space="preserve"><value>会話テーマはまだありません。永続的な要約が蓄積されると、Analytics が最初の会話横断クラスターをここに表示します。</value></data>
   <data name="Ana_ThemeTrendsTitle.Text" xml:space="preserve"><value>テーマのトレンド</value></data>
   <data name="Ana_ThemeTrendsSubtitle.Text" xml:space="preserve"><value>マテリアライズされたテーマ層の、日次で永続化されたアクティビティ ウィンドウ。Analytics はここでは保存済みの行のみを読み取るため、トレンド カードは安定して軽快に表示されます。</value></data>
-  <data name="Ana_TrendingOverline.Text" xml:space="preserve"><value>上昇中のテーマ</value></data>
   <data name="Ana_TrendingCaption.Text" xml:space="preserve"><value>直前の 7 日間より活動が活発なテーマ</value></data>
-  <data name="Ana_NewEntriesOverline.Text" xml:space="preserve"><value>新しいテーマ エントリ(7日)</value></data>
   <data name="Ana_NewEntriesCaption.Text" xml:space="preserve"><value>過去 7 日間に初めてマテリアライズされた現在のクラスター割り当て</value></data>
-  <data name="Ana_MostActiveOverline.Text" xml:space="preserve"><value>最も活発なテーマ</value></data>
   <data name="Ana_MostActiveCaption.Text" xml:space="preserve"><value>テーマ層全体で 7 日間の永続アクティビティ合計が最大のもの</value></data>
-  <data name="Ana_LastTrendOverline.Text" xml:space="preserve"><value>最終トレンド更新</value></data>
   <data name="Ana_LastTrendCaption.Text" xml:space="preserve"><value>テーマ トレンドの最新の永続マテリアライズ</value></data>
   <data name="Ana_NoTrendRows.Text" xml:space="preserve"><value>永続的なテーマ トレンドの行はまだありません。クラスターが更新されると、Analytics が日次アクティビティ ウィンドウをここに表示します。</value></data>
   <data name="Ana_ActivityTitle.Text" xml:space="preserve"><value>アクティビティの傾向</value></data>
@@ -1103,19 +1073,12 @@
   <data name="Ana_PerfTitle.Text" xml:space="preserve"><value>パフォーマンス指標</value></data>
   <data name="Ana_PerfSubtitle.Text" xml:space="preserve"><value>すべてのアシスタント応答にわたる AI 推論時間の統計</value></data>
   <data name="Ana_NoTimingData.Text" xml:space="preserve"><value>時間データはまだありません。最初の AI 応答の後、応答時間は自動的に記録されます。</value></data>
-  <data name="Ana_AvgOverline.Text" xml:space="preserve"><value>平均</value></data>
   <data name="Ana_AvgCaption.Text" xml:space="preserve"><value>平均応答時間</value></data>
-  <data name="Ana_MedianOverline.Text" xml:space="preserve"><value>中央値(P50)</value></data>
   <data name="Ana_MedianCaption.Text" xml:space="preserve"><value>応答の半数はこれより速い</value></data>
-  <data name="Ana_P95Overline.Text" xml:space="preserve"><value>P95</value></data>
   <data name="Ana_P95Caption.Text" xml:space="preserve"><value>95 パーセンタイルのレイテンシ</value></data>
-  <data name="Ana_ThroughputOverline.Text" xml:space="preserve"><value>スループット</value></data>
   <data name="Ana_ThroughputCaption.Text" xml:space="preserve"><value>1 秒あたりの平均トークン数</value></data>
-  <data name="Ana_FastestOverline.Text" xml:space="preserve"><value>最速</value></data>
   <data name="Ana_FastestCaption.Text" xml:space="preserve"><value>観測された最速の応答</value></data>
-  <data name="Ana_SlowestOverline.Text" xml:space="preserve"><value>最も遅い</value></data>
   <data name="Ana_SlowestCaption.Text" xml:space="preserve"><value>観測された最も遅い応答</value></data>
-  <data name="Ana_TotalInfOverline.Text" xml:space="preserve"><value>推論時間合計</value></data>
   <data name="Ana_TotalInfCaption.Text" xml:space="preserve"><value>全セッションにわたる AI 生成時間の累計</value></data>
   <data name="Sync_Title.Text" xml:space="preserve"><value>Collaborative Sync(コラボ同期)</value></data>
   <data name="Sync_Subtitle.Text" xml:space="preserve"><value>Agent-X インストール間の暗号化同期を設定します。</value></data>
@@ -1491,13 +1454,9 @@
   <data name="Dash_RefreshBtn.Content" xml:space="preserve"><value>更新</value></data>
   <data name="Dash_SetupAiBtn.Content" xml:space="preserve"><value>AI をセットアップ</value></data>
   <data name="Dash_SearchBox.PlaceholderText" xml:space="preserve"><value>Knowledge Vault を検索...</value></data>
-  <data name="Dash_DocsOverline.Text" xml:space="preserve"><value>ドキュメント</value></data>
   <data name="Dash_AcrossRun.Text" xml:space="preserve"><value> / </value></data>
   <data name="Dash_CollectionsRun.Text" xml:space="preserve"><value> コレクション</value></data>
-  <data name="Dash_StorageOverline.Text" xml:space="preserve"><value>ストレージ</value></data>
-  <data name="Dash_AiSessionsOverline.Text" xml:space="preserve"><value>AI セッション</value></data>
   <data name="Dash_TokensUsedRun.Text" xml:space="preserve"><value> トークン使用</value></data>
-  <data name="Dash_SystemOverline.Text" xml:space="preserve"><value>システム</value></data>
   <data name="Dash_OpsOverviewTitle.Text" xml:space="preserve"><value>Operations の概要</value></data>
   <data name="Dash_OpsOverviewSubtitle.Text" xml:space="preserve"><value>会話インテリジェンス、同期状態、コネクタ、取り込みバックログ、ワークフロー アクティビティを 1 つの画面で確認できます。</value></data>
   <data name="Dash_OpenOperationsBtn.Content" xml:space="preserve"><value>Operations を開く</value></data>
@@ -1547,7 +1506,6 @@
   <data name="Chat_NewLabel.Text" xml:space="preserve"><value>新規</value></data>
   <data name="Chat_SearchConvBox.PlaceholderText" xml:space="preserve"><value>会話を検索...</value></data>
   <data name="Chat_AllFilterBtn.Content" xml:space="preserve"><value>すべて</value></data>
-  <data name="Chat_BranchesHeader.Header" xml:space="preserve"><value>ブランチ</value></data>
   <data name="Chat_MergeToMainTip.ToolTipService.ToolTip" xml:space="preserve"><value>メインにマージ</value></data>
   <data name="Chat_DeleteBranchTip.ToolTipService.ToolTip" xml:space="preserve"><value>ブランチを削除</value></data>
   <data name="Chat_ConversationsCountRun.Text" xml:space="preserve"><value>件の会話</value></data>
@@ -1604,7 +1562,6 @@
   <data name="Chat_DurableRecallTitle.Text" xml:space="preserve"><value>永続リコール</value></data>
   <data name="Chat_WhyThisContextTitle.Text" xml:space="preserve"><value>このコンテキストの理由</value></data>
   <data name="Chat_CapturedRun.Text" xml:space="preserve"><value>取得: </value></data>
-  <data name="Chat_PromptRun.Text" xml:space="preserve"><value>プロンプト:</value></data>
   <data name="Chat_MessageBox.PlaceholderText" xml:space="preserve"><value>Agent-X にメッセージ...</value></data>
   <data name="Chat_VoiceInputTip.ToolTipService.ToolTip" xml:space="preserve"><value>音声入力 - クリックで録音</value></data>
   <data name="Chat_StopRecordingTip.ToolTipService.ToolTip" xml:space="preserve"><value>録音を停止して文字起こし</value></data>
@@ -1738,9 +1695,6 @@
   <data name="Vault_DuplicateDocumentsDetected.Text" xml:space="preserve"><value>重複ドキュメントを検出しました</value></data>
   <data name="Vault_SkipDuplicates.Content" xml:space="preserve"><value>重複をスキップ</value></data>
   <data name="Vault_ImportAll.Content" xml:space="preserve"><value>すべてインポート</value></data>
-  <data name="Vault_Documents.Text" xml:space="preserve"><value>ドキュメント</value></data>
-  <data name="Vault_StorageUsed.Text" xml:space="preserve"><value>使用ストレージ</value></data>
-  <data name="Vault_InQueue.Text" xml:space="preserve"><value>キュー内</value></data>
   <data name="Vault_FileType.Text" xml:space="preserve"><value>ファイルの種類</value></data>
   <data name="Vault_All.Content" xml:space="preserve"><value>すべて</value></data>
   <data name="Vault_Documents2.Text" xml:space="preserve"><value>ドキュメント</value></data>
@@ -1854,9 +1808,6 @@
   <data name="Graph_CloseDetailsPanelTip.ToolTipService.ToolTip" xml:space="preserve"><value>詳細パネルを閉じる</value></data>
   <data name="Graph_Name.Text" xml:space="preserve"><value>名前</value></data>
   <data name="Graph_Type.Text" xml:space="preserve"><value>種類</value></data>
-  <data name="Graph_Connections2.Text" xml:space="preserve"><value>接続</value></data>
-  <data name="Graph_Edges.Text" xml:space="preserve"><value>本のエッジ</value></data>
-  <data name="Graph_Position.Text" xml:space="preserve"><value>位置</value></data>
   <data name="Annot_Annotations.Text" xml:space="preserve"><value>注釈</value></data>
   <data name="Annot_Highlights.Text" xml:space="preserve"><value>件のハイライト</value></data>
   <data name="Annot_SearchAnnotationsPh.PlaceholderText" xml:space="preserve"><value>注釈を検索...</value></data>
@@ -1903,11 +1854,6 @@
   <data name="WebImport_ImportsUpTo100.Text" xml:space="preserve"><value>サイトマップから最大 100 ページをインポートします</value></data>
   <data name="Digest_WeeklyDigest.Text" xml:space="preserve"><value>週次ダイジェスト</value></data>
   <data name="Digest_GenerateNewDigest.Text" xml:space="preserve"><value>新しいダイジェストを生成</value></data>
-  <data name="Digest_NewDocuments.Text" xml:space="preserve"><value>新規ドキュメント</value></data>
-  <data name="Digest_Conversations.Text" xml:space="preserve"><value>会話</value></data>
-  <data name="Digest_Searches.Text" xml:space="preserve"><value>検索</value></data>
-  <data name="Digest_TokensUsed.Text" xml:space="preserve"><value>使用トークン</value></data>
-  <data name="Digest_StorageDelta.Text" xml:space="preserve"><value>ストレージ増減</value></data>
   <data name="Digest_LoadingDigestReports.Text" xml:space="preserve"><value>ダイジェスト レポートを読み込んでいます...</value></data>
   <data name="CollMgr_DeleteConfirmTitle" xml:space="preserve"><value>コレクションを削除しますか?</value></data>
   <data name="CollMgr_DeleteConfirmMessage" xml:space="preserve"><value>「{0}」を削除します。ドキュメントは Knowledge Vault に残り、サブコレクションは 1 つ上の階層に移動します。この操作は元に戻せません。</value></data>
@@ -2026,10 +1972,7 @@
   <data name="PastSelf_DraftAsMe.Text" xml:space="preserve"><value>自分らしく下書き</value></data>
   <data name="PastSelf_GenerateTextInYour.Text" xml:space="preserve"><value>AI プロバイダーが、チャットのメッセージから測定したあなたの文体で、上で選んだ期間までに記録された見方に沿って下書きを作成します。</value></data>
   <data name="PastSelf_LoadProfile.Content" xml:space="preserve"><value>プロファイルを読み込む</value></data>
-  <data name="PastSelf_Samples.Text" xml:space="preserve"><value>サンプル</value></data>
-  <data name="PastSelf_AvgSentenceLength.Text" xml:space="preserve"><value>平均文長</value></data>
   <data name="PastSelf_Words.Text" xml:space="preserve"><value> 語</value></data>
-  <data name="PastSelf_Style.Text" xml:space="preserve"><value>スタイル</value></data>
   <data name="PastSelf_Context.Text" xml:space="preserve"><value>コンテキスト</value></data>
   <data name="PastSelf_DescribeWhatYouRePh.PlaceholderText" xml:space="preserve"><value>何について書くかを入力 (例: 「Q4 ロードマップについてチームへのメール」)</value></data>
   <data name="PastSelf_Goal.Text" xml:space="preserve"><value>ゴール</value></data>
@@ -2104,20 +2047,8 @@
   <data name="HwAdvisor_ScanningYourHardware.Text" xml:space="preserve"><value>ハードウェアをスキャンしています...</value></data>
   <data name="HwAdvisor_DetectingGpuCpuMemory.Text" xml:space="preserve"><value>GPU、CPU、メモリ、NPU の性能を検出しています。</value></data>
   <data name="HwAdvisor_SomeHardwareDetailsAre.Title" xml:space="preserve"><value>一部のハードウェア情報を取得できません</value></data>
-  <data name="HwAdvisor_Graphics.Text" xml:space="preserve"><value>グラフィックス</value></data>
-  <data name="HwAdvisor_Device.Text" xml:space="preserve"><value>デバイス</value></data>
-  <data name="HwAdvisor_VideoMemory.Text" xml:space="preserve"><value>ビデオ メモリ</value></data>
-  <data name="HwAdvisor_Processor.Text" xml:space="preserve"><value>プロセッサ</value></data>
-  <data name="HwAdvisor_Processor2.Text" xml:space="preserve"><value>プロセッサ</value></data>
-  <data name="HwAdvisor_LogicalCores.Text" xml:space="preserve"><value>論理コア</value></data>
-  <data name="HwAdvisor_Cores.Text" xml:space="preserve"><value>コア</value></data>
-  <data name="HwAdvisor_Memory.Text" xml:space="preserve"><value>メモリ</value></data>
-  <data name="HwAdvisor_SystemRam.Text" xml:space="preserve"><value>システム RAM</value></data>
-  <data name="HwAdvisor_TotalRam.Text" xml:space="preserve"><value>合計 RAM</value></data>
-  <data name="HwAdvisor_Available.Text" xml:space="preserve"><value>空き</value></data>
-  <data name="HwAdvisor_NoNpu.Text" xml:space="preserve"><value>NPU なし</value></data>
+  <data name="HwAdvisor_NoNpu.Text" xml:space="preserve"><value>ニューラル プロセッサはありません</value></data>
   <data name="HwAdvisor_RecommendedConfiguration.Text" xml:space="preserve"><value>推奨構成</value></data>
-  <data name="HwAdvisor_PerformanceTier.Text" xml:space="preserve"><value>パフォーマンス ティア</value></data>
   <data name="HwAdvisor_RecommendedModelsForYour.Text" xml:space="preserve"><value>お使いのシステムへの推奨モデル</value></data>
   <data name="HwAdvisor_TheseModelsAreOptimized.Text" xml:space="preserve"><value>これらのモデルは、検出されたハードウェア性能に合わせて最適化されています。</value></data>
   <data name="HwAdvisor_ChatModels.Text" xml:space="preserve"><value>チャット モデル</value></data>
@@ -2697,7 +2628,6 @@
   <data name="Dash_DrillInSourceLabel" xml:space="preserve"><value>ダッシュボードのおすすめ「{0}」を開きました</value></data>
   <data name="Dash_UnknownTopic" xml:space="preserve"><value>不明なトピック</value></data>
   <data name="Dash_IndexedRun.Text" xml:space="preserve"><value>% インデックス済み</value></data>
-  <data name="Dash_IndexedMeter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>インデックス済みの割合</value></data>
   <data name="Chat_NoModelSelected" xml:space="preserve"><value>モデルが選択されていません</value></data>
   <data name="Chat_NewConversationTitle" xml:space="preserve"><value>新しい会話</value></data>
   <data name="Chat_ConnectionChecking" xml:space="preserve"><value>確認しています...</value></data>
@@ -2885,9 +2815,6 @@
   <data name="Settings_BalancedLocalForSimple.Text" xml:space="preserve"><value>バランス - 単純なタスクはローカル、品質重視のタスクはクラウド</value></data>
   <data name="Settings_CostTracking.Text" xml:space="preserve"><value>コスト追跡</value></data>
   <data name="Settings_EstimatedApiCostsFor.Text" xml:space="preserve"><value>クラウド プロバイダーの API コストの概算です。ローカルの Ollama モデルは無料です。</value></data>
-  <data name="Settings_TotalSpend.Text" xml:space="preserve"><value>合計支出</value></data>
-  <data name="Settings_Today.Text" xml:space="preserve"><value>今日</value></data>
-  <data name="Settings_TotalTokens.Text" xml:space="preserve"><value>合計トークン</value></data>
   <data name="Settings_Inference.Text" xml:space="preserve"><value>推論</value></data>
   <data name="Settings_Temperature.Text" xml:space="preserve"><value>温度</value></data>
   <data name="Settings_MaxTokens.Text" xml:space="preserve"><value>最大トークン数</value></data>
@@ -3769,7 +3696,7 @@
   <data name="WfBuilder_MoveDownTip.Content" xml:space="preserve"><value>下へ</value></data>
   <data name="WfBuilder_RemoveStepTip.Content" xml:space="preserve"><value>削除</value></data>
   <data name="Chat_StopRecordingTip.Content" xml:space="preserve"><value>停止</value></data>
-  <data name="StatusBar_Close.Text" xml:space="preserve"><value>閉じる</value></data>
+  <data name="StatusBar_Close.Content" xml:space="preserve"><value>閉じる</value></data>
   <data name="Vault_MenuAiTitle.Text" xml:space="preserve"><value>AI タイトルを生成</value></data>
   <data name="Vault_MenuReindex.Text" xml:space="preserve"><value>再インデックス</value></data>
   <data name="Vault_MenuShowInFolder.Text" xml:space="preserve"><value>フォルダーで表示</value></data>
@@ -3786,4 +3713,83 @@
   <data name="Vault_SpecChunks.Text" xml:space="preserve"><value>チャンク</value></data>
   <data name="Vault_SpecSize.Text" xml:space="preserve"><value>サイズ</value></data>
   <data name="Vault_SpecAdded.Text" xml:space="preserve"><value>追加</value></data>
+  <data name="Main_LampModel.Code" xml:space="preserve"><value>モデル</value></data>
+  <data name="Main_LampInbox.Code" xml:space="preserve"><value>受信</value></data>
+  <data name="Main_LampSync.Code" xml:space="preserve"><value>同期</value></data>
+  <data name="Main_LampJobs.Code" xml:space="preserve"><value>ジョブ</value></data>
+  <data name="Main_LampBackup.Code" xml:space="preserve"><value>保存</value></data>
+  <data name="Main_LampLocal" xml:space="preserve"><value>ローカル</value></data>
+  <data name="Main_LampNetwork" xml:space="preserve"><value>ネット</value></data>
+  <data name="Main_CountQueue.Text" xml:space="preserve"><value>待ち</value></data>
+  <data name="Main_CountVault.Text" xml:space="preserve"><value>保管庫</value></data>
+  <data name="PasswordField_Show.Content" xml:space="preserve"><value>表示</value></data>
+  <data name="Calendar_Earlier.Content" xml:space="preserve"><value>前へ</value></data>
+  <data name="Calendar_Later.Content" xml:space="preserve"><value>次へ</value></data>
+  <data name="Chat_PromptKey" xml:space="preserve"><value>プロンプト</value></data>
+  <data name="Chat_FolderKey" xml:space="preserve"><value>フォルダー</value></data>
+  <data name="Chat_BranchesHeader.Text" xml:space="preserve"><value>ブランチ</value></data>
+  <data name="Ana_ActiveClustersOverline.Label" xml:space="preserve"><value>アクティブなテーマ クラスター</value></data>
+  <data name="Ana_ActiveWfOverline.Label" xml:space="preserve"><value>アクティブなワークフロー(30日)</value></data>
+  <data name="Ana_AvgOverline.Label" xml:space="preserve"><value>平均</value></data>
+  <data name="Ana_AvgRespOverline.Label" xml:space="preserve"><value>平均応答</value></data>
+  <data name="Ana_AvgRunDurOverline.Label" xml:space="preserve"><value>平均実行時間</value></data>
+  <data name="Ana_ClusteredConvOverline.Label" xml:space="preserve"><value>クラスター化された会話</value></data>
+  <data name="Ana_ConvOverline.Label" xml:space="preserve"><value>会話</value></data>
+  <data name="Ana_DocsOverline.Label" xml:space="preserve"><value>ドキュメント</value></data>
+  <data name="Ana_EmbeddedOverline.Label" xml:space="preserve"><value>埋め込み済みメッセージ</value></data>
+  <data name="Ana_FastestOverline.Label" xml:space="preserve"><value>最速</value></data>
+  <data name="Ana_LastMaterializedOverline.Label" xml:space="preserve"><value>最終マテリアライズ</value></data>
+  <data name="Ana_LastTrendOverline.Label" xml:space="preserve"><value>最終トレンド更新</value></data>
+  <data name="Ana_MedianOverline.Label" xml:space="preserve"><value>中央値(P50)</value></data>
+  <data name="Ana_MostActiveOverline.Label" xml:space="preserve"><value>最も活発なテーマ</value></data>
+  <data name="Ana_MsgOverline.Label" xml:space="preserve"><value>メッセージ</value></data>
+  <data name="Ana_NewEntriesOverline.Label" xml:space="preserve"><value>新しいテーマ エントリ(7日)</value></data>
+  <data name="Ana_NewThemesOverline.Label" xml:space="preserve"><value>新しいテーマ(7日)</value></data>
+  <data name="Ana_P95Overline.Label" xml:space="preserve"><value>P95</value></data>
+  <data name="Ana_PendingEmbOverline.Label" xml:space="preserve"><value>保留中の埋め込み</value></data>
+  <data name="Ana_PendingRefreshOverline.Label" xml:space="preserve"><value>保留中の更新</value></data>
+  <data name="Ana_RecallReadyOverline.Label" xml:space="preserve"><value>リコール可能な会話</value></data>
+  <data name="Ana_SearchesOverline.Label" xml:space="preserve"><value>検索</value></data>
+  <data name="Ana_SlowestOverline.Label" xml:space="preserve"><value>最も遅い</value></data>
+  <data name="Ana_SnapshotsOverline.Label" xml:space="preserve"><value>現在のスナップショット</value></data>
+  <data name="Ana_StaleOverline.Label" xml:space="preserve"><value>古くなった要約</value></data>
+  <data name="Ana_SuccessRateOverline.Label" xml:space="preserve"><value>成功率</value></data>
+  <data name="Ana_SummarizedOverline.Label" xml:space="preserve"><value>要約済みの会話</value></data>
+  <data name="Ana_ThroughputOverline.Label" xml:space="preserve"><value>スループット</value></data>
+  <data name="Ana_TokensOverline.Label" xml:space="preserve"><value>使用トークン</value></data>
+  <data name="Ana_TotalInfOverline.Label" xml:space="preserve"><value>推論時間合計</value></data>
+  <data name="Ana_TotalRunsOverline.Label" xml:space="preserve"><value>実行回数合計</value></data>
+  <data name="Ana_TrendingOverline.Label" xml:space="preserve"><value>上昇中のテーマ</value></data>
+  <data name="Dash_AiSessionsOverline.Label" xml:space="preserve"><value>AI セッション</value></data>
+  <data name="Dash_DocsOverline.Label" xml:space="preserve"><value>ドキュメント</value></data>
+  <data name="Dash_StorageOverline.Label" xml:space="preserve"><value>ストレージ</value></data>
+  <data name="Dash_SystemOverline.Label" xml:space="preserve"><value>システム</value></data>
+  <data name="Digest_Conversations.Label" xml:space="preserve"><value>会話</value></data>
+  <data name="Digest_NewDocuments.Label" xml:space="preserve"><value>新規ドキュメント</value></data>
+  <data name="Digest_Searches.Label" xml:space="preserve"><value>検索</value></data>
+  <data name="Digest_StorageDelta.Label" xml:space="preserve"><value>ストレージ増減</value></data>
+  <data name="Digest_TokensUsed.Label" xml:space="preserve"><value>使用トークン</value></data>
+  <data name="Graph_Connections2.Label" xml:space="preserve"><value>接続</value></data>
+  <data name="Graph_Position.Label" xml:space="preserve"><value>位置</value></data>
+  <data name="HwAdvisor_LogicalCores.Label" xml:space="preserve"><value>論理コア</value></data>
+  <data name="HwAdvisor_PerformanceTier.Label" xml:space="preserve"><value>パフォーマンス ティア</value></data>
+  <data name="HwAdvisor_TotalRam.Label" xml:space="preserve"><value>合計 RAM</value></data>
+  <data name="HwAdvisor_VideoMemory.Label" xml:space="preserve"><value>ビデオ メモリ</value></data>
+  <data name="Ops_ConnectorsOverline.Label" xml:space="preserve"><value>コネクタとプラグイン</value></data>
+  <data name="Ops_ConvIntelOverline.Label" xml:space="preserve"><value>会話インテリジェンス</value></data>
+  <data name="Ops_IngestionOverline.Label" xml:space="preserve"><value>取り込みバックログ</value></data>
+  <data name="Ops_SyncHealthOverline.Label" xml:space="preserve"><value>同期の状態</value></data>
+  <data name="Ops_WorkflowOverline.Label" xml:space="preserve"><value>ワークフロー アクティビティ</value></data>
+  <data name="PastSelf_AvgSentenceLength.Label" xml:space="preserve"><value>平均文長</value></data>
+  <data name="PastSelf_Samples.Label" xml:space="preserve"><value>サンプル</value></data>
+  <data name="PastSelf_Style.Label" xml:space="preserve"><value>スタイル</value></data>
+  <data name="Settings_Today.Label" xml:space="preserve"><value>今日</value></data>
+  <data name="Settings_TotalSpend.Label" xml:space="preserve"><value>合計支出</value></data>
+  <data name="Settings_TotalTokens.Label" xml:space="preserve"><value>合計トークン</value></data>
+  <data name="Vault_Documents.Label" xml:space="preserve"><value>ドキュメント</value></data>
+  <data name="Vault_InQueue.Label" xml:space="preserve"><value>キュー内</value></data>
+  <data name="Vault_StorageUsed.Label" xml:space="preserve"><value>使用ストレージ</value></data>
+  <data name="HwAdvisor_ModelSize.Label" xml:space="preserve"><value>モデルサイズ</value></data>
+  <data name="HwAdvisor_AvailableRun.Text" xml:space="preserve"><value>空き</value></data>
+  <data name="HwAdvisor_RamMeter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>使用中のメモリ</value></data>
 </root>

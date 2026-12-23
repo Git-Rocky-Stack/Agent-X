@@ -17,7 +17,7 @@ namespace AgentX.App.Controls;
 /// into rich visual elements: code blocks with copy buttons, headings, list items,
 /// and text with inline bold/code formatting.
 ///
-/// Designed for the Agent-X dark theme with the red accent color system.
+/// It is drawn inside a display, so every ink here is a display ink.
 /// </summary>
 public sealed partial class MarkdownMessageControl : UserControl
 {
@@ -115,7 +115,7 @@ public sealed partial class MarkdownMessageControl : UserControl
         var languageLabel = new TextBlock
         {
             Text = (segment.Language ?? "code").ToUpperInvariant(),
-            FontFamily = (FontFamily)Application.Current.Resources["FontTelemetry"],
+            FontFamily = (FontFamily)Application.Current.Resources["FontMono"],
             FontSize = 10,
             Foreground = ThemeResources.Brush("WellTextSecondaryBrush"),
             VerticalAlignment = VerticalAlignment.Center,
@@ -261,9 +261,10 @@ public sealed partial class MarkdownMessageControl : UserControl
         return new TextBlock
         {
             Text = segment.Content,
+            Style = (Style)Application.Current.Resources["StreamStyle"],
             FontSize = 16,
-            FontWeight = FontWeights.Bold,
-            Foreground = ThemeResources.Brush("TextPrimaryBrush"),
+            FontWeight = FontWeights.SemiBold,
+            Foreground = ThemeResources.Brush("LcdPhosphorBrush"),
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 8, 0, 4)
         };
@@ -292,8 +293,8 @@ public sealed partial class MarkdownMessageControl : UserControl
         row.Children.Add(new TextBlock
         {
             Text = "-",
-            Foreground = ThemeResources.Brush("TextTertiaryBrush"),
-            FontSize = 14,
+            Style = (Style)Application.Current.Resources["StreamStyle"],
+            Foreground = ThemeResources.Brush("WellTextSecondaryBrush"),
             VerticalAlignment = VerticalAlignment.Top,
         });
 
@@ -320,18 +321,16 @@ public sealed partial class MarkdownMessageControl : UserControl
     /// <summary>
     /// Creates a TextBlock that renders inline formatting:
     /// - **bold text** becomes a Bold inline
-    /// - `inline code` becomes a monospace Run with accent color
+    /// - `inline code` becomes a brighter Run
     /// - All other text is rendered as normal Runs
     /// </summary>
     private static TextBlock CreateInlineFormattedText(string text)
     {
         var textBlock = new TextBlock
         {
+            Style = (Style)Application.Current.Resources["StreamStyle"],
             TextWrapping = TextWrapping.Wrap,
             IsTextSelectionEnabled = true,
-            Foreground = ThemeResources.Brush("TextPrimaryBrush"),
-            FontSize = 14,
-            LineHeight = 22
         };
 
         var lastIndex = 0;
@@ -364,12 +363,11 @@ public sealed partial class MarkdownMessageControl : UserControl
             {
                 // Inline code: `content`
                 // Note: WinUI 3 does not support Background on Run, so we use
-                // the monospace face and the brightest ink to set it apart.
+                // the brightest ink to set it apart.
                 var codeRun = new Run
                 {
                     Text = match.Groups[4].Value,
-                    FontFamily = (FontFamily)Application.Current.Resources["FontMono"],
-                    Foreground = ThemeResources.Brush("TextPrimaryBrush")
+                    Foreground = ThemeResources.Brush("LcdHotBrush")
                 };
                 textBlock.Inlines.Add(codeRun);
             }

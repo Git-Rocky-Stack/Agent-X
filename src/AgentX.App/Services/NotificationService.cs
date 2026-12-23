@@ -28,14 +28,6 @@ public partial class NotificationItem : ObservableObject
 
     [ObservableProperty] private bool _isVisible = true;
     [ObservableProperty] private double _opacity = 1.0;
-
-    public string SeverityColorKey => Severity switch
-    {
-        NotificationSeverity.Success => "LedGoLampBrush",
-        NotificationSeverity.Warning => "LedHoldLampBrush",
-        NotificationSeverity.Error => "LedNoGoLampBrush",
-        _ => "LedScopeLampBrush"
-    };
 }
 
 /// <summary>

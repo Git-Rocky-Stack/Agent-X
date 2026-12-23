@@ -183,7 +183,7 @@ public partial class SyncSettingsViewModel : ObservableObject, IDisposable
     public string SyncStateDisplay => SyncState;
 
     /// <summary>
-    /// Status token for the header badge dot, mapped to a brush by StatusToColorConverter. The
+    /// Status token for the header badge dot, mapped to a brush by StatusLamp. The
     /// converter reads English status words, so the dot follows <see cref="CurrentSyncState"/>
     /// rather than the translated <see cref="SyncState"/>.
     /// </summary>

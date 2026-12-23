@@ -101,7 +101,7 @@ public enum OperationsDocumentHealth
 }
 
 /// <summary>
-/// The status colors of the operations surfaces, as the tone tokens StatusToColorConverter reads
+/// The status colors of the operations surfaces, as the tone tokens StatusLamp reads
 /// (the convention of OnboardingViewModel.ConnectionStatusTone). Each kind maps to a token that
 /// resolves to the tone its English wording always had, so the colors are the same in every
 /// language. A status taken from the data is its own token and resolves from its text as before.

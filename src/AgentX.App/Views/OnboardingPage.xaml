@@ -12,7 +12,6 @@
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
         <converters:BoolToVisibilityConverter x:Key="InverseBoolToVis" IsInverted="True" />
         <converters:StringToVisibilityConverter x:Key="StringToVis" />
-        <converters:StatusToColorConverter x:Key="StatusToColor" />
     </Page.Resources>
 
     <Grid>
@@ -39,65 +38,40 @@
 
                 <!-- Step 0 Dot -->
                 <Grid Width="32" Height="32">
-                    <Ellipse Width="10" Height="10"
-                             Fill="{ThemeResource AccentPrimaryBrush}"
-                             Visibility="{x:Bind ViewModel.IsStep0Visible, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
-                    <Ellipse Width="8" Height="8"
-                             Fill="{ThemeResource TextTertiaryBrush}"
-                             Opacity="0.4"
-                             Visibility="{x:Bind ViewModel.IsStep0Visible, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
+                    <controls:Led State="Scope" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.IsStep0Visible, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                    <controls:Led State="Off" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.IsStep0Visible, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
                 </Grid>
 
                 <Border Width="24" Height="1" Background="{ThemeResource BorderSubtleBrush}" VerticalAlignment="Center" />
 
                 <!-- Step 1 Dot -->
                 <Grid Width="32" Height="32">
-                    <Ellipse Width="10" Height="10"
-                             Fill="{ThemeResource AccentPrimaryBrush}"
-                             Visibility="{x:Bind ViewModel.IsStep1Visible, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
-                    <Ellipse Width="8" Height="8"
-                             Fill="{ThemeResource TextTertiaryBrush}"
-                             Opacity="0.4"
-                             Visibility="{x:Bind ViewModel.IsStep1Visible, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
+                    <controls:Led State="Scope" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.IsStep1Visible, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                    <controls:Led State="Off" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.IsStep1Visible, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
                 </Grid>
 
                 <Border Width="24" Height="1" Background="{ThemeResource BorderSubtleBrush}" VerticalAlignment="Center" />
 
                 <!-- Step 2 Dot -->
                 <Grid Width="32" Height="32">
-                    <Ellipse Width="10" Height="10"
-                             Fill="{ThemeResource AccentPrimaryBrush}"
-                             Visibility="{x:Bind ViewModel.IsStep2Visible, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
-                    <Ellipse Width="8" Height="8"
-                             Fill="{ThemeResource TextTertiaryBrush}"
-                             Opacity="0.4"
-                             Visibility="{x:Bind ViewModel.IsStep2Visible, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
+                    <controls:Led State="Scope" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.IsStep2Visible, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                    <controls:Led State="Off" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.IsStep2Visible, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
                 </Grid>
 
                 <Border Width="24" Height="1" Background="{ThemeResource BorderSubtleBrush}" VerticalAlignment="Center" />
 
                 <!-- Step 3 Dot -->
                 <Grid Width="32" Height="32">
-                    <Ellipse Width="10" Height="10"
-                             Fill="{ThemeResource AccentPrimaryBrush}"
-                             Visibility="{x:Bind ViewModel.IsStep3Visible, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
-                    <Ellipse Width="8" Height="8"
-                             Fill="{ThemeResource TextTertiaryBrush}"
-                             Opacity="0.4"
-                             Visibility="{x:Bind ViewModel.IsStep3Visible, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
+                    <controls:Led State="Scope" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.IsStep3Visible, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                    <controls:Led State="Off" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.IsStep3Visible, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
                 </Grid>
 
                 <Border Width="24" Height="1" Background="{ThemeResource BorderSubtleBrush}" VerticalAlignment="Center" />
 
                 <!-- Step 4 Dot -->
                 <Grid Width="32" Height="32">
-                    <Ellipse Width="10" Height="10"
-                             Fill="{ThemeResource AccentPrimaryBrush}"
-                             Visibility="{x:Bind ViewModel.IsStep4Visible, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
-                    <Ellipse Width="8" Height="8"
-                             Fill="{ThemeResource TextTertiaryBrush}"
-                             Opacity="0.4"
-                             Visibility="{x:Bind ViewModel.IsStep4Visible, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
+                    <controls:Led State="Scope" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.IsStep4Visible, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                    <controls:Led State="Off" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.IsStep4Visible, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
                 </Grid>
             </StackPanel>
 
@@ -120,29 +94,10 @@
                                 Spacing="32"
                                 HorizontalAlignment="Center">
 
-                        <!-- AX Logo Mark -->
-                        <Grid Width="80" Height="80"
-                              HorizontalAlignment="Center"
-                              Margin="0,16,0,0">
-                            <Border CornerRadius="{StaticResource ROverlay}"
-                                    Background="{ThemeResource AccentGradientBrush}">
-                                <TextBlock Text="AX"
-                                           FontFamily="{StaticResource FontDisplayHeavy}"
-                                           FontSize="32"
-                                           FontWeight="ExtraBold"
-                                           Foreground="{ThemeResource TextPrimaryBrush}"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center"
-                                           CharacterSpacing="-30" />
-                            </Border>
-                        </Grid>
-
                         <!-- Hero Text -->
                         <StackPanel Spacing="12" HorizontalAlignment="Center">
-                            <TextBlock x:Uid="Onb_WelcomeTitle" Text="WELCOME TO AGENT-X"
-                                       Style="{StaticResource DisplayLargeStyle}"
-                                       HorizontalAlignment="Center"
-                                       TextAlignment="Center" />
+                            <controls:EngravedLabel x:Uid="Onb_WelcomeTitle" Text="WELCOME TO AGENT-X"
+                                       Style="{StaticResource PageTitleStyle}" />
                             <TextBlock x:Uid="Onb_WelcomeSubtitle" Text="Your Local-First AI Intelligence Hub"
                                        Style="{StaticResource BodySecondaryStyle}"
                                        Foreground="{ThemeResource TextSecondaryBrush}"
@@ -154,34 +109,34 @@
                         <StackPanel Spacing="16" Margin="0,8,0,0">
 
                             <!-- Private & Secure -->
-                            <controls:Faceplate Padding="20" Kicker="MOD - ONBD - 01">
+                            <controls:Tray >
                                 <StackPanel VerticalAlignment="Center" Spacing="4">
-                                    <TextBlock x:Uid="Onb_PrivateTitle" Text="Private &amp; Secure"
-                                               Style="{StaticResource HeadingSmallStyle}" />
+                                    <controls:EngravedLabel x:Uid="Onb_PrivateTitle" Text="Private &amp; Secure"
+                                               Style="{StaticResource SectionTitleStyle}" />
                                     <TextBlock x:Uid="Onb_PrivateDesc" Text="Everything runs locally on your machine. Your data never leaves your device."
                                                Style="{StaticResource BodySecondaryStyle}" />
                                 </StackPanel>
-                            </controls:Faceplate>
+                            </controls:Tray>
 
                             <!-- Unlimited & Free -->
-                            <controls:Faceplate Padding="20" Kicker="MOD - ONBD - 02">
+                            <controls:Tray >
                                 <StackPanel VerticalAlignment="Center" Spacing="4">
-                                    <TextBlock x:Uid="Onb_FreeTitle" Text="Unlimited &amp; Free"
-                                               Style="{StaticResource HeadingSmallStyle}" />
+                                    <controls:EngravedLabel x:Uid="Onb_FreeTitle" Text="Unlimited &amp; Free"
+                                               Style="{StaticResource SectionTitleStyle}" />
                                     <TextBlock x:Uid="Onb_FreeDesc" Text="Powered by local open-source AI models via Ollama. Optionally connect to OpenAI or Anthropic Claude for cloud-based models."
                                                Style="{StaticResource BodySecondaryStyle}" />
                                 </StackPanel>
-                            </controls:Faceplate>
+                            </controls:Tray>
 
                             <!-- Your Data, Your Rules -->
-                            <controls:Faceplate Padding="20" Kicker="MOD - ONBD - 03">
+                            <controls:Tray >
                                 <StackPanel VerticalAlignment="Center" Spacing="4">
-                                    <TextBlock x:Uid="Onb_DataTitle" Text="Your Data, Your Rules"
-                                               Style="{StaticResource HeadingSmallStyle}" />
+                                    <controls:EngravedLabel x:Uid="Onb_DataTitle" Text="Your Data, Your Rules"
+                                               Style="{StaticResource SectionTitleStyle}" />
                                     <TextBlock x:Uid="Onb_DataDesc" Text="Index your documents, search semantically, and chat with your files. Use local AI for full privacy, or optional cloud providers for additional model choices."
                                                Style="{StaticResource BodySecondaryStyle}" />
                                 </StackPanel>
-                            </controls:Faceplate>
+                            </controls:Tray>
                         </StackPanel>
                     </StackPanel>
 
@@ -194,10 +149,8 @@
 
                         <!-- Header -->
                         <StackPanel Spacing="8" HorizontalAlignment="Center">
-                            <TextBlock x:Uid="Onb_OllamaTitle" Text="CONNECT TO OLLAMA"
-                                       Style="{StaticResource DisplayMediumStyle}"
-                                       HorizontalAlignment="Center"
-                                       TextAlignment="Center" />
+                            <controls:EngravedLabel x:Uid="Onb_OllamaTitle" Text="CONNECT TO OLLAMA"
+                                       Style="{StaticResource PageTitleStyle}" />
                             <TextBlock x:Uid="Onb_OllamaDesc" Text="Agent-X uses Ollama to run AI models locally on your machine. Ollama is a free, open-source tool that manages and serves AI models. You can also configure OpenAI or Anthropic providers later in Settings."
                                        Style="{StaticResource BodySecondaryStyle}"
                                        HorizontalAlignment="Center"
@@ -206,10 +159,10 @@
                         </StackPanel>
 
                         <!-- Endpoint Input Card -->
-                        <controls:Faceplate Margin="0,8,0,0" Kicker="MOD - ONBD - 04">
+                        <controls:Tray Margin="0,8,0,0">
                             <StackPanel Spacing="16">
-                                <TextBlock x:Uid="Onb_EndpointOverline" Text="OLLAMA ENDPOINT"
-                                           Style="{StaticResource OverlineStyle}" />
+                                <controls:EngravedLabel x:Uid="Onb_EndpointOverline" Text="OLLAMA ENDPOINT"
+                                           Style="{StaticResource PlateLabelStyle}" />
                                 <TextBox Text="{x:Bind ViewModel.OllamaEndpoint, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          Style="{StaticResource InputTextBoxStyle}"
                                          PlaceholderText="http://localhost:11434" />
@@ -229,7 +182,6 @@
                                                   IsActive="{x:Bind ViewModel.IsTestingConnection, Mode=OneWay}"
                                                   Visibility="{x:Bind ViewModel.IsTestingConnection, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                                                   Width="24" Height="24"
-                                                  Foreground="{ThemeResource AccentPrimaryBrush}"
                                                   VerticalAlignment="Center" />
                                 </Grid>
 
@@ -239,19 +191,11 @@
                                         Padding="16,12"
                                         Background="{ThemeResource CardBrush}"
                                         Margin="0,4,0,0">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <!-- Dot color reflects the actual connection-test
-                                             result (connected/failed/untested) rather than a
-                                             constant green default. -->
-                                        <Ellipse Width="8" Height="8"
-                                                 VerticalAlignment="Center"
-                                                 Fill="{x:Bind ViewModel.ConnectionStatusTone, Mode=OneWay, Converter={StaticResource StatusToColor}}" />
-                                        <TextBlock Text="{x:Bind ViewModel.ConnectionStatusText, Mode=OneWay}"
-                                                   Style="{StaticResource BodyStyle}" />
-                                    </StackPanel>
+                                    <controls:StatusLamp Status="{x:Bind ViewModel.ConnectionStatusTone, Mode=OneWay}"
+                                                         Text="{x:Bind ViewModel.ConnectionStatusText, Mode=OneWay}" />
                                 </Border>
                             </StackPanel>
-                        </controls:Faceplate>
+                        </controls:Tray>
 
                         <!-- Help Text & Skip -->
                         <StackPanel HorizontalAlignment="Center" Spacing="8" Margin="0,8,0,0">
@@ -259,7 +203,7 @@
                                        HorizontalAlignment="Center"
                                        TextAlignment="Center">
                                 <Run x:Uid="Onb_OllamaHelpRun1" Text="Don't have Ollama? Visit" />
-                                <Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="ollama.com" Foreground="{ThemeResource TextPrimaryBrush}" FontWeight="SemiBold" />
+                                <Run FontFamily="{StaticResource FontPrimary}" Text="ollama.com" Foreground="{ThemeResource TextPrimaryBrush}" FontWeight="SemiBold" />
                                 <Run x:Uid="Onb_OllamaHelpRun2" Text="to install it." />
                             </TextBlock>
 
@@ -279,10 +223,8 @@
 
                         <!-- Header -->
                         <StackPanel Spacing="8" HorizontalAlignment="Center">
-                            <TextBlock x:Uid="Onb_ModelsTitle" Text="CHOOSE YOUR MODELS"
-                                       Style="{StaticResource DisplayMediumStyle}"
-                                       HorizontalAlignment="Center"
-                                       TextAlignment="Center" />
+                            <controls:EngravedLabel x:Uid="Onb_ModelsTitle" Text="CHOOSE YOUR MODELS"
+                                       Style="{StaticResource PageTitleStyle}" />
                             <TextBlock x:Uid="Onb_ModelsDesc" Text="Select a default chat model and an embedding model for semantic search."
                                        Style="{StaticResource BodySecondaryStyle}"
                                        HorizontalAlignment="Center"
@@ -303,8 +245,7 @@
                                     HorizontalAlignment="Center"
                                     Spacing="12" Margin="0,24,0,0">
                             <ProgressRing IsActive="True"
-                                          Width="32" Height="32"
-                                          Foreground="{ThemeResource AccentPrimaryBrush}" />
+                                          Width="32" Height="32" />
                             <TextBlock x:Uid="Onb_LoadingModels" Text="Loading available models..."
                                        Style="{StaticResource BodySecondaryStyle}"
                                        HorizontalAlignment="Center" />
@@ -315,44 +256,41 @@
                                     Spacing="20">
 
                             <!-- Chat Model Selection -->
-                            <controls:Faceplate Kicker="MOD - ONBD - 05">
+                            <controls:Tray>
                                 <StackPanel Spacing="12">
-                                    <TextBlock x:Uid="Onb_ChatModelOverline" Text="CHAT MODEL"
-                                               Style="{StaticResource OverlineStyle}" />
+                                    <controls:EngravedLabel x:Uid="Onb_ChatModelOverline" Text="CHAT MODEL"
+                                               Style="{StaticResource PlateLabelStyle}" />
                                     <TextBlock x:Uid="Onb_ChatModelDesc" Text="Select the model used for AI conversations and text generation."
                                                Style="{StaticResource BodySecondaryStyle}" />
                                     <ComboBox ItemsSource="{x:Bind ViewModel.AvailableModels, Mode=OneWay}"
                                               SelectedValue="{x:Bind ViewModel.SelectedChatModel, Mode=TwoWay}"
                                               SelectedValuePath="ModelId"
                                               DisplayMemberPath="DisplayName"
-                                              HorizontalAlignment="Stretch"
-                                              CornerRadius="{StaticResource RControl}" />
+                                              HorizontalAlignment="Stretch" />
                                 </StackPanel>
-                            </controls:Faceplate>
+                            </controls:Tray>
 
                             <!-- Embedding Model Selection -->
-                            <controls:Faceplate Kicker="MOD - ONBD - 06">
+                            <controls:Tray>
                                 <StackPanel Spacing="12">
-                                    <TextBlock x:Uid="Onb_EmbModelOverline" Text="EMBEDDING MODEL"
-                                               Style="{StaticResource OverlineStyle}" />
+                                    <controls:EngravedLabel x:Uid="Onb_EmbModelOverline" Text="EMBEDDING MODEL"
+                                               Style="{StaticResource PlateLabelStyle}" />
                                     <TextBlock x:Uid="Onb_EmbModelDesc" Text="Select the model used for semantic search and document indexing."
                                                Style="{StaticResource BodySecondaryStyle}" />
                                     <ComboBox ItemsSource="{x:Bind ViewModel.AvailableModels, Mode=OneWay}"
                                               SelectedValue="{x:Bind ViewModel.SelectedEmbeddingModel, Mode=TwoWay}"
                                               SelectedValuePath="ModelId"
                                               DisplayMemberPath="DisplayName"
-                                              HorizontalAlignment="Stretch"
-                                              CornerRadius="{StaticResource RControl}" />
+                                              HorizontalAlignment="Stretch" />
                                 </StackPanel>
-                            </controls:Faceplate>
+                            </controls:Tray>
                         </StackPanel>
 
                         <!-- No Models / Not Connected State -->
-                        <controls:Faceplate Visibility="{x:Bind ViewModel.HasModels, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" Margin="0,8,0,0" Kicker="MOD - ONBD - 07">
+                        <controls:Tray Visibility="{x:Bind ViewModel.HasModels, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" Margin="0,8,0,0">
                             <StackPanel Spacing="12" HorizontalAlignment="Center" Padding="20">
-                                <TextBlock x:Uid="Onb_NoModelsTitle" Text="No models available"
-                                           Style="{StaticResource HeadingSmallStyle}"
-                                           HorizontalAlignment="Center" />
+                                <controls:EngravedLabel x:Uid="Onb_NoModelsTitle" Text="No models available"
+                                           Style="{StaticResource SectionTitleStyle}" />
                                 <TextBlock x:Uid="Onb_NoModelsDesc" Text="No Ollama models could be listed: Ollama is not connected, or it has no models installed. You can configure models later in Settings or the Model Manager."
                                            Style="{StaticResource BodySecondaryStyle}"
                                            HorizontalAlignment="Center"
@@ -362,11 +300,11 @@
                                            HorizontalAlignment="Center"
                                            Margin="0,8,0,0">
                                     <Run x:Uid="Onb_DefaultChatRun" Text="Default chat model:" />
-                                    <Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="llama3.2" Foreground="{ThemeResource TextPrimaryBrush}" FontWeight="SemiBold" /><Run x:Uid="Onb_DefaultEmbRun" Text="  |  Default embedding model:" />
-                                    <Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="all-minilm" Foreground="{ThemeResource TextPrimaryBrush}" FontWeight="SemiBold" />
+                                    <Run FontFamily="{StaticResource FontPrimary}" Text="llama3.2" Foreground="{ThemeResource TextPrimaryBrush}" FontWeight="SemiBold" /><Run x:Uid="Onb_DefaultEmbRun" Text="  |  Default embedding model:" />
+                                    <Run FontFamily="{StaticResource FontPrimary}" Text="all-minilm" Foreground="{ThemeResource TextPrimaryBrush}" FontWeight="SemiBold" />
                                 </TextBlock>
                             </StackPanel>
-                        </controls:Faceplate>
+                        </controls:Tray>
                     </StackPanel>
 
                     <!-- ============================================
@@ -378,10 +316,8 @@
 
                         <!-- Header -->
                         <StackPanel Spacing="8" HorizontalAlignment="Center">
-                            <TextBlock x:Uid="Onb_ReadyTitle" Text="YOUR AI IS READY"
-                                       Style="{StaticResource DisplayMediumStyle}"
-                                       HorizontalAlignment="Center"
-                                       TextAlignment="Center" />
+                            <controls:EngravedLabel x:Uid="Onb_ReadyTitle" Text="YOUR AI IS READY"
+                                       Style="{StaticResource PageTitleStyle}" />
                             <TextBlock x:Uid="Onb_ReadyDesc" Text="Agent-X includes a built-in AI model for fully offline operation. Optionally add cloud API keys for additional models."
                                        Style="{StaticResource BodySecondaryStyle}"
                                        HorizontalAlignment="Center"
@@ -390,10 +326,10 @@
                         </StackPanel>
 
                         <!-- Built-in Model Status Card -->
-                        <controls:Faceplate Margin="0,8,0,0" Kicker="MOD - ONBD - 08">
+                        <controls:Tray Margin="0,8,0,0">
                             <StackPanel Spacing="16">
-                                <TextBlock x:Uid="Onb_BuiltinOverline" Text="BUILT-IN LOCAL MODEL"
-                                           Style="{StaticResource OverlineStyle}" />
+                                <controls:EngravedLabel x:Uid="Onb_BuiltinOverline" Text="BUILT-IN LOCAL MODEL"
+                                           Style="{StaticResource PlateLabelStyle}" />
 
                                 <!-- Model Name & Status -->
                                 <Grid ColumnSpacing="12">
@@ -449,14 +385,14 @@
                                            Style="{StaticResource BodySecondaryStyle}"
                                            VerticalAlignment="Center" />
                             </StackPanel>
-                        </controls:Faceplate>
+                        </controls:Tray>
 
                         <!-- Cloud API Keys (Optional) -->
-                        <controls:Faceplate Kicker="MOD - ONBD - 09">
+                        <controls:Tray>
                             <StackPanel Spacing="16">
                                 <StackPanel Spacing="4">
-                                    <TextBlock x:Uid="Onb_CloudOverline" Text="CLOUD PROVIDERS (OPTIONAL)"
-                                               Style="{StaticResource OverlineStyle}" />
+                                    <controls:EngravedLabel x:Uid="Onb_CloudOverline" Text="CLOUD PROVIDERS (OPTIONAL)"
+                                               Style="{StaticResource PlateLabelStyle}" />
                                     <TextBlock x:Uid="Onb_CloudDesc" Text="Connect cloud AI providers for access to GPT-4o, Claude, and other advanced models."
                                                Style="{StaticResource CaptionStyle}"
                                                Foreground="{ThemeResource TextTertiaryBrush}" />
@@ -469,8 +405,8 @@
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="OpenAI"
-                                                   Style="{StaticResource LabelStyle}"
+                                        <controls:EngravedLabel Text="OpenAI"
+                                                   Style="{StaticResource PlateLabelStyle}"
                                                    VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1"
                                                    Text="GPT-4o, GPT-4o-mini"
@@ -494,8 +430,8 @@
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="Anthropic"
-                                                   Style="{StaticResource LabelStyle}"
+                                        <controls:EngravedLabel Text="Anthropic"
+                                                   Style="{StaticResource PlateLabelStyle}"
                                                    VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1"
                                                    Text="Claude Sonnet, Claude Opus"
@@ -517,7 +453,7 @@
                                            FontStyle="Italic"
                                            TextWrapping="Wrap" />
                             </StackPanel>
-                        </controls:Faceplate>
+                        </controls:Tray>
                     </StackPanel>
 
                     <!-- ============================================
@@ -529,10 +465,8 @@
 
                         <!-- Hero Text -->
                         <StackPanel Spacing="12" HorizontalAlignment="Center">
-                            <TextBlock x:Uid="Onb_AllSetTitle" Text="YOU'RE ALL SET!"
-                                       Style="{StaticResource DisplayLargeStyle}"
-                                       HorizontalAlignment="Center"
-                                       TextAlignment="Center" />
+                            <controls:EngravedLabel x:Uid="Onb_AllSetTitle" Text="YOU'RE ALL SET!"
+                                       Style="{StaticResource PageTitleStyle}" />
                             <TextBlock x:Uid="Onb_AllSetDesc" Text="Agent-X is configured and ready to use. All settings can be changed anytime from the Settings page."
                                        Style="{StaticResource BodySecondaryStyle}"
                                        Foreground="{ThemeResource TextSecondaryBrush}"
@@ -541,10 +475,10 @@
                         </StackPanel>
 
                         <!-- Configuration Summary -->
-                        <controls:Faceplate MinWidth="480" Kicker="MOD - ONBD - 10">
+                        <controls:Tray MinWidth="480">
                             <StackPanel Spacing="16">
-                                <TextBlock x:Uid="Onb_SummaryOverline" Text="CONFIGURATION SUMMARY"
-                                           Style="{StaticResource OverlineStyle}" />
+                                <controls:EngravedLabel x:Uid="Onb_SummaryOverline" Text="CONFIGURATION SUMMARY"
+                                           Style="{StaticResource PlateLabelStyle}" />
 
                                 <!-- Ollama Status -->
                                 <Grid ColumnSpacing="12">
@@ -642,7 +576,7 @@
                                                VerticalAlignment="Center" />
                                 </Grid>
                             </StackPanel>
-                        </controls:Faceplate>
+                        </controls:Tray>
                     </StackPanel>
 
                 </Grid>
@@ -687,12 +621,9 @@
                                 Command="{x:Bind ViewModel.NextStepCommand}"
                                 Visibility="{x:Bind ViewModel.ShowNextButton, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
 
-                        <!-- "Launch Agent-X" - Only on Step 4. The one polished
-                             chrome cap on the bench: DESIGN.md allows at most one
-                             chrome CTA per view, and powering the instrument on
-                             is that moment. -->
+                        <!-- "Launch Agent-X" - only on the last step -->
                         <Button x:Uid="Onb_LaunchBtn" Content="Launch Agent-X"
-                                Style="{StaticResource ChromeCapButtonStyle}"
+                                Style="{StaticResource AccentButtonStyle}"
                                 Command="{x:Bind ViewModel.CompleteOnboardingCommand}"
                                 Visibility="{x:Bind ViewModel.IsStep4Visible, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
                     </StackPanel>

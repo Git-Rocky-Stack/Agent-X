@@ -7,36 +7,36 @@
     Background="Transparent"
     NavigationCacheMode="Enabled">
 
-    <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto"
-                  HorizontalScrollBarVisibility="Disabled"
-                  Padding="0">
+    <controls:Faceplate>
+        <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      Padding="0">
 
-        <StackPanel Padding="{StaticResource PaddingPage}"
-              Spacing="20"
-              MaxWidth="760"
-              HorizontalAlignment="Center"
-                    MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 760), Mode=OneWay}">
+            <StackPanel Padding="{StaticResource PaddingPage}"
+                  Spacing="36"
+                  MaxWidth="760"
+                  HorizontalAlignment="Center"
+                        MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 760), Mode=OneWay}">
 
-            <!-- ==========================================================
-                 ROW 0: PAGE HEADER
-                 ========================================================== -->
-            <StackPanel Spacing="8">
-                <TextBlock x:Uid="Privacy_PrivacyPolicy" Text="Privacy Policy"
-                           Style="{StaticResource DisplaySmallStyle}"
-                           AutomationProperties.HeadingLevel="Level1" />
-                <TextBlock Style="{StaticResource BodySecondaryStyle}">
-                    <Run x:Uid="Privacy_EffectiveDateFebruary26" Text="Effective Date: February 26, 2026" />
-                </TextBlock>
-                <TextBlock x:Uid="Privacy_StrategiaXWeUs" Text="Strategia-X ('we', 'us', 'our') operates Agent-X. This Privacy Policy explains how we handle your information when you use our desktop application."
-                           Style="{StaticResource BodyStyle}"
-                           Margin="0,4,0,0" />
-            </StackPanel>
+                <!-- ==========================================================
+                     ROW 0: PAGE HEADER
+                     ========================================================== -->
+                <StackPanel Spacing="8">
+                    <controls:EngravedLabel x:Uid="Privacy_PrivacyPolicy" Text="Privacy Policy"
+                               Style="{StaticResource PageTitleStyle}"
+                               AutomationProperties.HeadingLevel="Level1" />
+                    <TextBlock Style="{StaticResource BodySecondaryStyle}">
+                        <Run x:Uid="Privacy_EffectiveDateFebruary26" Text="Effective Date: February 26, 2026" />
+                    </TextBlock>
+                    <TextBlock x:Uid="Privacy_StrategiaXWeUs" Text="Strategia-X ('we', 'us', 'our') operates Agent-X. This Privacy Policy explains how we handle your information when you use our desktop application."
+                               Style="{StaticResource BodyStyle}"
+                               Margin="0,4,0,0" />
+                </StackPanel>
 
 
-            <!-- ==========================================================
-                 ROW 1: LOCAL-FIRST PRIVACY BANNER
-                 ========================================================== -->
-            <controls:Faceplate Kicker="MOD - PRIV - 01">
+                <!-- ==========================================================
+                     ROW 1: LOCAL-FIRST PRIVACY BANNER
+                     ========================================================== -->
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -45,8 +45,8 @@
 
                     <!-- Banner Text -->
                     <StackPanel Spacing="2" VerticalAlignment="Center">
-                        <TextBlock x:Uid="Privacy_LocalFirstPrivacy" Text="Local-First Privacy"
-                                   Style="{StaticResource HeadingSmallStyle}" />
+                        <controls:EngravedLabel x:Uid="Privacy_LocalFirstPrivacy" Text="Local-First Privacy"
+                                   Style="{StaticResource SectionTitleStyle}" />
                         <TextBlock x:Uid="Privacy_YourDataNeverLeaves" Text="Your data never leaves your device. All AI processing, document storage, and conversations remain entirely on your machine."
                                    Style="{StaticResource BodySecondaryStyle}" />
                     </StackPanel>
@@ -59,18 +59,16 @@
                                    Style="{StaticResource BadgeStyle}" />
                     </Border>
                 </Grid>
-            </controls:Faceplate>
 
 
-            <!-- ==========================================================
-                 ROW 2: OUR COMMITMENT TO PRIVACY
-                 ========================================================== -->
-            <controls:Faceplate Kicker="MOD - PRIV - 02">
+                <!-- ==========================================================
+                     ROW 2: OUR COMMITMENT TO PRIVACY
+                     ========================================================== -->
                 <StackPanel Spacing="16">
 
                     <!-- Section Header -->
-                    <TextBlock x:Uid="Privacy_OurCommitmentToPrivacy" Text="Our Commitment to Privacy"
-                               Style="{StaticResource HeadingMediumStyle}"
+                    <controls:EngravedLabel x:Uid="Privacy_OurCommitmentToPrivacy" Text="Our Commitment to Privacy"
+                               Style="{StaticResource SectionTitleStyle}"
                                VerticalAlignment="Center"
                                AutomationProperties.HeadingLevel="Level2" />
 
@@ -80,25 +78,23 @@
                     <TextBlock Style="{StaticResource BodySecondaryStyle}"
                                x:Uid="Privacy_OurLocalFirstArchitecture" Text="Our local-first architecture means you retain full ownership and control of every piece of information you create or import into Agent-X. There are no accounts to create, no data syncing, and no telemetry being transmitted." />
                 </StackPanel>
-            </controls:Faceplate>
 
 
-            <!-- ==========================================================
-                 ROW 3: INFORMATION WE COLLECT
-                 ========================================================== -->
-            <controls:Faceplate Kicker="MOD - PRIV - 03">
+                <!-- ==========================================================
+                     ROW 3: INFORMATION WE COLLECT
+                     ========================================================== -->
                 <StackPanel Spacing="20">
 
                     <!-- Section Header -->
-                    <TextBlock x:Uid="Privacy_InformationWeCollect" Text="Information We Collect"
-                               Style="{StaticResource HeadingMediumStyle}"
+                    <controls:EngravedLabel x:Uid="Privacy_InformationWeCollect" Text="Information We Collect"
+                               Style="{StaticResource SectionTitleStyle}"
                                VerticalAlignment="Center"
                                AutomationProperties.HeadingLevel="Level2" />
 
                     <!-- Sub-section: Information You Provide -->
                     <StackPanel Spacing="8">
-                        <TextBlock x:Uid="Privacy_InformationYouProvide" Text="Information You Provide"
-                                   Style="{StaticResource HeadingSmallStyle}" />
+                        <controls:EngravedLabel x:Uid="Privacy_InformationYouProvide" Text="Information You Provide"
+                                   Style="{StaticResource SectionTitleStyle}" />
                         <TextBlock x:Uid="Privacy_WhenYouUseAgent" Text="When you use Agent-X, the following information is created and stored locally on your device:"
                                    Style="{StaticResource BodySecondaryStyle}" />
                         <StackPanel Spacing="8" Margin="8,0,0,0">
@@ -126,8 +122,8 @@
 
                     <!-- Sub-section: Automatically Collected Information -->
                     <StackPanel Spacing="8">
-                        <TextBlock x:Uid="Privacy_AutomaticallyCollectedInformat" Text="Automatically Collected Information"
-                                   Style="{StaticResource HeadingSmallStyle}" />
+                        <controls:EngravedLabel x:Uid="Privacy_AutomaticallyCollectedInformat" Text="Automatically Collected Information"
+                                   Style="{StaticResource SectionTitleStyle}" />
                         <TextBlock x:Uid="Privacy_AgentXMayAutomatically" Text="Agent-X may automatically gather the following, all of which remains stored locally and is never transmitted:"
                                    Style="{StaticResource BodySecondaryStyle}" />
                         <StackPanel Spacing="8" Margin="8,0,0,0">
@@ -151,8 +147,8 @@
 
                     <!-- Sub-section: Information We Do NOT Collect -->
                     <StackPanel Spacing="8">
-                        <TextBlock x:Uid="Privacy_InformationWeDoNot" Text="Information We Do NOT Collect"
-                                   Style="{StaticResource HeadingSmallStyle}" />
+                        <controls:EngravedLabel x:Uid="Privacy_InformationWeDoNot" Text="Information We Do NOT Collect"
+                                   Style="{StaticResource SectionTitleStyle}" />
                         <StackPanel Spacing="8" Margin="8,0,0,0">
                             <Border Style="{StaticResource SpecRowStyle}">
                                 <TextBlock x:Uid="Privacy_WeDoNotCollect" Text="We do not collect personal identification information"
@@ -173,18 +169,16 @@
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>
-            </controls:Faceplate>
 
 
-            <!-- ==========================================================
-                 ROW 4: HOW YOUR DATA IS STORED
-                 ========================================================== -->
-            <controls:Faceplate Kicker="MOD - PRIV - 04">
+                <!-- ==========================================================
+                     ROW 4: HOW YOUR DATA IS STORED
+                     ========================================================== -->
                 <StackPanel Spacing="16">
 
                     <!-- Section Header -->
-                    <TextBlock x:Uid="Privacy_HowYourDataIs" Text="How Your Data Is Stored"
-                               Style="{StaticResource HeadingMediumStyle}"
+                    <controls:EngravedLabel x:Uid="Privacy_HowYourDataIs" Text="How Your Data Is Stored"
+                               Style="{StaticResource SectionTitleStyle}"
                                VerticalAlignment="Center"
                                AutomationProperties.HeadingLevel="Level2" />
 
@@ -220,26 +214,24 @@
                         </Border>
                     </StackPanel>
                 </StackPanel>
-            </controls:Faceplate>
 
 
-            <!-- ==========================================================
-                 ROW 5: THIRD-PARTY SERVICES
-                 ========================================================== -->
-            <controls:Faceplate Kicker="MOD - PRIV - 05">
+                <!-- ==========================================================
+                     ROW 5: THIRD-PARTY SERVICES
+                     ========================================================== -->
                 <StackPanel Spacing="16">
 
                     <!-- Section Header -->
-                    <TextBlock x:Uid="Privacy_ThirdPartyServices" Text="Third-Party Services"
-                               Style="{StaticResource HeadingMediumStyle}"
+                    <controls:EngravedLabel x:Uid="Privacy_ThirdPartyServices" Text="Third-Party Services"
+                               Style="{StaticResource SectionTitleStyle}"
                                VerticalAlignment="Center"
                                AutomationProperties.HeadingLevel="Level2" />
 
                     <!-- Ollama Sub-section -->
                     <Border Style="{StaticResource CardInsetStyle}">
                         <StackPanel Spacing="8">
-                            <TextBlock x:Uid="Privacy_OllamaLocalAiRuntime" Text="Ollama (Local AI Runtime)"
-                                       Style="{StaticResource HeadingSmallStyle}" />
+                            <controls:EngravedLabel x:Uid="Privacy_OllamaLocalAiRuntime" Text="Ollama (Local AI Runtime)"
+                                       Style="{StaticResource SectionTitleStyle}" />
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Privacy_AgentXConnectsTo" Text="Agent-X connects to Ollama running locally on your machine. Ollama processes AI inference locally. No data is sent to external servers unless you explicitly configure a remote Ollama endpoint." />
                             <TextBlock Style="{StaticResource BodySecondaryStyle}"
@@ -267,18 +259,16 @@
                                    Margin="20,0,0,0" />
                     </StackPanel>
                 </StackPanel>
-            </controls:Faceplate>
 
 
-            <!-- ==========================================================
-                 ROW 6: YOUR RIGHTS UNDER GDPR
-                 ========================================================== -->
-            <controls:Faceplate Kicker="MOD - PRIV - 06">
+                <!-- ==========================================================
+                     ROW 6: YOUR RIGHTS UNDER GDPR
+                     ========================================================== -->
                 <StackPanel Spacing="16">
 
                     <!-- Section Header -->
-                    <TextBlock x:Uid="Privacy_YourRightsUnderGdpr" Text="Your Rights Under GDPR"
-                               Style="{StaticResource HeadingMediumStyle}"
+                    <controls:EngravedLabel x:Uid="Privacy_YourRightsUnderGdpr" Text="Your Rights Under GDPR"
+                               Style="{StaticResource SectionTitleStyle}"
                                VerticalAlignment="Center"
                                AutomationProperties.HeadingLevel="Level2" />
 
@@ -290,54 +280,48 @@
 
                         <!-- Right to Access -->
                         <StackPanel Spacing="2">
-                            <TextBlock x:Uid="Privacy_RightToAccess" Text="Right to Access"
-                                       Style="{StaticResource LabelStyle}"
-                                       Foreground="{ThemeResource TextPrimaryBrush}" />
+                            <controls:EngravedLabel x:Uid="Privacy_RightToAccess" Text="Right to Access"
+                                       Style="{StaticResource PlateLabelStyle}" />
                             <TextBlock x:Uid="Privacy_YouCanAccessAll" Text="You can access all your data directly on your device. No request to us is needed."
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
 
                         <!-- Right to Rectification -->
                         <StackPanel Spacing="2">
-                            <TextBlock x:Uid="Privacy_RightToRectification" Text="Right to Rectification"
-                                       Style="{StaticResource LabelStyle}"
-                                       Foreground="{ThemeResource TextPrimaryBrush}" />
+                            <controls:EngravedLabel x:Uid="Privacy_RightToRectification" Text="Right to Rectification"
+                                       Style="{StaticResource PlateLabelStyle}" />
                             <TextBlock x:Uid="Privacy_YouCanModifyYour" Text="You can modify your data at any time through the application interface."
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
 
                         <!-- Right to Erasure -->
                         <StackPanel Spacing="2">
-                            <TextBlock x:Uid="Privacy_RightToErasureRight" Text="Right to Erasure ('Right to be Forgotten')"
-                                       Style="{StaticResource LabelStyle}"
-                                       Foreground="{ThemeResource TextPrimaryBrush}" />
+                            <controls:EngravedLabel x:Uid="Privacy_RightToErasureRight" Text="Right to Erasure ('Right to be Forgotten')"
+                                       Style="{StaticResource PlateLabelStyle}" />
                             <TextBlock x:Uid="Privacy_DeleteDocumentsConversationsAn" Text="Delete documents, conversations, and all data through the app or by removing the application data folder."
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
 
                         <!-- Right to Data Portability -->
                         <StackPanel Spacing="2">
-                            <TextBlock x:Uid="Privacy_RightToDataPortability" Text="Right to Data Portability"
-                                       Style="{StaticResource LabelStyle}"
-                                       Foreground="{ThemeResource TextPrimaryBrush}" />
+                            <controls:EngravedLabel x:Uid="Privacy_RightToDataPortability" Text="Right to Data Portability"
+                                       Style="{StaticResource PlateLabelStyle}" />
                             <TextBlock x:Uid="Privacy_YourDataIsStored" Text="Your data is stored in standard SQLite format and can be exported or moved freely."
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
 
                         <!-- Right to Restrict Processing -->
                         <StackPanel Spacing="2">
-                            <TextBlock x:Uid="Privacy_RightToRestrictProcessing" Text="Right to Restrict Processing"
-                                       Style="{StaticResource LabelStyle}"
-                                       Foreground="{ThemeResource TextPrimaryBrush}" />
+                            <controls:EngravedLabel x:Uid="Privacy_RightToRestrictProcessing" Text="Right to Restrict Processing"
+                                       Style="{StaticResource PlateLabelStyle}" />
                             <TextBlock x:Uid="Privacy_YouControlAllProcessing" Text="You control all processing: simply close the application to stop all data processing."
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
 
                         <!-- Right to Object -->
                         <StackPanel Spacing="2">
-                            <TextBlock x:Uid="Privacy_RightToObject" Text="Right to Object"
-                                       Style="{StaticResource LabelStyle}"
-                                       Foreground="{ThemeResource TextPrimaryBrush}" />
+                            <controls:EngravedLabel x:Uid="Privacy_RightToObject" Text="Right to Object"
+                                       Style="{StaticResource PlateLabelStyle}" />
                             <TextBlock x:Uid="Privacy_YouCanStopUsing" Text="You can stop using the application at any time. Uninstalling removes all processing."
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
@@ -352,18 +336,16 @@
                                    x:Uid="Privacy_SinceAllDataIs" Text="Since all data is stored locally on your device, you exercise these rights directly without needing to contact us. You are the sole controller of your data." />
                     </Border>
                 </StackPanel>
-            </controls:Faceplate>
 
 
-            <!-- ==========================================================
-                 ROW 7: YOUR RIGHTS UNDER CCPA
-                 ========================================================== -->
-            <controls:Faceplate Kicker="MOD - PRIV - 07">
+                <!-- ==========================================================
+                     ROW 7: YOUR RIGHTS UNDER CCPA
+                     ========================================================== -->
                 <StackPanel Spacing="16">
 
                     <!-- Section Header -->
-                    <TextBlock x:Uid="Privacy_YourRightsUnderCcpa" Text="Your Rights Under CCPA"
-                               Style="{StaticResource HeadingMediumStyle}"
+                    <controls:EngravedLabel x:Uid="Privacy_YourRightsUnderCcpa" Text="Your Rights Under CCPA"
+                               Style="{StaticResource SectionTitleStyle}"
                                VerticalAlignment="Center"
                                AutomationProperties.HeadingLevel="Level2" />
 
@@ -375,36 +357,32 @@
 
                         <!-- Right to Know -->
                         <StackPanel Spacing="2">
-                            <TextBlock x:Uid="Privacy_RightToKnow" Text="Right to Know"
-                                       Style="{StaticResource LabelStyle}"
-                                       Foreground="{ThemeResource TextPrimaryBrush}" />
+                            <controls:EngravedLabel x:Uid="Privacy_RightToKnow" Text="Right to Know"
+                                       Style="{StaticResource PlateLabelStyle}" />
                             <TextBlock x:Uid="Privacy_WhatPersonalInformationIs" Text="What personal information is collected: see 'Information We Collect' above for a complete enumeration."
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
 
                         <!-- Right to Delete -->
                         <StackPanel Spacing="2">
-                            <TextBlock x:Uid="Privacy_RightToDelete" Text="Right to Delete"
-                                       Style="{StaticResource LabelStyle}"
-                                       Foreground="{ThemeResource TextPrimaryBrush}" />
+                            <controls:EngravedLabel x:Uid="Privacy_RightToDelete" Text="Right to Delete"
+                                       Style="{StaticResource PlateLabelStyle}" />
                             <TextBlock x:Uid="Privacy_RemoveAllDataBy" Text="Remove all data by uninstalling the app or deleting the application data directory."
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
 
                         <!-- Right to Opt-Out of Sale -->
                         <StackPanel Spacing="2">
-                            <TextBlock x:Uid="Privacy_RightToOptOut" Text="Right to Opt-Out of Sale"
-                                       Style="{StaticResource LabelStyle}"
-                                       Foreground="{ThemeResource TextPrimaryBrush}" />
+                            <controls:EngravedLabel x:Uid="Privacy_RightToOptOut" Text="Right to Opt-Out of Sale"
+                                       Style="{StaticResource PlateLabelStyle}" />
                             <TextBlock Style="{StaticResource BodySecondaryStyle}"
                                        x:Uid="Privacy_WeDoNotSell" Text="We do not sell your personal information. We never have and never will." />
                         </StackPanel>
 
                         <!-- Right to Non-Discrimination -->
                         <StackPanel Spacing="2">
-                            <TextBlock x:Uid="Privacy_RightToNonDiscrimination" Text="Right to Non-Discrimination"
-                                       Style="{StaticResource LabelStyle}"
-                                       Foreground="{ThemeResource TextPrimaryBrush}" />
+                            <controls:EngravedLabel x:Uid="Privacy_RightToNonDiscrimination" Text="Right to Non-Discrimination"
+                                       Style="{StaticResource PlateLabelStyle}" />
                             <TextBlock x:Uid="Privacy_WeDoNotDiscriminate" Text="We do not discriminate against users who exercise their privacy rights."
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
@@ -415,8 +393,8 @@
 
                     <!-- Categories of Personal Information -->
                     <StackPanel Spacing="8">
-                        <TextBlock x:Uid="Privacy_CategoriesOfPersonalInformatio" Text="Categories of Personal Information"
-                                   Style="{StaticResource HeadingSmallStyle}" />
+                        <controls:EngravedLabel x:Uid="Privacy_CategoriesOfPersonalInformatio" Text="Categories of Personal Information"
+                                   Style="{StaticResource SectionTitleStyle}" />
                         <StackPanel Spacing="8" Margin="8,0,0,0">
                             <Border Style="{StaticResource SpecRowStyle}">
                                 <TextBlock x:Uid="Privacy_DocumentsAndFilesYou" Text="Documents and files you import"
@@ -439,26 +417,23 @@
                     <!-- No Sale of Data Callout -->
                     <Border Style="{StaticResource CardInsetStyle}">
                         <StackPanel Spacing="2">
-                            <TextBlock x:Uid="Privacy_NoSaleOfData" Text="No Sale of Data"
-                                       Style="{StaticResource LabelStyle}"
-                                       Foreground="{ThemeResource TextPrimaryBrush}" />
+                            <controls:EngravedLabel x:Uid="Privacy_NoSaleOfData" Text="No Sale of Data"
+                                       Style="{StaticResource PlateLabelStyle}" />
                             <TextBlock x:Uid="Privacy_StrategiaXDoesNot" Text="Strategia-X does not sell, rent, or trade any user data. Your information is yours alone."
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
                     </Border>
                 </StackPanel>
-            </controls:Faceplate>
 
 
-            <!-- ==========================================================
-                 ROW 8: DATA SECURITY
-                 ========================================================== -->
-            <controls:Faceplate Kicker="MOD - PRIV - 08">
+                <!-- ==========================================================
+                     ROW 8: DATA SECURITY
+                     ========================================================== -->
                 <StackPanel Spacing="16">
 
                     <!-- Section Header -->
-                    <TextBlock x:Uid="Privacy_DataSecurity" Text="Data Security"
-                               Style="{StaticResource HeadingMediumStyle}"
+                    <controls:EngravedLabel x:Uid="Privacy_DataSecurity" Text="Data Security"
+                               Style="{StaticResource SectionTitleStyle}"
                                VerticalAlignment="Center"
                                AutomationProperties.HeadingLevel="Level2" />
 
@@ -494,36 +469,32 @@
                                    x:Uid="Privacy_NetworkSecurityByDefault" Text="Network security: by default, all AI processing is local. No data leaves your network." />
                     </StackPanel>
                 </StackPanel>
-            </controls:Faceplate>
 
 
-            <!-- ==========================================================
-                 ROW 9: CHILDREN'S PRIVACY
-                 ========================================================== -->
-            <controls:Faceplate Kicker="MOD - PRIV - 09">
+                <!-- ==========================================================
+                     ROW 9: CHILDREN'S PRIVACY
+                     ========================================================== -->
                 <StackPanel Spacing="12">
 
                     <!-- Section Header -->
-                    <TextBlock x:Uid="Privacy_ChildrenSPrivacy" Text="Children's Privacy"
-                               Style="{StaticResource HeadingMediumStyle}"
+                    <controls:EngravedLabel x:Uid="Privacy_ChildrenSPrivacy" Text="Children's Privacy"
+                               Style="{StaticResource SectionTitleStyle}"
                                VerticalAlignment="Center"
                                AutomationProperties.HeadingLevel="Level2" />
 
                     <TextBlock Style="{StaticResource BodyStyle}"
                                x:Uid="Privacy_AgentXIsNot" Text="Agent-X is not directed at children under the age of 13. We do not knowingly collect personal information from children under 13. If you are a parent or guardian and believe your child has provided information through the application, please contact us so we can assist." />
                 </StackPanel>
-            </controls:Faceplate>
 
 
-            <!-- ==========================================================
-                 ROW 10: CHANGES TO THIS PRIVACY POLICY
-                 ========================================================== -->
-            <controls:Faceplate Kicker="MOD - PRIV - 10">
+                <!-- ==========================================================
+                     ROW 10: CHANGES TO THIS PRIVACY POLICY
+                     ========================================================== -->
                 <StackPanel Spacing="12">
 
                     <!-- Section Header -->
-                    <TextBlock x:Uid="Privacy_ChangesToThisPrivacy" Text="Changes to This Privacy Policy"
-                               Style="{StaticResource HeadingMediumStyle}"
+                    <controls:EngravedLabel x:Uid="Privacy_ChangesToThisPrivacy" Text="Changes to This Privacy Policy"
+                               Style="{StaticResource SectionTitleStyle}"
                                VerticalAlignment="Center"
                                AutomationProperties.HeadingLevel="Level2" />
 
@@ -533,18 +504,16 @@
                     <TextBlock Style="{StaticResource BodySecondaryStyle}"
                                x:Uid="Privacy_WeEncourageYouTo" Text="We encourage you to review this Privacy Policy periodically to stay informed about how we protect your information." />
                 </StackPanel>
-            </controls:Faceplate>
 
 
-            <!-- ==========================================================
-                 ROW 11: CONTACT US
-                 ========================================================== -->
-            <controls:Faceplate Kicker="MOD - PRIV - 11">
+                <!-- ==========================================================
+                     ROW 11: CONTACT US
+                     ========================================================== -->
                 <StackPanel Spacing="16">
 
                     <!-- Section Header -->
-                    <TextBlock x:Uid="Privacy_ContactUs" Text="Contact Us"
-                               Style="{StaticResource HeadingMediumStyle}"
+                    <controls:EngravedLabel x:Uid="Privacy_ContactUs" Text="Contact Us"
+                               Style="{StaticResource SectionTitleStyle}"
                                VerticalAlignment="Center"
                                AutomationProperties.HeadingLevel="Level2" />
 
@@ -557,8 +526,8 @@
 
                             <!-- Company -->
                             <StackPanel Spacing="2">
-                                <TextBlock x:Uid="Privacy_Company" Text="Company"
-                                           Style="{StaticResource LabelStyle}" />
+                                <controls:EngravedLabel x:Uid="Privacy_Company" Text="Company"
+                                           Style="{StaticResource PlateLabelStyle}" />
                                 <TextBlock Text="Strategia-X"
                                            Style="{StaticResource BodyStyle}" />
                             </StackPanel>
@@ -568,8 +537,8 @@
 
                             <!-- Email -->
                             <StackPanel Spacing="2">
-                                <TextBlock x:Uid="Privacy_PrivacyQuestions" Text="Privacy Questions"
-                                           Style="{StaticResource LabelStyle}" />
+                                <controls:EngravedLabel x:Uid="Privacy_PrivacyQuestions" Text="Privacy Questions"
+                                           Style="{StaticResource PlateLabelStyle}" />
                                 <TextBlock Text="support@strategia-x.com"
                                            Style="{StaticResource BodyStyle}"
                                            Foreground="{ThemeResource TextLinkBrush}" />
@@ -580,8 +549,8 @@
 
                             <!-- GDPR Contact -->
                             <StackPanel Spacing="2">
-                                <TextBlock x:Uid="Privacy_GdprDataProtectionContact" Text="GDPR Data Protection Contact"
-                                           Style="{StaticResource LabelStyle}" />
+                                <controls:EngravedLabel x:Uid="Privacy_GdprDataProtectionContact" Text="GDPR Data Protection Contact"
+                                           Style="{StaticResource PlateLabelStyle}" />
                                 <TextBlock x:Uid="Privacy_ForGdprInquiriesOur" Text="For GDPR inquiries, our Data Protection contact can be reached at support@strategia-x.com"
                                            Style="{StaticResource BodySecondaryStyle}" />
                             </StackPanel>
@@ -591,32 +560,32 @@
 
                             <!-- CCPA Contact -->
                             <StackPanel Spacing="2">
-                                <TextBlock x:Uid="Privacy_CcpaRequestsCaliforniaResident" Text="CCPA Requests (California Residents)"
-                                           Style="{StaticResource LabelStyle}" />
+                                <controls:EngravedLabel x:Uid="Privacy_CcpaRequestsCaliforniaResident" Text="CCPA Requests (California Residents)"
+                                           Style="{StaticResource PlateLabelStyle}" />
                                 <TextBlock x:Uid="Privacy_CaliforniaResidentsMayContact" Text="California residents may contact us at support@strategia-x.com for any CCPA-related requests."
                                            Style="{StaticResource BodySecondaryStyle}" />
                             </StackPanel>
                         </StackPanel>
                     </Border>
                 </StackPanel>
-            </controls:Faceplate>
 
 
-            <!-- ==========================================================
-                 ROW 12: FOOTER
-                 ========================================================== -->
-            <StackPanel HorizontalAlignment="Center"
-                        Spacing="4"
-                        Margin="0,8,0,24">
-                <TextBlock Style="{StaticResource CaptionStyle}"
-                           HorizontalAlignment="Center">
-                    <Run x:Uid="Privacy_2026RockyElsalaymehFree" Text="&#x00A9; 2026 Rocky Elsalaymeh. Free and open-source under the MIT License." />
-                </TextBlock>
-                <TextBlock x:Uid="Privacy_AgentXLocalFirst" Text="Agent-X - Local-First AI Personal Intelligence Hub"
-                           Style="{StaticResource CaptionStyle}"
-                           HorizontalAlignment="Center" />
+                <!-- ==========================================================
+                     ROW 12: FOOTER
+                     ========================================================== -->
+                <StackPanel HorizontalAlignment="Center"
+                            Spacing="4"
+                            Margin="0,8,0,24">
+                    <TextBlock Style="{StaticResource CaptionStyle}"
+                               HorizontalAlignment="Center">
+                        <Run x:Uid="Privacy_2026RockyElsalaymehFree" Text="&#x00A9; 2026 Rocky Elsalaymeh. Free and open-source under the MIT License." />
+                    </TextBlock>
+                    <TextBlock x:Uid="Privacy_AgentXLocalFirst" Text="Agent-X - Local-First AI Personal Intelligence Hub"
+                               Style="{StaticResource CaptionStyle}"
+                               HorizontalAlignment="Center" />
+                </StackPanel>
+
             </StackPanel>
-
-        </StackPanel>
-    </ScrollViewer>
+        </ScrollViewer>
+    </controls:Faceplate>
 </Page>

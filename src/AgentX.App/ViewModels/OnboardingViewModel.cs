@@ -44,7 +44,7 @@ public partial class OnboardingViewModel : ObservableObject
 
     /// <summary>
     /// Status token for the connection-result dot, mapped to a brush by
-    /// StatusToColorConverter: connected = green, failed = red, untested = neutral
+    /// StatusLamp: connected = green, failed = red, untested = neutral
     /// (the offline default) instead of a constant green.
     /// </summary>
     public string ConnectionStatusTone => IsOllamaConnected switch

@@ -1,0 +1,79 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+
+namespace AgentX.App;
+
+/// <summary>
+/// Seats NavigationView's list inside the rail's display. NavigationView lays its pane out
+/// itself, so the list is inset by name and the glass is cut to match where it landed.
+/// </summary>
+public sealed partial class MainWindow
+{
+    /// <summary>Plate edge to list: the plate's margin, the display's, its bezel, and a little air.</summary>
+    private const double ListInset = 6 + 14 + 5 + 3;
+
+    private const double ScreenPadding = 6;
+
+    private void ConfigureRail()
+    {
+        NavView.Loaded += (_, _) => SeatRail();
+        NavView.SizeChanged += (_, _) => SeatRail();
+        NavView.RegisterPropertyChangedCallback(NavigationView.IsPaneVisibleProperty, (_, _) => ShowRail());
+    }
+
+    private void SeatRail()
+    {
+        if (FindNamed<Grid>(NavView, "ItemsContainerGrid") is not { } list)
+        {
+            return;
+        }
+
+        // The pane is 262 wide and the plate ends at 262, so the inset is the same on both sides.
+        list.Margin = new Thickness(ListInset, 8, ListInset - 6, 44);
+        CutGlass();
+    }
+
+    private void CutGlass()
+    {
+        const double bezel = 5;
+        var display = RailDisplay.TransformToVisual(RootGrid)
+            .TransformBounds(new Windows.Foundation.Rect(0, 0, RailDisplay.ActualWidth, RailDisplay.ActualHeight));
+        if (display.Width <= bezel * 2 || display.Height <= bezel * 2)
+        {
+            return;
+        }
+
+        RailGlass.Margin = new Thickness(display.X + bezel, display.Y + bezel, 0, 0);
+        RailGlass.Width = display.Width - (bezel * 2);
+        RailGlass.Height = display.Height - (bezel * 2);
+    }
+
+    /// <summary>The plate, the display and the glass come and go with the list.</summary>
+    private void ShowRail()
+    {
+        var rail = NavView.IsPaneVisible ? Visibility.Visible : Visibility.Collapsed;
+        RailPlate.Visibility = rail;
+        RailGlass.Visibility = rail;
+        SeatRail();
+    }
+
+    private static T? FindNamed<T>(DependencyObject root, string name) where T : FrameworkElement
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T match && match.Name == name)
+            {
+                return match;
+            }
+
+            if (FindNamed<T>(child, name) is { } deeper)
+            {
+                return deeper;
+            }
+        }
+
+        return null;
+    }
+}

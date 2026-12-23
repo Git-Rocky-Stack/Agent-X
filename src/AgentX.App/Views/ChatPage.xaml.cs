@@ -110,9 +110,7 @@ public sealed partial class ChatPage : Page
         // Subscribe to collection changes for auto-scroll
         ViewModel.Messages.CollectionChanged += OnMessagesCollectionChanged;
 
-        // GEN lamp: steady armed while the model is generating (red = LIVE)
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
-        UpdateGenLamp();
 
         // Focus the input box for immediate typing
         ChatInputBox.Focus(FocusState.Programmatic);
@@ -136,18 +134,19 @@ public sealed partial class ChatPage : Page
 
     private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(ChatViewModel.IsGenerating))
-        {
-            UpdateGenLamp();
-        }
-        else if (e.PropertyName == nameof(ChatViewModel.ActiveConversationId))
+        if (e.PropertyName == nameof(ChatViewModel.ActiveConversationId))
         {
             SyncConversationSelection();
         }
     }
 
-    private void UpdateGenLamp()
-        => GenLamp.State = ViewModel.IsGenerating ? Controls.LampState.Armed : Controls.LampState.Off;
+    /// <summary>The folder being shown, or the word for the choice while none is.</summary>
+    private string FolderKeyText(string? folder) =>
+        string.IsNullOrEmpty(folder) ? App.GetService<ILocalizationService>().GetString("Chat_FolderKey") : folder;
+
+    /// <summary>The system prompt in use, or the word for the choice while there is none.</summary>
+    private string PromptKeyText(string? prompt) =>
+        string.IsNullOrEmpty(prompt) ? App.GetService<ILocalizationService>().GetString("Chat_PromptKey") : prompt;
 
     // ===============================================================
     // KEYBOARD INPUT HANDLING
@@ -483,9 +482,9 @@ public sealed partial class ChatPage : Page
         }
     }
 
-    private async void BranchTree_ItemInvoked(TreeView sender, TreeViewItemInvokedEventArgs args)
+    private async void OnBranchClick(object sender, ItemClickEventArgs e)
     {
-        if (args.InvokedItem is ConversationBranchTree node)
+        if (e.ClickedItem is ConversationBranchTree node)
         {
             await ViewModel.SwitchToBranchCommand.ExecuteAsync(node.Conversation.Id);
         }

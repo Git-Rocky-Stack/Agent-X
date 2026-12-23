@@ -521,7 +521,6 @@ their own resources.
 | `InverseBoolConverter` | `bool` | `bool` | Inverse binding |
 | `NullToVisibilityConverter` | `object?` | `Visibility` | Null checks |
 | `PercentToWidthConverter` | `double` (0 to 1) | `double` | Progress widths (maximum from the parameter) |
-| `StatusToColorConverter` | status string or tone token | `Brush` | Status colors |
 | `StringEmptyToVisibilityConverter` | `string?` | `Visibility` | Collapse on null or empty |
 | `StringToVisibilityConverter` | `string?` | `Visibility` | Collapse on null, empty or whitespace |
 | `TimeAgoConverter` | `DateTime` / `DateTimeOffset` | `string` ("5m ago", "just now", or a date) | Relative times, in the user's language |

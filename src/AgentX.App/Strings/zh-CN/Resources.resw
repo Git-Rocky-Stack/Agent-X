@@ -979,42 +979,31 @@
   <data name="Ops_CurrentStatusOverline.Text" xml:space="preserve"><value>当前运行状况</value></data>
   <data name="Ops_SuggestedFixesTitle.Text" xml:space="preserve"><value>建议修复</value></data>
   <data name="Ops_SuggestedFixesSubtitle.Text" xml:space="preserve"><value>基于当前运行快照、影响最大的修复步骤。</value></data>
-  <data name="Ops_ConvIntelOverline.Text" xml:space="preserve"><value>会话智能</value></data>
   <data name="Ops_RecentSummariesLabel.Text" xml:space="preserve"><value>最近的摘要</value></data>
   <data name="Ops_RefreshSummariesBtn.Content" xml:space="preserve"><value>刷新摘要</value></data>
   <data name="Ops_OpenAnalyticsBtn.Content" xml:space="preserve"><value>打开 Analytics</value></data>
-  <data name="Ops_SyncHealthOverline.Text" xml:space="preserve"><value>同步健康状况</value></data>
   <data name="Ops_RecentSyncPassesLabel.Text" xml:space="preserve"><value>最近的同步运行</value></data>
   <data name="Ops_SyncNowBtn.Content" xml:space="preserve"><value>立即同步</value></data>
   <data name="Ops_OpenSyncBtn.Content" xml:space="preserve"><value>打开同步</value></data>
-  <data name="Ops_IngestionOverline.Text" xml:space="preserve"><value>摄取积压</value></data>
   <data name="Ops_PendingItemsLabel.Text" xml:space="preserve"><value>待处理项</value></data>
   <data name="Ops_RecentImportedLabel.Text" xml:space="preserve"><value>最近导入的文档</value></data>
   <data name="Ops_GeneratePreviewsBtn.Content" xml:space="preserve"><value>生成预览</value></data>
   <data name="Ops_OpenInboxBtn.Content" xml:space="preserve"><value>打开收件箱</value></data>
   <data name="Ops_OpenVaultBtn.Content" xml:space="preserve"><value>打开 Vault</value></data>
-  <data name="Ops_WorkflowOverline.Text" xml:space="preserve"><value>工作流活动</value></data>
   <data name="Ops_RecentRunsLabel.Text" xml:space="preserve"><value>最近的运行</value></data>
   <data name="Ops_OpenWorkflowsBtn.Content" xml:space="preserve"><value>打开工作流</value></data>
-  <data name="Ops_ConnectorsOverline.Text" xml:space="preserve"><value>连接器与插件</value></data>
   <data name="Ops_ConnectorPreviewLabel.Text" xml:space="preserve"><value>连接器预览</value></data>
   <data name="Ops_OpenPluginManagerBtn.Content" xml:space="preserve"><value>打开插件管理器</value></data>
   <data name="Ana_Title.Text" xml:space="preserve"><value>Analytics(分析)</value></data>
   <data name="Ana_Subtitle.Text" xml:space="preserve"><value>使用统计、性能指标与活动趋势</value></data>
   <data name="Ana_RefreshBtn.Content" xml:space="preserve"><value>刷新</value></data>
   <data name="Ana_Loading.Text" xml:space="preserve"><value>正在加载分析数据...</value></data>
-  <data name="Ana_ConvOverline.Text" xml:space="preserve"><value>会话</value></data>
   <data name="Ana_ConvCaption.Text" xml:space="preserve"><value>启动的会话总数</value></data>
-  <data name="Ana_MsgOverline.Text" xml:space="preserve"><value>消息</value></data>
   <data name="Ana_MsgCaption.Text" xml:space="preserve"><value>发送与接收</value></data>
-  <data name="Ana_TokensOverline.Text" xml:space="preserve"><value>已用 token</value></data>
   <data name="Ana_AvgPerMsgLabel.Text" xml:space="preserve"><value>平均 / 条消息</value></data>
-  <data name="Ana_DocsOverline.Text" xml:space="preserve"><value>文档</value></data>
   <data name="Ana_IndexedDotLabel.Text" xml:space="preserve"><value>已索引 |</value></data>
   <data name="Ana_PendingLabel.Text" xml:space="preserve"><value>待处理</value></data>
-  <data name="Ana_SearchesOverline.Text" xml:space="preserve"><value>搜索</value></data>
   <data name="Ana_SearchesCaption.Text" xml:space="preserve"><value>语义与关键词查询</value></data>
-  <data name="Ana_AvgRespOverline.Text" xml:space="preserve"><value>平均响应</value></data>
   <data name="Ana_AvgRespCaption.Text" xml:space="preserve"><value>AI 生成延迟</value></data>
   <data name="Ana_IndexingOverline.Text" xml:space="preserve"><value>知识索引</value></data>
   <data name="Ana_IndexedRun.Text" xml:space="preserve"><value> 已索引</value></data>
@@ -1022,13 +1011,9 @@
   <data name="Ana_TokensPerConvOverline.Text" xml:space="preserve"><value>token / 会话</value></data>
   <data name="Ana_WorkflowIntelTitle.Text" xml:space="preserve"><value>工作流智能</value></data>
   <data name="Ana_WorkflowIntelSubtitle.Text" xml:space="preserve"><value>基于已存储的工作流运行历史,呈现采用度、可靠性与最近结果</value></data>
-  <data name="Ana_TotalRunsOverline.Text" xml:space="preserve"><value>总运行次数</value></data>
   <data name="Ana_TotalRunsCaption.Text" xml:space="preserve"><value>所有已记录的工作流执行</value></data>
-  <data name="Ana_SuccessRateOverline.Text" xml:space="preserve"><value>成功率</value></data>
   <data name="Ana_SuccessRateCaption.Text" xml:space="preserve"><value>已结束运行中成功完成的占比</value></data>
-  <data name="Ana_AvgRunDurOverline.Text" xml:space="preserve"><value>平均运行时长</value></data>
   <data name="Ana_AvgRunDurCaption.Text" xml:space="preserve"><value>已完成工作流运行的平均时长</value></data>
-  <data name="Ana_ActiveWfOverline.Text" xml:space="preserve"><value>活跃工作流(30 天)</value></data>
   <data name="Ana_ActiveWfCaption.Text" xml:space="preserve"><value>最近 30 天内使用过的不同工作流</value></data>
   <data name="Ana_WfTrendLabel.Text" xml:space="preserve"><value>30 天工作流运行趋势</value></data>
   <data name="Ana_WfTrendEmpty.Text" xml:space="preserve"><value>最近 30 天暂无工作流运行。</value></data>
@@ -1040,13 +1025,9 @@
   <data name="Ana_RecentWfEmpty.Text" xml:space="preserve"><value>暂无最近的工作流运行。</value></data>
   <data name="Ana_ConvIntelTitle.Text" xml:space="preserve"><value>会话智能</value></data>
   <data name="Ana_ConvIntelSubtitle.Text" xml:space="preserve"><value>长会话的持久摘要,新鲜度与覆盖范围一目了然</value></data>
-  <data name="Ana_SummarizedOverline.Text" xml:space="preserve"><value>已摘要会话</value></data>
   <data name="Ana_SummarizedCaption.Text" xml:space="preserve"><value>拥有已存快照的不同会话</value></data>
-  <data name="Ana_SnapshotsOverline.Text" xml:space="preserve"><value>当前快照</value></data>
   <data name="Ana_SnapshotsCaption.Text" xml:space="preserve"><value>存储在磁盘上的不可变摘要版本</value></data>
-  <data name="Ana_StaleOverline.Text" xml:space="preserve"><value>过期摘要</value></data>
   <data name="Ana_StaleCaption.Text" xml:space="preserve"><value>不再反映最新会话状态的已存摘要</value></data>
-  <data name="Ana_PendingRefreshOverline.Text" xml:space="preserve"><value>待刷新</value></data>
   <data name="Ana_PendingRefreshCaption.Text" xml:space="preserve"><value>等待首次或增量刷新的会话</value></data>
   <data name="Ana_FocusedConvTitle.Text" xml:space="preserve"><value>聚焦的会话摘要</value></data>
   <data name="Ana_FocusedConvHint.Text" xml:space="preserve"><value>匹配的持久摘要已移至列表顶部,无需在 Analytics 中查找即可查看。</value></data>
@@ -1056,34 +1037,23 @@
   <data name="Ana_OpenedFromOpsBadge.Text" xml:space="preserve"><value>从 Operations 打开</value></data>
   <data name="Ana_RecallTitle.Text" xml:space="preserve"><value>语义回忆探测</value></data>
   <data name="Ana_RecallSubtitle.Text" xml:space="preserve"><value>持久的消息嵌入让您跨会话探查语义相似的历史发言,而无需依赖临时聊天记忆。</value></data>
-  <data name="Ana_EmbeddedOverline.Text" xml:space="preserve"><value>已嵌入消息</value></data>
   <data name="Ana_EmbeddedCaption.Text" xml:space="preserve"><value>当前可回忆的消息</value></data>
-  <data name="Ana_PendingEmbOverline.Text" xml:space="preserve"><value>待嵌入</value></data>
   <data name="Ana_PendingEmbCaption.Text" xml:space="preserve"><value>仍在等待持久嵌入的合格消息</value></data>
-  <data name="Ana_RecallReadyOverline.Text" xml:space="preserve"><value>可回忆的会话</value></data>
   <data name="Ana_RecallQueryBox.PlaceholderText" xml:space="preserve"><value>试试:产品路线图变化、定价讨论、仪表板分析、摘要刷新</value></data>
   <data name="Ana_SearchRecallBtn.Content" xml:space="preserve"><value>搜索回忆</value></data>
   <data name="Ana_NoRecallMatches.Text" xml:space="preserve"><value>暂无回忆匹配。待聊天完成嵌入后再运行探测查询。</value></data>
   <data name="Ana_ThemesTitle.Text" xml:space="preserve"><value>会话主题</value></data>
   <data name="Ana_ThemesSubtitle.Text" xml:space="preserve"><value>由持久摘要构建的跨会话聚类。这是位于已存摘要与回忆之上的首个持久主题层。</value></data>
-  <data name="Ana_ActiveClustersOverline.Text" xml:space="preserve"><value>活跃主题聚类</value></data>
   <data name="Ana_ActiveClustersCaption.Text" xml:space="preserve"><value>当前已物化的持久会话主题</value></data>
-  <data name="Ana_ClusteredConvOverline.Text" xml:space="preserve"><value>已聚类会话</value></data>
   <data name="Ana_ClusteredConvCaption.Text" xml:space="preserve"><value>拥有当前持久主题分配的会话</value></data>
-  <data name="Ana_NewThemesOverline.Text" xml:space="preserve"><value>新主题(7 天)</value></data>
   <data name="Ana_NewThemesCaption.Text" xml:space="preserve"><value>最近 7 天内首次出现的主题聚类</value></data>
-  <data name="Ana_LastMaterializedOverline.Text" xml:space="preserve"><value>上次物化</value></data>
   <data name="Ana_LastMaterializedCaption.Text" xml:space="preserve"><value>最近一次持久聚类重算</value></data>
   <data name="Ana_NoThemes.Text" xml:space="preserve"><value>尚无会话主题。持久摘要积累后,Analytics 会在此显示首批跨会话聚类。</value></data>
   <data name="Ana_ThemeTrendsTitle.Text" xml:space="preserve"><value>主题趋势</value></data>
   <data name="Ana_ThemeTrendsSubtitle.Text" xml:space="preserve"><value>物化主题层的每日持久活动窗口。Analytics 在此只读取已存行,因此趋势卡片稳定且加载开销低。</value></data>
-  <data name="Ana_TrendingOverline.Text" xml:space="preserve"><value>趋势主题</value></data>
   <data name="Ana_TrendingCaption.Text" xml:space="preserve"><value>近 7 天活跃度高于前一个 7 天窗口的主题</value></data>
-  <data name="Ana_NewEntriesOverline.Text" xml:space="preserve"><value>新主题条目(7 天)</value></data>
   <data name="Ana_NewEntriesCaption.Text" xml:space="preserve"><value>最近 7 天内首次物化的当前聚类分配</value></data>
-  <data name="Ana_MostActiveOverline.Text" xml:space="preserve"><value>最活跃主题</value></data>
   <data name="Ana_MostActiveCaption.Text" xml:space="preserve"><value>主题层中 7 天持久活跃度总量最高者</value></data>
-  <data name="Ana_LastTrendOverline.Text" xml:space="preserve"><value>上次趋势刷新</value></data>
   <data name="Ana_LastTrendCaption.Text" xml:space="preserve"><value>最近一次持久化的主题趋势物化</value></data>
   <data name="Ana_NoTrendRows.Text" xml:space="preserve"><value>尚无持久主题趋势数据。聚类刷新后,Analytics 会在此显示其每日活动窗口。</value></data>
   <data name="Ana_ActivityTitle.Text" xml:space="preserve"><value>活动趋势</value></data>
@@ -1103,19 +1073,12 @@
   <data name="Ana_PerfTitle.Text" xml:space="preserve"><value>性能指标</value></data>
   <data name="Ana_PerfSubtitle.Text" xml:space="preserve"><value>所有助手回复的 AI 推理耗时统计</value></data>
   <data name="Ana_NoTimingData.Text" xml:space="preserve"><value>暂无耗时数据。首次 AI 回复后将自动跟踪响应时间。</value></data>
-  <data name="Ana_AvgOverline.Text" xml:space="preserve"><value>平均</value></data>
   <data name="Ana_AvgCaption.Text" xml:space="preserve"><value>平均响应时间</value></data>
-  <data name="Ana_MedianOverline.Text" xml:space="preserve"><value>中位数(P50)</value></data>
   <data name="Ana_MedianCaption.Text" xml:space="preserve"><value>一半的响应快于此值</value></data>
-  <data name="Ana_P95Overline.Text" xml:space="preserve"><value>P95</value></data>
   <data name="Ana_P95Caption.Text" xml:space="preserve"><value>第 95 百分位延迟</value></data>
-  <data name="Ana_ThroughputOverline.Text" xml:space="preserve"><value>吞吐量</value></data>
   <data name="Ana_ThroughputCaption.Text" xml:space="preserve"><value>平均每秒 token 数</value></data>
-  <data name="Ana_FastestOverline.Text" xml:space="preserve"><value>最快</value></data>
   <data name="Ana_FastestCaption.Text" xml:space="preserve"><value>观测到的最快响应</value></data>
-  <data name="Ana_SlowestOverline.Text" xml:space="preserve"><value>最慢</value></data>
   <data name="Ana_SlowestCaption.Text" xml:space="preserve"><value>观测到的最慢响应</value></data>
-  <data name="Ana_TotalInfOverline.Text" xml:space="preserve"><value>总推理时间</value></data>
   <data name="Ana_TotalInfCaption.Text" xml:space="preserve"><value>所有会话累计的 AI 生成时间</value></data>
   <data name="Sync_Title.Text" xml:space="preserve"><value>Collaborative Sync(协作同步)</value></data>
   <data name="Sync_Subtitle.Text" xml:space="preserve"><value>配置 Agent-X 安装实例之间的加密同步。</value></data>
@@ -1491,13 +1454,9 @@
   <data name="Dash_RefreshBtn.Content" xml:space="preserve"><value>刷新</value></data>
   <data name="Dash_SetupAiBtn.Content" xml:space="preserve"><value>设置 AI</value></data>
   <data name="Dash_SearchBox.PlaceholderText" xml:space="preserve"><value>搜索 Knowledge Vault...</value></data>
-  <data name="Dash_DocsOverline.Text" xml:space="preserve"><value>文档</value></data>
   <data name="Dash_AcrossRun.Text" xml:space="preserve"><value> / </value></data>
   <data name="Dash_CollectionsRun.Text" xml:space="preserve"><value> 个合集</value></data>
-  <data name="Dash_StorageOverline.Text" xml:space="preserve"><value>存储</value></data>
-  <data name="Dash_AiSessionsOverline.Text" xml:space="preserve"><value>AI 会话</value></data>
   <data name="Dash_TokensUsedRun.Text" xml:space="preserve"><value> token 已用</value></data>
-  <data name="Dash_SystemOverline.Text" xml:space="preserve"><value>系统</value></data>
   <data name="Dash_OpsOverviewTitle.Text" xml:space="preserve"><value>运行状况概览</value></data>
   <data name="Dash_OpsOverviewSubtitle.Text" xml:space="preserve"><value>在一个界面上查看会话智能、同步状态、连接器、摄取积压与工作流活动。</value></data>
   <data name="Dash_OpenOperationsBtn.Content" xml:space="preserve"><value>打开 Operations</value></data>
@@ -1547,7 +1506,6 @@
   <data name="Chat_NewLabel.Text" xml:space="preserve"><value>新建</value></data>
   <data name="Chat_SearchConvBox.PlaceholderText" xml:space="preserve"><value>搜索会话...</value></data>
   <data name="Chat_AllFilterBtn.Content" xml:space="preserve"><value>全部</value></data>
-  <data name="Chat_BranchesHeader.Header" xml:space="preserve"><value>分支</value></data>
   <data name="Chat_MergeToMainTip.ToolTipService.ToolTip" xml:space="preserve"><value>合并到主线</value></data>
   <data name="Chat_DeleteBranchTip.ToolTipService.ToolTip" xml:space="preserve"><value>删除分支</value></data>
   <data name="Chat_ConversationsCountRun.Text" xml:space="preserve"><value>个会话</value></data>
@@ -1604,7 +1562,6 @@
   <data name="Chat_DurableRecallTitle.Text" xml:space="preserve"><value>持久回忆</value></data>
   <data name="Chat_WhyThisContextTitle.Text" xml:space="preserve"><value>为何选用此上下文</value></data>
   <data name="Chat_CapturedRun.Text" xml:space="preserve"><value>捕获于 </value></data>
-  <data name="Chat_PromptRun.Text" xml:space="preserve"><value>提示词:</value></data>
   <data name="Chat_MessageBox.PlaceholderText" xml:space="preserve"><value>给 Agent-X 发消息...</value></data>
   <data name="Chat_VoiceInputTip.ToolTipService.ToolTip" xml:space="preserve"><value>语音输入 - 点击开始录音</value></data>
   <data name="Chat_StopRecordingTip.ToolTipService.ToolTip" xml:space="preserve"><value>停止录音并转写</value></data>
@@ -1738,9 +1695,6 @@
   <data name="Vault_DuplicateDocumentsDetected.Text" xml:space="preserve"><value>检测到重复文档</value></data>
   <data name="Vault_SkipDuplicates.Content" xml:space="preserve"><value>跳过重复项</value></data>
   <data name="Vault_ImportAll.Content" xml:space="preserve"><value>全部导入</value></data>
-  <data name="Vault_Documents.Text" xml:space="preserve"><value>文档</value></data>
-  <data name="Vault_StorageUsed.Text" xml:space="preserve"><value>已用存储</value></data>
-  <data name="Vault_InQueue.Text" xml:space="preserve"><value>队列中</value></data>
   <data name="Vault_FileType.Text" xml:space="preserve"><value>文件类型</value></data>
   <data name="Vault_All.Content" xml:space="preserve"><value>全部</value></data>
   <data name="Vault_Documents2.Text" xml:space="preserve"><value>文档</value></data>
@@ -1854,9 +1808,6 @@
   <data name="Graph_CloseDetailsPanelTip.ToolTipService.ToolTip" xml:space="preserve"><value>关闭详情面板</value></data>
   <data name="Graph_Name.Text" xml:space="preserve"><value>名称</value></data>
   <data name="Graph_Type.Text" xml:space="preserve"><value>类型</value></data>
-  <data name="Graph_Connections2.Text" xml:space="preserve"><value>连接</value></data>
-  <data name="Graph_Edges.Text" xml:space="preserve"><value>条边</value></data>
-  <data name="Graph_Position.Text" xml:space="preserve"><value>位置</value></data>
   <data name="Annot_Annotations.Text" xml:space="preserve"><value>注释</value></data>
   <data name="Annot_Highlights.Text" xml:space="preserve"><value>条高亮</value></data>
   <data name="Annot_SearchAnnotationsPh.PlaceholderText" xml:space="preserve"><value>搜索注释...</value></data>
@@ -1903,11 +1854,6 @@
   <data name="WebImport_ImportsUpTo100.Text" xml:space="preserve"><value>从站点地图最多导入 100 个页面</value></data>
   <data name="Digest_WeeklyDigest.Text" xml:space="preserve"><value>每周摘要</value></data>
   <data name="Digest_GenerateNewDigest.Text" xml:space="preserve"><value>生成新摘要</value></data>
-  <data name="Digest_NewDocuments.Text" xml:space="preserve"><value>新增文档</value></data>
-  <data name="Digest_Conversations.Text" xml:space="preserve"><value>会话</value></data>
-  <data name="Digest_Searches.Text" xml:space="preserve"><value>搜索</value></data>
-  <data name="Digest_TokensUsed.Text" xml:space="preserve"><value>已用 Token</value></data>
-  <data name="Digest_StorageDelta.Text" xml:space="preserve"><value>存储增量</value></data>
   <data name="Digest_LoadingDigestReports.Text" xml:space="preserve"><value>正在加载摘要报告...</value></data>
   <data name="CollMgr_DeleteConfirmTitle" xml:space="preserve"><value>删除合集？</value></data>
   <data name="CollMgr_DeleteConfirmMessage" xml:space="preserve"><value>“{0}”将被删除。其中的文档会保留在 Knowledge Vault 中，其子合集会上移一级。此操作无法撤消。</value></data>
@@ -2026,10 +1972,7 @@
   <data name="PastSelf_DraftAsMe.Text" xml:space="preserve"><value>以我的口吻起草</value></data>
   <data name="PastSelf_GenerateTextInYour.Text" xml:space="preserve"><value>您的 AI 提供商会以从您的聊天消息中测得的写作风格撰写草稿，并遵循您在上方所选时间范围之前记录的观点。</value></data>
   <data name="PastSelf_LoadProfile.Content" xml:space="preserve"><value>加载画像</value></data>
-  <data name="PastSelf_Samples.Text" xml:space="preserve"><value>样本</value></data>
-  <data name="PastSelf_AvgSentenceLength.Text" xml:space="preserve"><value>平均句长</value></data>
   <data name="PastSelf_Words.Text" xml:space="preserve"><value> 词</value></data>
-  <data name="PastSelf_Style.Text" xml:space="preserve"><value>风格</value></data>
   <data name="PastSelf_Context.Text" xml:space="preserve"><value>上下文</value></data>
   <data name="PastSelf_DescribeWhatYouRePh.PlaceholderText" xml:space="preserve"><value>描述您要写的内容(例如“给团队的一封关于 Q4 路线图的邮件”)</value></data>
   <data name="PastSelf_Goal.Text" xml:space="preserve"><value>目标</value></data>
@@ -2104,20 +2047,8 @@
   <data name="HwAdvisor_ScanningYourHardware.Text" xml:space="preserve"><value>正在扫描您的硬件...</value></data>
   <data name="HwAdvisor_DetectingGpuCpuMemory.Text" xml:space="preserve"><value>正在检测 GPU、CPU、内存和 NPU 能力。</value></data>
   <data name="HwAdvisor_SomeHardwareDetailsAre.Title" xml:space="preserve"><value>部分硬件信息不可用</value></data>
-  <data name="HwAdvisor_Graphics.Text" xml:space="preserve"><value>显卡</value></data>
-  <data name="HwAdvisor_Device.Text" xml:space="preserve"><value>设备</value></data>
-  <data name="HwAdvisor_VideoMemory.Text" xml:space="preserve"><value>显存</value></data>
-  <data name="HwAdvisor_Processor.Text" xml:space="preserve"><value>处理器</value></data>
-  <data name="HwAdvisor_Processor2.Text" xml:space="preserve"><value>处理器</value></data>
-  <data name="HwAdvisor_LogicalCores.Text" xml:space="preserve"><value>逻辑核心</value></data>
-  <data name="HwAdvisor_Cores.Text" xml:space="preserve"><value>核心</value></data>
-  <data name="HwAdvisor_Memory.Text" xml:space="preserve"><value>内存</value></data>
-  <data name="HwAdvisor_SystemRam.Text" xml:space="preserve"><value>系统内存</value></data>
-  <data name="HwAdvisor_TotalRam.Text" xml:space="preserve"><value>总内存</value></data>
-  <data name="HwAdvisor_Available.Text" xml:space="preserve"><value>可用</value></data>
-  <data name="HwAdvisor_NoNpu.Text" xml:space="preserve"><value>无 NPU</value></data>
+  <data name="HwAdvisor_NoNpu.Text" xml:space="preserve"><value>未找到神经处理器</value></data>
   <data name="HwAdvisor_RecommendedConfiguration.Text" xml:space="preserve"><value>推荐配置</value></data>
-  <data name="HwAdvisor_PerformanceTier.Text" xml:space="preserve"><value>性能等级</value></data>
   <data name="HwAdvisor_RecommendedModelsForYour.Text" xml:space="preserve"><value>适合您系统的推荐模型</value></data>
   <data name="HwAdvisor_TheseModelsAreOptimized.Text" xml:space="preserve"><value>这些模型已针对检测到的硬件能力进行优化。</value></data>
   <data name="HwAdvisor_ChatModels.Text" xml:space="preserve"><value>聊天模型</value></data>
@@ -2697,7 +2628,6 @@
   <data name="Dash_DrillInSourceLabel" xml:space="preserve"><value>已打开仪表板推荐“{0}”</value></data>
   <data name="Dash_UnknownTopic" xml:space="preserve"><value>未知主题</value></data>
   <data name="Dash_IndexedRun.Text" xml:space="preserve"><value>% 已索引</value></data>
-  <data name="Dash_IndexedMeter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>已索引百分比</value></data>
   <data name="Chat_NoModelSelected" xml:space="preserve"><value>未选择模型</value></data>
   <data name="Chat_NewConversationTitle" xml:space="preserve"><value>新对话</value></data>
   <data name="Chat_ConnectionChecking" xml:space="preserve"><value>正在检查...</value></data>
@@ -2885,9 +2815,6 @@
   <data name="Settings_BalancedLocalForSimple.Text" xml:space="preserve"><value>均衡 - 简单任务用本地,质量关键任务用云端</value></data>
   <data name="Settings_CostTracking.Text" xml:space="preserve"><value>成本跟踪</value></data>
   <data name="Settings_EstimatedApiCostsFor.Text" xml:space="preserve"><value>云端提供商的预估 API 费用。本地 Ollama 模型免费。</value></data>
-  <data name="Settings_TotalSpend.Text" xml:space="preserve"><value>总支出</value></data>
-  <data name="Settings_Today.Text" xml:space="preserve"><value>今日</value></data>
-  <data name="Settings_TotalTokens.Text" xml:space="preserve"><value>总 Token 数</value></data>
   <data name="Settings_Inference.Text" xml:space="preserve"><value>推理</value></data>
   <data name="Settings_Temperature.Text" xml:space="preserve"><value>温度</value></data>
   <data name="Settings_MaxTokens.Text" xml:space="preserve"><value>最大 Token 数</value></data>
@@ -3769,7 +3696,7 @@
   <data name="WfBuilder_MoveDownTip.Content" xml:space="preserve"><value>下移</value></data>
   <data name="WfBuilder_RemoveStepTip.Content" xml:space="preserve"><value>删除</value></data>
   <data name="Chat_StopRecordingTip.Content" xml:space="preserve"><value>停止</value></data>
-  <data name="StatusBar_Close.Text" xml:space="preserve"><value>关闭</value></data>
+  <data name="StatusBar_Close.Content" xml:space="preserve"><value>关闭</value></data>
   <data name="Vault_MenuAiTitle.Text" xml:space="preserve"><value>生成 AI 标题</value></data>
   <data name="Vault_MenuReindex.Text" xml:space="preserve"><value>重新索引</value></data>
   <data name="Vault_MenuShowInFolder.Text" xml:space="preserve"><value>在文件夹中显示</value></data>
@@ -3786,4 +3713,83 @@
   <data name="Vault_SpecChunks.Text" xml:space="preserve"><value>分块</value></data>
   <data name="Vault_SpecSize.Text" xml:space="preserve"><value>大小</value></data>
   <data name="Vault_SpecAdded.Text" xml:space="preserve"><value>添加</value></data>
+  <data name="Main_LampModel.Code" xml:space="preserve"><value>模型</value></data>
+  <data name="Main_LampInbox.Code" xml:space="preserve"><value>收件箱</value></data>
+  <data name="Main_LampSync.Code" xml:space="preserve"><value>同步</value></data>
+  <data name="Main_LampJobs.Code" xml:space="preserve"><value>任务</value></data>
+  <data name="Main_LampBackup.Code" xml:space="preserve"><value>备份</value></data>
+  <data name="Main_LampLocal" xml:space="preserve"><value>本地</value></data>
+  <data name="Main_LampNetwork" xml:space="preserve"><value>联网</value></data>
+  <data name="Main_CountQueue.Text" xml:space="preserve"><value>队列</value></data>
+  <data name="Main_CountVault.Text" xml:space="preserve"><value>知识库</value></data>
+  <data name="PasswordField_Show.Content" xml:space="preserve"><value>显示</value></data>
+  <data name="Calendar_Earlier.Content" xml:space="preserve"><value>往前</value></data>
+  <data name="Calendar_Later.Content" xml:space="preserve"><value>往后</value></data>
+  <data name="Chat_PromptKey" xml:space="preserve"><value>提示词</value></data>
+  <data name="Chat_FolderKey" xml:space="preserve"><value>文件夹</value></data>
+  <data name="Chat_BranchesHeader.Text" xml:space="preserve"><value>分支</value></data>
+  <data name="Ana_ActiveClustersOverline.Label" xml:space="preserve"><value>活跃主题聚类</value></data>
+  <data name="Ana_ActiveWfOverline.Label" xml:space="preserve"><value>活跃工作流(30 天)</value></data>
+  <data name="Ana_AvgOverline.Label" xml:space="preserve"><value>平均</value></data>
+  <data name="Ana_AvgRespOverline.Label" xml:space="preserve"><value>平均响应</value></data>
+  <data name="Ana_AvgRunDurOverline.Label" xml:space="preserve"><value>平均运行时长</value></data>
+  <data name="Ana_ClusteredConvOverline.Label" xml:space="preserve"><value>已聚类会话</value></data>
+  <data name="Ana_ConvOverline.Label" xml:space="preserve"><value>会话</value></data>
+  <data name="Ana_DocsOverline.Label" xml:space="preserve"><value>文档</value></data>
+  <data name="Ana_EmbeddedOverline.Label" xml:space="preserve"><value>已嵌入消息</value></data>
+  <data name="Ana_FastestOverline.Label" xml:space="preserve"><value>最快</value></data>
+  <data name="Ana_LastMaterializedOverline.Label" xml:space="preserve"><value>上次物化</value></data>
+  <data name="Ana_LastTrendOverline.Label" xml:space="preserve"><value>上次趋势刷新</value></data>
+  <data name="Ana_MedianOverline.Label" xml:space="preserve"><value>中位数(P50)</value></data>
+  <data name="Ana_MostActiveOverline.Label" xml:space="preserve"><value>最活跃主题</value></data>
+  <data name="Ana_MsgOverline.Label" xml:space="preserve"><value>消息</value></data>
+  <data name="Ana_NewEntriesOverline.Label" xml:space="preserve"><value>新主题条目(7 天)</value></data>
+  <data name="Ana_NewThemesOverline.Label" xml:space="preserve"><value>新主题(7 天)</value></data>
+  <data name="Ana_P95Overline.Label" xml:space="preserve"><value>P95</value></data>
+  <data name="Ana_PendingEmbOverline.Label" xml:space="preserve"><value>待嵌入</value></data>
+  <data name="Ana_PendingRefreshOverline.Label" xml:space="preserve"><value>待刷新</value></data>
+  <data name="Ana_RecallReadyOverline.Label" xml:space="preserve"><value>可回忆的会话</value></data>
+  <data name="Ana_SearchesOverline.Label" xml:space="preserve"><value>搜索</value></data>
+  <data name="Ana_SlowestOverline.Label" xml:space="preserve"><value>最慢</value></data>
+  <data name="Ana_SnapshotsOverline.Label" xml:space="preserve"><value>当前快照</value></data>
+  <data name="Ana_StaleOverline.Label" xml:space="preserve"><value>过期摘要</value></data>
+  <data name="Ana_SuccessRateOverline.Label" xml:space="preserve"><value>成功率</value></data>
+  <data name="Ana_SummarizedOverline.Label" xml:space="preserve"><value>已摘要会话</value></data>
+  <data name="Ana_ThroughputOverline.Label" xml:space="preserve"><value>吞吐量</value></data>
+  <data name="Ana_TokensOverline.Label" xml:space="preserve"><value>已用 token</value></data>
+  <data name="Ana_TotalInfOverline.Label" xml:space="preserve"><value>总推理时间</value></data>
+  <data name="Ana_TotalRunsOverline.Label" xml:space="preserve"><value>总运行次数</value></data>
+  <data name="Ana_TrendingOverline.Label" xml:space="preserve"><value>趋势主题</value></data>
+  <data name="Dash_AiSessionsOverline.Label" xml:space="preserve"><value>AI 会话</value></data>
+  <data name="Dash_DocsOverline.Label" xml:space="preserve"><value>文档</value></data>
+  <data name="Dash_StorageOverline.Label" xml:space="preserve"><value>存储</value></data>
+  <data name="Dash_SystemOverline.Label" xml:space="preserve"><value>系统</value></data>
+  <data name="Digest_Conversations.Label" xml:space="preserve"><value>会话</value></data>
+  <data name="Digest_NewDocuments.Label" xml:space="preserve"><value>新增文档</value></data>
+  <data name="Digest_Searches.Label" xml:space="preserve"><value>搜索</value></data>
+  <data name="Digest_StorageDelta.Label" xml:space="preserve"><value>存储增量</value></data>
+  <data name="Digest_TokensUsed.Label" xml:space="preserve"><value>已用 Token</value></data>
+  <data name="Graph_Connections2.Label" xml:space="preserve"><value>连接</value></data>
+  <data name="Graph_Position.Label" xml:space="preserve"><value>位置</value></data>
+  <data name="HwAdvisor_LogicalCores.Label" xml:space="preserve"><value>逻辑核心</value></data>
+  <data name="HwAdvisor_PerformanceTier.Label" xml:space="preserve"><value>性能等级</value></data>
+  <data name="HwAdvisor_TotalRam.Label" xml:space="preserve"><value>总内存</value></data>
+  <data name="HwAdvisor_VideoMemory.Label" xml:space="preserve"><value>显存</value></data>
+  <data name="Ops_ConnectorsOverline.Label" xml:space="preserve"><value>连接器与插件</value></data>
+  <data name="Ops_ConvIntelOverline.Label" xml:space="preserve"><value>会话智能</value></data>
+  <data name="Ops_IngestionOverline.Label" xml:space="preserve"><value>摄取积压</value></data>
+  <data name="Ops_SyncHealthOverline.Label" xml:space="preserve"><value>同步健康状况</value></data>
+  <data name="Ops_WorkflowOverline.Label" xml:space="preserve"><value>工作流活动</value></data>
+  <data name="PastSelf_AvgSentenceLength.Label" xml:space="preserve"><value>平均句长</value></data>
+  <data name="PastSelf_Samples.Label" xml:space="preserve"><value>样本</value></data>
+  <data name="PastSelf_Style.Label" xml:space="preserve"><value>风格</value></data>
+  <data name="Settings_Today.Label" xml:space="preserve"><value>今日</value></data>
+  <data name="Settings_TotalSpend.Label" xml:space="preserve"><value>总支出</value></data>
+  <data name="Settings_TotalTokens.Label" xml:space="preserve"><value>总 Token 数</value></data>
+  <data name="Vault_Documents.Label" xml:space="preserve"><value>文档</value></data>
+  <data name="Vault_InQueue.Label" xml:space="preserve"><value>队列中</value></data>
+  <data name="Vault_StorageUsed.Label" xml:space="preserve"><value>已用存储</value></data>
+  <data name="HwAdvisor_ModelSize.Label" xml:space="preserve"><value>模型大小</value></data>
+  <data name="HwAdvisor_AvailableRun.Text" xml:space="preserve"><value>可用</value></data>
+  <data name="HwAdvisor_RamMeter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>已用内存</value></data>
 </root>

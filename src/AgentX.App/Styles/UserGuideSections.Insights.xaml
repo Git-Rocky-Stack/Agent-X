@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:AgentX.App.Controls">
 
     <!--
     +==================================================================+
@@ -18,8 +19,8 @@
     <DataTemplate x:Key="ComparisonTemplate">
         <Border Style="{StaticResource CardStyle}">
             <StackPanel Spacing="16">
-                <TextBlock x:Uid="UserGuide_Comparison_Title"
-                           Style="{StaticResource HeadingMediumStyle}"
+                <controls:EngravedLabel x:Uid="UserGuide_Comparison_Title"
+                           Style="{StaticResource SectionTitleStyle}"
                            AutomationProperties.HeadingLevel="Level2" />
 
                 <TextBlock Style="{StaticResource BodyStyle}"
@@ -63,8 +64,8 @@
     <DataTemplate x:Key="InboxTemplate">
         <Border Style="{StaticResource CardStyle}">
             <StackPanel Spacing="16">
-                <TextBlock x:Uid="UserGuide_Inbox_Title"
-                           Style="{StaticResource HeadingMediumStyle}"
+                <controls:EngravedLabel x:Uid="UserGuide_Inbox_Title"
+                           Style="{StaticResource SectionTitleStyle}"
                            AutomationProperties.HeadingLevel="Level2" />
 
                 <TextBlock Style="{StaticResource BodyStyle}"
@@ -108,8 +109,8 @@
     <DataTemplate x:Key="AnalyticsTemplate">
         <Border Style="{StaticResource CardStyle}">
             <StackPanel Spacing="16">
-                <TextBlock x:Uid="UserGuide_Analytics_Title"
-                           Style="{StaticResource HeadingMediumStyle}"
+                <controls:EngravedLabel x:Uid="UserGuide_Analytics_Title"
+                           Style="{StaticResource SectionTitleStyle}"
                            AutomationProperties.HeadingLevel="Level2" />
 
                 <TextBlock Style="{StaticResource BodyStyle}"
@@ -153,8 +154,8 @@
     <DataTemplate x:Key="OperationsTemplate">
         <Border Style="{StaticResource CardStyle}">
             <StackPanel Spacing="16">
-                <TextBlock x:Uid="UserGuide_Operations_Title"
-                           Style="{StaticResource HeadingMediumStyle}"
+                <controls:EngravedLabel x:Uid="UserGuide_Operations_Title"
+                           Style="{StaticResource SectionTitleStyle}"
                            AutomationProperties.HeadingLevel="Level2" />
 
                 <TextBlock Style="{StaticResource BodyStyle}"
@@ -198,8 +199,8 @@
     <DataTemplate x:Key="SyncTemplate">
         <Border Style="{StaticResource CardStyle}">
             <StackPanel Spacing="16">
-                <TextBlock x:Uid="UserGuide_Sync_Title"
-                           Style="{StaticResource HeadingMediumStyle}"
+                <controls:EngravedLabel x:Uid="UserGuide_Sync_Title"
+                           Style="{StaticResource SectionTitleStyle}"
                            AutomationProperties.HeadingLevel="Level2" />
 
                 <TextBlock Style="{StaticResource BodyStyle}"

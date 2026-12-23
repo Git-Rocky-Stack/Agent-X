@@ -17,41 +17,41 @@
         <c:BoolToVisibilityConverter x:Key="InverseBoolToVisibility" IsInverted="True"/>
     </Page.Resources>
 
-    <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto"
-                  HorizontalScrollBarVisibility="Disabled"
-                  Padding="0">
-        <StackPanel Padding="{StaticResource PaddingPage}"
-              Spacing="24"
-              MaxWidth="880"
-              HorizontalAlignment="Center"
-                    MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
-            <!-- ==========================================================
-                 ROW 0: PAGE HEADER
-                 ========================================================== -->
-            <StackPanel Spacing="4">
-                <TextBlock x:Uid="EmailSet_EmailConnector" Text="Email Connector"
-                           Style="{StaticResource DisplaySmallStyle}"
-                           AutomationProperties.HeadingLevel="Level1"/>
-                <TextBlock x:Uid="EmailSet_SyncGmailAndOutlook" Text="Sync Gmail and Outlook emails into your knowledge vault for AI-powered search and triage."
-                           Style="{StaticResource BodySecondaryStyle}"/>
-            </StackPanel>
+    <controls:Faceplate>
+        <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      Padding="0">
+            <StackPanel Padding="{StaticResource PaddingPage}"
+                  Spacing="36"
+                  MaxWidth="880"
+                  HorizontalAlignment="Center"
+                        MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
+                <!-- ==========================================================
+                     ROW 0: PAGE HEADER
+                     ========================================================== -->
+                <StackPanel Spacing="4">
+                    <controls:EngravedLabel x:Uid="EmailSet_EmailConnector" Text="Email Connector"
+                               Style="{StaticResource PageTitleStyle}"
+                               AutomationProperties.HeadingLevel="Level1"/>
+                    <TextBlock x:Uid="EmailSet_SyncGmailAndOutlook" Text="Sync Gmail and Outlook emails into your knowledge vault for AI-powered search and triage."
+                               Style="{StaticResource BodySecondaryStyle}"/>
+                </StackPanel>
 
-            <!-- ==========================================================
-                 ROW 1: ERROR BAR
-                 ========================================================== -->
-            <InfoBar x:Uid="EmailSet_Error" Title="Error"
-                     Severity="Error"
-                     IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
-                     Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
-                     IsClosable="True"/>
+                <!-- ==========================================================
+                     ROW 1: ERROR BAR
+                     ========================================================== -->
+                <InfoBar x:Uid="EmailSet_Error" Title="Error"
+                         Severity="Error"
+                         IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
+                         Message="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                         IsClosable="True"/>
 
-            <!-- ==========================================================
-                 ROW 2: CONNECTED ACCOUNTS
-                 ========================================================== -->
-            <controls:Faceplate Kicker="MOD - MAIL - 01">
+                <!-- ==========================================================
+                     ROW 2: CONNECTED ACCOUNTS
+                     ========================================================== -->
                 <StackPanel Spacing="16">
-                    <TextBlock x:Uid="EmailSet_ConnectedAccounts" Text="Connected Accounts"
-                               Style="{StaticResource HeadingSmallStyle}"
+                    <controls:EngravedLabel x:Uid="EmailSet_ConnectedAccounts" Text="Connected Accounts"
+                               Style="{StaticResource SectionTitleStyle}"
                                AutomationProperties.HeadingLevel="Level2"/>
 
                     <!-- Gmail -->
@@ -108,22 +108,20 @@
                                 MinWidth="120"/>
                     </Grid>
                 </StackPanel>
-            </controls:Faceplate>
 
-            <!-- ==========================================================
-                 ROW 3: OAUTH APP CREDENTIALS (the same form as on the Calendar page)
-                 ========================================================== -->
-            <controls:Faceplate Kicker="MOD - MAIL - 02">
-                <controls:OAuthAppCredentialsPanel/>
-            </controls:Faceplate>
+                <!-- ==========================================================
+                     ROW 3: OAUTH APP CREDENTIALS (the same form as on the Calendar page)
+                     ========================================================== -->
+                <controls:Tray>
+                    <controls:OAuthAppCredentialsPanel/>
+                </controls:Tray>
 
-            <!-- ==========================================================
-                 ROW 4: SYNC SETTINGS
-                 ========================================================== -->
-            <controls:Faceplate Kicker="MOD - MAIL - 03">
+                <!-- ==========================================================
+                     ROW 4: SYNC SETTINGS
+                     ========================================================== -->
                 <StackPanel Spacing="16">
-                    <TextBlock x:Uid="EmailSet_SyncSettings" Text="Sync Settings"
-                               Style="{StaticResource HeadingSmallStyle}"
+                    <controls:EngravedLabel x:Uid="EmailSet_SyncSettings" Text="Sync Settings"
+                               Style="{StaticResource SectionTitleStyle}"
                                AutomationProperties.HeadingLevel="Level2"/>
 
                     <ToggleSwitch x:Uid="EmailSet_EmailSync" Header="Email sync"
@@ -131,16 +129,16 @@
                                   OffContent="Off" OnContent="On"/>
 
                     <StackPanel Spacing="4">
-                        <TextBlock x:Uid="EmailSet_SyncIntervalMinutes" Text="Sync interval (minutes)"
-                                   Style="{StaticResource LabelStyle}"/>
+                        <controls:EngravedLabel x:Uid="EmailSet_SyncIntervalMinutes" Text="Sync interval (minutes)"
+                                   Style="{StaticResource PlateLabelStyle}"/>
                         <ComboBox ItemsSource="{x:Bind ViewModel.SyncIntervalOptions, Mode=OneWay}"
                                   SelectedIndex="{x:Bind ViewModel.SyncIntervalIndex, Mode=TwoWay}"
                                   MinWidth="200"/>
                     </StackPanel>
 
                     <StackPanel Spacing="4">
-                        <TextBlock x:Uid="EmailSet_MaxMessagesPerSync" Text="Max messages per sync"
-                                   Style="{StaticResource LabelStyle}"/>
+                        <controls:EngravedLabel x:Uid="EmailSet_MaxMessagesPerSync" Text="Max messages per sync"
+                                   Style="{StaticResource PlateLabelStyle}"/>
                         <NumberBox Value="{x:Bind ViewModel.MaxMessagesPerSync, Mode=TwoWay}"
                                    Minimum="1" Maximum="500"
                                    SpinButtonPlacementMode="Compact"
@@ -148,8 +146,8 @@
                     </StackPanel>
 
                     <StackPanel Spacing="4">
-                        <TextBlock x:Uid="EmailSet_SyncDaysBack" Text="Sync days back"
-                                   Style="{StaticResource LabelStyle}"/>
+                        <controls:EngravedLabel x:Uid="EmailSet_SyncDaysBack" Text="Sync days back"
+                                   Style="{StaticResource PlateLabelStyle}"/>
                         <NumberBox Value="{x:Bind ViewModel.SyncDaysBack, Mode=TwoWay}"
                                    Minimum="1" Maximum="365"
                                    SpinButtonPlacementMode="Compact"
@@ -168,8 +166,8 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Spacing="4">
-                                <TextBlock x:Uid="EmailSet_FoldersToSync" Text="Folders to sync"
-                                           Style="{StaticResource LabelStyle}"/>
+                                <controls:EngravedLabel x:Uid="EmailSet_FoldersToSync" Text="Folders to sync"
+                                           Style="{StaticResource PlateLabelStyle}"/>
                                 <TextBlock x:Uid="EmailSet_FoldersToSyncHint" Text="Mail is read only from the selected folders. By default, only the inbox is selected."
                                            Style="{StaticResource CaptionStyle}"
                                            TextWrapping="Wrap"/>
@@ -215,61 +213,61 @@
 
                         <TextBlock x:Uid="EmailSet_NoFolderSelected" Text="No folder is selected, so no mail will be synced."
                                    Style="{StaticResource CaptionStyle}"
-                                   Foreground="{ThemeResource LedNoGoTextBrush}"
+                                   Foreground="{ThemeResource ErrorBrush}"
                                    TextWrapping="Wrap"
                                    Visibility="{x:Bind ViewModel.IsFolderSelectionEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"/>
                     </StackPanel>
                 </StackPanel>
-            </controls:Faceplate>
 
-            <!-- ==========================================================
-                 ROW 5: ACTIONS
-                 ========================================================== -->
-            <StackPanel Orientation="Horizontal" Spacing="12">
-                <Button x:Uid="EmailSet_SaveSettings" Content="Save Settings"
-                        Command="{x:Bind ViewModel.SaveSettingsCommand, Mode=OneWay}"
-                        Style="{StaticResource AccentButtonStyle}"/>
-                <Button x:Uid="EmailSet_SyncNow" Content="Sync Now"
-                        Command="{x:Bind ViewModel.SyncNowCommand, Mode=OneWay}"
-                        Style="{StaticResource SecondaryButtonStyle}"/>
-                <ProgressBar IsIndeterminate="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
-                             Style="{StaticResource AccentProgressBarStyle}"
-                             Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
-                             Width="100"
-                             VerticalAlignment="Center"/>
+                <!-- ==========================================================
+                     ROW 5: ACTIONS
+                     ========================================================== -->
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Button x:Uid="EmailSet_SaveSettings" Content="Save Settings"
+                            Command="{x:Bind ViewModel.SaveSettingsCommand, Mode=OneWay}"
+                            Style="{StaticResource AccentButtonStyle}"/>
+                    <Button x:Uid="EmailSet_SyncNow" Content="Sync Now"
+                            Command="{x:Bind ViewModel.SyncNowCommand, Mode=OneWay}"
+                            Style="{StaticResource SecondaryButtonStyle}"/>
+                    <ProgressBar IsIndeterminate="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
+                                 Style="{StaticResource AccentProgressBarStyle}"
+                                 Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
+                                 Width="100"
+                                 VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- ==========================================================
+                     ROW 6: STATUS (3-column metric strip)
+                     ========================================================== -->
+                <controls:Tray>
+                    <Grid ColumnSpacing="24">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="4">
+                            <controls:EngravedLabel x:Uid="EmailSet_LastSynced" Text="Last synced"
+                                       Style="{StaticResource PlateLabelStyle}"/>
+                            <TextBlock Text="{x:Bind ViewModel.LastSyncTime, Mode=OneWay}"
+                                       Style="{StaticResource BodyStyle}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="4">
+                            <controls:EngravedLabel x:Uid="EmailSet_NextSync" Text="Next sync"
+                                       Style="{StaticResource PlateLabelStyle}"/>
+                            <TextBlock Text="{x:Bind ViewModel.NextSyncTime, Mode=OneWay}"
+                                       Style="{StaticResource BodyStyle}"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Spacing="4">
+                            <controls:EngravedLabel x:Uid="EmailSet_Status" Text="Status"
+                                       Style="{StaticResource PlateLabelStyle}"/>
+                            <TextBlock Text="{x:Bind ViewModel.SyncStatusText, Mode=OneWay}"
+                                       TextWrapping="Wrap"
+                                       Style="{StaticResource BodyStyle}"/>
+                        </StackPanel>
+                    </Grid>
+                </controls:Tray>
             </StackPanel>
-
-            <!-- ==========================================================
-                 ROW 6: STATUS (3-column metric strip)
-                 ========================================================== -->
-            <controls:Faceplate Kicker="MOD - MAIL - 04">
-                <Grid ColumnSpacing="24">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" Spacing="4">
-                        <TextBlock x:Uid="EmailSet_LastSynced" Text="Last synced"
-                                   Style="{StaticResource LabelStyle}"/>
-                        <TextBlock Text="{x:Bind ViewModel.LastSyncTime, Mode=OneWay}"
-                                   Style="{StaticResource BodyStyle}"/>
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" Spacing="4">
-                        <TextBlock x:Uid="EmailSet_NextSync" Text="Next sync"
-                                   Style="{StaticResource LabelStyle}"/>
-                        <TextBlock Text="{x:Bind ViewModel.NextSyncTime, Mode=OneWay}"
-                                   Style="{StaticResource BodyStyle}"/>
-                    </StackPanel>
-                    <StackPanel Grid.Column="2" Spacing="4">
-                        <TextBlock x:Uid="EmailSet_Status" Text="Status"
-                                   Style="{StaticResource LabelStyle}"/>
-                        <TextBlock Text="{x:Bind ViewModel.SyncStatusText, Mode=OneWay}"
-                                   TextWrapping="Wrap"
-                                   Style="{StaticResource BodyStyle}"/>
-                    </StackPanel>
-                </Grid>
-            </controls:Faceplate>
-        </StackPanel>
-    </ScrollViewer>
+        </ScrollViewer>
+    </controls:Faceplate>
 </Page>

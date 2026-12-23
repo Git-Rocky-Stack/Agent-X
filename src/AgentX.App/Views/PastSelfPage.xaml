@@ -21,27 +21,27 @@
         <converters:TimeAgoConverter x:Key="TimeAgoConverter"/>
     </Page.Resources>
 
-    <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto" Padding="0">
-        <StackPanel Padding="{StaticResource PaddingPage}" Spacing="24" MaxWidth="880" HorizontalAlignment="Center"
-                    MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
-            <!-- ==========================================================
-                 ROW 0: PAGE HEADER
-                 ========================================================== -->
-            <StackPanel Spacing="4">
-                <TextBlock x:Uid="PastSelf_PastSelf" Text="Past Self"
-                           Style="{StaticResource DisplaySmallStyle}"
-                           AutomationProperties.HeadingLevel="Level1"/>
-                <TextBlock x:Uid="PastSelf_QueryYourBeliefsInsights" Text="Query your beliefs, insights, and evolution across time."
-                           Style="{StaticResource BodySecondaryStyle}"/>
-            </StackPanel>
+    <controls:Faceplate>
+        <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto" Padding="0">
+            <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="880" HorizontalAlignment="Center"
+                        MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
+                <!-- ==========================================================
+                     ROW 0: PAGE HEADER
+                     ========================================================== -->
+                <StackPanel Spacing="4">
+                    <controls:EngravedLabel x:Uid="PastSelf_PastSelf" Text="Past Self"
+                               Style="{StaticResource PageTitleStyle}"
+                               AutomationProperties.HeadingLevel="Level1"/>
+                    <TextBlock x:Uid="PastSelf_QueryYourBeliefsInsights" Text="Query your beliefs, insights, and evolution across time."
+                               Style="{StaticResource BodySecondaryStyle}"/>
+                </StackPanel>
 
-            <!-- ==========================================================
-                 ROW 1: SEARCH SECTION
-                 ========================================================== -->
-            <controls:Faceplate Kicker="MOD - PAST - 01">
+                <!-- ==========================================================
+                     ROW 1: SEARCH SECTION
+                     ========================================================== -->
                 <StackPanel Spacing="16">
-                    <TextBlock x:Uid="PastSelf_WhatDidIThink" Text="What did I think about..."
-                               Style="{StaticResource HeadingSmallStyle}"
+                    <controls:EngravedLabel x:Uid="PastSelf_WhatDidIThink" Text="What did I think about..."
+                               Style="{StaticResource SectionTitleStyle}"
                                AutomationProperties.HeadingLevel="Level2"/>
 
                     <!-- Search Box -->
@@ -68,8 +68,8 @@
 
                     <!-- Time Range Selector -->
                     <StackPanel Spacing="8">
-                        <TextBlock x:Uid="PastSelf_TimePeriod" Text="Time period"
-                                   Style="{StaticResource LabelStyle}"/>
+                        <controls:EngravedLabel x:Uid="PastSelf_TimePeriod" Text="Time period"
+                                   Style="{StaticResource PlateLabelStyle}"/>
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <RadioButton x:Uid="PastSelf_AllTime" Content="All time"
                                         GroupName="TimeRange"
@@ -98,15 +98,13 @@
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>
-            </controls:Faceplate>
 
-            <!-- ==========================================================
-                 ROW 2: QUICK ACTIONS
-                 ========================================================== -->
-            <controls:Faceplate Kicker="MOD - PAST - 02">
+                <!-- ==========================================================
+                     ROW 2: QUICK ACTIONS
+                     ========================================================== -->
                 <StackPanel Spacing="12">
-                    <TextBlock x:Uid="PastSelf_QuickActions" Text="Quick Actions"
-                               Style="{StaticResource HeadingSmallStyle}"
+                    <controls:EngravedLabel x:Uid="PastSelf_QuickActions" Text="Quick Actions"
+                               Style="{StaticResource SectionTitleStyle}"
                                AutomationProperties.HeadingLevel="Level2"/>
 
                     <StackPanel Orientation="Horizontal" Spacing="12">
@@ -121,199 +119,194 @@
                                 Style="{StaticResource SecondaryButtonStyle}"/>
                     </StackPanel>
                 </StackPanel>
-            </controls:Faceplate>
 
-            <!-- ==========================================================
-                 ROW 3: LOADING STATE
-                 ========================================================== -->
-            <controls:Faceplate x:Name="LoadingPanel" Padding="40" Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}" Kicker="MOD - PAST - 03">
-                <StackPanel Spacing="12" HorizontalAlignment="Center">
-                    <ProgressRing IsActive="True" Width="40" Height="40"
-                                  Foreground="{ThemeResource AccentPrimaryBrush}"/>
-                    <TextBlock x:Uid="PastSelf_SearchingYourPast" Text="Searching your past..."
-                               Style="{StaticResource BodySecondaryStyle}"
-                               HorizontalAlignment="Center"/>
-                </StackPanel>
-            </controls:Faceplate>
+                <!-- ==========================================================
+                     ROW 3: LOADING STATE
+                     ========================================================== -->
+                <controls:Tray x:Name="LoadingPanel" Padding="40" Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay}">
+                    <StackPanel Spacing="12" HorizontalAlignment="Center">
+                        <ProgressRing IsActive="True" Width="40" Height="40"/>
+                        <TextBlock x:Uid="PastSelf_SearchingYourPast" Text="Searching your past..."
+                                   Style="{StaticResource BodySecondaryStyle}"
+                                   HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </controls:Tray>
 
-            <!-- ==========================================================
-                 ROW 4: ERROR STATE
-                 ========================================================== -->
-            <Border x:Name="ErrorPanel"
-                    Style="{StaticResource InlineErrorBarStyle}"
-                    Visibility="{x:Bind ViewModel.ErrorMessage, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}}">
-                <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
-                           Style="{StaticResource BodyStyle}"
-                           Foreground="{ThemeResource ErrorBrush}"
-                           TextWrapping="Wrap"/>
-            </Border>
+                <!-- ==========================================================
+                     ROW 4: ERROR STATE
+                     ========================================================== -->
+                <Border x:Name="ErrorPanel"
+                        Style="{StaticResource InlineErrorBarStyle}"
+                        Visibility="{x:Bind ViewModel.ErrorMessage, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}}">
+                    <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                               Style="{StaticResource BodyStyle}"
+                               Foreground="{ThemeResource ErrorBrush}"
+                               TextWrapping="Wrap"/>
+                </Border>
 
-            <!-- ==========================================================
-                 ROW 5: RESULTS
-                 ========================================================== -->
-            <controls:Faceplate x:Name="ResultsPanel" Padding="0" Visibility="{x:Bind ViewModel.CurrentResult, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}}" Kicker="MOD - PAST - 04">
-                <!-- Each section below the header draws the hairline above it, so a section
-                     that is hidden leaves neither a doubled nor a trailing line. -->
-                <StackPanel Spacing="0">
-                    <!-- Result Header -->
-                    <Border Padding="20,16,20,16">
-                        <TextBlock Text="{x:Bind ViewModel.CurrentResult.Message, Mode=OneWay}"
-                                   Style="{StaticResource BodyStrongStyle}"/>
-                    </Border>
+                <!-- ==========================================================
+                     ROW 5: RESULTS
+                     ========================================================== -->
+                <controls:Tray x:Name="ResultsPanel" Padding="0" Visibility="{x:Bind ViewModel.CurrentResult, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}}">
+                    <!-- Each section below the header draws the hairline above it, so a section
+                         that is hidden leaves neither a doubled nor a trailing line. -->
+                    <StackPanel Spacing="0">
+                        <!-- Result Header -->
+                        <Border Padding="20,16,20,16">
+                            <TextBlock Text="{x:Bind ViewModel.CurrentResult.Message, Mode=OneWay}"
+                                       Style="{StaticResource BodyStrongStyle}"/>
+                        </Border>
 
-                    <!-- Stance/Content: only for a stance that was found. A result that is
-                         only a message (nothing recorded, insights only) has no stance and no
-                         confidence to show. -->
-                    <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="0,1,0,0"
-                            Padding="20"
-                            Visibility="{x:Bind ViewModel.CurrentResult.HasStance, Mode=OneWay}">
-                        <StackPanel Spacing="12">
-                            <!-- Evolution Badge: the view changed after the chosen time. A
-                                 neutral tag: armed red is for live states and commands. -->
-                            <Border x:Name="EvolutionBadge"
-                                    Style="{StaticResource BadgeDefaultStyle}"
-                                    HorizontalAlignment="Left"
-                                    Visibility="{x:Bind ViewModel.CurrentResult.ShowsEvolution, Mode=OneWay}">
-                                <TextBlock x:Uid="PastSelf_YourViewHasEvolved" Text="YOUR VIEW HAS EVOLVED"
-                                           Style="{StaticResource BadgeStyle}"/>
-                            </Border>
-
-                            <TextBlock x:Name="StanceText"
-                                       Text="{x:Bind ViewModel.CurrentResult.Stance, Mode=OneWay}"
-                                       Style="{StaticResource BodyStyle}"
-                                       TextWrapping="Wrap"/>
-
-                            <!-- Today's view, and since when it has been held -->
-                            <StackPanel Spacing="4"
+                        <!-- Stance/Content: only for a stance that was found. A result that is
+                             only a message (nothing recorded, insights only) has no stance and no
+                             confidence to show. -->
+                        <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
+                                BorderThickness="0,1,0,0"
+                                Padding="20"
+                                Visibility="{x:Bind ViewModel.CurrentResult.HasStance, Mode=OneWay}">
+                            <StackPanel Spacing="12">
+                                <!-- Evolution Badge: the view changed after the chosen time. A
+                                     neutral tag: armed red is for live states and commands. -->
+                                <Border x:Name="EvolutionBadge"
+                                        Style="{StaticResource BadgeDefaultStyle}"
+                                        HorizontalAlignment="Left"
                                         Visibility="{x:Bind ViewModel.CurrentResult.ShowsEvolution, Mode=OneWay}">
-                                <TextBlock Text="{x:Bind ViewModel.CurrentResult.CurrentStanceLabel, Mode=OneWay}"
-                                           Style="{StaticResource LabelStyle}"/>
-                                <TextBlock Text="{x:Bind ViewModel.CurrentResult.CurrentStance, Mode=OneWay}"
+                                    <TextBlock x:Uid="PastSelf_YourViewHasEvolved" Text="YOUR VIEW HAS EVOLVED"
+                                               Style="{StaticResource BadgeStyle}"/>
+                                </Border>
+
+                                <TextBlock x:Name="StanceText"
+                                           Text="{x:Bind ViewModel.CurrentResult.Stance, Mode=OneWay}"
                                            Style="{StaticResource BodyStyle}"
                                            TextWrapping="Wrap"/>
-                            </StackPanel>
 
-                            <!-- Confidence Bar -->
-                            <StackPanel Spacing="4">
-                                <TextBlock x:Uid="PastSelf_Confidence" Text="Confidence"
-                                           Style="{StaticResource LabelStyle}"/>
-                                <ProgressBar Style="{StaticResource AccentProgressBarStyle}"
-                                             Value="{x:Bind ViewModel.CurrentResult.Confidence, Mode=OneWay}"
-                                             Maximum="1"/>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
+                                <!-- Today's view, and since when it has been held -->
+                                <StackPanel Spacing="4"
+                                            Visibility="{x:Bind ViewModel.CurrentResult.ShowsEvolution, Mode=OneWay}">
+                                    <controls:EngravedLabel Text="{x:Bind ViewModel.CurrentResult.CurrentStanceLabel, Mode=OneWay}"
+                                               Style="{StaticResource PlateLabelStyle}"/>
+                                    <TextBlock Text="{x:Bind ViewModel.CurrentResult.CurrentStance, Mode=OneWay}"
+                                               Style="{StaticResource BodyStyle}"
+                                               TextWrapping="Wrap"/>
+                                </StackPanel>
 
-                    <!-- Evidence Excerpts -->
-                    <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="0,1,0,0"
-                            Padding="20"
-                            Visibility="{x:Bind HasEvidence, Mode=OneWay}">
-                        <StackPanel Spacing="8">
-                            <TextBlock x:Uid="PastSelf_EvidenceFromYourConversations" Text="Evidence from your conversations"
-                                       Style="{StaticResource LabelStyle}"/>
-                            <ItemsControl ItemsSource="{x:Bind ViewModel.CurrentResult.EvidenceExcerpts, Mode=OneWay}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="x:String">
-                                        <Border Style="{StaticResource CardInsetStyle}"
-                                                Margin="0,0,0,8">
+                                <!-- Confidence Bar -->
+                                <StackPanel Spacing="4">
+                                    <controls:EngravedLabel x:Uid="PastSelf_Confidence" Text="Confidence"
+                                               Style="{StaticResource PlateLabelStyle}"/>
+                                    <ProgressBar Style="{StaticResource AccentProgressBarStyle}"
+                                                 Value="{x:Bind ViewModel.CurrentResult.Confidence, Mode=OneWay}"
+                                                 Maximum="1"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Evidence Excerpts -->
+                        <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
+                                BorderThickness="0,1,0,0"
+                                Padding="20"
+                                Visibility="{x:Bind HasEvidence, Mode=OneWay}">
+                            <StackPanel Spacing="8">
+                                <controls:EngravedLabel x:Uid="PastSelf_EvidenceFromYourConversations" Text="Evidence from your conversations"
+                                           Style="{StaticResource PlateLabelStyle}"/>
+                                <ItemsControl ItemsSource="{x:Bind ViewModel.CurrentResult.EvidenceExcerpts, Mode=OneWay}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <Border Style="{StaticResource CardInsetStyle}"
+                                                    Margin="0,0,0,8">
+                                                <TextBlock Text="{x:Bind}"
+                                                           TextWrapping="Wrap"
+                                                           Style="{StaticResource BodySecondaryStyle}"/>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Related Content: hidden when there is none to list -->
+                        <Grid ColumnSpacing="12" Padding="20"
+                              BorderBrush="{ThemeResource BorderSubtleBrush}"
+                              BorderThickness="0,1,0,0"
+                              Visibility="{x:Bind ViewModel.CurrentResult.HasRelatedItems, Mode=OneWay}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Conversations -->
+                            <StackPanel Grid.Column="0" Spacing="8">
+                                <controls:EngravedLabel x:Uid="PastSelf_RelatedConversations" Text="Related Conversations"
+                                           Style="{StaticResource PlateLabelStyle}"/>
+                                <ItemsControl ItemsSource="{x:Bind ViewModel.CurrentResult.RelatedConversations, Mode=OneWay}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
                                             <TextBlock Text="{x:Bind}"
                                                        TextWrapping="Wrap"
-                                                       Style="{StaticResource BodySecondaryStyle}"/>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </Border>
+                                                       Style="{StaticResource BodyStyle}"
+                                                       Margin="0,0,0,8"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
 
-                    <!-- Related Content: hidden when there is none to list -->
-                    <Grid ColumnSpacing="12" Padding="20"
-                          BorderBrush="{ThemeResource BorderSubtleBrush}"
-                          BorderThickness="0,1,0,0"
-                          Visibility="{x:Bind ViewModel.CurrentResult.HasRelatedItems, Mode=OneWay}">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
+                            <!-- Documents -->
+                            <StackPanel Grid.Column="1" Spacing="8">
+                                <controls:EngravedLabel x:Uid="PastSelf_RelatedDocuments" Text="Related Documents"
+                                           Style="{StaticResource PlateLabelStyle}"/>
+                                <ItemsControl ItemsSource="{x:Bind ViewModel.CurrentResult.RelatedDocuments, Mode=OneWay}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="x:String">
+                                            <TextBlock Text="{x:Bind}"
+                                                       TextWrapping="Wrap"
+                                                       Style="{StaticResource BodyStyle}"
+                                                       Margin="0,0,0,8"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Grid>
 
-                        <!-- Conversations -->
-                        <StackPanel Grid.Column="0" Spacing="8">
-                            <TextBlock x:Uid="PastSelf_RelatedConversations" Text="Related Conversations"
-                                       Style="{StaticResource LabelStyle}"/>
-                            <ItemsControl ItemsSource="{x:Bind ViewModel.CurrentResult.RelatedConversations, Mode=OneWay}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="x:String">
-                                        <TextBlock Text="{x:Bind}"
-                                                   TextWrapping="Wrap"
-                                                   Style="{StaticResource BodyStyle}"
-                                                   Margin="0,0,0,8"/>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-
-                        <!-- Documents -->
-                        <StackPanel Grid.Column="1" Spacing="8">
-                            <TextBlock x:Uid="PastSelf_RelatedDocuments" Text="Related Documents"
-                                       Style="{StaticResource LabelStyle}"/>
-                            <ItemsControl ItemsSource="{x:Bind ViewModel.CurrentResult.RelatedDocuments, Mode=OneWay}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="x:String">
-                                        <TextBlock Text="{x:Bind}"
-                                                   TextWrapping="Wrap"
-                                                   Style="{StaticResource BodyStyle}"
-                                                   Margin="0,0,0,8"/>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </Grid>
-
-                    <!-- Insights Section -->
-                    <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="0,1,0,0"
-                            Padding="20"
-                            Visibility="{x:Bind HasInsights, Mode=OneWay}">
-                        <StackPanel Spacing="12">
-                            <TextBlock x:Uid="PastSelf_RelevantInsightsFromYour" Text="Relevant Insights from Your Past"
-                                       Style="{StaticResource HeadingSmallStyle}"
-                                       AutomationProperties.HeadingLevel="Level3"/>
-                            <ItemsControl ItemsSource="{x:Bind ViewModel.CurrentResult.RelevantInsights, Mode=OneWay}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="viewmodels:InsightDisplay">
-                                        <Border Style="{StaticResource CardInsetStyle}"
-                                                Margin="0,0,0,12">
-                                            <StackPanel Spacing="8">
-                                                <TextBlock Text="{x:Bind Insight}"
-                                                           TextWrapping="Wrap"
-                                                           Style="{StaticResource BodyStyle}"/>
-                                                <StackPanel Orientation="Horizontal" Spacing="12">
-                                                    <TextBlock Text="{x:Bind OriginalDate, Converter={StaticResource TimeAgoConverter}}"
-                                                               Style="{StaticResource CaptionStyle}"/>
-                                                    <TextBlock Text="{x:Bind RelevanceReason}"
-                                                               Style="{StaticResource CaptionStyle}"/>
+                        <!-- Insights Section -->
+                        <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
+                                BorderThickness="0,1,0,0"
+                                Padding="20"
+                                Visibility="{x:Bind HasInsights, Mode=OneWay}">
+                            <StackPanel Spacing="12">
+                                <controls:EngravedLabel x:Uid="PastSelf_RelevantInsightsFromYour" Text="Relevant Insights from Your Past"
+                                           Style="{StaticResource SectionTitleStyle}"
+                                           AutomationProperties.HeadingLevel="Level3"/>
+                                <ItemsControl ItemsSource="{x:Bind ViewModel.CurrentResult.RelevantInsights, Mode=OneWay}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="viewmodels:InsightDisplay">
+                                            <Border Style="{StaticResource CardInsetStyle}"
+                                                    Margin="0,0,0,12">
+                                                <StackPanel Spacing="8">
+                                                    <TextBlock Text="{x:Bind Insight}"
+                                                               TextWrapping="Wrap"
+                                                               Style="{StaticResource BodyStyle}"/>
+                                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                                        <TextBlock Text="{x:Bind OriginalDate, Converter={StaticResource TimeAgoConverter}}"
+                                                                   Style="{StaticResource CaptionStyle}"/>
+                                                        <TextBlock Text="{x:Bind RelevanceReason}"
+                                                                   Style="{StaticResource CaptionStyle}"/>
+                                                    </StackPanel>
                                                 </StackPanel>
-                                            </StackPanel>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-            </controls:Faceplate>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </controls:Tray>
 
-            <!-- ==========================================================
-                 ROW 6: ACTIVE TOPICS (shown once Get Active Topics has run)
-                 ========================================================== -->
-            <controls:Faceplate x:Name="ActiveTopicsPanel"
-                                Visibility="{x:Bind ViewModel.ActiveTopicsStatus, Mode=OneWay, Converter={StaticResource StringEmptyToVisibilityConverter}}"
-                                Kicker="MOD - PAST - 05">
-                <StackPanel Spacing="12">
-                    <TextBlock x:Uid="PastSelf_TopicsYouVeBeen" Text="Topics You've Been Exploring"
-                               Style="{StaticResource HeadingSmallStyle}"
+                <!-- ==========================================================
+                     ROW 6: ACTIVE TOPICS (shown once Get Active Topics has run)
+                     ========================================================== -->
+                <StackPanel x:Name="ActiveTopicsPanel" Visibility="{x:Bind ViewModel.ActiveTopicsStatus, Mode=OneWay, Converter={StaticResource StringEmptyToVisibilityConverter}}" Spacing="12">
+                    <controls:EngravedLabel x:Uid="PastSelf_TopicsYouVeBeen" Text="Topics You've Been Exploring"
+                               Style="{StaticResource SectionTitleStyle}"
                                AutomationProperties.HeadingLevel="Level2"/>
                     <TextBlock Text="{x:Bind ViewModel.ActiveTopicsStatus, Mode=OneWay}"
                                Style="{StaticResource BodySecondaryStyle}"
@@ -337,12 +330,10 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </StackPanel>
-            </controls:Faceplate>
 
-            <!-- ==========================================================
-                 ROW 7: GENERATIVE IDENTITY - "DRAFT AS ME"
-                 ========================================================== -->
-            <controls:Faceplate Kicker="MOD - PAST - 06">
+                <!-- ==========================================================
+                     ROW 7: GENERATIVE IDENTITY - "DRAFT AS ME"
+                     ========================================================== -->
                 <StackPanel Spacing="16">
                     <!-- Header -->
                     <Grid ColumnSpacing="12">
@@ -352,8 +343,8 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0" Spacing="4">
-                            <TextBlock x:Uid="PastSelf_DraftAsMe" Text="Draft as Me"
-                                       Style="{StaticResource HeadingSmallStyle}"
+                            <controls:EngravedLabel x:Uid="PastSelf_DraftAsMe" Text="Draft as Me"
+                                       Style="{StaticResource SectionTitleStyle}"
                                        AutomationProperties.HeadingLevel="Level2"/>
                             <TextBlock x:Uid="PastSelf_GenerateTextInYour" Text="Your AI provider writes the draft in the writing style measured from your chat messages, following the views you had recorded by the time period chosen above."
                                        Style="{StaticResource BodySecondaryStyle}"
@@ -368,46 +359,35 @@
                     </Grid>
 
                     <!-- Voice Profile Metrics (shown when loaded) -->
-                    <Border x:Name="VoiceProfilePanel"
-                            Style="{StaticResource CardInsetStyle}"
-                            Visibility="{x:Bind ViewModel.VoiceProfile, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}}">
-                        <Grid ColumnSpacing="16">
+                    <controls:Display x:Name="VoiceProfilePanel" Padding="20,16"
+                                      Visibility="{x:Bind ViewModel.VoiceProfile, Mode=OneWay, Converter={StaticResource NullToVisibilityConverter}}">
+                        <Grid ColumnSpacing="24">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
 
-                            <StackPanel Grid.Column="0" Spacing="4">
-                                <TextBlock x:Uid="PastSelf_Samples" Text="Samples"
-                                           Style="{StaticResource LabelStyle}"/>
-                                <TextBlock Text="{x:Bind ViewModel.VoiceProfile.SampleCount, Mode=OneWay}"
-                                           Style="{StaticResource MetricSmallStyle}"/>
-                            </StackPanel>
+                            <controls:Readout Grid.Column="0" x:Uid="PastSelf_Samples" Label="Samples"
+                                              Value="{x:Bind ViewModel.VoiceProfile.SampleCount, Mode=OneWay}" />
 
-                            <StackPanel Grid.Column="1" Spacing="4">
-                                <TextBlock x:Uid="PastSelf_AvgSentenceLength" Text="Avg Sentence Length"
-                                           Style="{StaticResource LabelStyle}"/>
-                                <TextBlock Style="{StaticResource MetricSmallStyle}">
-                                    <Run Text="{x:Bind ViewModel.VoiceProfile.AvgSentenceLengthText, Mode=OneWay}"/><Run x:Uid="PastSelf_Words" Text=" words" FontSize="12" Foreground="{ThemeResource TextTertiaryBrush}"/>
-                                </TextBlock>
-                            </StackPanel>
+                            <controls:Readout Grid.Column="1" x:Uid="PastSelf_AvgSentenceLength" Label="Avg Sentence Length"
+                                              Value="{x:Bind ViewModel.VoiceProfile.AvgSentenceLengthText, Mode=OneWay}">
+                                <TextBlock x:Uid="PastSelf_Words" Text="words"
+                                           Style="{StaticResource StreamDimStyle}" />
+                            </controls:Readout>
 
-                            <StackPanel Grid.Column="2" Spacing="4">
-                                <TextBlock x:Uid="PastSelf_Style" Text="Style"
-                                           Style="{StaticResource LabelStyle}"/>
-                                <TextBlock Text="{x:Bind ViewModel.VoiceProfile.FormalityLabel, Mode=OneWay}"
-                                           Style="{StaticResource BodyStrongStyle}"/>
-                            </StackPanel>
+                            <controls:Readout Grid.Column="2" x:Uid="PastSelf_Style" Label="Style"
+                                              Value="{x:Bind ViewModel.VoiceProfile.FormalityLabel, Mode=OneWay}" />
                         </Grid>
-                    </Border>
+                    </controls:Display>
 
                     <!-- Input Section -->
                     <StackPanel Spacing="12">
                         <!-- Context -->
                         <StackPanel Spacing="4">
-                            <TextBlock x:Uid="PastSelf_Context" Text="Context"
-                                       Style="{StaticResource LabelStyle}"/>
+                            <controls:EngravedLabel x:Uid="PastSelf_Context" Text="Context"
+                                       Style="{StaticResource PlateLabelStyle}"/>
                             <!-- MaxLength matches VoiceDraftService.MaxContextLength. -->
                             <TextBox x:Name="DraftContextBox"
                                      Style="{StaticResource InputTextBoxStyle}"
@@ -421,8 +401,8 @@
 
                         <!-- Goal -->
                         <StackPanel Spacing="4">
-                            <TextBlock x:Uid="PastSelf_Goal" Text="Goal"
-                                       Style="{StaticResource LabelStyle}"/>
+                            <controls:EngravedLabel x:Uid="PastSelf_Goal" Text="Goal"
+                                       Style="{StaticResource PlateLabelStyle}"/>
                             <TextBox x:Name="DraftGoalBox"
                                      Style="{StaticResource InputTextBoxStyle}"
                                      x:Uid="PastSelf_WhatYouWantToPh" PlaceholderText="What you want to accomplish (optional, e.g., 'Persuade them to adopt the new timeline')"
@@ -443,7 +423,6 @@
                             <ProgressRing IsActive="{x:Bind ViewModel.IsGeneratingDraft, Mode=OneWay}"
                                           Width="24"
                                           Height="24"
-                                          Foreground="{ThemeResource AccentPrimaryBrush}"
                                           VerticalAlignment="Center"
                                           Visibility="{x:Bind ViewModel.IsGeneratingDraft, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"/>
                             <TextBlock x:Uid="PastSelf_DraftWriting" Text="Writing the draft..."
@@ -479,9 +458,9 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
 
-                                <TextBlock Grid.Column="0"
+                                <controls:EngravedLabel Grid.Column="0"
                                            x:Uid="PastSelf_GeneratedDraft" Text="Generated Draft"
-                                           Style="{StaticResource HeadingSmallStyle}"
+                                           Style="{StaticResource SectionTitleStyle}"
                                            AutomationProperties.HeadingLevel="Level3"
                                            VerticalAlignment="Center"/>
 
@@ -508,8 +487,8 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-            </controls:Faceplate>
 
-        </StackPanel>
-    </ScrollViewer>
+            </StackPanel>
+        </ScrollViewer>
+    </controls:Faceplate>
 </Page>

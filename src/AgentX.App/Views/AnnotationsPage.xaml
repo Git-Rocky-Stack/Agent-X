@@ -3,6 +3,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:helpers="using:AgentX.App.Helpers"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:AgentX.App.Controls"
     xmlns:vm="using:AgentX.App.ViewModels"
     xmlns:views="using:AgentX.App.Views"
     xmlns:converters="using:AgentX.App.Converters"
@@ -54,211 +55,212 @@
         <!-- ==========================================================
              LEFT PANEL: Filters & Stats
              ========================================================== -->
-        <Border Grid.Column="0"
-                Background="{ThemeResource CardGradientSubtleBrush}"
-                BorderBrush="{ThemeResource BorderSubtleBrush}"
-                BorderThickness="0,0,1,0">
-            <StackPanel Padding="20" Spacing="20">
-                <!-- Header -->
-                <StackPanel Spacing="4">
-                    <TextBlock x:Uid="Annot_Annotations" Text="Annotations"
-                               Style="{StaticResource HeadingSmallStyle}" />
-                    <TextBlock Style="{StaticResource CaptionStyle}">
-                        <Run Text="{x:Bind ViewModel.TotalCount, Mode=OneWay}" />
-                        <Run x:Uid="Annot_Highlights" Text="highlights" />
-                    </TextBlock>
+        <controls:Faceplate Grid.Column="0" Style="{StaticResource LeftPlateStyle}">
+            <Border>
+                <StackPanel Spacing="20">
+                    <!-- Header -->
+                    <StackPanel Spacing="4">
+                        <controls:EngravedLabel x:Uid="Annot_Annotations" Text="Annotations"
+                                   Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Style="{StaticResource CaptionStyle}">
+                            <Run Text="{x:Bind ViewModel.TotalCount, Mode=OneWay}" />
+                            <Run x:Uid="Annot_Highlights" Text="highlights" />
+                        </TextBlock>
+                    </StackPanel>
+
+                    <!-- Search -->
+                    <TextBox Text="{x:Bind ViewModel.SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             x:Uid="Annot_SearchAnnotationsPh" PlaceholderText="Search annotations..."
+                             Style="{StaticResource InputTextBoxStyle}" />
+                    <Button x:Uid="Annot_Search" Content="Search"
+                            Command="{x:Bind ViewModel.SearchCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            HorizontalAlignment="Stretch" />
+
+                    <!-- Color Filter -->
+                    <StackPanel Spacing="8">
+                        <controls:EngravedLabel x:Uid="Annot_FilterByColor" Text="FILTER BY COLOR"
+                                   Style="{StaticResource PlateLabelStyle}" />
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.ColorOptions}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Spacing="4" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <!-- The button shows the color's name in the user's language and filters
+                                     by the stored color value. -->
+                                <DataTemplate x:DataType="vm:AnnotationColorOption">
+                                    <Button Content="{x:Bind Label}"
+                                            Command="{Binding ViewModel.FilterByColorCommand, ElementName=AnnotationsRoot}"
+                                            CommandParameter="{x:Bind Value}"
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Left"
+                                            Style="{StaticResource GhostButtonStyle}" />
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </StackPanel>
+
+                    <!-- Color Stats -->
+                    <StackPanel Spacing="8"
+                                Visibility="{x:Bind ViewModel.HasAnnotations, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                        <controls:EngravedLabel x:Uid="Annot_Distribution" Text="DISTRIBUTION"
+                                   Style="{StaticResource PlateLabelStyle}" />
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.ColorStats}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Spacing="4" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ColorStatItem">
+                                    <Grid ColumnSpacing="8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border CornerRadius="{StaticResource RCard}" Grid.Column="0"
+                                                 Width="12" Height="12"
+                                                 Background="{x:Bind views:AnnotationsPage.ColorToBrush(Color)}"
+                                                 VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1"
+                                                   Text="{x:Bind ColorLabel}"
+                                                   Style="{StaticResource CaptionStyle}"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="2"
+                                                   Text="{x:Bind Count}"
+                                                   Style="{StaticResource CaptionStyle}"
+                                                   VerticalAlignment="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </StackPanel>
+
+                    <!-- Export -->
+                    <Button x:Uid="Annot_ExportAsMarkdown" Content="Export as Markdown"
+                            Command="{x:Bind ViewModel.ExportAnnotationsCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            HorizontalAlignment="Stretch" />
                 </StackPanel>
-
-                <!-- Search -->
-                <TextBox Text="{x:Bind ViewModel.SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                         x:Uid="Annot_SearchAnnotationsPh" PlaceholderText="Search annotations..."
-                         Style="{StaticResource InputTextBoxStyle}" />
-                <Button x:Uid="Annot_Search" Content="Search"
-                        Command="{x:Bind ViewModel.SearchCommand}"
-                        Style="{StaticResource SecondaryButtonStyle}"
-                        HorizontalAlignment="Stretch" />
-
-                <!-- Color Filter -->
-                <StackPanel Spacing="8">
-                    <TextBlock x:Uid="Annot_FilterByColor" Text="FILTER BY COLOR"
-                               Style="{StaticResource OverlineStyle}" />
-                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.ColorOptions}">
-                        <ItemsRepeater.Layout>
-                            <StackLayout Spacing="4" />
-                        </ItemsRepeater.Layout>
-                        <ItemsRepeater.ItemTemplate>
-                            <!-- The button shows the color's name in the user's language and filters
-                                 by the stored color value. -->
-                            <DataTemplate x:DataType="vm:AnnotationColorOption">
-                                <Button Content="{x:Bind Label}"
-                                        Command="{Binding ViewModel.FilterByColorCommand, ElementName=AnnotationsRoot}"
-                                        CommandParameter="{x:Bind Value}"
-                                        HorizontalAlignment="Stretch"
-                                        HorizontalContentAlignment="Left"
-                                        Style="{StaticResource GhostButtonStyle}" />
-                            </DataTemplate>
-                        </ItemsRepeater.ItemTemplate>
-                    </ItemsRepeater>
-                </StackPanel>
-
-                <!-- Color Stats -->
-                <StackPanel Spacing="8"
-                            Visibility="{x:Bind ViewModel.HasAnnotations, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                    <TextBlock x:Uid="Annot_Distribution" Text="DISTRIBUTION"
-                               Style="{StaticResource OverlineStyle}" />
-                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.ColorStats}">
-                        <ItemsRepeater.Layout>
-                            <StackLayout Spacing="4" />
-                        </ItemsRepeater.Layout>
-                        <ItemsRepeater.ItemTemplate>
-                            <DataTemplate x:DataType="vm:ColorStatItem">
-                                <Grid ColumnSpacing="8">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <Ellipse Grid.Column="0"
-                                             Width="10" Height="10"
-                                             Fill="{x:Bind views:AnnotationsPage.ColorToBrush(Color)}"
-                                             VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="1"
-                                               Text="{x:Bind ColorLabel}"
-                                               Style="{StaticResource CaptionStyle}"
-                                               VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="2"
-                                               Text="{x:Bind Count}"
-                                               Style="{StaticResource CaptionStyle}"
-                                               VerticalAlignment="Center" />
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsRepeater.ItemTemplate>
-                    </ItemsRepeater>
-                </StackPanel>
-
-                <!-- Export -->
-                <Button x:Uid="Annot_ExportAsMarkdown" Content="Export as Markdown"
-                        Command="{x:Bind ViewModel.ExportAnnotationsCommand}"
-                        Style="{StaticResource SecondaryButtonStyle}"
-                        HorizontalAlignment="Stretch" />
-            </StackPanel>
-        </Border>
+            </Border>
+        </controls:Faceplate>
 
         <!-- ==========================================================
              RIGHT PANEL: Annotation List
              ========================================================== -->
-        <Grid Grid.Column="1">
-            <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto"
-                          HorizontalScrollBarVisibility="Disabled">
-                <StackPanel Padding="{StaticResource PaddingPage}" Spacing="16" MaxWidth="880" HorizontalAlignment="Center"
-                            MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
-                    <!-- Page Header -->
-                    <StackPanel Spacing="4">
-                        <TextBlock x:Uid="Annot_AllAnnotations" Text="All Annotations"
-                                   Style="{StaticResource DisplaySmallStyle}" />
-                        <TextBlock x:Uid="Annot_YourHighlightsAndNotes" Text="Your highlights and notes across all documents."
-                                   Style="{StaticResource BodySecondaryStyle}" />
-                    </StackPanel>
+        <controls:Faceplate Grid.Column="1">
+            <Grid>
+                <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="880" HorizontalAlignment="Center"
+                                MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
+                        <!-- Page Header -->
+                        <StackPanel Spacing="4">
+                            <controls:EngravedLabel x:Uid="Annot_AllAnnotations" Text="All Annotations"
+                                       Style="{StaticResource PageTitleStyle}" />
+                            <TextBlock x:Uid="Annot_YourHighlightsAndNotes" Text="Your highlights and notes across all documents."
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
 
-                    <!-- Annotation List -->
-                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.Annotations}">
-                        <ItemsRepeater.Layout>
-                            <StackLayout Spacing="12" />
-                        </ItemsRepeater.Layout>
-                        <ItemsRepeater.ItemTemplate>
-                            <DataTemplate x:DataType="vm:AnnotationDisplayItem">
-                                <Border Background="{ThemeResource CardGradientBrush}"
-                                        CornerRadius="{StaticResource RControl}"
-                                        BorderBrush="{ThemeResource BorderSubtleBrush}"
-                                        BorderThickness="1"
-                                        Padding="20">
-                                    <StackPanel Spacing="8">
-                                        <!-- Header Row -->
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
+                        <!-- Annotation List -->
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Annotations}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Spacing="12" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="vm:AnnotationDisplayItem">
+                                    <Border Background="{ThemeResource CardGradientBrush}"
+                                            CornerRadius="{StaticResource RControl}"
+                                            BorderBrush="{ThemeResource BorderSubtleBrush}"
+                                            BorderThickness="1"
+                                            Padding="20">
+                                        <StackPanel Spacing="8">
+                                            <!-- Header Row -->
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
 
-                                            <!-- Color Dot -->
-                                            <Ellipse Grid.Column="0"
-                                                     Width="12" Height="12"
-                                                     Fill="{x:Bind views:AnnotationsPage.ColorToBrush(Color)}"
-                                                     VerticalAlignment="Center" />
+                                                <!-- Color Dot -->
+                                                <Border CornerRadius="{StaticResource RCard}" Grid.Column="0"
+                                                         Width="12" Height="12"
+                                                         Background="{x:Bind views:AnnotationsPage.ColorToBrush(Color)}"
+                                                         VerticalAlignment="Center" />
 
-                                            <!-- Document Name -->
-                                            <TextBlock Grid.Column="1"
-                                                       Text="{x:Bind DocumentName}"
-                                                       Style="{StaticResource CaptionStyle}"
-                                                       Margin="8,0,0,0"
-                                                       VerticalAlignment="Center"
-                                                       TextTrimming="CharacterEllipsis" />
+                                                <!-- Document Name -->
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{x:Bind DocumentName}"
+                                                           Style="{StaticResource CaptionStyle}"
+                                                           Margin="8,0,0,0"
+                                                           VerticalAlignment="Center"
+                                                           TextTrimming="CharacterEllipsis" />
 
-                                            <!-- Edit / Delete Buttons -->
-                                            <StackPanel Grid.Column="2"
-                                                        Orientation="Horizontal"
-                                                        Spacing="4">
-                                                <Button Content="Edit"
-                                                        Command="{Binding ViewModel.EditAnnotationCommand, ElementName=AnnotationsRoot}"
-                                                        CommandParameter="{x:Bind}"
-                                                        Style="{StaticResource ToolbarButtonStyle}"
-                                                        x:Uid="Annot_EditAnnotationTip" ToolTipService.ToolTip="Edit annotation"
-                                                        AutomationProperties.Name="Edit annotation" />
-                                                <Button Content="Delete"
-                                                        Command="{Binding ViewModel.DeleteAnnotationCommand, ElementName=AnnotationsRoot}"
-                                                        CommandParameter="{x:Bind Id}"
-                                                        Style="{StaticResource ToolbarButtonStyle}"
-                                                        x:Uid="Annot_DeleteAnnotationTip" ToolTipService.ToolTip="Delete annotation"
-                                                        AutomationProperties.Name="Delete annotation" />
-                                            </StackPanel>
-                                        </Grid>
+                                                <!-- Edit / Delete Buttons -->
+                                                <StackPanel Grid.Column="2"
+                                                            Orientation="Horizontal"
+                                                            Spacing="4">
+                                                    <Button Content="Edit"
+                                                            Command="{Binding ViewModel.EditAnnotationCommand, ElementName=AnnotationsRoot}"
+                                                            CommandParameter="{x:Bind}"
+                                                            Style="{StaticResource ToolbarButtonStyle}"
+                                                            x:Uid="Annot_EditAnnotationTip" ToolTipService.ToolTip="Edit annotation"
+                                                            AutomationProperties.Name="Edit annotation" />
+                                                    <Button Content="Delete"
+                                                            Command="{Binding ViewModel.DeleteAnnotationCommand, ElementName=AnnotationsRoot}"
+                                                            CommandParameter="{x:Bind Id}"
+                                                            Style="{StaticResource ToolbarButtonStyle}"
+                                                            x:Uid="Annot_DeleteAnnotationTip" ToolTipService.ToolTip="Delete annotation"
+                                                            AutomationProperties.Name="Delete annotation" />
+                                                </StackPanel>
+                                            </Grid>
 
-                                        <!-- Highlighted Text -->
-                                        <Border Background="{ThemeResource CardBrush}"
-                                                CornerRadius="{StaticResource RControl}"
-                                                Padding="12,8"
-                                                BorderBrush="{ThemeResource BorderSubtleBrush}"
-                                                BorderThickness="1,1,1,1">
-                                            <TextBlock Text="{x:Bind HighlightedText}"
+                                            <!-- Highlighted Text -->
+                                            <Border Background="{ThemeResource CardBrush}"
+                                                    CornerRadius="{StaticResource RControl}"
+                                                    Padding="12,8"
+                                                    BorderBrush="{ThemeResource BorderSubtleBrush}"
+                                                    BorderThickness="1,1,1,1">
+                                                <TextBlock Text="{x:Bind HighlightedText}"
+                                                           Style="{StaticResource BodyStyle}"
+                                                           TextWrapping="Wrap"
+                                                           IsTextSelectionEnabled="True"
+                                                           FontStyle="Italic"
+                                                           MaxLines="6" />
+                                            </Border>
+
+                                            <!-- Note -->
+                                            <TextBlock Text="{x:Bind NoteText}"
                                                        Style="{StaticResource BodyStyle}"
                                                        TextWrapping="Wrap"
-                                                       IsTextSelectionEnabled="True"
-                                                       FontStyle="Italic"
-                                                       MaxLines="6" />
-                                        </Border>
+                                                       MaxLines="4" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
 
-                                        <!-- Note -->
-                                        <TextBlock Text="{x:Bind NoteText}"
-                                                   Style="{StaticResource BodyStyle}"
-                                                   TextWrapping="Wrap"
-                                                   MaxLines="4" />
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsRepeater.ItemTemplate>
-                    </ItemsRepeater>
+                        <!-- Empty State -->
+                        <StackPanel HorizontalAlignment="Center"
+                                    Spacing="12"
+                                    Margin="0,40,0,0"
+                                    Visibility="{x:Bind ViewModel.HasAnnotations, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
+                            <TextBlock x:Uid="Annot_NoAnnotationsYet" Text="No annotations yet"
+                                       Style="{StaticResource BodySecondaryStyle}"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock x:Uid="Annot_HighlightTextInYour" Text="Highlight text in your documents to create annotations."
+                                       Style="{StaticResource CaptionStyle}"
+                                       HorizontalAlignment="Center" />
+                        </StackPanel>
 
-                    <!-- Empty State -->
-                    <StackPanel HorizontalAlignment="Center"
-                                Spacing="12"
-                                Margin="0,40,0,0"
-                                Visibility="{x:Bind ViewModel.HasAnnotations, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
-                        <TextBlock x:Uid="Annot_NoAnnotationsYet" Text="No annotations yet"
-                                   Style="{StaticResource BodySecondaryStyle}"
-                                   HorizontalAlignment="Center" />
-                        <TextBlock x:Uid="Annot_HighlightTextInYour" Text="Highlight text in your documents to create annotations."
+                        <!-- Status -->
+                        <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
                                    Style="{StaticResource CaptionStyle}"
-                                   HorizontalAlignment="Center" />
+                                   Margin="0,8,0,0" />
                     </StackPanel>
-
-                    <!-- Status -->
-                    <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                               Style="{StaticResource CaptionStyle}"
-                               Margin="0,8,0,0" />
-                </StackPanel>
-            </ScrollViewer>
-        </Grid>
+                </ScrollViewer>
+            </Grid>
+        </controls:Faceplate>
 
         <!-- ==========================================================
              EDIT ANNOTATION PANEL
@@ -278,13 +280,13 @@
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center">
                 <StackPanel Spacing="16">
-                    <TextBlock x:Uid="Annot_EditTitle" Text="Edit Annotation"
-                               Style="{StaticResource HeadingSmallStyle}"
+                    <controls:EngravedLabel x:Uid="Annot_EditTitle" Text="Edit Annotation"
+                               Style="{StaticResource SectionTitleStyle}"
                                AutomationProperties.HeadingLevel="Level2" />
 
                     <StackPanel Spacing="4">
-                        <TextBlock x:Uid="Annot_EditNoteLabel" Text="Note"
-                                   Style="{StaticResource LabelStyle}" />
+                        <controls:EngravedLabel x:Uid="Annot_EditNoteLabel" Text="Note"
+                                   Style="{StaticResource PlateLabelStyle}" />
                         <TextBox Text="{x:Bind ViewModel.EditNoteText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  x:Uid="Annot_EditNotePh" PlaceholderText="Add a note to this highlight..."
                                  Style="{StaticResource InputTextBoxStyle}"
@@ -294,8 +296,8 @@
                     </StackPanel>
 
                     <StackPanel Spacing="4">
-                        <TextBlock x:Uid="Annot_EditColorLabel" Text="Color"
-                                   Style="{StaticResource LabelStyle}" />
+                        <controls:EngravedLabel x:Uid="Annot_EditColorLabel" Text="Color"
+                                   Style="{StaticResource PlateLabelStyle}" />
                         <ComboBox ItemsSource="{x:Bind ViewModel.EditColorOptions}"
                                   SelectedItem="{x:Bind ViewModel.EditColorOption, Mode=TwoWay}"
                                   x:Uid="Annot_EditColorBox"

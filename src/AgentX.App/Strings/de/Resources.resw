@@ -979,42 +979,31 @@
   <data name="Ops_CurrentStatusOverline.Text" xml:space="preserve"><value>AKTUELLER OPERATIONS-STATUS</value></data>
   <data name="Ops_SuggestedFixesTitle.Text" xml:space="preserve"><value>Empfohlene Korrekturen</value></data>
   <data name="Ops_SuggestedFixesSubtitle.Text" xml:space="preserve"><value>Die wirkungsvollsten Abhilfemaßnahmen auf Basis des aktuellen Operations-Snapshots.</value></data>
-  <data name="Ops_ConvIntelOverline.Text" xml:space="preserve"><value>KONVERSATIONSINTELLIGENZ</value></data>
   <data name="Ops_RecentSummariesLabel.Text" xml:space="preserve"><value>Aktuelle Zusammenfassungen</value></data>
   <data name="Ops_RefreshSummariesBtn.Content" xml:space="preserve"><value>Zusammenfassungen aktualisieren</value></data>
   <data name="Ops_OpenAnalyticsBtn.Content" xml:space="preserve"><value>Analytics öffnen</value></data>
-  <data name="Ops_SyncHealthOverline.Text" xml:space="preserve"><value>SYNC-ZUSTAND</value></data>
   <data name="Ops_RecentSyncPassesLabel.Text" xml:space="preserve"><value>Letzte Sync-Durchläufe</value></data>
   <data name="Ops_SyncNowBtn.Content" xml:space="preserve"><value>Jetzt synchronisieren</value></data>
   <data name="Ops_OpenSyncBtn.Content" xml:space="preserve"><value>Sync öffnen</value></data>
-  <data name="Ops_IngestionOverline.Text" xml:space="preserve"><value>IMPORT-RÜCKSTAND</value></data>
   <data name="Ops_PendingItemsLabel.Text" xml:space="preserve"><value>Ausstehende Elemente</value></data>
   <data name="Ops_RecentImportedLabel.Text" xml:space="preserve"><value>Zuletzt importierte Dokumente</value></data>
   <data name="Ops_GeneratePreviewsBtn.Content" xml:space="preserve"><value>Vorschauen generieren</value></data>
   <data name="Ops_OpenInboxBtn.Content" xml:space="preserve"><value>Posteingang öffnen</value></data>
   <data name="Ops_OpenVaultBtn.Content" xml:space="preserve"><value>Tresor öffnen</value></data>
-  <data name="Ops_WorkflowOverline.Text" xml:space="preserve"><value>WORKFLOW-AKTIVITÄT</value></data>
   <data name="Ops_RecentRunsLabel.Text" xml:space="preserve"><value>Letzte Ausführungen</value></data>
   <data name="Ops_OpenWorkflowsBtn.Content" xml:space="preserve"><value>Workflows öffnen</value></data>
-  <data name="Ops_ConnectorsOverline.Text" xml:space="preserve"><value>CONNECTOREN &amp; PLUGINS</value></data>
   <data name="Ops_ConnectorPreviewLabel.Text" xml:space="preserve"><value>Connector-Vorschau</value></data>
   <data name="Ops_OpenPluginManagerBtn.Content" xml:space="preserve"><value>Plugin-Verwaltung öffnen</value></data>
   <data name="Ana_Title.Text" xml:space="preserve"><value>ANALYTICS</value></data>
   <data name="Ana_Subtitle.Text" xml:space="preserve"><value>Nutzungsstatistiken, Leistungsmetriken und Aktivitätstrends</value></data>
   <data name="Ana_RefreshBtn.Content" xml:space="preserve"><value>Aktualisieren</value></data>
   <data name="Ana_Loading.Text" xml:space="preserve"><value>Analysedaten werden geladen...</value></data>
-  <data name="Ana_ConvOverline.Text" xml:space="preserve"><value>KONVERSATIONEN</value></data>
   <data name="Ana_ConvCaption.Text" xml:space="preserve"><value>Insgesamt gestartete Sitzungen</value></data>
-  <data name="Ana_MsgOverline.Text" xml:space="preserve"><value>NACHRICHTEN</value></data>
   <data name="Ana_MsgCaption.Text" xml:space="preserve"><value>Gesendet und empfangen</value></data>
-  <data name="Ana_TokensOverline.Text" xml:space="preserve"><value>VERBRAUCHTE TOKENS</value></data>
   <data name="Ana_AvgPerMsgLabel.Text" xml:space="preserve"><value>Ø / Nachricht</value></data>
-  <data name="Ana_DocsOverline.Text" xml:space="preserve"><value>DOKUMENTE</value></data>
   <data name="Ana_IndexedDotLabel.Text" xml:space="preserve"><value>indiziert |</value></data>
   <data name="Ana_PendingLabel.Text" xml:space="preserve"><value>ausstehend</value></data>
-  <data name="Ana_SearchesOverline.Text" xml:space="preserve"><value>SUCHEN</value></data>
   <data name="Ana_SearchesCaption.Text" xml:space="preserve"><value>Semantische und Stichwort-Abfragen</value></data>
-  <data name="Ana_AvgRespOverline.Text" xml:space="preserve"><value>Ø ANTWORTZEIT</value></data>
   <data name="Ana_AvgRespCaption.Text" xml:space="preserve"><value>Latenz der KI-Generierung</value></data>
   <data name="Ana_IndexingOverline.Text" xml:space="preserve"><value>WISSENSINDIZIERUNG</value></data>
   <data name="Ana_IndexedRun.Text" xml:space="preserve"><value> indiziert</value></data>
@@ -1022,13 +1011,9 @@
   <data name="Ana_TokensPerConvOverline.Text" xml:space="preserve"><value>TOKENS / KONV.</value></data>
   <data name="Ana_WorkflowIntelTitle.Text" xml:space="preserve"><value>Workflow-Intelligenz</value></data>
   <data name="Ana_WorkflowIntelSubtitle.Text" xml:space="preserve"><value>Workflow-Nutzung, Zuverlässigkeit und aktuelle Ergebnisse aus der gespeicherten Ausführungshistorie</value></data>
-  <data name="Ana_TotalRunsOverline.Text" xml:space="preserve"><value>AUSFÜHRUNGEN GESAMT</value></data>
   <data name="Ana_TotalRunsCaption.Text" xml:space="preserve"><value>Alle aufgezeichneten Workflow-Ausführungen</value></data>
-  <data name="Ana_SuccessRateOverline.Text" xml:space="preserve"><value>ERFOLGSQUOTE</value></data>
   <data name="Ana_SuccessRateCaption.Text" xml:space="preserve"><value>Erfolgreich abgeschlossene Ergebnisse aller beendeten Ausführungen</value></data>
-  <data name="Ana_AvgRunDurOverline.Text" xml:space="preserve"><value>Ø AUSFÜHRUNGSDAUER</value></data>
   <data name="Ana_AvgRunDurCaption.Text" xml:space="preserve"><value>Mittlere Dauer aller abgeschlossenen Workflow-Ausführungen</value></data>
-  <data name="Ana_ActiveWfOverline.Text" xml:space="preserve"><value>AKTIVE WORKFLOWS (30 T)</value></data>
   <data name="Ana_ActiveWfCaption.Text" xml:space="preserve"><value>Verschiedene Workflows, die in den letzten 30 Tagen genutzt wurden</value></data>
   <data name="Ana_WfTrendLabel.Text" xml:space="preserve"><value>Workflow-Ausführungen: 30-Tage-Trend</value></data>
   <data name="Ana_WfTrendEmpty.Text" xml:space="preserve"><value>In den letzten 30 Tagen gab es noch keine Workflow-Ausführungen.</value></data>
@@ -1040,13 +1025,9 @@
   <data name="Ana_RecentWfEmpty.Text" xml:space="preserve"><value>Noch keine aktuellen Workflow-Ausführungen.</value></data>
   <data name="Ana_ConvIntelTitle.Text" xml:space="preserve"><value>Konversationsintelligenz</value></data>
   <data name="Ana_ConvIntelSubtitle.Text" xml:space="preserve"><value>Dauerhafte Zusammenfassungen für langlaufende Konversationen - Aktualität und Abdeckung auf einen Blick</value></data>
-  <data name="Ana_SummarizedOverline.Text" xml:space="preserve"><value>ZUSAMMENGEFASSTE KONVERSATIONEN</value></data>
   <data name="Ana_SummarizedCaption.Text" xml:space="preserve"><value>Verschiedene Konversationen mit gespeicherten Snapshots</value></data>
-  <data name="Ana_SnapshotsOverline.Text" xml:space="preserve"><value>AKTUELLE SNAPSHOTS</value></data>
   <data name="Ana_SnapshotsCaption.Text" xml:space="preserve"><value>Unveränderliche Zusammenfassungsversionen auf der Festplatte</value></data>
-  <data name="Ana_StaleOverline.Text" xml:space="preserve"><value>VERALTETE ZUSAMMENFASSUNGEN</value></data>
   <data name="Ana_StaleCaption.Text" xml:space="preserve"><value>Gespeicherte Zusammenfassungen, die nicht mehr den neuesten Gesprächsstand widerspiegeln</value></data>
-  <data name="Ana_PendingRefreshOverline.Text" xml:space="preserve"><value>AUSSTEHENDE AKTUALISIERUNGEN</value></data>
   <data name="Ana_PendingRefreshCaption.Text" xml:space="preserve"><value>Konversationen, die auf die erste oder eine inkrementelle Aktualisierung warten</value></data>
   <data name="Ana_FocusedConvTitle.Text" xml:space="preserve"><value>Fokussierte Konversationszusammenfassung</value></data>
   <data name="Ana_FocusedConvHint.Text" xml:space="preserve"><value>Die passende dauerhafte Zusammenfassung wurde an den Anfang der Liste verschoben, damit Sie sie ohne Suchen in Analytics prüfen können.</value></data>
@@ -1056,34 +1037,23 @@
   <data name="Ana_OpenedFromOpsBadge.Text" xml:space="preserve"><value>AUS OPERATIONS GEÖFFNET</value></data>
   <data name="Ana_RecallTitle.Text" xml:space="preserve"><value>Semantische Recall-Abfrage</value></data>
   <data name="Ana_RecallSubtitle.Text" xml:space="preserve"><value>Dauerhafte Nachrichten-Embeddings ermöglichen es, semantisch ähnliche frühere Gesprächsbeiträge über Konversationen hinweg zu finden - ohne flüchtigen Chat-Speicher.</value></data>
-  <data name="Ana_EmbeddedOverline.Text" xml:space="preserve"><value>EINGEBETTETE NACHRICHTEN</value></data>
   <data name="Ana_EmbeddedCaption.Text" xml:space="preserve"><value>Derzeit recall-fähige Nachrichten</value></data>
-  <data name="Ana_PendingEmbOverline.Text" xml:space="preserve"><value>AUSSTEHENDE EMBEDDINGS</value></data>
   <data name="Ana_PendingEmbCaption.Text" xml:space="preserve"><value>Geeignete Nachrichten, die noch auf dauerhafte Embeddings warten</value></data>
-  <data name="Ana_RecallReadyOverline.Text" xml:space="preserve"><value>RECALL-FÄHIGE KONVERSATIONEN</value></data>
   <data name="Ana_RecallQueryBox.PlaceholderText" xml:space="preserve"><value>Beispiele: Produkt-Roadmap-Abweichung, Preisdiskussion, Dashboard-Analysen, Zusammenfassungsaktualisierung</value></data>
   <data name="Ana_SearchRecallBtn.Content" xml:space="preserve"><value>Recall durchsuchen</value></data>
   <data name="Ana_NoRecallMatches.Text" xml:space="preserve"><value>Noch keine Recall-Treffer. Führen Sie eine Abfrage aus, nachdem Chats eingebettet wurden.</value></data>
   <data name="Ana_ThemesTitle.Text" xml:space="preserve"><value>Konversationsthemen</value></data>
   <data name="Ana_ThemesSubtitle.Text" xml:space="preserve"><value>Materialisierte konversationsübergreifende Cluster aus dauerhaften Zusammenfassungen - die erste persistente Themenebene über gespeicherten Zusammenfassungen und Recall.</value></data>
-  <data name="Ana_ActiveClustersOverline.Text" xml:space="preserve"><value>AKTIVE THEMEN-CLUSTER</value></data>
   <data name="Ana_ActiveClustersCaption.Text" xml:space="preserve"><value>Derzeit materialisierte, persistierte Konversationsthemen</value></data>
-  <data name="Ana_ClusteredConvOverline.Text" xml:space="preserve"><value>GECLUSTERTE KONVERSATIONEN</value></data>
   <data name="Ana_ClusteredConvCaption.Text" xml:space="preserve"><value>Konversationen mit aktueller dauerhafter Themenzuordnung</value></data>
-  <data name="Ana_NewThemesOverline.Text" xml:space="preserve"><value>NEUE THEMEN (7 T)</value></data>
   <data name="Ana_NewThemesCaption.Text" xml:space="preserve"><value>Themen-Cluster, die erstmals in den letzten 7 Tagen aufgetreten sind</value></data>
-  <data name="Ana_LastMaterializedOverline.Text" xml:space="preserve"><value>ZULETZT MATERIALISIERT</value></data>
   <data name="Ana_LastMaterializedCaption.Text" xml:space="preserve"><value>Letzte dauerhafte Cluster-Neuberechnung</value></data>
   <data name="Ana_NoThemes.Text" xml:space="preserve"><value>Noch keine Konversationsthemen. Sobald sich dauerhafte Zusammenfassungen ansammeln, zeigt Analytics hier die ersten konversationsübergreifenden Cluster.</value></data>
   <data name="Ana_ThemeTrendsTitle.Text" xml:space="preserve"><value>Themen-Trends</value></data>
   <data name="Ana_ThemeTrendsSubtitle.Text" xml:space="preserve"><value>Täglich persistierte Aktivitätsfenster für die materialisierte Themenebene. Analytics liest hier nur gespeicherte Zeilen, sodass die Trendkarten stabil und schnell laden.</value></data>
-  <data name="Ana_TrendingOverline.Text" xml:space="preserve"><value>THEMEN IM TREND</value></data>
   <data name="Ana_TrendingCaption.Text" xml:space="preserve"><value>Themen mit stärkerer 7-Tage-Aktivität als im vorherigen 7-Tage-Fenster</value></data>
-  <data name="Ana_NewEntriesOverline.Text" xml:space="preserve"><value>NEUE THEMENEINTRÄGE (7 T)</value></data>
   <data name="Ana_NewEntriesCaption.Text" xml:space="preserve"><value>Aktuelle Cluster-Zuordnungen, die erstmals in den letzten 7 Tagen materialisiert wurden</value></data>
-  <data name="Ana_MostActiveOverline.Text" xml:space="preserve"><value>AKTIVSTES THEMA</value></data>
   <data name="Ana_MostActiveCaption.Text" xml:space="preserve"><value>Höchste persistierte 7-Tage-Gesamtaktivität in der Themenebene</value></data>
-  <data name="Ana_LastTrendOverline.Text" xml:space="preserve"><value>LETZTE TREND-AKTUALISIERUNG</value></data>
   <data name="Ana_LastTrendCaption.Text" xml:space="preserve"><value>Letzte persistierte Materialisierung der Themen-Trends</value></data>
   <data name="Ana_NoTrendRows.Text" xml:space="preserve"><value>Noch keine dauerhaften Themen-Trend-Zeilen. Sobald Cluster aktualisiert wurden, zeigt Analytics hier ihre täglichen Aktivitätsfenster.</value></data>
   <data name="Ana_ActivityTitle.Text" xml:space="preserve"><value>Aktivitätstrends</value></data>
@@ -1103,19 +1073,12 @@
   <data name="Ana_PerfTitle.Text" xml:space="preserve"><value>Leistungsmetriken</value></data>
   <data name="Ana_PerfSubtitle.Text" xml:space="preserve"><value>Zeitstatistiken der KI-Inferenz über alle Assistentenantworten</value></data>
   <data name="Ana_NoTimingData.Text" xml:space="preserve"><value>Noch keine Zeitdaten. Antwortzeiten werden nach der ersten KI-Antwort automatisch erfasst.</value></data>
-  <data name="Ana_AvgOverline.Text" xml:space="preserve"><value>DURCHSCHNITT</value></data>
   <data name="Ana_AvgCaption.Text" xml:space="preserve"><value>Mittlere Antwortzeit</value></data>
-  <data name="Ana_MedianOverline.Text" xml:space="preserve"><value>MEDIAN (P50)</value></data>
   <data name="Ana_MedianCaption.Text" xml:space="preserve"><value>Die Hälfte der Antworten ist schneller</value></data>
-  <data name="Ana_P95Overline.Text" xml:space="preserve"><value>P95</value></data>
   <data name="Ana_P95Caption.Text" xml:space="preserve"><value>Latenz im 95. Perzentil</value></data>
-  <data name="Ana_ThroughputOverline.Text" xml:space="preserve"><value>DURCHSATZ</value></data>
   <data name="Ana_ThroughputCaption.Text" xml:space="preserve"><value>Ø Tokens pro Sekunde</value></data>
-  <data name="Ana_FastestOverline.Text" xml:space="preserve"><value>SCHNELLSTE</value></data>
   <data name="Ana_FastestCaption.Text" xml:space="preserve"><value>Beste beobachtete Antwort</value></data>
-  <data name="Ana_SlowestOverline.Text" xml:space="preserve"><value>LANGSAMSTE</value></data>
   <data name="Ana_SlowestCaption.Text" xml:space="preserve"><value>Langsamste beobachtete Antwort</value></data>
-  <data name="Ana_TotalInfOverline.Text" xml:space="preserve"><value>GESAMTE INFERENZZEIT</value></data>
   <data name="Ana_TotalInfCaption.Text" xml:space="preserve"><value>Kumulierte KI-Generierungszeit über alle Sitzungen</value></data>
   <data name="Sync_Title.Text" xml:space="preserve"><value>COLLABORATIVE SYNC</value></data>
   <data name="Sync_Subtitle.Text" xml:space="preserve"><value>Konfigurieren Sie die verschlüsselte Synchronisierung zwischen Agent-X-Installationen.</value></data>
@@ -1491,13 +1454,9 @@
   <data name="Dash_RefreshBtn.Content" xml:space="preserve"><value>Aktualisieren</value></data>
   <data name="Dash_SetupAiBtn.Content" xml:space="preserve"><value>KI einrichten</value></data>
   <data name="Dash_SearchBox.PlaceholderText" xml:space="preserve"><value>Wissens-Tresor durchsuchen...</value></data>
-  <data name="Dash_DocsOverline.Text" xml:space="preserve"><value>DOKUMENTE</value></data>
   <data name="Dash_AcrossRun.Text" xml:space="preserve"><value>in </value></data>
   <data name="Dash_CollectionsRun.Text" xml:space="preserve"><value> Sammlungen</value></data>
-  <data name="Dash_StorageOverline.Text" xml:space="preserve"><value>SPEICHER</value></data>
-  <data name="Dash_AiSessionsOverline.Text" xml:space="preserve"><value>KI-SITZUNGEN</value></data>
   <data name="Dash_TokensUsedRun.Text" xml:space="preserve"><value> Tokens verbraucht</value></data>
-  <data name="Dash_SystemOverline.Text" xml:space="preserve"><value>SYSTEM</value></data>
   <data name="Dash_OpsOverviewTitle.Text" xml:space="preserve"><value>Operations-Überblick</value></data>
   <data name="Dash_OpsOverviewSubtitle.Text" xml:space="preserve"><value>Konversationsintelligenz, Sync-Zustand, Connectoren, Import-Rückstand und Workflow-Aktivität auf einer Oberfläche.</value></data>
   <data name="Dash_OpenOperationsBtn.Content" xml:space="preserve"><value>Operations öffnen</value></data>
@@ -1547,7 +1506,6 @@
   <data name="Chat_NewLabel.Text" xml:space="preserve"><value>Neu</value></data>
   <data name="Chat_SearchConvBox.PlaceholderText" xml:space="preserve"><value>Konversationen durchsuchen...</value></data>
   <data name="Chat_AllFilterBtn.Content" xml:space="preserve"><value>Alle</value></data>
-  <data name="Chat_BranchesHeader.Header" xml:space="preserve"><value>Zweige</value></data>
   <data name="Chat_MergeToMainTip.ToolTipService.ToolTip" xml:space="preserve"><value>In Hauptzweig zusammenführen</value></data>
   <data name="Chat_DeleteBranchTip.ToolTipService.ToolTip" xml:space="preserve"><value>Zweig löschen</value></data>
   <data name="Chat_ConversationsCountRun.Text" xml:space="preserve"><value>Konversationen</value></data>
@@ -1604,7 +1562,6 @@
   <data name="Chat_DurableRecallTitle.Text" xml:space="preserve"><value>Dauerhafter Recall</value></data>
   <data name="Chat_WhyThisContextTitle.Text" xml:space="preserve"><value>Warum dieser Kontext</value></data>
   <data name="Chat_CapturedRun.Text" xml:space="preserve"><value>Erfasst </value></data>
-  <data name="Chat_PromptRun.Text" xml:space="preserve"><value>Prompt:</value></data>
   <data name="Chat_MessageBox.PlaceholderText" xml:space="preserve"><value>Nachricht an Agent-X...</value></data>
   <data name="Chat_VoiceInputTip.ToolTipService.ToolTip" xml:space="preserve"><value>Spracheingabe - zum Aufnehmen klicken</value></data>
   <data name="Chat_StopRecordingTip.ToolTipService.ToolTip" xml:space="preserve"><value>Aufnahme beenden und transkribieren</value></data>
@@ -1738,9 +1695,6 @@
   <data name="Vault_DuplicateDocumentsDetected.Text" xml:space="preserve"><value>Doppelte Dokumente erkannt</value></data>
   <data name="Vault_SkipDuplicates.Content" xml:space="preserve"><value>Duplikate überspringen</value></data>
   <data name="Vault_ImportAll.Content" xml:space="preserve"><value>Alle importieren</value></data>
-  <data name="Vault_Documents.Text" xml:space="preserve"><value>Dokumente</value></data>
-  <data name="Vault_StorageUsed.Text" xml:space="preserve"><value>Belegter Speicher</value></data>
-  <data name="Vault_InQueue.Text" xml:space="preserve"><value>In Warteschlange</value></data>
   <data name="Vault_FileType.Text" xml:space="preserve"><value>DATEITYP</value></data>
   <data name="Vault_All.Content" xml:space="preserve"><value>Alle</value></data>
   <data name="Vault_Documents2.Text" xml:space="preserve"><value>Dokumente</value></data>
@@ -1854,9 +1808,6 @@
   <data name="Graph_CloseDetailsPanelTip.ToolTipService.ToolTip" xml:space="preserve"><value>Detailbereich schließen</value></data>
   <data name="Graph_Name.Text" xml:space="preserve"><value>NAME</value></data>
   <data name="Graph_Type.Text" xml:space="preserve"><value>TYP</value></data>
-  <data name="Graph_Connections2.Text" xml:space="preserve"><value>VERBINDUNGEN</value></data>
-  <data name="Graph_Edges.Text" xml:space="preserve"><value>Kanten</value></data>
-  <data name="Graph_Position.Text" xml:space="preserve"><value>POSITION</value></data>
   <data name="Annot_Annotations.Text" xml:space="preserve"><value>Annotationen</value></data>
   <data name="Annot_Highlights.Text" xml:space="preserve"><value>Hervorhebungen</value></data>
   <data name="Annot_SearchAnnotationsPh.PlaceholderText" xml:space="preserve"><value>Annotationen durchsuchen...</value></data>
@@ -1903,11 +1854,6 @@
   <data name="WebImport_ImportsUpTo100.Text" xml:space="preserve"><value>Importiert bis zu 100 Seiten aus der Sitemap</value></data>
   <data name="Digest_WeeklyDigest.Text" xml:space="preserve"><value>WOCHEN-DIGEST</value></data>
   <data name="Digest_GenerateNewDigest.Text" xml:space="preserve"><value>Neuen Digest erstellen</value></data>
-  <data name="Digest_NewDocuments.Text" xml:space="preserve"><value>Neue Dokumente</value></data>
-  <data name="Digest_Conversations.Text" xml:space="preserve"><value>Konversationen</value></data>
-  <data name="Digest_Searches.Text" xml:space="preserve"><value>Suchanfragen</value></data>
-  <data name="Digest_TokensUsed.Text" xml:space="preserve"><value>Verwendete Tokens</value></data>
-  <data name="Digest_StorageDelta.Text" xml:space="preserve"><value>Speicher-Delta</value></data>
   <data name="Digest_LoadingDigestReports.Text" xml:space="preserve"><value>Digest-Berichte werden geladen...</value></data>
   <data name="CollMgr_DeleteConfirmTitle" xml:space="preserve"><value>Sammlung löschen?</value></data>
   <data name="CollMgr_DeleteConfirmMessage" xml:space="preserve"><value>"{0}" wird gelöscht. Die Dokumente bleiben in Ihrem Wissens-Tresor, und die Untersammlungen rücken eine Ebene nach oben. Dies kann nicht rückgängig gemacht werden.</value></data>
@@ -2026,10 +1972,7 @@
   <data name="PastSelf_DraftAsMe.Text" xml:space="preserve"><value>Als ich entwerfen</value></data>
   <data name="PastSelf_GenerateTextInYour.Text" xml:space="preserve"><value>Ihr KI-Anbieter schreibt den Entwurf in dem Schreibstil, der aus Ihren Chatnachrichten gemessen wurde, und folgt den Sichtweisen, die Sie bis zum oben gewählten Zeitraum erfasst hatten.</value></data>
   <data name="PastSelf_LoadProfile.Content" xml:space="preserve"><value>Profil laden</value></data>
-  <data name="PastSelf_Samples.Text" xml:space="preserve"><value>Beispiele</value></data>
-  <data name="PastSelf_AvgSentenceLength.Text" xml:space="preserve"><value>Ø Satzlänge</value></data>
   <data name="PastSelf_Words.Text" xml:space="preserve"><value> Wörter</value></data>
-  <data name="PastSelf_Style.Text" xml:space="preserve"><value>Stil</value></data>
   <data name="PastSelf_Context.Text" xml:space="preserve"><value>Kontext</value></data>
   <data name="PastSelf_DescribeWhatYouRePh.PlaceholderText" xml:space="preserve"><value>Beschreiben Sie, worüber Sie schreiben (z. B. „Eine E-Mail an das Team zur Q4-Roadmap“)</value></data>
   <data name="PastSelf_Goal.Text" xml:space="preserve"><value>Ziel</value></data>
@@ -2104,20 +2047,8 @@
   <data name="HwAdvisor_ScanningYourHardware.Text" xml:space="preserve"><value>Hardware wird gescannt...</value></data>
   <data name="HwAdvisor_DetectingGpuCpuMemory.Text" xml:space="preserve"><value>GPU-, CPU-, Speicher- und NPU-Fähigkeiten werden erkannt.</value></data>
   <data name="HwAdvisor_SomeHardwareDetailsAre.Title" xml:space="preserve"><value>Einige Hardwaredetails sind nicht verfügbar</value></data>
-  <data name="HwAdvisor_Graphics.Text" xml:space="preserve"><value>Grafik</value></data>
-  <data name="HwAdvisor_Device.Text" xml:space="preserve"><value>Gerät</value></data>
-  <data name="HwAdvisor_VideoMemory.Text" xml:space="preserve"><value>Videospeicher</value></data>
-  <data name="HwAdvisor_Processor.Text" xml:space="preserve"><value>Prozessor</value></data>
-  <data name="HwAdvisor_Processor2.Text" xml:space="preserve"><value>Prozessor</value></data>
-  <data name="HwAdvisor_LogicalCores.Text" xml:space="preserve"><value>Logische Kerne</value></data>
-  <data name="HwAdvisor_Cores.Text" xml:space="preserve"><value>Kerne</value></data>
-  <data name="HwAdvisor_Memory.Text" xml:space="preserve"><value>ARBEITSSPEICHER</value></data>
-  <data name="HwAdvisor_SystemRam.Text" xml:space="preserve"><value>System-RAM</value></data>
-  <data name="HwAdvisor_TotalRam.Text" xml:space="preserve"><value>RAM gesamt</value></data>
-  <data name="HwAdvisor_Available.Text" xml:space="preserve"><value>Verfügbar</value></data>
-  <data name="HwAdvisor_NoNpu.Text" xml:space="preserve"><value>KEIN NPU</value></data>
+  <data name="HwAdvisor_NoNpu.Text" xml:space="preserve"><value>Kein Neuralprozessor gefunden</value></data>
   <data name="HwAdvisor_RecommendedConfiguration.Text" xml:space="preserve"><value>Empfohlene Konfiguration</value></data>
-  <data name="HwAdvisor_PerformanceTier.Text" xml:space="preserve"><value>LEISTUNGSSTUFE</value></data>
   <data name="HwAdvisor_RecommendedModelsForYour.Text" xml:space="preserve"><value>Empfohlene Modelle für Ihr System</value></data>
   <data name="HwAdvisor_TheseModelsAreOptimized.Text" xml:space="preserve"><value>Diese Modelle sind für Ihre erkannten Hardware-Fähigkeiten optimiert.</value></data>
   <data name="HwAdvisor_ChatModels.Text" xml:space="preserve"><value>Chat-Modelle</value></data>
@@ -2697,7 +2628,6 @@
   <data name="Dash_DrillInSourceLabel" xml:space="preserve"><value>Dashboard-Empfehlung „{0}“ geöffnet</value></data>
   <data name="Dash_UnknownTopic" xml:space="preserve"><value>Unbekanntes Thema</value></data>
   <data name="Dash_IndexedRun.Text" xml:space="preserve"><value>% indexiert</value></data>
-  <data name="Dash_IndexedMeter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Indexierter Anteil in Prozent</value></data>
   <data name="Chat_NoModelSelected" xml:space="preserve"><value>Kein Modell ausgewählt</value></data>
   <data name="Chat_NewConversationTitle" xml:space="preserve"><value>Neue Unterhaltung</value></data>
   <data name="Chat_ConnectionChecking" xml:space="preserve"><value>Wird geprüft...</value></data>
@@ -2885,9 +2815,6 @@
   <data name="Settings_BalancedLocalForSimple.Text" xml:space="preserve"><value>Ausgewogen - Lokal für einfache Aufgaben, Cloud für qualitätskritische Aufgaben</value></data>
   <data name="Settings_CostTracking.Text" xml:space="preserve"><value>Kostenverfolgung</value></data>
   <data name="Settings_EstimatedApiCostsFor.Text" xml:space="preserve"><value>Geschätzte API-Kosten für Cloud-Anbieter. Lokale Ollama-Modelle sind kostenlos.</value></data>
-  <data name="Settings_TotalSpend.Text" xml:space="preserve"><value>GESAMTAUSGABEN</value></data>
-  <data name="Settings_Today.Text" xml:space="preserve"><value>HEUTE</value></data>
-  <data name="Settings_TotalTokens.Text" xml:space="preserve"><value>TOKENS GESAMT</value></data>
   <data name="Settings_Inference.Text" xml:space="preserve"><value>Inferenz</value></data>
   <data name="Settings_Temperature.Text" xml:space="preserve"><value>Temperatur</value></data>
   <data name="Settings_MaxTokens.Text" xml:space="preserve"><value>Max. Tokens</value></data>
@@ -3769,7 +3696,7 @@
   <data name="WfBuilder_MoveDownTip.Content" xml:space="preserve"><value>Nach unten</value></data>
   <data name="WfBuilder_RemoveStepTip.Content" xml:space="preserve"><value>Löschen</value></data>
   <data name="Chat_StopRecordingTip.Content" xml:space="preserve"><value>Stopp</value></data>
-  <data name="StatusBar_Close.Text" xml:space="preserve"><value>Ausblenden</value></data>
+  <data name="StatusBar_Close.Content" xml:space="preserve"><value>Ausblenden</value></data>
   <data name="Vault_MenuAiTitle.Text" xml:space="preserve"><value>KI-Titel generieren</value></data>
   <data name="Vault_MenuReindex.Text" xml:space="preserve"><value>Neu indizieren</value></data>
   <data name="Vault_MenuShowInFolder.Text" xml:space="preserve"><value>Im Ordner anzeigen</value></data>
@@ -3786,4 +3713,83 @@
   <data name="Vault_SpecChunks.Text" xml:space="preserve"><value>Abschnitte</value></data>
   <data name="Vault_SpecSize.Text" xml:space="preserve"><value>Größe</value></data>
   <data name="Vault_SpecAdded.Text" xml:space="preserve"><value>Importiert</value></data>
+  <data name="Main_LampModel.Code" xml:space="preserve"><value>Modell</value></data>
+  <data name="Main_LampInbox.Code" xml:space="preserve"><value>Eingang</value></data>
+  <data name="Main_LampSync.Code" xml:space="preserve"><value>Sync</value></data>
+  <data name="Main_LampJobs.Code" xml:space="preserve"><value>Aufträge</value></data>
+  <data name="Main_LampBackup.Code" xml:space="preserve"><value>Backup</value></data>
+  <data name="Main_LampLocal" xml:space="preserve"><value>Lokal</value></data>
+  <data name="Main_LampNetwork" xml:space="preserve"><value>Netzwerk</value></data>
+  <data name="Main_CountQueue.Text" xml:space="preserve"><value>Warteschlange</value></data>
+  <data name="Main_CountVault.Text" xml:space="preserve"><value>Tresor</value></data>
+  <data name="PasswordField_Show.Content" xml:space="preserve"><value>Zeigen</value></data>
+  <data name="Calendar_Earlier.Content" xml:space="preserve"><value>Früher</value></data>
+  <data name="Calendar_Later.Content" xml:space="preserve"><value>Später</value></data>
+  <data name="Chat_PromptKey" xml:space="preserve"><value>Prompt</value></data>
+  <data name="Chat_FolderKey" xml:space="preserve"><value>Ordner</value></data>
+  <data name="Chat_BranchesHeader.Text" xml:space="preserve"><value>Zweige</value></data>
+  <data name="Ana_ActiveClustersOverline.Label" xml:space="preserve"><value>AKTIVE THEMEN-CLUSTER</value></data>
+  <data name="Ana_ActiveWfOverline.Label" xml:space="preserve"><value>AKTIVE WORKFLOWS (30 T)</value></data>
+  <data name="Ana_AvgOverline.Label" xml:space="preserve"><value>DURCHSCHNITT</value></data>
+  <data name="Ana_AvgRespOverline.Label" xml:space="preserve"><value>Ø ANTWORTZEIT</value></data>
+  <data name="Ana_AvgRunDurOverline.Label" xml:space="preserve"><value>Ø AUSFÜHRUNGSDAUER</value></data>
+  <data name="Ana_ClusteredConvOverline.Label" xml:space="preserve"><value>GECLUSTERTE KONVERSATIONEN</value></data>
+  <data name="Ana_ConvOverline.Label" xml:space="preserve"><value>KONVERSATIONEN</value></data>
+  <data name="Ana_DocsOverline.Label" xml:space="preserve"><value>DOKUMENTE</value></data>
+  <data name="Ana_EmbeddedOverline.Label" xml:space="preserve"><value>EINGEBETTETE NACHRICHTEN</value></data>
+  <data name="Ana_FastestOverline.Label" xml:space="preserve"><value>SCHNELLSTE</value></data>
+  <data name="Ana_LastMaterializedOverline.Label" xml:space="preserve"><value>ZULETZT MATERIALISIERT</value></data>
+  <data name="Ana_LastTrendOverline.Label" xml:space="preserve"><value>LETZTE TREND-AKTUALISIERUNG</value></data>
+  <data name="Ana_MedianOverline.Label" xml:space="preserve"><value>MEDIAN (P50)</value></data>
+  <data name="Ana_MostActiveOverline.Label" xml:space="preserve"><value>AKTIVSTES THEMA</value></data>
+  <data name="Ana_MsgOverline.Label" xml:space="preserve"><value>NACHRICHTEN</value></data>
+  <data name="Ana_NewEntriesOverline.Label" xml:space="preserve"><value>NEUE THEMENEINTRÄGE (7 T)</value></data>
+  <data name="Ana_NewThemesOverline.Label" xml:space="preserve"><value>NEUE THEMEN (7 T)</value></data>
+  <data name="Ana_P95Overline.Label" xml:space="preserve"><value>P95</value></data>
+  <data name="Ana_PendingEmbOverline.Label" xml:space="preserve"><value>AUSSTEHENDE EMBEDDINGS</value></data>
+  <data name="Ana_PendingRefreshOverline.Label" xml:space="preserve"><value>AUSSTEHENDE AKTUALISIERUNGEN</value></data>
+  <data name="Ana_RecallReadyOverline.Label" xml:space="preserve"><value>RECALL-FÄHIGE KONVERSATIONEN</value></data>
+  <data name="Ana_SearchesOverline.Label" xml:space="preserve"><value>SUCHEN</value></data>
+  <data name="Ana_SlowestOverline.Label" xml:space="preserve"><value>LANGSAMSTE</value></data>
+  <data name="Ana_SnapshotsOverline.Label" xml:space="preserve"><value>AKTUELLE SNAPSHOTS</value></data>
+  <data name="Ana_StaleOverline.Label" xml:space="preserve"><value>VERALTETE ZUSAMMENFASSUNGEN</value></data>
+  <data name="Ana_SuccessRateOverline.Label" xml:space="preserve"><value>ERFOLGSQUOTE</value></data>
+  <data name="Ana_SummarizedOverline.Label" xml:space="preserve"><value>ZUSAMMENGEFASSTE KONVERSATIONEN</value></data>
+  <data name="Ana_ThroughputOverline.Label" xml:space="preserve"><value>DURCHSATZ</value></data>
+  <data name="Ana_TokensOverline.Label" xml:space="preserve"><value>VERBRAUCHTE TOKENS</value></data>
+  <data name="Ana_TotalInfOverline.Label" xml:space="preserve"><value>GESAMTE INFERENZZEIT</value></data>
+  <data name="Ana_TotalRunsOverline.Label" xml:space="preserve"><value>AUSFÜHRUNGEN GESAMT</value></data>
+  <data name="Ana_TrendingOverline.Label" xml:space="preserve"><value>THEMEN IM TREND</value></data>
+  <data name="Dash_AiSessionsOverline.Label" xml:space="preserve"><value>KI-SITZUNGEN</value></data>
+  <data name="Dash_DocsOverline.Label" xml:space="preserve"><value>DOKUMENTE</value></data>
+  <data name="Dash_StorageOverline.Label" xml:space="preserve"><value>SPEICHER</value></data>
+  <data name="Dash_SystemOverline.Label" xml:space="preserve"><value>SYSTEM</value></data>
+  <data name="Digest_Conversations.Label" xml:space="preserve"><value>Konversationen</value></data>
+  <data name="Digest_NewDocuments.Label" xml:space="preserve"><value>Neue Dokumente</value></data>
+  <data name="Digest_Searches.Label" xml:space="preserve"><value>Suchanfragen</value></data>
+  <data name="Digest_StorageDelta.Label" xml:space="preserve"><value>Speicher-Delta</value></data>
+  <data name="Digest_TokensUsed.Label" xml:space="preserve"><value>Verwendete Tokens</value></data>
+  <data name="Graph_Connections2.Label" xml:space="preserve"><value>VERBINDUNGEN</value></data>
+  <data name="Graph_Position.Label" xml:space="preserve"><value>POSITION</value></data>
+  <data name="HwAdvisor_LogicalCores.Label" xml:space="preserve"><value>Logische Kerne</value></data>
+  <data name="HwAdvisor_PerformanceTier.Label" xml:space="preserve"><value>LEISTUNGSSTUFE</value></data>
+  <data name="HwAdvisor_TotalRam.Label" xml:space="preserve"><value>RAM gesamt</value></data>
+  <data name="HwAdvisor_VideoMemory.Label" xml:space="preserve"><value>Videospeicher</value></data>
+  <data name="Ops_ConnectorsOverline.Label" xml:space="preserve"><value>CONNECTOREN &amp; PLUGINS</value></data>
+  <data name="Ops_ConvIntelOverline.Label" xml:space="preserve"><value>KONVERSATIONSINTELLIGENZ</value></data>
+  <data name="Ops_IngestionOverline.Label" xml:space="preserve"><value>IMPORT-RÜCKSTAND</value></data>
+  <data name="Ops_SyncHealthOverline.Label" xml:space="preserve"><value>SYNC-ZUSTAND</value></data>
+  <data name="Ops_WorkflowOverline.Label" xml:space="preserve"><value>WORKFLOW-AKTIVITÄT</value></data>
+  <data name="PastSelf_AvgSentenceLength.Label" xml:space="preserve"><value>Ø Satzlänge</value></data>
+  <data name="PastSelf_Samples.Label" xml:space="preserve"><value>Beispiele</value></data>
+  <data name="PastSelf_Style.Label" xml:space="preserve"><value>Stil</value></data>
+  <data name="Settings_Today.Label" xml:space="preserve"><value>HEUTE</value></data>
+  <data name="Settings_TotalSpend.Label" xml:space="preserve"><value>GESAMTAUSGABEN</value></data>
+  <data name="Settings_TotalTokens.Label" xml:space="preserve"><value>TOKENS GESAMT</value></data>
+  <data name="Vault_Documents.Label" xml:space="preserve"><value>Dokumente</value></data>
+  <data name="Vault_InQueue.Label" xml:space="preserve"><value>In Warteschlange</value></data>
+  <data name="Vault_StorageUsed.Label" xml:space="preserve"><value>Belegter Speicher</value></data>
+  <data name="HwAdvisor_ModelSize.Label" xml:space="preserve"><value>Modellgröße</value></data>
+  <data name="HwAdvisor_AvailableRun.Text" xml:space="preserve"><value>verfügbar</value></data>
+  <data name="HwAdvisor_RamMeter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Belegter Arbeitsspeicher</value></data>
 </root>

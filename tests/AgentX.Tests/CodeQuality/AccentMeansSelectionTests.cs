@@ -6,21 +6,21 @@ using Xunit;
 namespace AgentX.Tests.CodeQuality;
 
 /// <summary>
-/// Guards the meaning of the armed red. DESIGN.md gives it to three things: work in progress, the
-/// current selection, and a command with consequences. File types, categories, counts, headings and
-/// "100% Private" chips had all taken it too, so a page with nothing going on showed a dozen red
-/// marks and the one that mattered did not stand out.
+/// Guards the meaning of the accent. DESIGN.md gives the blue to two things: the lit pad and the
+/// current selection. File types, categories, counts, headings and privacy chips had all taken the
+/// accent once, so a page with nothing going on showed a dozen accented marks and the one that
+/// mattered did not stand out.
 /// <para>
-/// Words are therefore never red in a page, except inside the tinted panel that marks a selection.
-/// Spinners, meters, buttons and selected tabs get their red elsewhere and are not text.
+/// Words printed on a plate therefore never take the accent, except inside the tinted panel that
+/// marks a selection. Pads, slits and meters are lit by their own templates and are not text.
 /// </para>
 /// </summary>
-public sealed class RedMeansLiveTests
+public sealed class AccentMeansSelectionTests
 {
-    private static readonly string[] ArmedBrushes = ["TextAccentBrush", "AccentPrimaryBrush"];
+    private static readonly string[] AccentBrushes = ["TextAccentBrush", "AccentPrimaryBrush"];
 
     [Fact]
-    public void OrdinaryWords_AreNeverRed()
+    public void OrdinaryWords_NeverTakeTheAccent()
     {
         var root = Path.Combine(ResolveSourceRoot(), "AgentX.App");
         var texts = 0;
@@ -33,14 +33,14 @@ public sealed class RedMeansLiveTests
                 .Where(element =>
                 {
                     texts++;
-                    return Uses(element, "Foreground", ArmedBrushes) && !IsInsideSelection(element);
+                    return Uses(element, "Foreground", AccentBrushes) && !IsInsideSelection(element);
                 })
                 .Select(element => $"{Path.GetRelativePath(root, file)}:{((IXmlLineInfo)element).LineNumber}"))
             .ToList();
 
         texts.Should().BeGreaterThan(1000, "the scan must read the pages, otherwise this guard passes forever");
         offenders.Should().BeEmpty(
-            "red is reserved for live work, the selection and consequential commands. Offenders:\n  " +
+            "the accent is reserved for the lit pad and the selection. Offenders:\n  " +
             string.Join("\n  ", offenders));
     }
 

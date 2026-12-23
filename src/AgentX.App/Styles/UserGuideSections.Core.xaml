@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:AgentX.App.Controls">
 
     <!--
     +==================================================================+
@@ -16,8 +17,8 @@
         <Border Style="{StaticResource CardAccentStyle}">
             <StackPanel Spacing="16">
                 <!-- Section Header -->
-                <TextBlock x:Uid="UserGuide_Welcome_Title"
-                           Style="{StaticResource HeadingMediumStyle}"
+                <controls:EngravedLabel x:Uid="UserGuide_Welcome_Title"
+                           Style="{StaticResource SectionTitleStyle}"
                            AutomationProperties.HeadingLevel="Level2" />
 
                 <TextBlock Style="{StaticResource BodyStyle}"
@@ -39,13 +40,13 @@
         <Border Style="{StaticResource CardStyle}">
             <StackPanel Spacing="16">
                 <!-- Section Header -->
-                <TextBlock x:Uid="UserGuide_GettingStarted_Title"
-                           Style="{StaticResource HeadingMediumStyle}"
+                <controls:EngravedLabel x:Uid="UserGuide_GettingStarted_Title"
+                           Style="{StaticResource SectionTitleStyle}"
                            AutomationProperties.HeadingLevel="Level2" />
 
                 <!-- Prerequisites -->
-                <TextBlock x:Uid="UserGuide_GettingStarted_Prerequisites_Title"
-                           Style="{StaticResource HeadingSmallStyle}" />
+                <controls:EngravedLabel x:Uid="UserGuide_GettingStarted_Prerequisites_Title"
+                           Style="{StaticResource SectionTitleStyle}" />
 
                 <StackPanel Spacing="8">
                     <!-- Prereq 1 -->
@@ -121,8 +122,8 @@
                 <Border Style="{StaticResource SeparatorStyle}" />
 
                 <!-- First Launch -->
-                <TextBlock x:Uid="UserGuide_GettingStarted_FirstLaunch_Title"
-                           Style="{StaticResource HeadingSmallStyle}" />
+                <controls:EngravedLabel x:Uid="UserGuide_GettingStarted_FirstLaunch_Title"
+                           Style="{StaticResource SectionTitleStyle}" />
 
                 <TextBlock Style="{StaticResource BodyStyle}"
                            x:Uid="UserGuide_GettingStarted_FirstLaunch_Description" />
@@ -140,16 +141,16 @@
         <Border Style="{StaticResource CardStyle}">
             <StackPanel Spacing="16">
                 <!-- Section Header -->
-                <TextBlock x:Uid="UserGuide_Dashboard_Title"
-                           Style="{StaticResource HeadingMediumStyle}"
+                <controls:EngravedLabel x:Uid="UserGuide_Dashboard_Title"
+                           Style="{StaticResource SectionTitleStyle}"
                            AutomationProperties.HeadingLevel="Level2" />
 
                 <TextBlock Style="{StaticResource BodyStyle}"
                            x:Uid="UserGuide_Dashboard_Description" />
 
                 <!-- Feature list -->
-                <TextBlock x:Uid="UserGuide_Dashboard_Features_Title"
-                           Style="{StaticResource HeadingSmallStyle}" />
+                <controls:EngravedLabel x:Uid="UserGuide_Dashboard_Features_Title"
+                           Style="{StaticResource SectionTitleStyle}" />
 
                 <StackPanel Spacing="8">
                     <Border Style="{StaticResource SpecRowStyle}">
@@ -175,8 +176,8 @@
 
                 <Border Style="{StaticResource SeparatorStyle}" />
 
-                <TextBlock x:Uid="UserGuide_Dashboard_QuickActions_Title"
-                           Style="{StaticResource HeadingSmallStyle}" />
+                <controls:EngravedLabel x:Uid="UserGuide_Dashboard_QuickActions_Title"
+                           Style="{StaticResource SectionTitleStyle}" />
 
                 <TextBlock Style="{StaticResource BodyStyle}"
                            x:Uid="UserGuide_Dashboard_QuickActions_Description" />

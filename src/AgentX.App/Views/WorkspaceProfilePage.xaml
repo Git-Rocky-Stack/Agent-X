@@ -23,7 +23,7 @@
 
     </Page.Resources>
 
-    <Grid Background="{ThemeResource PageBackgroundBrush}">
+    <Grid>
 
         <!-- ======= ADAPTIVE LAYOUT (Tier 3) - see Colors.xaml breakpoints =======
              Narrow (<960):  sidebar 240   |  Medium (>=960): sidebar 260
@@ -64,320 +64,313 @@
         <!-- ===============================================================
              LEFT PANEL: PROFILE LIST SIDEBAR
              =============================================================== -->
-        <Grid Grid.Column="0"
-              Background="{ThemeResource SidebarGradientBrush}"
-              BorderBrush="{ThemeResource BorderSubtleBrush}"
-              BorderThickness="0,0,1,0">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
+        <controls:Faceplate Grid.Column="0" Style="{StaticResource LeftPlateStyle}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-            <!-- Row 0: Sidebar Header -->
-            <Border Grid.Row="0" Style="{StaticResource SidebarHeaderStyle}">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-
-                    <StackPanel Orientation="Horizontal" Spacing="8"
-                                VerticalAlignment="Center">
-                        <TextBlock x:Uid="Workspace_Profiles" Text="Profiles"
-                                   Style="{StaticResource HeadingSmallStyle}" />
-                        <Border Style="{StaticResource BadgeDefaultStyle}"
-                                Padding="4,2,4,2">
-                            <TextBlock Style="{StaticResource TelemetryStyle}">
-                                <Run Text="{x:Bind ViewModel.Profiles.Count, Mode=OneWay}" />
-                            </TextBlock>
-                        </Border>
-                    </StackPanel>
-
-                    <Button Grid.Column="1"
-                            Style="{StaticResource ToolbarButtonStyle}"
-                            Command="{x:Bind ViewModel.LoadProfilesCommand}"
-                            x:Uid="Workspace_RefreshProfilesTip" Content="Refresh" ToolTipService.ToolTip="Refresh profiles" />
-                </Grid>
-            </Border>
-
-            <!-- Row 1: Create New Profile Input -->
-            <Border Grid.Row="1"
-                    Padding="16,12,16,12"
-                    BorderBrush="{ThemeResource BorderSubtleBrush}"
-                    BorderThickness="0,0,0,1">
-                <StackPanel Spacing="8">
-                    <TextBox Style="{StaticResource InputTextBoxStyle}"
-                             x:Uid="Workspace_NewProfileNamePh" PlaceholderText="New profile name..."
-                             Text="{x:Bind ViewModel.NewProfileName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                    <TextBox Style="{StaticResource InputTextBoxStyle}"
-                             x:Uid="Workspace_DescriptionOptionalPh" PlaceholderText="Description (optional)"
-                             Text="{x:Bind ViewModel.NewProfileDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                    <Button Style="{StaticResource AccentButtonStyle}"
-                            HorizontalAlignment="Stretch"
-                            Command="{x:Bind ViewModel.CreateProfileCommand}"
-                            AutomationProperties.LabeledBy="{x:Bind CreateProfileLabel}">
-                        <TextBlock x:Name="CreateProfileLabel" x:Uid="Workspace_CreateProfile" Text="Create Profile" />
-                    </Button>
-                </StackPanel>
-            </Border>
-
-            <!-- Row 2: Loading Indicator -->
-            <StackPanel Grid.Row="2"
-                        Spacing="12"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
-                              Width="32" Height="32"
-                              Foreground="{ThemeResource AccentPrimaryBrush}" />
-                <TextBlock x:Uid="Workspace_LoadingProfiles" Text="Loading profiles..."
-                           Style="{StaticResource CaptionStyle}"
-                           HorizontalAlignment="Center" />
-            </StackPanel>
-
-            <!-- Row 2: Profile List -->
-            <ListView Grid.Row="2"
-                      x:Name="ProfileListView"
-                      ItemsSource="{x:Bind ViewModel.Profiles, Mode=OneWay}"
-                      SelectionMode="None"
-                      Padding="8,8,8,8"
-                      Background="Transparent"
-                      Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
-                <ListView.ItemContainerStyle>
-                    <Style TargetType="ListViewItem">
-                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                        <Setter Property="Padding" Value="0" />
-                        <Setter Property="Margin" Value="0" />
-                        <Setter Property="MinHeight" Value="0" />
-                        <Setter Property="Background" Value="Transparent" />
-                    </Style>
-                </ListView.ItemContainerStyle>
-                <ListView.ItemTemplate>
-                    <DataTemplate x:DataType="vm:ProfileDisplayItem">
-                        <Border Style="{StaticResource CollectionTreeItemStyle}"
-                                PointerPressed="OnProfileItemClick"
-                                Tag="{x:Bind}">
-                            <Grid ColumnSpacing="8">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-
-                                <!-- Name + subtitle -->
-                                <StackPanel Spacing="2" VerticalAlignment="Center">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <TextBlock Text="{x:Bind Name, Mode=OneWay}"
-                                                   Style="{StaticResource BodyStrongStyle}"
-                                                   MaxLines="1"
-                                                   TextTrimming="CharacterEllipsis" />
-
-                                        <!-- Default badge -->
-                                        <Border Background="{ThemeResource SuccessSubtleBrush}"
-                                                CornerRadius="{StaticResource RControl}"
-                                                Padding="4,2,4,2"
-                                                Visibility="{x:Bind IsDefault, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                                            <TextBlock Style="{StaticResource BadgeStyle}" x:Uid="Workspace_Default" Text="DEFAULT"
-                                                       Foreground="{ThemeResource SuccessBrush}"
-                                                       CharacterSpacing="60" />
-                                        </Border>
-                                    </StackPanel>
-
-                                    <TextBlock Text="{x:Bind Description, Mode=OneWay}"
-                                               Style="{StaticResource CaptionStyle}"
-                                               MaxLines="1"
-                                               TextTrimming="CharacterEllipsis" />
-                                </StackPanel>
-
-                                <!-- Timestamp -->
-                                <TextBlock Grid.Column="1"
-                                           Text="{x:Bind CreatedAtFormatted, Mode=OneWay}"
-                                           Style="{StaticResource CaptionStyle}"
-                                           VerticalAlignment="Center" />
-                            </Grid>
-                        </Border>
-                    </DataTemplate>
-                </ListView.ItemTemplate>
-            </ListView>
-
-            <!-- Row 2: Empty state (no profiles) -->
-            <StackPanel Grid.Row="2"
-                        Spacing="12"
-                        HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Margin="16"
-                        Visibility="{x:Bind HasNoProfiles(ViewModel.Profiles.Count, ViewModel.IsLoading), Mode=OneWay}">
-                <TextBlock x:Uid="Workspace_NoProfilesYet" Text="No profiles yet"
-                           Style="{StaticResource BodySecondaryStyle}"
-                           HorizontalAlignment="Center" />
-                <TextBlock x:Uid="Workspace_CreateOneAboveTo" Text="Create one above to save your workspace configuration."
-                           Style="{StaticResource CaptionStyle}"
-                           TextAlignment="Center"
-                           MaxWidth="200"
-                           HorizontalAlignment="Center" />
-            </StackPanel>
-
-            <!-- Row 3: Sidebar Footer -->
-            <Border Grid.Row="3"
-                    Padding="16,8,16,8"
-                    BorderBrush="{ThemeResource BorderSubtleBrush}"
-                    BorderThickness="0,1,0,0">
-                <TextBlock Style="{StaticResource CaptionStyle}">
-                    <Run Text="{x:Bind ViewModel.Profiles.Count, Mode=OneWay}" />
-                    <Run x:Uid="Workspace_Profiles2" Text="profiles" />
-                </TextBlock>
-            </Border>
-        </Grid>
-
-        <!-- ===============================================================
-             RIGHT PANEL: PROFILE EDITOR / EMPTY STATE
-             =============================================================== -->
-        <Grid Grid.Column="1">
-
-            <!-- Empty state: No profile selected -->
-            <Border Visibility="{x:Bind ViewModel.SelectedProfile, Mode=OneWay, Converter={StaticResource InverseNullToVis}}"
-                    Style="{StaticResource WelcomeCardStyle}">
-                <StackPanel HorizontalAlignment="Center"
-                            Spacing="8">
-                    <TextBlock x:Uid="Workspace_SelectAProfile" Text="Select a Profile"
-                               Style="{StaticResource HeadingMediumStyle}"
-                               HorizontalAlignment="Center" />
-                    <TextBlock x:Uid="Workspace_ChooseAWorkspaceProfile" Text="Choose a workspace profile from the left panel to view and edit its configuration. Profiles let you save model, collection, and settings presets."
-                               Style="{StaticResource BodySecondaryStyle}"
-                               TextWrapping="Wrap"
-                               TextAlignment="Center"
-                               MaxWidth="380" />
-                </StackPanel>
-            </Border>
-
-            <!-- Profile editor (visible when a profile is selected) -->
-            <ScrollViewer x:Name="PageScroller" Visibility="{x:Bind ViewModel.SelectedProfile, Mode=OneWay, Converter={StaticResource NullToVis}}"
-                          VerticalScrollBarVisibility="Auto"
-                          HorizontalScrollBarVisibility="Disabled">
-                <StackPanel Padding="{StaticResource PaddingPage}" Spacing="24" MaxWidth="880" HorizontalAlignment="Center"
-                            MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
-                    <!-- =======================================================
-                         ROW 0: PROFILE HEADER
-                         ======================================================= -->
+                <!-- Row 0: Sidebar Header -->
+                <Border Grid.Row="0" Style="{StaticResource SidebarHeaderStyle}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <StackPanel Spacing="4">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <TextBlock Text="{x:Bind ViewModel.SelectedProfile.Name, Mode=OneWay}"
-                                           Style="{StaticResource DisplaySmallStyle}"
-                                           VerticalAlignment="Center" />
-
-                                <!-- Default badge in header -->
-                                <Border Background="{ThemeResource SuccessSubtleBrush}"
-                                        CornerRadius="{StaticResource RControl}"
-                                        Padding="8,3,8,3"
-                                        Visibility="{x:Bind ViewModel.SelectedProfile.IsDefault, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                        VerticalAlignment="Center">
-                                    <TextBlock Style="{StaticResource BadgeStyle}" x:Uid="Workspace_Default2" Text="DEFAULT"
-                                               Foreground="{ThemeResource SuccessBrush}"
-                                               CharacterSpacing="60" />
-                                </Border>
-                            </StackPanel>
-
-                            <TextBlock Text="{x:Bind ViewModel.SelectedProfile.Description, Mode=OneWay}"
-                                       Style="{StaticResource BodySecondaryStyle}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8"
+                                    VerticalAlignment="Center">
+                            <controls:EngravedLabel x:Uid="Workspace_Profiles" Text="Profiles"
+                                       Style="{StaticResource SectionTitleStyle}" />
+                            <Border Style="{StaticResource BadgeDefaultStyle}"
+                                    Padding="4,2,4,2">
+                                <TextBlock Style="{StaticResource TelemetryStyle}">
+                                    <Run Text="{x:Bind ViewModel.Profiles.Count, Mode=OneWay}" />
+                                </TextBlock>
+                            </Border>
                         </StackPanel>
 
-                        <!-- Duplicate button in header -->
                         <Button Grid.Column="1"
-                                Style="{StaticResource SecondaryButtonStyle}"
-                                Command="{x:Bind ViewModel.DuplicateProfileCommand}"
-                                VerticalAlignment="Top"
-                                AutomationProperties.LabeledBy="{x:Bind DuplicateLabel}">
-                            <TextBlock x:Name="DuplicateLabel" x:Uid="Workspace_Duplicate" Text="Duplicate" />
-                        </Button>
+                                Style="{StaticResource ToolbarButtonStyle}"
+                                Command="{x:Bind ViewModel.LoadProfilesCommand}"
+                                x:Uid="Workspace_RefreshProfilesTip" Content="Refresh" ToolTipService.ToolTip="Refresh profiles" />
                     </Grid>
+                </Border>
 
-                    <!-- =======================================================
-                         ROW 1: STATUS AND ERROR MESSAGES
-                         ======================================================= -->
+                <!-- Row 1: Create New Profile Input -->
+                <Border Grid.Row="1"
+                        Padding="0,12,0,12">
                     <StackPanel Spacing="8">
-                        <!-- Success / Status message -->
-                        <Border Visibility="{x:Bind ViewModel.HasStatusMessage, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                Background="{ThemeResource SuccessSubtleBrush}"
-                                BorderBrush="{ThemeResource SuccessBrush}"
-                                BorderThickness="1"
-                                CornerRadius="{StaticResource RControl}"
-                                Padding="16,12">
-                            <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                                       Style="{StaticResource BodySmallStyle}"
-                                       Foreground="{ThemeResource SuccessBrush}"
-                                       VerticalAlignment="Center" />
-                        </Border>
-
-                        <!-- Error message -->
-                        <Border Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                Background="{ThemeResource ErrorSubtleBrush}"
-                                BorderBrush="{ThemeResource ErrorBrush}"
-                                BorderThickness="1"
-                                CornerRadius="{StaticResource RControl}"
-                                Padding="16,12">
-                            <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
-                                       Style="{StaticResource BodySmallStyle}"
-                                       Foreground="{ThemeResource ErrorBrush}"
-                                       VerticalAlignment="Center" />
-                        </Border>
+                        <TextBox Style="{StaticResource InputTextBoxStyle}"
+                                 x:Uid="Workspace_NewProfileNamePh" PlaceholderText="New profile name..."
+                                 Text="{x:Bind ViewModel.NewProfileName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBox Style="{StaticResource InputTextBoxStyle}"
+                                 x:Uid="Workspace_DescriptionOptionalPh" PlaceholderText="Description (optional)"
+                                 Text="{x:Bind ViewModel.NewProfileDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                        <Button Style="{StaticResource AccentButtonStyle}"
+                                HorizontalAlignment="Stretch"
+                                Command="{x:Bind ViewModel.CreateProfileCommand}"
+                                AutomationProperties.LabeledBy="{x:Bind CreateProfileLabel}">
+                            <TextBlock x:Name="CreateProfileLabel" x:Uid="Workspace_CreateProfile" Text="Create Profile" />
+                        </Button>
                     </StackPanel>
+                </Border>
 
-                    <!-- =======================================================
-                         ROW 2: METADATA BADGES
-                         ======================================================= -->
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <!-- Created date badge -->
-                        <Border Style="{StaticResource BadgeDefaultStyle}">
-                            <TextBlock Style="{StaticResource TelemetryStyle}">
-                                <Run x:Uid="Workspace_Created" Text="Created " /><Run Text="{x:Bind ViewModel.SelectedProfile.CreatedAtFormatted, Mode=OneWay}" />
-                            </TextBlock>
-                        </Border>
+                <!-- Row 2: Loading Indicator -->
+                <StackPanel Grid.Row="2"
+                            Spacing="12"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
+                                  Width="32" Height="32" />
+                    <TextBlock x:Uid="Workspace_LoadingProfiles" Text="Loading profiles..."
+                               Style="{StaticResource CaptionStyle}"
+                               HorizontalAlignment="Center" />
+                </StackPanel>
 
-                        <!-- Updated date badge -->
-                        <Border Style="{StaticResource BadgeDefaultStyle}">
-                            <TextBlock Style="{StaticResource TelemetryStyle}">
-                                <Run x:Uid="Workspace_Updated" Text="Updated " /><Run Text="{x:Bind ViewModel.SelectedProfile.UpdatedAtFormatted, Mode=OneWay}" />
-                            </TextBlock>
-                        </Border>
+                <!-- Row 2: Profile List -->
+                <ListView Grid.Row="2"
+                          x:Name="ProfileListView"
+                          ItemsSource="{x:Bind ViewModel.Profiles, Mode=OneWay}"
+                          SelectionMode="None"
+                          Padding="0,8,0,8"
+                          Background="Transparent"
+                          Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="Padding" Value="0" />
+                            <Setter Property="Margin" Value="0" />
+                            <Setter Property="MinHeight" Value="0" />
+                            <Setter Property="Background" Value="Transparent" />
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ProfileDisplayItem">
+                            <Border Style="{StaticResource CollectionTreeItemStyle}"
+                                    PointerPressed="OnProfileItemClick"
+                                    Tag="{x:Bind}">
+                                <Grid ColumnSpacing="8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
 
-                        <!-- Model badge (if configured) -->
-                        <Border Style="{StaticResource BadgeDefaultStyle}"
-                                Visibility="{x:Bind ViewModel.SelectedProfile.ActiveModelId, Mode=OneWay, Converter={StaticResource NullToVis}}">
-                            <TextBlock Text="{x:Bind ViewModel.SelectedProfile.ActiveModelId, Mode=OneWay}"
-                                       Style="{StaticResource MonoSmallStyle}"
-                                       Foreground="{ThemeResource TextPrimaryBrush}" />
-                        </Border>
+                                    <!-- Name + subtitle -->
+                                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock Text="{x:Bind Name, Mode=OneWay}"
+                                                       Style="{StaticResource BodyStrongStyle}"
+                                                       MaxLines="1"
+                                                       TextTrimming="CharacterEllipsis" />
+
+                                            <!-- Default badge -->
+                                            <Border Background="{ThemeResource SuccessSubtleBrush}"
+                                                    CornerRadius="{StaticResource RControl}"
+                                                    Padding="4,2,4,2"
+                                                    Visibility="{x:Bind IsDefault, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                                                <TextBlock Style="{StaticResource BadgeStyle}" x:Uid="Workspace_Default" Text="DEFAULT"
+                                                           Foreground="{ThemeResource SuccessBrush}"
+                                                           CharacterSpacing="60" />
+                                            </Border>
+                                        </StackPanel>
+
+                                        <TextBlock Text="{x:Bind Description, Mode=OneWay}"
+                                                   Style="{StaticResource CaptionStyle}"
+                                                   MaxLines="1"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+
+                                    <!-- Timestamp -->
+                                    <TextBlock Grid.Column="1"
+                                               Text="{x:Bind CreatedAtFormatted, Mode=OneWay}"
+                                               Style="{StaticResource CaptionStyle}"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+
+                <!-- Row 2: Empty state (no profiles) -->
+                <StackPanel Grid.Row="2"
+                            Spacing="12"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Margin="16"
+                            Visibility="{x:Bind HasNoProfiles(ViewModel.Profiles.Count, ViewModel.IsLoading), Mode=OneWay}">
+                    <TextBlock x:Uid="Workspace_NoProfilesYet" Text="No profiles yet"
+                               Style="{StaticResource BodySecondaryStyle}"
+                               HorizontalAlignment="Center" />
+                    <TextBlock x:Uid="Workspace_CreateOneAboveTo" Text="Create one above to save your workspace configuration."
+                               Style="{StaticResource CaptionStyle}"
+                               TextAlignment="Center"
+                               MaxWidth="200"
+                               HorizontalAlignment="Center" />
+                </StackPanel>
+
+                <!-- Row 3: Sidebar Footer -->
+                <Border Grid.Row="3"
+                        Padding="0,8,0,8">
+                    <TextBlock Style="{StaticResource CaptionStyle}">
+                        <Run Text="{x:Bind ViewModel.Profiles.Count, Mode=OneWay}" />
+                        <Run x:Uid="Workspace_Profiles2" Text="profiles" />
+                    </TextBlock>
+                </Border>
+            </Grid>
+        </controls:Faceplate>
+
+        <!-- ===============================================================
+             RIGHT PANEL: PROFILE EDITOR / EMPTY STATE
+             =============================================================== -->
+        <controls:Faceplate Grid.Column="1">
+            <Grid>
+
+                <!-- Empty state: No profile selected -->
+                <Border Visibility="{x:Bind ViewModel.SelectedProfile, Mode=OneWay, Converter={StaticResource InverseNullToVis}}"
+                        Style="{StaticResource WelcomeCardStyle}">
+                    <StackPanel HorizontalAlignment="Center"
+                                Spacing="8">
+                        <controls:EngravedLabel x:Uid="Workspace_SelectAProfile" Text="Select a Profile"
+                                   Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock x:Uid="Workspace_ChooseAWorkspaceProfile" Text="Choose a workspace profile from the left panel to view and edit its configuration. Profiles let you save model, collection, and settings presets."
+                                   Style="{StaticResource BodySecondaryStyle}"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   MaxWidth="380" />
                     </StackPanel>
+                </Border>
 
-                    <!-- =======================================================
-                         ROW 3: SEPARATOR
-                         ======================================================= -->
-                    <Border Style="{StaticResource SeparatorStyle}" />
+                <!-- Profile editor (visible when a profile is selected) -->
+                <ScrollViewer x:Name="PageScroller" Visibility="{x:Bind ViewModel.SelectedProfile, Mode=OneWay, Converter={StaticResource NullToVis}}"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="880" HorizontalAlignment="Center"
+                                MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
+                        <!-- =======================================================
+                             ROW 0: PROFILE HEADER
+                             ======================================================= -->
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
 
-                    <!-- =======================================================
-                         ROW 4: EDITOR FORM
-                         ======================================================= -->
-                    <controls:Faceplate Kicker="MOD - PROF - 01">
+                            <StackPanel Spacing="4">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <controls:EngravedLabel Text="{x:Bind ViewModel.SelectedProfile.Name, Mode=OneWay}"
+                                               Style="{StaticResource PageTitleStyle}"
+                                               VerticalAlignment="Center" />
+
+                                    <!-- Default badge in header -->
+                                    <Border Background="{ThemeResource SuccessSubtleBrush}"
+                                            CornerRadius="{StaticResource RControl}"
+                                            Padding="8,3,8,3"
+                                            Visibility="{x:Bind ViewModel.SelectedProfile.IsDefault, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                                            VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource BadgeStyle}" x:Uid="Workspace_Default2" Text="DEFAULT"
+                                                   Foreground="{ThemeResource SuccessBrush}"
+                                                   CharacterSpacing="60" />
+                                    </Border>
+                                </StackPanel>
+
+                                <TextBlock Text="{x:Bind ViewModel.SelectedProfile.Description, Mode=OneWay}"
+                                           Style="{StaticResource BodySecondaryStyle}" />
+                            </StackPanel>
+
+                            <!-- Duplicate button in header -->
+                            <Button Grid.Column="1"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{x:Bind ViewModel.DuplicateProfileCommand}"
+                                    VerticalAlignment="Top"
+                                    AutomationProperties.LabeledBy="{x:Bind DuplicateLabel}">
+                                <TextBlock x:Name="DuplicateLabel" x:Uid="Workspace_Duplicate" Text="Duplicate" />
+                            </Button>
+                        </Grid>
+
+                        <!-- =======================================================
+                             ROW 1: STATUS AND ERROR MESSAGES
+                             ======================================================= -->
+                        <StackPanel Spacing="8">
+                            <!-- Success / Status message -->
+                            <Border Visibility="{x:Bind ViewModel.HasStatusMessage, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                                    Background="{ThemeResource SuccessSubtleBrush}"
+                                    BorderBrush="{ThemeResource SuccessBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{StaticResource RControl}"
+                                    Padding="16,12">
+                                <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                                           Style="{StaticResource BodySmallStyle}"
+                                           Foreground="{ThemeResource SuccessBrush}"
+                                           VerticalAlignment="Center" />
+                            </Border>
+
+                            <!-- Error message -->
+                            <Border Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                                    Background="{ThemeResource ErrorSubtleBrush}"
+                                    BorderBrush="{ThemeResource ErrorBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{StaticResource RControl}"
+                                    Padding="16,12">
+                                <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                                           Style="{StaticResource BodySmallStyle}"
+                                           Foreground="{ThemeResource ErrorBrush}"
+                                           VerticalAlignment="Center" />
+                            </Border>
+                        </StackPanel>
+
+                        <!-- =======================================================
+                             ROW 2: METADATA BADGES
+                             ======================================================= -->
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <!-- Created date badge -->
+                            <Border Style="{StaticResource BadgeDefaultStyle}">
+                                <TextBlock Style="{StaticResource TelemetryStyle}">
+                                    <Run x:Uid="Workspace_Created" Text="Created " /><Run Text="{x:Bind ViewModel.SelectedProfile.CreatedAtFormatted, Mode=OneWay}" />
+                                </TextBlock>
+                            </Border>
+
+                            <!-- Updated date badge -->
+                            <Border Style="{StaticResource BadgeDefaultStyle}">
+                                <TextBlock Style="{StaticResource TelemetryStyle}">
+                                    <Run x:Uid="Workspace_Updated" Text="Updated " /><Run Text="{x:Bind ViewModel.SelectedProfile.UpdatedAtFormatted, Mode=OneWay}" />
+                                </TextBlock>
+                            </Border>
+
+                            <!-- Model badge (if configured) -->
+                            <Border Style="{StaticResource BadgeDefaultStyle}"
+                                    Visibility="{x:Bind ViewModel.SelectedProfile.ActiveModelId, Mode=OneWay, Converter={StaticResource NullToVis}}">
+                                <TextBlock Text="{x:Bind ViewModel.SelectedProfile.ActiveModelId, Mode=OneWay}"
+                                           Style="{StaticResource MonoSmallStyle}"
+                                           Foreground="{ThemeResource TextPrimaryBrush}" />
+                            </Border>
+                        </StackPanel>
+
+                        <!-- =======================================================
+                             ROW 3: SEPARATOR
+                             ======================================================= -->
+                        <Border Style="{StaticResource SeparatorStyle}" />
+
+                        <!-- =======================================================
+                             ROW 4: EDITOR FORM
+                             ======================================================= -->
                         <StackPanel Spacing="24">
                             <!-- Section heading -->
                             <StackPanel Spacing="4">
-                                <TextBlock x:Uid="Workspace_ProfileConfiguration" Text="Profile Configuration"
-                                           Style="{StaticResource HeadingMediumStyle}" />
+                                <controls:EngravedLabel x:Uid="Workspace_ProfileConfiguration" Text="Profile Configuration"
+                                           Style="{StaticResource SectionTitleStyle}" />
                                 <TextBlock x:Uid="Workspace_EditThisProfileS" Text="Edit this profile's workspace settings. Changes are saved when you click Save."
                                            Style="{StaticResource BodySecondaryStyle}" />
                             </StackPanel>
 
                             <!-- Name field -->
                             <StackPanel Spacing="4">
-                                <TextBlock x:Uid="Workspace_ProfileName" Text="PROFILE NAME"
-                                           Style="{StaticResource OverlineStyle}" />
+                                <controls:EngravedLabel x:Uid="Workspace_ProfileName" Text="PROFILE NAME"
+                                           Style="{StaticResource PlateLabelStyle}" />
                                 <TextBox Style="{StaticResource InputTextBoxStyle}"
                                          x:Uid="Workspace_EnterADisplayNamePh" PlaceholderText="Enter a display name for this profile"
                                          Text="{x:Bind ViewModel.EditName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
@@ -385,8 +378,8 @@
 
                             <!-- Description field -->
                             <StackPanel Spacing="4">
-                                <TextBlock x:Uid="Workspace_Description" Text="DESCRIPTION"
-                                           Style="{StaticResource OverlineStyle}" />
+                                <controls:EngravedLabel x:Uid="Workspace_Description" Text="DESCRIPTION"
+                                           Style="{StaticResource PlateLabelStyle}" />
                                 <TextBox Style="{StaticResource InputTextBoxStyle}"
                                          x:Uid="Workspace_OptionalDescriptionOfThisPh" PlaceholderText="Optional description of this profile's purpose"
                                          Text="{x:Bind ViewModel.EditDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -397,8 +390,8 @@
 
                             <!-- Active Model ID field -->
                             <StackPanel Spacing="4">
-                                <TextBlock x:Uid="Workspace_ActiveModelId" Text="ACTIVE MODEL ID"
-                                           Style="{StaticResource OverlineStyle}" />
+                                <controls:EngravedLabel x:Uid="Workspace_ActiveModelId" Text="ACTIVE MODEL ID"
+                                           Style="{StaticResource PlateLabelStyle}" />
                                 <TextBox Style="{StaticResource InputTextBoxStyle}"
                                          x:Uid="Workspace_EGLlama32Ph" PlaceholderText="e.g., llama3.2, mistral, phi3"
                                          Text="{x:Bind ViewModel.EditActiveModelId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
@@ -408,8 +401,8 @@
 
                             <!-- Active Collection IDs field -->
                             <StackPanel Spacing="4">
-                                <TextBlock x:Uid="Workspace_ActiveCollectionIds" Text="ACTIVE COLLECTION IDS"
-                                           Style="{StaticResource OverlineStyle}" />
+                                <controls:EngravedLabel x:Uid="Workspace_ActiveCollectionIds" Text="ACTIVE COLLECTION IDS"
+                                           Style="{StaticResource PlateLabelStyle}" />
                                 <TextBox Style="{StaticResource InputTextBoxStyle}"
                                          x:Uid="Workspace_EG13Ph" PlaceholderText="e.g., 1,3,7 (comma-separated)"
                                          Text="{x:Bind ViewModel.EditActiveCollectionIds, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
@@ -419,16 +412,14 @@
 
                             <!-- Custom Settings field -->
                             <StackPanel Spacing="4">
-                                <TextBlock x:Uid="Workspace_CustomSettings" Text="CUSTOM SETTINGS"
-                                           Style="{StaticResource OverlineStyle}" />
+                                <controls:EngravedLabel x:Uid="Workspace_CustomSettings" Text="CUSTOM SETTINGS"
+                                           Style="{StaticResource PlateLabelStyle}" />
                                 <TextBox Style="{StaticResource InputTextBoxStyle}"
                                          x:Uid="Workspace_JsonOrKeyValuePh" PlaceholderText="JSON or key=value pairs for additional configuration"
                                          Text="{x:Bind ViewModel.EditCustomSettings, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          AcceptsReturn="True"
                                          TextWrapping="Wrap"
-                                         MaxHeight="160"
-                                         FontFamily="{StaticResource FontMono}"
-                                         FontSize="13" />
+                                         MaxHeight="160" />
                                 <TextBlock x:Uid="Workspace_FreeFormSettingsStored" Text="Free-form settings stored with this profile. Use JSON or any structured format."
                                            Style="{StaticResource CaptionStyle}" />
                             </StackPanel>
@@ -461,48 +452,48 @@
                                 </Grid>
                             </Border>
                         </StackPanel>
-                    </controls:Faceplate>
 
-                    <!-- =======================================================
-                         ROW 5: ACTION BUTTONS
-                         ======================================================= -->
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
+                        <!-- =======================================================
+                             ROW 5: ACTION BUTTONS
+                             ======================================================= -->
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
 
-                        <!-- Save button -->
-                        <Button Grid.Column="0"
-                                Style="{StaticResource AccentButtonStyle}"
-                                Command="{x:Bind ViewModel.SaveProfileCommand}"
-                                AutomationProperties.LabeledBy="{x:Bind SaveProfileLabel}">
-                            <TextBlock x:Name="SaveProfileLabel" x:Uid="Workspace_SaveProfile" Text="Save Profile" />
-                        </Button>
+                            <!-- Save button -->
+                            <Button Grid.Column="0"
+                                    Style="{StaticResource AccentButtonStyle}"
+                                    Command="{x:Bind ViewModel.SaveProfileCommand}"
+                                    AutomationProperties.LabeledBy="{x:Bind SaveProfileLabel}">
+                                <TextBlock x:Name="SaveProfileLabel" x:Uid="Workspace_SaveProfile" Text="Save Profile" />
+                            </Button>
 
-                        <!-- Set as Default button -->
-                        <Button Grid.Column="1"
-                                Style="{StaticResource SecondaryButtonStyle}"
-                                Command="{x:Bind ViewModel.SetDefaultCommand}"
-                                IsEnabled="{x:Bind ViewModel.EditIsDefault, Mode=OneWay, Converter={StaticResource InverseBool}}"
-                                AutomationProperties.LabeledBy="{x:Bind SetAsDefaultLabel}">
-                            <TextBlock x:Name="SetAsDefaultLabel" x:Uid="Workspace_SetAsDefault" Text="Set as Default" />
-                        </Button>
+                            <!-- Set as Default button -->
+                            <Button Grid.Column="1"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{x:Bind ViewModel.SetDefaultCommand}"
+                                    IsEnabled="{x:Bind ViewModel.EditIsDefault, Mode=OneWay, Converter={StaticResource InverseBool}}"
+                                    AutomationProperties.LabeledBy="{x:Bind SetAsDefaultLabel}">
+                                <TextBlock x:Name="SetAsDefaultLabel" x:Uid="Workspace_SetAsDefault" Text="Set as Default" />
+                            </Button>
 
-                        <!-- Delete button (right-aligned) -->
-                        <Button Grid.Column="3"
-                                Style="{StaticResource ToolbarButtonStyle}"
-                                Command="{x:Bind ViewModel.DeleteProfileCommand}"
-                                AutomationProperties.LabeledBy="{x:Bind DeleteProfileLabel}">
-                            <TextBlock x:Name="DeleteProfileLabel" x:Uid="Workspace_DeleteProfile" Text="Delete Profile"
-                                       Foreground="{ThemeResource ErrorBrush}" />
-                        </Button>
-                    </Grid>
+                            <!-- Delete button (right-aligned) -->
+                            <Button Grid.Column="3"
+                                    Style="{StaticResource ToolbarButtonStyle}"
+                                    Command="{x:Bind ViewModel.DeleteProfileCommand}"
+                                    AutomationProperties.LabeledBy="{x:Bind DeleteProfileLabel}">
+                                <TextBlock x:Name="DeleteProfileLabel" x:Uid="Workspace_DeleteProfile" Text="Delete Profile"
+                                           Foreground="{ThemeResource ErrorBrush}" />
+                            </Button>
+                        </Grid>
 
-                </StackPanel>
-            </ScrollViewer>
-        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </controls:Faceplate>
     </Grid>
 </Page>

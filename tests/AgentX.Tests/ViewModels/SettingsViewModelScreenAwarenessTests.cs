@@ -8,7 +8,7 @@ namespace AgentX.Tests.ViewModels;
 
 /// <summary>
 /// AppSettings.EnableScreenAwareness defaulted to off and no page changed it, so Quick Chat never
-/// read the window in front. Settings now has a switch for it in the Research Mode faceplate,
+/// read the window in front. Settings now has a switch for it in the Research Mode section,
 /// loaded, saved and reset with the rest of the page.
 /// <para>
 /// SettingsViewModel and SettingsPage live in the WinUI project, which this test project cannot
@@ -38,7 +38,7 @@ public sealed class SettingsViewModelScreenAwarenessTests
     }
 
     [Fact]
-    public void The_research_mode_faceplate_has_the_switch_and_its_description()
+    public void The_research_mode_section_has_the_switch_and_its_description()
     {
         var page = XDocument.Load(AppPath("Views", "SettingsPage.xaml"));
         var english = ReswLocalization.For("en-US");
@@ -49,8 +49,10 @@ public sealed class SettingsViewModelScreenAwarenessTests
         toggle.Attribute("Header")!.Value.Should().Be(
             english.GetString("Settings_EnableScreenAwareness.Header"), "the XAML fallback is the en-US text");
 
-        var faceplate = toggle.Ancestors().First(element => element.Name.LocalName == "Faceplate");
-        faceplate.Attribute("Kicker")!.Value.Should().Be("MOD - RSRCH - 07");
+        var section = toggle.Ancestors().First(element => element.Elements()
+            .Any(child => (string?)child.Attribute("Style") == "{StaticResource SectionTitleStyle}"));
+        section.Elements().Select(child => (string?)child.Attribute(Xaml + "Uid"))
+            .Should().Contain("Settings_ResearchMode", "screen awareness belongs with the other opt-in sources");
 
         var description = page.Descendants(Presentation + "TextBlock")
             .Single(element => (string?)element.Attribute(Xaml + "Uid") == "Settings_ScreenAwarenessDescription");

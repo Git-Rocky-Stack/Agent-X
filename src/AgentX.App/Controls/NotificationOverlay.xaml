@@ -2,6 +2,7 @@
     x:Class="AgentX.App.Controls.NotificationOverlay"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:AgentX.App.Controls"
     xmlns:services="using:AgentX.App.Services"
     IsHitTestVisible="True">
 
@@ -20,7 +21,7 @@
                         BorderBrush="{ThemeResource HairlineBrush}"
                         BorderThickness="1"
                         CornerRadius="{StaticResource RControl}"
-                        Padding="12,8,12,8"
+                        Padding="16,12,12,12"
                         MinWidth="300"
                         MaxWidth="420"
                         Opacity="{x:Bind Opacity, Mode=OneWay}"
@@ -32,11 +33,9 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <!-- Severity LED dot -->
-                        <Ellipse Width="8" Height="8"
-                                 Fill="{x:Bind SeverityBrush}"
-                                 VerticalAlignment="Top"
-                                 Margin="0,4,0,0" />
+                        <controls:Led State="{x:Bind Lamp}"
+                                      VerticalAlignment="Top"
+                                      Margin="0,1,0,0" />
 
                         <!-- Text content -->
                         <StackPanel Grid.Column="1" Spacing="2">

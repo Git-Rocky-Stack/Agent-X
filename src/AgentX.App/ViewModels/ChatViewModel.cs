@@ -50,7 +50,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
 
     /// <summary>
     /// Where the connection check stands. The header dot takes its tone from this state (by name,
-    /// through StatusToColorConverter), never from <see cref="ConnectionStatus"/>, whose words
+    /// through StatusLamp), never from <see cref="ConnectionStatus"/>, whose words
     /// follow the user's language.
     /// </summary>
     [ObservableProperty] private ChatConnectionState _connectionState = ChatConnectionState.Disconnected;
@@ -2510,7 +2510,7 @@ public sealed class ChatMemoryItem
 
 /// <summary>
 /// Where the chat's connection check stands. The member names double as the status words
-/// StatusToColorConverter tones by (checking is neutral, connected is GO, disconnected is a fault),
+/// StatusLamp tones by (checking is neutral, connected is GO, disconnected is a fault),
 /// so the header dot follows the state, not the translated status text.
 /// </summary>
 public enum ChatConnectionState

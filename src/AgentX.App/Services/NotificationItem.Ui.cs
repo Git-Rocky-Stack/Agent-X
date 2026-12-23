@@ -1,5 +1,4 @@
-using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Media;
+using AgentX.App.Controls;
 
 namespace AgentX.App.Services;
 
@@ -11,15 +10,12 @@ namespace AgentX.App.Services;
 /// </summary>
 public partial class NotificationItem
 {
-    /// <summary>
-    /// Resolved semantic brush for the severity lamp, looked up from the app
-    /// resource dictionary via <see cref="SeverityColorKey"/>. Falls back to white
-    /// if the keyed resource is unavailable (e.g. design-time).
-    /// </summary>
-    public Brush SeverityBrush =>
-        Application.Current?.Resources is { } resources
-        && resources.TryGetValue(SeverityColorKey, out var brush)
-        && brush is Brush severityBrush
-            ? severityBrush
-            : new SolidColorBrush(Microsoft.UI.Colors.White);
+    /// <summary>The LED in front of the notification.</summary>
+    public LampState Lamp => Severity switch
+    {
+        NotificationSeverity.Success => LampState.Go,
+        NotificationSeverity.Warning => LampState.Hold,
+        NotificationSeverity.Error => LampState.NoGo,
+        _ => LampState.Scope,
+    };
 }

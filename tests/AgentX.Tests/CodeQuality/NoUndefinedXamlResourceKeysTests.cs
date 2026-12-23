@@ -37,6 +37,11 @@ public sealed class NoUndefinedXamlResourceKeysTests
         "SystemControlHighlightAccentBrush",
         "DefaultTextBoxStyle",
         "DefaultButtonStyle",
+        "DefaultCalendarViewStyle",
+        "ContentDialogMinWidth",
+        "ContentDialogMaxWidth",
+        "ContentDialogMinHeight",
+        "ContentDialogMaxHeight",
     };
 
     [Fact]

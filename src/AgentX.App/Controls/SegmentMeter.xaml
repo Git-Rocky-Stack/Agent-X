@@ -4,14 +4,12 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     IsTabStop="False">
 
-    <!--
-      Segment meter (DESIGN.md component vocabulary): a horizontal LED
-      cascade with green / amber / red zones. DATA-BOUND ONLY - never
-      decorative. Unlit segments stay dark in both shifts; lit segments
-      use the shift-invariant lamp tones. Displayed value approaches the
-      bound value with IEC-style ~300ms ballistics (code-behind), which
-      collapse to an instant snap under reduced motion.
-    -->
-
-    <Grid x:Name="SegmentHost" ColumnSpacing="2" Height="8" />
+    <!-- A row of LED segments in a black slot. It shows a measured value and is never decoration. -->
+    <Border Background="{ThemeResource VoidBrush}"
+            BorderBrush="{ThemeResource BezelBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="{StaticResource RCard}"
+            Padding="3">
+        <Grid x:Name="SegmentHost" ColumnSpacing="2" Height="10" />
+    </Border>
 </UserControl>

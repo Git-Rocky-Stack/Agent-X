@@ -502,7 +502,7 @@ public partial class BackupHistoryItem : ObservableObject
     public string IntegrityLabel => IsValid ? ValidLabel : InvalidLabel;
 
     /// <summary>
-    /// Status token fed to StatusToColorConverter so the badge color reflects
+    /// Status token fed to StatusLamp so the badge color reflects
     /// real integrity (completed = green, failed = red) instead of a constant green.
     /// </summary>
     public string IntegrityStatus => IsValid ? "completed" : "failed";

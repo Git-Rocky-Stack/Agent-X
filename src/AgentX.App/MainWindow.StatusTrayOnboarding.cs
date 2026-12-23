@@ -7,23 +7,16 @@ using AgentX.Core.Services.Localization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media;
 using Serilog;
-using Windows.UI;
 
 namespace AgentX.App;
 
 public sealed partial class MainWindow
 {
-    // LCD phosphor tones for the instrument strip (night values; the
-    // strip stays dark in both shifts per the displays-stay-dark rule).
-    private static readonly Color LcdGreen = Color.FromArgb(0xFF, 0x41, 0xE2, 0x5E);
-    private static readonly Color LcdAmber = Color.FromArgb(0xFF, 0xFF, 0xB0, 0x00);
-
     private void ConfigureStatusBar()
     {
-        // Phosphor glow behind the LCD values (no-op under High Contrast).
-        CompositionGlow.Attach(StatusText, MdlGlowHost, LcdGreen, blurRadius: 8f, opacity: 0.7f);
-        CompositionGlow.Attach(IndexingText, IdxGlowHost, LcdGreen, blurRadius: 8f, opacity: 0.7f);
-        CompositionGlow.Attach(DocCountText, VaultGlowHost, LcdGreen, blurRadius: 8f, opacity: 0.7f);
+        LocalLamp.Code = App.GetService<ILocalizationService>().GetString("Main_LampLocal");
+
+        LocalLamp.Code = App.GetService<ILocalizationService>().GetString("Main_LampLocal");
 
         // Lit lamps teleport to their source view (DESIGN.md annunciator rule).
         WireTeleport(MdlLamp, "ModelManager");
@@ -99,7 +92,7 @@ public sealed partial class MainWindow
     }
 
     /// <summary>
-    /// Set while the operator has hidden the rail with the strip's MENU button, so the
+    /// Set while the operator has hidden the rail with the strip's Menu key, so the
     /// "hidden outside of onboarding" recovery below does not undo their choice.
     /// </summary>
     private bool _railHiddenByUser;
@@ -134,26 +127,18 @@ public sealed partial class MainWindow
             Log.Warning("Nav pane was hidden outside of onboarding - restored");
         }
 
-        // MDL well: model name on phosphor when linked; amber caution when not. The caution
-        // names the active provider (StatusBarService), not Ollama whatever was active.
+        // The model in use, cyan while it answers. Amber names the provider that does not
+        // (StatusBarService picks the active one), because the user has to act on it.
         StatusText.Text = state.IsConnected && !string.IsNullOrWhiteSpace(state.ActiveModelName)
             ? state.ActiveModelName
             : state.ConnectionStatus;
         StatusText.Foreground = (Brush)Application.Current.Resources[
             state.IsConnected ? "LcdPhosphorBrush" : "LcdAmberBrush"];
-        CompositionGlow.SetColor(StatusText, state.IsConnected ? LcdGreen : LcdAmber);
         MdlLamp.State = state.IsConnected ? LampState.Go : LampState.Hold;
 
-        // IDX well: queue depth burns amber while embedding, rests dim at zero.
-        // Instruments always read a value - they never go blank.
-        IndexingText.Text = state.IsIndexing ? state.IndexingQueueLength.ToString() : "0";
-        IndexingText.Foreground = (Brush)Application.Current.Resources[
-            state.IsIndexing ? "LcdAmberBrush" : "LcdPhosphorBrush"];
-        IndexingText.Opacity = state.IsIndexing ? 1.0 : 0.35;
-        CompositionGlow.SetColor(IndexingText, state.IsIndexing ? LcdAmber : LcdGreen);
-
-        // VAULT well: document count, zero included.
-        DocCountText.Text = state.DocumentCount.ToString("N0");
+        // Counts always read a number, zero included: a dark readout would look broken.
+        QueueDigits.Value = state.IsIndexing ? state.IndexingQueueLength : 0;
+        VaultDigits.Value = (int)Math.Min(state.DocumentCount, int.MaxValue);
 
         // LOCAL/NET privacy lamp: re-evaluated on every poll so the posture
         // is always one glance away (AX-QA-008 state-aware disclosure).
@@ -188,7 +173,10 @@ public sealed partial class MainWindow
 
     private void ApplyPrivacyLamp(bool isFullyLocal)
     {
-        LocalLamp.Code = isFullyLocal ? "LOCAL" : "NET";
+        var localization = App.GetService<ILocalizationService>();
+        LocalLamp.Code = isFullyLocal
+            ? localization.GetString("Main_LampLocal")
+            : localization.GetString("Main_LampNetwork");
         LocalLamp.State = isFullyLocal ? LampState.Go : LampState.Hold;
     }
 
