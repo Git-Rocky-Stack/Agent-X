@@ -202,7 +202,7 @@ src/AgentX.App/
   Controls/                     CommandPalette, Faceplate, LampTile, MarkdownMessageControl,
                                 NotificationOverlay, OAuthAppCredentialsPanel, SegmentMeter
   Converters/                   11 IValueConverter implementations
-  Helpers/                      PageViewModelFactory, MarkdownParser, SyntaxHighlighter,
+  Helpers/                      PageViewModelFactory, MarkdownParser, CodeTokenizer,
                                 ShortcutRegistrationExtensions, ThemeResources, ContentColumn,
                                 WindowPlacement, FlowDirectionHelper, ...
   Services/                     Shell services: AppNavigationService, OnboardingService,
@@ -635,7 +635,7 @@ Chat replies are rendered in two passes:
    `MarkdownSegment` objects of type `Text`, `CodeBlock`, `InlineCode`, `Bold`, `Heading` or
    `ListItem`. `ChatMessageItem.ContentSegments` calls it whenever `Content` changes.
 2. **`MarkdownMessageControl`** renders the segments with WinUI controls. Code blocks get syntax
-   highlighting (`SyntaxHighlighter`) for supported languages and a localized Copy button.
+   highlighting (`CodeTokenizer`) for supported languages and a localized Copy button.
 
 The parser is a small regular-expression pass written for model output; it does not use Markdig
 (Markdig is used by the Core `MarkdownProcessor` for imported documents).

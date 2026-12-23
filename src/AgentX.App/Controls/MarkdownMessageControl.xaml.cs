@@ -163,9 +163,8 @@ public sealed partial class MarkdownMessageControl : UserControl
             VerticalScrollBarVisibility = ScrollBarVisibility.Disabled
         };
 
-        if (SyntaxHighlighter.IsSupported(segment.Language))
+        if (CodeTokenizer.IsSupported(segment.Language))
         {
-            // Syntax-highlighted code via RichTextBlock with colored Runs
             var richBlock = new RichTextBlock
             {
                 FontFamily = (FontFamily)Application.Current.Resources["FontMono"],
@@ -176,10 +175,13 @@ public sealed partial class MarkdownMessageControl : UserControl
             };
 
             var paragraph = new Paragraph();
-            var runs = SyntaxHighlighter.Highlight(segment.Content, segment.Language);
-            foreach (var run in runs)
+            foreach (var token in CodeTokenizer.Split(segment.Content, segment.Language))
             {
-                paragraph.Inlines.Add(run);
+                paragraph.Inlines.Add(new Run
+                {
+                    Text = token.Text,
+                    Foreground = ThemeResources.Brush(InkOf(token.Part))
+                });
             }
             richBlock.Blocks.Add(paragraph);
 
@@ -206,6 +208,18 @@ public sealed partial class MarkdownMessageControl : UserControl
 
         return grid;
     }
+
+    /// <summary>
+    /// Four inks for code: the language's own words are bright, values amber, notes and signs dim,
+    /// and everything else is the ordinary cyan of a display.
+    /// </summary>
+    private static string InkOf(CodePart part) => part switch
+    {
+        CodePart.Keyword => "LcdBrightBrush",
+        CodePart.String or CodePart.Number => "LcdAmberBrush",
+        CodePart.Comment or CodePart.Operator => "WellTextSecondaryBrush",
+        _ => "WellTextBrush",
+    };
 
     // ===================================================================
     // HEADING RENDERING

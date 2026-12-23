@@ -48,13 +48,9 @@
             <SolidColorBrush x:Key="ChassisHoverBrush" Color="#1FFFFFFF" />
             <SolidColorBrush x:Key="ChassisPressedBrush" Color="#3DFFFFFF" />
 
-            <!-- Plate metal as one flat tone, for flyouts and overlays that float above the plates -->
-
             <!-- Trays milled into a plate, and the caps that stand on it. Translucent, so the metal shows through. -->
             <SolidColorBrush x:Key="CardBrush" Color="#2E000000" />
             <SolidColorBrush x:Key="CardHoverBrush" Color="#1FFFFFFF" />
-
-            <!-- Milled lines -->
 
             <!-- Lettering on the plate -->
             <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFDFE3E8" />
@@ -85,6 +81,7 @@
             <SolidColorBrush x:Key="WellTextSecondaryBrush" Color="#FF55B3D2" />
             <SolidColorBrush x:Key="VoidBrush" Color="#FF04090C" />
             <SolidColorBrush x:Key="LcdPhosphorBrush" Color="#FF8AE8FF" />
+            <SolidColorBrush x:Key="LcdBrightBrush" Color="#FFF2FBFF" />
             <SolidColorBrush x:Key="LcdAmberBrush" Color="#FFFFC865" />
             <SolidColorBrush x:Key="LcdHotBrush" Color="#FFFF8A83" />
             <SolidColorBrush x:Key="DisplayHoverBrush" Color="#148AE8FF" />
@@ -134,18 +131,10 @@
             <SolidColorBrush x:Key="CalendarViewSelectedBorderBrush" Color="#FFFFC865" />
             <SolidColorBrush x:Key="CalendarViewSelectedForeground" Color="#FFFFC865" />
 
-            <!-- List rows. The chosen one is lit blue; Fluent's own marker is switched off. -->
+            <!-- List rows. The chosen one is lit blue. -->
             <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="#1FFFFFFF" />
             <SolidColorBrush x:Key="ListViewItemBackgroundPressed" Color="#47000000" />
             <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#2649C8FF" />
-            <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#3349C8FF" />
-            <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="#2649C8FF" />
-            <!-- A list that is locked for the moment still shows which row is open -->
-            <SolidColorBrush x:Key="ListViewItemBackgroundSelectedDisabled" Color="#2649C8FF" />
-            <SolidColorBrush x:Key="ListViewItemSelectionIndicatorBrush" Color="#00000000" />
-            <SolidColorBrush x:Key="ListViewItemSelectionIndicatorPointerOverBrush" Color="#00000000" />
-            <SolidColorBrush x:Key="ListViewItemSelectionIndicatorPressedBrush" Color="#00000000" />
-            <SolidColorBrush x:Key="ListViewItemSelectionIndicatorDisabledBrush" Color="#00000000" />
 
             <!-- Message bars -->
             <SolidColorBrush x:Key="InfoBarErrorSeverityBackgroundBrush" Color="#24FF4242" />
@@ -214,13 +203,9 @@
             <SolidColorBrush x:Key="ChassisHoverBrush" Color="#1FFFFFFF" />
             <SolidColorBrush x:Key="ChassisPressedBrush" Color="#3DFFFFFF" />
 
-            <!-- Plate metal as one flat tone, for flyouts and overlays that float above the plates -->
-
             <!-- Trays milled into a plate, and the caps that stand on it. Translucent, so the metal shows through. -->
             <SolidColorBrush x:Key="CardBrush" Color="#17000000" />
             <SolidColorBrush x:Key="CardHoverBrush" Color="#66FFFFFF" />
-
-            <!-- Milled lines -->
 
             <!-- Lettering on the plate -->
             <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FF121417" />
@@ -251,6 +236,7 @@
             <SolidColorBrush x:Key="WellTextSecondaryBrush" Color="#FF55B3D2" />
             <SolidColorBrush x:Key="VoidBrush" Color="#FF04090C" />
             <SolidColorBrush x:Key="LcdPhosphorBrush" Color="#FF8AE8FF" />
+            <SolidColorBrush x:Key="LcdBrightBrush" Color="#FFF2FBFF" />
             <SolidColorBrush x:Key="LcdAmberBrush" Color="#FFFFC865" />
             <SolidColorBrush x:Key="LcdHotBrush" Color="#FFFF8A83" />
             <SolidColorBrush x:Key="DisplayHoverBrush" Color="#148AE8FF" />
@@ -300,18 +286,10 @@
             <SolidColorBrush x:Key="CalendarViewSelectedBorderBrush" Color="#FFFFC865" />
             <SolidColorBrush x:Key="CalendarViewSelectedForeground" Color="#FFFFC865" />
 
-            <!-- List rows. The chosen one is lit blue; Fluent's own marker is switched off. -->
+            <!-- List rows. The chosen one is lit blue. -->
             <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="#66FFFFFF" />
             <SolidColorBrush x:Key="ListViewItemBackgroundPressed" Color="#2E000000" />
             <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="#2E0B5578" />
-            <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPointerOver" Color="#3D0B5578" />
-            <SolidColorBrush x:Key="ListViewItemBackgroundSelectedPressed" Color="#2E0B5578" />
-            <!-- A list that is locked for the moment still shows which row is open -->
-            <SolidColorBrush x:Key="ListViewItemBackgroundSelectedDisabled" Color="#2E0B5578" />
-            <SolidColorBrush x:Key="ListViewItemSelectionIndicatorBrush" Color="#00000000" />
-            <SolidColorBrush x:Key="ListViewItemSelectionIndicatorPointerOverBrush" Color="#00000000" />
-            <SolidColorBrush x:Key="ListViewItemSelectionIndicatorPressedBrush" Color="#00000000" />
-            <SolidColorBrush x:Key="ListViewItemSelectionIndicatorDisabledBrush" Color="#00000000" />
 
             <!-- Message bars -->
             <SolidColorBrush x:Key="InfoBarErrorSeverityBackgroundBrush" Color="#2B7A0E0E" />
@@ -364,18 +342,9 @@
             <SolidColorBrush x:Key="WindowBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="PageBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
 
-            <!-- Ambient surface brushes -->
-
-            <!-- Card Surface Brushes (HC has no elevation system - flat window color) -->
+            <!-- Card Surface Brushes (no elevation: the flat window color) -->
             <SolidColorBrush x:Key="CardBrush" Color="{ThemeResource SystemColorWindowColor}" />
-            <SolidColorBrush x:Key="CardHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
-
-
-            <!-- Accent Card -->
-
-            <!-- Border Brushes (HC requires full-opacity, no transparency) -->
-
-            <!-- Legacy Border "Gradient" keys -->
+            <SolidColorBrush x:Key="CardHoverBrush" Color="{ThemeResource SystemColorWindowColor}" />
 
             <!-- Text Brushes -->
             <SolidColorBrush x:Key="TextPrimaryBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
@@ -385,15 +354,13 @@
 
             <!-- Accent Brushes (system highlight - what the OS calls "accent") -->
             <SolidColorBrush x:Key="AccentPrimaryBrush" Color="{ThemeResource SystemColorHighlightColor}" />
-            <SolidColorBrush x:Key="AccentSubtleBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="AccentSubtleBrush" Color="{ThemeResource SystemColorWindowColor}" />
 
-
-            <!-- Status Brushes (system colors - HC does not distinguish status hues) -->
+            <!-- Status Brushes (the system's colors do not tell states apart) -->
             <SolidColorBrush x:Key="ErrorBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="ErrorSubtleBrush" Color="{ThemeResource SystemColorWindowColor}" />
 
-            <!-- LED lamp brushes (HC: state is carried by the stencil
-                 word; lamps render as window text, no color semantics) -->
+            <!-- Lamps have one colour here: their shape and the words beside them carry the state -->
             <SolidColorBrush x:Key="LedScopeLampBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 
             <!-- Console hardware brushes -->
@@ -405,6 +372,7 @@
             <SolidColorBrush x:Key="WellTextSecondaryBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="VoidBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="LcdPhosphorBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="LcdBrightBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="LcdAmberBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="LcdHotBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 
@@ -415,15 +383,17 @@
             <SolidColorBrush x:Key="InputBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="InputPlaceholderBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
 
-            <!-- Scrollbar Brushes -->
-
             <!-- Shadow / Overlay -->
             <SolidColorBrush x:Key="OverlayBrush" Color="{ThemeResource SystemColorWindowColor}" />
 
-            <!-- Plate metal as one flat tone -->
-
             <!-- Rows inside a display -->
             <SolidColorBrush x:Key="DisplayHoverBrush" Color="{ThemeResource SystemColorWindowColor}" />
+
+            <!-- Rows on a plate. Fluent fills them with the highlight colour, and the words on ours keep
+                 their own; the chosen row and the one under the pointer get an outline (HoverEdgeBrush). -->
+            <SolidColorBrush x:Key="ListViewItemBackgroundPointerOver" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundPressed" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="ListViewItemBackgroundSelected" Color="{ThemeResource SystemColorWindowColor}" />
 
             <!-- The window buttons. The system draws them itself here; these keep the key set whole. -->
             <SolidColorBrush x:Key="ChassisTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
@@ -456,29 +426,7 @@
     <Thickness x:Key="ChassisEdge">6,0,6,6</Thickness>
     <x:Double x:Key="PlateGap">6</x:Double>
 
-    <!-- ===============================================================
-         ADAPTIVE BREAKPOINTS  (Tier 3 - adaptive layout)
-         ===============================================================
-
-         These thresholds drive AdaptiveTrigger.MinWindowWidth across the
-         app. WinUI's AdaptiveTrigger requires literal numeric values, not
-         StaticResource references - these tokens are the single source
-         of truth for review, code search, and consistency. When a page
-         adds an AdaptiveTrigger, copy the numeric value from here and
-         leave a sibling XAML comment naming the token (e.g. the literal
-         text "BreakpointMedium") so the link to this table stays
-         greppable.
-
-         Tier     Min width   Use
-         Narrow      0         fallback / always matches (base state)
-         Medium    960         one collapse step - sidebar narrows; chat
-                               top-bar labels collapse to icons
-         Wide     1280         full layout - all labels visible, panes at
-                               their original design width
-         XWide    1600         wider gutters, broader cards (future use) -->
-
-    <x:Double x:Key="BreakpointMedium">960</x:Double>
-    <x:Double x:Key="BreakpointWide">1280</x:Double>
-    <x:Double x:Key="BreakpointXWide">1600</x:Double>
+    <!-- Side plates widen in two steps, at window widths of 960 and 1280. An AdaptiveTrigger takes
+         only a literal number, so the two are written out on each page. -->
 
 </ResourceDictionary>

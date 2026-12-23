@@ -108,7 +108,7 @@ Agent-X/
       Controls/                     CommandPalette, Faceplate, LampTile, MarkdownMessageControl,
                                     NotificationOverlay, OAuthAppCredentialsPanel, SegmentMeter
       Converters/                   11 IValueConverter implementations
-      Helpers/                      PageViewModelFactory, MarkdownParser, SyntaxHighlighter,
+      Helpers/                      PageViewModelFactory, MarkdownParser, CodeTokenizer,
                                     FlowDirectionHelper, WindowPlacement, ...
       Services/                     Shell and lifecycle services (navigation, status strip,
                                     annunciators, onboarding, chrome, tray, startup orchestrator,
@@ -504,7 +504,7 @@ pages), and item types such as `ChatMessageItem`, `ConversationListItem` and `Sy
 | `Faceplate` | The raised panel of the DESIGN.md depth system, with a kicker line (template in `Themes/Generic.xaml`). |
 | `LampTile` | A status lamp with the DESIGN.md LED semantics; raises `Invoked` when clicked. |
 | `SegmentMeter` | A segmented meter (green to 60%, amber to 85%, red above). |
-| `MarkdownMessageControl` | Renders chat answers from `MarkdownParser` segments: text with bold and inline code, headings, bulleted and numbered list items, and fenced code blocks with syntax highlighting (`SyntaxHighlighter`) and a Copy button. |
+| `MarkdownMessageControl` | Renders chat answers from `MarkdownParser` segments: text with bold and inline code, headings, bulleted and numbered list items, and fenced code blocks with syntax highlighting (`CodeTokenizer`) and a Copy button. |
 | `NotificationOverlay` | Toast notifications from `INotificationService`, top right. |
 | `OAuthAppCredentialsPanel` | The OAuth App Credentials form shared by the Calendar and Email pages. |
 

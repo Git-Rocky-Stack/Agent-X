@@ -256,6 +256,8 @@
                         <Grid Opacity="{ThemeResource FlatStandInOpacity}" IsHitTestVisible="False" Margin="3">
                             <Ellipse Stroke="{ThemeResource TextPrimaryBrush}" StrokeThickness="1" />
                             <Ellipse x:Name="PART_Flat" Fill="{ThemeResource TextPrimaryBrush}" Opacity="0" />
+                            <!-- Without colour, something that waits or failed is told from what runs by its shape -->
+                            <Rectangle x:Name="PART_FlatCall" Fill="{ThemeResource TextPrimaryBrush}" Opacity="0" />
                         </Grid>
                     </Grid>
                 </ControlTemplate>
@@ -307,7 +309,13 @@
                             HorizontalAlignment="Left"
                             VerticalAlignment="Center">
                         <Grid CornerRadius="2">
-                            <StackPanel x:Name="PART_Digits" Orientation="Horizontal" />
+                            <StackPanel x:Name="PART_Digits" Orientation="Horizontal" Opacity="{ThemeResource MetalworkOpacity}" />
+                            <TextBlock x:Name="PART_Flat"
+                                       Opacity="{ThemeResource FlatStandInOpacity}"
+                                       Style="{ThemeResource LcdStyle}"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Center"
+                                       AutomationProperties.AccessibilityView="Raw" />
                         </Grid>
                     </Border>
                 </ControlTemplate>

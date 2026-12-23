@@ -100,13 +100,7 @@
 
     <Grid>
 
-        <!-- ===========================================================
-             ADAPTIVE LAYOUT (Tier 3)
-             Breakpoints follow Tokens.xaml: Medium=960, Wide=1280.
-             - Narrow  (<960):  the list shrinks to 240.
-             - Medium (>=960):  the list at 260.
-             - Wide   (>=1280): the list at 280.
-             =========================================================== -->
+        <!-- The list is 240 wide in a narrow window, 260 from 960 and 280 from 1280 -->
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="LayoutStates">
                 <VisualState x:Name="NarrowState">
@@ -119,7 +113,6 @@
                 </VisualState>
                 <VisualState x:Name="MediumState">
                     <VisualState.StateTriggers>
-                        <!-- BreakpointMedium -->
                         <AdaptiveTrigger MinWindowWidth="960" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
@@ -128,7 +121,6 @@
                 </VisualState>
                 <VisualState x:Name="WideState">
                     <VisualState.StateTriggers>
-                        <!-- BreakpointWide -->
                         <AdaptiveTrigger MinWindowWidth="1280" />
                     </VisualState.StateTriggers>
                     <!-- Empty: the width set on the plate applies. -->

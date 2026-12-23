@@ -5,10 +5,11 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace AgentX.App.Controls;
 
-/// <summary>A count on seven-segment digits. Digits in front of the number stay dark, as they do on the real thing.</summary>
+/// <summary>A count on seven-segment digits. Digits in front of the number stay dark, as they do on the real thing. HighContrast shows plain text.</summary>
 public sealed partial class DigitReadout : Control
 {
     private StackPanel? _digits;
+    private TextBlock? _flat;
 
     public DigitReadout()
     {
@@ -41,6 +42,7 @@ public sealed partial class DigitReadout : Control
     {
         base.OnApplyTemplate();
         _digits = GetTemplateChild("PART_Digits") as StackPanel;
+        _flat = GetTemplateChild("PART_Flat") as TextBlock;
         Show();
     }
 
@@ -48,6 +50,7 @@ public sealed partial class DigitReadout : Control
     {
         var number = Math.Max(0, Value).ToString(CultureInfo.InvariantCulture);
         AutomationProperties.SetName(this, number);
+        if (_flat is not null) _flat.Text = number;
         if (_digits is null) return;
 
         var shown = number.PadLeft(Digits);

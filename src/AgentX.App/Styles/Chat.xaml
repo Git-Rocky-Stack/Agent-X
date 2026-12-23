@@ -79,31 +79,65 @@
         <Setter Property="Margin" Value="0" />
         <Setter Property="MinHeight" Value="0" />
         <Setter Property="Background" Value="Transparent" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualMargin" Value="1" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListViewItem">
-                    <!-- Fluent's own presenter; its default template leaves SelectedDisabledBackground
-                         out, and a locked list then no longer shows which row is open -->
-                    <ListViewItemPresenter ContentTransitions="{TemplateBinding ContentTransitions}"
-                                           Control.IsTemplateFocusTarget="True"
-                                           FocusVisualMargin="{TemplateBinding FocusVisualMargin}"
-                                           SelectionCheckMarkVisualEnabled="False"
-                                           CheckBrush="{ThemeResource ListViewItemCheckBrush}"
-                                           CheckBoxBrush="{ThemeResource ListViewItemCheckBoxBrush}"
-                                           FocusBorderBrush="{ThemeResource ListViewItemFocusBorderBrush}"
-                                           FocusSecondaryBorderBrush="{ThemeResource ListViewItemFocusSecondaryBorderBrush}"
-                                           PointerOverBackground="{ThemeResource ListViewItemBackgroundPointerOver}"
-                                           PointerOverForeground="{ThemeResource ListViewItemForegroundPointerOver}"
-                                           SelectedBackground="{ThemeResource ListViewItemBackgroundSelected}"
-                                           SelectedForeground="{ThemeResource ListViewItemForegroundSelected}"
-                                           SelectedPointerOverBackground="{ThemeResource ListViewItemBackgroundSelectedPointerOver}"
-                                           PressedBackground="{ThemeResource ListViewItemBackgroundPressed}"
-                                           SelectedPressedBackground="{ThemeResource ListViewItemBackgroundSelectedPressed}"
-                                           SelectedDisabledBackground="{ThemeResource ListViewItemBackgroundSelectedDisabled}"
-                                           DisabledOpacity="{ThemeResource ListViewItemDisabledThemeOpacity}"
-                                           HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                           VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                           ContentMargin="{TemplateBinding Padding}" />
+                    <!-- Not Fluent's presenter: it shows a chosen row by its fill alone, which HighContrast
+                         cannot have behind words that keep their own colour, and in a locked list it does
+                         not show it at all -->
+                    <Grid Background="Transparent">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Hover.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Press.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Selected">
+                                    <VisualState.Setters>
+                                        <Setter Target="Lit.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PointerOverSelected">
+                                    <VisualState.Setters>
+                                        <Setter Target="Lit.Opacity" Value="1" />
+                                        <Setter Target="Hover.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PressedSelected">
+                                    <VisualState.Setters>
+                                        <Setter Target="Lit.Opacity" Value="1" />
+                                        <Setter Target="Press.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="DisabledStates">
+                                <VisualState x:Name="Enabled" />
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="Row.Opacity" Value="{ThemeResource ListViewItemDisabledThemeOpacity}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Border x:Name="Lit" Background="{ThemeResource ListViewItemBackgroundSelected}" BorderBrush="{ThemeResource SelectedEdgeBrush}" BorderThickness="2" CornerRadius="{StaticResource RControl}" Margin="4,2,4,2" Opacity="0" />
+                        <Border x:Name="Hover" Background="{ThemeResource ListViewItemBackgroundPointerOver}" BorderBrush="{ThemeResource HoverEdgeBrush}" BorderThickness="1" CornerRadius="{StaticResource RControl}" Margin="4,2,4,2" Opacity="0" />
+                        <Border x:Name="Press" Background="{ThemeResource ListViewItemBackgroundPressed}" CornerRadius="{StaticResource RControl}" Margin="4,2,4,2" Opacity="0" />
+                        <ContentPresenter x:Name="Row"
+                                          Padding="{TemplateBinding Padding}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+                    </Grid>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -213,8 +247,8 @@
                                 <VisualState x:Name="Indeterminate" />
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
-                        <Border x:Name="Lit" Background="{ThemeResource ListViewItemBackgroundSelected}" CornerRadius="{StaticResource RControl}" Margin="4,2,4,2" Opacity="0" />
-                        <Border x:Name="Hover" Background="{ThemeResource ListViewItemBackgroundPointerOver}" CornerRadius="{StaticResource RControl}" Margin="4,2,4,2" Opacity="0" />
+                        <Border x:Name="Lit" Background="{ThemeResource ListViewItemBackgroundSelected}" BorderBrush="{ThemeResource SelectedEdgeBrush}" BorderThickness="2" CornerRadius="{StaticResource RControl}" Margin="4,2,4,2" Opacity="0" />
+                        <Border x:Name="Hover" Background="{ThemeResource ListViewItemBackgroundPointerOver}" BorderBrush="{ThemeResource HoverEdgeBrush}" BorderThickness="1" CornerRadius="{StaticResource RControl}" Margin="4,2,4,2" Opacity="0" />
                         <Border x:Name="Press" Background="{ThemeResource ListViewItemBackgroundPressed}" CornerRadius="{StaticResource RControl}" Margin="4,2,4,2" Opacity="0" />
                     </Grid>
                 </ControlTemplate>

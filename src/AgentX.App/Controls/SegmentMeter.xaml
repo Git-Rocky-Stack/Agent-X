@@ -10,6 +10,16 @@
             BorderThickness="1"
             CornerRadius="{StaticResource RCard}"
             Padding="3">
-        <Grid x:Name="SegmentHost" ColumnSpacing="2" Height="10" />
+        <Grid Height="10">
+            <Grid x:Name="SegmentHost" ColumnSpacing="2" Opacity="{ThemeResource MetalworkOpacity}" />
+            <!-- One plain bar where the segments' pictures are not shown -->
+            <Grid Opacity="{ThemeResource FlatStandInOpacity}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="FlatLit" Width="0*" />
+                    <ColumnDefinition x:Name="FlatDark" Width="*" />
+                </Grid.ColumnDefinitions>
+                <Rectangle Fill="{ThemeResource LcdPhosphorBrush}" />
+            </Grid>
+        </Grid>
     </Border>
 </UserControl>

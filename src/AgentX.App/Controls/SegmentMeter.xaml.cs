@@ -14,7 +14,6 @@ public sealed partial class SegmentMeter : UserControl
 {
     private static readonly UISettings UiSettings = new();
 
-
     private (Image Light, string Shown)[] _segments = [];
     private double _displayedValue;
     private Microsoft.UI.Dispatching.DispatcherQueueTimer? _ballisticsTimer;
@@ -140,6 +139,8 @@ public sealed partial class SegmentMeter : UserControl
     {
         var max = Maximum <= 0 ? 100d : Maximum;
         var fraction = Math.Clamp(_displayedValue / max, 0d, 1d);
+        FlatLit.Width = new GridLength(fraction, GridUnitType.Star);
+        FlatDark.Width = new GridLength(1 - fraction, GridUnitType.Star);
         var lit = (int)Math.Round(fraction * _segments.Length);
         for (var i = 0; i < _segments.Length; i++)
         {

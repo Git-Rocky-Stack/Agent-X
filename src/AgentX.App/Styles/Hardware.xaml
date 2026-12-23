@@ -112,7 +112,20 @@
                 <GradientStop Color="#00000000" Offset="0.3" />
             </LinearGradientBrush>
             <SolidColorBrush x:Key="PadLegendBrush" Color="#FFEEF1F4" />
-            <SolidColorBrush x:Key="PadHoverBrush" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="PadLitLegendBrush" Color="#FFEEF1F4" />
+            <StaticResource x:Key="PadLitOffBrush" ResourceKey="PadLitBrush" />
+            <StaticResource x:Key="PadLitOffLegendBrush" ResourceKey="PadLitLegendBrush" />
+            <SolidColorBrush x:Key="PadHoverBrush" Color="#12FFFFFF" />
+            <!-- The cap stands inside its housing, higher at the foot, where the housing shows most -->
+            <Thickness x:Key="PadCapMargin">3,3,3,7</Thickness>
+            <CornerRadius x:Key="PadCapCorner">6</CornerRadius>
+            <Thickness x:Key="LatchCapMargin">2,2,2,5</Thickness>
+            <x:Double x:Key="LatchTravel">2</x:Double>
+            <CornerRadius x:Key="LatchCapCorner">2</CornerRadius>
+            <!-- HighContrast draws a pointed-at or chosen part with an outline; here its face says it -->
+            <SolidColorBrush x:Key="HoverEdgeBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="LitHoverEdgeBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="SelectedEdgeBrush" Color="Transparent" />
 
             <!-- Flush keys: a legend with a milled outline round it -->
             <SolidColorBrush x:Key="KeyLegendBrush" Color="#FFC2C8CF" />
@@ -207,7 +220,18 @@
                 <GradientStop Color="#00000000" Offset="0.3" />
             </LinearGradientBrush>
             <SolidColorBrush x:Key="PadLegendBrush" Color="#FFEEF1F4" />
-            <SolidColorBrush x:Key="PadHoverBrush" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="PadLitLegendBrush" Color="#FFEEF1F4" />
+            <StaticResource x:Key="PadLitOffBrush" ResourceKey="PadLitBrush" />
+            <StaticResource x:Key="PadLitOffLegendBrush" ResourceKey="PadLitLegendBrush" />
+            <SolidColorBrush x:Key="PadHoverBrush" Color="#12FFFFFF" />
+            <Thickness x:Key="PadCapMargin">3,3,3,7</Thickness>
+            <CornerRadius x:Key="PadCapCorner">6</CornerRadius>
+            <Thickness x:Key="LatchCapMargin">2,2,2,5</Thickness>
+            <x:Double x:Key="LatchTravel">2</x:Double>
+            <CornerRadius x:Key="LatchCapCorner">2</CornerRadius>
+            <SolidColorBrush x:Key="HoverEdgeBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="LitHoverEdgeBrush" Color="Transparent" />
+            <SolidColorBrush x:Key="SelectedEdgeBrush" Color="Transparent" />
 
             <SolidColorBrush x:Key="KeyLegendBrush" Color="#FF22262B" />
 
@@ -243,13 +267,27 @@
             <SolidColorBrush x:Key="PadWellBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="PadWellLipBrush" Color="Transparent" />
             <SolidColorBrush x:Key="PadBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
-            <SolidColorBrush x:Key="PadLitBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
+            <SolidColorBrush x:Key="PadLitBrush" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="PadGlossBrush" Color="Transparent" />
             <SolidColorBrush x:Key="PadRimBrush" Color="{ThemeResource SystemColorButtonTextColor}" />
             <SolidColorBrush x:Key="PadTopLightBrush" Color="Transparent" />
             <SolidColorBrush x:Key="PadShadeBrush" Color="Transparent" />
             <SolidColorBrush x:Key="PadLegendBrush" Color="{ThemeResource SystemColorButtonTextColor}" />
-            <SolidColorBrush x:Key="PadHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="PadLitLegendBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
+            <!-- The main key while it cannot be pressed: words on a faded highlight could not be read -->
+            <SolidColorBrush x:Key="PadLitOffBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
+            <SolidColorBrush x:Key="PadLitOffLegendBrush" Color="{ThemeResource SystemColorButtonTextColor}" />
+            <SolidColorBrush x:Key="PadHoverBrush" Color="Transparent" />
+            <!-- There is no housing to stand in, so every key is as large as the outline of a flat one -->
+            <Thickness x:Key="PadCapMargin">0</Thickness>
+            <CornerRadius x:Key="PadCapCorner">4</CornerRadius>
+            <Thickness x:Key="LatchCapMargin">0</Thickness>
+            <x:Double x:Key="LatchTravel">0</x:Double>
+            <CornerRadius x:Key="LatchCapCorner">4</CornerRadius>
+            <!-- The words on a row keep their own colour, so its face cannot change behind them -->
+            <SolidColorBrush x:Key="HoverEdgeBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="LitHoverEdgeBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
+            <SolidColorBrush x:Key="SelectedEdgeBrush" Color="{ThemeResource SystemColorHighlightColor}" />
 
             <SolidColorBrush x:Key="KeyLegendBrush" Color="{ThemeResource SystemColorButtonTextColor}" />
 

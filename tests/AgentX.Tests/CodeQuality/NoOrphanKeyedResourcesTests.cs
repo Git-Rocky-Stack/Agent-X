@@ -5,8 +5,7 @@ using Xunit;
 namespace AgentX.Tests.CodeQuality;
 
 /// <summary>
-/// Every keyed resource in the style dictionaries has a consumer, or is on a short
-/// vocabulary list with its reason stated here.
+/// Every keyed resource in the style dictionaries has a consumer.
 /// <para>
 /// The 2026-09 audit found 34 styles and roughly 200 tokens in the Styles dictionaries with no
 /// reference anywhere in the app: Tier 1 faceplate primitives superseded by the
@@ -32,20 +31,8 @@ public sealed class NoOrphanKeyedResourcesTests
     {
         "TextControl", "ComboBox", "ToggleSwitch", "NavigationView", "InfoBar", "CalendarDatePicker",
         "SystemAccentColor", "AccentButton", "CheckBox", "RadioButton", "ContentControlThemeFontFamily",
-        "CalendarView", "ContentDialog", "ListViewItem", "MenuFlyout", "Flyout", "ScrollBar", "ToolTip",
+        "CalendarView", "ContentDialog", "MenuFlyout", "Flyout", "ScrollBar", "ToolTip",
         "SystemControlFocusVisual", "OverlayCornerRadius",
-    };
-
-    /// <summary>
-    /// DESIGN.md vocabulary that is declared as tokens for designers and future
-    /// consumers even though the shipped brushes carry the values directly. Each entry
-    /// is a named thing in DESIGN.md; anything not named there must be consumed or go.
-    /// </summary>
-    private static readonly HashSet<string> DesignVocabulary = new(StringComparer.Ordinal)
-    {
-        // The widths at which a page changes its layout. AdaptiveTrigger cannot take a resource,
-        // so pages repeat the number and name the key in a comment.
-        "BreakpointMedium", "BreakpointWide", "BreakpointXWide",
     };
 
     private static readonly Regex KeyedElement = new(
@@ -53,7 +40,7 @@ public sealed class NoOrphanKeyedResourcesTests
         RegexOptions.Compiled);
 
     [Fact]
-    public void EveryKeyedResource_HasAConsumer_OrAStatedReason()
+    public void EveryKeyedResource_HasAConsumer()
     {
         var sourceRoot = ResolveSourceRoot();
         var appRoot = Path.Combine(sourceRoot, "AgentX.App");
@@ -100,39 +87,14 @@ public sealed class NoOrphanKeyedResourcesTests
             .Where(d => !alive.Contains(d.Key))
             .Select(d => d.Key)
             .Distinct(StringComparer.Ordinal)
-            .Where(key => !DesignVocabulary.Contains(key))
             .Where(key => !FrameworkConsumedPrefixes.Any(prefix => key.StartsWith(prefix, StringComparison.Ordinal)))
             .OrderBy(key => key, StringComparer.Ordinal)
             .ToList();
 
         orphans.Should().BeEmpty(
             "a keyed style or token nobody references is a primitive nobody can reach. " +
-            "Wire it (grep for the hand-rolled twin first), delete it, or add it to " +
-            "DesignVocabulary with the DESIGN.md name it implements. Orphans:\n  " +
+            "Wire it (grep for the hand-rolled twin first) or delete it. Orphans:\n  " +
             string.Join("\n  ", orphans));
-    }
-
-    [Fact]
-    public void TheVocabularyList_OnlyNamesKeysThatStillExist()
-    {
-        var sourceRoot = ResolveSourceRoot();
-        var appRoot = Path.Combine(sourceRoot, "AgentX.App");
-        var defined = new HashSet<string>(StringComparer.Ordinal);
-
-        foreach (var path in EnumerateSourceFiles(appRoot))
-        {
-            var folder = Path.GetFileName(Path.GetDirectoryName(path)) ?? string.Empty;
-            if (folder is not ("Styles" or "Themes")) continue;
-            foreach (Match match in KeyedElement.Matches(File.ReadAllText(path)))
-            {
-                defined.Add(match.Groups["key"].Value);
-            }
-        }
-
-        var stale = DesignVocabulary.Where(key => !defined.Contains(key)).OrderBy(k => k).ToList();
-        stale.Should().BeEmpty(
-            "an allowlist entry for a key that no longer exists is a stale exemption. Stale:\n  " +
-            string.Join("\n  ", stale));
     }
 
     // -- Helpers --------------------------------------------------------------

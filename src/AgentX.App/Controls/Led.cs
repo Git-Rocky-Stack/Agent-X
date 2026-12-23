@@ -44,7 +44,8 @@ public sealed partial class Led : Control
     private static readonly (int At, double Level)[] BlinkKeys = [(0, 1), (667, 1), (678, 0.18), (1150, 0.18)];
 
     private Image? _lit;
-    private FrameworkElement? _flat;
+    private FrameworkElement? _flatDisc;
+    private FrameworkElement? _flatCall;
     private Storyboard? _motion;
 
     public Led()
@@ -89,13 +90,14 @@ public sealed partial class Led : Control
     {
         base.OnApplyTemplate();
         _lit = GetTemplateChild("PART_Lit") as Image;
-        _flat = GetTemplateChild("PART_Flat") as FrameworkElement;
+        _flatDisc = GetTemplateChild("PART_Flat") as FrameworkElement;
+        _flatCall = GetTemplateChild("PART_FlatCall") as FrameworkElement;
         Show(strike: false);
     }
 
     private void Show(bool strike)
     {
-        if (_lit is null || _flat is null) return;
+        if (_lit is null || _flatDisc is null || _flatCall is null) return;
 
         _motion?.Stop();
         _motion = null;
@@ -109,20 +111,23 @@ public sealed partial class Led : Control
             _ => null,
         };
 
-        _lit.Opacity = _flat.Opacity = colour is null ? 0 : 1;
+        var calls = State is LampState.Hold or LampState.Warn or LampState.NoGo;
+        var (flat, other) = calls ? (_flatCall, _flatDisc) : (_flatDisc, _flatCall);
+        other.Opacity = 0;
+        _lit.Opacity = flat.Opacity = colour is null ? 0 : 1;
         if (colour is null) return;
 
         _lit.Source = Art.Get($"led-{colour}");
         if (!AnimationsEnabled) return;
 
-        if (IsBusy || State == LampState.Warn) Play(BlinkKeys, RepeatBehavior.Forever);
-        else if (strike && IsLoaded) Play(StrikeKeys, new RepeatBehavior(1));
+        if (IsBusy || State == LampState.Warn) Play(flat, BlinkKeys, RepeatBehavior.Forever);
+        else if (strike && IsLoaded) Play(flat, StrikeKeys, new RepeatBehavior(1));
     }
 
-    private void Play((int At, double Level)[] keys, RepeatBehavior repeat)
+    private void Play(FrameworkElement flat, (int At, double Level)[] keys, RepeatBehavior repeat)
     {
         _motion = new Storyboard { RepeatBehavior = repeat };
-        foreach (var target in new DependencyObject[] { _lit!, _flat! })
+        foreach (var target in new DependencyObject[] { _lit!, flat })
         {
             var brightness = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromMilliseconds(keys[^1].At) };
             foreach (var (at, level) in keys)

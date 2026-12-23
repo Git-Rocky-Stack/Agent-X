@@ -69,7 +69,7 @@
                                 <VisualState x:Name="PointerOver">
                                     <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="Travel" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.07" />
-                                        <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0.07" Duration="0:0:0.12" />
+                                        <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" />
                                         <DoubleAnimation Storyboard.TargetName="Shade" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.07" />
                                     </Storyboard>
                                 </VisualState>
@@ -91,18 +91,18 @@
                                 BorderBrush="{ThemeResource PadWellLipBrush}"
                                 BorderThickness="0,0,0,1"
                                 CornerRadius="{StaticResource ROverlay}" />
-                        <Grid x:Name="Cap" Margin="3,3,3,7">
+                        <Grid x:Name="Cap" Margin="{ThemeResource PadCapMargin}">
                             <Grid.RenderTransform><TranslateTransform x:Name="Travel" /></Grid.RenderTransform>
                             <Border Background="{TemplateBinding Background}"
                                     BorderBrush="{ThemeResource PadRimBrush}"
                                     BorderThickness="1"
-                                    CornerRadius="{StaticResource RPad}" />
+                                    CornerRadius="{ThemeResource PadCapCorner}" />
                             <Border Background="{ThemeResource PadGlossBrush}"
                                     BorderBrush="{ThemeResource PadTopLightBrush}"
                                     BorderThickness="0,1,0,0"
                                     CornerRadius="{StaticResource RPad}"
                                     Margin="1" />
-                            <Border x:Name="Hover" Background="{ThemeResource PadHoverBrush}" CornerRadius="{StaticResource RPad}" Opacity="0" />
+                            <Border x:Name="Hover" Background="{ThemeResource PadHoverBrush}" BorderBrush="{ThemeResource HoverEdgeBrush}" BorderThickness="2" CornerRadius="{ThemeResource PadCapCorner}" Opacity="0" />
                             <controls:Legend x:Name="Words"
                                                  Value="{TemplateBinding Content}"
                                                  Foreground="{TemplateBinding Foreground}"
@@ -124,7 +124,7 @@
     <!-- The lit pad: the one thing this plate is for. Its light falls on the metal around it. -->
     <Style x:Key="AccentButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="{ThemeResource PadLitBrush}" />
-        <Setter Property="Foreground" Value="{ThemeResource PadLegendBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource PadLitLegendBrush}" />
         <Setter Property="Padding" Value="20,4,20,4" />
         <Setter Property="MinHeight" Value="44" />
         <Setter Property="MinWidth" Value="88" />
@@ -157,7 +157,7 @@
                                 <VisualState x:Name="PointerOver">
                                     <Storyboard>
                                         <DoubleAnimation Storyboard.TargetName="Travel" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.07" />
-                                        <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0.07" Duration="0:0:0.12" />
+                                        <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" />
                                         <DoubleAnimation Storyboard.TargetName="Shade" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.07" />
                                     </Storyboard>
                                 </VisualState>
@@ -173,6 +173,10 @@
                                         <DoubleAnimation Storyboard.TargetName="Cap" Storyboard.TargetProperty="Opacity" To="0.5" Duration="0" />
                                         <DoubleAnimation Storyboard.TargetName="Bloom" Storyboard.TargetProperty="Opacity" To="0" Duration="0" />
                                     </Storyboard>
+                                    <VisualState.Setters>
+                                        <Setter Target="Face.Background" Value="{ThemeResource PadLitOffBrush}" />
+                                        <Setter Target="Words.Foreground" Value="{ThemeResource PadLitOffLegendBrush}" />
+                                    </VisualState.Setters>
                                 </VisualState>
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
@@ -183,18 +187,19 @@
                                 BorderBrush="{ThemeResource PadWellLipBrush}"
                                 BorderThickness="0,0,0,1"
                                 CornerRadius="{StaticResource ROverlay}" />
-                        <Grid x:Name="Cap" Margin="3,3,3,7">
+                        <Grid x:Name="Cap" Margin="{ThemeResource PadCapMargin}">
                             <Grid.RenderTransform><TranslateTransform x:Name="Travel" /></Grid.RenderTransform>
-                            <Border Background="{TemplateBinding Background}"
+                            <Border x:Name="Face"
+                                    Background="{TemplateBinding Background}"
                                     BorderBrush="{ThemeResource PadRimBrush}"
                                     BorderThickness="1"
-                                    CornerRadius="{StaticResource RPad}" />
+                                    CornerRadius="{ThemeResource PadCapCorner}" />
                             <Border Background="{ThemeResource PadGlossBrush}"
                                     BorderBrush="{ThemeResource PadTopLightBrush}"
                                     BorderThickness="0,1,0,0"
                                     CornerRadius="{StaticResource RPad}"
                                     Margin="1" />
-                            <Border x:Name="Hover" Background="{ThemeResource PadHoverBrush}" CornerRadius="{StaticResource RPad}" Opacity="0" />
+                            <Border x:Name="Hover" Background="{ThemeResource PadHoverBrush}" BorderBrush="{ThemeResource LitHoverEdgeBrush}" BorderThickness="2" CornerRadius="{ThemeResource PadCapCorner}" Opacity="0" />
                             <controls:Legend x:Name="Words"
                                                  Value="{TemplateBinding Content}"
                                                  Foreground="{TemplateBinding Foreground}"
@@ -287,7 +292,7 @@
                                 BorderBrush="{ThemeResource TrayBorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="{StaticResource RControl}" />
-                        <Border x:Name="Fill" Background="{ThemeResource CardHoverBrush}" CornerRadius="{StaticResource RControl}" Margin="1" Opacity="0" />
+                        <Border x:Name="Fill" Background="{ThemeResource CardHoverBrush}" BorderBrush="{ThemeResource HoverEdgeBrush}" BorderThickness="2" CornerRadius="{StaticResource RControl}" Margin="1" Opacity="0" />
                         <controls:Legend x:Name="Words"
                                                  Value="{TemplateBinding Content}"
                                                  Foreground="{TemplateBinding Foreground}"
@@ -395,7 +400,7 @@
                                 BorderBrush="{ThemeResource TrayBorderBrush}"
                                 BorderThickness="1"
                                 CornerRadius="{StaticResource RControl}" />
-                        <Border x:Name="Fill" Background="{ThemeResource CardHoverBrush}" CornerRadius="{StaticResource RControl}" Margin="1" Opacity="0" />
+                        <Border x:Name="Fill" Background="{ThemeResource CardHoverBrush}" BorderBrush="{ThemeResource HoverEdgeBrush}" BorderThickness="2" CornerRadius="{StaticResource RControl}" Margin="1" Opacity="0" />
                         <Grid HorizontalAlignment="Left" VerticalAlignment="Center" Margin="10,0,0,4" IsHitTestVisible="False">
                             <Border Width="4" Height="14" CornerRadius="{StaticResource RCard}" Background="{ThemeResource SlitDarkBrush}" />
                             <Border x:Name="Lit" Width="4" Height="14" CornerRadius="{StaticResource RCard}" Background="{ThemeResource SlitLitBrush}" Opacity="0" />
@@ -460,7 +465,7 @@
                                 </VisualState>
                                 <VisualState x:Name="PointerOver">
                                     <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0.07" Duration="0:0:0.12" />
+                                        <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12" />
                                     </Storyboard>
                                 </VisualState>
                                 <VisualState x:Name="Pressed">
@@ -478,7 +483,7 @@
                             <VisualStateGroup x:Name="CheckStates">
                                 <VisualState x:Name="Checked">
                                     <Storyboard>
-                                        <DoubleAnimation Storyboard.TargetName="Travel" Storyboard.TargetProperty="Y" To="2" Duration="0:0:0.07" />
+                                        <DoubleAnimation Storyboard.TargetName="Travel" Storyboard.TargetProperty="Y" To="{ThemeResource LatchTravel}" Duration="0:0:0.07" />
                                         <DoubleAnimation Storyboard.TargetName="Lit" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.05" />
                                         <DoubleAnimation Storyboard.TargetName="Latched" Storyboard.TargetProperty="Opacity" To="0.6" Duration="0:0:0.07" />
                                     </Storyboard>
@@ -497,12 +502,12 @@
                                 BorderBrush="{ThemeResource PadWellLipBrush}"
                                 BorderThickness="0,0,0,1"
                                 CornerRadius="{StaticResource RControl}" />
-                        <Grid x:Name="Cap" Margin="2,2,2,5">
+                        <Grid x:Name="Cap" Margin="{ThemeResource LatchCapMargin}">
                             <Grid.RenderTransform><TranslateTransform x:Name="Travel" /></Grid.RenderTransform>
-                            <Border Background="{TemplateBinding Background}" BorderBrush="{ThemeResource PadRimBrush}" BorderThickness="1" CornerRadius="{StaticResource RCard}" />
+                            <Border Background="{TemplateBinding Background}" BorderBrush="{ThemeResource PadRimBrush}" BorderThickness="1" CornerRadius="{ThemeResource LatchCapCorner}" />
                             <Border Background="{ThemeResource PadGlossBrush}" BorderBrush="{ThemeResource PadTopLightBrush}" BorderThickness="0,1,0,0" CornerRadius="{StaticResource RCard}" Margin="1" />
                             <Border x:Name="Latched" Background="{ThemeResource PadShadeBrush}" CornerRadius="{StaticResource RCard}" Opacity="0" />
-                            <Border x:Name="Hover" Background="{ThemeResource PadHoverBrush}" CornerRadius="{StaticResource RCard}" Opacity="0" />
+                            <Border x:Name="Hover" Background="{ThemeResource PadHoverBrush}" BorderBrush="{ThemeResource HoverEdgeBrush}" BorderThickness="2" CornerRadius="{ThemeResource LatchCapCorner}" Opacity="0" />
                             <Grid Width="18" Height="4" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,6,0,0" IsHitTestVisible="False">
                                 <Border CornerRadius="{StaticResource RCard}" Background="{ThemeResource SlitDarkBrush}" />
                                 <Grid x:Name="Lit" Opacity="0">
@@ -884,7 +889,7 @@
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Border x:Name="Hover" Grid.ColumnSpan="2" Background="{ThemeResource CardHoverBrush}" CornerRadius="{StaticResource RControl}" Margin="-6,0,-6,0" Opacity="0" />
+                        <Border x:Name="Hover" Grid.ColumnSpan="2" Background="{ThemeResource CardHoverBrush}" BorderBrush="{ThemeResource HoverEdgeBrush}" BorderThickness="2" CornerRadius="{StaticResource RControl}" Margin="-6,0,-6,0" Opacity="0" />
                         <Grid Width="16" Height="16" VerticalAlignment="Center">
                             <Grid Margin="-24" IsHitTestVisible="False" Opacity="{ThemeResource MetalworkOpacity}">
                                 <Image Source="ms-appx:///Assets/Hardware/led-housing.png" Width="64" Height="64" />
@@ -1438,7 +1443,16 @@
                                         </ContentPresenter>
                                         <!-- A knurled wheel shows this field is turned to a value, not typed into -->
                                         <Border Grid.Column="1" Width="16" Margin="4,3,4,3" Background="{ThemeResource VoidBrush}" BorderBrush="{ThemeResource BezelBorderBrush}" BorderThickness="1">
-                                            <controls:Underlay Opacity="{ThemeResource MetalworkOpacity}"><Image Source="ms-appx:///Assets/Hardware/thumbwheel.png" Stretch="Fill" /></controls:Underlay>
+                                            <Grid>
+                                                <controls:Underlay Opacity="{ThemeResource MetalworkOpacity}"><Image Source="ms-appx:///Assets/Hardware/thumbwheel.png" Stretch="Fill" /></controls:Underlay>
+                                                <!-- The wheel's ridges where its picture is not shown -->
+                                                <StackPanel Opacity="{ThemeResource FlatStandInOpacity}" Spacing="4" Margin="3,0,3,0" VerticalAlignment="Center">
+                                                    <Rectangle Height="1" Fill="{ThemeResource LcdAmberBrush}" />
+                                                    <Rectangle Height="1" Fill="{ThemeResource LcdAmberBrush}" />
+                                                    <Rectangle Height="1" Fill="{ThemeResource LcdAmberBrush}" />
+                                                    <Rectangle Height="1" Fill="{ThemeResource LcdAmberBrush}" />
+                                                </StackPanel>
+                                            </Grid>
                                         </Border>
                                     </Grid>
                                     <controls:GlassPane Opacity="{ThemeResource MetalworkOpacity}" />
@@ -2209,7 +2223,7 @@
                                 </VisualState>
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
-                        <Border x:Name="Hover" Background="{ThemeResource CardHoverBrush}" CornerRadius="{StaticResource RControl}" Opacity="0" />
+                        <Border x:Name="Hover" Background="{ThemeResource CardHoverBrush}" BorderBrush="{ThemeResource HoverEdgeBrush}" BorderThickness="2" CornerRadius="{StaticResource RControl}" Opacity="0" />
                         <ContentPresenter x:Name="Words"
                                           Content="{TemplateBinding Content}"
                                           ContentTemplate="{TemplateBinding ContentTemplate}"
