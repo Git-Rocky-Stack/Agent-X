@@ -124,6 +124,17 @@ public sealed class ConversationThemeClusterService : IConversationThemeClusterS
             }
         }
 
+        // A theme of one conversation has no other member to compare with. It stays that
+        // conversation's theme until a closer one turns up; a new theme for every new summary
+        // would throw away the old one together with its recorded days.
+        if ((!bestClusterId.HasValue || bestSimilarity < ClusterSimilarityThreshold)
+            && previousClusterId.HasValue
+            && candidateMemberships.TrueForAll(item => item.ClusterId != previousClusterId.Value))
+        {
+            bestClusterId = previousClusterId;
+            bestSimilarity = 1f;
+        }
+
         ConversationThemeClusterEntity targetCluster;
         if (!bestClusterId.HasValue || bestSimilarity < ClusterSimilarityThreshold)
         {
@@ -159,7 +170,11 @@ public sealed class ConversationThemeClusterService : IConversationThemeClusterS
         existingMembership.SnapshotId = latestSnapshot.Id;
         existingMembership.ClusterId = targetCluster.Id;
         existingMembership.SimilarityScore = bestSimilarity;
-        existingMembership.AssignedAt = materializedAt;
+        if (previousClusterId != targetCluster.Id)
+        {
+            // The day the conversation joined this theme, counted as a new entry on that day
+            existingMembership.AssignedAt = materializedAt;
+        }
 
         await _db.SaveChangesAsync(ct).ConfigureAwait(false);
 

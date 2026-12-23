@@ -43,6 +43,10 @@ public sealed class ConversationThemeTrendServiceTests : IDisposable
         var alpha = await SeedConversationAsync(db, "Analytics roadmap", today.AddHours(11));
         var beta = await SeedConversationAsync(db, "Recall health", today.AddDays(-1).AddHours(10));
 
+        await SeedMessageAsync(db, alpha.Id, 0, today.AddHours(10));
+        await SeedMessageAsync(db, alpha.Id, 1, today.AddHours(11));
+        await SeedMessageAsync(db, beta.Id, 0, today.AddDays(-1).AddHours(10));
+
         var alphaSnapshot = await SeedSnapshotAsync(db, alpha.Id, today.AddHours(9));
         var betaSnapshot = await SeedSnapshotAsync(db, beta.Id, today.AddDays(-2).AddHours(9));
 
@@ -84,6 +88,35 @@ public sealed class ConversationThemeTrendServiceTests : IDisposable
         rows.Single(metric => metric.Date == today.AddDays(-1)).ActiveConversationCount.Should().Be(1);
         rows.Single(metric => metric.Date == today.AddDays(-1)).NewConversationCount.Should().Be(1);
         rows.Single(metric => metric.Date == today.AddDays(-2)).SnapshotRefreshCount.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task RefreshClusterTrendWindowAsync_keeps_the_earlier_days_when_a_conversation_goes_on()
+    {
+        using var db = _dbFactory.CreateContext();
+        var today = DateTime.UtcNow.Date;
+        var fiveDaysAgo = today.AddDays(-5);
+        var cluster = await SeedClusterAsync(db, "Release", DateTime.UtcNow);
+        await SeedMembershipAsync(db, cluster.Id, "Release plan", fiveDaysAgo.AddHours(9), fiveDaysAgo.AddHours(10), fiveDaysAgo.AddHours(10));
+        var conversation = await db.Conversations.SingleAsync();
+        await SeedMessageAsync(db, conversation.Id, 0, fiveDaysAgo.AddHours(9));
+        var sut = new ConversationThemeTrendService(db, _logger);
+        await sut.RefreshClusterTrendWindowAsync(cluster.Id);
+
+        await SeedMessageAsync(db, conversation.Id, 1, today.AddMinutes(1));
+        conversation.UpdatedAt = today.AddMinutes(1);
+        var membership = await db.ConversationThemeMemberships.SingleAsync();
+        membership.SnapshotId = (await SeedSnapshotAsync(db, conversation.Id, today.AddMinutes(2), version: 2)).Id;
+        await db.SaveChangesAsync();
+        await sut.RefreshClusterTrendWindowAsync(cluster.Id);
+
+        var days = await db.ConversationThemeDailyMetrics.AsNoTracking().ToDictionaryAsync(metric => metric.Date);
+        days[fiveDaysAgo].ActiveConversationCount.Should().Be(1, "it was active on that day");
+        days[fiveDaysAgo].SnapshotRefreshCount.Should().Be(1);
+        days[fiveDaysAgo].NewConversationCount.Should().Be(1);
+        days[today].ActiveConversationCount.Should().Be(1);
+        days[today].SnapshotRefreshCount.Should().Be(1);
+        days[today].NewConversationCount.Should().Be(0);
     }
 
     [Fact]
@@ -205,15 +238,33 @@ public sealed class ConversationThemeTrendServiceTests : IDisposable
         return conversation;
     }
 
+    private static async Task SeedMessageAsync(
+        AgentX.Core.Data.AgentXDbContext db,
+        long conversationId,
+        int sortOrder,
+        DateTime timestamp)
+    {
+        db.Messages.Add(new MessageEntity
+        {
+            ConversationId = conversationId,
+            Role = "user",
+            Content = "A question",
+            SortOrder = sortOrder,
+            Timestamp = timestamp
+        });
+        await db.SaveChangesAsync();
+    }
+
     private static async Task<ConversationSummarySnapshotEntity> SeedSnapshotAsync(
         AgentX.Core.Data.AgentXDbContext db,
         long conversationId,
-        DateTime generatedAt)
+        DateTime generatedAt,
+        int version = 1)
     {
         var snapshot = new ConversationSummarySnapshotEntity
         {
             ConversationId = conversationId,
-            SnapshotVersion = 1,
+            SnapshotVersion = version,
             SummaryText = "Theme summary",
             PreviewText = "Theme preview",
             KeyPointsJson = """["Theme"]""",

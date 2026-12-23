@@ -6,9 +6,9 @@ using Serilog;
 namespace AgentX.Core.Services.Intelligence;
 
 /// <summary>
-/// Persists a bounded current-state-oriented daily activity window for each
-/// durable conversation theme cluster. This keeps trend reads cheap and stable
-/// without requiring a separate event ledger in the first pass.
+/// Persists a bounded daily activity window for each durable conversation theme
+/// cluster, counted from the dates of the messages, summaries and assignments of
+/// its current members, so that trend reads stay cheap.
 /// </summary>
 public sealed class ConversationThemeTrendService : IConversationThemeTrendService
 {
@@ -45,30 +45,39 @@ public sealed class ConversationThemeTrendService : IConversationThemeTrendServi
         var windowStart = today.AddDays(-(days - 1));
         var windowEndExclusive = today.AddDays(1);
 
-        var members = await _db.ConversationThemeMemberships
+        var members = _db.ConversationThemeMemberships
             .AsNoTracking()
-            .Where(membership => membership.ClusterId == clusterId)
-            .Select(membership => new
-            {
-                membership.AssignedAt,
-                ConversationUpdatedAt = membership.Conversation.UpdatedAt,
-                SnapshotGeneratedAt = membership.Snapshot.GeneratedAt
-            })
+            .Where(membership => membership.ClusterId == clusterId);
+
+        // Every count comes from a date that is written once and stays: a conversation has only
+        // one UpdatedAt and one current snapshot, so counting those would empty the earlier days
+        // as soon as the conversation goes on.
+        var messageDays = await _db.Messages
+            .AsNoTracking()
+            .Where(message => message.Timestamp >= windowStart
+                           && message.Timestamp < windowEndExclusive
+                           && members.Any(membership => membership.ConversationId == message.ConversationId))
+            .Select(message => new { message.ConversationId, message.Timestamp.Date })
+            .Distinct()
+            .Select(day => day.Date)
+            .ToListAsync(ct)
+            .ConfigureAwait(false);
+        var joined = await members
+            .Select(membership => membership.AssignedAt)
+            .ToListAsync(ct)
+            .ConfigureAwait(false);
+        var summarized = await _db.ConversationSummarySnapshots
+            .AsNoTracking()
+            .Where(snapshot => snapshot.GeneratedAt >= windowStart
+                            && snapshot.GeneratedAt < windowEndExclusive
+                            && members.Any(membership => membership.ConversationId == snapshot.ConversationId))
+            .Select(snapshot => snapshot.GeneratedAt)
             .ToListAsync(ct)
             .ConfigureAwait(false);
 
-        var activeByDate = CountByDate(
-            members.Select(member => member.ConversationUpdatedAt),
-            windowStart,
-            windowEndExclusive);
-        var newByDate = CountByDate(
-            members.Select(member => member.AssignedAt),
-            windowStart,
-            windowEndExclusive);
-        var snapshotByDate = CountByDate(
-            members.Select(member => member.SnapshotGeneratedAt),
-            windowStart,
-            windowEndExclusive);
+        var activeByDate = CountByDate(messageDays, windowStart, windowEndExclusive);
+        var newByDate = CountByDate(joined, windowStart, windowEndExclusive);
+        var snapshotByDate = CountByDate(summarized, windowStart, windowEndExclusive);
 
         var existingRows = await _db.ConversationThemeDailyMetrics
             .Where(metric => metric.ClusterId == clusterId

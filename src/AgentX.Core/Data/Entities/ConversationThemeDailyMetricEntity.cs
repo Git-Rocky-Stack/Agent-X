@@ -2,8 +2,8 @@ namespace AgentX.Core.Data.Entities;
 
 /// <summary>
 /// Durable daily activity materialization for a conversation theme cluster.
-/// The first pass stores a bounded current-state-oriented window so Analytics
-/// can surface momentum and recent activity without query-time recomputation.
+/// Stores a bounded window of days so Analytics can surface momentum and recent
+/// activity without query-time recomputation.
 /// </summary>
 public class ConversationThemeDailyMetricEntity
 {
