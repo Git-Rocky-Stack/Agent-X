@@ -42,6 +42,11 @@
          typographic family name inside the referenced file)
          =============================================================== -->
 
+    <!-- Fluent's own template font. Without this key every check box,
+         radio button, toggle, combo box, date picker, dialog and tooltip
+         renders in Segoe UI Variable, a fifth face nobody chose. -->
+    <FontFamily x:Key="ContentControlThemeFontFamily">ms-appx:///Assets/Fonts/PublicSans-Regular.ttf#Public Sans</FontFamily>
+
     <FontFamily x:Key="FontPrimary">ms-appx:///Assets/Fonts/PublicSans-Regular.ttf#Public Sans</FontFamily>
     <FontFamily x:Key="FontPrimaryMedium">ms-appx:///Assets/Fonts/PublicSans-Medium.ttf#Public Sans</FontFamily>
     <FontFamily x:Key="FontPrimarySemiBold">ms-appx:///Assets/Fonts/PublicSans-SemiBold.ttf#Public Sans</FontFamily>

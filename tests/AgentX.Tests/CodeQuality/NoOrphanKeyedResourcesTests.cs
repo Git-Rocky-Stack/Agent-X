@@ -31,6 +31,7 @@ public sealed class NoOrphanKeyedResourcesTests
     private static readonly string[] FrameworkConsumedPrefixes =
     {
         "TextControl", "ComboBox", "ToggleSwitch", "NavigationView",
+        "SystemAccentColor", "AccentButton", "CheckBox", "RadioButton", "ContentControlThemeFontFamily",
     };
 
     /// <summary>

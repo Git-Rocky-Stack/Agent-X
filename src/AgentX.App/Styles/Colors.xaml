@@ -51,6 +51,31 @@
              =========================================================== -->
         <ResourceDictionary x:Key="Default">
 
+            <!-- System accent: Fluent templates (check boxes, radio buttons,
+                 sliders, progress, list selection) paint with the Windows
+                 accent, blue on a stock install, unless the ramp is
+                 overridden. HighContrast deliberately has no override. -->
+            <Color x:Key="SystemAccentColor">#FFAA2024</Color>
+            <Color x:Key="SystemAccentColorLight1">#FFC8333A</Color>
+            <Color x:Key="SystemAccentColorLight2">#FFAA2024</Color>
+            <Color x:Key="SystemAccentColorLight3">#FFF08A8E</Color>
+            <Color x:Key="SystemAccentColorDark1">#FF941B1F</Color>
+            <Color x:Key="SystemAccentColorDark2">#FF7F171A</Color>
+            <Color x:Key="SystemAccentColorDark3">#FF5E1114</Color>
+
+            <!-- Ink on an armed fill. Fluent's dark theme would put black
+                 on the accent, which reads 3:1 on armed red. -->
+            <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFF5F5F5" />
+            <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFE6E6E6" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#FFF5F5F5" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#FFE6E6E6" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminate" Color="#FFF5F5F5" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphFill" Color="#FFF5F5F5" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphFillPointerOver" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphFillPressed" Color="#FFE6E6E6" />
+
             <!-- Window & Page Backgrounds (chassis) -->
             <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#FF000000" />
             <SolidColorBrush x:Key="PageBackgroundBrush" Color="#FF050505" />
@@ -149,7 +174,7 @@
             <!-- Input Field Brushes (console plate forms: recessed wells) -->
             <SolidColorBrush x:Key="InputBackgroundBrush" Color="#FF0A0A0A" />
             <SolidColorBrush x:Key="InputBorderBrush" Color="#14FFFFFF" />
-            <SolidColorBrush x:Key="InputPlaceholderBrush" Color="#FF5A5A5A" />
+            <SolidColorBrush x:Key="InputPlaceholderBrush" Color="#FF8A8A8A" />
 
             <!-- Fluent lightweight overrides: keep TextBox/PasswordBox/
                  AutoSuggestBox template states inside the dark well in
@@ -167,9 +192,9 @@
             <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#29FFFFFF" />
             <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#FFAA2024" />
             <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="#0DFFFFFF" />
-            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#FF5A5A5A" />
-            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#FF6B6B6B" />
-            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#FF5A5A5A" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#FF8A8A8A" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#FF8A8A8A" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#FF8A8A8A" />
             <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#FFAA2024" />
             <SolidColorBrush x:Key="ComboBoxBackground" Color="#FF0A0A0A" />
             <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#FF0D0D0D" />
@@ -180,7 +205,7 @@
             <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#14FFFFFF" />
             <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#29FFFFFF" />
             <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#FFAA2024" />
-            <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="#FF5A5A5A" />
+            <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="#FF8A8A8A" />
 
             <!-- Bat-lever toggle (DESIGN.md): recessed dark track in both
                  shifts, machined metal thumb, armed red when on -->
@@ -215,6 +240,31 @@
              Displays (wells, LCDs, lamp caps) STAY VOID-DARK.
              =========================================================== -->
         <ResourceDictionary x:Key="Light">
+
+            <!-- System accent: Fluent templates (check boxes, radio buttons,
+                 sliders, progress, list selection) paint with the Windows
+                 accent, blue on a stock install, unless the ramp is
+                 overridden. HighContrast deliberately has no override. -->
+            <Color x:Key="SystemAccentColor">#FFAA2024</Color>
+            <Color x:Key="SystemAccentColorLight1">#FFC8333A</Color>
+            <Color x:Key="SystemAccentColorLight2">#FFAA2024</Color>
+            <Color x:Key="SystemAccentColorLight3">#FFF08A8E</Color>
+            <Color x:Key="SystemAccentColorDark1">#FFAA2024</Color>
+            <Color x:Key="SystemAccentColorDark2">#FF7F171A</Color>
+            <Color x:Key="SystemAccentColorDark3">#FF5E1114</Color>
+
+            <!-- Ink on an armed fill. Fluent's dark theme would put black
+                 on the accent, which reads 3:1 on armed red. -->
+            <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFF5F5F5" />
+            <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFE6E6E6" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#FFF5F5F5" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#FFE6E6E6" />
+            <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundIndeterminate" Color="#FFF5F5F5" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphFill" Color="#FFF5F5F5" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphFillPointerOver" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="RadioButtonCheckGlyphFillPressed" Color="#FFE6E6E6" />
 
             <!-- Window & Page Backgrounds (chassis behind the plates) -->
             <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#FFC4C4BF" />
@@ -314,7 +364,7 @@
                  studio hardware) -->
             <SolidColorBrush x:Key="InputBackgroundBrush" Color="#FF0A0A0A" />
             <SolidColorBrush x:Key="InputBorderBrush" Color="#66000000" />
-            <SolidColorBrush x:Key="InputPlaceholderBrush" Color="#FF5A5A5A" />
+            <SolidColorBrush x:Key="InputPlaceholderBrush" Color="#FF8A8A8A" />
 
             <!-- Fluent lightweight overrides: same dark-well discipline
                  in Day Shift; the well's edge carves into the silver
@@ -331,9 +381,9 @@
             <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#80000000" />
             <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#FFAA2024" />
             <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="#33000000" />
-            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#FF5A5A5A" />
-            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#FF6B6B6B" />
-            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#FF5A5A5A" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#FF8A8A8A" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#FF8A8A8A" />
+            <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#FF8A8A8A" />
             <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#FFAA2024" />
             <SolidColorBrush x:Key="ComboBoxBackground" Color="#FF0A0A0A" />
             <SolidColorBrush x:Key="ComboBoxBackgroundPointerOver" Color="#FF0D0D0D" />
@@ -344,7 +394,7 @@
             <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#66000000" />
             <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#80000000" />
             <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#FFAA2024" />
-            <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="#FF5A5A5A" />
+            <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="#FF8A8A8A" />
 
             <!-- Bat-lever toggle: the recessed track stays dark on silver
                  hardware (displays-stay-dark); hover darkens the armed fill -->
