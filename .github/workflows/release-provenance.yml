@@ -60,7 +60,7 @@ jobs:
         id: preflight
         run: |
           set -euo pipefail
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
             echo "Explicit signing request for $TAG; the manifest is required."
             echo "proceed=true" >> "$GITHUB_OUTPUT"
             exit 0
@@ -107,12 +107,12 @@ jobs:
         run: |
           set -euo pipefail
           # Defense-in-depth: fail the run if the signature we just produced does not verify against
-          # this workflow's own OIDC identity. ${{ github.workflow_ref }} is the exact SAN Fulcio
-          # binds the ephemeral cert to (owner/repo/.github/workflows/release-provenance.yml@<ref>).
+          # this workflow's own OIDC identity. GITHUB_WORKFLOW_REF is the exact SAN Fulcio binds the
+          # ephemeral cert to (owner/repo/.github/workflows/release-provenance.yml@<ref>).
           cosign verify-blob \
             --certificate SHA256SUMS.txt.pem \
             --signature SHA256SUMS.txt.sig \
-            --certificate-identity "https://github.com/${{ github.workflow_ref }}" \
+            --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
             --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
             SHA256SUMS.txt
 
@@ -136,7 +136,7 @@ jobs:
             echo "public Rekor transparency log. The detached signature (SHA256SUMS.txt.sig) and"
             echo "ephemeral certificate (SHA256SUMS.txt.pem) are attached to the release."
             echo ""
-            echo "Signing identity (Fulcio SAN): https://github.com/${{ github.workflow_ref }}"
+            echo "Signing identity (Fulcio SAN): https://github.com/$GITHUB_WORKFLOW_REF"
             echo "OIDC issuer: https://token.actions.githubusercontent.com"
             echo ""
             echo "Verify a download: see docs/RELEASE-SIGNING.md (cosign verify-blob + sha256sum -c)."

@@ -15,22 +15,32 @@ on:
     paths:
       - 'src/**'
       - 'tests/AgentX.Tests/**'
+      # The structural tests read these too.
+      - 'installer/**'
+      - 'plugins/sample-plugin/**'
+      - 'scripts/*.ps1'
+      - '.claude/verify-ignore'
+      - '.github/workflows/**'
       - 'Directory.Build.props'
       - 'global.json'
       - 'coverlet.runsettings'
-      - 'scripts/check-coverage.ps1'
-      - '.claude/verify-ignore'
-      - '.github/workflows/build-test.yml'
   pull_request:
     paths:
       - 'src/**'
       - 'tests/AgentX.Tests/**'
+      # The structural tests read these too.
+      - 'installer/**'
+      - 'plugins/sample-plugin/**'
+      - 'scripts/*.ps1'
+      - '.claude/verify-ignore'
+      - '.github/workflows/**'
       - 'Directory.Build.props'
       - 'global.json'
       - 'coverlet.runsettings'
-      - 'scripts/check-coverage.ps1'
-      - '.claude/verify-ignore'
-      - '.github/workflows/build-test.yml'
+
+# The token only reads the code.
+permissions:
+  contents: read
 
 jobs:
   test:

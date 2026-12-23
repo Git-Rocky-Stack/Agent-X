@@ -36,6 +36,10 @@ on:
       - 'global.json'
       - '.github/workflows/format.yml'
 
+# The token only reads the code.
+permissions:
+  contents: read
+
 jobs:
   format:
     name: dotnet format (whitespace + imports)

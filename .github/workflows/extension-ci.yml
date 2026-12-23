@@ -16,6 +16,10 @@ on:
       - 'src/AgentX.App/Assets/Hardware/**'
       - '.github/workflows/extension-ci.yml'
 
+# The token only reads the code.
+permissions:
+  contents: read
+
 defaults:
   run:
     working-directory: browser-extension

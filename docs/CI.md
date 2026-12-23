@@ -22,12 +22,18 @@ Every gating workflow runs on pull requests and on pushes to `main`, filtered by
 
 | Workflow | Paths that trigger it |
 |---|---|
-| Build & Test | `src/**`, `tests/AgentX.Tests/**`, `Directory.Build.props`, `global.json`, `coverlet.runsettings`, `scripts/check-coverage.ps1`, `.claude/verify-ignore`, the workflow file |
+| Build & Test | `src/**`, `tests/AgentX.Tests/**`, `installer/**`, `plugins/sample-plugin/**`, `scripts/*.ps1`, `.claude/verify-ignore` and `.github/workflows/**` (the tests read them), `Directory.Build.props`, `global.json`, `coverlet.runsettings` |
 | Format | `**/*.cs`, `**/*.csproj`, `.editorconfig`, `.gitattributes`, `Directory.Build.props`, `Directory.Packages.props`, `global.json`, the workflow file |
-| LocaleAudit | Pull requests: `src/AgentX.App/**/*.xaml`, `src/**/*.cs`, `src/AgentX.App/Strings/**/*.resw`, `scripts/translations/**`, `tools/LocaleAudit/**`, `tests/LocaleAudit.Tests/**`. Pushes to `main`: every push. |
+| LocaleAudit | Pull requests: `src/AgentX.App/**/*.xaml`, `src/**/*.cs`, `src/AgentX.App/Strings/**/*.resw`, `scripts/translations/**`, `tools/LocaleAudit/**`, `tests/LocaleAudit.Tests/**`, `Directory.Build.props`, `global.json`, the workflow file. Pushes to `main`: every push. |
 | Dependency Audit | `**/*.csproj`, `Directory.Build.props`, `Directory.Packages.props`, `global.json`, the workflow file, and weekly on Monday at 07:00 UTC |
 | Extension CI | `browser-extension/**`, `src/AgentX.App/Assets/Hardware/**`, the workflow file |
 | Android Build | `src/AgentX.Mobile/**`, `src/AgentX.App/Assets/Hardware/**`, `Directory.Build.props`, `global.json`, the workflow file |
+
+Every workflow states what its token may do: it reads the code, and only the job that needs more
+asks for it (the LocaleAudit comment, the release signature). No script in a workflow contains a
+`${{ }}` expression; a value reaches it through an environment variable, so the name of a tag or
+branch cannot become a command. `WorkflowsAreGuardedTests` checks both, and that Build & Test runs
+for the files the tests read.
 
 ### Build & Test
 

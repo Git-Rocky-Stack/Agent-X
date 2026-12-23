@@ -23,6 +23,10 @@ on:
       - 'global.json'
       - '.github/workflows/android-build.yml'
 
+# The token only reads the code.
+permissions:
+  contents: read
+
 jobs:
   android:
     name: Build AgentX.Mobile (net8.0-android)
