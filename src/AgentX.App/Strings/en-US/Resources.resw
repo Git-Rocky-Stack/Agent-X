@@ -101,7 +101,6 @@
   <data name="Sync_StateConflict" xml:space="preserve"><value>Conflict</value></data>
   <data name="Sync_StateUnknown" xml:space="preserve"><value>Unknown</value></data>
   <data name="Sync_FocusedEntryMissing" xml:space="preserve"><value>The requested sync history entry is no longer available.</value></data>
-  <data name="Sync_FocusedEntryResolved" xml:space="preserve"><value>Resolved the focused sync history entry by running a fresh sync pass.</value></data>
   <data name="EmailSet_NotSyncedYet" xml:space="preserve"><value>Not since Agent-X started</value></data>
   <data name="EmailSet_LoadFailed" xml:space="preserve"><value>Failed to load settings: {0}</value></data>
   <data name="EmailSet_ConnectionCancelled" xml:space="preserve"><value>Connection cancelled.</value></data>
@@ -219,16 +218,11 @@
   <data name="Plugin_SelectPluginHint.Text" xml:space="preserve"><value>Choose a plugin from the left panel to view its details, configuration, and manage its state. Install new plugins with Install at the top of that panel.</value></data>
   <data name="Plugin_Active.OnContent" xml:space="preserve"><value>Active</value></data>
   <data name="Plugin_Active.OffContent" xml:space="preserve"><value>Disabled</value></data>
-  <data name="Plugin_Description.Text" xml:space="preserve"><value>Description</value></data>
   <data name="Plugin_Details.Text" xml:space="preserve"><value>Details</value></data>
-  <data name="Plugin_InstallPath.Text" xml:space="preserve"><value>Install Path</value></data>
-  <data name="Plugin_Installed.Text" xml:space="preserve"><value>Installed</value></data>
-  <data name="Plugin_LastActivated.Text" xml:space="preserve"><value>Last Activated</value></data>
   <data name="Plugin_Configuration.Text" xml:space="preserve"><value>Configuration</value></data>
   <data name="Plugin_DangerZone.Text" xml:space="preserve"><value>Uninstall</value></data>
   <data name="Plugin_DangerZoneHint.Text" xml:space="preserve"><value>Uninstalling a plugin will remove all its files and configuration. This action cannot be undone.</value></data>
   <data name="Plugin_Documentation.Text" xml:space="preserve"><value>Documentation</value></data>
-  <data name="Plugin_ByAuthor.Text" xml:space="preserve"><value>by</value></data>
 
   <!-- Jump-To dialog -->
   <data name="JumpTo_Title.Title" xml:space="preserve"><value>Jump To</value></data>
@@ -920,7 +914,6 @@
   <data name="Vault_StatusPending" xml:space="preserve"><value>Pending</value></data>
   <data name="Vault_StatusFailed" xml:space="preserve"><value>Failed</value></data>
   <data name="Inbox_LoadFailed" xml:space="preserve"><value>Failed to load inbox</value></data>
-  <data name="Inbox_FilterWidened" xml:space="preserve"><value>Status filter widened to show the requested inbox item.</value></data>
   <data name="Inbox_RequestedItemGone" xml:space="preserve"><value>The requested inbox item is no longer available.</value></data>
   <data name="Inbox_AcceptFailed" xml:space="preserve"><value>Failed to accept item: {0}</value></data>
   <data name="Inbox_ItemRejected" xml:space="preserve"><value>Item rejected</value></data>
@@ -943,12 +936,6 @@
   <data name="Inbox_AcceptedWithFailureOne" xml:space="preserve"><value>{0}; 1 failed and stayed pending</value></data>
   <data name="Inbox_AcceptedWithFailuresMany" xml:space="preserve"><value>{0}; {1} failed and stayed pending</value></data>
   <data name="Inbox_AcceptedFirstError" xml:space="preserve"><value>{0}: {1}</value></data>
-  <data name="Inbox_ResolvedQueued" xml:space="preserve"><value>Resolved "{0}" by accepting it and queuing it for indexing.</value></data>
-  <data name="Inbox_ResolvedLinked" xml:space="preserve"><value>Resolved "{0}" by accepting it and linking it to the identical document already in the vault.</value></data>
-  <data name="Inbox_ResolvedAlreadyAccepted" xml:space="preserve"><value>Resolved "{0}" by confirming it was already accepted.</value></data>
-  <data name="Inbox_ResolvedFocusedQueued" xml:space="preserve"><value>Resolved the focused inbox item by accepting it and queuing it for indexing.</value></data>
-  <data name="Inbox_ResolvedFocusedLinked" xml:space="preserve"><value>Resolved the focused inbox item by accepting it and linking it to the identical document already in the vault.</value></data>
-  <data name="Inbox_ResolvedFocusedAlreadyAccepted" xml:space="preserve"><value>Resolved the focused inbox item by confirming it was already accepted.</value></data>
   <data name="Annot_LoadFailed" xml:space="preserve"><value>Failed to load annotations</value></data>
   <data name="Annot_UnknownDocument" xml:space="preserve"><value>Unknown</value></data>
   <data name="Annot_Updated" xml:space="preserve"><value>Annotation updated</value></data>
@@ -1136,8 +1123,6 @@
   <data name="Inbox_CleanupBtn.Content" xml:space="preserve"><value>Clean Up Processed</value></data>
   <data name="Inbox_RefreshBtn.Content" xml:space="preserve"><value>Refresh</value></data>
   <data name="Inbox_TriageSubtitle.Text" xml:space="preserve"><value>Review new files before they enter your knowledge base. AI suggests collections and tags.</value></data>
-  <data name="Inbox_FocusedTitle.Text" xml:space="preserve"><value>Focused Inbox Item</value></data>
-  <data name="Inbox_FocusedDismissBtn.Content" xml:space="preserve"><value>Dismiss</value></data>
   <data name="Inbox_OpenedFromOpsBadge.Text" xml:space="preserve"><value>Opened from Operations</value></data>
   <data name="Inbox_WebClipBadge.Text" xml:space="preserve"><value>Web clip</value></data>
   <data name="Inbox_AcceptBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Accept</value></data>
@@ -1217,7 +1202,6 @@
   <data name="Ana_RecentWfTitle.Text" xml:space="preserve"><value>Latest runs</value></data>
   <data name="Ana_ConvIntelTitle.Text" xml:space="preserve"><value>Conversation summaries</value></data>
   <data name="Ana_RefreshSummaryBtn.Content" xml:space="preserve"><value>Refresh Summary</value></data>
-  <data name="Ana_DismissBtn.Content" xml:space="preserve"><value>Dismiss</value></data>
   <data name="Ana_RecallTitle.Text" xml:space="preserve"><value>Find past messages</value></data>
   <data name="Ana_RecallQueryBox.PlaceholderText" xml:space="preserve"><value>What was said, in your own words</value></data>
   <data name="Ana_SearchRecallBtn.Content" xml:space="preserve"><value>Search</value></data>
@@ -1253,9 +1237,6 @@
   <data name="Sync_RefreshStatusBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Refresh sync status</value></data>
   <data name="Sync_Synchronizing.Text" xml:space="preserve"><value>Synchronizing...</value></data>
   <data name="Sync_HistoryTitle.Text" xml:space="preserve"><value>Sync History</value></data>
-  <data name="Sync_FocusedTitle.Text" xml:space="preserve"><value>Focused Sync History Entry</value></data>
-  <data name="Sync_FocusedHint.Text" xml:space="preserve"><value>The matching sync record stays pinned and marked until you dismiss this focus state.</value></data>
-  <data name="Sync_DismissBtn.Content" xml:space="preserve"><value>Dismiss</value></data>
   <data name="Sync_LoadingHistory.Text" xml:space="preserve"><value>Loading sync history...</value></data>
   <data name="Sync_OpenedFromOpsBadge.Text" xml:space="preserve"><value>Opened from Operations</value></data>
   <data name="Sync_EmptyHistoryHint.Text" xml:space="preserve"><value>Each sync is listed here after it runs.</value></data>
@@ -1989,7 +1970,6 @@
   <data name="WfBuilder_FixStepSettings" xml:space="preserve"><value>Step {0} has settings that cannot be used. Fix them before saving the workflow.</value></data>
   <data name="WfBuilder_Cancel.Content" xml:space="preserve"><value>Cancel</value></data>
   <data name="WfBuilder_SaveWorkflow.Content" xml:space="preserve"><value>Save Workflow</value></data>
-  <data name="WfBuilder_Dismiss.Content" xml:space="preserve"><value>Dismiss</value></data>
   <data name="WfBuilder_RunWorkflow.Text" xml:space="preserve"><value>Run Workflow</value></data>
   <data name="WfBuilder_ExportJson.Content" xml:space="preserve"><value>Export JSON</value></data>
   <data name="WfBuilder_BestFor.Text" xml:space="preserve"><value>Best For</value></data>
@@ -2097,12 +2077,10 @@
   <data name="Digest_TrendChange" xml:space="preserve"><value>{0} vs prior period</value></data>
   <data name="Digest_TrendFlat" xml:space="preserve"><value>flat vs prior period</value></data>
   <data name="WfBuilder_NoResultToSave" xml:space="preserve"><value>No workflow result available to save</value></data>
-  <data name="WfBuilder_ResolvedRunBySaving" xml:space="preserve"><value>Resolved the focused workflow run by saving it to Knowledge Vault as "{0}".</value></data>
   <data name="WfBuilder_SavedResultToVault" xml:space="preserve"><value>Saved workflow result to Knowledge Vault as "{0}"</value></data>
   <data name="WfBuilder_StoredRunNothingToSave" xml:space="preserve"><value>This stored run does not have result content to save</value></data>
   <data name="WfBuilder_SavedStoredResultToVault" xml:space="preserve"><value>Saved stored workflow result to Knowledge Vault as "{0}"</value></data>
   <data name="WfBuilder_NoResultToExport" xml:space="preserve"><value>No workflow result available to export.</value></data>
-  <data name="WfBuilder_ResolvedRunByExporting" xml:space="preserve"><value>Resolved the focused workflow run by exporting it to {0}.</value></data>
   <data name="WfBuilder_ExportedResult" xml:space="preserve"><value>Exported workflow result to {0}</value></data>
   <data name="WfBuilder_NoRunSelectedToExport" xml:space="preserve"><value>No workflow run selected for export.</value></data>
   <data name="WfBuilder_StoredRunNothingToExport" xml:space="preserve"><value>This stored run does not have result content to export.</value></data>
@@ -2268,8 +2246,6 @@
   <data name="Plugin_BulkUninstallFailed" xml:space="preserve"><value>Bulk uninstall failed</value></data>
   <data name="Plugin_TypeExtension" xml:space="preserve"><value>Extension</value></data>
   <data name="Plugin_NeverActivated" xml:space="preserve"><value>Never</value></data>
-  <data name="Plugin_ResolvedFocused" xml:space="preserve"><value>Resolved "{0}" by enabling it.</value></data>
-  <data name="Plugin_ResolvedFocusedUnnamed" xml:space="preserve"><value>Resolved the focused connector by enabling it.</value></data>
   <data name="CollMgr_LoadFailed" xml:space="preserve"><value>Failed to load collections. Please try refreshing.</value></data>
   <data name="CollMgr_CreateFailed" xml:space="preserve"><value>Failed to create collection: {0}</value></data>
   <data name="CollMgr_RenameFailed" xml:space="preserve"><value>Failed to rename collection: {0}</value></data>
@@ -2644,8 +2620,6 @@
   <data name="CalSet_IncludeEventDescriptions.Header" xml:space="preserve"><value>Include event descriptions</value></data>
   <data name="CalSet_SaveSettings.Content" xml:space="preserve"><value>Save Settings</value></data>
   <data name="CalSet_SyncNow.Content" xml:space="preserve"><value>Sync Now</value></data>
-  <data name="Plugin_FocusedConnector.Text" xml:space="preserve"><value>Focused Connector</value></data>
-  <data name="Plugin_Dismiss.Content" xml:space="preserve"><value>Dismiss</value></data>
   <data name="ExportDlg_ExportConversation.Title" xml:space="preserve"><value>Export Conversation</value></data>
   <data name="ExportDlg_ExportConversation.PrimaryButtonText" xml:space="preserve"><value>Export</value></data>
   <data name="ExportDlg_ExportConversation.CloseButtonText" xml:space="preserve"><value>Cancel</value></data>
@@ -2885,7 +2859,6 @@
   <data name="Graph_NodeTypeTag" xml:space="preserve"><value>Tag</value></data>
   <data name="Graph_MatchCountOne" xml:space="preserve"><value>{0} found</value></data>
   <data name="Graph_MatchCountMany" xml:space="preserve"><value>{0} found</value></data>
-  <data name="Plugin_NoDescription" xml:space="preserve"><value>No description provided.</value></data>
   <data name="Vault_SearchScopeHint.Text" xml:space="preserve"><value>Matches file names and tags. To search inside documents, use Semantic Search or Ask Your Files.</value></data>
   <data name="Vault_DocumentText.Text" xml:space="preserve"><value>Document Text</value></data>
   <data name="Vault_PreviousPassageTip.ToolTipService.ToolTip" xml:space="preserve"><value>Previous passage</value></data>
@@ -3296,8 +3269,6 @@
   <data name="Sync_SyncNowLabel.Content" xml:space="preserve"><value>Sync Now</value></data>
   <data name="Sync_BrowseLabel.Content" xml:space="preserve"><value>Browse</value></data>
   <data name="Sync_SaveLabel.Content" xml:space="preserve"><value>Save Configuration</value></data>
-  <data name="Sync_ReloadHistoryLabel.Content" xml:space="preserve"><value>Reload</value></data>
-  <data name="Sync_ClearHistoryLabel.Content" xml:space="preserve"><value>Clear History</value></data>
   <data name="Workspace_CreateProfile.Content" xml:space="preserve"><value>Create Profile</value></data>
   <data name="Workspace_Duplicate.Content" xml:space="preserve"><value>Duplicate</value></data>
   <data name="Workspace_SaveProfile.Content" xml:space="preserve"><value>Save Profile</value></data>
@@ -3519,4 +3490,16 @@
   <data name="Onb_Finish" xml:space="preserve"><value>Finish Setup</value></data>
   <data name="Terms_MitLicense.Text" xml:space="preserve"><value>Agent-X is free and open-source software released under the MIT License. You are granted a perpetual, worldwide, royalty-free right to use, copy, modify, merge, publish, distribute, sublicense, and even sell copies of the software, subject only to the terms of the MIT License. The complete source code and MIT License are available at https://github.com/Git-Rocky-Stack/Agent-X.</value></data>
   <data name="ModelMgr_NotReported" xml:space="preserve"><value>Not reported</value></data>
+  <data name="ArrivalNote_Dismiss.Content" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="Plugin_Installed.Label" xml:space="preserve"><value>Installed</value></data>
+  <data name="Plugin_LastActivated.Label" xml:space="preserve"><value>Last Activated</value></data>
+  <data name="Plugin_InstallPath.Label" xml:space="preserve"><value>Install Path</value></data>
+  <data name="Plugin_Kind.Label" xml:space="preserve"><value>Type</value></data>
+  <data name="Plugin_Identifier.Label" xml:space="preserve"><value>Identifier</value></data>
+  <data name="Plugin_TypeDocumentProcessor" xml:space="preserve"><value>Document format</value></data>
+  <data name="Plugin_TypeAiProvider" xml:space="preserve"><value>AI provider</value></data>
+  <data name="Plugin_TypeQuickAction" xml:space="preserve"><value>Quick Action</value></data>
+  <data name="Plugin_TypeWorkflowStep" xml:space="preserve"><value>Workflow step</value></data>
+  <data name="Plugin_TypeDataConnector" xml:space="preserve"><value>Data connector</value></data>
+  <data name="Plugin_TypeTheme" xml:space="preserve"><value>Theme</value></data>
 </root>

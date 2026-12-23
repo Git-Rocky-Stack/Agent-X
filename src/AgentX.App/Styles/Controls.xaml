@@ -1874,6 +1874,32 @@
         <Setter Property="BorderBrush" Value="{ThemeResource AccentPrimaryBrush}" />
     </Style>
 
+    <!-- Why the page opened where it did -->
+    <Style TargetType="controls:ArrivalNote">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:ArrivalNote">
+                    <Border Style="{StaticResource CardAccentStyle}">
+                        <Grid ColumnSpacing="24">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{TemplateBinding Text}" Style="{StaticResource BodyStyle}" VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                <ContentPresenter />
+                                <Button x:Uid="ArrivalNote_Dismiss" Content="Dismiss"
+                                        Command="{TemplateBinding DismissCommand}"
+                                        Style="{StaticResource GhostButtonStyle}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Bars per day, on a display -->
     <Style TargetType="controls:DayStrip">
         <Setter Property="BarBrush" Value="{ThemeResource LcdPhosphorBrush}" />

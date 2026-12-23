@@ -263,200 +263,80 @@
                               HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="880" HorizontalAlignment="Left"
                                 MinWidth="{x:Bind helpers:ContentColumn.Fill(DetailPanel.ViewportWidth, 880), Mode=OneWay}">
-                        <!-- =======================================================
-                             DETAIL ROW 0: PLUGIN HEADER
-                             Icon + Name + Author + Action controls
-                             ======================================================= -->
-                        <Grid>
+                        <controls:ArrivalNote x:Name="DetailArrival"
+                                              DismissCommand="{x:Bind ViewModel.DismissFocusedPluginLandingCommand}" />
+
+                        <!-- Name, author, version and what it does, with its switch -->
+                        <Grid ColumnSpacing="36">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-
-                            <!-- Name + Author -->
-                            <StackPanel Spacing="4" VerticalAlignment="Center">
-                                <TextBlock x:Name="DetailName"
-                                           Style="{StaticResource HeadingLargeStyle}" />
-                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <TextBlock x:Uid="Plugin_ByAuthor"
-                                               Style="{StaticResource BodySecondaryStyle}" />
-                                    <TextBlock x:Name="DetailAuthor"
-                                               Style="{StaticResource BodyStrongStyle}" />
-                                </StackPanel>
-                                <Border Style="{StaticResource CardAccentStyle}" x:Name="DetailOperationsBadge"
-                                        MaxWidth="520"
-                                        Visibility="Collapsed">
-                                    <Grid ColumnSpacing="12">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <StackPanel Spacing="3">
-                                            <TextBlock x:Uid="Plugin_FocusedConnector" Text="Focused Connector"
-                                                       Style="{StaticResource CaptionStrongStyle}"
-                                                       Foreground="{ThemeResource TextPrimaryBrush}" />
-                                            <TextBlock x:Name="DetailOperationsBadgeText"
-                                                       Style="{StaticResource BodySecondaryStyle}"
-                                                       TextWrapping="WrapWholeWords" />
-                                        </StackPanel>
-
-                                        <Button Grid.Column="1"
-                                                x:Uid="Plugin_Dismiss" Content="Dismiss"
-                                                Command="{x:Bind ViewModel.DismissFocusedPluginLandingCommand}"
-                                                Style="{StaticResource GhostButtonStyle}"
-                                                VerticalAlignment="Top" />
-                                    </Grid>
-                                </Border>
+                            <StackPanel Spacing="4">
+                                <TextBlock x:Name="DetailName" Style="{StaticResource HeadingLargeStyle}" />
+                                <TextBlock x:Name="DetailAuthor" Style="{StaticResource BodySecondaryStyle}" />
+                                <TextBlock x:Name="DetailDescription" Style="{StaticResource BodyStyle}"
+                                           Margin="0,12,0,0" MaxWidth="640" HorizontalAlignment="Left"
+                                           TextWrapping="Wrap" />
                             </StackPanel>
-
-                            <!-- Enable/Disable toggle + Uninstall icon button -->
-                            <StackPanel Grid.Column="1"
-                                        Orientation="Horizontal" Spacing="8"
-                                        VerticalAlignment="Top">
-                                <ToggleSwitch x:Name="DetailToggle"
-                                              x:Uid="Plugin_Active"
-                                              Toggled="OnPluginToggled"
-                                              VerticalAlignment="Center" />
-                            </StackPanel>
+                            <ToggleSwitch Grid.Column="1" x:Name="DetailToggle" x:Uid="Plugin_Active"
+                                          Toggled="OnPluginToggled" VerticalAlignment="Top" />
                         </Grid>
 
-                        <!-- =======================================================
-                             DETAIL ROW 1: METADATA BADGES
-                             Version, Type, Status, Plugin ID
-                             ======================================================= -->
-                        <StackPanel Orientation="Horizontal" Spacing="16">
-                            <!-- Version badge -->
-                            <TextBlock VerticalAlignment="Center" x:Name="DetailVersionBadge"
-                                       Style="{StaticResource CaptionStyle}" />
-
-                            <!-- Type badge (accent-tinted) -->
-                            <TextBlock VerticalAlignment="Center" x:Name="DetailTypeBadgeText"
-                                       Style="{StaticResource CaptionStyle}" />
-
-                            <!-- Status lamp: GO (steady green) while the plugin is
-                                 enabled, STBY (unlit) while disabled. Stencil word
-                                 in a lamp tile per DESIGN.md; the code is equipment
-                                 vocabulary and is not localized. -->
-
-                            <!-- Plugin ID badge (monospace) -->
-                            <TextBlock VerticalAlignment="Center" x:Name="DetailPluginId"
-                                       Style="{StaticResource CaptionStyle}"
-                                       MaxWidth="180"
-                                       TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
-
-                        <!-- =======================================================
-                             DETAIL ROW 2: DESCRIPTION CARD
-                             ======================================================= -->
-                        <StackPanel Spacing="8">
-                            <controls:EngravedLabel x:Uid="Plugin_Description"
-                                       Style="{StaticResource SectionTitleStyle}" />
-
-                            <TextBlock HorizontalAlignment="Left" x:Name="DetailDescription"
-                                       Style="{StaticResource BodyStyle}"
-                                       Foreground="{ThemeResource TextSecondaryBrush}"
-                                       TextWrapping="Wrap"
-                                       MaxWidth="700" />
-                        </StackPanel>
-
-                        <!-- =======================================================
-                             DETAIL ROW 3: DETAILS CARD
-                             Install Path, Installed date, Last Activated date
-                             ======================================================= -->
+                        <!-- What Agent-X knows about it -->
                         <StackPanel Spacing="16">
-                            <!-- Section header -->
-                            <controls:EngravedLabel x:Uid="Plugin_Details"
-                                       Style="{StaticResource SectionTitleStyle}" />
-
-                            <!-- Install Path -->
-                            <Grid ColumnSpacing="12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="120" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-
-                                <controls:EngravedLabel x:Uid="Plugin_InstallPath"
-                                           Style="{StaticResource PlateLabelStyle}"
-                                           VerticalAlignment="Center" />
-                                <controls:Display Grid.Column="1" Padding="12,8">
-                                    <TextBlock x:Name="DetailInstallPath"
-                                               Style="{StaticResource StreamDimStyle}"
-                                               TextWrapping="NoWrap"
-                                               TextTrimming="CharacterEllipsis"
-                                               MaxLines="1"
-                                               IsTextSelectionEnabled="True" />
-                                </controls:Display>
-                            </Grid>
-
-
-                            <!-- Installed date -->
-                            <Grid ColumnSpacing="12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="120" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-
-                                <controls:EngravedLabel x:Uid="Plugin_Installed"
-                                           Style="{StaticResource PlateLabelStyle}"
-                                           VerticalAlignment="Center" />
-                                <TextBlock VerticalAlignment="Center"
-                                           Grid.Column="1"
-                                           x:Name="DetailInstalledAt"
-                                           Style="{StaticResource BodySmallStyle}" />
-                            </Grid>
-
-                            <!-- Last Activated date -->
-                            <Grid ColumnSpacing="12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="120" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-
-                                <controls:EngravedLabel x:Uid="Plugin_LastActivated"
-                                           Style="{StaticResource PlateLabelStyle}"
-                                           VerticalAlignment="Center" />
-                                <TextBlock VerticalAlignment="Center"
-                                           Grid.Column="1"
-                                           x:Name="DetailLastActivated"
-                                           Style="{StaticResource BodySmallStyle}" />
-                            </Grid>
-                        </StackPanel>
-
-                        <!-- =======================================================
-                             DETAIL ROW 4: CONFIGURATION CARD
-                             Only visible when SettingsJson is not null/empty
-                             ======================================================= -->
-                        <StackPanel x:Name="DetailSettingsCard" Visibility="Collapsed" Spacing="12">
-                            <controls:EngravedLabel x:Uid="Plugin_Configuration"
-                                       Style="{StaticResource SectionTitleStyle}" />
-
-                            <controls:Display>
-                                <TextBlock x:Name="DetailSettingsJson"
-                                           Style="{StaticResource StreamDimStyle}"
-                                           IsTextSelectionEnabled="True"
-                                           MaxLines="20" />
+                            <controls:EngravedLabel x:Uid="Plugin_Details" Style="{StaticResource SectionTitleStyle}" />
+                            <controls:Display Padding="20,16">
+                                <Grid ColumnSpacing="24" RowSpacing="20">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <controls:Readout x:Uid="Plugin_Kind" Label="Type">
+                                        <TextBlock x:Name="DetailType" Style="{StaticResource StreamStyle}" />
+                                    </controls:Readout>
+                                    <controls:Readout Grid.Column="1" x:Uid="Plugin_Installed" Label="Installed">
+                                        <TextBlock x:Name="DetailInstalledAt" Style="{StaticResource StreamStyle}" />
+                                    </controls:Readout>
+                                    <controls:Readout Grid.Column="2" x:Uid="Plugin_LastActivated" Label="Last Activated">
+                                        <TextBlock x:Name="DetailLastActivated" Style="{StaticResource StreamStyle}" />
+                                    </controls:Readout>
+                                    <controls:Readout Grid.Row="1" x:Uid="Plugin_Identifier" Label="Identifier">
+                                        <TextBlock x:Name="DetailPluginId" Style="{StaticResource StreamStyle}"
+                                                   TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                                    </controls:Readout>
+                                    <controls:Readout Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" x:Uid="Plugin_InstallPath" Label="Install Path">
+                                        <TextBlock x:Name="DetailInstallPath" Style="{StaticResource StreamStyle}"
+                                                   TextWrapping="Wrap" IsTextSelectionEnabled="True" />
+                                    </controls:Readout>
+                                </Grid>
                             </controls:Display>
                         </StackPanel>
 
-                        <!-- =======================================================
-                             DETAIL ROW 5: DOCUMENTATION CARD
-                             README / documentation rendered as Markdown.
-                             Only visible when ReadmeContent is not null/empty.
-                             ======================================================= -->
-                        <StackPanel x:Name="DetailDocumentationCard" Visibility="Collapsed" Spacing="12">
+                        <!-- The settings the plugin stored, when it stored any -->
+                        <StackPanel x:Name="DetailSettings" Visibility="Collapsed" Spacing="16">
+                            <controls:EngravedLabel x:Uid="Plugin_Configuration" Style="{StaticResource SectionTitleStyle}" />
+                            <controls:Display Padding="20,16">
+                                <TextBlock x:Name="DetailSettingsJson" Style="{StaticResource StreamStyle}"
+                                           IsTextSelectionEnabled="True" MaxLines="20" />
+                            </controls:Display>
+                        </StackPanel>
+
+                        <!-- The plugin's own README -->
+                        <StackPanel x:Name="DetailDocumentation" Visibility="Collapsed" Spacing="16">
                             <controls:EngravedLabel x:Uid="Plugin_Documentation" Text="Documentation"
-                                       Style="{StaticResource SectionTitleStyle}" />
+                                                    Style="{StaticResource SectionTitleStyle}" />
                             <controls:Display Padding="20,16">
                                 <controls:MarkdownMessageControl x:Name="DetailReadmeContent" />
                             </controls:Display>
                         </StackPanel>
 
-                        <!-- =======================================================
-                             DETAIL ROW 6: DANGER ZONE
-                             Prominent uninstall action with warning messaging
-                             ======================================================= -->
-                        <StackPanel Spacing="12">
+                        <StackPanel Spacing="16">
                             <StackPanel Spacing="8">
                                 <controls:EngravedLabel x:Uid="Plugin_DangerZone" Text="Uninstall"
                                            Style="{StaticResource SectionTitleStyle}" />

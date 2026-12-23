@@ -144,33 +144,8 @@
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
 
-                        <Border Visibility="{x:Bind ViewModel.HasFocusedInboxLanding, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                Style="{StaticResource CardAccentStyle}">
-                            <Grid ColumnSpacing="16">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-
-                                <StackPanel Spacing="4">
-                                    <TextBlock x:Uid="Inbox_FocusedTitle" Text="Focused Inbox Item"
-                                               Style="{StaticResource BodyStrongStyle}" />
-                                    <TextBlock Text="{x:Bind ViewModel.FocusedInboxSourceLabel, Mode=OneWay}"
-                                               Style="{StaticResource BodySecondaryStyle}"
-                                               TextWrapping="Wrap" />
-                                    <TextBlock Text="{x:Bind ViewModel.FocusedInboxVisibilityHint, Mode=OneWay}"
-                                               Style="{StaticResource CaptionStyle}"
-                                               TextWrapping="Wrap"
-                                               Visibility="{x:Bind ViewModel.FocusedInboxVisibilityHint, Mode=OneWay, Converter={StaticResource StringToVis}}" />
-                                </StackPanel>
-
-                                <Button Grid.Column="1"
-                                        x:Uid="Inbox_FocusedDismissBtn" Content="Dismiss"
-                                        Command="{x:Bind ViewModel.DismissFocusedInboxLandingCommand}"
-                                        Style="{StaticResource GhostButtonStyle}"
-                                        VerticalAlignment="Top" />
-                            </Grid>
-                        </Border>
+                        <controls:ArrivalNote Text="{x:Bind ViewModel.FocusedInboxSourceLabel, Mode=OneWay}"
+                                              DismissCommand="{x:Bind ViewModel.DismissFocusedInboxLandingCommand}" />
 
                         <!-- Inbox Item List -->
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.InboxItems}">

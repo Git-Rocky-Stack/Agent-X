@@ -304,27 +304,8 @@
 
                         <!-- === THE SELECTED WORKFLOW === -->
                         <StackPanel Visibility="{x:Bind ViewModel.ShowWorkflowRunnerSection, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="36">
-                            <Border Style="{StaticResource CardAccentStyle}"
-                                    Visibility="{x:Bind ViewModel.HasFocusedWorkflowRunLanding, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <StackPanel Spacing="4" VerticalAlignment="Center">
-                                        <TextBlock x:Uid="WfBuilder_OpenedFromOperations" Text="Opened from Operations"
-                                                   Style="{StaticResource BodyStrongStyle}" />
-                                        <TextBlock Text="{x:Bind ViewModel.FocusedWorkflowRunSourceLabel, Mode=OneWay}"
-                                                   Style="{StaticResource BodySecondaryStyle}"
-                                                   TextWrapping="Wrap" />
-                                    </StackPanel>
-                                    <Button Grid.Column="1"
-                                            x:Uid="WfBuilder_Dismiss" Content="Dismiss"
-                                            Command="{x:Bind ViewModel.DismissFocusedWorkflowRunLandingCommand}"
-                                            Style="{StaticResource GhostButtonStyle}"
-                                            Margin="16,0,0,0" />
-                                </Grid>
-                            </Border>
+                            <controls:ArrivalNote Text="{x:Bind ViewModel.FocusedWorkflowRunSourceLabel, Mode=OneWay}"
+                                                  DismissCommand="{x:Bind ViewModel.DismissFocusedWorkflowRunLandingCommand}" />
 
                             <StackPanel Spacing="20">
                                 <StackPanel Spacing="8">

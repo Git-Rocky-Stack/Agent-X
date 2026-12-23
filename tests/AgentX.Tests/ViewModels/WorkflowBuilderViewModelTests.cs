@@ -671,11 +671,10 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
 
         await viewModel.SaveCurrentResultToVaultCommand.ExecuteAsync(null);
 
-        viewModel.HasFocusedWorkflowRunLanding.Should().BeFalse();
         viewModel.FocusedWorkflowRunSourceLabel.Should().BeEmpty();
         viewModel.RecentRuns.Should().OnlyContain(item => !item.IsFocused);
         viewModel.StatusMessage.Should().Be(
-            "Resolved the focused workflow run by saving it to Knowledge Vault as \"Research Brief Result 2026-04-24_103000.txt\".");
+            "Saved workflow result to Knowledge Vault as \"Research Brief Result 2026-04-24_103000.txt\"");
     }
 
     [Fact]
@@ -892,11 +891,10 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         });
 
         result.Success.Should().BeTrue();
-        viewModel.HasFocusedWorkflowRunLanding.Should().BeFalse();
         viewModel.FocusedWorkflowRunSourceLabel.Should().BeEmpty();
         viewModel.RecentRuns.Should().OnlyContain(item => !item.IsFocused);
         viewModel.StatusMessage.Should().Be(
-            "Resolved the focused workflow run by exporting it to focused-workflow-run.json.");
+            "Exported stored workflow result to focused-workflow-run.json");
     }
 
     [Fact]
@@ -1029,9 +1027,8 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         viewModel.RecentRuns[0].IsFocused.Should().BeTrue();
         viewModel.RunOutput.Should().Be("stored result");
         viewModel.RunResultContextText.Should().Contain("Showing stored run from");
-        viewModel.HasFocusedWorkflowRunLanding.Should().BeTrue();
         viewModel.FocusedWorkflowRunSourceLabel.Should().Contain("Research Briefing");
-        viewModel.StatusMessage.Should().Contain("Opened stored workflow run");
+        viewModel.StatusMessage.Should().BeEmpty("the note says it once");
     }
 
     [Fact]
@@ -1096,7 +1093,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
 
         viewModel.DismissFocusedWorkflowRunLandingCommand.Execute(null);
 
-        viewModel.HasFocusedWorkflowRunLanding.Should().BeFalse();
         viewModel.FocusedWorkflowRunSourceLabel.Should().BeEmpty();
         viewModel.StatusMessage.Should().BeEmpty();
         viewModel.RecentRuns.Should().OnlyContain(run => !run.IsFocused);

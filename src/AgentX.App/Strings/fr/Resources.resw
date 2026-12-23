@@ -46,16 +46,11 @@
   <data name="Plugin_SelectPluginHint.Text" xml:space="preserve"><value>Choisissez un plugin dans le panneau de gauche pour voir ses d&#233;tails, sa configuration et g&#233;rer son &#233;tat.</value></data>
   <data name="Plugin_Active.OnContent" xml:space="preserve"><value>Actif</value></data>
   <data name="Plugin_Active.OffContent" xml:space="preserve"><value>D&#233;sactiv&#233;</value></data>
-  <data name="Plugin_Description.Text" xml:space="preserve"><value>Description</value></data>
   <data name="Plugin_Details.Text" xml:space="preserve"><value>D&#233;tails</value></data>
-  <data name="Plugin_InstallPath.Text" xml:space="preserve"><value>Chemin d'installation</value></data>
-  <data name="Plugin_Installed.Text" xml:space="preserve"><value>Install&#233;</value></data>
-  <data name="Plugin_LastActivated.Text" xml:space="preserve"><value>Derni&#232;re activation</value></data>
   <data name="Plugin_Configuration.Text" xml:space="preserve"><value>Configuration</value></data>
   <data name="Plugin_DangerZone.Text" xml:space="preserve"><value>Désinstaller</value></data>
   <data name="Plugin_DangerZoneHint.Text" xml:space="preserve"><value>La d&#233;sinstallation supprimera tous les fichiers et la configuration. Cette action est irr&#233;versible.</value></data>
   <data name="Plugin_Documentation.Text" xml:space="preserve"><value>Documentation</value></data>
-  <data name="Plugin_ByAuthor.Text" xml:space="preserve"><value>par</value></data>
 
   <!-- Jump-To dialog -->
   <data name="JumpTo_Title.Title" xml:space="preserve"><value>Acc&#233;der &#224;</value></data>
@@ -645,7 +640,6 @@
   <data name="Vault_StatusPending" xml:space="preserve"><value>En attente</value></data>
   <data name="Vault_StatusFailed" xml:space="preserve"><value>Échec</value></data>
   <data name="Inbox_LoadFailed" xml:space="preserve"><value>Impossible de charger la boîte de réception</value></data>
-  <data name="Inbox_FilterWidened" xml:space="preserve"><value>Le filtre de statut a été élargi pour afficher l'élément demandé de la boîte de réception.</value></data>
   <data name="Inbox_RequestedItemGone" xml:space="preserve"><value>L'élément demandé de la boîte de réception n'est plus disponible.</value></data>
   <data name="Inbox_AcceptFailed" xml:space="preserve"><value>Impossible d'accepter l'élément : {0}</value></data>
   <data name="Inbox_ItemRejected" xml:space="preserve"><value>Élément rejeté</value></data>
@@ -668,12 +662,6 @@
   <data name="Inbox_AcceptedWithFailureOne" xml:space="preserve"><value>{0} ; 1 a échoué et reste en attente</value></data>
   <data name="Inbox_AcceptedWithFailuresMany" xml:space="preserve"><value>{0} ; {1} ont échoué et restent en attente</value></data>
   <data name="Inbox_AcceptedFirstError" xml:space="preserve"><value>{0} : {1}</value></data>
-  <data name="Inbox_ResolvedQueued" xml:space="preserve"><value>« {0} » résolu : accepté et mis en file d'attente pour l'indexation.</value></data>
-  <data name="Inbox_ResolvedLinked" xml:space="preserve"><value>« {0} » résolu : accepté et lié au document identique déjà présent dans le Coffre-fort de Connaissances.</value></data>
-  <data name="Inbox_ResolvedAlreadyAccepted" xml:space="preserve"><value>« {0} » résolu : il était déjà accepté.</value></data>
-  <data name="Inbox_ResolvedFocusedQueued" xml:space="preserve"><value>Élément ciblé de la boîte de réception résolu : accepté et mis en file d'attente pour l'indexation.</value></data>
-  <data name="Inbox_ResolvedFocusedLinked" xml:space="preserve"><value>Élément ciblé de la boîte de réception résolu : accepté et lié au document identique déjà présent dans le Coffre-fort de Connaissances.</value></data>
-  <data name="Inbox_ResolvedFocusedAlreadyAccepted" xml:space="preserve"><value>Élément ciblé de la boîte de réception résolu : il était déjà accepté.</value></data>
   <data name="Annot_LoadFailed" xml:space="preserve"><value>Impossible de charger les annotations</value></data>
   <data name="Annot_UnknownDocument" xml:space="preserve"><value>Inconnu</value></data>
   <data name="Annot_Updated" xml:space="preserve"><value>Annotation mise à jour</value></data>
@@ -861,8 +849,6 @@
   <data name="Inbox_CleanupBtn.Content" xml:space="preserve"><value>Nettoyer les éléments traités</value></data>
   <data name="Inbox_RefreshBtn.Content" xml:space="preserve"><value>Actualiser</value></data>
   <data name="Inbox_TriageSubtitle.Text" xml:space="preserve"><value>Examinez les nouveaux fichiers avant leur entrée dans votre base de connaissances. L'IA suggère des collections et des étiquettes.</value></data>
-  <data name="Inbox_FocusedTitle.Text" xml:space="preserve"><value>Élément de boîte de réception ciblé</value></data>
-  <data name="Inbox_FocusedDismissBtn.Content" xml:space="preserve"><value>Ignorer</value></data>
   <data name="Inbox_OpenedFromOpsBadge.Text" xml:space="preserve"><value>Ouvert depuis Operations</value></data>
   <data name="Inbox_WebClipBadge.Text" xml:space="preserve"><value>Extrait web</value></data>
   <data name="Inbox_AcceptBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Accepter</value></data>
@@ -942,7 +928,6 @@
   <data name="Ana_RecentWfTitle.Text" xml:space="preserve"><value>Dernières exécutions</value></data>
   <data name="Ana_ConvIntelTitle.Text" xml:space="preserve"><value>Résumés des conversations</value></data>
   <data name="Ana_RefreshSummaryBtn.Content" xml:space="preserve"><value>Actualiser le résumé</value></data>
-  <data name="Ana_DismissBtn.Content" xml:space="preserve"><value>Ignorer</value></data>
   <data name="Ana_RecallTitle.Text" xml:space="preserve"><value>Retrouver d'anciens messages</value></data>
   <data name="Ana_RecallQueryBox.PlaceholderText" xml:space="preserve"><value>Ce qui a été dit, avec vos propres mots</value></data>
   <data name="Ana_SearchRecallBtn.Content" xml:space="preserve"><value>Rechercher</value></data>
@@ -978,9 +963,6 @@
   <data name="Sync_RefreshStatusBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Actualiser le statut de synchronisation</value></data>
   <data name="Sync_Synchronizing.Text" xml:space="preserve"><value>Synchronisation...</value></data>
   <data name="Sync_HistoryTitle.Text" xml:space="preserve"><value>Historique de synchronisation</value></data>
-  <data name="Sync_FocusedTitle.Text" xml:space="preserve"><value>Entrée d'historique ciblée</value></data>
-  <data name="Sync_FocusedHint.Text" xml:space="preserve"><value>L'enregistrement de synchronisation correspondant reste épinglé et marqué jusqu'à ce que vous fermiez cet état de focus.</value></data>
-  <data name="Sync_DismissBtn.Content" xml:space="preserve"><value>Ignorer</value></data>
   <data name="Sync_LoadingHistory.Text" xml:space="preserve"><value>Chargement de l'historique de synchronisation...</value></data>
   <data name="Sync_OpenedFromOpsBadge.Text" xml:space="preserve"><value>Ouvert depuis Operations</value></data>
   <data name="Sync_EmptyHistoryHint.Text" xml:space="preserve"><value>Chaque synchronisation apparaît ici après son exécution.</value></data>
@@ -1714,7 +1696,6 @@
   <data name="WfBuilder_FixStepSettings" xml:space="preserve"><value>L'étape {0} a des paramètres inutilisables. Corrigez-les avant d'enregistrer le flux de travail.</value></data>
   <data name="WfBuilder_Cancel.Content" xml:space="preserve"><value>Annuler</value></data>
   <data name="WfBuilder_SaveWorkflow.Content" xml:space="preserve"><value>Enregistrer le flux de travail</value></data>
-  <data name="WfBuilder_Dismiss.Content" xml:space="preserve"><value>Ignorer</value></data>
   <data name="WfBuilder_RunWorkflow.Text" xml:space="preserve"><value>Exécuter le flux de travail</value></data>
   <data name="WfBuilder_ExportJson.Content" xml:space="preserve"><value>Exporter en JSON</value></data>
   <data name="WfBuilder_BestFor.Text" xml:space="preserve"><value>Idéal pour</value></data>
@@ -1822,12 +1803,10 @@
   <data name="Digest_TrendChange" xml:space="preserve"><value>{0} par rapport à la période précédente</value></data>
   <data name="Digest_TrendFlat" xml:space="preserve"><value>stable par rapport à la période précédente</value></data>
   <data name="WfBuilder_NoResultToSave" xml:space="preserve"><value>Aucun résultat de flux de travail à enregistrer</value></data>
-  <data name="WfBuilder_ResolvedRunBySaving" xml:space="preserve"><value>L'exécution ciblée du flux de travail a été traitée : enregistrée dans le Coffre-fort de Connaissances sous « {0} ».</value></data>
   <data name="WfBuilder_SavedResultToVault" xml:space="preserve"><value>Résultat du flux de travail enregistré dans le Coffre-fort de Connaissances sous « {0} »</value></data>
   <data name="WfBuilder_StoredRunNothingToSave" xml:space="preserve"><value>Cette exécution enregistrée ne contient aucun résultat à enregistrer</value></data>
   <data name="WfBuilder_SavedStoredResultToVault" xml:space="preserve"><value>Résultat enregistré du flux de travail ajouté au Coffre-fort de Connaissances sous « {0} »</value></data>
   <data name="WfBuilder_NoResultToExport" xml:space="preserve"><value>Aucun résultat de flux de travail à exporter.</value></data>
-  <data name="WfBuilder_ResolvedRunByExporting" xml:space="preserve"><value>L'exécution ciblée du flux de travail a été traitée : exportée vers {0}.</value></data>
   <data name="WfBuilder_ExportedResult" xml:space="preserve"><value>Résultat du flux de travail exporté vers {0}</value></data>
   <data name="WfBuilder_NoRunSelectedToExport" xml:space="preserve"><value>Aucune exécution de flux de travail sélectionnée pour l'exportation.</value></data>
   <data name="WfBuilder_StoredRunNothingToExport" xml:space="preserve"><value>Cette exécution enregistrée ne contient aucun résultat à exporter.</value></data>
@@ -1993,8 +1972,6 @@
   <data name="Plugin_BulkUninstallFailed" xml:space="preserve"><value>Échec de la désinstallation groupée</value></data>
   <data name="Plugin_TypeExtension" xml:space="preserve"><value>Extension</value></data>
   <data name="Plugin_NeverActivated" xml:space="preserve"><value>Jamais</value></data>
-  <data name="Plugin_ResolvedFocused" xml:space="preserve"><value>« {0} » a été résolu en l'activant.</value></data>
-  <data name="Plugin_ResolvedFocusedUnnamed" xml:space="preserve"><value>Le connecteur ciblé a été résolu en l'activant.</value></data>
   <data name="CollMgr_LoadFailed" xml:space="preserve"><value>Impossible de charger les collections. Essayez d'actualiser.</value></data>
   <data name="CollMgr_CreateFailed" xml:space="preserve"><value>Impossible de créer la collection : {0}</value></data>
   <data name="CollMgr_RenameFailed" xml:space="preserve"><value>Impossible de renommer la collection : {0}</value></data>
@@ -2369,8 +2346,6 @@
   <data name="CalSet_IncludeEventDescriptions.Header" xml:space="preserve"><value>Inclure les descriptions des événements</value></data>
   <data name="CalSet_SaveSettings.Content" xml:space="preserve"><value>Enregistrer les paramètres</value></data>
   <data name="CalSet_SyncNow.Content" xml:space="preserve"><value>Synchroniser maintenant</value></data>
-  <data name="Plugin_FocusedConnector.Text" xml:space="preserve"><value>Connecteur ciblé</value></data>
-  <data name="Plugin_Dismiss.Content" xml:space="preserve"><value>Ignorer</value></data>
   <data name="ExportDlg_ExportConversation.Title" xml:space="preserve"><value>Exporter la conversation</value></data>
   <data name="ExportDlg_ExportConversation.PrimaryButtonText" xml:space="preserve"><value>Exporter</value></data>
   <data name="ExportDlg_ExportConversation.CloseButtonText" xml:space="preserve"><value>Annuler</value></data>
@@ -2610,7 +2585,6 @@
   <data name="Graph_NodeTypeTag" xml:space="preserve"><value>Tag</value></data>
   <data name="Graph_MatchCountOne" xml:space="preserve"><value>{0} trouvé</value></data>
   <data name="Graph_MatchCountMany" xml:space="preserve"><value>{0} trouvés</value></data>
-  <data name="Plugin_NoDescription" xml:space="preserve"><value>Aucune description fournie.</value></data>
   <data name="Vault_SearchScopeHint.Text" xml:space="preserve"><value>Porte sur les noms de fichiers et les tags. Pour chercher dans le contenu des documents, utilisez « Recherche sémantique » ou « Interroger vos fichiers ».</value></data>
   <data name="Vault_DocumentText.Text" xml:space="preserve"><value>Texte du document</value></data>
   <data name="Vault_PreviousPassageTip.ToolTipService.ToolTip" xml:space="preserve"><value>Passage précédent</value></data>
@@ -2783,7 +2757,6 @@
   <data name="Sync_StateConflict" xml:space="preserve"><value>Conflit</value></data>
   <data name="Sync_StateUnknown" xml:space="preserve"><value>Inconnu</value></data>
   <data name="Sync_FocusedEntryMissing" xml:space="preserve"><value>L'entrée d'historique de synchronisation demandée n'est plus disponible.</value></data>
-  <data name="Sync_FocusedEntryResolved" xml:space="preserve"><value>L'entrée d'historique ciblée a été résolue en lançant une nouvelle synchronisation.</value></data>
   <data name="EmailSet_NotSyncedYet" xml:space="preserve"><value>Pas depuis le démarrage d'Agent-X</value></data>
   <data name="EmailSet_LoadFailed" xml:space="preserve"><value>Impossible de charger les paramètres : {0}</value></data>
   <data name="EmailSet_ConnectionCancelled" xml:space="preserve"><value>Connexion annulée.</value></data>
@@ -3186,8 +3159,6 @@
   <data name="Sync_SyncNowLabel.Content" xml:space="preserve"><value>Synchroniser maintenant</value></data>
   <data name="Sync_BrowseLabel.Content" xml:space="preserve"><value>Parcourir</value></data>
   <data name="Sync_SaveLabel.Content" xml:space="preserve"><value>Enregistrer la configuration</value></data>
-  <data name="Sync_ReloadHistoryLabel.Content" xml:space="preserve"><value>Recharger</value></data>
-  <data name="Sync_ClearHistoryLabel.Content" xml:space="preserve"><value>Effacer l'historique</value></data>
   <data name="Workspace_CreateProfile.Content" xml:space="preserve"><value>Créer un profil</value></data>
   <data name="Workspace_Duplicate.Content" xml:space="preserve"><value>Dupliquer</value></data>
   <data name="Workspace_SaveProfile.Content" xml:space="preserve"><value>Enregistrer le profil</value></data>
@@ -3409,4 +3380,16 @@
   <data name="Onb_Finish" xml:space="preserve"><value>Terminer la configuration</value></data>
   <data name="Terms_MitLicense.Text" xml:space="preserve"><value>Agent-X est un logiciel libre et open source publié sous licence MIT. Vous disposez d'un droit perpétuel, mondial et gratuit d'utiliser, de copier, de modifier, de fusionner, de publier, de distribuer, de concéder en sous-licence et même de vendre des copies du logiciel, sous réserve uniquement des termes de la licence MIT. Le code source complet et la licence MIT sont disponibles à l'adresse https://github.com/Git-Rocky-Stack/Agent-X.</value></data>
   <data name="ModelMgr_NotReported" xml:space="preserve"><value>Non indiqué</value></data>
+  <data name="ArrivalNote_Dismiss.Content" xml:space="preserve"><value>Ignorer</value></data>
+  <data name="Plugin_Installed.Label" xml:space="preserve"><value>Install&amp;#233;</value></data>
+  <data name="Plugin_LastActivated.Label" xml:space="preserve"><value>Derni&amp;#232;re activation</value></data>
+  <data name="Plugin_InstallPath.Label" xml:space="preserve"><value>Chemin d'installation</value></data>
+  <data name="Plugin_Kind.Label" xml:space="preserve"><value>Type</value></data>
+  <data name="Plugin_Identifier.Label" xml:space="preserve"><value>Identifiant</value></data>
+  <data name="Plugin_TypeDocumentProcessor" xml:space="preserve"><value>Format de document</value></data>
+  <data name="Plugin_TypeAiProvider" xml:space="preserve"><value>Fournisseur d'IA</value></data>
+  <data name="Plugin_TypeQuickAction" xml:space="preserve"><value>Quick Action</value></data>
+  <data name="Plugin_TypeWorkflowStep" xml:space="preserve"><value>Étape de workflow</value></data>
+  <data name="Plugin_TypeDataConnector" xml:space="preserve"><value>Connecteur de données</value></data>
+  <data name="Plugin_TypeTheme" xml:space="preserve"><value>Thème</value></data>
 </root>

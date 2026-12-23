@@ -46,16 +46,11 @@
   <data name="Plugin_SelectPluginHint.Text" xml:space="preserve"><value>&#20174;&#24038;&#20391;&#38754;&#26495;&#36873;&#25321;&#25554;&#20214;&#20197;&#26597;&#30475;&#35814;&#32454;&#20449;&#24687;&#12289;&#37197;&#32622;&#21644;&#31649;&#29702;&#20854;&#29366;&#24577;&#12290;</value></data>
   <data name="Plugin_Active.OnContent" xml:space="preserve"><value>&#27963;&#36291;</value></data>
   <data name="Plugin_Active.OffContent" xml:space="preserve"><value>&#24050;&#31105;&#29992;</value></data>
-  <data name="Plugin_Description.Text" xml:space="preserve"><value>&#25551;&#36848;</value></data>
   <data name="Plugin_Details.Text" xml:space="preserve"><value>&#35814;&#32454;&#20449;&#24687;</value></data>
-  <data name="Plugin_InstallPath.Text" xml:space="preserve"><value>&#23433;&#35013;&#36335;&#24452;</value></data>
-  <data name="Plugin_Installed.Text" xml:space="preserve"><value>&#24050;&#23433;&#35013;</value></data>
-  <data name="Plugin_LastActivated.Text" xml:space="preserve"><value>&#26368;&#21518;&#28608;&#27963;</value></data>
   <data name="Plugin_Configuration.Text" xml:space="preserve"><value>&#37197;&#32622;</value></data>
   <data name="Plugin_DangerZone.Text" xml:space="preserve"><value>卸载</value></data>
   <data name="Plugin_DangerZoneHint.Text" xml:space="preserve"><value>&#21368;&#36733;&#25554;&#20214;&#23558;&#21024;&#38500;&#25152;&#26377;&#25991;&#20214;&#21644;&#37197;&#32622;&#12290;&#27492;&#25805;&#20316;&#19981;&#21487;&#25764;&#38144;&#12290;</value></data>
   <data name="Plugin_Documentation.Text" xml:space="preserve"><value>&#25991;&#26723;</value></data>
-  <data name="Plugin_ByAuthor.Text" xml:space="preserve"><value>&#20316;&#32773;</value></data>
 
   <!-- Jump-To dialog -->
   <data name="JumpTo_Title.Title" xml:space="preserve"><value>&#36339;&#36716;</value></data>
@@ -645,7 +640,6 @@
   <data name="Vault_StatusPending" xml:space="preserve"><value>待处理</value></data>
   <data name="Vault_StatusFailed" xml:space="preserve"><value>失败</value></data>
   <data name="Inbox_LoadFailed" xml:space="preserve"><value>无法加载收件箱</value></data>
-  <data name="Inbox_FilterWidened" xml:space="preserve"><value>已放宽状态筛选条件以显示所请求的收件项。</value></data>
   <data name="Inbox_RequestedItemGone" xml:space="preserve"><value>所请求的收件项已不存在。</value></data>
   <data name="Inbox_AcceptFailed" xml:space="preserve"><value>无法接受该项：{0}</value></data>
   <data name="Inbox_ItemRejected" xml:space="preserve"><value>已拒绝该项</value></data>
@@ -668,12 +662,6 @@
   <data name="Inbox_AcceptedWithFailureOne" xml:space="preserve"><value>{0}；1 项失败，仍为待处理</value></data>
   <data name="Inbox_AcceptedWithFailuresMany" xml:space="preserve"><value>{0}；{1} 项失败，仍为待处理</value></data>
   <data name="Inbox_AcceptedFirstError" xml:space="preserve"><value>{0}：{1}</value></data>
-  <data name="Inbox_ResolvedQueued" xml:space="preserve"><value>已解决“{0}”：已接受并加入索引队列。</value></data>
-  <data name="Inbox_ResolvedLinked" xml:space="preserve"><value>已解决“{0}”：已接受并关联到 Knowledge Vault 中已有的相同文档。</value></data>
-  <data name="Inbox_ResolvedAlreadyAccepted" xml:space="preserve"><value>已解决“{0}”：确认其已被接受。</value></data>
-  <data name="Inbox_ResolvedFocusedQueued" xml:space="preserve"><value>已解决聚焦的收件项：已接受并加入索引队列。</value></data>
-  <data name="Inbox_ResolvedFocusedLinked" xml:space="preserve"><value>已解决聚焦的收件项：已接受并关联到 Knowledge Vault 中已有的相同文档。</value></data>
-  <data name="Inbox_ResolvedFocusedAlreadyAccepted" xml:space="preserve"><value>已解决聚焦的收件项：确认其已被接受。</value></data>
   <data name="Annot_LoadFailed" xml:space="preserve"><value>无法加载注释</value></data>
   <data name="Annot_UnknownDocument" xml:space="preserve"><value>未知</value></data>
   <data name="Annot_Updated" xml:space="preserve"><value>注释已更新</value></data>
@@ -861,8 +849,6 @@
   <data name="Inbox_CleanupBtn.Content" xml:space="preserve"><value>清理已处理项</value></data>
   <data name="Inbox_RefreshBtn.Content" xml:space="preserve"><value>刷新</value></data>
   <data name="Inbox_TriageSubtitle.Text" xml:space="preserve"><value>在新文件进入知识库之前先行审阅。AI 会推荐合集与标签。</value></data>
-  <data name="Inbox_FocusedTitle.Text" xml:space="preserve"><value>聚焦的收件项</value></data>
-  <data name="Inbox_FocusedDismissBtn.Content" xml:space="preserve"><value>关闭</value></data>
   <data name="Inbox_OpenedFromOpsBadge.Text" xml:space="preserve"><value>从 Operations 打开</value></data>
   <data name="Inbox_WebClipBadge.Text" xml:space="preserve"><value>网页剪辑</value></data>
   <data name="Inbox_AcceptBtn.ToolTipService.ToolTip" xml:space="preserve"><value>接受</value></data>
@@ -942,7 +928,6 @@
   <data name="Ana_RecentWfTitle.Text" xml:space="preserve"><value>最近运行</value></data>
   <data name="Ana_ConvIntelTitle.Text" xml:space="preserve"><value>会话摘要</value></data>
   <data name="Ana_RefreshSummaryBtn.Content" xml:space="preserve"><value>刷新摘要</value></data>
-  <data name="Ana_DismissBtn.Content" xml:space="preserve"><value>关闭</value></data>
   <data name="Ana_RecallTitle.Text" xml:space="preserve"><value>查找过往消息</value></data>
   <data name="Ana_RecallQueryBox.PlaceholderText" xml:space="preserve"><value>用您自己的话描述说过的内容</value></data>
   <data name="Ana_SearchRecallBtn.Content" xml:space="preserve"><value>搜索</value></data>
@@ -978,9 +963,6 @@
   <data name="Sync_RefreshStatusBtn.ToolTipService.ToolTip" xml:space="preserve"><value>刷新同步状态</value></data>
   <data name="Sync_Synchronizing.Text" xml:space="preserve"><value>正在同步...</value></data>
   <data name="Sync_HistoryTitle.Text" xml:space="preserve"><value>同步历史</value></data>
-  <data name="Sync_FocusedTitle.Text" xml:space="preserve"><value>聚焦的同步历史条目</value></data>
-  <data name="Sync_FocusedHint.Text" xml:space="preserve"><value>匹配的同步记录将保持置顶并标记,直到您关闭此聚焦状态。</value></data>
-  <data name="Sync_DismissBtn.Content" xml:space="preserve"><value>关闭</value></data>
   <data name="Sync_LoadingHistory.Text" xml:space="preserve"><value>正在加载同步历史...</value></data>
   <data name="Sync_OpenedFromOpsBadge.Text" xml:space="preserve"><value>从 Operations 打开</value></data>
   <data name="Sync_EmptyHistoryHint.Text" xml:space="preserve"><value>每次同步运行后都会列在这里。</value></data>
@@ -1714,7 +1696,6 @@
   <data name="WfBuilder_FixStepSettings" xml:space="preserve"><value>步骤 {0} 的设置无法使用。请先修正再保存工作流。</value></data>
   <data name="WfBuilder_Cancel.Content" xml:space="preserve"><value>取消</value></data>
   <data name="WfBuilder_SaveWorkflow.Content" xml:space="preserve"><value>保存工作流</value></data>
-  <data name="WfBuilder_Dismiss.Content" xml:space="preserve"><value>关闭</value></data>
   <data name="WfBuilder_RunWorkflow.Text" xml:space="preserve"><value>运行工作流</value></data>
   <data name="WfBuilder_ExportJson.Content" xml:space="preserve"><value>导出 JSON</value></data>
   <data name="WfBuilder_BestFor.Text" xml:space="preserve"><value>最适用于</value></data>
@@ -1822,12 +1803,10 @@
   <data name="Digest_TrendChange" xml:space="preserve"><value>较上一时段 {0}</value></data>
   <data name="Digest_TrendFlat" xml:space="preserve"><value>与上一时段持平</value></data>
   <data name="WfBuilder_NoResultToSave" xml:space="preserve"><value>没有可保存的工作流结果</value></data>
-  <data name="WfBuilder_ResolvedRunBySaving" xml:space="preserve"><value>已将聚焦的工作流运行以“{0}”保存到 Knowledge Vault，并标记为已处理。</value></data>
   <data name="WfBuilder_SavedResultToVault" xml:space="preserve"><value>已将工作流结果以“{0}”保存到 Knowledge Vault</value></data>
   <data name="WfBuilder_StoredRunNothingToSave" xml:space="preserve"><value>此已保存的运行没有可保存的结果内容</value></data>
   <data name="WfBuilder_SavedStoredResultToVault" xml:space="preserve"><value>已将已保存的工作流结果以“{0}”保存到 Knowledge Vault</value></data>
   <data name="WfBuilder_NoResultToExport" xml:space="preserve"><value>没有可导出的工作流结果。</value></data>
-  <data name="WfBuilder_ResolvedRunByExporting" xml:space="preserve"><value>已将聚焦的工作流运行导出到 {0}，并标记为已处理。</value></data>
   <data name="WfBuilder_ExportedResult" xml:space="preserve"><value>已将工作流结果导出到 {0}</value></data>
   <data name="WfBuilder_NoRunSelectedToExport" xml:space="preserve"><value>未选择要导出的工作流运行。</value></data>
   <data name="WfBuilder_StoredRunNothingToExport" xml:space="preserve"><value>此已保存的运行没有可导出的结果内容。</value></data>
@@ -1993,8 +1972,6 @@
   <data name="Plugin_BulkUninstallFailed" xml:space="preserve"><value>批量卸载失败</value></data>
   <data name="Plugin_TypeExtension" xml:space="preserve"><value>扩展</value></data>
   <data name="Plugin_NeverActivated" xml:space="preserve"><value>从未</value></data>
-  <data name="Plugin_ResolvedFocused" xml:space="preserve"><value>已通过启用“{0}”解决。</value></data>
-  <data name="Plugin_ResolvedFocusedUnnamed" xml:space="preserve"><value>已通过启用目标连接器解决。</value></data>
   <data name="CollMgr_LoadFailed" xml:space="preserve"><value>无法加载合集。请尝试刷新。</value></data>
   <data name="CollMgr_CreateFailed" xml:space="preserve"><value>无法创建合集：{0}</value></data>
   <data name="CollMgr_RenameFailed" xml:space="preserve"><value>无法重命名合集：{0}</value></data>
@@ -2369,8 +2346,6 @@
   <data name="CalSet_IncludeEventDescriptions.Header" xml:space="preserve"><value>包含事件描述</value></data>
   <data name="CalSet_SaveSettings.Content" xml:space="preserve"><value>保存设置</value></data>
   <data name="CalSet_SyncNow.Content" xml:space="preserve"><value>立即同步</value></data>
-  <data name="Plugin_FocusedConnector.Text" xml:space="preserve"><value>聚焦的连接器</value></data>
-  <data name="Plugin_Dismiss.Content" xml:space="preserve"><value>关闭</value></data>
   <data name="ExportDlg_ExportConversation.Title" xml:space="preserve"><value>导出会话</value></data>
   <data name="ExportDlg_ExportConversation.PrimaryButtonText" xml:space="preserve"><value>导出</value></data>
   <data name="ExportDlg_ExportConversation.CloseButtonText" xml:space="preserve"><value>取消</value></data>
@@ -2610,7 +2585,6 @@
   <data name="Graph_NodeTypeTag" xml:space="preserve"><value>标签</value></data>
   <data name="Graph_MatchCountOne" xml:space="preserve"><value>找到 {0} 个</value></data>
   <data name="Graph_MatchCountMany" xml:space="preserve"><value>找到 {0} 个</value></data>
-  <data name="Plugin_NoDescription" xml:space="preserve"><value>未提供描述。</value></data>
   <data name="Vault_SearchScopeHint.Text" xml:space="preserve"><value>匹配文件名和标签。要搜索文档内容，请使用“语义搜索”或“向您的文件提问”。</value></data>
   <data name="Vault_DocumentText.Text" xml:space="preserve"><value>文档文本</value></data>
   <data name="Vault_PreviousPassageTip.ToolTipService.ToolTip" xml:space="preserve"><value>上一段</value></data>
@@ -2783,7 +2757,6 @@
   <data name="Sync_StateConflict" xml:space="preserve"><value>冲突</value></data>
   <data name="Sync_StateUnknown" xml:space="preserve"><value>未知</value></data>
   <data name="Sync_FocusedEntryMissing" xml:space="preserve"><value>请求的同步历史条目已不存在。</value></data>
-  <data name="Sync_FocusedEntryResolved" xml:space="preserve"><value>已通过重新运行一次同步解决了聚焦的同步历史条目。</value></data>
   <data name="EmailSet_NotSyncedYet" xml:space="preserve"><value>Agent-X 启动后尚未同步</value></data>
   <data name="EmailSet_LoadFailed" xml:space="preserve"><value>无法加载设置：{0}</value></data>
   <data name="EmailSet_ConnectionCancelled" xml:space="preserve"><value>连接已取消。</value></data>
@@ -3186,8 +3159,6 @@
   <data name="Sync_SyncNowLabel.Content" xml:space="preserve"><value>立即同步</value></data>
   <data name="Sync_BrowseLabel.Content" xml:space="preserve"><value>浏览</value></data>
   <data name="Sync_SaveLabel.Content" xml:space="preserve"><value>保存配置</value></data>
-  <data name="Sync_ReloadHistoryLabel.Content" xml:space="preserve"><value>重新加载</value></data>
-  <data name="Sync_ClearHistoryLabel.Content" xml:space="preserve"><value>清除历史</value></data>
   <data name="Workspace_CreateProfile.Content" xml:space="preserve"><value>创建配置文件</value></data>
   <data name="Workspace_Duplicate.Content" xml:space="preserve"><value>复制</value></data>
   <data name="Workspace_SaveProfile.Content" xml:space="preserve"><value>保存配置文件</value></data>
@@ -3409,4 +3380,16 @@
   <data name="Onb_Finish" xml:space="preserve"><value>完成设置</value></data>
   <data name="Terms_MitLicense.Text" xml:space="preserve"><value>Agent-X 是依据 MIT 许可证发布的免费开源软件。您被授予永久、全球范围、免版税的权利，可以使用、复制、修改、合并、发布、分发、再许可，乃至销售本软件的副本，仅需遵守 MIT 许可证的条款。完整的源代码和 MIT 许可证可在 https://github.com/Git-Rocky-Stack/Agent-X 获取。</value></data>
   <data name="ModelMgr_NotReported" xml:space="preserve"><value>未报告</value></data>
+  <data name="ArrivalNote_Dismiss.Content" xml:space="preserve"><value>关闭</value></data>
+  <data name="Plugin_Installed.Label" xml:space="preserve"><value>&amp;#24050;&amp;#23433;&amp;#35013;</value></data>
+  <data name="Plugin_LastActivated.Label" xml:space="preserve"><value>&amp;#26368;&amp;#21518;&amp;#28608;&amp;#27963;</value></data>
+  <data name="Plugin_InstallPath.Label" xml:space="preserve"><value>&amp;#23433;&amp;#35013;&amp;#36335;&amp;#24452;</value></data>
+  <data name="Plugin_Kind.Label" xml:space="preserve"><value>类型</value></data>
+  <data name="Plugin_Identifier.Label" xml:space="preserve"><value>标识符</value></data>
+  <data name="Plugin_TypeDocumentProcessor" xml:space="preserve"><value>文档格式</value></data>
+  <data name="Plugin_TypeAiProvider" xml:space="preserve"><value>AI 提供商</value></data>
+  <data name="Plugin_TypeQuickAction" xml:space="preserve"><value>Quick Action</value></data>
+  <data name="Plugin_TypeWorkflowStep" xml:space="preserve"><value>工作流步骤</value></data>
+  <data name="Plugin_TypeDataConnector" xml:space="preserve"><value>数据连接器</value></data>
+  <data name="Plugin_TypeTheme" xml:space="preserve"><value>主题</value></data>
 </root>

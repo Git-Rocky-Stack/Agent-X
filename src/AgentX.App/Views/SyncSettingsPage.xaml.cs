@@ -97,6 +97,14 @@ public sealed partial class SyncSettingsPage : Page
     }
 
     /// <summary>
+    /// The passes that ran stay readable after sync has been switched off: Operations opens them here.
+    /// </summary>
+    public Visibility IsHistoryShown(bool isConfigured, bool hasSyncHistory)
+    {
+        return isConfigured || hasSyncHistory ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>
     /// Returns <see cref="Visibility.Visible"/> when the history list is empty
     /// and the page is not currently loading. Used for the empty-history placeholder.
     /// </summary>

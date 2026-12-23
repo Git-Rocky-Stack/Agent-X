@@ -34,7 +34,7 @@ public sealed class PluginManagerViewModelTests
         viewModel.Plugins.Should().HaveCount(2);
         viewModel.StatusMessage.Should().BeEmpty("the count stands beside the title");
         viewModel.Plugins[0].Name.Should().Be("Calendar Connector");
-        viewModel.Plugins[1].StatusLabel.Should().Be("DISABLED");
+        viewModel.Plugins[1].IsEnabled.Should().BeFalse();
     }
 
     [Fact]
@@ -92,7 +92,7 @@ public sealed class PluginManagerViewModelTests
 
         viewModel.FocusedPluginId.Should().Be(12);
         viewModel.FocusedPluginSourceLabel.Should().Contain("Email Connector");
-        viewModel.StatusMessage.Should().Contain("Email Connector");
+        viewModel.StatusMessage.Should().BeEmpty("the note says it once");
         viewModel.Plugins[0].Id.Should().Be(12);
         viewModel.Plugins[0].IsFocused.Should().BeTrue();
         viewModel.Plugins[1].IsFocused.Should().BeFalse();
@@ -123,7 +123,7 @@ public sealed class PluginManagerViewModelTests
 
         viewModel.FocusedPluginId.Should().Be(12);
         viewModel.FocusedPluginSourceLabel.Should().Contain("Email Connector");
-        viewModel.StatusMessage.Should().Contain("Email Connector");
+        viewModel.StatusMessage.Should().BeEmpty("the note says it once");
         viewModel.Plugins[0].Id.Should().Be(12);
         viewModel.Plugins[0].IsFocused.Should().BeTrue();
         viewModel.Plugins[1].IsFocused.Should().BeFalse();
@@ -174,7 +174,7 @@ public sealed class PluginManagerViewModelTests
         _pluginService.Verify(service => service.EnablePluginAsync(12), Times.Once);
         viewModel.FocusedPluginId.Should().Be(0);
         viewModel.FocusedPluginSourceLabel.Should().BeEmpty();
-        viewModel.StatusMessage.Should().Be("Resolved \"Email Connector\" by enabling it.");
+        viewModel.StatusMessage.Should().Be("Enabled Email Connector");
         viewModel.Plugins.Should().OnlyContain(plugin => !plugin.IsFocused);
         viewModel.Plugins.Single(plugin => plugin.Id == 12).IsEnabled.Should().BeTrue();
     }
@@ -212,7 +212,7 @@ public sealed class PluginManagerViewModelTests
         _pluginService.Verify(service => service.EnablePluginAsync(12L), Times.Once);
         viewModel.FocusedPluginId.Should().Be(0);
         viewModel.FocusedPluginSourceLabel.Should().BeEmpty();
-        viewModel.StatusMessage.Should().Be("Resolved \"Email Connector\" by enabling it.");
+        viewModel.StatusMessage.Should().Be("Successfully enabled 2 plugins");
         viewModel.SelectedPluginIds.Should().BeEmpty();
         viewModel.SelectedCount.Should().Be(0);
         viewModel.Plugins.Should().OnlyContain(plugin => !plugin.IsFocused && plugin.IsEnabled);
@@ -404,20 +404,30 @@ public sealed class PluginManagerViewModelTests
         viewModel.StatusMessage.Should().BeEmpty("the count stands beside the title");
     }
 
-    [Fact]
-    public async Task InitializeAsync_NamesAPluginWithoutATypeAnExtension()
+    [Theory]
+    [InlineData("DataConnector", "Connecteur de données")]
+    [InlineData("quickaction", "Quick Action")]
+    [InlineData("Other", "Extension")]
+    [InlineData("SomethingNewer", "Extension")]
+    [InlineData("", "Extension")]
+    public async Task InitializeAsync_NamesThePluginTypeInTheUsersLanguage(string stored, string shown)
     {
-        var untyped = CreatePlugin(11, "Calendar Connector", enabled: true);
-        untyped.PluginType = string.Empty;
-        _pluginService.Setup(service => service.GetInstalledPluginsAsync())
-            .ReturnsAsync([untyped, CreatePlugin(12, "Email Connector", enabled: true)]);
+        var plugin = CreatePlugin(11, "Calendar Connector", enabled: true);
+        plugin.PluginType = stored;
+        _pluginService.Setup(service => service.GetInstalledPluginsAsync()).ReturnsAsync([plugin]);
         var viewModel = CreateViewModel(ReswLocalization.For("fr"));
 
         await viewModel.InitializeAsync();
 
-        viewModel.Plugins.Single(plugin => plugin.Id == 11).TypeLabel.Should().Be("Extension");
-        viewModel.Plugins.Single(plugin => plugin.Id == 12).TypeLabel.Should().Be("Connector");
+        viewModel.Plugins.Single().TypeLabel.Should().Be(shown);
     }
+
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData(" {} ", false)]
+    [InlineData("""{"folder":"C:/Notes"}""", true)]
+    public void HasSettings_IsFalseForAnEmptyObject(string? stored, bool expected) =>
+        new PluginDisplayItem { SettingsJson = stored }.HasSettings.Should().Be(expected);
 
     [Fact]
     public async Task InstallPluginCommand_WhenInstallFails_ExplainsInTheUsersLanguage()

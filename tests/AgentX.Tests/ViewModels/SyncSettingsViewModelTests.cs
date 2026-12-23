@@ -163,11 +163,10 @@ public sealed class SyncSettingsViewModelTests
 
         viewModel.SyncHistory.Should().HaveCount(2);
         viewModel.FocusedSyncLogId.Should().Be(9);
-        viewModel.HasFocusedSyncLanding.Should().BeTrue();
         viewModel.FocusedSyncSourceLabel.Should().Contain("Import sync");
         viewModel.SyncHistory[0].Id.Should().Be(9);
         viewModel.SyncHistory[0].IsFocused.Should().BeTrue();
-        viewModel.StatusMessage.Should().Contain("Opened sync history entry");
+        viewModel.StatusMessage.Should().BeEmpty("the note says it once");
     }
 
     [Fact]
@@ -210,7 +209,6 @@ public sealed class SyncSettingsViewModelTests
         viewModel.DismissFocusedSyncLandingCommand.Execute(null);
 
         viewModel.FocusedSyncLogId.Should().Be(0);
-        viewModel.HasFocusedSyncLanding.Should().BeFalse();
         viewModel.FocusedSyncSourceLabel.Should().BeEmpty();
         viewModel.HasStatusMessage.Should().BeFalse();
         viewModel.StatusMessage.Should().BeEmpty();
@@ -257,11 +255,11 @@ public sealed class SyncSettingsViewModelTests
         await viewModel.InitializeAsync();
         await viewModel.RefreshCommand.ExecuteAsync(null);
 
-        viewModel.HasFocusedSyncLanding.Should().BeTrue();
+        viewModel.FocusedSyncSourceLabel.Should().NotBeEmpty();
         viewModel.FocusedSyncLogId.Should().Be(9);
         viewModel.SyncHistory[0].Id.Should().Be(9);
         viewModel.SyncHistory[0].IsFocused.Should().BeTrue();
-        viewModel.StatusMessage.Should().Contain("Opened sync history entry");
+        viewModel.StatusMessage.Should().BeEmpty("the note says it once");
     }
 
     [Fact]
@@ -331,9 +329,8 @@ public sealed class SyncSettingsViewModelTests
         _syncService.Verify(service => service.StartAutoSyncAsync(It.IsAny<CancellationToken>()), Times.Never);
         viewModel.FocusedSyncLogId.Should().Be(0);
         viewModel.FocusedSyncSourceLabel.Should().BeEmpty();
-        viewModel.HasFocusedSyncLanding.Should().BeFalse();
         viewModel.SyncHistory.Should().OnlyContain(item => !item.IsFocused);
-        viewModel.StatusMessage.Should().Be("Resolved the focused sync history entry by running a fresh sync pass.");
+        viewModel.StatusMessage.Should().StartWith("Sync complete.");
     }
 
     // -- Auto-sync toggle -----------------------------------------------------
@@ -574,7 +571,7 @@ public sealed class SyncSettingsViewModelTests
 
         viewModel.StatusMessage.Should().Be("Sync configuration saved successfully.");
         viewModel.HasStatusMessage.Should().BeTrue();
-        viewModel.HasFocusedSyncLanding.Should().BeFalse();
+        viewModel.FocusedSyncSourceLabel.Should().BeEmpty();
     }
 
     [Fact]

@@ -46,16 +46,11 @@
   <data name="Plugin_SelectPluginHint.Text" xml:space="preserve"><value>&#24038;&#12497;&#12493;&#12523;&#12363;&#12425;&#12503;&#12521;&#12464;&#12452;&#12531;&#12434;&#36984;&#25246;&#12375;&#12390;&#12289;&#35443;&#32048;&#12289;&#35373;&#23450;&#12289;&#29366;&#24907;&#12434;&#31649;&#29702;&#12375;&#12414;&#12377;&#12290;</value></data>
   <data name="Plugin_Active.OnContent" xml:space="preserve"><value>&#12450;&#12463;&#12486;&#12451;&#12502;</value></data>
   <data name="Plugin_Active.OffContent" xml:space="preserve"><value>&#28961;&#21177;</value></data>
-  <data name="Plugin_Description.Text" xml:space="preserve"><value>&#35500;&#26126;</value></data>
   <data name="Plugin_Details.Text" xml:space="preserve"><value>&#35443;&#32048;</value></data>
-  <data name="Plugin_InstallPath.Text" xml:space="preserve"><value>&#12452;&#12531;&#12473;&#12488;&#12540;&#12523;&#12497;&#12473;</value></data>
-  <data name="Plugin_Installed.Text" xml:space="preserve"><value>&#12452;&#12531;&#12473;&#12488;&#12540;&#12523;&#28168;&#12415;</value></data>
-  <data name="Plugin_LastActivated.Text" xml:space="preserve"><value>&#26368;&#32066;&#12450;&#12463;&#12486;&#12451;&#12502;&#21270;</value></data>
   <data name="Plugin_Configuration.Text" xml:space="preserve"><value>&#35373;&#23450;</value></data>
   <data name="Plugin_DangerZone.Text" xml:space="preserve"><value>アンインストール</value></data>
   <data name="Plugin_DangerZoneHint.Text" xml:space="preserve"><value>&#12450;&#12531;&#12452;&#12531;&#12473;&#12488;&#12540;&#12523;&#12377;&#12427;&#12392;&#12377;&#12409;&#12390;&#12398;&#12501;&#12449;&#12452;&#12523;&#12392;&#35373;&#23450;&#12364;&#21066;&#38500;&#12373;&#12428;&#12414;&#12377;&#12290;&#12371;&#12398;&#25805;&#20316;&#12399;&#21462;&#12426;&#28040;&#12379;&#12414;&#12379;&#12435;&#12290;</value></data>
   <data name="Plugin_Documentation.Text" xml:space="preserve"><value>&#12489;&#12461;&#12517;&#12513;&#12531;&#12488;</value></data>
-  <data name="Plugin_ByAuthor.Text" xml:space="preserve"><value>&#20316;&#32773;</value></data>
 
   <!-- Jump-To dialog -->
   <data name="JumpTo_Title.Title" xml:space="preserve"><value>&#12472;&#12515;&#12531;&#12503;</value></data>
@@ -645,7 +640,6 @@
   <data name="Vault_StatusPending" xml:space="preserve"><value>保留中</value></data>
   <data name="Vault_StatusFailed" xml:space="preserve"><value>失敗</value></data>
   <data name="Inbox_LoadFailed" xml:space="preserve"><value>受信トレイを読み込めませんでした</value></data>
-  <data name="Inbox_FilterWidened" xml:space="preserve"><value>要求された受信アイテムを表示するため、ステータス フィルターを広げました。</value></data>
   <data name="Inbox_RequestedItemGone" xml:space="preserve"><value>要求された受信アイテムは利用できなくなりました。</value></data>
   <data name="Inbox_AcceptFailed" xml:space="preserve"><value>アイテムを承認できませんでした: {0}</value></data>
   <data name="Inbox_ItemRejected" xml:space="preserve"><value>アイテムを却下しました</value></data>
@@ -668,12 +662,6 @@
   <data name="Inbox_AcceptedWithFailureOne" xml:space="preserve"><value>{0}。1 件は失敗し、保留中のままです</value></data>
   <data name="Inbox_AcceptedWithFailuresMany" xml:space="preserve"><value>{0}。{1} 件は失敗し、保留中のままです</value></data>
   <data name="Inbox_AcceptedFirstError" xml:space="preserve"><value>{0}: {1}</value></data>
-  <data name="Inbox_ResolvedQueued" xml:space="preserve"><value>「{0}」を承認し、インデックス作成キューに追加して解決しました。</value></data>
-  <data name="Inbox_ResolvedLinked" xml:space="preserve"><value>「{0}」を承認し、Knowledge Vault に既にある同じドキュメントにリンクして解決しました。</value></data>
-  <data name="Inbox_ResolvedAlreadyAccepted" xml:space="preserve"><value>「{0}」が既に承認済みであることを確認して解決しました。</value></data>
-  <data name="Inbox_ResolvedFocusedQueued" xml:space="preserve"><value>フォーカス中の受信アイテムを承認し、インデックス作成キューに追加して解決しました。</value></data>
-  <data name="Inbox_ResolvedFocusedLinked" xml:space="preserve"><value>フォーカス中の受信アイテムを承認し、Knowledge Vault に既にある同じドキュメントにリンクして解決しました。</value></data>
-  <data name="Inbox_ResolvedFocusedAlreadyAccepted" xml:space="preserve"><value>フォーカス中の受信アイテムが既に承認済みであることを確認して解決しました。</value></data>
   <data name="Annot_LoadFailed" xml:space="preserve"><value>注釈を読み込めませんでした</value></data>
   <data name="Annot_UnknownDocument" xml:space="preserve"><value>不明</value></data>
   <data name="Annot_Updated" xml:space="preserve"><value>注釈を更新しました</value></data>
@@ -861,8 +849,6 @@
   <data name="Inbox_CleanupBtn.Content" xml:space="preserve"><value>処理済みを整理</value></data>
   <data name="Inbox_RefreshBtn.Content" xml:space="preserve"><value>更新</value></data>
   <data name="Inbox_TriageSubtitle.Text" xml:space="preserve"><value>ナレッジベースに取り込む前に新しいファイルを確認します。AI がコレクションとタグを提案します。</value></data>
-  <data name="Inbox_FocusedTitle.Text" xml:space="preserve"><value>フォーカス中の受信アイテム</value></data>
-  <data name="Inbox_FocusedDismissBtn.Content" xml:space="preserve"><value>閉じる</value></data>
   <data name="Inbox_OpenedFromOpsBadge.Text" xml:space="preserve"><value>Operations から開きました</value></data>
   <data name="Inbox_WebClipBadge.Text" xml:space="preserve"><value>Web クリップ</value></data>
   <data name="Inbox_AcceptBtn.ToolTipService.ToolTip" xml:space="preserve"><value>承認</value></data>
@@ -942,7 +928,6 @@
   <data name="Ana_RecentWfTitle.Text" xml:space="preserve"><value>最近の実行</value></data>
   <data name="Ana_ConvIntelTitle.Text" xml:space="preserve"><value>会話の要約</value></data>
   <data name="Ana_RefreshSummaryBtn.Content" xml:space="preserve"><value>要約を更新</value></data>
-  <data name="Ana_DismissBtn.Content" xml:space="preserve"><value>閉じる</value></data>
   <data name="Ana_RecallTitle.Text" xml:space="preserve"><value>過去のメッセージを探す</value></data>
   <data name="Ana_RecallQueryBox.PlaceholderText" xml:space="preserve"><value>話した内容を自分の言葉で入力</value></data>
   <data name="Ana_SearchRecallBtn.Content" xml:space="preserve"><value>検索</value></data>
@@ -978,9 +963,6 @@
   <data name="Sync_RefreshStatusBtn.ToolTipService.ToolTip" xml:space="preserve"><value>同期ステータスを更新</value></data>
   <data name="Sync_Synchronizing.Text" xml:space="preserve"><value>同期しています...</value></data>
   <data name="Sync_HistoryTitle.Text" xml:space="preserve"><value>同期履歴</value></data>
-  <data name="Sync_FocusedTitle.Text" xml:space="preserve"><value>フォーカス中の同期履歴エントリ</value></data>
-  <data name="Sync_FocusedHint.Text" xml:space="preserve"><value>該当する同期レコードは、このフォーカス状態を閉じるまで固定・マークされたままになります。</value></data>
-  <data name="Sync_DismissBtn.Content" xml:space="preserve"><value>閉じる</value></data>
   <data name="Sync_LoadingHistory.Text" xml:space="preserve"><value>同期履歴を読み込んでいます...</value></data>
   <data name="Sync_OpenedFromOpsBadge.Text" xml:space="preserve"><value>Operations から開きました</value></data>
   <data name="Sync_EmptyHistoryHint.Text" xml:space="preserve"><value>同期を実行すると、ここに一覧表示されます。</value></data>
@@ -1714,7 +1696,6 @@
   <data name="WfBuilder_FixStepSettings" xml:space="preserve"><value>ステップ {0} の設定は使用できません。ワークフローを保存する前に修正してください。</value></data>
   <data name="WfBuilder_Cancel.Content" xml:space="preserve"><value>キャンセル</value></data>
   <data name="WfBuilder_SaveWorkflow.Content" xml:space="preserve"><value>ワークフローを保存</value></data>
-  <data name="WfBuilder_Dismiss.Content" xml:space="preserve"><value>閉じる</value></data>
   <data name="WfBuilder_RunWorkflow.Text" xml:space="preserve"><value>ワークフローを実行</value></data>
   <data name="WfBuilder_ExportJson.Content" xml:space="preserve"><value>JSON をエクスポート</value></data>
   <data name="WfBuilder_BestFor.Text" xml:space="preserve"><value>最適な用途</value></data>
@@ -1822,12 +1803,10 @@
   <data name="Digest_TrendChange" xml:space="preserve"><value>前期間比 {0}</value></data>
   <data name="Digest_TrendFlat" xml:space="preserve"><value>前期間から変化なし</value></data>
   <data name="WfBuilder_NoResultToSave" xml:space="preserve"><value>保存できるワークフローの結果がありません</value></data>
-  <data name="WfBuilder_ResolvedRunBySaving" xml:space="preserve"><value>フォーカス中のワークフロー実行を「{0}」として Knowledge Vault に保存し、対応済みにしました。</value></data>
   <data name="WfBuilder_SavedResultToVault" xml:space="preserve"><value>ワークフローの結果を「{0}」として Knowledge Vault に保存しました</value></data>
   <data name="WfBuilder_StoredRunNothingToSave" xml:space="preserve"><value>この保存済みの実行には保存できる結果がありません</value></data>
   <data name="WfBuilder_SavedStoredResultToVault" xml:space="preserve"><value>保存済みのワークフロー結果を「{0}」として Knowledge Vault に保存しました</value></data>
   <data name="WfBuilder_NoResultToExport" xml:space="preserve"><value>エクスポートできるワークフローの結果がありません。</value></data>
-  <data name="WfBuilder_ResolvedRunByExporting" xml:space="preserve"><value>フォーカス中のワークフロー実行を {0} にエクスポートし、対応済みにしました。</value></data>
   <data name="WfBuilder_ExportedResult" xml:space="preserve"><value>ワークフローの結果を {0} にエクスポートしました</value></data>
   <data name="WfBuilder_NoRunSelectedToExport" xml:space="preserve"><value>エクスポートするワークフロー実行が選択されていません。</value></data>
   <data name="WfBuilder_StoredRunNothingToExport" xml:space="preserve"><value>この保存済みの実行にはエクスポートできる結果がありません。</value></data>
@@ -1993,8 +1972,6 @@
   <data name="Plugin_BulkUninstallFailed" xml:space="preserve"><value>一括アンインストールに失敗しました</value></data>
   <data name="Plugin_TypeExtension" xml:space="preserve"><value>拡張機能</value></data>
   <data name="Plugin_NeverActivated" xml:space="preserve"><value>なし</value></data>
-  <data name="Plugin_ResolvedFocused" xml:space="preserve"><value>「{0}」を有効にして解決しました。</value></data>
-  <data name="Plugin_ResolvedFocusedUnnamed" xml:space="preserve"><value>対象のコネクタを有効にして解決しました。</value></data>
   <data name="CollMgr_LoadFailed" xml:space="preserve"><value>コレクションを読み込めませんでした。更新してみてください。</value></data>
   <data name="CollMgr_CreateFailed" xml:space="preserve"><value>コレクションを作成できませんでした: {0}</value></data>
   <data name="CollMgr_RenameFailed" xml:space="preserve"><value>コレクションの名前を変更できませんでした: {0}</value></data>
@@ -2369,8 +2346,6 @@
   <data name="CalSet_IncludeEventDescriptions.Header" xml:space="preserve"><value>予定の説明を含める</value></data>
   <data name="CalSet_SaveSettings.Content" xml:space="preserve"><value>設定を保存</value></data>
   <data name="CalSet_SyncNow.Content" xml:space="preserve"><value>今すぐ同期</value></data>
-  <data name="Plugin_FocusedConnector.Text" xml:space="preserve"><value>フォーカス中のコネクタ</value></data>
-  <data name="Plugin_Dismiss.Content" xml:space="preserve"><value>閉じる</value></data>
   <data name="ExportDlg_ExportConversation.Title" xml:space="preserve"><value>会話をエクスポート</value></data>
   <data name="ExportDlg_ExportConversation.PrimaryButtonText" xml:space="preserve"><value>エクスポート</value></data>
   <data name="ExportDlg_ExportConversation.CloseButtonText" xml:space="preserve"><value>キャンセル</value></data>
@@ -2610,7 +2585,6 @@
   <data name="Graph_NodeTypeTag" xml:space="preserve"><value>タグ</value></data>
   <data name="Graph_MatchCountOne" xml:space="preserve"><value>{0} 件一致</value></data>
   <data name="Graph_MatchCountMany" xml:space="preserve"><value>{0} 件一致</value></data>
-  <data name="Plugin_NoDescription" xml:space="preserve"><value>説明はありません。</value></data>
   <data name="Vault_SearchScopeHint.Text" xml:space="preserve"><value>ファイル名とタグで絞り込みます。ドキュメントの内容を検索するには、「セマンティック検索」または「ファイルに質問する」を使用してください。</value></data>
   <data name="Vault_DocumentText.Text" xml:space="preserve"><value>ドキュメントのテキスト</value></data>
   <data name="Vault_PreviousPassageTip.ToolTipService.ToolTip" xml:space="preserve"><value>前のパッセージ</value></data>
@@ -2783,7 +2757,6 @@
   <data name="Sync_StateConflict" xml:space="preserve"><value>競合</value></data>
   <data name="Sync_StateUnknown" xml:space="preserve"><value>不明</value></data>
   <data name="Sync_FocusedEntryMissing" xml:space="preserve"><value>要求された同期履歴エントリはもう利用できません。</value></data>
-  <data name="Sync_FocusedEntryResolved" xml:space="preserve"><value>新しい同期を実行して、フォーカス中の同期履歴エントリを解決しました。</value></data>
   <data name="EmailSet_NotSyncedYet" xml:space="preserve"><value>Agent-X の起動後は未同期</value></data>
   <data name="EmailSet_LoadFailed" xml:space="preserve"><value>設定を読み込めませんでした: {0}</value></data>
   <data name="EmailSet_ConnectionCancelled" xml:space="preserve"><value>接続がキャンセルされました。</value></data>
@@ -3186,8 +3159,6 @@
   <data name="Sync_SyncNowLabel.Content" xml:space="preserve"><value>今すぐ同期</value></data>
   <data name="Sync_BrowseLabel.Content" xml:space="preserve"><value>参照</value></data>
   <data name="Sync_SaveLabel.Content" xml:space="preserve"><value>構成を保存</value></data>
-  <data name="Sync_ReloadHistoryLabel.Content" xml:space="preserve"><value>再読み込み</value></data>
-  <data name="Sync_ClearHistoryLabel.Content" xml:space="preserve"><value>履歴をクリア</value></data>
   <data name="Workspace_CreateProfile.Content" xml:space="preserve"><value>プロファイルを作成</value></data>
   <data name="Workspace_Duplicate.Content" xml:space="preserve"><value>複製</value></data>
   <data name="Workspace_SaveProfile.Content" xml:space="preserve"><value>プロファイルを保存</value></data>
@@ -3409,4 +3380,16 @@
   <data name="Onb_Finish" xml:space="preserve"><value>初期設定を完了</value></data>
   <data name="Terms_MitLicense.Text" xml:space="preserve"><value>Agent-X は MIT ライセンスで公開されている無料のオープンソース ソフトウェアです。MIT ライセンスの条件に従うことのみを条件として、本ソフトウェアの使用、複製、変更、結合、公開、配布、サブライセンス、および複製物の販売を行う、永続的かつ全世界的で無償の権利が付与されます。完全なソースコードと MIT ライセンスは https://github.com/Git-Rocky-Stack/Agent-X で入手できます。</value></data>
   <data name="ModelMgr_NotReported" xml:space="preserve"><value>未報告</value></data>
+  <data name="ArrivalNote_Dismiss.Content" xml:space="preserve"><value>閉じる</value></data>
+  <data name="Plugin_Installed.Label" xml:space="preserve"><value>&amp;#12452;&amp;#12531;&amp;#12473;&amp;#12488;&amp;#12540;&amp;#12523;&amp;#28168;&amp;#12415;</value></data>
+  <data name="Plugin_LastActivated.Label" xml:space="preserve"><value>&amp;#26368;&amp;#32066;&amp;#12450;&amp;#12463;&amp;#12486;&amp;#12451;&amp;#12502;&amp;#21270;</value></data>
+  <data name="Plugin_InstallPath.Label" xml:space="preserve"><value>&amp;#12452;&amp;#12531;&amp;#12473;&amp;#12488;&amp;#12540;&amp;#12523;&amp;#12497;&amp;#12473;</value></data>
+  <data name="Plugin_Kind.Label" xml:space="preserve"><value>種類</value></data>
+  <data name="Plugin_Identifier.Label" xml:space="preserve"><value>識別子</value></data>
+  <data name="Plugin_TypeDocumentProcessor" xml:space="preserve"><value>ドキュメント形式</value></data>
+  <data name="Plugin_TypeAiProvider" xml:space="preserve"><value>AI プロバイダー</value></data>
+  <data name="Plugin_TypeQuickAction" xml:space="preserve"><value>Quick Action</value></data>
+  <data name="Plugin_TypeWorkflowStep" xml:space="preserve"><value>ワークフローのステップ</value></data>
+  <data name="Plugin_TypeDataConnector" xml:space="preserve"><value>データ コネクタ</value></data>
+  <data name="Plugin_TypeTheme" xml:space="preserve"><value>テーマ</value></data>
 </root>

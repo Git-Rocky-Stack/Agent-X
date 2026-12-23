@@ -151,74 +151,39 @@ public sealed partial class PluginManagerPage : Page
     /// </summary>
     private void PopulateDetailPanel(PluginDisplayItem plugin)
     {
-        // Header
+        ShowArrival(plugin);
+
         DetailName.Text = plugin.Name;
-        DetailAuthor.Text = plugin.Author;
-        UpdateOperationsBadge(plugin);
+        DetailAuthor.Text = $"{plugin.Author}, v{plugin.Version}";
+        DetailDescription.Text = plugin.Description;
+        DetailDescription.Visibility = VisibleWhen(!string.IsNullOrWhiteSpace(plugin.Description));
 
-        // Badges
-        DetailVersionBadge.Text = $"v{plugin.Version}";
-        DetailTypeBadgeText.Text = plugin.TypeLabel.ToUpper(CultureInfo.CurrentUICulture);
-        DetailPluginId.Text = plugin.PluginId;
-
-        // Install path tooltip for truncated paths
-        ToolTipService.SetToolTip(DetailInstallPath, plugin.InstallPath);
-
-        // Toggle switch - temporarily unhook the event to avoid re-triggering
+        // Unhooked while it is set, so that showing a plugin does not switch it.
         DetailToggle.Toggled -= OnPluginToggled;
         DetailToggle.IsOn = plugin.IsEnabled;
         DetailToggle.Tag = plugin.Id;
         DetailToggle.Toggled += OnPluginToggled;
 
-        DetailUninstallButton.Tag = plugin.Id;
-
-        // Description
-        DetailDescription.Text = !string.IsNullOrWhiteSpace(plugin.Description)
-            ? plugin.Description
-            : App.GetService<ILocalizationService>().GetString("Plugin_NoDescription");
-
-        // Details card
-        DetailInstallPath.Text = plugin.InstallPath;
+        DetailType.Text = plugin.TypeLabel;
         DetailInstalledAt.Text = plugin.InstalledAtFormatted;
         DetailLastActivated.Text = plugin.LastActivatedAtFormatted;
+        DetailPluginId.Text = plugin.PluginId;
+        DetailInstallPath.Text = plugin.InstallPath;
 
-        // Configuration card (only shown if SettingsJson is non-empty)
-        if (!string.IsNullOrWhiteSpace(plugin.SettingsJson))
-        {
-            DetailSettingsCard.Visibility = Visibility.Visible;
-            DetailSettingsJson.Text = plugin.SettingsJson;
-        }
-        else
-        {
-            DetailSettingsCard.Visibility = Visibility.Collapsed;
-        }
+        DetailSettings.Visibility = VisibleWhen(plugin.HasSettings);
+        DetailSettingsJson.Text = plugin.SettingsJson ?? string.Empty;
 
-        // Documentation card (only shown if ReadmeContent is non-empty)
-        if (!string.IsNullOrWhiteSpace(plugin.ReadmeContent))
-        {
-            DetailDocumentationCard.Visibility = Visibility.Visible;
-            var segments = Helpers.MarkdownParser.Parse(plugin.ReadmeContent);
-            DetailReadmeContent.Segments = segments;
-        }
-        else
-        {
-            DetailDocumentationCard.Visibility = Visibility.Collapsed;
-            DetailReadmeContent.Segments = null;
-        }
+        var hasReadme = !string.IsNullOrWhiteSpace(plugin.ReadmeContent);
+        DetailDocumentation.Visibility = VisibleWhen(hasReadme);
+        DetailReadmeContent.Segments = hasReadme ? Helpers.MarkdownParser.Parse(plugin.ReadmeContent!) : null;
+
+        DetailUninstallButton.Tag = plugin.Id;
     }
 
-    private void UpdateOperationsBadge(PluginDisplayItem plugin)
-    {
-        if (plugin.IsFocused && !string.IsNullOrWhiteSpace(ViewModel.FocusedPluginSourceLabel))
-        {
-            DetailOperationsBadgeText.Text = ViewModel.FocusedPluginSourceLabel;
-            DetailOperationsBadge.Visibility = Visibility.Visible;
-            return;
-        }
+    private static Visibility VisibleWhen(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
 
-        DetailOperationsBadge.Visibility = Visibility.Collapsed;
-        DetailOperationsBadgeText.Text = string.Empty;
-    }
+    private void ShowArrival(PluginDisplayItem plugin) =>
+        DetailArrival.Text = plugin.IsFocused ? ViewModel.FocusedPluginSourceLabel : string.Empty;
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -269,7 +234,7 @@ public sealed partial class PluginManagerPage : Page
 
         var currentPlugin = ViewModel.Plugins.FirstOrDefault(item => item.Id == _selectedPlugin.Id) ?? _selectedPlugin;
         _selectedPlugin = currentPlugin;
-        UpdateOperationsBadge(currentPlugin);
+        ShowArrival(currentPlugin);
     }
 
     // ===============================================================

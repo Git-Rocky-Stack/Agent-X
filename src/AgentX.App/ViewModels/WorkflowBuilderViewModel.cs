@@ -151,7 +151,6 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
     public bool CanChangeWorkflowSelection => !IsEditing;
     public bool HasRecentRuns => RecentRuns.Count > 0;
     public bool ShowRecentRunsEmptyState => HasSelectedWorkflow && !HasRecentRuns;
-    public bool HasFocusedWorkflowRunLanding => !string.IsNullOrWhiteSpace(FocusedWorkflowRunSourceLabel);
     public bool HasStepOutputs => StepOutputs.Count > 0;
     public bool HasRunOutput => !string.IsNullOrWhiteSpace(RunOutput);
     public bool HasRunOutputOrError => HasRunOutput || !string.IsNullOrWhiteSpace(RunErrorMessage);
@@ -236,14 +235,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         if (document is not null)
         {
             LastSavedWorkflowDocumentName = document.FileName;
-            if (TryResolveFocusedWorkflowRunFromCurrentContext(WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_ResolvedRunBySaving", document.FileName),
-                    "WfBuilder_ResolvedRunBySaving",
-                    "Resolved the focused workflow run by saving it to Knowledge Vault as \"{0}\".",
-                    document.FileName)))
-            {
-                return;
-            }
+            LeaveFocusedWorkflowRunOnScreen();
 
             StatusMessage = WorkflowBuilderText.Resolve(
                 _localization?.GetString("WfBuilder_SavedResultToVault", document.FileName),
@@ -285,14 +277,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         if (document is not null)
         {
             LastSavedWorkflowDocumentName = document.FileName;
-            if (TryResolveFocusedWorkflowRun(run, WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_ResolvedRunBySaving", document.FileName),
-                    "WfBuilder_ResolvedRunBySaving",
-                    "Resolved the focused workflow run by saving it to Knowledge Vault as \"{0}\".",
-                    document.FileName)))
-            {
-                return;
-            }
+            LeaveFocusedWorkflowRun(run);
 
             StatusMessage = WorkflowBuilderText.Resolve(
                 _localization?.GetString("WfBuilder_SavedStoredResultToVault", document.FileName),
@@ -323,14 +308,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         if (result.Success)
         {
             var fileName = Path.GetFileName(result.FilePath) ?? string.Empty;
-            if (TryResolveFocusedWorkflowRunFromCurrentContext(WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_ResolvedRunByExporting", fileName),
-                    "WfBuilder_ResolvedRunByExporting",
-                    "Resolved the focused workflow run by exporting it to {0}.",
-                    fileName)))
-            {
-                return result;
-            }
+            LeaveFocusedWorkflowRunOnScreen();
 
             StatusMessage = WorkflowBuilderText.Resolve(
                 _localization?.GetString("WfBuilder_ExportedResult", fileName),
@@ -371,14 +349,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         if (result.Success)
         {
             var fileName = Path.GetFileName(result.FilePath) ?? string.Empty;
-            if (TryResolveFocusedWorkflowRun(run, WorkflowBuilderText.Resolve(
-                    _localization?.GetString("WfBuilder_ResolvedRunByExporting", fileName),
-                    "WfBuilder_ResolvedRunByExporting",
-                    "Resolved the focused workflow run by exporting it to {0}.",
-                    fileName)))
-            {
-                return result;
-            }
+            LeaveFocusedWorkflowRun(run);
 
             StatusMessage = WorkflowBuilderText.Resolve(
                 _localization?.GetString("WfBuilder_ExportedStoredResult", fileName),
@@ -1045,16 +1016,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    private void DismissFocusedWorkflowRunLanding()
-    {
-        var sourceLabel = FocusedWorkflowRunSourceLabel;
-        ClearFocusedWorkflowRunLanding();
-
-        if (string.Equals(StatusMessage, sourceLabel, StringComparison.Ordinal))
-        {
-            StatusMessage = string.Empty;
-        }
-    }
+    private void DismissFocusedWorkflowRunLanding() => ClearFocusedWorkflowRunLanding();
 
     partial void OnSelectedWorkflowChanged(WorkflowListItem? value)
     {
@@ -1264,12 +1226,8 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
 
         ApplyHistoricalRun(focusedRun);
         FocusedWorkflowRunSourceLabel = _pendingOperationsRunRequest.SourceLabel;
-        StatusMessage = _pendingOperationsRunRequest.SourceLabel;
         _pendingOperationsRunRequest = null;
     }
-
-    partial void OnFocusedWorkflowRunSourceLabelChanged(string value) =>
-        OnPropertyChanged(nameof(HasFocusedWorkflowRunLanding));
 
     private void ClearFocusedWorkflowRunLanding()
     {
@@ -1281,32 +1239,21 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         }
     }
 
-    private bool TryResolveFocusedWorkflowRun(
-        WorkflowRunHistoryDisplayItem? run,
-        string resolutionMessage)
+    /// <summary>The run Operations opened has been dealt with, so the note about it goes.</summary>
+    private void LeaveFocusedWorkflowRun(WorkflowRunHistoryDisplayItem run)
     {
-        if (run is null || !run.IsFocused || string.IsNullOrWhiteSpace(FocusedWorkflowRunSourceLabel))
+        if (run.IsFocused)
         {
-            return false;
+            ClearFocusedWorkflowRunLanding();
         }
-
-        ClearFocusedWorkflowRunLanding();
-        StatusMessage = resolutionMessage;
-        return true;
     }
 
-    private bool TryResolveFocusedWorkflowRunFromCurrentContext(string resolutionMessage)
+    private void LeaveFocusedWorkflowRunOnScreen()
     {
-        // The stored-run state, not the context text: that text is translated, so its
-        // wording cannot say which kind of result is on screen.
-        if (!HasFocusedWorkflowRunLanding || !IsShowingStoredRun)
+        if (IsShowingStoredRun)
         {
-            return false;
+            ClearFocusedWorkflowRunLanding();
         }
-
-        ClearFocusedWorkflowRunLanding();
-        StatusMessage = resolutionMessage;
-        return true;
     }
 
     private WorkflowTemplateGuideContent? SelectedTemplateGuide

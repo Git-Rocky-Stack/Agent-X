@@ -239,15 +239,12 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
                 target.LastActivatedAtFormatted = FormatHelper.TimeAgoWithMonths(activatedAt);
             }
 
-            if (TryResolveFocusedPluginAction(id, target?.Name, out var resolutionMessage))
+            if (id == FocusedPluginId)
             {
-                StatusMessage = resolutionMessage;
+                ClearPluginFocus();
             }
-            else
-            {
-                var pluginName = target?.Name ?? _localization.GetString("Plugin_FallbackName", id);
-                StatusMessage = _localization.GetString("Plugin_Enabled", pluginName);
-            }
+
+            StatusMessage = _localization.GetString("Plugin_Enabled", target?.Name ?? _localization.GetString("Plugin_FallbackName", id));
             Log.Information("Plugin enabled: {PluginId}", id);
         }
         catch (Exception ex)
@@ -362,10 +359,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
         if (SelectedPluginIds.Count == 0) return;
 
         var count = SelectedPluginIds.Count;
-        var resolvedPluginName = Plugins.FirstOrDefault(plugin => plugin.Id == FocusedPluginId)?.Name;
-        var shouldResolveFocusedPlugin = FocusedPluginId > 0
-            && !string.IsNullOrWhiteSpace(FocusedPluginSourceLabel)
-            && SelectedPluginIds.Contains(FocusedPluginId);
+        var enabledFocusedPlugin = SelectedPluginIds.Contains(FocusedPluginId);
         Log.Information("Bulk enabling {Count} plugins", count);
         ClearError();
         IsLoading = true;
@@ -382,17 +376,14 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
 
             await LoadPluginsAsync();
             Log.Information("Bulk enabled {Count} plugins", count);
-            if (shouldResolveFocusedPlugin)
+            if (enabledFocusedPlugin)
             {
-                ClearPluginFocus(clearStatus: false);
-                StatusMessage = BuildFocusedPluginResolutionMessage(resolvedPluginName);
+                ClearPluginFocus();
             }
-            else
-            {
-                StatusMessage = count == 1
-                    ? _localization.GetString("Plugin_BulkEnabledOne")
-                    : _localization.GetString("Plugin_BulkEnabledMany", count);
-            }
+
+            StatusMessage = count == 1
+                ? _localization.GetString("Plugin_BulkEnabledOne")
+                : _localization.GetString("Plugin_BulkEnabledMany", count);
         }
         catch (Exception ex)
         {
@@ -538,9 +529,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
         Author = entity.Author,
         Description = entity.Description,
         PluginType = entity.PluginType,
-        TypeLabel = string.IsNullOrWhiteSpace(entity.PluginType)
-            ? _localization.GetString("Plugin_TypeExtension")
-            : char.ToUpperInvariant(entity.PluginType[0]) + entity.PluginType[1..].ToLowerInvariant(),
+        TypeLabel = DescribeType(entity.PluginType),
         InstallPath = entity.InstallPath,
         IsEnabled = entity.IsEnabled,
         InstalledAt = entity.InstalledAt,
@@ -553,6 +542,21 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
         ReadmeContent = entity.ReadmeContent
     };
 
+    /// <summary>What the plugin adds, in the user's language. A type this build does not know is an extension.</summary>
+    private string DescribeType(string? pluginType) =>
+        Enum.TryParse<PluginType>(pluginType, ignoreCase: true, out var type)
+            ? type switch
+            {
+                PluginType.DocumentProcessor => _localization.GetString("Plugin_TypeDocumentProcessor"),
+                PluginType.AiProvider => _localization.GetString("Plugin_TypeAiProvider"),
+                PluginType.QuickAction => _localization.GetString("Plugin_TypeQuickAction"),
+                PluginType.WorkflowStep => _localization.GetString("Plugin_TypeWorkflowStep"),
+                PluginType.DataConnector => _localization.GetString("Plugin_TypeDataConnector"),
+                PluginType.Theme => _localization.GetString("Plugin_TypeTheme"),
+                _ => _localization.GetString("Plugin_TypeExtension")
+            }
+            : _localization.GetString("Plugin_TypeExtension");
+
     private void ApplyPendingOperationsRequest()
     {
         var request = _operationsDrillInService?.ConsumePendingPluginRequest();
@@ -564,14 +568,14 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
 
         if (FocusedPluginId <= 0 || string.IsNullOrWhiteSpace(FocusedPluginSourceLabel))
         {
-            ClearPluginFocus(clearStatus: false);
+            ClearPluginFocus();
             return;
         }
 
         var target = Plugins.FirstOrDefault(plugin => plugin.Id == FocusedPluginId);
         if (target is null)
         {
-            ClearPluginFocus(clearStatus: false);
+            ClearPluginFocus();
             return;
         }
 
@@ -582,7 +586,6 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
 
         target.IsFocused = true;
         FocusedPluginId = target.Id;
-        StatusMessage = FocusedPluginSourceLabel;
 
         if (Plugins.Remove(target))
         {
@@ -593,13 +596,11 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void DismissFocusedPluginLanding()
     {
-        ClearPluginFocus(clearStatus: true);
+        ClearPluginFocus();
     }
 
-    private void ClearPluginFocus(bool clearStatus)
+    private void ClearPluginFocus()
     {
-        var sourceLabel = FocusedPluginSourceLabel;
-
         foreach (var plugin in Plugins)
         {
             plugin.IsFocused = false;
@@ -607,30 +608,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
 
         FocusedPluginId = 0;
         FocusedPluginSourceLabel = string.Empty;
-
-        if (clearStatus && string.Equals(StatusMessage, sourceLabel, StringComparison.Ordinal))
-        {
-            StatusMessage = string.Empty;
-        }
     }
-
-    private bool TryResolveFocusedPluginAction(long pluginId, string? pluginName, out string resolutionMessage)
-    {
-        resolutionMessage = string.Empty;
-        if (FocusedPluginId != pluginId || string.IsNullOrWhiteSpace(FocusedPluginSourceLabel))
-        {
-            return false;
-        }
-
-        ClearPluginFocus(clearStatus: false);
-        resolutionMessage = BuildFocusedPluginResolutionMessage(pluginName);
-        return true;
-    }
-
-    private string BuildFocusedPluginResolutionMessage(string? pluginName) =>
-        !string.IsNullOrWhiteSpace(pluginName)
-            ? _localization.GetString("Plugin_ResolvedFocused", pluginName)
-            : _localization.GetString("Plugin_ResolvedFocusedUnnamed");
 
     /// <summary>
     /// Asks <see cref="ConfirmDestructiveActionAsync"/>. No handler, or a dialog that fails to
@@ -711,14 +689,9 @@ public partial class PluginDisplayItem : ObservableObject
     /// </summary>
     [ObservableProperty] private bool _isSelected;
 
-    /// <summary>
-    /// Human-readable label for the plugin type (title-cased), set by the view model, which
-    /// words a plugin that declares no type in the user's language.
-    /// </summary>
+    /// <summary>What the plugin adds, in the user's language.</summary>
     [ObservableProperty] private string _typeLabel = string.Empty;
 
-    /// <summary>
-    /// Status label reflecting the enabled state.
-    /// </summary>
-    public string StatusLabel => IsEnabled ? "ACTIVE" : "DISABLED";
+    /// <summary>Whether the plugin stored any settings. An empty JSON object is none.</summary>
+    public bool HasSettings => SettingsJson?.Trim() is { Length: > 2 };
 }

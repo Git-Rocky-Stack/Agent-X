@@ -501,28 +501,12 @@
                     </controls:Display>
 
                     <!-- Sent here from Operations: the summary it means is first in the list -->
-                    <Border Style="{StaticResource CardAccentStyle}"
-                            Visibility="{x:Bind ViewModel.FocusedConversationSourceLabel, Mode=OneWay, Converter={StaticResource StringToVis}}">
-                        <Grid ColumnSpacing="24">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <TextBlock Text="{x:Bind ViewModel.FocusedConversationSourceLabel, Mode=OneWay}"
-                                       Style="{StaticResource BodyStyle}"
-                                       TextWrapping="Wrap"
-                                       VerticalAlignment="Center" />
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                                <Button x:Uid="Ana_RefreshSummaryBtn" Content="Refresh Summary"
-                                        Command="{x:Bind ViewModel.RefreshFocusedConversationSummaryCommand}"
-                                        Style="{StaticResource SecondaryButtonStyle}" />
-                                <Button x:Uid="Ana_DismissBtn" Content="Dismiss"
-                                        Command="{x:Bind ViewModel.DismissFocusedConversationLandingCommand}"
-                                        Style="{StaticResource GhostButtonStyle}" />
-                            </StackPanel>
-                        </Grid>
-                    </Border>
+                    <controls:ArrivalNote Text="{x:Bind ViewModel.FocusedConversationSourceLabel, Mode=OneWay}"
+                                          DismissCommand="{x:Bind ViewModel.DismissFocusedConversationLandingCommand}">
+                        <Button x:Uid="Ana_RefreshSummaryBtn" Content="Refresh Summary"
+                                Command="{x:Bind ViewModel.RefreshFocusedConversationSummaryCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}" />
+                    </controls:ArrivalNote>
 
                     <controls:StatusLamp Status="{x:Bind ViewModel.SummaryResultStatus, Mode=OneWay}"
                                          Text="{x:Bind ViewModel.SummaryResultMessage, Mode=OneWay}"

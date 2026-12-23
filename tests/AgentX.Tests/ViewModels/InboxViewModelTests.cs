@@ -59,10 +59,8 @@ public sealed class InboxViewModelTests
         viewModel.InboxItems[0].Id.Should().Be(7);
         viewModel.InboxItems[0].IsFocused.Should().BeTrue();
         viewModel.FocusedInboxItemId.Should().Be(7);
-        viewModel.HasFocusedInboxLanding.Should().BeTrue();
         viewModel.FocusedInboxSourceLabel.Should().Contain("Board update.docx");
-        viewModel.FocusedInboxVisibilityHint.Should().BeEmpty();
-        viewModel.StatusMessage.Should().Contain("Board update.docx");
+        viewModel.StatusMessage.Should().BeEmpty("the note says it once");
     }
 
     [Fact]
@@ -117,7 +115,6 @@ public sealed class InboxViewModelTests
 
         viewModel.StatusFilter.Should().Be("all");
         viewModel.InboxItems[0].Id.Should().Be(7);
-        viewModel.FocusedInboxVisibilityHint.Should().Be("Status filter widened to show the requested inbox item.");
     }
 
     [Fact]
@@ -159,7 +156,7 @@ public sealed class InboxViewModelTests
         await viewModel.InitializeAsync();
         await viewModel.RefreshCommand.ExecuteAsync(null);
 
-        viewModel.HasFocusedInboxLanding.Should().BeTrue();
+        viewModel.FocusedInboxSourceLabel.Should().NotBeEmpty();
         viewModel.FocusedInboxItemId.Should().Be(7);
         viewModel.InboxItems[0].Id.Should().Be(7);
         viewModel.InboxItems[0].IsFocused.Should().BeTrue();
@@ -205,9 +202,7 @@ public sealed class InboxViewModelTests
         viewModel.DismissFocusedInboxLandingCommand.Execute(null);
 
         viewModel.FocusedInboxItemId.Should().Be(0);
-        viewModel.HasFocusedInboxLanding.Should().BeFalse();
         viewModel.FocusedInboxSourceLabel.Should().BeEmpty();
-        viewModel.FocusedInboxVisibilityHint.Should().BeEmpty();
         viewModel.StatusMessage.Should().BeEmpty();
         viewModel.InboxItems.Should().OnlyContain(item => !item.IsFocused);
     }
@@ -267,9 +262,9 @@ public sealed class InboxViewModelTests
 
         _inboxService.Verify(service => service.AcceptItemAsync(7, null), Times.Once);
         viewModel.FocusedInboxItemId.Should().Be(0);
-        viewModel.HasFocusedInboxLanding.Should().BeFalse();
+        viewModel.FocusedInboxSourceLabel.Should().BeEmpty();
         viewModel.InboxItems.Should().OnlyContain(item => !item.IsFocused);
-        viewModel.StatusMessage.Should().Be("Resolved \"Board update.docx\" by accepting it and queuing it for indexing.");
+        viewModel.StatusMessage.Should().Be("Item accepted and queued for indexing");
     }
 
     [Fact]

@@ -362,65 +362,23 @@
                      conflicts, duration, and success/fail status.
                      ======================================================= -->
                 <StackPanel Spacing="16"
-                            Visibility="{x:Bind ViewModel.IsConfigured, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                            Visibility="{x:Bind IsHistoryShown(ViewModel.IsConfigured, ViewModel.HasSyncHistory), Mode=OneWay}">
 
-                    <!-- Section heading with count badge and clear button -->
-                    <Grid>
+                    <Grid ColumnSpacing="16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <controls:EngravedLabel x:Uid="Sync_HistoryTitle" Text="Sync History"
-                                       Style="{StaticResource SectionTitleStyle}" />
-                            <TextBlock Margin="12,0,0,0" Grid.Column="1" Visibility="{x:Bind ViewModel.HasSyncHistory, Mode=OneWay, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center" Style="{StaticResource CaptionStyle}">
-                                    <Run Text="{x:Bind ViewModel.SyncHistory.Count, Mode=OneWay}" />
-                                </TextBlock>
-                        </Grid>
-
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                            <!-- History is loaded once on entry; a sync that runs while the
-                                 page is open leaves the list behind until it is reloaded. -->
-                            <Button x:Uid="Sync_ReloadHistoryLabel" Content="Reload" Style="{StaticResource ToolbarButtonStyle}"
-                                    Command="{x:Bind ViewModel.LoadHistoryCommand}" />
-
-                            <Button x:Uid="Sync_ClearHistoryLabel" Content="Clear History" Style="{StaticResource ToolbarButtonStyle}"
-                                    Command="{x:Bind ViewModel.ClearSyncHistoryCommand}"
-                                    Visibility="{x:Bind ViewModel.HasSyncHistory, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
-                        </StackPanel>
+                        <controls:EngravedLabel x:Uid="Sync_HistoryTitle" Text="Sync History"
+                                                Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource CaptionStyle}"
+                                   Visibility="{x:Bind ViewModel.HasSyncHistory, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                            <Run Text="{x:Bind ViewModel.SyncHistory.Count, Mode=OneWay}" />
+                        </TextBlock>
                     </Grid>
 
-                    <Border Style="{StaticResource CardAccentStyle}" 
-                            Visibility="{x:Bind ViewModel.HasFocusedSyncLanding, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                        <Grid ColumnSpacing="16">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Spacing="4">
-                                <TextBlock x:Uid="Sync_FocusedTitle" Text="Focused Sync History Entry"
-                                           Style="{StaticResource BodyStrongStyle}" />
-                                <TextBlock Text="{x:Bind ViewModel.FocusedSyncSourceLabel, Mode=OneWay}"
-                                           Style="{StaticResource BodySecondaryStyle}"
-                                           TextWrapping="Wrap" />
-                                <TextBlock x:Uid="Sync_FocusedHint" Text="The matching sync record stays pinned and marked until you dismiss this focus state."
-                                           Style="{StaticResource CaptionStyle}"
-                                           TextWrapping="Wrap" />
-                            </StackPanel>
-
-                            <Button Grid.Column="1"
-                                    x:Uid="Sync_DismissBtn" Content="Dismiss"
-                                    Command="{x:Bind ViewModel.DismissFocusedSyncLandingCommand}"
-                                    Style="{StaticResource GhostButtonStyle}"
-                                    VerticalAlignment="Top" />
-                        </Grid>
-                    </Border>
+                    <controls:ArrivalNote Text="{x:Bind ViewModel.FocusedSyncSourceLabel, Mode=OneWay}"
+                                          DismissCommand="{x:Bind ViewModel.DismissFocusedSyncLandingCommand}" />
 
                     <!-- Loading indicator for history -->
                     <StackPanel Orientation="Horizontal" Spacing="12"

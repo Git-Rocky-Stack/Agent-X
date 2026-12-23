@@ -207,7 +207,6 @@ public partial class SyncSettingsViewModel : ObservableObject, IDisposable
 
     /// <summary>True when the sync history collection contains at least one entry.</summary>
     public bool HasSyncHistory => SyncHistory.Count > 0;
-    public bool HasFocusedSyncLanding => !string.IsNullOrWhiteSpace(FocusedSyncSourceLabel);
     public bool ShowSelectedCollectionsPicker => SyncScope == "SelectedCollections";
     public bool HasAvailableCollections => AvailableCollections.Count > 0;
     public string SelectedCollectionSummary
@@ -525,7 +524,6 @@ public partial class SyncSettingsViewModel : ObservableObject, IDisposable
         }
 
         Log.Information("Manual sync requested");
-        var resolvedFocusedSyncMessage = BuildFocusedSyncResolutionMessage();
 
         IsSyncing = true;
         ClearError();
@@ -547,16 +545,13 @@ public partial class SyncSettingsViewModel : ObservableObject, IDisposable
             if (result.HasProblems)
             {
                 SetError(BuildSyncProblemMessage(result));
-                SetStatus(BuildSyncOutcomeMessage(result));
-            }
-            else if (resolvedFocusedSyncMessage is not null && TryResolveFocusedSyncAction(resolvedFocusedSyncMessage))
-            {
-                Log.Information("Manual sync completed and resolved focused sync history entry");
             }
             else
             {
-                SetStatus(BuildSyncOutcomeMessage(result));
+                ClearFocusedSyncLanding();
             }
+
+            SetStatus(BuildSyncOutcomeMessage(result));
 
             Log.Information(
                 "Manual sync completed: exported {Exported}, imported {Imported} of {Found} peer file(s), " +
@@ -740,13 +735,11 @@ public partial class SyncSettingsViewModel : ObservableObject, IDisposable
     }
 
     // =========================================================================
-    // COMMAND: LoadHistoryAsync
+    // LOAD HISTORY
     // Loads the 50 most recent SyncLogEntity records from the service and
     // rebuilds SyncHistory with presentation-ready SyncLogDisplayItem wrappers.
-    // Exposed as a RelayCommand so the View can offer a manual refresh button.
     // =========================================================================
 
-    [RelayCommand]
     private async Task LoadHistoryAsync()
     {
         Log.Debug("Loading sync history");
@@ -799,43 +792,7 @@ public partial class SyncSettingsViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    private void DismissFocusedSyncLanding()
-    {
-        var shouldClearStatus = HasStatusMessage && _statusShowsFocusedSyncSource;
-
-        FocusedSyncLogId = 0;
-        FocusedSyncSourceLabel = string.Empty;
-        ClearSyncHistoryFocus();
-
-        if (shouldClearStatus)
-        {
-            ClearStatus();
-        }
-    }
-
-    // =========================================================================
-    // COMMAND: ClearSyncHistoryAsync
-    // Clears the in-memory sync history collection and notifies the View.
-    // =========================================================================
-
-    [RelayCommand]
-    private Task ClearSyncHistoryAsync()
-    {
-        Log.Debug("Clear sync history requested");
-        var shouldClearStatus = HasStatusMessage && _statusShowsFocusedSyncSource;
-
-        SyncHistory.Clear();
-        FocusedSyncLogId = 0;
-        FocusedSyncSourceLabel = string.Empty;
-        OnPropertyChanged(nameof(HasSyncHistory));
-
-        if (shouldClearStatus)
-        {
-            ClearStatus();
-        }
-
-        return Task.CompletedTask;
-    }
+    private void DismissFocusedSyncLanding() => ClearFocusedSyncLanding();
 
     // =========================================================================
     // PROPERTY CHANGE HOOKS
@@ -858,9 +815,6 @@ public partial class SyncSettingsViewModel : ObservableObject, IDisposable
         SyncNowCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(CanSync));
     }
-
-    partial void OnFocusedSyncSourceLabelChanged(string value) =>
-        OnPropertyChanged(nameof(HasFocusedSyncLanding));
 
     partial void OnSyncStateChanged(string value)
     {
@@ -1024,9 +978,7 @@ public partial class SyncSettingsViewModel : ObservableObject, IDisposable
         var focusedItem = SyncHistory.FirstOrDefault(item => item.Id == FocusedSyncLogId);
         if (focusedItem is null)
         {
-            FocusedSyncLogId = 0;
-            FocusedSyncSourceLabel = string.Empty;
-            ClearSyncHistoryFocus();
+            ClearFocusedSyncLanding();
             SetStatus(_localization.GetString("Sync_FocusedEntryMissing"));
             return;
         }
@@ -1039,32 +991,13 @@ public partial class SyncSettingsViewModel : ObservableObject, IDisposable
         {
             SyncHistory.Move(currentIndex, 0);
         }
-
-        SetStatus(FocusedSyncSourceLabel, showsFocusedSyncSource: true);
     }
 
-    private bool TryResolveFocusedSyncAction(string resolutionMessage)
+    private void ClearFocusedSyncLanding()
     {
-        if (FocusedSyncLogId <= 0 || string.IsNullOrWhiteSpace(FocusedSyncSourceLabel))
-        {
-            return false;
-        }
-
         FocusedSyncLogId = 0;
         FocusedSyncSourceLabel = string.Empty;
         ClearSyncHistoryFocus();
-        SetStatus(resolutionMessage);
-        return true;
-    }
-
-    private string? BuildFocusedSyncResolutionMessage()
-    {
-        if (FocusedSyncLogId <= 0 || string.IsNullOrWhiteSpace(FocusedSyncSourceLabel))
-        {
-            return null;
-        }
-
-        return _localization.GetString("Sync_FocusedEntryResolved");
     }
 
     private void ClearSyncHistoryFocus()
@@ -1133,17 +1066,10 @@ public partial class SyncSettingsViewModel : ObservableObject, IDisposable
         HasError = false;
     }
 
-    /// <summary>
-    /// True while the status line shows the focused history entry's source label, so dismissing
-    /// the focus clears that line without comparing displayed text.
-    /// </summary>
-    private bool _statusShowsFocusedSyncSource;
-
-    private void SetStatus(string message, bool showsFocusedSyncSource = false)
+    private void SetStatus(string message)
     {
         StatusMessage = message;
         HasStatusMessage = true;
-        _statusShowsFocusedSyncSource = showsFocusedSyncSource;
         OnPropertyChanged(nameof(HasSuccess));
         OnPropertyChanged(nameof(SuccessMessage));
     }
@@ -1152,7 +1078,6 @@ public partial class SyncSettingsViewModel : ObservableObject, IDisposable
     {
         StatusMessage = string.Empty;
         HasStatusMessage = false;
-        _statusShowsFocusedSyncSource = false;
         OnPropertyChanged(nameof(HasSuccess));
         OnPropertyChanged(nameof(SuccessMessage));
     }

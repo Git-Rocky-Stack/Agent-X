@@ -29,8 +29,6 @@ public partial class InboxViewModel : ObservableObject
     [ObservableProperty] private int _pendingCount;
     [ObservableProperty] private long _focusedInboxItemId;
     [ObservableProperty] private string _focusedInboxSourceLabel = string.Empty;
-    [ObservableProperty] private string _focusedInboxVisibilityHint = string.Empty;
-    public bool HasFocusedInboxLanding => !string.IsNullOrWhiteSpace(FocusedInboxSourceLabel);
 
     // -- Collection Selection ---------------------------------
     public ObservableCollection<CollectionEntity> Collections { get; } = new();
@@ -147,17 +145,12 @@ public partial class InboxViewModel : ObservableObject
             return;
         }
 
-        var visibilityHint = string.Empty;
         var focusedItem = InboxItems.FirstOrDefault(item => item.Id == request.ItemId);
         if (focusedItem is null && StatusFilter != "all")
         {
             StatusFilter = "all";
             await LoadInboxItemsAsync();
             focusedItem = InboxItems.FirstOrDefault(item => item.Id == request.ItemId);
-            if (focusedItem is not null)
-            {
-                visibilityHint = _localization.GetString("Inbox_FilterWidened");
-            }
         }
 
         if (focusedItem is null)
@@ -168,7 +161,6 @@ public partial class InboxViewModel : ObservableObject
 
         FocusedInboxItemId = request.ItemId;
         FocusedInboxSourceLabel = request.SourceLabel;
-        FocusedInboxVisibilityHint = visibilityHint;
         foreach (var item in InboxItems)
         {
             item.IsFocused = item.Id == request.ItemId;
@@ -179,8 +171,6 @@ public partial class InboxViewModel : ObservableObject
         {
             InboxItems.Move(currentIndex, 0);
         }
-
-        StatusMessage = request.SourceLabel;
     }
 
     private void ReapplyFocusedInboxItem()
@@ -222,7 +212,6 @@ public partial class InboxViewModel : ObservableObject
     {
         FocusedInboxItemId = 0;
         FocusedInboxSourceLabel = string.Empty;
-        FocusedInboxVisibilityHint = string.Empty;
         ClearInboxItemFocus();
     }
 
@@ -236,26 +225,16 @@ public partial class InboxViewModel : ObservableObject
     [RelayCommand]
     private async Task AcceptItemAsync(long itemId)
     {
-        var target = InboxItems.FirstOrDefault(item => item.Id == itemId);
-
         try
         {
             var result = await _inboxService.AcceptItemAsync(itemId, SelectedCollection?.Id);
-            var resolvedFocusedItemMessage = BuildFocusedInboxResolutionMessage(
-                itemId,
-                target?.FileName,
-                result.Outcome);
-
-            await LoadInboxItemsAsync();
-            if (resolvedFocusedItemMessage is not null)
+            if (itemId == FocusedInboxItemId)
             {
                 ClearFocusedInboxLanding();
-                StatusMessage = resolvedFocusedItemMessage;
             }
-            else
-            {
-                StatusMessage = DescribeAcceptStatus(result.Outcome);
-            }
+
+            await LoadInboxItemsAsync();
+            StatusMessage = DescribeAcceptStatus(result.Outcome);
         }
         catch (Exception ex)
         {
@@ -369,16 +348,7 @@ public partial class InboxViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void DismissFocusedInboxLanding()
-    {
-        var sourceLabel = FocusedInboxSourceLabel;
-        ClearFocusedInboxLanding();
-
-        if (string.Equals(StatusMessage, sourceLabel, StringComparison.Ordinal))
-        {
-            StatusMessage = string.Empty;
-        }
-    }
+    private void DismissFocusedInboxLanding() => ClearFocusedInboxLanding();
 
     /// <summary>
     /// The name shown for an inbox status, or for the "all" filter, in the user's language.
@@ -436,31 +406,6 @@ public partial class InboxViewModel : ObservableObject
     /// The status line that replaces the Operations landing once its item is accepted: the item
     /// by name when it has one, and what accepting it did. Null when another item was accepted.
     /// </summary>
-    private string? BuildFocusedInboxResolutionMessage(long itemId, string? fileName, InboxAcceptOutcome outcome)
-    {
-        if (FocusedInboxItemId != itemId || string.IsNullOrWhiteSpace(FocusedInboxSourceLabel))
-        {
-            return null;
-        }
-
-        if (string.IsNullOrWhiteSpace(fileName))
-        {
-            return outcome switch
-            {
-                InboxAcceptOutcome.Imported => _localization.GetString("Inbox_ResolvedFocusedQueued"),
-                InboxAcceptOutcome.AlreadyInVault => _localization.GetString("Inbox_ResolvedFocusedLinked"),
-                _ => _localization.GetString("Inbox_ResolvedFocusedAlreadyAccepted"),
-            };
-        }
-
-        return outcome switch
-        {
-            InboxAcceptOutcome.Imported => _localization.GetString("Inbox_ResolvedQueued", fileName),
-            InboxAcceptOutcome.AlreadyInVault => _localization.GetString("Inbox_ResolvedLinked", fileName),
-            _ => _localization.GetString("Inbox_ResolvedAlreadyAccepted", fileName),
-        };
-    }
-
     partial void OnStatusFilterChanged(string value) => MarkSelectedFilter();
 
     private void MarkSelectedFilter()
@@ -470,9 +415,6 @@ public partial class InboxViewModel : ObservableObject
             option.IsSelected = option.Value == StatusFilter;
         }
     }
-
-    partial void OnFocusedInboxSourceLabelChanged(string value) =>
-        OnPropertyChanged(nameof(HasFocusedInboxLanding));
 }
 
 /// <summary>A STATUS filter: the value the inbox is filtered by and the name shown for it.</summary>
