@@ -146,7 +146,7 @@ public sealed class OllamaProvider : IAiProvider
 
             _logger.Information("Pulling Ollama model: {ModelName}", modelName);
 
-            await foreach (var status in _client.PullModelAsync(modelName, ct).ConfigureAwait(false))
+            await foreach (var status in _client.PullModelAsync(modelName, ct).OnThreadPoolAsync(ct).ConfigureAwait(false))
             {
                 if (status is null)
                     continue;
@@ -238,7 +238,7 @@ public sealed class OllamaProvider : IAiProvider
             string? doneReason = null;
             var completed = false;
 
-            await foreach (var chunk in responseStream.WithCancellation(ct).ConfigureAwait(false))
+            await foreach (var chunk in responseStream.OnThreadPoolAsync(ct).ConfigureAwait(false))
             {
                 if (chunk is ChatDoneResponseStream done)
                 {
@@ -292,7 +292,7 @@ public sealed class OllamaProvider : IAiProvider
             string? doneReason = null;
             var completed = false;
 
-            await foreach (var chunk in _client.ChatAsync(chatRequest, ct).ConfigureAwait(false))
+            await foreach (var chunk in _client.ChatAsync(chatRequest, ct).OnThreadPoolAsync(ct).ConfigureAwait(false))
             {
                 if (chunk is ChatDoneResponseStream done)
                 {

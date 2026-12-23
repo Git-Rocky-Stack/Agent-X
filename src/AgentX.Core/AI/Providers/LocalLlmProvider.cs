@@ -349,7 +349,7 @@ public sealed class LocalLlmProvider : IAiProvider
                 if (jsonMode)
                     yield return "{";
 
-                await foreach (var token in tokenStream.ConfigureAwait(false))
+                await foreach (var token in tokenStream.OnThreadPoolAsync(ct).ConfigureAwait(false))
                 {
                     ct.ThrowIfCancellationRequested();
                     emittedTokens++;
