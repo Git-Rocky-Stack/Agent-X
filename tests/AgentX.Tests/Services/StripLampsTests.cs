@@ -55,6 +55,11 @@ public class StripLampsTests
     }
 
     [Fact]
+    public void Workflow_runs_that_could_not_be_read_are_not_reported_as_none() =>
+        StripLamps.Jobs(Quiet with { JobsLastRunFailed = null }, ReswLocalization.For())
+            .Should().Be(new StripLamp(LampState.Hold, "Could not be read"));
+
+    [Fact]
     public void A_backup_turns_amber_after_a_week()
     {
         var english = ReswLocalization.For();

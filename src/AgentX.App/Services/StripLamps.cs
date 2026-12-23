@@ -34,8 +34,12 @@ public static class StripLamps
 
     public static StripLamp Jobs(AnnunciatorState state, ILocalizationService localization) =>
         state.JobsRunning ? new(LampState.Scope, localization.GetString("Main_LampJobsRunning"))
-        : state.JobsLastRunFailed ? new(LampState.NoGo, localization.GetString("Main_LampJobsFailed"))
-        : new(LampState.Off, localization.GetString("Main_LampJobsIdle"));
+        : state.JobsLastRunFailed switch
+        {
+            null => new(LampState.Hold, localization.GetString("Ops_NotRead")),
+            true => new(LampState.NoGo, localization.GetString("Main_LampJobsFailed")),
+            false => new(LampState.Off, localization.GetString("Main_LampJobsIdle")),
+        };
 
     public static StripLamp Backup(AnnunciatorState state, DateTime utcNow, ILocalizationService localization)
     {

@@ -2,7 +2,6 @@ using AgentX.Core.Data.Entities;
 using AgentX.Core.Services.Analytics;
 using AgentX.Tests.Helpers;
 using FluentAssertions;
-using Serilog;
 using Xunit;
 
 namespace AgentX.Tests.Services;
@@ -10,7 +9,6 @@ namespace AgentX.Tests.Services;
 public sealed class AnalyticsServiceWorkflowIntelligenceTests : IDisposable
 {
     private readonly TestDbContextFactory _dbFactory = new();
-    private readonly ILogger _logger = Log.ForContext<AnalyticsServiceWorkflowIntelligenceTests>();
 
     public void Dispose()
     {
@@ -97,7 +95,7 @@ public sealed class AnalyticsServiceWorkflowIntelligenceTests : IDisposable
             });
         await db.SaveChangesAsync();
 
-        var sut = new AnalyticsService(db, _logger);
+        var sut = new AnalyticsService(db);
 
         var overview = await sut.GetWorkflowIntelligenceOverviewAsync(maxRecentRuns: 4, maxTopWorkflows: 5, recentActivityDays: 30);
 
@@ -167,7 +165,7 @@ public sealed class AnalyticsServiceWorkflowIntelligenceTests : IDisposable
             });
         await db.SaveChangesAsync();
 
-        var sut = new AnalyticsService(db, _logger);
+        var sut = new AnalyticsService(db);
 
         var metrics = await sut.GetDailyWorkflowRunMetricsAsync(days: 3);
 
@@ -198,7 +196,7 @@ public sealed class AnalyticsServiceWorkflowIntelligenceTests : IDisposable
             });
         await db.SaveChangesAsync();
 
-        var overview = await new AnalyticsService(db, _logger)
+        var overview = await new AnalyticsService(db)
             .GetWorkflowIntelligenceOverviewAsync(maxRecentRuns: 4, maxTopWorkflows: 5, recentActivityDays: 30);
 
         overview.RecentRuns.Select(run => run.PreviewText)

@@ -1,11 +1,9 @@
 using AgentX.App.Services;
-using AgentX.Core.Data.Entities;
 using AgentX.Core.Services.Analytics;
 using AgentX.Core.Services.Analytics.Models;
 using AgentX.Core.Services.Backup;
 using AgentX.Core.Services.Inbox;
 using AgentX.Core.Services.Sync;
-using AgentX.Core.Services.Sync.Models;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
@@ -13,48 +11,63 @@ using Xunit;
 
 namespace AgentX.Tests.Services;
 
-/// <summary>What the lamps of the instrument strip are told about the app.</summary>
 public sealed class AnnunciatorServiceTests
 {
     private readonly Mock<IAnalyticsService> _analytics = new();
 
     [Theory]
-    [InlineData("failed", true)]
-    [InlineData("completed", false)]
-    [InlineData("cancelled", false)]
-    public async Task Only_a_run_that_failed_is_reported_as_failed(string status, bool expected)
+    [InlineData("failed", "Step 2 failed", true)]
+    [InlineData("cancelled", null, false)]
+    [InlineData("cancelled", "stopped halfway", false)]
+    [InlineData("completed", null, false)]
+    public async Task Only_a_failed_run_is_reported_as_a_fault(string status, string? error, bool failed)
     {
-        LatestRunIs(status);
+        SetupLatestRun(status, error);
 
-        var state = await PollAsync();
+        var state = await PollOnceAsync();
 
-        state.JobsLastRunFailed.Should().Be(expected);
+        state.JobsLastRunFailed.Should().Be(failed);
+        state.JobsRunning.Should().BeFalse();
     }
 
-    private void LatestRunIs(string status) =>
+    [Fact]
+    public async Task Runs_that_were_never_read_are_reported_as_not_read()
+    {
         _analytics
             .Setup(service => service.GetWorkflowIntelligenceOverviewAsync(
                 It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new WorkflowIntelligenceOverview { RecentRuns = [new WorkflowRecentRunMetric { Status = status, StartedAt = DateTime.UtcNow }] });
+            .ThrowsAsync(new InvalidOperationException("database is locked"));
 
-    private async Task<AnnunciatorState> PollAsync()
+        (await PollOnceAsync()).JobsLastRunFailed.Should().BeNull();
+    }
+
+    private void SetupLatestRun(string status, string? error) => _analytics
+        .Setup(service => service.GetWorkflowIntelligenceOverviewAsync(
+            It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+        .ReturnsAsync(new WorkflowIntelligenceOverview
+        {
+            TotalRuns = 1,
+            RecentRuns =
+            [
+                new WorkflowRecentRunMetric { Status = status, HasErrorPreview = error is not null, PreviewText = error ?? string.Empty }
+            ]
+        });
+
+    /// <summary>The first snapshot the service raises.</summary>
+    private async Task<AnnunciatorState> PollOnceAsync()
     {
-        var inbox = new Mock<IInboxService>();
-        var sync = new Mock<ISyncService>();
-        sync.SetupGet(service => service.Status).Returns(new SyncStatus());
-        var backup = new Mock<IBackupService>();
-        backup.Setup(service => service.GetBackupHistoryAsync()).ReturnsAsync(Array.Empty<BackupEntity>());
         await using var services = new ServiceCollection()
-            .AddSingleton(inbox.Object)
-            .AddSingleton(sync.Object)
-            .AddSingleton(backup.Object)
+            .AddSingleton(Mock.Of<IInboxService>())
+            .AddSingleton(Mock.Of<ISyncService>())
+            .AddSingleton(Mock.Of<IBackupService>())
             .AddSingleton(_analytics.Object)
             .BuildServiceProvider();
-
         using var annunciator = new AnnunciatorService(services);
-        var polled = new TaskCompletionSource<AnnunciatorState>();
-        annunciator.StateChanged += (_, state) => polled.TrySetResult(state);
-        annunciator.StartPolling(initialDelayMs: 0);
-        return await polled.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        var snapshot = new TaskCompletionSource<AnnunciatorState>(TaskCreationOptions.RunContinuationsAsynchronously);
+        annunciator.StateChanged += (_, state) => snapshot.TrySetResult(state);
+
+        annunciator.StartPolling(intervalMs: 60_000, initialDelayMs: 0);
+
+        return await snapshot.Task.WaitAsync(TimeSpan.FromSeconds(30));
     }
 }

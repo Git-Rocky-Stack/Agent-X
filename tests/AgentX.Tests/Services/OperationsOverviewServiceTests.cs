@@ -169,6 +169,23 @@ public sealed class OperationsOverviewServiceTests
     }
 
     [Fact]
+    public async Task The_areas_are_read_one_after_the_other()
+    {
+        // The services share one database context, which runs one query at a time.
+        ArrangeBusyWorkspace();
+        var firstRead = new TaskCompletionSource<ConversationIntelligenceOverview>();
+        _analyticsService
+            .Setup(service => service.GetConversationIntelligenceAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .Returns(firstRead.Task);
+
+        var snapshot = CreateSut().GetSnapshotAsync();
+
+        _inboxService.Verify(service => service.GetPendingCountAsync(), Times.Never);
+        firstRead.SetResult(new ConversationIntelligenceOverview());
+        (await snapshot).IngestionBacklog.Count.Should().Be(4);
+    }
+
+    [Fact]
     public async Task A_failed_sync_is_a_fault_that_needs_attention()
     {
         // The lamp stayed dark and the page counted nothing.

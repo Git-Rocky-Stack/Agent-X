@@ -34,7 +34,7 @@ public sealed class AnnunciatorService : IAnnunciatorService
     private bool _syncConfigured;
     private SyncState _syncState = SyncState.Idle;
     private bool _jobsRunning;
-    private bool _jobsLastRunFailed;
+    private bool? _jobsLastRunFailed;
     private DateTime? _lastBackupUtc;
     private bool _backupFilesMissing;
 
@@ -145,10 +145,8 @@ public sealed class AnnunciatorService : IAnnunciatorService
                 var latest = overview.RecentRuns
                     .OrderByDescending(r => r.StartedAt)
                     .FirstOrDefault();
-                // A run the user stopped is no fault
-                _jobsLastRunFailed = latest is not null &&
-                    (latest.HasErrorPreview ||
-                     latest.Status.Contains("fail", StringComparison.OrdinalIgnoreCase));
+                // A cancelled run is what the user asked for, not a fault.
+                _jobsLastRunFailed = string.Equals(latest?.Status, "failed", StringComparison.OrdinalIgnoreCase);
             }
             catch (Exception ex)
             {

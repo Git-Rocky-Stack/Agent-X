@@ -4,7 +4,9 @@ namespace AgentX.Core.Services.Analytics;
 
 /// <summary>
 /// Provides aggregated analytics and usage metrics derived from the Agent-X SQLite database.
-/// All methods are read-only and use AsNoTracking for maximum query performance.
+/// All methods are read-only and use AsNoTracking for maximum query performance. A read that fails
+/// throws: the caller says that the figures could not be read, or keeps the last ones, and never
+/// shows zeros nobody counted.
 /// </summary>
 public interface IAnalyticsService
 {

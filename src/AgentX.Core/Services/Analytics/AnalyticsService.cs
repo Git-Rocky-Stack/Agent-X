@@ -3,13 +3,13 @@ using AgentX.Core.Data;
 using AgentX.Core.Helpers;
 using AgentX.Core.Services.Analytics.Models;
 using Microsoft.EntityFrameworkCore;
-using Serilog;
 
 namespace AgentX.Core.Services.Analytics;
 
 /// <summary>
 /// EF Core-backed implementation of <see cref="IAnalyticsService"/>.
-/// All queries use AsNoTracking for read-only performance.
+/// All queries use AsNoTracking for read-only performance and run one after the other: they
+/// share one context, which runs one operation at a time.
 /// Gap-filling for daily metrics is performed in-process after a single database round-trip.
 /// </summary>
 public sealed class AnalyticsService : IAnalyticsService
@@ -22,13 +22,10 @@ public sealed class AnalyticsService : IAnalyticsService
     };
 
     private readonly AgentXDbContext _db;
-    private readonly ILogger _log;
 
-    public AnalyticsService(AgentXDbContext db, ILogger logger)
+    public AnalyticsService(AgentXDbContext db)
     {
         _db = db ?? throw new ArgumentNullException(nameof(db));
-        _log = logger?.ForContext<AnalyticsService>()
-               ?? throw new ArgumentNullException(nameof(logger));
     }
 
     // -- Summary -------------------------------------------------------------
@@ -36,58 +33,44 @@ public sealed class AnalyticsService : IAnalyticsService
     /// <inheritdoc />
     public async Task<AnalyticsSummary> GetSummaryAsync(CancellationToken ct = default)
     {
-        try
+        var conversationCount = await _db.Conversations.AsNoTracking().CountAsync(ct);
+        var messageCount = await _db.Messages.AsNoTracking().CountAsync(ct);
+        var totalTokens = await _db.Conversations.AsNoTracking().SumAsync(c => c.TokensUsed, ct);
+        var documentCount = await _db.Documents.AsNoTracking().CountAsync(ct);
+        var searchCount = await _db.SearchHistory.AsNoTracking().CountAsync(ct);
+        var workflowRunCount = await _db.WorkflowRuns.AsNoTracking().CountAsync(ct);
+
+        var indexedCount = await _db.Documents.AsNoTracking()
+            .CountAsync(d => d.IndexingStatus == "completed", ct);
+
+        var pendingCount = await _db.Documents.AsNoTracking()
+            .CountAsync(d => d.IndexingStatus == "pending" || d.IndexingStatus == "processing", ct);
+
+        // Average response time - only assistant messages with timing data
+        var avgResponse = await _db.Messages.AsNoTracking()
+            .Where(m => m.Role == "assistant" && m.GenerationTimeMs != null && m.GenerationTimeMs > 0)
+            .Select(m => m.GenerationTimeMs)
+            .AverageAsync(ms => (double?)ms, ct);
+
+        // Average tokens per assistant message
+        var avgTokens = await _db.Messages.AsNoTracking()
+            .Where(m => m.Role == "assistant" && m.TokenCount > 0)
+            .Select(m => (double?)m.TokenCount)
+            .AverageAsync(ct);
+
+        return new AnalyticsSummary
         {
-            // Run independent scalar queries in parallel for minimum latency
-            var conversationCountTask = _db.Conversations.AsNoTracking().CountAsync(ct);
-            var messageCountTask = _db.Messages.AsNoTracking().CountAsync(ct);
-            var totalTokensTask = _db.Conversations.AsNoTracking().SumAsync(c => c.TokensUsed, ct);
-            var documentCountTask = _db.Documents.AsNoTracking().CountAsync(ct);
-            var searchCountTask = _db.SearchHistory.AsNoTracking().CountAsync(ct);
-            var workflowRunCountTask = _db.WorkflowRuns.AsNoTracking().CountAsync(ct);
-
-            var indexedCountTask = _db.Documents.AsNoTracking()
-                .CountAsync(d => d.IndexingStatus == "completed", ct);
-
-            var pendingCountTask = _db.Documents.AsNoTracking()
-                .CountAsync(d => d.IndexingStatus == "pending" || d.IndexingStatus == "processing", ct);
-
-            // Average response time - only assistant messages with timing data
-            var avgResponseTask = _db.Messages.AsNoTracking()
-                .Where(m => m.Role == "assistant" && m.GenerationTimeMs != null && m.GenerationTimeMs > 0)
-                .Select(m => m.GenerationTimeMs)
-                .AverageAsync(ms => (double?)ms, ct);
-
-            // Average tokens per assistant message
-            var avgTokensTask = _db.Messages.AsNoTracking()
-                .Where(m => m.Role == "assistant" && m.TokenCount > 0)
-                .Select(m => (double?)m.TokenCount)
-                .AverageAsync(ct);
-
-            await Task.WhenAll(
-                conversationCountTask, messageCountTask, totalTokensTask,
-                documentCountTask, searchCountTask, workflowRunCountTask,
-                indexedCountTask, pendingCountTask, avgResponseTask, avgTokensTask);
-
-            return new AnalyticsSummary
-            {
-                TotalConversations = await conversationCountTask,
-                TotalMessages = await messageCountTask,
-                TotalTokensUsed = await totalTokensTask,
-                TotalDocuments = await documentCountTask,
-                TotalSearches = await searchCountTask,
-                TotalWorkflowRuns = await workflowRunCountTask,
-                DocumentsIndexedCount = await indexedCountTask,
-                DocumentsPendingCount = await pendingCountTask,
-                AverageResponseTimeMs = await avgResponseTask ?? 0.0,
-                AverageTokensPerMessage = await avgTokensTask ?? 0.0,
-            };
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to load analytics summary");
-            return new AnalyticsSummary();
-        }
+            TotalConversations = conversationCount,
+            TotalMessages = messageCount,
+            TotalTokensUsed = totalTokens,
+            TotalDocuments = documentCount,
+            TotalSearches = searchCount,
+            TotalWorkflowRuns = workflowRunCount,
+            DocumentsIndexedCount = indexedCount,
+            DocumentsPendingCount = pendingCount,
+            AverageResponseTimeMs = avgResponse ?? 0.0,
+            AverageTokensPerMessage = avgTokens ?? 0.0,
+        };
     }
 
     // -- Daily Metrics --------------------------------------------------------
@@ -96,69 +79,45 @@ public sealed class AnalyticsService : IAnalyticsService
     public async Task<IReadOnlyList<DailyMetric>> GetDailyConversationMetricsAsync(
         int days = 30, CancellationToken ct = default)
     {
-        try
-        {
-            var cutoff = DateTime.UtcNow.Date.AddDays(-(days - 1));
+        var cutoff = DateTime.UtcNow.Date.AddDays(-(days - 1));
 
-            var raw = await _db.Conversations.AsNoTracking()
-                .Where(c => c.CreatedAt >= cutoff)
-                .GroupBy(c => c.CreatedAt.Date)
-                .Select(g => new { Date = g.Key, Count = g.Count() })
-                .ToListAsync(ct);
+        var raw = await _db.Conversations.AsNoTracking()
+            .Where(c => c.CreatedAt >= cutoff)
+            .GroupBy(c => c.CreatedAt.Date)
+            .Select(g => new { Date = g.Key, Count = g.Count() })
+            .ToListAsync(ct);
 
-            return FillGaps(raw.Select(r => (r.Date, r.Count)), days);
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to load daily conversation metrics");
-            return Array.Empty<DailyMetric>();
-        }
+        return FillGaps(raw.Select(r => (r.Date, r.Count)), days);
     }
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<DailyMetric>> GetDailyDocumentMetricsAsync(
         int days = 30, CancellationToken ct = default)
     {
-        try
-        {
-            var cutoff = DateTime.UtcNow.Date.AddDays(-(days - 1));
+        var cutoff = DateTime.UtcNow.Date.AddDays(-(days - 1));
 
-            var raw = await _db.Documents.AsNoTracking()
-                .Where(d => d.ImportedAt >= cutoff)
-                .GroupBy(d => d.ImportedAt.Date)
-                .Select(g => new { Date = g.Key, Count = g.Count() })
-                .ToListAsync(ct);
+        var raw = await _db.Documents.AsNoTracking()
+            .Where(d => d.ImportedAt >= cutoff)
+            .GroupBy(d => d.ImportedAt.Date)
+            .Select(g => new { Date = g.Key, Count = g.Count() })
+            .ToListAsync(ct);
 
-            return FillGaps(raw.Select(r => (r.Date, r.Count)), days);
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to load daily document metrics");
-            return Array.Empty<DailyMetric>();
-        }
+        return FillGaps(raw.Select(r => (r.Date, r.Count)), days);
     }
 
     /// <inheritdoc />
     public async Task<IReadOnlyList<DailyMetric>> GetDailySearchMetricsAsync(
         int days = 30, CancellationToken ct = default)
     {
-        try
-        {
-            var cutoff = DateTime.UtcNow.Date.AddDays(-(days - 1));
+        var cutoff = DateTime.UtcNow.Date.AddDays(-(days - 1));
 
-            var raw = await _db.SearchHistory.AsNoTracking()
-                .Where(s => s.SearchedAt >= cutoff)
-                .GroupBy(s => s.SearchedAt.Date)
-                .Select(g => new { Date = g.Key, Count = g.Count() })
-                .ToListAsync(ct);
+        var raw = await _db.SearchHistory.AsNoTracking()
+            .Where(s => s.SearchedAt >= cutoff)
+            .GroupBy(s => s.SearchedAt.Date)
+            .Select(g => new { Date = g.Key, Count = g.Count() })
+            .ToListAsync(ct);
 
-            return FillGaps(raw.Select(r => (r.Date, r.Count)), days);
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to load daily search metrics");
-            return Array.Empty<DailyMetric>();
-        }
+        return FillGaps(raw.Select(r => (r.Date, r.Count)), days);
     }
 
     // -- Model Usage ----------------------------------------------------------
@@ -166,41 +125,33 @@ public sealed class AnalyticsService : IAnalyticsService
     /// <inheritdoc />
     public async Task<IReadOnlyList<ModelUsageMetric>> GetModelUsageAsync(CancellationToken ct = default)
     {
-        try
-        {
-            // Group conversations by ModelId for conversation counts
-            var conversationGroups = await _db.Conversations.AsNoTracking()
-                .Where(c => c.ModelId != null && c.ModelId != string.Empty)
-                .GroupBy(c => c.ModelId)
-                .Select(g => new
-                {
-                    ModelId = g.Key,
-                    ConversationCount = g.Count(),
-                    TotalTokens = g.Sum(c => c.TokensUsed)
-                })
-                .OrderByDescending(g => g.ConversationCount)
-                .ToListAsync(ct);
-
-            if (conversationGroups.Count == 0)
-                return Array.Empty<ModelUsageMetric>();
-
-            var totalConversations = conversationGroups.Sum(g => g.ConversationCount);
-
-            return conversationGroups.Select(g => new ModelUsageMetric
+        // Group conversations by ModelId for conversation counts
+        var conversationGroups = await _db.Conversations.AsNoTracking()
+            .Where(c => c.ModelId != null && c.ModelId != string.Empty)
+            .GroupBy(c => c.ModelId)
+            .Select(g => new
             {
-                ModelId = g.ModelId,
-                ConversationCount = g.ConversationCount,
-                TotalTokens = g.TotalTokens,
-                Percentage = totalConversations > 0
-                    ? Math.Round(g.ConversationCount * 100.0 / totalConversations, 1)
-                    : 0.0
-            }).ToList();
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to load model usage metrics");
+                ModelId = g.Key,
+                ConversationCount = g.Count(),
+                TotalTokens = g.Sum(c => c.TokensUsed)
+            })
+            .OrderByDescending(g => g.ConversationCount)
+            .ToListAsync(ct);
+
+        if (conversationGroups.Count == 0)
             return Array.Empty<ModelUsageMetric>();
-        }
+
+        var totalConversations = conversationGroups.Sum(g => g.ConversationCount);
+
+        return conversationGroups.Select(g => new ModelUsageMetric
+        {
+            ModelId = g.ModelId,
+            ConversationCount = g.ConversationCount,
+            TotalTokens = g.TotalTokens,
+            Percentage = totalConversations > 0
+                ? Math.Round(g.ConversationCount * 100.0 / totalConversations, 1)
+                : 0.0
+        }).ToList();
     }
 
     // -- File Type Distribution -----------------------------------------------
@@ -208,40 +159,32 @@ public sealed class AnalyticsService : IAnalyticsService
     /// <inheritdoc />
     public async Task<IReadOnlyList<FileTypeMetric>> GetFileTypeDistributionAsync(CancellationToken ct = default)
     {
-        try
-        {
-            var groups = await _db.Documents.AsNoTracking()
-                .Where(d => d.FileType != null && d.FileType != string.Empty)
-                .GroupBy(d => d.FileType)
-                .Select(g => new
-                {
-                    FileType = g.Key,
-                    Count = g.Count(),
-                    TotalSizeBytes = g.Sum(d => d.FileSizeBytes)
-                })
-                .OrderByDescending(g => g.Count)
-                .ToListAsync(ct);
-
-            if (groups.Count == 0)
-                return Array.Empty<FileTypeMetric>();
-
-            var totalCount = groups.Sum(g => g.Count);
-
-            return groups.Select(g => new FileTypeMetric
+        var groups = await _db.Documents.AsNoTracking()
+            .Where(d => d.FileType != null && d.FileType != string.Empty)
+            .GroupBy(d => d.FileType)
+            .Select(g => new
             {
-                FileType = g.FileType,
-                Count = g.Count,
-                TotalSizeBytes = g.TotalSizeBytes,
-                Percentage = totalCount > 0
-                    ? Math.Round(g.Count * 100.0 / totalCount, 1)
-                    : 0.0
-            }).ToList();
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to load file type distribution");
+                FileType = g.Key,
+                Count = g.Count(),
+                TotalSizeBytes = g.Sum(d => d.FileSizeBytes)
+            })
+            .OrderByDescending(g => g.Count)
+            .ToListAsync(ct);
+
+        if (groups.Count == 0)
             return Array.Empty<FileTypeMetric>();
-        }
+
+        var totalCount = groups.Sum(g => g.Count);
+
+        return groups.Select(g => new FileTypeMetric
+        {
+            FileType = g.FileType,
+            Count = g.Count,
+            TotalSizeBytes = g.TotalSizeBytes,
+            Percentage = totalCount > 0
+                ? Math.Round(g.Count * 100.0 / totalCount, 1)
+                : 0.0
+        }).ToList();
     }
 
     // -- Performance Metrics --------------------------------------------------
@@ -249,65 +192,57 @@ public sealed class AnalyticsService : IAnalyticsService
     /// <inheritdoc />
     public async Task<PerformanceMetrics> GetPerformanceMetricsAsync(CancellationToken ct = default)
     {
-        try
-        {
-            // Pull all non-null generation times for assistant messages in a single query.
-            // We need the full list in-process to compute median and P95.
-            var timings = await _db.Messages.AsNoTracking()
-                .Where(m => m.Role == "assistant"
-                         && m.GenerationTimeMs != null
-                         && m.GenerationTimeMs > 0)
-                .OrderBy(m => m.GenerationTimeMs)
-                .Select(m => m.GenerationTimeMs!.Value)
-                .ToListAsync(ct);
+        // Pull all non-null generation times for assistant messages in a single query.
+        // We need the full list in-process to compute median and P95.
+        var timings = await _db.Messages.AsNoTracking()
+            .Where(m => m.Role == "assistant"
+                     && m.GenerationTimeMs != null
+                     && m.GenerationTimeMs > 0)
+            .OrderBy(m => m.GenerationTimeMs)
+            .Select(m => m.GenerationTimeMs!.Value)
+            .ToListAsync(ct);
 
-            if (timings.Count == 0)
-                return new PerformanceMetrics();
-
-            // Also grab token counts for the same messages to compute tokens/sec
-            var tokenTimingPairs = await _db.Messages.AsNoTracking()
-                .Where(m => m.Role == "assistant"
-                         && m.GenerationTimeMs != null
-                         && m.GenerationTimeMs > 0
-                         && m.TokenCount > 0)
-                .Select(m => new { Tokens = (double)m.TokenCount, Ms = m.GenerationTimeMs!.Value })
-                .ToListAsync(ct);
-
-            var sortedMs = timings; // already ordered ascending
-            var count = sortedMs.Count;
-
-            var average = sortedMs.Average();
-            var median = ComputePercentile(sortedMs, 50);
-            var p95 = ComputePercentile(sortedMs, 95);
-            var fastest = sortedMs[0];
-            var slowest = sortedMs[count - 1];
-            var totalMs = sortedMs.Sum();
-
-            // tokens/sec: sum(tokens) / sum(seconds)
-            double avgTokensPerSec = 0.0;
-            if (tokenTimingPairs.Count > 0)
-            {
-                var totalTokens = tokenTimingPairs.Sum(p => p.Tokens);
-                var totalSeconds = tokenTimingPairs.Sum(p => p.Ms) / 1000.0;
-                avgTokensPerSec = totalSeconds > 0 ? Math.Round(totalTokens / totalSeconds, 1) : 0.0;
-            }
-
-            return new PerformanceMetrics
-            {
-                AverageResponseTimeMs = Math.Round(average, 1),
-                MedianResponseTimeMs = Math.Round(median, 1),
-                P95ResponseTimeMs = Math.Round(p95, 1),
-                FastestResponseMs = Math.Round(fastest, 1),
-                SlowestResponseMs = Math.Round(slowest, 1),
-                TotalInferenceTimeMs = Math.Round(totalMs, 0),
-                AverageTokensPerSecond = avgTokensPerSec,
-            };
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to load performance metrics");
+        if (timings.Count == 0)
             return new PerformanceMetrics();
+
+        // Also grab token counts for the same messages to compute tokens/sec
+        var tokenTimingPairs = await _db.Messages.AsNoTracking()
+            .Where(m => m.Role == "assistant"
+                     && m.GenerationTimeMs != null
+                     && m.GenerationTimeMs > 0
+                     && m.TokenCount > 0)
+            .Select(m => new { Tokens = (double)m.TokenCount, Ms = m.GenerationTimeMs!.Value })
+            .ToListAsync(ct);
+
+        var sortedMs = timings; // already ordered ascending
+        var count = sortedMs.Count;
+
+        var average = sortedMs.Average();
+        var median = ComputePercentile(sortedMs, 50);
+        var p95 = ComputePercentile(sortedMs, 95);
+        var fastest = sortedMs[0];
+        var slowest = sortedMs[count - 1];
+        var totalMs = sortedMs.Sum();
+
+        // tokens/sec: sum(tokens) / sum(seconds)
+        double avgTokensPerSec = 0.0;
+        if (tokenTimingPairs.Count > 0)
+        {
+            var totalTokens = tokenTimingPairs.Sum(p => p.Tokens);
+            var totalSeconds = tokenTimingPairs.Sum(p => p.Ms) / 1000.0;
+            avgTokensPerSec = totalSeconds > 0 ? Math.Round(totalTokens / totalSeconds, 1) : 0.0;
         }
+
+        return new PerformanceMetrics
+        {
+            AverageResponseTimeMs = Math.Round(average, 1),
+            MedianResponseTimeMs = Math.Round(median, 1),
+            P95ResponseTimeMs = Math.Round(p95, 1),
+            FastestResponseMs = Math.Round(fastest, 1),
+            SlowestResponseMs = Math.Round(slowest, 1),
+            TotalInferenceTimeMs = Math.Round(totalMs, 0),
+            AverageTokensPerSecond = avgTokensPerSec,
+        };
     }
 
     // -- Workflow Intelligence ----------------------------------------------
@@ -319,161 +254,142 @@ public sealed class AnalyticsService : IAnalyticsService
         int recentActivityDays = 30,
         CancellationToken ct = default)
     {
-        try
-        {
-            maxRecentRuns = Math.Max(0, maxRecentRuns);
-            maxTopWorkflows = Math.Max(0, maxTopWorkflows);
-            recentActivityDays = Math.Max(1, recentActivityDays);
+        maxRecentRuns = Math.Max(0, maxRecentRuns);
+        maxTopWorkflows = Math.Max(0, maxTopWorkflows);
+        recentActivityDays = Math.Max(1, recentActivityDays);
 
-            var recentCutoff = DateTime.UtcNow.Date.AddDays(-(recentActivityDays - 1));
+        var recentCutoff = DateTime.UtcNow.Date.AddDays(-(recentActivityDays - 1));
 
-            var totalRunsTask = _db.WorkflowRuns.AsNoTracking()
-                .CountAsync(ct);
+        var totalRuns = await _db.WorkflowRuns.AsNoTracking()
+            .CountAsync(ct);
 
-            var successfulRunsTask = _db.WorkflowRuns.AsNoTracking()
-                .CountAsync(run => run.Status == "completed", ct);
+        var successfulRuns = await _db.WorkflowRuns.AsNoTracking()
+            .CountAsync(run => run.Status == "completed", ct);
 
-            var failedOrCancelledRunsTask = _db.WorkflowRuns.AsNoTracking()
-                .CountAsync(run => run.Status == "failed" || run.Status == "cancelled", ct);
+        var failedOrCancelledRuns = await _db.WorkflowRuns.AsNoTracking()
+            .CountAsync(run => run.Status == "failed" || run.Status == "cancelled", ct);
 
-            var activeWorkflowsTask = _db.WorkflowRuns.AsNoTracking()
-                .Where(run => run.StartedAt >= recentCutoff)
-                .Select(run => run.WorkflowId)
-                .Distinct()
-                .CountAsync(ct);
+        var activeWorkflows = await _db.WorkflowRuns.AsNoTracking()
+            .Where(run => run.StartedAt >= recentCutoff)
+            .Select(run => run.WorkflowId)
+            .Distinct()
+            .CountAsync(ct);
 
-            var durationRowsTask = _db.WorkflowRuns.AsNoTracking()
-                .Where(run => run.CompletedAt != null && run.CompletedAt > run.StartedAt)
-                .Select(run => new
+        var durationRows = await _db.WorkflowRuns.AsNoTracking()
+            .Where(run => run.CompletedAt != null && run.CompletedAt > run.StartedAt)
+            .Select(run => new
+            {
+                run.StartedAt,
+                CompletedAt = run.CompletedAt!.Value
+            })
+            .ToListAsync(ct);
+
+        var topWorkflowRows = maxTopWorkflows == 0
+            ? []
+            : await (
+                from run in _db.WorkflowRuns.AsNoTracking()
+                join workflow in _db.Workflows.AsNoTracking()
+                    on run.WorkflowId equals workflow.Id
+                group new { run, workflow } by new
                 {
-                    run.StartedAt,
-                    CompletedAt = run.CompletedAt!.Value
+                    run.WorkflowId,
+                    workflow.Name,
+                    workflow.Category
+                }
+                into grouped
+                orderby grouped.Count() descending,
+                        grouped.Count(entry => entry.run.Status == "completed") descending,
+                        grouped.Max(entry => entry.run.StartedAt) descending
+                select new TopWorkflowAggregateRow
+                {
+                    WorkflowId = grouped.Key.WorkflowId,
+                    WorkflowName = grouped.Key.Name,
+                    Category = grouped.Key.Category,
+                    RunCount = grouped.Count(),
+                    SuccessfulRuns = grouped.Count(entry => entry.run.Status == "completed"),
+                    FailedOrCancelledRuns = grouped.Count(entry => entry.run.Status == "failed" || entry.run.Status == "cancelled"),
+                    LastRunAt = grouped.Max(entry => entry.run.StartedAt)
                 })
-                .ToListAsync(ct);
+            .Take(maxTopWorkflows)
+            .ToListAsync(ct);
 
-            var topWorkflowRowsTask = maxTopWorkflows == 0
-                ? Task.FromResult(new List<TopWorkflowAggregateRow>())
-                : (
-                    from run in _db.WorkflowRuns.AsNoTracking()
-                    join workflow in _db.Workflows.AsNoTracking()
-                        on run.WorkflowId equals workflow.Id
-                    group new { run, workflow } by new
-                    {
-                        run.WorkflowId,
-                        workflow.Name,
-                        workflow.Category
-                    }
-                    into grouped
-                    orderby grouped.Count() descending,
-                            grouped.Count(entry => entry.run.Status == "completed") descending,
-                            grouped.Max(entry => entry.run.StartedAt) descending
-                    select new TopWorkflowAggregateRow
-                    {
-                        WorkflowId = grouped.Key.WorkflowId,
-                        WorkflowName = grouped.Key.Name,
-                        Category = grouped.Key.Category,
-                        RunCount = grouped.Count(),
-                        SuccessfulRuns = grouped.Count(entry => entry.run.Status == "completed"),
-                        FailedOrCancelledRuns = grouped.Count(entry => entry.run.Status == "failed" || entry.run.Status == "cancelled"),
-                        LastRunAt = grouped.Max(entry => entry.run.StartedAt)
-                    })
-                .Take(maxTopWorkflows)
-                .ToListAsync(ct);
-
-            var recentRunRowsTask = maxRecentRuns == 0
-                ? Task.FromResult(new List<RecentWorkflowRunRow>())
-                : (
-                    from run in _db.WorkflowRuns.AsNoTracking()
-                    join workflow in _db.Workflows.AsNoTracking()
-                        on run.WorkflowId equals workflow.Id
-                    orderby run.StartedAt descending
-                    select new RecentWorkflowRunRow
-                    {
-                        WorkflowRunId = run.Id,
-                        WorkflowId = workflow.Id,
-                        WorkflowName = workflow.Name,
-                        Status = run.Status,
-                        StartedAt = run.StartedAt,
-                        CompletedAt = run.CompletedAt,
-                        FinalOutput = run.FinalOutput,
-                        ErrorMessage = run.ErrorMessage
-                    })
-                .Take(maxRecentRuns)
-                .ToListAsync(ct);
-
-            await Task.WhenAll(
-                totalRunsTask,
-                successfulRunsTask,
-                failedOrCancelledRunsTask,
-                activeWorkflowsTask,
-                durationRowsTask,
-                topWorkflowRowsTask,
-                recentRunRowsTask);
-
-            var successfulRuns = await successfulRunsTask;
-            var failedOrCancelledRuns = await failedOrCancelledRunsTask;
-            var finishedRuns = successfulRuns + failedOrCancelledRuns;
-            var durations = (await durationRowsTask)
-                .Select(row => (row.CompletedAt - row.StartedAt).TotalMilliseconds)
-                .Where(durationMs => durationMs > 0)
-                .ToList();
-
-            var topWorkflows = (await topWorkflowRowsTask)
-                .Select(row =>
+        var recentRunRows = maxRecentRuns == 0
+            ? []
+            : await (
+                from run in _db.WorkflowRuns.AsNoTracking()
+                join workflow in _db.Workflows.AsNoTracking()
+                    on run.WorkflowId equals workflow.Id
+                orderby run.StartedAt descending
+                select new RecentWorkflowRunRow
                 {
-                    var outcomeRuns = row.SuccessfulRuns + row.FailedOrCancelledRuns;
-                    return new WorkflowTopWorkflowMetric
-                    {
-                        WorkflowId = row.WorkflowId,
-                        WorkflowName = row.WorkflowName?.Trim() ?? string.Empty,
-                        Category = row.Category ?? string.Empty,
-                        RunCount = row.RunCount,
-                        SuccessfulRuns = row.SuccessfulRuns,
-                        FailedOrCancelledRuns = row.FailedOrCancelledRuns,
-                        SuccessRate = outcomeRuns > 0
-                            ? Math.Round(row.SuccessfulRuns * 100.0 / outcomeRuns, 1)
-                            : 0.0,
-                        LastRunAt = row.LastRunAt
-                    };
+                    WorkflowRunId = run.Id,
+                    WorkflowId = workflow.Id,
+                    WorkflowName = workflow.Name,
+                    Status = run.Status,
+                    StartedAt = run.StartedAt,
+                    CompletedAt = run.CompletedAt,
+                    FinalOutput = run.FinalOutput,
+                    ErrorMessage = run.ErrorMessage
                 })
-                .ToList();
+            .Take(maxRecentRuns)
+            .ToListAsync(ct);
 
-            var recentRuns = (await recentRunRowsTask)
-                .Select(row => new WorkflowRecentRunMetric
+        var finishedRuns = successfulRuns + failedOrCancelledRuns;
+        var durations = durationRows
+            .Select(row => (row.CompletedAt - row.StartedAt).TotalMilliseconds)
+            .Where(durationMs => durationMs > 0)
+            .ToList();
+
+        var topWorkflows = topWorkflowRows
+            .Select(row =>
+            {
+                var outcomeRuns = row.SuccessfulRuns + row.FailedOrCancelledRuns;
+                return new WorkflowTopWorkflowMetric
                 {
-                    WorkflowRunId = row.WorkflowRunId,
                     WorkflowId = row.WorkflowId,
                     WorkflowName = row.WorkflowName?.Trim() ?? string.Empty,
-                    Status = NormalizeWorkflowStatus(row.Status),
-                    StartedAt = row.StartedAt,
-                    CompletedAt = row.CompletedAt,
-                    DurationMs = ComputeDurationMs(row.StartedAt, row.CompletedAt),
-                    PreviewText = BuildWorkflowRunPreview(row.FinalOutput, row.ErrorMessage),
-                    HasErrorPreview = !string.IsNullOrWhiteSpace(row.ErrorMessage)
-                })
-                .ToList();
+                    Category = row.Category ?? string.Empty,
+                    RunCount = row.RunCount,
+                    SuccessfulRuns = row.SuccessfulRuns,
+                    FailedOrCancelledRuns = row.FailedOrCancelledRuns,
+                    SuccessRate = outcomeRuns > 0
+                        ? Math.Round(row.SuccessfulRuns * 100.0 / outcomeRuns, 1)
+                        : 0.0,
+                    LastRunAt = row.LastRunAt
+                };
+            })
+            .ToList();
 
-            return new WorkflowIntelligenceOverview
+        var recentRuns = recentRunRows
+            .Select(row => new WorkflowRecentRunMetric
             {
-                TotalRuns = await totalRunsTask,
-                SuccessfulRuns = successfulRuns,
-                FailedOrCancelledRuns = failedOrCancelledRuns,
-                SuccessRate = finishedRuns > 0
-                    ? Math.Round(successfulRuns * 100.0 / finishedRuns, 1)
-                    : 0.0,
-                AverageRunDurationMs = durations.Count > 0
-                    ? Math.Round(durations.Average(), 1)
-                    : 0.0,
-                ActiveWorkflowsRecently = await activeWorkflowsTask,
-                TopWorkflows = topWorkflows,
-                RecentRuns = recentRuns
-            };
-        }
-        catch (Exception ex)
+                WorkflowRunId = row.WorkflowRunId,
+                WorkflowId = row.WorkflowId,
+                WorkflowName = row.WorkflowName?.Trim() ?? string.Empty,
+                Status = NormalizeWorkflowStatus(row.Status),
+                StartedAt = row.StartedAt,
+                CompletedAt = row.CompletedAt,
+                DurationMs = ComputeDurationMs(row.StartedAt, row.CompletedAt),
+                PreviewText = BuildWorkflowRunPreview(row.FinalOutput, row.ErrorMessage),
+                HasErrorPreview = !string.IsNullOrWhiteSpace(row.ErrorMessage)
+            })
+            .ToList();
+
+        return new WorkflowIntelligenceOverview
         {
-            _log.Error(ex, "Failed to load workflow intelligence overview");
-            return new WorkflowIntelligenceOverview();
-        }
+            TotalRuns = totalRuns,
+            SuccessfulRuns = successfulRuns,
+            FailedOrCancelledRuns = failedOrCancelledRuns,
+            SuccessRate = finishedRuns > 0
+                ? Math.Round(successfulRuns * 100.0 / finishedRuns, 1)
+                : 0.0,
+            AverageRunDurationMs = durations.Count > 0
+                ? Math.Round(durations.Average(), 1)
+                : 0.0,
+            ActiveWorkflowsRecently = activeWorkflows,
+            TopWorkflows = topWorkflows,
+            RecentRuns = recentRuns
+        };
     }
 
     /// <inheritdoc />
@@ -481,23 +397,15 @@ public sealed class AnalyticsService : IAnalyticsService
         int days = 30,
         CancellationToken ct = default)
     {
-        try
-        {
-            var cutoff = DateTime.UtcNow.Date.AddDays(-(days - 1));
+        var cutoff = DateTime.UtcNow.Date.AddDays(-(days - 1));
 
-            var raw = await _db.WorkflowRuns.AsNoTracking()
-                .Where(run => run.StartedAt >= cutoff)
-                .GroupBy(run => run.StartedAt.Date)
-                .Select(group => new { Date = group.Key, Count = group.Count() })
-                .ToListAsync(ct);
+        var raw = await _db.WorkflowRuns.AsNoTracking()
+            .Where(run => run.StartedAt >= cutoff)
+            .GroupBy(run => run.StartedAt.Date)
+            .Select(group => new { Date = group.Key, Count = group.Count() })
+            .ToListAsync(ct);
 
-            return FillGaps(raw.Select(row => (row.Date, row.Count)), days);
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to load daily workflow metrics");
-            return Array.Empty<DailyMetric>();
-        }
+        return FillGaps(raw.Select(row => (row.Date, row.Count)), days);
     }
 
     // -- Conversation Intelligence ------------------------------------------
@@ -507,135 +415,106 @@ public sealed class AnalyticsService : IAnalyticsService
         int maxRecent = 6,
         CancellationToken ct = default)
     {
-        try
-        {
-            var summarizedConversationsTask = _db.ConversationSummarySnapshots.AsNoTracking()
-                .Select(s => s.ConversationId)
-                .Distinct()
-                .CountAsync(ct);
+        var summarizedConversations = await _db.ConversationSummarySnapshots.AsNoTracking()
+            .Select(s => s.ConversationId)
+            .Distinct()
+            .CountAsync(ct);
 
-            var currentSnapshotsTask = _db.ConversationSummarySnapshots.AsNoTracking()
-                .CountAsync(ct);
+        var currentSnapshots = await _db.ConversationSummarySnapshots.AsNoTracking()
+            .CountAsync(ct);
 
-            var staleConversationsTask = _db.ConversationSummaryStates.AsNoTracking()
-                .CountAsync(s => s.LatestSnapshotId != null && s.IsStale, ct);
+        var staleConversations = await _db.ConversationSummaryStates.AsNoTracking()
+            .CountAsync(s => s.LatestSnapshotId != null && s.IsStale, ct);
 
-            var pendingRefreshesTask = (
-                from conversation in _db.Conversations.AsNoTracking()
-                join state in _db.ConversationSummaryStates.AsNoTracking()
-                    on conversation.Id equals state.ConversationId into stateGroup
-                from state in stateGroup.DefaultIfEmpty()
-                where conversation.MessageCount > 0
-                   && (state == null || state.LatestSnapshotId == null || state.IsStale)
-                select conversation.Id)
-                .CountAsync(ct);
+        var pendingRefreshes = await (
+            from conversation in _db.Conversations.AsNoTracking()
+            join state in _db.ConversationSummaryStates.AsNoTracking()
+                on conversation.Id equals state.ConversationId into stateGroup
+            from state in stateGroup.DefaultIfEmpty()
+            where conversation.MessageCount > 0
+               && (state == null || state.LatestSnapshotId == null || state.IsStale)
+            select conversation.Id)
+            .CountAsync(ct);
 
-            var recentRowsTask = (
-                from state in _db.ConversationSummaryStates.AsNoTracking()
-                join conversation in _db.Conversations.AsNoTracking()
-                    on state.ConversationId equals conversation.Id
-                join snapshot in _db.ConversationSummarySnapshots.AsNoTracking()
-                    on state.LatestSnapshotId equals snapshot.Id
-                orderby snapshot.GeneratedAt descending
-                select new
-                {
-                    conversation.Id,
-                    conversation.Title,
-                    snapshot.PreviewText,
-                    snapshot.KeyPointsJson,
-                    snapshot.GeneratedAt,
-                    snapshot.CoveredMessageCount,
-                    state.PendingMessageCount,
-                    state.IsStale,
-                    state.LastRefreshedAt,
-                    state.LastError
-                })
-                .Take(maxRecent)
-                .ToListAsync(ct);
-
-            await Task.WhenAll(
-                summarizedConversationsTask,
-                currentSnapshotsTask,
-                staleConversationsTask,
-                pendingRefreshesTask,
-                recentRowsTask);
-
-            var recentSummaries = (await recentRowsTask)
-                .Select(row => new ConversationSummaryMetric
-                {
-                    ConversationId = row.Id,
-                    Title = string.IsNullOrWhiteSpace(row.Title) ? "Untitled conversation" : row.Title,
-                    PreviewText = row.PreviewText,
-                    KeyPoints = ParseKeyPoints(row.KeyPointsJson),
-                    GeneratedAt = row.GeneratedAt,
-                    LastRefreshedAt = row.LastRefreshedAt,
-                    CoveredMessageCount = row.CoveredMessageCount,
-                    PendingMessageCount = row.PendingMessageCount,
-                    IsStale = row.IsStale,
-                    HasRefreshError = !string.IsNullOrWhiteSpace(row.LastError),
-                    LastError = row.LastError
-                })
-                .ToList();
-
-            return new ConversationIntelligenceOverview
+        var recentRows = await (
+            from state in _db.ConversationSummaryStates.AsNoTracking()
+            join conversation in _db.Conversations.AsNoTracking()
+                on state.ConversationId equals conversation.Id
+            join snapshot in _db.ConversationSummarySnapshots.AsNoTracking()
+                on state.LatestSnapshotId equals snapshot.Id
+            orderby snapshot.GeneratedAt descending
+            select new
             {
-                SummarizedConversations = await summarizedConversationsTask,
-                CurrentSnapshots = await currentSnapshotsTask,
-                StaleConversations = await staleConversationsTask,
-                PendingRefreshes = await pendingRefreshesTask,
-                RecentSummaries = recentSummaries
-            };
-        }
-        catch (Exception ex)
+                conversation.Id,
+                conversation.Title,
+                snapshot.PreviewText,
+                snapshot.KeyPointsJson,
+                snapshot.GeneratedAt,
+                snapshot.CoveredMessageCount,
+                state.PendingMessageCount,
+                state.IsStale,
+                state.LastRefreshedAt,
+                state.LastError
+            })
+            .Take(maxRecent)
+            .ToListAsync(ct);
+
+        var recentSummaries = recentRows
+            .Select(row => new ConversationSummaryMetric
+            {
+                ConversationId = row.Id,
+                Title = string.IsNullOrWhiteSpace(row.Title) ? "Untitled conversation" : row.Title,
+                PreviewText = row.PreviewText,
+                KeyPoints = ParseKeyPoints(row.KeyPointsJson),
+                GeneratedAt = row.GeneratedAt,
+                LastRefreshedAt = row.LastRefreshedAt,
+                CoveredMessageCount = row.CoveredMessageCount,
+                PendingMessageCount = row.PendingMessageCount,
+                IsStale = row.IsStale,
+                HasRefreshError = !string.IsNullOrWhiteSpace(row.LastError),
+                LastError = row.LastError
+            })
+            .ToList();
+
+        return new ConversationIntelligenceOverview
         {
-            _log.Error(ex, "Failed to load conversation intelligence metrics");
-            return new ConversationIntelligenceOverview();
-        }
+            SummarizedConversations = summarizedConversations,
+            CurrentSnapshots = currentSnapshots,
+            StaleConversations = staleConversations,
+            PendingRefreshes = pendingRefreshes,
+            RecentSummaries = recentSummaries
+        };
     }
 
     /// <inheritdoc />
     public async Task<ConversationRecallOverview> GetConversationRecallOverviewAsync(CancellationToken ct = default)
     {
-        try
+        var embeddedMessages = await _db.Messages.AsNoTracking()
+            .CountAsync(m => (m.Role == "user" || m.Role == "assistant") && m.Embedding != null, ct);
+
+        var pendingEmbeddings = await _db.Messages.AsNoTracking()
+            .CountAsync(m =>
+                (m.Role == "user" || m.Role == "assistant")
+                && m.Content != string.Empty
+                && m.Embedding == null, ct);
+
+        var recallReadyConversations = await _db.Messages.AsNoTracking()
+            .Where(m => (m.Role == "user" || m.Role == "assistant") && m.Embedding != null)
+            .Select(m => m.ConversationId)
+            .Distinct()
+            .CountAsync(ct);
+
+        var lastEmbeddedAt = await _db.Messages.AsNoTracking()
+            .Where(m => (m.Role == "user" || m.Role == "assistant") && m.EmbeddedAt != null)
+            .MaxAsync(m => (DateTime?)m.EmbeddedAt, ct);
+
+        return new ConversationRecallOverview
         {
-            var embeddedMessagesTask = _db.Messages.AsNoTracking()
-                .CountAsync(m => (m.Role == "user" || m.Role == "assistant") && m.Embedding != null, ct);
-
-            var pendingEmbeddingsTask = _db.Messages.AsNoTracking()
-                .CountAsync(m =>
-                    (m.Role == "user" || m.Role == "assistant")
-                    && m.Content != string.Empty
-                    && m.Embedding == null, ct);
-
-            var recallReadyConversationsTask = _db.Messages.AsNoTracking()
-                .Where(m => (m.Role == "user" || m.Role == "assistant") && m.Embedding != null)
-                .Select(m => m.ConversationId)
-                .Distinct()
-                .CountAsync(ct);
-
-            var lastEmbeddedAtTask = _db.Messages.AsNoTracking()
-                .Where(m => (m.Role == "user" || m.Role == "assistant") && m.EmbeddedAt != null)
-                .MaxAsync(m => (DateTime?)m.EmbeddedAt, ct);
-
-            await Task.WhenAll(
-                embeddedMessagesTask,
-                pendingEmbeddingsTask,
-                recallReadyConversationsTask,
-                lastEmbeddedAtTask);
-
-            return new ConversationRecallOverview
-            {
-                EmbeddedMessages = await embeddedMessagesTask,
-                PendingMessageEmbeddings = await pendingEmbeddingsTask,
-                RecallReadyConversations = await recallReadyConversationsTask,
-                LastEmbeddedAt = await lastEmbeddedAtTask
-            };
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to load conversation recall overview");
-            return new ConversationRecallOverview();
-        }
+            EmbeddedMessages = embeddedMessages,
+            PendingMessageEmbeddings = pendingEmbeddings,
+            RecallReadyConversations = recallReadyConversations,
+            LastEmbeddedAt = lastEmbeddedAt
+        };
     }
 
     /// <inheritdoc />
@@ -643,106 +522,92 @@ public sealed class AnalyticsService : IAnalyticsService
         int maxClusters = 6,
         CancellationToken ct = default)
     {
-        try
-        {
-            var sevenDaysAgo = DateTime.UtcNow.AddDays(-7);
+        var sevenDaysAgo = DateTime.UtcNow.AddDays(-7);
 
-            var activeThemeClustersTask = _db.ConversationThemeClusters.AsNoTracking()
-                .CountAsync(ct);
+        var activeThemeClusters = await _db.ConversationThemeClusters.AsNoTracking()
+            .CountAsync(ct);
 
-            var clusteredConversationsTask = _db.ConversationThemeMemberships.AsNoTracking()
-                .CountAsync(ct);
+        var clusteredConversations = await _db.ConversationThemeMemberships.AsNoTracking()
+            .CountAsync(ct);
 
-            var newThemesTask = _db.ConversationThemeClusters.AsNoTracking()
-                .CountAsync(cluster => cluster.FirstSeenAt >= sevenDaysAgo, ct);
+        var newThemes = await _db.ConversationThemeClusters.AsNoTracking()
+            .CountAsync(cluster => cluster.FirstSeenAt >= sevenDaysAgo, ct);
 
-            var lastMaterializedTask = _db.ConversationThemeClusters.AsNoTracking()
-                .MaxAsync(cluster => (DateTime?)cluster.MaterializedAt, ct);
+        var lastMaterialized = await _db.ConversationThemeClusters.AsNoTracking()
+            .MaxAsync(cluster => (DateTime?)cluster.MaterializedAt, ct);
 
-            var clusterRows = await _db.ConversationThemeClusters.AsNoTracking()
-                .OrderByDescending(cluster => cluster.ActiveConversationCount7d)
-                .ThenByDescending(cluster => cluster.ConversationCount)
-                .ThenByDescending(cluster => cluster.LastActiveAt)
-                .Take(maxClusters)
-                .Select(cluster => new
+        var clusterRows = await _db.ConversationThemeClusters.AsNoTracking()
+            .OrderByDescending(cluster => cluster.ActiveConversationCount7d)
+            .ThenByDescending(cluster => cluster.ConversationCount)
+            .ThenByDescending(cluster => cluster.LastActiveAt)
+            .Take(maxClusters)
+            .Select(cluster => new
+            {
+                cluster.Id,
+                cluster.Label,
+                cluster.PreviewText,
+                cluster.KeyPointsJson,
+                cluster.ConversationCount,
+                cluster.ActiveConversationCount7d,
+                cluster.ActiveConversationCount30d,
+                cluster.FirstSeenAt,
+                cluster.LastActiveAt,
+                cluster.MaterializedAt
+            })
+            .ToListAsync(ct);
+
+        var clusterIds = clusterRows.Select(cluster => cluster.Id).ToList();
+        var recentConversationRows = clusterIds.Count == 0
+            ? []
+            : await (
+                from membership in _db.ConversationThemeMemberships.AsNoTracking()
+                join conversation in _db.Conversations.AsNoTracking()
+                    on membership.ConversationId equals conversation.Id
+                where clusterIds.Contains(membership.ClusterId)
+                orderby conversation.UpdatedAt descending
+                select new
                 {
-                    cluster.Id,
-                    cluster.Label,
-                    cluster.PreviewText,
-                    cluster.KeyPointsJson,
-                    cluster.ConversationCount,
-                    cluster.ActiveConversationCount7d,
-                    cluster.ActiveConversationCount30d,
-                    cluster.FirstSeenAt,
-                    cluster.LastActiveAt,
-                    cluster.MaterializedAt
+                    membership.ClusterId,
+                    conversation.Title,
+                    conversation.UpdatedAt
                 })
                 .ToListAsync(ct);
 
-            var clusterIds = clusterRows.Select(cluster => cluster.Id).ToList();
-            var recentConversationRows = clusterIds.Count == 0
-                ? []
-                : await (
-                    from membership in _db.ConversationThemeMemberships.AsNoTracking()
-                    join conversation in _db.Conversations.AsNoTracking()
-                        on membership.ConversationId equals conversation.Id
-                    where clusterIds.Contains(membership.ClusterId)
-                    orderby conversation.UpdatedAt descending
-                    select new
-                    {
-                        membership.ClusterId,
-                        conversation.Title,
-                        conversation.UpdatedAt
-                    })
-                    .ToListAsync(ct);
+        var recentConversationLookup = recentConversationRows
+            .GroupBy(row => row.ClusterId)
+            .ToDictionary(
+                group => group.Key,
+                group => (IReadOnlyList<string>)group
+                    .Select(row => string.IsNullOrWhiteSpace(row.Title) ? "Untitled conversation" : row.Title)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .Take(3)
+                    .ToList());
 
-            await Task.WhenAll(
-                activeThemeClustersTask,
-                clusteredConversationsTask,
-                newThemesTask,
-                lastMaterializedTask);
-
-            var recentConversationLookup = recentConversationRows
-                .GroupBy(row => row.ClusterId)
-                .ToDictionary(
-                    group => group.Key,
-                    group => (IReadOnlyList<string>)group
-                        .Select(row => string.IsNullOrWhiteSpace(row.Title) ? "Untitled conversation" : row.Title)
-                        .Distinct(StringComparer.OrdinalIgnoreCase)
-                        .Take(3)
-                        .ToList());
-
-            var clusters = clusterRows
-                .Select(cluster => new ConversationThemeClusterMetric
-                {
-                    ClusterId = cluster.Id,
-                    Label = cluster.Label,
-                    PreviewText = cluster.PreviewText,
-                    KeyPoints = ParseKeyPoints(cluster.KeyPointsJson),
-                    ConversationCount = cluster.ConversationCount,
-                    ActiveConversationCount7d = cluster.ActiveConversationCount7d,
-                    ActiveConversationCount30d = cluster.ActiveConversationCount30d,
-                    FirstSeenAt = cluster.FirstSeenAt,
-                    LastActiveAt = cluster.LastActiveAt,
-                    MaterializedAt = cluster.MaterializedAt,
-                    RecentConversationTitles = recentConversationLookup.GetValueOrDefault(cluster.Id, Array.Empty<string>())
-                })
-                .ToList();
-
-            return new ConversationThemeOverview
+        var clusters = clusterRows
+            .Select(cluster => new ConversationThemeClusterMetric
             {
-                ActiveThemeClusters = await activeThemeClustersTask,
-                ClusteredConversations = await clusteredConversationsTask,
-                NewThemes7d = await newThemesTask,
-                LastMaterializedAt = await lastMaterializedTask,
-                Clusters = clusters
-            };
-        }
-        catch (Exception ex)
+                ClusterId = cluster.Id,
+                Label = cluster.Label,
+                PreviewText = cluster.PreviewText,
+                KeyPoints = ParseKeyPoints(cluster.KeyPointsJson),
+                ConversationCount = cluster.ConversationCount,
+                ActiveConversationCount7d = cluster.ActiveConversationCount7d,
+                ActiveConversationCount30d = cluster.ActiveConversationCount30d,
+                FirstSeenAt = cluster.FirstSeenAt,
+                LastActiveAt = cluster.LastActiveAt,
+                MaterializedAt = cluster.MaterializedAt,
+                RecentConversationTitles = recentConversationLookup.GetValueOrDefault(cluster.Id, Array.Empty<string>())
+            })
+            .ToList();
+
+        return new ConversationThemeOverview
         {
-            _log.Error(ex, "Failed to load conversation theme overview");
-            return new ConversationThemeOverview();
-        }
+            ActiveThemeClusters = activeThemeClusters,
+            ClusteredConversations = clusteredConversations,
+            NewThemes7d = newThemes,
+            LastMaterializedAt = lastMaterialized,
+            Clusters = clusters
+        };
     }
 
     /// <inheritdoc />
@@ -751,112 +616,104 @@ public sealed class AnalyticsService : IAnalyticsService
         int days = 30,
         CancellationToken ct = default)
     {
-        try
+        if (maxThemes <= 0 || days <= 0)
         {
-            if (maxThemes <= 0 || days <= 0)
-            {
-                return new ConversationThemeTrendOverview();
-            }
-
-            var windowStart = DateTime.UtcNow.Date.AddDays(-(days - 1));
-
-            var clusters = await _db.ConversationThemeClusters.AsNoTracking()
-                .Select(cluster => new
-                {
-                    cluster.Id,
-                    cluster.Label,
-                    cluster.PreviewText,
-                    cluster.LastActiveAt
-                })
-                .ToListAsync(ct);
-
-            if (clusters.Count == 0)
-            {
-                return new ConversationThemeTrendOverview();
-            }
-
-            var clusterIds = clusters.Select(cluster => cluster.Id).ToList();
-            var rows = await _db.ConversationThemeDailyMetrics.AsNoTracking()
-                .Where(metric => clusterIds.Contains(metric.ClusterId)
-                              && metric.Date >= windowStart)
-                .Select(metric => new ThemeTrendRow
-                {
-                    ClusterId = metric.ClusterId,
-                    Date = metric.Date,
-                    ActiveConversationCount = metric.ActiveConversationCount,
-                    NewConversationCount = metric.NewConversationCount,
-                    SnapshotRefreshCount = metric.SnapshotRefreshCount,
-                    MaterializedAt = metric.MaterializedAt
-                })
-                .ToListAsync(ct);
-
-            var materializedClusterIds = rows
-                .Select(row => row.ClusterId)
-                .ToHashSet();
-            if (materializedClusterIds.Count == 0)
-            {
-                return new ConversationThemeTrendOverview();
-            }
-
-            var metrics = clusters
-                .Where(cluster => materializedClusterIds.Contains(cluster.Id))
-                .Select(cluster =>
-                {
-                    var series = BuildThemeTrendSeries(
-                        rows.Where(row => row.ClusterId == cluster.Id),
-                        windowStart,
-                        days);
-                    var recent7 = series.TakeLast(Math.Min(7, series.Count)).Sum(point => point.ActiveConversationCount);
-                    var previous7 = series.Count <= 7
-                        ? 0
-                        : series.Skip(Math.Max(0, series.Count - 14)).Take(7).Sum(point => point.ActiveConversationCount);
-                    var recent7NewEntries = series.TakeLast(Math.Min(7, series.Count)).Sum(point => point.NewConversationCount);
-
-                    return new ConversationThemeTrendMetric
-                    {
-                        ClusterId = cluster.Id,
-                        Label = cluster.Label,
-                        PreviewText = cluster.PreviewText,
-                        Recent7DayActivity = recent7,
-                        Previous7DayActivity = previous7,
-                        Recent7DayNewEntries = recent7NewEntries,
-                        LastActiveAt = cluster.LastActiveAt,
-                        DailySeries = series
-                    };
-                })
-                .OrderByDescending(metric => metric.Recent7DayActivity)
-                .ThenByDescending(metric => metric.Recent7DayNewEntries)
-                .ThenByDescending(metric => metric.LastActiveAt)
-                .ToList();
-
-            var trendingThemes = metrics.Count(metric =>
-                metric.Recent7DayActivity > 0
-                && metric.Recent7DayActivity > metric.Previous7DayActivity);
-            var newThemeEntries7d = metrics.Sum(metric => metric.Recent7DayNewEntries);
-            var mostActiveTheme = metrics
-                .OrderByDescending(metric => metric.Recent7DayActivity)
-                .ThenByDescending(metric => metric.LastActiveAt)
-                .Select(metric => metric.Label)
-                .FirstOrDefault()
-                ?? string.Empty;
-            var lastTrendRefresh = rows.Count == 0
-                ? (DateTime?)null
-                : rows.Max(row => row.MaterializedAt);
-
-            return new ConversationThemeTrendOverview
-            {
-                TrendingThemes = trendingThemes,
-                NewThemeEntries7d = newThemeEntries7d,
-                MostActiveThemeLabel = mostActiveTheme,
-                LastTrendRefresh = lastTrendRefresh,
-                Trends = metrics.Take(maxThemes).ToList()
-            };
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to load conversation theme trend overview");
             return new ConversationThemeTrendOverview();
         }
+
+        var windowStart = DateTime.UtcNow.Date.AddDays(-(days - 1));
+
+        var clusters = await _db.ConversationThemeClusters.AsNoTracking()
+            .Select(cluster => new
+            {
+                cluster.Id,
+                cluster.Label,
+                cluster.PreviewText,
+                cluster.LastActiveAt
+            })
+            .ToListAsync(ct);
+
+        if (clusters.Count == 0)
+        {
+            return new ConversationThemeTrendOverview();
+        }
+
+        var clusterIds = clusters.Select(cluster => cluster.Id).ToList();
+        var rows = await _db.ConversationThemeDailyMetrics.AsNoTracking()
+            .Where(metric => clusterIds.Contains(metric.ClusterId)
+                          && metric.Date >= windowStart)
+            .Select(metric => new ThemeTrendRow
+            {
+                ClusterId = metric.ClusterId,
+                Date = metric.Date,
+                ActiveConversationCount = metric.ActiveConversationCount,
+                NewConversationCount = metric.NewConversationCount,
+                SnapshotRefreshCount = metric.SnapshotRefreshCount,
+                MaterializedAt = metric.MaterializedAt
+            })
+            .ToListAsync(ct);
+
+        var materializedClusterIds = rows
+            .Select(row => row.ClusterId)
+            .ToHashSet();
+        if (materializedClusterIds.Count == 0)
+        {
+            return new ConversationThemeTrendOverview();
+        }
+
+        var metrics = clusters
+            .Where(cluster => materializedClusterIds.Contains(cluster.Id))
+            .Select(cluster =>
+            {
+                var series = BuildThemeTrendSeries(
+                    rows.Where(row => row.ClusterId == cluster.Id),
+                    windowStart,
+                    days);
+                var recent7 = series.TakeLast(Math.Min(7, series.Count)).Sum(point => point.ActiveConversationCount);
+                var previous7 = series.Count <= 7
+                    ? 0
+                    : series.Skip(Math.Max(0, series.Count - 14)).Take(7).Sum(point => point.ActiveConversationCount);
+                var recent7NewEntries = series.TakeLast(Math.Min(7, series.Count)).Sum(point => point.NewConversationCount);
+
+                return new ConversationThemeTrendMetric
+                {
+                    ClusterId = cluster.Id,
+                    Label = cluster.Label,
+                    PreviewText = cluster.PreviewText,
+                    Recent7DayActivity = recent7,
+                    Previous7DayActivity = previous7,
+                    Recent7DayNewEntries = recent7NewEntries,
+                    LastActiveAt = cluster.LastActiveAt,
+                    DailySeries = series
+                };
+            })
+            .OrderByDescending(metric => metric.Recent7DayActivity)
+            .ThenByDescending(metric => metric.Recent7DayNewEntries)
+            .ThenByDescending(metric => metric.LastActiveAt)
+            .ToList();
+
+        var trendingThemes = metrics.Count(metric =>
+            metric.Recent7DayActivity > 0
+            && metric.Recent7DayActivity > metric.Previous7DayActivity);
+        var newThemeEntries7d = metrics.Sum(metric => metric.Recent7DayNewEntries);
+        var mostActiveTheme = metrics
+            .OrderByDescending(metric => metric.Recent7DayActivity)
+            .ThenByDescending(metric => metric.LastActiveAt)
+            .Select(metric => metric.Label)
+            .FirstOrDefault()
+            ?? string.Empty;
+        var lastTrendRefresh = rows.Count == 0
+            ? (DateTime?)null
+            : rows.Max(row => row.MaterializedAt);
+
+        return new ConversationThemeTrendOverview
+        {
+            TrendingThemes = trendingThemes,
+            NewThemeEntries7d = newThemeEntries7d,
+            MostActiveThemeLabel = mostActiveTheme,
+            LastTrendRefresh = lastTrendRefresh,
+            Trends = metrics.Take(maxThemes).ToList()
+        };
     }
 
     // -- Private Helpers ------------------------------------------------------

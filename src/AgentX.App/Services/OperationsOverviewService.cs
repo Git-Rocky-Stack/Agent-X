@@ -67,57 +67,41 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
 
     private async Task<OperationsOverviewSnapshot> ReadSnapshotAsync(CancellationToken ct)
     {
-        var conversationTask = ReadAsync(
+        // One after the other: the services share one database context, and it runs one query at a time.
+        var conversation = await ReadAsync(
             () => _analyticsService.GetConversationIntelligenceAsync(maxRecent: ListedItems, ct),
-            "conversation summaries");
-        var workflowTask = ReadAsync(
+            "conversation summaries").ConfigureAwait(false);
+        var workflow = await ReadAsync(
             () => _analyticsService.GetWorkflowIntelligenceOverviewAsync(
                 maxRecentRuns: ListedItems,
                 maxTopWorkflows: 1,
                 recentActivityDays: 30,
                 ct),
-            "workflow runs");
-        var documentCountTask = ReadAsync(() => _documentService.GetTotalDocumentCountAsync(), "document count");
-        var indexedCountTask = ReadAsync(() => _indexingService.GetIndexedDocumentCountAsync(), "indexed documents");
-        var inboxTask = ReadAsync(() => _inboxService.GetPendingCountAsync(), "inbox count");
-        var withoutPreviewTask = ReadAsync(() => _inboxService.GetWithoutPreviewCountAsync(), "inbox previews");
-        var pendingItemsTask = ReadAsync(
+            "workflow runs").ConfigureAwait(false);
+        var documentCount = await ReadAsync(() => _documentService.GetTotalDocumentCountAsync(), "document count")
+            .ConfigureAwait(false);
+        var indexedCount = await ReadAsync(() => _indexingService.GetIndexedDocumentCountAsync(), "indexed documents")
+            .ConfigureAwait(false);
+        var queued = await ReadAsync(() => _indexingService.GetQueueLengthAsync(), "indexing queue")
+            .ConfigureAwait(false);
+        var pendingCount = await ReadAsync(() => _inboxService.GetPendingCountAsync(), "inbox count")
+            .ConfigureAwait(false);
+        var withoutPreview = await ReadAsync(() => _inboxService.GetWithoutPreviewCountAsync(), "inbox previews")
+            .ConfigureAwait(false);
+        var pendingItems = await ReadAsync(
             () => _inboxService.GetAllItemsAsync(statusFilter: "pending", skip: 0, take: ListedItems),
-            "waiting inbox items");
-        var importedItemsTask = ReadAsync(
+            "waiting inbox items").ConfigureAwait(false);
+        var importedItems = await ReadAsync(
             () => _inboxService.GetAllItemsAsync(statusFilter: "accepted", skip: 0, take: 8),
-            "recently imported documents");
-        var syncConfigTask = ReadAsync(() => _syncService.GetConfigurationAsync(), "sync configuration");
-        var syncHistoryTask = ReadAsync(() => _syncService.GetSyncHistoryAsync(ListedItems), "sync history");
-        var pluginTask = ReadAsync(() => _pluginService.GetInstalledPluginsAsync(), "plugins");
-        var workflowListTask = ReadAsync(() => _workflowService.GetAllWorkflowsAsync(), "workflow list");
-
-        await Task.WhenAll(
-            conversationTask,
-            workflowTask,
-            documentCountTask,
-            indexedCountTask,
-            inboxTask,
-            withoutPreviewTask,
-            pendingItemsTask,
-            importedItemsTask,
-            syncConfigTask,
-            syncHistoryTask,
-            pluginTask,
-            workflowListTask).ConfigureAwait(false);
-
-        var conversation = await conversationTask.ConfigureAwait(false);
-        var workflow = await workflowTask.ConfigureAwait(false);
-        var pendingCount = await inboxTask.ConfigureAwait(false);
-        var pendingItems = (await pendingItemsTask.ConfigureAwait(false)).Value ?? [];
-        var importedItems = (await importedItemsTask.ConfigureAwait(false)).Value ?? [];
-        var syncConfig = await syncConfigTask.ConfigureAwait(false);
-        var syncHistory = (await syncHistoryTask.ConfigureAwait(false)).Value ?? [];
-        var plugins = await pluginTask.ConfigureAwait(false);
-        var workflows = await workflowListTask.ConfigureAwait(false);
-        var documentCount = await documentCountTask.ConfigureAwait(false);
-        var indexedCount = await indexedCountTask.ConfigureAwait(false);
-        var queued = await _indexingService.GetQueueLengthAsync().ConfigureAwait(false);
+            "recently imported documents").ConfigureAwait(false);
+        var syncConfig = await ReadAsync(() => _syncService.GetConfigurationAsync(), "sync configuration")
+            .ConfigureAwait(false);
+        var syncHistory = await ReadAsync(() => _syncService.GetSyncHistoryAsync(ListedItems), "sync history")
+            .ConfigureAwait(false);
+        var plugins = await ReadAsync(() => _pluginService.GetInstalledPluginsAsync(), "plugins")
+            .ConfigureAwait(false);
+        var workflows = await ReadAsync(() => _workflowService.GetAllWorkflowsAsync(), "workflow list")
+            .ConfigureAwait(false);
 
         return new OperationsOverviewSnapshot
         {
@@ -131,14 +115,14 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
                 : NotRead(),
             Connectors = plugins is { IsRead: true, Value: { } installed } ? BuildConnectorCard(installed) : NotRead(),
             RecentConversationSummaries = BuildConversationPreviews(conversation.Value),
-            RecentSyncPasses = BuildSyncPreviews(syncHistory),
+            RecentSyncPasses = BuildSyncPreviews(syncHistory.Value ?? []),
             VaultIsEmpty = documentCount is { IsRead: true, Value: 0 },
-            UnindexedDocuments = documentCount.IsRead && indexedCount.IsRead
-                ? (int)Math.Max(0, documentCount.Value - indexedCount.Value - queued)
+            UnindexedDocuments = documentCount.IsRead && indexedCount.IsRead && queued.IsRead
+                ? (int)Math.Max(0, documentCount.Value - indexedCount.Value - queued.Value)
                 : 0,
-            InboxItemsWithoutPreview = (await withoutPreviewTask.ConfigureAwait(false)).Value,
-            PendingInboxItems = BuildInboxPreviews(pendingItems),
-            RecentImportedDocuments = await BuildImportedDocumentPreviewsAsync(importedItems, ct).ConfigureAwait(false),
+            InboxItemsWithoutPreview = withoutPreview.Value,
+            PendingInboxItems = BuildInboxPreviews(pendingItems.Value ?? []),
+            RecentImportedDocuments = await BuildImportedDocumentPreviewsAsync(importedItems.Value ?? [], ct).ConfigureAwait(false),
             RecentWorkflowRuns = BuildWorkflowRunPreviews(workflow.Value),
             ConnectorPreviews = BuildConnectorPreviews(plugins.Value ?? [])
         };

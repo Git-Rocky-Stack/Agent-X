@@ -1058,7 +1058,7 @@ Durable conversation themes for the Analytics page. A theme cluster is assigned 
 
 **Namespace**: `AgentX.Core.Services.Analytics` | **Implementation**: `AnalyticsService`
 
-Read-only aggregates for the Analytics page, the annunciator lamps and the Operations overview. Daily series include days without activity as zero.
+Read-only aggregates for the Analytics page, the annunciator lamps and the Operations overview. Daily series include days without activity as zero. A read that fails throws, so that a caller can say the figures could not be read instead of showing zeros.
 
 | Member | Description |
 |--------|-------------|
@@ -1940,7 +1940,7 @@ Each action returns `OperationsActionResult(bool IsSuccess, string Message)` wit
 | `IThemeService` (`ThemeService`) | `CurrentTheme`, `InitializeAsync()` (reads the saved theme at startup), `SetThemeAsync(ElementTheme theme)` (applies and saves), `ApplyTheme(ElementTheme theme)`. |
 | `IChromeService` (`ChromeService`) | `ConfigureWindow` (title, and a first-launch size fitted to the screen), `ConfigureTitleBar` (content extended into the title bar, caption buttons painted from the theme and repainted when the theme or high contrast changes), `ConfigureBackdrop` (Mica Alt, then Acrylic, then a plain fallback). |
 | `IStatusBarService` (`StatusBarService`) | Polls the AI connection, active model, indexing queue and document count (every 30 seconds, first after 5) and raises `StateChanged` with `StatusBarState(IsConnected, ConnectionStatus, ActiveModelName, IsIndexing, IndexingQueueLength, DocumentCount)`. |
-| `IAnnunciatorService` (`AnnunciatorService`) | Polls the annunciator lamps (every 30 seconds, first after 6; history queries every fourth cycle) and raises `StateChanged` with `AnnunciatorState(InboxPendingCount, SyncConfigured, SyncState, JobsRunning, JobsLastRunFailed, LastBackupUtc)`. Values come from typed queries, never display text; a failing source keeps its last reading. |
+| `IAnnunciatorService` (`AnnunciatorService`) | Polls the annunciator lamps (every 30 seconds, first after 6; history queries every fourth cycle) and raises `StateChanged` with `AnnunciatorState(InboxPendingCount, SyncConfigured, SyncState, JobsRunning, JobsLastRunFailed, LastBackupUtc)`. Values come from typed queries, never display text; a failing source keeps its last reading. `JobsLastRunFailed` is null until the runs could be read, and true only for a failed run: a cancelled one is no fault. |
 | `INotificationService` (`NotificationService`) | In-app toasts: `Show(title, message, severity, durationMs)`, `ShowSuccess`, `ShowError`, `ShowWarning`, `ShowInfo`, `Dismiss(id)`, and the `Notifications` collection (at most 5 visible; each dismisses itself after its duration). |
 | `IWorkflowLaunchService` (`WorkflowLaunchService`) | `StageRequest(WorkflowLaunchRequest request)` / `ConsumePendingRequest()`: the Knowledge Vault and Search hand text (`InputText`, `SourceLabel`, `RecommendedWorkflowName`) to the Workflow Builder, which picks it up after navigation. |
 | `SystemTrayService` (class) | The tray icon (Open Agent-X, Quick Chat, Settings, Exit), hiding the window instead of closing it, the tooltip, and the global hotkey Win+Shift+A, which opens Quick Chat. |
