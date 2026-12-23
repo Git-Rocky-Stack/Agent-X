@@ -40,7 +40,7 @@
 
     <Style x:Key="SecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource MachinedCapButtonStyle}">
         <Setter Property="Foreground" Value="{ThemeResource TextSecondaryBrush}" />
-        <Setter Property="Padding" Value="20,10,20,10" />
+        <Setter Property="Padding" Value="20,8,20,8" />
         <Setter Property="MinHeight" Value="40" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
     </Style>
@@ -157,7 +157,7 @@
         <Setter Property="BorderBrush" Value="{ThemeResource InputBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{StaticResource RCard}" />
-        <Setter Property="Padding" Value="14,10,14,10" />
+        <Setter Property="Padding" Value="12,8,12,8" />
         <Setter Property="FontFamily" Value="{StaticResource FontPrimary}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="MinHeight" Value="40" />
@@ -168,7 +168,7 @@
     <!-- Chat Input - the primary stream well: larger, multi-line -->
     <Style x:Key="ChatInputStyle" TargetType="TextBox" BasedOn="{StaticResource InputTextBoxStyle}">
         <Setter Property="CornerRadius" Value="{StaticResource RCard}" />
-        <Setter Property="Padding" Value="18,14,18,14" />
+        <Setter Property="Padding" Value="16,12,16,12" />
         <Setter Property="FontSize" Value="15" />
         <Setter Property="MinHeight" Value="52" />
         <Setter Property="AcceptsReturn" Value="True" />
@@ -179,7 +179,7 @@
     <!-- Search Input -->
     <Style x:Key="SearchInputStyle" TargetType="TextBox" BasedOn="{StaticResource InputTextBoxStyle}">
         <Setter Property="CornerRadius" Value="{StaticResource RCard}" />
-        <Setter Property="Padding" Value="18,10,18,10" />
+        <Setter Property="Padding" Value="16,8,16,8" />
     </Style>
 
     <!-- ===============================================================
@@ -191,7 +191,7 @@
         <Setter Property="BorderBrush" Value="{ThemeResource BorderSubtleBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{StaticResource RControl}" />
-        <Setter Property="Padding" Value="10,4,10,4" />
+        <Setter Property="Padding" Value="8,4,8,4" />
     </Style>
 
     <Style x:Key="BadgeAccentStyle" TargetType="Border">
@@ -199,7 +199,7 @@
         <Setter Property="BorderBrush" Value="{StaticResource RedGlow20}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{StaticResource RControl}" />
-        <Setter Property="Padding" Value="10,4,10,4" />
+        <Setter Property="Padding" Value="8,4,8,4" />
     </Style>
 
     <Style x:Key="BadgeSuccessStyle" TargetType="Border">
@@ -207,7 +207,7 @@
         <Setter Property="BorderBrush" Value="{ThemeResource SuccessBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{StaticResource RControl}" />
-        <Setter Property="Padding" Value="10,4,10,4" />
+        <Setter Property="Padding" Value="8,4,8,4" />
     </Style>
 
     <Style x:Key="BadgeWarningStyle" TargetType="Border">
@@ -215,7 +215,7 @@
         <Setter Property="BorderBrush" Value="{ThemeResource WarningBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{StaticResource RControl}" />
-        <Setter Property="Padding" Value="10,4,10,4" />
+        <Setter Property="Padding" Value="8,4,8,4" />
     </Style>
 
     <!-- ===============================================================
@@ -264,7 +264,7 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{ThemeResource TextSecondaryBrush}" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="Padding" Value="16,10,16,10" />
+        <Setter Property="Padding" Value="16,8,16,8" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="VerticalContentAlignment" Value="Center" />

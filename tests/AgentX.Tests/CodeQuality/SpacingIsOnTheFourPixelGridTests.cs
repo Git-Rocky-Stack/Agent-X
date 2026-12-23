@@ -37,6 +37,15 @@ public sealed class SpacingIsOnTheFourPixelGridTests
         @"\b(?<attr>Margin|Padding|Spacing|RowSpacing|ColumnSpacing)=""(?<value>-?[0-9][0-9,\-\s\.]*)""",
         RegexOptions.Compiled);
 
+    /// <summary>
+    /// The same properties set from a Style. The attribute scan above never saw these, so
+    /// eighteen off-grid setters in the shared styles (6, 10, 14 and 18) reached every
+    /// button, badge, chip and input while this guard reported a clean grid.
+    /// </summary>
+    private static readonly Regex XamlSpacingSetter = new(
+        @"<Setter\s+Property=""(?<attr>Margin|Padding|Spacing|RowSpacing|ColumnSpacing)""\s+Value=""(?<value>-?[0-9][0-9,\-\s\.]*)""",
+        RegexOptions.Compiled);
+
     private static readonly Regex CodeThickness = new(
         @"new Thickness\((?<args>[^)]*)\)",
         RegexOptions.Compiled);
@@ -58,7 +67,9 @@ public sealed class SpacingIsOnTheFourPixelGridTests
             for (var i = 0; i < lines.Length; i++)
             {
                 var matches = isXaml
-                    ? XamlSpacingAttribute.Matches(lines[i]).Select(m => m.Groups["value"].Value)
+                    ? XamlSpacingAttribute.Matches(lines[i])
+                        .Concat(XamlSpacingSetter.Matches(lines[i]))
+                        .Select(m => m.Groups["value"].Value)
                     : CodeThickness.Matches(lines[i]).Select(m => m.Groups["args"].Value);
 
                 foreach (var raw in matches)
