@@ -62,6 +62,7 @@ internal static class EnglishResources
         {
         }
 
-        public string? GetString(string key) => values.TryGetValue(key, out var value) ? value : null;
+        // MRT Core reads a dotted key, such as Title.Text, as Title/Text.
+        public string? GetString(string key) => values.TryGetValue(key.Replace('/', '.'), out var value) ? value : null;
     }
 }

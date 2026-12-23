@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using AgentX.App.Helpers;
 using AgentX.App.Services;
 using AgentX.Core.AI;
 using AgentX.Core.Data.Entities;
@@ -1180,7 +1181,7 @@ public class DashboardFileTypeBreakdownItem
     public int Count { get; init; }
     public double Percentage { get; init; }
     public string Color { get; init; } = "#666666";
-    public string PercentageLabel => $"{Percentage:F1}%";
+    public string PercentageLabel => Figures.Percent(Percentage);
     public string CountLabel => $"({Count})";
 }
 

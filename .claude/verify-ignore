@@ -44,7 +44,6 @@ src/AgentX.App/Converters/CountToVisibilityConverter.cs
 src/AgentX.App/Converters/DoubleToStringConverter.cs
 src/AgentX.App/Converters/InverseBoolConverter.cs
 src/AgentX.App/Converters/NullToVisibilityConverter.cs
-src/AgentX.App/Converters/PercentToWidthConverter.cs
 src/AgentX.App/Converters/StringEmptyToVisibilityConverter.cs
 src/AgentX.App/Converters/StringToVisibilityConverter.cs
 src/AgentX.App/Converters/TimeAgoConverter.cs

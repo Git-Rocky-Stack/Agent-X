@@ -73,6 +73,8 @@
     <Compile Include="..\..\src\AgentX.App\ViewModels\ComparisonViewModel.cs" Link="ViewModels\ComparisonViewModel.cs" />
     <!-- AnalyticsViewModel is pure orchestration/state logic over core services; link it for persistent intelligence UI tests. -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\AnalyticsViewModel.cs" Link="ViewModels\AnalyticsViewModel.cs" />
+    <Compile Include="..\..\src\AgentX.App\Controls\DayCount.cs" Link="Controls\DayCount.cs" />
+    <Compile Include="..\..\src\AgentX.App\Helpers\Figures.cs" Link="Helpers\Figures.cs" />
     <!-- DashboardViewModel is pure orchestration/state logic; link it for dashboard cohesion tests. -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\NavigateHandler.cs" Link="ViewModels\NavigateHandler.cs" />
     <Compile Include="..\..\src\AgentX.App\Services\NavigationIntents.cs" Link="Services\NavigationIntents.cs" />

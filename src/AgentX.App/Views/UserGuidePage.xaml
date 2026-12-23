@@ -50,8 +50,7 @@
                           ViewChanged="OnReaderMoved">
                 <!-- One reading column; its sections come from Styles/UserGuideSections.*.xaml -->
                 <ItemsControl x:Name="SectionItems"
-                              Padding="{StaticResource PaddingPage}"
-                              Margin="0,12,0,0"
+                              Margin="36,12,36,8"
                               MaxWidth="760"
                               HorizontalAlignment="Left"
                               MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 760), Mode=OneWay}"

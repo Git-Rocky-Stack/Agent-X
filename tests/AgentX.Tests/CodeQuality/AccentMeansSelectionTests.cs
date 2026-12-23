@@ -17,7 +17,7 @@ namespace AgentX.Tests.CodeQuality;
 /// </summary>
 public sealed class AccentMeansSelectionTests
 {
-    private static readonly string[] AccentBrushes = ["TextAccentBrush", "AccentPrimaryBrush"];
+    private static readonly string[] AccentBrushes = ["AccentPrimaryBrush"];
 
     [Fact]
     public void OrdinaryWords_NeverTakeTheAccent()

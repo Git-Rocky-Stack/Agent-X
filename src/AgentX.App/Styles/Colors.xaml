@@ -52,9 +52,7 @@
 
             <!-- Trays milled into a plate, and the caps that stand on it. Translucent, so the metal shows through. -->
             <SolidColorBrush x:Key="CardBrush" Color="#2E000000" />
-            <SolidColorBrush x:Key="CardElevatedBrush" Color="#12FFFFFF" />
             <SolidColorBrush x:Key="CardHoverBrush" Color="#1FFFFFFF" />
-            <SolidColorBrush x:Key="CardPressedBrush" Color="#47000000" />
 
             <!-- Milled lines -->
             <SolidColorBrush x:Key="BorderSubtleBrush" Color="#1FFFFFFF" />
@@ -65,7 +63,6 @@
             <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFDFE3E8" />
             <SolidColorBrush x:Key="TextSecondaryBrush" Color="#FFC2C8CF" />
             <SolidColorBrush x:Key="TextTertiaryBrush" Color="#FFA4ABB3" />
-            <SolidColorBrush x:Key="TextAccentBrush" Color="#FF7FD4FF" />
             <SolidColorBrush x:Key="TextLinkBrush" Color="#FF7FD4FF" />
 
             <!-- Blue is the lit pad and the current selection -->
@@ -97,9 +94,8 @@
             <SolidColorBrush x:Key="LcdHotBrush" Color="#FFFF8A83" />
             <SolidColorBrush x:Key="DisplayHoverBrush" Color="#148AE8FF" />
 
-            <!-- Charts and the graph are drawn on displays -->
+            <!-- The graph is drawn on a display -->
             <SolidColorBrush x:Key="GraphTagBrush" Color="#FFA4ABB3" />
-            <SolidColorBrush x:Key="ChartSeriesBrush" Color="#FF49C8FF" />
 
             <!-- Fields are amber displays: the lettering in them is yours -->
             <SolidColorBrush x:Key="InputBackgroundBrush" Color="#FF1E1303" />
@@ -225,9 +221,7 @@
 
             <!-- Trays milled into a plate, and the caps that stand on it. Translucent, so the metal shows through. -->
             <SolidColorBrush x:Key="CardBrush" Color="#17000000" />
-            <SolidColorBrush x:Key="CardElevatedBrush" Color="#59FFFFFF" />
             <SolidColorBrush x:Key="CardHoverBrush" Color="#66FFFFFF" />
-            <SolidColorBrush x:Key="CardPressedBrush" Color="#2E000000" />
 
             <!-- Milled lines -->
             <SolidColorBrush x:Key="BorderSubtleBrush" Color="#33000000" />
@@ -238,7 +232,6 @@
             <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FF121417" />
             <SolidColorBrush x:Key="TextSecondaryBrush" Color="#FF22262B" />
             <SolidColorBrush x:Key="TextTertiaryBrush" Color="#FF33383E" />
-            <SolidColorBrush x:Key="TextAccentBrush" Color="#FF073457" />
             <SolidColorBrush x:Key="TextLinkBrush" Color="#FF073457" />
 
             <!-- Blue is the lit pad and the current selection -->
@@ -270,9 +263,8 @@
             <SolidColorBrush x:Key="LcdHotBrush" Color="#FFFF8A83" />
             <SolidColorBrush x:Key="DisplayHoverBrush" Color="#148AE8FF" />
 
-            <!-- Charts and the graph are drawn on displays -->
+            <!-- The graph is drawn on a display -->
             <SolidColorBrush x:Key="GraphTagBrush" Color="#FFA4ABB3" />
-            <SolidColorBrush x:Key="ChartSeriesBrush" Color="#FF49C8FF" />
 
             <!-- Fields are amber displays: the lettering in them is yours -->
             <SolidColorBrush x:Key="InputBackgroundBrush" Color="#FF1E1303" />
@@ -382,9 +374,7 @@
 
             <!-- Card Surface Brushes (HC has no elevation system - flat window color) -->
             <SolidColorBrush x:Key="CardBrush" Color="{ThemeResource SystemColorWindowColor}" />
-            <SolidColorBrush x:Key="CardElevatedBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="CardHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
-            <SolidColorBrush x:Key="CardPressedBrush" Color="{ThemeResource SystemColorHighlightColor}" />
 
 
             <!-- Accent Card -->
@@ -399,7 +389,6 @@
             <SolidColorBrush x:Key="TextPrimaryBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="TextSecondaryBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="TextTertiaryBrush" Color="{ThemeResource SystemColorGrayTextColor}" />
-            <SolidColorBrush x:Key="TextAccentBrush" Color="{ThemeResource SystemColorHotlightColor}" />
             <SolidColorBrush x:Key="TextLinkBrush" Color="{ThemeResource SystemColorHotlightColor}" />
 
             <!-- Accent Brushes (system highlight - what the OS calls "accent") -->
@@ -433,9 +422,8 @@
             <SolidColorBrush x:Key="LcdAmberBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="LcdHotBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 
-            <!-- Data-Visualization Brushes -->
+            <!-- The graph -->
             <SolidColorBrush x:Key="GraphTagBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <SolidColorBrush x:Key="ChartSeriesBrush" Color="{ThemeResource SystemColorHighlightColor}" />
 
             <!-- Input Field Brushes -->
             <SolidColorBrush x:Key="InputBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />

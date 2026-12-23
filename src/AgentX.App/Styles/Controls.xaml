@@ -1969,6 +1969,12 @@
         <Setter Property="BorderBrush" Value="{ThemeResource AccentPrimaryBrush}" />
     </Style>
 
+    <!-- Bars per day, on a display -->
+    <Style TargetType="controls:DayStrip">
+        <Setter Property="BarBrush" Value="{ThemeResource LcdPhosphorBrush}" />
+        <Setter Property="BaseLineBrush" Value="{ThemeResource WellTextSecondaryBrush}" />
+    </Style>
+
     <!-- A fault, in place -->
     <Style x:Key="InlineErrorBarStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource ErrorSubtleBrush}" />

@@ -586,12 +586,12 @@
   <data name="UserGuide_Inbox_Feature3_Description.Text" xml:space="preserve"><value>Elemente mit dem Abzeichen „Web Clip“ stammen aus der Browsererweiterung (ganze Seite, Ihre Auswahl oder Leseansicht) und warten auf Sie. Elemente aus den Kalender- und E-Mail-Connectors und aus Datenconnector-Plugins, die Elemente in die Smart Inbox schieben, werden beim Eintreffen in den Tresor importiert und erscheinen daher bereits übernommen. Dateien aus überwachten Ordnern laufen nicht über die Smart Inbox.</value></data>
   <data name="UserGuide_Analytics_Title.Text" xml:space="preserve"><value>Analytics</value></data>
   <data name="UserGuide_Analytics_Description.Text" xml:space="preserve"><value>Die Seite „Analytics“ (Strg+Umschalt+A) zeigt, wie Sie Agent-X nutzen, berechnet auf diesem Computer aus Ihren eigenen Daten, wenn die Seite geöffnet wird und wenn Sie auf „Aktualisieren“ klicken: Nutzungszähler, Workflow- und Unterhaltungsstatistiken, die Aktivität der letzten 30 Tage, Modellnutzung, Dokumenttypen und Antwortzeiten.</value></data>
-  <data name="UserGuide_Analytics_Feature1_Title.Text" xml:space="preserve"><value>Nutzungsübersicht</value></data>
-  <data name="UserGuide_Analytics_Feature1_Description.Text" xml:space="preserve"><value>Zähler zeigen Unterhaltungen, Nachrichten, verbrauchte Tokens (mit dem Durchschnitt pro Nachricht), Dokumente (indexiert und ausstehend), Suchen, die durchschnittliche Antwortzeit und Tokens pro Unterhaltung.</value></data>
-  <data name="UserGuide_Analytics_Feature2_Title.Text" xml:space="preserve"><value>Aktivitätstrends</value></data>
-  <data name="UserGuide_Analytics_Feature2_Description.Text" xml:space="preserve"><value>„Aktivitätstrends“ zeigt Unterhaltungen, importierte Dokumente und Suchen pro Tag über die letzten 30 Tage. Weitere Bereiche sind „Workflow-Intelligenz“ (Läufe, Erfolgsquote, häufigste und letzte Workflows), „Konversationsintelligenz“ (dauerhafte Zusammenfassungen), „Semantische Recall-Abfrage“ (frühere Nachrichten nach Bedeutung finden), „Konversationsthemen“ und „Themen-Trends“, „Modellnutzung“, „Dokumenttypen“ und „Leistungsmetriken“ (Durchschnitt, Median, P95, schnellste und langsamste Antwort, Durchsatz).</value></data>
-  <data name="UserGuide_Analytics_Feature3_Title.Text" xml:space="preserve"><value>Indexierungsstatus</value></data>
-  <data name="UserGuide_Analytics_Feature3_Description.Text" xml:space="preserve"><value>„WISSENSINDIZIERUNG“ zeigt, wie viele Dokumente indexiert sind und wie viele noch ausstehen. Die Seite aktualisiert sich nicht von selbst; klicken Sie auf „Aktualisieren“, um die neuesten Zahlen zu sehen.</value></data>
+  <data name="UserGuide_Analytics_Feature1_Title.Text" xml:space="preserve"><value>Gesamtzahlen</value></data>
+  <data name="UserGuide_Analytics_Feature1_Description.Text" xml:space="preserve"><value>Die Anzeige oben zählt Konversationen, Nachrichten, verbrauchte Tokens (im Durchschnitt pro Nachricht und pro Konversation), Dokumente und wie viele davon indexiert sind, Suchen und Workflow-Ausführungen.</value></data>
+  <data name="UserGuide_Analytics_Feature2_Title.Text" xml:space="preserve"><value>Aktivität und Details</value></data>
+  <data name="UserGuide_Analytics_Feature2_Description.Text" xml:space="preserve"><value>Aktivität zeigt Konversationen, importierte Dokumente, Suchen und Workflow-Ausführungen für jeden der letzten 30 Tage; zeigen Sie auf einen Balken, um seinen Tag zu lesen. Darunter folgen Workflows, Antwortzeiten, Modelle, Dokumenttypen, Konversationszusammenfassungen und Konversationsthemen. Ein leerer Abschnitt wird weggelassen.</value></data>
+  <data name="UserGuide_Analytics_Feature3_Title.Text" xml:space="preserve"><value>Frühere Nachrichten finden</value></data>
+  <data name="UserGuide_Analytics_Feature3_Description.Text" xml:space="preserve"><value>Beschreiben Sie, worum es ging, und „Frühere Nachrichten finden“ listet Nachrichten mit derselben Bedeutung aus früheren Konversationen auf; „Chat öffnen“ führt Sie dorthin. Ihr KI-Modell aktualisiert die Zusammenfassungen, die Themen und die durchsuchbaren Nachrichten beim Öffnen der Seite und wenn Sie auf Aktualisieren klicken.</value></data>
   <data name="UserGuide_Operations_Title.Text" xml:space="preserve"><value>Operations</value></data>
   <data name="UserGuide_Operations_Description.Text" xml:space="preserve"><value>Die Seite „Operations“ (Strg+Umschalt+O) fasst den Status der Arbeit zusammen, die Agent-X im Hintergrund erledigt, in fünf Bereichen: „Konversationsintelligenz“ (dauerhafte Zusammenfassungen von Unterhaltungen), „Sync-Zustand“ (Collaborative Sync), „Import-Rückstand“ (ausstehende Elemente der Smart Inbox und zuletzt importierte Dokumente), „Workflow-Aktivität“ (letzte Läufe) und „Connectoren &amp; Plugins“. Den Status liest sie beim Öffnen der Seite und wenn Sie auf „Aktualisieren“ klicken.</value></data>
   <data name="UserGuide_Operations_Feature1_Title.Text" xml:space="preserve"><value>Status-Überblick</value></data>
@@ -948,85 +948,22 @@
   <data name="Ops_OpenWorkflowsBtn.Content" xml:space="preserve"><value>Workflows öffnen</value></data>
   <data name="Ops_ConnectorPreviewLabel.Text" xml:space="preserve"><value>Connector-Vorschau</value></data>
   <data name="Ops_OpenPluginManagerBtn.Content" xml:space="preserve"><value>Plugin-Verwaltung öffnen</value></data>
-  <data name="Ana_Title.Text" xml:space="preserve"><value>ANALYTICS</value></data>
-  <data name="Ana_Subtitle.Text" xml:space="preserve"><value>Nutzungsstatistiken, Leistungsmetriken und Aktivitätstrends</value></data>
+  <data name="Ana_Title.Text" xml:space="preserve"><value>Analytics</value></data>
   <data name="Ana_RefreshBtn.Content" xml:space="preserve"><value>Aktualisieren</value></data>
-  <data name="Ana_Loading.Text" xml:space="preserve"><value>Analysedaten werden geladen...</value></data>
-  <data name="Ana_ConvCaption.Text" xml:space="preserve"><value>Insgesamt gestartete Sitzungen</value></data>
-  <data name="Ana_MsgCaption.Text" xml:space="preserve"><value>Gesendet und empfangen</value></data>
-  <data name="Ana_SearchesCaption.Text" xml:space="preserve"><value>Semantische und Stichwort-Abfragen</value></data>
-  <data name="Ana_AvgRespCaption.Text" xml:space="preserve"><value>Latenz der KI-Generierung</value></data>
-  <data name="Ana_WorkflowIntelTitle.Text" xml:space="preserve"><value>Workflow-Intelligenz</value></data>
-  <data name="Ana_WorkflowIntelSubtitle.Text" xml:space="preserve"><value>Workflow-Nutzung, Zuverlässigkeit und aktuelle Ergebnisse aus der gespeicherten Ausführungshistorie</value></data>
-  <data name="Ana_TotalRunsCaption.Text" xml:space="preserve"><value>Alle aufgezeichneten Workflow-Ausführungen</value></data>
-  <data name="Ana_SuccessRateCaption.Text" xml:space="preserve"><value>Erfolgreich abgeschlossene Ergebnisse aller beendeten Ausführungen</value></data>
-  <data name="Ana_AvgRunDurCaption.Text" xml:space="preserve"><value>Mittlere Dauer aller abgeschlossenen Workflow-Ausführungen</value></data>
-  <data name="Ana_ActiveWfCaption.Text" xml:space="preserve"><value>Verschiedene Workflows, die in den letzten 30 Tagen genutzt wurden</value></data>
-  <data name="Ana_WfTrendLabel.Text" xml:space="preserve"><value>Workflow-Ausführungen: 30-Tage-Trend</value></data>
-  <data name="Ana_WfTrendEmpty.Text" xml:space="preserve"><value>In den letzten 30 Tagen gab es noch keine Workflow-Ausführungen.</value></data>
-  <data name="Ana_TopWfTitle.Text" xml:space="preserve"><value>Top-Workflows</value></data>
-  <data name="Ana_TopWfSubtitle.Text" xml:space="preserve"><value>Workflows mit dem höchsten Volumen, gerankt anhand der tatsächlichen Ausführungshistorie statt zwischengespeicherter Zähler.</value></data>
-  <data name="Ana_TopWfEmpty.Text" xml:space="preserve"><value>Noch keine führenden Workflows.</value></data>
-  <data name="Ana_RecentWfTitle.Text" xml:space="preserve"><value>Letzte Workflow-Ausführungen</value></data>
-  <data name="Ana_RecentWfSubtitle.Text" xml:space="preserve"><value>Zuletzt gespeicherte Ergebnisse, inklusive kurzer Ausgabe- oder Fehlervorschauen zur Prüfung.</value></data>
-  <data name="Ana_RecentWfEmpty.Text" xml:space="preserve"><value>Noch keine aktuellen Workflow-Ausführungen.</value></data>
-  <data name="Ana_ConvIntelTitle.Text" xml:space="preserve"><value>Konversationsintelligenz</value></data>
-  <data name="Ana_ConvIntelSubtitle.Text" xml:space="preserve"><value>Dauerhafte Zusammenfassungen für langlaufende Konversationen: Aktualität und Abdeckung auf einen Blick</value></data>
-  <data name="Ana_SummarizedCaption.Text" xml:space="preserve"><value>Verschiedene Konversationen mit gespeicherten Snapshots</value></data>
-  <data name="Ana_SnapshotsCaption.Text" xml:space="preserve"><value>Unveränderliche Zusammenfassungsversionen auf der Festplatte</value></data>
-  <data name="Ana_StaleCaption.Text" xml:space="preserve"><value>Gespeicherte Zusammenfassungen, die nicht mehr den neuesten Gesprächsstand widerspiegeln</value></data>
-  <data name="Ana_PendingRefreshCaption.Text" xml:space="preserve"><value>Konversationen, die auf die erste oder eine inkrementelle Aktualisierung warten</value></data>
-  <data name="Ana_FocusedConvTitle.Text" xml:space="preserve"><value>Fokussierte Konversationszusammenfassung</value></data>
-  <data name="Ana_FocusedConvHint.Text" xml:space="preserve"><value>Die passende dauerhafte Zusammenfassung wurde an den Anfang der Liste verschoben, damit Sie sie ohne Suchen in Analytics prüfen können.</value></data>
+  <data name="Ana_WorkflowIntelTitle.Text" xml:space="preserve"><value>Workflows</value></data>
+  <data name="Ana_TopWfTitle.Text" xml:space="preserve"><value>Am häufigsten genutzt</value></data>
+  <data name="Ana_RecentWfTitle.Text" xml:space="preserve"><value>Letzte Ausführungen</value></data>
+  <data name="Ana_ConvIntelTitle.Text" xml:space="preserve"><value>Konversationszusammenfassungen</value></data>
   <data name="Ana_RefreshSummaryBtn.Content" xml:space="preserve"><value>Zusammenfassung aktualisieren</value></data>
   <data name="Ana_DismissBtn.Content" xml:space="preserve"><value>Ausblenden</value></data>
-  <data name="Ana_NoSummaries.Text" xml:space="preserve"><value>Noch keine dauerhaften Konversationszusammenfassungen. Öffnen Sie Analytics nach einigen Chats erneut, um die ersten Snapshots zu erzeugen.</value></data>
-  <data name="Ana_OpenedFromOpsBadge.Text" xml:space="preserve"><value>Aus Operations geöffnet</value></data>
-  <data name="Ana_RecallTitle.Text" xml:space="preserve"><value>Semantische Recall-Abfrage</value></data>
-  <data name="Ana_RecallSubtitle.Text" xml:space="preserve"><value>Dauerhafte Nachrichten-Embeddings ermöglichen es, semantisch ähnliche frühere Gesprächsbeiträge über Konversationen hinweg zu finden, ohne flüchtigen Chat-Speicher.</value></data>
-  <data name="Ana_EmbeddedCaption.Text" xml:space="preserve"><value>Derzeit recall-fähige Nachrichten</value></data>
-  <data name="Ana_PendingEmbCaption.Text" xml:space="preserve"><value>Geeignete Nachrichten, die noch auf dauerhafte Embeddings warten</value></data>
-  <data name="Ana_RecallQueryBox.PlaceholderText" xml:space="preserve"><value>Beispiele: Produkt-Roadmap-Abweichung, Preisdiskussion, Dashboard-Analysen, Zusammenfassungsaktualisierung</value></data>
-  <data name="Ana_SearchRecallBtn.Content" xml:space="preserve"><value>Recall durchsuchen</value></data>
-  <data name="Ana_NoRecallMatches.Text" xml:space="preserve"><value>Noch keine Recall-Treffer. Führen Sie eine Abfrage aus, nachdem Chats eingebettet wurden.</value></data>
+  <data name="Ana_RecallTitle.Text" xml:space="preserve"><value>Frühere Nachrichten finden</value></data>
+  <data name="Ana_RecallQueryBox.PlaceholderText" xml:space="preserve"><value>Worum es ging, in Ihren eigenen Worten</value></data>
+  <data name="Ana_SearchRecallBtn.Content" xml:space="preserve"><value>Suchen</value></data>
   <data name="Ana_ThemesTitle.Text" xml:space="preserve"><value>Konversationsthemen</value></data>
-  <data name="Ana_ThemesSubtitle.Text" xml:space="preserve"><value>Materialisierte konversationsübergreifende Cluster aus dauerhaften Zusammenfassungen: die erste persistente Themenebene über gespeicherten Zusammenfassungen und Recall.</value></data>
-  <data name="Ana_ActiveClustersCaption.Text" xml:space="preserve"><value>Derzeit materialisierte, persistierte Konversationsthemen</value></data>
-  <data name="Ana_ClusteredConvCaption.Text" xml:space="preserve"><value>Konversationen mit aktueller dauerhafter Themenzuordnung</value></data>
-  <data name="Ana_NewThemesCaption.Text" xml:space="preserve"><value>Themen-Cluster, die erstmals in den letzten 7 Tagen aufgetreten sind</value></data>
-  <data name="Ana_LastMaterializedCaption.Text" xml:space="preserve"><value>Letzte dauerhafte Cluster-Neuberechnung</value></data>
-  <data name="Ana_NoThemes.Text" xml:space="preserve"><value>Noch keine Konversationsthemen. Sobald sich dauerhafte Zusammenfassungen ansammeln, zeigt Analytics hier die ersten konversationsübergreifenden Cluster.</value></data>
-  <data name="Ana_ThemeTrendsTitle.Text" xml:space="preserve"><value>Themen-Trends</value></data>
-  <data name="Ana_ThemeTrendsSubtitle.Text" xml:space="preserve"><value>Täglich persistierte Aktivitätsfenster für die materialisierte Themenebene. Analytics liest hier nur gespeicherte Zeilen, sodass die Trendkarten stabil und schnell laden.</value></data>
-  <data name="Ana_TrendingCaption.Text" xml:space="preserve"><value>Themen mit stärkerer 7-Tage-Aktivität als im vorherigen 7-Tage-Fenster</value></data>
-  <data name="Ana_NewEntriesCaption.Text" xml:space="preserve"><value>Aktuelle Cluster-Zuordnungen, die erstmals in den letzten 7 Tagen materialisiert wurden</value></data>
-  <data name="Ana_MostActiveCaption.Text" xml:space="preserve"><value>Höchste persistierte 7-Tage-Gesamtaktivität in der Themenebene</value></data>
-  <data name="Ana_LastTrendCaption.Text" xml:space="preserve"><value>Letzte persistierte Materialisierung der Themen-Trends</value></data>
-  <data name="Ana_NoTrendRows.Text" xml:space="preserve"><value>Noch keine dauerhaften Themen-Trend-Zeilen. Sobald Cluster aktualisiert wurden, zeigt Analytics hier ihre täglichen Aktivitätsfenster.</value></data>
-  <data name="Ana_ActivityTitle.Text" xml:space="preserve"><value>Aktivitätstrends</value></data>
-  <data name="Ana_ActivitySubtitle.Text" xml:space="preserve"><value>Tägliche Aktivität der letzten 30 Tage</value></data>
-  <data name="Ana_ConvSeriesLabel.Text" xml:space="preserve"><value>Konversationen</value></data>
-  <data name="Ana_NoConvData.Text" xml:space="preserve"><value>Noch keine Konversationsdaten. Beginnen Sie zu chatten, um Trends zu sehen.</value></data>
-  <data name="Ana_DocsSeriesLabel.Text" xml:space="preserve"><value>Importierte Dokumente</value></data>
-  <data name="Ana_NoDocData.Text" xml:space="preserve"><value>Noch keine Importdaten. Importieren Sie Dateien, um Trends zu sehen.</value></data>
-  <data name="Ana_SearchSeriesLabel.Text" xml:space="preserve"><value>Suchen</value></data>
-  <data name="Ana_NoSearchData.Text" xml:space="preserve"><value>Noch keine Suchdaten. Nutzen Sie die semantische oder Stichwortsuche, um Trends zu sehen.</value></data>
-  <data name="Ana_ModelUsageTitle.Text" xml:space="preserve"><value>Modellnutzung</value></data>
-  <data name="Ana_ModelUsageSubtitle.Text" xml:space="preserve"><value>Verteilung der KI-Modelle nach Konversationsanzahl</value></data>
-  <data name="Ana_NoModelData.Text" xml:space="preserve"><value>Noch keine Modelldaten. Starten Sie eine Konversation, um die Modellnutzung zu sehen.</value></data>
+  <data name="Ana_ActivityTitle.Text" xml:space="preserve"><value>Aktivität</value></data>
+  <data name="Ana_ModelUsageTitle.Text" xml:space="preserve"><value>Modelle</value></data>
   <data name="Ana_DocTypesTitle.Text" xml:space="preserve"><value>Dokumenttypen</value></data>
-  <data name="Ana_DocTypesSubtitle.Text" xml:space="preserve"><value>Dateityp-Aufschlüsselung in Ihrem Wissens-Tresor</value></data>
-  <data name="Ana_NoDocsImported.Text" xml:space="preserve"><value>Noch keine Dokumente importiert. Fügen Sie Ihrem Wissens-Tresor Dateien hinzu, um die Typverteilung zu sehen.</value></data>
-  <data name="Ana_PerfTitle.Text" xml:space="preserve"><value>Leistungsmetriken</value></data>
-  <data name="Ana_PerfSubtitle.Text" xml:space="preserve"><value>Zeitstatistiken der KI-Inferenz über alle Assistentenantworten</value></data>
-  <data name="Ana_NoTimingData.Text" xml:space="preserve"><value>Noch keine Zeitdaten. Antwortzeiten werden nach der ersten KI-Antwort automatisch erfasst.</value></data>
-  <data name="Ana_AvgCaption.Text" xml:space="preserve"><value>Mittlere Antwortzeit</value></data>
-  <data name="Ana_MedianCaption.Text" xml:space="preserve"><value>Die Hälfte der Antworten ist schneller</value></data>
-  <data name="Ana_P95Caption.Text" xml:space="preserve"><value>Latenz im 95. Perzentil</value></data>
-  <data name="Ana_ThroughputCaption.Text" xml:space="preserve"><value>Ø Tokens pro Sekunde</value></data>
-  <data name="Ana_FastestCaption.Text" xml:space="preserve"><value>Beste beobachtete Antwort</value></data>
-  <data name="Ana_SlowestCaption.Text" xml:space="preserve"><value>Langsamste beobachtete Antwort</value></data>
-  <data name="Ana_TotalInfCaption.Text" xml:space="preserve"><value>Kumulierte KI-Generierungszeit über alle Sitzungen</value></data>
+  <data name="Ana_PerfTitle.Text" xml:space="preserve"><value>Antwortzeit</value></data>
   <data name="Sync_Title.Text" xml:space="preserve"><value>COLLABORATIVE SYNC</value></data>
   <data name="Sync_Subtitle.Text" xml:space="preserve"><value>Konfigurieren Sie die verschlüsselte Synchronisierung zwischen Agent-X-Installationen.</value></data>
   <data name="Sync_LoadingSettings.Text" xml:space="preserve"><value>Sync-Einstellungen werden geladen...</value></data>
@@ -3107,67 +3044,22 @@
   <data name="Ana_DurationMinutes" xml:space="preserve"><value>{0} Min.</value></data>
   <data name="Ana_NotAvailable" xml:space="preserve"><value>k. A.</value></data>
   <data name="Ana_TokensPerSecond" xml:space="preserve"><value>{0} Tok./s</value></data>
-  <data name="Ana_LoadFailed" xml:space="preserve"><value>Die Analysedaten konnten nicht geladen werden. Bitte aktualisieren Sie die Seite.</value></data>
   <data name="Ana_UnknownModel" xml:space="preserve"><value>Unbekannt</value></data>
-  <data name="Ana_ModelConversationCount" xml:space="preserve"><value>{0} Konv.</value></data>
-  <data name="Ana_FileCountOne" xml:space="preserve"><value>1 Datei</value></data>
-  <data name="Ana_FileCountMany" xml:space="preserve"><value>{0} Dateien</value></data>
-  <data name="Ana_WorkflowNoRunsYet" xml:space="preserve"><value>Noch keine Workflow-Ausführungen. Führen Sie einen Workflow aus, um diesen Bereich zu füllen.</value></data>
-  <data name="Ana_WorkflowNoRuns" xml:space="preserve"><value>Noch keine Workflow-Ausführungen. Führen Sie einen Workflow aus, um Analysen zu Zuverlässigkeit, Trends und Ergebnissen zu erhalten.</value></data>
-  <data name="Ana_WorkflowUnavailable" xml:space="preserve"><value>Workflow-Analysen sind derzeit nicht verfügbar. Aktualisieren Sie die Seite und versuchen Sie es erneut.</value></data>
-  <data name="Ana_NoEmbeddingsYet" xml:space="preserve"><value>Noch keine Embeddings</value></data>
-  <data name="Ana_RecallIntro" xml:space="preserve"><value>Die semantische Recall-Suche durchsucht dauerhafte Nachrichten-Embeddings in früheren Konversationen.</value></data>
-  <data name="Ana_NoClustersYet" xml:space="preserve"><value>Noch keine Cluster</value></data>
-  <data name="Ana_NoTrendDataYet" xml:space="preserve"><value>Noch keine Trenddaten</value></data>
-  <data name="Ana_NoTrendsYet" xml:space="preserve"><value>Noch keine Trends</value></data>
-  <data name="Ana_MessagesCoveredOne" xml:space="preserve"><value>1 Nachricht abgedeckt</value></data>
-  <data name="Ana_MessagesCoveredMany" xml:space="preserve"><value>{0} Nachrichten abgedeckt</value></data>
-  <data name="Ana_SummaryRefreshFailed" xml:space="preserve"><value>Die Aktualisierung der fokussierten dauerhaften Zusammenfassung ist fehlgeschlagen. Prüfen Sie die KI-Verbindung und versuchen Sie es erneut.</value></data>
-  <data name="Ana_RecallRunning" xml:space="preserve"><value>Aktuelle Nachrichten-Embeddings werden aktualisiert und der Recall wird ausgeführt...</value></data>
-  <data name="Ana_RoleAssistant" xml:space="preserve"><value>Assistent</value></data>
-  <data name="Ana_RoleUser" xml:space="preserve"><value>Benutzer</value></data>
+  <data name="Ana_SummaryRefreshFailed" xml:space="preserve"><value>Die Zusammenfassung konnte nicht aktualisiert werden. Prüfen Sie die Verbindung zum KI-Anbieter und versuchen Sie es erneut.</value></data>
+  <data name="Ana_RecallRunning" xml:space="preserve"><value>Suche läuft</value></data>
   <data name="Ana_RecallMatchPercent" xml:space="preserve"><value>{0} % Übereinstimmung</value></data>
-  <data name="Ana_RecallNoMatches" xml:space="preserve"><value>Keine dauerhaften Recall-Treffer haben den aktuellen Ähnlichkeitsschwellenwert erreicht.</value></data>
-  <data name="Ana_RecallMatchesOne" xml:space="preserve"><value>1 dauerhafter Recall-Treffer gefunden.</value></data>
-  <data name="Ana_RecallMatchesMany" xml:space="preserve"><value>{0} dauerhafte Recall-Treffer gefunden.</value></data>
-  <data name="Ana_RecallFailed" xml:space="preserve"><value>Der Konversations-Recall ist fehlgeschlagen. Prüfen Sie, ob Embeddings verfügbar sind, und versuchen Sie es erneut.</value></data>
-  <data name="Ana_SummaryResolved" xml:space="preserve"><value>„{0}“ wurde durch Aktualisieren der dauerhaften Zusammenfassung erledigt.</value></data>
-  <data name="Ana_SummaryResolvedUntitled" xml:space="preserve"><value>Die fokussierte Konversationszusammenfassung wurde durch Aktualisieren der dauerhaften Zusammenfassung erledigt.</value></data>
-  <data name="Ana_SummaryUnchanged" xml:space="preserve"><value>Für „{0}“ wurde keine aktualisierte dauerhafte Zusammenfassung erzeugt. Der aktuelle Stand wurde beibehalten.</value></data>
-  <data name="Ana_SummaryUnchangedUntitled" xml:space="preserve"><value>Für die fokussierte Konversationszusammenfassung wurde keine aktualisierte dauerhafte Zusammenfassung erzeugt. Der aktuelle Stand wurde beibehalten.</value></data>
-  <data name="Ana_TrendNoMovement" xml:space="preserve"><value>Keine aktuelle Bewegung</value></data>
-  <data name="Ana_TrendVsPrior" xml:space="preserve"><value>{0} ggü. den 7 T davor</value></data>
-  <data name="Ana_TrendFlat" xml:space="preserve"><value>Unverändert ggü. den 7 T davor</value></data>
-  <data name="Ana_NewThemeEntriesOne" xml:space="preserve"><value>1 neuer Themeneintrag diese Woche</value></data>
-  <data name="Ana_NewThemeEntriesMany" xml:space="preserve"><value>{0} neue Themeneinträge diese Woche</value></data>
-  <data name="Ana_RunCountOne" xml:space="preserve"><value>1 Ausführung</value></data>
-  <data name="Ana_RunCountMany" xml:space="preserve"><value>{0} Ausführungen</value></data>
-  <data name="Ana_SuccessRate" xml:space="preserve"><value>{0} % Erfolg</value></data>
-  <data name="Ana_NoCompletedOutcomes" xml:space="preserve"><value>Noch keine abgeschlossenen Ergebnisse</value></data>
-  <data name="Ana_SuccessfulRunsOne" xml:space="preserve"><value>1 erfolgreiche Ausführung</value></data>
-  <data name="Ana_SuccessfulRunsMany" xml:space="preserve"><value>{0} erfolgreiche Ausführungen</value></data>
-  <data name="Ana_RunsSucceededAndFailed" xml:space="preserve"><value>{0} erfolgreich | {1} fehlgeschlagen/abgebrochen</value></data>
+  <data name="Ana_RecallNoMatches" xml:space="preserve"><value>Keine frühere Nachricht passt gut genug. Versuchen Sie andere Worte.</value></data>
+  <data name="Ana_RecallFailed" xml:space="preserve"><value>Die Suche ist fehlgeschlagen. Prüfen Sie, ob das Embedding-Modell verfügbar ist, und versuchen Sie es erneut.</value></data>
+  <data name="Ana_SummaryResolved" xml:space="preserve"><value>Zusammenfassung aktualisiert: {0}</value></data>
+  <data name="Ana_SummaryUnchanged" xml:space="preserve"><value>Es wurde keine neue Zusammenfassung geschrieben, die alte bleibt: {0}</value></data>
   <data name="Ana_RunStatusCompleted" xml:space="preserve"><value>Abgeschlossen</value></data>
   <data name="Ana_RunStatusFailed" xml:space="preserve"><value>Fehlgeschlagen</value></data>
   <data name="Ana_RunStatusCancelled" xml:space="preserve"><value>Abgebrochen</value></data>
   <data name="Ana_RunStatusRunning" xml:space="preserve"><value>Läuft</value></data>
   <data name="Ana_RunStatusPending" xml:space="preserve"><value>Ausstehend</value></data>
   <data name="Ana_RunStatusUnknown" xml:space="preserve"><value>Unbekannt</value></data>
-  <data name="Ana_DurationInProgress" xml:space="preserve"><value>Läuft noch</value></data>
-  <data name="Ana_DurationQueued" xml:space="preserve"><value>In der Warteschlange</value></data>
-  <data name="Ana_NoDuration" xml:space="preserve"><value>Keine Dauer</value></data>
-  <data name="Ana_SummaryRefreshIssue" xml:space="preserve"><value>Aktualisierungsproblem</value></data>
-  <data name="Ana_NewMessagesOne" xml:space="preserve"><value>1 neue Nachricht</value></data>
-  <data name="Ana_NewMessagesMany" xml:space="preserve"><value>{0} neue Nachrichten</value></data>
+  <data name="Ana_SummaryRefreshIssue" xml:space="preserve"><value>Aktualisierung fehlgeschlagen</value></data>
   <data name="Ana_SummaryCurrent" xml:space="preserve"><value>Aktuell</value></data>
-  <data name="Ana_TimeJustNow" xml:space="preserve"><value>gerade eben</value></data>
-  <data name="Ana_TimeMinutesAgo" xml:space="preserve"><value>vor {0} Min.</value></data>
-  <data name="Ana_TimeHoursAgo" xml:space="preserve"><value>vor {0} Std.</value></data>
-  <data name="Ana_TimeOneDayAgo" xml:space="preserve"><value>vor 1 Tag</value></data>
-  <data name="Ana_TimeDaysAgo" xml:space="preserve"><value>vor {0} Tagen</value></data>
-  <data name="Ana_ThemeClusterActivity" xml:space="preserve"><value>{0} Konversationen | {1} aktiv / 7 T | {2} aktiv / 30 T</value></data>
-  <data name="Ana_ThemeTrendActivity" xml:space="preserve"><value>{0} aktiv / 7 T | {1} aktiv / 30 T</value></data>
-  <data name="Ana_ThemeTrendBarTooltip" xml:space="preserve"><value>{0}: {1} aktiv, {2} neu, {3} Snapshots</value></data>
   <data name="Palette_OpenHint.Text" xml:space="preserve"><value>Öffnen</value></data>
   <data name="Palette_CloseHint.Text" xml:space="preserve"><value>Schließen</value></data>
   <data name="Palette_Actions" xml:space="preserve"><value>AKTIONEN</value></data>
@@ -3375,38 +3267,26 @@
   <data name="Chat_PromptKey" xml:space="preserve"><value>Prompt</value></data>
   <data name="Chat_FolderKey" xml:space="preserve"><value>Ordner</value></data>
   <data name="Chat_BranchesHeader.Text" xml:space="preserve"><value>Zweige</value></data>
-  <data name="Ana_ActiveClustersOverline.Label" xml:space="preserve"><value>AKTIVE THEMEN-CLUSTER</value></data>
-  <data name="Ana_ActiveWfOverline.Label" xml:space="preserve"><value>AKTIVE WORKFLOWS (30 T)</value></data>
-  <data name="Ana_AvgOverline.Label" xml:space="preserve"><value>DURCHSCHNITT</value></data>
-  <data name="Ana_AvgRespOverline.Label" xml:space="preserve"><value>Ø ANTWORTZEIT</value></data>
-  <data name="Ana_AvgRunDurOverline.Label" xml:space="preserve"><value>Ø AUSFÜHRUNGSDAUER</value></data>
-  <data name="Ana_ClusteredConvOverline.Label" xml:space="preserve"><value>GECLUSTERTE KONVERSATIONEN</value></data>
-  <data name="Ana_ConvOverline.Label" xml:space="preserve"><value>KONVERSATIONEN</value></data>
-  <data name="Ana_DocsOverline.Label" xml:space="preserve"><value>DOKUMENTE</value></data>
-  <data name="Ana_EmbeddedOverline.Label" xml:space="preserve"><value>EINGEBETTETE NACHRICHTEN</value></data>
-  <data name="Ana_FastestOverline.Label" xml:space="preserve"><value>SCHNELLSTE</value></data>
-  <data name="Ana_LastMaterializedOverline.Label" xml:space="preserve"><value>ZULETZT MATERIALISIERT</value></data>
-  <data name="Ana_LastTrendOverline.Label" xml:space="preserve"><value>LETZTE TREND-AKTUALISIERUNG</value></data>
-  <data name="Ana_MedianOverline.Label" xml:space="preserve"><value>MEDIAN (P50)</value></data>
-  <data name="Ana_MostActiveOverline.Label" xml:space="preserve"><value>AKTIVSTES THEMA</value></data>
-  <data name="Ana_MsgOverline.Label" xml:space="preserve"><value>NACHRICHTEN</value></data>
-  <data name="Ana_NewEntriesOverline.Label" xml:space="preserve"><value>NEUE THEMENEINTRÄGE (7 T)</value></data>
-  <data name="Ana_NewThemesOverline.Label" xml:space="preserve"><value>NEUE THEMEN (7 T)</value></data>
-  <data name="Ana_P95Overline.Label" xml:space="preserve"><value>P95</value></data>
-  <data name="Ana_PendingEmbOverline.Label" xml:space="preserve"><value>AUSSTEHENDE EMBEDDINGS</value></data>
-  <data name="Ana_PendingRefreshOverline.Label" xml:space="preserve"><value>AUSSTEHENDE AKTUALISIERUNGEN</value></data>
-  <data name="Ana_RecallReadyOverline.Label" xml:space="preserve"><value>RECALL-FÄHIGE KONVERSATIONEN</value></data>
-  <data name="Ana_SearchesOverline.Label" xml:space="preserve"><value>SUCHEN</value></data>
-  <data name="Ana_SlowestOverline.Label" xml:space="preserve"><value>LANGSAMSTE</value></data>
-  <data name="Ana_SnapshotsOverline.Label" xml:space="preserve"><value>AKTUELLE SNAPSHOTS</value></data>
-  <data name="Ana_StaleOverline.Label" xml:space="preserve"><value>VERALTETE ZUSAMMENFASSUNGEN</value></data>
-  <data name="Ana_SuccessRateOverline.Label" xml:space="preserve"><value>ERFOLGSQUOTE</value></data>
-  <data name="Ana_SummarizedOverline.Label" xml:space="preserve"><value>ZUSAMMENGEFASSTE KONVERSATIONEN</value></data>
-  <data name="Ana_ThroughputOverline.Label" xml:space="preserve"><value>DURCHSATZ</value></data>
-  <data name="Ana_TokensOverline.Label" xml:space="preserve"><value>VERBRAUCHTE TOKENS</value></data>
-  <data name="Ana_TotalInfOverline.Label" xml:space="preserve"><value>GESAMTE INFERENZZEIT</value></data>
-  <data name="Ana_TotalRunsOverline.Label" xml:space="preserve"><value>AUSFÜHRUNGEN GESAMT</value></data>
-  <data name="Ana_TrendingOverline.Label" xml:space="preserve"><value>THEMEN IM TREND</value></data>
+  <data name="Ana_ActiveClustersOverline.Label" xml:space="preserve"><value>Themen</value></data>
+  <data name="Ana_ActiveWfOverline.Label" xml:space="preserve"><value>In 30 Tagen genutzt</value></data>
+  <data name="Ana_AvgOverline.Label" xml:space="preserve"><value>Durchschnitt</value></data>
+  <data name="Ana_AvgRunDurOverline.Label" xml:space="preserve"><value>Durchschnittliche Dauer</value></data>
+  <data name="Ana_ConvOverline.Label" xml:space="preserve"><value>Konversationen</value></data>
+  <data name="Ana_DocsOverline.Label" xml:space="preserve"><value>Dokumente</value></data>
+  <data name="Ana_FastestOverline.Label" xml:space="preserve"><value>Schnellste</value></data>
+  <data name="Ana_MedianOverline.Label" xml:space="preserve"><value>Median</value></data>
+  <data name="Ana_MsgOverline.Label" xml:space="preserve"><value>Nachrichten</value></data>
+  <data name="Ana_NewThemesOverline.Label" xml:space="preserve"><value>Neu in 7 Tagen</value></data>
+  <data name="Ana_P95Overline.Label" xml:space="preserve"><value>95 % sind schneller als</value></data>
+  <data name="Ana_PendingRefreshOverline.Label" xml:space="preserve"><value>Wartend</value></data>
+  <data name="Ana_SearchesOverline.Label" xml:space="preserve"><value>Suchen</value></data>
+  <data name="Ana_SlowestOverline.Label" xml:space="preserve"><value>Langsamste</value></data>
+  <data name="Ana_StaleOverline.Label" xml:space="preserve"><value>Veraltet</value></data>
+  <data name="Ana_SuccessRateOverline.Label" xml:space="preserve"><value>Erfolgsquote</value></data>
+  <data name="Ana_SummarizedOverline.Label" xml:space="preserve"><value>Zusammengefasst</value></data>
+  <data name="Ana_ThroughputOverline.Label" xml:space="preserve"><value>Geschwindigkeit</value></data>
+  <data name="Ana_TokensOverline.Label" xml:space="preserve"><value>Verbrauchte Tokens</value></data>
+  <data name="Ana_TotalRunsOverline.Label" xml:space="preserve"><value>Workflow-Ausführungen</value></data>
   <data name="Dash_AiSessionsOverline.Label" xml:space="preserve"><value>KI-SITZUNGEN</value></data>
   <data name="Dash_DocsOverline.Label" xml:space="preserve"><value>DOKUMENTE</value></data>
   <data name="Dash_StorageOverline.Label" xml:space="preserve"><value>SPEICHER</value></data>
@@ -3608,5 +3488,27 @@
   <data name="Docs_IndexedOf" xml:space="preserve"><value>Indexiert: {0} von {1}</value></data>
   <data name="Ana_TokensPerMessage" xml:space="preserve"><value>Pro Nachricht: {0}</value></data>
   <data name="Ana_TokensPerConversation" xml:space="preserve"><value>Pro Konversation: {0}</value></data>
-  <data name="Ana_RefreshingLamp.Text" xml:space="preserve"><value>Konversationszusammenfassungen werden aktualisiert</value></data>
+  <data name="Ana_BusyReading" xml:space="preserve"><value>Zahlen werden gelesen</value></data>
+  <data name="Ana_BusySummaries" xml:space="preserve"><value>Konversationszusammenfassungen werden aktualisiert</value></data>
+  <data name="Ana_ReadFailed.Text" xml:space="preserve"><value>Einige Zahlen konnten nicht gelesen werden und fehlen hier. Wählen Sie Aktualisieren, um es erneut zu versuchen.</value></data>
+  <data name="Ana_ActivityNote.Text" xml:space="preserve"><value>Letzte 30 Tage</value></data>
+  <data name="Ana_DocsImported" xml:space="preserve"><value>Importierte Dokumente</value></data>
+  <data name="Ana_StripPeak" xml:space="preserve"><value>Stärkster Tag: {0}</value></data>
+  <data name="Ana_StripDay" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Ana_StripSummary" xml:space="preserve"><value>{0}, letzte 30 Tage: {1}. Stärkster Tag: {2}, {3}.</value></data>
+  <data name="Ana_StripSummaryNone" xml:space="preserve"><value>{0}, letzte 30 Tage: keine.</value></data>
+  <data name="Ana_RunsOverline.Label" xml:space="preserve"><value>Ausführungen</value></data>
+  <data name="Ana_WorkflowUse" xml:space="preserve"><value>Ausführungen: {0}, erfolgreich: {1}</value></data>
+  <data name="Ana_WorkflowUseUnfinished" xml:space="preserve"><value>Ausführungen: {0}</value></data>
+  <data name="Ana_ModelDetail" xml:space="preserve"><value>Konversationen: {0}, Tokens: {1}</value></data>
+  <data name="Ana_FileTypeDetail" xml:space="preserve"><value>Dateien: {0}, {1}</value></data>
+  <data name="Ana_SummaryCovers" xml:space="preserve"><value>Abgedeckte Nachrichten: {0}</value></data>
+  <data name="Ana_SummaryNewMessages" xml:space="preserve"><value>Neue Nachrichten: {0}</value></data>
+  <data name="Ana_ThemeDetail" xml:space="preserve"><value>Konversationen: {0}, in 7 Tagen aktiv: {1}</value></data>
+  <data name="Ana_ThemeConversations" xml:space="preserve"><value>Zuletzt: {0}</value></data>
+  <data name="Ana_RecallCoverage" xml:space="preserve"><value>Durchsuchbare Nachrichten: {0} von {1}</value></data>
+  <data name="Ana_RecallFromYou" xml:space="preserve"><value>Sie, {0}</value></data>
+  <data name="Ana_RecallFromAssistant" xml:space="preserve"><value>Assistent, {0}</value></data>
+  <data name="Ana_OpenChatBtn.Content" xml:space="preserve"><value>Chat öffnen</value></data>
+  <data name="Ana_OtherShares" xml:space="preserve"><value>Andere</value></data>
 </root>

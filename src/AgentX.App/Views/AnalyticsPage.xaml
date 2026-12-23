@@ -1,19 +1,231 @@
 <Page
     x:Class="AgentX.App.Views.AnalyticsPage"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-    xmlns:helpers="using:AgentX.App.Helpers"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:AgentX.App.Controls"
-    xmlns:vm="using:AgentX.App.ViewModels"
     xmlns:converters="using:AgentX.App.Converters"
+    xmlns:helpers="using:AgentX.App.Helpers"
+    xmlns:local="using:AgentX.App.Views"
+    xmlns:vm="using:AgentX.App.ViewModels"
     Background="Transparent"
     NavigationCacheMode="Enabled">
 
     <Page.Resources>
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
-        <converters:BoolToVisibilityConverter x:Key="InverseBoolToVis" IsInverted="True" />
         <converters:NullToVisibilityConverter x:Key="NullToVis" />
-        <converters:PercentToWidthConverter   x:Key="PercentToWidth" />
+        <converters:StringToVisibilityConverter x:Key="StringToVis" />
+
+        <!-- A share of the whole: its name, what it is made of, and a bar -->
+        <DataTemplate x:Key="ShareTemplate" x:DataType="vm:AnalyticsShareItem">
+            <StackPanel Spacing="4">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="44" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Text="{x:Bind Name}"
+                               Style="{StaticResource BodyStyle}"
+                               MaxLines="1"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1"
+                               Text="{x:Bind Detail}"
+                               Style="{StaticResource CaptionStyle}"
+                               VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2"
+                               Text="{x:Bind PercentageLabel}"
+                               Style="{StaticResource CaptionStrongStyle}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center" />
+                </Grid>
+                <ProgressBar Value="{x:Bind Percentage}" Maximum="100"
+                             AutomationProperties.Name="{x:Bind Name}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate x:Key="WorkflowUseTemplate" x:DataType="vm:AnalyticsWorkflowTopItem">
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Spacing="2">
+                    <TextBlock Text="{x:Bind WorkflowName}"
+                               Style="{StaticResource BodyStrongStyle}"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{x:Bind UseLabel}"
+                               Style="{StaticResource CaptionStyle}" />
+                </StackPanel>
+                <TextBlock Grid.Column="1"
+                           Text="{x:Bind LastRunLabel}"
+                           Style="{StaticResource CaptionStyle}" />
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="WorkflowRunTemplate" x:DataType="vm:AnalyticsWorkflowRecentRunItem">
+            <Grid ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Spacing="2">
+                    <TextBlock Text="{x:Bind WorkflowName}"
+                               Style="{StaticResource BodyStrongStyle}"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{x:Bind TimeLabel}"
+                               Style="{StaticResource CaptionStyle}" />
+                    <TextBlock Text="{x:Bind PreviewText}"
+                               Style="{StaticResource BodySecondaryStyle}"
+                               TextWrapping="Wrap"
+                               MaxLines="2"
+                               TextTrimming="CharacterEllipsis"
+                               Visibility="{x:Bind PreviewText, Converter={StaticResource StringToVis}}" />
+                </StackPanel>
+                <controls:StatusLamp Grid.Column="1"
+                                     Status="{x:Bind Status}"
+                                     Text="{x:Bind StatusLabel}"
+                                     VerticalAlignment="Top" />
+            </Grid>
+        </DataTemplate>
+
+        <DataTemplate x:Key="SummaryTemplate" x:DataType="vm:AnalyticsConversationSummaryItem">
+            <Border Style="{StaticResource CardInsetStyle}">
+                <Grid ColumnSpacing="24">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="{x:Bind Title}"
+                                   Style="{StaticResource HeadingSmallStyle}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <controls:StatusLamp Status="{x:Bind Status}" Text="{x:Bind StatusLabel}" />
+                            <TextBlock Text="{x:Bind CoverageLabel}"
+                                       Style="{StaticResource CaptionStyle}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="{x:Bind GeneratedAtLabel}"
+                                       Style="{StaticResource CaptionStyle}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="{x:Bind PreviewText}"
+                                   Style="{StaticResource BodyStyle}"
+                                   MaxWidth="760"
+                                   HorizontalAlignment="Left"
+                                   TextWrapping="Wrap" />
+                        <ItemsRepeater ItemsSource="{x:Bind KeyPoints}"
+                                       Visibility="{x:Bind local:AnalyticsPage.WhenAny(KeyPoints)}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Spacing="2" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <TextBlock Text="{x:Bind}"
+                                               Style="{StaticResource BodySecondaryStyle}"
+                                               MaxWidth="760"
+                                               HorizontalAlignment="Left"
+                                               TextWrapping="Wrap" />
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </StackPanel>
+
+                    <Button Grid.Column="1"
+                            x:Uid="Ana_OpenChatBtn" Content="Open Chat"
+                            Tag="{x:Bind ConversationId}"
+                            Click="OnOpenChat"
+                            Style="{StaticResource CompactButtonStyle}"
+                            VerticalAlignment="Top" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="ThemeTemplate" x:DataType="vm:AnalyticsThemeItem">
+            <Border Style="{StaticResource CardInsetStyle}">
+                <Grid ColumnSpacing="24">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="400" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="{x:Bind Name}"
+                                   Style="{StaticResource HeadingSmallStyle}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <TextBlock Text="{x:Bind DetailLabel}" Style="{StaticResource CaptionStyle}" />
+                            <TextBlock Text="{x:Bind LastActiveLabel}" Style="{StaticResource CaptionStyle}" />
+                        </StackPanel>
+                        <TextBlock Text="{x:Bind PreviewText}"
+                                   Style="{StaticResource BodyStyle}"
+                                   MaxWidth="760"
+                                   HorizontalAlignment="Left"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="{x:Bind ConversationsLabel}"
+                                   Style="{StaticResource BodySecondaryStyle}"
+                                   MaxWidth="760"
+                                   HorizontalAlignment="Left"
+                                   TextWrapping="Wrap"
+                                   Visibility="{x:Bind ConversationsLabel, Converter={StaticResource StringToVis}}" />
+                    </StackPanel>
+
+                    <controls:Display Grid.Column="1"
+                                      Padding="12"
+                                      VerticalAlignment="Top"
+                                      Visibility="{x:Bind Strip, Converter={StaticResource NullToVis}}">
+                        <StackPanel Spacing="8">
+                            <Grid>
+                                <TextBlock x:Uid="Ana_ActivityNote" Text="Last 30 days"
+                                           Style="{StaticResource StreamDimStyle}" />
+                                <TextBlock Text="{x:Bind Strip.Peak}"
+                                           Style="{StaticResource StreamDimStyle}"
+                                           HorizontalAlignment="Right" />
+                            </Grid>
+                            <controls:DayStrip Height="40"
+                                               Days="{x:Bind Strip.Days}"
+                                               AutomationProperties.Name="{x:Bind Strip.Summary}" />
+                        </StackPanel>
+                    </controls:Display>
+                </Grid>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="PastMessageTemplate" x:DataType="vm:AnalyticsConversationRecallItem">
+            <Border Style="{StaticResource CardInsetStyle}">
+                <Grid ColumnSpacing="24">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Spacing="8">
+                        <TextBlock Text="{x:Bind ConversationTitle}"
+                                   Style="{StaticResource HeadingSmallStyle}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <TextBlock Text="{x:Bind SourceLabel}" Style="{StaticResource CaptionStyle}" />
+                            <TextBlock Text="{x:Bind SimilarityLabel}" Style="{StaticResource CaptionStyle}" />
+                        </StackPanel>
+                        <TextBlock Text="{x:Bind PreviewText}"
+                                   Style="{StaticResource BodyStyle}"
+                                   MaxWidth="760"
+                                   HorizontalAlignment="Left"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+
+                    <Button Grid.Column="1"
+                            x:Uid="Ana_OpenChatBtn" Content="Open Chat"
+                            Tag="{x:Bind ConversationId}"
+                            Click="OnOpenChat"
+                            Style="{StaticResource CompactButtonStyle}"
+                            VerticalAlignment="Top" />
+                </Grid>
+            </Border>
+        </DataTemplate>
     </Page.Resources>
 
     <controls:Faceplate>
@@ -23,52 +235,40 @@
 
             <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1640" HorizontalAlignment="Left"
                         MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1640), Mode=OneWay}">
-                <!-- ================================================================
-                     ROW 0: PAGE HEADER
-                     ================================================================ -->
+
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel>
-                        <controls:EngravedLabel x:Uid="Ana_Title" Text="ANALYTICS"
-                                   Style="{StaticResource PageTitleStyle}" />
-                        <TextBlock x:Uid="Ana_Subtitle" Text="Usage statistics, performance metrics, and activity trends"
-                                   Style="{StaticResource BodySecondaryStyle}" />
-                        <controls:StatusLamp x:Uid="Ana_RefreshingLamp" Status="updating" Text="Updating conversation summaries"
-                                             HorizontalAlignment="Left"
-                                             Visibility="{x:Bind ViewModel.IsRefreshingConversations, Converter={StaticResource BoolToVis}, Mode=OneWay}" />
+                    <controls:EngravedLabel x:Uid="Ana_Title" Text="Analytics"
+                                            Style="{StaticResource PageTitleStyle}" />
+                    <StackPanel Grid.Column="1"
+                                Orientation="Horizontal" Spacing="16"
+                                VerticalAlignment="Top">
+                        <controls:StatusLamp Status="updating"
+                                             Text="{x:Bind ViewModel.BusyText, Mode=OneWay}"
+                                             VerticalAlignment="Center"
+                                             Visibility="{x:Bind ViewModel.BusyText, Mode=OneWay, Converter={StaticResource StringToVis}}" />
+                        <Button x:Uid="Ana_RefreshBtn" Content="Refresh"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Command="{x:Bind ViewModel.RefreshCommand}" />
                     </StackPanel>
-
-                    <Button Grid.Column="1"
-                            x:Uid="Ana_RefreshBtn" Content="Refresh"
-                            Style="{StaticResource SecondaryButtonStyle}"
-                            Command="{x:Bind ViewModel.RefreshCommand}"
-                            VerticalAlignment="Top" />
                 </Grid>
 
-                <!-- ================================================================
-                     ROW 1: LOADING INDICATOR
-                     ================================================================ -->
-                <Border Style="{StaticResource WelcomeCardStyle}"
-                        Visibility="{x:Bind ViewModel.IsLoading, Converter={StaticResource BoolToVis}, Mode=OneWay}">
-                    <StackPanel Orientation="Horizontal" Spacing="12"
-                                HorizontalAlignment="Left">
-                        <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
-                                      Width="20" Height="20" />
-                        <TextBlock x:Uid="Ana_Loading" Text="Loading analytics data..."
-                                   Style="{StaticResource BodySecondaryStyle}"
-                                   VerticalAlignment="Center" />
-                    </StackPanel>
+                <Border Style="{StaticResource InlineErrorBarStyle}"
+                        Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <TextBlock x:Uid="Ana_ReadFailed" Text="Some figures could not be read and are left out. Select Refresh to try again."
+                               Style="{StaticResource BodySmallStyle}"
+                               Foreground="{ThemeResource ErrorBrush}"
+                               TextWrapping="Wrap"
+                               VerticalAlignment="Center" />
                 </Border>
 
-                <!-- ================================================================
-                     ROW 2: SUMMARY STAT CARDS (3 x 2 grid)
-                     ================================================================ -->
+                <!-- Everything counted so far -->
                 <controls:Display Padding="20,16"
-                                  Visibility="{x:Bind ViewModel.IsLoading, Converter={StaticResource InverseBoolToVis}, Mode=OneWay}">
+                                  Visibility="{x:Bind ViewModel.HasTotals, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                     <Grid ColumnSpacing="24" RowSpacing="20">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -80,22 +280,11 @@
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
 
-                        <!-- Card: Total Conversations -->
-                        <controls:Readout Grid.Row="0" Grid.Column="0" x:Uid="Ana_ConvOverline" Label="CONVERSATIONS"
-                                          Value="{x:Bind ViewModel.TotalConversations, Mode=OneWay}">
-                            <TextBlock x:Uid="Ana_ConvCaption" Text="Total sessions started"
-                                       Style="{StaticResource StreamDimStyle}" />
-                        </controls:Readout>
-
-                        <!-- Card: Total Messages -->
-                        <controls:Readout Grid.Row="0" Grid.Column="1" x:Uid="Ana_MsgOverline" Label="MESSAGES"
-                                          Value="{x:Bind ViewModel.TotalMessages, Mode=OneWay}">
-                            <TextBlock x:Uid="Ana_MsgCaption" Text="Sent and received"
-                                       Style="{StaticResource StreamDimStyle}" />
-                        </controls:Readout>
-
-                        <!-- Card: Total Tokens -->
-                        <controls:Readout Grid.Row="0" Grid.Column="2" x:Uid="Ana_TokensOverline" Label="TOKENS USED"
+                        <controls:Readout Grid.Row="0" Grid.Column="0" x:Uid="Ana_ConvOverline" Label="Conversations"
+                                          Value="{x:Bind ViewModel.TotalConversations, Mode=OneWay}" />
+                        <controls:Readout Grid.Row="0" Grid.Column="1" x:Uid="Ana_MsgOverline" Label="Messages"
+                                          Value="{x:Bind ViewModel.TotalMessages, Mode=OneWay}" />
+                        <controls:Readout Grid.Row="0" Grid.Column="2" x:Uid="Ana_TokensOverline" Label="Tokens used"
                                           Value="{x:Bind ViewModel.TotalTokensUsed, Mode=OneWay}">
                             <StackPanel Spacing="2">
                                 <TextBlock Text="{x:Bind ViewModel.TokensPerMessage, Mode=OneWay}"
@@ -104,990 +293,136 @@
                                            Style="{StaticResource StreamDimStyle}" />
                             </StackPanel>
                         </controls:Readout>
-
-                        <!-- Card: Documents -->
-                        <controls:Readout Grid.Row="1" Grid.Column="0" x:Uid="Ana_DocsOverline" Label="DOCUMENTS"
+                        <controls:Readout Grid.Row="1" Grid.Column="0" x:Uid="Ana_DocsOverline" Label="Documents"
                                           Value="{x:Bind ViewModel.TotalDocuments, Mode=OneWay}">
                             <TextBlock Text="{x:Bind ViewModel.DocumentsIndexed, Mode=OneWay}"
                                        Style="{StaticResource StreamDimStyle}" />
                         </controls:Readout>
-
-                        <!-- Card: Searches -->
-                        <controls:Readout Grid.Row="1" Grid.Column="1" x:Uid="Ana_SearchesOverline" Label="SEARCHES"
-                                          Value="{x:Bind ViewModel.TotalSearches, Mode=OneWay}">
-                            <TextBlock x:Uid="Ana_SearchesCaption" Text="Semantic and keyword queries"
-                                       Style="{StaticResource StreamDimStyle}" />
-                        </controls:Readout>
-
-                        <!-- Card: Avg Response Time -->
-                        <controls:Readout Grid.Row="1" Grid.Column="2" x:Uid="Ana_AvgRespOverline" Label="AVG RESPONSE"
-                                          Value="{x:Bind ViewModel.AverageResponseTime, Mode=OneWay}">
-                            <TextBlock x:Uid="Ana_AvgRespCaption" Text="AI generation latency"
-                                       Style="{StaticResource StreamDimStyle}" />
-                        </controls:Readout>
+                        <controls:Readout Grid.Row="1" Grid.Column="1" x:Uid="Ana_SearchesOverline" Label="Searches"
+                                          Value="{x:Bind ViewModel.TotalSearches, Mode=OneWay}" />
+                        <controls:Readout Grid.Row="1" Grid.Column="2" x:Uid="Ana_TotalRunsOverline" Label="Workflow runs"
+                                          Value="{x:Bind ViewModel.TotalWorkflowRuns, Mode=OneWay}" />
                     </Grid>
                 </controls:Display>
 
-                <!-- ================================================================
-                     ROW 4: WORKFLOW INTELLIGENCE
-                     ================================================================ -->
-                <StackPanel Visibility="{x:Bind ViewModel.IsLoading, Converter={StaticResource InverseBoolToVis}, Mode=OneWay}" Spacing="20">
+                <StackPanel Spacing="16"
+                            Visibility="{x:Bind ViewModel.HasActivity, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <controls:EngravedLabel x:Uid="Ana_ActivityTitle" Text="Activity"
+                                                Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Grid.Column="1"
+                                   x:Uid="Ana_ActivityNote" Text="Last 30 days"
+                                   Style="{StaticResource CaptionStyle}"
+                                   VerticalAlignment="Center" />
+                    </Grid>
 
-                    <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="Ana_WorkflowIntelTitle" Text="Workflow Intelligence"
-                                   Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock x:Uid="Ana_WorkflowIntelSubtitle" Text="Workflow adoption, reliability, and recent results derived from stored workflow-run history"
-                                   Style="{StaticResource BodySecondaryStyle}" />
-                    </StackPanel>
+                    <controls:Display Padding="20,16">
+                        <StackPanel Spacing="12">
+                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.Activity, Mode=OneWay}">
+                                <ItemsRepeater.Layout>
+                                    <StackLayout Spacing="20" />
+                                </ItemsRepeater.Layout>
+                                <ItemsRepeater.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ActivityStrip">
+                                        <Grid ColumnSpacing="24">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="200" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
 
-                    <TextBlock Text="{x:Bind ViewModel.WorkflowIntelligenceStatusMessage, Mode=OneWay}"
-                               Style="{StaticResource BodySecondaryStyle}"
-                               Visibility="{x:Bind ViewModel.HasWorkflowIntelligence, Converter={StaticResource InverseBoolToVis}, Mode=OneWay}" />
+                                            <controls:Readout Label="{x:Bind Name}" Value="{x:Bind Total}">
+                                                <TextBlock Text="{x:Bind Peak}"
+                                                           Style="{StaticResource StreamDimStyle}" />
+                                            </controls:Readout>
+                                            <controls:DayStrip Grid.Column="1"
+                                                               Height="56"
+                                                               VerticalAlignment="Bottom"
+                                                               Days="{x:Bind Days}"
+                                                               AutomationProperties.Name="{x:Bind Summary}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsRepeater.ItemTemplate>
+                            </ItemsRepeater>
 
-                    <StackPanel Spacing="20"
-                                Visibility="{x:Bind ViewModel.HasWorkflowIntelligence, Converter={StaticResource BoolToVis}, Mode=OneWay}">
-
-                        <controls:Display Padding="20,16">
-                            <Grid ColumnSpacing="24" RowSpacing="20">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-
-                                <controls:Readout Grid.Column="0" x:Uid="Ana_TotalRunsOverline" Label="TOTAL RUNS"
-                                                  Value="{x:Bind ViewModel.WorkflowRunsTotal, Mode=OneWay}">
-                                    <TextBlock x:Uid="Ana_TotalRunsCaption" Text="All recorded workflow executions"
-                                               Style="{StaticResource StreamDimStyle}" />
-                                </controls:Readout>
-
-                                <controls:Readout Grid.Column="1" x:Uid="Ana_SuccessRateOverline" Label="SUCCESS RATE"
-                                                  Value="{x:Bind ViewModel.WorkflowSuccessRate, Mode=OneWay}">
-                                    <TextBlock x:Uid="Ana_SuccessRateCaption" Text="Completed outcomes across finished runs"
-                                               Style="{StaticResource StreamDimStyle}" />
-                                </controls:Readout>
-
-                                <controls:Readout Grid.Column="2" x:Uid="Ana_AvgRunDurOverline" Label="AVG RUN DURATION"
-                                                  Value="{x:Bind ViewModel.WorkflowAverageRunDuration, Mode=OneWay}">
-                                    <TextBlock x:Uid="Ana_AvgRunDurCaption" Text="Mean duration across completed workflow runs"
-                                               Style="{StaticResource StreamDimStyle}" />
-                                </controls:Readout>
-
-                                <controls:Readout Grid.Column="3" x:Uid="Ana_ActiveWfOverline" Label="ACTIVE WORKFLOWS (30D)"
-                                                  Value="{x:Bind ViewModel.WorkflowActiveRecently, Mode=OneWay}">
-                                    <TextBlock x:Uid="Ana_ActiveWfCaption" Text="Distinct workflows used during the recent 30-day window"
-                                               Style="{StaticResource StreamDimStyle}" />
-                                </controls:Readout>
+                            <!-- The days at both ends, under the strips -->
+                            <Grid Margin="224,0,0,0">
+                                <TextBlock Text="{x:Bind ViewModel.FirstActivityDay, Mode=OneWay}"
+                                           Style="{StaticResource StreamDimStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.LastActivityDay, Mode=OneWay}"
+                                           Style="{StaticResource StreamDimStyle}"
+                                           HorizontalAlignment="Right" />
                             </Grid>
-                        </controls:Display>
-
-                        <Border Style="{StaticResource SeparatorStyle}" />
-
-                        <StackPanel Spacing="8">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <controls:EngravedLabel x:Uid="Ana_WfTrendLabel" Text="30-Day Workflow Run Trend" Style="{StaticResource PlateLabelStyle}" />
-                            </StackPanel>
-
-                            <TextBlock x:Uid="Ana_WfTrendEmpty" Text="No workflow runs landed in the last 30 days yet."
-                                       Style="{StaticResource CaptionStyle}"
-                                       Visibility="{x:Bind ViewModel.HasWorkflowTrendData, Converter={StaticResource InverseBoolToVis}, Mode=OneWay}" />
-
-                            <ScrollViewer HorizontalScrollBarVisibility="Auto"
-                                          VerticalScrollBarVisibility="Disabled"
-                                          Visibility="{x:Bind ViewModel.HasWorkflowTrendData, Converter={StaticResource BoolToVis}, Mode=OneWay}">
-                                <ItemsRepeater ItemsSource="{x:Bind ViewModel.DailyWorkflowRuns, Mode=OneWay}"
-                                               Height="64">
-                                    <ItemsRepeater.Layout>
-                                        <StackLayout Orientation="Horizontal" Spacing="2" />
-                                    </ItemsRepeater.Layout>
-                                    <ItemsRepeater.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:AnalyticsDailyItem">
-                                            <Grid Width="24" Height="64" VerticalAlignment="Bottom"
-                                                  ToolTipService.ToolTip="{x:Bind Tooltip}">
-                                                <Rectangle Width="20"
-                                                           Height="{x:Bind BarHeight}"
-                                                           Fill="{ThemeResource ChartSeriesBrush}"
-                                                           RadiusX="2" RadiusY="2"
-                                                           VerticalAlignment="Bottom"
-                                                           HorizontalAlignment="Center" />
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ItemsRepeater.ItemTemplate>
-                                </ItemsRepeater>
-                            </ScrollViewer>
                         </StackPanel>
+                    </controls:Display>
+                </StackPanel>
 
+                <StackPanel Spacing="16"
+                            Visibility="{x:Bind ViewModel.HasWorkflowRuns, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <controls:EngravedLabel x:Uid="Ana_WorkflowIntelTitle" Text="Workflows"
+                                            Style="{StaticResource SectionTitleStyle}" />
 
-                        <Grid ColumnSpacing="16">
+                    <controls:Display Padding="20,16">
+                        <Grid ColumnSpacing="24">
                             <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
 
-                            <StackPanel Grid.Column="0" Spacing="12">
-                                <StackPanel Spacing="8">
-                                    <controls:EngravedLabel x:Uid="Ana_TopWfTitle" Text="Top Workflows"
-                                               Style="{StaticResource SectionTitleStyle}" />
-                                    <TextBlock x:Uid="Ana_TopWfSubtitle" Text="Highest-volume workflows, ranked from actual run history rather than cached counters."
-                                               Style="{StaticResource BodySecondaryStyle}" />
-                                </StackPanel>
-
-                                <TextBlock x:Uid="Ana_TopWfEmpty" Text="No workflow leaders yet."
-                                           Style="{StaticResource BodySecondaryStyle}"
-                                           Visibility="{x:Bind ViewModel.HasTopWorkflows, Converter={StaticResource InverseBoolToVis}, Mode=OneWay}" />
-
-                                <ItemsRepeater ItemsSource="{x:Bind ViewModel.TopWorkflows, Mode=OneWay}"
-                                               Visibility="{x:Bind ViewModel.HasTopWorkflows, Converter={StaticResource BoolToVis}, Mode=OneWay}">
-                                    <ItemsRepeater.Layout>
-                                        <StackLayout Orientation="Vertical" Spacing="12" />
-                                    </ItemsRepeater.Layout>
-                                    <ItemsRepeater.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:AnalyticsWorkflowTopItem">
-                                            <Border Style="{StaticResource CardInsetStyle}" >
-                                                <StackPanel Spacing="8">
-                                                    <Grid ColumnSpacing="12">
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="*" />
-                                                            <ColumnDefinition Width="Auto" />
-                                                        </Grid.ColumnDefinitions>
-
-                                                        <StackPanel Spacing="4">
-                                                            <TextBlock Text="{x:Bind WorkflowName}"
-                                                                       Style="{StaticResource HeadingSmallStyle}"
-                                                                       TextTrimming="CharacterEllipsis" />
-                                                            <TextBlock Text="{x:Bind Category}"
-                                                                       Style="{StaticResource CaptionStyle}"
-                                                                       Visibility="{x:Bind HasCategory, Converter={StaticResource BoolToVis}, Mode=OneWay}" />
-                                                        </StackPanel>
-
-                                                        <TextBlock Grid.Column="1"
-                                                                   Text="{x:Bind LastRunLabel}"
-                                                                   Style="{StaticResource CaptionStyle}"
-                                                                   HorizontalAlignment="Right" />
-                                                    </Grid>
-
-                                                    <TextBlock Text="{x:Bind RunVolumeLabel}"
-                                                               Style="{StaticResource BodyStyle}" />
-                                                    <TextBlock Text="{x:Bind SuccessRateLabel}"
-                                                               Style="{StaticResource CaptionStyle}" />
-                                                    <TextBlock Text="{x:Bind ReliabilityLabel}"
-                                                               Style="{StaticResource CaptionStyle}" />
-                                                </StackPanel>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsRepeater.ItemTemplate>
-                                </ItemsRepeater>
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="1" Spacing="12">
-                                <StackPanel Spacing="8">
-                                    <controls:EngravedLabel x:Uid="Ana_RecentWfTitle" Text="Recent Workflow Runs"
-                                               Style="{StaticResource SectionTitleStyle}" />
-                                    <TextBlock x:Uid="Ana_RecentWfSubtitle" Text="Latest stored outcomes, including short output or error previews for inspection."
-                                               Style="{StaticResource BodySecondaryStyle}" />
-                                </StackPanel>
-
-                                <TextBlock x:Uid="Ana_RecentWfEmpty" Text="No recent workflow runs yet."
-                                           Style="{StaticResource BodySecondaryStyle}"
-                                           Visibility="{x:Bind ViewModel.HasRecentWorkflowRuns, Converter={StaticResource InverseBoolToVis}, Mode=OneWay}" />
-
-                                <ItemsRepeater ItemsSource="{x:Bind ViewModel.RecentWorkflowRuns, Mode=OneWay}"
-                                               Visibility="{x:Bind ViewModel.HasRecentWorkflowRuns, Converter={StaticResource BoolToVis}, Mode=OneWay}">
-                                    <ItemsRepeater.Layout>
-                                        <StackLayout Orientation="Vertical" Spacing="12" />
-                                    </ItemsRepeater.Layout>
-                                    <ItemsRepeater.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:AnalyticsWorkflowRecentRunItem">
-                                            <Border Style="{StaticResource CardInsetStyle}" >
-                                                <StackPanel Spacing="8">
-                                                    <Grid ColumnSpacing="12">
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="*" />
-                                                            <ColumnDefinition Width="Auto" />
-                                                        </Grid.ColumnDefinitions>
-
-                                                        <StackPanel Spacing="4">
-                                                            <TextBlock Text="{x:Bind WorkflowName}"
-                                                                       Style="{StaticResource HeadingSmallStyle}"
-                                                                       TextTrimming="CharacterEllipsis" />
-                                                            <TextBlock Text="{x:Bind TimelineLabel}"
-                                                                       Style="{StaticResource CaptionStyle}" />
-                                                        </StackPanel>
-
-                                                        <TextBlock Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Text="{x:Bind StatusLabel}"
-                                                                   Style="{StaticResource CaptionStyle}" />
-                                                    </Grid>
-
-                                        <TextBlock Text="{x:Bind PreviewText}"
-                                                   Style="{StaticResource BodyStyle}"
-                                                   TextWrapping="WrapWholeWords" />
-                                                </StackPanel>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsRepeater.ItemTemplate>
-                                </ItemsRepeater>
-                            </StackPanel>
+                            <controls:Readout Grid.Column="0" x:Uid="Ana_RunsOverline" Label="Runs"
+                                              Value="{x:Bind ViewModel.WorkflowRunsTotal, Mode=OneWay}" />
+                            <controls:Readout Grid.Column="1" x:Uid="Ana_SuccessRateOverline" Label="Success rate"
+                                              Value="{x:Bind ViewModel.WorkflowSuccessRate, Mode=OneWay}" />
+                            <controls:Readout Grid.Column="2" x:Uid="Ana_AvgRunDurOverline" Label="Average time"
+                                              Value="{x:Bind ViewModel.WorkflowAverageRunDuration, Mode=OneWay}" />
+                            <controls:Readout Grid.Column="3" x:Uid="Ana_ActiveWfOverline" Label="Used in 30 days"
+                                              Value="{x:Bind ViewModel.WorkflowsUsedRecently, Mode=OneWay}" />
                         </Grid>
-                    </StackPanel>
+                    </controls:Display>
+
+                    <Grid ColumnSpacing="36">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Spacing="16" Visibility="{x:Bind local:AnalyticsPage.WhenAny(ViewModel.TopWorkflows), Mode=OneWay}">
+                            <TextBlock x:Uid="Ana_TopWfTitle" Text="Most used"
+                                       Style="{StaticResource HeadingSmallStyle}" />
+                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.TopWorkflows, Mode=OneWay}"
+                                           ItemTemplate="{StaticResource WorkflowUseTemplate}">
+                                <ItemsRepeater.Layout>
+                                    <StackLayout Spacing="16" />
+                                </ItemsRepeater.Layout>
+                            </ItemsRepeater>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Spacing="16" Visibility="{x:Bind local:AnalyticsPage.WhenAny(ViewModel.RecentWorkflowRuns), Mode=OneWay}">
+                            <TextBlock x:Uid="Ana_RecentWfTitle" Text="Latest runs"
+                                       Style="{StaticResource HeadingSmallStyle}" />
+                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.RecentWorkflowRuns, Mode=OneWay}"
+                                           ItemTemplate="{StaticResource WorkflowRunTemplate}">
+                                <ItemsRepeater.Layout>
+                                    <StackLayout Spacing="16" />
+                                </ItemsRepeater.Layout>
+                            </ItemsRepeater>
+                        </StackPanel>
+                    </Grid>
                 </StackPanel>
 
-                <!-- ================================================================
-                     ROW 5: CONVERSATION INTELLIGENCE
-                     ================================================================ -->
-                <StackPanel Visibility="{x:Bind ViewModel.IsLoading, Converter={StaticResource InverseBoolToVis}, Mode=OneWay}" Spacing="20">
-
-                    <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="Ana_ConvIntelTitle" Text="Conversation Intelligence"
-                                   Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock x:Uid="Ana_ConvIntelSubtitle" Text="Durable summaries for long-running conversations, with freshness and coverage visible in one place"
-                                   Style="{StaticResource BodySecondaryStyle}" />
-                    </StackPanel>
+                <StackPanel Spacing="16"
+                            Visibility="{x:Bind ViewModel.HasPerformanceData, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <controls:EngravedLabel x:Uid="Ana_PerfTitle" Text="Response time"
+                                            Style="{StaticResource SectionTitleStyle}" />
 
                     <controls:Display Padding="20,16">
                         <Grid ColumnSpacing="24" RowSpacing="20">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-
-                            <controls:Readout Grid.Column="0" x:Uid="Ana_SummarizedOverline" Label="SUMMARIZED CONVERSATIONS"
-                                              Value="{x:Bind ViewModel.SummarizedConversations, Mode=OneWay}">
-                                <TextBlock x:Uid="Ana_SummarizedCaption" Text="Distinct conversations with stored snapshots"
-                                           Style="{StaticResource StreamDimStyle}" />
-                            </controls:Readout>
-
-                            <controls:Readout Grid.Column="1" x:Uid="Ana_SnapshotsOverline" Label="CURRENT SNAPSHOTS"
-                                              Value="{x:Bind ViewModel.CurrentSummarySnapshots, Mode=OneWay}">
-                                <TextBlock x:Uid="Ana_SnapshotsCaption" Text="Immutable summary versions stored on disk"
-                                           Style="{StaticResource StreamDimStyle}" />
-                            </controls:Readout>
-
-                            <controls:Readout Grid.Column="2" x:Uid="Ana_StaleOverline" Label="STALE SUMMARIES"
-                                              Value="{x:Bind ViewModel.StaleConversationSummaries, Mode=OneWay}">
-                                <TextBlock x:Uid="Ana_StaleCaption" Text="Stored summaries that no longer reflect the latest thread state"
-                                           Style="{StaticResource StreamDimStyle}" />
-                            </controls:Readout>
-
-                            <controls:Readout Grid.Column="3" x:Uid="Ana_PendingRefreshOverline" Label="PENDING REFRESHES"
-                                              Value="{x:Bind ViewModel.PendingSummaryRefreshes, Mode=OneWay}">
-                                <TextBlock x:Uid="Ana_PendingRefreshCaption" Text="Conversations waiting for first-pass or incremental refresh"
-                                           Style="{StaticResource StreamDimStyle}" />
-                            </controls:Readout>
-                        </Grid>
-                    </controls:Display>
-
-                    <Border Style="{StaticResource SeparatorStyle}" />
-
-                    <Border Style="{StaticResource CardAccentStyle}" 
-                            Visibility="{x:Bind ViewModel.HasFocusedConversationLanding, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                        <Grid ColumnSpacing="16">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Spacing="4">
-                                <TextBlock x:Uid="Ana_FocusedConvTitle" Text="Focused Conversation Summary"
-                                           Style="{StaticResource BodyStrongStyle}" />
-                                <TextBlock Text="{x:Bind ViewModel.FocusedConversationSourceLabel, Mode=OneWay}"
-                                           Style="{StaticResource BodySecondaryStyle}"
-                                           TextWrapping="Wrap" />
-                                <TextBlock x:Uid="Ana_FocusedConvHint" Text="The matching durable summary was moved to the top of the list so you can review it without hunting through Analytics."
-                                           Style="{StaticResource CaptionStyle}"
-                                           TextWrapping="Wrap" />
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="1"
-                                        Spacing="8"
-                                        VerticalAlignment="Top">
-                                <Button x:Uid="Ana_RefreshSummaryBtn" Content="Refresh Summary"
-                                        Command="{x:Bind ViewModel.RefreshFocusedConversationSummaryCommand}"
-                                        Style="{StaticResource GhostButtonStyle}" />
-                                <Button x:Uid="Ana_DismissBtn" Content="Dismiss"
-                                        Command="{x:Bind ViewModel.DismissFocusedConversationLandingCommand}"
-                                        Style="{StaticResource GhostButtonStyle}" />
-                            </StackPanel>
-                        </Grid>
-                    </Border>
-
-                    <Border Style="{StaticResource CardInsetStyle}" 
-                            Visibility="{x:Bind ViewModel.HasConversationIntelligenceStatusMessage, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                        <TextBlock Text="{x:Bind ViewModel.ConversationIntelligenceStatusMessage, Mode=OneWay}"
-                                   Style="{StaticResource BodySecondaryStyle}"
-                                   TextWrapping="Wrap" />
-                    </Border>
-
-                    <TextBlock x:Uid="Ana_NoSummaries" Text="No durable conversation summaries yet. Open Analytics again after a few chats to seed the first snapshots."
-                               Style="{StaticResource BodySecondaryStyle}"
-                               Visibility="{x:Bind ViewModel.HasRecentConversationSummaries, Converter={StaticResource InverseBoolToVis}, Mode=OneWay}" />
-
-                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.RecentConversationSummaries, Mode=OneWay}"
-                                   Visibility="{x:Bind ViewModel.HasRecentConversationSummaries, Converter={StaticResource BoolToVis}, Mode=OneWay}">
-                        <ItemsRepeater.Layout>
-                            <StackLayout Orientation="Vertical" Spacing="12" />
-                        </ItemsRepeater.Layout>
-                        <ItemsRepeater.ItemTemplate>
-                            <DataTemplate x:DataType="vm:AnalyticsConversationSummaryItem">
-                                <Border Style="{StaticResource CardInsetStyle}" >
-                                    <StackPanel Spacing="8">
-                                        <Grid ColumnSpacing="12">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-
-                                            <StackPanel Spacing="4">
-                                                <TextBlock Text="{x:Bind Title}"
-                                                           Style="{StaticResource HeadingSmallStyle}"
-                                                           TextTrimming="CharacterEllipsis" />
-                                                <StackPanel Orientation="Horizontal" Spacing="12">
-                                                    <TextBlock Text="{x:Bind CoverageLabel}"
-                                                               Style="{StaticResource CaptionStyle}" />
-                                                    <TextBlock Text="{x:Bind GeneratedAtLabel}"
-                                                               Style="{StaticResource CaptionStyle}" />
-                                                </StackPanel>
-                                            </StackPanel>
-
-                                            <TextBlock Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Text="{x:Bind StatusLabel}"
-                                                       Style="{StaticResource CaptionStyle}" />
-                                        </Grid>
-
-                                                <TextBlock Text="{x:Bind PreviewText}"
-                                                   Style="{StaticResource BodyStyle}"
-                                                   TextWrapping="WrapWholeWords" />
-
-                                        <TextBlock HorizontalAlignment="Left" Visibility="{x:Bind HasSourceLabel, Converter={StaticResource BoolToVis}, Mode=OneWay}" VerticalAlignment="Center" x:Uid="Ana_OpenedFromOpsBadge" Text="Opened from Operations"
-                                                   Style="{StaticResource CaptionStyle}" />
-
-                                        <TextBlock Text="{x:Bind KeyPointsPreview}"
-                                                   Style="{StaticResource CaptionStyle}"
-                                                   TextWrapping="WrapWholeWords"
-                                                   Visibility="{x:Bind HasKeyPoints, Converter={StaticResource BoolToVis}, Mode=OneWay}" />
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsRepeater.ItemTemplate>
-                    </ItemsRepeater>
-
-
-                    <StackPanel Spacing="12">
-                        <StackPanel Spacing="8">
-                            <controls:EngravedLabel x:Uid="Ana_RecallTitle" Text="Semantic Recall Probe"
-                                       Style="{StaticResource SectionTitleStyle}" />
-                            <TextBlock x:Uid="Ana_RecallSubtitle" Text="Durable message embeddings let you probe semantically similar past turns across conversations without relying on transient chat memory."
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-
-                        <controls:Display Padding="20,16">
-                            <Grid ColumnSpacing="24">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-
-                                <controls:Readout Grid.Column="0" x:Uid="Ana_EmbeddedOverline" Label="EMBEDDED MESSAGES"
-                                                  Value="{x:Bind ViewModel.EmbeddedMessages, Mode=OneWay}">
-                                    <TextBlock x:Uid="Ana_EmbeddedCaption" Text="Messages currently recall-ready"
-                                               Style="{StaticResource StreamDimStyle}" />
-                                </controls:Readout>
-
-                                <controls:Readout Grid.Column="1" x:Uid="Ana_PendingEmbOverline" Label="PENDING EMBEDDINGS"
-                                                  Value="{x:Bind ViewModel.PendingMessageEmbeddings, Mode=OneWay}">
-                                    <TextBlock x:Uid="Ana_PendingEmbCaption" Text="Eligible messages still waiting for durable embeddings"
-                                               Style="{StaticResource StreamDimStyle}" />
-                                </controls:Readout>
-
-                                <controls:Readout Grid.Column="2" x:Uid="Ana_RecallReadyOverline" Label="RECALL-READY CONVERSATIONS"
-                                                  Value="{x:Bind ViewModel.RecallReadyConversations, Mode=OneWay}">
-                                    <TextBlock Text="{x:Bind ViewModel.LastMessageEmbeddingRefresh, Mode=OneWay}"
-                                               Style="{StaticResource StreamDimStyle}" />
-                                </controls:Readout>
-                            </Grid>
-                        </controls:Display>
-
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <TextBox Grid.Column="0"
-                                     x:Uid="Ana_RecallQueryBox" PlaceholderText="Try: product roadmap drift, pricing discussion, dashboard analytics, summary refresh"
-                                     Text="{x:Bind ViewModel.RecallQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-
-                            <Button Grid.Column="1"
-                                    Command="{x:Bind ViewModel.RunConversationRecallCommand}"
-                                    x:Uid="Ana_SearchRecallBtn" Content="Search Recall"
-                                    Style="{StaticResource SecondaryButtonStyle}"
-                                    MinWidth="140" />
-                        </Grid>
-
-                        <TextBlock Text="{x:Bind ViewModel.RecallStatusMessage, Mode=OneWay}"
-                                   Style="{StaticResource CaptionStyle}" />
-
-                        <TextBlock x:Uid="Ana_NoRecallMatches" Text="No recall matches yet. Run a probe query after chats have been embedded."
-                                   Style="{StaticResource BodySecondaryStyle}"
-                                   Visibility="{x:Bind ViewModel.HasConversationRecallResults, Converter={StaticResource InverseBoolToVis}, Mode=OneWay}" />
-
-                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.ConversationRecallResults, Mode=OneWay}"
-                                       Visibility="{x:Bind ViewModel.HasConversationRecallResults, Converter={StaticResource BoolToVis}, Mode=OneWay}">
-                            <ItemsRepeater.Layout>
-                                <StackLayout Orientation="Vertical" Spacing="12" />
-                            </ItemsRepeater.Layout>
-                            <ItemsRepeater.ItemTemplate>
-                                <DataTemplate x:DataType="vm:AnalyticsConversationRecallItem">
-                                    <Border Style="{StaticResource CardInsetStyle}" >
-                                        <StackPanel Spacing="8">
-                                            <TextBlock HorizontalAlignment="Left" Visibility="{Binding HasSourceLabel, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center" Text="{Binding SourceLabel}"
-                                                       Style="{StaticResource CaptionStyle}" />
-
-                                            <Grid ColumnSpacing="12">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-
-                                                <StackPanel Spacing="4">
-                                                    <TextBlock Text="{x:Bind ConversationLabel}"
-                                                               Style="{StaticResource HeadingSmallStyle}"
-                                                               TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Text="{x:Bind TimestampLabel}"
-                                                               Style="{StaticResource CaptionStyle}" />
-                                                </StackPanel>
-
-                                                <TextBlock Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Text="{x:Bind SimilarityLabel}"
-                                                           Style="{StaticResource CaptionStyle}" />
-                                            </Grid>
-
-                                            <TextBlock Text="{x:Bind PreviewText}"
-                                                       Style="{StaticResource BodyStyle}"
-                                                       TextWrapping="WrapWholeWords" />
-                                        </StackPanel>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsRepeater.ItemTemplate>
-                        </ItemsRepeater>
-
-
-                        <StackPanel Spacing="12">
-                            <StackPanel Spacing="8">
-                                <controls:EngravedLabel x:Uid="Ana_ThemesTitle" Text="Conversation Themes"
-                                           Style="{StaticResource SectionTitleStyle}" />
-                                <TextBlock x:Uid="Ana_ThemesSubtitle" Text="Materialized cross-conversation clusters built from durable summaries. This is the first persistent theme layer above stored summaries and recall."
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-
-                            <controls:Display Padding="20,16">
-                                <Grid ColumnSpacing="24" RowSpacing="20">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-
-                                    <controls:Readout Grid.Column="0" x:Uid="Ana_ActiveClustersOverline" Label="ACTIVE THEME CLUSTERS"
-                                                      Value="{x:Bind ViewModel.ActiveThemeClusters, Mode=OneWay}">
-                                        <TextBlock x:Uid="Ana_ActiveClustersCaption" Text="Persisted conversation themes currently materialized"
-                                                   Style="{StaticResource StreamDimStyle}" />
-                                    </controls:Readout>
-
-                                    <controls:Readout Grid.Column="1" x:Uid="Ana_ClusteredConvOverline" Label="CLUSTERED CONVERSATIONS"
-                                                      Value="{x:Bind ViewModel.ClusteredThemeConversations, Mode=OneWay}">
-                                        <TextBlock x:Uid="Ana_ClusteredConvCaption" Text="Conversations with a current durable theme assignment"
-                                                   Style="{StaticResource StreamDimStyle}" />
-                                    </controls:Readout>
-
-                                    <controls:Readout Grid.Column="2" x:Uid="Ana_NewThemesOverline" Label="NEW THEMES (7D)"
-                                                      Value="{x:Bind ViewModel.NewThemeClusters7d, Mode=OneWay}">
-                                        <TextBlock x:Uid="Ana_NewThemesCaption" Text="Theme clusters first seen during the last 7 days"
-                                                   Style="{StaticResource StreamDimStyle}" />
-                                    </controls:Readout>
-
-                                    <controls:Readout Grid.Column="3" x:Uid="Ana_LastMaterializedOverline" Label="LAST MATERIALIZED"
-                                                      Value="{x:Bind ViewModel.LastThemeMaterialized, Mode=OneWay}">
-                                        <TextBlock x:Uid="Ana_LastMaterializedCaption" Text="Latest durable cluster recomputation"
-                                                   Style="{StaticResource StreamDimStyle}" />
-                                    </controls:Readout>
-                                </Grid>
-                            </controls:Display>
-
-                            <TextBlock x:Uid="Ana_NoThemes" Text="No conversation themes yet. Once durable summaries accumulate, Analytics will surface the first cross-conversation clusters here."
-                                       Style="{StaticResource BodySecondaryStyle}"
-                                       Visibility="{x:Bind ViewModel.HasConversationThemeClusters, Converter={StaticResource InverseBoolToVis}, Mode=OneWay}" />
-
-                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.ConversationThemeClusters, Mode=OneWay}"
-                                           Visibility="{x:Bind ViewModel.HasConversationThemeClusters, Converter={StaticResource BoolToVis}, Mode=OneWay}">
-                                <ItemsRepeater.Layout>
-                                    <StackLayout Orientation="Vertical" Spacing="12" />
-                                </ItemsRepeater.Layout>
-                                <ItemsRepeater.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:AnalyticsConversationThemeItem">
-                                        <Border Style="{StaticResource CardInsetStyle}" >
-                                            <StackPanel Spacing="8">
-                                                <Grid ColumnSpacing="12">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-
-                                                    <StackPanel Spacing="4">
-                                                        <TextBlock Text="{x:Bind Label}"
-                                                                   Style="{StaticResource HeadingSmallStyle}"
-                                                                   TextTrimming="CharacterEllipsis" />
-                                                        <TextBlock Text="{x:Bind ActivityLabel}"
-                                                                   Style="{StaticResource CaptionStyle}"
-                                                                   TextWrapping="WrapWholeWords" />
-                                                    </StackPanel>
-
-                                                    <TextBlock Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Text="{x:Bind LastActiveAtLabel}"
-                                                               Style="{StaticResource CaptionStyle}" />
-                                                </Grid>
-
-                                                <TextBlock Text="{x:Bind PreviewText}"
-                                                           Style="{StaticResource BodyStyle}"
-                                                           TextWrapping="WrapWholeWords" />
-
-                                                <TextBlock Text="{x:Bind KeyPointsPreview}"
-                                                           Style="{StaticResource CaptionStyle}"
-                                                           TextWrapping="WrapWholeWords"
-                                                           Visibility="{x:Bind HasKeyPoints, Converter={StaticResource BoolToVis}, Mode=OneWay}" />
-
-                                                <TextBlock Text="{x:Bind RecentConversationsPreview}"
-                                                           Style="{StaticResource CaptionStyle}"
-                                                           TextWrapping="WrapWholeWords"
-                                                           Visibility="{x:Bind HasRecentConversations, Converter={StaticResource BoolToVis}, Mode=OneWay}" />
-                                            </StackPanel>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsRepeater.ItemTemplate>
-                            </ItemsRepeater>
-
-
-                            <StackPanel Spacing="12">
-                                <StackPanel Spacing="8">
-                                    <controls:EngravedLabel x:Uid="Ana_ThemeTrendsTitle" Text="Theme Trends"
-                                               Style="{StaticResource SectionTitleStyle}" />
-                                    <TextBlock x:Uid="Ana_ThemeTrendsSubtitle" Text="Daily persisted activity windows for the materialized theme layer. Analytics reads only stored rows here, so trend cards stay stable and cheap to load."
-                                               Style="{StaticResource BodySecondaryStyle}" />
-                                </StackPanel>
-
-                                <controls:Display Padding="20,16">
-                                    <Grid ColumnSpacing="24">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <controls:Readout Grid.Column="0" x:Uid="Ana_TrendingOverline" Label="TRENDING THEMES"
-                                                          Value="{x:Bind ViewModel.TrendingThemes, Mode=OneWay}">
-                                            <TextBlock x:Uid="Ana_TrendingCaption" Text="Themes with stronger 7-day activity than the prior 7-day window"
-                                                       Style="{StaticResource StreamDimStyle}" />
-                                        </controls:Readout>
-
-                                        <controls:Readout Grid.Column="1" x:Uid="Ana_NewEntriesOverline" Label="NEW THEME ENTRIES (7D)"
-                                                          Value="{x:Bind ViewModel.NewThemeEntries7d, Mode=OneWay}">
-                                            <TextBlock x:Uid="Ana_NewEntriesCaption" Text="Current cluster assignments first materialized during the last 7 days"
-                                                       Style="{StaticResource StreamDimStyle}" />
-                                        </controls:Readout>
-
-                                        <controls:Readout Grid.Column="2" x:Uid="Ana_MostActiveOverline" Label="MOST ACTIVE THEME">
-                                            <StackPanel Spacing="2">
-                                                <TextBlock Text="{x:Bind ViewModel.MostActiveTheme, Mode=OneWay}"
-                                                           Style="{StaticResource LcdStyle}"
-                                                           TextWrapping="WrapWholeWords"
-                                                           MaxLines="2" />
-                                                <TextBlock x:Uid="Ana_MostActiveCaption" Text="Highest persisted 7-day activity total across the theme layer"
-                                                           Style="{StaticResource StreamDimStyle}" />
-                                            </StackPanel>
-                                        </controls:Readout>
-
-                                        <controls:Readout Grid.Column="3" x:Uid="Ana_LastTrendOverline" Label="LAST TREND REFRESH"
-                                                          Value="{x:Bind ViewModel.LastThemeTrendRefresh, Mode=OneWay}">
-                                            <TextBlock x:Uid="Ana_LastTrendCaption" Text="Latest persisted theme-trend materialization"
-                                                       Style="{StaticResource StreamDimStyle}" />
-                                        </controls:Readout>
-                                    </Grid>
-                                </controls:Display>
-
-                                <TextBlock x:Uid="Ana_NoTrendRows" Text="No durable theme trend rows yet. Once clusters are refreshed, Analytics will surface their daily activity windows here."
-                                           Style="{StaticResource BodySecondaryStyle}"
-                                           Visibility="{x:Bind ViewModel.HasConversationThemeTrends, Converter={StaticResource InverseBoolToVis}, Mode=OneWay}" />
-
-                                <ItemsRepeater ItemsSource="{x:Bind ViewModel.ConversationThemeTrends, Mode=OneWay}"
-                                               Visibility="{x:Bind ViewModel.HasConversationThemeTrends, Converter={StaticResource BoolToVis}, Mode=OneWay}">
-                                    <ItemsRepeater.Layout>
-                                        <StackLayout Orientation="Vertical" Spacing="12" />
-                                    </ItemsRepeater.Layout>
-                                    <ItemsRepeater.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:AnalyticsConversationThemeTrendItem">
-                                            <Border Style="{StaticResource CardInsetStyle}" >
-                                                <StackPanel Spacing="12">
-                                                    <Grid ColumnSpacing="12">
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="*" />
-                                                            <ColumnDefinition Width="Auto" />
-                                                        </Grid.ColumnDefinitions>
-
-                                                        <StackPanel Spacing="4">
-                                                            <TextBlock Text="{x:Bind Label}"
-                                                                       Style="{StaticResource HeadingSmallStyle}"
-                                                                       TextTrimming="CharacterEllipsis" />
-                                                            <TextBlock Text="{x:Bind ActivitySummary}"
-                                                                       Style="{StaticResource CaptionStyle}"
-                                                                       TextWrapping="WrapWholeWords" />
-                                                        </StackPanel>
-
-                                                        <StackPanel Grid.Column="1"
-                                                                    Spacing="4"
-                                                                    HorizontalAlignment="Right">
-                                                            <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center" Text="{x:Bind MomentumLabel}"
-                                                                       Style="{StaticResource CaptionStyle}" />
-                                                            <TextBlock Text="{x:Bind LastActiveAtLabel}"
-                                                                       Style="{StaticResource CaptionStyle}"
-                                                                       HorizontalAlignment="Right" />
-                                                        </StackPanel>
-                                                    </Grid>
-
-                                                    <TextBlock Text="{x:Bind PreviewText}"
-                                                               Style="{StaticResource BodyStyle}"
-                                                               TextWrapping="WrapWholeWords" />
-
-                                                    <TextBlock Text="{x:Bind NewEntriesLabel}"
-                                                               Style="{StaticResource CaptionStyle}"
-                                                               Visibility="{x:Bind HasNewEntries, Converter={StaticResource BoolToVis}, Mode=OneWay}" />
-
-                                                    <ItemsRepeater ItemsSource="{x:Bind Bars, Mode=OneWay}">
-                                                        <ItemsRepeater.Layout>
-                                                            <StackLayout Orientation="Horizontal" Spacing="3" />
-                                                        </ItemsRepeater.Layout>
-                                                        <ItemsRepeater.ItemTemplate>
-                                                            <DataTemplate x:DataType="vm:AnalyticsConversationThemeTrendBarItem">
-                                                                <Border Width="7"
-                                                                        Height="48"
-                                                                        Background="{ThemeResource CardElevatedBrush}"
-                                                                        CornerRadius="{StaticResource RCard}"
-                                                                        VerticalAlignment="Bottom"
-                                                                        ToolTipService.ToolTip="{x:Bind Tooltip}">
-                                                                    <Grid VerticalAlignment="Stretch">
-                                                                        <Border Height="{x:Bind BarHeight}"
-                                                                                Background="{ThemeResource TextAccentBrush}"
-                                                                                CornerRadius="{StaticResource RCard}"
-                                                                                VerticalAlignment="Bottom" />
-                                                                    </Grid>
-                                                                </Border>
-                                                            </DataTemplate>
-                                                        </ItemsRepeater.ItemTemplate>
-                                                    </ItemsRepeater>
-                                                </StackPanel>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsRepeater.ItemTemplate>
-                                </ItemsRepeater>
-                            </StackPanel>
-                        </StackPanel>
-                    </StackPanel>
-                </StackPanel>
-
-                <!-- ================================================================
-                     ROW 6: ACTIVITY TRENDS (3 bar-chart panels)
-                     ================================================================ -->
-                <StackPanel Visibility="{x:Bind ViewModel.IsLoading, Converter={StaticResource InverseBoolToVis}, Mode=OneWay}" Spacing="20">
-
-                    <!-- Section header -->
-                    <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="Ana_ActivityTitle" Text="Activity Trends"
-                                   Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock x:Uid="Ana_ActivitySubtitle" Text="Daily activity over the last 30 days"
-                                   Style="{StaticResource BodySecondaryStyle}" />
-                    </StackPanel>
-
-                    <!-- === Conversations === -->
-                    <StackPanel Spacing="8">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <controls:EngravedLabel x:Uid="Ana_ConvSeriesLabel" Text="Conversations" Style="{StaticResource PlateLabelStyle}" />
-                        </StackPanel>
-
-                        <TextBlock x:Uid="Ana_NoConvData" Text="No conversation data yet. Start chatting to see trends."
-                                   Style="{StaticResource CaptionStyle}"
-                                   Visibility="{x:Bind ViewModel.HasDailyConversationData, Converter={StaticResource InverseBoolToVis}, Mode=OneWay}" />
-
-                        <ScrollViewer HorizontalScrollBarVisibility="Auto"
-                                      VerticalScrollBarVisibility="Disabled"
-                                      Visibility="{x:Bind ViewModel.HasDailyConversationData, Converter={StaticResource BoolToVis}, Mode=OneWay}">
-                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.DailyConversations, Mode=OneWay}"
-                                           Height="64">
-                                <ItemsRepeater.Layout>
-                                    <StackLayout Orientation="Horizontal" Spacing="2" />
-                                </ItemsRepeater.Layout>
-                                <ItemsRepeater.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:AnalyticsDailyItem">
-                                        <Grid Width="24" Height="64" VerticalAlignment="Bottom"
-                                              ToolTipService.ToolTip="{x:Bind Tooltip}">
-                                            <Rectangle Width="20"
-                                                       Height="{x:Bind BarHeight}"
-                                                       Fill="#AA2024"
-                                                       RadiusX="2" RadiusY="2"
-                                                       VerticalAlignment="Bottom"
-                                                       HorizontalAlignment="Center" />
-                                        </Grid>
-                                    </DataTemplate>
-                                </ItemsRepeater.ItemTemplate>
-                            </ItemsRepeater>
-                        </ScrollViewer>
-                    </StackPanel>
-
-                    <Border Style="{StaticResource SeparatorStyle}" />
-
-                    <!-- === Documents === -->
-                    <StackPanel Spacing="8">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <controls:EngravedLabel x:Uid="Ana_DocsSeriesLabel" Text="Documents Imported" Style="{StaticResource PlateLabelStyle}" />
-                        </StackPanel>
-
-                        <TextBlock x:Uid="Ana_NoDocData" Text="No document import data yet. Import files to see trends."
-                                   Style="{StaticResource CaptionStyle}"
-                                   Visibility="{x:Bind ViewModel.HasDailyDocumentData, Converter={StaticResource InverseBoolToVis}, Mode=OneWay}" />
-
-                        <ScrollViewer HorizontalScrollBarVisibility="Auto"
-                                      VerticalScrollBarVisibility="Disabled"
-                                      Visibility="{x:Bind ViewModel.HasDailyDocumentData, Converter={StaticResource BoolToVis}, Mode=OneWay}">
-                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.DailyDocuments, Mode=OneWay}"
-                                           Height="64">
-                                <ItemsRepeater.Layout>
-                                    <StackLayout Orientation="Horizontal" Spacing="2" />
-                                </ItemsRepeater.Layout>
-                                <ItemsRepeater.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:AnalyticsDailyItem">
-                                        <Grid Width="24" Height="64" VerticalAlignment="Bottom"
-                                              ToolTipService.ToolTip="{x:Bind Tooltip}">
-                                            <Rectangle Width="20"
-                                                       Height="{x:Bind BarHeight}"
-                                                       Fill="#58C4BC"
-                                                       RadiusX="2" RadiusY="2"
-                                                       VerticalAlignment="Bottom"
-                                                       HorizontalAlignment="Center" />
-                                        </Grid>
-                                    </DataTemplate>
-                                </ItemsRepeater.ItemTemplate>
-                            </ItemsRepeater>
-                        </ScrollViewer>
-                    </StackPanel>
-
-                    <Border Style="{StaticResource SeparatorStyle}" />
-
-                    <!-- === Searches === -->
-                    <StackPanel Spacing="8">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <controls:EngravedLabel x:Uid="Ana_SearchSeriesLabel" Text="Searches" Style="{StaticResource PlateLabelStyle}" />
-                        </StackPanel>
-
-                        <TextBlock x:Uid="Ana_NoSearchData" Text="No search data yet. Use semantic or keyword search to see trends."
-                                   Style="{StaticResource CaptionStyle}"
-                                   Visibility="{x:Bind ViewModel.HasDailySearchData, Converter={StaticResource InverseBoolToVis}, Mode=OneWay}" />
-
-                        <ScrollViewer HorizontalScrollBarVisibility="Auto"
-                                      VerticalScrollBarVisibility="Disabled"
-                                      Visibility="{x:Bind ViewModel.HasDailySearchData, Converter={StaticResource BoolToVis}, Mode=OneWay}">
-                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.DailySearches, Mode=OneWay}"
-                                           Height="64">
-                                <ItemsRepeater.Layout>
-                                    <StackLayout Orientation="Horizontal" Spacing="2" />
-                                </ItemsRepeater.Layout>
-                                <ItemsRepeater.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:AnalyticsDailyItem">
-                                        <Grid Width="24" Height="64" VerticalAlignment="Bottom"
-                                              ToolTipService.ToolTip="{x:Bind Tooltip}">
-                                            <Rectangle Width="20"
-                                                       Height="{x:Bind BarHeight}"
-                                                       Fill="#41E25E"
-                                                       RadiusX="2" RadiusY="2"
-                                                       VerticalAlignment="Bottom"
-                                                       HorizontalAlignment="Center" />
-                                        </Grid>
-                                    </DataTemplate>
-                                </ItemsRepeater.ItemTemplate>
-                            </ItemsRepeater>
-                        </ScrollViewer>
-                    </StackPanel>
-
-                </StackPanel>
-
-                <!-- ================================================================
-                     ROW 7: MODEL USAGE (horizontal bars)
-                     ================================================================ -->
-                <StackPanel Visibility="{x:Bind ViewModel.IsLoading, Converter={StaticResource InverseBoolToVis}, Mode=OneWay}" Spacing="20">
-
-                    <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="Ana_ModelUsageTitle" Text="Model Usage" Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock x:Uid="Ana_ModelUsageSubtitle" Text="AI model distribution by conversation count"
-                                   Style="{StaticResource BodySecondaryStyle}" />
-                    </StackPanel>
-
-                    <TextBlock x:Uid="Ana_NoModelData" Text="No model data yet. Start a conversation to see model usage."
-                               Style="{StaticResource BodySecondaryStyle}"
-                               Visibility="{x:Bind ViewModel.HasModelData, Converter={StaticResource InverseBoolToVis}, Mode=OneWay}" />
-
-                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.ModelUsage, Mode=OneWay}"
-                                   Visibility="{x:Bind ViewModel.HasModelData, Converter={StaticResource BoolToVis}, Mode=OneWay}">
-                        <ItemsRepeater.Layout>
-                            <StackLayout Orientation="Vertical" Spacing="12" />
-                        </ItemsRepeater.Layout>
-                        <ItemsRepeater.ItemTemplate>
-                            <DataTemplate x:DataType="vm:AnalyticsModelItem">
-                                <Grid ColumnSpacing="16">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="180" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="60" />
-                                        <ColumnDefinition Width="80" />
-                                    </Grid.ColumnDefinitions>
-
-                                    <!-- Model name -->
-                                    <TextBlock Grid.Column="0"
-                                               Text="{x:Bind DisplayName}"
-                                               Style="{StaticResource BodyStyle}"
-                                               TextTrimming="CharacterEllipsis"
-                                               VerticalAlignment="Center" />
-
-                                    <!-- Bar track -->
-                                    <Grid Grid.Column="1" Height="8" VerticalAlignment="Center">
-                                        <Rectangle Fill="{ThemeResource CardPressedBrush}"
-                                                   RadiusX="4" RadiusY="4" />
-                                        <!-- BarWidthFraction is 0.0-1.0; converter multiplies by
-                                             ConverterParameter (400 px) to produce a pixel width. -->
-                                        <Rectangle HorizontalAlignment="Left"
-                                                   RadiusX="4" RadiusY="4"
-                                                   Height="8"
-                                                   Fill="#AA2024"
-                                                   Width="{x:Bind BarWidthFraction,
-                                                           Converter={StaticResource PercentToWidth},
-                                                           ConverterParameter=400}" />
-                                    </Grid>
-
-                                    <!-- Percentage -->
-                                    <controls:EngravedLabel Grid.Column="2"
-                                               Text="{x:Bind PercentageLabel}"
-                                               Style="{StaticResource PlateLabelStyle}"
-                                               VerticalAlignment="Center"
-                                               HorizontalAlignment="Right" />
-
-                                    <!-- Conversation count -->
-                                    <TextBlock Grid.Column="3"
-                                               Text="{x:Bind CountLabel}"
-                                               Style="{StaticResource CaptionStyle}"
-                                               VerticalAlignment="Center"
-                                               HorizontalAlignment="Right" />
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsRepeater.ItemTemplate>
-                    </ItemsRepeater>
-
-                </StackPanel>
-
-                <!-- ================================================================
-                     ROW 8: DOCUMENT TYPES (horizontal bars)
-                     ================================================================ -->
-                <StackPanel Visibility="{x:Bind ViewModel.IsLoading, Converter={StaticResource InverseBoolToVis}, Mode=OneWay}" Spacing="20">
-
-                    <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="Ana_DocTypesTitle" Text="Document Types" Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock x:Uid="Ana_DocTypesSubtitle" Text="File type breakdown across your knowledge vault"
-                                   Style="{StaticResource BodySecondaryStyle}" />
-                    </StackPanel>
-
-                    <TextBlock x:Uid="Ana_NoDocsImported" Text="No documents imported yet. Add files to your Knowledge Vault to see type distribution."
-                               Style="{StaticResource BodySecondaryStyle}"
-                               Visibility="{x:Bind ViewModel.HasFileTypeData, Converter={StaticResource InverseBoolToVis}, Mode=OneWay}" />
-
-                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.FileTypeDistribution, Mode=OneWay}"
-                                   Visibility="{x:Bind ViewModel.HasFileTypeData, Converter={StaticResource BoolToVis}, Mode=OneWay}">
-                        <ItemsRepeater.Layout>
-                            <StackLayout Orientation="Vertical" Spacing="12" />
-                        </ItemsRepeater.Layout>
-                        <ItemsRepeater.ItemTemplate>
-                            <DataTemplate x:DataType="vm:AnalyticsFileTypeItem">
-                                <Grid ColumnSpacing="16">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="72" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="60" />
-                                        <ColumnDefinition Width="68" />
-                                        <ColumnDefinition Width="72" />
-                                    </Grid.ColumnDefinitions>
-
-                                    <!-- Type badge -->
-                                    <TextBlock Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center" Text="{x:Bind FileType}"
-                                               Style="{StaticResource CaptionStyle}" />
-
-                                    <!-- Bar track -->
-                                    <Grid Grid.Column="1" Height="8" VerticalAlignment="Center">
-                                        <Rectangle Fill="{ThemeResource CardPressedBrush}"
-                                                   RadiusX="4" RadiusY="4" />
-                                        <Rectangle HorizontalAlignment="Left"
-                                                   RadiusX="4" RadiusY="4"
-                                                   Height="8"
-                                                   Fill="#58C4BC"
-                                                   Width="{x:Bind BarWidthFraction,
-                                                           Converter={StaticResource PercentToWidth},
-                                                           ConverterParameter=400}" />
-                                    </Grid>
-
-                                    <!-- Percentage -->
-                                    <controls:EngravedLabel Grid.Column="2"
-                                               Text="{x:Bind PercentageLabel}"
-                                               Style="{StaticResource PlateLabelStyle}"
-                                               VerticalAlignment="Center"
-                                               HorizontalAlignment="Right" />
-
-                                    <!-- File count -->
-                                    <TextBlock Grid.Column="3"
-                                               Text="{x:Bind CountLabel}"
-                                               Style="{StaticResource CaptionStyle}"
-                                               VerticalAlignment="Center"
-                                               HorizontalAlignment="Right" />
-
-                                    <!-- Total size -->
-                                    <TextBlock Grid.Column="4"
-                                               Text="{x:Bind TotalSize}"
-                                               Style="{StaticResource CaptionStyle}"
-                                               VerticalAlignment="Center"
-                                               HorizontalAlignment="Right" />
-                                </Grid>
-                            </DataTemplate>
-                        </ItemsRepeater.ItemTemplate>
-                    </ItemsRepeater>
-
-                </StackPanel>
-
-                <!-- ================================================================
-                     ROW 9: PERFORMANCE METRICS
-                     ================================================================ -->
-                <StackPanel Margin="0,0,0,24" Visibility="{x:Bind ViewModel.IsLoading, Converter={StaticResource InverseBoolToVis}, Mode=OneWay}" Spacing="20">
-
-                    <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="Ana_PerfTitle" Text="Performance Metrics" Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock x:Uid="Ana_PerfSubtitle" Text="AI inference timing statistics across all assistant responses"
-                                   Style="{StaticResource BodySecondaryStyle}" />
-                    </StackPanel>
-
-                    <!-- No-data fallback -->
-                    <TextBlock x:Uid="Ana_NoTimingData" Text="No timing data yet. Response times are tracked automatically after the first AI reply."
-                               Style="{StaticResource BodySecondaryStyle}"
-                               Visibility="{x:Bind ViewModel.HasPerformanceData, Converter={StaticResource InverseBoolToVis}, Mode=OneWay}" />
-
-                    <!-- Row 1: Average | Median | P95 | Throughput -->
-                    <controls:Display Padding="20,16"
-                                      Visibility="{x:Bind ViewModel.HasPerformanceData, Converter={StaticResource BoolToVis}, Mode=OneWay}">
-                        <Grid ColumnSpacing="24" RowSpacing="20">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
@@ -1097,55 +432,185 @@
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
 
-                            <!-- Average -->
-                            <controls:Readout Grid.Row="0" Grid.Column="0" x:Uid="Ana_AvgOverline" Label="AVERAGE"
-                                              Value="{x:Bind ViewModel.PerfAverage, Mode=OneWay}">
-                                <TextBlock x:Uid="Ana_AvgCaption" Text="Mean response time" Style="{StaticResource StreamDimStyle}" />
-                            </controls:Readout>
-
-                            <!-- Median P50 -->
-                            <controls:Readout Grid.Row="0" Grid.Column="1" x:Uid="Ana_MedianOverline" Label="MEDIAN (P50)"
-                                              Value="{x:Bind ViewModel.PerfMedian, Mode=OneWay}">
-                                <TextBlock x:Uid="Ana_MedianCaption" Text="Half of responses are faster" Style="{StaticResource StreamDimStyle}" />
-                            </controls:Readout>
-
-                            <!-- P95 -->
-                            <controls:Readout Grid.Row="0" Grid.Column="2" x:Uid="Ana_P95Overline" Label="P95"
-                                              Value="{x:Bind ViewModel.PerfP95, Mode=OneWay}">
-                                <TextBlock x:Uid="Ana_P95Caption" Text="95th-percentile latency" Style="{StaticResource StreamDimStyle}" />
-                            </controls:Readout>
-
-                            <!-- Throughput (accent highlight) -->
-                            <controls:Readout Grid.Row="0" Grid.Column="3" x:Uid="Ana_ThroughputOverline" Label="THROUGHPUT"
-                                              Value="{x:Bind ViewModel.PerfTokensPerSecond, Mode=OneWay}">
-                                <TextBlock x:Uid="Ana_ThroughputCaption" Text="Avg tokens per second" Style="{StaticResource StreamDimStyle}" />
-                            </controls:Readout>
-
-                            <!-- Fastest -->
-                            <controls:Readout Grid.Row="1" Grid.Column="0" x:Uid="Ana_FastestOverline" Label="FASTEST"
-                                              Value="{x:Bind ViewModel.PerfFastest, Mode=OneWay}">
-                                <TextBlock x:Uid="Ana_FastestCaption" Text="Best observed response" Style="{StaticResource StreamDimStyle}" />
-                            </controls:Readout>
-
-                            <!-- Slowest -->
-                            <controls:Readout Grid.Row="1" Grid.Column="1" x:Uid="Ana_SlowestOverline" Label="SLOWEST"
-                                              Value="{x:Bind ViewModel.PerfSlowest, Mode=OneWay}">
-                                <TextBlock x:Uid="Ana_SlowestCaption" Text="Worst observed response" Style="{StaticResource StreamDimStyle}" />
-                            </controls:Readout>
-
-                            <!-- Total Inference Time - spans 2 columns -->
-                            <controls:Readout Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="2" x:Uid="Ana_TotalInfOverline" Label="TOTAL INFERENCE TIME"
-                                              Value="{x:Bind ViewModel.PerfTotalInference, Mode=OneWay}">
-                                <TextBlock x:Uid="Ana_TotalInfCaption" Text="Cumulative AI generation time across all sessions"
-                                           Style="{StaticResource StreamDimStyle}" />
-                            </controls:Readout>
-
+                            <controls:Readout Grid.Row="0" Grid.Column="0" x:Uid="Ana_AvgOverline" Label="Average"
+                                              Value="{x:Bind ViewModel.PerfAverage, Mode=OneWay}" />
+                            <controls:Readout Grid.Row="0" Grid.Column="1" x:Uid="Ana_MedianOverline" Label="Median"
+                                              Value="{x:Bind ViewModel.PerfMedian, Mode=OneWay}" />
+                            <controls:Readout Grid.Row="0" Grid.Column="2" x:Uid="Ana_P95Overline" Label="95% are faster than"
+                                              Value="{x:Bind ViewModel.PerfP95, Mode=OneWay}" />
+                            <controls:Readout Grid.Row="1" Grid.Column="0" x:Uid="Ana_FastestOverline" Label="Fastest"
+                                              Value="{x:Bind ViewModel.PerfFastest, Mode=OneWay}" />
+                            <controls:Readout Grid.Row="1" Grid.Column="1" x:Uid="Ana_SlowestOverline" Label="Slowest"
+                                              Value="{x:Bind ViewModel.PerfSlowest, Mode=OneWay}" />
+                            <controls:Readout Grid.Row="1" Grid.Column="2" x:Uid="Ana_ThroughputOverline" Label="Speed"
+                                              Value="{x:Bind ViewModel.PerfTokensPerSecond, Mode=OneWay}" />
                         </Grid>
                     </controls:Display>
                 </StackPanel>
 
+                <Grid ColumnSpacing="36"
+                      Visibility="{x:Bind local:AnalyticsPage.WhenEither(ViewModel.ModelUsage, ViewModel.FileTypes), Mode=OneWay}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Spacing="16" Visibility="{x:Bind local:AnalyticsPage.WhenAny(ViewModel.ModelUsage), Mode=OneWay}">
+                        <controls:EngravedLabel x:Uid="Ana_ModelUsageTitle" Text="Models"
+                                                Style="{StaticResource SectionTitleStyle}" />
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.ModelUsage, Mode=OneWay}"
+                                       ItemTemplate="{StaticResource ShareTemplate}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Spacing="16" />
+                            </ItemsRepeater.Layout>
+                        </ItemsRepeater>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Spacing="16" Visibility="{x:Bind local:AnalyticsPage.WhenAny(ViewModel.FileTypes), Mode=OneWay}">
+                        <controls:EngravedLabel x:Uid="Ana_DocTypesTitle" Text="Document Types"
+                                                Style="{StaticResource SectionTitleStyle}" />
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.FileTypes, Mode=OneWay}"
+                                       ItemTemplate="{StaticResource ShareTemplate}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Spacing="16" />
+                            </ItemsRepeater.Layout>
+                        </ItemsRepeater>
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Spacing="16"
+                            Visibility="{x:Bind ViewModel.HasConversationSummaries, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <controls:EngravedLabel x:Uid="Ana_ConvIntelTitle" Text="Conversation summaries"
+                                            Style="{StaticResource SectionTitleStyle}" />
+
+                    <controls:Display Padding="20,16">
+                        <Grid ColumnSpacing="24">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <controls:Readout Grid.Column="0" x:Uid="Ana_SummarizedOverline" Label="Summarized"
+                                              Value="{x:Bind ViewModel.SummarizedConversations, Mode=OneWay}" />
+                            <controls:Readout Grid.Column="1" x:Uid="Ana_StaleOverline" Label="Out of date"
+                                              Value="{x:Bind ViewModel.StaleConversationSummaries, Mode=OneWay}" />
+                            <controls:Readout Grid.Column="2" x:Uid="Ana_PendingRefreshOverline" Label="Waiting"
+                                              Value="{x:Bind ViewModel.PendingSummaryRefreshes, Mode=OneWay}" />
+                        </Grid>
+                    </controls:Display>
+
+                    <!-- Sent here from Operations: the summary it means is first in the list -->
+                    <Border Style="{StaticResource CardAccentStyle}"
+                            Visibility="{x:Bind ViewModel.FocusedConversationSourceLabel, Mode=OneWay, Converter={StaticResource StringToVis}}">
+                        <Grid ColumnSpacing="24">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Text="{x:Bind ViewModel.FocusedConversationSourceLabel, Mode=OneWay}"
+                                       Style="{StaticResource BodyStyle}"
+                                       TextWrapping="Wrap"
+                                       VerticalAlignment="Center" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                <Button x:Uid="Ana_RefreshSummaryBtn" Content="Refresh Summary"
+                                        Command="{x:Bind ViewModel.RefreshFocusedConversationSummaryCommand}"
+                                        Style="{StaticResource SecondaryButtonStyle}" />
+                                <Button x:Uid="Ana_DismissBtn" Content="Dismiss"
+                                        Command="{x:Bind ViewModel.DismissFocusedConversationLandingCommand}"
+                                        Style="{StaticResource GhostButtonStyle}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <controls:StatusLamp Status="{x:Bind ViewModel.SummaryResultStatus, Mode=OneWay}"
+                                         Text="{x:Bind ViewModel.SummaryResultMessage, Mode=OneWay}"
+                                         Visibility="{x:Bind ViewModel.SummaryResultMessage, Mode=OneWay, Converter={StaticResource StringToVis}}" />
+
+                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.RecentConversationSummaries, Mode=OneWay}"
+                                   ItemTemplate="{StaticResource SummaryTemplate}"
+                                   Visibility="{x:Bind local:AnalyticsPage.WhenAny(ViewModel.RecentConversationSummaries), Mode=OneWay}">
+                        <ItemsRepeater.Layout>
+                            <StackLayout Spacing="12" />
+                        </ItemsRepeater.Layout>
+                    </ItemsRepeater>
+                </StackPanel>
+
+                <StackPanel Spacing="16"
+                            Visibility="{x:Bind ViewModel.HasThemes, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <controls:EngravedLabel x:Uid="Ana_ThemesTitle" Text="Conversation Themes"
+                                            Style="{StaticResource SectionTitleStyle}" />
+
+                    <controls:Display Padding="20,16">
+                        <Grid ColumnSpacing="24">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <controls:Readout Grid.Column="0" x:Uid="Ana_ActiveClustersOverline" Label="Themes"
+                                              Value="{x:Bind ViewModel.ThemeCount, Mode=OneWay}" />
+                            <controls:Readout Grid.Column="1" x:Uid="Ana_ConvOverline" Label="Conversations"
+                                              Value="{x:Bind ViewModel.ThemedConversations, Mode=OneWay}" />
+                            <controls:Readout Grid.Column="2" x:Uid="Ana_NewThemesOverline" Label="New in 7 days"
+                                              Value="{x:Bind ViewModel.NewThemes, Mode=OneWay}" />
+                        </Grid>
+                    </controls:Display>
+
+                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.Themes, Mode=OneWay}"
+                                   ItemTemplate="{StaticResource ThemeTemplate}">
+                        <ItemsRepeater.Layout>
+                            <StackLayout Spacing="12" />
+                        </ItemsRepeater.Layout>
+                    </ItemsRepeater>
+                </StackPanel>
+
+                <StackPanel Spacing="16"
+                            Visibility="{x:Bind ViewModel.HasSearchableMessages, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <controls:EngravedLabel x:Uid="Ana_RecallTitle" Text="Find past messages"
+                                                Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Grid.Column="1"
+                                   Text="{x:Bind ViewModel.RecallCoverage, Mode=OneWay}"
+                                   Style="{StaticResource CaptionStyle}"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <TextBox x:Uid="Ana_RecallQueryBox" PlaceholderText="What was said, in your own words"
+                                 Style="{StaticResource InputTextBoxStyle}"
+                                 Text="{x:Bind ViewModel.RecallQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 KeyDown="OnRecallQueryKeyDown" />
+                        <Button Grid.Column="1"
+                                x:Uid="Ana_SearchRecallBtn" Content="Search"
+                                Command="{x:Bind ViewModel.RunConversationRecallCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}" />
+                    </Grid>
+
+                    <controls:StatusLamp Status="{x:Bind ViewModel.RecallStatus, Mode=OneWay}"
+                                         Text="{x:Bind ViewModel.RecallStatusMessage, Mode=OneWay}"
+                                         Visibility="{x:Bind ViewModel.RecallStatusMessage, Mode=OneWay, Converter={StaticResource StringToVis}}" />
+
+                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.ConversationRecallResults, Mode=OneWay}"
+                                   ItemTemplate="{StaticResource PastMessageTemplate}"
+                                   Visibility="{x:Bind local:AnalyticsPage.WhenAny(ViewModel.ConversationRecallResults), Mode=OneWay}">
+                        <ItemsRepeater.Layout>
+                            <StackLayout Spacing="12" />
+                        </ItemsRepeater.Layout>
+                    </ItemsRepeater>
+                </StackPanel>
             </StackPanel>
         </ScrollViewer>
     </controls:Faceplate>
-
 </Page>

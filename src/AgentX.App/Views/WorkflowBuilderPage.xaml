@@ -608,6 +608,7 @@
 
                         <!-- === NOTHING SELECTED === -->
                         <Border Style="{StaticResource WelcomeCardStyle}"
+                                Margin="0,12,0,0"
                                 Visibility="{x:Bind ViewModel.ShowWorkflowStarterEmptyState, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                             <StackPanel Spacing="8">
                                 <TextBlock x:Uid="WfBuilder_PickOne" Text="Pick a workflow"

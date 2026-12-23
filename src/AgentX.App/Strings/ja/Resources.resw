@@ -586,12 +586,12 @@
   <data name="UserGuide_Inbox_Feature3_Description.Text" xml:space="preserve"><value>「Web クリップ」の項目はブラウザー拡張機能から届き (ページ全体、選択範囲、リーダー ビューのいずれか)、判断を待ちます。カレンダーとメールのコネクター、および受信トレイに項目を送るデータ コネクター プラグインからの項目は、届いた時点で Vault にインポートされるため、承認済みの状態で表示されます。監視フォルダーのファイルは Smart Inbox を通りません。</value></data>
   <data name="UserGuide_Analytics_Title.Text" xml:space="preserve"><value>Analytics(分析)</value></data>
   <data name="UserGuide_Analytics_Description.Text" xml:space="preserve"><value>Analytics ページ (Ctrl+Shift+A) には、Agent-X の使用状況が表示されます。ページを開いたときと [更新] をクリックしたときに、この PC 上で自分のデータから計算されます。利用状況のカウンター、ワークフローと会話の統計、過去 30 日間のアクティビティ、モデルの使用状況、ドキュメントの種類、応答時間を確認できます。</value></data>
-  <data name="UserGuide_Analytics_Feature1_Title.Text" xml:space="preserve"><value>利用状況の概要</value></data>
-  <data name="UserGuide_Analytics_Feature1_Description.Text" xml:space="preserve"><value>カウンターには、会話数、メッセージ数、使用トークン数 (メッセージあたりの平均付き)、ドキュメント数 (インデックス済みと保留中)、検索数、平均応答時間、会話あたりのトークン数が表示されます。</value></data>
-  <data name="UserGuide_Analytics_Feature2_Title.Text" xml:space="preserve"><value>アクティビティトレンド</value></data>
-  <data name="UserGuide_Analytics_Feature2_Description.Text" xml:space="preserve"><value>「アクティビティの傾向」には、過去 30 日間の会話数、インポートしたドキュメント数、検索数が日ごとにグラフで表示されます。そのほか、「ワークフロー インテリジェンス」(実行回数、成功率、よく使うワークフローと最近のワークフロー)、「会話インテリジェンス」(永続的な要約)、「セマンティック リコール プローブ」(過去のメッセージを意味で検索)、「会話テーマ」と「テーマのトレンド」、「モデル使用状況」、「ドキュメントの種類」、「パフォーマンス指標」(平均、中央値、P95、最速と最遅の応答、スループット) のセクションがあります。</value></data>
-  <data name="UserGuide_Analytics_Feature3_Title.Text" xml:space="preserve"><value>インデックスの状態</value></data>
-  <data name="UserGuide_Analytics_Feature3_Description.Text" xml:space="preserve"><value>「ナレッジのインデックス作成」には、インデックス済みのドキュメント数とまだ保留中のドキュメント数が表示されます。ページは自動では更新されないため、最新の数値を見るには [更新] をクリックします。</value></data>
+  <data name="UserGuide_Analytics_Feature1_Title.Text" xml:space="preserve"><value>合計</value></data>
+  <data name="UserGuide_Analytics_Feature1_Description.Text" xml:space="preserve"><value>上部のディスプレイには、会話、メッセージ、使用トークン(メッセージあたりと会話あたりの平均)、ドキュメントとそのうちインデックス済みの数、検索、ワークフローの実行の合計が表示されます。</value></data>
+  <data name="UserGuide_Analytics_Feature2_Title.Text" xml:space="preserve"><value>アクティビティと詳細</value></data>
+  <data name="UserGuide_Analytics_Feature2_Description.Text" xml:space="preserve"><value>「アクティビティ」には、過去 30 日間の会話、インポートしたドキュメント、検索、ワークフローの実行が日ごとに表示されます。バーにポインターを合わせると、その日の数がわかります。その下に、ワークフロー、応答時間、モデル、ドキュメントの種類、会話の要約、会話テーマが続きます。内容のないセクションは表示されません。</value></data>
+  <data name="UserGuide_Analytics_Feature3_Title.Text" xml:space="preserve"><value>過去のメッセージを探す</value></data>
+  <data name="UserGuide_Analytics_Feature3_Description.Text" xml:space="preserve"><value>話した内容を入力すると、「過去のメッセージを探す」に同じ意味を持つ過去の会話のメッセージが一覧表示され、「チャットを開く」でその会話に移動できます。要約、テーマ、検索できるメッセージは、ページを開いたときと「更新」をクリックしたときに、お使いの AI モデルが更新します。</value></data>
   <data name="UserGuide_Operations_Title.Text" xml:space="preserve"><value>Operations(運用状況)</value></data>
   <data name="UserGuide_Operations_Description.Text" xml:space="preserve"><value>Operations ページ (Ctrl+Shift+O) には、Agent-X がバックグラウンドで行う作業の状態が 5 つの領域にまとめて表示されます。「会話インテリジェンス」(会話の永続的な要約)、「同期の状態」(Collaborative Sync)、「取り込みバックログ」(Smart Inbox の保留中の項目と最近インポートしたドキュメント)、「ワークフロー アクティビティ」(最近の実行)、「コネクタとプラグイン」です。状態はページを開いたときと [更新] をクリックしたときに読み込まれます。</value></data>
   <data name="UserGuide_Operations_Feature1_Title.Text" xml:space="preserve"><value>ステータススナップショット</value></data>
@@ -949,84 +949,21 @@
   <data name="Ops_ConnectorPreviewLabel.Text" xml:space="preserve"><value>コネクタのプレビュー</value></data>
   <data name="Ops_OpenPluginManagerBtn.Content" xml:space="preserve"><value>プラグイン マネージャーを開く</value></data>
   <data name="Ana_Title.Text" xml:space="preserve"><value>Analytics(分析)</value></data>
-  <data name="Ana_Subtitle.Text" xml:space="preserve"><value>利用統計、パフォーマンス指標、アクティビティの傾向</value></data>
   <data name="Ana_RefreshBtn.Content" xml:space="preserve"><value>更新</value></data>
-  <data name="Ana_Loading.Text" xml:space="preserve"><value>分析データを読み込んでいます...</value></data>
-  <data name="Ana_ConvCaption.Text" xml:space="preserve"><value>開始したセッションの合計</value></data>
-  <data name="Ana_MsgCaption.Text" xml:space="preserve"><value>送受信の合計</value></data>
-  <data name="Ana_SearchesCaption.Text" xml:space="preserve"><value>セマンティック検索とキーワード検索</value></data>
-  <data name="Ana_AvgRespCaption.Text" xml:space="preserve"><value>AI 生成のレイテンシ</value></data>
-  <data name="Ana_WorkflowIntelTitle.Text" xml:space="preserve"><value>ワークフロー インテリジェンス</value></data>
-  <data name="Ana_WorkflowIntelSubtitle.Text" xml:space="preserve"><value>保存されたワークフロー実行履歴から導出した、利用状況・信頼性・最近の結果</value></data>
-  <data name="Ana_TotalRunsCaption.Text" xml:space="preserve"><value>記録されたすべてのワークフロー実行</value></data>
-  <data name="Ana_SuccessRateCaption.Text" xml:space="preserve"><value>完了した実行のうち成功した割合</value></data>
-  <data name="Ana_AvgRunDurCaption.Text" xml:space="preserve"><value>完了したワークフロー実行の平均時間</value></data>
-  <data name="Ana_ActiveWfCaption.Text" xml:space="preserve"><value>直近 30 日間に使用された個別のワークフロー数</value></data>
-  <data name="Ana_WfTrendLabel.Text" xml:space="preserve"><value>ワークフロー実行の 30 日間トレンド</value></data>
-  <data name="Ana_WfTrendEmpty.Text" xml:space="preserve"><value>過去 30 日間のワークフロー実行はまだありません。</value></data>
-  <data name="Ana_TopWfTitle.Text" xml:space="preserve"><value>上位ワークフロー</value></data>
-  <data name="Ana_TopWfSubtitle.Text" xml:space="preserve"><value>キャッシュされたカウンターではなく、実際の実行履歴に基づいてランク付けした高頻度ワークフロー。</value></data>
-  <data name="Ana_TopWfEmpty.Text" xml:space="preserve"><value>上位のワークフローはまだありません。</value></data>
-  <data name="Ana_RecentWfTitle.Text" xml:space="preserve"><value>最近のワークフロー実行</value></data>
-  <data name="Ana_RecentWfSubtitle.Text" xml:space="preserve"><value>確認用の短い出力またはエラーのプレビューを含む、最新の保存結果。</value></data>
-  <data name="Ana_RecentWfEmpty.Text" xml:space="preserve"><value>最近のワークフロー実行はまだありません。</value></data>
-  <data name="Ana_ConvIntelTitle.Text" xml:space="preserve"><value>会話インテリジェンス</value></data>
-  <data name="Ana_ConvIntelSubtitle.Text" xml:space="preserve"><value>長期にわたる会話の永続的な要約。鮮度とカバレッジを 1 か所で確認できます</value></data>
-  <data name="Ana_SummarizedCaption.Text" xml:space="preserve"><value>スナップショットが保存された個別の会話</value></data>
-  <data name="Ana_SnapshotsCaption.Text" xml:space="preserve"><value>ディスクに保存された不変の要約バージョン</value></data>
-  <data name="Ana_StaleCaption.Text" xml:space="preserve"><value>スレッドの最新状態を反映しなくなった保存済み要約</value></data>
-  <data name="Ana_PendingRefreshCaption.Text" xml:space="preserve"><value>初回またはインクリメンタルな更新を待つ会話</value></data>
-  <data name="Ana_FocusedConvTitle.Text" xml:space="preserve"><value>フォーカス中の会話要約</value></data>
-  <data name="Ana_FocusedConvHint.Text" xml:space="preserve"><value>該当する永続的な要約をリストの先頭に移動しました。Analytics 内を探し回らずに確認できます。</value></data>
+  <data name="Ana_WorkflowIntelTitle.Text" xml:space="preserve"><value>ワークフロー</value></data>
+  <data name="Ana_TopWfTitle.Text" xml:space="preserve"><value>よく使うワークフロー</value></data>
+  <data name="Ana_RecentWfTitle.Text" xml:space="preserve"><value>最近の実行</value></data>
+  <data name="Ana_ConvIntelTitle.Text" xml:space="preserve"><value>会話の要約</value></data>
   <data name="Ana_RefreshSummaryBtn.Content" xml:space="preserve"><value>要約を更新</value></data>
   <data name="Ana_DismissBtn.Content" xml:space="preserve"><value>閉じる</value></data>
-  <data name="Ana_NoSummaries.Text" xml:space="preserve"><value>永続的な会話要約はまだありません。何度かチャットした後に Analytics を再度開くと、最初のスナップショットが作成されます。</value></data>
-  <data name="Ana_OpenedFromOpsBadge.Text" xml:space="preserve"><value>Operations から開きました</value></data>
-  <data name="Ana_RecallTitle.Text" xml:space="preserve"><value>セマンティック リコール プローブ</value></data>
-  <data name="Ana_RecallSubtitle.Text" xml:space="preserve"><value>永続的なメッセージ埋め込みにより、一時的なチャット メモリに頼らず、会話をまたいで意味的に類似した過去の発言を探索できます。</value></data>
-  <data name="Ana_EmbeddedCaption.Text" xml:space="preserve"><value>現在リコール可能なメッセージ</value></data>
-  <data name="Ana_PendingEmbCaption.Text" xml:space="preserve"><value>永続的な埋め込みを待っている対象メッセージ</value></data>
-  <data name="Ana_RecallQueryBox.PlaceholderText" xml:space="preserve"><value>例: 製品ロードマップの変化、価格の議論、ダッシュボード分析、要約の更新</value></data>
-  <data name="Ana_SearchRecallBtn.Content" xml:space="preserve"><value>リコールを検索</value></data>
-  <data name="Ana_NoRecallMatches.Text" xml:space="preserve"><value>リコールの一致はまだありません。チャットの埋め込み後にプローブ クエリを実行してください。</value></data>
+  <data name="Ana_RecallTitle.Text" xml:space="preserve"><value>過去のメッセージを探す</value></data>
+  <data name="Ana_RecallQueryBox.PlaceholderText" xml:space="preserve"><value>話した内容を自分の言葉で入力</value></data>
+  <data name="Ana_SearchRecallBtn.Content" xml:space="preserve"><value>検索</value></data>
   <data name="Ana_ThemesTitle.Text" xml:space="preserve"><value>会話テーマ</value></data>
-  <data name="Ana_ThemesSubtitle.Text" xml:space="preserve"><value>永続的な要約から構築された、会話横断のクラスター。保存済み要約とリコールの上に位置する初の永続テーマ層です。</value></data>
-  <data name="Ana_ActiveClustersCaption.Text" xml:space="preserve"><value>現在マテリアライズされている永続的な会話テーマ</value></data>
-  <data name="Ana_ClusteredConvCaption.Text" xml:space="preserve"><value>現在有効な永続テーマが割り当てられた会話</value></data>
-  <data name="Ana_NewThemesCaption.Text" xml:space="preserve"><value>過去 7 日間に初めて出現したテーマ クラスター</value></data>
-  <data name="Ana_LastMaterializedCaption.Text" xml:space="preserve"><value>最新の永続クラスター再計算</value></data>
-  <data name="Ana_NoThemes.Text" xml:space="preserve"><value>会話テーマはまだありません。永続的な要約が蓄積されると、Analytics が最初の会話横断クラスターをここに表示します。</value></data>
-  <data name="Ana_ThemeTrendsTitle.Text" xml:space="preserve"><value>テーマのトレンド</value></data>
-  <data name="Ana_ThemeTrendsSubtitle.Text" xml:space="preserve"><value>マテリアライズされたテーマ層の、日次で永続化されたアクティビティ ウィンドウ。Analytics はここでは保存済みの行のみを読み取るため、トレンド カードは安定して軽快に表示されます。</value></data>
-  <data name="Ana_TrendingCaption.Text" xml:space="preserve"><value>直前の 7 日間より活動が活発なテーマ</value></data>
-  <data name="Ana_NewEntriesCaption.Text" xml:space="preserve"><value>過去 7 日間に初めてマテリアライズされた現在のクラスター割り当て</value></data>
-  <data name="Ana_MostActiveCaption.Text" xml:space="preserve"><value>テーマ層全体で 7 日間の永続アクティビティ合計が最大のもの</value></data>
-  <data name="Ana_LastTrendCaption.Text" xml:space="preserve"><value>テーマ トレンドの最新の永続マテリアライズ</value></data>
-  <data name="Ana_NoTrendRows.Text" xml:space="preserve"><value>永続的なテーマ トレンドの行はまだありません。クラスターが更新されると、Analytics が日次アクティビティ ウィンドウをここに表示します。</value></data>
-  <data name="Ana_ActivityTitle.Text" xml:space="preserve"><value>アクティビティの傾向</value></data>
-  <data name="Ana_ActivitySubtitle.Text" xml:space="preserve"><value>過去 30 日間の日次アクティビティ</value></data>
-  <data name="Ana_ConvSeriesLabel.Text" xml:space="preserve"><value>会話</value></data>
-  <data name="Ana_NoConvData.Text" xml:space="preserve"><value>会話データはまだありません。チャットを開始するとトレンドが表示されます。</value></data>
-  <data name="Ana_DocsSeriesLabel.Text" xml:space="preserve"><value>インポートしたドキュメント</value></data>
-  <data name="Ana_NoDocData.Text" xml:space="preserve"><value>ドキュメントのインポート データはまだありません。ファイルをインポートするとトレンドが表示されます。</value></data>
-  <data name="Ana_SearchSeriesLabel.Text" xml:space="preserve"><value>検索</value></data>
-  <data name="Ana_NoSearchData.Text" xml:space="preserve"><value>検索データはまだありません。セマンティック検索またはキーワード検索を使うとトレンドが表示されます。</value></data>
-  <data name="Ana_ModelUsageTitle.Text" xml:space="preserve"><value>モデル使用状況</value></data>
-  <data name="Ana_ModelUsageSubtitle.Text" xml:space="preserve"><value>会話数による AI モデルの分布</value></data>
-  <data name="Ana_NoModelData.Text" xml:space="preserve"><value>モデル データはまだありません。会話を開始するとモデル使用状況が表示されます。</value></data>
+  <data name="Ana_ActivityTitle.Text" xml:space="preserve"><value>アクティビティ</value></data>
+  <data name="Ana_ModelUsageTitle.Text" xml:space="preserve"><value>モデル</value></data>
   <data name="Ana_DocTypesTitle.Text" xml:space="preserve"><value>ドキュメントの種類</value></data>
-  <data name="Ana_DocTypesSubtitle.Text" xml:space="preserve"><value>Knowledge Vault 内のファイル タイプの内訳</value></data>
-  <data name="Ana_NoDocsImported.Text" xml:space="preserve"><value>インポートされたドキュメントはまだありません。Knowledge Vault にファイルを追加すると種類別の分布が表示されます。</value></data>
-  <data name="Ana_PerfTitle.Text" xml:space="preserve"><value>パフォーマンス指標</value></data>
-  <data name="Ana_PerfSubtitle.Text" xml:space="preserve"><value>すべてのアシスタント応答にわたる AI 推論時間の統計</value></data>
-  <data name="Ana_NoTimingData.Text" xml:space="preserve"><value>時間データはまだありません。最初の AI 応答の後、応答時間は自動的に記録されます。</value></data>
-  <data name="Ana_AvgCaption.Text" xml:space="preserve"><value>平均応答時間</value></data>
-  <data name="Ana_MedianCaption.Text" xml:space="preserve"><value>応答の半数はこれより速い</value></data>
-  <data name="Ana_P95Caption.Text" xml:space="preserve"><value>95 パーセンタイルのレイテンシ</value></data>
-  <data name="Ana_ThroughputCaption.Text" xml:space="preserve"><value>1 秒あたりの平均トークン数</value></data>
-  <data name="Ana_FastestCaption.Text" xml:space="preserve"><value>観測された最速の応答</value></data>
-  <data name="Ana_SlowestCaption.Text" xml:space="preserve"><value>観測された最も遅い応答</value></data>
-  <data name="Ana_TotalInfCaption.Text" xml:space="preserve"><value>全セッションにわたる AI 生成時間の累計</value></data>
+  <data name="Ana_PerfTitle.Text" xml:space="preserve"><value>応答時間</value></data>
   <data name="Sync_Title.Text" xml:space="preserve"><value>Collaborative Sync(コラボ同期)</value></data>
   <data name="Sync_Subtitle.Text" xml:space="preserve"><value>Agent-X インストール間の暗号化同期を設定します。</value></data>
   <data name="Sync_LoadingSettings.Text" xml:space="preserve"><value>同期設定を読み込んでいます...</value></data>
@@ -3107,67 +3044,22 @@
   <data name="Ana_DurationMinutes" xml:space="preserve"><value>{0} 分</value></data>
   <data name="Ana_NotAvailable" xml:space="preserve"><value>データなし</value></data>
   <data name="Ana_TokensPerSecond" xml:space="preserve"><value>{0} トークン/秒</value></data>
-  <data name="Ana_LoadFailed" xml:space="preserve"><value>分析データを読み込めませんでした。更新してみてください。</value></data>
   <data name="Ana_UnknownModel" xml:space="preserve"><value>不明</value></data>
-  <data name="Ana_ModelConversationCount" xml:space="preserve"><value>{0} 件の会話</value></data>
-  <data name="Ana_FileCountOne" xml:space="preserve"><value>1 ファイル</value></data>
-  <data name="Ana_FileCountMany" xml:space="preserve"><value>{0} ファイル</value></data>
-  <data name="Ana_WorkflowNoRunsYet" xml:space="preserve"><value>ワークフローの実行はまだありません。ワークフローを実行すると、このセクションにデータが表示されます。</value></data>
-  <data name="Ana_WorkflowNoRuns" xml:space="preserve"><value>ワークフローの実行はまだありません。ワークフローを実行すると、信頼性、トレンド、結果の分析が表示されます。</value></data>
-  <data name="Ana_WorkflowUnavailable" xml:space="preserve"><value>現在ワークフローの分析を利用できません。更新してもう一度お試しください。</value></data>
-  <data name="Ana_NoEmbeddingsYet" xml:space="preserve"><value>埋め込みはまだありません</value></data>
-  <data name="Ana_RecallIntro" xml:space="preserve"><value>セマンティック リコールは、過去の会話の永続的なメッセージ埋め込みを検索します。</value></data>
-  <data name="Ana_NoClustersYet" xml:space="preserve"><value>クラスターはまだありません</value></data>
-  <data name="Ana_NoTrendDataYet" xml:space="preserve"><value>トレンド データはまだありません</value></data>
-  <data name="Ana_NoTrendsYet" xml:space="preserve"><value>トレンドはまだありません</value></data>
-  <data name="Ana_MessagesCoveredOne" xml:space="preserve"><value>対象メッセージ 1 件</value></data>
-  <data name="Ana_MessagesCoveredMany" xml:space="preserve"><value>対象メッセージ {0} 件</value></data>
-  <data name="Ana_SummaryRefreshFailed" xml:space="preserve"><value>フォーカス中の永続的な要約を更新できませんでした。AI への接続を確認して、もう一度お試しください。</value></data>
-  <data name="Ana_RecallRunning" xml:space="preserve"><value>最近のメッセージ埋め込みを更新し、リコールを実行しています...</value></data>
-  <data name="Ana_RoleAssistant" xml:space="preserve"><value>アシスタント</value></data>
-  <data name="Ana_RoleUser" xml:space="preserve"><value>ユーザー</value></data>
+  <data name="Ana_SummaryRefreshFailed" xml:space="preserve"><value>要約を更新できませんでした。AI プロバイダーへの接続を確認して、もう一度お試しください。</value></data>
+  <data name="Ana_RecallRunning" xml:space="preserve"><value>検索しています</value></data>
   <data name="Ana_RecallMatchPercent" xml:space="preserve"><value>一致度 {0}%</value></data>
-  <data name="Ana_RecallNoMatches" xml:space="preserve"><value>現在の類似度のしきい値を超える永続的なリコールの一致はありませんでした。</value></data>
-  <data name="Ana_RecallMatchesOne" xml:space="preserve"><value>永続的なリコールの一致が 1 件見つかりました。</value></data>
-  <data name="Ana_RecallMatchesMany" xml:space="preserve"><value>永続的なリコールの一致が {0} 件見つかりました。</value></data>
-  <data name="Ana_RecallFailed" xml:space="preserve"><value>会話のリコールに失敗しました。埋め込みを利用できるか確認して、もう一度お試しください。</value></data>
-  <data name="Ana_SummaryResolved" xml:space="preserve"><value>永続的な要約を更新して「{0}」を解決しました。</value></data>
-  <data name="Ana_SummaryResolvedUntitled" xml:space="preserve"><value>永続的な要約を更新して、フォーカス中の会話要約を解決しました。</value></data>
-  <data name="Ana_SummaryUnchanged" xml:space="preserve"><value>「{0}」の更新された永続的な要約は生成されませんでした。現在の状態を維持しました。</value></data>
-  <data name="Ana_SummaryUnchangedUntitled" xml:space="preserve"><value>フォーカス中の会話要約について、更新された永続的な要約は生成されませんでした。現在の状態を維持しました。</value></data>
-  <data name="Ana_TrendNoMovement" xml:space="preserve"><value>最近の変化なし</value></data>
-  <data name="Ana_TrendVsPrior" xml:space="preserve"><value>前の 7 日間比 {0}</value></data>
-  <data name="Ana_TrendFlat" xml:space="preserve"><value>前の 7 日間と同じ</value></data>
-  <data name="Ana_NewThemeEntriesOne" xml:space="preserve"><value>今週の新しいテーマ エントリ 1 件</value></data>
-  <data name="Ana_NewThemeEntriesMany" xml:space="preserve"><value>今週の新しいテーマ エントリ {0} 件</value></data>
-  <data name="Ana_RunCountOne" xml:space="preserve"><value>1 回実行</value></data>
-  <data name="Ana_RunCountMany" xml:space="preserve"><value>{0} 回実行</value></data>
-  <data name="Ana_SuccessRate" xml:space="preserve"><value>成功率 {0}%</value></data>
-  <data name="Ana_NoCompletedOutcomes" xml:space="preserve"><value>完了した結果はまだありません</value></data>
-  <data name="Ana_SuccessfulRunsOne" xml:space="preserve"><value>成功した実行 1 回</value></data>
-  <data name="Ana_SuccessfulRunsMany" xml:space="preserve"><value>成功した実行 {0} 回</value></data>
-  <data name="Ana_RunsSucceededAndFailed" xml:space="preserve"><value>成功 {0} 回 | 失敗/キャンセル {1} 回</value></data>
+  <data name="Ana_RecallNoMatches" xml:space="preserve"><value>近い内容の過去のメッセージはありません。別の言葉でお試しください。</value></data>
+  <data name="Ana_RecallFailed" xml:space="preserve"><value>検索に失敗しました。埋め込みモデルが利用できることを確認して、もう一度お試しください。</value></data>
+  <data name="Ana_SummaryResolved" xml:space="preserve"><value>要約を更新しました：{0}</value></data>
+  <data name="Ana_SummaryUnchanged" xml:space="preserve"><value>新しい要約は作成されず、以前の要約を残しました：{0}</value></data>
   <data name="Ana_RunStatusCompleted" xml:space="preserve"><value>完了</value></data>
   <data name="Ana_RunStatusFailed" xml:space="preserve"><value>失敗</value></data>
   <data name="Ana_RunStatusCancelled" xml:space="preserve"><value>キャンセル</value></data>
   <data name="Ana_RunStatusRunning" xml:space="preserve"><value>実行中</value></data>
   <data name="Ana_RunStatusPending" xml:space="preserve"><value>保留中</value></data>
   <data name="Ana_RunStatusUnknown" xml:space="preserve"><value>不明</value></data>
-  <data name="Ana_DurationInProgress" xml:space="preserve"><value>進行中</value></data>
-  <data name="Ana_DurationQueued" xml:space="preserve"><value>キュー待ち</value></data>
-  <data name="Ana_NoDuration" xml:space="preserve"><value>所要時間なし</value></data>
-  <data name="Ana_SummaryRefreshIssue" xml:space="preserve"><value>更新の問題</value></data>
-  <data name="Ana_NewMessagesOne" xml:space="preserve"><value>新しいメッセージ 1 件</value></data>
-  <data name="Ana_NewMessagesMany" xml:space="preserve"><value>新しいメッセージ {0} 件</value></data>
+  <data name="Ana_SummaryRefreshIssue" xml:space="preserve"><value>更新に失敗しました</value></data>
   <data name="Ana_SummaryCurrent" xml:space="preserve"><value>最新</value></data>
-  <data name="Ana_TimeJustNow" xml:space="preserve"><value>たった今</value></data>
-  <data name="Ana_TimeMinutesAgo" xml:space="preserve"><value>{0} 分前</value></data>
-  <data name="Ana_TimeHoursAgo" xml:space="preserve"><value>{0} 時間前</value></data>
-  <data name="Ana_TimeOneDayAgo" xml:space="preserve"><value>1 日前</value></data>
-  <data name="Ana_TimeDaysAgo" xml:space="preserve"><value>{0} 日前</value></data>
-  <data name="Ana_ThemeClusterActivity" xml:space="preserve"><value>会話 {0} 件 | 7 日間でアクティブ {1} 件 | 30 日間でアクティブ {2} 件</value></data>
-  <data name="Ana_ThemeTrendActivity" xml:space="preserve"><value>7 日間でアクティブ {0} 件 | 30 日間でアクティブ {1} 件</value></data>
-  <data name="Ana_ThemeTrendBarTooltip" xml:space="preserve"><value>{0}: アクティブ {1}、新規 {2}、スナップショット {3}</value></data>
   <data name="Palette_OpenHint.Text" xml:space="preserve"><value>開く</value></data>
   <data name="Palette_CloseHint.Text" xml:space="preserve"><value>閉じる</value></data>
   <data name="Palette_Actions" xml:space="preserve"><value>アクション</value></data>
@@ -3375,38 +3267,26 @@
   <data name="Chat_PromptKey" xml:space="preserve"><value>プロンプト</value></data>
   <data name="Chat_FolderKey" xml:space="preserve"><value>フォルダー</value></data>
   <data name="Chat_BranchesHeader.Text" xml:space="preserve"><value>ブランチ</value></data>
-  <data name="Ana_ActiveClustersOverline.Label" xml:space="preserve"><value>アクティブなテーマ クラスター</value></data>
-  <data name="Ana_ActiveWfOverline.Label" xml:space="preserve"><value>アクティブなワークフロー(30日)</value></data>
+  <data name="Ana_ActiveClustersOverline.Label" xml:space="preserve"><value>テーマ</value></data>
+  <data name="Ana_ActiveWfOverline.Label" xml:space="preserve"><value>30 日間に使用</value></data>
   <data name="Ana_AvgOverline.Label" xml:space="preserve"><value>平均</value></data>
-  <data name="Ana_AvgRespOverline.Label" xml:space="preserve"><value>平均応答</value></data>
   <data name="Ana_AvgRunDurOverline.Label" xml:space="preserve"><value>平均実行時間</value></data>
-  <data name="Ana_ClusteredConvOverline.Label" xml:space="preserve"><value>クラスター化された会話</value></data>
   <data name="Ana_ConvOverline.Label" xml:space="preserve"><value>会話</value></data>
   <data name="Ana_DocsOverline.Label" xml:space="preserve"><value>ドキュメント</value></data>
-  <data name="Ana_EmbeddedOverline.Label" xml:space="preserve"><value>埋め込み済みメッセージ</value></data>
   <data name="Ana_FastestOverline.Label" xml:space="preserve"><value>最速</value></data>
-  <data name="Ana_LastMaterializedOverline.Label" xml:space="preserve"><value>最終マテリアライズ</value></data>
-  <data name="Ana_LastTrendOverline.Label" xml:space="preserve"><value>最終トレンド更新</value></data>
-  <data name="Ana_MedianOverline.Label" xml:space="preserve"><value>中央値(P50)</value></data>
-  <data name="Ana_MostActiveOverline.Label" xml:space="preserve"><value>最も活発なテーマ</value></data>
+  <data name="Ana_MedianOverline.Label" xml:space="preserve"><value>中央値</value></data>
   <data name="Ana_MsgOverline.Label" xml:space="preserve"><value>メッセージ</value></data>
-  <data name="Ana_NewEntriesOverline.Label" xml:space="preserve"><value>新しいテーマ エントリ(7日)</value></data>
-  <data name="Ana_NewThemesOverline.Label" xml:space="preserve"><value>新しいテーマ(7日)</value></data>
-  <data name="Ana_P95Overline.Label" xml:space="preserve"><value>P95</value></data>
-  <data name="Ana_PendingEmbOverline.Label" xml:space="preserve"><value>保留中の埋め込み</value></data>
-  <data name="Ana_PendingRefreshOverline.Label" xml:space="preserve"><value>保留中の更新</value></data>
-  <data name="Ana_RecallReadyOverline.Label" xml:space="preserve"><value>リコール可能な会話</value></data>
+  <data name="Ana_NewThemesOverline.Label" xml:space="preserve"><value>7 日間の新規</value></data>
+  <data name="Ana_P95Overline.Label" xml:space="preserve"><value>95% がこれより速い</value></data>
+  <data name="Ana_PendingRefreshOverline.Label" xml:space="preserve"><value>待機中</value></data>
   <data name="Ana_SearchesOverline.Label" xml:space="preserve"><value>検索</value></data>
   <data name="Ana_SlowestOverline.Label" xml:space="preserve"><value>最も遅い</value></data>
-  <data name="Ana_SnapshotsOverline.Label" xml:space="preserve"><value>現在のスナップショット</value></data>
-  <data name="Ana_StaleOverline.Label" xml:space="preserve"><value>古くなった要約</value></data>
+  <data name="Ana_StaleOverline.Label" xml:space="preserve"><value>古い要約</value></data>
   <data name="Ana_SuccessRateOverline.Label" xml:space="preserve"><value>成功率</value></data>
-  <data name="Ana_SummarizedOverline.Label" xml:space="preserve"><value>要約済みの会話</value></data>
-  <data name="Ana_ThroughputOverline.Label" xml:space="preserve"><value>スループット</value></data>
+  <data name="Ana_SummarizedOverline.Label" xml:space="preserve"><value>要約済み</value></data>
+  <data name="Ana_ThroughputOverline.Label" xml:space="preserve"><value>速度</value></data>
   <data name="Ana_TokensOverline.Label" xml:space="preserve"><value>使用トークン</value></data>
-  <data name="Ana_TotalInfOverline.Label" xml:space="preserve"><value>推論時間合計</value></data>
-  <data name="Ana_TotalRunsOverline.Label" xml:space="preserve"><value>実行回数合計</value></data>
-  <data name="Ana_TrendingOverline.Label" xml:space="preserve"><value>上昇中のテーマ</value></data>
+  <data name="Ana_TotalRunsOverline.Label" xml:space="preserve"><value>ワークフローの実行</value></data>
   <data name="Dash_AiSessionsOverline.Label" xml:space="preserve"><value>AI セッション</value></data>
   <data name="Dash_DocsOverline.Label" xml:space="preserve"><value>ドキュメント</value></data>
   <data name="Dash_StorageOverline.Label" xml:space="preserve"><value>ストレージ</value></data>
@@ -3608,5 +3488,27 @@
   <data name="Docs_IndexedOf" xml:space="preserve"><value>インデックス済み: {0} / {1}</value></data>
   <data name="Ana_TokensPerMessage" xml:space="preserve"><value>メッセージあたり: {0}</value></data>
   <data name="Ana_TokensPerConversation" xml:space="preserve"><value>会話あたり: {0}</value></data>
-  <data name="Ana_RefreshingLamp.Text" xml:space="preserve"><value>会話の要約を更新しています</value></data>
+  <data name="Ana_BusyReading" xml:space="preserve"><value>数値を読み込んでいます</value></data>
+  <data name="Ana_BusySummaries" xml:space="preserve"><value>会話の要約を更新しています</value></data>
+  <data name="Ana_ReadFailed.Text" xml:space="preserve"><value>一部の数値を読み込めなかったため、表示していません。「更新」を選択して、もう一度お試しください。</value></data>
+  <data name="Ana_ActivityNote.Text" xml:space="preserve"><value>過去 30 日間</value></data>
+  <data name="Ana_DocsImported" xml:space="preserve"><value>インポートしたドキュメント</value></data>
+  <data name="Ana_StripPeak" xml:space="preserve"><value>最も多い日：{0}</value></data>
+  <data name="Ana_StripDay" xml:space="preserve"><value>{0}：{1}</value></data>
+  <data name="Ana_StripSummary" xml:space="preserve"><value>{0}、過去 30 日間：{1}。最も多い日：{2}、{3}。</value></data>
+  <data name="Ana_StripSummaryNone" xml:space="preserve"><value>{0}、過去 30 日間：なし。</value></data>
+  <data name="Ana_RunsOverline.Label" xml:space="preserve"><value>実行回数</value></data>
+  <data name="Ana_WorkflowUse" xml:space="preserve"><value>実行回数：{0}、成功：{1}</value></data>
+  <data name="Ana_WorkflowUseUnfinished" xml:space="preserve"><value>実行回数：{0}</value></data>
+  <data name="Ana_ModelDetail" xml:space="preserve"><value>会話：{0}、トークン：{1}</value></data>
+  <data name="Ana_FileTypeDetail" xml:space="preserve"><value>ファイル：{0}、{1}</value></data>
+  <data name="Ana_SummaryCovers" xml:space="preserve"><value>対象メッセージ：{0}</value></data>
+  <data name="Ana_SummaryNewMessages" xml:space="preserve"><value>新しいメッセージ：{0}</value></data>
+  <data name="Ana_ThemeDetail" xml:space="preserve"><value>会話：{0}、7 日間にアクティブ：{1}</value></data>
+  <data name="Ana_ThemeConversations" xml:space="preserve"><value>最近の会話：{0}</value></data>
+  <data name="Ana_RecallCoverage" xml:space="preserve"><value>検索できるメッセージ：{1} 件中 {0} 件</value></data>
+  <data name="Ana_RecallFromYou" xml:space="preserve"><value>あなた、{0}</value></data>
+  <data name="Ana_RecallFromAssistant" xml:space="preserve"><value>アシスタント、{0}</value></data>
+  <data name="Ana_OpenChatBtn.Content" xml:space="preserve"><value>チャットを開く</value></data>
+  <data name="Ana_OtherShares" xml:space="preserve"><value>その他</value></data>
 </root>

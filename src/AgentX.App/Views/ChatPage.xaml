@@ -18,7 +18,6 @@
         <converters:BoolToVisibilityConverter x:Key="InverseBoolToVisibility" IsInverted="True" />
         <converters:StringToVisibilityConverter x:Key="StringToVisibility" />
         <converters:CountToVisibilityConverter x:Key="CountToVisibility" />
-        <converters:BoolToOpacityConverter x:Key="BoolToOpacityConverter" />
 
         <!-- ===========================================================
              CONVERSATION LIST ITEM TEMPLATE

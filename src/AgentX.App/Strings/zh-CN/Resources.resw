@@ -586,12 +586,12 @@
   <data name="UserGuide_Inbox_Feature3_Description.Text" xml:space="preserve"><value>带“网页剪藏”标记的项来自浏览器扩展（整个页面、您的选择或阅读视图），会等待您处理。来自日历和邮件连接器，以及向收件箱推送项的数据连接器插件的项，一到达就会导入 Vault，因此显示时已是已接受状态。监视文件夹中的文件不经过 Smart Inbox。</value></data>
   <data name="UserGuide_Analytics_Title.Text" xml:space="preserve"><value>Analytics(分析)</value></data>
   <data name="UserGuide_Analytics_Description.Text" xml:space="preserve"><value>Analytics 页面（Ctrl+Shift+A）显示您使用 Agent-X 的情况，在打开页面和点击“刷新”时于本机根据您自己的数据计算：使用计数、工作流和对话统计、过去 30 天的活动、模型使用情况、文档类型和响应时间。</value></data>
-  <data name="UserGuide_Analytics_Feature1_Title.Text" xml:space="preserve"><value>使用概览</value></data>
-  <data name="UserGuide_Analytics_Feature1_Description.Text" xml:space="preserve"><value>计数器显示对话数、消息数、已用 Token 数（附每条消息的平均值）、文档数（已索引和待处理）、搜索次数、平均响应时间以及每个对话的 Token 数。</value></data>
-  <data name="UserGuide_Analytics_Feature2_Title.Text" xml:space="preserve"><value>活动趋势</value></data>
-  <data name="UserGuide_Analytics_Feature2_Description.Text" xml:space="preserve"><value>“活动趋势”按天显示过去 30 天的对话数、导入的文档数和搜索次数。其他部分包括“工作流智能”（运行次数、成功率、最常用和最近的工作流）、“会话智能”（持久摘要）、“语义回忆探测”（按含义查找过去的消息）、“会话主题”和“主题趋势”、“模型使用情况”、“文档类型”以及“性能指标”（平均值、中位数、P95、最快和最慢的响应、吞吐量）。</value></data>
-  <data name="UserGuide_Analytics_Feature3_Title.Text" xml:space="preserve"><value>索引健康度</value></data>
-  <data name="UserGuide_Analytics_Feature3_Description.Text" xml:space="preserve"><value>“知识索引”显示已建立索引的文档数和仍在等待的文档数。页面不会自动更新；点击“刷新”即可查看最新数字。</value></data>
+  <data name="UserGuide_Analytics_Feature1_Title.Text" xml:space="preserve"><value>总计</value></data>
+  <data name="UserGuide_Analytics_Feature1_Description.Text" xml:space="preserve"><value>顶部的显示屏统计会话、消息、已用 token(每条消息和每个会话的平均值)、文档及其中已索引的数量、搜索和工作流运行次数。</value></data>
+  <data name="UserGuide_Analytics_Feature2_Title.Text" xml:space="preserve"><value>活动与详情</value></data>
+  <data name="UserGuide_Analytics_Feature2_Description.Text" xml:space="preserve"><value>“活动”显示最近 30 天每天的会话、导入的文档、搜索和工作流运行次数；将指针移到柱形上即可查看当天的数字。其下依次为工作流、响应时间、模型、文档类型、会话摘要和会话主题。没有内容的部分不会显示。</value></data>
+  <data name="UserGuide_Analytics_Feature3_Title.Text" xml:space="preserve"><value>查找过往消息</value></data>
+  <data name="UserGuide_Analytics_Feature3_Description.Text" xml:space="preserve"><value>描述说过的内容，“查找过往消息”就会列出以往会话中含义相同的消息；“打开聊天”可跳转到该会话。打开页面或点击“刷新”时，您的 AI 模型会更新摘要、主题和可搜索的消息。</value></data>
   <data name="UserGuide_Operations_Title.Text" xml:space="preserve"><value>Operations(运行状况)</value></data>
   <data name="UserGuide_Operations_Description.Text" xml:space="preserve"><value>Operations 页面（Ctrl+Shift+O）汇总 Agent-X 在后台所做工作的状态，分为五个区域：“会话智能”（对话的持久摘要）、“同步健康状况”（Collaborative Sync）、“摄取积压”（Smart Inbox 中的待处理项和最近导入的文档）、“工作流活动”（最近的运行）以及“连接器与插件”。页面在打开时和点击“刷新”时读取状态。</value></data>
   <data name="UserGuide_Operations_Feature1_Title.Text" xml:space="preserve"><value>状态快照</value></data>
@@ -949,84 +949,21 @@
   <data name="Ops_ConnectorPreviewLabel.Text" xml:space="preserve"><value>连接器预览</value></data>
   <data name="Ops_OpenPluginManagerBtn.Content" xml:space="preserve"><value>打开插件管理器</value></data>
   <data name="Ana_Title.Text" xml:space="preserve"><value>Analytics(分析)</value></data>
-  <data name="Ana_Subtitle.Text" xml:space="preserve"><value>使用统计、性能指标与活动趋势</value></data>
   <data name="Ana_RefreshBtn.Content" xml:space="preserve"><value>刷新</value></data>
-  <data name="Ana_Loading.Text" xml:space="preserve"><value>正在加载分析数据...</value></data>
-  <data name="Ana_ConvCaption.Text" xml:space="preserve"><value>启动的会话总数</value></data>
-  <data name="Ana_MsgCaption.Text" xml:space="preserve"><value>发送与接收</value></data>
-  <data name="Ana_SearchesCaption.Text" xml:space="preserve"><value>语义与关键词查询</value></data>
-  <data name="Ana_AvgRespCaption.Text" xml:space="preserve"><value>AI 生成延迟</value></data>
-  <data name="Ana_WorkflowIntelTitle.Text" xml:space="preserve"><value>工作流智能</value></data>
-  <data name="Ana_WorkflowIntelSubtitle.Text" xml:space="preserve"><value>基于已存储的工作流运行历史,呈现采用度、可靠性与最近结果</value></data>
-  <data name="Ana_TotalRunsCaption.Text" xml:space="preserve"><value>所有已记录的工作流执行</value></data>
-  <data name="Ana_SuccessRateCaption.Text" xml:space="preserve"><value>已结束运行中成功完成的占比</value></data>
-  <data name="Ana_AvgRunDurCaption.Text" xml:space="preserve"><value>已完成工作流运行的平均时长</value></data>
-  <data name="Ana_ActiveWfCaption.Text" xml:space="preserve"><value>最近 30 天内使用过的不同工作流</value></data>
-  <data name="Ana_WfTrendLabel.Text" xml:space="preserve"><value>30 天工作流运行趋势</value></data>
-  <data name="Ana_WfTrendEmpty.Text" xml:space="preserve"><value>最近 30 天暂无工作流运行。</value></data>
-  <data name="Ana_TopWfTitle.Text" xml:space="preserve"><value>热门工作流</value></data>
-  <data name="Ana_TopWfSubtitle.Text" xml:space="preserve"><value>按实际运行历史(而非缓存计数)排序的高频工作流。</value></data>
-  <data name="Ana_TopWfEmpty.Text" xml:space="preserve"><value>暂无领先的工作流。</value></data>
-  <data name="Ana_RecentWfTitle.Text" xml:space="preserve"><value>最近的工作流运行</value></data>
-  <data name="Ana_RecentWfSubtitle.Text" xml:space="preserve"><value>最新存储的结果,含简短输出或错误预览以便检查。</value></data>
-  <data name="Ana_RecentWfEmpty.Text" xml:space="preserve"><value>暂无最近的工作流运行。</value></data>
-  <data name="Ana_ConvIntelTitle.Text" xml:space="preserve"><value>会话智能</value></data>
-  <data name="Ana_ConvIntelSubtitle.Text" xml:space="preserve"><value>长会话的持久摘要,新鲜度与覆盖范围一目了然</value></data>
-  <data name="Ana_SummarizedCaption.Text" xml:space="preserve"><value>拥有已存快照的不同会话</value></data>
-  <data name="Ana_SnapshotsCaption.Text" xml:space="preserve"><value>存储在磁盘上的不可变摘要版本</value></data>
-  <data name="Ana_StaleCaption.Text" xml:space="preserve"><value>不再反映最新会话状态的已存摘要</value></data>
-  <data name="Ana_PendingRefreshCaption.Text" xml:space="preserve"><value>等待首次或增量刷新的会话</value></data>
-  <data name="Ana_FocusedConvTitle.Text" xml:space="preserve"><value>聚焦的会话摘要</value></data>
-  <data name="Ana_FocusedConvHint.Text" xml:space="preserve"><value>匹配的持久摘要已移至列表顶部,无需在 Analytics 中查找即可查看。</value></data>
+  <data name="Ana_WorkflowIntelTitle.Text" xml:space="preserve"><value>工作流</value></data>
+  <data name="Ana_TopWfTitle.Text" xml:space="preserve"><value>最常用</value></data>
+  <data name="Ana_RecentWfTitle.Text" xml:space="preserve"><value>最近运行</value></data>
+  <data name="Ana_ConvIntelTitle.Text" xml:space="preserve"><value>会话摘要</value></data>
   <data name="Ana_RefreshSummaryBtn.Content" xml:space="preserve"><value>刷新摘要</value></data>
   <data name="Ana_DismissBtn.Content" xml:space="preserve"><value>关闭</value></data>
-  <data name="Ana_NoSummaries.Text" xml:space="preserve"><value>尚无持久会话摘要。进行几次聊天后重新打开 Analytics 即可生成首批快照。</value></data>
-  <data name="Ana_OpenedFromOpsBadge.Text" xml:space="preserve"><value>从 Operations 打开</value></data>
-  <data name="Ana_RecallTitle.Text" xml:space="preserve"><value>语义回忆探测</value></data>
-  <data name="Ana_RecallSubtitle.Text" xml:space="preserve"><value>持久的消息嵌入让您跨会话探查语义相似的历史发言,而无需依赖临时聊天记忆。</value></data>
-  <data name="Ana_EmbeddedCaption.Text" xml:space="preserve"><value>当前可回忆的消息</value></data>
-  <data name="Ana_PendingEmbCaption.Text" xml:space="preserve"><value>仍在等待持久嵌入的合格消息</value></data>
-  <data name="Ana_RecallQueryBox.PlaceholderText" xml:space="preserve"><value>试试:产品路线图变化、定价讨论、仪表板分析、摘要刷新</value></data>
-  <data name="Ana_SearchRecallBtn.Content" xml:space="preserve"><value>搜索回忆</value></data>
-  <data name="Ana_NoRecallMatches.Text" xml:space="preserve"><value>暂无回忆匹配。待聊天完成嵌入后再运行探测查询。</value></data>
+  <data name="Ana_RecallTitle.Text" xml:space="preserve"><value>查找过往消息</value></data>
+  <data name="Ana_RecallQueryBox.PlaceholderText" xml:space="preserve"><value>用您自己的话描述说过的内容</value></data>
+  <data name="Ana_SearchRecallBtn.Content" xml:space="preserve"><value>搜索</value></data>
   <data name="Ana_ThemesTitle.Text" xml:space="preserve"><value>会话主题</value></data>
-  <data name="Ana_ThemesSubtitle.Text" xml:space="preserve"><value>由持久摘要构建的跨会话聚类。这是位于已存摘要与回忆之上的首个持久主题层。</value></data>
-  <data name="Ana_ActiveClustersCaption.Text" xml:space="preserve"><value>当前已物化的持久会话主题</value></data>
-  <data name="Ana_ClusteredConvCaption.Text" xml:space="preserve"><value>拥有当前持久主题分配的会话</value></data>
-  <data name="Ana_NewThemesCaption.Text" xml:space="preserve"><value>最近 7 天内首次出现的主题聚类</value></data>
-  <data name="Ana_LastMaterializedCaption.Text" xml:space="preserve"><value>最近一次持久聚类重算</value></data>
-  <data name="Ana_NoThemes.Text" xml:space="preserve"><value>尚无会话主题。持久摘要积累后,Analytics 会在此显示首批跨会话聚类。</value></data>
-  <data name="Ana_ThemeTrendsTitle.Text" xml:space="preserve"><value>主题趋势</value></data>
-  <data name="Ana_ThemeTrendsSubtitle.Text" xml:space="preserve"><value>物化主题层的每日持久活动窗口。Analytics 在此只读取已存行,因此趋势卡片稳定且加载开销低。</value></data>
-  <data name="Ana_TrendingCaption.Text" xml:space="preserve"><value>近 7 天活跃度高于前一个 7 天窗口的主题</value></data>
-  <data name="Ana_NewEntriesCaption.Text" xml:space="preserve"><value>最近 7 天内首次物化的当前聚类分配</value></data>
-  <data name="Ana_MostActiveCaption.Text" xml:space="preserve"><value>主题层中 7 天持久活跃度总量最高者</value></data>
-  <data name="Ana_LastTrendCaption.Text" xml:space="preserve"><value>最近一次持久化的主题趋势物化</value></data>
-  <data name="Ana_NoTrendRows.Text" xml:space="preserve"><value>尚无持久主题趋势数据。聚类刷新后,Analytics 会在此显示其每日活动窗口。</value></data>
-  <data name="Ana_ActivityTitle.Text" xml:space="preserve"><value>活动趋势</value></data>
-  <data name="Ana_ActivitySubtitle.Text" xml:space="preserve"><value>最近 30 天的每日活动</value></data>
-  <data name="Ana_ConvSeriesLabel.Text" xml:space="preserve"><value>会话</value></data>
-  <data name="Ana_NoConvData.Text" xml:space="preserve"><value>暂无会话数据。开始聊天即可查看趋势。</value></data>
-  <data name="Ana_DocsSeriesLabel.Text" xml:space="preserve"><value>已导入文档</value></data>
-  <data name="Ana_NoDocData.Text" xml:space="preserve"><value>暂无文档导入数据。导入文件即可查看趋势。</value></data>
-  <data name="Ana_SearchSeriesLabel.Text" xml:space="preserve"><value>搜索</value></data>
-  <data name="Ana_NoSearchData.Text" xml:space="preserve"><value>暂无搜索数据。使用语义或关键词搜索即可查看趋势。</value></data>
-  <data name="Ana_ModelUsageTitle.Text" xml:space="preserve"><value>模型使用情况</value></data>
-  <data name="Ana_ModelUsageSubtitle.Text" xml:space="preserve"><value>按会话数统计的 AI 模型分布</value></data>
-  <data name="Ana_NoModelData.Text" xml:space="preserve"><value>暂无模型数据。开始会话即可查看模型使用情况。</value></data>
+  <data name="Ana_ActivityTitle.Text" xml:space="preserve"><value>活动</value></data>
+  <data name="Ana_ModelUsageTitle.Text" xml:space="preserve"><value>模型</value></data>
   <data name="Ana_DocTypesTitle.Text" xml:space="preserve"><value>文档类型</value></data>
-  <data name="Ana_DocTypesSubtitle.Text" xml:space="preserve"><value>Knowledge Vault 中的文件类型分布</value></data>
-  <data name="Ana_NoDocsImported.Text" xml:space="preserve"><value>尚未导入文档。向 Knowledge Vault 添加文件即可查看类型分布。</value></data>
-  <data name="Ana_PerfTitle.Text" xml:space="preserve"><value>性能指标</value></data>
-  <data name="Ana_PerfSubtitle.Text" xml:space="preserve"><value>所有助手回复的 AI 推理耗时统计</value></data>
-  <data name="Ana_NoTimingData.Text" xml:space="preserve"><value>暂无耗时数据。首次 AI 回复后将自动跟踪响应时间。</value></data>
-  <data name="Ana_AvgCaption.Text" xml:space="preserve"><value>平均响应时间</value></data>
-  <data name="Ana_MedianCaption.Text" xml:space="preserve"><value>一半的响应快于此值</value></data>
-  <data name="Ana_P95Caption.Text" xml:space="preserve"><value>第 95 百分位延迟</value></data>
-  <data name="Ana_ThroughputCaption.Text" xml:space="preserve"><value>平均每秒 token 数</value></data>
-  <data name="Ana_FastestCaption.Text" xml:space="preserve"><value>观测到的最快响应</value></data>
-  <data name="Ana_SlowestCaption.Text" xml:space="preserve"><value>观测到的最慢响应</value></data>
-  <data name="Ana_TotalInfCaption.Text" xml:space="preserve"><value>所有会话累计的 AI 生成时间</value></data>
+  <data name="Ana_PerfTitle.Text" xml:space="preserve"><value>响应时间</value></data>
   <data name="Sync_Title.Text" xml:space="preserve"><value>Collaborative Sync(协作同步)</value></data>
   <data name="Sync_Subtitle.Text" xml:space="preserve"><value>配置 Agent-X 安装实例之间的加密同步。</value></data>
   <data name="Sync_LoadingSettings.Text" xml:space="preserve"><value>正在加载同步设置...</value></data>
@@ -3107,67 +3044,22 @@
   <data name="Ana_DurationMinutes" xml:space="preserve"><value>{0} 分钟</value></data>
   <data name="Ana_NotAvailable" xml:space="preserve"><value>暂无数据</value></data>
   <data name="Ana_TokensPerSecond" xml:space="preserve"><value>{0} token/秒</value></data>
-  <data name="Ana_LoadFailed" xml:space="preserve"><value>无法加载分析数据。请尝试刷新。</value></data>
   <data name="Ana_UnknownModel" xml:space="preserve"><value>未知</value></data>
-  <data name="Ana_ModelConversationCount" xml:space="preserve"><value>{0} 个会话</value></data>
-  <data name="Ana_FileCountOne" xml:space="preserve"><value>1 个文件</value></data>
-  <data name="Ana_FileCountMany" xml:space="preserve"><value>{0} 个文件</value></data>
-  <data name="Ana_WorkflowNoRunsYet" xml:space="preserve"><value>暂无工作流运行。运行一个工作流即可填充此部分。</value></data>
-  <data name="Ana_WorkflowNoRuns" xml:space="preserve"><value>暂无工作流运行。运行一个工作流即可生成可靠性、趋势和结果分析。</value></data>
-  <data name="Ana_WorkflowUnavailable" xml:space="preserve"><value>工作流分析暂时不可用。请刷新后重试。</value></data>
-  <data name="Ana_NoEmbeddingsYet" xml:space="preserve"><value>暂无嵌入</value></data>
-  <data name="Ana_RecallIntro" xml:space="preserve"><value>语义回忆会在过往会话的持久消息嵌入中进行搜索。</value></data>
-  <data name="Ana_NoClustersYet" xml:space="preserve"><value>暂无聚类</value></data>
-  <data name="Ana_NoTrendDataYet" xml:space="preserve"><value>暂无趋势数据</value></data>
-  <data name="Ana_NoTrendsYet" xml:space="preserve"><value>暂无趋势</value></data>
-  <data name="Ana_MessagesCoveredOne" xml:space="preserve"><value>已覆盖 1 条消息</value></data>
-  <data name="Ana_MessagesCoveredMany" xml:space="preserve"><value>已覆盖 {0} 条消息</value></data>
-  <data name="Ana_SummaryRefreshFailed" xml:space="preserve"><value>聚焦的持久摘要刷新失败。请检查 AI 连接后重试。</value></data>
-  <data name="Ana_RecallRunning" xml:space="preserve"><value>正在刷新最近的消息嵌入并运行回忆...</value></data>
-  <data name="Ana_RoleAssistant" xml:space="preserve"><value>助手</value></data>
-  <data name="Ana_RoleUser" xml:space="preserve"><value>用户</value></data>
+  <data name="Ana_SummaryRefreshFailed" xml:space="preserve"><value>无法更新摘要。请检查与 AI 提供商的连接，然后重试。</value></data>
+  <data name="Ana_RecallRunning" xml:space="preserve"><value>正在搜索</value></data>
   <data name="Ana_RecallMatchPercent" xml:space="preserve"><value>匹配度 {0}%</value></data>
-  <data name="Ana_RecallNoMatches" xml:space="preserve"><value>没有持久回忆匹配达到当前的相似度阈值。</value></data>
-  <data name="Ana_RecallMatchesOne" xml:space="preserve"><value>找到 1 个持久回忆匹配。</value></data>
-  <data name="Ana_RecallMatchesMany" xml:space="preserve"><value>找到 {0} 个持久回忆匹配。</value></data>
-  <data name="Ana_RecallFailed" xml:space="preserve"><value>会话回忆失败。请检查嵌入是否可用后重试。</value></data>
-  <data name="Ana_SummaryResolved" xml:space="preserve"><value>已通过刷新其持久摘要解决“{0}”。</value></data>
-  <data name="Ana_SummaryResolvedUntitled" xml:space="preserve"><value>已通过刷新其持久摘要解决聚焦的会话摘要。</value></data>
-  <data name="Ana_SummaryUnchanged" xml:space="preserve"><value>未能为“{0}”生成刷新后的持久摘要。已保留当前状态。</value></data>
-  <data name="Ana_SummaryUnchangedUntitled" xml:space="preserve"><value>未能为聚焦的会话摘要生成刷新后的持久摘要。已保留当前状态。</value></data>
-  <data name="Ana_TrendNoMovement" xml:space="preserve"><value>近期无变化</value></data>
-  <data name="Ana_TrendVsPrior" xml:space="preserve"><value>较前 7 天 {0}</value></data>
-  <data name="Ana_TrendFlat" xml:space="preserve"><value>与前 7 天持平</value></data>
-  <data name="Ana_NewThemeEntriesOne" xml:space="preserve"><value>本周新增 1 个主题条目</value></data>
-  <data name="Ana_NewThemeEntriesMany" xml:space="preserve"><value>本周新增 {0} 个主题条目</value></data>
-  <data name="Ana_RunCountOne" xml:space="preserve"><value>1 次运行</value></data>
-  <data name="Ana_RunCountMany" xml:space="preserve"><value>{0} 次运行</value></data>
-  <data name="Ana_SuccessRate" xml:space="preserve"><value>成功率 {0}%</value></data>
-  <data name="Ana_NoCompletedOutcomes" xml:space="preserve"><value>暂无已完成的结果</value></data>
-  <data name="Ana_SuccessfulRunsOne" xml:space="preserve"><value>1 次成功运行</value></data>
-  <data name="Ana_SuccessfulRunsMany" xml:space="preserve"><value>{0} 次成功运行</value></data>
-  <data name="Ana_RunsSucceededAndFailed" xml:space="preserve"><value>成功 {0} 次 | 失败/取消 {1} 次</value></data>
+  <data name="Ana_RecallNoMatches" xml:space="preserve"><value>没有足够接近的过往消息。请换个说法。</value></data>
+  <data name="Ana_RecallFailed" xml:space="preserve"><value>搜索失败。请检查嵌入模型是否可用，然后重试。</value></data>
+  <data name="Ana_SummaryResolved" xml:space="preserve"><value>摘要已更新：{0}</value></data>
+  <data name="Ana_SummaryUnchanged" xml:space="preserve"><value>未生成新摘要，保留原摘要：{0}</value></data>
   <data name="Ana_RunStatusCompleted" xml:space="preserve"><value>已完成</value></data>
   <data name="Ana_RunStatusFailed" xml:space="preserve"><value>失败</value></data>
   <data name="Ana_RunStatusCancelled" xml:space="preserve"><value>已取消</value></data>
   <data name="Ana_RunStatusRunning" xml:space="preserve"><value>运行中</value></data>
   <data name="Ana_RunStatusPending" xml:space="preserve"><value>待处理</value></data>
   <data name="Ana_RunStatusUnknown" xml:space="preserve"><value>未知</value></data>
-  <data name="Ana_DurationInProgress" xml:space="preserve"><value>进行中</value></data>
-  <data name="Ana_DurationQueued" xml:space="preserve"><value>排队中</value></data>
-  <data name="Ana_NoDuration" xml:space="preserve"><value>无时长</value></data>
-  <data name="Ana_SummaryRefreshIssue" xml:space="preserve"><value>刷新问题</value></data>
-  <data name="Ana_NewMessagesOne" xml:space="preserve"><value>1 条新消息</value></data>
-  <data name="Ana_NewMessagesMany" xml:space="preserve"><value>{0} 条新消息</value></data>
+  <data name="Ana_SummaryRefreshIssue" xml:space="preserve"><value>更新失败</value></data>
   <data name="Ana_SummaryCurrent" xml:space="preserve"><value>最新</value></data>
-  <data name="Ana_TimeJustNow" xml:space="preserve"><value>刚刚</value></data>
-  <data name="Ana_TimeMinutesAgo" xml:space="preserve"><value>{0} 分钟前</value></data>
-  <data name="Ana_TimeHoursAgo" xml:space="preserve"><value>{0} 小时前</value></data>
-  <data name="Ana_TimeOneDayAgo" xml:space="preserve"><value>1 天前</value></data>
-  <data name="Ana_TimeDaysAgo" xml:space="preserve"><value>{0} 天前</value></data>
-  <data name="Ana_ThemeClusterActivity" xml:space="preserve"><value>{0} 个会话 | 7 天内活跃 {1} 个 | 30 天内活跃 {2} 个</value></data>
-  <data name="Ana_ThemeTrendActivity" xml:space="preserve"><value>7 天内活跃 {0} 个 | 30 天内活跃 {1} 个</value></data>
-  <data name="Ana_ThemeTrendBarTooltip" xml:space="preserve"><value>{0}：活跃 {1}，新增 {2}，快照 {3}</value></data>
   <data name="Palette_OpenHint.Text" xml:space="preserve"><value>打开</value></data>
   <data name="Palette_CloseHint.Text" xml:space="preserve"><value>关闭</value></data>
   <data name="Palette_Actions" xml:space="preserve"><value>操作</value></data>
@@ -3375,38 +3267,26 @@
   <data name="Chat_PromptKey" xml:space="preserve"><value>提示词</value></data>
   <data name="Chat_FolderKey" xml:space="preserve"><value>文件夹</value></data>
   <data name="Chat_BranchesHeader.Text" xml:space="preserve"><value>分支</value></data>
-  <data name="Ana_ActiveClustersOverline.Label" xml:space="preserve"><value>活跃主题聚类</value></data>
-  <data name="Ana_ActiveWfOverline.Label" xml:space="preserve"><value>活跃工作流(30 天)</value></data>
+  <data name="Ana_ActiveClustersOverline.Label" xml:space="preserve"><value>主题</value></data>
+  <data name="Ana_ActiveWfOverline.Label" xml:space="preserve"><value>30 天内使用</value></data>
   <data name="Ana_AvgOverline.Label" xml:space="preserve"><value>平均</value></data>
-  <data name="Ana_AvgRespOverline.Label" xml:space="preserve"><value>平均响应</value></data>
   <data name="Ana_AvgRunDurOverline.Label" xml:space="preserve"><value>平均运行时长</value></data>
-  <data name="Ana_ClusteredConvOverline.Label" xml:space="preserve"><value>已聚类会话</value></data>
   <data name="Ana_ConvOverline.Label" xml:space="preserve"><value>会话</value></data>
   <data name="Ana_DocsOverline.Label" xml:space="preserve"><value>文档</value></data>
-  <data name="Ana_EmbeddedOverline.Label" xml:space="preserve"><value>已嵌入消息</value></data>
   <data name="Ana_FastestOverline.Label" xml:space="preserve"><value>最快</value></data>
-  <data name="Ana_LastMaterializedOverline.Label" xml:space="preserve"><value>上次物化</value></data>
-  <data name="Ana_LastTrendOverline.Label" xml:space="preserve"><value>上次趋势刷新</value></data>
-  <data name="Ana_MedianOverline.Label" xml:space="preserve"><value>中位数(P50)</value></data>
-  <data name="Ana_MostActiveOverline.Label" xml:space="preserve"><value>最活跃主题</value></data>
+  <data name="Ana_MedianOverline.Label" xml:space="preserve"><value>中位数</value></data>
   <data name="Ana_MsgOverline.Label" xml:space="preserve"><value>消息</value></data>
-  <data name="Ana_NewEntriesOverline.Label" xml:space="preserve"><value>新主题条目(7 天)</value></data>
-  <data name="Ana_NewThemesOverline.Label" xml:space="preserve"><value>新主题(7 天)</value></data>
-  <data name="Ana_P95Overline.Label" xml:space="preserve"><value>P95</value></data>
-  <data name="Ana_PendingEmbOverline.Label" xml:space="preserve"><value>待嵌入</value></data>
-  <data name="Ana_PendingRefreshOverline.Label" xml:space="preserve"><value>待刷新</value></data>
-  <data name="Ana_RecallReadyOverline.Label" xml:space="preserve"><value>可回忆的会话</value></data>
+  <data name="Ana_NewThemesOverline.Label" xml:space="preserve"><value>7 天内新增</value></data>
+  <data name="Ana_P95Overline.Label" xml:space="preserve"><value>95% 快于</value></data>
+  <data name="Ana_PendingRefreshOverline.Label" xml:space="preserve"><value>等待中</value></data>
   <data name="Ana_SearchesOverline.Label" xml:space="preserve"><value>搜索</value></data>
   <data name="Ana_SlowestOverline.Label" xml:space="preserve"><value>最慢</value></data>
-  <data name="Ana_SnapshotsOverline.Label" xml:space="preserve"><value>当前快照</value></data>
-  <data name="Ana_StaleOverline.Label" xml:space="preserve"><value>过期摘要</value></data>
+  <data name="Ana_StaleOverline.Label" xml:space="preserve"><value>已过期</value></data>
   <data name="Ana_SuccessRateOverline.Label" xml:space="preserve"><value>成功率</value></data>
-  <data name="Ana_SummarizedOverline.Label" xml:space="preserve"><value>已摘要会话</value></data>
-  <data name="Ana_ThroughputOverline.Label" xml:space="preserve"><value>吞吐量</value></data>
+  <data name="Ana_SummarizedOverline.Label" xml:space="preserve"><value>已摘要</value></data>
+  <data name="Ana_ThroughputOverline.Label" xml:space="preserve"><value>速度</value></data>
   <data name="Ana_TokensOverline.Label" xml:space="preserve"><value>已用 token</value></data>
-  <data name="Ana_TotalInfOverline.Label" xml:space="preserve"><value>总推理时间</value></data>
-  <data name="Ana_TotalRunsOverline.Label" xml:space="preserve"><value>总运行次数</value></data>
-  <data name="Ana_TrendingOverline.Label" xml:space="preserve"><value>趋势主题</value></data>
+  <data name="Ana_TotalRunsOverline.Label" xml:space="preserve"><value>工作流运行</value></data>
   <data name="Dash_AiSessionsOverline.Label" xml:space="preserve"><value>AI 会话</value></data>
   <data name="Dash_DocsOverline.Label" xml:space="preserve"><value>文档</value></data>
   <data name="Dash_StorageOverline.Label" xml:space="preserve"><value>存储</value></data>
@@ -3608,5 +3488,27 @@
   <data name="Docs_IndexedOf" xml:space="preserve"><value>已索引: {0} / {1}</value></data>
   <data name="Ana_TokensPerMessage" xml:space="preserve"><value>每条消息: {0}</value></data>
   <data name="Ana_TokensPerConversation" xml:space="preserve"><value>每次会话: {0}</value></data>
-  <data name="Ana_RefreshingLamp.Text" xml:space="preserve"><value>正在更新对话摘要</value></data>
+  <data name="Ana_BusyReading" xml:space="preserve"><value>正在读取数据</value></data>
+  <data name="Ana_BusySummaries" xml:space="preserve"><value>正在更新会话摘要</value></data>
+  <data name="Ana_ReadFailed.Text" xml:space="preserve"><value>部分数据无法读取，未予显示。请选择“刷新”重试。</value></data>
+  <data name="Ana_ActivityNote.Text" xml:space="preserve"><value>最近 30 天</value></data>
+  <data name="Ana_DocsImported" xml:space="preserve"><value>已导入文档</value></data>
+  <data name="Ana_StripPeak" xml:space="preserve"><value>最多的一天：{0}</value></data>
+  <data name="Ana_StripDay" xml:space="preserve"><value>{0}：{1}</value></data>
+  <data name="Ana_StripSummary" xml:space="preserve"><value>{0}，最近 30 天：{1}。最多的一天：{2}，{3}。</value></data>
+  <data name="Ana_StripSummaryNone" xml:space="preserve"><value>{0}，最近 30 天：无。</value></data>
+  <data name="Ana_RunsOverline.Label" xml:space="preserve"><value>运行次数</value></data>
+  <data name="Ana_WorkflowUse" xml:space="preserve"><value>运行次数：{0}，成功：{1}</value></data>
+  <data name="Ana_WorkflowUseUnfinished" xml:space="preserve"><value>运行次数：{0}</value></data>
+  <data name="Ana_ModelDetail" xml:space="preserve"><value>会话：{0}，token：{1}</value></data>
+  <data name="Ana_FileTypeDetail" xml:space="preserve"><value>文件：{0}，{1}</value></data>
+  <data name="Ana_SummaryCovers" xml:space="preserve"><value>覆盖消息：{0}</value></data>
+  <data name="Ana_SummaryNewMessages" xml:space="preserve"><value>新消息：{0}</value></data>
+  <data name="Ana_ThemeDetail" xml:space="preserve"><value>会话：{0}，7 天内活跃：{1}</value></data>
+  <data name="Ana_ThemeConversations" xml:space="preserve"><value>最近的会话：{0}</value></data>
+  <data name="Ana_RecallCoverage" xml:space="preserve"><value>可搜索的消息：{0} / {1}</value></data>
+  <data name="Ana_RecallFromYou" xml:space="preserve"><value>您，{0}</value></data>
+  <data name="Ana_RecallFromAssistant" xml:space="preserve"><value>助手，{0}</value></data>
+  <data name="Ana_OpenChatBtn.Content" xml:space="preserve"><value>打开聊天</value></data>
+  <data name="Ana_OtherShares" xml:space="preserve"><value>其他</value></data>
 </root>
