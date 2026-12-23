@@ -50,7 +50,7 @@ public sealed class InboxViewModelTests
         var viewModel = new InboxViewModel(
             _inboxService.Object,
             _collectionService.Object,
-            EnglishResources.Create(),
+            ReswLocalization.For(),
             _operationsDrillInService.Object);
 
         await viewModel.InitializeAsync();
@@ -110,7 +110,7 @@ public sealed class InboxViewModelTests
         var viewModel = new InboxViewModel(
             _inboxService.Object,
             _collectionService.Object,
-            EnglishResources.Create(),
+            ReswLocalization.For(),
             _operationsDrillInService.Object);
 
         await viewModel.InitializeAsync();
@@ -153,7 +153,7 @@ public sealed class InboxViewModelTests
         var viewModel = new InboxViewModel(
             _inboxService.Object,
             _collectionService.Object,
-            EnglishResources.Create(),
+            ReswLocalization.For(),
             _operationsDrillInService.Object);
 
         await viewModel.InitializeAsync();
@@ -198,7 +198,7 @@ public sealed class InboxViewModelTests
         var viewModel = new InboxViewModel(
             _inboxService.Object,
             _collectionService.Object,
-            EnglishResources.Create(),
+            ReswLocalization.For(),
             _operationsDrillInService.Object);
 
         await viewModel.InitializeAsync();
@@ -259,7 +259,7 @@ public sealed class InboxViewModelTests
         var viewModel = new InboxViewModel(
             _inboxService.Object,
             _collectionService.Object,
-            EnglishResources.Create(),
+            ReswLocalization.For(),
             _operationsDrillInService.Object);
 
         await viewModel.InitializeAsync();
@@ -279,7 +279,7 @@ public sealed class InboxViewModelTests
             .ReturnsAsync(Array.Empty<InboxItemEntity>());
         _inboxService.Setup(service => service.AcceptItemAsync(3, null))
             .ReturnsAsync(new InboxAcceptResult(3, InboxAcceptOutcome.AlreadyInVault, 12));
-        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, EnglishResources.Create());
+        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For());
 
         await viewModel.AcceptItemCommand.ExecuteAsync(3L);
 
@@ -292,7 +292,7 @@ public sealed class InboxViewModelTests
     {
         _inboxService.Setup(service => service.AcceptItemAsync(4, null))
             .ThrowsAsync(new FileNotFoundException("The file for 'clip.md' no longer exists."));
-        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, EnglishResources.Create());
+        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For());
 
         await viewModel.AcceptItemCommand.ExecuteAsync(4L);
 
@@ -306,7 +306,7 @@ public sealed class InboxViewModelTests
             .ReturnsAsync(Array.Empty<InboxItemEntity>());
         _inboxService.Setup(service => service.AcceptAllPendingAsync())
             .ReturnsAsync(new InboxBatchAcceptResult(2, 1, 0, 1, new[] { "gone.md: file no longer exists" }));
-        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, EnglishResources.Create());
+        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For());
 
         await viewModel.AcceptAllCommand.ExecuteAsync(null);
 
@@ -321,7 +321,7 @@ public sealed class InboxViewModelTests
             .ReturnsAsync(Array.Empty<InboxItemEntity>());
         _inboxService.Setup(service => service.AcceptAllPendingAsync())
             .ReturnsAsync(new InboxBatchAcceptResult(1, 0, 0, 2, Array.Empty<string>()));
-        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, EnglishResources.Create());
+        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For());
 
         await viewModel.AcceptAllCommand.ExecuteAsync(null);
 
@@ -356,7 +356,7 @@ public sealed class InboxViewModelTests
     [Fact]
     public void StatusFilters_are_named_in_the_users_language_and_keep_the_services_values()
     {
-        var english = new InboxViewModel(_inboxService.Object, _collectionService.Object, EnglishResources.Create());
+        var english = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For());
         var german = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For("de"));
 
         english.StatusFilters.Select(option => option.Label)
@@ -433,7 +433,7 @@ public sealed class InboxViewModelTests
         _inboxService.Setup(service => service.GetPendingCountAsync()).ReturnsAsync(1);
         _collectionService.Setup(service => service.GetAllCollectionsAsync())
             .ReturnsAsync(Array.Empty<CollectionEntity>());
-        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, EnglishResources.Create());
+        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For());
         await viewModel.InitializeAsync();
         viewModel.HasItems.Should().BeFalse();
 

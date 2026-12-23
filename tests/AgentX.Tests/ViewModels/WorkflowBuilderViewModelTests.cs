@@ -1,5 +1,4 @@
 using System.Text.RegularExpressions;
-using System.Xml.Linq;
 using AgentX.App.Services;
 using AgentX.App.ViewModels;
 using AgentX.Core.AI;
@@ -10,9 +9,9 @@ using AgentX.Core.Helpers;
 using AgentX.Core.Services.Export;
 using AgentX.Core.Services.Export.Models;
 using AgentX.Core.Services.Localization;
-using AgentX.Core.Services.Settings;
 using AgentX.Core.Services.Workflows;
 using AgentX.Core.Services.Workflows.Models;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Moq;
 using Xunit;
@@ -1367,7 +1366,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
     public void Settings_texts_without_a_localization_service_match_the_English_resources(string stepType, string configJson)
     {
         var fallback = new WorkflowStepItem { StepType = stepType, ConfigJson = configJson };
-        var resources = new WorkflowStepItem(EnglishResources()) { StepType = stepType, ConfigJson = configJson };
+        var resources = new WorkflowStepItem(ReswLocalization.For()) { StepType = stepType, ConfigJson = configJson };
 
         fallback.HasConfigError.Should().BeTrue();
         fallback.ConfigError.Should().NotBeEmpty().And.Be(resources.ConfigError);
@@ -1429,7 +1428,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
     [Fact]
     public void The_save_refusal_matches_its_English_resource()
     {
-        var english = EnglishResources().GetString("WfBuilder_FixStepSettings", 1);
+        var english = ReswLocalization.For().GetString("WfBuilder_FixStepSettings", 1);
 
         english.Should().Be("Step 1 has settings that cannot be used. Fix them before saving the workflow.");
     }
@@ -1450,8 +1449,8 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         // resource key. That text must be the en-US resource, or the page would read
         // differently depending on whether the service was supplied.
         var source = File.ReadAllText(
-            Path.Combine(ResolveSourceRoot(), "AgentX.App", "ViewModels", "WorkflowBuilderViewModel.cs"));
-        var english = EnglishResources();
+            Path.Combine(ReswLocalization.SourceRoot(), "AgentX.App", "ViewModels", "WorkflowBuilderViewModel.cs"));
+        var english = ReswLocalization.For();
 
         var pairs = FallbackPair.Matches(source);
 
@@ -1470,7 +1469,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
     {
         var single = new WorkflowRunHistoryDisplayItem(
             new WorkflowRunHistoryItem { RunId = 1, Status = "cancelled", StepsCompleted = 0, TotalSteps = 1, TotalTokensUsed = 1 },
-            EnglishResources());
+            ReswLocalization.For());
         var several = new WorkflowRunHistoryDisplayItem(
             new WorkflowRunHistoryItem { RunId = 2, Status = "completed", StepsCompleted = 2, TotalSteps = 3, TotalTokensUsed = 180, DurationMs = 42 });
 
@@ -1515,7 +1514,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             _workflowEngine.Object,
             _modelManager.Object,
             _documentService.Object,
-            localization: EnglishResources());
+            localization: ReswLocalization.For());
         viewModel.Workflows.Add(new WorkflowListItem { Id = 1, Name = "Document Review", Category = "Writing", IsBuiltIn = true });
 
         viewModel.SelectedWorkflow = viewModel.Workflows[0];
@@ -1606,59 +1605,5 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         _workflowService.Verify(
             service => service.AddStepAsync(15, It.Is<WorkflowStepEntity>(step => step.ConfigJson == null)),
             Times.Once);
-    }
-
-    /// <summary>A localization service serving the en-US resources the app ships.</summary>
-    private static ILocalizationService EnglishResources()
-    {
-        var resw = Path.Combine(ResolveSourceRoot(), "AgentX.App", "Strings", "en-US", "Resources.resw");
-        var values = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var data in XDocument.Load(resw).Root!.Elements("data"))
-        {
-            values[(string)data.Attribute("name")!] = (string?)data.Element("value") ?? string.Empty;
-        }
-
-        return new LocalizationService(
-            Mock.Of<ISettingsService>(),
-            Mock.Of<IPluralRuleProvider>(),
-            new DictionaryResourceLoader(values));
-    }
-
-    private static string ResolveSourceRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            var candidate = Path.Combine(directory.FullName, "src");
-            if (Directory.Exists(Path.Combine(candidate, "AgentX.App")) &&
-                Directory.Exists(Path.Combine(candidate, "AgentX.Core")))
-            {
-                return candidate;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Could not locate Agent-X source root from test output directory.");
-    }
-
-    /// <summary>Serves resources from a dictionary, answering a missing one with null as MRT Core does.</summary>
-    private sealed class DictionaryResourceLoader : IResourceLoaderAdapter
-    {
-        private readonly IReadOnlyDictionary<string, string> _values;
-
-        public DictionaryResourceLoader(IReadOnlyDictionary<string, string> values) => _values = values;
-
-        public void SetLanguageOverride(string? languageCode)
-        {
-        }
-
-        public string GetActiveLanguage() => "en-US";
-
-        public void Initialize()
-        {
-        }
-
-        public string? GetString(string key) => _values.TryGetValue(key, out var value) ? value : null;
     }
 }

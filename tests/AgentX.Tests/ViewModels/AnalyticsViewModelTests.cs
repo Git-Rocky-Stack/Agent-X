@@ -30,7 +30,7 @@ public sealed class AnalyticsViewModelTests
             _conversationThemeClusterService.Object,
             _conversationThemeTrendService.Object,
             _logger,
-            localization ?? EnglishResources.Create(),
+            localization ?? ReswLocalization.For(),
             _operationsDrillInService.Object);
 
     private void SetupDefaultLoadDataDependencies()

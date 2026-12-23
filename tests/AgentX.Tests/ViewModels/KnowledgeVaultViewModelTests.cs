@@ -87,7 +87,7 @@ public sealed class KnowledgeVaultViewModelTests
             _aiService.Object,
             _autoTagService.Object,
             _collectionService.Object,
-            EnglishResources.Create());
+            ReswLocalization.For());
 
         await viewModel.InitializeAsync();
 
@@ -140,7 +140,7 @@ public sealed class KnowledgeVaultViewModelTests
             _aiService.Object,
             _autoTagService.Object,
             _collectionService.Object,
-            EnglishResources.Create(),
+            ReswLocalization.For(),
             _workflowLaunchService.Object)
         {
             NavigateRequested = (page, _) => navigatedPage = page
@@ -248,7 +248,7 @@ public sealed class KnowledgeVaultViewModelTests
             _aiService.Object,
             _autoTagService.Object,
             _collectionService.Object,
-            EnglishResources.Create(),
+            ReswLocalization.For(),
             _workflowLaunchService.Object,
             _operationsDrillInService.Object);
 
@@ -305,7 +305,7 @@ public sealed class KnowledgeVaultViewModelTests
             _aiService.Object,
             _autoTagService.Object,
             _collectionService.Object,
-            EnglishResources.Create(),
+            ReswLocalization.For(),
             _workflowLaunchService.Object,
             _operationsDrillInService.Object);
 
@@ -327,7 +327,7 @@ public sealed class KnowledgeVaultViewModelTests
             _aiService.Object,
             _autoTagService.Object,
             _collectionService.Object,
-            EnglishResources.Create(),
+            ReswLocalization.For(),
             _workflowLaunchService.Object,
             _operationsDrillInService.Object);
 
@@ -376,7 +376,7 @@ public sealed class KnowledgeVaultViewModelTests
             _aiService.Object,
             _autoTagService.Object,
             _collectionService.Object,
-            EnglishResources.Create(),
+            ReswLocalization.For(),
             _workflowLaunchService.Object,
             _operationsDrillInService.Object)
         {
@@ -433,7 +433,7 @@ public sealed class KnowledgeVaultViewModelTests
             _aiService.Object,
             _autoTagService.Object,
             _collectionService.Object,
-            EnglishResources.Create(),
+            ReswLocalization.For(),
             _workflowLaunchService.Object,
             _operationsDrillInService.Object);
 
@@ -489,7 +489,7 @@ public sealed class KnowledgeVaultViewModelTests
             _aiService.Object,
             _autoTagService.Object,
             _collectionService.Object,
-            EnglishResources.Create(),
+            ReswLocalization.For(),
             _workflowLaunchService.Object,
             _operationsDrillInService.Object);
 
@@ -570,7 +570,7 @@ public sealed class KnowledgeVaultViewModelTests
         report.Imported.Add(CreateDocument(1, "a.md"));
         report.Imported.Add(CreateDocument(2, "b.md"));
 
-        KnowledgeVaultViewModel.FormatImportSummary(EnglishResources.Create(), report, 2)
+        KnowledgeVaultViewModel.FormatImportSummary(ReswLocalization.For(), report, 2)
             .Should().Be("Files imported: 2");
     }
 
@@ -586,7 +586,7 @@ public sealed class KnowledgeVaultViewModelTests
         report.Duplicates.Add(new DocumentImportDuplicate("d.md", 40, "d-original.md"));
         report.Failed.Add(new DocumentImportFailure("e.zzz", "No processor"));
 
-        KnowledgeVaultViewModel.FormatImportSummary(EnglishResources.Create(), report, 5, fromFolder: true).Should().Be(
+        KnowledgeVaultViewModel.FormatImportSummary(ReswLocalization.For(), report, 5, fromFolder: true).Should().Be(
             "Files imported from the folder: 2 of 5; imported but not readable, marked Failed: 1; " +
             "skipped as duplicates: 2; not imported: 1");
     }
@@ -605,7 +605,7 @@ public sealed class KnowledgeVaultViewModelTests
         report.Failed.Add(new DocumentImportFailure("e.zzz", "No processor"));
         report.Failed.Add(new DocumentImportFailure("f.zzz", "No processor"));
 
-        KnowledgeVaultViewModel.FormatImportSummary(EnglishResources.Create(), report, 5).Should().Be(
+        KnowledgeVaultViewModel.FormatImportSummary(ReswLocalization.For(), report, 5).Should().Be(
             "Files imported: 3 of 5; imported but not readable, marked Failed: 3; not imported: 2");
     }
 
@@ -760,7 +760,7 @@ public sealed class KnowledgeVaultViewModelTests
     {
         // The badge binds IndexingStatusLabel, which never reported a change, so it kept
         // showing the old status after a re-index.
-        var item = new DocumentDisplayItem { Localization = EnglishResources.Create(), IndexingStatus = "completed" };
+        var item = new DocumentDisplayItem { Localization = ReswLocalization.For(), IndexingStatus = "completed" };
         var changed = new List<string?>();
         item.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 
@@ -1487,7 +1487,7 @@ public sealed class KnowledgeVaultViewModelTests
             _aiService.Object,
             _autoTagService.Object,
             _collectionService.Object,
-            EnglishResources.Create(),
+            ReswLocalization.For(),
             _workflowLaunchService.Object,
             _operationsDrillInService.Object,
             temporalIdentity,

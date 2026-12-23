@@ -37,7 +37,7 @@ public sealed class SearchViewModelTests
             _documentService.Object,
             _collectionService.Object,
             _logger.Object,
-            EnglishResources.Create(),
+            ReswLocalization.For(),
             _workflowLaunchService.Object)
         {
             QueryText = "market outlook",
@@ -327,6 +327,6 @@ public sealed class SearchViewModelTests
             _documentService.Object,
             _collectionService.Object,
             _logger.Object,
-            EnglishResources.Create(),
+            ReswLocalization.For(),
             _workflowLaunchService.Object);
 }

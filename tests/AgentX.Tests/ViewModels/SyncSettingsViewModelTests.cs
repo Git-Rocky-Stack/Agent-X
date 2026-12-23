@@ -46,7 +46,7 @@ public sealed class SyncSettingsViewModelTests
                 new CollectionEntity { Id = 3, Name = "Gamma", DocumentCount = 7 }
             });
 
-        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, EnglishResources.Create(), _operationsDrillInService.Object);
+        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, ReswLocalization.For(), _operationsDrillInService.Object);
 
         await viewModel.InitializeAsync();
 
@@ -76,7 +76,7 @@ public sealed class SyncSettingsViewModelTests
                 new CollectionEntity { Id = 21, Name = "Operations", DocumentCount = 3, SortOrder = 2 }
             });
 
-        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, EnglishResources.Create(), _operationsDrillInService.Object)
+        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, ReswLocalization.For(), _operationsDrillInService.Object)
         {
             SyncFolderPath = @"C:\Sync",
             EncryptionKey = "secret",
@@ -108,7 +108,7 @@ public sealed class SyncSettingsViewModelTests
                 new CollectionEntity { Id = 10, Name = "Research", DocumentCount = 5 }
             });
 
-        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, EnglishResources.Create(), _operationsDrillInService.Object)
+        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, ReswLocalization.For(), _operationsDrillInService.Object)
         {
             SyncFolderPath = @"C:\Sync",
             EncryptionKey = "secret",
@@ -157,7 +157,7 @@ public sealed class SyncSettingsViewModelTests
         _operationsDrillInService.Setup(service => service.ConsumePendingSyncRequest())
             .Returns(new OperationsSyncDrillInRequest(9, "Opened sync history entry \"Import sync\" from Operations"));
 
-        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, EnglishResources.Create(), _operationsDrillInService.Object);
+        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, ReswLocalization.For(), _operationsDrillInService.Object);
 
         await viewModel.InitializeAsync();
 
@@ -204,7 +204,7 @@ public sealed class SyncSettingsViewModelTests
         _operationsDrillInService.Setup(service => service.ConsumePendingSyncRequest())
             .Returns(new OperationsSyncDrillInRequest(9, "Opened sync history entry \"Import sync\" from Operations"));
 
-        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, EnglishResources.Create(), _operationsDrillInService.Object);
+        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, ReswLocalization.For(), _operationsDrillInService.Object);
 
         await viewModel.InitializeAsync();
         viewModel.DismissFocusedSyncLandingCommand.Execute(null);
@@ -252,7 +252,7 @@ public sealed class SyncSettingsViewModelTests
             .Returns(new OperationsSyncDrillInRequest(9, "Opened sync history entry \"Import sync\" from Operations"))
             .Returns((OperationsSyncDrillInRequest?)null);
 
-        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, EnglishResources.Create(), _operationsDrillInService.Object);
+        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, ReswLocalization.For(), _operationsDrillInService.Object);
 
         await viewModel.InitializeAsync();
         await viewModel.RefreshCommand.ExecuteAsync(null);
@@ -322,7 +322,7 @@ public sealed class SyncSettingsViewModelTests
             .Returns(new OperationsSyncDrillInRequest(9, "Opened sync history entry \"Import sync\" from Operations"))
             .Returns((OperationsSyncDrillInRequest?)null);
 
-        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, EnglishResources.Create(), _operationsDrillInService.Object);
+        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, ReswLocalization.For(), _operationsDrillInService.Object);
 
         await viewModel.InitializeAsync();
         await viewModel.SyncNowCommand.ExecuteAsync(null);
@@ -368,7 +368,7 @@ public sealed class SyncSettingsViewModelTests
         var viewModel = new SyncSettingsViewModel(
             _syncService.Object,
             _collectionService.Object,
-            EnglishResources.Create(),
+            ReswLocalization.For(),
             _operationsDrillInService.Object);
 
         await viewModel.InitializeAsync();
@@ -468,7 +468,7 @@ public sealed class SyncSettingsViewModelTests
                 AutoSyncEnabled = true,
                 SyncIntervalMinutes = 15,
             });
-        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, EnglishResources.Create(), _operationsDrillInService.Object);
+        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, ReswLocalization.For(), _operationsDrillInService.Object);
         await viewModel.InitializeAsync();
 
         await viewModel.StopAutoSyncCommand.ExecuteAsync(null);
@@ -492,7 +492,7 @@ public sealed class SyncSettingsViewModelTests
         return new SyncSettingsViewModel(
             _syncService.Object,
             _collectionService.Object,
-            EnglishResources.Create(),
+            ReswLocalization.For(),
             _operationsDrillInService.Object);
     }
 
@@ -566,7 +566,7 @@ public sealed class SyncSettingsViewModelTests
         _operationsDrillInService.SetupSequence(service => service.ConsumePendingSyncRequest())
             .Returns(new OperationsSyncDrillInRequest(9, "Opened sync history entry \"Import sync\" from Operations"))
             .Returns((OperationsSyncDrillInRequest?)null);
-        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, EnglishResources.Create(), _operationsDrillInService.Object);
+        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, ReswLocalization.For(), _operationsDrillInService.Object);
         await viewModel.InitializeAsync();
 
         await viewModel.SaveConfigurationCommand.ExecuteAsync(null);
@@ -615,7 +615,7 @@ public sealed class SyncSettingsViewModelTests
                 new SyncLogEntity { Id = 1, Direction = "export", IsSuccess = true, SyncedAt = DateTime.UtcNow.AddMinutes(-3) },
                 new SyncLogEntity { Id = 2, Direction = "import", IsSuccess = false, SyncedAt = DateTime.UtcNow.AddMinutes(-1) }
             ]);
-        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, EnglishResources.Create(), _operationsDrillInService.Object);
+        var viewModel = new SyncSettingsViewModel(_syncService.Object, _collectionService.Object, ReswLocalization.For(), _operationsDrillInService.Object);
 
         await viewModel.InitializeAsync();
 

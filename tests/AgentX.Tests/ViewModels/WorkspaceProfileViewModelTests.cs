@@ -23,7 +23,7 @@ public sealed class WorkspaceProfileViewModelTests
                 CreateProfile(2, "Writing")
             ]);
 
-        var viewModel = new WorkspaceProfileViewModel(_profileService.Object, EnglishResources.Create());
+        var viewModel = new WorkspaceProfileViewModel(_profileService.Object, ReswLocalization.For());
 
         await viewModel.InitializeAsync();
 
@@ -45,7 +45,7 @@ public sealed class WorkspaceProfileViewModelTests
         _profileService.Setup(service => service.CreateProfileAsync("Strategy Sprint", "Daily research context"))
             .ReturnsAsync(created);
 
-        var viewModel = new WorkspaceProfileViewModel(_profileService.Object, EnglishResources.Create())
+        var viewModel = new WorkspaceProfileViewModel(_profileService.Object, ReswLocalization.For())
         {
             NewProfileName = "  Strategy Sprint  ",
             NewProfileDescription = "  Daily research context  "
@@ -91,7 +91,7 @@ public sealed class WorkspaceProfileViewModelTests
         _profileService.Setup(service => service.SetDefaultProfileAsync(2))
             .Returns(Task.CompletedTask);
 
-        var viewModel = new WorkspaceProfileViewModel(_profileService.Object, EnglishResources.Create());
+        var viewModel = new WorkspaceProfileViewModel(_profileService.Object, ReswLocalization.For());
         await viewModel.InitializeAsync();
 
         viewModel.SelectedProfile = viewModel.Profiles.Single(profile => profile.Id == 2);
@@ -137,7 +137,7 @@ public sealed class WorkspaceProfileViewModelTests
         _profileService.Setup(service => service.ClearDefaultProfileAsync(1))
             .Returns(Task.CompletedTask);
 
-        var viewModel = new WorkspaceProfileViewModel(_profileService.Object, EnglishResources.Create());
+        var viewModel = new WorkspaceProfileViewModel(_profileService.Object, ReswLocalization.For());
         await viewModel.InitializeAsync();
         viewModel.SelectedProfile = viewModel.Profiles.Single();
         viewModel.EditIsDefault = false;
@@ -160,7 +160,7 @@ public sealed class WorkspaceProfileViewModelTests
         await service.CreateProfileAsync("Research");
         await service.CreateProfileAsync("Writing");
 
-        var viewModel = new WorkspaceProfileViewModel(service, EnglishResources.Create());
+        var viewModel = new WorkspaceProfileViewModel(service, ReswLocalization.For());
         await viewModel.InitializeAsync();
         viewModel.SelectedProfile = viewModel.Profiles.Single(profile => profile.Name == "Research");
 
@@ -190,7 +190,7 @@ public sealed class WorkspaceProfileViewModelTests
         _profileService.Setup(service => service.DeleteProfileAsync(5))
             .Returns(Task.CompletedTask);
 
-        var viewModel = new WorkspaceProfileViewModel(_profileService.Object, EnglishResources.Create());
+        var viewModel = new WorkspaceProfileViewModel(_profileService.Object, ReswLocalization.For());
         await viewModel.InitializeAsync();
         viewModel.SelectedProfile = viewModel.Profiles[0];
 
@@ -211,7 +211,7 @@ public sealed class WorkspaceProfileViewModelTests
         _profileService.Setup(service => service.DuplicateProfileAsync(7, "Research (Copy)"))
             .ReturnsAsync(CreateProfile(8, "Research (Copy)"));
 
-        var viewModel = new WorkspaceProfileViewModel(_profileService.Object, EnglishResources.Create());
+        var viewModel = new WorkspaceProfileViewModel(_profileService.Object, ReswLocalization.For());
         await viewModel.InitializeAsync();
         viewModel.SelectedProfile = viewModel.Profiles[0];
 

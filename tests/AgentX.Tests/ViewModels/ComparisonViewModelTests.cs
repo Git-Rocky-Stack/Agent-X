@@ -35,7 +35,7 @@ public sealed class ComparisonViewModelTests
                 CreateDocument(3, "gamma.md"),
             ]);
 
-        var viewModel = new ComparisonViewModel(_comparisonService.Object, _documentService.Object, EnglishResources.Create());
+        var viewModel = new ComparisonViewModel(_comparisonService.Object, _documentService.Object, ReswLocalization.For());
 
         await viewModel.InitializeAsync();
 
@@ -94,7 +94,7 @@ public sealed class ComparisonViewModelTests
                 TotalTokensUsed = 1234
             });
 
-        var viewModel = new ComparisonViewModel(_comparisonService.Object, _documentService.Object, EnglishResources.Create());
+        var viewModel = new ComparisonViewModel(_comparisonService.Object, _documentService.Object, ReswLocalization.For());
         await viewModel.InitializeAsync();
 
         viewModel.AvailableDocuments[0].IsSelected = true;
@@ -121,7 +121,7 @@ public sealed class ComparisonViewModelTests
                 It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<long?>(),
                 It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([CreateDocument(1, "a.md"), CreateDocument(2, "b.md")]);
-        var viewModel = new ComparisonViewModel(_comparisonService.Object, _documentService.Object, EnglishResources.Create());
+        var viewModel = new ComparisonViewModel(_comparisonService.Object, _documentService.Object, ReswLocalization.For());
 
         await viewModel.InitializeAsync();
         viewModel.StatusMessage.Should().BeEmpty();
@@ -153,7 +153,7 @@ public sealed class ComparisonViewModelTests
                 It.IsAny<IProgress<string>?>(), It.IsAny<CancellationToken>()))
             .Callback((IReadOnlyList<long> _, ComparisonOptions? options, IProgress<string>? _, CancellationToken _) => sent = options)
             .ReturnsAsync(new ComparisonReport { Summary = "Summary" });
-        var viewModel = new ComparisonViewModel(_comparisonService.Object, _documentService.Object, EnglishResources.Create());
+        var viewModel = new ComparisonViewModel(_comparisonService.Object, _documentService.Object, ReswLocalization.For());
         await viewModel.InitializeAsync();
         viewModel.AvailableDocuments[0].IsSelected = true;
         viewModel.AvailableDocuments[1].IsSelected = true;
@@ -185,7 +185,7 @@ public sealed class ComparisonViewModelTests
             .Setup(service => service.ExportComparisonAsMarkdownAsync(It.IsAny<ComparisonReport>()))
             .ReturnsAsync("# Comparative Analysis Report");
 
-        var viewModel = new ComparisonViewModel(_comparisonService.Object, _documentService.Object, EnglishResources.Create());
+        var viewModel = new ComparisonViewModel(_comparisonService.Object, _documentService.Object, ReswLocalization.For());
         await viewModel.InitializeAsync();
         viewModel.AvailableDocuments[0].IsSelected = true;
         viewModel.AvailableDocuments[1].IsSelected = true;

@@ -260,7 +260,7 @@ public sealed class OperationsActionServiceTests
             _inboxService.Object,
             _pluginService.Object,
             _syncService.Object,
-            localization ?? EnglishResources.Create(),
+            localization ?? ReswLocalization.For(),
             Log.ForContext<OperationsActionServiceTests>());
 
     private static PluginEntity CreatePlugin(long id, string name, string pluginType, bool enabled) =>

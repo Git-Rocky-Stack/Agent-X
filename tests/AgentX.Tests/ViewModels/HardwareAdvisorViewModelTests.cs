@@ -151,7 +151,7 @@ public sealed class HardwareAdvisorViewModelTests
             TotalRamBytes = 64_000_000_000,
             AvailableRamBytes = gigabytes * 1_000_000_000L,
         });
-        var viewModel = CreateViewModel(EnglishResourceLocalization.Create());
+        var viewModel = CreateViewModel(ReswLocalization.For());
 
         await viewModel.InitializeAsync();
 
@@ -176,7 +176,7 @@ public sealed class HardwareAdvisorViewModelTests
             TotalRamBytes = 32_000_000_000,
             AvailableRamBytes = 20_000_000_000,
         });
-        var viewModel = CreateViewModel(EnglishResourceLocalization.Create());
+        var viewModel = CreateViewModel(ReswLocalization.For());
 
         await viewModel.InitializeAsync();
 

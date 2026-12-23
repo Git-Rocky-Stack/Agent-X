@@ -73,7 +73,7 @@ public class CommandPaletteViewModelTests
     public void Seeded_global_navigation_entries_include_analytics_in_command_palette_results()
     {
         var registry = new ShortcutRegistry();
-        var catalog = new ShortcutCatalog(registry, EnglishResources.Create());
+        var catalog = new ShortcutCatalog(registry, ReswLocalization.For());
         catalog.SeedDefaults(new ShortcutCatalogActions(
             (_, _, _) => Task.CompletedTask,
             _ => Task.CompletedTask,

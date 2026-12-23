@@ -107,7 +107,7 @@ public sealed class CalendarSettingsViewModelTests
             Mock.Of<IOAuthService>(),
             calendar.Object,
             lifecycle.Object,
-            Logger.None, EnglishResources.Create())
+            Logger.None, ReswLocalization.For())
         {
             EnableCalendarSync = true,
         };
@@ -171,7 +171,7 @@ public sealed class CalendarSettingsViewModelTests
 
         var vm = new CalendarSettingsViewModel(
             settings.Object, oauth.Object, calendar.Object,
-            Mock.Of<IBuiltinConnectorLifecycleService>(), Logger.None, EnglishResources.Create());
+            Mock.Of<IBuiltinConnectorLifecycleService>(), Logger.None, ReswLocalization.For());
 
         using var ui = new SingleThreadSynchronizationContext();
         var offThreadWrites = new ConcurrentQueue<string>();
@@ -193,7 +193,7 @@ public sealed class CalendarSettingsViewModelTests
     [Fact]
     public void DescribeConnection_ACredentialWithoutRefreshToken_NeedsAReconnect()
     {
-        var english = EnglishResources.Create();
+        var english = ReswLocalization.For();
         CalendarSettingsViewModel.DescribeConnection(null, english)
             .Should().Be((false, "Not connected"));
         CalendarSettingsViewModel.DescribeConnection(new OAuthCredential { AccessToken = "a", RefreshToken = "" }, english)

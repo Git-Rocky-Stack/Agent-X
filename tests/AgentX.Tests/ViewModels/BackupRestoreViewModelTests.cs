@@ -235,7 +235,7 @@ public sealed class BackupRestoreViewModelTests : IDisposable
                 DurationMs = 850,
                 WarningMessages = { "Skipped a.pdf.", "Skipped b.pdf." },
             });
-        var sut = new BackupRestoreViewModel(_backup.Object, _settingsService.Object, EnglishResources.Create())
+        var sut = new BackupRestoreViewModel(_backup.Object, _settingsService.Object, ReswLocalization.For())
         {
             BackupDestination = Path.Combine(_root, "manual"),
         };
@@ -294,7 +294,7 @@ public sealed class BackupRestoreViewModelTests : IDisposable
             new BackupEntity { Id = 1, FileName = "a.agentxbak", BackupType = "manual" },
             new BackupEntity { Id = 2, FileName = "b.agentxbak", BackupType = "scheduled" },
         });
-        var sut = new BackupRestoreViewModel(_backup.Object, _settingsService.Object, EnglishResources.Create());
+        var sut = new BackupRestoreViewModel(_backup.Object, _settingsService.Object, ReswLocalization.For());
 
         await sut.InitializeAsync();
 

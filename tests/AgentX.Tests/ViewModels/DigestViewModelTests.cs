@@ -93,5 +93,5 @@ public sealed class DigestViewModelTests
         viewModel.IsGenerating.Should().BeFalse();
     }
 
-    private DigestViewModel CreateViewModel() => new(_digestService.Object, EnglishResources.Create());
+    private DigestViewModel CreateViewModel() => new(_digestService.Object, ReswLocalization.For());
 }

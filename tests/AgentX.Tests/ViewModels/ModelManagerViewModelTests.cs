@@ -35,7 +35,7 @@ public sealed class ModelManagerViewModelTests
 
     private ModelManagerViewModel CreateSut(ILocalizationService? localization = null) =>
         new(_modelManager.Object, _aiService.Object, _transcription.Object, _documents.Object,
-            localization ?? EnglishResources.Create());
+            localization ?? ReswLocalization.For());
 
     [Fact]
     public void A_new_page_says_it_is_checking_the_connection()

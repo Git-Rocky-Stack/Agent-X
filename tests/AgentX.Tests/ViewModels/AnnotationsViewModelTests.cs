@@ -19,7 +19,7 @@ public sealed class AnnotationsViewModelTests
             .Setup(service => service.ExportAnnotationsAsMarkdownAsync(It.IsAny<long?>()))
             .ReturnsAsync("# Agent-X Annotations");
 
-        var vm = new AnnotationsViewModel(annotations.Object, EnglishResources.Create())
+        var vm = new AnnotationsViewModel(annotations.Object, ReswLocalization.For())
         {
             TotalCount = 3,
         };
@@ -48,7 +48,7 @@ public sealed class AnnotationsViewModelTests
             .Setup(service => service.ExportAnnotationsAsMarkdownAsync(It.IsAny<long?>()))
             .ReturnsAsync("# Agent-X Annotations");
 
-        var vm = new AnnotationsViewModel(annotations.Object, EnglishResources.Create())
+        var vm = new AnnotationsViewModel(annotations.Object, ReswLocalization.For())
         {
             TotalCount = 2,
             SaveMarkdownExportAsync = _ => Task.FromResult(AnnotationMarkdownExportResult.Cancelled()),
@@ -67,7 +67,7 @@ public sealed class AnnotationsViewModelTests
             .Setup(service => service.ExportAnnotationsAsMarkdownAsync(It.IsAny<long?>()))
             .ReturnsAsync("# Agent-X Annotations");
         var saved = Path.Combine(Path.GetTempPath(), "notes.md");
-        var vm = new AnnotationsViewModel(annotations.Object, EnglishResources.Create())
+        var vm = new AnnotationsViewModel(annotations.Object, ReswLocalization.For())
         {
             TotalCount = 1,
             SaveMarkdownExportAsync = _ => Task.FromResult(AnnotationMarkdownExportResult.Saved(saved)),
@@ -106,7 +106,7 @@ public sealed class AnnotationsViewModelTests
         var annotations = new Mock<IAnnotationService>();
         annotations.Setup(service => service.GetColorDistributionAsync()).ReturnsAsync(new Dictionary<string, int>());
         ConfirmationRequest? asked = null;
-        var vm = new AnnotationsViewModel(annotations.Object, EnglishResources.Create())
+        var vm = new AnnotationsViewModel(annotations.Object, ReswLocalization.For())
         {
             ConfirmDestructiveActionAsync = request =>
             {
@@ -132,7 +132,7 @@ public sealed class AnnotationsViewModelTests
     public async Task DeleteAnnotationCommand_WhenTheUserSaysNo_KeepsTheAnnotation()
     {
         var annotations = new Mock<IAnnotationService>();
-        var vm = new AnnotationsViewModel(annotations.Object, EnglishResources.Create())
+        var vm = new AnnotationsViewModel(annotations.Object, ReswLocalization.For())
         {
             ConfirmDestructiveActionAsync = _ => Task.FromResult(false),
         };
@@ -150,8 +150,8 @@ public sealed class AnnotationsViewModelTests
     {
         // No dialog attached, or one that cannot open, is not a yes.
         var annotations = new Mock<IAnnotationService>();
-        var unattached = new AnnotationsViewModel(annotations.Object, EnglishResources.Create());
-        var failing = new AnnotationsViewModel(annotations.Object, EnglishResources.Create())
+        var unattached = new AnnotationsViewModel(annotations.Object, ReswLocalization.For());
+        var failing = new AnnotationsViewModel(annotations.Object, ReswLocalization.For())
         {
             ConfirmDestructiveActionAsync = _ => throw new InvalidOperationException("No XamlRoot"),
         };
@@ -191,7 +191,7 @@ public sealed class AnnotationsViewModelTests
     [Fact]
     public void EditColorOptions_OfferRealColoursOnly()
     {
-        var vm = new AnnotationsViewModel(Mock.Of<IAnnotationService>(), EnglishResources.Create());
+        var vm = new AnnotationsViewModel(Mock.Of<IAnnotationService>(), ReswLocalization.For());
 
         vm.EditColorOptions.Select(option => option.Value).Should().Equal("yellow", "green", "blue", "red", "purple");
         vm.EditColorOptions.Select(option => option.Value).Should().NotContain("All");
@@ -204,7 +204,7 @@ public sealed class AnnotationsViewModelTests
     [Fact]
     public void ColorOptions_AreNamedInTheUsersLanguage_AndKeepTheStoredValues()
     {
-        var english = new AnnotationsViewModel(Mock.Of<IAnnotationService>(), EnglishResources.Create());
+        var english = new AnnotationsViewModel(Mock.Of<IAnnotationService>(), ReswLocalization.For());
         var german = new AnnotationsViewModel(Mock.Of<IAnnotationService>(), ReswLocalization.For("de"));
 
         english.ColorOptions.Select(option => option.Label)
@@ -294,7 +294,7 @@ public sealed class AnnotationsViewModelTests
     [Fact]
     public void EditAnnotationCommand_LoadsTheAnnotationIntoTheEditor()
     {
-        var vm = new AnnotationsViewModel(Mock.Of<IAnnotationService>(), EnglishResources.Create());
+        var vm = new AnnotationsViewModel(Mock.Of<IAnnotationService>(), ReswLocalization.For());
         var item = new AnnotationDisplayItem
         {
             Id = 7,
@@ -314,7 +314,7 @@ public sealed class AnnotationsViewModelTests
     public void CancelEditCommand_ClosesTheEditorWithoutSaving()
     {
         var annotations = new Mock<IAnnotationService>();
-        var vm = new AnnotationsViewModel(annotations.Object, EnglishResources.Create());
+        var vm = new AnnotationsViewModel(annotations.Object, ReswLocalization.For());
         vm.EditAnnotationCommand.Execute(new AnnotationDisplayItem { Id = 7, NoteText = "note", Color = "red" });
 
         vm.CancelEditCommand.Execute(null);

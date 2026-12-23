@@ -20,7 +20,7 @@ public class BranchingCoordinatorTests
     {
         _branchService = new Mock<IConversationBranchService>();
         _conversationService = new Mock<IConversationService>();
-        _coordinator = CreateCoordinator(EnglishResources.Create());
+        _coordinator = CreateCoordinator(ReswLocalization.For());
     }
 
     private BranchingCoordinator CreateCoordinator(ILocalizationService localization) =>

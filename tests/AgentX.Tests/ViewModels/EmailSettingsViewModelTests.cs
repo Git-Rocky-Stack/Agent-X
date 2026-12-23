@@ -96,7 +96,7 @@ public sealed class EmailSettingsViewModelTests
             Mock.Of<IOAuthService>(),
             email.Object,
             lifecycle.Object,
-            Logger.None, EnglishResources.Create())
+            Logger.None, ReswLocalization.For())
         {
             EnableEmailSync = true,
         };
@@ -159,7 +159,7 @@ public sealed class EmailSettingsViewModelTests
 
         var vm = new EmailSettingsViewModel(
             settings.Object, oauth.Object, email.Object,
-            Mock.Of<IBuiltinConnectorLifecycleService>(), Logger.None, EnglishResources.Create());
+            Mock.Of<IBuiltinConnectorLifecycleService>(), Logger.None, ReswLocalization.For());
 
         using var ui = new SingleThreadSynchronizationContext();
         var offThreadWrites = new ConcurrentQueue<string>();
@@ -182,7 +182,7 @@ public sealed class EmailSettingsViewModelTests
     [Fact]
     public void DescribeConnection_ACredentialWithoutRefreshToken_NeedsAReconnect()
     {
-        var english = EnglishResources.Create();
+        var english = ReswLocalization.For();
         EmailSettingsViewModel.DescribeConnection(null, english)
             .Should().Be((false, "Not connected"));
         EmailSettingsViewModel.DescribeConnection(new OAuthCredential { AccessToken = "a", RefreshToken = "" }, english)

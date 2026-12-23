@@ -512,7 +512,7 @@ public sealed class PluginManagerViewModelTests
     /// reads the en-US resources the app ships.
     /// </summary>
     private PluginManagerViewModel CreateViewModel(ILocalizationService? localization = null) =>
-        new(_pluginService.Object, localization ?? EnglishResources.Create(), _operationsDrillInService.Object)
+        new(_pluginService.Object, localization ?? ReswLocalization.For(), _operationsDrillInService.Object)
         {
             ConfirmDestructiveActionAsync = _ => Task.FromResult(true)
         };

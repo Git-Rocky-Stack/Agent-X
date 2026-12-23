@@ -43,7 +43,7 @@ public sealed class QuickChatViewModelScreenTests
     public void Constructor_WithNullScreenCaptureService_AcceptsNull()
     {
         // Act
-        var vm = new QuickChatViewModel(_mockAiService.Object, EnglishResources.Create());
+        var vm = new QuickChatViewModel(_mockAiService.Object, ReswLocalization.For());
 
         // Assert - should not throw; screen context simply won't be captured
         vm.Should().NotBeNull();
@@ -211,7 +211,7 @@ public sealed class QuickChatViewModelScreenTests
                 StreamTokensAsync("AI response"));
 
         // No screen capture service (null) - no screen context
-        var vm = new QuickChatViewModel(_mockAiService.Object, EnglishResources.Create());
+        var vm = new QuickChatViewModel(_mockAiService.Object, ReswLocalization.For());
         vm.QueryText = "Tell me about AI";
 
         // Act
@@ -246,7 +246,7 @@ public sealed class QuickChatViewModelScreenTests
         // Arrange
         SetupStreamingResponse("AI response without screen context");
 
-        var vm = new QuickChatViewModel(_mockAiService.Object, EnglishResources.Create());
+        var vm = new QuickChatViewModel(_mockAiService.Object, ReswLocalization.For());
         vm.QueryText = "Hello";
 
         // Act
@@ -356,7 +356,7 @@ public sealed class QuickChatViewModelScreenTests
 
     private QuickChatViewModel CreateViewModel()
     {
-        return new QuickChatViewModel(_mockAiService.Object, _mockScreenCapture.Object, EnglishResources.Create());
+        return new QuickChatViewModel(_mockAiService.Object, _mockScreenCapture.Object, ReswLocalization.For());
     }
 
     /// <summary>

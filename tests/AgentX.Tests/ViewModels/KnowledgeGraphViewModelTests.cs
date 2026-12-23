@@ -25,7 +25,7 @@ public sealed class KnowledgeGraphViewModelTests
                 Nodes = Enumerable.Range(1, nodes).Select(id => new GraphNode { Id = $"n{id}", Label = $"Node {id}" }).ToList(),
                 Edges = Enumerable.Range(1, edges).Select(id => new GraphEdge { SourceId = "n1", TargetId = $"n{id}" }).ToList()
             });
-        var viewModel = new KnowledgeGraphViewModel(_graphService.Object, EnglishResources.Create());
+        var viewModel = new KnowledgeGraphViewModel(_graphService.Object, ReswLocalization.For());
         viewModel.StatusMessage.Should().Be("Loading graph...");
 
         await viewModel.InitializeAsync();
@@ -39,7 +39,7 @@ public sealed class KnowledgeGraphViewModelTests
         _graphService
             .Setup(service => service.BuildGraphAsync(It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("layout failed"));
-        var viewModel = new KnowledgeGraphViewModel(_graphService.Object, EnglishResources.Create());
+        var viewModel = new KnowledgeGraphViewModel(_graphService.Object, ReswLocalization.For());
 
         await viewModel.InitializeAsync();
 

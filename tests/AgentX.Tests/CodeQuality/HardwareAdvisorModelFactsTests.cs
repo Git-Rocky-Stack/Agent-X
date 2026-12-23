@@ -68,7 +68,7 @@ public sealed class HardwareAdvisorModelFactsTests
             .ReturnsAsync(Array.Empty<AiModel>());
 
         var viewModel = new HardwareAdvisorViewModel(
-            detector.Object, modelManager.Object, EnglishResourceLocalization.Create());
+            detector.Object, modelManager.Object, ReswLocalization.For());
         await viewModel.InitializeAsync();
         return viewModel.RecommendedModels.ToList();
     }

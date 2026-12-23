@@ -18,7 +18,7 @@ public class ShortcutCatalogTests
     public void SeedDefaults_registers_global_shortcuts_from_legacy_catalog()
     {
         var registry = new ShortcutRegistry();
-        var catalog = new ShortcutCatalog(registry, EnglishResources.Create());
+        var catalog = new ShortcutCatalog(registry, ReswLocalization.For());
 
         catalog.SeedDefaults(NoopActions());
 
@@ -49,7 +49,7 @@ public class ShortcutCatalogTests
     {
         var registry = new ShortcutRegistry();
         var navigatedTo = string.Empty;
-        var catalog = new ShortcutCatalog(registry, EnglishResources.Create());
+        var catalog = new ShortcutCatalog(registry, ReswLocalization.For());
 
         catalog.SeedDefaults(NoopActions(navigateAsync: (page, _, _) =>
         {
@@ -70,7 +70,7 @@ public class ShortcutCatalogTests
     {
         var registry = new ShortcutRegistry();
         var cheatsheetCalls = 0;
-        var catalog = new ShortcutCatalog(registry, EnglishResources.Create());
+        var catalog = new ShortcutCatalog(registry, ReswLocalization.For());
 
         catalog.SeedDefaults(NoopActions(showCheatsheetAsync: _ =>
         {
@@ -93,7 +93,7 @@ public class ShortcutCatalogTests
     {
         var registry = new ShortcutRegistry();
         var navigatedTo = string.Empty;
-        var catalog = new ShortcutCatalog(registry, EnglishResources.Create());
+        var catalog = new ShortcutCatalog(registry, ReswLocalization.For());
 
         catalog.SeedDefaults(NoopActions(navigateAsync: (page, _, _) =>
         {
@@ -116,7 +116,7 @@ public class ShortcutCatalogTests
     {
         var registry = new ShortcutRegistry();
         var navigatedTo = string.Empty;
-        var catalog = new ShortcutCatalog(registry, EnglishResources.Create());
+        var catalog = new ShortcutCatalog(registry, ReswLocalization.For());
 
         catalog.SeedDefaults(NoopActions(navigateAsync: (page, _, _) =>
         {
@@ -138,7 +138,7 @@ public class ShortcutCatalogTests
     public void SeedDefaults_is_idempotent()
     {
         var registry = new ShortcutRegistry();
-        var catalog = new ShortcutCatalog(registry, EnglishResources.Create());
+        var catalog = new ShortcutCatalog(registry, ReswLocalization.For());
 
         catalog.SeedDefaults(NoopActions());
         catalog.SeedDefaults(NoopActions());
@@ -151,7 +151,7 @@ public class ShortcutCatalogTests
     {
         var registry = new ShortcutRegistry();
         object? parameter = "unset";
-        var catalog = new ShortcutCatalog(registry, EnglishResources.Create());
+        var catalog = new ShortcutCatalog(registry, ReswLocalization.For());
 
         catalog.SeedDefaults(NoopActions(navigateAsync: (_, p, _) =>
         {
@@ -170,7 +170,7 @@ public class ShortcutCatalogTests
     {
         var registry = new ShortcutRegistry();
         object? parameter = "unset";
-        var catalog = new ShortcutCatalog(registry, EnglishResources.Create());
+        var catalog = new ShortcutCatalog(registry, ReswLocalization.For());
 
         catalog.SeedDefaults(NoopActions(navigateAsync: (_, p, _) =>
         {
@@ -188,7 +188,7 @@ public class ShortcutCatalogTests
     public void PageChordDisplay_reads_the_live_registry_and_is_null_for_pages_without_a_chord()
     {
         var registry = new ShortcutRegistry();
-        var catalog = new ShortcutCatalog(registry, EnglishResources.Create());
+        var catalog = new ShortcutCatalog(registry, ReswLocalization.For());
         catalog.SeedDefaults(NoopActions());
 
         catalog.PageChordDisplay("KnowledgeVault").Should().Be("Ctrl+I");
@@ -203,7 +203,7 @@ public class ShortcutCatalogTests
     {
         // The Ctrl+number shortcuts showed the pages' internal tags ("AskFiles (Ctrl+3)").
         var registry = new ShortcutRegistry();
-        new ShortcutCatalog(registry, EnglishResources.Create()).SeedDefaults(NoopActions());
+        new ShortcutCatalog(registry, ReswLocalization.For()).SeedDefaults(NoopActions());
 
         var byId = registry.All().ToDictionary(s => s.Id);
         byId["nav.page3"].Label.Should().Be("Ask Your Files (Ctrl+3)");

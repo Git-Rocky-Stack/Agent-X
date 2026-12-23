@@ -338,5 +338,5 @@ public sealed class AskFilesViewModelTests
             _documentService.Object,
             _collectionService.Object,
             _logger.Object,
-            EnglishResources.Create());
+            ReswLocalization.For());
 }

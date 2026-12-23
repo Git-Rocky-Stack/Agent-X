@@ -116,7 +116,7 @@ public class UserGuideViewModelTests
     {
         // The contents list reads the titles through these keys, and two of them named texts
         // that do not exist.
-        var titles = EnglishResources.Create();
+        var titles = ReswLocalization.For();
 
         foreach (var section in new UserGuideViewModel().Sections)
         {

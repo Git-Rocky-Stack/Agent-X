@@ -283,7 +283,7 @@ public sealed class OperationsOverviewServiceTests
             _pluginService.Object,
             _syncService.Object,
             _workflowService.Object,
-            localization ?? EnglishResources.Create(),
+            localization ?? ReswLocalization.For(),
             _logger);
 
     /// <summary>A workspace with activity in every area: summaries, sync, inbox, imports, workflows and plugins.</summary>

@@ -56,7 +56,7 @@ public sealed class PastSelfViewModelTests
             .Setup(service => service.GetVoiceProfileAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync((AgentX.Core.Services.TemporalIdentity.Models.VoiceProfileEntity?)null);
 
-        var viewModel = CreateViewModel(EnglishResources.Create());
+        var viewModel = CreateViewModel(ReswLocalization.For());
 
         await viewModel.LoadVoiceProfileCommand.ExecuteAsync(null);
 
@@ -131,7 +131,7 @@ public sealed class PastSelfViewModelTests
     {
         var now = new DateTime(2026, 9, 26, 12, 0, 0, DateTimeKind.Utc);
 
-        PastSelfViewModel.FormatTimeAgo(EnglishResources.Create(), now.AddDays(-daysAgo), now).Should().Be(expected);
+        PastSelfViewModel.FormatTimeAgo(ReswLocalization.For(), now.AddDays(-daysAgo), now).Should().Be(expected);
     }
 
     [Fact]
@@ -146,7 +146,7 @@ public sealed class PastSelfViewModelTests
                 RelatedConversations = [],
                 RelatedDocuments = []
             });
-        var viewModel = CreateViewModel(EnglishResources.Create());
+        var viewModel = CreateViewModel(ReswLocalization.For());
         viewModel.SearchQuery = "remote work";
         viewModel.SelectedTimeRange = 0;
 
@@ -194,7 +194,7 @@ public sealed class PastSelfViewModelTests
         _temporalIdentity
             .Setup(service => service.GetVoiceProfileAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new VoiceProfileEntity { SampleCount = 40, FormalityScore = formality });
-        var viewModel = CreateViewModel(EnglishResources.Create());
+        var viewModel = CreateViewModel(ReswLocalization.For());
 
         await viewModel.LoadVoiceProfileCommand.ExecuteAsync(null);
 
@@ -208,7 +208,7 @@ public sealed class PastSelfViewModelTests
         _temporalIdentity
             .Setup(service => service.GetVoiceProfileAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new VoiceProfileEntity { SampleCount = 3, AvgSentenceLength = (15 * 0.9) + (6 * 0.1) });
-        var viewModel = CreateViewModel(EnglishResources.Create());
+        var viewModel = CreateViewModel(ReswLocalization.For());
 
         await viewModel.LoadVoiceProfileCommand.ExecuteAsync(null);
 
@@ -273,7 +273,7 @@ public sealed class PastSelfViewModelTests
                 RelatedConversations = [],
                 RelatedDocuments = []
             });
-        var viewModel = CreateViewModel(EnglishResources.Create());
+        var viewModel = CreateViewModel(ReswLocalization.For());
         viewModel.SearchQuery = "remote work";
         viewModel.SelectedTimeRange = 1;
 
@@ -288,7 +288,7 @@ public sealed class PastSelfViewModelTests
         _temporalIdentity
             .Setup(service => service.GetPastSelfAsync(It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("database is locked"));
-        var viewModel = CreateViewModel(EnglishResources.Create());
+        var viewModel = CreateViewModel(ReswLocalization.For());
         viewModel.SearchQuery = "remote work";
 
         await viewModel.SearchPastSelfCommand.ExecuteAsync(null);
@@ -336,7 +336,7 @@ public sealed class PastSelfViewModelTests
                 ConfidenceLevel = 0.7,
                 FirstDetectedAt = new DateTime(2026, 1, 5, 0, 0, 0, DateTimeKind.Utc),
             });
-        var viewModel = CreateViewModel(EnglishResources.Create());
+        var viewModel = CreateViewModel(ReswLocalization.For());
         viewModel.SearchQuery = "monoliths";
 
         await viewModel.ShowBeliefEvolutionCommand.ExecuteAsync(null);
@@ -368,7 +368,7 @@ public sealed class PastSelfViewModelTests
             RelatedConversations = [],
             RelatedDocuments = []
         });
-        var viewModel = CreateViewModel(EnglishResources.Create());
+        var viewModel = CreateViewModel(ReswLocalization.For());
         viewModel.SearchQuery = "monoliths";
 
         await viewModel.SearchPastSelfCommand.ExecuteAsync(null);
@@ -393,7 +393,7 @@ public sealed class PastSelfViewModelTests
             RelatedConversations = [],
             RelatedDocuments = []
         });
-        var viewModel = CreateViewModel(EnglishResources.Create());
+        var viewModel = CreateViewModel(ReswLocalization.For());
         viewModel.SearchQuery = "monoliths";
 
         await viewModel.SearchPastSelfCommand.ExecuteAsync(null);
@@ -409,7 +409,7 @@ public sealed class PastSelfViewModelTests
         // The page showed an empty stance, a Confidence bar at 0 and empty related lists under
         // "No records found".
         SetUpLookup(null);
-        var viewModel = CreateViewModel(EnglishResources.Create());
+        var viewModel = CreateViewModel(ReswLocalization.For());
         viewModel.SearchQuery = "monoliths";
 
         await viewModel.SearchPastSelfCommand.ExecuteAsync(null);
@@ -451,7 +451,7 @@ public sealed class PastSelfViewModelTests
         SetUpActiveTopics(
             new ActiveTopic("Remote work is better for focus", now.AddDays(-20).AddMinutes(-1), now.AddDays(-3).AddMinutes(-1)),
             new ActiveTopic("Ai safety matters", now.AddHours(-5).AddMinutes(-1), now.AddHours(-5).AddMinutes(-1)));
-        var viewModel = CreateViewModel(EnglishResources.Create());
+        var viewModel = CreateViewModel(ReswLocalization.For());
 
         await viewModel.GetActiveTopicsCommand.ExecuteAsync(null);
 
@@ -490,7 +490,7 @@ public sealed class PastSelfViewModelTests
     public async Task GetActiveTopicsAsync_WithNone_SaysSoInTheTopicsPanel()
     {
         SetUpActiveTopics();
-        var viewModel = CreateViewModel(EnglishResources.Create());
+        var viewModel = CreateViewModel(ReswLocalization.For());
 
         await viewModel.GetActiveTopicsCommand.ExecuteAsync(null);
 

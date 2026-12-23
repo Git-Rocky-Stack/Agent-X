@@ -90,5 +90,5 @@ public sealed class ExportViewModelTests
         viewModel.StatusMessage.Should().Be("Collection exported to research.md");
     }
 
-    private ExportViewModel CreateViewModel() => new(_exportService.Object, EnglishResources.Create());
+    private ExportViewModel CreateViewModel() => new(_exportService.Object, ReswLocalization.For());
 }

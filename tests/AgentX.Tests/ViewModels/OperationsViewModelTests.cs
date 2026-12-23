@@ -1271,6 +1271,6 @@ public sealed class OperationsViewModelTests
             _operationsActionService.Object,
             _operationsDrillInService.Object,
             _operationsOverviewService.Object,
-            localization ?? EnglishResources.Create(),
+            localization ?? ReswLocalization.For(),
             Log.ForContext<OperationsViewModelTests>());
 }
