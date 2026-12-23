@@ -90,10 +90,10 @@
                     </StackPanel>
 
                     <!-- Collection Target -->
-                    <StackPanel Spacing="4">
-                        <controls:EngravedLabel x:Uid="Inbox_TargetCollectionOverline" Text="TARGET COLLECTION"
+                    <StackPanel Spacing="8">
+                        <controls:EngravedLabel x:Name="TargetCollectionLabel" x:Uid="Inbox_TargetCollectionOverline" Text="TARGET COLLECTION"
                                    Style="{StaticResource PlateLabelStyle}" />
-                        <ComboBox ItemsSource="{x:Bind ViewModel.Collections}"
+                        <ComboBox AutomationProperties.LabeledBy="{x:Bind TargetCollectionLabel}" ItemsSource="{x:Bind ViewModel.Collections}"
                                   SelectedItem="{x:Bind ViewModel.SelectedCollection, Mode=TwoWay}"
                                   DisplayMemberPath="Name"
                                   x:Uid="Inbox_AutoSuggestPlaceholder" PlaceholderText="Auto-suggest"
@@ -137,7 +137,7 @@
                     <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1200" HorizontalAlignment="Center"
                                 MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1200), Mode=OneWay}">
                         <!-- Header -->
-                        <StackPanel Spacing="4">
+                        <StackPanel Spacing="8">
                             <controls:EngravedLabel x:Uid="Inbox_Title" Text="Smart Inbox"
                                        Style="{StaticResource PageTitleStyle}" />
                             <TextBlock x:Uid="Inbox_TriageSubtitle" Text="Review new files before they enter your knowledge base. AI suggests collections and tags."

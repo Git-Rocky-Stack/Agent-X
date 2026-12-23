@@ -13,6 +13,14 @@
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
         <converters:BoolToVisibilityConverter x:Key="InverseBoolToVis" IsInverted="True" />
         <converters:InverseBoolConverter x:Key="InverseBool" />
+        <converters:StringToVisibilityConverter x:Key="StringToVis" />
+
+        <!-- One finding, as the display shows it -->
+        <DataTemplate x:Key="PointTemplate" x:DataType="x:String">
+            <TextBlock Text="{x:Bind}"
+                       Style="{StaticResource StreamStyle}"
+                       IsTextSelectionEnabled="True" />
+        </DataTemplate>
     </Page.Resources>
 
     <Grid>
@@ -55,80 +63,75 @@
              LEFT PANEL: Document Selection
              ========================================================== -->
         <controls:Faceplate Grid.Column="0" Style="{StaticResource LeftPlateStyle}">
-            <Border>
-                <Grid RowSpacing="0">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+            <Grid RowSpacing="20">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-                    <!-- Header -->
-                    <StackPanel Grid.Row="0" Padding="20,20,20,12" Spacing="4">
-                        <controls:EngravedLabel x:Uid="Comp_SelectTitle" Text="Select Documents"
-                                   Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock Style="{StaticResource CaptionStyle}">
-                            <Run Text="{x:Bind ViewModel.SelectedDocuments.Count, Mode=OneWay}" />
-                            <Run x:Uid="Comp_SelectedRun" Text="selected" />
-                        </TextBlock>
-                    </StackPanel>
-
-                    <!-- Options -->
-                    <StackPanel Grid.Row="1" Padding="20,0,20,12" Spacing="8">
-                        <TextBox Text="{x:Bind ViewModel.FocusQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                 x:Uid="Comp_FocusPlaceholder" PlaceholderText="Focus topic (optional)..."
-                                 Style="{StaticResource InputTextBoxStyle}" />
-                        <ComboBox ItemsSource="{x:Bind ViewModel.DetailLevels}"
-                                  SelectedItem="{x:Bind ViewModel.DetailLevel, Mode=TwoWay}"
-                                  x:Uid="Comp_DetailLevelBox" Header="Detail Level"
-                                  HorizontalAlignment="Stretch" />
-                    </StackPanel>
-
-                    <!-- Document List -->
-                    <ListView Grid.Row="2"
-                              ItemsSource="{x:Bind ViewModel.AvailableDocuments}"
-                              SelectionMode="None"
-                              Padding="8,0">
-                        <ListView.ItemTemplate>
-                            <DataTemplate x:DataType="vm:DocumentSelectItem">
-                                <Grid Padding="8,4" ColumnSpacing="8">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <CheckBox Grid.Column="0"
-                                              IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
-                                              MinWidth="0"
-                                              AutomationProperties.LabeledBy="{Binding ElementName=CompareFileNameLabel}" />
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
-                                        <TextBlock x:Name="CompareFileNameLabel" Text="{x:Bind FileName}"
-                                                   Style="{StaticResource BodyStyle}"
-                                                   MaxLines="2"
-                                                   TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Text="{x:Bind FileType}"
-                                                   Style="{StaticResource CaptionStyle}" />
-                                    </StackPanel>
-                                </Grid>
-                            </DataTemplate>
-                        </ListView.ItemTemplate>
-                    </ListView>
-
-                    <!-- Compare Button -->
-                    <StackPanel Grid.Row="3" Padding="20,12" Spacing="8">
-                        <Button x:Uid="Comp_CompareBtn" Content="Compare Documents"
-                                Command="{x:Bind ViewModel.CompareDocumentsCommand}"
-                                IsEnabled="{x:Bind ViewModel.IsComparing, Mode=OneWay, Converter={StaticResource InverseBool}}"
-                                Style="{StaticResource AccentButtonStyle}"
-                                HorizontalAlignment="Stretch" />
-                        <Button x:Uid="Comp_CancelBtn" Content="Cancel"
-                                Command="{x:Bind ViewModel.CancelComparisonCommand}"
-                                Visibility="{x:Bind ViewModel.IsComparing, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                Style="{StaticResource SecondaryButtonStyle}"
-                                HorizontalAlignment="Stretch" />
-                    </StackPanel>
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <controls:EngravedLabel x:Uid="Comp_SelectTitle" Text="Select Documents"
+                               Style="{StaticResource SectionTitleStyle}" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center">
+                        <Run Text="{x:Bind ViewModel.SelectedDocuments.Count, Mode=OneWay}" />
+                        <Run x:Uid="Comp_SelectedRun" Text="selected" />
+                    </TextBlock>
                 </Grid>
-            </Border>
+
+                <StackPanel Grid.Row="1" Spacing="16">
+                    <TextBox Text="{x:Bind ViewModel.FocusQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             x:Uid="Comp_FocusBox" Header="Focus topic" PlaceholderText="Optional"
+                             Style="{StaticResource InputTextBoxStyle}" />
+                    <ComboBox ItemsSource="{x:Bind ViewModel.DetailLevels}"
+                              SelectedItem="{x:Bind ViewModel.DetailLevel, Mode=TwoWay}"
+                              x:Uid="Comp_DetailLevelBox" Header="Detail Level"
+                              HorizontalAlignment="Stretch" />
+                </StackPanel>
+
+                <ScrollViewer Grid.Row="2"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.AvailableDocuments, Mode=OneWay}">
+                        <ItemsRepeater.Layout>
+                            <StackLayout Spacing="4" />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="vm:DocumentSelectItem">
+                                <CheckBox IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
+                                          MinHeight="36"
+                                          HorizontalAlignment="Stretch"
+                                          ToolTipService.ToolTip="{x:Bind FileName}"
+                                          AutomationProperties.Name="{x:Bind FileName}">
+                                    <TextBlock Text="{x:Bind FileName}"
+                                               Style="{StaticResource BodySmallStyle}"
+                                               Foreground="{ThemeResource TextPrimaryBrush}"
+                                               MaxLines="1"
+                                               TextWrapping="NoWrap"
+                                               TextTrimming="CharacterEllipsis" />
+                                </CheckBox>
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+                </ScrollViewer>
+
+                <StackPanel Grid.Row="3" Spacing="8">
+                    <Button x:Uid="Comp_CompareBtn" Content="Compare"
+                            Command="{x:Bind ViewModel.CompareDocumentsCommand}"
+                            Style="{StaticResource AccentButtonStyle}"
+                            HorizontalAlignment="Stretch" />
+                    <Button x:Uid="Comp_CancelBtn" Content="Cancel"
+                            Command="{x:Bind ViewModel.CancelComparisonCommand}"
+                            Visibility="{x:Bind ViewModel.IsComparing, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            HorizontalAlignment="Stretch" />
+                </StackPanel>
+            </Grid>
         </controls:Faceplate>
 
         <!-- ==========================================================
@@ -140,27 +143,31 @@
                     <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="880" HorizontalAlignment="Center"
                                 MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
                         <!-- Header -->
-                        <StackPanel Spacing="4">
-                            <controls:EngravedLabel x:Uid="Comp_Title" Text="Comparative Analysis"
+                        <StackPanel Spacing="8">
+                            <controls:EngravedLabel x:Uid="Comp_Title" Text="Compare Documents"
                                        Style="{StaticResource PageTitleStyle}" />
-                            <TextBlock x:Uid="Comp_Subtitle" Text="Select 2+ documents to generate a structured side-by-side comparison."
-                                       Style="{StaticResource BodySecondaryStyle}" />
+                            <TextBlock x:Uid="Comp_Subtitle" Text="Select at least two documents on the left to see what they share, where they differ and where they contradict each other."
+                                       Style="{StaticResource BodySecondaryStyle}" TextWrapping="Wrap" />
                         </StackPanel>
 
-                        <!-- Progress -->
-                        <Border Style="{StaticResource WelcomeCardStyle}"
-                                Visibility="{x:Bind ViewModel.IsComparing, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                            <StackPanel Spacing="12" HorizontalAlignment="Left">
-                                <ProgressRing IsActive="True" Width="32" Height="32" />
-                                <TextBlock Text="{x:Bind ViewModel.ProgressMessage, Mode=OneWay}"
-                                           Style="{StaticResource BodyStyle}"
-                                           HorizontalAlignment="Center" />
-                            </StackPanel>
-                        </Border>
+                        <!-- What is going on, or what went wrong -->
+                        <StackPanel Orientation="Horizontal" Spacing="12"
+                                    Visibility="{x:Bind ViewModel.IsComparing, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                            <ProgressRing IsActive="{x:Bind ViewModel.IsComparing, Mode=OneWay}" Width="16" Height="16" />
+                            <TextBlock Text="{x:Bind ViewModel.ProgressMessage, Mode=OneWay}"
+                                       Style="{StaticResource BodySecondaryStyle}"
+                                       AutomationProperties.LiveSetting="Polite"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                                   Style="{StaticResource BodySecondaryStyle}"
+                                   AutomationProperties.LiveSetting="Polite"
+                                   TextWrapping="Wrap"
+                                   Visibility="{x:Bind ViewModel.StatusMessage, Mode=OneWay, Converter={StaticResource StringToVis}}" />
 
                         <!-- Summary -->
-                        <StackPanel Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="12">
-                            <Grid>
+                        <StackPanel Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="16">
+                            <Grid ColumnSpacing="12">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
@@ -178,122 +185,83 @@
                                     </TextBlock>
                                 </StackPanel>
                             </Grid>
-                            <TextBlock Text="{x:Bind ViewModel.ReportSummary, Mode=OneWay}"
-                                       Style="{StaticResource BodyStyle}"
-                                       TextWrapping="Wrap"
-                                       IsTextSelectionEnabled="True" />
+                            <controls:Display Padding="20,16">
+                                <TextBlock Text="{x:Bind ViewModel.ReportSummary, Mode=OneWay}"
+                                           Style="{StaticResource StreamStyle}"
+                                           IsTextSelectionEnabled="True" />
+                            </controls:Display>
                         </StackPanel>
 
                         <!-- Similarities -->
-                        <StackPanel Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="12">
+                        <StackPanel Visibility="{x:Bind SectionVisibility(ViewModel.HasReport, ViewModel.Similarities.Count), Mode=OneWay}" Spacing="16">
                             <controls:EngravedLabel x:Uid="Comp_SimilaritiesTitle" Text="Similarities" Style="{StaticResource SectionTitleStyle}" />
-                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.Similarities}">
-                                <ItemsRepeater.Layout><StackLayout Spacing="4" /></ItemsRepeater.Layout>
-                                <ItemsRepeater.ItemTemplate>
-                                    <DataTemplate x:DataType="x:String">
-                                        <Border Style="{StaticResource SpecRowStyle}">
-                                            <TextBlock Text="{x:Bind}"
-                                                       Style="{StaticResource BodyStyle}"
-                                                       TextWrapping="Wrap" />
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsRepeater.ItemTemplate>
-                            </ItemsRepeater>
+                            <controls:Display Padding="20,16">
+                                <ItemsRepeater ItemsSource="{x:Bind ViewModel.Similarities}"
+                                               ItemTemplate="{StaticResource PointTemplate}">
+                                    <ItemsRepeater.Layout>
+                                        <StackLayout Spacing="12" />
+                                    </ItemsRepeater.Layout>
+                                </ItemsRepeater>
+                            </controls:Display>
                         </StackPanel>
 
                         <!-- Differences -->
-                        <StackPanel Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="12">
+                        <StackPanel Visibility="{x:Bind SectionVisibility(ViewModel.HasReport, ViewModel.Differences.Count), Mode=OneWay}" Spacing="16">
                             <controls:EngravedLabel x:Uid="Comp_DifferencesTitle" Text="Differences" Style="{StaticResource SectionTitleStyle}" />
-                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.Differences}">
-                                <ItemsRepeater.Layout><StackLayout Spacing="4" /></ItemsRepeater.Layout>
-                                <ItemsRepeater.ItemTemplate>
-                                    <DataTemplate x:DataType="x:String">
-                                        <Border Style="{StaticResource SpecRowStyle}">
-                                            <TextBlock Text="{x:Bind}"
-                                                       Style="{StaticResource BodyStyle}"
-                                                       TextWrapping="Wrap" />
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsRepeater.ItemTemplate>
-                            </ItemsRepeater>
+                            <controls:Display Padding="20,16">
+                                <ItemsRepeater ItemsSource="{x:Bind ViewModel.Differences}"
+                                               ItemTemplate="{StaticResource PointTemplate}">
+                                    <ItemsRepeater.Layout>
+                                        <StackLayout Spacing="12" />
+                                    </ItemsRepeater.Layout>
+                                </ItemsRepeater>
+                            </controls:Display>
                         </StackPanel>
 
                         <!-- Contradictions -->
-                        <StackPanel Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="12">
+                        <StackPanel Visibility="{x:Bind SectionVisibility(ViewModel.HasReport, ViewModel.Contradictions.Count), Mode=OneWay}" Spacing="16">
                             <controls:EngravedLabel x:Uid="Comp_ContradictionsTitle" Text="Contradictions" Style="{StaticResource SectionTitleStyle}" />
-                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.Contradictions}">
-                                <ItemsRepeater.Layout><StackLayout Spacing="4" /></ItemsRepeater.Layout>
-                                <ItemsRepeater.ItemTemplate>
-                                    <DataTemplate x:DataType="x:String">
-                                        <Border Style="{StaticResource SpecRowStyle}">
-                                            <TextBlock Text="{x:Bind}"
-                                                       Style="{StaticResource BodyStyle}"
-                                                       TextWrapping="Wrap" />
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsRepeater.ItemTemplate>
-                            </ItemsRepeater>
+                            <controls:Display Padding="20,16">
+                                <ItemsRepeater ItemsSource="{x:Bind ViewModel.Contradictions}"
+                                               ItemTemplate="{StaticResource PointTemplate}">
+                                    <ItemsRepeater.Layout>
+                                        <StackLayout Spacing="12" />
+                                    </ItemsRepeater.Layout>
+                                </ItemsRepeater>
+                            </controls:Display>
                         </StackPanel>
 
-                        <!-- Export -->
-                        <StackPanel Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="12">
+                        <!-- What only one of them says -->
+                        <StackPanel Visibility="{x:Bind SectionVisibility(ViewModel.HasReport, ViewModel.UniquePoints.Count), Mode=OneWay}" Spacing="16">
                             <controls:EngravedLabel x:Uid="Comp_UniqueTitle" Text="Unique Points by Document"
                                        Style="{StaticResource SectionTitleStyle}" />
-
-                            <TextBlock x:Uid="Comp_NoUniquePoints" Text="No document-specific unique points were identified in this comparison."
-                                       Style="{StaticResource BodySecondaryStyle}"
-                                       Visibility="{x:Bind ViewModel.HasUniquePoints, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
-
-                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.UniquePoints, Mode=OneWay}"
-                                           Visibility="{x:Bind ViewModel.HasUniquePoints, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.UniquePoints, Mode=OneWay}">
                                 <ItemsRepeater.Layout>
-                                    <StackLayout Spacing="12" />
+                                    <StackLayout Spacing="20" />
                                 </ItemsRepeater.Layout>
                                 <ItemsRepeater.ItemTemplate>
                                     <DataTemplate x:DataType="vm:UniquePointGroup">
-                                        <Border Style="{StaticResource CardInsetStyle}"
-                                                Padding="16">
-                                            <StackPanel Spacing="8">
-                                                <TextBlock Text="{x:Bind DocumentName}"
-                                                           Style="{StaticResource BodyStrongStyle}" />
-
-                                                <ItemsRepeater ItemsSource="{x:Bind Points}">
+                                        <StackPanel Spacing="8">
+                                            <TextBlock Text="{x:Bind DocumentName}"
+                                                       Style="{StaticResource BodyStrongStyle}" />
+                                            <controls:Display Padding="20,16">
+                                                <ItemsRepeater ItemsSource="{x:Bind Points}"
+                                                               ItemTemplate="{StaticResource PointTemplate}">
                                                     <ItemsRepeater.Layout>
-                                                        <StackLayout Spacing="4" />
+                                                        <StackLayout Spacing="12" />
                                                     </ItemsRepeater.Layout>
-                                                    <ItemsRepeater.ItemTemplate>
-                                                        <DataTemplate x:DataType="x:String">
-                                                            <Border Style="{StaticResource SpecRowStyle}">
-                                                                <TextBlock Text="{x:Bind}"
-                                                                           Style="{StaticResource BodyStyle}"
-                                                                           TextWrapping="Wrap" />
-                                                            </Border>
-                                                        </DataTemplate>
-                                                    </ItemsRepeater.ItemTemplate>
                                                 </ItemsRepeater>
-                                            </StackPanel>
-                                        </Border>
+                                            </controls:Display>
+                                        </StackPanel>
                                     </DataTemplate>
                                 </ItemsRepeater.ItemTemplate>
                             </ItemsRepeater>
                         </StackPanel>
 
-                        <StackPanel Spacing="8">
-                            <Button x:Uid="Comp_ExportBtn" Content="Export Report"
-                                    Command="{x:Bind ViewModel.ExportReportCommand}"
-                                    Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                    Style="{StaticResource SecondaryButtonStyle}" />
-
-                            <!-- Status -->
-                            <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                                       Style="{StaticResource CaptionStyle}" />
-                        </StackPanel>
-
-                        <!-- Empty State -->
-                        <TextBlock Margin="0,40,0,0"
-                                   Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}"
-                                   x:Uid="Comp_EmptyState" Text="Select documents and compare"
-                                   Style="{StaticResource BodySecondaryStyle}" />
+                        <Button x:Uid="Comp_ExportBtn" Content="Export Report"
+                                Command="{x:Bind ViewModel.ExportReportCommand}"
+                                Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                                Style="{StaticResource SecondaryButtonStyle}" />
                     </StackPanel>
                 </ScrollViewer>
             </Grid>

@@ -88,7 +88,7 @@
 
                     <!-- What to look for, and where -->
                     <StackPanel Spacing="24">
-                        <StackPanel Spacing="4">
+                        <StackPanel Spacing="8">
                             <controls:EngravedLabel x:Uid="Search_Title" Text="Search"
                                        Style="{StaticResource PageTitleStyle}" />
                             <TextBlock x:Uid="Search_Subtitle" Text="Search across your entire document library using semantic AI, keywords, or both."
@@ -168,9 +168,9 @@
                             </StackPanel>
 
                             <StackPanel Grid.Column="1" Spacing="8">
-                                <controls:EngravedLabel x:Uid="Search_CollectionOverline" Text="COLLECTION"
+                                <controls:EngravedLabel x:Name="CollectionLabel" x:Uid="Search_CollectionOverline" Text="COLLECTION"
                                            Style="{StaticResource PlateLabelStyle}" />
-                                <ComboBox x:Name="CollectionFilterCombo"
+                                <ComboBox AutomationProperties.LabeledBy="{x:Bind CollectionLabel}" x:Name="CollectionFilterCombo"
                                           ItemsSource="{x:Bind ViewModel.CollectionFilters, Mode=OneWay}"
                                           SelectedIndex="0"
                                           DisplayMemberPath="Name"
@@ -237,21 +237,21 @@
                                 <!-- Min Score Slider -->
                                 <StackPanel Spacing="8">
                                     <StackPanel Orientation="Horizontal" Spacing="12">
-                                        <controls:EngravedLabel x:Uid="Search_MinRelevanceOverline" Text="MIN RELEVANCE"
+                                        <controls:EngravedLabel x:Name="MinRelevanceLabel" x:Uid="Search_MinRelevanceOverline" Text="MIN RELEVANCE"
                                                    Style="{StaticResource PlateLabelStyle}" />
                                         <TextBlock Style="{StaticResource MonoSmallStyle}"
                                                    Foreground="{ThemeResource TextPrimaryBrush}"
                                                    Text="{x:Bind local:SearchPage.FormatPercent(ViewModel.MinScoreFilter), Mode=OneWay}" />
                                     </StackPanel>
-                                    <Slider Minimum="0" Maximum="100" StepFrequency="5"
+                                    <Slider AutomationProperties.LabeledBy="{x:Bind MinRelevanceLabel}" Minimum="0" Maximum="100" StepFrequency="5"
                                             Value="{x:Bind ViewModel.MinScoreFilter, Mode=TwoWay}" />
                                 </StackPanel>
 
                                 <!-- Max Results -->
                                 <StackPanel Grid.Column="1" Spacing="8">
-                                    <controls:EngravedLabel x:Uid="Search_MaxResultsOverline" Text="MAX RESULTS"
+                                    <controls:EngravedLabel x:Name="MaxResultsLabel" x:Uid="Search_MaxResultsOverline" Text="MAX RESULTS"
                                                Style="{StaticResource PlateLabelStyle}" />
-                                    <NumberBox Minimum="1" Maximum="100"
+                                    <NumberBox AutomationProperties.LabeledBy="{x:Bind MaxResultsLabel}" Minimum="1" Maximum="100"
                                                SpinButtonPlacementMode="Inline"
                                                Value="{x:Bind ViewModel.TopKFilter, Mode=TwoWay}"
                                                SmallChange="5" LargeChange="10" />

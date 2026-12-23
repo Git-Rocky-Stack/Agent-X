@@ -6,7 +6,7 @@ namespace AgentX.App.ViewModels.Sync;
 // SYNC LOG DISPLAY ITEM
 //
 // Observable presentation wrapper around SyncLogEntity for the sync history
-// list. DirectionDisplay and StatusLabel are computed from the observable fields
+// list. DirectionDisplay and StatusText are computed from the observable fields
 // so they update automatically when Direction or IsSuccess change. The texts
 // shown for the direction and status are the labels the view model supplies
 // in the user's language; Direction keeps the stored token.
@@ -49,20 +49,10 @@ public partial class SyncLogDisplayItem : ObservableObject
 
     // -- Existing Computed Properties ------------------------------------------
 
-    /// <summary>
-    /// Short uppercase label for status badge display.
-    /// </summary>
-    public string StatusLabel => StatusText.ToUpperInvariant();
-
     // -- Properties Required by SyncSettingsPage.xaml DataTemplate -------------
 
-    /// <summary>
-    /// Status color: green (#41E25E) for success, red (#C8453E) for failure.
-    /// Bound by the XAML DataTemplate via SolidColorBrush Color="{x:Bind StatusColor}".
-    /// </summary>
-    public Windows.UI.Color StatusColor => IsSuccess
-        ? Windows.UI.Color.FromArgb(0xFF, 0x22, 0xC5, 0x5E)   // Green - success
-        : Windows.UI.Color.FromArgb(0xFF, 0xEF, 0x44, 0x44);  // Red - failure
+    /// <summary>The status word the lamp beside the entry is lit by, whatever the language.</summary>
+    public string StatusTone => IsSuccess ? "success" : "failed";
 
     /// <summary>
     /// Human-readable direction label: <see cref="ExportLabel"/> or <see cref="ImportLabel"/>.

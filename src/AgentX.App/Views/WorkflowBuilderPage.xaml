@@ -15,6 +15,7 @@
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
         <converters:BoolToVisibilityConverter x:Key="InverseBoolToVis" IsInverted="True" />
         <converters:InverseBoolConverter x:Key="InverseBool" />
+        <converters:BoolToOpacityConverter x:Key="BoolToOpacity" />
         <converters:StringToVisibilityConverter x:Key="StringToVis" />
     </Page.Resources>
 
@@ -58,96 +59,77 @@
              LEFT PANEL: Workflow List
              ========================================================== -->
         <controls:Faceplate Grid.Column="0" Style="{StaticResource LeftPlateStyle}">
-            <Border>
-                <Grid RowSpacing="0">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
+            <Grid RowSpacing="20">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
 
-                    <!-- Header -->
-                    <StackPanel Grid.Row="0" Padding="20,20,20,12" Spacing="4">
-                        <controls:EngravedLabel x:Uid="WfBuilder_Workflows" Text="Workflows"
-                                   Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock x:Uid="WfBuilder_MultiStepAiPipelines" Text="Multi-step AI pipelines"
-                                   Style="{StaticResource CaptionStyle}" />
-                    </StackPanel>
-
-                    <!-- Workflow Actions -->
-                    <StackPanel Grid.Row="1"
-                                Margin="20,0,20,12"
-                                Spacing="8">
-                        <Button x:Uid="WfBuilder_NewWorkflow" Content="New Workflow"
-                                Command="{x:Bind ViewModel.CreateWorkflowCommand}"
-                                Style="{StaticResource AccentButtonStyle}"
-                                HorizontalAlignment="Stretch" />
-
-                        <Button x:Uid="WfBuilder_ImportWorkflow" Content="Import Workflow"
-                                Click="ImportWorkflow_Click"
-                                Style="{StaticResource SecondaryButtonStyle}"
-                                HorizontalAlignment="Stretch" />
-                    </StackPanel>
-
-                    <!-- Workflow List -->
-                    <ListView Grid.Row="2"
-                              ItemsSource="{x:Bind ViewModel.Workflows}"
-                              SelectedItem="{x:Bind ViewModel.SelectedWorkflow, Mode=TwoWay}"
-                              IsEnabled="{x:Bind ViewModel.CanChangeWorkflowSelection, Mode=OneWay}"
-                              SelectionMode="Single"
-                              Padding="8,0">
-                        <ListView.ItemTemplate>
-                            <DataTemplate x:DataType="vm:WorkflowListItem">
-                                <StackPanel Padding="0,12" Spacing="8">
-                                    <!-- Name + Category -->
-                                    <StackPanel Spacing="4">
-                                        <TextBlock Text="{x:Bind Name}"
-                                                   Style="{StaticResource BodyStrongStyle}"
-                                                   TextTrimming="CharacterEllipsis" />
-                                        <TextBlock Text="{x:Bind Description}"
-                                                   Style="{StaticResource CaptionStyle}"
-                                                   TextWrapping="Wrap"
-                                                   MaxLines="2"
-                                                   Visibility="{x:Bind Description, Mode=OneWay, Converter={StaticResource StringToVis}}" />
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <TextBlock Text="{x:Bind CategoryLabel}"
-                                                       Style="{StaticResource CaptionStyle}" />
-                                            <TextBlock Style="{StaticResource CaptionStyle}">
-                                                <Run Text="{x:Bind StepCount}" /><Run x:Uid="WfBuilder_Steps" Text=" steps" />
-                                            </TextBlock>
-                                            <TextBlock Style="{StaticResource CaptionStyle}"
-                                                       Visibility="{x:Bind views:WorkflowBuilderPage.IntToVisibility(RunCount)}">
-                                                <Run Text="{x:Bind RunCount}" /><Run x:Uid="WfBuilder_Runs" Text=" runs" />
-                                            </TextBlock>
-                                        </StackPanel>
-                                    </StackPanel>
-
-                                    <!-- Actions -->
-                                    <StackPanel>
-                                        <Button x:Uid="WfBuilder_UseTemplate" Content="Use Template"
-                                                Command="{Binding ViewModel.UseTemplateCommand, ElementName=WorkflowPage}"
-                                                CommandParameter="{Binding Id}"
-                                                Style="{StaticResource CompactButtonStyle}"
-                                                Visibility="{x:Bind IsBuiltIn, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
-                                        <StackPanel Orientation="Horizontal"
-                                                    Spacing="4"
-                                                    Visibility="{x:Bind IsBuiltIn, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
-                                            <Button x:Uid="WfBuilder_Edit" Content="Edit"
-                                                    Command="{Binding ViewModel.EditWorkflowCommand, ElementName=WorkflowPage}"
-                                                    CommandParameter="{Binding Id}"
-                                                    Style="{StaticResource CompactButtonStyle}" />
-                                            <Button x:Uid="WfBuilder_Delete" Content="Delete"
-                                                    Command="{Binding ViewModel.DeleteWorkflowCommand, ElementName=WorkflowPage}"
-                                                    CommandParameter="{Binding Id}"
-                                                    Style="{StaticResource ToolbarButtonStyle}" />
-                                        </StackPanel>
-                                    </StackPanel>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ListView.ItemTemplate>
-                    </ListView>
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <controls:EngravedLabel x:Uid="WfBuilder_Workflows" Text="Workflows"
+                               Style="{StaticResource PageTitleStyle}" />
+                    <TextBlock Grid.Column="1"
+                               Text="{x:Bind ViewModel.Workflows.Count, Mode=OneWay}"
+                               Style="{StaticResource CaptionStyle}"
+                               VerticalAlignment="Center" />
                 </Grid>
-            </Border>
+
+                <StackPanel Grid.Row="1" Spacing="8">
+                    <Button x:Uid="WfBuilder_NewWorkflow" Content="New Workflow"
+                            Command="{x:Bind ViewModel.CreateWorkflowCommand}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            HorizontalAlignment="Stretch" />
+                    <Button x:Uid="WfBuilder_ImportWorkflow" Content="Import Workflow"
+                            Click="ImportWorkflow_Click"
+                            Style="{StaticResource GhostButtonStyle}"
+                            HorizontalAlignment="Stretch" />
+                </StackPanel>
+
+                <ListView Grid.Row="2"
+                          ItemsSource="{x:Bind ViewModel.Workflows}"
+                          SelectedItem="{x:Bind ViewModel.SelectedWorkflow, Mode=TwoWay}"
+                          IsEnabled="{x:Bind ViewModel.CanChangeWorkflowSelection, Mode=OneWay}"
+                          Opacity="{x:Bind ViewModel.CanChangeWorkflowSelection, Mode=OneWay, Converter={StaticResource BoolToOpacity}}"
+                          SelectionMode="Single"
+                          Margin="-12,0,-12,0"
+                          Background="Transparent"
+                          ItemContainerStyle="{StaticResource PlateListItemStyle}">
+                    <!-- The list dims as one; rows made while it is off would otherwise stay lit -->
+                    <ListView.Resources>
+                        <x:Double x:Key="ListViewItemDisabledThemeOpacity">1</x:Double>
+                    </ListView.Resources>
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:WorkflowListItem">
+                            <Border Style="{StaticResource ConversationItemStyle}">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="{x:Bind Name}"
+                                               Style="{StaticResource BodyStrongStyle}"
+                                               ToolTipService.ToolTip="{x:Bind Name}"
+                                               MaxLines="1"
+                                               TextWrapping="NoWrap"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <controls:FlowPanel ColumnSpacing="12" RowSpacing="2">
+                                        <TextBlock Text="{x:Bind CategoryLabel}"
+                                                   Style="{StaticResource CaptionStyle}" />
+                                        <TextBlock Style="{StaticResource CaptionStyle}">
+                                            <Run Text="{x:Bind StepCount}" /><Run x:Uid="WfBuilder_Steps" Text=" steps" />
+                                        </TextBlock>
+                                        <TextBlock Style="{StaticResource CaptionStyle}"
+                                                   Visibility="{x:Bind views:WorkflowBuilderPage.IntToVisibility(RunCount)}">
+                                            <Run Text="{x:Bind RunCount}" /><Run x:Uid="WfBuilder_Runs" Text=" runs" />
+                                        </TextBlock>
+                                    </controls:FlowPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </Grid>
         </controls:Faceplate>
 
         <!-- ==========================================================
@@ -157,41 +139,33 @@
             <Grid>
                 <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled">
-                    <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1200" HorizontalAlignment="Center"
-                                MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1200), Mode=OneWay}">
-                        <!-- === PAGE HEADER === -->
-                        <StackPanel Spacing="4">
-                            <controls:EngravedLabel x:Uid="WfBuilder_PageTitle" Text="Prompt Workflows"
-                                       Style="{StaticResource PageTitleStyle}" />
-                            <TextBlock x:Uid="WfBuilder_BuildMultiStepAi" Text="Build multi-step AI pipelines. Each step's output feeds the next."
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-
+                    <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="880" HorizontalAlignment="Center"
+                                MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
                         <!-- === EDITOR SECTION === -->
                         <StackPanel Visibility="{x:Bind ViewModel.IsEditing, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="20">
                             <controls:EngravedLabel x:Uid="WfBuilder_WorkflowEditor" Text="Workflow Editor"
-                                       Style="{StaticResource SectionTitleStyle}" />
+                                       Style="{StaticResource PageTitleStyle}" />
 
                             <!-- Name -->
-                            <StackPanel Spacing="4">
-                                <controls:EngravedLabel x:Uid="WfBuilder_Name" Text="Name" Style="{StaticResource PlateLabelStyle}" />
-                                <TextBox Text="{x:Bind ViewModel.EditName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            <StackPanel Spacing="8">
+                                <controls:EngravedLabel x:Name="NameLabel" x:Uid="WfBuilder_Name" Text="Name" Style="{StaticResource PlateLabelStyle}" />
+                                <TextBox AutomationProperties.LabeledBy="{x:Bind NameLabel}" Text="{x:Bind ViewModel.EditName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          x:Uid="WfBuilder_MyWorkflowPh" PlaceholderText="My Workflow"
                                          Style="{StaticResource InputTextBoxStyle}" />
                             </StackPanel>
 
                             <!-- Description -->
-                            <StackPanel Spacing="4">
-                                <controls:EngravedLabel x:Uid="WfBuilder_Description" Text="Description" Style="{StaticResource PlateLabelStyle}" />
-                                <TextBox Text="{x:Bind ViewModel.EditDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                            <StackPanel Spacing="8">
+                                <controls:EngravedLabel x:Name="DescriptionLabel" x:Uid="WfBuilder_Description" Text="Description" Style="{StaticResource PlateLabelStyle}" />
+                                <TextBox AutomationProperties.LabeledBy="{x:Bind DescriptionLabel}" Text="{x:Bind ViewModel.EditDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          x:Uid="WfBuilder_WhatDoesThisWorkflowPh" PlaceholderText="What does this workflow do?"
                                          Style="{StaticResource InputTextBoxStyle}" />
                             </StackPanel>
 
                             <!-- Category -->
-                            <StackPanel Spacing="4">
-                                <controls:EngravedLabel x:Uid="WfBuilder_Category" Text="Category" Style="{StaticResource PlateLabelStyle}" />
-                                <ComboBox ItemsSource="{x:Bind ViewModel.CategoryOptions}"
+                            <StackPanel Spacing="8">
+                                <controls:EngravedLabel x:Name="EditCategoryLabel" x:Uid="WfBuilder_Category" Text="Category" Style="{StaticResource PlateLabelStyle}" />
+                                <ComboBox AutomationProperties.LabeledBy="{x:Bind EditCategoryLabel}" ItemsSource="{x:Bind ViewModel.CategoryOptions}"
                                           SelectedIndex="{x:Bind ViewModel.SelectedCategoryIndex, Mode=TwoWay}"
                                           HorizontalAlignment="Stretch" />
                             </StackPanel>
@@ -208,6 +182,7 @@
                                 <Button Grid.Column="1"
                                         x:Uid="WfBuilder_AddStep" Content="Add Step"
                                         Command="{x:Bind ViewModel.AddStepCommand}"
+                                        Margin="16,0,0,0"
                                         Style="{StaticResource SecondaryButtonStyle}" />
                             </Grid>
 
@@ -219,7 +194,7 @@
                                 <ItemsRepeater.ItemTemplate>
                                     <DataTemplate x:DataType="vm:WorkflowStepItem">
                                         <Border Style="{StaticResource CardInsetStyle}" >
-                                            <StackPanel Spacing="12">
+                                            <StackPanel Spacing="20">
                                                 <!-- Step Header -->
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
@@ -241,7 +216,9 @@
                                                     <!-- Move / Delete Buttons -->
                                                     <StackPanel Grid.Column="2"
                                                                 Orientation="Horizontal"
-                                                                Spacing="4">
+                                                                VerticalAlignment="Center"
+                                                                Margin="12,0,0,0"
+                                                                Spacing="8">
                                                         <Button Content="Move up"
                                                                 Command="{Binding ViewModel.MoveStepUpCommand, ElementName=WorkflowPage}"
                                                                 CommandParameter="{x:Bind}"
@@ -261,23 +238,29 @@
                                                 </Grid>
 
                                                 <!-- Step Type -->
-                                                <ComboBox ItemsSource="{Binding ViewModel.StepTypes, ElementName=WorkflowPage}"
-                                                          SelectedItem="{x:Bind StepType, Mode=TwoWay}"
-                                                          HorizontalAlignment="Stretch"
-                                                          x:Uid="WfBuilder_StepType" Header="Step Type" />
+                                                <StackPanel Spacing="8">
+                                                    <controls:EngravedLabel x:Uid="WfBuilder_StepTypeLabel" Text="Step type"
+                                                               Style="{StaticResource PlateLabelStyle}" />
+                                                    <ComboBox ItemsSource="{Binding ViewModel.StepTypeOptions, ElementName=WorkflowPage}"
+                                                              SelectedIndex="{x:Bind SelectedStepTypeIndex, Mode=TwoWay}"
+                                                              HorizontalAlignment="Stretch"
+                                                              x:Uid="WfBuilder_StepType" AutomationProperties.Name="Step type" />
+                                                </StackPanel>
 
                                                 <!-- Prompt Template -->
-                                                <TextBox Text="{x:Bind PromptTemplate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                         x:Uid="WfBuilder_EnterPromptUseInputPh" PlaceholderText="Enter prompt... Use {{input}} for original input, {{previous_output}} for last step's output"
-                                                         AcceptsReturn="True"
-                                                         TextWrapping="Wrap"
-                                                         MinHeight="80"
-                                                         MaxHeight="200"
-                                                         Header="Prompt Template"
-                                                         Style="{StaticResource InputTextBoxStyle}" />
+                                                <StackPanel Spacing="8">
+                                                    <controls:EngravedLabel x:Uid="WfBuilder_PromptLabel" Text="Prompt template"
+                                                               Style="{StaticResource PlateLabelStyle}" />
+                                                    <TextBox Text="{x:Bind PromptTemplate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                             x:Uid="WfBuilder_EnterPromptUseInputPh" PlaceholderText="Enter prompt... Use {{input}} for original input, {{previous_output}} for last step's output"
+                                                             MinHeight="80"
+                                                             MaxHeight="200"
+                                                             AutomationProperties.Name="Prompt template"
+                                                             Style="{StaticResource InputTextAreaStyle}" />
+                                                </StackPanel>
 
                                                 <!-- Step Settings: the JSON the step type reads, checked as it is typed -->
-                                                <StackPanel Spacing="4"
+                                                <StackPanel Spacing="8"
                                                             Visibility="{x:Bind HasSettings, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                                                     <controls:EngravedLabel x:Uid="WfBuilder_StepSettingsLabel" Text="Step settings (JSON)"
                                                                Style="{StaticResource PlateLabelStyle}" />
@@ -286,10 +269,8 @@
                                                                  AutomationProperties.Name="Step settings (JSON)"
                                                                  Text="{x:Bind ConfigText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                                                  PlaceholderText="{x:Bind ConfigExample, Mode=OneWay}"
-                                                                 AcceptsReturn="True"
-                                                                 TextWrapping="Wrap"
                                                                  MaxHeight="160"
-                                                                 Style="{StaticResource InputTextBoxStyle}" />
+                                                                 Style="{StaticResource InputTextAreaStyle}" />
                                                         <!-- NO-GO edge while the settings cannot be used -->
                                                         <Border BorderBrush="{ThemeResource ErrorBrush}"
                                                                 BorderThickness="1"
@@ -311,138 +292,122 @@
                             </ItemsRepeater>
 
                             <!-- Action Buttons -->
-                            <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
-                                <Button x:Uid="WfBuilder_Cancel" Content="Cancel"
-                                        Command="{x:Bind ViewModel.CancelEditCommand}"
-                                        Style="{StaticResource SecondaryButtonStyle}" />
+                            <StackPanel Orientation="Horizontal" Spacing="12">
                                 <Button x:Uid="WfBuilder_SaveWorkflow" Content="Save Workflow"
                                         Command="{x:Bind ViewModel.SaveWorkflowCommand}"
                                         Style="{StaticResource AccentButtonStyle}" />
+                                <Button x:Uid="WfBuilder_Cancel" Content="Cancel"
+                                        Command="{x:Bind ViewModel.CancelEditCommand}"
+                                        Style="{StaticResource GhostButtonStyle}" />
                             </StackPanel>
                         </StackPanel>
 
-                        <!-- === RUNNER SECTION === -->
-                        <controls:Tray Visibility="{x:Bind ViewModel.ShowWorkflowRunnerSection, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                            <StackPanel Spacing="20">
-                                <Border Style="{StaticResource CardAccentStyle}" 
-                                        Visibility="{x:Bind ViewModel.HasFocusedWorkflowRunLanding, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                                    <Grid ColumnSpacing="16">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <StackPanel Spacing="4">
-                                            <TextBlock x:Uid="WfBuilder_FocusedWorkflowRun" Text="Focused Workflow Run"
-                                                       Style="{StaticResource BodyStrongStyle}" />
-                                            <TextBlock Text="{x:Bind ViewModel.FocusedWorkflowRunSourceLabel, Mode=OneWay}"
-                                                       Style="{StaticResource BodySecondaryStyle}"
-                                                       TextWrapping="Wrap" />
-                                            <TextBlock x:Uid="WfBuilder_TheMatchingWorkflowAnd" Text="The matching workflow and stored result were brought to the top of the page for review."
-                                                       Style="{StaticResource CaptionStyle}"
-                                                       TextWrapping="Wrap" />
-                                        </StackPanel>
-
-                                        <Button Grid.Column="1"
-                                                x:Uid="WfBuilder_Dismiss" Content="Dismiss"
-                                                Command="{x:Bind ViewModel.DismissFocusedWorkflowRunLandingCommand}"
-                                                Style="{StaticResource GhostButtonStyle}"
-                                                VerticalAlignment="Top" />
-                                    </Grid>
-                                </Border>
-
+                        <!-- === THE SELECTED WORKFLOW === -->
+                        <StackPanel Visibility="{x:Bind ViewModel.ShowWorkflowRunnerSection, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="36">
+                            <Border Style="{StaticResource CardAccentStyle}"
+                                    Visibility="{x:Bind ViewModel.HasFocusedWorkflowRunLanding, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-
-                                    <StackPanel Spacing="4">
-                                        <controls:EngravedLabel x:Uid="WfBuilder_RunWorkflow" Text="Run Workflow"
-                                                   Style="{StaticResource SectionTitleStyle}" />
-                                        <TextBlock Text="{x:Bind ViewModel.SelectedWorkflowName, Mode=OneWay}"
-                                                   Style="{StaticResource CaptionStyle}" />
-                                    </StackPanel>
-
-                                    <Button Grid.Column="1"
-                                            x:Uid="WfBuilder_ExportJson" Content="Export JSON"
-                                            Click="ExportWorkflowToClipboard_Click"
-                                            Tag="{x:Bind ViewModel.SelectedWorkflowId, Mode=OneWay}"
-                                            Style="{StaticResource SecondaryButtonStyle}"
-                                            VerticalAlignment="Center" />
-                                </Grid>
-
-                                <!-- Template Guide -->
-                                <StackPanel Visibility="{x:Bind ViewModel.HasSelectedTemplateGuide, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="12">
-                                    <StackPanel Spacing="4">
-                                        <controls:EngravedLabel x:Uid="WfBuilder_TemplateGuide" Text="Template Guide"
-                                                   Style="{StaticResource SectionTitleStyle}" />
-                                        <TextBlock Text="{x:Bind ViewModel.SelectedTemplateGuideSummary, Mode=OneWay}"
+                                    <StackPanel Spacing="4" VerticalAlignment="Center">
+                                        <TextBlock x:Uid="WfBuilder_OpenedFromOperations" Text="Opened from Operations"
+                                                   Style="{StaticResource BodyStrongStyle}" />
+                                        <TextBlock Text="{x:Bind ViewModel.FocusedWorkflowRunSourceLabel, Mode=OneWay}"
                                                    Style="{StaticResource BodySecondaryStyle}"
                                                    TextWrapping="Wrap" />
                                     </StackPanel>
+                                    <Button Grid.Column="1"
+                                            x:Uid="WfBuilder_Dismiss" Content="Dismiss"
+                                            Command="{x:Bind ViewModel.DismissFocusedWorkflowRunLandingCommand}"
+                                            Style="{StaticResource GhostButtonStyle}"
+                                            Margin="16,0,0,0" />
+                                </Grid>
+                            </Border>
 
-                                    <Grid ColumnSpacing="16">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-
-                                        <StackPanel Spacing="4">
-                                            <controls:EngravedLabel x:Uid="WfBuilder_BestFor" Text="Best For"
-                                                       Style="{StaticResource PlateLabelStyle}" />
-                                            <TextBlock Text="{x:Bind ViewModel.SelectedTemplateGuideBestFor, Mode=OneWay}"
-                                                       Style="{StaticResource BodyStyle}"
-                                                       TextWrapping="Wrap" />
-                                        </StackPanel>
-
-                                        <StackPanel Grid.Column="1" Spacing="4">
-                                            <controls:EngravedLabel x:Uid="WfBuilder_YouLlGet" Text="You'll Get"
-                                                       Style="{StaticResource PlateLabelStyle}" />
-                                            <TextBlock Text="{x:Bind ViewModel.SelectedTemplateGuideOutcome, Mode=OneWay}"
-                                                       Style="{StaticResource BodyStyle}"
-                                                       TextWrapping="Wrap" />
-                                        </StackPanel>
-                                    </Grid>
-
-                                    <StackPanel Spacing="8"
-                                                Visibility="{x:Bind ViewModel.HasSelectedTemplateGuideExamples, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                                        <controls:EngravedLabel x:Uid="WfBuilder_TryItWith" Text="Try It With"
-                                                   Style="{StaticResource PlateLabelStyle}" />
-                                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.SelectedTemplateGuideExamples, Mode=OneWay}">
-                                            <ItemsRepeater.Layout>
-                                                <StackLayout Spacing="8" />
-                                            </ItemsRepeater.Layout>
-                                            <ItemsRepeater.ItemTemplate>
-                                                <DataTemplate x:DataType="vm:WorkflowTemplateGuideExampleItem">
-                                                    <Border Style="{StaticResource SpecRowStyle}">
-                                                        <TextBlock Text="{x:Bind Text}"
-                                                                   Style="{StaticResource BodyStyle}"
-                                                                   TextWrapping="Wrap" />
-                                                    </Border>
-                                                </DataTemplate>
-                                            </ItemsRepeater.ItemTemplate>
-                                        </ItemsRepeater>
-                                    </StackPanel>
-
-                                    <TextBlock x:Uid="WfBuilder_RunTheTemplateAs" Text="Run the template as-is if it already fits. Use Template if you want to customize the steps before saving your own version."
-                                               Style="{StaticResource CaptionStyle}"
+                            <StackPanel Spacing="20">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="{x:Bind ViewModel.SelectedWorkflowName, Mode=OneWay}"
+                                               Style="{StaticResource HeadingLargeStyle}"
                                                TextWrapping="Wrap" />
+                                    <TextBlock Text="{x:Bind ViewModel.SelectedWorkflowSummary, Mode=OneWay}"
+                                               Style="{StaticResource BodySecondaryStyle}"
+                                               TextWrapping="Wrap"
+                                               Visibility="{x:Bind ViewModel.SelectedWorkflowSummary, Mode=OneWay, Converter={StaticResource StringToVis}}" />
                                 </StackPanel>
 
-                                <!-- Input -->
-                                <StackPanel Spacing="4">
-                                    <controls:EngravedLabel x:Uid="WfBuilder_Input" Text="Input" Style="{StaticResource PlateLabelStyle}" />
-                                    <TextBox Text="{x:Bind ViewModel.RunInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                             x:Uid="WfBuilder_PasteOrTypeThePh" PlaceholderText="Paste or type the content you want to process..."
-                                             AcceptsReturn="True"
-                                             TextWrapping="Wrap"
-                                             MinHeight="120"
-                                             MaxHeight="300"
-                                             Style="{StaticResource InputTextBoxStyle}" />
-                                </StackPanel>
+                                <controls:FlowPanel ColumnSpacing="8" RowSpacing="8">
+                                    <Button x:Uid="WfBuilder_UseTemplate" Content="Customize a copy"
+                                            Command="{x:Bind ViewModel.UseTemplateCommand}"
+                                            CommandParameter="{x:Bind ViewModel.SelectedWorkflowId, Mode=OneWay}"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            Visibility="{x:Bind ViewModel.IsSelectedWorkflowBuiltIn, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                                    <Button x:Uid="WfBuilder_Edit" Content="Edit"
+                                            Command="{x:Bind ViewModel.EditWorkflowCommand}"
+                                            CommandParameter="{x:Bind ViewModel.SelectedWorkflowId, Mode=OneWay}"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            Visibility="{x:Bind ViewModel.IsSelectedWorkflowOwn, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                                    <Button x:Uid="WfBuilder_ExportJson" Content="Export JSON"
+                                            Click="ExportWorkflowToClipboard_Click"
+                                            Tag="{x:Bind ViewModel.SelectedWorkflowId, Mode=OneWay}"
+                                            Style="{StaticResource GhostButtonStyle}" />
+                                    <Button x:Uid="WfBuilder_Delete" Content="Delete"
+                                            Command="{x:Bind ViewModel.DeleteWorkflowCommand}"
+                                            CommandParameter="{x:Bind ViewModel.SelectedWorkflowId, Mode=OneWay}"
+                                            Style="{StaticResource GhostButtonStyle}"
+                                            Visibility="{x:Bind ViewModel.IsSelectedWorkflowOwn, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                                </controls:FlowPanel>
 
-                                <!-- Run / Cancel Buttons -->
+                                <Grid ColumnSpacing="24"
+                                      Visibility="{x:Bind ViewModel.HasSelectedTemplateGuide, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Spacing="8">
+                                        <controls:EngravedLabel x:Uid="WfBuilder_BestFor" Text="Best For"
+                                                   Style="{StaticResource PlateLabelStyle}" />
+                                        <TextBlock Text="{x:Bind ViewModel.SelectedTemplateGuideBestFor, Mode=OneWay}"
+                                                   Style="{StaticResource BodyStyle}"
+                                                   TextWrapping="Wrap" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Spacing="8">
+                                        <controls:EngravedLabel x:Uid="WfBuilder_YouLlGet" Text="You'll Get"
+                                                   Style="{StaticResource PlateLabelStyle}" />
+                                        <TextBlock Text="{x:Bind ViewModel.SelectedTemplateGuideOutcome, Mode=OneWay}"
+                                                   Style="{StaticResource BodyStyle}"
+                                                   TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <StackPanel Spacing="8"
+                                            Visibility="{x:Bind ViewModel.HasSelectedTemplateGuideExamples, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                                    <controls:EngravedLabel x:Uid="WfBuilder_TryItWith" Text="Try It With"
+                                               Style="{StaticResource PlateLabelStyle}" />
+                                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.SelectedTemplateGuideExamples, Mode=OneWay}">
+                                        <ItemsRepeater.Layout>
+                                            <StackLayout Spacing="4" />
+                                        </ItemsRepeater.Layout>
+                                        <ItemsRepeater.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:WorkflowTemplateGuideExampleItem">
+                                                <TextBlock Text="{x:Bind Text}"
+                                                           Style="{StaticResource BodyStyle}"
+                                                           TextWrapping="Wrap" />
+                                            </DataTemplate>
+                                        </ItemsRepeater.ItemTemplate>
+                                    </ItemsRepeater>
+                                </StackPanel>
+                            </StackPanel>
+
+                            <StackPanel Spacing="16">
+                                <controls:EngravedLabel x:Uid="WfBuilder_RunWorkflow" Text="Run Workflow"
+                                           Style="{StaticResource SectionTitleStyle}" />
+                                <TextBox Text="{x:Bind ViewModel.RunInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         x:Uid="WfBuilder_PasteOrTypeThePh" AutomationProperties.Name="Input" PlaceholderText="Paste or type the content you want to process..."
+                                         MinHeight="120"
+                                         MaxHeight="300"
+                                         Style="{StaticResource InputTextAreaStyle}" />
                                 <StackPanel Orientation="Horizontal" Spacing="12">
                                     <Button x:Uid="WfBuilder_Run" Content="Run"
                                             Command="{x:Bind ViewModel.RunWorkflowCommand}"
@@ -454,8 +419,6 @@
                                             Visibility="{x:Bind ViewModel.IsRunning, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                                             Style="{StaticResource SecondaryButtonStyle}" />
                                 </StackPanel>
-
-                                <!-- Progress -->
                                 <StackPanel Spacing="8"
                                             Visibility="{x:Bind ViewModel.IsRunning, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                                     <ProgressBar Value="{x:Bind ViewModel.RunProgress, Mode=OneWay}"
@@ -464,135 +427,85 @@
                                     <TextBlock Style="{StaticResource CaptionStyle}">
                                         <Run x:Uid="WfBuilder_Running" Text="Running:" />
                                         <Run Text="{x:Bind ViewModel.CurrentStepName, Mode=OneWay}" />
-                                        <Run Text="(" /><Run Text="{x:Bind ViewModel.RunProgress, Mode=OneWay}" />
-                                        <Run Text="/" /><Run Text="{x:Bind ViewModel.RunTotalSteps, Mode=OneWay}" /><Run Text=")" />
+                                        <Run Text="(" /><Run Text="{x:Bind ViewModel.RunProgress, Mode=OneWay}" /><Run Text="/" /><Run Text="{x:Bind ViewModel.RunTotalSteps, Mode=OneWay}" /><Run Text=")" />
                                     </TextBlock>
                                 </StackPanel>
                             </StackPanel>
-                        </controls:Tray>
-
-                        <!-- === RECENT RUNS === -->
-                        <StackPanel Visibility="{x:Bind ViewModel.HasSelectedWorkflow, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="16">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <controls:EngravedLabel x:Uid="WfBuilder_RecentRuns" Text="Recent Runs"
-                                           Style="{StaticResource SectionTitleStyle}" />
-                                <TextBlock Grid.Column="1"
-                                           Text="{x:Bind ViewModel.SelectedWorkflowName, Mode=OneWay}"
-                                           Style="{StaticResource CaptionStyle}"
-                                           VerticalAlignment="Center" />
-                            </Grid>
-
-                            <TextBlock x:Uid="WfBuilder_StoredWorkflowResultsYou" Text="Stored workflow results you can reopen without rerunning."
-                                       Style="{StaticResource CaptionStyle}" />
-
-                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.RecentRuns, Mode=OneWay}"
-                                           Visibility="{x:Bind ViewModel.HasRecentRuns, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                                <ItemsRepeater.Layout>
-                                    <StackLayout Spacing="8" />
-                                </ItemsRepeater.Layout>
-                                <ItemsRepeater.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:WorkflowRunHistoryDisplayItem">
-                                        <Border Style="{StaticResource CardInsetStyle}" >
-                                            <StackPanel Spacing="8">
-                                                <TextBlock Visibility="{x:Bind IsFocused, Mode=OneWay, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center" x:Uid="WfBuilder_OpenedFromOperations" Text="Opened from Operations"
-                                                               Style="{StaticResource CaptionStyle}" />
-
-                                                <Grid>
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-
-                                                    <StackPanel Spacing="4">
-                                                        <TextBlock Text="{x:Bind StatusText}"
-                                                                   Style="{StaticResource BodyStrongStyle}" />
-                                                        <TextBlock Text="{x:Bind StartedAtText}"
-                                                                   Style="{StaticResource CaptionStyle}" />
-                                                    </StackPanel>
-
-                                                    <StackPanel Grid.Column="1"
-                                                                Spacing="8">
-                                                        <Button x:Uid="WfBuilder_OpenResult" Content="Open Result"
-                                                                Command="{Binding ViewModel.OpenHistoricalRunCommand, ElementName=WorkflowPage}"
-                                                                CommandParameter="{Binding}"
-                                                                Style="{StaticResource SecondaryButtonStyle}" />
-                                                        <Button x:Uid="WfBuilder_SaveAsDocument" Content="Save as Document"
-                                                                Command="{Binding ViewModel.SaveHistoricalRunToVaultCommand, ElementName=WorkflowPage}"
-                                                                CommandParameter="{Binding}"
-                                                                Style="{StaticResource GhostButtonStyle}" />
-                                                        <Button x:Uid="WfBuilder_ExportResult" Content="Export Result"
-                                                                Click="ExportHistoricalRun_Click"
-                                                                Tag="{x:Bind}"
-                                                                Style="{StaticResource GhostButtonStyle}" />
-                                                    </StackPanel>
-                                                </Grid>
-
-                                                <TextBlock Text="{x:Bind DetailText}"
-                                                           Style="{StaticResource CaptionStyle}" />
-
-                                                <TextBlock Text="{x:Bind PreviewText}"
-                                                           Style="{StaticResource BodyStyle}"
-                                                           TextWrapping="Wrap"
-                                                           MaxLines="3"
-                                                           Visibility="{x:Bind HasPreview, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
-
-                                                <TextBlock Text="{x:Bind ErrorMessage}"
-                                                           Style="{StaticResource CaptionStyle}"
-                                                           Foreground="{ThemeResource ErrorBrush}"
-                                                           TextWrapping="Wrap"
-                                                           Visibility="{x:Bind HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
-                                            </StackPanel>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsRepeater.ItemTemplate>
-                            </ItemsRepeater>
-
-                            <TextBlock x:Uid="WfBuilder_NoRunsRecordedYet" Text="No runs recorded yet for the selected workflow."
-                                       Style="{StaticResource BodySecondaryStyle}"
-                                       Visibility="{x:Bind ViewModel.ShowRecentRunsEmptyState, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
                         </StackPanel>
 
-                        <!-- === STEP OUTPUTS === -->
-                        <StackPanel Visibility="{x:Bind ViewModel.HasStepOutputs, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="16">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Spacing="4">
+                        <!-- === STATUS MESSAGE === -->
+                        <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                                   Style="{StaticResource CaptionStyle}"
+                                   TextWrapping="Wrap"
+                                   Visibility="{x:Bind ViewModel.StatusMessage, Mode=OneWay, Converter={StaticResource StringToVis}}" />
+
+                        <StackPanel Visibility="{x:Bind ViewModel.ShowRunResults, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="36">
+                            <!-- === FINAL OUTPUT === -->
+                            <StackPanel Visibility="{x:Bind ViewModel.HasRunOutputOrError, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="16">
+                                <controls:EngravedLabel x:Uid="WfBuilder_FinalOutput" Text="Final Output"
+                                           Style="{StaticResource SectionTitleStyle}" />
+                                <Border Style="{StaticResource InlineErrorBarStyle}"
+                                        Visibility="{x:Bind ViewModel.RunErrorMessage, Mode=OneWay, Converter={StaticResource StringToVis}}">
+                                    <TextBlock Text="{x:Bind ViewModel.RunErrorMessage, Mode=OneWay}"
+                                               Style="{StaticResource CaptionStyle}"
+                                               Foreground="{ThemeResource ErrorBrush}"
+                                               TextWrapping="Wrap" />
+                                </Border>
+                                <controls:Display Padding="20,16" Visibility="{x:Bind ViewModel.HasRunOutput, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                                    <ScrollViewer MaxHeight="480" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                        <TextBlock Text="{x:Bind ViewModel.RunOutput, Mode=OneWay}"
+                                                   Style="{StaticResource StreamStyle}"
+                                                   IsTextSelectionEnabled="True" />
+                                    </ScrollViewer>
+                                </controls:Display>
+                                <controls:FlowPanel ColumnSpacing="8" RowSpacing="8">
+                                    <Button x:Uid="WfBuilder_SaveAsDocument2" Content="Save as Document"
+                                            Command="{x:Bind ViewModel.SaveCurrentResultToVaultCommand}"
+                                            IsEnabled="{x:Bind ViewModel.CanSaveCurrentResultToVault, Mode=OneWay}"
+                                            Style="{StaticResource SecondaryButtonStyle}" />
+                                    <Button x:Uid="WfBuilder_CopyToClipboard" Content="Copy to Clipboard"
+                                            Click="CopyOutputToClipboard"
+                                            Style="{StaticResource GhostButtonStyle}" />
+                                    <Button x:Uid="WfBuilder_ExportResult2" Content="Export Result"
+                                            Click="ExportCurrentResult_Click"
+                                            Style="{StaticResource GhostButtonStyle}" />
+                                    <Button x:Uid="WfBuilder_OpenVault" Content="Open Vault"
+                                            Command="{x:Bind ViewModel.OpenKnowledgeVaultCommand}"
+                                            Style="{StaticResource GhostButtonStyle}" />
+                                </controls:FlowPanel>
+                            </StackPanel>
+
+                            <!-- === STEP OUTPUTS === -->
+                            <StackPanel Visibility="{x:Bind ViewModel.HasStepOutputs, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="16">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
                                     <controls:EngravedLabel x:Uid="WfBuilder_StepOutputs" Text="Step Outputs"
                                                Style="{StaticResource SectionTitleStyle}" />
-                                    <TextBlock Text="{x:Bind ViewModel.RunResultContextText, Mode=OneWay}"
-                                               Style="{StaticResource CaptionStyle}"
-                                               Visibility="{x:Bind ViewModel.HasRunResultContextText, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="1"
-                                            Orientation="Horizontal"
-                                            Spacing="16">
-                                    <TextBlock Style="{StaticResource CaptionStyle}"
-                                               VerticalAlignment="Center">
-                                        <Run Text="{x:Bind ViewModel.RunTotalTokens, Mode=OneWay}" />
-                                        <Run x:Uid="WfBuilder_Tokens" Text="tokens" />
-                                    </TextBlock>
-                                    <TextBlock Style="{StaticResource CaptionStyle}"
-                                               VerticalAlignment="Center">
-                                        <Run Text="{x:Bind ViewModel.RunDurationMs, Mode=OneWay}" />
-                                        <Run Text="ms" />
-                                    </TextBlock>
-                                </StackPanel>
-                            </Grid>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                        <TextBlock Style="{StaticResource CaptionStyle}">
+                                            <Run Text="{x:Bind ViewModel.RunTotalTokens, Mode=OneWay}" />
+                                            <Run x:Uid="WfBuilder_Tokens" Text="tokens" />
+                                        </TextBlock>
+                                        <TextBlock Style="{StaticResource CaptionStyle}">
+                                            <Run Text="{x:Bind ViewModel.RunDurationMs, Mode=OneWay}" />
+                                            <Run Text="ms" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Text="{x:Bind ViewModel.RunResultContextText, Mode=OneWay}"
+                                           Style="{StaticResource CaptionStyle}"
+                                           TextWrapping="Wrap"
+                                           Visibility="{x:Bind ViewModel.HasRunResultContextText, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
 
-                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.StepOutputs}">
-                                <ItemsRepeater.Layout>
-                                    <StackLayout Spacing="8" />
-                                </ItemsRepeater.Layout>
-                                <ItemsRepeater.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:StepOutputItem">
-                                        <Border Style="{StaticResource CardInsetStyle}" >
+                                <ItemsRepeater ItemsSource="{x:Bind ViewModel.StepOutputs}">
+                                    <ItemsRepeater.Layout>
+                                        <StackLayout Spacing="20" />
+                                    </ItemsRepeater.Layout>
+                                    <ItemsRepeater.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:StepOutputItem">
                                             <StackPanel Spacing="8">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
@@ -604,135 +517,107 @@
                                                     <TextBlock Grid.Column="1"
                                                                Text="{x:Bind StepName}"
                                                                Style="{StaticResource BodyStrongStyle}"
-                                                               Margin="8,0,0,0"
-                                                               VerticalAlignment="Center" />
+                                                               TextWrapping="Wrap"
+                                                               Margin="8,0,16,0" />
                                                     <TextBlock Grid.Column="2"
-                                                               Style="{StaticResource CaptionStyle}"
-                                                               VerticalAlignment="Center">
-                                                        <Run Text="{x:Bind TokensUsed}" /><Run x:Uid="WfBuilder_Tok" Text=" tok" />
+                                                               Style="{StaticResource CaptionStyle}">
+                                                        <Run Text="{x:Bind TokensUsed}" /><Run x:Uid="WfBuilder_Tok" Text=" tokens" />
                                                     </TextBlock>
                                                 </Grid>
-                                                <TextBlock Text="{x:Bind Output}"
-                                                           Style="{StaticResource BodyStyle}"
-                                                           TextWrapping="Wrap"
-                                                           MaxLines="10"
-                                                           IsTextSelectionEnabled="True" />
+                                                <controls:Display Padding="16,12">
+                                                    <TextBlock Text="{x:Bind Output}"
+                                                               Style="{StaticResource StreamStyle}"
+                                                               MaxLines="10"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               IsTextSelectionEnabled="True" />
+                                                </controls:Display>
                                             </StackPanel>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsRepeater.ItemTemplate>
-                            </ItemsRepeater>
+                                        </DataTemplate>
+                                    </ItemsRepeater.ItemTemplate>
+                                </ItemsRepeater>
+                            </StackPanel>
                         </StackPanel>
 
-                        <!-- === FINAL OUTPUT === -->
-                        <StackPanel Visibility="{x:Bind ViewModel.HasRunOutputOrError, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="12">
-                            <controls:EngravedLabel x:Uid="WfBuilder_FinalOutput" Text="Final Output"
+                        <!-- === RECENT RUNS === -->
+                        <StackPanel Visibility="{x:Bind ViewModel.ShowWorkflowRunnerSection, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="16">
+                            <controls:EngravedLabel x:Uid="WfBuilder_RecentRuns" Text="Recent Runs"
                                        Style="{StaticResource SectionTitleStyle}" />
-                            <TextBlock Text="{x:Bind ViewModel.RunErrorMessage, Mode=OneWay}"
-                                       Style="{StaticResource CaptionStyle}"
-                                       Foreground="{ThemeResource ErrorBrush}"
-                                       TextWrapping="Wrap"
-                                       Visibility="{x:Bind ViewModel.RunErrorMessage, Mode=OneWay, Converter={StaticResource StringToVis}}" />
-                            <TextBox Text="{x:Bind ViewModel.RunOutput, Mode=OneWay}"
-                                     IsReadOnly="True"
-                                     AcceptsReturn="True"
-                                     TextWrapping="Wrap"
-                                     MinHeight="120"
-                                     Style="{StaticResource InputTextBoxStyle}" />
-                            <StackPanel Orientation="Horizontal"
-                                        Spacing="12">
-                                <Button x:Uid="WfBuilder_CopyToClipboard" Content="Copy to Clipboard"
-                                        Click="CopyOutputToClipboard"
-                                        Style="{StaticResource SecondaryButtonStyle}" />
-                                <Button x:Uid="WfBuilder_SaveAsDocument2" Content="Save as Document"
-                                        Command="{x:Bind ViewModel.SaveCurrentResultToVaultCommand}"
-                                        IsEnabled="{x:Bind ViewModel.CanSaveCurrentResultToVault, Mode=OneWay}"
-                                        Style="{StaticResource AccentButtonStyle}" />
-                                <Button x:Uid="WfBuilder_ExportResult2" Content="Export Result"
-                                        Click="ExportCurrentResult_Click"
-                                        Style="{StaticResource SecondaryButtonStyle}" />
-                                <Button x:Uid="WfBuilder_OpenVault" Content="Open Vault"
-                                        Command="{x:Bind ViewModel.OpenKnowledgeVaultCommand}"
-                                        Style="{StaticResource GhostButtonStyle}" />
-                            </StackPanel>
-                        </StackPanel>
 
-                        <!-- === STATUS MESSAGE === -->
-                        <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                                   Style="{StaticResource CaptionStyle}"
-                                   Margin="0,8,0,0"
-                                   Visibility="{x:Bind ViewModel.StatusMessage, Mode=OneWay, Converter={StaticResource StringToVis}}" />
-
-                        <!-- === EMPTY STATE === -->
-                        <StackPanel Visibility="{x:Bind ViewModel.ShowWorkflowStarterEmptyState, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="20">
-                            <StackPanel Spacing="8">
-                                <controls:EngravedLabel x:Uid="WfBuilder_StartWithATemplate" Text="Start with a template"
-                                           Style="{StaticResource PageTitleStyle}" />
-                                <TextBlock x:Uid="WfBuilder_WorkflowsHelpYouTurn" Text="Workflows help you turn one block of input into a repeatable multi-step result. Pick a starter template below, then run it as-is or customize it later."
-                                           Style="{StaticResource BodySecondaryStyle}"
-                                           TextWrapping="Wrap" />
-                            </StackPanel>
-
-                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.WorkflowStarterTemplates, Mode=OneWay}"
-                                           Visibility="{x:Bind ViewModel.HasWorkflowStarterTemplates, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.RecentRuns, Mode=OneWay}"
+                                           Visibility="{x:Bind ViewModel.HasRecentRuns, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                                 <ItemsRepeater.Layout>
-                                    <StackLayout Spacing="12" />
+                                    <StackLayout Spacing="8" />
                                 </ItemsRepeater.Layout>
                                 <ItemsRepeater.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:WorkflowStarterTemplateDisplayItem">
-                                        <Border Style="{StaticResource CardInsetStyle}" >
-                                            <StackPanel Spacing="8">
-                                                <Grid ColumnSpacing="12">
+                                    <DataTemplate x:DataType="vm:WorkflowRunHistoryDisplayItem">
+                                        <Border Style="{StaticResource CardInsetStyle}">
+                                            <StackPanel Spacing="12">
+                                                <Grid>
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*" />
                                                         <ColumnDefinition Width="Auto" />
                                                     </Grid.ColumnDefinitions>
-
-                                                    <StackPanel Spacing="4">
-                                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                                            <TextBlock Text="{x:Bind Name}"
-                                                                       Style="{StaticResource HeadingSmallStyle}" />
-                                                            <TextBlock VerticalAlignment="Center" Text="{x:Bind CategoryLabel}"
-                                                                           Style="{StaticResource CaptionStyle}" />
-                                                        </StackPanel>
-                                                        <TextBlock Text="{x:Bind Summary}"
-                                                                   Style="{StaticResource BodyStyle}"
-                                                                   TextWrapping="Wrap" />
+                                                    <controls:StatusLamp Status="{x:Bind Status}" Text="{x:Bind StatusText}" />
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                                                        <TextBlock Visibility="{x:Bind IsFocused, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                                                                   x:Uid="WfBuilder_OpenedFromOperations" Text="Opened from Operations"
+                                                                   Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource TextPrimaryBrush}" />
+                                                        <TextBlock Text="{x:Bind DetailText}"
+                                                                   Style="{StaticResource CaptionStyle}" />
+                                                        <TextBlock Text="{x:Bind StartedAtText}"
+                                                                   Style="{StaticResource CaptionStyle}" />
                                                     </StackPanel>
-
-                                                    <Button Grid.Column="1"
-                                                            x:Uid="WfBuilder_SelectTemplate" Content="Select Template"
-                                                            Command="{Binding ViewModel.SelectTemplateCommand, ElementName=WorkflowPage}"
-                                                            CommandParameter="{Binding Id}"
-                                                            Style="{StaticResource SecondaryButtonStyle}"
-                                                            VerticalAlignment="Top" />
                                                 </Grid>
 
-                                                <TextBlock Style="{StaticResource CaptionStyle}"
-                                                           TextWrapping="Wrap">
-                                                    <Run x:Uid="WfBuilder_BestFor2" Text="Best for: " /><Run Text="{x:Bind BestFor}" />
-                                                </TextBlock>
+                                                <TextBlock Text="{x:Bind PreviewText}"
+                                                           Style="{StaticResource BodyStyle}"
+                                                           TextWrapping="Wrap"
+                                                           MaxLines="3"
+                                                           TextTrimming="CharacterEllipsis"
+                                                           Visibility="{x:Bind HasPreview, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                                                <TextBlock Text="{x:Bind ErrorMessage}"
+                                                           Style="{StaticResource CaptionStyle}"
+                                                           Foreground="{ThemeResource ErrorBrush}"
+                                                           TextWrapping="Wrap"
+                                                           Visibility="{x:Bind HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+
+                                                <controls:FlowPanel ColumnSpacing="8" RowSpacing="8">
+                                                    <Button x:Uid="WfBuilder_OpenResult" Content="Open Result"
+                                                            Command="{Binding ViewModel.OpenHistoricalRunCommand, ElementName=WorkflowPage}"
+                                                            CommandParameter="{Binding}"
+                                                            Style="{StaticResource CompactButtonStyle}" />
+                                                    <Button x:Uid="WfBuilder_SaveAsDocument" Content="Save as Document"
+                                                            Command="{Binding ViewModel.SaveHistoricalRunToVaultCommand, ElementName=WorkflowPage}"
+                                                            CommandParameter="{Binding}"
+                                                            Style="{StaticResource ToolbarButtonStyle}" />
+                                                    <Button x:Uid="WfBuilder_ExportResult" Content="Export Result"
+                                                            Click="ExportHistoricalRun_Click"
+                                                            Tag="{x:Bind}"
+                                                            Style="{StaticResource ToolbarButtonStyle}" />
+                                                </controls:FlowPanel>
                                             </StackPanel>
                                         </Border>
                                     </DataTemplate>
                                 </ItemsRepeater.ItemTemplate>
                             </ItemsRepeater>
 
-                            <TextBlock x:Uid="WfBuilder_NoStarterTemplatesAre" Text="No starter templates are available right now."
+                            <TextBlock x:Uid="WfBuilder_NoRunsRecordedYet" Text="No runs yet. Results are kept here, so you can reopen one without running it again."
                                        Style="{StaticResource BodySecondaryStyle}"
-                                       Visibility="{x:Bind ViewModel.HasWorkflowStarterTemplates, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
+                                       TextWrapping="Wrap"
+                                       Visibility="{x:Bind ViewModel.ShowRecentRunsEmptyState, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                        </StackPanel>
 
-                            <StackPanel Orientation="Horizontal"
-                                        Spacing="12">
-                                <Button x:Uid="WfBuilder_CreateBlankWorkflow" Content="Create Blank Workflow"
-                                        Command="{x:Bind ViewModel.CreateWorkflowCommand}"
-                                        Style="{StaticResource AccentButtonStyle}" />
-                                <TextBlock x:Uid="WfBuilder_YouCanAlsoBuild" Text="You can also build a workflow from scratch if none of the starters fit."
-                                           Style="{StaticResource CaptionStyle}"
-                                           VerticalAlignment="Center"
+                        <!-- === NOTHING SELECTED === -->
+                        <Border Style="{StaticResource WelcomeCardStyle}"
+                                Visibility="{x:Bind ViewModel.ShowWorkflowStarterEmptyState, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Spacing="8">
+                                <TextBlock x:Uid="WfBuilder_PickOne" Text="Pick a workflow"
+                                           Style="{StaticResource HeadingSmallStyle}" />
+                                <TextBlock x:Uid="WfBuilder_PickOneBody" Text="A workflow runs your text through several prompts, and each step works on the result of the one before. Pick one on the left to run it, or write your own with New Workflow."
+                                           Style="{StaticResource BodySecondaryStyle}"
                                            TextWrapping="Wrap" />
                             </StackPanel>
-                        </StackPanel>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
             </Grid>

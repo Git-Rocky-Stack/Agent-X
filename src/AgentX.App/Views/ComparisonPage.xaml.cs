@@ -21,6 +21,10 @@ public sealed partial class ComparisonPage : Page
         Loaded += OnPageLoaded;
     }
 
+    /// <summary>A section of the report shows only when the comparison found something for it.</summary>
+    private Visibility SectionVisibility(bool hasReport, int count) =>
+        hasReport && count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
     private async void OnPageLoaded(object sender, RoutedEventArgs e)
     {
         Log.Debug("ComparisonPage loaded");

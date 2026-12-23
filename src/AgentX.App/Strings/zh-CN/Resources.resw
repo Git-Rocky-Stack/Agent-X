@@ -42,21 +42,18 @@
   <data name="Plugin_Loading.Text" xml:space="preserve"><value>&#27491;&#22312;&#21152;&#36733;&#25554;&#20214;...</value></data>
   <data name="Plugin_NoPlugins.Text" xml:space="preserve"><value>&#26410;&#23433;&#35013;&#25554;&#20214;</value></data>
   <data name="Plugin_NoPluginsHint.Text" xml:space="preserve"><value>&#23433;&#35013; .agentx-plugin &#25110; .zip &#21253;&#20197;&#25193;&#23637; Agent-X&#12290;</value></data>
-  <data name="Plugin_InstallButton.Text" xml:space="preserve"><value>&#23433;&#35013;&#25554;&#20214;</value></data>
   <data name="Plugin_SelectPlugin.Text" xml:space="preserve"><value>&#36873;&#25321;&#25554;&#20214;</value></data>
   <data name="Plugin_SelectPluginHint.Text" xml:space="preserve"><value>&#20174;&#24038;&#20391;&#38754;&#26495;&#36873;&#25321;&#25554;&#20214;&#20197;&#26597;&#30475;&#35814;&#32454;&#20449;&#24687;&#12289;&#37197;&#32622;&#21644;&#31649;&#29702;&#20854;&#29366;&#24577;&#12290;</value></data>
   <data name="Plugin_Active.OnContent" xml:space="preserve"><value>&#27963;&#36291;</value></data>
   <data name="Plugin_Active.OffContent" xml:space="preserve"><value>&#24050;&#31105;&#29992;</value></data>
-  <data name="Plugin_Uninstall.ToolTipService.ToolTip" xml:space="preserve"><value>&#21368;&#36733;&#27492;&#25554;&#20214;</value></data>
   <data name="Plugin_Description.Text" xml:space="preserve"><value>&#25551;&#36848;</value></data>
   <data name="Plugin_Details.Text" xml:space="preserve"><value>&#35814;&#32454;&#20449;&#24687;</value></data>
   <data name="Plugin_InstallPath.Text" xml:space="preserve"><value>&#23433;&#35013;&#36335;&#24452;</value></data>
   <data name="Plugin_Installed.Text" xml:space="preserve"><value>&#24050;&#23433;&#35013;</value></data>
   <data name="Plugin_LastActivated.Text" xml:space="preserve"><value>&#26368;&#21518;&#28608;&#27963;</value></data>
   <data name="Plugin_Configuration.Text" xml:space="preserve"><value>&#37197;&#32622;</value></data>
-  <data name="Plugin_DangerZone.Text" xml:space="preserve"><value>&#21361;&#38505;&#21306;&#22495;</value></data>
+  <data name="Plugin_DangerZone.Text" xml:space="preserve"><value>卸载</value></data>
   <data name="Plugin_DangerZoneHint.Text" xml:space="preserve"><value>&#21368;&#36733;&#25554;&#20214;&#23558;&#21024;&#38500;&#25152;&#26377;&#25991;&#20214;&#21644;&#37197;&#32622;&#12290;&#27492;&#25805;&#20316;&#19981;&#21487;&#25764;&#38144;&#12290;</value></data>
-  <data name="Plugin_UninstallButton.Text" xml:space="preserve"><value>&#21368;&#36733;&#25554;&#20214;</value></data>
   <data name="Plugin_Documentation.Text" xml:space="preserve"><value>&#25991;&#26723;</value></data>
   <data name="Plugin_ByAuthor.Text" xml:space="preserve"><value>&#20316;&#32773;</value></data>
 
@@ -919,12 +916,11 @@
   <data name="Inbox_EmptyHint.Text" xml:space="preserve"><value>使用 Agent-X 浏览器扩展剪藏的页面将显示在此处以供分拣。监视文件夹中的文件会直接进入 Knowledge Vault。</value></data>
   <data name="Comp_SelectTitle.Text" xml:space="preserve"><value>选择文档</value></data>
   <data name="Comp_SelectedRun.Text" xml:space="preserve"><value>个已选</value></data>
-  <data name="Comp_FocusPlaceholder.PlaceholderText" xml:space="preserve"><value>聚焦主题(可选)...</value></data>
   <data name="Comp_DetailLevelBox.Header" xml:space="preserve"><value>详细程度</value></data>
-  <data name="Comp_CompareBtn.Content" xml:space="preserve"><value>对比文档</value></data>
+  <data name="Comp_CompareBtn.Content" xml:space="preserve"><value>对比</value></data>
   <data name="Comp_CancelBtn.Content" xml:space="preserve"><value>取消</value></data>
-  <data name="Comp_Title.Text" xml:space="preserve"><value>对比分析</value></data>
-  <data name="Comp_Subtitle.Text" xml:space="preserve"><value>选择 2 份以上文档,生成结构化的并排对比。</value></data>
+  <data name="Comp_Title.Text" xml:space="preserve"><value>对比文档</value></data>
+  <data name="Comp_Subtitle.Text" xml:space="preserve"><value>在左侧选择至少两份文档，查看它们的共同点、差异和相互矛盾之处。</value></data>
   <data name="ModelMgr_SttTitle.Text" xml:space="preserve"><value>语音转文字模型</value></data>
   <data name="ModelMgr_SttPurpose.Text" xml:space="preserve"><value>在这台电脑上转录您导入的音频文件和您在 AI Chat 中的语音输入。</value></data>
   <data name="ModelMgr_SttDownload.Content" xml:space="preserve"><value>下载</value></data>
@@ -961,9 +957,7 @@
   <data name="Comp_DifferencesTitle.Text" xml:space="preserve"><value>差异</value></data>
   <data name="Comp_ContradictionsTitle.Text" xml:space="preserve"><value>矛盾</value></data>
   <data name="Comp_UniqueTitle.Text" xml:space="preserve"><value>各文档独有要点</value></data>
-  <data name="Comp_NoUniquePoints.Text" xml:space="preserve"><value>本次对比未发现各文档特有的要点。</value></data>
   <data name="Comp_ExportBtn.Content" xml:space="preserve"><value>导出报告</value></data>
-  <data name="Comp_EmptyState.Text" xml:space="preserve"><value>请选择文档并开始对比</value></data>
   <data name="Ops_RetryIndexBtn.Content" xml:space="preserve"><value>重试索引</value></data>
   <data name="Ops_EnableConnectorBtn.Content" xml:space="preserve"><value>启用连接器</value></data>
   <data name="Ops_OpenPluginBtn.Content" xml:space="preserve"><value>打开插件</value></data>
@@ -1088,8 +1082,6 @@
   <data name="Sync_KeyLabel.Text" xml:space="preserve"><value>加密密钥</value></data>
   <data name="Sync_KeyBox.PlaceholderText" xml:space="preserve"><value>输入用于 AES-256 加密的强密码短语</value></data>
   <data name="Sync_KeyHint.Text" xml:space="preserve"><value>所有安装实例必须使用相同密钥。请使用您能记住的强密码短语。</value></data>
-  <data name="Sync_AutoSyncTitle.Text" xml:space="preserve"><value>自动同步</value></data>
-  <data name="Sync_AutoSyncSubtitle.Text" xml:space="preserve"><value>按固定间隔自动同步更改。</value></data>
   <data name="Sync_AutoToggle.OnContent" xml:space="preserve"><value>开</value></data>
   <data name="Sync_AutoToggle.OffContent" xml:space="preserve"><value>关</value></data>
   <data name="Sync_IntervalLabel.Text" xml:space="preserve"><value>同步间隔</value></data>
@@ -1101,13 +1093,7 @@
   <data name="Sync_SavingLabel.Text" xml:space="preserve"><value>正在保存...</value></data>
   <data name="Sync_StatusTitle.Text" xml:space="preserve"><value>同步状态</value></data>
   <data name="Sync_RefreshStatusBtn.ToolTipService.ToolTip" xml:space="preserve"><value>刷新同步状态</value></data>
-  <data name="Sync_LastSyncedOverline.Text" xml:space="preserve"><value>上次同步</value></data>
-  <data name="Sync_PendingOverline.Text" xml:space="preserve"><value>待同步更改</value></data>
-  <data name="Sync_ItemsLabel.Text" xml:space="preserve"><value>项</value></data>
-  <data name="Sync_DurationOverline.Text" xml:space="preserve"><value>耗时</value></data>
-  <data name="Sync_StateOverline.Text" xml:space="preserve"><value>状态</value></data>
   <data name="Sync_Synchronizing.Text" xml:space="preserve"><value>正在同步...</value></data>
-  <data name="Sync_AutoBadgeRun.Text" xml:space="preserve"><value>自动同步已启用</value></data>
   <data name="Sync_HistoryTitle.Text" xml:space="preserve"><value>同步历史</value></data>
   <data name="Sync_FocusedTitle.Text" xml:space="preserve"><value>聚焦的同步历史条目</value></data>
   <data name="Sync_FocusedHint.Text" xml:space="preserve"><value>匹配的同步记录将保持置顶并标记,直到您关闭此聚焦状态。</value></data>
@@ -1116,8 +1102,7 @@
   <data name="Sync_OpenedFromOpsBadge.Text" xml:space="preserve"><value>从 Operations 打开</value></data>
   <data name="Sync_ChangesRun.Text" xml:space="preserve"><value> 项更改</value></data>
   <data name="Sync_ConflictsRun.Text" xml:space="preserve"><value> 项冲突</value></data>
-  <data name="Sync_EmptyHistoryTitle.Text" xml:space="preserve"><value>暂无同步历史</value></data>
-  <data name="Sync_EmptyHistoryHint.Text" xml:space="preserve"><value>首次同步后,同步历史将显示在此处。</value></data>
+  <data name="Sync_EmptyHistoryHint.Text" xml:space="preserve"><value>每次同步运行后都会列在这里。</value></data>
   <data name="Onb_WelcomeTitle.Text" xml:space="preserve"><value>欢迎使用 Agent-X</value></data>
   <data name="Onb_WelcomeSubtitle.Text" xml:space="preserve"><value>您的本地优先 AI 智能中心</value></data>
   <data name="Onb_PrivateTitle.Text" xml:space="preserve"><value>私密且安全</value></data>
@@ -1480,17 +1465,16 @@
   <data name="Dash_NextStepsSubtitle.Text" xml:space="preserve"><value>基于当前 AI 就绪度、摄取压力、同步状态与工作流势头的最高杠杆行动。</value></data>
   <data name="Dash_AvailableRamLabel.Text" xml:space="preserve"><value>可用内存</value></data>
   <data name="Dash_VaultStorageLabel.Text" xml:space="preserve"><value>Vault 存储</value></data>
-  <data name="Chat_MsgsLabel.Text" xml:space="preserve"><value>条</value></data>
+  <data name="Chat_MsgsLabel.Text" xml:space="preserve"><value>条消息</value></data>
   <data name="Chat_InspectContextTip.ToolTipService.ToolTip" xml:space="preserve"><value>查看此回复所用的完整上下文</value></data>
   <data name="Chat_ContextUsedLabel.Text" xml:space="preserve"><value>已用上下文</value></data>
   <data name="Chat_WebSourcesLabel.Text" xml:space="preserve"><value>网页来源</value></data>
-  <data name="Chat_ConversationsTitle.Text" xml:space="preserve"><value>会话</value></data>
+  <data name="Chat_ConversationsTitle.Text" xml:space="preserve"><value>聊天</value></data>
   <data name="Chat_NewConversationTip.ToolTipService.ToolTip" xml:space="preserve"><value>新建会话</value></data>
   <data name="Chat_SearchConvBox.PlaceholderText" xml:space="preserve"><value>搜索会话...</value></data>
   <data name="Chat_AllFilterBtn.Content" xml:space="preserve"><value>全部</value></data>
   <data name="Chat_MergeToMainTip.ToolTipService.ToolTip" xml:space="preserve"><value>合并到主线</value></data>
   <data name="Chat_DeleteBranchTip.ToolTipService.ToolTip" xml:space="preserve"><value>删除分支</value></data>
-  <data name="Chat_ConversationsCountRun.Text" xml:space="preserve"><value>个会话</value></data>
   <data name="Chat_ToggleSidebarBtn.ToolTipService.ToolTip" xml:space="preserve"><value>切换侧边栏</value></data>
   <data name="Chat_ToggleSidebarBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>切换侧边栏</value></data>
   <data name="Chat_SelectModelBox.PlaceholderText" xml:space="preserve"><value>选择模型...</value></data>
@@ -1513,7 +1497,6 @@
   <data name="Chat_ExportConvBtn.ToolTipService.ToolTip" xml:space="preserve"><value>导出会话</value></data>
   <data name="Chat_ExportConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>导出会话</value></data>
   <data name="Chat_RefreshSummaryTip.ToolTipService.ToolTip" xml:space="preserve"><value>刷新此会话的持久摘要</value></data>
-  <data name="Chat_OpenInspectorTip.ToolTipService.ToolTip" xml:space="preserve"><value>打开完整上下文检查器</value></data>
   <data name="Chat_EmptyTitle.Text" xml:space="preserve"><value>开始会话</value></data>
   <data name="Chat_CancelEditBtn.Content" xml:space="preserve"><value>取消</value></data>
   <data name="Chat_SaveResendBtn.Content" xml:space="preserve"><value>保存并重新发送</value></data>
@@ -1528,12 +1511,6 @@
   <data name="Chat_DeleteAiMsgTip.ToolTipService.ToolTip" xml:space="preserve"><value>删除消息</value></data>
   <data name="Chat_ContextInspectionTitle.Text" xml:space="preserve"><value>上下文检查</value></data>
   <data name="Chat_ContextStoryTitle.Text" xml:space="preserve"><value>上下文脉络</value></data>
-  <data name="Chat_AssemblyOverviewTitle.Text" xml:space="preserve"><value>组装概览</value></data>
-  <data name="Chat_ModeRun.Text" xml:space="preserve"><value>模式: </value></data>
-  <data name="Chat_SelectedRun.Text" xml:space="preserve"><value>已选: </value></data>
-  <data name="Chat_AnchorsRun.Text" xml:space="preserve"><value> | 锚点: </value></data>
-  <data name="Chat_OverflowRun.Text" xml:space="preserve"><value>溢出: </value></data>
-  <data name="Chat_PromptEstRun.Text" xml:space="preserve"><value> | 提示词估计: </value></data>
   <data name="Chat_DurableSummaryTitle.Text" xml:space="preserve"><value>持久摘要</value></data>
   <data name="Chat_RefreshSummaryTip2.ToolTipService.ToolTip" xml:space="preserve"><value>刷新此会话的持久摘要</value></data>
   <data name="Chat_DurableRecallTitle.Text" xml:space="preserve"><value>持久回忆</value></data>
@@ -1551,17 +1528,11 @@
   <data name="Chat_StopGenBtn.ToolTipService.ToolTip" xml:space="preserve"><value>停止生成</value></data>
   <data name="Chat_StopGenBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>停止生成</value></data>
   <data name="AskFiles_Title.Text" xml:space="preserve"><value>向您的文件提问</value></data>
-  <data name="AskFiles_Subtitle.Text" xml:space="preserve"><value>以您的文档为依据的 AI 回答。</value></data>
   <data name="AskFiles_AllCollectionsBox.PlaceholderText" xml:space="preserve"><value>全部合集</value></data>
   <data name="AskFiles_ClearConvBtn.ToolTipService.ToolTip" xml:space="preserve"><value>清空会话</value></data>
   <data name="AskFiles_ClearConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>清空会话</value></data>
   <data name="AskFiles_EmptyTitle.Text" xml:space="preserve"><value>就您的文档提问</value></data>
-  <data name="AskFiles_SearchPrefixRun.Text" xml:space="preserve"><value>AI 将搜索 </value></data>
-  <data name="AskFiles_SearchSuffixRun.Text" xml:space="preserve"><value> 个知识块以寻找答案,并引用其来源。</value></data>
   <data name="AskFiles_TryAskingOverline.Text" xml:space="preserve"><value>试试这样问</value></data>
-  <data name="AskFiles_Example1.Text" xml:space="preserve"><value>我的研究中有哪些关键发现?</value></data>
-  <data name="AskFiles_Example2.Text" xml:space="preserve"><value>总结我会议记录中的要点</value></data>
-  <data name="AskFiles_Example3.Text" xml:space="preserve"><value>比较我论文中讨论的方法</value></data>
   <data name="AskFiles_QuestionBox.PlaceholderText" xml:space="preserve"><value>就您的文档提问...</value></data>
   <data name="AskFiles_SendBtn.ToolTipService.ToolTip" xml:space="preserve"><value>发送问题 (Enter)</value></data>
   <data name="AskFiles_SendBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>发送问题</value></data>
@@ -1715,29 +1686,15 @@
   <data name="Graph_KnowledgeGraph.Text" xml:space="preserve"><value>知识图谱</value></data>
   <data name="Graph_VisualizeRelationshipsBetweenD.Text" xml:space="preserve"><value>可视化文档、合集和标签之间的关系。</value></data>
   <data name="Graph_SearchNodesPh.PlaceholderText" xml:space="preserve"><value>搜索节点...</value></data>
-  <data name="Graph_Docs.Text" xml:space="preserve"><value>文档</value></data>
-  <data name="Graph_Collections.Text" xml:space="preserve"><value>合集</value></data>
-  <data name="Graph_Tags.Text" xml:space="preserve"><value>标签</value></data>
-  <data name="Graph_Connections.Text" xml:space="preserve"><value>个连接</value></data>
   <data name="Graph_RebuildTheKnowledgeGraphTip.ToolTipService.ToolTip" xml:space="preserve"><value>重建知识图谱</value></data>
   <data name="Graph_ZoomOutTip.ToolTipService.ToolTip" xml:space="preserve"><value>缩小</value></data>
   <data name="Graph_ZoomInTip.ToolTipService.ToolTip" xml:space="preserve"><value>放大</value></data>
   <data name="Graph_ResetZoomTip.ToolTipService.ToolTip" xml:space="preserve"><value>重置缩放</value></data>
   <data name="Graph_NoGraphData.Text" xml:space="preserve"><value>暂无图谱数据</value></data>
   <data name="Graph_ImportDocumentsAndOrganize.Text" xml:space="preserve"><value>导入文档并整理到合集中,即可在此查看可视化的关系。</value></data>
-  <data name="Graph_Legend.Text" xml:space="preserve"><value>图例</value></data>
-  <data name="Graph_Document.Text" xml:space="preserve"><value>文档</value></data>
-  <data name="Graph_Collection.Text" xml:space="preserve"><value>合集</value></data>
-  <data name="Graph_Tag.Text" xml:space="preserve"><value>标签</value></data>
-  <data name="Graph_ClusterActive.Text" xml:space="preserve"><value>聚类已激活</value></data>
   <data name="Graph_ClearClusterHighlightTip.ToolTipService.ToolTip" xml:space="preserve"><value>清除聚类高亮</value></data>
-  <data name="Graph_Show.Text" xml:space="preserve"><value>显示</value></data>
-  <data name="Graph_Documents.Content" xml:space="preserve"><value>文档</value></data>
-  <data name="Graph_Collections2.Content" xml:space="preserve"><value>合集</value></data>
-  <data name="Graph_Tags2.Content" xml:space="preserve"><value>标签</value></data>
   <data name="Graph_NodeDetails.Text" xml:space="preserve"><value>节点详情</value></data>
   <data name="Graph_CloseDetailsPanelTip.ToolTipService.ToolTip" xml:space="preserve"><value>关闭详情面板</value></data>
-  <data name="Graph_Name.Text" xml:space="preserve"><value>名称</value></data>
   <data name="Graph_Type.Text" xml:space="preserve"><value>类型</value></data>
   <data name="Annot_Annotations.Text" xml:space="preserve"><value>注释</value></data>
   <data name="Annot_SearchAnnotationsPh.PlaceholderText" xml:space="preserve"><value>搜索注释...</value></data>
@@ -1780,7 +1737,6 @@
   <data name="WebImport_ImportPagesDiscoveredFrom.Text" xml:space="preserve"><value>从 sitemap.xml 文件中发现并导入页面。最多导入 100 个页面。</value></data>
   <data name="WebImport_SitemapUrl.Header" xml:space="preserve"><value>站点地图 URL</value></data>
   <data name="WebImport_ImportFromSitemap.Content" xml:space="preserve"><value>从站点地图导入</value></data>
-  <data name="WebImport_ImportsUpTo100.Text" xml:space="preserve"><value>从站点地图最多导入 100 个页面</value></data>
   <data name="Digest_WeeklyDigest.Text" xml:space="preserve"><value>每周摘要</value></data>
   <data name="Digest_LoadingDigestReports.Text" xml:space="preserve"><value>正在加载摘要报告...</value></data>
   <data name="CollMgr_DeleteConfirmTitle" xml:space="preserve"><value>删除合集？</value></data>
@@ -1909,13 +1865,11 @@
   <data name="QuickAct_QuickActions.Text" xml:space="preserve"><value>Quick Actions</value></data>
   <data name="QuickAct_AiPoweredDocumentIntelligence.Text" xml:space="preserve"><value>AI 驱动的文档智能工具。可总结、翻译、检测重复并进行整理。</value></data>
   <data name="QuickAct_RecommendedForThisContext.Text" xml:space="preserve"><value>针对当前上下文的推荐</value></data>
-  <data name="QuickAct_UseTheSelectedDocument.Text" xml:space="preserve"><value>根据所选文档和当前摄取状态,直接跳转到最有用的下一步操作。</value></data>
   <data name="QuickAct_GenerateASectionAware.Text" xml:space="preserve"><value>生成分节感知的摘要</value></data>
   <data name="QuickAct_BuildsAConciseBrief.Text" xml:space="preserve"><value>先将已索引的知识块合成为分节摘要,再生成最终总览,形成简明的简报。</value></data>
   <data name="QuickAct_ChooseADocumentPh.PlaceholderText" xml:space="preserve"><value>选择文档...</value></data>
   <data name="QuickAct_GenerateLayeredSummary.Content" xml:space="preserve"><value>生成分层摘要</value></data>
   <data name="QuickAct_Summary.Text" xml:space="preserve"><value>摘要</value></data>
-  <data name="QuickAct_SynthesizedFromIndexedSections.Text" xml:space="preserve"><value>先由已索引的章节合成,再进行最终归纳。</value></data>
   <data name="QuickAct_SelectADocumentTo.Text" xml:space="preserve"><value>选择文档以提取要点</value></data>
   <data name="QuickAct_ChooseADocumentPh2.PlaceholderText" xml:space="preserve"><value>选择文档...</value></data>
   <data name="QuickAct_ExtractKeyPoints.Content" xml:space="preserve"><value>提取要点</value></data>
@@ -1931,12 +1885,12 @@
   <data name="QuickAct_ScanExactDuplicates.Content" xml:space="preserve"><value>扫描完全重复项</value></data>
   <data name="QuickAct_ScanSemanticNearDuplicates.Content" xml:space="preserve"><value>扫描语义近似重复项</value></data>
   <data name="QuickAct_Wasted.Text" xml:space="preserve"><value> 被浪费</value></data>
-  <data name="QuickAct_Imported.Text" xml:space="preserve"><value> | 导入于 </value></data>
+  <data name="QuickAct_Imported.Text" xml:space="preserve"><value>导入于 </value></data>
   <data name="QuickAct_AiOrganizationAssistant.Text" xml:space="preserve"><value>AI 整理助手</value></data>
   <data name="QuickAct_AnalyzesUncategorizedDocuments.Text" xml:space="preserve"><value>分析未分类的文档,并根据内容推荐合集和标签。</value></data>
   <data name="QuickAct_AnalyzeSuggest.Content" xml:space="preserve"><value>分析并推荐</value></data>
-  <data name="QuickAct_Collection.Text" xml:space="preserve"><value>合集:</value></data>
-  <data name="QuickAct_Tags.Text" xml:space="preserve"><value>标签:</value></data>
+  <data name="QuickAct_Collection.Text" xml:space="preserve"><value>合集</value></data>
+  <data name="QuickAct_Tags.Text" xml:space="preserve"><value>标签</value></data>
   <data name="QuickAct_Reasoning.Text" xml:space="preserve"><value>推理依据</value></data>
   <data name="ModelMgr_ManageYourLocalAi.Text" xml:space="preserve"><value>管理在此计算机上运行的 AI 模型：Ollama 模型和语音转文字模型。</value></data>
   <data name="ModelMgr_Refresh.Content" xml:space="preserve"><value>刷新</value></data>
@@ -1977,15 +1931,13 @@
   <data name="HwAdvisor_LocalAiOnly.Text" xml:space="preserve"><value>仅本地 AI</value></data>
   <data name="HwAdvisor_AllModelsRunEntirely.Text" xml:space="preserve"><value> - 所有模型完全在您的硬件上运行。不会向外部服务器发送任何数据,您的硬件信息也绝不会离开本机。</value></data>
   <data name="WfBuilder_Workflows.Text" xml:space="preserve"><value>工作流</value></data>
-  <data name="WfBuilder_MultiStepAiPipelines.Text" xml:space="preserve"><value>多步骤 AI 管道</value></data>
   <data name="WfBuilder_NewWorkflow.Content" xml:space="preserve"><value>新建工作流</value></data>
   <data name="WfBuilder_ImportWorkflow.Content" xml:space="preserve"><value>导入工作流</value></data>
   <data name="WfBuilder_Steps.Text" xml:space="preserve"><value> 个步骤</value></data>
   <data name="WfBuilder_Runs.Text" xml:space="preserve"><value> 次运行</value></data>
-  <data name="WfBuilder_UseTemplate.Content" xml:space="preserve"><value>使用模板</value></data>
+  <data name="WfBuilder_UseTemplate.Content" xml:space="preserve"><value>自定义副本</value></data>
   <data name="WfBuilder_Edit.Content" xml:space="preserve"><value>编辑</value></data>
   <data name="WfBuilder_Delete.Content" xml:space="preserve"><value>删除</value></data>
-  <data name="WfBuilder_BuildMultiStepAi.Text" xml:space="preserve"><value>构建多步骤 AI 管道。每一步的输出都会传入下一步。</value></data>
   <data name="WfBuilder_WorkflowEditor.Text" xml:space="preserve"><value>工作流编辑器</value></data>
   <data name="WfBuilder_Name.Text" xml:space="preserve"><value>名称</value></data>
   <data name="WfBuilder_MyWorkflowPh.PlaceholderText" xml:space="preserve"><value>我的工作流</value></data>
@@ -1998,9 +1950,7 @@
   <data name="WfBuilder_MoveUpTip.ToolTipService.ToolTip" xml:space="preserve"><value>上移</value></data>
   <data name="WfBuilder_MoveDownTip.ToolTipService.ToolTip" xml:space="preserve"><value>下移</value></data>
   <data name="WfBuilder_RemoveStepTip.ToolTipService.ToolTip" xml:space="preserve"><value>移除步骤</value></data>
-  <data name="WfBuilder_StepType.Header" xml:space="preserve"><value>步骤类型</value></data>
   <data name="WfBuilder_EnterPromptUseInputPh.PlaceholderText" xml:space="preserve"><value>输入提示词... 使用 {{input}} 表示原始输入,{{previous_output}} 表示上一步的输出</value></data>
-  <data name="WfBuilder_EnterPromptUseInputPh.Header" xml:space="preserve"><value>提示词模板</value></data>
   <data name="WfBuilder_StepSettingsLabel.Text" xml:space="preserve"><value>步骤设置 (JSON)</value></data>
   <data name="WfBuilder_StepSettingsBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>步骤设置 (JSON)</value></data>
   <data name="WfBuilder_StepSettingsHintDocumentLookup" xml:space="preserve"><value>可选。{"collectionId": 3} 表示只搜索该 ID 对应的合集；不设置时搜索所有文档。提示词模板即为搜索查询。</value></data>
@@ -2018,17 +1968,12 @@
   <data name="WfBuilder_FixStepSettings" xml:space="preserve"><value>步骤 {0} 的设置无法使用。请先修正再保存工作流。</value></data>
   <data name="WfBuilder_Cancel.Content" xml:space="preserve"><value>取消</value></data>
   <data name="WfBuilder_SaveWorkflow.Content" xml:space="preserve"><value>保存工作流</value></data>
-  <data name="WfBuilder_FocusedWorkflowRun.Text" xml:space="preserve"><value>聚焦的工作流运行</value></data>
-  <data name="WfBuilder_TheMatchingWorkflowAnd.Text" xml:space="preserve"><value>匹配的工作流及其已保存的结果已置于页面顶部,便于查看。</value></data>
   <data name="WfBuilder_Dismiss.Content" xml:space="preserve"><value>关闭</value></data>
   <data name="WfBuilder_RunWorkflow.Text" xml:space="preserve"><value>运行工作流</value></data>
   <data name="WfBuilder_ExportJson.Content" xml:space="preserve"><value>导出 JSON</value></data>
-  <data name="WfBuilder_TemplateGuide.Text" xml:space="preserve"><value>模板指南</value></data>
   <data name="WfBuilder_BestFor.Text" xml:space="preserve"><value>最适用于</value></data>
   <data name="WfBuilder_YouLlGet.Text" xml:space="preserve"><value>您将获得</value></data>
   <data name="WfBuilder_TryItWith.Text" xml:space="preserve"><value>试试用于</value></data>
-  <data name="WfBuilder_RunTheTemplateAs.Text" xml:space="preserve"><value>如果模板已经合适,可直接运行。若想先自定义步骤再保存自己的版本,请使用“使用模板”。</value></data>
-  <data name="WfBuilder_Input.Text" xml:space="preserve"><value>输入</value></data>
   <data name="WfBuilder_PasteOrTypeThePh.PlaceholderText" xml:space="preserve"><value>粘贴或输入要处理的内容...</value></data>
   <data name="WfBuilder_Run.Content" xml:space="preserve"><value>运行</value></data>
   <data name="WfBuilder_Cancel2.Content" xml:space="preserve"><value>取消</value></data>
@@ -2094,12 +2039,8 @@
   <data name="Search_SavedFilterModeHybrid" xml:space="preserve"><value>混合</value></data>
   <data name="Comp_DetailLevelSummary" xml:space="preserve"><value>摘要</value></data>
   <data name="Comp_DetailLevelDetailed" xml:space="preserve"><value>详细</value></data>
-  <data name="Comp_DocumentsAvailableOne" xml:space="preserve"><value>有 {0} 份文档可用</value></data>
-  <data name="Comp_DocumentsAvailableMany" xml:space="preserve"><value>有 {0} 份文档可用</value></data>
   <data name="Comp_LoadDocumentsFailed" xml:space="preserve"><value>无法加载文档</value></data>
-  <data name="Comp_SelectAtLeastTwo" xml:space="preserve"><value>请至少选择 2 份文档进行对比</value></data>
   <data name="Comp_AnalyzingDocuments" xml:space="preserve"><value>正在分析文档...</value></data>
-  <data name="Comp_ComparisonComplete" xml:space="preserve"><value>对比已完成（{0} ms）</value></data>
   <data name="Comp_ComparisonCancelled" xml:space="preserve"><value>对比已取消</value></data>
   <data name="Comp_ComparisonFailed" xml:space="preserve"><value>对比失败：{0}</value></data>
   <data name="Comp_ExportUnavailable" xml:space="preserve"><value>无法导出</value></data>
@@ -2153,11 +2094,9 @@
   <data name="WfBuilder_ExportedStoredResult" xml:space="preserve"><value>已将已保存的工作流结果导出到 {0}</value></data>
   <data name="WfBuilder_LoadWorkflowsFailed" xml:space="preserve"><value>无法加载工作流</value></data>
   <data name="WfBuilder_NewWorkflowName" xml:space="preserve"><value>新建工作流</value></data>
-  <data name="WfBuilder_UseTemplateToCustomize" xml:space="preserve"><value>请使用“使用模板”来自定义内置工作流</value></data>
+  <data name="WfBuilder_UseTemplateToCustomize" xml:space="preserve"><value>内置工作流不能更改。请改用自定义副本。</value></data>
   <data name="WfBuilder_ExportWorkflowFailed" xml:space="preserve"><value>导出失败</value></data>
-  <data name="WfBuilder_CreatedFromTemplate" xml:space="preserve"><value>已从模板创建工作流“{0}”</value></data>
   <data name="WfBuilder_CreateFromTemplateFailed" xml:space="preserve"><value>无法从模板创建工作流</value></data>
-  <data name="WfBuilder_SelectedTemplate" xml:space="preserve"><value>已选择模板“{0}”</value></data>
   <data name="WfBuilder_WorkflowSaved" xml:space="preserve"><value>工作流“{0}”已保存</value></data>
   <data name="WfBuilder_SavedAsNewWorkflow" xml:space="preserve"><value>内置工作流“{0}”未被更改；您的编辑已保存为新工作流“{1}”</value></data>
   <data name="WfBuilder_SaveWorkflowFailed" xml:space="preserve"><value>无法保存工作流</value></data>
@@ -2219,27 +2158,19 @@
   <data name="WfBuilder_RunDetailTokensOne" xml:space="preserve"><value>{0} 个 Token</value></data>
   <data name="WfBuilder_RunDetailTokensMany" xml:space="preserve"><value>{0} 个 Token</value></data>
   <data name="WfBuilder_RecentRuns.Text" xml:space="preserve"><value>最近运行</value></data>
-  <data name="WfBuilder_StoredWorkflowResultsYou.Text" xml:space="preserve"><value>已保存的工作流结果,无需重新运行即可再次打开。</value></data>
   <data name="WfBuilder_OpenedFromOperations.Text" xml:space="preserve"><value>从 Operations 打开</value></data>
   <data name="WfBuilder_OpenResult.Content" xml:space="preserve"><value>打开结果</value></data>
   <data name="WfBuilder_SaveAsDocument.Content" xml:space="preserve"><value>另存为文档</value></data>
   <data name="WfBuilder_ExportResult.Content" xml:space="preserve"><value>导出结果</value></data>
-  <data name="WfBuilder_NoRunsRecordedYet.Text" xml:space="preserve"><value>所选工作流尚无运行记录。</value></data>
+  <data name="WfBuilder_NoRunsRecordedYet.Text" xml:space="preserve"><value>尚无运行记录。结果会保存在这里，无需重新运行即可再次打开。</value></data>
   <data name="WfBuilder_StepOutputs.Text" xml:space="preserve"><value>步骤输出</value></data>
   <data name="WfBuilder_Tokens.Text" xml:space="preserve"><value>个 Token</value></data>
-  <data name="WfBuilder_Tok.Text" xml:space="preserve"><value> Token</value></data>
+  <data name="WfBuilder_Tok.Text" xml:space="preserve"><value> 个 Token</value></data>
   <data name="WfBuilder_FinalOutput.Text" xml:space="preserve"><value>最终输出</value></data>
   <data name="WfBuilder_CopyToClipboard.Content" xml:space="preserve"><value>复制到剪贴板</value></data>
   <data name="WfBuilder_SaveAsDocument2.Content" xml:space="preserve"><value>另存为文档</value></data>
   <data name="WfBuilder_ExportResult2.Content" xml:space="preserve"><value>导出结果</value></data>
   <data name="WfBuilder_OpenVault.Content" xml:space="preserve"><value>打开 Knowledge Vault</value></data>
-  <data name="WfBuilder_StartWithATemplate.Text" xml:space="preserve"><value>从模板开始</value></data>
-  <data name="WfBuilder_WorkflowsHelpYouTurn.Text" xml:space="preserve"><value>工作流可将一段输入转化为可重复的多步骤结果。在下方选择一个入门模板,直接运行或稍后自定义。</value></data>
-  <data name="WfBuilder_SelectTemplate.Content" xml:space="preserve"><value>选择模板</value></data>
-  <data name="WfBuilder_BestFor2.Text" xml:space="preserve"><value>最适用于:</value></data>
-  <data name="WfBuilder_NoStarterTemplatesAre.Text" xml:space="preserve"><value>当前没有可用的入门模板。</value></data>
-  <data name="WfBuilder_CreateBlankWorkflow.Content" xml:space="preserve"><value>创建空白工作流</value></data>
-  <data name="WfBuilder_YouCanAlsoBuild.Text" xml:space="preserve"><value>如果没有合适的入门模板,您也可以从头构建工作流。</value></data>
   <data name="Workspace_Profiles.Text" xml:space="preserve"><value>配置文件</value></data>
   <data name="Workspace_RefreshProfilesTip.ToolTipService.ToolTip" xml:space="preserve"><value>刷新配置文件</value></data>
   <data name="Workspace_NewProfileNamePh.PlaceholderText" xml:space="preserve"><value>新配置文件名称...</value></data>
@@ -2273,10 +2204,8 @@
   <data name="Settings_Settings.Text" xml:space="preserve"><value>设置</value></data>
   <data name="Settings_ConfigureYourAiProviders.Text" xml:space="preserve"><value>配置您的 AI 提供商、推理参数和 Knowledge Vault 设置。</value></data>
   <data name="Settings_AiProviders.Text" xml:space="preserve"><value>AI 提供商</value></data>
-  <data name="Settings_ApiKeysSecured.Title" xml:space="preserve"><value>API 密钥已受保护</value></data>
   <data name="Settings_ActiveProvider.Text" xml:space="preserve"><value>当前提供商</value></data>
   <data name="Settings_OllamaLocal.Text" xml:space="preserve"><value>Ollama(本地)</value></data>
-  <data name="Settings_Free.Text" xml:space="preserve"><value>免费</value></data>
   <data name="Settings_Endpoint.Text" xml:space="preserve"><value>端点</value></data>
   <data name="Settings_DefaultChatModel.Text" xml:space="preserve"><value>默认聊天模型</value></data>
   <data name="Settings_EmbeddingModel.Text" xml:space="preserve"><value>嵌入模型</value></data>
@@ -2287,7 +2216,6 @@
   <data name="Settings_DefaultModel.Text" xml:space="preserve"><value>默认模型</value></data>
   <data name="Settings_TestConnection2.Content" xml:space="preserve"><value>测试连接</value></data>
   <data name="Settings_Cloud2.Text" xml:space="preserve"><value>云端</value></data>
-  <data name="Plugin_StatusReady" xml:space="preserve"><value>就绪</value></data>
   <data name="Plugin_LoadFailed" xml:space="preserve"><value>无法加载已安装的插件。请重试。</value></data>
   <data name="Plugin_Installing" xml:space="preserve"><value>正在安装插件...</value></data>
   <data name="Plugin_InstallSucceeded" xml:space="preserve"><value>已成功安装 {0}</value></data>
@@ -2329,9 +2257,6 @@
   <data name="Plugin_NeverActivated" xml:space="preserve"><value>从未</value></data>
   <data name="Plugin_ResolvedFocused" xml:space="preserve"><value>已通过启用“{0}”解决。</value></data>
   <data name="Plugin_ResolvedFocusedUnnamed" xml:space="preserve"><value>已通过启用目标连接器解决。</value></data>
-  <data name="Plugin_NoneInstalled" xml:space="preserve"><value>未安装插件</value></data>
-  <data name="Plugin_InstalledOne" xml:space="preserve"><value>已安装 1 个插件</value></data>
-  <data name="Plugin_InstalledMany" xml:space="preserve"><value>已安装 {0} 个插件</value></data>
   <data name="CollMgr_LoadFailed" xml:space="preserve"><value>无法加载合集。请尝试刷新。</value></data>
   <data name="CollMgr_CreateFailed" xml:space="preserve"><value>无法创建合集：{0}</value></data>
   <data name="CollMgr_RenameFailed" xml:space="preserve"><value>无法重命名合集：{0}</value></data>
@@ -2758,10 +2683,6 @@
   <data name="Settings_ResetToDefaults.Content" xml:space="preserve"><value>恢复默认值</value></data>
   <data name="Backup_BackupRestore.Text" xml:space="preserve"><value>备份与还原</value></data>
   <data name="Backup_ProtectYourKnowledgeBase.Text" xml:space="preserve"><value>使用加密备份和一键还原保护您的知识库。</value></data>
-  <data name="Backup_Database.Text" xml:space="preserve"><value>数据库</value></data>
-  <data name="Backup_Documents.Text" xml:space="preserve"><value>文档</value></data>
-  <data name="Backup_TotalEstimated.Text" xml:space="preserve"><value>预计总计</value></data>
-  <data name="Backup_Documents2.Text" xml:space="preserve"><value>文档</value></data>
   <data name="Backup_CreateBackup.Text" xml:space="preserve"><value>创建备份</value></data>
   <data name="Backup_DestinationFolder.Text" xml:space="preserve"><value>目标文件夹</value></data>
   <data name="Backup_SelectBackupDestinationPh.PlaceholderText" xml:space="preserve"><value>选择备份目标位置...</value></data>
@@ -2840,7 +2761,6 @@
   <data name="CalSet_LastSynced.Text" xml:space="preserve"><value>上次同步</value></data>
   <data name="CalSet_NextSync.Text" xml:space="preserve"><value>下次同步</value></data>
   <data name="CalSet_Status.Text" xml:space="preserve"><value>状态</value></data>
-  <data name="Plugin_OpenedFromOperations.Text" xml:space="preserve"><value>从 Operations 打开</value></data>
   <data name="Plugin_FocusedConnector.Text" xml:space="preserve"><value>聚焦的连接器</value></data>
   <data name="Plugin_Dismiss.Content" xml:space="preserve"><value>关闭</value></data>
   <data name="ExportDlg_ExportConversation.Title" xml:space="preserve"><value>导出会话</value></data>
@@ -3039,7 +2959,7 @@
   <data name="WfBuilder_OutputCopied" xml:space="preserve"><value>已将输出复制到剪贴板</value></data>
   <data name="WfBuilder_WorkflowCopied" xml:space="preserve"><value>已将工作流“{0}”复制到剪贴板</value></data>
   <data name="WfBuilder_ImportDialogTitle" xml:space="preserve"><value>导入工作流</value></data>
-  <data name="WfBuilder_ImportDialogInstructions" xml:space="preserve"><value>请在下方粘贴导出的工作流。剪贴板中有文本时会自动载入。</value></data>
+  <data name="WfBuilder_ImportDialogInstructions" xml:space="preserve"><value>在下方粘贴导出的工作流。剪贴板中如有工作流，会自动填入。</value></data>
   <data name="WfBuilder_ImportDialogPlaceholder" xml:space="preserve"><value>在此粘贴导出的工作流 JSON</value></data>
   <data name="WfBuilder_ImportDialogImport" xml:space="preserve"><value>导入</value></data>
   <data name="WfBuilder_DialogCancel" xml:space="preserve"><value>取消</value></data>
@@ -3135,7 +3055,6 @@
   <data name="ModelMgr_PageTitle.Text" xml:space="preserve"><value>模型管理器</value></data>
   <data name="HwAdvisor_PageTitle.Text" xml:space="preserve"><value>硬件顾问</value></data>
   <data name="Vault_PageTitle.Text" xml:space="preserve"><value>Knowledge Vault</value></data>
-  <data name="WfBuilder_PageTitle.Text" xml:space="preserve"><value>提示词工作流</value></data>
   <data name="Annot_EditAnnotationTip.ToolTipService.ToolTip" xml:space="preserve"><value>编辑注释</value></data>
   <data name="Annot_EditAnnotationTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>编辑注释</value></data>
   <data name="Annot_EditTitle.Text" xml:space="preserve"><value>编辑注释</value></data>
@@ -3198,7 +3117,6 @@
   <data name="Graph_CloseDetailsPanelTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>关闭详情面板</value></data>
   <data name="Plugin_Install.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>&amp;#20174;&amp;#25991;&amp;#20214;&amp;#23433;&amp;#35013;&amp;#25554;&amp;#20214;</value></data>
   <data name="Plugin_Refresh.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>&amp;#21047;&amp;#26032;&amp;#25554;&amp;#20214;</value></data>
-  <data name="Plugin_Uninstall.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>&amp;#21368;&amp;#36733;&amp;#27492;&amp;#25554;&amp;#20214;</value></data>
   <data name="Sync_RefreshStatusBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>刷新同步状态</value></data>
   <data name="Workspace_RefreshProfilesTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>刷新配置文件</value></data>
   <data name="Plugin_Active.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>启用插件</value></data>
@@ -3532,7 +3450,7 @@
   <data name="Chat_MergeToMainTip.Content" xml:space="preserve"><value>合并</value></data>
   <data name="Chat_DeleteBranchTip.Content" xml:space="preserve"><value>删除</value></data>
   <data name="Chat_ExportAllTip.Content" xml:space="preserve"><value>全部导出</value></data>
-  <data name="Chat_ToggleSidebarBtn.Content" xml:space="preserve"><value>对话</value></data>
+  <data name="Chat_ToggleSidebarBtn.Content" xml:space="preserve"><value>列表</value></data>
   <data name="Chat_CompareBranchesBtn.Content" xml:space="preserve"><value>比较</value></data>
   <data name="Chat_RefreshConnBtn.Content" xml:space="preserve"><value>重新连接</value></data>
   <data name="Chat_ExportConvBtn.Content" xml:space="preserve"><value>导出</value></data>
@@ -3557,7 +3475,7 @@
   <data name="Graph_ZoomOutTip.Content" xml:space="preserve"><value>缩小</value></data>
   <data name="Graph_ZoomInTip.Content" xml:space="preserve"><value>放大</value></data>
   <data name="Graph_ResetZoomTip.Content" xml:space="preserve"><value>重置</value></data>
-  <data name="Graph_ClearClusterHighlightTip.Content" xml:space="preserve"><value>清除</value></data>
+  <data name="Graph_ClearClusterHighlightTip.Content" xml:space="preserve"><value>清除高亮</value></data>
   <data name="Graph_CloseDetailsPanelTip.Content" xml:space="preserve"><value>关闭</value></data>
   <data name="Vault_RefreshDocumentsTip.Content" xml:space="preserve"><value>刷新</value></data>
   <data name="Vault_DismissDuplicateWarning.Content" xml:space="preserve"><value>关闭</value></data>
@@ -3567,10 +3485,9 @@
   <data name="Vault_DeleteAnnotationTip.Content" xml:space="preserve"><value>删除</value></data>
   <data name="ModelMgr_CopyModelNameTip.Content" xml:space="preserve"><value>复制</value></data>
   <data name="ModelMgr_DeleteModelTip.Content" xml:space="preserve"><value>删除</value></data>
-  <data name="Plugin_Install.Content" xml:space="preserve"><value>安装</value></data>
+  <data name="Plugin_Install.Content" xml:space="preserve"><value>&amp;#23433;&amp;#35013;&amp;#25554;&amp;#20214;</value></data>
   <data name="Plugin_MultiSelectTip.Content" xml:space="preserve"><value>选择</value></data>
   <data name="Plugin_Refresh.Content" xml:space="preserve"><value>刷新</value></data>
-  <data name="Plugin_Uninstall.Content" xml:space="preserve"><value>卸载</value></data>
   <data name="Search_ClearBtn.Content" xml:space="preserve"><value>清除</value></data>
   <data name="Search_ApplyFilterBtn.Content" xml:space="preserve"><value>应用</value></data>
   <data name="Search_RemoveFilterBtn.Content" xml:space="preserve"><value>移除</value></data>
@@ -3670,7 +3587,6 @@
   <data name="Digest_StorageDelta.Label" xml:space="preserve"><value>存储增量</value></data>
   <data name="Digest_TokensUsed.Label" xml:space="preserve"><value>已用 Token</value></data>
   <data name="Graph_Connections2.Label" xml:space="preserve"><value>连接</value></data>
-  <data name="Graph_Position.Label" xml:space="preserve"><value>位置</value></data>
   <data name="HwAdvisor_LogicalCores.Label" xml:space="preserve"><value>逻辑核心</value></data>
   <data name="HwAdvisor_PerformanceTier.Label" xml:space="preserve"><value>性能等级</value></data>
   <data name="HwAdvisor_TotalRam.Label" xml:space="preserve"><value>总内存</value></data>
@@ -3696,8 +3612,7 @@
   <data name="Annot_HighlightsReadout.Label" xml:space="preserve"><value>高亮</value></data>
   <data name="Inbox_AiPreviewReadout.Label" xml:space="preserve"><value>AI 预览</value></data>
   <data name="AskFiles_ClearConvBtn.Content" xml:space="preserve"><value>清空</value></data>
-  <data name="Chat_NewConversationTip.Content" xml:space="preserve"><value>新建</value></data>
-  <data name="Chat_OpenInspectorTip.Content" xml:space="preserve"><value>检查上下文</value></data>
+  <data name="Chat_NewConversationTip.Content" xml:space="preserve"><value>新建会话</value></data>
   <data name="Chat_NoSystemPrompt.Content" xml:space="preserve"><value>无系统提示词</value></data>
   <data name="CollMgr_CreateCollection.Content" xml:space="preserve"><value>创建合集</value></data>
   <data name="CollMgr_MoveInto.Content" xml:space="preserve"><value>移动到...</value></data>
@@ -3767,4 +3682,49 @@
   <data name="Ops_CurrentStatusReadout.Label" xml:space="preserve"><value>当前运行状况</value></data>
   <data name="Onb_ModelSizeUpTo" xml:space="preserve"><value>最多 {0} 参数的模型</value></data>
   <data name="Vault_ViewDetailsTip.Content" xml:space="preserve"><value>详情</value></data>
+  <data name="Plugin_UninstallButton.Content" xml:space="preserve"><value>&amp;#21368;&amp;#36733;&amp;#25554;&amp;#20214;</value></data>
+  <data name="Plugin_RowDisabled.Text" xml:space="preserve"><value>&amp;#24050;&amp;#31105;&amp;#29992;</value></data>
+  <data name="AskFiles_Example1.Content" xml:space="preserve"><value>我的研究中有哪些关键发现?</value></data>
+  <data name="AskFiles_Example2.Content" xml:space="preserve"><value>总结我会议记录中的要点</value></data>
+  <data name="AskFiles_Example3.Content" xml:space="preserve"><value>比较我论文中讨论的方法</value></data>
+  <data name="AskFiles_EmptyBody.Text" xml:space="preserve"><value>回答来自您的文档，并注明来源。</value></data>
+  <data name="Backup_Database.Label" xml:space="preserve"><value>数据库</value></data>
+  <data name="Backup_TotalEstimated.Label" xml:space="preserve"><value>预计总计</value></data>
+  <data name="Backup_Documents2.Label" xml:space="preserve"><value>文档</value></data>
+  <data name="Backup_Documents.Label" xml:space="preserve"><value>文档文件</value></data>
+  <data name="Graph_DocumentsText.Text" xml:space="preserve"><value>文档</value></data>
+  <data name="Graph_Documents.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>文档</value></data>
+  <data name="Graph_Collections2Text.Text" xml:space="preserve"><value>合集</value></data>
+  <data name="Graph_Collections2.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>合集</value></data>
+  <data name="Graph_Tags2Text.Text" xml:space="preserve"><value>标签</value></data>
+  <data name="Graph_Tags2.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>标签</value></data>
+  <data name="Chat_FigureSelected.Label" xml:space="preserve"><value>已用消息</value></data>
+  <data name="Chat_FigureAnchors.Label" xml:space="preserve"><value>锚点消息</value></data>
+  <data name="Chat_FigureOverflow.Label" xml:space="preserve"><value>溢出</value></data>
+  <data name="Chat_FigurePrompt.Label" xml:space="preserve"><value>提示词令牌 (估算)</value></data>
+  <data name="Chat_SelectModelBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>模型</value></data>
+  <data name="Chat_ModePicker.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>回答模式</value></data>
+  <data name="WfBuilder_PickOne.Text" xml:space="preserve"><value>选择工作流</value></data>
+  <data name="WfBuilder_PickOneBody.Text" xml:space="preserve"><value>工作流会让文本依次通过多个提示词，每一步都使用上一步的结果。在左侧选择一个来运行，或新建自己的工作流。</value></data>
+  <data name="WfBuilder_StepTypeLabel.Text" xml:space="preserve"><value>步骤类型</value></data>
+  <data name="WfBuilder_StepType.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>步骤类型</value></data>
+  <data name="WfBuilder_PromptLabel.Text" xml:space="preserve"><value>提示词模板</value></data>
+  <data name="WfBuilder_EnterPromptUseInputPh.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>提示词模板</value></data>
+  <data name="WfBuilder_PasteOrTypeThePh.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>输入</value></data>
+  <data name="WfBuilder_StepTypeAiPrompt" xml:space="preserve"><value>AI 提示词</value></data>
+  <data name="WfBuilder_StepTypeDocumentLookup" xml:space="preserve"><value>文档检索</value></data>
+  <data name="WfBuilder_StepTypeTextTransform" xml:space="preserve"><value>文本转换</value></data>
+  <data name="WfBuilder_StepTypeConditionalBranch" xml:space="preserve"><value>条件</value></data>
+  <data name="WfBuilder_StepTypeOutputFormat" xml:space="preserve"><value>输出格式</value></data>
+  <data name="Sync_LastSyncedOverline.Label" xml:space="preserve"><value>上次同步</value></data>
+  <data name="Sync_PendingOverline.Label" xml:space="preserve"><value>待同步更改</value></data>
+  <data name="Sync_DurationOverline.Label" xml:space="preserve"><value>耗时</value></data>
+  <data name="Sync_AutoToggle.Header" xml:space="preserve"><value>自动同步</value></data>
+  <data name="WfBuilder_CopyName" xml:space="preserve"><value>{0} 副本</value></data>
+  <data name="WfBuilder_CopyNameNumbered" xml:space="preserve"><value>{0} 副本 {1}</value></data>
+  <data name="WfBuilder_CopyOfTemplate" xml:space="preserve"><value>这是“{0}”的副本。保存后才会保留。</value></data>
+  <data name="Chat_EditMessageBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>编辑你的消息</value></data>
+  <data name="AskFiles_AllCollectionsBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>要提问的集合</value></data>
+  <data name="Comp_FocusBox.Header" xml:space="preserve"><value>聚焦主题</value></data>
+  <data name="Comp_FocusBox.PlaceholderText" xml:space="preserve"><value>可选</value></data>
 </root>

@@ -25,6 +25,11 @@
     ====================================================================
     -->
 
+    <!-- The name above a field that brings its own Header -->
+    <DataTemplate x:Key="FieldHeaderTemplate">
+        <controls:EngravedLabel Style="{StaticResource PlateLabelStyle}" Text="{Binding}" />
+    </DataTemplate>
+
     <!-- ================= PADS ================= -->
 
     <!-- A dark rubber pad standing in its well -->
@@ -410,6 +415,12 @@
         </Setter>
     </Style>
 
+    <Style x:Key="ToolbarToggleButtonStyle" TargetType="ToggleButton" BasedOn="{StaticResource GhostToggleButtonStyle}">
+        <Setter Property="Padding" Value="24,2,12,2" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="CharacterSpacing" Value="80" />
+    </Style>
+
     <Style TargetType="ToggleButton" BasedOn="{StaticResource GhostToggleButtonStyle}" />
 
     <!-- ================= LATCHES ================= -->
@@ -739,22 +750,10 @@
                                 </VisualState>
                             </VisualStateGroup>
                         </VisualStateManager.VisualStateGroups>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-                        <ContentPresenter x:Name="HeaderContentPresenter"
-                                          Content="{TemplateBinding Header}"
-                                          ContentTemplate="{TemplateBinding HeaderTemplate}"
-                                          FontSize="14"
-                                          Foreground="{ThemeResource TextPrimaryBrush}"
-                                          Margin="0,0,0,8"
-                                          TextWrapping="Wrap"
-                                          Visibility="Collapsed" />
-                        <Grid x:Name="Row" Grid.Row="1" ColumnSpacing="12" HorizontalAlignment="Left">
+                        <Grid x:Name="Row" ColumnSpacing="12" HorizontalAlignment="Left">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <Grid Width="40" Height="40" Opacity="{ThemeResource MetalworkOpacity}">
                                 <Image Source="ms-appx:///Assets/Hardware/switch-bezel.png" Width="40" Height="40" />
@@ -775,8 +774,20 @@
                             <Grid x:Name="SwitchKnob" Width="40" Height="40" HorizontalAlignment="Left">
                                 <Grid.RenderTransform><TranslateTransform x:Name="KnobTranslateTransform" /></Grid.RenderTransform>
                             </Grid>
-                            <ContentPresenter x:Name="OffContentPresenter" Grid.Column="1" Content="{TemplateBinding OffContent}" ContentTemplate="{TemplateBinding OffContentTemplate}" VerticalAlignment="Center" IsHitTestVisible="False" Opacity="0" AutomationProperties.AccessibilityView="Raw" />
-                            <ContentPresenter x:Name="OnContentPresenter" Grid.Column="1" Content="{TemplateBinding OnContent}" ContentTemplate="{TemplateBinding OnContentTemplate}" VerticalAlignment="Center" IsHitTestVisible="False" Opacity="0" AutomationProperties.AccessibilityView="Raw" />
+                            <!-- What it switches, over what it is set to -->
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <ContentPresenter x:Name="HeaderContentPresenter"
+                                                  Content="{TemplateBinding Header}"
+                                                  ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                                  FontSize="14"
+                                                  Foreground="{ThemeResource TextPrimaryBrush}"
+                                                  TextWrapping="Wrap"
+                                                  Visibility="Collapsed" />
+                                <Grid>
+                                    <ContentPresenter x:Name="OffContentPresenter" Content="{TemplateBinding OffContent}" ContentTemplate="{TemplateBinding OffContentTemplate}" VerticalAlignment="Center" IsHitTestVisible="False" Opacity="0" AutomationProperties.AccessibilityView="Raw" />
+                                    <ContentPresenter x:Name="OnContentPresenter" Content="{TemplateBinding OnContent}" ContentTemplate="{TemplateBinding OnContentTemplate}" VerticalAlignment="Center" IsHitTestVisible="False" Opacity="0" AutomationProperties.AccessibilityView="Raw" />
+                                </Grid>
+                            </StackPanel>
                             <Thumb x:Name="SwitchThumb" Grid.ColumnSpan="2" AutomationProperties.AccessibilityView="Raw">
                                 <Thumb.Template>
                                     <ControlTemplate TargetType="Thumb"><Rectangle Fill="Transparent" /></ControlTemplate>
@@ -1186,13 +1197,8 @@
                         </Grid.RowDefinitions>
                         <ContentPresenter x:Name="HeaderContentPresenter"
                                           Content="{TemplateBinding Header}"
-                                          ContentTemplate="{TemplateBinding HeaderTemplate}"
-                                          FontFamily="{StaticResource FontPrimary}"
-                                          FontSize="12"
-                                          FontWeight="SemiBold"
-                                          Foreground="{ThemeResource TextTertiaryBrush}"
+                                          ContentTemplate="{StaticResource FieldHeaderTemplate}"
                                           Margin="0,0,0,8"
-                                          TextWrapping="Wrap"
                                           Visibility="Collapsed" />
                         <Grid x:Name="Field" Grid.Row="1" MinHeight="{TemplateBinding MinHeight}">
                             <Border Background="{ThemeResource BezelBrush}"
@@ -1226,14 +1232,6 @@
                             </Border>
                             <Border x:Name="Ring" BorderBrush="{ThemeResource RingBrush}" BorderThickness="2" CornerRadius="{StaticResource RPad}" Margin="-2" Opacity="0" IsHitTestVisible="False" />
                         </Grid>
-                        <ContentPresenter x:Name="DescriptionPresenter"
-                                          Grid.Row="2"
-                                          Content="{TemplateBinding Description}"
-                                          FontSize="12"
-                                          Foreground="{ThemeResource TextTertiaryBrush}"
-                                          Margin="0,4,0,0"
-                                          AutomationProperties.AccessibilityView="Raw"
-                                          x:Load="False" />
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>
@@ -1250,14 +1248,19 @@
     </Style>
 
     <!-- Several lines: the text starts at the top and the field grows with it -->
-    <Style x:Key="ChatInputStyle" TargetType="TextBox" BasedOn="{StaticResource InputTextBoxStyle}">
-        <Setter Property="MinHeight" Value="60" />
-        <Setter Property="MaxHeight" Value="220" />
-        <Setter Property="Padding" Value="16,12,16,12" />
+    <!-- A field for more than one line: the text and its prompt start at the top -->
+    <Style x:Key="InputTextAreaStyle" TargetType="TextBox" BasedOn="{StaticResource InputTextBoxStyle}">
+        <Setter Property="Padding" Value="12,12,12,12" />
         <Setter Property="AcceptsReturn" Value="True" />
         <Setter Property="TextWrapping" Value="Wrap" />
         <Setter Property="VerticalContentAlignment" Value="Top" />
         <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+    </Style>
+
+    <Style x:Key="ChatInputStyle" TargetType="TextBox" BasedOn="{StaticResource InputTextAreaStyle}">
+        <Setter Property="MinHeight" Value="60" />
+        <Setter Property="MaxHeight" Value="220" />
+        <Setter Property="Padding" Value="16,12,16,12" />
     </Style>
 
     <!-- Hold to read back a password. A word, where Windows draws an eye. -->
@@ -1320,13 +1323,8 @@
                         </Grid.RowDefinitions>
                         <ContentPresenter x:Name="HeaderContentPresenter"
                                           Content="{TemplateBinding Header}"
-                                          ContentTemplate="{TemplateBinding HeaderTemplate}"
-                                          FontFamily="{StaticResource FontPrimary}"
-                                          FontSize="12"
-                                          FontWeight="SemiBold"
-                                          Foreground="{ThemeResource TextTertiaryBrush}"
+                                          ContentTemplate="{StaticResource FieldHeaderTemplate}"
                                           Margin="0,0,0,8"
-                                          TextWrapping="Wrap"
                                           Visibility="Collapsed" />
                         <Grid x:Name="Field" Grid.Row="1" MinHeight="{TemplateBinding MinHeight}">
                             <Border Background="{ThemeResource BezelBrush}"
@@ -1368,14 +1366,6 @@
                             </Border>
                             <Border x:Name="Ring" BorderBrush="{ThemeResource RingBrush}" BorderThickness="2" CornerRadius="{StaticResource RPad}" Margin="-2" Opacity="0" IsHitTestVisible="False" />
                         </Grid>
-                        <ContentPresenter x:Name="DescriptionPresenter"
-                                          Grid.Row="2"
-                                          Content="{TemplateBinding Description}"
-                                          FontSize="12"
-                                          Foreground="{ThemeResource TextTertiaryBrush}"
-                                          Margin="0,4,0,0"
-                                          AutomationProperties.AccessibilityView="Raw"
-                                          x:Load="False" />
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>
@@ -1405,13 +1395,8 @@
                         </VisualStateManager.VisualStateGroups>
                         <ContentPresenter x:Name="HeaderContentPresenter"
                                           Content="{TemplateBinding Header}"
-                                          ContentTemplate="{TemplateBinding HeaderTemplate}"
-                                          FontFamily="{StaticResource FontPrimary}"
-                                          FontSize="12"
-                                          FontWeight="SemiBold"
-                                          Foreground="{ThemeResource TextTertiaryBrush}"
+                                          ContentTemplate="{StaticResource FieldHeaderTemplate}"
                                           Margin="0,0,0,8"
-                                          TextWrapping="Wrap"
                                           Visibility="Collapsed" />
                         <TextBox x:Name="InputBox"
                                  Grid.Row="1"
@@ -1511,7 +1496,7 @@
         <Setter Property="Foreground" Value="{ThemeResource LcdAmberBrush}" />
         <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
         <Setter Property="FontSize" Value="14" />
-        <Setter Property="Padding" Value="12,8,12,8" />
+        <Setter Property="Padding" Value="12,6,12,6" />
         <Setter Property="MinHeight" Value="44" />
         <Setter Property="UseSystemFocusVisuals" Value="False" />
         <Setter Property="Template">
@@ -1556,13 +1541,8 @@
                         </Grid.RowDefinitions>
                         <ContentPresenter x:Name="HeaderContentPresenter"
                                           Content="{TemplateBinding Header}"
-                                          ContentTemplate="{TemplateBinding HeaderTemplate}"
-                                          FontFamily="{StaticResource FontPrimary}"
-                                          FontSize="12"
-                                          FontWeight="SemiBold"
-                                          Foreground="{ThemeResource TextTertiaryBrush}"
+                                          ContentTemplate="{StaticResource FieldHeaderTemplate}"
                                           Margin="0,0,0,8"
-                                          TextWrapping="Wrap"
                                           Visibility="Collapsed" />
                         <Grid x:Name="Field" Grid.Row="1" MinHeight="{TemplateBinding MinHeight}">
                             <Border Background="{ThemeResource BezelBrush}"
@@ -1593,14 +1573,6 @@
                             </Border>
                             <Border x:Name="Ring" BorderBrush="{ThemeResource RingBrush}" BorderThickness="2" CornerRadius="{StaticResource RPad}" Margin="-2" Opacity="0" IsHitTestVisible="False" />
                         </Grid>
-                        <ContentPresenter x:Name="DescriptionPresenter"
-                                          Grid.Row="2"
-                                          Content="{TemplateBinding Description}"
-                                          FontSize="12"
-                                          Foreground="{ThemeResource TextTertiaryBrush}"
-                                          Margin="0,4,0,0"
-                                          AutomationProperties.AccessibilityView="Raw"
-                                          x:Load="False" />
                         <Popup x:Name="Popup">
                             <Border x:Name="PopupBorder"
                                     Background="{ThemeResource BezelBrush}"
@@ -1669,13 +1641,8 @@
                         </Grid.RowDefinitions>
                         <ContentPresenter x:Name="HeaderContentPresenter"
                                           Content="{TemplateBinding Header}"
-                                          ContentTemplate="{TemplateBinding HeaderTemplate}"
-                                          FontFamily="{StaticResource FontPrimary}"
-                                          FontSize="12"
-                                          FontWeight="SemiBold"
-                                          Foreground="{ThemeResource TextTertiaryBrush}"
+                                          ContentTemplate="{StaticResource FieldHeaderTemplate}"
                                           Margin="0,0,0,8"
-                                          TextWrapping="Wrap"
                                           Visibility="Collapsed" />
                         <Grid x:Name="SliderContainer" Grid.Row="1" Background="Transparent" Control.IsTemplateFocusTarget="True">
                             <Grid x:Name="HorizontalTemplate" MinHeight="44">
@@ -1956,13 +1923,8 @@
                         </Grid.RowDefinitions>
                         <ContentPresenter x:Name="HeaderContentPresenter"
                                           Content="{TemplateBinding Header}"
-                                          ContentTemplate="{TemplateBinding HeaderTemplate}"
-                                          FontFamily="{StaticResource FontPrimary}"
-                                          FontSize="12"
-                                          FontWeight="SemiBold"
-                                          Foreground="{ThemeResource TextTertiaryBrush}"
+                                          ContentTemplate="{StaticResource FieldHeaderTemplate}"
                                           Margin="0,0,0,8"
-                                          TextWrapping="Wrap"
                                           Visibility="Collapsed" />
                         <Grid x:Name="Field" Grid.Row="1" MinHeight="{TemplateBinding MinHeight}">
                             <Border Background="{ThemeResource BezelBrush}"
@@ -1979,14 +1941,6 @@
                             </Border>
                             <Border x:Name="Ring" BorderBrush="{ThemeResource RingBrush}" BorderThickness="2" CornerRadius="{StaticResource RPad}" Margin="-2" Opacity="0" IsHitTestVisible="False" />
                         </Grid>
-                        <ContentPresenter x:Name="DescriptionPresenter"
-                                          Grid.Row="2"
-                                          Content="{TemplateBinding Description}"
-                                          FontSize="12"
-                                          Foreground="{ThemeResource TextTertiaryBrush}"
-                                          Margin="0,4,0,0"
-                                          AutomationProperties.AccessibilityView="Raw"
-                                          x:Load="False" />
                     </Grid>
                 </ControlTemplate>
             </Setter.Value>
@@ -2004,11 +1958,6 @@
     <!-- A tray milled into the plate, for things that belong together -->
     <Style x:Key="CardStyle" TargetType="Border" BasedOn="{StaticResource TrayStyle}">
         <Setter Property="Padding" Value="{StaticResource PaddingCard}" />
-    </Style>
-
-    <!-- A tray that can be pressed. HoverCard answers the pointer. -->
-    <Style x:Key="CardInteractiveStyle" TargetType="Border" BasedOn="{StaticResource TrayStyle}">
-        <Setter Property="Padding" Value="16" />
     </Style>
 
     <!-- A row or a small group inside a pane -->
@@ -2338,6 +2287,10 @@
          SIDE PLATES: a page's second pane. Six pixels of chassis show between
          two plates, and the first line of both sits at the same height.
          ================================================================ -->
+    <!-- The main plate of a page that fills its window instead of scrolling: same margins as PaddingPage -->
+    <Style x:Key="MainPlateStyle" TargetType="controls:Faceplate">
+        <Setter Property="Padding" Value="36,36,36,28" />
+    </Style>
     <Style x:Key="LeftPlateStyle" TargetType="controls:Faceplate">
         <Setter Property="Margin" Value="0,0,6,0" />
         <Setter Property="Padding" Value="24,36,24,28" />

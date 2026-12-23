@@ -16,53 +16,55 @@
     </Page.Resources>
 
     <controls:Faceplate>
-        <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto" Padding="0">
-            <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="880" HorizontalAlignment="Center"
-                        MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
-                <!-- Header -->
-                <StackPanel Spacing="4">
-                    <controls:EngravedLabel x:Uid="Settings_Settings" Text="Settings"
-                               Style="{StaticResource PageTitleStyle}" />
-                    <TextBlock x:Uid="Settings_ConfigureYourAiProviders" Text="Configure your AI providers, inference parameters, and knowledge vault settings."
-                               Style="{StaticResource BodySecondaryStyle}" />
-                </StackPanel>
-
-                <!-- ========================================================
-                     AI PROVIDERS
-                     ======================================================== -->
-                <StackPanel Spacing="20">
-                    <controls:EngravedLabel x:Uid="Settings_AiProviders" Text="AI Providers"
-                               Style="{StaticResource SectionTitleStyle}" />
-
-                    <!-- Encryption Status -->
-                    <InfoBar IsOpen="{x:Bind ViewModel.AreKeysEncrypted, Mode=OneWay}"
-                             Severity="Success"
-                             x:Uid="Settings_ApiKeysSecured" Title="API Keys Secured"
-                             Message="{x:Bind ViewModel.EncryptionStatusDescription, Mode=OneWay}"
-                             IsClosable="False" />
-
-                    <!-- Active Provider Selector -->
-                    <StackPanel Spacing="4">
-                        <controls:EngravedLabel x:Uid="Settings_ActiveProvider" Text="Active Provider"
-                                   Style="{StaticResource PlateLabelStyle}" />
-                        <ComboBox ItemsSource="{x:Bind ViewModel.ProviderOptions}"
-                                  SelectedIndex="{x:Bind ViewModel.ActiveProviderIndex, Mode=TwoWay}"
-                                  HorizontalAlignment="Stretch"
-                                  MinWidth="200" />
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto" Padding="0">
+                <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="880" HorizontalAlignment="Center"
+                            MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
+                    <!-- Header -->
+                    <StackPanel Spacing="8">
+                        <controls:EngravedLabel x:Uid="Settings_Settings" Text="Settings"
+                                   Style="{StaticResource PageTitleStyle}" />
+                        <TextBlock x:Uid="Settings_ConfigureYourAiProviders" Text="Configure your AI providers, inference parameters, and knowledge vault settings."
+                                   Style="{StaticResource BodySecondaryStyle}" />
                     </StackPanel>
 
-                    <!-- Separator -->
+                    <!-- ========================================================
+                         AI PROVIDERS
+                         ======================================================== -->
+                    <StackPanel Spacing="20">
+                        <controls:EngravedLabel x:Uid="Settings_AiProviders" Text="AI Providers"
+                                   Style="{StaticResource SectionTitleStyle}" />
+
+                        <!-- Encryption Status -->
+                        <controls:StatusLamp Status="ready"
+                                             Text="{x:Bind ViewModel.EncryptionStatusDescription, Mode=OneWay}"
+                                             Visibility="{x:Bind ViewModel.AreKeysEncrypted, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
+
+                        <!-- Active Provider Selector -->
+                        <StackPanel Spacing="8">
+                            <controls:EngravedLabel x:Name="ActiveProviderLabel" x:Uid="Settings_ActiveProvider" Text="Active Provider"
+                                       Style="{StaticResource PlateLabelStyle}" />
+                            <ComboBox AutomationProperties.LabeledBy="{x:Bind ActiveProviderLabel}" ItemsSource="{x:Bind ViewModel.ProviderOptions}"
+                                      SelectedIndex="{x:Bind ViewModel.ActiveProviderIndex, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch"
+                                      MinWidth="200" />
+                        </StackPanel>
+                    </StackPanel>
 
                     <!-- Built-in LLM: GPU layers (BuiltInModelSettingsViewModel). Saved with the
                          page; saving reloads the built-in model with the new value. -->
-                    <StackPanel Spacing="12">
+                    <StackPanel Spacing="16">
                         <controls:EngravedLabel x:Uid="Settings_BuiltInLlm" Text="Built-in LLM (Local)"
                                    Style="{StaticResource SectionTitleStyle}" />
 
                         <ToggleSwitch x:Uid="Settings_GpuLayersAutomatic" Header="Automatic GPU layers"
                                       IsOn="{x:Bind ViewModel.BuiltInModel.IsGpuLayersAutomatic, Mode=TwoWay}" />
 
-                        <StackPanel Spacing="4"
+                        <StackPanel Spacing="8"
                                     Visibility="{x:Bind ViewModel.BuiltInModel.IsGpuLayersAutomatic, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}">
                             <controls:EngravedLabel x:Name="GpuLayersLabel" x:Uid="Settings_GpuLayers" Text="GPU Layers"
                                        Style="{StaticResource PlateLabelStyle}" />
@@ -78,25 +80,15 @@
                                    TextWrapping="Wrap" />
                     </StackPanel>
 
-                    <!-- Separator -->
-
                     <!-- == Ollama (Local) =========================== -->
-                    <StackPanel Spacing="12">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <controls:EngravedLabel x:Uid="Settings_OllamaLocal" Text="Ollama (Local)"
-                                       Style="{StaticResource SectionTitleStyle}" />
-                            <TextBlock Grid.Column="1" VerticalAlignment="Center" x:Uid="Settings_Free" Text="FREE"
-                                           Style="{StaticResource CaptionStyle}" />
-                        </Grid>
+                    <StackPanel Spacing="16">
+                        <controls:EngravedLabel x:Uid="Settings_OllamaLocal" Text="Ollama (Local)"
+                                   Style="{StaticResource SectionTitleStyle}" />
 
-                        <StackPanel Spacing="4">
-                            <controls:EngravedLabel x:Uid="Settings_Endpoint" Text="Endpoint"
+                        <StackPanel Spacing="8">
+                            <controls:EngravedLabel x:Name="EndpointLabel" x:Uid="Settings_Endpoint" Text="Endpoint"
                                        Style="{StaticResource PlateLabelStyle}" />
-                            <TextBox Style="{StaticResource InputTextBoxStyle}"
+                            <TextBox AutomationProperties.LabeledBy="{x:Bind EndpointLabel}" Style="{StaticResource InputTextBoxStyle}"
                                      Text="{x:Bind ViewModel.OllamaEndpoint, Mode=TwoWay}"
                                      PlaceholderText="http://localhost:11434" />
                         </StackPanel>
@@ -107,18 +99,18 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
 
-                            <StackPanel Spacing="4">
-                                <controls:EngravedLabel x:Uid="Settings_DefaultChatModel" Text="Default Chat Model"
+                            <StackPanel Spacing="8">
+                                <controls:EngravedLabel x:Name="DefaultChatModelLabel" x:Uid="Settings_DefaultChatModel" Text="Default Chat Model"
                                            Style="{StaticResource PlateLabelStyle}" />
-                                <TextBox Style="{StaticResource InputTextBoxStyle}"
+                                <TextBox AutomationProperties.LabeledBy="{x:Bind DefaultChatModelLabel}" Style="{StaticResource InputTextBoxStyle}"
                                          Text="{x:Bind ViewModel.DefaultModel, Mode=TwoWay}"
                                          PlaceholderText="llama3.2" />
                             </StackPanel>
 
-                            <StackPanel Grid.Column="1" Spacing="4">
-                                <controls:EngravedLabel x:Uid="Settings_EmbeddingModel" Text="Embedding Model"
+                            <StackPanel Grid.Column="1" Spacing="8">
+                                <controls:EngravedLabel x:Name="EmbeddingModelLabel" x:Uid="Settings_EmbeddingModel" Text="Embedding Model"
                                            Style="{StaticResource PlateLabelStyle}" />
-                                <TextBox Style="{StaticResource InputTextBoxStyle}"
+                                <TextBox AutomationProperties.LabeledBy="{x:Bind EmbeddingModelLabel}" Style="{StaticResource InputTextBoxStyle}"
                                          Text="{x:Bind ViewModel.EmbeddingModel, Mode=TwoWay}"
                                          PlaceholderText="all-minilm" />
                             </StackPanel>
@@ -135,10 +127,8 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <!-- Separator -->
-
                     <!-- == OpenAI =================================== -->
-                    <StackPanel Spacing="12">
+                    <StackPanel Spacing="16">
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -150,10 +140,10 @@
                                            Style="{StaticResource CaptionStyle}" />
                         </Grid>
 
-                        <StackPanel Spacing="4">
-                            <controls:EngravedLabel x:Uid="Settings_ApiKey" Text="API Key"
+                        <StackPanel Spacing="8">
+                            <controls:EngravedLabel x:Name="ApiKeyLabel" x:Uid="Settings_ApiKey" Text="API Key"
                                        Style="{StaticResource PlateLabelStyle}" />
-                            <PasswordBox Password="{x:Bind ViewModel.OpenAiApiKey, Mode=TwoWay}"
+                            <PasswordBox AutomationProperties.LabeledBy="{x:Bind ApiKeyLabel}" Password="{x:Bind ViewModel.OpenAiApiKey, Mode=TwoWay}"
                                          PlaceholderText="sk-..." />
                         </StackPanel>
 
@@ -163,18 +153,18 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
 
-                            <StackPanel Spacing="4">
-                                <controls:EngravedLabel x:Uid="Settings_Endpoint2" Text="Endpoint"
+                            <StackPanel Spacing="8">
+                                <controls:EngravedLabel x:Name="Endpoint2Label" x:Uid="Settings_Endpoint2" Text="Endpoint"
                                            Style="{StaticResource PlateLabelStyle}" />
-                                <TextBox Style="{StaticResource InputTextBoxStyle}"
+                                <TextBox AutomationProperties.LabeledBy="{x:Bind Endpoint2Label}" Style="{StaticResource InputTextBoxStyle}"
                                          Text="{x:Bind ViewModel.OpenAiEndpoint, Mode=TwoWay}"
                                          PlaceholderText="https://api.openai.com/v1/" />
                             </StackPanel>
 
-                            <StackPanel Grid.Column="1" Spacing="4">
-                                <controls:EngravedLabel x:Uid="Settings_DefaultModel" Text="Default Model"
+                            <StackPanel Grid.Column="1" Spacing="8">
+                                <controls:EngravedLabel x:Name="DefaultModelLabel" x:Uid="Settings_DefaultModel" Text="Default Model"
                                            Style="{StaticResource PlateLabelStyle}" />
-                                <TextBox Style="{StaticResource InputTextBoxStyle}"
+                                <TextBox AutomationProperties.LabeledBy="{x:Bind DefaultModelLabel}" Style="{StaticResource InputTextBoxStyle}"
                                          Text="{x:Bind ViewModel.OpenAiDefaultModel, Mode=TwoWay}"
                                          PlaceholderText="gpt-4o-mini" />
                             </StackPanel>
@@ -191,10 +181,8 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <!-- Separator -->
-
                     <!-- == Anthropic Claude ========================== -->
-                    <StackPanel Spacing="12">
+                    <StackPanel Spacing="16">
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -206,10 +194,10 @@
                                            Style="{StaticResource CaptionStyle}" />
                         </Grid>
 
-                        <StackPanel Spacing="4">
-                            <controls:EngravedLabel x:Uid="Settings_ApiKey2" Text="API Key"
+                        <StackPanel Spacing="8">
+                            <controls:EngravedLabel x:Name="ApiKey2Label" x:Uid="Settings_ApiKey2" Text="API Key"
                                        Style="{StaticResource PlateLabelStyle}" />
-                            <PasswordBox Password="{x:Bind ViewModel.AnthropicApiKey, Mode=TwoWay}"
+                            <PasswordBox AutomationProperties.LabeledBy="{x:Bind ApiKey2Label}" Password="{x:Bind ViewModel.AnthropicApiKey, Mode=TwoWay}"
                                          PlaceholderText="sk-ant-..." />
                         </StackPanel>
 
@@ -219,18 +207,18 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
 
-                            <StackPanel Spacing="4">
-                                <controls:EngravedLabel x:Uid="Settings_Endpoint3" Text="Endpoint"
+                            <StackPanel Spacing="8">
+                                <controls:EngravedLabel x:Name="Endpoint3Label" x:Uid="Settings_Endpoint3" Text="Endpoint"
                                            Style="{StaticResource PlateLabelStyle}" />
-                                <TextBox Style="{StaticResource InputTextBoxStyle}"
+                                <TextBox AutomationProperties.LabeledBy="{x:Bind Endpoint3Label}" Style="{StaticResource InputTextBoxStyle}"
                                          Text="{x:Bind ViewModel.AnthropicEndpoint, Mode=TwoWay}"
                                          PlaceholderText="https://api.anthropic.com/v1/" />
                             </StackPanel>
 
-                            <StackPanel Grid.Column="1" Spacing="4">
-                                <controls:EngravedLabel x:Uid="Settings_DefaultModel2" Text="Default Model"
+                            <StackPanel Grid.Column="1" Spacing="8">
+                                <controls:EngravedLabel x:Name="DefaultModel2Label" x:Uid="Settings_DefaultModel2" Text="Default Model"
                                            Style="{StaticResource PlateLabelStyle}" />
-                                <TextBox Style="{StaticResource InputTextBoxStyle}"
+                                <TextBox AutomationProperties.LabeledBy="{x:Bind DefaultModel2Label}" Style="{StaticResource InputTextBoxStyle}"
                                          Text="{x:Bind ViewModel.AnthropicDefaultModel, Mode=TwoWay}"
                                          PlaceholderText="claude-sonnet-5" />
                             </StackPanel>
@@ -249,289 +237,126 @@
                                        Visibility="{x:Bind ViewModel.AnthropicConnectionStatus, Mode=OneWay, Converter={StaticResource StringToVisibility}}" />
                         </StackPanel>
                     </StackPanel>
-                </StackPanel>
 
-                <!-- ========================================================
-                     APPEARANCE
-                     ======================================================== -->
-                <StackPanel Spacing="16">
-                    <controls:EngravedLabel x:Uid="Settings_Appearance" Text="Appearance"
-                               Style="{StaticResource SectionTitleStyle}" />
+                    <!-- ========================================================
+                         APPEARANCE
+                         ======================================================== -->
+                    <StackPanel Spacing="16">
+                        <controls:EngravedLabel x:Uid="Settings_Appearance" Text="Appearance"
+                                   Style="{StaticResource SectionTitleStyle}" />
 
-                    <StackPanel Spacing="4">
-                        <controls:EngravedLabel x:Uid="Settings_Theme" Text="Theme"
-                                   Style="{StaticResource PlateLabelStyle}" />
-                        <ComboBox ItemsSource="{x:Bind ViewModel.ThemeOptions}"
-                                  SelectedIndex="{x:Bind ViewModel.ThemeIndex, Mode=TwoWay}"
-                                  HorizontalAlignment="Stretch"
-                                  MinWidth="200" />
-                        <TextBlock x:Uid="Settings_ChangesApplyImmediatelySystem" Text="Changes apply immediately. 'System Default' follows your Windows theme."
-                                   Style="{StaticResource CaptionStyle}" />
-                    </StackPanel>
-
-                    <StackPanel Spacing="4">
-                        <controls:EngravedLabel x:Uid="Settings_Language" Text="Language"
-                                   Style="{StaticResource PlateLabelStyle}" />
-                        <ComboBox x:Uid="Settings_LanguagePicker"
-                                  ItemsSource="{x:Bind ViewModel.LanguageOptions}"
-                                  SelectedIndex="{x:Bind ViewModel.LanguageIndex, Mode=TwoWay}"
-                                  HorizontalAlignment="Stretch"
-                                  MinWidth="200" />
-                        <TextBlock x:Uid="Settings_LanguageRestartHint" Text="Saved immediately. Restart Agent-X to see every page in the new language. 'Windows default' follows your Windows display language."
-                                   Style="{StaticResource CaptionStyle}"
-                                   TextWrapping="Wrap" />
-                    </StackPanel>
-                </StackPanel>
-
-                <!-- ========================================================
-                     COST TRACKING
-                     ======================================================== -->
-                <!-- Multi-Model Routing section -->
-                <StackPanel Spacing="16">
-                    <controls:EngravedLabel x:Uid="Settings_MultiModelRouting" Text="Multi-Model Routing"
-                               Style="{StaticResource SectionTitleStyle}" />
-
-                    <TextBlock x:Uid="Settings_AutomaticallyRoutePromptsTo" Text="Automatically route prompts to the best AI model based on task type. Extraction and chat prefer fast local models; analysis and code prefer quality cloud models."
-                               Style="{StaticResource BodySecondaryStyle}"
-                               TextWrapping="Wrap" />
-
-                    <ToggleSwitch x:Uid="Settings_EnableAutoRouting" Header="Enable Auto-Routing"
-                                  IsOn="{x:Bind ViewModel.EnableModelRouting, Mode=TwoWay}" />
-
-                    <StackPanel Spacing="4"
-                                Visibility="{x:Bind ViewModel.EnableModelRouting, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
-                        <controls:EngravedLabel x:Uid="Settings_RoutingProfile" Text="Routing Profile"
-                                   Style="{StaticResource PlateLabelStyle}" />
-                        <ComboBox ItemsSource="{x:Bind ViewModel.RoutingProfileOptions}"
-                                  SelectedIndex="{x:Bind ViewModel.RoutingProfileIndex, Mode=TwoWay}"
-                                  HorizontalAlignment="Stretch"
-                                  MinWidth="200"
-                                  IsEnabled="{x:Bind ViewModel.EnableModelRouting, Mode=OneWay}" />
-
-                        <StackPanel Spacing="4" Padding="4,0,0,0">
-                            <TextBlock x:Uid="Settings_CostOptimizedLocalModels" Text="Cost Optimized - Local models for all tasks, cloud only as fallback"
-                                       Style="{StaticResource CaptionStyle}" />
-                            <TextBlock x:Uid="Settings_QualityOptimizedCloudModels" Text="Quality Optimized - Cloud models for analysis, code, creative"
-                                       Style="{StaticResource CaptionStyle}" />
-                            <TextBlock x:Uid="Settings_BalancedLocalForSimple" Text="Balanced - Local for simple tasks, cloud for quality-critical tasks"
-                                       Style="{StaticResource CaptionStyle}" />
-                        </StackPanel>
-                    </StackPanel>
-                </StackPanel>
-
-                <StackPanel Spacing="16">
-                    <controls:EngravedLabel x:Uid="Settings_CostTracking" Text="Cost Tracking"
-                               Style="{StaticResource SectionTitleStyle}" />
-
-                    <TextBlock x:Uid="Settings_EstimatedApiCostsFor" Text="Estimated API costs for cloud providers. Local Ollama models are free."
-                               Style="{StaticResource BodySmallStyle}" />
-
-                    <controls:Display Padding="20,16">
-                        <Grid ColumnSpacing="24">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-
-                            <!-- Total Cost -->
-                            <controls:Readout x:Uid="Settings_TotalSpend" Label="TOTAL SPEND"
-                                              Value="{x:Bind ViewModel.TotalCostDisplay, Mode=OneWay}" />
-
-                            <!-- Today's Cost -->
-                            <controls:Readout Grid.Column="1" x:Uid="Settings_Today" Label="TODAY"
-                                              Value="{x:Bind ViewModel.TodayCostDisplay, Mode=OneWay}" />
-
-                            <!-- Total Tokens -->
-                            <controls:Readout Grid.Column="2" x:Uid="Settings_TotalTokens" Label="TOTAL TOKENS"
-                                              Value="{x:Bind ViewModel.TotalTokensDisplay, Mode=OneWay}" />
-                        </Grid>
-                    </controls:Display>
-                </StackPanel>
-
-                <!-- ========================================================
-                     INFERENCE PARAMETERS
-                     ======================================================== -->
-                <StackPanel Spacing="20">
-                    <controls:EngravedLabel x:Uid="Settings_Inference" Text="Inference"
-                               Style="{StaticResource SectionTitleStyle}" />
-
-                    <StackPanel Spacing="4">
-                        <Grid>
-                            <controls:EngravedLabel x:Uid="Settings_Temperature" Text="Temperature"
+                        <StackPanel Spacing="8">
+                            <controls:EngravedLabel x:Name="ThemeLabel" x:Uid="Settings_Theme" Text="Theme"
                                        Style="{StaticResource PlateLabelStyle}" />
-                            <TextBlock Text="{x:Bind ViewModel.Temperature, Mode=OneWay}"
-                                       Style="{StaticResource TelemetryStyle}"
-                                       HorizontalAlignment="Right" />
-                        </Grid>
-                        <Slider Minimum="0" Maximum="2" StepFrequency="0.1"
-                                Value="{x:Bind ViewModel.Temperature, Mode=TwoWay}" />
-                    </StackPanel>
-
-                    <Grid ColumnSpacing="16">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Spacing="4">
-                            <controls:EngravedLabel x:Uid="Settings_MaxTokens" Text="Max Tokens"
-                                       Style="{StaticResource PlateLabelStyle}" />
-                            <NumberBox Value="{x:Bind ViewModel.MaxTokens, Mode=TwoWay}"
-                                       Minimum="256" Maximum="32768" SpinButtonPlacementMode="Compact" />
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="1" Spacing="4">
-                            <controls:EngravedLabel x:Uid="Settings_ContextWindow" Text="Context Window"
-                                       Style="{StaticResource PlateLabelStyle}" />
-                            <NumberBox Value="{x:Bind ViewModel.ContextWindow, Mode=TwoWay}"
-                                       Minimum="2048" Maximum="131072" SpinButtonPlacementMode="Compact" />
-                        </StackPanel>
-                    </Grid>
-                </StackPanel>
-
-                <!-- ========================================================
-                     KNOWLEDGE VAULT
-                     ======================================================== -->
-                <StackPanel Spacing="20">
-                    <controls:EngravedLabel x:Uid="Settings_KnowledgeVault" Text="Knowledge Vault"
-                               Style="{StaticResource SectionTitleStyle}" />
-
-                    <Grid ColumnSpacing="16">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Spacing="4">
-                            <controls:EngravedLabel x:Uid="Settings_ChunkSizeTokens" Text="Chunk Size (tokens)"
-                                       Style="{StaticResource PlateLabelStyle}" />
-                            <NumberBox Value="{x:Bind ViewModel.ChunkSize, Mode=TwoWay}"
-                                       Minimum="128" Maximum="2048" SpinButtonPlacementMode="Compact" />
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="1" Spacing="4">
-                            <controls:EngravedLabel x:Uid="Settings_ChunkOverlap" Text="Chunk Overlap"
-                                       Style="{StaticResource PlateLabelStyle}" />
-                            <NumberBox Value="{x:Bind ViewModel.ChunkOverlap, Mode=TwoWay}"
-                                       Minimum="0" Maximum="256" SpinButtonPlacementMode="Compact" />
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="2" Spacing="4">
-                            <controls:EngravedLabel x:Uid="Settings_TopKResults" Text="Top-K Results"
-                                       Style="{StaticResource PlateLabelStyle}" />
-                            <NumberBox Value="{x:Bind ViewModel.TopKResults, Mode=TwoWay}"
-                                       Minimum="1" Maximum="20" SpinButtonPlacementMode="Compact" />
-                        </StackPanel>
-                    </Grid>
-
-                    <ToggleSwitch x:Uid="Settings_AutoIndexWatchFolders" Header="Auto-index watch folders"
-                                  IsOn="{x:Bind ViewModel.AutoIndexWatchFolders, Mode=TwoWay}" />
-
-                    <!-- Watch folders (WatchFolderSettingsViewModel). Adding and removing act at once;
-                         the switch above is applied to the watcher when settings are saved. -->
-                    <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="Settings_WatchFolders" Text="Watch Folders"
-                                   Style="{StaticResource PlateLabelStyle}" />
-                        <TextBlock x:Uid="Settings_WatchFoldersDescription"
-                                   Text="While the switch is on, Agent-X imports the supported files in these folders and keeps importing new and changed ones while it runs. Adding or removing a folder takes effect at once; the switch takes effect when you save settings."
-                                   Style="{StaticResource CaptionStyle}"
-                                   TextWrapping="Wrap" />
-
-                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.WatchFolders.Folders}">
-                            <ItemsRepeater.Layout>
-                                <StackLayout Spacing="8" />
-                            </ItemsRepeater.Layout>
-                            <ItemsRepeater.ItemTemplate>
-                                <DataTemplate x:DataType="vm:WatchFolderItem">
-                                    <Border Style="{StaticResource CardInsetStyle}" Padding="12">
-                                        <Grid ColumnSpacing="12">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel Spacing="2" VerticalAlignment="Center">
-                                                <TextBlock Text="{x:Bind Path}"
-                                                           Style="{StaticResource MonoSmallStyle}"
-                                                           TextTrimming="CharacterEllipsis" />
-                                                <TextBlock Text="{x:Bind Details}"
-                                                           Style="{StaticResource CaptionStyle}" />
-                                            </StackPanel>
-                                            <Button Grid.Column="1"
-                                                    Content="Remove"
-                                                    x:Uid="Settings_RemoveWatchFolder" ToolTipService.ToolTip="Remove watch folder"
-                                                    AutomationProperties.Name="Remove watch folder"
-                                                    Style="{StaticResource ToolbarButtonStyle}"
-                                                    Tag="{x:Bind Id}"
-                                                    Click="OnRemoveWatchFolderClick" />
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsRepeater.ItemTemplate>
-                        </ItemsRepeater>
-
-                        <TextBlock x:Uid="Settings_NoWatchFolders" Text="No watch folders yet."
-                                   Style="{StaticResource CaptionStyle}"
-                                   Visibility="{x:Bind ViewModel.WatchFolders.HasFolders, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}" />
-
-                        <StackPanel Orientation="Horizontal" Spacing="16">
-                            <Button x:Uid="Settings_AddWatchFolder" Content="Add Folder"
-                                    Click="OnAddWatchFolderClick"
-                                    Style="{StaticResource SecondaryButtonStyle}" />
-                            <CheckBox x:Uid="Settings_WatchIncludeSubfolders" Content="Include subfolders"
-                                      IsChecked="{x:Bind ViewModel.WatchFolders.IncludeSubfolders, Mode=TwoWay}"
-                                      VerticalAlignment="Center" />
-                        </StackPanel>
-
-                        <TextBlock Text="{x:Bind ViewModel.WatchFolders.StatusMessage, Mode=OneWay}"
-                                   Style="{StaticResource CaptionStyle}"
-                                   TextWrapping="Wrap"
-                                   Visibility="{x:Bind ViewModel.WatchFolders.StatusMessage, Mode=OneWay, Converter={StaticResource StringToVisibility}}" />
-                    </StackPanel>
-                </StackPanel>
-
-                <!-- ========================================================
-                     RESEARCH MODE AND SCREEN AWARENESS
-                     ======================================================== -->
-                <StackPanel Spacing="16">
-                    <controls:EngravedLabel x:Uid="Settings_ResearchMode" Text="Research Mode"
-                               Style="{StaticResource SectionTitleStyle}" />
-
-                    <TextBlock x:Uid="Settings_AugmentAiAnswersWith" Text="Augment chat answers with live web sources. When enabled and Research Mode is on in chat, your question is sent to the search provider below and the results are added to the answer with their sources."
-                               Style="{StaticResource BodySecondaryStyle}"
-                               TextWrapping="Wrap" />
-
-                    <ToggleSwitch x:Uid="Settings_EnableResearchMode" Header="Enable Research Mode"
-                                  IsOn="{x:Bind ViewModel.EnableResearchMode, Mode=TwoWay}"
-                                  OffContent="No web search"
-                                  OnContent="Chat can add web results" />
-
-                    <StackPanel Spacing="12"
-                                Visibility="{x:Bind ViewModel.EnableResearchMode, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
-                        <!-- Product names (WebSearchProviderChoices); the provider is saved by its enum value. -->
-                        <StackPanel Spacing="4">
-                            <controls:EngravedLabel x:Uid="Settings_SearchProvider" Text="Search Provider"
-                                       Style="{StaticResource PlateLabelStyle}" />
-                            <ComboBox ItemsSource="{x:Bind ViewModel.WebSearchProviderOptions}"
-                                      SelectedIndex="{x:Bind ViewModel.WebSearchProviderIndex, Mode=TwoWay}"
+                            <ComboBox AutomationProperties.LabeledBy="{x:Bind ThemeLabel}" ItemsSource="{x:Bind ViewModel.ThemeOptions}"
+                                      SelectedIndex="{x:Bind ViewModel.ThemeIndex, Mode=TwoWay}"
                                       HorizontalAlignment="Stretch"
                                       MinWidth="200" />
+                            <TextBlock x:Uid="Settings_ChangesApplyImmediatelySystem" Text="Changes apply immediately. 'System Default' follows your Windows theme."
+                                       Style="{StaticResource CaptionStyle}" />
                         </StackPanel>
 
-                        <!-- One stored field (WebSearchApiKey) holds the selected provider's API key,
-                             or the instance URL for SearXNG (WebSearchConfiguration.FromSettings). -->
-                        <StackPanel Spacing="4">
-                            <controls:EngravedLabel x:Name="SearchCredentialLabel"
-                                       x:Uid="Settings_SearchApiKey" Text="API Key or Instance URL"
+                        <StackPanel Spacing="8">
+                            <controls:EngravedLabel x:Uid="Settings_Language" Text="Language"
                                        Style="{StaticResource PlateLabelStyle}" />
-                            <PasswordBox Password="{x:Bind ViewModel.WebSearchApiKey, Mode=TwoWay}"
-                                         x:Uid="Settings_EnterYourSearchApiPh" PlaceholderText="Brave or Serper API key, or SearXNG URL"
-                                         AutomationProperties.LabeledBy="{x:Bind SearchCredentialLabel}" />
-                            <TextBlock x:Uid="Settings_SearchCredentialHint"
-                                       Text="Brave and Serper: paste your API key. SearXNG: enter your instance URL instead, for example http://localhost:8080. Only the selected provider is used."
+                            <ComboBox x:Uid="Settings_LanguagePicker"
+                                      ItemsSource="{x:Bind ViewModel.LanguageOptions}"
+                                      SelectedIndex="{x:Bind ViewModel.LanguageIndex, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch"
+                                      MinWidth="200" />
+                            <TextBlock x:Uid="Settings_LanguageRestartHint" Text="Saved immediately. Restart Agent-X to see every page in the new language. 'Windows default' follows your Windows display language."
                                        Style="{StaticResource CaptionStyle}"
                                        TextWrapping="Wrap" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- ========================================================
+                         COST TRACKING
+                         ======================================================== -->
+                    <!-- Multi-Model Routing section -->
+                    <StackPanel Spacing="16">
+                        <StackPanel Spacing="8">
+                            <controls:EngravedLabel x:Uid="Settings_MultiModelRouting" Text="Multi-Model Routing"
+                                       Style="{StaticResource SectionTitleStyle}" />
+
+                            <TextBlock x:Uid="Settings_AutomaticallyRoutePromptsTo" Text="Automatically route prompts to the best AI model based on task type. Extraction and chat prefer fast local models; analysis and code prefer quality cloud models."
+                                       Style="{StaticResource BodySecondaryStyle}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <ToggleSwitch x:Uid="Settings_EnableAutoRouting" Header="Enable Auto-Routing"
+                                      IsOn="{x:Bind ViewModel.EnableModelRouting, Mode=TwoWay}" />
+
+                        <StackPanel Spacing="8"
+                                    Visibility="{x:Bind ViewModel.EnableModelRouting, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                            <controls:EngravedLabel x:Name="RoutingProfileLabel" x:Uid="Settings_RoutingProfile" Text="Routing Profile"
+                                       Style="{StaticResource PlateLabelStyle}" />
+                            <ComboBox AutomationProperties.LabeledBy="{x:Bind RoutingProfileLabel}" ItemsSource="{x:Bind ViewModel.RoutingProfileOptions}"
+                                      SelectedIndex="{x:Bind ViewModel.RoutingProfileIndex, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch"
+                                      MinWidth="200"
+                                      IsEnabled="{x:Bind ViewModel.EnableModelRouting, Mode=OneWay}" />
+
+                            <StackPanel Spacing="4">
+                                <TextBlock x:Uid="Settings_CostOptimizedLocalModels" Text="Cost Optimized - Local models for all tasks, cloud only as fallback"
+                                           Style="{StaticResource CaptionStyle}" />
+                                <TextBlock x:Uid="Settings_QualityOptimizedCloudModels" Text="Quality Optimized - Cloud models for analysis, code, creative"
+                                           Style="{StaticResource CaptionStyle}" />
+                                <TextBlock x:Uid="Settings_BalancedLocalForSimple" Text="Balanced - Local for simple tasks, cloud for quality-critical tasks"
+                                           Style="{StaticResource CaptionStyle}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Spacing="16">
+                        <StackPanel Spacing="8">
+                            <controls:EngravedLabel x:Uid="Settings_CostTracking" Text="Cost Tracking"
+                                       Style="{StaticResource SectionTitleStyle}" />
+
+                            <TextBlock x:Uid="Settings_EstimatedApiCostsFor" Text="Estimated API costs for cloud providers. Local Ollama models are free."
+                                       Style="{StaticResource BodySmallStyle}" />
+                        </StackPanel>
+
+                        <controls:Display Padding="20,16">
+                            <Grid ColumnSpacing="24">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Total Cost -->
+                                <controls:Readout x:Uid="Settings_TotalSpend" Label="TOTAL SPEND"
+                                                  Value="{x:Bind ViewModel.TotalCostDisplay, Mode=OneWay}" />
+
+                                <!-- Today's Cost -->
+                                <controls:Readout Grid.Column="1" x:Uid="Settings_Today" Label="TODAY"
+                                                  Value="{x:Bind ViewModel.TodayCostDisplay, Mode=OneWay}" />
+
+                                <!-- Total Tokens -->
+                                <controls:Readout Grid.Column="2" x:Uid="Settings_TotalTokens" Label="TOTAL TOKENS"
+                                                  Value="{x:Bind ViewModel.TotalTokensDisplay, Mode=OneWay}" />
+                            </Grid>
+                        </controls:Display>
+                    </StackPanel>
+
+                    <!-- ========================================================
+                         INFERENCE PARAMETERS
+                         ======================================================== -->
+                    <StackPanel Spacing="20">
+                        <controls:EngravedLabel x:Uid="Settings_Inference" Text="Inference"
+                                   Style="{StaticResource SectionTitleStyle}" />
+
+                        <StackPanel Spacing="8">
+                            <Grid>
+                                <controls:EngravedLabel x:Name="TemperatureLabel" x:Uid="Settings_Temperature" Text="Temperature"
+                                           Style="{StaticResource PlateLabelStyle}" />
+                                <TextBlock Text="{x:Bind ViewModel.Temperature, Mode=OneWay}"
+                                           Style="{StaticResource TelemetryStyle}"
+                                           HorizontalAlignment="Right" />
+                            </Grid>
+                            <Slider AutomationProperties.LabeledBy="{x:Bind TemperatureLabel}" Minimum="0" Maximum="2" StepFrequency="0.1"
+                                    Value="{x:Bind ViewModel.Temperature, Mode=TwoWay}" />
                         </StackPanel>
 
                         <Grid ColumnSpacing="16">
@@ -540,174 +365,341 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
 
-                            <StackPanel Spacing="4">
-                                <controls:EngravedLabel x:Uid="Settings_MaxSearchResults" Text="Max Search Results"
+                            <StackPanel Spacing="8">
+                                <controls:EngravedLabel x:Name="MaxTokensLabel" x:Uid="Settings_MaxTokens" Text="Max Tokens"
                                            Style="{StaticResource PlateLabelStyle}" />
-                                <NumberBox Value="{x:Bind ViewModel.MaxSearchResults, Mode=TwoWay}"
-                                           Minimum="1" Maximum="20" SpinButtonPlacementMode="Compact" />
+                                <NumberBox AutomationProperties.LabeledBy="{x:Bind MaxTokensLabel}" Value="{x:Bind ViewModel.MaxTokens, Mode=TwoWay}"
+                                           Minimum="256" Maximum="32768" SpinButtonPlacementMode="Compact" />
                             </StackPanel>
 
-                            <StackPanel Grid.Column="1" Spacing="4">
-                                <controls:EngravedLabel x:Uid="Settings_CacheDurationMinutes" Text="Cache Duration (minutes)"
+                            <StackPanel Grid.Column="1" Spacing="8">
+                                <controls:EngravedLabel x:Name="ContextWindowLabel" x:Uid="Settings_ContextWindow" Text="Context Window"
                                            Style="{StaticResource PlateLabelStyle}" />
-                                <NumberBox Value="{x:Bind ViewModel.SearchCacheTtlMinutes, Mode=TwoWay}"
-                                           Minimum="5" Maximum="1440" SpinButtonPlacementMode="Compact" />
+                                <NumberBox AutomationProperties.LabeledBy="{x:Bind ContextWindowLabel}" Value="{x:Bind ViewModel.ContextWindow, Mode=TwoWay}"
+                                           Minimum="2048" Maximum="131072" SpinButtonPlacementMode="Compact" />
                             </StackPanel>
                         </Grid>
                     </StackPanel>
 
-                    <!-- Screen awareness (AppSettings.EnableScreenAwareness, off by default) sits with
-                         Research Mode as the other opt-in source of context for answers.
-                         ScreenCaptureService reads the window Quick Chat recorded when it was
-                         summoned, with the OCR built into Windows. -->
-                    <StackPanel Spacing="4">
-                        <ToggleSwitch x:Uid="Settings_EnableScreenAwareness" Header="Screen awareness in Quick Chat"
-                                      IsOn="{x:Bind ViewModel.EnableScreenAwareness, Mode=TwoWay}" />
-                        <TextBlock x:Uid="Settings_ScreenAwarenessDescription"
-                                   Text="Quick Chat reads the text of the window that was in front when you summoned it, with Windows OCR on this computer, and adds it to your question."
-                                   Style="{StaticResource CaptionStyle}"
-                                   TextWrapping="Wrap" />
-                    </StackPanel>
-                </StackPanel>
+                    <!-- ========================================================
+                         KNOWLEDGE VAULT
+                         ======================================================== -->
+                    <StackPanel Spacing="20">
+                        <controls:EngravedLabel x:Uid="Settings_KnowledgeVault" Text="Knowledge Vault"
+                                   Style="{StaticResource SectionTitleStyle}" />
 
-                <!-- ========================================================
-                     STORAGE
-                     ======================================================== -->
-                <StackPanel Spacing="12">
-                    <controls:EngravedLabel x:Uid="Settings_Storage" Text="Storage"
-                               Style="{StaticResource SectionTitleStyle}" />
-                    <StackPanel Spacing="4">
-                        <controls:EngravedLabel x:Uid="Settings_DataLocation" Text="Data Location"
-                                   Style="{StaticResource PlateLabelStyle}" />
-                        <TextBlock Text="{x:Bind ViewModel.StoragePath, Mode=OneWay}"
-                                   Style="{StaticResource MonoSmallStyle}"
-                                   IsTextSelectionEnabled="True" />
-                    </StackPanel>
-                </StackPanel>
-
-                <!-- ========================================================
-                     DATABASE ENCRYPTION
-                     ======================================================== -->
-                <StackPanel Spacing="12">
-                    <controls:EngravedLabel x:Name="EncryptionSectionHeader"
-                               x:Uid="Encryption_SectionHeader"
-                               Text="Database Encryption"
-                               Style="{StaticResource SectionTitleStyle}" />
-                    <TextBlock x:Uid="Encryption_Description"
-                               Text="Encrypt your knowledge vault with AES-256 (SQLCipher). The key is managed automatically and tied to your Windows account."
-                               Style="{StaticResource BodySecondaryStyle}"
-                               TextWrapping="Wrap" />
-                    <!-- IsOn is set from code-behind with Toggled unhooked (SettingsPage.SyncEncryptionToggle):
-                         a TwoWay binding re-raised Toggled for every view-model write. -->
-                    <ToggleSwitch x:Name="EncryptionToggle"
-                                  x:Uid="Settings_Encrypted" OnContent="Encrypted"
-                                  OffContent="Not encrypted"
-                                  Toggled="EncryptionToggle_Toggled"
-                                  AutomationProperties.LabeledBy="{x:Bind EncryptionSectionHeader}" />
-                    <TextBlock Text="{x:Bind ViewModel.EncryptionStatus, Mode=OneWay}"
-                               TextWrapping="Wrap" />
-                </StackPanel>
-
-                <!-- ========================================================
-                     CONNECTIONS (Local REST API / Browser Extension)
-                     ======================================================== -->
-                <StackPanel Spacing="16">
-                    <controls:EngravedLabel x:Uid="Settings_Connections" Text="Connections"
-                               Style="{StaticResource SectionTitleStyle}" />
-
-                    <TextBlock x:Uid="Settings_LocalApiDescription"
-                               Text="The local API lets the AgentX browser extension clip web pages into your Smart Inbox. It runs on http://localhost:9846 and requires the token below. Paste it into the extension popup to pair. Only the AgentX extension can use it; web pages are blocked."
-                               Style="{StaticResource BodySecondaryStyle}"
-                               TextWrapping="Wrap" />
-
-                    <ToggleSwitch x:Uid="Settings_EnableLocalApi" Header="Enable Local API"
-                                  IsOn="{x:Bind ViewModel.LocalApiEnabled, Mode=TwoWay}"
-                                  OffContent="Disabled"
-                                  OnContent="Enabled (authenticated)" />
-
-                    <StackPanel Spacing="4"
-                                Visibility="{x:Bind ViewModel.LocalApiEnabled, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
-                        <controls:EngravedLabel x:Name="ApiTokenLabel"
-                                   x:Uid="Settings_ApiToken" Text="API Token"
-                                   Style="{StaticResource PlateLabelStyle}" />
-                        <Grid ColumnSpacing="12">
+                        <Grid ColumnSpacing="16">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
 
-                            <!-- Masked until revealed (LocalApiTokenDisplay); Copy always copies the real token. -->
-                            <TextBox Style="{StaticResource InputTextBoxStyle}"
-                                     Text="{x:Bind ViewModel.LocalApiTokenDisplay, Mode=OneWay}"
-                                     IsReadOnly="True"
-                                     AutomationProperties.LabeledBy="{x:Bind ApiTokenLabel}"
-                                     x:Uid="Settings_NoTokenYetClickPh" PlaceholderText="No token yet. Click Regenerate." />
+                            <StackPanel Spacing="8">
+                                <controls:EngravedLabel x:Name="ChunkSizeTokensLabel" x:Uid="Settings_ChunkSizeTokens" Text="Chunk Size (tokens)"
+                                           Style="{StaticResource PlateLabelStyle}" />
+                                <NumberBox AutomationProperties.LabeledBy="{x:Bind ChunkSizeTokensLabel}" Value="{x:Bind ViewModel.ChunkSize, Mode=TwoWay}"
+                                           Minimum="128" Maximum="2048" SpinButtonPlacementMode="Compact" />
+                            </StackPanel>
 
-                            <ToggleButton Grid.Column="1"
-                                          x:Uid="Settings_RevealApiToken" Content="Show"
-                                          AutomationProperties.Name="Show API token"
-                                          Style="{StaticResource GhostToggleButtonStyle}"
-                                          IsChecked="{x:Bind ViewModel.IsApiTokenRevealed, Mode=TwoWay}" />
+                            <StackPanel Grid.Column="1" Spacing="8">
+                                <controls:EngravedLabel x:Name="ChunkOverlapLabel" x:Uid="Settings_ChunkOverlap" Text="Chunk Overlap"
+                                           Style="{StaticResource PlateLabelStyle}" />
+                                <NumberBox AutomationProperties.LabeledBy="{x:Bind ChunkOverlapLabel}" Value="{x:Bind ViewModel.ChunkOverlap, Mode=TwoWay}"
+                                           Minimum="0" Maximum="256" SpinButtonPlacementMode="Compact" />
+                            </StackPanel>
 
-                            <Button Grid.Column="2"
-                                    x:Uid="Settings_Copy" Content="Copy"
-                                    AutomationProperties.Name="Copy API token"
-                                    Style="{StaticResource SecondaryButtonStyle}"
-                                    Command="{x:Bind ViewModel.CopyApiTokenCommand}" />
-
-                            <Button Grid.Column="3"
-                                    x:Uid="Settings_Regenerate" Content="Regenerate"
-                                    Style="{StaticResource SecondaryButtonStyle}"
-                                    Command="{x:Bind ViewModel.RegenerateApiTokenCommand}" />
+                            <StackPanel Grid.Column="2" Spacing="8">
+                                <controls:EngravedLabel x:Name="TopKResultsLabel" x:Uid="Settings_TopKResults" Text="Top-K Results"
+                                           Style="{StaticResource PlateLabelStyle}" />
+                                <NumberBox AutomationProperties.LabeledBy="{x:Bind TopKResultsLabel}" Value="{x:Bind ViewModel.TopKResults, Mode=TwoWay}"
+                                           Minimum="1" Maximum="20" SpinButtonPlacementMode="Compact" />
+                            </StackPanel>
                         </Grid>
-                        <TextBlock x:Uid="Settings_KeepThisTokenSecret" Text="Keep this token secret. Regenerating it revokes the old token at once, so paired clients stop working until you paste the new one. Turning the API on or off takes effect when you save settings."
+
+                        <ToggleSwitch x:Uid="Settings_AutoIndexWatchFolders" Header="Auto-index watch folders"
+                                      IsOn="{x:Bind ViewModel.AutoIndexWatchFolders, Mode=TwoWay}" />
+
+                        <!-- Watch folders (WatchFolderSettingsViewModel). Adding and removing act at once;
+                             the switch above is applied to the watcher when settings are saved. -->
+                        <StackPanel Spacing="8">
+                            <controls:EngravedLabel x:Uid="Settings_WatchFolders" Text="Watch Folders"
+                                       Style="{StaticResource PlateLabelStyle}" />
+                            <TextBlock x:Uid="Settings_WatchFoldersDescription"
+                                       Text="While the switch is on, Agent-X imports the supported files in these folders and keeps importing new and changed ones while it runs. Adding or removing a folder takes effect at once; the switch takes effect when you save settings."
+                                       Style="{StaticResource CaptionStyle}"
+                                       TextWrapping="Wrap" />
+
+                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.WatchFolders.Folders}">
+                                <ItemsRepeater.Layout>
+                                    <StackLayout Spacing="8" />
+                                </ItemsRepeater.Layout>
+                                <ItemsRepeater.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:WatchFolderItem">
+                                        <Border Style="{StaticResource CardInsetStyle}" Padding="12">
+                                            <Grid ColumnSpacing="12">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Spacing="2" VerticalAlignment="Center">
+                                                    <TextBlock Text="{x:Bind Path}"
+                                                               Style="{StaticResource MonoSmallStyle}"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{x:Bind Details}"
+                                                               Style="{StaticResource CaptionStyle}" />
+                                                </StackPanel>
+                                                <Button Grid.Column="1"
+                                                        Content="Remove"
+                                                        x:Uid="Settings_RemoveWatchFolder" ToolTipService.ToolTip="Remove watch folder"
+                                                        AutomationProperties.Name="Remove watch folder"
+                                                        Style="{StaticResource ToolbarButtonStyle}"
+                                                        Tag="{x:Bind Id}"
+                                                        Click="OnRemoveWatchFolderClick" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsRepeater.ItemTemplate>
+                            </ItemsRepeater>
+
+                            <TextBlock x:Uid="Settings_NoWatchFolders" Text="No watch folders yet."
+                                       Style="{StaticResource CaptionStyle}"
+                                       Visibility="{x:Bind ViewModel.WatchFolders.HasFolders, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}" />
+
+                            <StackPanel Orientation="Horizontal" Spacing="16">
+                                <Button x:Uid="Settings_AddWatchFolder" Content="Add Folder"
+                                        Click="OnAddWatchFolderClick"
+                                        Style="{StaticResource SecondaryButtonStyle}" />
+                                <CheckBox x:Uid="Settings_WatchIncludeSubfolders" Content="Include subfolders"
+                                          IsChecked="{x:Bind ViewModel.WatchFolders.IncludeSubfolders, Mode=TwoWay}"
+                                          VerticalAlignment="Center" />
+                            </StackPanel>
+
+                            <TextBlock Text="{x:Bind ViewModel.WatchFolders.StatusMessage, Mode=OneWay}"
+                                       Style="{StaticResource CaptionStyle}"
+                                       TextWrapping="Wrap"
+                                       Visibility="{x:Bind ViewModel.WatchFolders.StatusMessage, Mode=OneWay, Converter={StaticResource StringToVisibility}}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- ========================================================
+                         RESEARCH MODE AND SCREEN AWARENESS
+                         ======================================================== -->
+                    <StackPanel Spacing="16">
+                        <StackPanel Spacing="8">
+                            <controls:EngravedLabel x:Uid="Settings_ResearchMode" Text="Research Mode"
+                                       Style="{StaticResource SectionTitleStyle}" />
+
+                            <TextBlock x:Uid="Settings_AugmentAiAnswersWith" Text="Augment chat answers with live web sources. When enabled and Research Mode is on in chat, your question is sent to the search provider below and the results are added to the answer with their sources."
+                                       Style="{StaticResource BodySecondaryStyle}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <ToggleSwitch x:Uid="Settings_EnableResearchMode" Header="Enable Research Mode"
+                                      IsOn="{x:Bind ViewModel.EnableResearchMode, Mode=TwoWay}"
+                                      OffContent="No web search"
+                                      OnContent="Chat can add web results" />
+
+                        <StackPanel Spacing="12"
+                                    Visibility="{x:Bind ViewModel.EnableResearchMode, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                            <!-- Product names (WebSearchProviderChoices); the provider is saved by its enum value. -->
+                            <StackPanel Spacing="8">
+                                <controls:EngravedLabel x:Name="SearchProviderLabel" x:Uid="Settings_SearchProvider" Text="Search Provider"
+                                           Style="{StaticResource PlateLabelStyle}" />
+                                <ComboBox AutomationProperties.LabeledBy="{x:Bind SearchProviderLabel}" ItemsSource="{x:Bind ViewModel.WebSearchProviderOptions}"
+                                          SelectedIndex="{x:Bind ViewModel.WebSearchProviderIndex, Mode=TwoWay}"
+                                          HorizontalAlignment="Stretch"
+                                          MinWidth="200" />
+                            </StackPanel>
+
+                            <!-- One stored field (WebSearchApiKey) holds the selected provider's API key,
+                                 or the instance URL for SearXNG (WebSearchConfiguration.FromSettings). -->
+                            <StackPanel Spacing="8">
+                                <controls:EngravedLabel x:Name="SearchCredentialLabel"
+                                           x:Uid="Settings_SearchApiKey" Text="API Key or Instance URL"
+                                           Style="{StaticResource PlateLabelStyle}" />
+                                <PasswordBox Password="{x:Bind ViewModel.WebSearchApiKey, Mode=TwoWay}"
+                                             x:Uid="Settings_EnterYourSearchApiPh" PlaceholderText="Brave or Serper API key, or SearXNG URL"
+                                             AutomationProperties.LabeledBy="{x:Bind SearchCredentialLabel}" />
+                                <TextBlock x:Uid="Settings_SearchCredentialHint"
+                                           Text="Brave and Serper: paste your API key. SearXNG: enter your instance URL instead, for example http://localhost:8080. Only the selected provider is used."
+                                           Style="{StaticResource CaptionStyle}"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Spacing="8">
+                                    <controls:EngravedLabel x:Name="MaxSearchResultsLabel" x:Uid="Settings_MaxSearchResults" Text="Max Search Results"
+                                               Style="{StaticResource PlateLabelStyle}" />
+                                    <NumberBox AutomationProperties.LabeledBy="{x:Bind MaxSearchResultsLabel}" Value="{x:Bind ViewModel.MaxSearchResults, Mode=TwoWay}"
+                                               Minimum="1" Maximum="20" SpinButtonPlacementMode="Compact" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="1" Spacing="8">
+                                    <controls:EngravedLabel x:Name="CacheDurationMinutesLabel" x:Uid="Settings_CacheDurationMinutes" Text="Cache Duration (minutes)"
+                                               Style="{StaticResource PlateLabelStyle}" />
+                                    <NumberBox AutomationProperties.LabeledBy="{x:Bind CacheDurationMinutesLabel}" Value="{x:Bind ViewModel.SearchCacheTtlMinutes, Mode=TwoWay}"
+                                               Minimum="5" Maximum="1440" SpinButtonPlacementMode="Compact" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+
+                        <!-- Screen awareness (AppSettings.EnableScreenAwareness, off by default) sits with
+                             Research Mode as the other opt-in source of context for answers.
+                             ScreenCaptureService reads the window Quick Chat recorded when it was
+                             summoned, with the OCR built into Windows. -->
+                        <StackPanel Spacing="4">
+                            <ToggleSwitch x:Uid="Settings_EnableScreenAwareness" Header="Screen awareness in Quick Chat"
+                                          IsOn="{x:Bind ViewModel.EnableScreenAwareness, Mode=TwoWay}" />
+                            <TextBlock x:Uid="Settings_ScreenAwarenessDescription"
+                                       Text="Quick Chat reads the text of the window that was in front when you summoned it, with Windows OCR on this computer, and adds it to your question."
+                                       Style="{StaticResource CaptionStyle}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- ========================================================
+                         STORAGE
+                         ======================================================== -->
+                    <StackPanel Spacing="16">
+                        <controls:EngravedLabel x:Uid="Settings_Storage" Text="Storage"
+                                   Style="{StaticResource SectionTitleStyle}" />
+                        <StackPanel Spacing="4">
+                            <controls:EngravedLabel x:Uid="Settings_DataLocation" Text="Data Location"
+                                       Style="{StaticResource PlateLabelStyle}" />
+                            <TextBlock Text="{x:Bind ViewModel.StoragePath, Mode=OneWay}"
+                                       Style="{StaticResource MonoSmallStyle}"
+                                       IsTextSelectionEnabled="True" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- ========================================================
+                         DATABASE ENCRYPTION
+                         ======================================================== -->
+                    <StackPanel Spacing="16">
+                        <StackPanel Spacing="8">
+                            <controls:EngravedLabel x:Name="EncryptionSectionHeader"
+                                       x:Uid="Encryption_SectionHeader"
+                                       Text="Database Encryption"
+                                       Style="{StaticResource SectionTitleStyle}" />
+                            <TextBlock x:Uid="Encryption_Description"
+                                       Text="Encrypt your knowledge vault with AES-256 (SQLCipher). The key is managed automatically and tied to your Windows account."
+                                       Style="{StaticResource BodySecondaryStyle}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                        <!-- IsOn is set from code-behind with Toggled unhooked (SettingsPage.SyncEncryptionToggle):
+                             a TwoWay binding re-raised Toggled for every view-model write. -->
+                        <ToggleSwitch x:Name="EncryptionToggle"
+                                      x:Uid="Settings_Encrypted" OnContent="Encrypted"
+                                      OffContent="Not encrypted"
+                                      Toggled="EncryptionToggle_Toggled"
+                                      AutomationProperties.LabeledBy="{x:Bind EncryptionSectionHeader}" />
+                        <TextBlock Text="{x:Bind ViewModel.EncryptionStatus, Mode=OneWay}"
                                    Style="{StaticResource CaptionStyle}"
                                    TextWrapping="Wrap" />
                     </StackPanel>
-                </StackPanel>
 
-                <!-- ========================================================
-                     ACTIONS
-                     ======================================================== -->
-                <Grid ColumnSpacing="12" RowSpacing="12">
+                    <!-- ========================================================
+                         CONNECTIONS (Local REST API / Browser Extension)
+                         ======================================================== -->
+                    <StackPanel Spacing="16">
+                        <StackPanel Spacing="8">
+                            <controls:EngravedLabel x:Uid="Settings_Connections" Text="Connections"
+                                       Style="{StaticResource SectionTitleStyle}" />
+
+                            <TextBlock x:Uid="Settings_LocalApiDescription"
+                                       Text="The local API lets the AgentX browser extension clip web pages into your Smart Inbox. It runs on http://localhost:9846 and requires the token below. Paste it into the extension popup to pair. Only the AgentX extension can use it; web pages are blocked."
+                                       Style="{StaticResource BodySecondaryStyle}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <ToggleSwitch x:Uid="Settings_EnableLocalApi" Header="Enable Local API"
+                                      IsOn="{x:Bind ViewModel.LocalApiEnabled, Mode=TwoWay}"
+                                      OffContent="Disabled"
+                                      OnContent="Enabled (authenticated)" />
+
+                        <StackPanel Spacing="8"
+                                    Visibility="{x:Bind ViewModel.LocalApiEnabled, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
+                            <controls:EngravedLabel x:Name="ApiTokenLabel"
+                                       x:Uid="Settings_ApiToken" Text="API Token"
+                                       Style="{StaticResource PlateLabelStyle}" />
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Masked until revealed (LocalApiTokenDisplay); Copy always copies the real token. -->
+                                <TextBox Style="{StaticResource InputTextBoxStyle}"
+                                         Text="{x:Bind ViewModel.LocalApiTokenDisplay, Mode=OneWay}"
+                                         IsReadOnly="True"
+                                         AutomationProperties.LabeledBy="{x:Bind ApiTokenLabel}"
+                                         x:Uid="Settings_NoTokenYetClickPh" PlaceholderText="No token yet. Click Regenerate." />
+
+                                <ToggleButton Grid.Column="1"
+                                              x:Uid="Settings_RevealApiToken" Content="Show"
+                                              AutomationProperties.Name="Show API token"
+                                              Style="{StaticResource GhostToggleButtonStyle}"
+                                              IsChecked="{x:Bind ViewModel.IsApiTokenRevealed, Mode=TwoWay}" />
+
+                                <Button Grid.Column="2"
+                                        x:Uid="Settings_Copy" Content="Copy"
+                                        AutomationProperties.Name="Copy API token"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Command="{x:Bind ViewModel.CopyApiTokenCommand}" />
+
+                                <Button Grid.Column="3"
+                                        x:Uid="Settings_Regenerate" Content="Regenerate"
+                                        Style="{StaticResource SecondaryButtonStyle}"
+                                        Command="{x:Bind ViewModel.RegenerateApiTokenCommand}" />
+                            </Grid>
+                            <TextBlock x:Uid="Settings_KeepThisTokenSecret" Text="Keep this token secret. Regenerating it revokes the old token at once, so paired clients stop working until you paste the new one. Turning the API on or off takes effect when you save settings."
+                                       Style="{StaticResource CaptionStyle}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Save stays in view: the page is several screens long and only Theme, Language and the
+                 watch folders take effect without it -->
+            <StackPanel Grid.Row="1" Padding="36,0,36,4" Spacing="12" MaxWidth="880" HorizontalAlignment="Center"
+                        MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
+                <Border Style="{StaticResource SeparatorStyle}" Margin="0,0,0,4" />
+                <InfoBar x:Uid="Settings_SaveError" Title="Settings were not saved"
+                         Severity="Error"
+                         IsOpen="{x:Bind ViewModel.HasSaveError, Mode=TwoWay}"
+                         Visibility="{x:Bind ViewModel.HasSaveError, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
+                         Message="{x:Bind ViewModel.SaveErrorMessage, Mode=OneWay}"
+                         IsClosable="True" />
+                <Grid ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-
                     <Button x:Uid="Settings_SaveSettings" Content="Save Settings"
                             Style="{StaticResource AccentButtonStyle}"
                             Command="{x:Bind ViewModel.SaveSettingsCommand}" />
-
                     <Button Grid.Column="1"
                             x:Uid="Settings_ResetToDefaults" Content="Reset to Defaults"
-                            Style="{StaticResource SecondaryButtonStyle}"
+                            Style="{StaticResource GhostButtonStyle}"
                             Click="OnResetToDefaultsClick" />
-
-                    <TextBlock Grid.Column="3"
+                    <TextBlock Grid.Column="2"
                                Style="{StaticResource CaptionStyle}"
+                               HorizontalAlignment="Right"
                                VerticalAlignment="Center">
-                        <Run Text="Agent-X v" />
-                        <Run Text="{x:Bind ViewModel.AppVersion, Mode=OneWay}" />
+                        <Run Text="Agent-X v" /><Run Text="{x:Bind ViewModel.AppVersion, Mode=OneWay}" />
                     </TextBlock>
-
-                    <InfoBar Grid.Row="1" Grid.ColumnSpan="4"
-                             x:Uid="Settings_SaveError" Title="Settings were not saved"
-                             Severity="Error"
-                             IsOpen="{x:Bind ViewModel.HasSaveError, Mode=TwoWay}"
-                             Message="{x:Bind ViewModel.SaveErrorMessage, Mode=OneWay}"
-                             IsClosable="True" />
                 </Grid>
-
             </StackPanel>
-        </ScrollViewer>
+        </Grid>
     </controls:Faceplate>
 </Page>

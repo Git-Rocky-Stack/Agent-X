@@ -37,7 +37,6 @@ public sealed class PluginToggleShowsTheResultTests
     {
         var show = ExtractMethod(ReadPage(), "private void ShowSelectedPluginState()");
 
-        show.Should().Contain("UpdateStatusBadge(plugin.IsEnabled);");
         var unhook = show.IndexOf("DetailToggle.Toggled -= OnPluginToggled;", StringComparison.Ordinal);
         var set = show.IndexOf("DetailToggle.IsOn = plugin.IsEnabled;", StringComparison.Ordinal);
         var rehook = show.IndexOf("DetailToggle.Toggled += OnPluginToggled;", StringComparison.Ordinal);

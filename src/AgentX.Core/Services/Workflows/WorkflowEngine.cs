@@ -238,7 +238,7 @@ public class WorkflowEngine : IWorkflowEngine
                         workflow.Name, step.StepOrder, step.Name, stepResult.ErrorMessage);
 
                     run.Status = "failed";
-                    run.ErrorMessage = $"Step '{step.Name}' (#{step.StepOrder}) failed: {stepResult.ErrorMessage}";
+                    run.ErrorMessage = $"Step '{step.Name}' (#{i + 1}) failed: {stepResult.ErrorMessage}";
                     run.CompletedAt = DateTime.UtcNow;
                     run.StepsCompleted = i;
                     run.FinalOutput = previousOutput;

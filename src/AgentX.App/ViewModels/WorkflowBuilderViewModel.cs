@@ -122,12 +122,27 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
     }
 
     public List<string> StepTypes { get; } = [.. WorkflowStepSettings.StepTypes];
+
+    /// <summary>
+    /// Display names for the step type dropdown, one per entry of <see cref="StepTypes"/>; each
+    /// step binds its <see cref="WorkflowStepItem.SelectedStepTypeIndex"/>.
+    /// </summary>
+    public List<string> StepTypeOptions { get; }
     public bool HasSelectedWorkflow => SelectedWorkflow is not null;
     public long SelectedWorkflowId => SelectedWorkflow?.Id ?? 0;
     public string SelectedWorkflowName => SelectedWorkflow?.Name ?? string.Empty;
+
+    /// <summary>What the selected workflow does: a template's guide says it best, otherwise its description.</summary>
+    public string SelectedWorkflowSummary =>
+        SelectedTemplateGuide?.Summary ?? SelectedWorkflow?.Description ?? string.Empty;
+
+    /// <summary>A template is copied before it is changed; the user's own workflows are edited and deleted.</summary>
+    public bool IsSelectedWorkflowBuiltIn => SelectedWorkflow is { IsBuiltIn: true };
+    public bool IsSelectedWorkflowOwn => SelectedWorkflow is { IsBuiltIn: false };
     public bool CanRunSelectedWorkflow => SelectedWorkflow is not null && !IsRunning;
     public bool ShowWorkflowStarterEmptyState => !IsEditing && !HasSelectedWorkflow;
     public bool ShowWorkflowRunnerSection => !IsEditing && HasSelectedWorkflow;
+    public bool ShowRunResults => ShowWorkflowRunnerSection && (HasRunOutputOrError || HasStepOutputs);
 
     /// <summary>
     /// The workflow list is locked while the editor is open, so the selection (which the list
@@ -149,26 +164,6 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
     public IReadOnlyList<WorkflowTemplateGuideExampleItem> SelectedTemplateGuideExamples =>
         SelectedTemplateGuide?.Examples ?? Array.Empty<WorkflowTemplateGuideExampleItem>();
     public bool HasSelectedTemplateGuideExamples => SelectedTemplateGuideExamples.Count > 0;
-    public IReadOnlyList<WorkflowStarterTemplateDisplayItem> WorkflowStarterTemplates =>
-        Workflows
-            .Where(workflow => workflow.IsBuiltIn)
-            .Select(workflow =>
-            {
-                var guide = FindTemplateGuide(workflow.Name);
-                var summary = guide?.Summary ?? workflow.Description;
-                var categoryLabel = CategoryName(_localization, workflow.Category);
-                var bestFor = guide?.BestFor ?? categoryLabel;
-
-                return new WorkflowStarterTemplateDisplayItem(
-                    workflow.Id,
-                    workflow.Name,
-                    workflow.Category,
-                    categoryLabel,
-                    summary,
-                    bestFor);
-            })
-            .ToArray();
-    public bool HasWorkflowStarterTemplates => WorkflowStarterTemplates.Count > 0;
 
     private CancellationTokenSource? _runCts;
     private OperationsWorkflowRunDrillInRequest? _pendingOperationsRunRequest;
@@ -204,12 +199,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         // shown in English.
         _localization = localization;
         CategoryOptions = Categories.Select(category => CategoryName(localization, category)).ToList();
-
-        Workflows.CollectionChanged += (_, _) =>
-        {
-            OnPropertyChanged(nameof(WorkflowStarterTemplates));
-            OnPropertyChanged(nameof(HasWorkflowStarterTemplates));
-        };
+        StepTypeOptions = StepTypes.Select(stepType => StepTypeName(localization, stepType)).ToList();
 
         RecentRuns.CollectionChanged += (_, _) =>
         {
@@ -220,6 +210,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         StepOutputs.CollectionChanged += (_, _) =>
         {
             OnPropertyChanged(nameof(HasStepOutputs));
+            OnPropertyChanged(nameof(ShowRunResults));
         };
     }
 
@@ -536,31 +527,11 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
                 StatusMessage = WorkflowBuilderText.Resolve(
                     _localization?.GetString("WfBuilder_UseTemplateToCustomize"),
                     "WfBuilder_UseTemplateToCustomize",
-                    "Use Template to customize built-in workflows");
+                    "Built-in workflows cannot be changed. Customize a copy instead.");
                 return;
             }
 
-            EditName = workflow.Name;
-            EditDescription = workflow.Description ?? string.Empty;
-            EditCategory = workflow.Category;
-            EditSteps.Clear();
-
-            foreach (var step in workflow.Steps.OrderBy(s => s.StepOrder))
-            {
-                EditSteps.Add(new WorkflowStepItem(_localization)
-                {
-                    Id = step.Id,
-                    StepOrder = step.StepOrder,
-                    Name = step.Name,
-                    StepType = step.StepType,
-                    PromptTemplate = step.PromptTemplate,
-                    ModelOverride = step.ModelOverride,
-                    TemperatureOverride = step.TemperatureOverride,
-                    MaxTokensOverride = step.MaxTokensOverride,
-                    ConfigJson = step.ConfigJson
-                });
-            }
-
+            LoadIntoEditor(workflow, workflow.Name);
             _editingWorkflowId = workflow.Id;
             IsEditing = true;
 
@@ -607,14 +578,16 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
                 return;
             }
 
-            var clonedWorkflow = await _workflowService.CreateWorkflowFromTemplateAsync(workflowId);
-            await LoadWorkflowsAsync();
-            await EditWorkflowAsync(clonedWorkflow.Id);
+            // Nothing is stored until Save, so Cancel leaves no copy behind.
+            LoadIntoEditor(workflow, CopyName(workflow.Name));
+            _editingWorkflowId = null;
+            IsEditing = true;
+            SelectedWorkflow = null;
             StatusMessage = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_CreatedFromTemplate", clonedWorkflow.Name),
-                "WfBuilder_CreatedFromTemplate",
-                "Created workflow \"{0}\" from template",
-                clonedWorkflow.Name);
+                _localization?.GetString("WfBuilder_CopyOfTemplate", workflow.Name),
+                "WfBuilder_CopyOfTemplate",
+                "This is your copy of \"{0}\". Save it to keep it.",
+                workflow.Name);
         }
         catch (Exception ex)
         {
@@ -626,18 +599,52 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         }
     }
 
-    [RelayCommand]
-    private void SelectTemplate(long workflowId)
+    /// <summary>Fills the editor with a workflow's fields and steps, under the given name.</summary>
+    private void LoadIntoEditor(WorkflowEntity workflow, string name)
     {
-        SelectedWorkflow = Workflows.FirstOrDefault(workflow => workflow.Id == workflowId && workflow.IsBuiltIn);
-        if (SelectedWorkflow is not null)
+        EditName = name;
+        EditDescription = workflow.Description ?? string.Empty;
+        EditCategory = workflow.Category;
+        EditSteps.Clear();
+
+        foreach (var step in workflow.Steps.OrderBy(s => s.StepOrder))
         {
-            StatusMessage = WorkflowBuilderText.Resolve(
-                _localization?.GetString("WfBuilder_SelectedTemplate", SelectedWorkflow.Name),
-                "WfBuilder_SelectedTemplate",
-                "Selected template \"{0}\"",
-                SelectedWorkflow.Name);
+            EditSteps.Add(new WorkflowStepItem(_localization)
+            {
+                Id = step.Id,
+                // Numbered by place: templates store orders from 0, saved workflows from 1.
+                StepOrder = EditSteps.Count + 1,
+                Name = step.Name,
+                StepType = step.StepType,
+                PromptTemplate = step.PromptTemplate,
+                ModelOverride = step.ModelOverride,
+                TemperatureOverride = step.TemperatureOverride,
+                MaxTokensOverride = step.MaxTokensOverride,
+                ConfigJson = step.ConfigJson
+            });
         }
+    }
+
+    /// <summary>A name for a copy that no listed workflow has yet: "X Copy", then "X Copy 2" and so on.</summary>
+    private string CopyName(string sourceName)
+    {
+        var name = WorkflowBuilderText.Resolve(
+            _localization?.GetString("WfBuilder_CopyName", sourceName),
+            "WfBuilder_CopyName",
+            "{0} Copy",
+            sourceName);
+
+        for (var number = 2; Workflows.Any(workflow => string.Equals(workflow.Name, name, StringComparison.OrdinalIgnoreCase)); number++)
+        {
+            name = WorkflowBuilderText.Resolve(
+                _localization?.GetString("WfBuilder_CopyNameNumbered", sourceName, number),
+                "WfBuilder_CopyNameNumbered",
+                "{0} Copy {1}",
+                sourceName,
+                number);
+        }
+
+        return name;
     }
 
     [RelayCommand]
@@ -877,12 +884,12 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
 
             var progress = new Progress<WorkflowStepResult>(stepResult =>
             {
-                RunProgress = stepResult.StepOrder;
+                RunProgress = StepOutputs.Count + 1;
                 CurrentStepName = stepResult.StepName;
 
                 StepOutputs.Add(new StepOutputItem
                 {
-                    StepOrder = stepResult.StepOrder,
+                    StepOrder = StepOutputs.Count + 1,
                     StepName = stepResult.StepName,
                     Output = stepResult.Output,
                     TokensUsed = stepResult.TokensUsed,
@@ -1054,9 +1061,13 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(HasSelectedWorkflow));
         OnPropertyChanged(nameof(SelectedWorkflowId));
         OnPropertyChanged(nameof(SelectedWorkflowName));
+        OnPropertyChanged(nameof(SelectedWorkflowSummary));
+        OnPropertyChanged(nameof(IsSelectedWorkflowBuiltIn));
+        OnPropertyChanged(nameof(IsSelectedWorkflowOwn));
         OnPropertyChanged(nameof(CanRunSelectedWorkflow));
         OnPropertyChanged(nameof(ShowWorkflowStarterEmptyState));
         OnPropertyChanged(nameof(ShowWorkflowRunnerSection));
+        OnPropertyChanged(nameof(ShowRunResults));
         OnPropertyChanged(nameof(ShowRecentRunsEmptyState));
         NotifySelectedTemplateGuideChanged();
 
@@ -1079,6 +1090,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
     {
         OnPropertyChanged(nameof(ShowWorkflowStarterEmptyState));
         OnPropertyChanged(nameof(ShowWorkflowRunnerSection));
+        OnPropertyChanged(nameof(ShowRunResults));
         OnPropertyChanged(nameof(CanChangeWorkflowSelection));
     }
 
@@ -1091,6 +1103,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
     {
         OnPropertyChanged(nameof(HasRunOutput));
         OnPropertyChanged(nameof(HasRunOutputOrError));
+        OnPropertyChanged(nameof(ShowRunResults));
         OnPropertyChanged(nameof(CanSaveCurrentResultToVault));
         SaveCurrentResultToVaultCommand.NotifyCanExecuteChanged();
     }
@@ -1098,6 +1111,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
     partial void OnRunErrorMessageChanged(string value)
     {
         OnPropertyChanged(nameof(HasRunOutputOrError));
+        OnPropertyChanged(nameof(ShowRunResults));
         OnPropertyChanged(nameof(CanSaveCurrentResultToVault));
         SaveCurrentResultToVaultCommand.NotifyCanExecuteChanged();
     }
@@ -1515,6 +1529,22 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         _ => category
     };
 
+    /// <summary>The step type as the editor names it, in the UI language.</summary>
+    internal static string StepTypeName(ILocalizationService? localization, string stepType) => stepType switch
+    {
+        WorkflowStepSettings.AiPrompt => WorkflowBuilderText.Resolve(
+            localization?.GetString("WfBuilder_StepTypeAiPrompt"), "WfBuilder_StepTypeAiPrompt", "AI prompt"),
+        WorkflowStepSettings.DocumentLookup => WorkflowBuilderText.Resolve(
+            localization?.GetString("WfBuilder_StepTypeDocumentLookup"), "WfBuilder_StepTypeDocumentLookup", "Document lookup"),
+        WorkflowStepSettings.TextTransform => WorkflowBuilderText.Resolve(
+            localization?.GetString("WfBuilder_StepTypeTextTransform"), "WfBuilder_StepTypeTextTransform", "Text transform"),
+        WorkflowStepSettings.ConditionalBranch => WorkflowBuilderText.Resolve(
+            localization?.GetString("WfBuilder_StepTypeConditionalBranch"), "WfBuilder_StepTypeConditionalBranch", "Condition"),
+        WorkflowStepSettings.OutputFormat => WorkflowBuilderText.Resolve(
+            localization?.GetString("WfBuilder_StepTypeOutputFormat"), "WfBuilder_StepTypeOutputFormat", "Output format"),
+        _ => stepType
+    };
+
     /// <summary>
     /// The artifact a result is saved or exported as. Its metadata names, title and file name
     /// stay as they are; the values shown on the page (context and status) are in the UI language.
@@ -1670,7 +1700,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         {
             StepOutputs.Add(new StepOutputItem
             {
-                StepOrder = step.StepOrder,
+                StepOrder = StepOutputs.Count + 1,
                 StepName = step.StepName,
                 Output = step.Output,
                 TokensUsed = step.TokensUsed,
@@ -1703,6 +1733,9 @@ public partial class WorkflowListItem : ObservableObject
     [ObservableProperty] private bool _isBuiltIn;
     [ObservableProperty] private int _stepCount;
     [ObservableProperty] private int _runCount;
+
+    /// <summary>What a screen reader says for this row.</summary>
+    public override string ToString() => Name;
 }
 
 public partial class WorkflowStepItem : ObservableObject
@@ -1739,6 +1772,30 @@ public partial class WorkflowStepItem : ObservableObject
         set => ConfigJson = value;
     }
 
+    /// <summary>
+    /// Position of <see cref="StepType"/> among the offered types, bound two-way by the dropdown;
+    /// -1 when an imported step has a type the editor does not offer, which then stays.
+    /// </summary>
+    public int SelectedStepTypeIndex
+    {
+        get
+        {
+            for (var i = 0; i < WorkflowStepSettings.StepTypes.Count; i++)
+            {
+                if (WorkflowStepSettings.StepTypes[i] == StepType) return i;
+            }
+
+            return -1;
+        }
+        set
+        {
+            if (value >= 0 && value < WorkflowStepSettings.StepTypes.Count)
+            {
+                StepType = WorkflowStepSettings.StepTypes[value];
+            }
+        }
+    }
+
     /// <summary>True when the step's type reads settings, which is when the settings box is shown.</summary>
     public bool HasSettings => WorkflowStepSettings.HasSettings(StepType);
 
@@ -1756,6 +1813,7 @@ public partial class WorkflowStepItem : ObservableObject
 
     partial void OnStepTypeChanged(string value)
     {
+        OnPropertyChanged(nameof(SelectedStepTypeIndex));
         OnPropertyChanged(nameof(HasSettings));
         OnPropertyChanged(nameof(ConfigExample));
         OnPropertyChanged(nameof(ConfigHint));
@@ -2062,35 +2120,4 @@ public sealed class WorkflowTemplateGuideExampleItem
     }
 
     public string Text { get; }
-}
-
-public sealed class WorkflowStarterTemplateDisplayItem
-{
-    public WorkflowStarterTemplateDisplayItem(
-        long id,
-        string name,
-        string category,
-        string categoryLabel,
-        string summary,
-        string bestFor)
-    {
-        Id = id;
-        Name = name;
-        Category = category;
-        CategoryLabel = categoryLabel;
-        Summary = summary;
-        BestFor = bestFor;
-    }
-
-    public long Id { get; }
-    public string Name { get; }
-
-    /// <summary>The stored category.</summary>
-    public string Category { get; }
-
-    /// <summary>The category as the template card shows it, in the user's language.</summary>
-    public string CategoryLabel { get; }
-
-    public string Summary { get; }
-    public string BestFor { get; }
 }

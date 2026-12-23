@@ -34,7 +34,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Spacing="4">
+                    <StackPanel Spacing="8">
                         <controls:EngravedLabel x:Uid="ModelMgr_PageTitle" Text="Model Manager"
                                    Style="{StaticResource PageTitleStyle}" />
                         <TextBlock x:Uid="ModelMgr_ManageYourLocalAi" Text="Manage the AI models that run on this computer: Ollama models and the speech-to-text model."
@@ -89,7 +89,7 @@
                      ======================================================= -->
                 <StackPanel Spacing="20">
                     <!-- Section heading -->
-                    <StackPanel Spacing="4">
+                    <StackPanel Spacing="8">
                         <controls:EngravedLabel x:Uid="ModelMgr_PullNewModel" Text="Pull New Model"
                                    Style="{StaticResource SectionTitleStyle}" />
                         <TextBlock x:Uid="ModelMgr_EnterAModelName" Text="Enter a model name from the Ollama library to download it to your machine."
@@ -327,7 +327,7 @@
                      downloaded only when the user presses Download.
                      ======================================================= -->
                 <StackPanel Spacing="20">
-                    <StackPanel Spacing="4">
+                    <StackPanel Spacing="8">
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />

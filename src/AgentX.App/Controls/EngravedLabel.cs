@@ -1,6 +1,6 @@
 using System.Globalization;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 
 namespace AgentX.App.Controls;
@@ -10,7 +10,8 @@ namespace AgentX.App.Controls;
 /// under each letter and shadow above it, and can run on into a milled line; a label is printed.
 /// <para>
 /// The words stay as written in the resource files: the capitals are made here, in the reader's own
-/// language, and a screen reader is given the original.
+/// language, and a screen reader is given the original. A field that names this label in
+/// <c>AutomationProperties.LabeledBy</c> is announced with the same words.
 /// </para>
 /// </summary>
 public sealed partial class EngravedLabel : Control
@@ -72,13 +73,13 @@ public sealed partial class EngravedLabel : Control
         ShowForm();
     }
 
+    protected override AutomationPeer OnCreateAutomationPeer() => new LabelPeer(this);
+
     private void ShowText()
     {
         if (_ink is null || _light is null || _shadow is null) return;
 
-        var words = Text ?? string.Empty;
-        _ink.Text = _light.Text = _shadow.Text = words.ToUpper(CultureInfo.CurrentUICulture);
-        AutomationProperties.SetName(_ink, words);
+        _ink.Text = _light.Text = _shadow.Text = (Text ?? string.Empty).ToUpper(CultureInfo.CurrentUICulture);
     }
 
     private void ShowForm()
@@ -94,6 +95,19 @@ public sealed partial class EngravedLabel : Control
         foreach (var text in new[] { _ink, _light, _shadow })
         {
             text.TextWrapping = HasRule ? TextWrapping.NoWrap : TextWrapping.Wrap;
+        }
+    }
+    /// <summary>One piece of text with the words as written, for screen readers and for the fields it labels.</summary>
+    private sealed partial class LabelPeer(EngravedLabel owner) : FrameworkElementAutomationPeer(owner)
+    {
+        protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Text;
+
+        protected override string GetClassNameCore() => nameof(EngravedLabel);
+
+        protected override string GetNameCore()
+        {
+            var name = base.GetNameCore();
+            return string.IsNullOrEmpty(name) ? owner.Text ?? string.Empty : name;
         }
     }
 }

@@ -135,13 +135,7 @@ public sealed partial class KnowledgeGraphPage : Page
         if (node == null)
             return;
 
-        // Node type badge
-        NodeTypeText.Text = NodeTypeName(node.NodeType).ToUpperInvariant();
-        var nodeBrush = NodeBrush(node.NodeType);
-        NodeTypeBadge.Background = TintOf(nodeBrush, 40);
-        NodeTypeText.Foreground = nodeBrush;
-
-        // Labels
+        NodeTypeText.Text = NodeTypeName(node.NodeType);
         NodeLabelText.Text = node.Label;
         NodeSubtitleText.Text = node.Subtitle ?? "--";
         SubtitlePanel.Visibility = !string.IsNullOrEmpty(node.Subtitle)
@@ -149,7 +143,6 @@ public sealed partial class KnowledgeGraphPage : Page
 
         // Stats
         NodeConnections.Value = node.ConnectionCount.ToString();
-        NodePositionText.Text = $"X: {node.X:F1}  Y: {node.Y:F1}";
     }
 
     // =================================================================
@@ -238,7 +231,9 @@ public sealed partial class KnowledgeGraphPage : Page
         }
 
         // -- Draw nodes -----------------------------------------------
-        var textBrush = ThemeResources.Brush("TextSecondaryBrush");
+        var textBrush = ThemeResources.Brush("WellTextSecondaryBrush");
+
+        var labelFont = (FontFamily)Application.Current.Resources["FontMono"];
 
         foreach (var node in visibleNodes)
         {
@@ -278,13 +273,13 @@ public sealed partial class KnowledgeGraphPage : Page
                 Opacity = nodeOpacity,
             };
 
-            // Highlight the selected node with the primary text tone, which contrasts with the
-            // canvas in every shift and is the system text color in HighContrast
+            // Highlight the selected node with the brightest tone on the glass, which is the
+            // system text color in HighContrast
             if (ViewModel.SelectedNode != null && ViewModel.SelectedNode.Id == node.Id)
             {
                 ellipse.Opacity = 1.0;
                 ellipse.StrokeThickness = 2;
-                ellipse.Stroke = ThemeResources.Brush("TextPrimaryBrush") ?? FallbackBrush();
+                ellipse.Stroke = ThemeResources.Brush("WellTextBrush") ?? FallbackBrush();
             }
 
             Canvas.SetLeft(ellipse, nx - nodeSize / 2);
@@ -307,6 +302,7 @@ public sealed partial class KnowledgeGraphPage : Page
                 var label = new TextBlock
                 {
                     Text = TruncateLabel(node.Label, MaxLabelLength),
+                    FontFamily = labelFont,
                     FontSize = scaledFontSize,
                     Foreground = textBrush,
                     TextAlignment = TextAlignment.Center,
@@ -529,31 +525,31 @@ public sealed partial class KnowledgeGraphPage : Page
     }
 
     /// <summary>
-    /// Theme brush for a node type, matching the page legend: documents InfoBrush (LedScope),
-    /// collections GraphTagBrush (silver), tags WarningBrush (LedHold). Resolved for the current
-    /// shift, so Day Shift gets its darker tones and HighContrast its SystemColor tokens.
+    /// Brush for a node type, matching the page legend: documents cyan, collections silver, tags
+    /// amber because the user set them. The glass is dark in both modes, so these are display
+    /// tones, and HighContrast gets its SystemColor tokens.
     /// </summary>
     private static Brush NodeBrush(GraphNodeType type) =>
         ThemeResources.Brush(type switch
         {
-            GraphNodeType.Document => "InfoBrush",
+            GraphNodeType.Document => "LcdPhosphorBrush",
             GraphNodeType.Collection => "GraphTagBrush",
-            _ => "WarningBrush",
+            _ => "LcdAmberBrush",
         }) ?? FallbackBrush();
 
     /// <summary>
     /// Theme brush for an edge: links to a collection or tag take that node's tone, links
-    /// between documents the tertiary text tone.
+    /// between documents the dim text tone of the glass.
     /// </summary>
     private static Brush EdgeBrush(GraphNode target) => target.NodeType switch
     {
         GraphNodeType.Collection or GraphNodeType.Tag => NodeBrush(target.NodeType),
-        _ => ThemeResources.Brush("TextTertiaryBrush") ?? FallbackBrush(),
+        _ => ThemeResources.Brush("WellTextSecondaryBrush") ?? FallbackBrush(),
     };
 
     /// <summary>Used only if a theme key is missing; still theme-resolved where possible.</summary>
     private static Brush FallbackBrush() =>
-        ThemeResources.Brush("TextSecondaryBrush") ?? new SolidColorBrush(Colors.Gray);
+        ThemeResources.Brush("WellTextSecondaryBrush") ?? new SolidColorBrush(Colors.Gray);
 
     /// <summary>
     /// A translucent tint of a brush for glows and badges. HighContrast gets a transparent

@@ -31,7 +31,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Spacing="4">
+                    <StackPanel Spacing="8">
                         <controls:EngravedLabel x:Uid="HwAdvisor_PageTitle" Text="Hardware Advisor"
                                    Style="{StaticResource PageTitleStyle}" />
                         <TextBlock x:Uid="HwAdvisor_AnalyzeYourSystemTo" Text="Analyze your system to find the best AI models for your hardware."
@@ -175,7 +175,7 @@
                             Visibility="{x:Bind ViewModel.IsDetecting, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
 
                     <!-- Section heading -->
-                    <StackPanel Spacing="4">
+                    <StackPanel Spacing="8">
                         <controls:EngravedLabel x:Uid="HwAdvisor_RecommendedModelsForYour" Text="Recommended Models for Your System"
                                    Style="{StaticResource SectionTitleStyle}" />
                         <TextBlock x:Uid="HwAdvisor_TheseModelsAreOptimized" Text="These models are optimized for your detected hardware capabilities."

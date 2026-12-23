@@ -460,4 +460,7 @@ public class CollectionOption
 {
     public long? Id { get; init; }
     public string Name { get; init; } = string.Empty;
+
+    /// <summary>What a screen reader says for this choice.</summary>
+    public override string ToString() => Name;
 }

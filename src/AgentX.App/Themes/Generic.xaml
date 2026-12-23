@@ -126,7 +126,7 @@
                         <TextBlock x:Name="PART_Shadow" Foreground="{ThemeResource EngraveLowBrush}" AutomationProperties.AccessibilityView="Raw" VerticalAlignment="Center">
                             <TextBlock.RenderTransform><TranslateTransform Y="-1" /></TextBlock.RenderTransform>
                         </TextBlock>
-                        <TextBlock x:Name="PART_Ink" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="PART_Ink" Foreground="{TemplateBinding Foreground}" AutomationProperties.AccessibilityView="Raw" VerticalAlignment="Center" />
                         <StackPanel x:Name="PART_Rule" Grid.Column="1" Margin="8,1,0,0" VerticalAlignment="Center">
                             <Border Height="1" Background="{ThemeResource MilledLineLowBrush}" />
                             <Border Height="1" Background="{ThemeResource MilledLineHighBrush}" />

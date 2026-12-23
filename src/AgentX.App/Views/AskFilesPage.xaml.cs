@@ -187,9 +187,9 @@ public sealed partial class AskFilesPage : Page
     /// <summary>
     /// Fills the question input with an example question when clicked.
     /// </summary>
-    private void OnExampleQuestionClick(object sender, PointerRoutedEventArgs e)
+    private void OnExampleQuestionClick(object sender, RoutedEventArgs e)
     {
-        if (sender is FrameworkElement { Tag: string question })
+        if (sender is Button { Content: string question })
         {
             ViewModel.QuestionText = question;
             QuestionInputBox.Focus(FocusState.Programmatic);

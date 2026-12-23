@@ -29,7 +29,7 @@
                 <!-- ==========================================================
                      ROW 0: PAGE HEADER
                      ========================================================== -->
-                <StackPanel Spacing="4">
+                <StackPanel Spacing="8">
                     <controls:EngravedLabel x:Uid="EmailSet_EmailConnector" Text="Email Connector"
                                Style="{StaticResource PageTitleStyle}"
                                AutomationProperties.HeadingLevel="Level1"/>
@@ -128,27 +128,27 @@
                                   IsOn="{x:Bind ViewModel.EnableEmailSync, Mode=TwoWay}"
                                   OffContent="Off" OnContent="On"/>
 
-                    <StackPanel Spacing="4">
-                        <controls:EngravedLabel x:Uid="EmailSet_SyncIntervalMinutes" Text="Sync interval (minutes)"
+                    <StackPanel Spacing="8">
+                        <controls:EngravedLabel x:Name="SyncIntervalMinutesLabel" x:Uid="EmailSet_SyncIntervalMinutes" Text="Sync interval (minutes)"
                                    Style="{StaticResource PlateLabelStyle}"/>
-                        <ComboBox ItemsSource="{x:Bind ViewModel.SyncIntervalOptions, Mode=OneWay}"
+                        <ComboBox AutomationProperties.LabeledBy="{x:Bind SyncIntervalMinutesLabel}" ItemsSource="{x:Bind ViewModel.SyncIntervalOptions, Mode=OneWay}"
                                   SelectedIndex="{x:Bind ViewModel.SyncIntervalIndex, Mode=TwoWay}"
                                   MinWidth="200"/>
                     </StackPanel>
 
-                    <StackPanel Spacing="4">
-                        <controls:EngravedLabel x:Uid="EmailSet_MaxMessagesPerSync" Text="Max messages per sync"
+                    <StackPanel Spacing="8">
+                        <controls:EngravedLabel x:Name="MaxMessagesPerSyncLabel" x:Uid="EmailSet_MaxMessagesPerSync" Text="Max messages per sync"
                                    Style="{StaticResource PlateLabelStyle}"/>
-                        <NumberBox Value="{x:Bind ViewModel.MaxMessagesPerSync, Mode=TwoWay}"
+                        <NumberBox AutomationProperties.LabeledBy="{x:Bind MaxMessagesPerSyncLabel}" Value="{x:Bind ViewModel.MaxMessagesPerSync, Mode=TwoWay}"
                                    Minimum="1" Maximum="500"
                                    SpinButtonPlacementMode="Compact"
                                    MinWidth="200"/>
                     </StackPanel>
 
-                    <StackPanel Spacing="4">
-                        <controls:EngravedLabel x:Uid="EmailSet_SyncDaysBack" Text="Sync days back"
+                    <StackPanel Spacing="8">
+                        <controls:EngravedLabel x:Name="SyncDaysBackLabel" x:Uid="EmailSet_SyncDaysBack" Text="Sync days back"
                                    Style="{StaticResource PlateLabelStyle}"/>
-                        <NumberBox Value="{x:Bind ViewModel.SyncDaysBack, Mode=TwoWay}"
+                        <NumberBox AutomationProperties.LabeledBy="{x:Bind SyncDaysBackLabel}" Value="{x:Bind ViewModel.SyncDaysBack, Mode=TwoWay}"
                                    Minimum="1" Maximum="365"
                                    SpinButtonPlacementMode="Compact"
                                    MinWidth="200"/>

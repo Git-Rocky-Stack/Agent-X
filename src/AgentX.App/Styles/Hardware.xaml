@@ -63,16 +63,6 @@
             </LinearGradientBrush>
 
             <!-- A cap standing on the plate: cards that can be opened or dragged -->
-            <LinearGradientBrush x:Key="ControlCapBrush" StartPoint="0,0" EndPoint="0,1">
-                <GradientStop Color="#1FFFFFFF" Offset="0" />
-                <GradientStop Color="#0FFFFFFF" Offset="0.3" />
-                <GradientStop Color="#05FFFFFF" Offset="1" />
-            </LinearGradientBrush>
-            <LinearGradientBrush x:Key="ControlCapBorderBrush" StartPoint="0,0" EndPoint="0,1">
-                <GradientStop Color="#40FFFFFF" Offset="0" />
-                <GradientStop Color="#1AFFFFFF" Offset="0.15" />
-                <GradientStop Color="#99000000" Offset="1" />
-            </LinearGradientBrush>
 
             <!-- Display -->
             <LinearGradientBrush x:Key="BezelBrush" StartPoint="0,0" EndPoint="0.15,1">
@@ -170,16 +160,6 @@
                 <GradientStop Color="#99FFFFFF" Offset="1" />
             </LinearGradientBrush>
 
-            <LinearGradientBrush x:Key="ControlCapBrush" StartPoint="0,0" EndPoint="0,1">
-                <GradientStop Color="#8CFFFFFF" Offset="0" />
-                <GradientStop Color="#59FFFFFF" Offset="0.3" />
-                <GradientStop Color="#26FFFFFF" Offset="1" />
-            </LinearGradientBrush>
-            <LinearGradientBrush x:Key="ControlCapBorderBrush" StartPoint="0,0" EndPoint="0,1">
-                <GradientStop Color="#F2FFFFFF" Offset="0" />
-                <GradientStop Color="#80FFFFFF" Offset="0.15" />
-                <GradientStop Color="#66000000" Offset="1" />
-            </LinearGradientBrush>
 
             <LinearGradientBrush x:Key="BezelBrush" StartPoint="0,0" EndPoint="0.15,1">
                 <GradientStop Color="#FF23262A" Offset="0" />
@@ -254,8 +234,6 @@
             <SolidColorBrush x:Key="MilledLineHighBrush" Color="Transparent" />
 
             <SolidColorBrush x:Key="TrayBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <SolidColorBrush x:Key="ControlCapBrush" Color="{ThemeResource SystemColorButtonFaceColor}" />
-            <SolidColorBrush x:Key="ControlCapBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 
             <SolidColorBrush x:Key="BezelBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="BezelBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
@@ -293,14 +271,6 @@
     <Style x:Key="TrayStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource CardBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource TrayBorderBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{StaticResource RControl}" />
-    </Style>
-
-    <!-- A cap that can be picked up or opened -->
-    <Style x:Key="ControlCapStyle" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource ControlCapBrush}" />
-        <Setter Property="BorderBrush" Value="{ThemeResource ControlCapBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{StaticResource RControl}" />
     </Style>

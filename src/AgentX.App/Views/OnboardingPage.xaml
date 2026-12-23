@@ -95,7 +95,7 @@
                                 HorizontalAlignment="Left">
 
                         <!-- Hero Text -->
-                        <StackPanel Spacing="12" HorizontalAlignment="Left">
+                        <StackPanel Spacing="8" HorizontalAlignment="Left">
                             <controls:EngravedLabel x:Uid="Onb_WelcomeTitle" Text="WELCOME TO AGENT-X"
                                        Style="{StaticResource PageTitleStyle}" />
                             <TextBlock x:Uid="Onb_WelcomeSubtitle" Text="Your Local-First AI Intelligence Hub"
@@ -157,9 +157,9 @@
                         <!-- Endpoint Input Card -->
                         <controls:Tray Margin="0,8,0,0">
                             <StackPanel Spacing="16">
-                                <controls:EngravedLabel x:Uid="Onb_EndpointOverline" Text="OLLAMA ENDPOINT"
+                                <controls:EngravedLabel x:Name="EndpointLabel" x:Uid="Onb_EndpointOverline" Text="OLLAMA ENDPOINT"
                                            Style="{StaticResource PlateLabelStyle}" />
-                                <TextBox Text="{x:Bind ViewModel.OllamaEndpoint, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                <TextBox AutomationProperties.LabeledBy="{x:Bind EndpointLabel}" Text="{x:Bind ViewModel.OllamaEndpoint, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          Style="{StaticResource InputTextBoxStyle}"
                                          PlaceholderText="http://localhost:11434" />
 
@@ -247,12 +247,13 @@
                             <!-- Chat Model Selection -->
                             <controls:Tray>
                                 <StackPanel Spacing="12">
-                                    <controls:EngravedLabel x:Uid="Onb_ChatModelOverline" Text="CHAT MODEL"
+                                    <controls:EngravedLabel x:Name="ChatModelLabel" x:Uid="Onb_ChatModelOverline" Text="CHAT MODEL"
                                                Style="{StaticResource PlateLabelStyle}" />
                                     <TextBlock x:Uid="Onb_ChatModelDesc" Text="Select the model used for AI conversations and text generation."
                                                Style="{StaticResource BodySecondaryStyle}" />
                                     <ComboBox ItemsSource="{x:Bind ViewModel.AvailableModels, Mode=OneWay}"
                                               SelectedValue="{x:Bind ViewModel.SelectedChatModel, Mode=TwoWay}"
+                                              AutomationProperties.LabeledBy="{x:Bind ChatModelLabel}"
                                               SelectedValuePath="ModelId"
                                               DisplayMemberPath="DisplayName"
                                               HorizontalAlignment="Stretch" />
@@ -262,12 +263,13 @@
                             <!-- Embedding Model Selection -->
                             <controls:Tray>
                                 <StackPanel Spacing="12">
-                                    <controls:EngravedLabel x:Uid="Onb_EmbModelOverline" Text="EMBEDDING MODEL"
+                                    <controls:EngravedLabel x:Name="EmbeddingModelLabel" x:Uid="Onb_EmbModelOverline" Text="EMBEDDING MODEL"
                                                Style="{StaticResource PlateLabelStyle}" />
                                     <TextBlock x:Uid="Onb_EmbModelDesc" Text="Select the model used for semantic search and document indexing."
                                                Style="{StaticResource BodySecondaryStyle}" />
                                     <ComboBox ItemsSource="{x:Bind ViewModel.AvailableModels, Mode=OneWay}"
                                               SelectedValue="{x:Bind ViewModel.SelectedEmbeddingModel, Mode=TwoWay}"
+                                              AutomationProperties.LabeledBy="{x:Bind EmbeddingModelLabel}"
                                               SelectedValuePath="ModelId"
                                               DisplayMemberPath="DisplayName"
                                               HorizontalAlignment="Stretch" />
@@ -383,13 +385,13 @@
                                 </StackPanel>
 
                                 <!-- OpenAI API Key -->
-                                <StackPanel Spacing="4">
+                                <StackPanel Spacing="8">
                                     <Grid ColumnSpacing="8">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <controls:EngravedLabel Text="OpenAI"
+                                        <controls:EngravedLabel x:Name="FieldLabel" Text="OpenAI"
                                                    Style="{StaticResource PlateLabelStyle}"
                                                    VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1"
@@ -399,7 +401,7 @@
                                                    VerticalAlignment="Center"
                                                    HorizontalAlignment="Right" />
                                     </Grid>
-                                    <TextBox Text="{x:Bind ViewModel.OpenAiApiKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    <TextBox AutomationProperties.LabeledBy="{x:Bind FieldLabel}" Text="{x:Bind ViewModel.OpenAiApiKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                              PlaceholderText="sk-..."
                                              MaxWidth="600"
                                              HorizontalAlignment="Stretch" />
@@ -408,13 +410,13 @@
                                 <Border Style="{StaticResource SeparatorStyle}" />
 
                                 <!-- Anthropic API Key -->
-                                <StackPanel Spacing="4">
+                                <StackPanel Spacing="8">
                                     <Grid ColumnSpacing="8">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <controls:EngravedLabel Text="Anthropic"
+                                        <controls:EngravedLabel x:Name="Field2Label" Text="Anthropic"
                                                    Style="{StaticResource PlateLabelStyle}"
                                                    VerticalAlignment="Center" />
                                         <TextBlock Grid.Column="1"
@@ -424,7 +426,7 @@
                                                    VerticalAlignment="Center"
                                                    HorizontalAlignment="Right" />
                                     </Grid>
-                                    <TextBox Text="{x:Bind ViewModel.AnthropicApiKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                    <TextBox AutomationProperties.LabeledBy="{x:Bind Field2Label}" Text="{x:Bind ViewModel.AnthropicApiKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                              PlaceholderText="sk-ant-..."
                                              MaxWidth="600"
                                              HorizontalAlignment="Stretch" />
@@ -448,7 +450,7 @@
                                 HorizontalAlignment="Left">
 
                         <!-- Hero Text -->
-                        <StackPanel Spacing="12" HorizontalAlignment="Left">
+                        <StackPanel Spacing="8" HorizontalAlignment="Left">
                             <controls:EngravedLabel x:Uid="Onb_AllSetTitle" Text="YOU'RE ALL SET!"
                                        Style="{StaticResource PageTitleStyle}" />
                             <TextBlock x:Uid="Onb_AllSetDesc" Text="Agent-X is configured and ready to use. All settings can be changed anytime from the Settings page."

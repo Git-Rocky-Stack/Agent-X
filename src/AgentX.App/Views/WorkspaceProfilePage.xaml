@@ -278,7 +278,7 @@
                              ======================================================= -->
                         <StackPanel Spacing="24">
                             <!-- Section heading -->
-                            <StackPanel Spacing="4">
+                            <StackPanel Spacing="8">
                                 <controls:EngravedLabel x:Uid="Workspace_ProfileConfiguration" Text="Profile Configuration"
                                            Style="{StaticResource SectionTitleStyle}" />
                                 <TextBlock x:Uid="Workspace_EditThisProfileS" Text="Edit this profile's workspace settings. Changes are saved when you click Save."
@@ -286,31 +286,29 @@
                             </StackPanel>
 
                             <!-- Name field -->
-                            <StackPanel Spacing="4">
-                                <controls:EngravedLabel x:Uid="Workspace_ProfileName" Text="PROFILE NAME"
+                            <StackPanel Spacing="8">
+                                <controls:EngravedLabel x:Name="ProfileNameLabel" x:Uid="Workspace_ProfileName" Text="PROFILE NAME"
                                            Style="{StaticResource PlateLabelStyle}" />
-                                <TextBox Style="{StaticResource InputTextBoxStyle}"
+                                <TextBox AutomationProperties.LabeledBy="{x:Bind ProfileNameLabel}" Style="{StaticResource InputTextBoxStyle}"
                                          x:Uid="Workspace_EnterADisplayNamePh" PlaceholderText="Enter a display name for this profile"
                                          Text="{x:Bind ViewModel.EditName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                             </StackPanel>
 
                             <!-- Description field -->
-                            <StackPanel Spacing="4">
-                                <controls:EngravedLabel x:Uid="Workspace_Description" Text="DESCRIPTION"
+                            <StackPanel Spacing="8">
+                                <controls:EngravedLabel x:Name="DescriptionLabel" x:Uid="Workspace_Description" Text="DESCRIPTION"
                                            Style="{StaticResource PlateLabelStyle}" />
-                                <TextBox Style="{StaticResource InputTextBoxStyle}"
+                                <TextBox AutomationProperties.LabeledBy="{x:Bind DescriptionLabel}" Style="{StaticResource InputTextAreaStyle}"
                                          x:Uid="Workspace_OptionalDescriptionOfThisPh" PlaceholderText="Optional description of this profile's purpose"
                                          Text="{x:Bind ViewModel.EditDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                         AcceptsReturn="True"
-                                         TextWrapping="Wrap"
                                          MaxHeight="120" />
                             </StackPanel>
 
                             <!-- Active Model ID field -->
-                            <StackPanel Spacing="4">
-                                <controls:EngravedLabel x:Uid="Workspace_ActiveModelId" Text="ACTIVE MODEL ID"
+                            <StackPanel Spacing="8">
+                                <controls:EngravedLabel x:Name="ActiveModelIdLabel" x:Uid="Workspace_ActiveModelId" Text="ACTIVE MODEL ID"
                                            Style="{StaticResource PlateLabelStyle}" />
-                                <TextBox Style="{StaticResource InputTextBoxStyle}"
+                                <TextBox AutomationProperties.LabeledBy="{x:Bind ActiveModelIdLabel}" Style="{StaticResource InputTextBoxStyle}"
                                          x:Uid="Workspace_EGLlama32Ph" PlaceholderText="e.g., llama3.2, mistral, phi3"
                                          Text="{x:Bind ViewModel.EditActiveModelId, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                 <TextBlock x:Uid="Workspace_TheOllamaModelIdentifier" Text="The Ollama model identifier saved with this profile. Selecting the profile does not switch models."
@@ -318,10 +316,10 @@
                             </StackPanel>
 
                             <!-- Active Collection IDs field -->
-                            <StackPanel Spacing="4">
-                                <controls:EngravedLabel x:Uid="Workspace_ActiveCollectionIds" Text="ACTIVE COLLECTION IDS"
+                            <StackPanel Spacing="8">
+                                <controls:EngravedLabel x:Name="ActiveCollectionIdsLabel" x:Uid="Workspace_ActiveCollectionIds" Text="ACTIVE COLLECTION IDS"
                                            Style="{StaticResource PlateLabelStyle}" />
-                                <TextBox Style="{StaticResource InputTextBoxStyle}"
+                                <TextBox AutomationProperties.LabeledBy="{x:Bind ActiveCollectionIdsLabel}" Style="{StaticResource InputTextBoxStyle}"
                                          x:Uid="Workspace_EG13Ph" PlaceholderText="e.g., 1,3,7 (comma-separated)"
                                          Text="{x:Bind ViewModel.EditActiveCollectionIds, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                 <TextBlock x:Uid="Workspace_CommaSeparatedListOf" Text="Comma-separated list of collection IDs saved with this profile. Selecting the profile does not change collections."
@@ -329,14 +327,12 @@
                             </StackPanel>
 
                             <!-- Custom Settings field -->
-                            <StackPanel Spacing="4">
-                                <controls:EngravedLabel x:Uid="Workspace_CustomSettings" Text="CUSTOM SETTINGS"
+                            <StackPanel Spacing="8">
+                                <controls:EngravedLabel x:Name="CustomSettingsLabel" x:Uid="Workspace_CustomSettings" Text="CUSTOM SETTINGS"
                                            Style="{StaticResource PlateLabelStyle}" />
-                                <TextBox Style="{StaticResource InputTextBoxStyle}"
+                                <TextBox AutomationProperties.LabeledBy="{x:Bind CustomSettingsLabel}" Style="{StaticResource InputTextAreaStyle}"
                                          x:Uid="Workspace_JsonOrKeyValuePh" PlaceholderText="JSON or key=value pairs for additional configuration"
                                          Text="{x:Bind ViewModel.EditCustomSettings, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                         AcceptsReturn="True"
-                                         TextWrapping="Wrap"
                                          MaxHeight="160" />
                                 <TextBlock x:Uid="Workspace_FreeFormSettingsStored" Text="Free-form settings stored with this profile. Use JSON or any structured format."
                                            Style="{StaticResource CaptionStyle}" />

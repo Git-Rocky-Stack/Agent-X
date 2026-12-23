@@ -224,8 +224,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     public string ConversationIntelligenceStoryText =>
         !ActiveConversationId.HasValue
             ? string.Empty
-            : _latestContextInspection?.ContextStoryText
-                ?? _localization.GetString("Chat_ContextStoryUnavailable");
+            : _latestContextInspection?.ContextStoryText ?? string.Empty;
     public IReadOnlyList<ChatContextStorySourceDisplayItem> ConversationIntelligenceStorySourceChips =>
         _latestContextInspection?.ContextStorySourceChips
             .Select(chip => new ChatContextStorySourceDisplayItem { Label = chip.Label })
@@ -331,6 +330,15 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         !ConversationIntelligenceIsCurrent &&
         !ConversationIntelligenceIsStale &&
         !ConversationIntelligenceIsPending;
+
+    /// <summary>
+    /// The strip over the messages reports on the stored summary. A conversation with nothing captured
+    /// has nothing to report, so the strip stays away until there is, or until a refresh runs or fails.
+    /// </summary>
+    public bool ShowConversationIntelligenceStrip =>
+        HasConversationIntelligenceStrip &&
+        (!ConversationIntelligenceIsUnavailable || HasConversationSummaryRefreshStatus);
+
     public bool ShowConversationSummaryRefreshAction =>
         ActiveConversationId.HasValue &&
         (ConversationIntelligenceIsStale
@@ -2379,6 +2387,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(ConversationIntelligenceIsStale));
         OnPropertyChanged(nameof(ConversationIntelligenceIsPending));
         OnPropertyChanged(nameof(ConversationIntelligenceIsUnavailable));
+        OnPropertyChanged(nameof(ShowConversationIntelligenceStrip));
         OnPropertyChanged(nameof(ShowConversationSummaryRefreshAction));
         OnPropertyChanged(nameof(ConversationSummaryRefreshActionText));
         RefreshConversationSummaryCommand.NotifyCanExecuteChanged();
@@ -2391,6 +2400,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(ConversationSummaryRefreshStatusText));
         OnPropertyChanged(nameof(ConversationSummaryRefreshActionText));
         OnPropertyChanged(nameof(ConversationIntelligenceStatusText));
+        OnPropertyChanged(nameof(ShowConversationIntelligenceStrip));
         OnPropertyChanged(nameof(ShowConversationSummaryRefreshAction));
         OnPropertyChanged(nameof(CanRefreshConversationSummary));
         RefreshConversationSummaryCommand.NotifyCanExecuteChanged();

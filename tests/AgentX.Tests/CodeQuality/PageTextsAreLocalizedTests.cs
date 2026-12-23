@@ -251,9 +251,9 @@ public sealed class PageTextsAreLocalizedTests
     {
         var xaml = ReadView("WorkflowBuilderPage.xaml");
 
-        // WorkflowListItem rows and WorkflowStarterTemplateDisplayItem cards both carry CategoryLabel.
+        // WorkflowListItem rows carry CategoryLabel.
         Regex.Matches(xaml, Regex.Escape($"Text=\"{{x:Bind {nameof(WorkflowListItem.CategoryLabel)}}}\""))
-            .Should().HaveCount(2, "the workflow list and the template cards both name the category");
+            .Should().ContainSingle("the workflow list names the category");
         xaml.Should().NotContain("Text=\"{x:Bind Category}\"", "that is the stored category");
         xaml.Should().Contain($"ItemsSource=\"{{x:Bind ViewModel.{nameof(WorkflowBuilderViewModel.CategoryOptions)}}}\"");
         xaml.Should().Contain(

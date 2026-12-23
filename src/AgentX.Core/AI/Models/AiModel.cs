@@ -19,6 +19,9 @@ public class AiModel
         < 1_000_000_000 => $"{SizeBytes / 1_000_000.0:F1} MB",
         _ => $"{SizeBytes / 1_000_000_000.0:F1} GB"
     };
+
+    /// <summary>What a list shows and a screen reader says for this model.</summary>
+    public override string ToString() => Name;
 }
 
 public class ModelDownloadProgress

@@ -42,21 +42,18 @@
   <data name="Plugin_Loading.Text" xml:space="preserve"><value>Plugins werden geladen...</value></data>
   <data name="Plugin_NoPlugins.Text" xml:space="preserve"><value>Keine Plugins installiert</value></data>
   <data name="Plugin_NoPluginsHint.Text" xml:space="preserve"><value>.agentx-plugin- oder .zip-Pakete installieren, um Agent-X zu erweitern.</value></data>
-  <data name="Plugin_InstallButton.Text" xml:space="preserve"><value>Plugin installieren</value></data>
   <data name="Plugin_SelectPlugin.Text" xml:space="preserve"><value>Plugin ausw&#228;hlen</value></data>
   <data name="Plugin_SelectPluginHint.Text" xml:space="preserve"><value>W&#228;hlen Sie ein Plugin im linken Bereich, um Details, Konfiguration und Status zu verwalten.</value></data>
   <data name="Plugin_Active.OnContent" xml:space="preserve"><value>Aktiv</value></data>
   <data name="Plugin_Active.OffContent" xml:space="preserve"><value>Deaktiviert</value></data>
-  <data name="Plugin_Uninstall.ToolTipService.ToolTip" xml:space="preserve"><value>Plugin deinstallieren</value></data>
   <data name="Plugin_Description.Text" xml:space="preserve"><value>Beschreibung</value></data>
   <data name="Plugin_Details.Text" xml:space="preserve"><value>Details</value></data>
   <data name="Plugin_InstallPath.Text" xml:space="preserve"><value>Installationspfad</value></data>
   <data name="Plugin_Installed.Text" xml:space="preserve"><value>Installiert</value></data>
   <data name="Plugin_LastActivated.Text" xml:space="preserve"><value>Zuletzt aktiviert</value></data>
   <data name="Plugin_Configuration.Text" xml:space="preserve"><value>Konfiguration</value></data>
-  <data name="Plugin_DangerZone.Text" xml:space="preserve"><value>Gefahrenzone</value></data>
+  <data name="Plugin_DangerZone.Text" xml:space="preserve"><value>Deinstallieren</value></data>
   <data name="Plugin_DangerZoneHint.Text" xml:space="preserve"><value>Das Deinstallieren entfernt alle Dateien und Konfigurationen. Diese Aktion kann nicht r&#252;ckg&#228;ngig gemacht werden.</value></data>
-  <data name="Plugin_UninstallButton.Text" xml:space="preserve"><value>Plugin deinstallieren</value></data>
   <data name="Plugin_Documentation.Text" xml:space="preserve"><value>Dokumentation</value></data>
   <data name="Plugin_ByAuthor.Text" xml:space="preserve"><value>von</value></data>
 
@@ -919,12 +916,11 @@
   <data name="Inbox_EmptyHint.Text" xml:space="preserve"><value>Seiten, die Sie mit der Agent-X-Browsererweiterung ausschneiden, erscheinen hier zur Triage. Dateien aus überwachten Ordnern gelangen direkt in den Wissens-Tresor.</value></data>
   <data name="Comp_SelectTitle.Text" xml:space="preserve"><value>Dokumente auswählen</value></data>
   <data name="Comp_SelectedRun.Text" xml:space="preserve"><value>ausgewählt</value></data>
-  <data name="Comp_FocusPlaceholder.PlaceholderText" xml:space="preserve"><value>Schwerpunktthema (optional)...</value></data>
   <data name="Comp_DetailLevelBox.Header" xml:space="preserve"><value>Detailgrad</value></data>
-  <data name="Comp_CompareBtn.Content" xml:space="preserve"><value>Dokumente vergleichen</value></data>
+  <data name="Comp_CompareBtn.Content" xml:space="preserve"><value>Vergleichen</value></data>
   <data name="Comp_CancelBtn.Content" xml:space="preserve"><value>Abbrechen</value></data>
-  <data name="Comp_Title.Text" xml:space="preserve"><value>VERGLEICHSANALYSE</value></data>
-  <data name="Comp_Subtitle.Text" xml:space="preserve"><value>Wählen Sie mindestens zwei Dokumente aus, um einen strukturierten Direktvergleich zu erstellen.</value></data>
+  <data name="Comp_Title.Text" xml:space="preserve"><value>Dokumente vergleichen</value></data>
+  <data name="Comp_Subtitle.Text" xml:space="preserve"><value>Wählen Sie links mindestens zwei Dokumente aus, um zu sehen, was sie gemeinsam haben, wo sie sich unterscheiden und wo sie sich widersprechen.</value></data>
   <data name="ModelMgr_SttTitle.Text" xml:space="preserve"><value>Spracherkennungsmodell</value></data>
   <data name="ModelMgr_SttPurpose.Text" xml:space="preserve"><value>Transkribiert die Audiodateien, die Sie importieren, und Ihre Spracheingabe in AI Chat, auf diesem Computer.</value></data>
   <data name="ModelMgr_SttDownload.Content" xml:space="preserve"><value>Herunterladen</value></data>
@@ -961,9 +957,7 @@
   <data name="Comp_DifferencesTitle.Text" xml:space="preserve"><value>Unterschiede</value></data>
   <data name="Comp_ContradictionsTitle.Text" xml:space="preserve"><value>Widersprüche</value></data>
   <data name="Comp_UniqueTitle.Text" xml:space="preserve"><value>Einzigartige Punkte nach Dokument</value></data>
-  <data name="Comp_NoUniquePoints.Text" xml:space="preserve"><value>In diesem Vergleich wurden keine dokumentspezifischen einzigartigen Punkte ermittelt.</value></data>
   <data name="Comp_ExportBtn.Content" xml:space="preserve"><value>Bericht exportieren</value></data>
-  <data name="Comp_EmptyState.Text" xml:space="preserve"><value>Dokumente auswählen und vergleichen</value></data>
   <data name="Ops_RetryIndexBtn.Content" xml:space="preserve"><value>Indizierung wiederholen</value></data>
   <data name="Ops_EnableConnectorBtn.Content" xml:space="preserve"><value>Connector aktivieren</value></data>
   <data name="Ops_OpenPluginBtn.Content" xml:space="preserve"><value>Plugin öffnen</value></data>
@@ -1028,7 +1022,7 @@
   <data name="Ana_RefreshSummaryBtn.Content" xml:space="preserve"><value>Zusammenfassung aktualisieren</value></data>
   <data name="Ana_DismissBtn.Content" xml:space="preserve"><value>Ausblenden</value></data>
   <data name="Ana_NoSummaries.Text" xml:space="preserve"><value>Noch keine dauerhaften Konversationszusammenfassungen. Öffnen Sie Analytics nach einigen Chats erneut, um die ersten Snapshots zu erzeugen.</value></data>
-  <data name="Ana_OpenedFromOpsBadge.Text" xml:space="preserve"><value>AUS OPERATIONS GEÖFFNET</value></data>
+  <data name="Ana_OpenedFromOpsBadge.Text" xml:space="preserve"><value>Aus Operations geöffnet</value></data>
   <data name="Ana_RecallTitle.Text" xml:space="preserve"><value>Semantische Recall-Abfrage</value></data>
   <data name="Ana_RecallSubtitle.Text" xml:space="preserve"><value>Dauerhafte Nachrichten-Embeddings ermöglichen es, semantisch ähnliche frühere Gesprächsbeiträge über Konversationen hinweg zu finden - ohne flüchtigen Chat-Speicher.</value></data>
   <data name="Ana_EmbeddedCaption.Text" xml:space="preserve"><value>Derzeit recall-fähige Nachrichten</value></data>
@@ -1088,8 +1082,6 @@
   <data name="Sync_KeyLabel.Text" xml:space="preserve"><value>Verschlüsselungsschlüssel</value></data>
   <data name="Sync_KeyBox.PlaceholderText" xml:space="preserve"><value>Geben Sie eine starke Passphrase für die AES-256-Verschlüsselung ein</value></data>
   <data name="Sync_KeyHint.Text" xml:space="preserve"><value>Muss auf allen Installationen identisch sein. Verwenden Sie eine starke Passphrase, die Sie sich merken können.</value></data>
-  <data name="Sync_AutoSyncTitle.Text" xml:space="preserve"><value>Auto-Sync</value></data>
-  <data name="Sync_AutoSyncSubtitle.Text" xml:space="preserve"><value>Änderungen automatisch in einem regelmäßigen Intervall synchronisieren.</value></data>
   <data name="Sync_AutoToggle.OnContent" xml:space="preserve"><value>Ein</value></data>
   <data name="Sync_AutoToggle.OffContent" xml:space="preserve"><value>Aus</value></data>
   <data name="Sync_IntervalLabel.Text" xml:space="preserve"><value>Sync-Intervall</value></data>
@@ -1101,23 +1093,16 @@
   <data name="Sync_SavingLabel.Text" xml:space="preserve"><value>Wird gespeichert...</value></data>
   <data name="Sync_StatusTitle.Text" xml:space="preserve"><value>Sync-Status</value></data>
   <data name="Sync_RefreshStatusBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Sync-Status aktualisieren</value></data>
-  <data name="Sync_LastSyncedOverline.Text" xml:space="preserve"><value>ZULETZT SYNCHRONISIERT</value></data>
-  <data name="Sync_PendingOverline.Text" xml:space="preserve"><value>AUSSTEHENDE ÄNDERUNGEN</value></data>
-  <data name="Sync_ItemsLabel.Text" xml:space="preserve"><value>Elemente</value></data>
-  <data name="Sync_DurationOverline.Text" xml:space="preserve"><value>DAUER</value></data>
-  <data name="Sync_StateOverline.Text" xml:space="preserve"><value>ZUSTAND</value></data>
   <data name="Sync_Synchronizing.Text" xml:space="preserve"><value>Synchronisiere...</value></data>
-  <data name="Sync_AutoBadgeRun.Text" xml:space="preserve"><value>AUTO-SYNC AKTIV</value></data>
   <data name="Sync_HistoryTitle.Text" xml:space="preserve"><value>Sync-Verlauf</value></data>
   <data name="Sync_FocusedTitle.Text" xml:space="preserve"><value>Fokussierter Sync-Verlaufseintrag</value></data>
   <data name="Sync_FocusedHint.Text" xml:space="preserve"><value>Der passende Sync-Eintrag bleibt angeheftet und markiert, bis Sie diesen Fokusstatus schließen.</value></data>
   <data name="Sync_DismissBtn.Content" xml:space="preserve"><value>Ausblenden</value></data>
   <data name="Sync_LoadingHistory.Text" xml:space="preserve"><value>Sync-Verlauf wird geladen...</value></data>
-  <data name="Sync_OpenedFromOpsBadge.Text" xml:space="preserve"><value>AUS OPERATIONS GEÖFFNET</value></data>
+  <data name="Sync_OpenedFromOpsBadge.Text" xml:space="preserve"><value>Aus Operations geöffnet</value></data>
   <data name="Sync_ChangesRun.Text" xml:space="preserve"><value> Änderungen</value></data>
   <data name="Sync_ConflictsRun.Text" xml:space="preserve"><value> Konflikte</value></data>
-  <data name="Sync_EmptyHistoryTitle.Text" xml:space="preserve"><value>Noch kein Sync-Verlauf</value></data>
-  <data name="Sync_EmptyHistoryHint.Text" xml:space="preserve"><value>Der Sync-Verlauf erscheint hier nach Ihrem ersten Sync-Vorgang.</value></data>
+  <data name="Sync_EmptyHistoryHint.Text" xml:space="preserve"><value>Jede Synchronisierung wird hier nach der Ausführung aufgelistet.</value></data>
   <data name="Onb_WelcomeTitle.Text" xml:space="preserve"><value>WILLKOMMEN BEI AGENT-X</value></data>
   <data name="Onb_WelcomeSubtitle.Text" xml:space="preserve"><value>Ihr Local-First-KI-Intelligenz-Hub</value></data>
   <data name="Onb_PrivateTitle.Text" xml:space="preserve"><value>Privat &amp; sicher</value></data>
@@ -1480,17 +1465,16 @@
   <data name="Dash_NextStepsSubtitle.Text" xml:space="preserve"><value>Die wirkungsvollsten Aktionen auf Basis Ihrer aktuellen KI-Bereitschaft, des Eingangsdrucks, des Sync-Zustands und der Workflow-Dynamik.</value></data>
   <data name="Dash_AvailableRamLabel.Text" xml:space="preserve"><value>Verfügbarer RAM</value></data>
   <data name="Dash_VaultStorageLabel.Text" xml:space="preserve"><value>Tresor-Speicher</value></data>
-  <data name="Chat_MsgsLabel.Text" xml:space="preserve"><value>Nachr.</value></data>
+  <data name="Chat_MsgsLabel.Text" xml:space="preserve"><value>Nachrichten</value></data>
   <data name="Chat_InspectContextTip.ToolTipService.ToolTip" xml:space="preserve"><value>Den vollständigen Kontext dieser Antwort einsehen</value></data>
   <data name="Chat_ContextUsedLabel.Text" xml:space="preserve"><value>Verwendeter Kontext</value></data>
   <data name="Chat_WebSourcesLabel.Text" xml:space="preserve"><value>Webquellen</value></data>
-  <data name="Chat_ConversationsTitle.Text" xml:space="preserve"><value>Konversationen</value></data>
+  <data name="Chat_ConversationsTitle.Text" xml:space="preserve"><value>Chat</value></data>
   <data name="Chat_NewConversationTip.ToolTipService.ToolTip" xml:space="preserve"><value>Neue Konversation</value></data>
   <data name="Chat_SearchConvBox.PlaceholderText" xml:space="preserve"><value>Konversationen durchsuchen...</value></data>
   <data name="Chat_AllFilterBtn.Content" xml:space="preserve"><value>Alle</value></data>
   <data name="Chat_MergeToMainTip.ToolTipService.ToolTip" xml:space="preserve"><value>In Hauptzweig zusammenführen</value></data>
   <data name="Chat_DeleteBranchTip.ToolTipService.ToolTip" xml:space="preserve"><value>Zweig löschen</value></data>
-  <data name="Chat_ConversationsCountRun.Text" xml:space="preserve"><value>Konversationen</value></data>
   <data name="Chat_ToggleSidebarBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Seitenleiste umschalten</value></data>
   <data name="Chat_ToggleSidebarBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Seitenleiste umschalten</value></data>
   <data name="Chat_SelectModelBox.PlaceholderText" xml:space="preserve"><value>Modell auswählen...</value></data>
@@ -1513,7 +1497,6 @@
   <data name="Chat_ExportConvBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Konversation exportieren</value></data>
   <data name="Chat_ExportConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Konversation exportieren</value></data>
   <data name="Chat_RefreshSummaryTip.ToolTipService.ToolTip" xml:space="preserve"><value>Dauerhafte Zusammenfassung dieser Konversation aktualisieren</value></data>
-  <data name="Chat_OpenInspectorTip.ToolTipService.ToolTip" xml:space="preserve"><value>Vollständigen Kontext-Inspektor öffnen</value></data>
   <data name="Chat_EmptyTitle.Text" xml:space="preserve"><value>Konversation starten</value></data>
   <data name="Chat_CancelEditBtn.Content" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="Chat_SaveResendBtn.Content" xml:space="preserve"><value>Speichern &amp; erneut senden</value></data>
@@ -1528,12 +1511,6 @@
   <data name="Chat_DeleteAiMsgTip.ToolTipService.ToolTip" xml:space="preserve"><value>Nachricht löschen</value></data>
   <data name="Chat_ContextInspectionTitle.Text" xml:space="preserve"><value>Kontextprüfung</value></data>
   <data name="Chat_ContextStoryTitle.Text" xml:space="preserve"><value>Kontextverlauf</value></data>
-  <data name="Chat_AssemblyOverviewTitle.Text" xml:space="preserve"><value>Zusammenstellungsübersicht</value></data>
-  <data name="Chat_ModeRun.Text" xml:space="preserve"><value>Modus: </value></data>
-  <data name="Chat_SelectedRun.Text" xml:space="preserve"><value>Ausgewählt: </value></data>
-  <data name="Chat_AnchorsRun.Text" xml:space="preserve"><value> | Anker: </value></data>
-  <data name="Chat_OverflowRun.Text" xml:space="preserve"><value>Überlauf: </value></data>
-  <data name="Chat_PromptEstRun.Text" xml:space="preserve"><value> | Prompt ca.: </value></data>
   <data name="Chat_DurableSummaryTitle.Text" xml:space="preserve"><value>Dauerhafte Zusammenfassung</value></data>
   <data name="Chat_RefreshSummaryTip2.ToolTipService.ToolTip" xml:space="preserve"><value>Dauerhafte Zusammenfassung dieser Konversation aktualisieren</value></data>
   <data name="Chat_DurableRecallTitle.Text" xml:space="preserve"><value>Dauerhafter Recall</value></data>
@@ -1551,17 +1528,11 @@
   <data name="Chat_StopGenBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Generierung stoppen</value></data>
   <data name="Chat_StopGenBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Generierung stoppen</value></data>
   <data name="AskFiles_Title.Text" xml:space="preserve"><value>Fragen Sie Ihre Dateien</value></data>
-  <data name="AskFiles_Subtitle.Text" xml:space="preserve"><value>KI-gestützte Antworten, die auf Ihren Dokumenten basieren.</value></data>
   <data name="AskFiles_AllCollectionsBox.PlaceholderText" xml:space="preserve"><value>Alle Sammlungen</value></data>
   <data name="AskFiles_ClearConvBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Konversation leeren</value></data>
   <data name="AskFiles_ClearConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Konversation leeren</value></data>
   <data name="AskFiles_EmptyTitle.Text" xml:space="preserve"><value>Stellen Sie Fragen zu Ihren Dokumenten</value></data>
-  <data name="AskFiles_SearchPrefixRun.Text" xml:space="preserve"><value>Ihre KI durchsucht </value></data>
-  <data name="AskFiles_SearchSuffixRun.Text" xml:space="preserve"><value> Wissensabschnitte, um Antworten zu finden - mit Quellenangaben.</value></data>
   <data name="AskFiles_TryAskingOverline.Text" xml:space="preserve"><value>FRAGEN SIE ZUM BEISPIEL</value></data>
-  <data name="AskFiles_Example1.Text" xml:space="preserve"><value>Was sind die wichtigsten Erkenntnisse meiner Forschung?</value></data>
-  <data name="AskFiles_Example2.Text" xml:space="preserve"><value>Fasse die Hauptpunkte meiner Meeting-Notizen zusammen</value></data>
-  <data name="AskFiles_Example3.Text" xml:space="preserve"><value>Vergleiche die in meinen Papieren diskutierten Ansätze</value></data>
   <data name="AskFiles_QuestionBox.PlaceholderText" xml:space="preserve"><value>Stellen Sie eine Frage zu Ihren Dokumenten...</value></data>
   <data name="AskFiles_SendBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Frage senden (Enter)</value></data>
   <data name="AskFiles_SendBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Frage senden</value></data>
@@ -1715,29 +1686,15 @@
   <data name="Graph_KnowledgeGraph.Text" xml:space="preserve"><value>WISSENSGRAPH</value></data>
   <data name="Graph_VisualizeRelationshipsBetweenD.Text" xml:space="preserve"><value>Visualisieren Sie Beziehungen zwischen Dokumenten, Sammlungen und Tags.</value></data>
   <data name="Graph_SearchNodesPh.PlaceholderText" xml:space="preserve"><value>Knoten suchen...</value></data>
-  <data name="Graph_Docs.Text" xml:space="preserve"><value>Dok.</value></data>
-  <data name="Graph_Collections.Text" xml:space="preserve"><value>Sammlungen</value></data>
-  <data name="Graph_Tags.Text" xml:space="preserve"><value>Tags</value></data>
-  <data name="Graph_Connections.Text" xml:space="preserve"><value>Verbindungen</value></data>
   <data name="Graph_RebuildTheKnowledgeGraphTip.ToolTipService.ToolTip" xml:space="preserve"><value>Wissensgraph neu aufbauen</value></data>
   <data name="Graph_ZoomOutTip.ToolTipService.ToolTip" xml:space="preserve"><value>Verkleinern</value></data>
   <data name="Graph_ZoomInTip.ToolTipService.ToolTip" xml:space="preserve"><value>Vergrößern</value></data>
   <data name="Graph_ResetZoomTip.ToolTipService.ToolTip" xml:space="preserve"><value>Zoom zurücksetzen</value></data>
   <data name="Graph_NoGraphData.Text" xml:space="preserve"><value>Keine Graphdaten</value></data>
   <data name="Graph_ImportDocumentsAndOrganize.Text" xml:space="preserve"><value>Importieren Sie Dokumente und ordnen Sie sie Sammlungen zu, um hier ihre Beziehungen zu sehen.</value></data>
-  <data name="Graph_Legend.Text" xml:space="preserve"><value>LEGENDE</value></data>
-  <data name="Graph_Document.Text" xml:space="preserve"><value>Dokument</value></data>
-  <data name="Graph_Collection.Text" xml:space="preserve"><value>Sammlung</value></data>
-  <data name="Graph_Tag.Text" xml:space="preserve"><value>Tag</value></data>
-  <data name="Graph_ClusterActive.Text" xml:space="preserve"><value>Cluster aktiv</value></data>
   <data name="Graph_ClearClusterHighlightTip.ToolTipService.ToolTip" xml:space="preserve"><value>Cluster-Hervorhebung aufheben</value></data>
-  <data name="Graph_Show.Text" xml:space="preserve"><value>ANZEIGEN</value></data>
-  <data name="Graph_Documents.Content" xml:space="preserve"><value>Dokumente</value></data>
-  <data name="Graph_Collections2.Content" xml:space="preserve"><value>Sammlungen</value></data>
-  <data name="Graph_Tags2.Content" xml:space="preserve"><value>Tags</value></data>
   <data name="Graph_NodeDetails.Text" xml:space="preserve"><value>Knotendetails</value></data>
   <data name="Graph_CloseDetailsPanelTip.ToolTipService.ToolTip" xml:space="preserve"><value>Detailbereich schließen</value></data>
-  <data name="Graph_Name.Text" xml:space="preserve"><value>NAME</value></data>
   <data name="Graph_Type.Text" xml:space="preserve"><value>TYP</value></data>
   <data name="Annot_Annotations.Text" xml:space="preserve"><value>Annotationen</value></data>
   <data name="Annot_SearchAnnotationsPh.PlaceholderText" xml:space="preserve"><value>Annotationen durchsuchen...</value></data>
@@ -1780,7 +1737,6 @@
   <data name="WebImport_ImportPagesDiscoveredFrom.Text" xml:space="preserve"><value>Importieren Sie Seiten aus einer sitemap.xml-Datei. Bis zu 100 Seiten werden importiert.</value></data>
   <data name="WebImport_SitemapUrl.Header" xml:space="preserve"><value>Sitemap-URL</value></data>
   <data name="WebImport_ImportFromSitemap.Content" xml:space="preserve"><value>Aus Sitemap importieren</value></data>
-  <data name="WebImport_ImportsUpTo100.Text" xml:space="preserve"><value>Importiert bis zu 100 Seiten aus der Sitemap</value></data>
   <data name="Digest_WeeklyDigest.Text" xml:space="preserve"><value>WOCHEN-DIGEST</value></data>
   <data name="Digest_LoadingDigestReports.Text" xml:space="preserve"><value>Digest-Berichte werden geladen...</value></data>
   <data name="CollMgr_DeleteConfirmTitle" xml:space="preserve"><value>Sammlung löschen?</value></data>
@@ -1888,7 +1844,7 @@
   <data name="PastSelf_ShowBeliefEvolution.Content" xml:space="preserve"><value>Entwicklung der Überzeugungen anzeigen</value></data>
   <data name="PastSelf_GetActiveTopics.Content" xml:space="preserve"><value>Aktive Themen abrufen</value></data>
   <data name="PastSelf_SearchingYourPast.Text" xml:space="preserve"><value>Ihre Vergangenheit wird durchsucht...</value></data>
-  <data name="PastSelf_YourViewHasEvolved.Text" xml:space="preserve"><value>IHRE SICHTWEISE HAT SICH WEITERENTWICKELT</value></data>
+  <data name="PastSelf_YourViewHasEvolved.Text" xml:space="preserve"><value>Ihre Sichtweise hat sich weiterentwickelt</value></data>
   <data name="PastSelf_Confidence.Text" xml:space="preserve"><value>Konfidenz</value></data>
   <data name="PastSelf_EvidenceFromYourConversations.Text" xml:space="preserve"><value>Belege aus Ihren Konversationen</value></data>
   <data name="PastSelf_RelatedConversations.Text" xml:space="preserve"><value>Zugehörige Konversationen</value></data>
@@ -1909,13 +1865,11 @@
   <data name="QuickAct_QuickActions.Text" xml:space="preserve"><value>QUICK ACTIONS</value></data>
   <data name="QuickAct_AiPoweredDocumentIntelligence.Text" xml:space="preserve"><value>KI-gestützte Dokumentintelligenz-Tools. Zusammenfassen, übersetzen, Duplikate erkennen und organisieren.</value></data>
   <data name="QuickAct_RecommendedForThisContext.Text" xml:space="preserve"><value>Für diesen Kontext empfohlen</value></data>
-  <data name="QuickAct_UseTheSelectedDocument.Text" xml:space="preserve"><value>Nutzen Sie das ausgewählte Dokument und den aktuellen Intake-Status, um direkt zur nützlichsten nächsten Aktion zu springen.</value></data>
   <data name="QuickAct_GenerateASectionAware.Text" xml:space="preserve"><value>Abschnittsbasierte Zusammenfassung erstellen</value></data>
   <data name="QuickAct_BuildsAConciseBrief.Text" xml:space="preserve"><value>Erstellt eine prägnante Übersicht, indem indexierte Abschnitte zunächst zu Abschnittszusammenfassungen und dann zu einem Gesamtüberblick verdichtet werden.</value></data>
   <data name="QuickAct_ChooseADocumentPh.PlaceholderText" xml:space="preserve"><value>Dokument auswählen...</value></data>
   <data name="QuickAct_GenerateLayeredSummary.Content" xml:space="preserve"><value>Mehrstufige Zusammenfassung erstellen</value></data>
   <data name="QuickAct_Summary.Text" xml:space="preserve"><value>Zusammenfassung</value></data>
-  <data name="QuickAct_SynthesizedFromIndexedSections.Text" xml:space="preserve"><value>Aus indexierten Abschnitten synthetisiert und anschließend final verdichtet.</value></data>
   <data name="QuickAct_SelectADocumentTo.Text" xml:space="preserve"><value>Wählen Sie ein Dokument aus, um Kernpunkte zu extrahieren</value></data>
   <data name="QuickAct_ChooseADocumentPh2.PlaceholderText" xml:space="preserve"><value>Dokument auswählen...</value></data>
   <data name="QuickAct_ExtractKeyPoints.Content" xml:space="preserve"><value>Kernpunkte extrahieren</value></data>
@@ -1931,12 +1885,12 @@
   <data name="QuickAct_ScanExactDuplicates.Content" xml:space="preserve"><value>Exakte Duplikate scannen</value></data>
   <data name="QuickAct_ScanSemanticNearDuplicates.Content" xml:space="preserve"><value>Semantische Beinahe-Duplikate scannen</value></data>
   <data name="QuickAct_Wasted.Text" xml:space="preserve"><value> verschwendet</value></data>
-  <data name="QuickAct_Imported.Text" xml:space="preserve"><value> | Importiert </value></data>
+  <data name="QuickAct_Imported.Text" xml:space="preserve"><value>Importiert </value></data>
   <data name="QuickAct_AiOrganizationAssistant.Text" xml:space="preserve"><value>KI-Organisationsassistent</value></data>
   <data name="QuickAct_AnalyzesUncategorizedDocuments.Text" xml:space="preserve"><value>Analysiert unkategorisierte Dokumente und schlägt anhand des Inhalts Sammlungen und Tags vor.</value></data>
   <data name="QuickAct_AnalyzeSuggest.Content" xml:space="preserve"><value>Analysieren &amp; vorschlagen</value></data>
-  <data name="QuickAct_Collection.Text" xml:space="preserve"><value>Sammlung:</value></data>
-  <data name="QuickAct_Tags.Text" xml:space="preserve"><value>Tags:</value></data>
+  <data name="QuickAct_Collection.Text" xml:space="preserve"><value>Sammlung</value></data>
+  <data name="QuickAct_Tags.Text" xml:space="preserve"><value>Tags</value></data>
   <data name="QuickAct_Reasoning.Text" xml:space="preserve"><value>Begründung</value></data>
   <data name="ModelMgr_ManageYourLocalAi.Text" xml:space="preserve"><value>Verwalten Sie die KI-Modelle, die auf diesem Computer laufen: Ollama-Modelle und das Spracherkennungsmodell.</value></data>
   <data name="ModelMgr_Refresh.Content" xml:space="preserve"><value>Aktualisieren</value></data>
@@ -1948,7 +1902,7 @@
   <data name="ModelMgr_PopularModels.Text" xml:space="preserve"><value>Beliebte Modelle</value></data>
   <data name="ModelMgr_InstalledModels.Text" xml:space="preserve"><value>Installierte Modelle</value></data>
   <data name="ModelMgr_LoadingModels.Text" xml:space="preserve"><value>Modelle werden geladen...</value></data>
-  <data name="ModelMgr_Active.Text" xml:space="preserve"><value>AKTIV</value></data>
+  <data name="ModelMgr_Active.Text" xml:space="preserve"><value>Aktiv</value></data>
   <data name="ModelMgr_CopyModelNameTip.ToolTipService.ToolTip" xml:space="preserve"><value>Modellnamen kopieren</value></data>
   <data name="ModelMgr_CopyModelNameTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Modellnamen kopieren</value></data>
   <data name="ModelMgr_DeleteModelTip.ToolTipService.ToolTip" xml:space="preserve"><value>Modell löschen</value></data>
@@ -1967,25 +1921,23 @@
   <data name="HwAdvisor_RecommendedModelsForYour.Text" xml:space="preserve"><value>Empfohlene Modelle für Ihr System</value></data>
   <data name="HwAdvisor_TheseModelsAreOptimized.Text" xml:space="preserve"><value>Diese Modelle sind für Ihre erkannten Hardware-Fähigkeiten optimiert.</value></data>
   <data name="HwAdvisor_ChatModels.Text" xml:space="preserve"><value>Chat-Modelle</value></data>
-  <data name="HwAdvisor_Installed.Text" xml:space="preserve"><value>INSTALLIERT</value></data>
+  <data name="HwAdvisor_Installed.Text" xml:space="preserve"><value>Installiert</value></data>
   <data name="HwAdvisor_CodeModels.Text" xml:space="preserve"><value>Code-Modelle</value></data>
-  <data name="HwAdvisor_Code.Text" xml:space="preserve"><value>CODE</value></data>
-  <data name="HwAdvisor_Installed2.Text" xml:space="preserve"><value>INSTALLIERT</value></data>
+  <data name="HwAdvisor_Code.Text" xml:space="preserve"><value>Code</value></data>
+  <data name="HwAdvisor_Installed2.Text" xml:space="preserve"><value>Installiert</value></data>
   <data name="HwAdvisor_EmbeddingModels.Text" xml:space="preserve"><value>Embedding-Modelle</value></data>
-  <data name="HwAdvisor_Embedding.Text" xml:space="preserve"><value>EMBEDDING</value></data>
-  <data name="HwAdvisor_Installed3.Text" xml:space="preserve"><value>INSTALLIERT</value></data>
+  <data name="HwAdvisor_Embedding.Text" xml:space="preserve"><value>Embedding</value></data>
+  <data name="HwAdvisor_Installed3.Text" xml:space="preserve"><value>Installiert</value></data>
   <data name="HwAdvisor_LocalAiOnly.Text" xml:space="preserve"><value>Nur lokale KI</value></data>
   <data name="HwAdvisor_AllModelsRunEntirely.Text" xml:space="preserve"><value> - Alle Modelle laufen vollständig auf Ihrer Hardware. Es werden keine Daten an externe Server gesendet. Ihre Hardware-Informationen verlassen diesen Rechner nie.</value></data>
   <data name="WfBuilder_Workflows.Text" xml:space="preserve"><value>Workflows</value></data>
-  <data name="WfBuilder_MultiStepAiPipelines.Text" xml:space="preserve"><value>Mehrstufige KI-Pipelines</value></data>
   <data name="WfBuilder_NewWorkflow.Content" xml:space="preserve"><value>Neuer Workflow</value></data>
   <data name="WfBuilder_ImportWorkflow.Content" xml:space="preserve"><value>Workflow importieren</value></data>
   <data name="WfBuilder_Steps.Text" xml:space="preserve"><value> Schritte</value></data>
   <data name="WfBuilder_Runs.Text" xml:space="preserve"><value> Ausführungen</value></data>
-  <data name="WfBuilder_UseTemplate.Content" xml:space="preserve"><value>Vorlage verwenden</value></data>
+  <data name="WfBuilder_UseTemplate.Content" xml:space="preserve"><value>Kopie anpassen</value></data>
   <data name="WfBuilder_Edit.Content" xml:space="preserve"><value>Bearbeiten</value></data>
   <data name="WfBuilder_Delete.Content" xml:space="preserve"><value>Löschen</value></data>
-  <data name="WfBuilder_BuildMultiStepAi.Text" xml:space="preserve"><value>Erstellen Sie mehrstufige KI-Pipelines. Die Ausgabe jedes Schritts fließt in den nächsten ein.</value></data>
   <data name="WfBuilder_WorkflowEditor.Text" xml:space="preserve"><value>Workflow-Editor</value></data>
   <data name="WfBuilder_Name.Text" xml:space="preserve"><value>Name</value></data>
   <data name="WfBuilder_MyWorkflowPh.PlaceholderText" xml:space="preserve"><value>Mein Workflow</value></data>
@@ -1998,9 +1950,7 @@
   <data name="WfBuilder_MoveUpTip.ToolTipService.ToolTip" xml:space="preserve"><value>Nach oben</value></data>
   <data name="WfBuilder_MoveDownTip.ToolTipService.ToolTip" xml:space="preserve"><value>Nach unten</value></data>
   <data name="WfBuilder_RemoveStepTip.ToolTipService.ToolTip" xml:space="preserve"><value>Schritt entfernen</value></data>
-  <data name="WfBuilder_StepType.Header" xml:space="preserve"><value>Schritttyp</value></data>
   <data name="WfBuilder_EnterPromptUseInputPh.PlaceholderText" xml:space="preserve"><value>Prompt eingeben... Verwenden Sie {{input}} für die ursprüngliche Eingabe, {{previous_output}} für die Ausgabe des letzten Schritts</value></data>
-  <data name="WfBuilder_EnterPromptUseInputPh.Header" xml:space="preserve"><value>Prompt-Vorlage</value></data>
   <data name="WfBuilder_StepSettingsLabel.Text" xml:space="preserve"><value>Schritteinstellungen (JSON)</value></data>
   <data name="WfBuilder_StepSettingsBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Schritteinstellungen (JSON)</value></data>
   <data name="WfBuilder_StepSettingsHintDocumentLookup" xml:space="preserve"><value>Optional. {"collectionId": 3} durchsucht nur die Sammlung mit dieser ID; ohne Einstellungen werden alle Dokumente durchsucht. Die Prompt-Vorlage ist die Suchanfrage.</value></data>
@@ -2018,17 +1968,12 @@
   <data name="WfBuilder_FixStepSettings" xml:space="preserve"><value>Schritt {0} hat Einstellungen, die nicht verwendet werden können. Korrigieren Sie sie, bevor Sie den Workflow speichern.</value></data>
   <data name="WfBuilder_Cancel.Content" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="WfBuilder_SaveWorkflow.Content" xml:space="preserve"><value>Workflow speichern</value></data>
-  <data name="WfBuilder_FocusedWorkflowRun.Text" xml:space="preserve"><value>Fokussierte Workflow-Ausführung</value></data>
-  <data name="WfBuilder_TheMatchingWorkflowAnd.Text" xml:space="preserve"><value>Der passende Workflow und das gespeicherte Ergebnis wurden zur Überprüfung an den Seitenanfang geholt.</value></data>
   <data name="WfBuilder_Dismiss.Content" xml:space="preserve"><value>Schließen</value></data>
   <data name="WfBuilder_RunWorkflow.Text" xml:space="preserve"><value>Workflow ausführen</value></data>
   <data name="WfBuilder_ExportJson.Content" xml:space="preserve"><value>JSON exportieren</value></data>
-  <data name="WfBuilder_TemplateGuide.Text" xml:space="preserve"><value>Vorlagen-Leitfaden</value></data>
   <data name="WfBuilder_BestFor.Text" xml:space="preserve"><value>Ideal für</value></data>
   <data name="WfBuilder_YouLlGet.Text" xml:space="preserve"><value>Sie erhalten</value></data>
   <data name="WfBuilder_TryItWith.Text" xml:space="preserve"><value>Ausprobieren mit</value></data>
-  <data name="WfBuilder_RunTheTemplateAs.Text" xml:space="preserve"><value>Führen Sie die Vorlage unverändert aus, wenn sie bereits passt. Nutzen Sie „Vorlage verwenden“, um die Schritte anzupassen, bevor Sie Ihre eigene Version speichern.</value></data>
-  <data name="WfBuilder_Input.Text" xml:space="preserve"><value>Eingabe</value></data>
   <data name="WfBuilder_PasteOrTypeThePh.PlaceholderText" xml:space="preserve"><value>Fügen Sie den zu verarbeitenden Inhalt ein oder geben Sie ihn ein...</value></data>
   <data name="WfBuilder_Run.Content" xml:space="preserve"><value>Ausführen</value></data>
   <data name="WfBuilder_Cancel2.Content" xml:space="preserve"><value>Abbrechen</value></data>
@@ -2094,12 +2039,8 @@
   <data name="Search_SavedFilterModeHybrid" xml:space="preserve"><value>hybrid</value></data>
   <data name="Comp_DetailLevelSummary" xml:space="preserve"><value>Zusammenfassung</value></data>
   <data name="Comp_DetailLevelDetailed" xml:space="preserve"><value>Ausführlich</value></data>
-  <data name="Comp_DocumentsAvailableOne" xml:space="preserve"><value>{0} Dokument verfügbar</value></data>
-  <data name="Comp_DocumentsAvailableMany" xml:space="preserve"><value>{0} Dokumente verfügbar</value></data>
   <data name="Comp_LoadDocumentsFailed" xml:space="preserve"><value>Dokumente konnten nicht geladen werden</value></data>
-  <data name="Comp_SelectAtLeastTwo" xml:space="preserve"><value>Wählen Sie mindestens 2 Dokumente zum Vergleichen aus</value></data>
   <data name="Comp_AnalyzingDocuments" xml:space="preserve"><value>Dokumente werden analysiert...</value></data>
-  <data name="Comp_ComparisonComplete" xml:space="preserve"><value>Vergleich in {0} ms abgeschlossen</value></data>
   <data name="Comp_ComparisonCancelled" xml:space="preserve"><value>Vergleich abgebrochen</value></data>
   <data name="Comp_ComparisonFailed" xml:space="preserve"><value>Vergleich fehlgeschlagen: {0}</value></data>
   <data name="Comp_ExportUnavailable" xml:space="preserve"><value>Export nicht verfügbar</value></data>
@@ -2153,11 +2094,9 @@
   <data name="WfBuilder_ExportedStoredResult" xml:space="preserve"><value>Gespeichertes Workflow-Ergebnis nach {0} exportiert</value></data>
   <data name="WfBuilder_LoadWorkflowsFailed" xml:space="preserve"><value>Workflows konnten nicht geladen werden</value></data>
   <data name="WfBuilder_NewWorkflowName" xml:space="preserve"><value>Neuer Workflow</value></data>
-  <data name="WfBuilder_UseTemplateToCustomize" xml:space="preserve"><value>Verwenden Sie „Vorlage verwenden“, um integrierte Workflows anzupassen</value></data>
+  <data name="WfBuilder_UseTemplateToCustomize" xml:space="preserve"><value>Integrierte Workflows lassen sich nicht ändern. Passen Sie stattdessen eine Kopie an.</value></data>
   <data name="WfBuilder_ExportWorkflowFailed" xml:space="preserve"><value>Export fehlgeschlagen</value></data>
-  <data name="WfBuilder_CreatedFromTemplate" xml:space="preserve"><value>Workflow „{0}“ aus Vorlage erstellt</value></data>
   <data name="WfBuilder_CreateFromTemplateFailed" xml:space="preserve"><value>Workflow konnte nicht aus der Vorlage erstellt werden</value></data>
-  <data name="WfBuilder_SelectedTemplate" xml:space="preserve"><value>Vorlage „{0}“ ausgewählt</value></data>
   <data name="WfBuilder_WorkflowSaved" xml:space="preserve"><value>Workflow „{0}“ gespeichert</value></data>
   <data name="WfBuilder_SavedAsNewWorkflow" xml:space="preserve"><value>Der integrierte Workflow „{0}“ wurde nicht geändert; Ihre Änderungen wurden als neuer Workflow „{1}“ gespeichert</value></data>
   <data name="WfBuilder_SaveWorkflowFailed" xml:space="preserve"><value>Workflow konnte nicht gespeichert werden</value></data>
@@ -2219,27 +2158,19 @@
   <data name="WfBuilder_RunDetailTokensOne" xml:space="preserve"><value>{0} Token</value></data>
   <data name="WfBuilder_RunDetailTokensMany" xml:space="preserve"><value>{0} Tokens</value></data>
   <data name="WfBuilder_RecentRuns.Text" xml:space="preserve"><value>Letzte Ausführungen</value></data>
-  <data name="WfBuilder_StoredWorkflowResultsYou.Text" xml:space="preserve"><value>Gespeicherte Workflow-Ergebnisse, die Sie ohne erneute Ausführung öffnen können.</value></data>
   <data name="WfBuilder_OpenedFromOperations.Text" xml:space="preserve"><value>Aus Operations geöffnet</value></data>
   <data name="WfBuilder_OpenResult.Content" xml:space="preserve"><value>Ergebnis öffnen</value></data>
   <data name="WfBuilder_SaveAsDocument.Content" xml:space="preserve"><value>Als Dokument speichern</value></data>
   <data name="WfBuilder_ExportResult.Content" xml:space="preserve"><value>Ergebnis exportieren</value></data>
-  <data name="WfBuilder_NoRunsRecordedYet.Text" xml:space="preserve"><value>Für den ausgewählten Workflow wurden noch keine Ausführungen aufgezeichnet.</value></data>
+  <data name="WfBuilder_NoRunsRecordedYet.Text" xml:space="preserve"><value>Noch keine Ausführungen. Ergebnisse bleiben hier gespeichert und lassen sich ohne erneute Ausführung öffnen.</value></data>
   <data name="WfBuilder_StepOutputs.Text" xml:space="preserve"><value>Schritt-Ausgaben</value></data>
   <data name="WfBuilder_Tokens.Text" xml:space="preserve"><value>Tokens</value></data>
-  <data name="WfBuilder_Tok.Text" xml:space="preserve"><value> Tok.</value></data>
+  <data name="WfBuilder_Tok.Text" xml:space="preserve"><value> Tokens</value></data>
   <data name="WfBuilder_FinalOutput.Text" xml:space="preserve"><value>Endergebnis</value></data>
   <data name="WfBuilder_CopyToClipboard.Content" xml:space="preserve"><value>In Zwischenablage kopieren</value></data>
   <data name="WfBuilder_SaveAsDocument2.Content" xml:space="preserve"><value>Als Dokument speichern</value></data>
   <data name="WfBuilder_ExportResult2.Content" xml:space="preserve"><value>Ergebnis exportieren</value></data>
   <data name="WfBuilder_OpenVault.Content" xml:space="preserve"><value>Tresor öffnen</value></data>
-  <data name="WfBuilder_StartWithATemplate.Text" xml:space="preserve"><value>MIT EINER VORLAGE STARTEN</value></data>
-  <data name="WfBuilder_WorkflowsHelpYouTurn.Text" xml:space="preserve"><value>Workflows verwandeln eine Eingabe in ein wiederholbares, mehrstufiges Ergebnis. Wählen Sie unten eine Startvorlage und führen Sie sie direkt aus oder passen Sie sie später an.</value></data>
-  <data name="WfBuilder_SelectTemplate.Content" xml:space="preserve"><value>Vorlage auswählen</value></data>
-  <data name="WfBuilder_BestFor2.Text" xml:space="preserve"><value>Ideal für: </value></data>
-  <data name="WfBuilder_NoStarterTemplatesAre.Text" xml:space="preserve"><value>Derzeit sind keine Startvorlagen verfügbar.</value></data>
-  <data name="WfBuilder_CreateBlankWorkflow.Content" xml:space="preserve"><value>Leeren Workflow erstellen</value></data>
-  <data name="WfBuilder_YouCanAlsoBuild.Text" xml:space="preserve"><value>Wenn keine Startvorlage passt, können Sie einen Workflow auch von Grund auf erstellen.</value></data>
   <data name="Workspace_Profiles.Text" xml:space="preserve"><value>Profile</value></data>
   <data name="Workspace_RefreshProfilesTip.ToolTipService.ToolTip" xml:space="preserve"><value>Profile aktualisieren</value></data>
   <data name="Workspace_NewProfileNamePh.PlaceholderText" xml:space="preserve"><value>Name des neuen Profils...</value></data>
@@ -2273,21 +2204,18 @@
   <data name="Settings_Settings.Text" xml:space="preserve"><value>EINSTELLUNGEN</value></data>
   <data name="Settings_ConfigureYourAiProviders.Text" xml:space="preserve"><value>Konfigurieren Sie Ihre KI-Anbieter, Inferenzparameter und Wissens-Tresor-Einstellungen.</value></data>
   <data name="Settings_AiProviders.Text" xml:space="preserve"><value>KI-Anbieter</value></data>
-  <data name="Settings_ApiKeysSecured.Title" xml:space="preserve"><value>API-Schlüssel gesichert</value></data>
   <data name="Settings_ActiveProvider.Text" xml:space="preserve"><value>Aktiver Anbieter</value></data>
   <data name="Settings_OllamaLocal.Text" xml:space="preserve"><value>Ollama (lokal)</value></data>
-  <data name="Settings_Free.Text" xml:space="preserve"><value>KOSTENLOS</value></data>
   <data name="Settings_Endpoint.Text" xml:space="preserve"><value>Endpunkt</value></data>
   <data name="Settings_DefaultChatModel.Text" xml:space="preserve"><value>Standard-Chat-Modell</value></data>
   <data name="Settings_EmbeddingModel.Text" xml:space="preserve"><value>Embedding-Modell</value></data>
   <data name="Settings_TestConnection.Content" xml:space="preserve"><value>Verbindung testen</value></data>
-  <data name="Settings_Cloud.Text" xml:space="preserve"><value>CLOUD</value></data>
+  <data name="Settings_Cloud.Text" xml:space="preserve"><value>Cloud</value></data>
   <data name="Settings_ApiKey.Text" xml:space="preserve"><value>API-Schlüssel</value></data>
   <data name="Settings_Endpoint2.Text" xml:space="preserve"><value>Endpunkt</value></data>
   <data name="Settings_DefaultModel.Text" xml:space="preserve"><value>Standardmodell</value></data>
   <data name="Settings_TestConnection2.Content" xml:space="preserve"><value>Verbindung testen</value></data>
-  <data name="Settings_Cloud2.Text" xml:space="preserve"><value>CLOUD</value></data>
-  <data name="Plugin_StatusReady" xml:space="preserve"><value>Bereit</value></data>
+  <data name="Settings_Cloud2.Text" xml:space="preserve"><value>Cloud</value></data>
   <data name="Plugin_LoadFailed" xml:space="preserve"><value>Die installierten Plugins konnten nicht geladen werden. Versuchen Sie es erneut.</value></data>
   <data name="Plugin_Installing" xml:space="preserve"><value>Plugin wird installiert...</value></data>
   <data name="Plugin_InstallSucceeded" xml:space="preserve"><value>{0} wurde installiert</value></data>
@@ -2329,9 +2257,6 @@
   <data name="Plugin_NeverActivated" xml:space="preserve"><value>Nie</value></data>
   <data name="Plugin_ResolvedFocused" xml:space="preserve"><value>„{0}“ wurde durch Aktivieren behoben.</value></data>
   <data name="Plugin_ResolvedFocusedUnnamed" xml:space="preserve"><value>Der ausgewählte Connector wurde durch Aktivieren behoben.</value></data>
-  <data name="Plugin_NoneInstalled" xml:space="preserve"><value>Keine Plugins installiert</value></data>
-  <data name="Plugin_InstalledOne" xml:space="preserve"><value>1 Plugin installiert</value></data>
-  <data name="Plugin_InstalledMany" xml:space="preserve"><value>{0} Plugins installiert</value></data>
   <data name="CollMgr_LoadFailed" xml:space="preserve"><value>Die Sammlungen konnten nicht geladen werden. Versuchen Sie, die Ansicht zu aktualisieren.</value></data>
   <data name="CollMgr_CreateFailed" xml:space="preserve"><value>Die Sammlung konnte nicht erstellt werden: {0}</value></data>
   <data name="CollMgr_RenameFailed" xml:space="preserve"><value>Die Sammlung konnte nicht umbenannt werden: {0}</value></data>
@@ -2758,10 +2683,6 @@
   <data name="Settings_ResetToDefaults.Content" xml:space="preserve"><value>Auf Standard zurücksetzen</value></data>
   <data name="Backup_BackupRestore.Text" xml:space="preserve"><value>BACKUP &amp; WIEDERHERSTELLUNG</value></data>
   <data name="Backup_ProtectYourKnowledgeBase.Text" xml:space="preserve"><value>Schützen Sie Ihre Wissensbasis mit verschlüsselten Backups und Ein-Klick-Wiederherstellung.</value></data>
-  <data name="Backup_Database.Text" xml:space="preserve"><value>Datenbank</value></data>
-  <data name="Backup_Documents.Text" xml:space="preserve"><value>Dokumente</value></data>
-  <data name="Backup_TotalEstimated.Text" xml:space="preserve"><value>Geschätzt gesamt</value></data>
-  <data name="Backup_Documents2.Text" xml:space="preserve"><value>Dokumente</value></data>
   <data name="Backup_CreateBackup.Text" xml:space="preserve"><value>Backup erstellen</value></data>
   <data name="Backup_DestinationFolder.Text" xml:space="preserve"><value>Zielordner</value></data>
   <data name="Backup_SelectBackupDestinationPh.PlaceholderText" xml:space="preserve"><value>Backup-Ziel auswählen...</value></data>
@@ -2840,7 +2761,6 @@
   <data name="CalSet_LastSynced.Text" xml:space="preserve"><value>Zuletzt synchronisiert</value></data>
   <data name="CalSet_NextSync.Text" xml:space="preserve"><value>Nächste Synchronisierung</value></data>
   <data name="CalSet_Status.Text" xml:space="preserve"><value>Status</value></data>
-  <data name="Plugin_OpenedFromOperations.Text" xml:space="preserve"><value>AUS OPERATIONS GEÖFFNET</value></data>
   <data name="Plugin_FocusedConnector.Text" xml:space="preserve"><value>Fokussierter Connector</value></data>
   <data name="Plugin_Dismiss.Content" xml:space="preserve"><value>Schließen</value></data>
   <data name="ExportDlg_ExportConversation.Title" xml:space="preserve"><value>Konversation exportieren</value></data>
@@ -3039,7 +2959,7 @@
   <data name="WfBuilder_OutputCopied" xml:space="preserve"><value>Ausgabe in die Zwischenablage kopiert</value></data>
   <data name="WfBuilder_WorkflowCopied" xml:space="preserve"><value>Workflow „{0}“ in die Zwischenablage kopiert</value></data>
   <data name="WfBuilder_ImportDialogTitle" xml:space="preserve"><value>Workflow importieren</value></data>
-  <data name="WfBuilder_ImportDialogInstructions" xml:space="preserve"><value>Fügen Sie unten einen exportierten Workflow ein. Text aus der Zwischenablage wird automatisch übernommen, wenn vorhanden.</value></data>
+  <data name="WfBuilder_ImportDialogInstructions" xml:space="preserve"><value>Fügen Sie unten einen Workflow-Export ein. Ein Workflow in der Zwischenablage wird automatisch übernommen.</value></data>
   <data name="WfBuilder_ImportDialogPlaceholder" xml:space="preserve"><value>Exportiertes Workflow-JSON hier einfügen</value></data>
   <data name="WfBuilder_ImportDialogImport" xml:space="preserve"><value>Importieren</value></data>
   <data name="WfBuilder_DialogCancel" xml:space="preserve"><value>Abbrechen</value></data>
@@ -3135,7 +3055,6 @@
   <data name="ModelMgr_PageTitle.Text" xml:space="preserve"><value>MODELLVERWALTUNG</value></data>
   <data name="HwAdvisor_PageTitle.Text" xml:space="preserve"><value>HARDWARE-BERATER</value></data>
   <data name="Vault_PageTitle.Text" xml:space="preserve"><value>WISSENS-TRESOR</value></data>
-  <data name="WfBuilder_PageTitle.Text" xml:space="preserve"><value>PROMPT-WORKFLOWS</value></data>
   <data name="Annot_EditAnnotationTip.ToolTipService.ToolTip" xml:space="preserve"><value>Annotation bearbeiten</value></data>
   <data name="Annot_EditAnnotationTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Annotation bearbeiten</value></data>
   <data name="Annot_EditTitle.Text" xml:space="preserve"><value>Annotation bearbeiten</value></data>
@@ -3198,7 +3117,6 @@
   <data name="Graph_CloseDetailsPanelTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Detailbereich schließen</value></data>
   <data name="Plugin_Install.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Plugin installieren</value></data>
   <data name="Plugin_Refresh.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Plugins aktualisieren</value></data>
-  <data name="Plugin_Uninstall.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Plugin deinstallieren</value></data>
   <data name="Sync_RefreshStatusBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sync-Status aktualisieren</value></data>
   <data name="Workspace_RefreshProfilesTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Profile aktualisieren</value></data>
   <data name="Plugin_Active.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Plugin aktiviert</value></data>
@@ -3532,7 +3450,7 @@
   <data name="Chat_MergeToMainTip.Content" xml:space="preserve"><value>Zusammenführen</value></data>
   <data name="Chat_DeleteBranchTip.Content" xml:space="preserve"><value>Löschen</value></data>
   <data name="Chat_ExportAllTip.Content" xml:space="preserve"><value>Alle exportieren</value></data>
-  <data name="Chat_ToggleSidebarBtn.Content" xml:space="preserve"><value>Unterhaltungen</value></data>
+  <data name="Chat_ToggleSidebarBtn.Content" xml:space="preserve"><value>Liste</value></data>
   <data name="Chat_CompareBranchesBtn.Content" xml:space="preserve"><value>Vergleichen</value></data>
   <data name="Chat_RefreshConnBtn.Content" xml:space="preserve"><value>Neu verbinden</value></data>
   <data name="Chat_ExportConvBtn.Content" xml:space="preserve"><value>Exportieren</value></data>
@@ -3557,7 +3475,7 @@
   <data name="Graph_ZoomOutTip.Content" xml:space="preserve"><value>Verkleinern</value></data>
   <data name="Graph_ZoomInTip.Content" xml:space="preserve"><value>Vergrößern</value></data>
   <data name="Graph_ResetZoomTip.Content" xml:space="preserve"><value>Zurücksetzen</value></data>
-  <data name="Graph_ClearClusterHighlightTip.Content" xml:space="preserve"><value>Leeren</value></data>
+  <data name="Graph_ClearClusterHighlightTip.Content" xml:space="preserve"><value>Hervorhebung aufheben</value></data>
   <data name="Graph_CloseDetailsPanelTip.Content" xml:space="preserve"><value>Schließen</value></data>
   <data name="Vault_RefreshDocumentsTip.Content" xml:space="preserve"><value>Aktualisieren</value></data>
   <data name="Vault_DismissDuplicateWarning.Content" xml:space="preserve"><value>Schließen</value></data>
@@ -3567,19 +3485,18 @@
   <data name="Vault_DeleteAnnotationTip.Content" xml:space="preserve"><value>Löschen</value></data>
   <data name="ModelMgr_CopyModelNameTip.Content" xml:space="preserve"><value>Kopieren</value></data>
   <data name="ModelMgr_DeleteModelTip.Content" xml:space="preserve"><value>Löschen</value></data>
-  <data name="Plugin_Install.Content" xml:space="preserve"><value>Installieren</value></data>
+  <data name="Plugin_Install.Content" xml:space="preserve"><value>Plugin installieren</value></data>
   <data name="Plugin_MultiSelectTip.Content" xml:space="preserve"><value>Auswählen</value></data>
   <data name="Plugin_Refresh.Content" xml:space="preserve"><value>Aktualisieren</value></data>
-  <data name="Plugin_Uninstall.Content" xml:space="preserve"><value>Deinstallieren</value></data>
   <data name="Search_ClearBtn.Content" xml:space="preserve"><value>Leeren</value></data>
   <data name="Search_ApplyFilterBtn.Content" xml:space="preserve"><value>Anwenden</value></data>
   <data name="Search_RemoveFilterBtn.Content" xml:space="preserve"><value>Entfernen</value></data>
   <data name="Sync_RefreshStatusBtn.Content" xml:space="preserve"><value>Aktualisieren</value></data>
   <data name="Workspace_RefreshProfilesTip.Content" xml:space="preserve"><value>Aktualisieren</value></data>
-  <data name="Chat_PinnedTag.Text" xml:space="preserve"><value>ANGEHEFTET</value></data>
+  <data name="Chat_PinnedTag.Text" xml:space="preserve"><value>Angeheftet</value></data>
   <data name="Chat_FavoriteTag.Text" xml:space="preserve"><value>FAVORIT</value></data>
-  <data name="WebImport_RowImportedTag.Text" xml:space="preserve"><value>IMPORTIERT</value></data>
-  <data name="WebImport_RowFailedTag.Text" xml:space="preserve"><value>FEHLGESCHLAGEN</value></data>
+  <data name="WebImport_RowImportedTag.Text" xml:space="preserve"><value>Importiert</value></data>
+  <data name="WebImport_RowFailedTag.Text" xml:space="preserve"><value>Fehlgeschlagen</value></data>
   <data name="Main_RailToggle.ToolTipService.ToolTip" xml:space="preserve"><value>Navigationsleiste ein- oder ausblenden</value></data>
   <data name="Main_RailToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Navigationsleiste ein- oder ausblenden</value></data>
   <data name="Annot_EditAnnotationTip.Content" xml:space="preserve"><value>Bearbeiten</value></data>
@@ -3670,7 +3587,6 @@
   <data name="Digest_StorageDelta.Label" xml:space="preserve"><value>Speicher-Delta</value></data>
   <data name="Digest_TokensUsed.Label" xml:space="preserve"><value>Verwendete Tokens</value></data>
   <data name="Graph_Connections2.Label" xml:space="preserve"><value>VERBINDUNGEN</value></data>
-  <data name="Graph_Position.Label" xml:space="preserve"><value>POSITION</value></data>
   <data name="HwAdvisor_LogicalCores.Label" xml:space="preserve"><value>Logische Kerne</value></data>
   <data name="HwAdvisor_PerformanceTier.Label" xml:space="preserve"><value>LEISTUNGSSTUFE</value></data>
   <data name="HwAdvisor_TotalRam.Label" xml:space="preserve"><value>RAM gesamt</value></data>
@@ -3696,8 +3612,7 @@
   <data name="Annot_HighlightsReadout.Label" xml:space="preserve"><value>Markierungen</value></data>
   <data name="Inbox_AiPreviewReadout.Label" xml:space="preserve"><value>KI-Vorschau</value></data>
   <data name="AskFiles_ClearConvBtn.Content" xml:space="preserve"><value>Leeren</value></data>
-  <data name="Chat_NewConversationTip.Content" xml:space="preserve"><value>Neu</value></data>
-  <data name="Chat_OpenInspectorTip.Content" xml:space="preserve"><value>Kontext einsehen</value></data>
+  <data name="Chat_NewConversationTip.Content" xml:space="preserve"><value>Neue Konversation</value></data>
   <data name="Chat_NoSystemPrompt.Content" xml:space="preserve"><value>Kein Systemprompt</value></data>
   <data name="CollMgr_CreateCollection.Content" xml:space="preserve"><value>Sammlung erstellen</value></data>
   <data name="CollMgr_MoveInto.Content" xml:space="preserve"><value>Verschieben nach...</value></data>
@@ -3767,4 +3682,49 @@
   <data name="Ops_CurrentStatusReadout.Label" xml:space="preserve"><value>AKTUELLER OPERATIONS-STATUS</value></data>
   <data name="Onb_ModelSizeUpTo" xml:space="preserve"><value>Modelle bis {0} Parameter</value></data>
   <data name="Vault_ViewDetailsTip.Content" xml:space="preserve"><value>Details</value></data>
+  <data name="Plugin_UninstallButton.Content" xml:space="preserve"><value>Plugin deinstallieren</value></data>
+  <data name="Plugin_RowDisabled.Text" xml:space="preserve"><value>Deaktiviert</value></data>
+  <data name="AskFiles_Example1.Content" xml:space="preserve"><value>Was sind die wichtigsten Erkenntnisse meiner Forschung?</value></data>
+  <data name="AskFiles_Example2.Content" xml:space="preserve"><value>Fasse die Hauptpunkte meiner Meeting-Notizen zusammen</value></data>
+  <data name="AskFiles_Example3.Content" xml:space="preserve"><value>Vergleiche die in meinen Papieren diskutierten Ansätze</value></data>
+  <data name="AskFiles_EmptyBody.Text" xml:space="preserve"><value>Die Antworten stammen aus Ihren Dokumenten und nennen ihre Quellen.</value></data>
+  <data name="Backup_Database.Label" xml:space="preserve"><value>Datenbank</value></data>
+  <data name="Backup_TotalEstimated.Label" xml:space="preserve"><value>Geschätzt gesamt</value></data>
+  <data name="Backup_Documents2.Label" xml:space="preserve"><value>Dokumente</value></data>
+  <data name="Backup_Documents.Label" xml:space="preserve"><value>Dokumentdateien</value></data>
+  <data name="Graph_DocumentsText.Text" xml:space="preserve"><value>Dokumente</value></data>
+  <data name="Graph_Documents.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Dokumente</value></data>
+  <data name="Graph_Collections2Text.Text" xml:space="preserve"><value>Sammlungen</value></data>
+  <data name="Graph_Collections2.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sammlungen</value></data>
+  <data name="Graph_Tags2Text.Text" xml:space="preserve"><value>Tags</value></data>
+  <data name="Graph_Tags2.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Tags</value></data>
+  <data name="Chat_FigureSelected.Label" xml:space="preserve"><value>Verwendete Nachrichten</value></data>
+  <data name="Chat_FigureAnchors.Label" xml:space="preserve"><value>Ankernachrichten</value></data>
+  <data name="Chat_FigureOverflow.Label" xml:space="preserve"><value>Überlauf</value></data>
+  <data name="Chat_FigurePrompt.Label" xml:space="preserve"><value>Prompt-Tokens, geschätzt</value></data>
+  <data name="Chat_SelectModelBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Modell</value></data>
+  <data name="Chat_ModePicker.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Antwortmodus</value></data>
+  <data name="WfBuilder_PickOne.Text" xml:space="preserve"><value>Workflow auswählen</value></data>
+  <data name="WfBuilder_PickOneBody.Text" xml:space="preserve"><value>Ein Workflow führt Ihren Text durch mehrere Prompts, und jeder Schritt arbeitet mit dem Ergebnis des vorherigen. Wählen Sie links einen aus, um ihn auszuführen, oder schreiben Sie mit Neuer Workflow einen eigenen.</value></data>
+  <data name="WfBuilder_StepTypeLabel.Text" xml:space="preserve"><value>Schritttyp</value></data>
+  <data name="WfBuilder_StepType.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Schritttyp</value></data>
+  <data name="WfBuilder_PromptLabel.Text" xml:space="preserve"><value>Prompt-Vorlage</value></data>
+  <data name="WfBuilder_EnterPromptUseInputPh.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Prompt-Vorlage</value></data>
+  <data name="WfBuilder_PasteOrTypeThePh.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Eingabe</value></data>
+  <data name="WfBuilder_StepTypeAiPrompt" xml:space="preserve"><value>KI-Prompt</value></data>
+  <data name="WfBuilder_StepTypeDocumentLookup" xml:space="preserve"><value>Dokumentsuche</value></data>
+  <data name="WfBuilder_StepTypeTextTransform" xml:space="preserve"><value>Textumwandlung</value></data>
+  <data name="WfBuilder_StepTypeConditionalBranch" xml:space="preserve"><value>Bedingung</value></data>
+  <data name="WfBuilder_StepTypeOutputFormat" xml:space="preserve"><value>Ausgabeformat</value></data>
+  <data name="Sync_LastSyncedOverline.Label" xml:space="preserve"><value>ZULETZT SYNCHRONISIERT</value></data>
+  <data name="Sync_PendingOverline.Label" xml:space="preserve"><value>AUSSTEHENDE ÄNDERUNGEN</value></data>
+  <data name="Sync_DurationOverline.Label" xml:space="preserve"><value>DAUER</value></data>
+  <data name="Sync_AutoToggle.Header" xml:space="preserve"><value>Automatisch synchronisieren</value></data>
+  <data name="WfBuilder_CopyName" xml:space="preserve"><value>{0} Kopie</value></data>
+  <data name="WfBuilder_CopyNameNumbered" xml:space="preserve"><value>{0} Kopie {1}</value></data>
+  <data name="WfBuilder_CopyOfTemplate" xml:space="preserve"><value>Dies ist Ihre Kopie von "{0}". Speichern Sie sie, um sie zu behalten.</value></data>
+  <data name="Chat_EditMessageBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Nachricht bearbeiten</value></data>
+  <data name="AskFiles_AllCollectionsBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Zu befragende Sammlung</value></data>
+  <data name="Comp_FocusBox.Header" xml:space="preserve"><value>Schwerpunktthema</value></data>
+  <data name="Comp_FocusBox.PlaceholderText" xml:space="preserve"><value>Optional</value></data>
 </root>

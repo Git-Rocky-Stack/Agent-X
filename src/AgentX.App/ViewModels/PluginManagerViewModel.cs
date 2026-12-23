@@ -87,7 +87,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
             }
 
             PluginCount = Plugins.Count;
-            StatusMessage = BuildInstalledPluginsStatusMessage();
+            StatusMessage = string.Empty;
 
             ApplyPendingOperationsRequest();
 
@@ -610,7 +610,7 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
 
         if (clearStatus && string.Equals(StatusMessage, sourceLabel, StringComparison.Ordinal))
         {
-            StatusMessage = BuildInstalledPluginsStatusMessage();
+            StatusMessage = string.Empty;
         }
     }
 
@@ -631,13 +631,6 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
         !string.IsNullOrWhiteSpace(pluginName)
             ? _localization.GetString("Plugin_ResolvedFocused", pluginName)
             : _localization.GetString("Plugin_ResolvedFocusedUnnamed");
-
-    private string BuildInstalledPluginsStatusMessage() => PluginCount switch
-    {
-        <= 0 => _localization.GetString("Plugin_NoneInstalled"),
-        1 => _localization.GetString("Plugin_InstalledOne"),
-        _ => _localization.GetString("Plugin_InstalledMany", PluginCount)
-    };
 
     /// <summary>
     /// Asks <see cref="ConfirmDestructiveActionAsync"/>. No handler, or a dialog that fails to
@@ -707,6 +700,9 @@ public partial class PluginDisplayItem : ObservableObject
     [ObservableProperty] private string? _settingsJson;
     [ObservableProperty] private string? _readmeContent;
     [ObservableProperty] private bool _isFocused;
+
+    /// <summary>Whether this is the plugin open in the detail panel. Lights its row in the list.</summary>
+    [ObservableProperty] private bool _isCurrent;
 
     /// <summary>
     /// Whether this plugin is ticked in multi-select mode. Lives on the item so the row's

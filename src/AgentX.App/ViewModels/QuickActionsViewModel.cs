@@ -100,7 +100,6 @@ public partial class QuickActionsViewModel : ObservableObject, IDisposable
             new("Arabic", localization.GetString("QuickAct_LanguageArabic"))
         };
         SelectedLanguage = AvailableLanguages[0];
-        StatusMessage = localization.GetString("QuickAct_StatusReady");
 
         _logger.Debug("QuickActionsViewModel created with services");
     }
@@ -137,7 +136,7 @@ public partial class QuickActionsViewModel : ObservableObject, IDisposable
             if (AvailableDocuments.Count > 0)
                 SelectedDocument = AvailableDocuments[0];
 
-            StatusMessage = DocumentsAvailableText(AvailableDocuments.Count);
+            StatusMessage = string.Empty;
         }
         catch (Exception ex)
         {

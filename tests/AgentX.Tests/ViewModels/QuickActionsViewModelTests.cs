@@ -244,7 +244,7 @@ public sealed class QuickActionsViewModelTests
 
         await viewModel.InitializeAsync();
 
-        viewModel.StatusMessage.Should().Be("2 documents disponibles");
+        viewModel.StatusMessage.Should().BeEmpty("nothing has been done yet, so there is nothing to report");
         var summarize = viewModel.RecommendedActions[0];
         summarize.Title.Should().Be("Résumez Board Brief.pdf");
         summarize.StatusLabel.Should().Be("Consultable");
@@ -252,7 +252,7 @@ public sealed class QuickActionsViewModelTests
     }
 
     [Fact]
-    public async Task InitializeAsync_WithOneDocument_SaysDocumentInTheSingular()
+    public async Task InitializeAsync_WithOneDocument_SelectsIt()
     {
         _documentService.Setup(service => service.GetAllDocumentsAsync(
                 It.IsAny<string?>(),
@@ -271,7 +271,7 @@ public sealed class QuickActionsViewModelTests
 
         await viewModel.InitializeAsync();
 
-        viewModel.StatusMessage.Should().Be("1 document available");
+        viewModel.SelectedDocument!.FileName.Should().Be("Board Brief.pdf");
     }
 
     [Fact]

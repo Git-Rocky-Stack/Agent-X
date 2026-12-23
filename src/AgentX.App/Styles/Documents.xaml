@@ -22,12 +22,6 @@
 
 
 
-    <Style x:Key="CollectionTreeItemStyle" TargetType="Border">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="CornerRadius" Value="{StaticResource RCard}" />
-        <Setter Property="Padding" Value="12,8,12,8" />
-    </Style>
-
     <Style x:Key="DocumentGridItemStyle" TargetType="Border" BasedOn="{StaticResource TrayStyle}">
         <Setter Property="Padding" Value="16" />
     </Style>
@@ -37,10 +31,6 @@
     </Style>
 
     <Style x:Key="IndexingStatusBarStyle" TargetType="Border" BasedOn="{StaticResource TrayStyle}">
-        <Setter Property="Padding" Value="20,12,20,12" />
-    </Style>
-
-    <Style x:Key="StatBadgeStyle" TargetType="Border" BasedOn="{StaticResource TrayStyle}">
         <Setter Property="Padding" Value="20,12,20,12" />
     </Style>
 

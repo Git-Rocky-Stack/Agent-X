@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.Backup;
 using AgentX.Core.Services.Backup.Models;
 using AgentX.Core.Services.Localization;
@@ -30,9 +31,9 @@ public partial class BackupRestoreViewModel : ObservableObject
     [ObservableProperty] private string _backupNotes = string.Empty;
 
     // -- Size Estimate ----------------------------------------
-    [ObservableProperty] private double _estimatedSizeMB;
-    [ObservableProperty] private double _databaseSizeMB;
-    [ObservableProperty] private double _documentsSizeMB;
+    [ObservableProperty] private string _estimatedSize = string.Empty;
+    [ObservableProperty] private string _databaseSize = string.Empty;
+    [ObservableProperty] private string _documentsSize = string.Empty;
     [ObservableProperty] private int _estimatedDocCount;
     [ObservableProperty] private bool _hasEstimate;
 
@@ -153,15 +154,18 @@ public partial class BackupRestoreViewModel : ObservableObject
         _ => backupType
     };
 
+    private static string FormatMegabytes(double megabytes) =>
+        FormatHelper.FormatBytes((long)Math.Round(megabytes * 1024 * 1024));
+
     [RelayCommand]
     private async Task EstimateBackupSizeAsync()
     {
         try
         {
             var estimate = await _backupService.EstimateBackupSizeAsync();
-            DatabaseSizeMB = estimate.DatabaseSizeMB;
-            DocumentsSizeMB = estimate.DocumentsSizeMB;
-            EstimatedSizeMB = estimate.TotalEstimatedMB;
+            DatabaseSize = FormatMegabytes(estimate.DatabaseSizeMB);
+            DocumentsSize = FormatMegabytes(estimate.DocumentsSizeMB);
+            EstimatedSize = FormatMegabytes(estimate.TotalEstimatedMB);
             EstimatedDocCount = estimate.DocumentCount;
             HasEstimate = true;
         }

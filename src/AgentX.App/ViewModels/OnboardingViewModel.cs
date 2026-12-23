@@ -594,4 +594,7 @@ public class OnboardingModelItem
     public bool IsRecommended { get; init; }
     public bool IsEmbeddingModel { get; init; }
     public bool IsSelected { get; set; }
+
+    /// <summary>What a screen reader says for this choice.</summary>
+    public override string ToString() => DisplayName;
 }

@@ -42,4 +42,7 @@ public class ConversationListItem : ObservableObject
     /// the user's language, worded like the dashboard's recent conversations.
     /// </summary>
     public string FormattedTime => FormatHelper.TimeAgoWithMonths(UpdatedAt);
+
+    /// <summary>What a screen reader says for this row.</summary>
+    public override string ToString() => Title;
 }

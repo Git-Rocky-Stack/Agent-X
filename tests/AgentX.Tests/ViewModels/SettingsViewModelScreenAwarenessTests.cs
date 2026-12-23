@@ -50,8 +50,9 @@ public sealed class SettingsViewModelScreenAwarenessTests
             english.GetString("Settings_EnableScreenAwareness.Header"), "the XAML fallback is the en-US text");
 
         var section = toggle.Ancestors().First(element => element.Elements()
+            .Concat(element.Elements().Elements())
             .Any(child => (string?)child.Attribute("Style") == "{StaticResource SectionTitleStyle}"));
-        section.Elements().Select(child => (string?)child.Attribute(Xaml + "Uid"))
+        section.Descendants().Select(child => (string?)child.Attribute(Xaml + "Uid"))
             .Should().Contain("Settings_ResearchMode", "screen awareness belongs with the other opt-in sources");
 
         var description = page.Descendants(Presentation + "TextBlock")

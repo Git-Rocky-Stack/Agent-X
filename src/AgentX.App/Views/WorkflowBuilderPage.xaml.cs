@@ -80,15 +80,14 @@ public sealed partial class WorkflowBuilderPage : Page
         var localization = App.GetService<ILocalizationService>();
         var importBox = new TextBox
         {
-            AcceptsReturn = true,
-            TextWrapping = TextWrapping.Wrap,
+            Style = (Style)Application.Current.Resources["InputTextAreaStyle"],
             MinHeight = 220,
             MaxHeight = 420,
             PlaceholderText = localization.GetString("WfBuilder_ImportDialogPlaceholder")
         };
 
         var clipboardText = await TryGetClipboardTextAsync();
-        if (!string.IsNullOrWhiteSpace(clipboardText))
+        if (LooksLikeWorkflowJson(clipboardText))
         {
             importBox.Text = clipboardText;
         }
@@ -103,8 +102,8 @@ public sealed partial class WorkflowBuilderPage : Page
             XamlRoot = this.XamlRoot,
             Content = new StackPanel
             {
-                Spacing = 10,
-                MinWidth = 520,
+                Spacing = 16,
+                MinWidth = 480,
                 Children =
                 {
                     new TextBlock
@@ -160,6 +159,7 @@ public sealed partial class WorkflowBuilderPage : Page
             .ToList();
         var formatCombo = new ComboBox
         {
+            Header = localization.GetString("WfBuilder_ExportDialogFormat"),
             ItemsSource = formatChoices,
             SelectedItem = formatChoices.First(candidate => candidate.Value == ExportFormat.Markdown),
             HorizontalAlignment = HorizontalAlignment.Stretch
@@ -180,7 +180,7 @@ public sealed partial class WorkflowBuilderPage : Page
             XamlRoot = this.XamlRoot,
             Content = new StackPanel
             {
-                Spacing = 12,
+                Spacing = 20,
                 MinWidth = 420,
                 Children =
                 {
@@ -189,15 +189,7 @@ public sealed partial class WorkflowBuilderPage : Page
                         Text = localization.GetString("WfBuilder_ExportDialogInstructions"),
                         TextWrapping = TextWrapping.Wrap
                     },
-                    new StackPanel
-                    {
-                        Spacing = 6,
-                        Children =
-                        {
-                            new TextBlock { Text = localization.GetString("WfBuilder_ExportDialogFormat") },
-                            formatCombo
-                        }
-                    },
+                    formatCombo,
                     includeMetadataToggle
                 }
             }
@@ -230,6 +222,10 @@ public sealed partial class WorkflowBuilderPage : Page
     {
         public override string ToString() => Label;
     }
+
+    /// <summary>Only a JSON object is offered; anything else on the clipboard is none of the dialog's business.</summary>
+    private static bool LooksLikeWorkflowJson(string? text) =>
+        text is not null && text.TrimStart().StartsWith('{');
 
     private static async Task<string?> TryGetClipboardTextAsync()
     {

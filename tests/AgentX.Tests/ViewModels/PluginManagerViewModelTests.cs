@@ -32,7 +32,7 @@ public sealed class PluginManagerViewModelTests
 
         viewModel.PluginCount.Should().Be(2);
         viewModel.Plugins.Should().HaveCount(2);
-        viewModel.StatusMessage.Should().Be("2 plugins installed");
+        viewModel.StatusMessage.Should().BeEmpty("the count stands beside the title");
         viewModel.Plugins[0].Name.Should().Be("Calendar Connector");
         viewModel.Plugins[1].StatusLabel.Should().Be("DISABLED");
     }
@@ -148,7 +148,7 @@ public sealed class PluginManagerViewModelTests
 
         viewModel.FocusedPluginId.Should().Be(0);
         viewModel.FocusedPluginSourceLabel.Should().BeEmpty();
-        viewModel.StatusMessage.Should().Be("2 plugins installed");
+        viewModel.StatusMessage.Should().BeEmpty("the count stands beside the title");
         viewModel.Plugins.Should().OnlyContain(plugin => !plugin.IsFocused);
     }
 
@@ -377,7 +377,7 @@ public sealed class PluginManagerViewModelTests
     // The status line, errors, "Never" and the type fallback were English literals.
 
     [Fact]
-    public async Task InitializeAsync_ShowsTheStatusAndNeverActivatedInTheUsersLanguage()
+    public async Task InitializeAsync_SaysNeverActivatedInTheUsersLanguage()
     {
         _pluginService.Setup(service => service.GetInstalledPluginsAsync())
             .ReturnsAsync(
@@ -389,12 +389,11 @@ public sealed class PluginManagerViewModelTests
 
         await viewModel.InitializeAsync();
 
-        viewModel.StatusMessage.Should().Be("2 Plugins installiert");
         viewModel.Plugins.Should().OnlyContain(plugin => plugin.LastActivatedAtFormatted == "Nie");
     }
 
     [Fact]
-    public async Task InitializeAsync_WithOnePlugin_SaysPluginInTheSingular()
+    public async Task InitializeAsync_LeavesTheCountToTheTitle()
     {
         _pluginService.Setup(service => service.GetInstalledPluginsAsync())
             .ReturnsAsync([CreatePlugin(11, "Calendar Connector", enabled: true)]);
@@ -402,7 +401,7 @@ public sealed class PluginManagerViewModelTests
 
         await viewModel.InitializeAsync();
 
-        viewModel.StatusMessage.Should().Be("1 plugin installed");
+        viewModel.StatusMessage.Should().BeEmpty("the count stands beside the title");
     }
 
     [Fact]

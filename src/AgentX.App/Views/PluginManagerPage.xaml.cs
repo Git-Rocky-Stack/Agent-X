@@ -110,36 +110,39 @@ public sealed partial class PluginManagerPage : Page
         await ViewModel.BulkUninstallCommand.ExecuteAsync(null);
     }
 
-    /// <summary>
-    /// Handles selection changes in the plugin list. Updates the detail
-    /// panel to reflect the newly selected plugin, or shows the empty
-    /// state when nothing is selected.
-    /// </summary>
-    private void OnPluginSelectionChanged(object sender, SelectionChangedEventArgs e)
+    /// <summary>Opens the plugin whose row was clicked.</summary>
+    private void OnPluginItemClick(object sender, RoutedEventArgs e)
     {
-        if (PluginListView.SelectedItem is PluginDisplayItem plugin)
+        if (sender is FrameworkElement { Tag: PluginDisplayItem plugin })
         {
-            if (_selectedPlugin?.IsFocused == true && _selectedPlugin.Id != plugin.Id)
-            {
-                ViewModel.DismissFocusedPluginLandingCommand.Execute(null);
-            }
+            OpenPlugin(plugin);
+        }
+    }
 
-            _selectedPlugin = plugin;
+    /// <summary>
+    /// Shows the plugin in the detail panel and lights its row, or shows the empty state when
+    /// there is none. Leaving the plugin that Operations pointed at ends that landing.
+    /// </summary>
+    private void OpenPlugin(PluginDisplayItem? plugin)
+    {
+        if (_selectedPlugin?.IsFocused == true && _selectedPlugin.Id != plugin?.Id)
+        {
+            ViewModel.DismissFocusedPluginLandingCommand.Execute(null);
+        }
+
+        _selectedPlugin = plugin;
+        foreach (var item in ViewModel.Plugins)
+        {
+            item.IsCurrent = ReferenceEquals(item, plugin);
+        }
+
+        if (plugin is not null)
+        {
             PopulateDetailPanel(plugin);
-            DetailPanel.Visibility = Visibility.Visible;
-            EmptyStatePanel.Visibility = Visibility.Collapsed;
         }
-        else
-        {
-            if (_selectedPlugin?.IsFocused == true)
-            {
-                ViewModel.DismissFocusedPluginLandingCommand.Execute(null);
-            }
 
-            _selectedPlugin = null;
-            DetailPanel.Visibility = Visibility.Collapsed;
-            EmptyStatePanel.Visibility = Visibility.Visible;
-        }
+        DetailPanel.Visibility = plugin is null ? Visibility.Collapsed : Visibility.Visible;
+        EmptyStatePanel.Visibility = plugin is null ? Visibility.Visible : Visibility.Collapsed;
     }
 
     /// <summary>
@@ -161,17 +164,12 @@ public sealed partial class PluginManagerPage : Page
         // Install path tooltip for truncated paths
         ToolTipService.SetToolTip(DetailInstallPath, plugin.InstallPath);
 
-        // Status badge styling
-        UpdateStatusBadge(plugin.IsEnabled);
-
         // Toggle switch - temporarily unhook the event to avoid re-triggering
         DetailToggle.Toggled -= OnPluginToggled;
         DetailToggle.IsOn = plugin.IsEnabled;
         DetailToggle.Tag = plugin.Id;
         DetailToggle.Toggled += OnPluginToggled;
 
-        // Uninstall buttons (both the small icon button and the danger-zone button)
-        DetailUninstallSmall.Tag = plugin.Id;
         DetailUninstallButton.Tag = plugin.Id;
 
         // Description
@@ -209,17 +207,6 @@ public sealed partial class PluginManagerPage : Page
         }
     }
 
-    /// <summary>
-    /// Updates the status badge background and text to reflect the
-    /// enabled/disabled state.
-    /// </summary>
-    private void UpdateStatusBadge(bool isEnabled)
-    {
-        // Enabled plugins run: GO. Disabled plugins are parked, not faulted: STBY, unlit.
-        DetailStatusLamp.Code = isEnabled ? "GO" : "STBY";
-        DetailStatusLamp.State = isEnabled ? Controls.LampState.Go : Controls.LampState.Off;
-    }
-
     private void UpdateOperationsBadge(PluginDisplayItem plugin)
     {
         if (plugin.IsFocused && !string.IsNullOrWhiteSpace(ViewModel.FocusedPluginSourceLabel))
@@ -239,6 +226,8 @@ public sealed partial class PluginManagerPage : Page
         {
             if (!ViewModel.IsLoading)
             {
+                // The list was rebuilt: open the same plugin again, or nothing if it is gone.
+                OpenPlugin(ViewModel.Plugins.FirstOrDefault(item => item.Id == _selectedPlugin?.Id));
                 SelectFocusedPluginFromViewModel();
                 RefreshSelectedPluginOperationsBadge();
             }
@@ -267,8 +256,8 @@ public sealed partial class PluginManagerPage : Page
             return;
         }
 
-        PluginListView.SelectedItem = plugin;
-        PluginListView.ScrollIntoView(plugin);
+        OpenPlugin(plugin);
+        PluginRepeater.GetOrCreateElement(ViewModel.Plugins.IndexOf(plugin)).StartBringIntoView();
     }
 
     private void RefreshSelectedPluginOperationsBadge()
@@ -289,8 +278,8 @@ public sealed partial class PluginManagerPage : Page
 
     /// <summary>
     /// Handles the ToggleSwitch Toggled event. The plugin ID is stored in the Tag property so
-    /// the correct command can be dispatched. Once the command has finished, the switch and the
-    /// status lamp show the state the plugin is in: a failed enable leaves it disabled, so the
+    /// the correct command can be dispatched. Once the command has finished, the switch shows the
+    /// state the plugin is in: a failed enable leaves it disabled, so the
     /// switch flips back instead of reading Active over a plugin that is not running. One change
     /// runs at a time; a flip while one runs is undone when it settles.
     /// </summary>
@@ -322,7 +311,7 @@ public sealed partial class PluginManagerPage : Page
     }
 
     /// <summary>
-    /// Sets the detail switch, status lamp and last activation of the plugin on show from its
+    /// Sets the detail switch and last activation of the plugin on show from its
     /// real state, which may be another plugin than the one toggled if the selection changed
     /// meanwhile. Toggled is unhooked while the switch is set, so this starts no change.
     /// </summary>
@@ -336,7 +325,6 @@ public sealed partial class PluginManagerPage : Page
         var plugin = ViewModel.Plugins.FirstOrDefault(item => item.Id == _selectedPlugin.Id) ?? _selectedPlugin;
         _selectedPlugin = plugin;
 
-        UpdateStatusBadge(plugin.IsEnabled);
         DetailLastActivated.Text = plugin.LastActivatedAtFormatted;
 
         DetailToggle.Toggled -= OnPluginToggled;
@@ -358,10 +346,7 @@ public sealed partial class PluginManagerPage : Page
             if (_selectedPlugin is not null && _selectedPlugin.Id == pluginId
                 && ViewModel.Plugins.All(plugin => plugin.Id != pluginId))
             {
-                _selectedPlugin = null;
-                PluginListView.SelectedItem = null;
-                DetailPanel.Visibility = Visibility.Collapsed;
-                EmptyStatePanel.Visibility = Visibility.Visible;
+                OpenPlugin(null);
             }
         }
     }
@@ -371,11 +356,8 @@ public sealed partial class PluginManagerPage : Page
     // ===============================================================
 
     /// <summary>
-    /// Returns <see cref="Visibility.Visible"/> when the plugin count is 0
-    /// (and NOT loading), used by the sidebar empty state overlay.
+    /// Visible when no plugin is installed and the list is not loading.
     /// </summary>
-    private Visibility HasNoPlugins(int pluginCount)
-    {
-        return pluginCount == 0 ? Visibility.Visible : Visibility.Collapsed;
-    }
+    private Visibility HasNoPlugins(int pluginCount, bool isLoading) =>
+        pluginCount == 0 && !isLoading ? Visibility.Visible : Visibility.Collapsed;
 }

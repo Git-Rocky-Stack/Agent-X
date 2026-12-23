@@ -12,6 +12,7 @@
 
     <Page.Resources>
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
+        <converters:StringToVisibilityConverter x:Key="StringToVis" />
         <converters:BoolToVisibilityConverter x:Key="InverseBoolToVis" IsInverted="True" />
         <converters:InverseBoolConverter x:Key="InverseBool" />
     </Page.Resources>
@@ -32,7 +33,7 @@
                     <!-- ==========================================================
                          ROW 0: PAGE HEADER
                          ========================================================== -->
-                    <StackPanel Spacing="4">
+                    <StackPanel Spacing="8">
                         <controls:EngravedLabel x:Uid="QuickAct_QuickActions" Text="Quick Actions"
                                    Style="{StaticResource PageTitleStyle}" />
                         <TextBlock x:Uid="QuickAct_AiPoweredDocumentIntelligence" Text="AI-powered document intelligence tools. Summarize, translate, detect duplicates, and organize."
@@ -43,21 +44,8 @@
                          ROW 1: CONTEXTUAL ACTIONS
                          ========================================================== -->
                     <StackPanel Visibility="{x:Bind ViewModel.HasRecommendedActions, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="16">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Spacing="4">
-                                <controls:EngravedLabel x:Uid="QuickAct_RecommendedForThisContext" Text="Recommended For This Context"
-                                           Style="{StaticResource SectionTitleStyle}" />
-                                <TextBlock x:Uid="QuickAct_UseTheSelectedDocument" Text="Use the selected document and current intake state to jump straight to the most useful next action."
-                                           Style="{StaticResource BodySecondaryStyle}"
-                                           TextWrapping="Wrap" />
-                            </StackPanel>
-
-                        </Grid>
+                        <controls:EngravedLabel x:Uid="QuickAct_RecommendedForThisContext" Text="Recommended For This Context"
+                                                Style="{StaticResource SectionTitleStyle}" />
 
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.RecommendedActions, Mode=OneWay}">
                             <ItemsRepeater.Layout>
@@ -69,8 +57,7 @@
                             </ItemsRepeater.Layout>
                             <ItemsRepeater.ItemTemplate>
                                 <DataTemplate x:DataType="vm:QuickActionRecommendedItem">
-                                    <Border Style="{StaticResource CardInsetStyle}"
-                                            Padding="16,12">
+                                    <Border Style="{StaticResource CardInsetStyle}">
                                         <Grid RowSpacing="12">
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto" />
@@ -79,18 +66,9 @@
                                                 <RowDefinition Height="Auto" />
                                             </Grid.RowDefinitions>
 
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-
-                                                <TextBlock Text="{x:Bind Title}"
-                                                           Style="{StaticResource BodyStrongStyle}"
-                                                           TextWrapping="WrapWholeWords"
-                                                           VerticalAlignment="Center" />
-
-                                            </Grid>
+                                            <TextBlock Text="{x:Bind Title}"
+                                                       Style="{StaticResource BodyStrongStyle}"
+                                                       TextWrapping="WrapWholeWords" />
 
                                             <TextBlock Grid.Row="1" HorizontalAlignment="Left" VerticalAlignment="Center" Text="{x:Bind StatusLabel}"
                                                        Style="{StaticResource CaptionStyle}" />
@@ -171,8 +149,8 @@
 
                             <!-- Document Picker -->
                             <StackPanel Spacing="16">
-                                <StackPanel Spacing="4">
-                                    <controls:EngravedLabel x:Uid="QuickAct_GenerateASectionAware" Text="Generate a section-aware summary"
+                                <StackPanel Spacing="8">
+                                    <controls:EngravedLabel x:Name="SummaryDocumentLabel" x:Uid="QuickAct_GenerateASectionAware" Text="Generate a section-aware summary"
                                                Style="{StaticResource SectionTitleStyle}" />
                                     <TextBlock x:Uid="QuickAct_BuildsAConciseBrief" Text="Builds a concise brief by synthesizing indexed chunks into section summaries first, then a final overview."
                                                Style="{StaticResource BodySecondaryStyle}" />
@@ -182,6 +160,7 @@
                                           SelectedItem="{x:Bind ViewModel.SelectedDocument, Mode=TwoWay}"
                                           DisplayMemberPath="DisplayLabel"
                                           HorizontalAlignment="Stretch"
+                                          AutomationProperties.LabeledBy="{x:Bind SummaryDocumentLabel}"
                                           x:Uid="QuickAct_ChooseADocumentPh" PlaceholderText="Choose a document..." />
 
                                 <Button x:Uid="QuickAct_GenerateLayeredSummary" Content="Generate Layered Summary"
@@ -190,31 +169,15 @@
                                         IsEnabled="{x:Bind ViewModel.IsProcessing, Mode=OneWay, Converter={StaticResource InverseBool}}" />
                             </StackPanel>
 
-                            <!-- Processing indicator -->
-                            <StackPanel Visibility="{x:Bind ViewModel.IsProcessing, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                        Spacing="8" HorizontalAlignment="Center" Padding="16">
-                                <ProgressRing IsActive="True" Width="32" Height="32" />
-                                <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                                           Style="{StaticResource BodySecondaryStyle}"
-                                           HorizontalAlignment="Center" />
-                            </StackPanel>
-
                             <!-- Summary Result -->
-                            <StackPanel Visibility="{x:Bind ViewModel.HasSummaryResult, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="12">
-                                <Grid ColumnSpacing="12">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <controls:EngravedLabel x:Uid="QuickAct_Summary" Text="Summary"
-                                               Style="{StaticResource SectionTitleStyle}" />
-                                </Grid>
-                                <TextBlock x:Uid="QuickAct_SynthesizedFromIndexedSections" Text="Synthesized from indexed sections before final reduction."
-                                           Style="{StaticResource CaptionStyle}" />
-                                <TextBlock Text="{x:Bind ViewModel.SummaryResult, Mode=OneWay}"
-                                           Style="{StaticResource BodyStyle}"
-                                           TextWrapping="Wrap"
-                                           IsTextSelectionEnabled="True" />
+                            <StackPanel Visibility="{x:Bind ViewModel.HasSummaryResult, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="16" Margin="0,20,0,0">
+                                <controls:EngravedLabel x:Uid="QuickAct_Summary" Text="Summary"
+                                           Style="{StaticResource SectionTitleStyle}" />
+                                <controls:Display Padding="20,16">
+                                    <TextBlock Text="{x:Bind ViewModel.SummaryResult, Mode=OneWay}"
+                                               Style="{StaticResource StreamStyle}"
+                                               IsTextSelectionEnabled="True" />
+                                </controls:Display>
                             </StackPanel>
                         </StackPanel>
 
@@ -225,13 +188,14 @@
 
                             <!-- Document Picker -->
                             <StackPanel Spacing="16">
-                                <controls:EngravedLabel x:Uid="QuickAct_SelectADocumentTo" Text="Select a document to extract key points"
+                                <controls:EngravedLabel x:Name="KeyPointsDocumentLabel" x:Uid="QuickAct_SelectADocumentTo" Text="Select a document to extract key points"
                                            Style="{StaticResource SectionTitleStyle}" />
 
                                 <ComboBox ItemsSource="{x:Bind ViewModel.AvailableDocuments, Mode=OneWay}"
                                           SelectedItem="{x:Bind ViewModel.SelectedDocument, Mode=TwoWay}"
                                           DisplayMemberPath="DisplayLabel"
                                           HorizontalAlignment="Stretch"
+                                          AutomationProperties.LabeledBy="{x:Bind KeyPointsDocumentLabel}"
                                           x:Uid="QuickAct_ChooseADocumentPh2" PlaceholderText="Choose a document..." />
 
                                 <Button x:Uid="QuickAct_ExtractKeyPoints" Content="Extract Key Points"
@@ -240,36 +204,25 @@
                                         IsEnabled="{x:Bind ViewModel.IsProcessing, Mode=OneWay, Converter={StaticResource InverseBool}}" />
                             </StackPanel>
 
-                            <!-- Processing indicator -->
-                            <StackPanel Visibility="{x:Bind ViewModel.IsProcessing, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                        Spacing="8" HorizontalAlignment="Center" Padding="16">
-                                <ProgressRing IsActive="True" Width="32" Height="32" />
-                                <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                                           Style="{StaticResource BodySecondaryStyle}"
-                                           HorizontalAlignment="Center" />
-                            </StackPanel>
-
                             <!-- Key Points Result -->
-                            <StackPanel Visibility="{x:Bind ViewModel.HasKeyPoints, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="12">
+                            <StackPanel Visibility="{x:Bind ViewModel.HasKeyPoints, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="16" Margin="0,20,0,0">
                                 <controls:EngravedLabel x:Uid="QuickAct_KeyPoints2" Text="Key Points"
                                            Style="{StaticResource SectionTitleStyle}" />
 
-                                <ItemsRepeater ItemsSource="{x:Bind ViewModel.KeyPoints, Mode=OneWay}">
-                                    <ItemsRepeater.Layout>
-                                        <StackLayout Spacing="8" />
-                                    </ItemsRepeater.Layout>
-                                    <ItemsRepeater.ItemTemplate>
-                                        <DataTemplate x:DataType="x:String">
-                                            <Border Style="{StaticResource CardInteractiveStyle}"
-                                                    Padding="12,8">
+                                <controls:Display Padding="20,16">
+                                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.KeyPoints, Mode=OneWay}">
+                                        <ItemsRepeater.Layout>
+                                            <StackLayout Spacing="12" />
+                                        </ItemsRepeater.Layout>
+                                        <ItemsRepeater.ItemTemplate>
+                                            <DataTemplate x:DataType="x:String">
                                                 <TextBlock Text="{x:Bind}"
-                                                           Style="{StaticResource BodyStyle}"
-                                                           TextWrapping="Wrap"
+                                                           Style="{StaticResource StreamStyle}"
                                                            IsTextSelectionEnabled="True" />
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsRepeater.ItemTemplate>
-                                </ItemsRepeater>
+                                            </DataTemplate>
+                                        </ItemsRepeater.ItemTemplate>
+                                    </ItemsRepeater>
+                                </controls:Display>
                             </StackPanel>
                         </StackPanel>
 
@@ -284,11 +237,9 @@
 
                                 <!-- Input -->
                                 <StackPanel Spacing="8">
-                                    <controls:EngravedLabel x:Uid="QuickAct_InputText" Text="Input Text" Style="{StaticResource PlateLabelStyle}" />
-                                    <TextBox Text="{x:Bind ViewModel.TranslationInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                             Style="{StaticResource InputTextBoxStyle}"
-                                             AcceptsReturn="True"
-                                             TextWrapping="Wrap"
+                                    <controls:EngravedLabel x:Name="InputTextLabel" x:Uid="QuickAct_InputText" Text="Input Text" Style="{StaticResource PlateLabelStyle}" />
+                                    <TextBox AutomationProperties.LabeledBy="{x:Bind InputTextLabel}" Text="{x:Bind ViewModel.TranslationInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                             Style="{StaticResource InputTextAreaStyle}"
                                              MinHeight="100"
                                              MaxHeight="200"
                                              x:Uid="QuickAct_EnterOrPasteTextPh" PlaceholderText="Enter or paste text to translate..." />
@@ -296,8 +247,8 @@
 
                                 <!-- Language Picker -->
                                 <StackPanel Spacing="8">
-                                    <controls:EngravedLabel x:Uid="QuickAct_TargetLanguage" Text="Target Language" Style="{StaticResource PlateLabelStyle}" />
-                                    <ComboBox ItemsSource="{x:Bind ViewModel.AvailableLanguages, Mode=OneWay}"
+                                    <controls:EngravedLabel x:Name="TargetLanguageLabel" x:Uid="QuickAct_TargetLanguage" Text="Target Language" Style="{StaticResource PlateLabelStyle}" />
+                                    <ComboBox AutomationProperties.LabeledBy="{x:Bind TargetLanguageLabel}" ItemsSource="{x:Bind ViewModel.AvailableLanguages, Mode=OneWay}"
                                               SelectedItem="{x:Bind ViewModel.SelectedLanguage, Mode=TwoWay}"
                                               DisplayMemberPath="DisplayName"
                                               HorizontalAlignment="Stretch" />
@@ -309,26 +260,15 @@
                                         IsEnabled="{x:Bind ViewModel.IsProcessing, Mode=OneWay, Converter={StaticResource InverseBool}}" />
                             </StackPanel>
 
-                            <!-- Processing indicator -->
-                            <StackPanel Visibility="{x:Bind ViewModel.IsProcessing, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                        Spacing="8" HorizontalAlignment="Center" Padding="16">
-                                <ProgressRing IsActive="True" Width="32" Height="32" />
-                                <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                                           Style="{StaticResource BodySecondaryStyle}"
-                                           HorizontalAlignment="Center" />
-                            </StackPanel>
-
                             <!-- Translation Output -->
-                            <StackPanel Visibility="{x:Bind ViewModel.HasTranslationOutput, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="12">
+                            <StackPanel Visibility="{x:Bind ViewModel.HasTranslationOutput, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="16" Margin="0,20,0,0">
                                 <controls:EngravedLabel x:Uid="QuickAct_Translation" Text="Translation"
                                            Style="{StaticResource SectionTitleStyle}" />
-                                <TextBox Text="{x:Bind ViewModel.TranslationOutput, Mode=OneWay}"
-                                         Style="{StaticResource InputTextBoxStyle}"
-                                         IsReadOnly="True"
-                                         AcceptsReturn="True"
-                                         TextWrapping="Wrap"
-                                         MinHeight="100"
-                                         MaxHeight="300" />
+                                <controls:Display Padding="20,16">
+                                    <TextBlock Text="{x:Bind ViewModel.TranslationOutput, Mode=OneWay}"
+                                               Style="{StaticResource StreamStyle}"
+                                               IsTextSelectionEnabled="True" />
+                                </controls:Display>
                             </StackPanel>
                         </StackPanel>
 
@@ -338,7 +278,7 @@
                         <StackPanel x:Name="PanelDuplicates" Visibility="Collapsed" Spacing="16">
 
                             <StackPanel Spacing="16">
-                                <StackPanel Spacing="4">
+                                <StackPanel Spacing="8">
                                     <controls:EngravedLabel x:Uid="QuickAct_DuplicateDetection" Text="Duplicate Detection"
                                                Style="{StaticResource SectionTitleStyle}" />
                                     <TextBlock x:Uid="QuickAct_RunExactHashScans" Text="Run exact hash scans for identical files or semantic scans for near-duplicates using stored embeddings."
@@ -358,25 +298,9 @@
                                 </StackPanel>
                             </StackPanel>
 
-                            <!-- Processing indicator -->
-                            <StackPanel Visibility="{x:Bind ViewModel.IsProcessing, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                        Spacing="8" HorizontalAlignment="Center" Padding="16">
-                                <ProgressRing IsActive="True" Width="32" Height="32" />
-                                <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                                           Style="{StaticResource BodySecondaryStyle}"
-                                           HorizontalAlignment="Center" />
-                            </StackPanel>
-
                             <!-- Duplicate Results -->
                             <StackPanel Visibility="{x:Bind ViewModel.HasDuplicateResults, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                        Spacing="12">
-
-                                <!-- Status message when no duplicates -->
-                                <Border Style="{StaticResource CardInsetStyle}"
-                                        Padding="16,12">
-                                    <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                                               Style="{StaticResource BodyStyle}" />
-                                </Border>
+                                        Margin="0,20,0,0" Spacing="12">
 
                                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.DuplicateGroups, Mode=OneWay}">
                                     <ItemsRepeater.Layout>
@@ -385,63 +309,45 @@
                                     <ItemsRepeater.ItemTemplate>
                                         <DataTemplate x:DataType="vm:QuickActionDuplicateGroupItem">
                                             <Border Style="{StaticResource CardStyle}">
-                                                <StackPanel Spacing="12">
-                                                    <!-- Group header -->
-                                                    <Grid>
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="*" />
-                                                            <ColumnDefinition Width="Auto" />
-                                                        </Grid.ColumnDefinitions>
-
-                                                        <StackPanel Spacing="2">
-                                                            <StackPanel Orientation="Horizontal"
-                                                                        Spacing="16">
-                                                                <TextBlock Text="{x:Bind GroupLabel}"
-                                                                           Style="{StaticResource BodyStrongStyle}" />
-                                                                <TextBlock VerticalAlignment="Center" Text="{x:Bind MatchLabel}"
-                                                                           Style="{StaticResource CaptionStyle}" />
-                                                            </StackPanel>
-                                                            <TextBlock Text="{x:Bind DetailLabel}"
+                                                <StackPanel Spacing="16">
+                                                    <!-- What matched, and what it costs -->
+                                                    <StackPanel Spacing="4">
+                                                        <TextBlock Text="{x:Bind GroupLabel}"
+                                                                   Style="{StaticResource BodyStrongStyle}" />
+                                                        <controls:FlowPanel ColumnSpacing="16" RowSpacing="4">
+                                                            <TextBlock Text="{x:Bind MatchLabel}"
                                                                        Style="{StaticResource CaptionStyle}" />
-                                                        </StackPanel>
+                                                            <TextBlock Style="{StaticResource CaptionStyle}">
+                                                                <Run Text="{x:Bind WastedStorage}" /><Run x:Uid="QuickAct_Wasted" Text=" wasted" />
+                                                            </TextBlock>
+                                                        </controls:FlowPanel>
+                                                        <TextBlock Text="{x:Bind DetailLabel}"
+                                                                   Style="{StaticResource CaptionStyle}" />
+                                                    </StackPanel>
 
-                                                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource CaptionStyle}">
-                                                            <Run Text="{x:Bind WastedStorage}" /><Run x:Uid="QuickAct_Wasted" Text=" wasted" />
-                                                        </TextBlock>
-                                                    </Grid>
-
-                                                    <Border Style="{StaticResource SeparatorStyle}" />
-
-                                                    <!-- Document list in group -->
+                                                    <!-- The files -->
                                                     <ItemsRepeater ItemsSource="{x:Bind Documents}">
                                                         <ItemsRepeater.Layout>
-                                                            <StackLayout Spacing="4" />
+                                                            <StackLayout Spacing="12" />
                                                         </ItemsRepeater.Layout>
                                                         <ItemsRepeater.ItemTemplate>
                                                             <DataTemplate x:DataType="vm:QuickActionDuplicateDocItem">
-                                                                <Border Style="{StaticResource CardInteractiveStyle}"
-                                                                        Padding="12,8">
-                                                                    <Grid ColumnSpacing="12">
-                                                                        <Grid.ColumnDefinitions>
-                                                                            <ColumnDefinition Width="*" />
-                                                                            <ColumnDefinition Width="Auto" />
-                                                                        </Grid.ColumnDefinitions>
-
-                                                                        <StackPanel Spacing="2"
-                                                                                    VerticalAlignment="Center">
-                                                                            <TextBlock Text="{x:Bind FileName}"
-                                                                                       Style="{StaticResource BodyStyle}"
-                                                                                       MaxLines="1"
-                                                                                       TextTrimming="CharacterEllipsis" />
-                                                                            <TextBlock Style="{StaticResource CaptionStyle}">
-                                                                                <Run Text="{x:Bind FileSize}" /><Run x:Uid="QuickAct_Imported" Text=" | Imported " /><Run Text="{x:Bind ImportedAt}" />
-                                                                            </TextBlock>
-                                                                            <TextBlock Text="{x:Bind EvidenceLabel}"
-                                                                                       Style="{StaticResource CaptionStyle}"
-                                                                                       Visibility="{x:Bind HasEvidence, Converter={StaticResource BoolToVis}}" />
-                                                                        </StackPanel>
-                                                                    </Grid>
-                                                                </Border>
+                                                                <StackPanel Spacing="4">
+                                                                    <TextBlock Text="{x:Bind FileName}"
+                                                                               Style="{StaticResource BodyStyle}"
+                                                                               MaxLines="1"
+                                                                               TextTrimming="CharacterEllipsis" />
+                                                                    <controls:FlowPanel ColumnSpacing="16" RowSpacing="4">
+                                                                        <TextBlock Text="{x:Bind FileSize}"
+                                                                                   Style="{StaticResource CaptionStyle}" />
+                                                                        <TextBlock Style="{StaticResource CaptionStyle}">
+                                                                            <Run x:Uid="QuickAct_Imported" Text="Imported " /><Run Text="{x:Bind ImportedAt}" />
+                                                                        </TextBlock>
+                                                                        <TextBlock Text="{x:Bind EvidenceLabel}"
+                                                                                   Style="{StaticResource CaptionStyle}"
+                                                                                   Visibility="{x:Bind HasEvidence, Converter={StaticResource BoolToVis}}" />
+                                                                    </controls:FlowPanel>
+                                                                </StackPanel>
                                                             </DataTemplate>
                                                         </ItemsRepeater.ItemTemplate>
                                                     </ItemsRepeater>
@@ -459,7 +365,7 @@
                         <StackPanel x:Name="PanelOrganize" Visibility="Collapsed" Spacing="16">
 
                             <StackPanel Spacing="16">
-                                <StackPanel Spacing="4">
+                                <StackPanel Spacing="8">
                                     <controls:EngravedLabel x:Uid="QuickAct_AiOrganizationAssistant" Text="AI Organization Assistant"
                                                Style="{StaticResource SectionTitleStyle}" />
                                     <TextBlock x:Uid="QuickAct_AnalyzesUncategorizedDocuments" Text="Analyzes uncategorized documents and suggests collections and tags based on content."
@@ -472,23 +378,9 @@
                                         IsEnabled="{x:Bind ViewModel.IsProcessing, Mode=OneWay, Converter={StaticResource InverseBool}}" />
                             </StackPanel>
 
-                            <!-- Processing indicator -->
-                            <StackPanel Visibility="{x:Bind ViewModel.IsProcessing, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                        Spacing="8" HorizontalAlignment="Center" Padding="16">
-                                <ProgressRing IsActive="True" Width="32" Height="32" />
-                                <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                                           Style="{StaticResource BodySecondaryStyle}"
-                                           HorizontalAlignment="Center" />
-                            </StackPanel>
-
                             <!-- Suggestion Results -->
                             <StackPanel Visibility="{x:Bind ViewModel.HasSuggestionResults, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                        Spacing="12">
-
-                                <Border Style="{StaticResource CardInsetStyle}" Padding="16,12">
-                                    <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                                               Style="{StaticResource BodyStyle}" />
-                                </Border>
+                                        Margin="0,20,0,0" Spacing="12">
 
                                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.Suggestions, Mode=OneWay}">
                                     <ItemsRepeater.Layout>
@@ -497,69 +389,42 @@
                                     <ItemsRepeater.ItemTemplate>
                                         <DataTemplate x:DataType="vm:QuickActionOrganizationItem">
                                             <Border Style="{StaticResource CardStyle}">
-                                                <StackPanel Spacing="12">
-                                                    <!-- Document name -->
-                                                    <Grid>
+                                                <StackPanel Spacing="16">
+                                                    <!-- The file, and how sure the suggestion is -->
+                                                    <Grid ColumnSpacing="16">
                                                         <Grid.ColumnDefinitions>
                                                             <ColumnDefinition Width="*" />
                                                             <ColumnDefinition Width="Auto" />
                                                         </Grid.ColumnDefinitions>
-
                                                         <TextBlock Text="{x:Bind FileName}"
                                                                    Style="{StaticResource BodyStrongStyle}"
                                                                    MaxLines="1"
                                                                    TextTrimming="CharacterEllipsis" />
-
-                                                        <!-- Confidence badge -->
                                                         <TextBlock Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource CaptionStyle}">
                                                             <Run Text="{x:Bind ConfidenceLabel}" /><Run Text=" (" /><Run Text="{x:Bind ConfidencePercent}" /><Run Text="%)" />
                                                         </TextBlock>
                                                     </Grid>
 
-                                                    <Border Style="{StaticResource SeparatorStyle}" />
-
-                                                    <!-- Suggested collection -->
-                                                    <Grid ColumnSpacing="12">
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="Auto" />
-                                                            <ColumnDefinition Width="*" />
-                                                        </Grid.ColumnDefinitions>
-                                                        <controls:EngravedLabel x:Uid="QuickAct_Collection" Text="Collection:"
-                                                                   Style="{StaticResource PlateLabelStyle}"
-                                                                   VerticalAlignment="Center" />
-                                                        <TextBlock Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center" Text="{x:Bind SuggestedCollection}"
-                                                                   Style="{StaticResource CaptionStyle}" />
-                                                    </Grid>
-
-                                                    <!-- Suggested tags -->
-                                                    <Grid ColumnSpacing="12">
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="Auto" />
-                                                            <ColumnDefinition Width="*" />
-                                                        </Grid.ColumnDefinitions>
-                                                        <controls:EngravedLabel x:Uid="QuickAct_Tags" Text="Tags:"
-                                                                   Style="{StaticResource PlateLabelStyle}"
-                                                                   VerticalAlignment="Center" />
-                                                        <TextBlock Grid.Column="1"
-                                                                   Text="{x:Bind TagsDisplay}"
-                                                                   Style="{StaticResource BodySmallStyle}" />
-                                                    </Grid>
-
-                                                    <!-- Confidence bar -->
-                                                    <ProgressBar Value="{x:Bind ConfidencePercent}"
-                                                                 Maximum="100"
-                                                                 Style="{StaticResource AccentProgressBarStyle}" />
-
-                                                    <!-- Reasoning -->
-                                                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,8">
-                                                        <StackPanel Spacing="4">
-                                                            <controls:EngravedLabel x:Uid="QuickAct_Reasoning" Text="Reasoning"
-                                                                       Style="{StaticResource PlateLabelStyle}" />
-                                                            <TextBlock Text="{x:Bind Reasoning}"
-                                                                       Style="{StaticResource CaptionStyle}"
-                                                                       TextWrapping="Wrap" />
-                                                        </StackPanel>
-                                                    </Border>
+                                                    <StackPanel Spacing="4">
+                                                        <controls:EngravedLabel x:Uid="QuickAct_Collection" Text="Collection"
+                                                                   Style="{StaticResource PlateLabelStyle}" />
+                                                        <TextBlock Text="{x:Bind SuggestedCollection}"
+                                                                   Style="{StaticResource BodyStyle}" />
+                                                    </StackPanel>
+                                                    <StackPanel Spacing="4">
+                                                        <controls:EngravedLabel x:Uid="QuickAct_Tags" Text="Tags"
+                                                                   Style="{StaticResource PlateLabelStyle}" />
+                                                        <TextBlock Text="{x:Bind TagsDisplay}"
+                                                                   Style="{StaticResource BodyStyle}"
+                                                                   TextWrapping="Wrap" />
+                                                    </StackPanel>
+                                                    <StackPanel Spacing="4">
+                                                        <controls:EngravedLabel x:Uid="QuickAct_Reasoning" Text="Reasoning"
+                                                                   Style="{StaticResource PlateLabelStyle}" />
+                                                        <TextBlock Text="{x:Bind Reasoning}"
+                                                                   Style="{StaticResource BodySecondaryStyle}"
+                                                                   TextWrapping="Wrap" />
+                                                    </StackPanel>
                                                 </StackPanel>
                                             </Border>
                                         </DataTemplate>
@@ -575,26 +440,18 @@
             <!-- ==========================================================
                  STATUS BAR (Bottom)
                  ========================================================== -->
-            <Border Padding="36,12,36,0" Grid.Row="1">
-                <Grid ColumnSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-
-                    <ProgressRing Grid.Column="0"
-                                  IsActive="{x:Bind ViewModel.IsProcessing, Mode=OneWay}"
-                                  Width="16" Height="16"
-                                  Visibility="{x:Bind ViewModel.IsProcessing, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
-
-                    <TextBlock Grid.Column="1"
-                               Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                               Style="{StaticResource BodySmallStyle}"
-                               VerticalAlignment="Center" />
-
-                </Grid>
-            </Border>
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="12" Padding="36,12,36,4"
+                        MaxWidth="1200" HorizontalAlignment="Center"
+                        MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1200), Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.StatusMessage, Mode=OneWay, Converter={StaticResource StringToVis}}">
+                <ProgressRing IsActive="{x:Bind ViewModel.IsProcessing, Mode=OneWay}"
+                              Width="16" Height="16"
+                              Visibility="{x:Bind ViewModel.IsProcessing, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                           Style="{StaticResource BodySecondaryStyle}"
+                           AutomationProperties.LiveSetting="Polite"
+                           VerticalAlignment="Center" />
+            </StackPanel>
         </Grid>
     </controls:Faceplate>
 </Page>

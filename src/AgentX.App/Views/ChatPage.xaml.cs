@@ -6,6 +6,7 @@ using AgentX.Core.Services.Localization;
 using AgentX.Core.Services.Shortcuts;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using Serilog;
@@ -144,6 +145,18 @@ public sealed partial class ChatPage : Page
     private string FolderKeyText(string? folder) =>
         string.IsNullOrEmpty(folder) ? App.GetService<ILocalizationService>().GetString("Chat_FolderKey") : folder;
 
+    /// <summary>Amber while there is no model to talk to, the same as the model lamp on the status strip.</summary>
+    private string ConnectionToken(ChatConnectionState state) =>
+        state == ChatConnectionState.Connected ? "connected" : "pending";
+
+    /// <summary>Reconnecting is offered while there is no connection.</summary>
+    private Visibility ReconnectVisibility(ChatConnectionState state) =>
+        state == ChatConnectionState.Connected ? Visibility.Collapsed : Visibility.Visible;
+
+    /// <summary>The lamp for how fresh the conversation's stored summary is.</summary>
+    private string SummaryToken(bool isCurrent, bool isStale, bool isPending) =>
+        isCurrent ? "current" : isStale ? "stale" : isPending ? "pending" : "off";
+
     /// <summary>The system prompt in use, or the word for the choice while there is none.</summary>
     private string PromptKeyText(string? prompt) =>
         string.IsNullOrEmpty(prompt) ? App.GetService<ILocalizationService>().GetString("Chat_PromptKey") : prompt;
@@ -279,7 +292,7 @@ public sealed partial class ChatPage : Page
     /// </summary>
     private void OnSuggestedQuestionClick(object sender, RoutedEventArgs e)
     {
-        if (sender is Button button && button.Content is string question)
+        if (sender is Button { Tag: string question })
         {
             ViewModel.UseSuggestedQuestionCommand.Execute(question);
         }
@@ -358,17 +371,19 @@ public sealed partial class ChatPage : Page
 
     private void OnThumbsUpClick(object sender, RoutedEventArgs e)
     {
-        if (sender is Button btn && btn.Tag is ChatMessageItem message)
+        if (sender is ToggleButton { Tag: ChatMessageItem message } key)
         {
             ViewModel.ThumbsUpCommand.Execute(message);
+            key.IsChecked = message.IsThumbsUp;
         }
     }
 
     private void OnThumbsDownClick(object sender, RoutedEventArgs e)
     {
-        if (sender is Button btn && btn.Tag is ChatMessageItem message)
+        if (sender is ToggleButton { Tag: ChatMessageItem message } key)
         {
             ViewModel.ThumbsDownCommand.Execute(message);
+            key.IsChecked = message.IsThumbsDown;
         }
     }
 

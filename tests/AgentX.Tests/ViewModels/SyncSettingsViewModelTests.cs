@@ -600,7 +600,7 @@ public sealed class SyncSettingsViewModelTests
         export.StatusText.Should().Be(german.GetString("Sync_HistoryStatusSuccess")).And.NotBe("Success");
         import.DirectionDisplay.Should().Be(german.GetString("Sync_HistoryDirectionImport"));
         import.StatusText.Should().Be(german.GetString("Sync_HistoryStatusFailed")).And.NotBe("Failed");
-        import.StatusLabel.Should().Be(german.GetString("Sync_HistoryStatusFailed").ToUpperInvariant());
+        import.StatusText.Should().Be(german.GetString("Sync_HistoryStatusFailed"));
         export.Direction.Should().Be("export", "the stored direction token stays as it is");
     }
 
@@ -621,7 +621,7 @@ public sealed class SyncSettingsViewModelTests
 
         var export = viewModel.SyncHistory.Single(row => row.Id == 1);
         var import = viewModel.SyncHistory.Single(row => row.Id == 2);
-        (export.DirectionDisplay, export.StatusText, export.StatusLabel).Should().Be(("Export", "Success", "SUCCESS"));
-        (import.DirectionDisplay, import.StatusText, import.StatusLabel).Should().Be(("Import", "Failed", "FAILED"));
+        (export.DirectionDisplay, export.StatusText, export.StatusTone).Should().Be(("Export", "Success", "success"));
+        (import.DirectionDisplay, import.StatusText, import.StatusTone).Should().Be(("Import", "Failed", "failed"));
     }
 }

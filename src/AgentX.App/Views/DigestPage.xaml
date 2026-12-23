@@ -42,7 +42,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <StackPanel Spacing="4">
+                        <StackPanel Spacing="8">
                             <controls:EngravedLabel x:Uid="Digest_WeeklyDigest" Text="Weekly Digest"
                                        Style="{StaticResource PageTitleStyle}" />
                             <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
@@ -306,7 +306,7 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <StackPanel Spacing="4">
+                <StackPanel Spacing="8">
                     <controls:EngravedLabel x:Uid="Digest_ReportHistory" Text="Report History"
                                Style="{StaticResource SectionTitleStyle}" />
                     <TextBlock x:Uid="Digest_SelectAPreviousReport" Text="Select a previous report to view"

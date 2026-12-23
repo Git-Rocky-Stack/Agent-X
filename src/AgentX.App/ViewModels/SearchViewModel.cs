@@ -878,6 +878,9 @@ public class SearchHistoryItem
     public string QueryText { get; init; } = string.Empty;
     public int ResultCount { get; init; }
     public string SearchedAgo { get; init; } = string.Empty;
+
+    /// <summary>What a screen reader says for this row.</summary>
+    public override string ToString() => QueryText;
 }
 
 // =============================================================================

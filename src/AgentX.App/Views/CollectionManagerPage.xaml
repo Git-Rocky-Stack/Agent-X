@@ -446,16 +446,18 @@
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center">
                 <StackPanel Spacing="16">
-                    <controls:EngravedLabel x:Uid="CollMgr_MoveTitle" Text="Move Collection"
-                               Style="{StaticResource SectionTitleStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
+                    <StackPanel Spacing="8">
+                        <controls:EngravedLabel x:Uid="CollMgr_MoveTitle" Text="Move Collection"
+                                   Style="{StaticResource SectionTitleStyle}"
+                                   AutomationProperties.HeadingLevel="Level2" />
 
-                    <TextBlock Text="{x:Bind ViewModel.MoveTarget.Name, Mode=OneWay}"
-                               Style="{StaticResource BodySecondaryStyle}"
-                               MaxLines="1"
-                               TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{x:Bind ViewModel.MoveTarget.Name, Mode=OneWay}"
+                                   Style="{StaticResource BodySecondaryStyle}"
+                                   MaxLines="1"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
 
-                    <StackPanel Spacing="4"
+                    <StackPanel Spacing="8"
                                 Visibility="{x:Bind ViewModel.HasMoveDestinations, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                         <controls:EngravedLabel x:Name="MoveDestinationLabel" x:Uid="CollMgr_MoveDestination" Text="Destination"
                                    Style="{StaticResource PlateLabelStyle}" />

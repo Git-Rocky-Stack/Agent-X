@@ -986,7 +986,11 @@ public sealed record CollectionAddFailure(string FilePath, string Reason);
 /// A place "Move into..." offers: a top-level collection (its id), or the top level itself
 /// (<paramref name="ParentId"/> null).
 /// </summary>
-public sealed record CollectionMoveDestination(long? ParentId, string Name);
+public sealed record CollectionMoveDestination(long? ParentId, string Name)
+{
+    /// <summary>What a screen reader says for this choice.</summary>
+    public override string ToString() => Name;
+}
 
 // ===========================================================================
 // COLLECTION DISPLAY ITEM

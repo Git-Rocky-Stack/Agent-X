@@ -34,4 +34,7 @@ public class ConversationBranchTree
     /// Recursively computed total number of branches in the entire sub-tree.
     /// </summary>
     public int TotalBranchCount => Children.Count + Children.Sum(c => c.TotalBranchCount);
+
+    /// <summary>What a screen reader says for this branch.</summary>
+    public override string ToString() => BranchLabel ?? Conversation?.Title ?? string.Empty;
 }

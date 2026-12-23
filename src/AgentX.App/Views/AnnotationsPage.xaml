@@ -152,7 +152,7 @@
                     <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="880" HorizontalAlignment="Center"
                                 MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
                         <!-- Page Header -->
-                        <StackPanel Spacing="4">
+                        <StackPanel Spacing="8">
                             <controls:EngravedLabel x:Uid="Annot_Annotations" Text="Annotations"
                                        Style="{StaticResource PageTitleStyle}" />
                             <TextBlock x:Uid="Annot_YourHighlightsAndNotes" Text="Your highlights and notes across all documents."
@@ -256,18 +256,16 @@
                                Style="{StaticResource SectionTitleStyle}"
                                AutomationProperties.HeadingLevel="Level2" />
 
-                    <StackPanel Spacing="4">
-                        <controls:EngravedLabel x:Uid="Annot_EditNoteLabel" Text="Note"
+                    <StackPanel Spacing="8">
+                        <controls:EngravedLabel x:Name="EditNoteLabel" x:Uid="Annot_EditNoteLabel" Text="Note"
                                    Style="{StaticResource PlateLabelStyle}" />
-                        <TextBox Text="{x:Bind ViewModel.EditNoteText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                        <TextBox AutomationProperties.LabeledBy="{x:Bind EditNoteLabel}" Text="{x:Bind ViewModel.EditNoteText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  x:Uid="Annot_EditNotePh" PlaceholderText="Add a note to this highlight..."
-                                 Style="{StaticResource InputTextBoxStyle}"
-                                 AcceptsReturn="True"
-                                 TextWrapping="Wrap"
+                                 Style="{StaticResource InputTextAreaStyle}"
                                  Height="120" />
                     </StackPanel>
 
-                    <StackPanel Spacing="4">
+                    <StackPanel Spacing="8">
                         <controls:EngravedLabel x:Uid="Annot_EditColorLabel" Text="Color"
                                    Style="{StaticResource PlateLabelStyle}" />
                         <ComboBox ItemsSource="{x:Bind ViewModel.EditColorOptions}"

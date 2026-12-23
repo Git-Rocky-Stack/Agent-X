@@ -103,31 +103,38 @@ public sealed class ComparisonViewModelTests
         await viewModel.CompareDocumentsCommand.ExecuteAsync(null);
 
         viewModel.HasReport.Should().BeTrue();
-        viewModel.HasUniquePoints.Should().BeTrue();
         viewModel.ReportSummary.Should().Contain("document-specific findings");
         viewModel.UniquePoints.Should().HaveCount(2);
         viewModel.UniquePoints[0].DocumentName.Should().Be("roadmap.md");
         viewModel.UniquePoints[0].Points.Should().ContainSingle()
             .Which.Should().Be("Contains milestone sequencing for rollout.");
         viewModel.UniquePoints[1].DocumentName.Should().Be("research.md");
-        viewModel.StatusMessage.Should().Be("Comparison complete in 321ms");
+        viewModel.ReportDurationMs.Should().Be(321);
+        viewModel.StatusMessage.Should().BeEmpty("the report is the news, and its duration stands beside the summary");
     }
 
     [Fact]
-    public async Task InitializeAsync_counts_the_available_documents_with_one_and_many_wording()
+    public async Task CompareDocuments_needs_two_selected_documents()
     {
         _documentService
             .Setup(service => service.GetAllDocumentsAsync(
                 It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<long?>(),
                 It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync([CreateDocument(1, "a.md")]);
+            .ReturnsAsync([CreateDocument(1, "a.md"), CreateDocument(2, "b.md")]);
         var viewModel = new ComparisonViewModel(_comparisonService.Object, _documentService.Object, EnglishResources.Create());
 
         await viewModel.InitializeAsync();
-        viewModel.StatusMessage.Should().Be("1 document available");
+        viewModel.StatusMessage.Should().BeEmpty();
+        viewModel.CompareDocumentsCommand.CanExecute(null).Should().BeFalse();
 
-        await viewModel.CompareDocumentsCommand.ExecuteAsync(null);
-        viewModel.StatusMessage.Should().Be("Select at least 2 documents to compare");
+        viewModel.AvailableDocuments[0].IsSelected = true;
+        viewModel.CompareDocumentsCommand.CanExecute(null).Should().BeFalse("one document has nothing to be compared with");
+
+        viewModel.AvailableDocuments[1].IsSelected = true;
+        viewModel.CompareDocumentsCommand.CanExecute(null).Should().BeTrue();
+
+        viewModel.AvailableDocuments[0].IsSelected = false;
+        viewModel.CompareDocumentsCommand.CanExecute(null).Should().BeFalse();
     }
 
     [Fact]

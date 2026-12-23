@@ -43,6 +43,25 @@ public sealed class InteractiveControlsHaveAccessibleNamesTests
         "ToggleSwitch",
     };
 
+    /// <summary>Controls that hold a value the user enters or picks.</summary>
+    private static readonly string[] Fields =
+    {
+        "TextBox",
+        "PasswordBox",
+        "AutoSuggestBox",
+        "ComboBox",
+        "NumberBox",
+        "CalendarDatePicker",
+        "Slider",
+    };
+
+    /// <summary>
+    /// Fields that announce their prompt when they have no other name. Only a prompt from the
+    /// resource files counts: a literal one is an example value, such as an address, and says
+    /// nothing about what the field is for.
+    /// </summary>
+    private static readonly string[] NamedByTheirPrompt = { "TextBox", "PasswordBox", "AutoSuggestBox" };
+
     /// <summary>
     /// Attributes that give the control a name directly, or by reference to a label it renders.
     /// </summary>
@@ -89,7 +108,7 @@ public sealed class InteractiveControlsHaveAccessibleNamesTests
         var text = File.ReadAllText(path);
         var fileName = Path.GetFileName(path);
 
-        foreach (var tag in InteractiveControls)
+        foreach (var tag in InteractiveControls.Concat(Fields))
         {
             foreach (Match match in Regex.Matches(
                 text, $@"<{tag}(?<attrs>\s[^<]*?)?>", RegexOptions.Singleline))
@@ -97,6 +116,12 @@ public sealed class InteractiveControlsHaveAccessibleNamesTests
                 var attributes = match.Groups["attrs"].Value;
 
                 if (NamingAttributes.Any(a => attributes.Contains(a, StringComparison.Ordinal)))
+                {
+                    continue;
+                }
+
+                // The field inside a control's own template is named by that control.
+                if (Fields.Contains(tag) && IsInsideControlTemplate(text, match.Index))
                 {
                     continue;
                 }
@@ -114,7 +139,7 @@ public sealed class InteractiveControlsHaveAccessibleNamesTests
                 }
 
                 var uid = Regex.Match(attributes, @"\bx:Uid\s*=\s*""(?<uid>[^""]+)""");
-                if (uid.Success && SuppliesName(uid.Groups["uid"].Value, resourceKeys))
+                if (uid.Success && SuppliesName(tag, uid.Groups["uid"].Value, resourceKeys))
                 {
                     continue;
                 }
@@ -129,8 +154,17 @@ public sealed class InteractiveControlsHaveAccessibleNamesTests
         }
     }
 
-    private static bool SuppliesName(string uid, ISet<string> resourceKeys) =>
-        NameBearingResourceSuffixes.Any(suffix => resourceKeys.Contains(uid + suffix));
+    private static bool IsInsideControlTemplate(string text, int index)
+    {
+        var opened = text.LastIndexOf("<ControlTemplate", index, StringComparison.Ordinal);
+        var closed = text.LastIndexOf("</ControlTemplate>", index, StringComparison.Ordinal);
+        return opened > closed;
+    }
+
+    private static bool SuppliesName(string tag, string uid, ISet<string> resourceKeys) =>
+        NameBearingResourceSuffixes
+            .Any(suffix => (suffix != ".Text" || !NamedByTheirPrompt.Contains(tag)) && resourceKeys.Contains(uid + suffix))
+        || (NamedByTheirPrompt.Contains(tag) && resourceKeys.Contains(uid + ".PlaceholderText"));
 
     private static ISet<string> LoadResourceKeys(string appRoot)
     {

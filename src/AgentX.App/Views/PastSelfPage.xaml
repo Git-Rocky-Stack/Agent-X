@@ -28,7 +28,7 @@
                 <!-- ==========================================================
                      ROW 0: PAGE HEADER
                      ========================================================== -->
-                <StackPanel Spacing="4">
+                <StackPanel Spacing="8">
                     <controls:EngravedLabel x:Uid="PastSelf_PastSelf" Text="Past Self"
                                Style="{StaticResource PageTitleStyle}"
                                AutomationProperties.HeadingLevel="Level1"/>
@@ -70,7 +70,7 @@
                     <StackPanel Spacing="8">
                         <controls:EngravedLabel x:Uid="PastSelf_TimePeriod" Text="Time period"
                                    Style="{StaticResource PlateLabelStyle}"/>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="24">
                             <RadioButton x:Uid="PastSelf_AllTime" Content="All time"
                                         GroupName="TimeRange"
                                         Tag="0"
@@ -88,11 +88,12 @@
                                         GroupName="TimeRange"
                                         Tag="3"
                                         Checked="TimeRange_Checked"/>
-                            <RadioButton x:Uid="PastSelf_CustomDate" Content="Custom date"
+                            <RadioButton x:Name="CustomDateOption" x:Uid="PastSelf_CustomDate" Content="Custom date"
                                         GroupName="TimeRange"
                                         Tag="4"
                                         Checked="TimeRange_Checked"/>
                             <CalendarDatePicker x:Name="CustomDatePicker"
+                                                 AutomationProperties.LabeledBy="{x:Bind CustomDateOption}"
                                                  Visibility="{x:Bind ShowCustomDate, Mode=OneWay}"
                                                  DateChanged="CustomDatePicker_DateChanged"/>
                         </StackPanel>
@@ -301,12 +302,14 @@
                      ROW 6: ACTIVE TOPICS (shown once Get Active Topics has run)
                      ========================================================== -->
                 <StackPanel x:Name="ActiveTopicsPanel" Visibility="{x:Bind ViewModel.ActiveTopicsStatus, Mode=OneWay, Converter={StaticResource StringEmptyToVisibilityConverter}}" Spacing="12">
-                    <controls:EngravedLabel x:Uid="PastSelf_TopicsYouVeBeen" Text="Topics You've Been Exploring"
-                               Style="{StaticResource SectionTitleStyle}"
-                               AutomationProperties.HeadingLevel="Level2"/>
-                    <TextBlock Text="{x:Bind ViewModel.ActiveTopicsStatus, Mode=OneWay}"
-                               Style="{StaticResource BodySecondaryStyle}"
-                               TextWrapping="Wrap"/>
+                    <StackPanel Spacing="8">
+                        <controls:EngravedLabel x:Uid="PastSelf_TopicsYouVeBeen" Text="Topics You've Been Exploring"
+                                   Style="{StaticResource SectionTitleStyle}"
+                                   AutomationProperties.HeadingLevel="Level2"/>
+                        <TextBlock Text="{x:Bind ViewModel.ActiveTopicsStatus, Mode=OneWay}"
+                                   Style="{StaticResource BodySecondaryStyle}"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
                     <!-- Each topic in the wording it was recorded under, which is what Search
                          Past Self looks up, with when it was recorded -->
                     <ItemsControl ItemsSource="{x:Bind ViewModel.ActiveTopics, Mode=OneWay}">
@@ -338,7 +341,7 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <StackPanel Grid.Column="0" Spacing="4">
+                        <StackPanel Grid.Column="0" Spacing="8">
                             <controls:EngravedLabel x:Uid="PastSelf_DraftAsMe" Text="Draft as Me"
                                        Style="{StaticResource SectionTitleStyle}"
                                        AutomationProperties.HeadingLevel="Level2"/>
@@ -381,25 +384,23 @@
                     <!-- Input Section -->
                     <StackPanel Spacing="12">
                         <!-- Context -->
-                        <StackPanel Spacing="4">
-                            <controls:EngravedLabel x:Uid="PastSelf_Context" Text="Context"
+                        <StackPanel Spacing="8">
+                            <controls:EngravedLabel x:Name="ContextLabel" x:Uid="PastSelf_Context" Text="Context"
                                        Style="{StaticResource PlateLabelStyle}"/>
                             <!-- MaxLength matches VoiceDraftService.MaxContextLength. -->
-                            <TextBox x:Name="DraftContextBox"
-                                     Style="{StaticResource InputTextBoxStyle}"
+                            <TextBox AutomationProperties.LabeledBy="{x:Bind ContextLabel}" x:Name="DraftContextBox"
+                                     Style="{StaticResource InputTextAreaStyle}"
                                      x:Uid="PastSelf_DescribeWhatYouRePh" PlaceholderText="Describe what you're writing about (e.g., 'An email to the team about the Q4 roadmap')"
                                      Text="{x:Bind ViewModel.DraftContext, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     TextWrapping="Wrap"
-                                     AcceptsReturn="True"
                                      MaxLength="6000"
                                      Height="60"/>
                         </StackPanel>
 
                         <!-- Goal -->
-                        <StackPanel Spacing="4">
-                            <controls:EngravedLabel x:Uid="PastSelf_Goal" Text="Goal"
+                        <StackPanel Spacing="8">
+                            <controls:EngravedLabel x:Name="GoalLabel" x:Uid="PastSelf_Goal" Text="Goal"
                                        Style="{StaticResource PlateLabelStyle}"/>
-                            <TextBox x:Name="DraftGoalBox"
+                            <TextBox AutomationProperties.LabeledBy="{x:Bind GoalLabel}" x:Name="DraftGoalBox"
                                      Style="{StaticResource InputTextBoxStyle}"
                                      x:Uid="PastSelf_WhatYouWantToPh" PlaceholderText="What you want to accomplish (optional, e.g., 'Persuade them to adopt the new timeline')"
                                      Text="{x:Bind ViewModel.DraftGoal, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
@@ -448,32 +449,34 @@
                             Style="{StaticResource CardInsetStyle}"
                             Visibility="{x:Bind ViewModel.DraftContent, Mode=OneWay, Converter={StaticResource StringEmptyToVisibilityConverter}}">
                         <StackPanel Spacing="12">
-                            <Grid ColumnSpacing="12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
+                            <StackPanel Spacing="8">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
 
-                                <controls:EngravedLabel Grid.Column="0"
-                                           x:Uid="PastSelf_GeneratedDraft" Text="Generated Draft"
-                                           Style="{StaticResource SectionTitleStyle}"
-                                           AutomationProperties.HeadingLevel="Level3"
-                                           VerticalAlignment="Center"/>
+                                    <controls:EngravedLabel Grid.Column="0"
+                                               x:Uid="PastSelf_GeneratedDraft" Text="Generated Draft"
+                                               Style="{StaticResource SectionTitleStyle}"
+                                               AutomationProperties.HeadingLevel="Level3"
+                                               VerticalAlignment="Center"/>
 
-                                <!-- Copying waits for the finished draft. -->
-                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                                    <Button x:Uid="PastSelf_Copy" Content="Copy"
-                                            Click="CopyDraftButton_Click"
-                                            Style="{StaticResource SecondaryButtonStyle}"
-                                            IsEnabled="{x:Bind ViewModel.IsGeneratingDraft, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}"/>
-                                </StackPanel>
-                            </Grid>
+                                    <!-- Copying waits for the finished draft. -->
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                        <Button x:Uid="PastSelf_Copy" Content="Copy"
+                                                Click="CopyDraftButton_Click"
+                                                Style="{StaticResource SecondaryButtonStyle}"
+                                                IsEnabled="{x:Bind ViewModel.IsGeneratingDraft, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}"/>
+                                    </StackPanel>
+                                </Grid>
 
-                            <!-- Generated Content -->
-                            <TextBlock x:Name="DraftOutputText"
-                                       Text="{x:Bind ViewModel.DraftContent, Mode=OneWay}"
-                                       TextWrapping="Wrap"
-                                       Style="{StaticResource BodyStyle}"/>
+                                <!-- Generated Content -->
+                                <TextBlock x:Name="DraftOutputText"
+                                           Text="{x:Bind ViewModel.DraftContent, Mode=OneWay}"
+                                           TextWrapping="Wrap"
+                                           Style="{StaticResource BodyStyle}"/>
+                            </StackPanel>
 
                             <!-- What the draft was written from: model, voice, views -->
                             <TextBlock Text="{x:Bind ViewModel.DraftBasis, Mode=OneWay}"

@@ -381,7 +381,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task UseTemplateAsync_clones_built_in_workflow_and_opens_editor_for_copy()
+    public async Task UseTemplateAsync_opens_a_copy_in_the_editor_and_stores_nothing_until_it_is_saved()
     {
         _workflowService.Setup(service => service.GetWorkflowAsync(42))
             .ReturnsAsync(new WorkflowEntity
@@ -390,55 +390,11 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
                 Name = "Research Brief",
                 Description = "Starter template",
                 Category = "Research",
-                IsBuiltIn = true
-            });
-        _workflowService.Setup(service => service.CreateWorkflowFromTemplateAsync(42, null, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new WorkflowEntity
-            {
-                Id = 100,
-                Name = "Research Brief Copy",
-                Description = "Starter template",
-                Category = "Research",
-                IsBuiltIn = false
-            });
-        _workflowService.Setup(service => service.GetAllWorkflowsAsync(It.IsAny<bool>()))
-            .ReturnsAsync(
-            [
-                new WorkflowEntity
-                {
-                    Id = 42,
-                    Name = "Research Brief",
-                    Description = "Starter template",
-                    Category = "Research",
-                    IsBuiltIn = true
-                },
-                new WorkflowEntity
-                {
-                    Id = 100,
-                    Name = "Research Brief Copy",
-                    Description = "Starter template",
-                    Category = "Research",
-                    IsBuiltIn = false
-                }
-            ]);
-        _workflowService.Setup(service => service.GetWorkflowAsync(100))
-            .ReturnsAsync(new WorkflowEntity
-            {
-                Id = 100,
-                Name = "Research Brief Copy",
-                Description = "Starter template",
-                Category = "Research",
-                IsBuiltIn = false,
+                IsBuiltIn = true,
                 Steps =
                 [
-                    new WorkflowStepEntity
-                    {
-                        Id = 1,
-                        StepOrder = 1,
-                        Name = "Topic Analysis",
-                        StepType = "AiPrompt",
-                        PromptTemplate = "{{input}}"
-                    }
+                    new WorkflowStepEntity { Id = 1, StepOrder = 0, Name = "Topic Analysis", StepType = "AiPrompt", PromptTemplate = "{{input}}" },
+                    new WorkflowStepEntity { Id = 2, StepOrder = 1, Name = "Summary", StepType = "AiPrompt", PromptTemplate = "{{previous_output}}" }
                 ]
             });
 
@@ -447,14 +403,23 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             _workflowEngine.Object,
             _modelManager.Object,
             _documentService.Object);
+        viewModel.Workflows.Add(new WorkflowListItem { Id = 42, Name = "Research Brief", IsBuiltIn = true });
+        viewModel.Workflows.Add(new WorkflowListItem { Id = 43, Name = "Research Brief Copy" });
 
         await viewModel.UseTemplateCommand.ExecuteAsync(42L);
 
-        _workflowService.Verify(service => service.CreateWorkflowFromTemplateAsync(42, null, It.IsAny<CancellationToken>()), Times.Once);
         viewModel.IsEditing.Should().BeTrue();
-        viewModel.EditName.Should().Be("Research Brief Copy");
-        viewModel.EditSteps.Should().ContainSingle(step => step.Name == "Topic Analysis");
-        viewModel.StatusMessage.Should().Be("Created workflow \"Research Brief Copy\" from template");
+        viewModel.EditName.Should().Be("Research Brief Copy 2", "the first copy's name is taken");
+        viewModel.EditDescription.Should().Be("Starter template");
+        viewModel.EditCategory.Should().Be("Research");
+        viewModel.EditSteps.Select(step => step.Name).Should().Equal("Topic Analysis", "Summary");
+        viewModel.EditSteps.Select(step => step.StepOrder).Should().Equal(new[] { 1, 2 }, "steps are numbered from 1 whatever the template stores");
+        viewModel.StatusMessage.Should().Be("This is your copy of \"Research Brief\". Save it to keep it.");
+
+        viewModel.CancelEditCommand.Execute(null);
+
+        viewModel.IsEditing.Should().BeFalse();
+        _workflowService.Verify(service => service.CreateWorkflowAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never);
     }
 
     [Fact]
@@ -548,7 +513,7 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
     }
 
     [Fact]
-    public void WorkflowStarterTemplates_include_only_built_ins_and_selecting_one_updates_state()
+    public void Selecting_a_workflow_replaces_the_empty_state_and_offers_what_its_kind_allows()
     {
         var viewModel = new WorkflowBuilderViewModel(
             _workflowService.Object,
@@ -575,15 +540,19 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
 
         viewModel.ShowWorkflowStarterEmptyState.Should().BeTrue();
         viewModel.ShowWorkflowRunnerSection.Should().BeFalse();
-        viewModel.WorkflowStarterTemplates.Should().ContainSingle();
-        viewModel.WorkflowStarterTemplates[0].Name.Should().Be("Research Brief");
 
-        viewModel.SelectTemplateCommand.Execute(1L);
+        viewModel.SelectedWorkflow = viewModel.Workflows[0];
 
-        viewModel.SelectedWorkflow.Should().NotBeNull();
-        viewModel.SelectedWorkflow!.Id.Should().Be(1);
         viewModel.ShowWorkflowStarterEmptyState.Should().BeFalse();
         viewModel.ShowWorkflowRunnerSection.Should().BeTrue();
+        viewModel.IsSelectedWorkflowBuiltIn.Should().BeTrue("a template is copied, not edited or deleted");
+        viewModel.IsSelectedWorkflowOwn.Should().BeFalse();
+
+        viewModel.SelectedWorkflow = viewModel.Workflows[1];
+
+        viewModel.IsSelectedWorkflowBuiltIn.Should().BeFalse();
+        viewModel.IsSelectedWorkflowOwn.Should().BeTrue();
+        viewModel.SelectedWorkflowSummary.Should().Be("User owned", "without a guide the description says what it does");
     }
 
     [Fact]
@@ -1549,18 +1518,18 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
             localization: EnglishResources());
         viewModel.Workflows.Add(new WorkflowListItem { Id = 1, Name = "Document Review", Category = "Writing", IsBuiltIn = true });
 
-        viewModel.SelectTemplateCommand.Execute(1L);
+        viewModel.SelectedWorkflow = viewModel.Workflows[0];
 
+        viewModel.SelectedWorkflowSummary.Should().Be(viewModel.SelectedTemplateGuideSummary);
         viewModel.SelectedTemplateGuideSummary.Should().StartWith("Review a document, surface what is working");
         viewModel.SelectedTemplateGuideExamples.Should().HaveCount(3);
-        viewModel.WorkflowStarterTemplates.Single().BestFor.Should().StartWith("Draft proposals, client documents");
-        viewModel.StatusMessage.Should().Be("Selected template \"Document Review\"");
+        viewModel.SelectedTemplateGuideBestFor.Should().StartWith("Draft proposals, client documents");
     }
 
     [Fact]
     public async Task Categories_are_shown_in_the_UI_language_while_the_stored_value_stays()
     {
-        // The workflow list, the template cards and the editor dropdown showed the stored
+        // The workflow list and the editor dropdown showed the stored
         // category ("Research") in every language.
         _workflowService.Setup(service => service.SeedBuiltInWorkflowsAsync())
             .Returns(Task.CompletedTask);
@@ -1586,11 +1555,6 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
         research.Should().NotBe("Research").And.NotBe("WfBuilder_CategoryResearch");
         viewModel.Workflows.Select(workflow => workflow.CategoryLabel).Should().Equal(research, "Marketing");
         viewModel.Workflows.Select(workflow => workflow.Category).Should().Equal("Research", "Marketing");
-
-        var template = viewModel.WorkflowStarterTemplates.Single();
-        template.Category.Should().Be("Research");
-        template.CategoryLabel.Should().Be(research);
-        template.BestFor.Should().Be(research, "a template without a guide names its category");
 
         viewModel.CategoryOptions.Should().Equal(
             german.GetString("WfBuilder_CategoryCustom"),

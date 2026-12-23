@@ -239,7 +239,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Spacing="4">
+                    <StackPanel Spacing="8">
                         <controls:EngravedLabel x:Uid="Ops_Title" Text="Operations"
                                    Style="{StaticResource PageTitleStyle}" />
                         <TextBlock x:Uid="Ops_Subtitle" Text="Unified status for conversation intelligence, sync posture, ingestion backlog, workflow activity, and connectors."
@@ -302,7 +302,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
-                            <StackPanel Spacing="4">
+                            <StackPanel Spacing="8">
                                 <controls:EngravedLabel x:Uid="Ops_SuggestedFixesTitle" Text="Suggested Fixes"
                                            Style="{StaticResource SectionTitleStyle}" />
                                 <TextBlock x:Uid="Ops_SuggestedFixesSubtitle" Text="The highest-leverage remediation steps based on the current Operations snapshot."

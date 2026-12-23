@@ -17,4 +17,7 @@ public class CollectionEntity
     public CollectionEntity? ParentCollection { get; set; }
     public ICollection<CollectionEntity> ChildCollections { get; set; } = new List<CollectionEntity>();
     public ICollection<DocumentCollectionEntity> DocumentCollections { get; set; } = new List<DocumentCollectionEntity>();
+
+    /// <summary>What a list shows and a screen reader says for this collection.</summary>
+    public override string ToString() => Name;
 }

@@ -21,4 +21,7 @@ public class SystemPromptItem : ObservableObject
     }
 
     public bool IsBuiltIn { get; set; }
+
+    /// <summary>What a screen reader says for this row.</summary>
+    public override string ToString() => Name;
 }

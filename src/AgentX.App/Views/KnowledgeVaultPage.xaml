@@ -52,7 +52,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Spacing="4">
+                    <StackPanel Spacing="8">
                         <controls:EngravedLabel x:Uid="Vault_PageTitle" Text="Knowledge Vault"
                                    Style="{StaticResource PageTitleStyle}" />
                         <TextBlock x:Uid="Vault_ImportOrganizeAndIndex" Text="Import, organize, and index your documents for AI-powered search."
@@ -222,9 +222,9 @@
                         </controls:FlowPanel>
                         <controls:FlowPanel ColumnSpacing="12" RowSpacing="12">
                             <StackPanel Spacing="8">
-                                <controls:EngravedLabel x:Uid="Vault_Collection" Text="COLLECTION"
+                                <controls:EngravedLabel x:Name="CollectionLabel" x:Uid="Vault_Collection" Text="COLLECTION"
                                            Style="{StaticResource PlateLabelStyle}" />
-                                <ComboBox x:Name="CollectionFilterCombo"
+                                <ComboBox AutomationProperties.LabeledBy="{x:Bind CollectionLabel}" x:Name="CollectionFilterCombo"
                                           ItemsSource="{x:Bind ViewModel.AvailableCollections, Mode=OneWay}"
                                           x:Uid="Vault_AllCollectionsPh" PlaceholderText="All collections"
                                           MinWidth="160"
@@ -249,9 +249,9 @@
                                                     DateChanged="OnDateBeforeChanged" />
                             </StackPanel>
                             <StackPanel Spacing="8">
-                                <controls:EngravedLabel x:Uid="Vault_SortBy" Text="SORT BY"
+                                <controls:EngravedLabel x:Name="SortByLabel" x:Uid="Vault_SortBy" Text="SORT BY"
                                            Style="{StaticResource PlateLabelStyle}" />
-                                <ComboBox x:Name="SortByCombo"
+                                <ComboBox AutomationProperties.LabeledBy="{x:Bind SortByLabel}" x:Name="SortByCombo"
                                           x:Uid="Vault_DatePh" PlaceholderText="Date"
                                           SelectedIndex="0"
                                           MinWidth="120"
@@ -772,7 +772,7 @@
                         </StackPanel>
 
                         <!-- == TAGS == -->
-                        <StackPanel Spacing="4" Margin="0,0,0,20"
+                        <StackPanel Spacing="8" Margin="0,0,0,20"
                                     Visibility="{x:Bind ViewModel.SelectedDocument, Mode=OneWay, Converter={StaticResource NullToVis}}">
                             <controls:EngravedLabel x:Uid="Vault_Tags2" Text="TAGS"
                                        Style="{StaticResource PlateLabelStyle}"
@@ -904,9 +904,7 @@
                                 <TextBox Text="{x:Bind ViewModel.Notes.DraftNote, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          x:Uid="Vault_AnnotationNote" PlaceholderText="Add a note (optional)"
                                          AutomationProperties.Name="Annotation note"
-                                         Style="{StaticResource InputTextBoxStyle}"
-                                         AcceptsReturn="True"
-                                         TextWrapping="Wrap"
+                                         Style="{StaticResource InputTextAreaStyle}"
                                          MaxHeight="120" />
                                 <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
                                     <Button x:Uid="Vault_CancelAnnotation" Content="Cancel"

@@ -22,7 +22,11 @@ public sealed record JumpToItem(
     string Label,
     string? Subtitle,
     JumpToItemKind Kind,
-    Func<CancellationToken, Task> OpenAction);
+    Func<CancellationToken, Task> OpenAction)
+{
+    /// <summary>What a screen reader says for this row.</summary>
+    public override string ToString() => Label;
+}
 
 public partial class JumpToViewModel : ObservableObject
 {

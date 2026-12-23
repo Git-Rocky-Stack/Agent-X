@@ -69,7 +69,7 @@
              COLUMN 0: MAIN CHAT AREA
              ============================================================= -->
 
-        <controls:Faceplate Grid.Column="0" Padding="32,28,32,28">
+        <controls:Faceplate Grid.Column="0" Style="{StaticResource MainPlateStyle}">
             <Grid>
                 <Grid.RowDefinitions>
                     <!-- Header bar -->
@@ -84,47 +84,36 @@
                      ROW 0: HEADER BAR
                      ========================================================== -->
 
-                <Border Grid.Row="0" Style="{StaticResource ChatTopBarStyle}">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
+                <Grid Grid.Row="0" Margin="0,0,0,20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
 
-                        <!-- Title -->
-                        <StackPanel Spacing="2" VerticalAlignment="Center">
-                            <controls:EngravedLabel x:Uid="AskFiles_Title" Text="Ask Your Files"
-                                       Style="{StaticResource SectionTitleStyle}" />
-                            <TextBlock x:Uid="AskFiles_Subtitle" Text="AI-powered answers grounded in your documents."
-                                       Style="{StaticResource CaptionStyle}" />
-                        </StackPanel>
+                    <StackPanel Spacing="8">
+                        <controls:EngravedLabel x:Uid="AskFiles_Title" Text="Ask Your Files"
+                                   Style="{StaticResource PageTitleStyle}" />
+                        <TextBlock Text="{x:Bind ViewModel.IndexStatusMessage, Mode=OneWay}"
+                                   Style="{StaticResource BodySecondaryStyle}" />
+                    </StackPanel>
 
-                        <!-- Collection scope dropdown -->
-                        <ComboBox Grid.Column="1"
-                                  x:Name="CollectionScopeCombo"
+                    <!-- Which files to ask, and starting over -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0" VerticalAlignment="Center">
+                        <ComboBox x:Name="CollectionScopeCombo"
                                   ItemsSource="{x:Bind ViewModel.AvailableCollections, Mode=OneWay}"
                                   DisplayMemberPath="Name"
                                   x:Uid="AskFiles_AllCollectionsBox" PlaceholderText="All Collections"
-                                  MinWidth="180"
+                                  MinWidth="200"
                                   VerticalAlignment="Center"
                                   SelectionChanged="OnCollectionSelectionChanged" />
-
-                        <!-- Indexed chunk count badge -->
-                        <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{x:Bind ViewModel.IndexStatusMessage, Mode=OneWay}"
-                                   Style="{StaticResource CaptionStyle}" />
-
-                        <!-- Clear conversation button -->
-                        <Button Content="Clear" Grid.Column="3"
-                                Style="{StaticResource ToolbarButtonStyle}"
+                        <Button Content="Clear"
+                                Style="{StaticResource GhostButtonStyle}"
                                 Command="{x:Bind ViewModel.ClearConversationCommand}"
                                 x:Uid="AskFiles_ClearConvBtn" ToolTipService.ToolTip="Clear conversation"
                                 AutomationProperties.Name="Clear conversation"
-                                VerticalAlignment="Center"
-                                Margin="4,0,0,0" />
-                    </Grid>
-                </Border>
+                                VerticalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
 
                 <!-- ==========================================================
                      ROW 1: CHAT MESSAGES / EMPTY STATE
@@ -142,11 +131,8 @@
                             <StackPanel Spacing="8" HorizontalAlignment="Left">
                                 <TextBlock x:Uid="AskFiles_EmptyTitle" Text="Ask Questions About Your Documents"
                                            Style="{StaticResource HeadingSmallStyle}" />
-                                <TextBlock Style="{StaticResource BodySecondaryStyle}"
-                                           TextWrapping="Wrap"
-                                           MaxWidth="440">
-                                    <Run x:Uid="AskFiles_SearchPrefixRun" Text="Your AI will search through " /><Run FontFamily="{StaticResource FontPrimary}" Text="{x:Bind ViewModel.IndexedChunkCount, Mode=OneWay}" FontWeight="SemiBold" /><Run x:Uid="AskFiles_SearchSuffixRun" Text=" knowledge chunks to find answers, citing its sources." />
-                                </TextBlock>
+                                <TextBlock x:Uid="AskFiles_EmptyBody" Text="Answers come from your documents and cite their sources."
+                                       Style="{StaticResource BodySecondaryStyle}" />
                             </StackPanel>
 
                             <!-- Feature badge -->
@@ -156,32 +142,20 @@
                                 <controls:EngravedLabel x:Uid="AskFiles_TryAskingOverline" Text="TRY ASKING"
                                            Style="{StaticResource PlateLabelStyle}" />
 
-                                <Border Style="{StaticResource CardInsetStyle}"
-                                        Padding="12,8"
-                                        PointerPressed="OnExampleQuestionClick"
-                                        Tag="What are the key findings in my research?">
-                                    <TextBlock x:Uid="AskFiles_Example1" Text="What are the key findings in my research?"
-                                               Style="{StaticResource BodySmallStyle}"
-                                               Foreground="{ThemeResource TextSecondaryBrush}" />
-                                </Border>
+                                <Button x:Uid="AskFiles_Example1" Content="What are the key findings in my research?"
+                                        Style="{StaticResource RowButtonStyle}"
+                                        Margin="-12,0,0,0"
+                                        Click="OnExampleQuestionClick" />
 
-                                <Border Style="{StaticResource CardInsetStyle}"
-                                        Padding="12,8"
-                                        PointerPressed="OnExampleQuestionClick"
-                                        Tag="Summarize the main points from my meeting notes">
-                                    <TextBlock x:Uid="AskFiles_Example2" Text="Summarize the main points from my meeting notes"
-                                               Style="{StaticResource BodySmallStyle}"
-                                               Foreground="{ThemeResource TextSecondaryBrush}" />
-                                </Border>
+                                <Button x:Uid="AskFiles_Example2" Content="Summarize the main points from my meeting notes"
+                                        Style="{StaticResource RowButtonStyle}"
+                                        Margin="-12,0,0,0"
+                                        Click="OnExampleQuestionClick" />
 
-                                <Border Style="{StaticResource CardInsetStyle}"
-                                        Padding="12,8"
-                                        PointerPressed="OnExampleQuestionClick"
-                                        Tag="Compare the approaches discussed in my papers">
-                                    <TextBlock x:Uid="AskFiles_Example3" Text="Compare the approaches discussed in my papers"
-                                               Style="{StaticResource BodySmallStyle}"
-                                               Foreground="{ThemeResource TextSecondaryBrush}" />
-                                </Border>
+                                <Button x:Uid="AskFiles_Example3" Content="Compare the approaches discussed in my papers"
+                                        Style="{StaticResource RowButtonStyle}"
+                                        Margin="-12,0,0,0"
+                                        Click="OnExampleQuestionClick" />
                             </StackPanel>
 
                             <!-- Keyboard hint -->
@@ -289,7 +263,7 @@
                      ========================================================== -->
 
                 <Border Grid.Row="2" Style="{StaticResource ChatInputBarStyle}">
-                    <Grid >
+                    <Grid ColumnSpacing="16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
@@ -306,12 +280,8 @@
                                  VerticalAlignment="Bottom" />
 
                         <!-- Send / Stop button stack -->
-                        <StackPanel Grid.Column="1"
-                                    Spacing="4"
-                                    VerticalAlignment="Bottom"
-                                    Margin="8,0,0,2">
-
-                            <!-- Send button (visible when NOT generating) -->
+                        <Grid Grid.Column="1" VerticalAlignment="Center">
+<!-- Send button (visible when NOT generating) -->
                             <Button Style="{StaticResource AccentButtonStyle}"
                                     Command="{x:Bind ViewModel.AskCommand}"
                                     Visibility="{x:Bind ViewModel.IsGenerating, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}"
@@ -323,7 +293,7 @@
                                     Padding="8">
                                 <ProgressRing IsActive="True" Width="24" Height="24" />
                             </Border>
-                        </StackPanel>
+                        </Grid>
                     </Grid>
                 </Border>
 
@@ -380,15 +350,13 @@
 
                         <!-- Citations repeater -->
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.ActiveCitations, Mode=OneWay}"
-                                       Margin="8,8,8,8"
                                        Visibility="{x:Bind ViewModel.HasCitations, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                             <ItemsRepeater.Layout>
                                 <StackLayout Spacing="8" />
                             </ItemsRepeater.Layout>
                             <ItemsRepeater.ItemTemplate>
                                 <DataTemplate x:DataType="vm:CitationItem">
-                                    <Border Style="{StaticResource CardInteractiveStyle}"
-                                            Padding="12,12">
+                                    <Border Style="{StaticResource CardInsetStyle}">
                                         <Grid RowSpacing="8">
                                             <Grid.RowDefinitions>
                                                 <RowDefinition Height="Auto" />

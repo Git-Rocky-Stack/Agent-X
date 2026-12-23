@@ -19,7 +19,8 @@ public partial class ComparisonViewModel : ObservableObject
 
     // -- Page State -------------------------------------------
     [ObservableProperty] private bool _isLoading;
-    [ObservableProperty] private bool _isComparing;
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(CompareDocumentsCommand))]
+    private bool _isComparing;
     [ObservableProperty] private string _statusMessage = string.Empty;
     [ObservableProperty] private string _progressMessage = string.Empty;
 
@@ -43,7 +44,6 @@ public partial class ComparisonViewModel : ObservableObject
     public ObservableCollection<string> Differences { get; } = new();
     public ObservableCollection<string> Contradictions { get; } = new();
     public ObservableCollection<UniquePointGroup> UniquePoints { get; } = new();
-    public bool HasUniquePoints => UniquePoints.Count > 0;
     [ObservableProperty] private long _reportTokensUsed;
     [ObservableProperty] private double _reportDurationMs;
 
@@ -96,9 +96,8 @@ public partial class ComparisonViewModel : ObservableObject
                 AvailableDocuments.Add(item);
             }
 
-            StatusMessage = AvailableDocuments.Count == 1
-                ? _localization.GetString("Comp_DocumentsAvailableOne", AvailableDocuments.Count)
-                : _localization.GetString("Comp_DocumentsAvailableMany", AvailableDocuments.Count);
+            CompareDocumentsCommand.NotifyCanExecuteChanged();
+            StatusMessage = string.Empty;
         }
         catch (Exception ex)
         {
@@ -111,18 +110,14 @@ public partial class ComparisonViewModel : ObservableObject
         }
     }
 
-    [RelayCommand]
+    /// <summary>A comparison takes two documents.</summary>
+    private bool CanCompareDocuments => SelectedDocuments.Count >= 2 && !IsComparing;
+
+    [RelayCommand(CanExecute = nameof(CanCompareDocuments))]
     private async Task CompareDocumentsAsync()
     {
-        SyncSelectedDocuments();
-
-        if (SelectedDocuments.Count < 2)
-        {
-            StatusMessage = _localization.GetString("Comp_SelectAtLeastTwo");
-            return;
-        }
-
         IsComparing = true;
+        StatusMessage = string.Empty;
         HasReport = false;
         ProgressMessage = _localization.GetString("Comp_AnalyzingDocuments");
         _compareCts = new CancellationTokenSource();
@@ -167,10 +162,8 @@ public partial class ComparisonViewModel : ObservableObject
                     Points = new ObservableCollection<string>(kvp.Value)
                 });
             }
-            OnPropertyChanged(nameof(HasUniquePoints));
 
             HasReport = true;
-            StatusMessage = _localization.GetString("Comp_ComparisonComplete", report.DurationMs.ToString("F0"));
         }
         catch (OperationCanceledException)
         {
@@ -246,6 +239,8 @@ public partial class ComparisonViewModel : ObservableObject
         {
             SelectedDocuments.Add(item);
         }
+
+        CompareDocumentsCommand.NotifyCanExecuteChanged();
     }
 
     private void ResetAvailableDocuments()
