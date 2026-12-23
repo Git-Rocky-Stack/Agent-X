@@ -1050,15 +1050,20 @@ public sealed class BackupService : IBackupService
         }
     }
 
-    /// <summary>True when an archive-relative path lies inside one of the document folders.</summary>
-    private static bool IsDocumentPath(string relativePath)
+    /// <summary>
+    /// True when an archive-relative path lies inside one of the document folders. The rest of the
+    /// path must stay in that folder: <c>WebImports/../settings.json</c> starts like a document
+    /// and ends up as the settings file.
+    /// </summary>
+    internal static bool IsDocumentPath(string relativePath)
     {
         var separator = relativePath.IndexOfAny(new[] { '/', '\\' });
         if (separator <= 0 || separator == relativePath.Length - 1)
             return false;
 
         var firstSegment = relativePath[..separator];
-        return DocumentFolders.Any(f => string.Equals(f, firstSegment, StringComparison.OrdinalIgnoreCase));
+        return DocumentFolders.Any(f => string.Equals(f, firstSegment, StringComparison.OrdinalIgnoreCase))
+               && PathHelper.IsSafeRelativeEntry(relativePath[(separator + 1)..]);
     }
 
     // --- Private: SQLite Online Backup ---

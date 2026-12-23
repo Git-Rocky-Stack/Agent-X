@@ -1,3 +1,4 @@
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.Inbox;
 using AgentX.Core.Services.OAuth;
 using AgentX.Core.Services.Plugins;
@@ -20,6 +21,7 @@ public sealed class BuiltinConnectorLifecycleService : IBuiltinConnectorLifecycl
     private readonly EmailPlugin _emailPlugin;
     private readonly IServiceProvider _rootServices;
     private readonly ISettingsService _settingsService;
+    private readonly IAppPathService _appPaths;
     private readonly ILogger _log;
     private readonly SemaphoreSlim _gate = new(1, 1);
 
@@ -33,12 +35,14 @@ public sealed class BuiltinConnectorLifecycleService : IBuiltinConnectorLifecycl
         EmailPlugin emailPlugin,
         IServiceProvider rootServices,
         ISettingsService settingsService,
+        IAppPathService appPaths,
         ILogger logger)
     {
         _calendarPlugin = calendarPlugin ?? throw new ArgumentNullException(nameof(calendarPlugin));
         _emailPlugin = emailPlugin ?? throw new ArgumentNullException(nameof(emailPlugin));
         _rootServices = rootServices ?? throw new ArgumentNullException(nameof(rootServices));
         _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
+        _appPaths = appPaths ?? throw new ArgumentNullException(nameof(appPaths));
         _log = (logger ?? throw new ArgumentNullException(nameof(logger))).ForContext<BuiltinConnectorLifecycleService>();
     }
 
@@ -138,8 +142,7 @@ public sealed class BuiltinConnectorLifecycleService : IBuiltinConnectorLifecycl
             throw new InvalidOperationException("Plugin services have not been initialized.");
 
         var dataPath = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "AgentX",
+            _appPaths.GetAppDataPath(),
             "Plugins",
             SanitizeDirectorySegment(plugin.Id),
             "data");

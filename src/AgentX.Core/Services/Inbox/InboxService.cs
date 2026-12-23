@@ -32,7 +32,6 @@ public sealed class InboxService : IInboxService
     internal const string AcceptedStoreFolderName = "Accepted";
 
     private readonly AgentXDbContext _db;
-    private readonly ISummaryService _summaryService;
     private readonly ICollectionService _collectionService;
     private readonly IAiService _aiService;
     private readonly IDocumentService? _documentService;
@@ -55,18 +54,16 @@ public sealed class InboxService : IInboxService
 
     public InboxService(
         AgentXDbContext dbContext,
-        ISummaryService summaryService,
         ICollectionService collectionService,
         IAiService aiService,
-        IDocumentService? documentService = null,
-        IAppPathService? appPaths = null)
+        IDocumentService? documentService,
+        IAppPathService appPaths)
     {
         _db = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
-        _summaryService = summaryService ?? throw new ArgumentNullException(nameof(summaryService));
         _collectionService = collectionService ?? throw new ArgumentNullException(nameof(collectionService));
         _aiService = aiService ?? throw new ArgumentNullException(nameof(aiService));
         _documentService = documentService;
-        _appPaths = appPaths ?? new AppPathService();
+        _appPaths = appPaths ?? throw new ArgumentNullException(nameof(appPaths));
     }
 
     // -- Ingestion ------------------------------------------------------------

@@ -64,7 +64,6 @@ public sealed class InboxExternalRemovalTests : IDisposable
 
         _service = new InboxService(
             _db,
-            Mock.Of<ISummaryService>(),
             Mock.Of<ICollectionService>(),
             Mock.Of<IAiService>(),
             _documents.Object,
@@ -84,12 +83,6 @@ public sealed class InboxExternalRemovalTests : IDisposable
         {
             // Best-effort temp cleanup.
         }
-    }
-
-    private sealed class TestAppPaths(string root) : IAppPathService
-    {
-        public string GetAppDataPath() => Directory.CreateDirectory(root).FullName;
-        public string GetTempPath() => Directory.CreateDirectory(Path.Combine(root, "Temp")).FullName;
     }
 
     /// <summary>An idempotent removal notice, as a connector supplies it.</summary>

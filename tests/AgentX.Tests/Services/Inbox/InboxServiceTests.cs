@@ -26,8 +26,7 @@ namespace AgentX.Tests.Services.Inbox;
 /// <see cref="AgentXDbContext"/> (in-memory SQLite via <see cref="TestDbContextFactory"/>) plus three
 /// mockable collaborators: <see cref="ICollectionService"/> (collection lookup for suggestions),
 /// <see cref="IAiService"/> (token-streamed triage completion), and an optional
-/// <see cref="IDocumentService"/> (external-content bridge). <see cref="ISummaryService"/> is
-/// constructor-injected but unused, so a bare mock satisfies it. Logging is Serilog's <b>static</b>
+/// <see cref="IDocumentService"/> (external-content bridge). Logging is Serilog's <b>static</b>
 /// <c>Log</c> (silent by default - no logger seam). Ingestion + preview read real files, so fixtures
 /// write real temp files into a per-test temp directory torn down on dispose; the
 /// <c>TriageExternal</c> temp-file tree (<c>%TEMP%/AgentX/ExternalItems/{pluginId}</c>) is likewise
@@ -58,7 +57,6 @@ public sealed class InboxServiceTests : IDisposable
     {
         public TestDbContextFactory Factory { get; } = new();
         public AgentXDbContext Db { get; }
-        public Mock<ISummaryService> Summary { get; } = new();
         public Mock<ICollectionService> Collections { get; } = new();
         public Mock<IAiService> Ai { get; } = new();
         public Mock<IDocumentService> Documents { get; } = new();
@@ -77,11 +75,10 @@ public sealed class InboxServiceTests : IDisposable
 
             Service = new InboxService(
                 Db,
-                Summary.Object,
                 Collections.Object,
                 Ai.Object,
                 withDocumentService ? Documents.Object : null,
-                new TestAppPathService(AppDataDir));
+                new TestAppPaths(AppDataDir));
         }
 
         /// <summary>The inbox store root the service writes under.</summary>
@@ -135,20 +132,6 @@ public sealed class InboxServiceTests : IDisposable
             {
                 /* best-effort temp cleanup */
             }
-        }
-    }
-
-    /// <summary>Roots every app path under a disposable test directory.</summary>
-    private sealed class TestAppPathService : IAppPathService
-    {
-        private readonly string _root;
-        public TestAppPathService(string root) => _root = root;
-        public string GetAppDataPath() => Ensure(_root);
-        public string GetTempPath() => Ensure(Path.Combine(_root, "Temp"));
-        private static string Ensure(string path)
-        {
-            Directory.CreateDirectory(path);
-            return path;
         }
     }
 
@@ -240,18 +223,8 @@ public sealed class InboxServiceTests : IDisposable
     public void Ctor_NullDb_Throws()
     {
         var act = () => new InboxService(
-            null!, new Mock<ISummaryService>().Object, new Mock<ICollectionService>().Object, new Mock<IAiService>().Object);
+            null!, Mock.Of<ICollectionService>(), Mock.Of<IAiService>(), null, new TestAppPaths(Path.GetTempPath()));
         act.Should().Throw<ArgumentNullException>().WithParameterName("dbContext");
-    }
-
-    [Fact]
-    public void Ctor_NullSummary_Throws()
-    {
-        using var factory = new TestDbContextFactory();
-        using var db = factory.CreateContext();
-        var act = () => new InboxService(
-            db, null!, new Mock<ICollectionService>().Object, new Mock<IAiService>().Object);
-        act.Should().Throw<ArgumentNullException>().WithParameterName("summaryService");
     }
 
     [Fact]
@@ -260,7 +233,7 @@ public sealed class InboxServiceTests : IDisposable
         using var factory = new TestDbContextFactory();
         using var db = factory.CreateContext();
         var act = () => new InboxService(
-            db, new Mock<ISummaryService>().Object, null!, new Mock<IAiService>().Object);
+            db, null!, Mock.Of<IAiService>(), null, new TestAppPaths(Path.GetTempPath()));
         act.Should().Throw<ArgumentNullException>().WithParameterName("collectionService");
     }
 
@@ -270,7 +243,7 @@ public sealed class InboxServiceTests : IDisposable
         using var factory = new TestDbContextFactory();
         using var db = factory.CreateContext();
         var act = () => new InboxService(
-            db, new Mock<ISummaryService>().Object, new Mock<ICollectionService>().Object, null!);
+            db, Mock.Of<ICollectionService>(), null!, null, new TestAppPaths(Path.GetTempPath()));
         act.Should().Throw<ArgumentNullException>().WithParameterName("aiService");
     }
 

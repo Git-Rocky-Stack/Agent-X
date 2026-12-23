@@ -63,6 +63,10 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
     private readonly AgentXDbContext _dbContext;
     private readonly IServiceProvider _rootServiceProvider;
     private readonly IValidator<PluginManifest> _manifestValidator;
+
+    /// <summary>Where every plugin is installed: <c>Plugins</c> in the app data folder.</summary>
+    private readonly string _pluginBaseDirectory;
+
     private readonly ILogger _log;
     private readonly Version _hostVersion;
 
@@ -121,8 +125,9 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
         AgentXDbContext dbContext,
         IServiceProvider rootServiceProvider,
         IValidator<PluginManifest> manifestValidator,
+        IAppPathService appPaths,
         ILogger logger)
-        : this(dbContext, rootServiceProvider, manifestValidator, logger, AppVersionInfo.Display)
+        : this(dbContext, rootServiceProvider, manifestValidator, appPaths, logger, AppVersionInfo.Display)
     {
     }
 
@@ -133,17 +138,20 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
         AgentXDbContext dbContext,
         IServiceProvider rootServiceProvider,
         IValidator<PluginManifest> manifestValidator,
+        IAppPathService appPaths,
         ILogger logger,
         string hostVersion)
     {
         _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
         _rootServiceProvider = rootServiceProvider ?? throw new ArgumentNullException(nameof(rootServiceProvider));
         _manifestValidator = manifestValidator ?? throw new ArgumentNullException(nameof(manifestValidator));
+        ArgumentNullException.ThrowIfNull(appPaths);
         _log = logger?.ForContext<PluginService>()
                ?? throw new ArgumentNullException(nameof(logger));
+        _pluginBaseDirectory = Path.Combine(appPaths.GetAppDataPath(), PluginsSubDirectory);
         _hostVersion = TryParseVersionCore(hostVersion, out var parsed) ? parsed : new Version(0, 0, 0);
 
-        _log.Information("PluginService initialized. PluginBaseDir={PluginBaseDir}", GetPluginBaseDirectory());
+        _log.Information("PluginService initialized. PluginBaseDir={PluginBaseDir}", _pluginBaseDirectory);
     }
 
     // -- IPluginService: GetInstalledPluginsAsync -----------------------------
@@ -340,7 +348,7 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
         string? leftoverDirectory = null;
         if (!string.IsNullOrEmpty(entity.InstallPath) && Directory.Exists(entity.InstallPath))
         {
-            if (PathHelper.IsPathContained(GetPluginBaseDirectory(), entity.InstallPath))
+            if (PathHelper.IsPathContained(_pluginBaseDirectory, entity.InstallPath))
             {
                 _log.Information("Deleting plugin directory {InstallPath}", entity.InstallPath);
                 if (!await DeleteDirectoryWithRetryAsync(entity.InstallPath).ConfigureAwait(false))
@@ -600,6 +608,12 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
     /// </summary>
     private async Task ActivateCoreAsync(PluginEntity entity)
     {
+        // The stored path comes from the database, which a restored backup can bring along from
+        // anywhere. Code is only ever loaded from the folder plugins are installed into.
+        if (!PathHelper.IsPathContained(_pluginBaseDirectory, entity.InstallPath))
+            throw new InvalidOperationException(
+                $"Refusing to load plugin '{entity.PluginId}' from outside the plugin directory: '{entity.InstallPath}'.");
+
         var manifest = ReadInstalledManifest(entity);
         if (manifest is not null)
         {
@@ -1198,22 +1212,12 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
     // -- Private: path helpers ------------------------------------------------
 
     /// <summary>
-    /// Returns the base directory for all plugin installations:
-    /// <c>%LocalAppData%\AgentX\Plugins\</c>.
-    /// </summary>
-    private static string GetPluginBaseDirectory() =>
-        Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "AgentX",
-            PluginsSubDirectory);
-
-    /// <summary>
     /// Returns the absolute install path for a specific plugin:
     /// <c>%LocalAppData%\AgentX\Plugins\{pluginId}\</c>.
     /// The plugin ID is sanitized to replace characters invalid in directory names.
     /// </summary>
-    private static string GetPluginInstallPath(string pluginId) =>
-        PathHelper.ResolveContainedPath(GetPluginBaseDirectory(), SanitizeDirectorySegment(pluginId));
+    private string GetPluginInstallPath(string pluginId) =>
+        PathHelper.ResolveContainedPath(_pluginBaseDirectory, SanitizeDirectorySegment(pluginId));
 
     /// <summary>
     /// Returns the absolute path to the plugin's private data directory:
@@ -1221,7 +1225,7 @@ public sealed class PluginService : IPluginService, IPluginDocumentProcessorSour
     /// Kept inside the install directory so that uninstalling a plugin removes everything in
     /// a single recursive directory deletion.
     /// </summary>
-    private static string GetPluginDataPath(string pluginId) =>
+    private string GetPluginDataPath(string pluginId) =>
         Path.Combine(GetPluginInstallPath(pluginId), PluginDataSubDirectory);
 
     /// <summary>
