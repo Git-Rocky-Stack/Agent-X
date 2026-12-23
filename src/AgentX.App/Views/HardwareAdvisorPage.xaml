@@ -134,7 +134,7 @@
                         <!-- Tier Badge -->
                         <Border Style="{StaticResource BadgeAccentStyle}"
                                 HorizontalAlignment="Left">
-                            <TextBlock Text="{x:Bind ViewModel.GpuTier, Mode=OneWay}"
+                            <TextBlock Text="{x:Bind ViewModel.GpuTier, Mode=OneWay, Converter={StaticResource UpperCase}}"
                                        Style="{StaticResource BadgeStyle}"
                                        Foreground="{ThemeResource TextAccentBrush}" />
                         </Border>
@@ -183,7 +183,7 @@
                         <Border Style="{StaticResource BadgeDefaultStyle}"
                                 HorizontalAlignment="Left">
                             <TextBlock Text="{x:Bind ViewModel.CpuArchitecture, Mode=OneWay}"
-                                       Style="{StaticResource BadgeStyle}" />
+                                       Style="{StaticResource TelemetryStyle}" />
                         </Border>
                     </StackPanel>
                 </controls:Faceplate>
@@ -231,7 +231,7 @@
                             </Border.Background>
                             <TextBlock Visibility="{x:Bind ViewModel.HasNpu, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                                        Text="{x:Bind ViewModel.NpuName, Mode=OneWay}"
-                                       Style="{StaticResource BadgeStyle}"
+                                       Style="{StaticResource TelemetryStyle}"
                                        Foreground="{ThemeResource SuccessBrush}" />
                         </Border>
 
@@ -239,7 +239,7 @@
                         <Border Style="{StaticResource BadgeDefaultStyle}"
                                 HorizontalAlignment="Left"
                                 Visibility="{x:Bind ViewModel.HasNpu, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
-                            <TextBlock x:Uid="HwAdvisor_NoNpu" Text="No NPU"
+                            <TextBlock x:Uid="HwAdvisor_NoNpu" Text="NO NPU"
                                        Style="{StaticResource BadgeStyle}"
                                        Foreground="{ThemeResource TextTertiaryBrush}" />
                         </Border>
@@ -331,7 +331,7 @@
                         <Border Style="{StaticResource BadgeDefaultStyle}"
                                 VerticalAlignment="Center">
                             <TextBlock Text="{x:Bind ViewModel.ChatModels.Count, Mode=OneWay}"
-                                       Style="{StaticResource BadgeStyle}" />
+                                       Style="{StaticResource TelemetryStyle}" />
                         </Border>
                     </StackPanel>
 
@@ -359,7 +359,7 @@
 
                                             <Border Grid.Column="1"
                                                     Style="{StaticResource BadgeAccentStyle}">
-                                                <TextBlock x:Uid="HwAdvisor_Chat" Text="Chat"
+                                                <TextBlock x:Uid="HwAdvisor_Chat" Text="CHAT"
                                                            Style="{StaticResource BadgeStyle}"
                                                            Foreground="{ThemeResource TextAccentBrush}" />
                                             </Border>
@@ -382,7 +382,7 @@
                                                     HorizontalAlignment="Left"
                                                     VerticalAlignment="Center">
                                                 <TextBlock Text="{x:Bind Size, Mode=OneWay}"
-                                                           Style="{StaticResource BadgeStyle}" />
+                                                           Style="{StaticResource TelemetryStyle}" />
                                             </Border>
 
                                             <!-- Install button or Installed badge -->
@@ -391,8 +391,8 @@
                                                     Background="{ThemeResource SuccessSubtleBrush}"
                                                     CornerRadius="{StaticResource RControl}"
                                                     Padding="12,4,12,4">
-                                                <TextBlock x:Uid="HwAdvisor_Installed" Text="Installed"
-                                                           FontSize="12" FontWeight="SemiBold"
+                                                <TextBlock x:Uid="HwAdvisor_Installed" Text="INSTALLED"
+                                                           Style="{StaticResource BadgeStyle}"
                                                            Foreground="{ThemeResource SuccessBrush}" />
                                             </Border>
 
@@ -403,7 +403,7 @@
                                                     Tag="{x:Bind Name, Mode=OneWay}"
                                                     Click="OnInstallModelClick"
                                                     AutomationProperties.LabeledBy="{Binding ElementName=InstallLabel3}">
-                                                <TextBlock x:Name="InstallLabel3" x:Uid="HwAdvisor_Install" Text="Install" FontSize="12" />
+                                                <TextBlock x:Name="InstallLabel3" x:Uid="HwAdvisor_Install" Text="Install" />
                                             </Button>
                                         </Grid>
                                     </StackPanel>
@@ -422,7 +422,7 @@
                         <Border Style="{StaticResource BadgeDefaultStyle}"
                                 VerticalAlignment="Center">
                             <TextBlock Text="{x:Bind ViewModel.CodeModels.Count, Mode=OneWay}"
-                                       Style="{StaticResource BadgeStyle}" />
+                                       Style="{StaticResource TelemetryStyle}" />
                         </Border>
                     </StackPanel>
 
@@ -451,7 +451,7 @@
                                                     Background="{ThemeResource InfoSubtleBrush}"
                                                     CornerRadius="{StaticResource RControl}"
                                                     Padding="8,4,8,4">
-                                                <TextBlock x:Uid="HwAdvisor_Code" Text="Code"
+                                                <TextBlock x:Uid="HwAdvisor_Code" Text="CODE"
                                                            Style="{StaticResource BadgeStyle}"
                                                            Foreground="{ThemeResource InfoBrush}" />
                                             </Border>
@@ -472,7 +472,7 @@
                                                     HorizontalAlignment="Left"
                                                     VerticalAlignment="Center">
                                                 <TextBlock Text="{x:Bind Size, Mode=OneWay}"
-                                                           Style="{StaticResource BadgeStyle}" />
+                                                           Style="{StaticResource TelemetryStyle}" />
                                             </Border>
 
                                             <Border Grid.Column="1"
@@ -480,8 +480,8 @@
                                                     Background="{ThemeResource SuccessSubtleBrush}"
                                                     CornerRadius="{StaticResource RControl}"
                                                     Padding="12,4,12,4">
-                                                <TextBlock x:Uid="HwAdvisor_Installed2" Text="Installed"
-                                                           FontSize="12" FontWeight="SemiBold"
+                                                <TextBlock x:Uid="HwAdvisor_Installed2" Text="INSTALLED"
+                                                           Style="{StaticResource BadgeStyle}"
                                                            Foreground="{ThemeResource SuccessBrush}" />
                                             </Border>
 
@@ -492,7 +492,7 @@
                                                     Tag="{x:Bind Name, Mode=OneWay}"
                                                     Click="OnInstallModelClick"
                                                     AutomationProperties.LabeledBy="{Binding ElementName=InstallLabel2}">
-                                                <TextBlock x:Name="InstallLabel2" x:Uid="HwAdvisor_Install2" Text="Install" FontSize="12" />
+                                                <TextBlock x:Name="InstallLabel2" x:Uid="HwAdvisor_Install2" Text="Install" />
                                             </Button>
                                         </Grid>
                                     </StackPanel>
@@ -511,7 +511,7 @@
                         <Border Style="{StaticResource BadgeDefaultStyle}"
                                 VerticalAlignment="Center">
                             <TextBlock Text="{x:Bind ViewModel.EmbeddingModels.Count, Mode=OneWay}"
-                                       Style="{StaticResource BadgeStyle}" />
+                                       Style="{StaticResource TelemetryStyle}" />
                         </Border>
                     </StackPanel>
 
@@ -540,7 +540,7 @@
                                                     Background="{ThemeResource SuccessSubtleBrush}"
                                                     CornerRadius="{StaticResource RControl}"
                                                     Padding="8,4,8,4">
-                                                <TextBlock x:Uid="HwAdvisor_Embedding" Text="Embedding"
+                                                <TextBlock x:Uid="HwAdvisor_Embedding" Text="EMBEDDING"
                                                            Style="{StaticResource BadgeStyle}"
                                                            Foreground="{ThemeResource SuccessBrush}" />
                                             </Border>
@@ -561,7 +561,7 @@
                                                     HorizontalAlignment="Left"
                                                     VerticalAlignment="Center">
                                                 <TextBlock Text="{x:Bind Size, Mode=OneWay}"
-                                                           Style="{StaticResource BadgeStyle}" />
+                                                           Style="{StaticResource TelemetryStyle}" />
                                             </Border>
 
                                             <Border Grid.Column="1"
@@ -569,8 +569,8 @@
                                                     Background="{ThemeResource SuccessSubtleBrush}"
                                                     CornerRadius="{StaticResource RControl}"
                                                     Padding="12,4,12,4">
-                                                <TextBlock x:Uid="HwAdvisor_Installed3" Text="Installed"
-                                                           FontSize="12" FontWeight="SemiBold"
+                                                <TextBlock x:Uid="HwAdvisor_Installed3" Text="INSTALLED"
+                                                           Style="{StaticResource BadgeStyle}"
                                                            Foreground="{ThemeResource SuccessBrush}" />
                                             </Border>
 
@@ -581,7 +581,7 @@
                                                     Tag="{x:Bind Name, Mode=OneWay}"
                                                     Click="OnInstallModelClick"
                                                     AutomationProperties.LabeledBy="{Binding ElementName=InstallLabel}">
-                                                <TextBlock x:Name="InstallLabel" x:Uid="HwAdvisor_Install3" Text="Install" FontSize="12" />
+                                                <TextBlock x:Name="InstallLabel" x:Uid="HwAdvisor_Install3" Text="Install" />
                                             </Button>
                                         </Grid>
                                     </StackPanel>
@@ -601,7 +601,7 @@
                     Visibility="{x:Bind ViewModel.IsDetecting, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
                 <TextBlock Style="{StaticResource BodySmallStyle}"
                            Foreground="{ThemeResource TextTertiaryBrush}">
-                    <Run x:Uid="HwAdvisor_LocalAiOnly" Text="Local AI Only" FontWeight="SemiBold" Foreground="{ThemeResource TextSecondaryBrush}" />
+                    <Run FontFamily="{StaticResource FontPrimarySemiBold}" x:Uid="HwAdvisor_LocalAiOnly" Text="Local AI Only" FontWeight="SemiBold" Foreground="{ThemeResource TextSecondaryBrush}" />
                     <Run x:Uid="HwAdvisor_AllModelsRunEntirely" Text=" - All models run entirely on your hardware. No data is sent to external servers. Your hardware information never leaves this machine." />
                 </TextBlock>
             </Border>

@@ -185,7 +185,7 @@
                                     Style="{StaticResource BadgeDefaultStyle}"
                                     HorizontalAlignment="Left"
                                     Visibility="{x:Bind ViewModel.CurrentResult.ShowsEvolution, Mode=OneWay}">
-                                <TextBlock x:Uid="PastSelf_YourViewHasEvolved" Text="Your view has evolved"
+                                <TextBlock x:Uid="PastSelf_YourViewHasEvolved" Text="YOUR VIEW HAS EVOLVED"
                                            Style="{StaticResource BadgeStyle}"/>
                             </Border>
 
@@ -400,7 +400,7 @@
                                            Style="{StaticResource LabelStyle}"/>
                                 <TextBlock Style="{StaticResource MetricSmallStyle}">
                                     <Run Text="{x:Bind ViewModel.VoiceProfile.AvgSentenceLengthText, Mode=OneWay}"/>
-                                    <Run x:Uid="PastSelf_Words" Text=" words" FontSize="14" Foreground="{ThemeResource TextTertiaryBrush}"/>
+                                    <Run x:Uid="PastSelf_Words" Text=" words" FontSize="12" Foreground="{ThemeResource TextTertiaryBrush}"/>
                                 </TextBlock>
                             </StackPanel>
 

@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using AgentX.App.Helpers;
 using AgentX.App.ViewModels;
 using AgentX.Core.Services.Localization;
@@ -154,7 +155,7 @@ public sealed partial class PluginManagerPage : Page
 
         // Badges
         DetailVersionBadge.Text = $"v{plugin.Version}";
-        DetailTypeBadgeText.Text = plugin.TypeLabel;
+        DetailTypeBadgeText.Text = plugin.TypeLabel.ToUpper(CultureInfo.CurrentUICulture);
         DetailPluginId.Text = plugin.PluginId;
 
         // Install path tooltip for truncated paths

@@ -68,8 +68,7 @@
                 <!-- Header -->
                 <StackPanel Grid.Row="0" Padding="20,20,20,12" Spacing="4">
                     <TextBlock x:Uid="Comp_SelectTitle" Text="Select Documents"
-                               Style="{StaticResource HeadingSmallStyle}"
-                               FontWeight="Bold" />
+                               Style="{StaticResource HeadingSmallStyle}" />
                     <TextBlock Style="{StaticResource CaptionStyle}">
                         <Run Text="{x:Bind ViewModel.SelectedDocuments.Count, Mode=OneWay}" />
                         <Run x:Uid="Comp_SelectedRun" Text="selected" />
@@ -271,8 +270,7 @@
                                                 Padding="16">
                                             <StackPanel Spacing="8">
                                                 <TextBlock Text="{x:Bind DocumentName}"
-                                                           Style="{StaticResource BodyStyle}"
-                                                           FontWeight="SemiBold" />
+                                                           Style="{StaticResource BodyStrongStyle}" />
 
                                                 <ItemsRepeater ItemsSource="{x:Bind Points}">
                                                     <ItemsRepeater.Layout>

@@ -317,13 +317,12 @@
                                                         <ColumnDefinition Width="Auto" />
                                                     </Grid.ColumnDefinitions>
                                                     <Border Background="{ThemeResource AccentSubtleBrush}"
-                                                            CornerRadius="4"
+                                                            CornerRadius="{StaticResource RControl}"
                                                             Padding="8,2"
                                                             Margin="0,0,8,0">
                                                         <TextBlock Text="{x:Bind Type}"
-                                                                   Style="{StaticResource CaptionStyle}"
+                                                                   Style="{StaticResource CaptionStrongStyle}"
                                                                    Foreground="{ThemeResource TextAccentBrush}"
-                                                                   FontWeight="SemiBold"
                                                                    CharacterSpacing="40" />
                                                     </Border>
                                                     <TextBlock Grid.Column="1"
@@ -367,8 +366,7 @@
                                                         Padding="12,12">
                                                     <StackPanel Spacing="4">
                                                         <TextBlock Text="{x:Bind Title}"
-                                                                   Style="{StaticResource BodyStyle}"
-                                                                   FontWeight="SemiBold"
+                                                                   Style="{StaticResource BodyStrongStyle}"
                                                                    TextTrimming="CharacterEllipsis"
                                                                    MaxLines="1" />
                                                         <StackPanel Orientation="Horizontal" Spacing="16">
@@ -445,8 +443,7 @@
                                         AutomationProperties.LabeledBy="{Binding ElementName=DigestPageLabel}">
                                     <StackPanel Spacing="4">
                                         <TextBlock x:Name="DigestPageLabel" Text="{x:Bind ShortPeriodFormatted}"
-                                                   Style="{StaticResource BodySmallStyle}"
-                                                   FontWeight="SemiBold" />
+                                                   Style="{StaticResource BodySmallStrongStyle}" />
                                         <StackPanel Orientation="Horizontal" Spacing="12">
                                             <TextBlock Style="{StaticResource CaptionStyle}">
                                                 <Run Text="{x:Bind NewDocumentsCount}" />
@@ -458,8 +455,7 @@
                                             </TextBlock>
                                         </StackPanel>
                                         <TextBlock Text="{x:Bind GeneratedAtFormatted}"
-                                                   Style="{StaticResource CaptionStyle}"
-                                                   FontSize="10" />
+                                                   Style="{StaticResource CaptionStyle}" />
                                     </StackPanel>
                                 </Button>
                             </DataTemplate>

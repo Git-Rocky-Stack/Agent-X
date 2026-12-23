@@ -121,16 +121,13 @@
 
                     <!-- Clear conversation button -->
                     <Button Grid.Column="3"
-                            Style="{StaticResource GhostButtonStyle}"
-                            Padding="8,4,8,4" MinHeight="32"
+                            Style="{StaticResource ToolbarButtonStyle}"
                             Command="{x:Bind ViewModel.ClearConversationCommand}"
                             x:Uid="AskFiles_ClearConvBtn" ToolTipService.ToolTip="Clear conversation"
                             AutomationProperties.Name="Clear conversation"
                             VerticalAlignment="Center"
                             Margin="4,0,0,0">
-                        <TextBlock x:Uid="AskFiles_ClearLabel" Text="Clear"
-                                   Style="{StaticResource CaptionStyle}"
-                                   Foreground="{ThemeResource TextSecondaryBrush}" />
+                        <TextBlock x:Uid="AskFiles_ClearLabel" Text="Clear" />
                     </Button>
                 </Grid>
             </Border>
@@ -157,7 +154,7 @@
                                        TextAlignment="Center"
                                        MaxWidth="440"
                                        HorizontalAlignment="Center">
-                                <Run x:Uid="AskFiles_SearchPrefixRun" Text="Your AI will search through " /><Run Text="{x:Bind ViewModel.IndexedChunkCount, Mode=OneWay}" FontWeight="SemiBold" /><Run x:Uid="AskFiles_SearchSuffixRun" Text=" knowledge chunks to find answers, citing its sources." />
+                                <Run x:Uid="AskFiles_SearchPrefixRun" Text="Your AI will search through " /><Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="{x:Bind ViewModel.IndexedChunkCount, Mode=OneWay}" FontWeight="SemiBold" /><Run x:Uid="AskFiles_SearchSuffixRun" Text=" knowledge chunks to find answers, citing its sources." />
                             </TextBlock>
                         </StackPanel>
 
@@ -165,9 +162,8 @@
                         <Border Style="{StaticResource BadgeAccentStyle}"
                                 HorizontalAlignment="Center">
                             <TextBlock x:Uid="AskFiles_RagBadge" Text="RAG-Powered Answers with Citations"
-                                       Style="{StaticResource CaptionStyle}"
-                                       Foreground="{ThemeResource TextAccentBrush}"
-                                       FontWeight="SemiBold" />
+                                       Style="{StaticResource CaptionStrongStyle}"
+                                       Foreground="{ThemeResource TextAccentBrush}" />
                         </Border>
 
                         <!-- Example question cards -->
@@ -294,10 +290,8 @@
                                                             <DataTemplate x:DataType="vm:CitationItem">
                                                                 <Border Style="{StaticResource BadgeAccentStyle}"
                                                                         Padding="4,2,4,2">
-                                                                    <TextBlock Text="{x:Bind Label}"
-                                                                               FontSize="10"
-                                                                               Foreground="{ThemeResource TextAccentBrush}"
-                                                                               FontWeight="SemiBold" />
+                                                                    <TextBlock Style="{StaticResource BadgeStyle}" Text="{x:Bind Label, Converter={StaticResource UpperCase}}"
+                                                                               Foreground="{ThemeResource TextAccentBrush}" />
                                                                 </Border>
                                                             </DataTemplate>
                                                         </ItemsRepeater.ItemTemplate>
@@ -394,9 +388,8 @@
                     <Border Style="{StaticResource BadgeAccentStyle}"
                             Padding="4,2,4,2"
                             Visibility="{x:Bind ViewModel.HasCitations, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                        <TextBlock Style="{StaticResource CaptionStyle}"
-                                   Foreground="{ThemeResource TextAccentBrush}"
-                                   FontWeight="SemiBold">
+                        <TextBlock Style="{StaticResource CaptionStrongStyle}"
+                                   Foreground="{ThemeResource TextAccentBrush}">
                             <Run Text="{x:Bind ViewModel.ActiveCitations.Count, Mode=OneWay}" />
                         </TextBlock>
                     </Border>
@@ -459,8 +452,7 @@
                                             <Border Style="{StaticResource BadgeAccentStyle}"
                                                     Padding="4,2,4,2"
                                                     VerticalAlignment="Center">
-                                                <TextBlock FontSize="10"
-                                                           FontWeight="Bold"
+                                                <TextBlock Style="{StaticResource TelemetryStyle}"
                                                            Foreground="{ThemeResource TextAccentBrush}">
                                                     <Run Text="[" /><Run Text="{x:Bind Number}" /><Run Text="]" />
                                                 </TextBlock>
@@ -469,9 +461,8 @@
                                             <!-- Document name -->
                                             <TextBlock Grid.Column="1"
                                                        Text="{x:Bind FileName}"
-                                                       Style="{StaticResource BodySmallStyle}"
+                                                       Style="{StaticResource BodySmallStrongStyle}"
                                                        Foreground="{ThemeResource TextPrimaryBrush}"
-                                                       FontWeight="SemiBold"
                                                        MaxLines="1"
                                                        TextTrimming="CharacterEllipsis"
                                                        VerticalAlignment="Center" />

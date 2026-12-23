@@ -34,15 +34,7 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Border Width="28" Height="28"
-                                CornerRadius="{StaticResource RPill}"
-                                Background="{ThemeResource AccentSubtleBrush}"
-                                HorizontalAlignment="Center" VerticalAlignment="Top">
-                            <TextBlock Text="1"
-                                       FontSize="13" FontWeight="Bold"
-                                       Foreground="{ThemeResource TextAccentBrush}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
+                        <TextBlock Text="1" Style="{StaticResource StepNumberStyle}" />
                         <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
                                    x:Uid="UserGuide_WebSearch_Step1" />
                     </Grid>
@@ -52,15 +44,7 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Border Width="28" Height="28"
-                                CornerRadius="{StaticResource RPill}"
-                                Background="{ThemeResource AccentSubtleBrush}"
-                                HorizontalAlignment="Center" VerticalAlignment="Top">
-                            <TextBlock Text="2"
-                                       FontSize="13" FontWeight="Bold"
-                                       Foreground="{ThemeResource TextAccentBrush}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
+                        <TextBlock Text="2" Style="{StaticResource StepNumberStyle}" />
                         <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
                                    x:Uid="UserGuide_WebSearch_Step2" />
                     </Grid>
@@ -70,15 +54,7 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Border Width="28" Height="28"
-                                CornerRadius="{StaticResource RPill}"
-                                Background="{ThemeResource AccentSubtleBrush}"
-                                HorizontalAlignment="Center" VerticalAlignment="Top">
-                            <TextBlock Text="3"
-                                       FontSize="13" FontWeight="Bold"
-                                       Foreground="{ThemeResource TextAccentBrush}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
+                        <TextBlock Text="3" Style="{StaticResource StepNumberStyle}" />
                         <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
                                    x:Uid="UserGuide_WebSearch_Step3" />
                     </Grid>
@@ -164,15 +140,7 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Border Width="28" Height="28"
-                                CornerRadius="{StaticResource RPill}"
-                                Background="{ThemeResource AccentSubtleBrush}"
-                                HorizontalAlignment="Center" VerticalAlignment="Top">
-                            <TextBlock Text="1"
-                                       FontSize="13" FontWeight="Bold"
-                                       Foreground="{ThemeResource TextAccentBrush}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
+                        <TextBlock Text="1" Style="{StaticResource StepNumberStyle}" />
                         <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
                                    x:Uid="UserGuide_WebImport_Method1" />
                     </Grid>
@@ -182,15 +150,7 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Border Width="28" Height="28"
-                                CornerRadius="{StaticResource RPill}"
-                                Background="{ThemeResource AccentSubtleBrush}"
-                                HorizontalAlignment="Center" VerticalAlignment="Top">
-                            <TextBlock Text="2"
-                                       FontSize="13" FontWeight="Bold"
-                                       Foreground="{ThemeResource TextAccentBrush}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
+                        <TextBlock Text="2" Style="{StaticResource StepNumberStyle}" />
                         <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
                                    x:Uid="UserGuide_WebImport_Method2" />
                     </Grid>
@@ -200,15 +160,7 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Border Width="28" Height="28"
-                                CornerRadius="{StaticResource RPill}"
-                                Background="{ThemeResource AccentSubtleBrush}"
-                                HorizontalAlignment="Center" VerticalAlignment="Top">
-                            <TextBlock Text="3"
-                                       FontSize="13" FontWeight="Bold"
-                                       Foreground="{ThemeResource TextAccentBrush}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
+                        <TextBlock Text="3" Style="{StaticResource StepNumberStyle}" />
                         <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
                                    x:Uid="UserGuide_WebImport_Method3" />
                     </Grid>
@@ -358,15 +310,7 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Border Width="28" Height="28"
-                                CornerRadius="{StaticResource RPill}"
-                                Background="{ThemeResource AccentSubtleBrush}"
-                                HorizontalAlignment="Center" VerticalAlignment="Top">
-                            <TextBlock Text="1"
-                                       FontSize="13" FontWeight="Bold"
-                                       Foreground="{ThemeResource TextAccentBrush}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
+                        <TextBlock Text="1" Style="{StaticResource StepNumberStyle}" />
                         <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
                                    x:Uid="UserGuide_BrowserExtension_Step1" />
                     </Grid>
@@ -376,15 +320,7 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Border Width="28" Height="28"
-                                CornerRadius="{StaticResource RPill}"
-                                Background="{ThemeResource AccentSubtleBrush}"
-                                HorizontalAlignment="Center" VerticalAlignment="Top">
-                            <TextBlock Text="2"
-                                       FontSize="13" FontWeight="Bold"
-                                       Foreground="{ThemeResource TextAccentBrush}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
+                        <TextBlock Text="2" Style="{StaticResource StepNumberStyle}" />
                         <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
                                    x:Uid="UserGuide_BrowserExtension_Step2" />
                     </Grid>
@@ -394,15 +330,7 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Border Width="28" Height="28"
-                                CornerRadius="{StaticResource RPill}"
-                                Background="{ThemeResource AccentSubtleBrush}"
-                                HorizontalAlignment="Center" VerticalAlignment="Top">
-                            <TextBlock Text="3"
-                                       FontSize="13" FontWeight="Bold"
-                                       Foreground="{ThemeResource TextAccentBrush}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
+                        <TextBlock Text="3" Style="{StaticResource StepNumberStyle}" />
                         <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
                                    x:Uid="UserGuide_BrowserExtension_Step3" />
                     </Grid>
@@ -472,15 +400,7 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Border Width="28" Height="28"
-                                CornerRadius="{StaticResource RPill}"
-                                Background="{ThemeResource AccentSubtleBrush}"
-                                HorizontalAlignment="Center" VerticalAlignment="Top">
-                            <TextBlock Text="1"
-                                       FontSize="13" FontWeight="Bold"
-                                       Foreground="{ThemeResource TextAccentBrush}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
+                        <TextBlock Text="1" Style="{StaticResource StepNumberStyle}" />
                         <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
                                    x:Uid="UserGuide_MobileCompanion_Step1" />
                     </Grid>
@@ -490,15 +410,7 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Border Width="28" Height="28"
-                                CornerRadius="{StaticResource RPill}"
-                                Background="{ThemeResource AccentSubtleBrush}"
-                                HorizontalAlignment="Center" VerticalAlignment="Top">
-                            <TextBlock Text="2"
-                                       FontSize="13" FontWeight="Bold"
-                                       Foreground="{ThemeResource TextAccentBrush}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
+                        <TextBlock Text="2" Style="{StaticResource StepNumberStyle}" />
                         <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
                                    x:Uid="UserGuide_MobileCompanion_Step2" />
                     </Grid>
@@ -508,15 +420,7 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Border Width="28" Height="28"
-                                CornerRadius="{StaticResource RPill}"
-                                Background="{ThemeResource AccentSubtleBrush}"
-                                HorizontalAlignment="Center" VerticalAlignment="Top">
-                            <TextBlock Text="3"
-                                       FontSize="13" FontWeight="Bold"
-                                       Foreground="{ThemeResource TextAccentBrush}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
+                        <TextBlock Text="3" Style="{StaticResource StepNumberStyle}" />
                         <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
                                    x:Uid="UserGuide_MobileCompanion_Step3" />
                     </Grid>

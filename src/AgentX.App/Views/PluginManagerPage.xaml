@@ -97,7 +97,7 @@
                                    Style="{StaticResource HeadingSmallStyle}" />
                         <Border Style="{StaticResource BadgeDefaultStyle}"
                                 Padding="4,2,4,2">
-                            <TextBlock Style="{StaticResource BadgeStyle}">
+                            <TextBlock Style="{StaticResource TelemetryStyle}">
                                 <Run Text="{x:Bind ViewModel.PluginCount, Mode=OneWay}" />
                             </TextBlock>
                         </Border>
@@ -158,24 +158,20 @@
                         </TextBlock>
                         <Button x:Uid="Plugin_SelectAll" Content="Select All"
                                 Command="{x:Bind ViewModel.SelectAllPluginsCommand}"
-                                Style="{StaticResource GhostButtonStyle}"
-                                FontSize="12" />
+                                Style="{StaticResource ToolbarButtonStyle}" />
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Button x:Uid="Plugin_BulkEnable" Content="Enable"
                                 Command="{x:Bind ViewModel.BulkEnableCommand}"
-                                Style="{StaticResource GhostButtonStyle}"
-                                FontSize="12" />
+                                Style="{StaticResource ToolbarButtonStyle}" />
                         <Button x:Uid="Plugin_BulkDisable" Content="Disable"
                                 Command="{x:Bind ViewModel.BulkDisableCommand}"
-                                Style="{StaticResource GhostButtonStyle}"
-                                FontSize="12" />
+                                Style="{StaticResource ToolbarButtonStyle}" />
                         <Button x:Uid="Plugin_BulkUninstall" Content="Uninstall"
                                 Click="OnBulkUninstallPluginsClick"
-                                Style="{StaticResource GhostButtonStyle}"
-                                Foreground="{ThemeResource ErrorBrush}"
-                                FontSize="12" />
+                                Style="{StaticResource ToolbarButtonStyle}"
+                                Foreground="{ThemeResource ErrorBrush}" />
                     </StackPanel>
                 </StackPanel>
             </Border>
@@ -242,8 +238,7 @@
                                 <StackPanel Grid.Column="1" Spacing="2"
                                             VerticalAlignment="Center">
                                     <TextBlock Text="{x:Bind Name, Mode=OneWay}"
-                                               Style="{StaticResource BodyStyle}"
-                                               FontWeight="SemiBold"
+                                               Style="{StaticResource BodyStrongStyle}"
                                                MaxLines="1"
                                                TextTrimming="CharacterEllipsis" />
                                     <StackPanel Orientation="Horizontal" Spacing="4">
@@ -261,7 +256,7 @@
                                     </StackPanel>
                                     <Border Style="{StaticResource BadgeAccentStyle}"
                                             Visibility="{x:Bind IsFocused, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                                        <TextBlock x:Uid="Plugin_OpenedFromOperations" Text="Opened from Operations"
+                                        <TextBlock x:Uid="Plugin_OpenedFromOperations" Text="OPENED FROM OPERATIONS"
                                                    Style="{StaticResource BadgeStyle}"
                                                    Foreground="{ThemeResource TextAccentBrush}" />
                                     </Border>
@@ -306,7 +301,7 @@
                             MinHeight="34"
                             Command="{x:Bind ViewModel.InstallPluginCommand}"
                             AutomationProperties.LabeledBy="{x:Bind InstallButtonLabel}">
-                        <TextBlock x:Name="InstallButtonLabel" x:Uid="Plugin_InstallButton" FontSize="12" FontWeight="SemiBold" />
+                        <TextBlock x:Name="InstallButtonLabel" x:Uid="Plugin_InstallButton" />
                     </Button>
                 </StackPanel>
             </Border>
@@ -403,8 +398,7 @@
                                 <TextBlock x:Uid="Plugin_ByAuthor"
                                            Style="{StaticResource BodySecondaryStyle}" />
                                 <TextBlock x:Name="DetailAuthor"
-                                           Style="{StaticResource BodyStyle}"
-                                           FontWeight="SemiBold" />
+                                           Style="{StaticResource BodyStrongStyle}" />
                             </StackPanel>
                             <Border x:Name="DetailOperationsBadge"
                                     Background="{ThemeResource AccentSubtleBrush}"
@@ -422,8 +416,7 @@
 
                                     <StackPanel Spacing="3">
                                         <TextBlock x:Uid="Plugin_FocusedConnector" Text="Focused Connector"
-                                                   Style="{StaticResource CaptionStyle}"
-                                                   FontWeight="SemiBold"
+                                                   Style="{StaticResource CaptionStrongStyle}"
                                                    Foreground="{ThemeResource AccentPrimaryBrush}" />
                                         <TextBlock x:Name="DetailOperationsBadgeText"
                                                    Style="{StaticResource BodySecondaryStyle}"
@@ -463,7 +456,7 @@
                         <!-- Version badge -->
                         <Border Style="{StaticResource BadgeDefaultStyle}">
                             <TextBlock x:Name="DetailVersionBadge"
-                                       Style="{StaticResource BadgeStyle}" />
+                                       Style="{StaticResource TelemetryStyle}" />
                         </Border>
 
                         <!-- Type badge (accent-tinted) -->
@@ -650,9 +643,7 @@
                                     VerticalAlignment="Center"
                                     AutomationProperties.LabeledBy="{x:Bind DetailUninstallButtonLabel}">
                                 <TextBlock x:Name="DetailUninstallButtonLabel" x:Uid="Plugin_UninstallButton"
-                                           Foreground="{ThemeResource ErrorBrush}"
-                                           FontWeight="SemiBold"
-                                           FontSize="13" />
+                                           Foreground="{ThemeResource ErrorBrush}" />
                             </Button>
                         </Grid>
                     </Border>

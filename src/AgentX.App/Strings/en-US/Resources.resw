@@ -601,7 +601,7 @@
   <data name="UserGuide_PastSelf_Timeline3.Text" xml:space="preserve"><value>There is no side-by-side comparison of two periods. To see whether a view changed, use Show Belief Evolution or the Dashboard's belief card.</value></data>
   <data name="UserGuide_PastSelf_Querying_Title.Text" xml:space="preserve"><value>Querying Past Self</value></data>
   <data name="UserGuide_PastSelf_Querying_Description.Text" xml:space="preserve"><value>Type a topic and click Search Past Self. When it is found, the page shows your stance at the chosen time with a confidence bar, an excerpt from the message in which the belief was first recorded, and up to three conversations and documents whose title or file name contains the topic and that date from within 30 days of that time; Related Conversations and Related Documents appear only when there are some. When your view changed after the chosen time, a 'Your view has evolved' tag appears, and below the stance you held then, 'Your view since &lt;date&gt;' gives the stance you hold now. If nothing was recorded by then, only the 'No records found' message appears. Get Relevant Insights adds up to five insights that match one of the words you typed.</value></data>
-  <data name="UserGuide_PastSelf_QueryExample_Label.Text" xml:space="preserve"><value>Example lookup (a recorded topic and a Time period option):</value></data>
+  <data name="UserGuide_PastSelf_QueryExample_Label.Text" xml:space="preserve"><value>EXAMPLE LOOKUP (A RECORDED TOPIC AND A TIME PERIOD OPTION):</value></data>
   <data name="UserGuide_PastSelf_UseCases_Title.Text" xml:space="preserve"><value>Use Cases</value></data>
   <data name="UserGuide_PastSelf_UseCase1_Title.Text" xml:space="preserve"><value>Intellectual Archaeology</value></data>
   <data name="UserGuide_PastSelf_UseCase1_Description.Text" xml:space="preserve"><value>Look up a topic you have stated a view on to see the first stance you recorded (All time) and an excerpt of the message it came from.</value></data>
@@ -712,7 +712,7 @@
   <data name="UserGuide_WebImport_Extraction3.Text" xml:space="preserve"><value>Metadata - The title, author, publication date, site name and description come from the page's meta tags, OpenGraph and JSON-LD data and are saved with the document, together with the source URL; the saved file starts with the title and the description. For a YouTube URL, Agent-X imports the video's captions as the text; a video without captions fails with a message.</value></data>
   <data name="UserGuide_WebImport_JsRendering_Title.Text" xml:space="preserve"><value>JavaScript Rendering</value></data>
   <data name="UserGuide_WebImport_JsRendering_Description.Text" xml:space="preserve"><value>Some pages build their text with JavaScript after they load. When the downloaded page is empty, or runs scripts and shows fewer than 200 visible characters, Agent-X loads it again in a headless Chromium browser (Playwright), waits until the page has finished loading, and extracts the text from the rendered page. This happens on its own; there is no setting for it and no per-site choice. A public page rendered this way cannot reach this computer or your local network.</value></data>
-  <data name="UserGuide_WebImport_JsRendering_Note_Label.Text" xml:space="preserve"><value>Note</value></data>
+  <data name="UserGuide_WebImport_JsRendering_Note_Label.Text" xml:space="preserve"><value>NOTE</value></data>
   <data name="UserGuide_WebImport_JsRendering_Note.Text" xml:space="preserve"><value>JavaScript rendering needs a Playwright Chromium browser on this computer, which Agent-X does not install. Without one, or when rendering fails, Agent-X uses the page as downloaded, and a page that shows its text only through scripts then imports with little or no text, or fails with a message. A rendered page takes longer to import than a plain download.</value></data>
 
   <!-- UserGuide: Citations & Sources (Row 15) -->
@@ -1246,7 +1246,7 @@
   <data name="Inbox_FocusedTitle.Text" xml:space="preserve"><value>Focused Inbox Item</value></data>
   <data name="Inbox_FocusedDismissBtn.Content" xml:space="preserve"><value>Dismiss</value></data>
   <data name="Inbox_OpenedFromOpsBadge.Text" xml:space="preserve"><value>Opened from Operations</value></data>
-  <data name="Inbox_WebClipBadge.Text" xml:space="preserve"><value>Web Clip</value></data>
+  <data name="Inbox_WebClipBadge.Text" xml:space="preserve"><value>WEB CLIP</value></data>
   <data name="Inbox_AcceptBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Accept</value></data>
   <data name="Inbox_AcceptBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Accept</value></data>
   <data name="Inbox_DeferBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Defer</value></data>
@@ -1389,7 +1389,7 @@
   <data name="Ana_RefreshSummaryBtn.Content" xml:space="preserve"><value>Refresh Summary</value></data>
   <data name="Ana_DismissBtn.Content" xml:space="preserve"><value>Dismiss</value></data>
   <data name="Ana_NoSummaries.Text" xml:space="preserve"><value>No durable conversation summaries yet. Open Analytics again after a few chats to seed the first snapshots.</value></data>
-  <data name="Ana_OpenedFromOpsBadge.Text" xml:space="preserve"><value>Opened from Operations</value></data>
+  <data name="Ana_OpenedFromOpsBadge.Text" xml:space="preserve"><value>OPENED FROM OPERATIONS</value></data>
   <data name="Ana_RecallTitle.Text" xml:space="preserve"><value>Semantic Recall Probe</value></data>
   <data name="Ana_RecallSubtitle.Text" xml:space="preserve"><value>Durable message embeddings let you probe semantically similar past turns across conversations without relying on transient chat memory.</value></data>
   <data name="Ana_EmbeddedOverline.Text" xml:space="preserve"><value>EMBEDDED MESSAGES</value></data>
@@ -1496,12 +1496,12 @@
   <data name="Sync_FocusedHint.Text" xml:space="preserve"><value>The matching sync record stays pinned and marked until you dismiss this focus state.</value></data>
   <data name="Sync_DismissBtn.Content" xml:space="preserve"><value>Dismiss</value></data>
   <data name="Sync_LoadingHistory.Text" xml:space="preserve"><value>Loading sync history...</value></data>
-  <data name="Sync_OpenedFromOpsBadge.Text" xml:space="preserve"><value>Opened from Operations</value></data>
+  <data name="Sync_OpenedFromOpsBadge.Text" xml:space="preserve"><value>OPENED FROM OPERATIONS</value></data>
   <data name="Sync_ChangesRun.Text" xml:space="preserve"><value> changes</value></data>
   <data name="Sync_ConflictsRun.Text" xml:space="preserve"><value> conflicts</value></data>
   <data name="Sync_EmptyHistoryTitle.Text" xml:space="preserve"><value>No sync history yet</value></data>
   <data name="Sync_EmptyHistoryHint.Text" xml:space="preserve"><value>Sync history will appear here after your first sync operation.</value></data>
-  <data name="Onb_WelcomeTitle.Text" xml:space="preserve"><value>Welcome to Agent-X</value></data>
+  <data name="Onb_WelcomeTitle.Text" xml:space="preserve"><value>WELCOME TO AGENT-X</value></data>
   <data name="Onb_WelcomeSubtitle.Text" xml:space="preserve"><value>Your Local-First AI Intelligence Hub</value></data>
   <data name="Onb_PrivateTitle.Text" xml:space="preserve"><value>Private &amp; Secure</value></data>
   <data name="Onb_PrivateDesc.Text" xml:space="preserve"><value>With the built-in model, or Ollama on this computer, your documents and conversations are processed here. Cloud providers, Research Mode web search and the email and calendar connectors send data only when you set them up.</value></data>
@@ -1509,14 +1509,14 @@
   <data name="Onb_FreeDesc.Text" xml:space="preserve"><value>Local models, the built-in one or those you run in Ollama, cost nothing to use. OpenAI and Anthropic Claude are optional, and those providers bill you for what you use.</value></data>
   <data name="Onb_DataTitle.Text" xml:space="preserve"><value>Your Data, Your Rules</value></data>
   <data name="Onb_DataDesc.Text" xml:space="preserve"><value>Index your documents, search semantically, and chat with your files. Use local AI for full privacy, or optional cloud providers for additional model choices.</value></data>
-  <data name="Onb_OllamaTitle.Text" xml:space="preserve"><value>Connect to Ollama</value></data>
+  <data name="Onb_OllamaTitle.Text" xml:space="preserve"><value>CONNECT TO OLLAMA</value></data>
   <data name="Onb_OllamaDesc.Text" xml:space="preserve"><value>Ollama is a free tool that runs open-source models on your computer. It is optional: Agent-X also has a built-in model, offered a few steps later, so skip this step if you do not use Ollama. OpenAI and Anthropic keys can be added on that later step or in Settings.</value></data>
   <data name="Onb_EndpointOverline.Text" xml:space="preserve"><value>OLLAMA ENDPOINT</value></data>
   <data name="Onb_TestConnBtn.Content" xml:space="preserve"><value>Test Connection</value></data>
   <data name="Onb_OllamaHelpRun1.Text" xml:space="preserve"><value>Don't have Ollama? Visit</value></data>
   <data name="Onb_OllamaHelpRun2.Text" xml:space="preserve"><value>to install it.</value></data>
   <data name="Onb_SkipBtn.Content" xml:space="preserve"><value>Skip for now, I'll set it up later</value></data>
-  <data name="Onb_ModelsTitle.Text" xml:space="preserve"><value>Choose Your Models</value></data>
+  <data name="Onb_ModelsTitle.Text" xml:space="preserve"><value>CHOOSE YOUR MODELS</value></data>
   <data name="Onb_ModelsDesc.Text" xml:space="preserve"><value>Select a default chat model and an embedding model for semantic search.</value></data>
   <data name="Onb_LoadingModels.Text" xml:space="preserve"><value>Loading available models...</value></data>
   <data name="Onb_ChatModelOverline.Text" xml:space="preserve"><value>CHAT MODEL</value></data>
@@ -1527,7 +1527,7 @@
   <data name="Onb_NoModelsDesc.Text" xml:space="preserve"><value>No Ollama models could be listed: Ollama is not connected, or it has no models installed. You can configure models later in Settings or the Model Manager.</value></data>
   <data name="Onb_DefaultChatRun.Text" xml:space="preserve"><value>Default chat model:</value></data>
   <data name="Onb_DefaultEmbRun.Text" xml:space="preserve"><value>  |  Default embedding model:</value></data>
-  <data name="Onb_ReadyTitle.Text" xml:space="preserve"><value>Your AI is Ready</value></data>
+  <data name="Onb_ReadyTitle.Text" xml:space="preserve"><value>YOUR AI IS READY</value></data>
   <data name="Onb_ReadyDesc.Text" xml:space="preserve"><value>Agent-X includes a built-in AI model for fully offline operation. Optionally add cloud API keys for additional models.</value></data>
   <data name="Onb_BuiltinOverline.Text" xml:space="preserve"><value>BUILT-IN LOCAL MODEL</value></data>
   <data name="Onb_QuantCaption.Text" xml:space="preserve"><value>Q4_K_M quantization  |  ~2 GB  |  Runs entirely on your device</value></data>
@@ -1535,7 +1535,7 @@
   <data name="Onb_CloudOverline.Text" xml:space="preserve"><value>CLOUD PROVIDERS (OPTIONAL)</value></data>
   <data name="Onb_CloudDesc.Text" xml:space="preserve"><value>Connect cloud AI providers for access to GPT-4o, Claude, and other advanced models.</value></data>
   <data name="Onb_ApiKeysNote.Text" xml:space="preserve"><value>API keys are stored locally on your device and never sent anywhere except the respective provider.</value></data>
-  <data name="Onb_AllSetTitle.Text" xml:space="preserve"><value>You're All Set!</value></data>
+  <data name="Onb_AllSetTitle.Text" xml:space="preserve"><value>YOU'RE ALL SET!</value></data>
   <data name="Onb_AllSetDesc.Text" xml:space="preserve"><value>Agent-X is configured and ready to use. All settings can be changed anytime from the Settings page.</value></data>
   <data name="Onb_SummaryOverline.Text" xml:space="preserve"><value>CONFIGURATION SUMMARY</value></data>
   <data name="Onb_OllamaStatusLabel.Text" xml:space="preserve"><value>Ollama Status</value></data>
@@ -2367,7 +2367,7 @@
   <data name="PastSelf_ShowBeliefEvolution.Content" xml:space="preserve"><value>Show Belief Evolution</value></data>
   <data name="PastSelf_GetActiveTopics.Content" xml:space="preserve"><value>Get Active Topics</value></data>
   <data name="PastSelf_SearchingYourPast.Text" xml:space="preserve"><value>Searching your past...</value></data>
-  <data name="PastSelf_YourViewHasEvolved.Text" xml:space="preserve"><value>Your view has evolved</value></data>
+  <data name="PastSelf_YourViewHasEvolved.Text" xml:space="preserve"><value>YOUR VIEW HAS EVOLVED</value></data>
   <data name="PastSelf_Confidence.Text" xml:space="preserve"><value>Confidence</value></data>
   <data name="PastSelf_EvidenceFromYourConversations.Text" xml:space="preserve"><value>Evidence from your conversations</value></data>
   <data name="PastSelf_RelatedConversations.Text" xml:space="preserve"><value>Related Conversations</value></data>
@@ -2402,7 +2402,7 @@
   <data name="QuickAct_ChooseADocumentPh.PlaceholderText" xml:space="preserve"><value>Choose a document...</value></data>
   <data name="QuickAct_GenerateLayeredSummary.Content" xml:space="preserve"><value>Generate Layered Summary</value></data>
   <data name="QuickAct_Summary.Text" xml:space="preserve"><value>Summary</value></data>
-  <data name="QuickAct_Layered.Text" xml:space="preserve"><value>Layered</value></data>
+  <data name="QuickAct_Layered.Text" xml:space="preserve"><value>LAYERED</value></data>
   <data name="QuickAct_SynthesizedFromIndexedSections.Text" xml:space="preserve"><value>Synthesized from indexed sections before final reduction.</value></data>
   <data name="QuickAct_SelectADocumentTo.Text" xml:space="preserve"><value>Select a document to extract key points</value></data>
   <data name="QuickAct_ChooseADocumentPh2.PlaceholderText" xml:space="preserve"><value>Choose a document...</value></data>
@@ -2466,22 +2466,22 @@
   <data name="HwAdvisor_SystemRam.Text" xml:space="preserve"><value>System RAM</value></data>
   <data name="HwAdvisor_TotalRam.Text" xml:space="preserve"><value>Total RAM</value></data>
   <data name="HwAdvisor_Available.Text" xml:space="preserve"><value>Available</value></data>
-  <data name="HwAdvisor_NoNpu.Text" xml:space="preserve"><value>No NPU</value></data>
+  <data name="HwAdvisor_NoNpu.Text" xml:space="preserve"><value>NO NPU</value></data>
   <data name="HwAdvisor_RecommendedConfiguration.Text" xml:space="preserve"><value>Recommended Configuration</value></data>
   <data name="HwAdvisor_PerformanceTier.Text" xml:space="preserve"><value>PERFORMANCE TIER</value></data>
   <data name="HwAdvisor_RecommendedModelsForYour.Text" xml:space="preserve"><value>Recommended Models for Your System</value></data>
   <data name="HwAdvisor_TheseModelsAreOptimized.Text" xml:space="preserve"><value>These models are optimized for your detected hardware capabilities.</value></data>
   <data name="HwAdvisor_ChatModels.Text" xml:space="preserve"><value>Chat Models</value></data>
-  <data name="HwAdvisor_Chat.Text" xml:space="preserve"><value>Chat</value></data>
-  <data name="HwAdvisor_Installed.Text" xml:space="preserve"><value>Installed</value></data>
+  <data name="HwAdvisor_Chat.Text" xml:space="preserve"><value>CHAT</value></data>
+  <data name="HwAdvisor_Installed.Text" xml:space="preserve"><value>INSTALLED</value></data>
   <data name="HwAdvisor_Install.Text" xml:space="preserve"><value>Install</value></data>
   <data name="HwAdvisor_CodeModels.Text" xml:space="preserve"><value>Code Models</value></data>
-  <data name="HwAdvisor_Code.Text" xml:space="preserve"><value>Code</value></data>
-  <data name="HwAdvisor_Installed2.Text" xml:space="preserve"><value>Installed</value></data>
+  <data name="HwAdvisor_Code.Text" xml:space="preserve"><value>CODE</value></data>
+  <data name="HwAdvisor_Installed2.Text" xml:space="preserve"><value>INSTALLED</value></data>
   <data name="HwAdvisor_Install2.Text" xml:space="preserve"><value>Install</value></data>
   <data name="HwAdvisor_EmbeddingModels.Text" xml:space="preserve"><value>Embedding Models</value></data>
-  <data name="HwAdvisor_Embedding.Text" xml:space="preserve"><value>Embedding</value></data>
-  <data name="HwAdvisor_Installed3.Text" xml:space="preserve"><value>Installed</value></data>
+  <data name="HwAdvisor_Embedding.Text" xml:space="preserve"><value>EMBEDDING</value></data>
+  <data name="HwAdvisor_Installed3.Text" xml:space="preserve"><value>INSTALLED</value></data>
   <data name="HwAdvisor_Install3.Text" xml:space="preserve"><value>Install</value></data>
   <data name="HwAdvisor_LocalAiOnly.Text" xml:space="preserve"><value>Local AI Only</value></data>
   <data name="HwAdvisor_AllModelsRunEntirely.Text" xml:space="preserve"><value> - All models run entirely on your hardware. No data is sent to external servers. Your hardware information never leaves this machine.</value></data>
@@ -3361,7 +3361,7 @@
   <data name="CalSet_LastSynced.Text" xml:space="preserve"><value>Last synced</value></data>
   <data name="CalSet_NextSync.Text" xml:space="preserve"><value>Next sync</value></data>
   <data name="CalSet_Status.Text" xml:space="preserve"><value>Status</value></data>
-  <data name="Plugin_OpenedFromOperations.Text" xml:space="preserve"><value>Opened from Operations</value></data>
+  <data name="Plugin_OpenedFromOperations.Text" xml:space="preserve"><value>OPENED FROM OPERATIONS</value></data>
   <data name="Plugin_FocusedConnector.Text" xml:space="preserve"><value>Focused Connector</value></data>
   <data name="Plugin_Dismiss.Content" xml:space="preserve"><value>Dismiss</value></data>
   <data name="ExportDlg_ExportConversation.Title" xml:space="preserve"><value>Export Conversation</value></data>

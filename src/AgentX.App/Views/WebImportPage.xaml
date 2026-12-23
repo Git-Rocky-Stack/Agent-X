@@ -125,8 +125,7 @@
                         <TextBlock Grid.Row="0" Grid.Column="0" x:Uid="WebImport_Title" Text="Title" Style="{StaticResource LabelStyle}" />
                         <TextBlock Grid.Row="0" Grid.Column="1"
                                    Text="{x:Bind ViewModel.PreviewTitle, Mode=OneWay}"
-                                   Style="{StaticResource BodyStyle}"
-                                   FontWeight="SemiBold"
+                                   Style="{StaticResource BodyStrongStyle}"
                                    TextWrapping="Wrap" />
 
                         <TextBlock Grid.Row="1" Grid.Column="0" x:Uid="WebImport_Site" Text="Site" Style="{StaticResource LabelStyle}" />
@@ -224,8 +223,7 @@
                                     <!-- URL + Doc Name -->
                                     <StackPanel Spacing="2">
                                         <TextBlock Text="{x:Bind DocumentName}"
-                                                   Style="{StaticResource BodyStyle}"
-                                                   FontWeight="SemiBold"
+                                                   Style="{StaticResource BodyStrongStyle}"
                                                    TextTrimming="CharacterEllipsis" />
                                         <TextBlock Text="{x:Bind Url}"
                                                    Style="{StaticResource CaptionStyle}"

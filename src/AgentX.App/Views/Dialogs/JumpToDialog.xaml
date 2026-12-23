@@ -35,9 +35,8 @@
                             <TextBlock
                                 Text="{x:Bind Label}"
                                 TextTrimming="CharacterEllipsis" />
-                            <TextBlock
+                            <TextBlock Style="{StaticResource BodySmallStyle}"
                                 Text="{x:Bind Subtitle, TargetNullValue=''}"
-                                FontSize="12"
                                 TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                     </Grid>

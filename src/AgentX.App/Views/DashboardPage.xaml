@@ -143,8 +143,7 @@
                             </Border>
                             <TextBlock Style="{StaticResource CaptionStyle}">
                                 <Run x:Uid="Dash_AcrossRun" Text="across " />
-                                <Run Text="{x:Bind ViewModel.TotalCollections, Mode=OneWay}"
-                                     FontWeight="SemiBold"
+                                <Run FontFamily="{StaticResource FontTelemetry}" Text="{x:Bind ViewModel.TotalCollections, Mode=OneWay}"
                                      Foreground="{ThemeResource TextSecondaryBrush}" />
                                 <Run x:Uid="Dash_CollectionsRun" Text=" collections" />
                             </TextBlock>
@@ -164,10 +163,8 @@
                             </Border>
                             <StackPanel Spacing="4">
                                 <TextBlock Style="{StaticResource CaptionStyle}">
-                                    <Run Text="{x:Bind ViewModel.IndexedPercent, Mode=OneWay}"
-                                         FontWeight="SemiBold"
-                                         Foreground="{ThemeResource TextSecondaryBrush}" />
-                                    <Run x:Uid="Dash_IndexedRun" Text="% indexed" />
+                                    <Run FontFamily="{StaticResource FontTelemetry}" Text="{x:Bind ViewModel.IndexedPercent, Mode=OneWay}"
+                                         Foreground="{ThemeResource TextSecondaryBrush}" /><Run x:Uid="Dash_IndexedRun" Text="% indexed" />
                                 </TextBlock>
                                 <controls:SegmentMeter Value="{x:Bind ViewModel.IndexedPercent, Mode=OneWay}"
                                                        Maximum="100"
@@ -189,8 +186,7 @@
                                            Foreground="{ThemeResource LcdPhosphorBrush}" />
                             </Border>
                             <TextBlock Style="{StaticResource CaptionStyle}">
-                                <Run Text="{x:Bind ViewModel.TotalTokensUsed, Mode=OneWay}"
-                                     FontWeight="SemiBold"
+                                <Run FontFamily="{StaticResource FontTelemetry}" Text="{x:Bind ViewModel.TotalTokensUsed, Mode=OneWay}"
                                      Foreground="{ThemeResource TextSecondaryBrush}" />
                                 <Run x:Uid="Dash_TokensUsedRun" Text=" tokens used" />
                             </TextBlock>
@@ -268,8 +264,7 @@
                                 <TextBlock Text="{x:Bind ViewModel.ConversationIntelligenceHeadline, Mode=OneWay}"
                                            Style="{StaticResource HeadingSmallStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.ConversationIntelligenceStatus, Mode=OneWay}"
-                                           Style="{StaticResource BodyStyle}"
-                                           FontWeight="SemiBold"
+                                           Style="{StaticResource BodyStrongStyle}"
                                            TextWrapping="Wrap" />
                                 <TextBlock Text="{x:Bind ViewModel.ConversationIntelligenceDetail, Mode=OneWay}"
                                            Style="{StaticResource CaptionStyle}"
@@ -278,10 +273,8 @@
 
                             <Button Grid.Row="2"
                                     x:Uid="Dash_OpenAnalyticsBtn" Content="Open Analytics"
-                                    Style="{StaticResource GhostButtonStyle}"
+                                    Style="{StaticResource ToolbarButtonStyle}"
                                     HorizontalAlignment="Left"
-                                    Padding="8,4"
-                                    FontSize="12"
                                     Command="{x:Bind ViewModel.NavigateToAnalyticsCommand}" />
                         </Grid>
                     </controls:Faceplate>
@@ -300,8 +293,7 @@
                                 <TextBlock Text="{x:Bind ViewModel.SyncHealthHeadline, Mode=OneWay}"
                                            Style="{StaticResource HeadingSmallStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.SyncHealthStatus, Mode=OneWay}"
-                                           Style="{StaticResource BodyStyle}"
-                                           FontWeight="SemiBold"
+                                           Style="{StaticResource BodyStrongStyle}"
                                            TextWrapping="Wrap" />
                                 <TextBlock Text="{x:Bind ViewModel.SyncHealthDetail, Mode=OneWay}"
                                            Style="{StaticResource CaptionStyle}"
@@ -310,10 +302,8 @@
 
                             <Button Grid.Row="2"
                                     x:Uid="Dash_OpenSyncBtn" Content="Open Sync"
-                                    Style="{StaticResource GhostButtonStyle}"
+                                    Style="{StaticResource ToolbarButtonStyle}"
                                     HorizontalAlignment="Left"
-                                    Padding="8,4"
-                                    FontSize="12"
                                     Command="{x:Bind ViewModel.NavigateToSyncSettingsCommand}" />
                         </Grid>
                     </controls:Faceplate>
@@ -332,8 +322,7 @@
                                 <TextBlock Text="{x:Bind ViewModel.ConnectorsHeadline, Mode=OneWay}"
                                            Style="{StaticResource HeadingSmallStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.ConnectorsStatus, Mode=OneWay}"
-                                           Style="{StaticResource BodyStyle}"
-                                           FontWeight="SemiBold"
+                                           Style="{StaticResource BodyStrongStyle}"
                                            TextWrapping="Wrap" />
                                 <TextBlock Text="{x:Bind ViewModel.ConnectorsDetail, Mode=OneWay}"
                                            Style="{StaticResource CaptionStyle}"
@@ -342,10 +331,8 @@
 
                             <Button Grid.Row="2"
                                     x:Uid="Dash_OpenPluginsBtn" Content="Open Plugins"
-                                    Style="{StaticResource GhostButtonStyle}"
+                                    Style="{StaticResource ToolbarButtonStyle}"
                                     HorizontalAlignment="Left"
-                                    Padding="8,4"
-                                    FontSize="12"
                                     Command="{x:Bind ViewModel.NavigateToPluginManagerCommand}" />
                         </Grid>
                     </controls:Faceplate>
@@ -364,8 +351,7 @@
                                 <TextBlock Text="{x:Bind ViewModel.InboxHeadline, Mode=OneWay}"
                                            Style="{StaticResource HeadingSmallStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.InboxStatus, Mode=OneWay}"
-                                           Style="{StaticResource BodyStyle}"
-                                           FontWeight="SemiBold"
+                                           Style="{StaticResource BodyStrongStyle}"
                                            TextWrapping="Wrap" />
                                 <TextBlock Text="{x:Bind ViewModel.InboxDetail, Mode=OneWay}"
                                            Style="{StaticResource CaptionStyle}"
@@ -374,10 +360,8 @@
 
                             <Button Grid.Row="2"
                                     x:Uid="Dash_OpenInboxBtn" Content="Open Inbox"
-                                    Style="{StaticResource GhostButtonStyle}"
+                                    Style="{StaticResource ToolbarButtonStyle}"
                                     HorizontalAlignment="Left"
-                                    Padding="8,4"
-                                    FontSize="12"
                                     Command="{x:Bind ViewModel.NavigateToInboxCommand}" />
                         </Grid>
                     </controls:Faceplate>
@@ -396,8 +380,7 @@
                                 <TextBlock Text="{x:Bind ViewModel.WorkflowHeadline, Mode=OneWay}"
                                            Style="{StaticResource HeadingSmallStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.WorkflowStatus, Mode=OneWay}"
-                                           Style="{StaticResource BodyStyle}"
-                                           FontWeight="SemiBold"
+                                           Style="{StaticResource BodyStrongStyle}"
                                            TextWrapping="Wrap" />
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <Border Style="{StaticResource BadgeDefaultStyle}">
@@ -418,10 +401,8 @@
 
                             <Button Grid.Row="2"
                                     x:Uid="Dash_OpenWorkflowsBtn" Content="Open Workflows"
-                                    Style="{StaticResource GhostButtonStyle}"
+                                    Style="{StaticResource ToolbarButtonStyle}"
                                     HorizontalAlignment="Left"
-                                    Padding="8,4"
-                                    FontSize="12"
                                     Command="{x:Bind ViewModel.NavigateToWorkflowsCommand}" />
                         </Grid>
                     </controls:Faceplate>
@@ -451,9 +432,7 @@
 
                             <Button Grid.Column="1"
                                     x:Uid="Dash_ViewAllDocsBtn" Content="View All"
-                                    Style="{StaticResource GhostButtonStyle}"
-                                    Padding="8,4"
-                                    FontSize="12"
+                                    Style="{StaticResource ToolbarButtonStyle}"
                                     Command="{x:Bind ViewModel.NavigateToVaultCommand}" />
                         </Grid>
 
@@ -525,9 +504,7 @@
 
                             <Button Grid.Column="1"
                                     x:Uid="Dash_ViewAllConvBtn" Content="View All"
-                                    Style="{StaticResource GhostButtonStyle}"
-                                    Padding="8,4"
-                                    FontSize="12"
+                                    Style="{StaticResource ToolbarButtonStyle}"
                                     Command="{x:Bind ViewModel.NavigateToChatCommand}" />
                         </Grid>
 
@@ -582,7 +559,7 @@
                                                 <Border Style="{StaticResource BadgeDefaultStyle}"
                                                         Padding="4,2"
                                                         HorizontalAlignment="Right">
-                                                    <TextBlock Style="{StaticResource CaptionStyle}" FontSize="10">
+                                                    <TextBlock Style="{StaticResource CaptionStyle}">
                                                         <Run Text="{x:Bind MessageCount}" />
                                                         <Run x:Uid="Dash_MsgsRun" Text=" msgs" />
                                                     </TextBlock>
@@ -640,7 +617,6 @@
                                         <!-- File type label -->
                                         <TextBlock Text="{x:Bind FileType}"
                                                    Style="{StaticResource LabelStyle}"
-                                                   FontSize="11"
                                                    VerticalAlignment="Center" />
 
                                         <!-- Bar track with filled bar using ProgressBar -->
@@ -658,8 +634,7 @@
                                                     Orientation="Horizontal" Spacing="4"
                                                     VerticalAlignment="Center">
                                             <TextBlock Text="{x:Bind PercentageLabel}"
-                                                       Style="{StaticResource CaptionStyle}"
-                                                       FontWeight="SemiBold"
+                                                       Style="{StaticResource CaptionStrongStyle}"
                                                        Foreground="{ThemeResource TextSecondaryBrush}" />
                                             <TextBlock Text="{x:Bind CountLabel}"
                                                        Style="{StaticResource CaptionStyle}" />
@@ -704,13 +679,11 @@
 
                                             <TextBlock Text="{x:Bind Name}"
                                                        Style="{StaticResource BodyStyle}"
-                                                       FontSize="13"
                                                        MaxLines="1"
                                                        TextTrimming="CharacterEllipsis" />
                                             <TextBlock Grid.Column="1"
                                                        Text="{x:Bind CountLabel}"
-                                                       Style="{StaticResource CaptionStyle}"
-                                                       FontWeight="SemiBold"
+                                                       Style="{StaticResource CaptionStrongStyle}"
                                                        Foreground="{ThemeResource TextSecondaryBrush}" />
                                         </Grid>
 
@@ -753,7 +726,7 @@
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
                             <Border Style="{StaticResource BadgeWarningStyle}"
                                     Visibility="{x:Bind ViewModel.HasBeliefConflicts, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                                <TextBlock Text="{x:Bind ViewModel.BeliefConflictsHeadline, Mode=OneWay}"
+                                <TextBlock Text="{x:Bind ViewModel.BeliefConflictsHeadline, Mode=OneWay, Converter={StaticResource UpperCase}}"
                                            Style="{StaticResource BadgeStyle}" />
                             </Border>
                         </StackPanel>
@@ -812,15 +785,14 @@
                                                    TextWrapping="Wrap">
                                             <Run x:Uid="Dash_PreviouslyRun" Text="Previously: " />
                                             <Run Text="{x:Bind PreviousStance, Mode=OneWay}"
-                                                 Foreground="{ThemeResource TextSecondaryBrush}"
-                                                 FontSize="11" />
+                                                 Foreground="{ThemeResource TextSecondaryBrush}" />
                                         </TextBlock>
 
                                         <TextBlock Grid.Row="2"
                                                    Style="{StaticResource BodySecondaryStyle}"
                                                    TextWrapping="Wrap">
                                             <Run x:Uid="Dash_CurrentlyRun" Text="Currently: " />
-                                            <Run Text="{x:Bind CurrentStance, Mode=OneWay}"
+                                            <Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="{x:Bind CurrentStance, Mode=OneWay}"
                                                  Foreground="{ThemeResource TextPrimaryBrush}"
                                                  FontWeight="SemiBold" />
                                         </TextBlock>
@@ -874,7 +846,7 @@
                                     VerticalAlignment="Top"
                                     Visibility="{x:Bind ViewModel.HasRecommendedActions, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Text="{x:Bind ViewModel.RecommendedActions.Count, Mode=OneWay}"
-                                           Style="{StaticResource BadgeStyle}" />
+                                           Style="{StaticResource TelemetryStyle}" />
                             </Border>
                         </Grid>
 
@@ -904,15 +876,14 @@
                                                 </Grid.ColumnDefinitions>
 
                                                 <TextBlock Text="{x:Bind Title}"
-                                                           Style="{StaticResource BodyStyle}"
-                                                           FontWeight="SemiBold"
+                                                           Style="{StaticResource BodyStrongStyle}"
                                                            VerticalAlignment="Center"
                                                            TextWrapping="WrapWholeWords" />
 
                                                 <Border Grid.Column="1"
                                                         Style="{StaticResource BadgeDefaultStyle}"
                                                         VerticalAlignment="Center">
-                                                    <TextBlock Text="{x:Bind CategoryLabel}"
+                                                    <TextBlock Text="{x:Bind CategoryLabel, Converter={StaticResource UpperCase}}"
                                                                Style="{StaticResource BadgeStyle}" />
                                                 </Border>
                                             </Grid>
@@ -927,9 +898,7 @@
                                                     CommandParameter="{Binding}"
                                                     Content="{x:Bind CommandText}"
                                                     Style="{StaticResource SecondaryButtonStyle}"
-                                                    HorizontalAlignment="Left"
-                                                    Padding="12,8"
-                                                    FontSize="12" />
+                                                    HorizontalAlignment="Left" />
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
@@ -956,8 +925,6 @@
                             AutomationProperties.LabeledBy="{x:Bind NewChatTileLabel}">
                         <TextBlock HorizontalAlignment="Center"
                                    x:Name="NewChatTileLabel" x:Uid="Dash_NewChatLabel" Text="New Chat"
-                                   Style="{StaticResource BodyStyle}"
-                                   FontWeight="SemiBold"
                                    VerticalAlignment="Center" />
                     </Button>
 
@@ -970,8 +937,6 @@
                             AutomationProperties.LabeledBy="{x:Bind ImportFilesTileLabel}">
                         <TextBlock HorizontalAlignment="Center"
                                    x:Name="ImportFilesTileLabel" x:Uid="Dash_ImportFilesLabel" Text="Import Files"
-                                   Style="{StaticResource BodyStyle}"
-                                   FontWeight="SemiBold"
                                    VerticalAlignment="Center" />
                     </Button>
 
@@ -984,8 +949,6 @@
                             AutomationProperties.LabeledBy="{x:Bind SearchTileLabel}">
                         <TextBlock HorizontalAlignment="Center"
                                    x:Name="SearchTileLabel" x:Uid="Dash_SearchLabel" Text="Search"
-                                   Style="{StaticResource BodyStyle}"
-                                   FontWeight="SemiBold"
                                    VerticalAlignment="Center" />
                     </Button>
 
@@ -998,8 +961,6 @@
                             AutomationProperties.LabeledBy="{x:Bind AskFilesTileLabel}">
                         <TextBlock HorizontalAlignment="Center"
                                    x:Name="AskFilesTileLabel" x:Uid="Dash_AskFilesLabel" Text="Ask Files"
-                                   Style="{StaticResource BodyStyle}"
-                                   FontWeight="SemiBold"
                                    VerticalAlignment="Center" />
                     </Button>
 
@@ -1012,8 +973,6 @@
                             AutomationProperties.LabeledBy="{x:Bind QuickActionsTileLabel}">
                         <TextBlock HorizontalAlignment="Center"
                                    x:Name="QuickActionsTileLabel" x:Uid="Dash_QuickActionsLabel" Text="Quick Actions"
-                                   Style="{StaticResource BodyStyle}"
-                                   FontWeight="SemiBold"
                                    VerticalAlignment="Center" />
                     </Button>
                 </Grid>
@@ -1086,7 +1045,7 @@
                         <TextBlock Style="{StaticResource BodySmallStyle}"
                                    Foreground="{ThemeResource WellTextSecondaryBrush}"
                                    TextWrapping="Wrap">
-                            <Run Text="{x:Bind ViewModel.PrivacyTitle, Mode=OneWay}" FontWeight="SemiBold" Foreground="{ThemeResource WellTextBrush}" />
+                            <Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="{x:Bind ViewModel.PrivacyTitle, Mode=OneWay}" FontWeight="SemiBold" Foreground="{ThemeResource WellTextBrush}" />
                             <Run Text=" - " />
                             <Run Text="{x:Bind ViewModel.PrivacySummary, Mode=OneWay}" />
                         </TextBlock>
@@ -1103,7 +1062,7 @@
                             <TextBlock Style="{StaticResource BodySmallStyle}"
                                        Foreground="{ThemeResource WellTextSecondaryBrush}"
                                        TextWrapping="Wrap">
-                                <Run Text="{x:Bind ViewModel.PrivacyTitle, Mode=OneWay}" FontWeight="SemiBold" Foreground="{ThemeResource WellTextBrush}" />
+                                <Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="{x:Bind ViewModel.PrivacyTitle, Mode=OneWay}" FontWeight="SemiBold" Foreground="{ThemeResource WellTextBrush}" />
                                 <Run Text=" - " />
                                 <Run Text="{x:Bind ViewModel.PrivacySummary, Mode=OneWay}" />
                             </TextBlock>
@@ -1118,7 +1077,7 @@
                                     <TextBlock Style="{StaticResource CaptionStyle}"
                                                Foreground="{ThemeResource WellTextSecondaryBrush}"
                                                TextWrapping="Wrap">
-                                        <Run Text="{x:Bind Surface}" FontWeight="SemiBold" Foreground="{ThemeResource WellTextBrush}" />
+                                        <Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="{x:Bind Surface}" FontWeight="SemiBold" Foreground="{ThemeResource WellTextBrush}" />
                                         <Run Text=" - " />
                                         <Run Text="{x:Bind Detail}" />
                                     </TextBlock>

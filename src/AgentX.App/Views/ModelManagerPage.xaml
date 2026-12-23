@@ -80,7 +80,7 @@
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <!-- Model count badge -->
                             <Border Style="{StaticResource BadgeDefaultStyle}">
-                                <TextBlock Style="{StaticResource BadgeStyle}">
+                                <TextBlock Style="{StaticResource TelemetryStyle}">
                                     <Run Text="{x:Bind ViewModel.TotalModels, Mode=OneWay}" />
                                     <Run x:Uid="ModelMgr_Models" Text=" Models" />
                                 </TextBlock>
@@ -89,7 +89,7 @@
                             <!-- Total size badge -->
                             <Border Style="{StaticResource BadgeDefaultStyle}">
                                 <TextBlock Text="{x:Bind ViewModel.TotalModelSize, Mode=OneWay}"
-                                           Style="{StaticResource BadgeStyle}" />
+                                           Style="{StaticResource TelemetryStyle}" />
                             </Border>
                         </StackPanel>
                     </StackPanel>
@@ -262,7 +262,7 @@
                                Style="{StaticResource HeadingMediumStyle}" />
                     <Border Style="{StaticResource BadgeDefaultStyle}"
                             VerticalAlignment="Center">
-                        <TextBlock Style="{StaticResource BadgeStyle}">
+                        <TextBlock Style="{StaticResource TelemetryStyle}">
                             <Run Text="{x:Bind ViewModel.TotalModels, Mode=OneWay}" />
                         </TextBlock>
                     </Border>
@@ -316,8 +316,7 @@
                                                 CornerRadius="{StaticResource RControl}"
                                                 Padding="8,3,8,3"
                                                 Visibility="{x:Bind IsActive, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                                            <TextBlock x:Uid="ModelMgr_Active" Text="ACTIVE"
-                                                       FontSize="10" FontWeight="Bold"
+                                            <TextBlock Style="{StaticResource BadgeStyle}" x:Uid="ModelMgr_Active" Text="ACTIVE"
                                                        Foreground="{ThemeResource SuccessBrush}"
                                                        CharacterSpacing="60" />
                                         </Border>
@@ -332,7 +331,7 @@
                                                 Click="OnSetActiveModelClick"
                                                 IsEnabled="{x:Bind IsActive, Mode=OneWay, Converter={StaticResource InverseBool}}"
                                                 AutomationProperties.LabeledBy="{Binding ElementName=SetActiveLabel}">
-                                            <TextBlock x:Name="SetActiveLabel" x:Uid="ModelMgr_SetActive" Text="Set Active" FontSize="12" FontWeight="SemiBold" />
+                                            <TextBlock x:Name="SetActiveLabel" x:Uid="ModelMgr_SetActive" Text="Set Active" />
                                         </Button>
                                         <Button Style="{StaticResource GhostButtonStyle}"
                                                 Padding="12,8,12,8" MinHeight="34"
@@ -354,7 +353,7 @@
                                         <!-- Family badge -->
                                         <Border Style="{StaticResource BadgeAccentStyle}"
                                                 Visibility="{x:Bind Family, Mode=OneWay, Converter={StaticResource StringToVis}}">
-                                            <TextBlock Text="{x:Bind Family, Mode=OneWay}"
+                                            <TextBlock Text="{x:Bind Family, Mode=OneWay, Converter={StaticResource UpperCase}}"
                                                        Style="{StaticResource BadgeStyle}"
                                                        Foreground="{ThemeResource TextAccentBrush}" />
                                         </Border>
@@ -362,14 +361,14 @@
                                         <!-- Size badge -->
                                         <Border Style="{StaticResource BadgeDefaultStyle}">
                                             <TextBlock Text="{x:Bind SizeFormatted, Mode=OneWay}"
-                                                       Style="{StaticResource BadgeStyle}" />
+                                                       Style="{StaticResource TelemetryStyle}" />
                                         </Border>
 
                                         <!-- Quantization badge -->
                                         <Border Style="{StaticResource BadgeDefaultStyle}"
                                                 Visibility="{x:Bind QuantizationLevel, Mode=OneWay, Converter={StaticResource StringToVis}}">
                                             <TextBlock Text="{x:Bind QuantizationLevel, Mode=OneWay}"
-                                                       Style="{StaticResource BadgeStyle}"
+                                                       Style="{StaticResource TelemetryStyle}"
                                                        Foreground="{ThemeResource TextSecondaryBrush}" />
                                         </Border>
 
@@ -377,9 +376,9 @@
                                         <Border Style="{StaticResource BadgeDefaultStyle}">
                                             <StackPanel Orientation="Horizontal" Spacing="4">
                                                 <TextBlock Text="{x:Bind ParameterCountFormatted, Mode=OneWay}"
-                                                           Style="{StaticResource BadgeStyle}" />
+                                                           Style="{StaticResource TelemetryStyle}" />
                                                 <TextBlock x:Uid="ModelMgr_Params" Text="params"
-                                                           Style="{StaticResource BadgeStyle}"
+                                                           Style="{StaticResource TelemetryStyle}"
                                                            Foreground="{ThemeResource TextTertiaryBrush}" />
                                             </StackPanel>
                                         </Border>
@@ -388,9 +387,9 @@
                                         <Border Style="{StaticResource BadgeDefaultStyle}">
                                             <StackPanel Orientation="Horizontal" Spacing="4">
                                                 <TextBlock Text="{x:Bind ContextLengthFormatted, Mode=OneWay}"
-                                                           Style="{StaticResource BadgeStyle}" />
+                                                           Style="{StaticResource TelemetryStyle}" />
                                                 <TextBlock x:Uid="ModelMgr_Ctx" Text="ctx"
-                                                           Style="{StaticResource BadgeStyle}"
+                                                           Style="{StaticResource TelemetryStyle}"
                                                            Foreground="{ThemeResource TextTertiaryBrush}" />
                                             </StackPanel>
                                         </Border>

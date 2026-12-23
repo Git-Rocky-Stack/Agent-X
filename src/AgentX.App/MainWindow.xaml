@@ -68,11 +68,9 @@
                         <StackPanel VerticalAlignment="Center" Spacing="0">
                             <TextBlock Text="Agent-X"
                                        Style="{StaticResource HeadingSmallStyle}"
-                                       FontWeight="Bold"
                                        CharacterSpacing="-10" />
                             <TextBlock Text="INTELLIGENCE HUB"
-                                       Style="{StaticResource OverlineStyle}"
-                                       FontSize="10.5" />
+                                       Style="{StaticResource OverlineStyle}" />
                         </StackPanel>
                     </StackPanel>
                 </Grid>
@@ -360,7 +358,6 @@
                             <TextBlock x:Name="StatusText"
                                        x:Uid="Main_Initializing" Text="Initializing..."
                                        Style="{StaticResource LcdStyle}"
-                                       FontSize="11"
                                        VerticalAlignment="Center" />
                         </Grid>
                     </Border>
@@ -404,7 +401,6 @@
                             <TextBlock x:Name="IndexingText"
                                        Text="0"
                                        Style="{StaticResource LcdStyle}"
-                                       FontSize="11"
                                        Opacity="0.35"
                                        VerticalAlignment="Center" />
                         </Grid>
@@ -433,7 +429,6 @@
                             <TextBlock x:Name="DocCountText"
                                        Text="0"
                                        Style="{StaticResource LcdStyle}"
-                                       FontSize="11"
                                        VerticalAlignment="Center" />
                         </Grid>
                     </Border>

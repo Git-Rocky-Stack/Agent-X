@@ -51,7 +51,7 @@
                     <StackPanel Grid.Column="0" Spacing="4">
                         <TextBlock x:Uid="Backup_Database" Text="Database" Style="{StaticResource CaptionStyle}" />
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <TextBlock Style="{StaticResource HeadingSmallStyle}" FontWeight="Bold">
+                            <TextBlock Style="{StaticResource HeadingSmallStyle}">
                                 <Run Text="{x:Bind ViewModel.DatabaseSizeMB, Mode=OneWay}" />
                             </TextBlock>
                             <TextBlock Text="MB" Style="{StaticResource CaptionStyle}"
@@ -63,7 +63,7 @@
                     <StackPanel Grid.Column="1" Spacing="4">
                         <TextBlock x:Uid="Backup_Documents" Text="Documents" Style="{StaticResource CaptionStyle}" />
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <TextBlock Style="{StaticResource HeadingSmallStyle}" FontWeight="Bold">
+                            <TextBlock Style="{StaticResource HeadingSmallStyle}">
                                 <Run Text="{x:Bind ViewModel.DocumentsSizeMB, Mode=OneWay}" />
                             </TextBlock>
                             <TextBlock Text="MB" Style="{StaticResource CaptionStyle}"
@@ -75,7 +75,7 @@
                     <StackPanel Grid.Column="2" Spacing="4">
                         <TextBlock x:Uid="Backup_TotalEstimated" Text="Total Estimated" Style="{StaticResource CaptionStyle}" />
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <TextBlock Style="{StaticResource HeadingSmallStyle}" FontWeight="Bold"
+                            <TextBlock Style="{StaticResource HeadingSmallStyle}"
                                        Foreground="{ThemeResource AccentPrimaryBrush}">
                                 <Run Text="{x:Bind ViewModel.EstimatedSizeMB, Mode=OneWay}" />
                             </TextBlock>
@@ -88,7 +88,7 @@
                     <StackPanel Grid.Column="3" Spacing="4">
                         <TextBlock x:Uid="Backup_Documents2" Text="Documents" Style="{StaticResource CaptionStyle}" />
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Style="{StaticResource HeadingSmallStyle}" FontWeight="Bold">
+                            <TextBlock Style="{StaticResource HeadingSmallStyle}">
                                 <Run Text="{x:Bind ViewModel.EstimatedDocCount, Mode=OneWay}" />
                             </TextBlock>
 
@@ -314,8 +314,7 @@
                             Padding="16">
                         <StackPanel Spacing="4">
                             <TextBlock x:Uid="Backup_RestoreComplete" Text="Restore Complete"
-                                       Style="{StaticResource BodyStyle}"
-                                       FontWeight="SemiBold"
+                                       Style="{StaticResource BodyStrongStyle}"
                                        Foreground="{ThemeResource SuccessBrush}" />
                             <TextBlock Text="{x:Bind ViewModel.RestoreSummary, Mode=OneWay}"
                                        Style="{StaticResource CaptionStyle}"
@@ -355,8 +354,7 @@
                                         <!-- Details -->
                                         <StackPanel Spacing="2" VerticalAlignment="Center">
                                             <TextBlock Text="{x:Bind FileName}"
-                                                       Style="{StaticResource BodyStyle}"
-                                                       FontWeight="SemiBold"
+                                                       Style="{StaticResource BodyStrongStyle}"
                                                        TextTrimming="CharacterEllipsis" />
                                             <StackPanel Orientation="Horizontal" Spacing="12">
                                                 <TextBlock Style="{StaticResource CaptionStyle}">

@@ -41,8 +41,7 @@
                         <!-- Text content -->
                         <StackPanel Grid.Column="1" Spacing="2">
                             <TextBlock Text="{x:Bind Title}"
-                                       Style="{StaticResource BodyStyle}"
-                                       FontWeight="SemiBold"
+                                       Style="{StaticResource BodyStrongStyle}"
                                        Foreground="{ThemeResource WellTextBrush}"
                                        TextTrimming="CharacterEllipsis"
                                        MaxLines="1" />

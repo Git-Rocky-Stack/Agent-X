@@ -70,8 +70,7 @@
                 <!-- Header -->
                 <StackPanel Grid.Row="0" Padding="20,20,20,12" Spacing="4">
                     <TextBlock x:Uid="WfBuilder_Workflows" Text="Workflows"
-                               Style="{StaticResource HeadingSmallStyle}"
-                               FontWeight="Bold" />
+                               Style="{StaticResource HeadingSmallStyle}" />
                     <TextBlock x:Uid="WfBuilder_MultiStepAiPipelines" Text="Multi-step AI pipelines"
                                Style="{StaticResource CaptionStyle}" />
                 </StackPanel>
@@ -115,8 +114,7 @@
                                 <!-- Name + Category -->
                                 <StackPanel VerticalAlignment="Center" Spacing="4">
                                     <TextBlock Text="{x:Bind Name}"
-                                               Style="{StaticResource BodyStyle}"
-                                               FontWeight="SemiBold"
+                                               Style="{StaticResource BodyStrongStyle}"
                                                TextTrimming="CharacterEllipsis" />
                                     <TextBlock Text="{x:Bind Description}"
                                                Style="{StaticResource CaptionStyle}"
@@ -268,16 +266,7 @@
                                                     </Grid.ColumnDefinitions>
 
                                                     <!-- Step Number Badge -->
-                                                    <Border Width="28" Height="28"
-                                                            CornerRadius="{StaticResource RPill}"
-                                                            Background="{ThemeResource AccentGradientBrush}">
-                                                        <TextBlock Text="{x:Bind StepOrder, Mode=OneWay}"
-                                                                   FontSize="12"
-                                                                   FontWeight="Bold"
-                                                                   Foreground="{ThemeResource TextPrimaryBrush}"
-                                                                   HorizontalAlignment="Center"
-                                                                   VerticalAlignment="Center" />
-                                                    </Border>
+                                                    <TextBlock Text="{x:Bind StepOrder, Mode=OneWay}" Style="{StaticResource StepNumberStyle}" />
 
                                                     <!-- Step Name -->
                                                     <TextBox Grid.Column="1"
@@ -389,8 +378,7 @@
 
                                     <StackPanel Spacing="4">
                                         <TextBlock x:Uid="WfBuilder_FocusedWorkflowRun" Text="Focused Workflow Run"
-                                                   Style="{StaticResource BodyStyle}"
-                                                   FontWeight="SemiBold"
+                                                   Style="{StaticResource BodyStrongStyle}"
                                                    Foreground="{ThemeResource AccentPrimaryBrush}" />
                                         <TextBlock Text="{x:Bind ViewModel.FocusedWorkflowRunSourceLabel, Mode=OneWay}"
                                                    Style="{StaticResource BodySecondaryStyle}"
@@ -573,9 +561,8 @@
                                                         HorizontalAlignment="Left"
                                                         Visibility="{x:Bind IsFocused, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                                                     <TextBlock x:Uid="WfBuilder_OpenedFromOperations" Text="Opened from Operations"
-                                                               Style="{StaticResource CaptionStyle}"
-                                                               Foreground="{ThemeResource AccentPrimaryBrush}"
-                                                               FontWeight="SemiBold" />
+                                                               Style="{StaticResource CaptionStrongStyle}"
+                                                               Foreground="{ThemeResource AccentPrimaryBrush}" />
                                                 </Border>
 
                                                 <Grid>
@@ -586,8 +573,7 @@
 
                                                     <StackPanel Spacing="4">
                                                         <TextBlock Text="{x:Bind StatusText}"
-                                                                   Style="{StaticResource BodyStyle}"
-                                                                   FontWeight="SemiBold" />
+                                                                   Style="{StaticResource BodyStrongStyle}" />
                                                         <TextBlock Text="{x:Bind StartedAtText}"
                                                                    Style="{StaticResource CaptionStyle}" />
                                                     </StackPanel>
@@ -682,19 +668,10 @@
                                                         <ColumnDefinition Width="*" />
                                                         <ColumnDefinition Width="Auto" />
                                                     </Grid.ColumnDefinitions>
-                                                    <Border Width="24" Height="24"
-                                                            CornerRadius="{StaticResource RPill}"
-                                                            Background="{ThemeResource AccentSubtleBrush}">
-                                                        <TextBlock Text="{x:Bind StepOrder}"
-                                                                   FontSize="11" FontWeight="Bold"
-                                                                   Foreground="{ThemeResource AccentPrimaryBrush}"
-                                                                   HorizontalAlignment="Center"
-                                                                   VerticalAlignment="Center" />
-                                                    </Border>
+                                                    <TextBlock Text="{x:Bind StepOrder}" Style="{StaticResource StepNumberStyle}" />
                                                     <TextBlock Grid.Column="1"
                                                                Text="{x:Bind StepName}"
-                                                               Style="{StaticResource BodyStyle}"
-                                                               FontWeight="SemiBold"
+                                                               Style="{StaticResource BodyStrongStyle}"
                                                                Margin="8,0,0,0"
                                                                VerticalAlignment="Center" />
                                                     <TextBlock Grid.Column="2"

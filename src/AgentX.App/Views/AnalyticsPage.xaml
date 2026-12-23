@@ -594,8 +594,7 @@
 
                             <StackPanel Spacing="4">
                                 <TextBlock x:Uid="Ana_FocusedConvTitle" Text="Focused Conversation Summary"
-                                           Style="{StaticResource BodyStyle}"
-                                           FontWeight="SemiBold"
+                                           Style="{StaticResource BodyStrongStyle}"
                                            Foreground="{ThemeResource AccentPrimaryBrush}" />
                                 <TextBlock Text="{x:Bind ViewModel.FocusedConversationSourceLabel, Mode=OneWay}"
                                            Style="{StaticResource BodySecondaryStyle}"
@@ -681,7 +680,7 @@
                                         <Border Style="{StaticResource BadgeAccentStyle}"
                                                 HorizontalAlignment="Left"
                                                 Visibility="{x:Bind HasSourceLabel, Converter={StaticResource BoolToVis}, Mode=OneWay}">
-                                            <TextBlock x:Uid="Ana_OpenedFromOpsBadge" Text="Opened from Operations"
+                                            <TextBlock x:Uid="Ana_OpenedFromOpsBadge" Text="OPENED FROM OPERATIONS"
                                                        Style="{StaticResource BadgeStyle}"
                                                        Foreground="{ThemeResource TextAccentBrush}" />
                                         </Border>
@@ -800,7 +799,7 @@
                                             <Border Style="{StaticResource BadgeAccentStyle}"
                                                     HorizontalAlignment="Left"
                                                     Visibility="{Binding HasSourceLabel, Converter={StaticResource BoolToVis}}">
-                                                <TextBlock Text="{Binding SourceLabel}"
+                                                <TextBlock Text="{Binding SourceLabel, Converter={StaticResource UpperCase}}"
                                                            Style="{StaticResource BadgeStyle}"
                                                            Foreground="{ThemeResource TextAccentBrush}" />
                                             </Border>

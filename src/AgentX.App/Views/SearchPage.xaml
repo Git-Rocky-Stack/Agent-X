@@ -124,7 +124,7 @@
                                 IsEnabled="{x:Bind ViewModel.IsSearching, Mode=OneWay, Converter={StaticResource InverseBool}}"
                                 x:Uid="Search_SearchBtn" ToolTipService.ToolTip="Search (Enter)"
                                 AutomationProperties.LabeledBy="{x:Bind SearchLabel}">
-                            <TextBlock x:Name="SearchLabel" x:Uid="Search_SearchLabel" Text="Search" FontWeight="SemiBold" />
+                            <TextBlock x:Name="SearchLabel" x:Uid="Search_SearchLabel" Text="Search" />
                         </Button>
 
                         <!-- Clear button (visible when there's a query) -->
@@ -209,15 +209,12 @@
                         </StackPanel>
 
                         <Button Grid.Column="2"
-                                Style="{StaticResource GhostButtonStyle}"
-                                Padding="8,4,8,4" MinHeight="32"
+                                Style="{StaticResource ToolbarButtonStyle}"
                                 VerticalAlignment="Bottom"
                                 Command="{x:Bind ViewModel.ToggleAdvancedFiltersCommand}"
                                 x:Uid="Search_AdvancedBtn" ToolTipService.ToolTip="Toggle advanced search filters"
                                 AutomationProperties.LabeledBy="{x:Bind AdvancedLabel}">
-                            <TextBlock x:Name="AdvancedLabel" x:Uid="Search_AdvancedLabel" Text="Advanced"
-                                       Style="{StaticResource CaptionStyle}"
-                                       Foreground="{ThemeResource TextSecondaryBrush}" />
+                            <TextBlock x:Name="AdvancedLabel" x:Uid="Search_AdvancedLabel" Text="Advanced" />
                         </Button>
                     </Grid>
 
@@ -338,15 +335,12 @@
 
                         <!-- Reset button -->
                         <Button Grid.Column="2"
-                                Style="{StaticResource GhostButtonStyle}"
-                                Padding="8,4,8,4" MinHeight="32"
+                                Style="{StaticResource ToolbarButtonStyle}"
                                 VerticalAlignment="Bottom"
                                 Command="{x:Bind ViewModel.ClearAdvancedFiltersCommand}"
                                 x:Uid="Search_ResetBtn" ToolTipService.ToolTip="Reset all advanced filters"
                                 AutomationProperties.LabeledBy="{x:Bind ResetLabel}">
-                            <TextBlock x:Name="ResetLabel" x:Uid="Search_ResetLabel" Text="Reset"
-                                       Style="{StaticResource CaptionStyle}"
-                                       Foreground="{ThemeResource TextSecondaryBrush}" />
+                            <TextBlock x:Name="ResetLabel" x:Uid="Search_ResetLabel" Text="Reset" />
                         </Button>
 
                         <!-- Date After -->
@@ -416,16 +410,13 @@
 
                     <!-- Save Filter button -->
                     <Button Grid.Column="3"
-                            Style="{StaticResource GhostButtonStyle}"
-                            Padding="8,4,8,4" MinHeight="28"
+                            Style="{StaticResource ToolbarButtonStyle}"
                             Command="{x:Bind ViewModel.SaveCurrentFilterCommand}"
                             Visibility="{x:Bind ViewModel.HasResults, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                             x:Uid="Search_SaveFilterBtn" ToolTipService.ToolTip="Save current search as a filter"
                             Margin="0,0,8,0"
                             AutomationProperties.LabeledBy="{x:Bind SaveLabel}">
-                        <TextBlock x:Name="SaveLabel" x:Uid="Search_SaveLabel" Text="Save"
-                                   Style="{StaticResource CaptionStyle}"
-                                   Foreground="{ThemeResource TextAccentBrush}" />
+                        <TextBlock x:Name="SaveLabel" x:Uid="Search_SaveLabel" Text="Save" />
                     </Button>
 
                     <!-- Result count badge -->
@@ -477,9 +468,8 @@
                             <Border Style="{StaticResource BadgeAccentStyle}"
                                     HorizontalAlignment="Center">
                                 <TextBlock x:Uid="Search_SemanticAiBadge" Text="Semantic AI Search"
-                                           Style="{StaticResource CaptionStyle}"
-                                           Foreground="{ThemeResource TextAccentBrush}"
-                                           FontWeight="SemiBold" />
+                                           Style="{StaticResource CaptionStrongStyle}"
+                                           Foreground="{ThemeResource TextAccentBrush}" />
                             </Border>
                         </StackPanel>
                     </StackPanel>
@@ -504,7 +494,7 @@
                                        TextAlignment="Center"
                                        MaxWidth="380"
                                        HorizontalAlignment="Center">
-                                <Run x:Uid="Search_NoResultsPrefixRun" Text="No results found for '" /><Run Text="{x:Bind ViewModel.QueryText, Mode=OneWay}" FontWeight="SemiBold" /><Run x:Uid="Search_NoResultsSuffixRun" Text="'. Try different keywords or broaden your filters." />
+                                <Run x:Uid="Search_NoResultsPrefixRun" Text="No results found for '" /><Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="{x:Bind ViewModel.QueryText, Mode=OneWay}" FontWeight="SemiBold" /><Run x:Uid="Search_NoResultsSuffixRun" Text="'. Try different keywords or broaden your filters." />
                             </TextBlock>
                         </StackPanel>
 
@@ -550,9 +540,7 @@
                                                            TextTrimming="CharacterEllipsis" />
 
                                                 <Border Style="{StaticResource FileTypeBadgeStyle}">
-                                                    <TextBlock Text="{x:Bind FileType}"
-                                                               FontSize="10"
-                                                               FontWeight="Bold"
+                                                    <TextBlock Style="{StaticResource BadgeStyle}" Text="{x:Bind FileType, Converter={StaticResource UpperCase}}"
                                                                Foreground="{ThemeResource TextAccentBrush}"
                                                                CharacterSpacing="40" />
                                                 </Border>
@@ -624,8 +612,7 @@
                                                 <ItemsRepeater.ItemTemplate>
                                                     <DataTemplate x:DataType="x:String">
                                                         <Border Style="{StaticResource TagBadgeStyle}">
-                                                            <TextBlock Text="{x:Bind}"
-                                                                       FontSize="10"
+                                                            <TextBlock Style="{StaticResource CaptionStyle}" Text="{x:Bind}"
                                                                        Foreground="{ThemeResource TextSecondaryBrush}" />
                                                         </Border>
                                                     </DataTemplate>
@@ -641,26 +628,20 @@
                                                     HorizontalAlignment="Right">
 
                                             <!-- Open button -->
-                                            <Button Style="{StaticResource GhostButtonStyle}"
-                                                    Padding="8,4,8,4" MinHeight="32"
+                                            <Button Style="{StaticResource ToolbarButtonStyle}"
                                                     Tag="{x:Bind DocumentId}"
                                                     Click="OnOpenDocumentClick"
                                                     x:Uid="Search_OpenBtn" ToolTipService.ToolTip="Open in Explorer"
                                                     AutomationProperties.LabeledBy="{Binding ElementName=OpenLabel}">
-                                                <TextBlock x:Name="OpenLabel" x:Uid="Search_OpenLabel" Text="Open"
-                                                           Style="{StaticResource CaptionStyle}"
-                                                           Foreground="{ThemeResource TextSecondaryBrush}" />
+                                                <TextBlock x:Name="OpenLabel" x:Uid="Search_OpenLabel" Text="Open" />
                                             </Button>
 
-                                            <Button Style="{StaticResource GhostButtonStyle}"
-                                                    Padding="8,4,8,4" MinHeight="32"
+                                            <Button Style="{StaticResource ToolbarButtonStyle}"
                                                     Tag="{x:Bind}"
                                                     Click="OnLaunchResultInWorkflowClick"
                                                     x:Uid="Search_WorkflowBtn" ToolTipService.ToolTip="Use this result in a workflow"
                                                     AutomationProperties.LabeledBy="{Binding ElementName=WorkflowLabel}">
-                                                <TextBlock x:Name="WorkflowLabel" x:Uid="Search_WorkflowLabel" Text="Workflow"
-                                                           Style="{StaticResource CaptionStyle}"
-                                                           Foreground="{ThemeResource AccentPrimaryBrush}" />
+                                                <TextBlock x:Name="WorkflowLabel" x:Uid="Search_WorkflowLabel" Text="Workflow" />
                                             </Button>
                                         </StackPanel>
                                     </Grid>
@@ -702,14 +683,11 @@
                                VerticalAlignment="Center" />
 
                     <Button Grid.Column="1"
-                            Style="{StaticResource GhostButtonStyle}"
-                            Padding="8,4,8,4" MinHeight="28"
+                            Style="{StaticResource ToolbarButtonStyle}"
                             Command="{x:Bind ViewModel.ClearHistoryCommand}"
                             x:Uid="Search_ClearHistoryBtn" ToolTipService.ToolTip="Clear search history"
                             AutomationProperties.LabeledBy="{x:Bind ClearLabel}">
-                        <TextBlock x:Name="ClearLabel" x:Uid="Search_ClearHistoryLabel" Text="Clear"
-                                   Style="{StaticResource CaptionStyle}"
-                                   Foreground="{ThemeResource TextAccentBrush}" />
+                        <TextBlock x:Name="ClearLabel" x:Uid="Search_ClearHistoryLabel" Text="Clear" />
                     </Button>
                 </Grid>
             </Border>
@@ -740,9 +718,8 @@
                                 Margin="0,1,0,1">
                             <StackPanel Spacing="2" VerticalAlignment="Center">
                                 <TextBlock Text="{x:Bind QueryText}"
-                                           Style="{StaticResource BodySmallStyle}"
+                                           Style="{StaticResource BodySmallStrongStyle}"
                                            Foreground="{ThemeResource TextPrimaryBrush}"
-                                           FontWeight="SemiBold"
                                            MaxLines="1"
                                            TextTrimming="CharacterEllipsis" />
                                 <StackPanel Orientation="Horizontal" Spacing="4">
@@ -773,7 +750,7 @@
                         BorderThickness="0,1,0,0">
                     <TextBlock x:Uid="Search_SavedFiltersTitle" Text="Saved Filters"
                                Style="{StaticResource HeadingSmallStyle}"
-                               VerticalAlignment="Center" FontSize="12" />
+                               VerticalAlignment="Center" />
                 </Border>
 
                 <!-- Saved Filter Items -->
@@ -797,8 +774,7 @@
 
                                     <StackPanel Spacing="2" VerticalAlignment="Center">
                                         <TextBlock Text="{x:Bind QueryText}"
-                                                   Style="{StaticResource BodySmallStyle}"
-                                                   FontWeight="SemiBold"
+                                                   Style="{StaticResource BodySmallStrongStyle}"
                                                    MaxLines="1"
                                                    TextTrimming="CharacterEllipsis"
                                                    Foreground="{ThemeResource TextPrimaryBrush}" />
@@ -806,8 +782,7 @@
                                             <Border Background="{ThemeResource AccentSubtleBrush}"
                                                     CornerRadius="{StaticResource RControl}"
                                                     Padding="4,1,4,1">
-                                                <TextBlock Text="{x:Bind SearchType}"
-                                                           FontSize="9" FontWeight="Bold"
+                                                <TextBlock Style="{StaticResource BadgeStyle}" Text="{x:Bind SearchType, Converter={StaticResource UpperCase}}"
                                                            Foreground="{ThemeResource TextAccentBrush}"
                                                            CharacterSpacing="40" />
                                             </Border>

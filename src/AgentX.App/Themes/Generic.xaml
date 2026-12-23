@@ -53,6 +53,7 @@
                                     <TextBlock Text="{TemplateBinding Kicker}"
                                                FontFamily="{StaticResource FaceplateKickerFont}"
                                                FontSize="10"
+                                               FontWeight="Normal"
                                                CharacterSpacing="50"
                                                Foreground="{ThemeResource TextTertiaryBrush}"
                                                VerticalAlignment="Center" />

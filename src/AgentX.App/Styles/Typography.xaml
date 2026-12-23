@@ -165,6 +165,11 @@
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
+    <Style x:Key="BodySmallStrongStyle" TargetType="TextBlock" BasedOn="{StaticResource BodySmallStyle}">
+        <Setter Property="FontFamily" Value="{StaticResource FontPrimarySemiBold}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
     <!-- ===============================================================
          UTILITY TEXT STYLES
          Overline/Badge = Archivo placard voice (ALL-CAPS content).
@@ -178,6 +183,11 @@
         <Setter Property="LineHeight" Value="16" />
         <Setter Property="Foreground" Value="{ThemeResource TextTertiaryBrush}" />
         <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style x:Key="CaptionStrongStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionStyle}">
+        <Setter Property="FontFamily" Value="{StaticResource FontPrimarySemiBold}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
     <Style x:Key="OverlineStyle" TargetType="TextBlock">
@@ -258,6 +268,15 @@
         <Setter Property="FontWeight" Value="Normal" />
         <Setter Property="LineHeight" Value="16" />
         <Setter Property="Foreground" Value="{ThemeResource TextSecondaryBrush}" />
+    </Style>
+
+    <!-- Step number: the ordinal in front of an ordered instruction or a
+         workflow step. A plain telemetry figure on the text baseline. -->
+    <Style x:Key="StepNumberStyle" TargetType="TextBlock" BasedOn="{StaticResource TelemetryStyle}">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="LineHeight" Value="20" />
+        <Setter Property="MinWidth" Value="20" />
+        <Setter Property="VerticalAlignment" Value="Center" />
     </Style>
 
     <Style x:Key="TelemetrySmallStyle" TargetType="TextBlock">

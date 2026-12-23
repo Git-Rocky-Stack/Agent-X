@@ -54,6 +54,8 @@ public sealed class NoOrphanKeyedResourcesTests
         // Spacing scale and breakpoints (DESIGN.md Spacing / Layout)
         "Sp1", "Sp2", "Sp3", "Sp4", "Sp5", "Sp6", "Sp7",
         "BreakpointMedium", "BreakpointWide", "BreakpointXWide",
+        // Radius stop for true circles (DESIGN.md Layout / Radii)
+        "RPill",
         // Bundled static font instances (DESIGN.md Typography: static instances, never runtime downloads)
         "FontPrimaryBold", "FontPrimaryMedium", "FontStreamBold",
     };

@@ -64,14 +64,13 @@
                 <!-- Header -->
                 <StackPanel Spacing="4">
                     <TextBlock x:Uid="Inbox_Title" Text="Smart Inbox"
-                               Style="{StaticResource HeadingSmallStyle}"
-                               FontWeight="Bold" />
+                               Style="{StaticResource HeadingSmallStyle}" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Border CornerRadius="{StaticResource RControl}"
                                 Background="{ThemeResource AccentSubtleBrush}"
                                 Padding="8,2">
                             <TextBlock Foreground="{ThemeResource AccentPrimaryBrush}"
-                                       Style="{StaticResource CaptionStyle}" FontWeight="SemiBold">
+                                       Style="{StaticResource CaptionStrongStyle}">
                                 <Run Text="{x:Bind ViewModel.PendingCount, Mode=OneWay}" />
                                 <Run x:Uid="Inbox_PendingRun" Text="pending" />
                             </TextBlock>
@@ -177,8 +176,7 @@
 
                             <StackPanel Spacing="4">
                                 <TextBlock x:Uid="Inbox_FocusedTitle" Text="Focused Inbox Item"
-                                           Style="{StaticResource BodyStyle}"
-                                           FontWeight="SemiBold"
+                                           Style="{StaticResource BodyStrongStyle}"
                                            Foreground="{ThemeResource AccentPrimaryBrush}" />
                                 <TextBlock Text="{x:Bind ViewModel.FocusedInboxSourceLabel, Mode=OneWay}"
                                            Style="{StaticResource BodySecondaryStyle}"
@@ -216,9 +214,8 @@
                                                 Padding="8,4"
                                                 HorizontalAlignment="Left">
                                             <TextBlock x:Uid="Inbox_OpenedFromOpsBadge" Text="Opened from Operations"
-                                                       Style="{StaticResource CaptionStyle}"
-                                                       Foreground="{ThemeResource AccentPrimaryBrush}"
-                                                       FontWeight="SemiBold" />
+                                                       Style="{StaticResource CaptionStrongStyle}"
+                                                       Foreground="{ThemeResource AccentPrimaryBrush}" />
                                         </Border>
 
                                         <!-- File Header Row -->
@@ -232,8 +229,7 @@
                                             <StackPanel Spacing="2"
                                                         VerticalAlignment="Center">
                                                 <TextBlock Text="{x:Bind FileName}"
-                                                           Style="{StaticResource BodyStyle}"
-                                                           FontWeight="SemiBold"
+                                                           Style="{StaticResource BodyStrongStyle}"
                                                            TextTrimming="CharacterEllipsis" />
                                                 <StackPanel Orientation="Horizontal" Spacing="12">
                                                     <TextBlock Text="{x:Bind FileType}"
@@ -242,13 +238,11 @@
                                                                Text="{x:Bind StatusLabel}" />
                                                     <!-- Web Clip badge - visible only for browser-extension items -->
                                                     <Border Visibility="{x:Bind IsBrowserClip, Converter={StaticResource BoolToVis}}"
-                                                            CornerRadius="4"
+                                                            CornerRadius="{StaticResource RControl}"
                                                             Background="{ThemeResource InfoSubtleBrush}"
                                                             Padding="4,2"
                                                             VerticalAlignment="Center">
-                                                        <TextBlock x:Uid="Inbox_WebClipBadge" Text="Web Clip"
-                                                                   FontSize="11"
-                                                                   FontWeight="SemiBold"
+                                                        <TextBlock Style="{StaticResource BadgeStyle}" x:Uid="Inbox_WebClipBadge" Text="WEB CLIP"
                                                                    Foreground="{ThemeResource InfoBrush}"
                                                                    VerticalAlignment="Center" />
                                                     </Border>
@@ -287,8 +281,7 @@
                                                 BorderThickness="1">
                                             <StackPanel Spacing="4">
                                                 <TextBlock x:Uid="Inbox_AiPreviewLabel" Text="AI Preview"
-                                                           Style="{StaticResource CaptionStyle}"
-                                                           FontWeight="SemiBold" />
+                                                           Style="{StaticResource CaptionStrongStyle}" />
                                                 <TextBlock Text="{x:Bind Preview}"
                                                            Style="{StaticResource BodyStyle}"
                                                            TextWrapping="Wrap"

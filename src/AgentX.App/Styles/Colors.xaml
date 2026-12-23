@@ -550,7 +550,6 @@
     <Color x:Key="Carbon750">#FF1A1A1A</Color>
     <Color x:Key="Carbon700">#FF262626</Color>
 
-    <Color x:Key="Black">#FF000000</Color>
 
     <!-- Silver / Grey Scale (text ramp pigments) -->
     <Color x:Key="Silver700">#FF6B6B6B</Color>

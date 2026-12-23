@@ -149,7 +149,7 @@
                                 Command="{x:Bind ViewModel.RefreshGraphCommand}"
                                 x:Uid="Graph_RebuildTheKnowledgeGraphTip" ToolTipService.ToolTip="Rebuild the knowledge graph"
                                 AutomationProperties.LabeledBy="{x:Bind RefreshLabel}">
-                            <TextBlock x:Name="RefreshLabel" x:Uid="Graph_Refresh" Text="Refresh" FontWeight="SemiBold" FontSize="12" />
+                            <TextBlock x:Name="RefreshLabel" x:Uid="Graph_Refresh" Text="Refresh" />
                         </Button>
                     </StackPanel>
                 </Grid>
@@ -239,8 +239,7 @@
                         IsHitTestVisible="False">
                     <StackPanel Spacing="4">
                         <TextBlock x:Name="TooltipLabel"
-                                   Style="{StaticResource BodySmallStyle}"
-                                   FontWeight="SemiBold"
+                                   Style="{StaticResource BodySmallStrongStyle}"
                                    Foreground="{ThemeResource TextPrimaryBrush}" />
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <Ellipse x:Name="TooltipTypeIndicator" Width="8" Height="8" VerticalAlignment="Center" />
@@ -336,9 +335,8 @@
                                 Visibility="{x:Bind ViewModel.IsClusterHighlighted, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <TextBlock x:Uid="Graph_ClusterActive" Text="Cluster Active"
-                                           Style="{StaticResource CaptionStyle}"
+                                           Style="{StaticResource CaptionStrongStyle}"
                                            Foreground="{ThemeResource TextAccentBrush}"
-                                           FontWeight="SemiBold"
                                            VerticalAlignment="Center" />
                                 <Button Style="{StaticResource GhostButtonStyle}"
                                         Padding="4,2,4,2" MinHeight="20" MinWidth="20"
@@ -439,9 +437,7 @@
                             CornerRadius="{StaticResource RControl}"
                             Padding="12,4,12,4"
                             HorizontalAlignment="Left">
-                        <TextBlock x:Name="NodeTypeText"
-                                   FontSize="11"
-                                   FontWeight="Bold"
+                        <TextBlock Style="{StaticResource BadgeStyle}" x:Name="NodeTypeText"
                                    CharacterSpacing="60" />
                     </Border>
 

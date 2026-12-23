@@ -61,8 +61,7 @@
                 <!-- Header -->
                 <StackPanel Spacing="4">
                     <TextBlock x:Uid="Annot_Annotations" Text="Annotations"
-                               Style="{StaticResource HeadingSmallStyle}"
-                               FontWeight="Bold" />
+                               Style="{StaticResource HeadingSmallStyle}" />
                     <TextBlock Style="{StaticResource CaptionStyle}">
                         <Run Text="{x:Bind ViewModel.TotalCount, Mode=OneWay}" />
                         <Run x:Uid="Annot_Highlights" Text="highlights" />

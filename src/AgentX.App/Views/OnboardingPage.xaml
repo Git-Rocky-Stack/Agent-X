@@ -127,9 +127,9 @@
                             <Border CornerRadius="{StaticResource ROverlay}"
                                     Background="{ThemeResource AccentGradientBrush}">
                                 <TextBlock Text="AX"
-                                           FontFamily="{StaticResource FontDisplay}"
+                                           FontFamily="{StaticResource FontDisplayHeavy}"
                                            FontSize="32"
-                                           FontWeight="Black"
+                                           FontWeight="ExtraBold"
                                            Foreground="{ThemeResource TextPrimaryBrush}"
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Center"
@@ -139,16 +139,15 @@
 
                         <!-- Hero Text -->
                         <StackPanel Spacing="12" HorizontalAlignment="Center">
-                            <TextBlock x:Uid="Onb_WelcomeTitle" Text="Welcome to Agent-X"
+                            <TextBlock x:Uid="Onb_WelcomeTitle" Text="WELCOME TO AGENT-X"
                                        Style="{StaticResource DisplayLargeStyle}"
                                        HorizontalAlignment="Center"
                                        TextAlignment="Center" />
                             <TextBlock x:Uid="Onb_WelcomeSubtitle" Text="Your Local-First AI Intelligence Hub"
-                                       Style="{StaticResource HeadingMediumStyle}"
+                                       Style="{StaticResource BodySecondaryStyle}"
                                        Foreground="{ThemeResource TextSecondaryBrush}"
                                        HorizontalAlignment="Center"
-                                       TextAlignment="Center"
-                                       FontWeight="Normal" />
+                                       TextAlignment="Center" />
                         </StackPanel>
 
                         <!-- Value Propositions -->
@@ -195,7 +194,7 @@
 
                         <!-- Header -->
                         <StackPanel Spacing="8" HorizontalAlignment="Center">
-                            <TextBlock x:Uid="Onb_OllamaTitle" Text="Connect to Ollama"
+                            <TextBlock x:Uid="Onb_OllamaTitle" Text="CONNECT TO OLLAMA"
                                        Style="{StaticResource DisplayMediumStyle}"
                                        HorizontalAlignment="Center"
                                        TextAlignment="Center" />
@@ -260,7 +259,7 @@
                                        HorizontalAlignment="Center"
                                        TextAlignment="Center">
                                 <Run x:Uid="Onb_OllamaHelpRun1" Text="Don't have Ollama? Visit" />
-                                <Run Text="ollama.com" Foreground="{ThemeResource TextAccentBrush}" FontWeight="SemiBold" />
+                                <Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="ollama.com" Foreground="{ThemeResource TextAccentBrush}" FontWeight="SemiBold" />
                                 <Run x:Uid="Onb_OllamaHelpRun2" Text="to install it." />
                             </TextBlock>
 
@@ -280,7 +279,7 @@
 
                         <!-- Header -->
                         <StackPanel Spacing="8" HorizontalAlignment="Center">
-                            <TextBlock x:Uid="Onb_ModelsTitle" Text="Choose Your Models"
+                            <TextBlock x:Uid="Onb_ModelsTitle" Text="CHOOSE YOUR MODELS"
                                        Style="{StaticResource DisplayMediumStyle}"
                                        HorizontalAlignment="Center"
                                        TextAlignment="Center" />
@@ -363,9 +362,9 @@
                                            HorizontalAlignment="Center"
                                            Margin="0,8,0,0">
                                     <Run x:Uid="Onb_DefaultChatRun" Text="Default chat model:" />
-                                    <Run Text="llama3.2" Foreground="{ThemeResource TextAccentBrush}" FontWeight="SemiBold" />
+                                    <Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="llama3.2" Foreground="{ThemeResource TextAccentBrush}" FontWeight="SemiBold" />
                                     <Run x:Uid="Onb_DefaultEmbRun" Text="  |  Default embedding model:" />
-                                    <Run Text="all-minilm" Foreground="{ThemeResource TextAccentBrush}" FontWeight="SemiBold" />
+                                    <Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="all-minilm" Foreground="{ThemeResource TextAccentBrush}" FontWeight="SemiBold" />
                                 </TextBlock>
                             </StackPanel>
                         </controls:Faceplate>
@@ -380,7 +379,7 @@
 
                         <!-- Header -->
                         <StackPanel Spacing="8" HorizontalAlignment="Center">
-                            <TextBlock x:Uid="Onb_ReadyTitle" Text="Your AI is Ready"
+                            <TextBlock x:Uid="Onb_ReadyTitle" Text="YOUR AI IS READY"
                                        Style="{StaticResource DisplayMediumStyle}"
                                        HorizontalAlignment="Center"
                                        TextAlignment="Center" />
@@ -405,8 +404,7 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Spacing="2" VerticalAlignment="Center">
                                         <TextBlock Text="{x:Bind ViewModel.LocalModelName, Mode=OneWay}"
-                                                   Style="{StaticResource BodyStyle}"
-                                                   FontWeight="SemiBold" />
+                                                   Style="{StaticResource BodyStrongStyle}" />
                                         <TextBlock x:Uid="Onb_QuantCaption" Text="Q4_K_M quantization  |  ~2 GB  |  Runs entirely on your device"
                                                    Style="{StaticResource CaptionStyle}"
                                                    Foreground="{ThemeResource TextTertiaryBrush}" />
@@ -417,9 +415,8 @@
                                             Background="{ThemeResource SuccessSubtleBrush}"
                                             Visibility="{x:Bind ViewModel.IsLocalModelAvailable, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                                         <TextBlock Text="{x:Bind ViewModel.LocalModelStatusText, Mode=OneWay}"
-                                                   FontSize="12"
-                                                   Foreground="{ThemeResource SuccessBrush}"
-                                                   FontWeight="SemiBold" />
+                                                   Style="{StaticResource BodySmallStrongStyle}"
+                                                   Foreground="{ThemeResource SuccessBrush}" />
                                     </Border>
                                 </Grid>
 
@@ -533,16 +530,15 @@
 
                         <!-- Hero Text -->
                         <StackPanel Spacing="12" HorizontalAlignment="Center">
-                            <TextBlock x:Uid="Onb_AllSetTitle" Text="You're All Set!"
+                            <TextBlock x:Uid="Onb_AllSetTitle" Text="YOU'RE ALL SET!"
                                        Style="{StaticResource DisplayLargeStyle}"
                                        HorizontalAlignment="Center"
                                        TextAlignment="Center" />
                             <TextBlock x:Uid="Onb_AllSetDesc" Text="Agent-X is configured and ready to use. All settings can be changed anytime from the Settings page."
-                                       Style="{StaticResource HeadingMediumStyle}"
+                                       Style="{StaticResource BodySecondaryStyle}"
                                        Foreground="{ThemeResource TextSecondaryBrush}"
                                        HorizontalAlignment="Center"
-                                       TextAlignment="Center"
-                                       FontWeight="Normal" />
+                                       TextAlignment="Center" />
                         </StackPanel>
 
                         <!-- Configuration Summary -->

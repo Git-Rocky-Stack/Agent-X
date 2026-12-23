@@ -89,7 +89,7 @@
                                    Style="{StaticResource HeadingSmallStyle}" />
                         <Border Style="{StaticResource BadgeDefaultStyle}"
                                 Padding="4,2,4,2">
-                            <TextBlock Style="{StaticResource BadgeStyle}">
+                            <TextBlock Style="{StaticResource TelemetryStyle}">
                                 <Run Text="{x:Bind ViewModel.TotalCollections, Mode=OneWay}" />
                             </TextBlock>
                         </Border>
@@ -125,7 +125,7 @@
                             HorizontalAlignment="Stretch"
                             Command="{x:Bind ViewModel.CreateCollectionCommand}"
                             AutomationProperties.LabeledBy="{x:Bind CreateCollectionLabel}">
-                        <TextBlock x:Name="CreateCollectionLabel" x:Uid="CollMgr_CreateCollection" Text="Create Collection" FontSize="12" FontWeight="SemiBold" />
+                        <TextBlock x:Name="CreateCollectionLabel" x:Uid="CollMgr_CreateCollection" Text="Create Collection" />
                     </Button>
                 </StackPanel>
             </Border>
@@ -155,15 +155,13 @@
                     <Button Grid.Column="1"
                             x:Uid="CollMgr_SelectAll" Content="Select All"
                             Command="{x:Bind ViewModel.SelectAllCollectionsCommand}"
-                            Style="{StaticResource GhostButtonStyle}"
-                            FontSize="12" />
+                            Style="{StaticResource ToolbarButtonStyle}" />
 
                     <Button Grid.Column="2"
                             x:Uid="CollMgr_BulkDelete" Content="Delete Selected"
                             Click="OnBulkDeleteCollectionsClick"
-                            Style="{StaticResource GhostButtonStyle}"
-                            Foreground="{ThemeResource ErrorBrush}"
-                            FontSize="12" />
+                            Style="{StaticResource ToolbarButtonStyle}"
+                            Foreground="{ThemeResource ErrorBrush}" />
                 </Grid>
             </Border>
 
@@ -230,8 +228,7 @@
                                     <!-- Name -->
                                     <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                                         <TextBlock Text="{x:Bind Name, Mode=OneWay}"
-                                                   Style="{StaticResource BodyStyle}"
-                                                   FontWeight="SemiBold"
+                                                   Style="{StaticResource BodyStrongStyle}"
                                                    MaxLines="1"
                                                    TextTrimming="CharacterEllipsis" />
                                         <TextBlock Text="{x:Bind Description}"
@@ -247,8 +244,7 @@
                                             Padding="4,2,4,2"
                                             VerticalAlignment="Center">
                                         <TextBlock Style="{StaticResource CaptionStyle}"
-                                                   Foreground="{ThemeResource TextTertiaryBrush}"
-                                                   FontSize="10">
+                                                   Foreground="{ThemeResource TextTertiaryBrush}">
                                             <Run Text="{x:Bind DocumentCount, Mode=OneWay}" />
                                         </TextBlock>
                                     </Border>
@@ -305,8 +301,7 @@
 
                                                 <!-- Name -->
                                                 <TextBlock Text="{x:Bind Name}"
-                                                           Style="{StaticResource BodySmallStyle}"
-                                                           FontWeight="SemiBold"
+                                                           Style="{StaticResource BodySmallStrongStyle}"
                                                            VerticalAlignment="Center"
                                                            MaxLines="1"
                                                            TextTrimming="CharacterEllipsis" />
@@ -317,8 +312,7 @@
                                                         Padding="4,2,4,2"
                                                         VerticalAlignment="Center">
                                                     <TextBlock Style="{StaticResource CaptionStyle}"
-                                                               Foreground="{ThemeResource TextTertiaryBrush}"
-                                                               FontSize="10">
+                                                               Foreground="{ThemeResource TextTertiaryBrush}">
                                                         <Run Text="{x:Bind DocumentCount, Mode=OneWay}" />
                                                     </TextBlock>
                                                 </Border>
@@ -428,7 +422,7 @@
                     <!-- Row 1: Stats badges -->
                     <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="12">
                         <Border Style="{StaticResource BadgeDefaultStyle}">
-                            <TextBlock Style="{StaticResource BadgeStyle}">
+                            <TextBlock Style="{StaticResource TelemetryStyle}">
                                 <Run Text="{x:Bind ViewModel.SelectedCollection.DocumentCount, Mode=OneWay}" />
                                 <Run x:Uid="CollMgr_Documents" Text=" documents" />
                             </TextBlock>
@@ -436,11 +430,11 @@
 
                         <Border Style="{StaticResource BadgeDefaultStyle}">
                             <TextBlock Text="{x:Bind ViewModel.SelectedCollection.CreatedAtFormatted, Mode=OneWay}"
-                                       Style="{StaticResource BadgeStyle}" />
+                                       Style="{StaticResource TelemetryStyle}" />
                         </Border>
 
                         <Border Style="{StaticResource BadgeDefaultStyle}">
-                            <TextBlock Style="{StaticResource BadgeStyle}">
+                            <TextBlock Style="{StaticResource TelemetryStyle}">
                                 <Run x:Uid="CollMgr_Updated" Text="Updated " />
                                 <Run Text="{x:Bind ViewModel.SelectedCollection.UpdatedAtFormatted, Mode=OneWay}" />
                             </TextBlock>
@@ -487,15 +481,12 @@
                                             <!-- File info -->
                                             <StackPanel Spacing="4" VerticalAlignment="Center">
                                                 <TextBlock Text="{x:Bind FileName}"
-                                                           Style="{StaticResource BodyStyle}"
-                                                           FontWeight="SemiBold"
+                                                           Style="{StaticResource BodyStrongStyle}"
                                                            MaxLines="1"
                                                            TextTrimming="CharacterEllipsis" />
                                                 <StackPanel Orientation="Horizontal" Spacing="12">
                                                     <Border Style="{StaticResource FileTypeBadgeStyle}">
-                                                        <TextBlock Text="{x:Bind FileTypeLabel}"
-                                                                   FontSize="9"
-                                                                   FontWeight="Bold"
+                                                        <TextBlock Style="{StaticResource BadgeStyle}" Text="{x:Bind FileTypeLabel, Converter={StaticResource UpperCase}}"
                                                                    Foreground="{ThemeResource TextAccentBrush}"
                                                                    CharacterSpacing="40" />
                                                     </Border>
@@ -516,8 +507,7 @@
                                                 <ItemsRepeater.ItemTemplate>
                                                     <DataTemplate x:DataType="x:String">
                                                         <Border Style="{StaticResource TagBadgeStyle}">
-                                                            <TextBlock Text="{x:Bind}"
-                                                                       FontSize="9"
+                                                            <TextBlock Style="{StaticResource CaptionStyle}" Text="{x:Bind}"
                                                                        Foreground="{ThemeResource TextSecondaryBrush}" />
                                                         </Border>
                                                     </DataTemplate>

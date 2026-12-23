@@ -54,15 +54,7 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Border Width="28" Height="28"
-                                CornerRadius="{StaticResource RPill}"
-                                Background="{ThemeResource AccentSubtleBrush}"
-                                HorizontalAlignment="Center" VerticalAlignment="Top">
-                            <TextBlock Text="1"
-                                       FontSize="13" FontWeight="Bold"
-                                       Foreground="{ThemeResource TextAccentBrush}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
+                        <TextBlock Text="1" Style="{StaticResource StepNumberStyle}" />
                         <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="UserGuide_GettingStarted_Prereq1" />
@@ -75,15 +67,7 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Border Width="28" Height="28"
-                                CornerRadius="{StaticResource RPill}"
-                                Background="{ThemeResource AccentSubtleBrush}"
-                                HorizontalAlignment="Center" VerticalAlignment="Top">
-                            <TextBlock Text="2"
-                                       FontSize="13" FontWeight="Bold"
-                                       Foreground="{ThemeResource TextAccentBrush}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
+                        <TextBlock Text="2" Style="{StaticResource StepNumberStyle}" />
                         <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="UserGuide_GettingStarted_Prereq2_Title" />
@@ -117,15 +101,7 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Border Width="28" Height="28"
-                                CornerRadius="{StaticResource RPill}"
-                                Background="{ThemeResource AccentSubtleBrush}"
-                                HorizontalAlignment="Center" VerticalAlignment="Top">
-                            <TextBlock Text="3"
-                                       FontSize="13" FontWeight="Bold"
-                                       Foreground="{ThemeResource TextAccentBrush}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
+                        <TextBlock Text="3" Style="{StaticResource StepNumberStyle}" />
                         <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="UserGuide_GettingStarted_Prereq3_Title" />

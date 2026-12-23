@@ -79,9 +79,7 @@
                                 Padding="8,4"
                                 VerticalAlignment="Center"
                                 Margin="8,0,0,0">
-                            <TextBlock Text="ESC"
-                                       FontFamily="{StaticResource FontTelemetry}"
-                                       FontSize="10"
+                            <TextBlock Style="{StaticResource TelemetrySmallStyle}" Text="ESC"
                                        Foreground="{ThemeResource WellTextSecondaryBrush}"
                                        VerticalAlignment="Center" />
                         </Border>
@@ -120,15 +118,11 @@
                                         BorderThickness="1"
                                         CornerRadius="{StaticResource RCard}"
                                         Padding="4,2">
-                                    <TextBlock Text="Up / Down"
-                                               FontFamily="{StaticResource FontTelemetry}"
-                                               FontSize="10"
+                                    <TextBlock Style="{StaticResource TelemetrySmallStyle}" Text="Up / Down"
                                                Foreground="{ThemeResource WellTextSecondaryBrush}" />
                                 </Border>
-                                <TextBlock x:Uid="Palette_NavigateHint"
+                                <TextBlock Style="{StaticResource CaptionStyle}" x:Uid="Palette_NavigateHint"
                                            Text="Navigate"
-                                           FontFamily="{StaticResource FontPrimary}"
-                                           FontSize="11"
                                            Foreground="{ThemeResource TextTertiaryBrush}"
                                            VerticalAlignment="Center" />
                             </StackPanel>
@@ -139,15 +133,11 @@
                                         BorderThickness="1"
                                         CornerRadius="{StaticResource RCard}"
                                         Padding="4,2">
-                                    <TextBlock Text="Enter"
-                                               FontFamily="{StaticResource FontTelemetry}"
-                                               FontSize="10"
+                                    <TextBlock Style="{StaticResource TelemetrySmallStyle}" Text="Enter"
                                                Foreground="{ThemeResource WellTextSecondaryBrush}" />
                                 </Border>
-                                <TextBlock x:Uid="Palette_OpenHint"
+                                <TextBlock Style="{StaticResource CaptionStyle}" x:Uid="Palette_OpenHint"
                                            Text="Open"
-                                           FontFamily="{StaticResource FontPrimary}"
-                                           FontSize="11"
                                            Foreground="{ThemeResource TextTertiaryBrush}"
                                            VerticalAlignment="Center" />
                             </StackPanel>
@@ -158,15 +148,11 @@
                                         BorderThickness="1"
                                         CornerRadius="{StaticResource RCard}"
                                         Padding="4,2">
-                                    <TextBlock Text="Esc"
-                                               FontFamily="{StaticResource FontTelemetry}"
-                                               FontSize="10"
+                                    <TextBlock Style="{StaticResource TelemetrySmallStyle}" Text="Esc"
                                                Foreground="{ThemeResource WellTextSecondaryBrush}" />
                                 </Border>
-                                <TextBlock x:Uid="Palette_CloseHint"
+                                <TextBlock Style="{StaticResource CaptionStyle}" x:Uid="Palette_CloseHint"
                                            Text="Close"
-                                           FontFamily="{StaticResource FontPrimary}"
-                                           FontSize="11"
                                            Foreground="{ThemeResource TextTertiaryBrush}"
                                            VerticalAlignment="Center" />
                             </StackPanel>

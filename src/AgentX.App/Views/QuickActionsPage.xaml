@@ -66,7 +66,7 @@
                                     Style="{StaticResource BadgeDefaultStyle}"
                                     VerticalAlignment="Top">
                                 <TextBlock Text="{x:Bind ViewModel.RecommendedActions.Count, Mode=OneWay}"
-                                           Style="{StaticResource BadgeStyle}" />
+                                           Style="{StaticResource TelemetryStyle}" />
                             </Border>
                         </Grid>
 
@@ -97,15 +97,14 @@
                                                 </Grid.ColumnDefinitions>
 
                                                 <TextBlock Text="{x:Bind Title}"
-                                                           Style="{StaticResource BodyStyle}"
-                                                           FontWeight="SemiBold"
+                                                           Style="{StaticResource BodyStrongStyle}"
                                                            TextWrapping="WrapWholeWords"
                                                            VerticalAlignment="Center" />
 
                                                 <Border Grid.Column="1"
                                                         Style="{StaticResource BadgeDefaultStyle}"
                                                         VerticalAlignment="Center">
-                                                    <TextBlock Text="{x:Bind CategoryLabel}"
+                                                    <TextBlock Text="{x:Bind CategoryLabel, Converter={StaticResource UpperCase}}"
                                                                Style="{StaticResource BadgeStyle}" />
                                                 </Border>
                                             </Grid>
@@ -127,9 +126,7 @@
                                                     CommandParameter="{Binding}"
                                                     Content="{x:Bind CommandText}"
                                                     Style="{StaticResource SecondaryButtonStyle}"
-                                                    HorizontalAlignment="Left"
-                                                    Padding="12,8"
-                                                    FontSize="12" />
+                                                    HorizontalAlignment="Left" />
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
@@ -159,7 +156,7 @@
                                      Style="{StaticResource TabRadioButtonStyle}"
                                      AutomationProperties.LabeledBy="{x:Bind TabSummarizeLabel}">
                             <TextBlock HorizontalAlignment="Center"
-                                       x:Name="TabSummarizeLabel" x:Uid="QuickAct_Summarize" Text="Summarize" FontSize="13" FontWeight="SemiBold" />
+                                       x:Name="TabSummarizeLabel" x:Uid="QuickAct_Summarize" Text="Summarize" />
                         </RadioButton>
 
                         <RadioButton x:Name="TabKeyPoints"
@@ -169,7 +166,7 @@
                                      Style="{StaticResource TabRadioButtonStyle}"
                                      AutomationProperties.LabeledBy="{x:Bind TabKeyPointsLabel}">
                             <TextBlock HorizontalAlignment="Center"
-                                       x:Name="TabKeyPointsLabel" x:Uid="QuickAct_KeyPoints" Text="Key Points" FontSize="13" FontWeight="SemiBold" />
+                                       x:Name="TabKeyPointsLabel" x:Uid="QuickAct_KeyPoints" Text="Key Points" />
                         </RadioButton>
 
                         <RadioButton x:Name="TabTranslate"
@@ -179,7 +176,7 @@
                                      Style="{StaticResource TabRadioButtonStyle}"
                                      AutomationProperties.LabeledBy="{x:Bind TabTranslateLabel}">
                             <TextBlock HorizontalAlignment="Center"
-                                       x:Name="TabTranslateLabel" x:Uid="QuickAct_Translate" Text="Translate" FontSize="13" FontWeight="SemiBold" />
+                                       x:Name="TabTranslateLabel" x:Uid="QuickAct_Translate" Text="Translate" />
                         </RadioButton>
 
                         <RadioButton x:Name="TabDuplicates"
@@ -189,7 +186,7 @@
                                      Style="{StaticResource TabRadioButtonStyle}"
                                      AutomationProperties.LabeledBy="{x:Bind TabDuplicatesLabel}">
                             <TextBlock HorizontalAlignment="Center"
-                                       x:Name="TabDuplicatesLabel" x:Uid="QuickAct_Duplicates" Text="Duplicates" FontSize="13" FontWeight="SemiBold" />
+                                       x:Name="TabDuplicatesLabel" x:Uid="QuickAct_Duplicates" Text="Duplicates" />
                         </RadioButton>
 
                         <RadioButton x:Name="TabOrganize"
@@ -199,7 +196,7 @@
                                      Style="{StaticResource TabRadioButtonStyle}"
                                      AutomationProperties.LabeledBy="{x:Bind TabOrganizeLabel}">
                             <TextBlock HorizontalAlignment="Center"
-                                       x:Name="TabOrganizeLabel" x:Uid="QuickAct_Organize" Text="Organize" FontSize="13" FontWeight="SemiBold" />
+                                       x:Name="TabOrganizeLabel" x:Uid="QuickAct_Organize" Text="Organize" />
                         </RadioButton>
                     </Grid>
                 </controls:Faceplate>
@@ -259,7 +256,7 @@
                                                Style="{StaticResource HeadingSmallStyle}" />
                                     <Border Grid.Column="1"
                                             Style="{StaticResource BadgeDefaultStyle}">
-                                        <TextBlock x:Uid="QuickAct_Layered" Text="Layered"
+                                        <TextBlock x:Uid="QuickAct_Layered" Text="LAYERED"
                                                    Style="{StaticResource BadgeStyle}" />
                                     </Border>
                                 </Grid>
@@ -467,12 +464,11 @@
                                                         <StackPanel Orientation="Horizontal"
                                                                     Spacing="8">
                                                             <TextBlock Text="{x:Bind GroupLabel}"
-                                                                       Style="{StaticResource BodyStyle}"
-                                                                       FontWeight="SemiBold" />
+                                                                       Style="{StaticResource BodyStrongStyle}" />
                                                             <Border Style="{StaticResource BadgeDefaultStyle}"
                                                                     VerticalAlignment="Center">
                                                                 <TextBlock Text="{x:Bind MatchLabel}"
-                                                                           Style="{StaticResource BadgeStyle}" />
+                                                                           Style="{StaticResource TelemetryStyle}" />
                                                             </Border>
                                                         </StackPanel>
                                                         <TextBlock Text="{x:Bind DetailLabel}"
@@ -590,8 +586,7 @@
                                                     </Grid.ColumnDefinitions>
 
                                                     <TextBlock Text="{x:Bind FileName}"
-                                                               Style="{StaticResource BodyStyle}"
-                                                               FontWeight="SemiBold"
+                                                               Style="{StaticResource BodyStrongStyle}"
                                                                MaxLines="1"
                                                                TextTrimming="CharacterEllipsis" />
 
@@ -599,7 +594,7 @@
                                                     <Border Grid.Column="1"
                                                             Style="{StaticResource BadgeDefaultStyle}"
                                                             VerticalAlignment="Center">
-                                                        <TextBlock Style="{StaticResource CaptionStyle}" FontWeight="SemiBold">
+                                                        <TextBlock Style="{StaticResource CaptionStrongStyle}">
                                                             <Run Text="{x:Bind ConfidenceLabel}" />
                                                             <Run Text=" (" /><Run Text="{x:Bind ConfidencePercent}" /><Run Text="%)" />
                                                         </TextBlock>
@@ -621,9 +616,8 @@
                                                             Style="{StaticResource BadgeAccentStyle}"
                                                             HorizontalAlignment="Left">
                                                         <TextBlock Text="{x:Bind SuggestedCollection}"
-                                                                   Style="{StaticResource CaptionStyle}"
-                                                                   Foreground="{ThemeResource TextAccentBrush}"
-                                                                   FontWeight="SemiBold" />
+                                                                   Style="{StaticResource CaptionStrongStyle}"
+                                                                   Foreground="{ThemeResource TextAccentBrush}" />
                                                     </Border>
                                                 </Grid>
 
@@ -650,8 +644,7 @@
                                                 <Border Style="{StaticResource CardInsetStyle}" Padding="12,8">
                                                     <StackPanel Spacing="4">
                                                         <TextBlock x:Uid="QuickAct_Reasoning" Text="Reasoning"
-                                                                   Style="{StaticResource LabelStyle}"
-                                                                   FontSize="10" />
+                                                                   Style="{StaticResource LabelStyle}" />
                                                         <TextBlock Text="{x:Bind Reasoning}"
                                                                    Style="{StaticResource CaptionStyle}"
                                                                    TextWrapping="Wrap" />

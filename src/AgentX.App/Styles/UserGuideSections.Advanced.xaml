@@ -291,8 +291,8 @@
                                         <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
                                                    Foreground="{ThemeResource TextPrimaryBrush}" />
                                     </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Foreground="{ThemeResource TextTertiaryBrush}"
-                                               VerticalAlignment="Center" FontSize="12" />
+                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
+                                               VerticalAlignment="Center" />
                                     <Border Background="{ThemeResource CardElevatedBrush}"
                                             BorderBrush="{ThemeResource BorderMediumBrush}"
                                             BorderThickness="1"
@@ -329,8 +329,8 @@
                                         <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
                                                    Foreground="{ThemeResource TextPrimaryBrush}" />
                                     </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Foreground="{ThemeResource TextTertiaryBrush}"
-                                               VerticalAlignment="Center" FontSize="12" />
+                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
+                                               VerticalAlignment="Center" />
                                     <Border Background="{ThemeResource CardElevatedBrush}"
                                             BorderBrush="{ThemeResource BorderMediumBrush}"
                                             BorderThickness="1"
@@ -367,8 +367,8 @@
                                         <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
                                                    Foreground="{ThemeResource TextPrimaryBrush}" />
                                     </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Foreground="{ThemeResource TextTertiaryBrush}"
-                                               VerticalAlignment="Center" FontSize="12" />
+                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
+                                               VerticalAlignment="Center" />
                                     <Border Background="{ThemeResource CardElevatedBrush}"
                                             BorderBrush="{ThemeResource BorderMediumBrush}"
                                             BorderThickness="1"
@@ -405,8 +405,8 @@
                                         <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
                                                    Foreground="{ThemeResource TextPrimaryBrush}" />
                                     </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Foreground="{ThemeResource TextTertiaryBrush}"
-                                               VerticalAlignment="Center" FontSize="12" />
+                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
+                                               VerticalAlignment="Center" />
                                     <Border Background="{ThemeResource CardElevatedBrush}"
                                             BorderBrush="{ThemeResource BorderMediumBrush}"
                                             BorderThickness="1"
@@ -443,8 +443,8 @@
                                         <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
                                                    Foreground="{ThemeResource TextPrimaryBrush}" />
                                     </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Foreground="{ThemeResource TextTertiaryBrush}"
-                                               VerticalAlignment="Center" FontSize="12" />
+                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
+                                               VerticalAlignment="Center" />
                                     <Border Background="{ThemeResource CardElevatedBrush}"
                                             BorderBrush="{ThemeResource BorderMediumBrush}"
                                             BorderThickness="1"
@@ -453,8 +453,8 @@
                                         <TextBlock Text="Shift" Style="{StaticResource MonoSmallStyle}"
                                                    Foreground="{ThemeResource TextPrimaryBrush}" />
                                     </Border>
-                                    <TextBlock Text="+" Foreground="{ThemeResource TextTertiaryBrush}"
-                                               VerticalAlignment="Center" FontSize="12" />
+                                    <TextBlock Text="+" Style="{StaticResource BodySmallStyle}"
+                                               VerticalAlignment="Center" />
                                     <Border Background="{ThemeResource CardElevatedBrush}"
                                             BorderBrush="{ThemeResource BorderMediumBrush}"
                                             BorderThickness="1"
@@ -491,8 +491,8 @@
                                         <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
                                                    Foreground="{ThemeResource TextPrimaryBrush}" />
                                     </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Foreground="{ThemeResource TextTertiaryBrush}"
-                                               VerticalAlignment="Center" FontSize="12" />
+                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
+                                               VerticalAlignment="Center" />
                                     <Border Background="{ThemeResource CardElevatedBrush}"
                                             BorderBrush="{ThemeResource BorderMediumBrush}"
                                             BorderThickness="1"
@@ -586,8 +586,8 @@
                                         <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
                                                    Foreground="{ThemeResource TextPrimaryBrush}" />
                                     </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Foreground="{ThemeResource TextTertiaryBrush}"
-                                               VerticalAlignment="Center" FontSize="12" Margin="4,0" />
+                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
+                                               VerticalAlignment="Center" Margin="4,0" />
                                     <Border Grid.Column="2" Background="{ThemeResource CardElevatedBrush}"
                                             BorderBrush="{ThemeResource BorderMediumBrush}"
                                             BorderThickness="1"
@@ -626,8 +626,8 @@
                                         <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
                                                    Foreground="{ThemeResource TextPrimaryBrush}" />
                                     </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Foreground="{ThemeResource TextTertiaryBrush}"
-                                               VerticalAlignment="Center" FontSize="12" Margin="4,0" />
+                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
+                                               VerticalAlignment="Center" Margin="4,0" />
                                     <Border Grid.Column="2" Background="{ThemeResource CardElevatedBrush}"
                                             BorderBrush="{ThemeResource BorderMediumBrush}"
                                             BorderThickness="1"
@@ -666,8 +666,8 @@
                                         <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
                                                    Foreground="{ThemeResource TextPrimaryBrush}" />
                                     </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Foreground="{ThemeResource TextTertiaryBrush}"
-                                               VerticalAlignment="Center" FontSize="12" Margin="4,0" />
+                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
+                                               VerticalAlignment="Center" Margin="4,0" />
                                     <Border Grid.Column="2" Background="{ThemeResource CardElevatedBrush}"
                                             BorderBrush="{ThemeResource BorderMediumBrush}"
                                             BorderThickness="1"
@@ -708,8 +708,8 @@
                                         <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
                                                    Foreground="{ThemeResource TextPrimaryBrush}" />
                                     </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Foreground="{ThemeResource TextTertiaryBrush}"
-                                               VerticalAlignment="Center" FontSize="12" Margin="4,0" />
+                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
+                                               VerticalAlignment="Center" Margin="4,0" />
                                     <Border Grid.Column="2" Background="{ThemeResource CardElevatedBrush}"
                                             BorderBrush="{ThemeResource BorderMediumBrush}"
                                             BorderThickness="1"
@@ -718,8 +718,8 @@
                                         <TextBlock Text="Shift" Style="{StaticResource MonoSmallStyle}"
                                                    Foreground="{ThemeResource TextPrimaryBrush}" />
                                     </Border>
-                                    <TextBlock Grid.Column="3" Text="+" Foreground="{ThemeResource TextTertiaryBrush}"
-                                               VerticalAlignment="Center" FontSize="12" Margin="4,0" />
+                                    <TextBlock Grid.Column="3" Text="+" Style="{StaticResource BodySmallStyle}"
+                                               VerticalAlignment="Center" Margin="4,0" />
                                     <Border Grid.Column="4" Background="{ThemeResource CardElevatedBrush}"
                                             BorderBrush="{ThemeResource BorderMediumBrush}"
                                             BorderThickness="1"
@@ -760,8 +760,8 @@
                                         <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
                                                    Foreground="{ThemeResource TextPrimaryBrush}" />
                                     </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Foreground="{ThemeResource TextTertiaryBrush}"
-                                               VerticalAlignment="Center" FontSize="12" Margin="4,0" />
+                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
+                                               VerticalAlignment="Center" Margin="4,0" />
                                     <Border Grid.Column="2" Background="{ThemeResource CardElevatedBrush}"
                                             BorderBrush="{ThemeResource BorderMediumBrush}"
                                             BorderThickness="1"
@@ -770,8 +770,8 @@
                                         <TextBlock Text="Shift" Style="{StaticResource MonoSmallStyle}"
                                                    Foreground="{ThemeResource TextPrimaryBrush}" />
                                     </Border>
-                                    <TextBlock Grid.Column="3" Text="+" Foreground="{ThemeResource TextTertiaryBrush}"
-                                               VerticalAlignment="Center" FontSize="12" Margin="4,0" />
+                                    <TextBlock Grid.Column="3" Text="+" Style="{StaticResource BodySmallStyle}"
+                                               VerticalAlignment="Center" Margin="4,0" />
                                     <Border Grid.Column="4" Background="{ThemeResource CardElevatedBrush}"
                                             BorderBrush="{ThemeResource BorderMediumBrush}"
                                             BorderThickness="1"
@@ -812,8 +812,8 @@
                                         <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
                                                    Foreground="{ThemeResource TextPrimaryBrush}" />
                                     </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Foreground="{ThemeResource TextTertiaryBrush}"
-                                               VerticalAlignment="Center" FontSize="12" Margin="4,0" />
+                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
+                                               VerticalAlignment="Center" Margin="4,0" />
                                     <Border Grid.Column="2" Background="{ThemeResource CardElevatedBrush}"
                                             BorderBrush="{ThemeResource BorderMediumBrush}"
                                             BorderThickness="1"
@@ -822,8 +822,8 @@
                                         <TextBlock Text="Shift" Style="{StaticResource MonoSmallStyle}"
                                                    Foreground="{ThemeResource TextPrimaryBrush}" />
                                     </Border>
-                                    <TextBlock Grid.Column="3" Text="+" Foreground="{ThemeResource TextTertiaryBrush}"
-                                               VerticalAlignment="Center" FontSize="12" Margin="4,0" />
+                                    <TextBlock Grid.Column="3" Text="+" Style="{StaticResource BodySmallStyle}"
+                                               VerticalAlignment="Center" Margin="4,0" />
                                     <Border Grid.Column="4" Background="{ThemeResource CardElevatedBrush}"
                                             BorderBrush="{ThemeResource BorderMediumBrush}"
                                             BorderThickness="1"
@@ -864,8 +864,8 @@
                                         <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
                                                    Foreground="{ThemeResource TextPrimaryBrush}" />
                                     </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Foreground="{ThemeResource TextTertiaryBrush}"
-                                               VerticalAlignment="Center" FontSize="12" Margin="4,0" />
+                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
+                                               VerticalAlignment="Center" Margin="4,0" />
                                     <Border Grid.Column="2" Background="{ThemeResource CardElevatedBrush}"
                                             BorderBrush="{ThemeResource BorderMediumBrush}"
                                             BorderThickness="1"
@@ -874,8 +874,8 @@
                                         <TextBlock Text="Shift" Style="{StaticResource MonoSmallStyle}"
                                                    Foreground="{ThemeResource TextPrimaryBrush}" />
                                     </Border>
-                                    <TextBlock Grid.Column="3" Text="+" Foreground="{ThemeResource TextTertiaryBrush}"
-                                               VerticalAlignment="Center" FontSize="12" Margin="4,0" />
+                                    <TextBlock Grid.Column="3" Text="+" Style="{StaticResource BodySmallStyle}"
+                                               VerticalAlignment="Center" Margin="4,0" />
                                     <Border Grid.Column="4" Background="{ThemeResource CardElevatedBrush}"
                                             BorderBrush="{ThemeResource BorderMediumBrush}"
                                             BorderThickness="1"
@@ -916,8 +916,8 @@
                                         <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
                                                    Foreground="{ThemeResource TextPrimaryBrush}" />
                                     </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Foreground="{ThemeResource TextTertiaryBrush}"
-                                               VerticalAlignment="Center" FontSize="12" Margin="4,0" />
+                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
+                                               VerticalAlignment="Center" Margin="4,0" />
                                     <Border Grid.Column="2" Background="{ThemeResource CardElevatedBrush}"
                                             BorderBrush="{ThemeResource BorderMediumBrush}"
                                             BorderThickness="1"
@@ -964,15 +964,7 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Border Width="28" Height="28"
-                                CornerRadius="{StaticResource RPill}"
-                                Background="{ThemeResource AccentSubtleBrush}"
-                                HorizontalAlignment="Center" VerticalAlignment="Top">
-                            <TextBlock Text="1"
-                                       FontSize="13" FontWeight="Bold"
-                                       Foreground="{ThemeResource TextAccentBrush}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
+                        <TextBlock Text="1" Style="{StaticResource StepNumberStyle}" />
                         <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
                                    x:Uid="UserGuide_CommandPalette_Step1" />
                     </Grid>
@@ -982,15 +974,7 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Border Width="28" Height="28"
-                                CornerRadius="{StaticResource RPill}"
-                                Background="{ThemeResource AccentSubtleBrush}"
-                                HorizontalAlignment="Center" VerticalAlignment="Top">
-                            <TextBlock Text="2"
-                                       FontSize="13" FontWeight="Bold"
-                                       Foreground="{ThemeResource TextAccentBrush}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
+                        <TextBlock Text="2" Style="{StaticResource StepNumberStyle}" />
                         <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
                                    x:Uid="UserGuide_CommandPalette_Step2" />
                     </Grid>
@@ -1000,15 +984,7 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Border Width="28" Height="28"
-                                CornerRadius="{StaticResource RPill}"
-                                Background="{ThemeResource AccentSubtleBrush}"
-                                HorizontalAlignment="Center" VerticalAlignment="Top">
-                            <TextBlock Text="3"
-                                       FontSize="13" FontWeight="Bold"
-                                       Foreground="{ThemeResource TextAccentBrush}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
+                        <TextBlock Text="3" Style="{StaticResource StepNumberStyle}" />
                         <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
                                    x:Uid="UserGuide_CommandPalette_Step3" />
                     </Grid>
@@ -1069,7 +1045,7 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Uid="UserGuide_FileFormats_PDF"
-                                       Style="{StaticResource BodyStyle}" FontWeight="SemiBold" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock Grid.Column="1" Text=".pdf" Style="{StaticResource MonoSmallStyle}" VerticalAlignment="Center" />
                             <TextBlock Grid.Column="2" x:Uid="UserGuide_FileFormats_PDF_Extraction"
                                        Style="{StaticResource BodySecondaryStyle}" />
@@ -1087,7 +1063,7 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Uid="UserGuide_FileFormats_Word"
-                                       Style="{StaticResource BodyStyle}" FontWeight="SemiBold" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock Grid.Column="1" Text=".docx" Style="{StaticResource MonoSmallStyle}" VerticalAlignment="Center" />
                             <TextBlock Grid.Column="2" x:Uid="UserGuide_FileFormats_Word_Extraction"
                                        Style="{StaticResource BodySecondaryStyle}" />
@@ -1105,7 +1081,7 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Uid="UserGuide_FileFormats_Text"
-                                       Style="{StaticResource BodyStyle}" FontWeight="SemiBold" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock Grid.Column="1" Text=".txt" Style="{StaticResource MonoSmallStyle}" VerticalAlignment="Center" />
                             <TextBlock Grid.Column="2" x:Uid="UserGuide_FileFormats_Text_Extraction"
                                        Style="{StaticResource BodySecondaryStyle}" />
@@ -1123,7 +1099,7 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Uid="UserGuide_FileFormats_Markdown"
-                                       Style="{StaticResource BodyStyle}" FontWeight="SemiBold" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock Grid.Column="1" Text=".md" Style="{StaticResource MonoSmallStyle}" VerticalAlignment="Center" />
                             <TextBlock Grid.Column="2" x:Uid="UserGuide_FileFormats_Markdown_Extraction"
                                        Style="{StaticResource BodySecondaryStyle}" />
@@ -1141,7 +1117,7 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Uid="UserGuide_FileFormats_Code"
-                                       Style="{StaticResource BodyStyle}" FontWeight="SemiBold" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock Grid.Column="1" Style="{StaticResource MonoSmallStyle}" VerticalAlignment="Center"
                                        Text=".cs .py .js ..." />
                             <TextBlock Grid.Column="2" x:Uid="UserGuide_FileFormats_Code_Extraction"
@@ -1161,7 +1137,7 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Uid="UserGuide_FileFormats_Images"
-                                       Style="{StaticResource BodyStyle}" FontWeight="SemiBold" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock Grid.Column="1" Text=".png .jpg .jpeg" Style="{StaticResource MonoSmallStyle}" VerticalAlignment="Center" />
                             <TextBlock Grid.Column="2" x:Uid="UserGuide_FileFormats_Images_Extraction"
                                        Style="{StaticResource BodySecondaryStyle}" />

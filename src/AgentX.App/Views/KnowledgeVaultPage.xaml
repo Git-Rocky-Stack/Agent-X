@@ -114,7 +114,7 @@
                  ======================================================= -->
             <Border Grid.Row="1"
                     Visibility="{x:Bind ViewModel.ShowDuplicateWarning, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                    Background="{ThemeResource WarningSubtleBrush}" CornerRadius="8" Padding="16,12"
+                    Background="{ThemeResource WarningSubtleBrush}" CornerRadius="{StaticResource RControl}" Padding="16,12"
                     BorderBrush="{ThemeResource WarningBrush}" BorderThickness="1">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -123,7 +123,7 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel Spacing="4" VerticalAlignment="Center">
                         <TextBlock x:Uid="Vault_DuplicateDocumentsDetected" Text="Duplicate Documents Detected"
-                                   Style="{StaticResource BodyStyle}" FontWeight="SemiBold" />
+                                   Style="{StaticResource BodyStrongStyle}" />
                         <TextBlock Text="{x:Bind ViewModel.DuplicateWarningMessage, Mode=OneWay}"
                                    Style="{StaticResource CaptionStyle}" />
                     </StackPanel>
@@ -391,14 +391,12 @@
                                  Background="Transparent" />
 
                         <Button Grid.Column="1"
-                                Style="{StaticResource GhostButtonStyle}"
+                                Style="{StaticResource ToolbarButtonStyle}"
                                 Command="{x:Bind ViewModel.ClearFiltersCommand}"
                                 Visibility="{x:Bind ViewModel.HasActiveFilters, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                                 x:Uid="Vault_ClearAllFiltersTip" ToolTipService.ToolTip="Clear all filters"
                                 AutomationProperties.Name="Clear all filters">
-                            <TextBlock x:Uid="Vault_ClearAll" Text="Clear All"
-                                       Style="{StaticResource CaptionStyle}"
-                                       Foreground="{ThemeResource TextAccentBrush}" />
+                            <TextBlock x:Uid="Vault_ClearAll" Text="Clear All" />
                         </Button>
                     </Grid>
 
@@ -442,7 +440,7 @@
                                 AutomationProperties.LabeledBy="{x:Bind ReIndexLabel}">
                             <TextBlock x:Name="ReIndexLabel" x:Uid="Vault_ReIndex" Text="Re-index" />
                         </Button>
-                        <Button Style="{StaticResource GhostButtonStyle}" Padding="12,4"
+                        <Button Style="{StaticResource ToolbarButtonStyle}"
                                 Command="{x:Bind ViewModel.BulkDeleteCommand}"
                                 Foreground="{ThemeResource ErrorBrush}"
                                 AutomationProperties.LabeledBy="{x:Bind DeleteLabel}">
@@ -590,9 +588,7 @@
                                             <StackPanel Orientation="Horizontal" Spacing="4">
                                                 <!-- File type badge -->
                                                 <Border Style="{StaticResource FileTypeBadgeStyle}">
-                                                    <TextBlock Text="{x:Bind FileTypeLabel}"
-                                                               FontSize="10"
-                                                               FontWeight="Bold"
+                                                    <TextBlock Style="{StaticResource BadgeStyle}" Text="{x:Bind FileTypeLabel, Converter={StaticResource UpperCase}}"
                                                                Foreground="{ThemeResource TextAccentBrush}"
                                                                CharacterSpacing="40" />
                                                 </Border>
@@ -606,9 +602,7 @@
                                                             Background="{x:Bind IndexingStatus, Mode=OneWay, Converter={StaticResource StatusToColor}}" />
                                                     <Border CornerRadius="{StaticResource RControl}"
                                                             Padding="8,3,8,3">
-                                                        <TextBlock Text="{x:Bind IndexingStatusLabel, Mode=OneWay}"
-                                                                   FontSize="10"
-                                                                   FontWeight="Bold"
+                                                        <TextBlock Style="{StaticResource BadgeStyle}" Text="{x:Bind IndexingStatusLabel, Mode=OneWay, Converter={StaticResource UpperCase}}"
                                                                    CharacterSpacing="40"
                                                                    Foreground="{x:Bind IndexingStatus, Mode=OneWay, Converter={StaticResource StatusToColor}}" />
                                                     </Border>
@@ -678,8 +672,7 @@
                                         <ItemsRepeater.ItemTemplate>
                                             <DataTemplate x:DataType="x:String">
                                                 <Border Style="{StaticResource TagBadgeStyle}">
-                                                    <TextBlock Text="{x:Bind}"
-                                                               FontSize="10"
+                                                    <TextBlock Style="{StaticResource CaptionStyle}" Text="{x:Bind}"
                                                                Foreground="{ThemeResource TextSecondaryBrush}" />
                                                 </Border>
                                             </DataTemplate>
@@ -692,39 +685,30 @@
                                                 Spacing="4"
                                                 HorizontalAlignment="Right">
                                         <!-- Generate Title -->
-                                        <Button Style="{StaticResource GhostButtonStyle}"
-                                                Padding="8,4,8,4" MinHeight="32"
+                                        <Button Style="{StaticResource ToolbarButtonStyle}"
                                                 Tag="{x:Bind Id}"
                                                 Click="OnGenerateTitleClick"
                                                 x:Uid="Vault_GenerateAiTitleTip" ToolTipService.ToolTip="Generate AI title"
                                                 AutomationProperties.Name="Generate AI title">
-                                            <TextBlock x:Uid="Vault_AiTitle" Text="AI Title"
-                                                       Style="{StaticResource CaptionStyle}"
-                                                       Foreground="{ThemeResource TextAccentBrush}" />
+                                            <TextBlock x:Uid="Vault_AiTitle" Text="AI Title" />
                                         </Button>
 
                                         <!-- View Detail -->
-                                        <Button Style="{StaticResource GhostButtonStyle}"
-                                                Padding="8,4,8,4" MinHeight="32"
+                                        <Button Style="{StaticResource ToolbarButtonStyle}"
                                                 Tag="{x:Bind Id}"
                                                 Click="OnViewDetailClick"
                                                 x:Uid="Vault_ViewDetailsTip" ToolTipService.ToolTip="View details"
                                                 AutomationProperties.LabeledBy="{Binding ElementName=DetailLabel}">
-                                            <TextBlock x:Name="DetailLabel" x:Uid="Vault_Detail" Text="Detail"
-                                                       Style="{StaticResource CaptionStyle}"
-                                                       Foreground="{ThemeResource TextSecondaryBrush}" />
+                                            <TextBlock x:Name="DetailLabel" x:Uid="Vault_Detail" Text="Detail" />
                                         </Button>
 
                                         <!-- Use in Workflow -->
-                                        <Button Style="{StaticResource GhostButtonStyle}"
-                                                Padding="8,4,8,4" MinHeight="32"
+                                        <Button Style="{StaticResource ToolbarButtonStyle}"
                                                 Tag="{x:Bind Id}"
                                                 Click="OnLaunchDocumentInWorkflowClick"
                                                 x:Uid="Vault_UseThisDocumentInTip" ToolTipService.ToolTip="Use this document in a workflow"
                                                 AutomationProperties.LabeledBy="{Binding ElementName=WorkflowLabel}">
-                                            <TextBlock x:Name="WorkflowLabel" x:Uid="Vault_Workflow" Text="Workflow"
-                                                       Style="{StaticResource CaptionStyle}"
-                                                       Foreground="{ThemeResource AccentPrimaryBrush}" />
+                                            <TextBlock x:Name="WorkflowLabel" x:Uid="Vault_Workflow" Text="Workflow" />
                                         </Button>
 
                                         <!-- Re-index -->
@@ -884,8 +868,7 @@
 
                             <StackPanel Spacing="4">
                                 <TextBlock x:Uid="Vault_FocusedDocument" Text="Focused Document"
-                                           Style="{StaticResource BodyStyle}"
-                                           FontWeight="SemiBold"
+                                           Style="{StaticResource BodyStrongStyle}"
                                            Foreground="{ThemeResource AccentPrimaryBrush}" />
                                 <TextBlock Text="{x:Bind ViewModel.SelectedDocument.FocusedSourceLabel, Mode=OneWay}"
                                            Style="{StaticResource BodySecondaryStyle}"
@@ -921,9 +904,7 @@
                         </Border>
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <Border Style="{StaticResource FileTypeBadgeStyle}">
-                                <TextBlock Text="{x:Bind ViewModel.SelectedDocument.FileTypeLabel, Mode=OneWay}"
-                                       FontSize="10"
-                                       FontWeight="Bold"
+                                <TextBlock Style="{StaticResource BadgeStyle}" Text="{x:Bind ViewModel.SelectedDocument.FileTypeLabel, Mode=OneWay, Converter={StaticResource UpperCase}}"
                                        Foreground="{ThemeResource TextAccentBrush}"
                                        CharacterSpacing="40" />
                         </Border>
@@ -935,9 +916,7 @@
                                     Background="{x:Bind ViewModel.SelectedDocument.IndexingStatus, Mode=OneWay, Converter={StaticResource StatusToColor}}" />
                             <Border CornerRadius="{StaticResource RControl}"
                                     Padding="8,3,8,3">
-                                <TextBlock Text="{x:Bind ViewModel.SelectedDocument.IndexingStatusLabel, Mode=OneWay}"
-                                           FontSize="10"
-                                           FontWeight="Bold"
+                                <TextBlock Style="{StaticResource BadgeStyle}" Text="{x:Bind ViewModel.SelectedDocument.IndexingStatusLabel, Mode=OneWay, Converter={StaticResource UpperCase}}"
                                            CharacterSpacing="40"
                                            Foreground="{x:Bind ViewModel.SelectedDocument.IndexingStatus, Mode=OneWay, Converter={StaticResource StatusToColor}}" />
                             </Border>
@@ -1082,8 +1061,7 @@
                             <ItemsRepeater.ItemTemplate>
                                 <DataTemplate x:DataType="x:String">
                                     <Border Style="{StaticResource TagBadgeStyle}">
-                                        <TextBlock Text="{x:Bind}"
-                                                   FontSize="11"
+                                        <TextBlock Style="{StaticResource CaptionStyle}" Text="{x:Bind}"
                                                    Foreground="{ThemeResource TextSecondaryBrush}" />
                                     </Border>
                                 </DataTemplate>
@@ -1120,15 +1098,14 @@
                         </Button>
 
                         <!-- Re-index (ghost) -->
-                        <Button Style="{StaticResource GhostButtonStyle}"
+                        <Button Style="{StaticResource ToolbarButtonStyle}"
                                 HorizontalAlignment="Stretch"
                                 Tag="{x:Bind ViewModel.SelectedDocument.Id, Mode=OneWay}"
                                 Click="OnReindexClick"
                                 x:Uid="Vault_ReIndexThisDocumentTip" ToolTipService.ToolTip="Re-index this document"
                                 AutomationProperties.LabeledBy="{x:Bind ReIndexLabel2}">
                             <TextBlock HorizontalAlignment="Center"
-                                       x:Name="ReIndexLabel2" x:Uid="Vault_ReIndex2" Text="Re-index"
-                                       Foreground="{ThemeResource TextSecondaryBrush}" />
+                                       x:Name="ReIndexLabel2" x:Uid="Vault_ReIndex2" Text="Re-index" />
                         </Button>
                     </StackPanel>
 
