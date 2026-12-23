@@ -57,6 +57,17 @@ public sealed class DialogsWearThePlateTests
     }
 
     [Fact]
+    public void NoPage_DrawsItsOwnDialog()
+    {
+        // Three boxes were a dimmed layer with a tray on it: the page showed through behind their
+        // text, Tab walked out of them and Esc did nothing
+        Directory.EnumerateFiles(Path.Combine(AppRoot, "Views"), "*.xaml", SearchOption.AllDirectories)
+            .Where(file => File.ReadAllText(file).Contains("OverlayBrush"))
+            .Select(file => Path.GetRelativePath(AppRoot, file))
+            .Should().BeEmpty("a question over the page is a ContentDialog, opened through DialogHost");
+    }
+
+    [Fact]
     public void EveryDialog_IsOpenedThroughTheHost()
     {
         // Eight dialogs built on their pages never asked for the light or dark shift the user had

@@ -37,7 +37,7 @@ public sealed class AnnotationsViewModelTests
         capturedRequest!.Markdown.Should().Be("# Agent-X Annotations");
         capturedRequest.SuggestedFileName.Should().StartWith("agent-x-annotations-");
         capturedRequest.SuggestedFileName.Should().EndWith(".md");
-        vm.StatusMessage.Should().Be("Annotations exported to annotations.md: 3");
+        vm.ExportStatus.Should().Be("Annotations exported to annotations.md: 3");
     }
 
     [Fact]
@@ -56,25 +56,7 @@ public sealed class AnnotationsViewModelTests
 
         await vm.ExportAnnotationsCommand.ExecuteAsync(null);
 
-        vm.StatusMessage.Should().Be("Export cancelled");
-    }
-
-    [Fact]
-    public async Task Status_messages_come_from_the_resources()
-    {
-        var localization = new Mock<ILocalizationService>();
-        localization.Setup(l => l.GetString("Annot_Deleted")).Returns("Annotation gelöscht");
-        var annotations = new Mock<IAnnotationService>();
-        annotations.Setup(service => service.GetColorDistributionAsync())
-            .ReturnsAsync(new Dictionary<string, int>());
-        var vm = new AnnotationsViewModel(annotations.Object, localization.Object)
-        {
-            ConfirmDestructiveActionAsync = _ => Task.FromResult(true),
-        };
-
-        await vm.DeleteAnnotationCommand.ExecuteAsync(7L);
-
-        vm.StatusMessage.Should().Be("Annotation gelöscht");
+        vm.ExportStatus.Should().Be("Export cancelled");
     }
 
     // --- Deleting ---
@@ -106,7 +88,6 @@ public sealed class AnnotationsViewModelTests
             "Cancel"));
         annotations.Verify(service => service.DeleteAnnotationAsync(7), Times.Once);
         vm.Annotations.Should().BeEmpty();
-        vm.StatusMessage.Should().Be("Annotation deleted");
     }
 
     [Fact]
@@ -123,7 +104,7 @@ public sealed class AnnotationsViewModelTests
 
         annotations.Verify(service => service.DeleteAnnotationAsync(It.IsAny<long>()), Times.Never);
         vm.Annotations.Should().ContainSingle();
-        vm.StatusMessage.Should().BeEmpty();
+        vm.ErrorMessage.Should().BeEmpty();
     }
 
     [Fact]
@@ -166,7 +147,6 @@ public sealed class AnnotationsViewModelTests
     }
 
     // -- Editing --------------------------------------------------------------
-    // The edit flow existed in the view model with no control anywhere in the page.
     // The colour picker for editing must not offer the "All" filter sentinel as a colour.
 
     [Fact]
@@ -235,28 +215,6 @@ public sealed class AnnotationsViewModelTests
     }
 
     [Fact]
-    public async Task EditColorOption_ShowsTheNameAndSavesTheStoredColour()
-    {
-        var annotations = new Mock<IAnnotationService>();
-        annotations.Setup(service => service.GetColorDistributionAsync()).ReturnsAsync(new Dictionary<string, int>());
-        var vm = new AnnotationsViewModel(annotations.Object, ReswLocalization.For("fr"));
-        var changed = new List<string?>();
-        vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
-
-        vm.EditAnnotationCommand.Execute(new AnnotationDisplayItem { Id = 7, NoteText = "note", Color = "blue" });
-
-        vm.EditColorOption.Should().BeSameAs(vm.EditColorOptions.Single(option => option.Label == "Bleu"));
-        changed.Should().Contain(nameof(AnnotationsViewModel.EditColorOption));
-
-        vm.EditColorOption = vm.EditColorOptions.Single(option => option.Label == "Violet");
-        vm.EditColorOption = null;
-        vm.EditColor.Should().Be("purple", "clearing the picker keeps the chosen colour");
-
-        await vm.SaveAnnotationCommand.ExecuteAsync(null);
-        annotations.Verify(service => service.UpdateAnnotationAsync(7, "note", "purple"), Times.Once);
-    }
-
-    [Fact]
     public async Task ColorStats_NameEachColourInTheUsersLanguage()
     {
         var annotations = new Mock<IAnnotationService>();
@@ -273,37 +231,116 @@ public sealed class AnnotationsViewModelTests
     }
 
     [Fact]
-    public void EditAnnotationCommand_LoadsTheAnnotationIntoTheEditor()
+    public async Task EditAnnotationCommand_OffersTheAnnotationAndStoresWhatComesBack()
     {
-        var vm = new AnnotationsViewModel(Mock.Of<IAnnotationService>(), ReswLocalization.For());
-        var item = new AnnotationDisplayItem
+        var annotations = AnnotationsWith([]);
+        var vm = new AnnotationsViewModel(annotations.Object, ReswLocalization.For());
+        var item = new AnnotationDisplayItem { Id = 7, NoteText = "Check this against Q3", Color = "blue" };
+        AnnotationEdit? offered = null;
+        vm.AskForEditAsync = (edit, _) =>
         {
-            Id = 7,
-            NoteText = "Check this against Q3",
-            Color = "blue",
+            offered = edit;
+            return Task.FromResult<AnnotationEdit?>(new AnnotationEdit("Checked", "purple"));
         };
 
-        vm.EditAnnotationCommand.Execute(item);
+        await vm.EditAnnotationCommand.ExecuteAsync(item);
 
-        vm.IsEditing.Should().BeTrue();
-        vm.SelectedAnnotation.Should().BeSameAs(item);
-        vm.EditNoteText.Should().Be("Check this against Q3");
-        vm.EditColor.Should().Be("blue");
+        offered.Should().Be(new AnnotationEdit("Check this against Q3", "blue"));
+        annotations.Verify(service => service.UpdateAnnotationAsync(7, "Checked", "purple"), Times.Once);
+        (item.NoteText, item.Color).Should().Be(("Checked", "purple"));
     }
 
     [Fact]
-    public void CancelEditCommand_ClosesTheEditorWithoutSaving()
+    public async Task EditAnnotationCommand_WhenTheUserCancels_StoresNothing()
+    {
+        var annotations = AnnotationsWith([]);
+        var vm = new AnnotationsViewModel(annotations.Object, ReswLocalization.For())
+        {
+            AskForEditAsync = (_, _) => Task.FromResult<AnnotationEdit?>(null)
+        };
+
+        await vm.EditAnnotationCommand.ExecuteAsync(new AnnotationDisplayItem { Id = 7, NoteText = "note", Color = "red" });
+
+        annotations.Verify(
+            service => service.UpdateAnnotationAsync(It.IsAny<long>(), It.IsAny<string?>(), It.IsAny<string?>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task ANoteThatCouldNotBeSaved_IsOfferedAgainWithTheReason()
+    {
+        var annotations = AnnotationsWith([]);
+        annotations.SetupSequence(service => service.UpdateAnnotationAsync(7, "A long note", "red"))
+            .ThrowsAsync(new InvalidOperationException("locked"))
+            .ReturnsAsync(new AnnotationEntity());
+        var vm = new AnnotationsViewModel(annotations.Object, ReswLocalization.For());
+        var asked = new List<(string Note, string? Problem)>();
+        vm.AskForEditAsync = (edit, problem) =>
+        {
+            asked.Add((edit.NoteText, problem));
+            return Task.FromResult<AnnotationEdit?>(edit with { NoteText = "A long note" });
+        };
+        var item = new AnnotationDisplayItem { Id = 7, NoteText = "note", Color = "red" };
+
+        await vm.EditAnnotationCommand.ExecuteAsync(item);
+
+        asked.Should().Equal(
+            ("note", null),
+            ("A long note", "The annotation was not saved. Try again; the log has the reason."));
+        item.NoteText.Should().Be("A long note");
+    }
+
+    // -- What the list says when it is empty -----------------------------------
+
+    [Fact]
+    public async Task ASearch_StaysWithinTheChosenColour()
+    {
+        var annotations = AnnotationsWith(
+            [new AnnotationEntity { Id = 1, Color = "green" }, new AnnotationEntity { Id = 2, Color = "blue" }]);
+        var vm = new AnnotationsViewModel(annotations.Object, ReswLocalization.For())
+        {
+            SearchQuery = "weld",
+            SelectedColorFilter = "blue"
+        };
+
+        await vm.SearchCommand.ExecuteAsync(null);
+
+        vm.Annotations.Should().ContainSingle().Which.Id.Should().Be(2);
+    }
+
+    [Theory]
+    [InlineData(0, true, false)]
+    [InlineData(5, false, true)]
+    public async Task NothingFound_IsNotTheSameAsNothingAnnotated(int stored, bool isEmpty, bool hasNoMatch)
+    {
+        var annotations = AnnotationsWith([]);
+        annotations.Setup(service => service.GetAnnotationCountAsync(null)).ReturnsAsync(stored);
+        var vm = new AnnotationsViewModel(annotations.Object, ReswLocalization.For()) { SearchQuery = "weld" };
+
+        await vm.SearchCommand.ExecuteAsync(null);
+
+        (vm.IsEmpty, vm.HasNoMatch).Should().Be((isEmpty, hasNoMatch));
+    }
+
+    [Fact]
+    public async Task AListThatCannotBeRead_SaysSoInsteadOfLookingEmpty()
+    {
+        var annotations = AnnotationsWith([]);
+        annotations.Setup(service => service.GetAllAnnotationsAsync(0, 200)).ThrowsAsync(new InvalidOperationException("locked"));
+        var vm = new AnnotationsViewModel(annotations.Object, ReswLocalization.For());
+
+        await vm.InitializeAsync();
+
+        vm.ErrorMessage.Should().StartWith("The annotations could not be loaded.");
+        vm.IsEmpty.Should().BeFalse();
+    }
+
+    private static Mock<IAnnotationService> AnnotationsWith(IReadOnlyList<AnnotationEntity> found)
     {
         var annotations = new Mock<IAnnotationService>();
-        var vm = new AnnotationsViewModel(annotations.Object, ReswLocalization.For());
-        vm.EditAnnotationCommand.Execute(new AnnotationDisplayItem { Id = 7, NoteText = "note", Color = "red" });
-
-        vm.CancelEditCommand.Execute(null);
-
-        vm.IsEditing.Should().BeFalse();
-        annotations.Verify(
-            service => service.UpdateAnnotationAsync(
-                It.IsAny<long>(), It.IsAny<string?>(), It.IsAny<string?>()),
-            Times.Never);
+        annotations.Setup(service => service.SearchAnnotationsAsync(It.IsAny<string>())).ReturnsAsync(found);
+        annotations.Setup(service => service.GetAllAnnotationsAsync(0, 200)).ReturnsAsync(found);
+        annotations.Setup(service => service.GetColorDistributionAsync()).ReturnsAsync(new Dictionary<string, int>());
+        return annotations;
     }
 }

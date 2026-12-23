@@ -13,8 +13,8 @@
 
     <Page.Resources>
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
-        <converters:BoolToVisibilityConverter x:Key="InverseBoolToVis" IsInverted="True" />
         <converters:StringToVisibilityConverter x:Key="StringToVis" />
+        <converters:CountToVisibilityConverter x:Key="CountToVis" />
     </Page.Resources>
 
     <Grid>
@@ -100,7 +100,7 @@
 
                     <!-- Color Stats -->
                     <StackPanel Spacing="8"
-                                Visibility="{x:Bind ViewModel.HasAnnotations, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                                Visibility="{x:Bind ViewModel.ColorStats.Count, Mode=OneWay, Converter={StaticResource CountToVis}}">
                         <controls:EngravedLabel x:Uid="Annot_Distribution" Text="Distribution"
                                    Style="{StaticResource PlateLabelStyle}" />
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.ColorStats}">
@@ -134,10 +134,16 @@
                     </StackPanel>
 
                     <!-- Export -->
-                    <Button x:Uid="Annot_ExportAsMarkdown" Content="Export as Markdown"
-                            Command="{x:Bind ViewModel.ExportAnnotationsCommand}"
-                            Style="{StaticResource SecondaryButtonStyle}"
-                            HorizontalAlignment="Stretch" />
+                    <StackPanel Spacing="8">
+                        <Button x:Uid="Annot_ExportAsMarkdown" Content="Export as Markdown"
+                                Command="{x:Bind ViewModel.ExportAnnotationsCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                HorizontalAlignment="Stretch" />
+                        <TextBlock Text="{x:Bind ViewModel.ExportStatus, Mode=OneWay}"
+                                   Style="{StaticResource CaptionStyle}"
+                                   TextWrapping="Wrap"
+                                   Visibility="{x:Bind ViewModel.ExportStatus, Mode=OneWay, Converter={StaticResource StringToVis}}" />
+                    </StackPanel>
                 </StackPanel>
             </Border>
         </controls:Faceplate>
@@ -159,6 +165,15 @@
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
 
+                        <!-- What went wrong -->
+                        <Border Style="{StaticResource InlineErrorBarStyle}"
+                                Visibility="{x:Bind ViewModel.ErrorMessage, Mode=OneWay, Converter={StaticResource StringToVis}}">
+                            <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                                       Style="{StaticResource BodySmallStyle}"
+                                       Foreground="{ThemeResource ErrorBrush}"
+                                       TextWrapping="Wrap" />
+                        </Border>
+
                         <!-- Annotation List -->
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.Annotations}">
                             <ItemsRepeater.Layout>
@@ -178,7 +193,7 @@
                                                 <!-- The marker the reader used -->
                                                 <Border Width="12" Height="12"
                                                         CornerRadius="{StaticResource RCard}"
-                                                        Background="{x:Bind views:AnnotationsPage.ColorToBrush(Color)}"
+                                                        Background="{x:Bind views:AnnotationsPage.ColorToBrush(Color), Mode=OneWay}"
                                                         VerticalAlignment="Center" />
 
                                                 <TextBlock Grid.Column="1"
@@ -208,11 +223,11 @@
                                                        TextTrimming="CharacterEllipsis" />
 
                                             <!-- What the reader wrote about it -->
-                                            <TextBlock Text="{x:Bind NoteText}"
+                                            <TextBlock Text="{x:Bind NoteText, Mode=OneWay}"
                                                        Style="{StaticResource BodySecondaryStyle}"
                                                        MaxLines="4"
                                                        TextTrimming="CharacterEllipsis"
-                                                       Visibility="{x:Bind NoteText, Converter={StaticResource StringToVis}}" />
+                                                       Visibility="{x:Bind NoteText, Mode=OneWay, Converter={StaticResource StringToVis}}" />
                                         </StackPanel>
                                     </controls:Tray>
                                 </DataTemplate>
@@ -222,70 +237,19 @@
                         <!-- Empty State -->
                         <StackPanel HorizontalAlignment="Left"
                                     Spacing="12"
-                                    Visibility="{x:Bind ViewModel.HasAnnotations, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
+                                    Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                             <TextBlock x:Uid="Annot_NoAnnotationsYet" Text="No annotations yet"
                                        Style="{StaticResource BodySecondaryStyle}" />
                             <TextBlock x:Uid="Annot_HighlightTextInYour" Text="Select text in a document's preview in the Knowledge Vault to create annotations."
                                        Style="{StaticResource CaptionStyle}" />
                         </StackPanel>
 
-                        <!-- Status -->
-                        <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                                   Style="{StaticResource CaptionStyle}"
-                                   Margin="0,8,0,0" />
+                        <TextBlock x:Uid="Annot_NoMatch" Text="No annotation matches."
+                                   Style="{StaticResource BodySecondaryStyle}"
+                                   Visibility="{x:Bind ViewModel.HasNoMatch, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
                     </StackPanel>
                 </ScrollViewer>
             </Grid>
         </controls:Faceplate>
-
-        <!-- ==========================================================
-             EDIT ANNOTATION PANEL
-             Shown while an annotation is being edited. Spans both columns
-             so it reads as a modal layer over the list beneath it.
-             ========================================================== -->
-        <Grid Grid.Column="0" Grid.ColumnSpan="2"
-              Background="{ThemeResource OverlayBrush}"
-              Visibility="{x:Bind ViewModel.IsEditing, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-            <Border Style="{StaticResource CardInsetStyle}" 
-                    MinWidth="420"
-                    MaxWidth="560"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center">
-                <StackPanel Spacing="16">
-                    <controls:EngravedLabel x:Uid="Annot_EditTitle" Text="Edit Annotation"
-                               Style="{StaticResource SectionTitleStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
-
-                    <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Name="EditNoteLabel" x:Uid="Annot_EditNoteLabel" Text="Note"
-                                   Style="{StaticResource PlateLabelStyle}" />
-                        <TextBox AutomationProperties.LabeledBy="{x:Bind EditNoteLabel}" Text="{x:Bind ViewModel.EditNoteText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                 x:Uid="Annot_EditNotePh" PlaceholderText="Add a note to this highlight"
-                                 Style="{StaticResource InputTextAreaStyle}"
-                                 Height="120" />
-                    </StackPanel>
-
-                    <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="Annot_EditColorLabel" Text="Color"
-                                   Style="{StaticResource PlateLabelStyle}" />
-                        <ComboBox ItemsSource="{x:Bind ViewModel.EditColorOptions}"
-                                  SelectedItem="{x:Bind ViewModel.EditColorOption, Mode=TwoWay}"
-                                  x:Uid="Annot_EditColorBox"
-                                  HorizontalAlignment="Stretch" />
-                    </StackPanel>
-
-                    <StackPanel Orientation="Horizontal"
-                                Spacing="8"
-                                HorizontalAlignment="Right">
-                        <Button x:Uid="Annot_EditCancel" Content="Cancel"
-                                Command="{x:Bind ViewModel.CancelEditCommand}"
-                                Style="{StaticResource SecondaryButtonStyle}" />
-                        <Button x:Uid="Annot_EditSave" Content="Save"
-                                Command="{x:Bind ViewModel.SaveAnnotationCommand}"
-                                Style="{StaticResource AccentButtonStyle}" />
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-        </Grid>
     </Grid>
 </Page>

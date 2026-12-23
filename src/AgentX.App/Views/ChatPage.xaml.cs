@@ -411,14 +411,15 @@ public sealed partial class ChatPage : Page
         if (sender is Button btn && btn.Tag is ChatMessageItem msg)
         {
             var localization = App.GetService<ILocalizationService>();
-            var name = await TextPromptDialog.ShowAsync(
-                XamlRoot,
+            var name = await TextPromptDialog.ShowAsync(XamlRoot, new TextPrompt(
                 localization.GetString("Chat_CreateBranchTitle"),
-                localization.GetString("Chat_CreateBranchPrompt"),
                 localization.GetString("Chat_CreateBranchName"),
-                localization.GetString("Chat_CreateBranchPlaceholder"),
                 localization.GetString("Chat_CreateBranchConfirm"),
-                localization.GetString("Chat_DeleteConversationCancel"));
+                localization.GetString("Chat_DeleteConversationCancel"))
+            {
+                Message = localization.GetString("Chat_CreateBranchPrompt"),
+                Placeholder = localization.GetString("Chat_CreateBranchPlaceholder")
+            });
             if (name is not null)
             {
                 ViewModel.PendingBranchLabel = name.Length > 0 ? name : null;

@@ -1,5 +1,6 @@
 using AgentX.App.Helpers;
 using AgentX.App.ViewModels;
+using AgentX.App.Views.Dialogs;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
@@ -21,6 +22,8 @@ public sealed partial class AnnotationsPage : Page
 
         ViewModel.SaveMarkdownExportAsync = SaveMarkdownExportAsync;
         ViewModel.ConfirmDestructiveActionAsync = request => ConfirmationDialog.ShowAsync(XamlRoot, request);
+        ViewModel.AskForEditAsync = (edit, problem) =>
+            new AnnotationEditDialog(edit, ViewModel.EditColorOptions, problem).AskAsync(XamlRoot);
         Loaded += OnPageLoaded;
     }
 

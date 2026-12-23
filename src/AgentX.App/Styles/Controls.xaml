@@ -2115,14 +2115,15 @@
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center">
                                 <controls:Faceplate>
-                                    <Grid x:Name="DialogSpace" Padding="32,20,32,12" RowSpacing="24">
+                                    <Grid x:Name="DialogSpace" Padding="32,20,32,12" RowSpacing="8">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="*" />
                                             <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
-                                        <!-- It clips at its edges: the margin leaves room for a lamp's glow and a list's scroll bar -->
+                                        <!-- It clips at its edges: the margins inside leave room for a lamp's glow, a list's
+                                             scroll bar and the focus ring of a field that stands last -->
                                         <ScrollViewer x:Name="ContentScrollViewer" Margin="-16,0,-16,0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled" ZoomMode="Disabled" IsTabStop="False">
-                                            <Grid Margin="16,0,16,0">
+                                            <Grid Margin="16,0,16,16">
                                                 <Grid.RowDefinitions>
                                                     <RowDefinition Height="Auto" />
                                                     <RowDefinition Height="*" />

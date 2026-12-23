@@ -19,68 +19,45 @@ public sealed class CollectionManagerViewModelTests
     private readonly Mock<ILocalizationService> _localization = KeyEchoingLocalization();
 
     // -- Rename ---------------------------------------------------------------
-    // Rename logged "rename requested" and returned without calling the service, so a
-    // collection could never actually be renamed.
 
-    [Fact]
-    public void BeginRenameCollectionCommand_OpensTheEditorOnTheChosenCollection()
+    [Theory]
+    [InlineData(" Research ", "Research")]
+    [InlineData("Reserach", null)]
+    [InlineData("   ", null)]
+    [InlineData(null, null)]
+    public async Task RenameCollectionCommand_StoresANewNameAndNothingElse(string? answer, string? stored)
     {
         var viewModel = CreateViewModel();
         var item = new CollectionDisplayItem { Id = 4, Name = "Reserach", Description = "typo" };
+        string? offered = null;
+        viewModel.AskForNameAsync = name =>
+        {
+            offered = name;
+            return Task.FromResult(answer);
+        };
 
-        viewModel.BeginRenameCollectionCommand.Execute(item);
+        await viewModel.RenameCollectionCommand.ExecuteAsync(item);
 
-        viewModel.IsRenaming.Should().BeTrue();
-        viewModel.RenameTarget.Should().BeSameAs(item);
-        viewModel.RenameName.Should().Be("Reserach");
-    }
-
-    [Fact]
-    public async Task RenameCollectionCommand_PersistsTheNewNameAndUpdatesTheList()
-    {
-        var viewModel = CreateViewModel();
-        var item = new CollectionDisplayItem { Id = 4, Name = "Reserach", Description = "typo" };
-        viewModel.Collections.Add(item);
-        viewModel.BeginRenameCollectionCommand.Execute(item);
-        viewModel.RenameName = "Research";
-
-        await viewModel.RenameCollectionCommand.ExecuteAsync(null);
-
+        offered.Should().Be("Reserach");
+        item.Name.Should().Be(stored ?? "Reserach");
         _collectionService.Verify(
-            service => service.UpdateCollectionAsync(4, "Research", (string?)"typo"),
-            Times.Once);
-        item.Name.Should().Be("Research");
-        viewModel.IsRenaming.Should().BeFalse();
+            service => service.UpdateCollectionAsync(4, stored!, (string?)"typo"), Times.Exactly(stored is null ? 0 : 1));
+        _collectionService.VerifyNoOtherCalls();
     }
 
     [Fact]
-    public async Task RenameCollectionCommand_WithABlankName_DoesNotTouchTheService()
+    public async Task RenameCollectionCommand_WhenTheServiceFails_KeepsTheNameAndSaysSo()
     {
+        _collectionService.Setup(service => service.UpdateCollectionAsync(4, "Research", It.IsAny<string?>()!))
+            .ThrowsAsync(new InvalidOperationException("disk"));
         var viewModel = CreateViewModel();
-        var item = new CollectionDisplayItem { Id = 4, Name = "Research" };
-        viewModel.BeginRenameCollectionCommand.Execute(item);
-        viewModel.RenameName = "   ";
+        var item = new CollectionDisplayItem { Id = 4, Name = "Reserach" };
+        viewModel.AskForNameAsync = _ => Task.FromResult<string?>("Research");
 
-        await viewModel.RenameCollectionCommand.ExecuteAsync(null);
+        await viewModel.RenameCollectionCommand.ExecuteAsync(item);
 
-        _collectionService.Verify(
-            service => service.UpdateCollectionAsync(
-                It.IsAny<long>(), It.IsAny<string>(), It.IsAny<string?>()!),
-            Times.Never);
-        item.Name.Should().Be("Research");
-    }
-
-    [Fact]
-    public void CancelRenameCommand_ClosesTheEditorWithoutRenaming()
-    {
-        var viewModel = CreateViewModel();
-        var item = new CollectionDisplayItem { Id = 4, Name = "Research" };
-        viewModel.BeginRenameCollectionCommand.Execute(item);
-
-        viewModel.CancelRenameCommand.Execute(null);
-
-        viewModel.IsRenaming.Should().BeFalse();
-        viewModel.RenameTarget.Should().BeNull();
+        item.Name.Should().Be("Reserach");
+        viewModel.ErrorMessage.Should().Be("[CollMgr_RenameFailed]");
     }
 
     // -- Multi-select ---------------------------------------------------------
@@ -297,98 +274,62 @@ public sealed class CollectionManagerViewModelTests
         viewModel.IsMultiSelectMode.Should().BeTrue();
     }
 
-    // --- Move into... ---
-    // The service could nest collections (MoveCollectionAsync) but nothing in the page called
-    // it, so every collection stayed where it was created: at the top level.
+    // -- Move -----------------------------------------------------------------
 
     [Fact]
-    public void BeginMoveCollectionCommand_ForATopLevelCollection_OffersTheOtherTopLevelCollections()
+    public async Task MoveCollectionCommand_ForATopLevelCollection_OffersTheOtherTopLevelCollections()
     {
-        var viewModel = CreateViewModel();
-        var research = new CollectionDisplayItem { Id = 1, Name = "Research" };
-        viewModel.Collections.Add(research);
-        viewModel.Collections.Add(new CollectionDisplayItem { Id = 2, Name = "Finance" });
-        viewModel.Collections.Add(new CollectionDisplayItem { Id = 3, Name = "Travel" });
+        var viewModel = CreateViewModelWith(Collection(1, "Research"), Collection(2, "Finance"), Collection(3, "Travel"));
 
-        viewModel.BeginMoveCollectionCommand.Execute(research);
-
-        viewModel.IsMoving.Should().BeTrue();
-        viewModel.MoveTarget.Should().BeSameAs(research);
-        viewModel.MoveDestinations.Should().Equal(
+        (await DestinationsOfferedAsync(viewModel, viewModel.Collections[0])).Should().Equal(
             new CollectionMoveDestination(2, "Finance"),
             new CollectionMoveDestination(3, "Travel"));
-        viewModel.SelectedMoveDestination.Should().Be(new CollectionMoveDestination(2, "Finance"));
-        viewModel.HasMoveDestinations.Should().BeTrue();
-        viewModel.MoveCollectionCommand.CanExecute(null).Should().BeTrue();
     }
 
     [Fact]
-    public void BeginMoveCollectionCommand_ForASubCollection_OffersTheTopLevelAndTheOtherParents()
+    public async Task MoveCollectionCommand_ForASubCollection_OffersTheTopLevelAndTheOtherParents()
     {
-        var viewModel = CreateViewModel();
-        var parent = new CollectionDisplayItem { Id = 1, Name = "Research" };
-        var child = new CollectionDisplayItem { Id = 4, Name = "Papers", ParentCollectionId = 1 };
-        parent.Children.Add(child);
-        viewModel.Collections.Add(parent);
-        viewModel.Collections.Add(new CollectionDisplayItem { Id = 2, Name = "Finance" });
+        var viewModel = CreateViewModelWith(Collection(1, "Research", Collection(4, "Papers")), Collection(2, "Finance"));
 
-        viewModel.BeginMoveCollectionCommand.Execute(child);
-
-        viewModel.MoveDestinations.Should().Equal(
+        (await DestinationsOfferedAsync(viewModel, viewModel.Collections[0].Children[0])).Should().Equal(
             new CollectionMoveDestination(null, "[CollMgr_MoveToTopLevel]"),
             new CollectionMoveDestination(2, "Finance"));
     }
 
     [Fact]
-    public void BeginMoveCollectionCommand_ForACollectionWithSubCollections_OffersNowhere()
+    public async Task MoveCollectionCommand_ForACollectionWithSubCollections_OffersNowhere()
     {
         // The list shows two levels: its sub-collections would sink to a third one.
-        var viewModel = CreateViewModel();
-        var parent = new CollectionDisplayItem { Id = 1, Name = "Research" };
-        parent.Children.Add(new CollectionDisplayItem { Id = 4, Name = "Papers", ParentCollectionId = 1 });
-        viewModel.Collections.Add(parent);
-        viewModel.Collections.Add(new CollectionDisplayItem { Id = 2, Name = "Finance" });
+        var viewModel = CreateViewModelWith(Collection(1, "Research", Collection(4, "Papers")), Collection(2, "Finance"));
 
-        viewModel.BeginMoveCollectionCommand.Execute(parent);
-
-        viewModel.IsMoving.Should().BeTrue();
-        viewModel.MoveDestinations.Should().BeEmpty();
-        viewModel.HasMoveDestinations.Should().BeFalse();
-        viewModel.MoveCollectionCommand.CanExecute(null).Should().BeFalse();
+        (await DestinationsOfferedAsync(viewModel, viewModel.Collections[0])).Should().BeEmpty();
     }
 
     [Fact]
     public async Task MoveCollectionCommand_NestsATopLevelCollectionUnderAnother()
     {
-        var viewModel = CreateViewModel();
-        var research = new CollectionDisplayItem { Id = 1, Name = "Research" };
-        var finance = new CollectionDisplayItem { Id = 2, Name = "Finance" };
-        viewModel.Collections.Add(research);
-        viewModel.Collections.Add(finance);
-        viewModel.BeginMoveCollectionCommand.Execute(research);
-        viewModel.SelectedMoveDestination = viewModel.MoveDestinations.Single(d => d.ParentId == 2);
+        var research = Collection(1, "Research");
+        var finance = Collection(2, "Finance");
+        var viewModel = CreateViewModelWith(research, finance);
+        viewModel.AskForDestinationAsync = ChooseFirst;
 
-        await viewModel.MoveCollectionCommand.ExecuteAsync(null);
+        await viewModel.MoveCollectionCommand.ExecuteAsync(research);
 
         _collectionService.Verify(service => service.MoveCollectionAsync(1, 2), Times.Once);
         viewModel.Collections.Should().Equal(finance);
         finance.Children.Should().Equal(research);
         research.ParentCollectionId.Should().Be(2);
-        viewModel.IsMoving.Should().BeFalse();
-        viewModel.MoveDestinations.Should().BeEmpty();
     }
 
     [Fact]
     public async Task MoveCollectionCommand_MovesASubCollectionToTheTopLevel()
     {
-        var viewModel = CreateViewModel();
-        var parent = new CollectionDisplayItem { Id = 1, Name = "Research" };
-        var child = new CollectionDisplayItem { Id = 4, Name = "Papers", ParentCollectionId = 1 };
-        parent.Children.Add(child);
-        viewModel.Collections.Add(parent);
-        viewModel.BeginMoveCollectionCommand.Execute(child);
+        var child = Collection(4, "Papers");
+        var parent = Collection(1, "Research", child);
+        var viewModel = CreateViewModelWith(parent);
+        viewModel.AskForDestinationAsync = ChooseFirst;
 
-        await viewModel.MoveCollectionCommand.ExecuteAsync(null);
+        await viewModel.MoveCollectionCommand.ExecuteAsync(child);
 
         _collectionService.Verify(service => service.MoveCollectionAsync(4, null), Times.Once);
         parent.Children.Should().BeEmpty();
@@ -397,43 +338,77 @@ public sealed class CollectionManagerViewModelTests
     }
 
     [Fact]
-    public async Task MoveCollectionCommand_WhenTheServiceFails_LeavesTheListAndSaysWhy()
+    public async Task MoveCollectionCommand_WhenTheServiceFails_LeavesTheListAndSaysSo()
     {
         _collectionService.Setup(service => service.MoveCollectionAsync(1, 2))
             .ThrowsAsync(new InvalidOperationException("Target parent collection 2 not found."));
-        var viewModel = CreateViewModel();
-        var research = new CollectionDisplayItem { Id = 1, Name = "Research" };
-        var finance = new CollectionDisplayItem { Id = 2, Name = "Finance" };
-        viewModel.Collections.Add(research);
-        viewModel.Collections.Add(finance);
-        viewModel.BeginMoveCollectionCommand.Execute(research);
+        var research = Collection(1, "Research");
+        var finance = Collection(2, "Finance");
+        var viewModel = CreateViewModelWith(research, finance);
+        viewModel.AskForDestinationAsync = ChooseFirst;
 
-        await viewModel.MoveCollectionCommand.ExecuteAsync(null);
+        await viewModel.MoveCollectionCommand.ExecuteAsync(research);
 
         viewModel.Collections.Should().Equal(research, finance);
         finance.Children.Should().BeEmpty();
         research.ParentCollectionId.Should().BeNull();
         viewModel.HasError.Should().BeTrue();
-        viewModel.ErrorMessage.Should().Be("[CollMgr_MoveFailed] Target parent collection 2 not found.");
-        viewModel.IsMoving.Should().BeFalse();
+        viewModel.ErrorMessage.Should().Be("[CollMgr_MoveFailed]");
     }
 
     [Fact]
-    public void CancelMoveCommand_ClosesTheEditorWithoutMoving()
+    public async Task MoveCollectionCommand_WhenTheUserCancels_MovesNothing()
     {
-        var viewModel = CreateViewModel();
-        var research = new CollectionDisplayItem { Id = 1, Name = "Research" };
-        viewModel.Collections.Add(research);
-        viewModel.Collections.Add(new CollectionDisplayItem { Id = 2, Name = "Finance" });
-        viewModel.BeginMoveCollectionCommand.Execute(research);
+        var research = Collection(1, "Research");
+        var viewModel = CreateViewModelWith(research, Collection(2, "Finance"));
+        viewModel.AskForDestinationAsync = _ => Task.FromResult<CollectionMoveDestination?>(null);
 
-        viewModel.CancelMoveCommand.Execute(null);
+        await viewModel.MoveCollectionCommand.ExecuteAsync(research);
 
-        viewModel.IsMoving.Should().BeFalse();
-        viewModel.MoveTarget.Should().BeNull();
-        viewModel.MoveDestinations.Should().BeEmpty();
         _collectionService.Verify(
             service => service.MoveCollectionAsync(It.IsAny<long>(), It.IsAny<long?>()), Times.Never);
+    }
+
+    private static CollectionDisplayItem Collection(long id, string name, params CollectionDisplayItem[] children)
+    {
+        var collection = new CollectionDisplayItem { Id = id, Name = name };
+        foreach (var child in children)
+        {
+            child.ParentCollectionId = id;
+            collection.Children.Add(child);
+        }
+
+        return collection;
+    }
+
+    private CollectionManagerViewModel CreateViewModelWith(params CollectionDisplayItem[] collections)
+    {
+        var viewModel = CreateViewModel();
+        foreach (var collection in collections)
+        {
+            viewModel.Collections.Add(collection);
+        }
+
+        return viewModel;
+    }
+
+    private static Task<CollectionMoveDestination?> ChooseFirst(CollectionMoveRequest request) =>
+        Task.FromResult<CollectionMoveDestination?>(request.Destinations[0]);
+
+    private static async Task<IReadOnlyList<CollectionMoveDestination>> DestinationsOfferedAsync(
+        CollectionManagerViewModel viewModel, CollectionDisplayItem collection)
+    {
+        CollectionMoveRequest? asked = null;
+        viewModel.AskForDestinationAsync = request =>
+        {
+            asked = request;
+            return Task.FromResult<CollectionMoveDestination?>(null);
+        };
+
+        await viewModel.MoveCollectionCommand.ExecuteAsync(collection);
+
+        asked!.Name.Should().Be(collection.Name);
+        return asked.Destinations;
     }
 
     [Fact]
@@ -604,7 +579,7 @@ public sealed class CollectionManagerViewModelTests
         await viewModel.CreateCollectionCommand.ExecuteAsync(null);
 
         viewModel.HasError.Should().BeTrue();
-        viewModel.ErrorMessage.Should().Be("Impossible de créer la collection : disk full");
+        viewModel.ErrorMessage.Should().Be("La collection n'a pas été créée. Réessayez ; le journal en donne la raison.");
     }
 
     [Fact]

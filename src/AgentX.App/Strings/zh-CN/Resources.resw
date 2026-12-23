@@ -598,16 +598,14 @@
   <data name="Inbox_NothingToAccept" xml:space="preserve"><value>没有可接受的待处理项</value></data>
   <data name="Inbox_AcceptedWithVault" xml:space="preserve"><value>{0}，已在 Knowledge Vault 中：{1}</value></data>
   <data name="Inbox_AcceptedFirstError" xml:space="preserve"><value>{0}。第一个错误：{1}</value></data>
-  <data name="Annot_LoadFailed" xml:space="preserve"><value>无法加载注释</value></data>
+  <data name="Annot_LoadFailed" xml:space="preserve"><value>无法加载注释。请重新打开此页面；原因见日志。</value></data>
   <data name="Annot_UnknownDocument" xml:space="preserve"><value>未知</value></data>
-  <data name="Annot_Updated" xml:space="preserve"><value>注释已更新</value></data>
-  <data name="Annot_UpdateFailed" xml:space="preserve"><value>无法更新注释</value></data>
-  <data name="Annot_Deleted" xml:space="preserve"><value>注释已删除</value></data>
-  <data name="Annot_DeleteFailed" xml:space="preserve"><value>无法删除注释</value></data>
+  <data name="Annot_UpdateFailed" xml:space="preserve"><value>未保存注释。请重试；原因见日志。</value></data>
+  <data name="Annot_DeleteFailed" xml:space="preserve"><value>未删除注释。请重试；原因见日志。</value></data>
   <data name="Annot_ExportUnavailable" xml:space="preserve"><value>无法导出</value></data>
   <data name="Annot_ExportCancelled" xml:space="preserve"><value>已取消导出</value></data>
   <data name="Annot_MarkdownFile" xml:space="preserve"><value>Markdown 文件</value></data>
-  <data name="Annot_ExportFailed" xml:space="preserve"><value>导出失败</value></data>
+  <data name="Annot_ExportFailed" xml:space="preserve"><value>未保存任何内容。请重试；原因见日志。</value></data>
   <data name="QuickChat_Thinking" xml:space="preserve"><value>正在思考...</value></data>
   <data name="ModelMgr_CheckingConnection" xml:space="preserve"><value>正在检查...</value></data>
   <data name="ModelMgr_ConnectionFailed" xml:space="preserve"><value>连接失败</value></data>
@@ -1244,13 +1242,9 @@
   <data name="Plugin_BulkUninstallConfirmMessage" xml:space="preserve"><value>已选插件：{0} 个。它们的文件夹及插件保存在其中的所有数据都会被删除。此操作无法撤消。</value></data>
   <data name="Plugin_UninstallConfirmButton" xml:space="preserve"><value>卸载</value></data>
   <data name="Plugin_ConfirmCancelButton" xml:space="preserve"><value>取消</value></data>
-  <data name="CollMgr_MoveTitle.Text" xml:space="preserve"><value>移动合集</value></data>
-  <data name="CollMgr_MoveDestination.Text" xml:space="preserve"><value>目标位置</value></data>
   <data name="CollMgr_MoveNowhere.Text" xml:space="preserve"><value>此合集无处可移动。合集只能嵌套一层，因此包含子合集的合集会保留在顶层。</value></data>
-  <data name="CollMgr_MoveCancel.Content" xml:space="preserve"><value>取消</value></data>
-  <data name="CollMgr_MoveConfirm.Content" xml:space="preserve"><value>移动</value></data>
   <data name="CollMgr_MoveToTopLevel" xml:space="preserve"><value>顶层</value></data>
-  <data name="CollMgr_MoveFailed" xml:space="preserve"><value>无法移动合集：{0}</value></data>
+  <data name="CollMgr_MoveFailed" xml:space="preserve"><value>未移动合集。请重试；原因见日志。</value></data>
   <data name="HwAdvisor_GpuNotDetected" xml:space="preserve"><value>未检测到 GPU</value></data>
   <data name="HwAdvisor_NoDedicatedGpu" xml:space="preserve"><value>无独立显卡</value></data>
   <data name="HwAdvisor_CpuNotDetected" xml:space="preserve"><value>未检测到 CPU</value></data>
@@ -1596,14 +1590,14 @@
   <data name="Plugin_BulkUninstallFailed" xml:space="preserve"><value>批量卸载失败</value></data>
   <data name="Plugin_TypeExtension" xml:space="preserve"><value>扩展</value></data>
   <data name="Plugin_NeverActivated" xml:space="preserve"><value>从未</value></data>
-  <data name="CollMgr_LoadFailed" xml:space="preserve"><value>无法加载合集。请尝试刷新。</value></data>
-  <data name="CollMgr_CreateFailed" xml:space="preserve"><value>无法创建合集：{0}</value></data>
-  <data name="CollMgr_RenameFailed" xml:space="preserve"><value>无法重命名合集：{0}</value></data>
-  <data name="CollMgr_DeleteFailed" xml:space="preserve"><value>无法删除合集：{0}</value></data>
-  <data name="CollMgr_AddDocumentsFailed" xml:space="preserve"><value>无法添加文档：{0}</value></data>
+  <data name="CollMgr_LoadFailed" xml:space="preserve"><value>无法加载合集。请选择“刷新”重试；原因见日志。</value></data>
+  <data name="CollMgr_CreateFailed" xml:space="preserve"><value>未创建合集。请重试；原因见日志。</value></data>
+  <data name="CollMgr_RenameFailed" xml:space="preserve"><value>未重命名合集。请重试；原因见日志。</value></data>
+  <data name="CollMgr_DeleteFailed" xml:space="preserve"><value>未删除合集。请重试；原因见日志。</value></data>
+  <data name="CollMgr_AddDocumentsFailed" xml:space="preserve"><value>未添加文档。请重试；原因见日志。</value></data>
   <data name="CollMgr_AddDocumentsFirstFailure" xml:space="preserve"><value>{0}{1}：{2}</value></data>
-  <data name="CollMgr_RemoveDocumentFailed" xml:space="preserve"><value>无法移除文档：{0}</value></data>
-  <data name="CollMgr_BulkDeleteFailed" xml:space="preserve"><value>无法删除合集：{0}</value></data>
+  <data name="CollMgr_RemoveDocumentFailed" xml:space="preserve"><value>未移除文档。请重试；原因见日志。</value></data>
+  <data name="CollMgr_BulkDeleteFailed" xml:space="preserve"><value>部分所选合集未删除。请重试；原因见日志。</value></data>
   <data name="QuickAct_LanguageSpanish" xml:space="preserve"><value>西班牙语</value></data>
   <data name="QuickAct_LanguageFrench" xml:space="preserve"><value>法语</value></data>
   <data name="QuickAct_LanguageGerman" xml:space="preserve"><value>德语</value></data>
@@ -2175,13 +2169,6 @@
   <data name="Vault_PageTitle.Text" xml:space="preserve"><value>Knowledge Vault</value></data>
   <data name="Annot_EditAnnotationTip.ToolTipService.ToolTip" xml:space="preserve"><value>编辑注释</value></data>
   <data name="Annot_EditAnnotationTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>编辑注释</value></data>
-  <data name="Annot_EditTitle.Text" xml:space="preserve"><value>编辑注释</value></data>
-  <data name="Annot_EditNoteLabel.Text" xml:space="preserve"><value>备注</value></data>
-  <data name="Annot_EditNotePh.PlaceholderText" xml:space="preserve"><value>为此高亮添加备注</value></data>
-  <data name="Annot_EditColorLabel.Text" xml:space="preserve"><value>颜色</value></data>
-  <data name="Annot_EditColorBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>注释颜色</value></data>
-  <data name="Annot_EditCancel.Content" xml:space="preserve"><value>取消</value></data>
-  <data name="Annot_EditSave.Content" xml:space="preserve"><value>保存</value></data>
   <data name="Backup_RecalculateTip.ToolTipService.ToolTip" xml:space="preserve"><value>重新计算估算</value></data>
   <data name="Backup_RecalculateTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>重新计算估算</value></data>
   <data name="Chat_ExportAllTip.ToolTipService.ToolTip" xml:space="preserve"><value>导出所有对话</value></data>
@@ -2192,10 +2179,6 @@
   <data name="CollMgr_SelectAll.Content" xml:space="preserve"><value>全选</value></data>
   <data name="CollMgr_BulkDelete.Content" xml:space="preserve"><value>删除所选</value></data>
   <data name="CollMgr_SelectCollectionBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>选择合集</value></data>
-  <data name="CollMgr_RenameTitle.Text" xml:space="preserve"><value>重命名合集</value></data>
-  <data name="CollMgr_RenamePh.PlaceholderText" xml:space="preserve"><value>合集名称</value></data>
-  <data name="CollMgr_RenameCancel.Content" xml:space="preserve"><value>取消</value></data>
-  <data name="CollMgr_RenameSave.Content" xml:space="preserve"><value>重命名</value></data>
   <data name="CollMgr_AddDocumentsDone" xml:space="preserve"><value>已添加文档</value></data>
   <data name="CollMgr_AddDocumentsIncomplete" xml:space="preserve"><value>部分文档未能添加</value></data>
   <data name="CollMgr_AddDocumentsCounts" xml:space="preserve"><value>已添加：{0} 个。已在此合集中：{1} 个。失败：{2} 个。</value></data>
@@ -3087,4 +3070,18 @@
   <data name="Chat_FolderResearch" xml:space="preserve"><value>研究</value></data>
   <data name="Chat_FolderPersonal" xml:space="preserve"><value>个人</value></data>
   <data name="Chat_FolderArchive" xml:space="preserve"><value>归档</value></data>
+  <data name="CollMgr_MoveDialog.Title" xml:space="preserve"><value>移动合集</value></data>
+  <data name="CollMgr_MoveDialog.PrimaryButtonText" xml:space="preserve"><value>移动</value></data>
+  <data name="CollMgr_MoveDialog.CloseButtonText" xml:space="preserve"><value>取消</value></data>
+  <data name="CollMgr_MoveDestination.Header" xml:space="preserve"><value>目标位置</value></data>
+  <data name="CollMgr_RenameTitle" xml:space="preserve"><value>重命名合集</value></data>
+  <data name="CollMgr_RenameField" xml:space="preserve"><value>合集名称</value></data>
+  <data name="CollMgr_RenameConfirm" xml:space="preserve"><value>重命名</value></data>
+  <data name="Annot_EditDialog.Title" xml:space="preserve"><value>编辑注释</value></data>
+  <data name="Annot_EditDialog.PrimaryButtonText" xml:space="preserve"><value>保存</value></data>
+  <data name="Annot_EditDialog.CloseButtonText" xml:space="preserve"><value>取消</value></data>
+  <data name="Annot_EditNote.Header" xml:space="preserve"><value>备注</value></data>
+  <data name="Annot_EditNote.PlaceholderText" xml:space="preserve"><value>为此高亮添加备注</value></data>
+  <data name="Annot_EditColor.Header" xml:space="preserve"><value>颜色</value></data>
+  <data name="Annot_NoMatch.Text" xml:space="preserve"><value>没有匹配的注释。</value></data>
 </root>

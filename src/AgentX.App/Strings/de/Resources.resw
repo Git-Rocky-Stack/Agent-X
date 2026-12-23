@@ -598,16 +598,14 @@
   <data name="Inbox_NothingToAccept" xml:space="preserve"><value>Keine ausstehenden Elemente zum Übernehmen</value></data>
   <data name="Inbox_AcceptedWithVault" xml:space="preserve"><value>{0}, bereits im Tresor: {1}</value></data>
   <data name="Inbox_AcceptedFirstError" xml:space="preserve"><value>{0}. Erster Fehler: {1}</value></data>
-  <data name="Annot_LoadFailed" xml:space="preserve"><value>Die Annotationen konnten nicht geladen werden</value></data>
+  <data name="Annot_LoadFailed" xml:space="preserve"><value>Die Annotationen konnten nicht geladen werden. Öffnen Sie diese Seite erneut; der Grund steht im Protokoll.</value></data>
   <data name="Annot_UnknownDocument" xml:space="preserve"><value>Unbekannt</value></data>
-  <data name="Annot_Updated" xml:space="preserve"><value>Annotation aktualisiert</value></data>
-  <data name="Annot_UpdateFailed" xml:space="preserve"><value>Die Annotation konnte nicht aktualisiert werden</value></data>
-  <data name="Annot_Deleted" xml:space="preserve"><value>Annotation gelöscht</value></data>
-  <data name="Annot_DeleteFailed" xml:space="preserve"><value>Die Annotation konnte nicht gelöscht werden</value></data>
+  <data name="Annot_UpdateFailed" xml:space="preserve"><value>Die Annotation wurde nicht gespeichert. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
+  <data name="Annot_DeleteFailed" xml:space="preserve"><value>Die Annotation wurde nicht gelöscht. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
   <data name="Annot_ExportUnavailable" xml:space="preserve"><value>Export nicht verfügbar</value></data>
   <data name="Annot_ExportCancelled" xml:space="preserve"><value>Export abgebrochen</value></data>
   <data name="Annot_MarkdownFile" xml:space="preserve"><value>Markdown-Datei</value></data>
-  <data name="Annot_ExportFailed" xml:space="preserve"><value>Export fehlgeschlagen</value></data>
+  <data name="Annot_ExportFailed" xml:space="preserve"><value>Es wurde nichts gespeichert. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
   <data name="QuickChat_Thinking" xml:space="preserve"><value>Denkt nach...</value></data>
   <data name="ModelMgr_CheckingConnection" xml:space="preserve"><value>Wird geprüft...</value></data>
   <data name="ModelMgr_ConnectionFailed" xml:space="preserve"><value>Verbindung fehlgeschlagen</value></data>
@@ -1244,13 +1242,9 @@
   <data name="Plugin_BulkUninstallConfirmMessage" xml:space="preserve"><value>Ausgewählte Plugins: {0}. Ihre Ordner werden gelöscht, zusammen mit allen Daten, die die Plugins dort speichern. Dies kann nicht rückgängig gemacht werden.</value></data>
   <data name="Plugin_UninstallConfirmButton" xml:space="preserve"><value>Deinstallieren</value></data>
   <data name="Plugin_ConfirmCancelButton" xml:space="preserve"><value>Abbrechen</value></data>
-  <data name="CollMgr_MoveTitle.Text" xml:space="preserve"><value>Sammlung verschieben</value></data>
-  <data name="CollMgr_MoveDestination.Text" xml:space="preserve"><value>Ziel</value></data>
   <data name="CollMgr_MoveNowhere.Text" xml:space="preserve"><value>Diese Sammlung kann nirgendwohin verschoben werden. Sammlungen lassen sich nur eine Ebene tief verschachteln, daher bleibt eine Sammlung mit Untersammlungen auf der obersten Ebene.</value></data>
-  <data name="CollMgr_MoveCancel.Content" xml:space="preserve"><value>Abbrechen</value></data>
-  <data name="CollMgr_MoveConfirm.Content" xml:space="preserve"><value>Verschieben</value></data>
   <data name="CollMgr_MoveToTopLevel" xml:space="preserve"><value>Oberste Ebene</value></data>
-  <data name="CollMgr_MoveFailed" xml:space="preserve"><value>Die Sammlung konnte nicht verschoben werden: {0}</value></data>
+  <data name="CollMgr_MoveFailed" xml:space="preserve"><value>Die Sammlung wurde nicht verschoben. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
   <data name="HwAdvisor_GpuNotDetected" xml:space="preserve"><value>Keine GPU erkannt</value></data>
   <data name="HwAdvisor_NoDedicatedGpu" xml:space="preserve"><value>Keine dedizierte GPU</value></data>
   <data name="HwAdvisor_CpuNotDetected" xml:space="preserve"><value>Keine CPU erkannt</value></data>
@@ -1596,14 +1590,14 @@
   <data name="Plugin_BulkUninstallFailed" xml:space="preserve"><value>Deinstallieren der Auswahl fehlgeschlagen</value></data>
   <data name="Plugin_TypeExtension" xml:space="preserve"><value>Erweiterung</value></data>
   <data name="Plugin_NeverActivated" xml:space="preserve"><value>Nie</value></data>
-  <data name="CollMgr_LoadFailed" xml:space="preserve"><value>Die Sammlungen konnten nicht geladen werden. Versuchen Sie, die Ansicht zu aktualisieren.</value></data>
-  <data name="CollMgr_CreateFailed" xml:space="preserve"><value>Die Sammlung konnte nicht erstellt werden: {0}</value></data>
-  <data name="CollMgr_RenameFailed" xml:space="preserve"><value>Die Sammlung konnte nicht umbenannt werden: {0}</value></data>
-  <data name="CollMgr_DeleteFailed" xml:space="preserve"><value>Die Sammlung konnte nicht gelöscht werden: {0}</value></data>
-  <data name="CollMgr_AddDocumentsFailed" xml:space="preserve"><value>Die Dokumente konnten nicht hinzugefügt werden: {0}</value></data>
+  <data name="CollMgr_LoadFailed" xml:space="preserve"><value>Die Sammlungen konnten nicht geladen werden. Wählen Sie Aktualisieren, um es erneut zu versuchen; der Grund steht im Protokoll.</value></data>
+  <data name="CollMgr_CreateFailed" xml:space="preserve"><value>Die Sammlung wurde nicht erstellt. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
+  <data name="CollMgr_RenameFailed" xml:space="preserve"><value>Die Sammlung wurde nicht umbenannt. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
+  <data name="CollMgr_DeleteFailed" xml:space="preserve"><value>Die Sammlung wurde nicht gelöscht. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
+  <data name="CollMgr_AddDocumentsFailed" xml:space="preserve"><value>Die Dokumente wurden nicht hinzugefügt. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
   <data name="CollMgr_AddDocumentsFirstFailure" xml:space="preserve"><value>{0} {1}: {2}</value></data>
-  <data name="CollMgr_RemoveDocumentFailed" xml:space="preserve"><value>Das Dokument konnte nicht entfernt werden: {0}</value></data>
-  <data name="CollMgr_BulkDeleteFailed" xml:space="preserve"><value>Die Sammlungen konnten nicht gelöscht werden: {0}</value></data>
+  <data name="CollMgr_RemoveDocumentFailed" xml:space="preserve"><value>Das Dokument wurde nicht entfernt. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
+  <data name="CollMgr_BulkDeleteFailed" xml:space="preserve"><value>Nicht alle ausgewählten Sammlungen wurden gelöscht. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
   <data name="QuickAct_LanguageSpanish" xml:space="preserve"><value>Spanisch</value></data>
   <data name="QuickAct_LanguageFrench" xml:space="preserve"><value>Französisch</value></data>
   <data name="QuickAct_LanguageGerman" xml:space="preserve"><value>Deutsch</value></data>
@@ -2175,13 +2169,6 @@
   <data name="Vault_PageTitle.Text" xml:space="preserve"><value>Wissens-Tresor</value></data>
   <data name="Annot_EditAnnotationTip.ToolTipService.ToolTip" xml:space="preserve"><value>Annotation bearbeiten</value></data>
   <data name="Annot_EditAnnotationTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Annotation bearbeiten</value></data>
-  <data name="Annot_EditTitle.Text" xml:space="preserve"><value>Annotation bearbeiten</value></data>
-  <data name="Annot_EditNoteLabel.Text" xml:space="preserve"><value>Notiz</value></data>
-  <data name="Annot_EditNotePh.PlaceholderText" xml:space="preserve"><value>Notiz zu dieser Markierung hinzufügen</value></data>
-  <data name="Annot_EditColorLabel.Text" xml:space="preserve"><value>Farbe</value></data>
-  <data name="Annot_EditColorBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Annotationsfarbe</value></data>
-  <data name="Annot_EditCancel.Content" xml:space="preserve"><value>Abbrechen</value></data>
-  <data name="Annot_EditSave.Content" xml:space="preserve"><value>Speichern</value></data>
   <data name="Backup_RecalculateTip.ToolTipService.ToolTip" xml:space="preserve"><value>Schätzung neu berechnen</value></data>
   <data name="Backup_RecalculateTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Schätzung neu berechnen</value></data>
   <data name="Chat_ExportAllTip.ToolTipService.ToolTip" xml:space="preserve"><value>Alle Unterhaltungen exportieren</value></data>
@@ -2192,10 +2179,6 @@
   <data name="CollMgr_SelectAll.Content" xml:space="preserve"><value>Alle auswählen</value></data>
   <data name="CollMgr_BulkDelete.Content" xml:space="preserve"><value>Auswahl löschen</value></data>
   <data name="CollMgr_SelectCollectionBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sammlung auswählen</value></data>
-  <data name="CollMgr_RenameTitle.Text" xml:space="preserve"><value>Sammlung umbenennen</value></data>
-  <data name="CollMgr_RenamePh.PlaceholderText" xml:space="preserve"><value>Sammlungsname</value></data>
-  <data name="CollMgr_RenameCancel.Content" xml:space="preserve"><value>Abbrechen</value></data>
-  <data name="CollMgr_RenameSave.Content" xml:space="preserve"><value>Umbenennen</value></data>
   <data name="CollMgr_AddDocumentsDone" xml:space="preserve"><value>Dokumente hinzugefügt</value></data>
   <data name="CollMgr_AddDocumentsIncomplete" xml:space="preserve"><value>Einige Dokumente wurden nicht hinzugefügt</value></data>
   <data name="CollMgr_AddDocumentsCounts" xml:space="preserve"><value>Hinzugefügt: {0}. Bereits in dieser Sammlung: {1}. Fehlgeschlagen: {2}.</value></data>
@@ -3087,4 +3070,18 @@
   <data name="Chat_FolderResearch" xml:space="preserve"><value>Forschung</value></data>
   <data name="Chat_FolderPersonal" xml:space="preserve"><value>Privat</value></data>
   <data name="Chat_FolderArchive" xml:space="preserve"><value>Archiv</value></data>
+  <data name="CollMgr_MoveDialog.Title" xml:space="preserve"><value>Sammlung verschieben</value></data>
+  <data name="CollMgr_MoveDialog.PrimaryButtonText" xml:space="preserve"><value>Verschieben</value></data>
+  <data name="CollMgr_MoveDialog.CloseButtonText" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="CollMgr_MoveDestination.Header" xml:space="preserve"><value>Ziel</value></data>
+  <data name="CollMgr_RenameTitle" xml:space="preserve"><value>Sammlung umbenennen</value></data>
+  <data name="CollMgr_RenameField" xml:space="preserve"><value>Sammlungsname</value></data>
+  <data name="CollMgr_RenameConfirm" xml:space="preserve"><value>Umbenennen</value></data>
+  <data name="Annot_EditDialog.Title" xml:space="preserve"><value>Annotation bearbeiten</value></data>
+  <data name="Annot_EditDialog.PrimaryButtonText" xml:space="preserve"><value>Speichern</value></data>
+  <data name="Annot_EditDialog.CloseButtonText" xml:space="preserve"><value>Abbrechen</value></data>
+  <data name="Annot_EditNote.Header" xml:space="preserve"><value>Notiz</value></data>
+  <data name="Annot_EditNote.PlaceholderText" xml:space="preserve"><value>Notiz zu dieser Markierung hinzufügen</value></data>
+  <data name="Annot_EditColor.Header" xml:space="preserve"><value>Farbe</value></data>
+  <data name="Annot_NoMatch.Text" xml:space="preserve"><value>Keine Annotation passt dazu.</value></data>
 </root>

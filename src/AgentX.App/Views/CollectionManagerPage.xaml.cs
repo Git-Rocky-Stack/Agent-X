@@ -1,5 +1,6 @@
 using AgentX.App.Helpers;
 using AgentX.App.ViewModels;
+using AgentX.App.Views.Dialogs;
 using AgentX.Core.Services.Localization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -21,6 +22,8 @@ public sealed partial class CollectionManagerPage : Page
     {
         ViewModel = PageViewModelFactory.Create<CollectionManagerViewModel>();
         ViewModel.ConfirmDestructiveActionAsync = request => ConfirmationDialog.ShowAsync(XamlRoot, request);
+        ViewModel.AskForNameAsync = AskForNameAsync;
+        ViewModel.AskForDestinationAsync = request => new MoveCollectionDialog(request).AskAsync(XamlRoot);
         InitializeComponent();
         Loaded += async (_, _) => await ViewModel.InitializeAsync();
     }
@@ -57,8 +60,22 @@ public sealed partial class CollectionManagerPage : Page
     {
         if (sender is FrameworkElement { Tag: CollectionDisplayItem item })
         {
-            ViewModel.BeginRenameCollectionCommand.Execute(item);
+            ViewModel.RenameCollectionCommand.Execute(item);
         }
+    }
+
+    private Task<string?> AskForNameAsync(string name)
+    {
+        var localization = App.GetService<ILocalizationService>();
+        return TextPromptDialog.ShowAsync(XamlRoot, new TextPrompt(
+            localization.GetString("CollMgr_RenameTitle"),
+            localization.GetString("CollMgr_RenameField"),
+            localization.GetString("CollMgr_RenameConfirm"),
+            localization.GetString("CollMgr_ConfirmCancelButton"))
+        {
+            Text = name,
+            IsRequired = true
+        });
     }
 
     /// <summary>

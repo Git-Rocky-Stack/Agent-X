@@ -598,16 +598,14 @@
   <data name="Inbox_NothingToAccept" xml:space="preserve"><value>承認する保留中のアイテムはありません</value></data>
   <data name="Inbox_AcceptedWithVault" xml:space="preserve"><value>{0}、既に Knowledge Vault にあるもの: {1}</value></data>
   <data name="Inbox_AcceptedFirstError" xml:space="preserve"><value>{0}。最初のエラー: {1}</value></data>
-  <data name="Annot_LoadFailed" xml:space="preserve"><value>注釈を読み込めませんでした</value></data>
+  <data name="Annot_LoadFailed" xml:space="preserve"><value>注釈を読み込めませんでした。このページを開き直してください。理由はログに記録されています。</value></data>
   <data name="Annot_UnknownDocument" xml:space="preserve"><value>不明</value></data>
-  <data name="Annot_Updated" xml:space="preserve"><value>注釈を更新しました</value></data>
-  <data name="Annot_UpdateFailed" xml:space="preserve"><value>注釈を更新できませんでした</value></data>
-  <data name="Annot_Deleted" xml:space="preserve"><value>注釈を削除しました</value></data>
-  <data name="Annot_DeleteFailed" xml:space="preserve"><value>注釈を削除できませんでした</value></data>
+  <data name="Annot_UpdateFailed" xml:space="preserve"><value>注釈は保存されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Annot_DeleteFailed" xml:space="preserve"><value>注釈は削除されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Annot_ExportUnavailable" xml:space="preserve"><value>エクスポートを利用できません</value></data>
   <data name="Annot_ExportCancelled" xml:space="preserve"><value>エクスポートをキャンセルしました</value></data>
   <data name="Annot_MarkdownFile" xml:space="preserve"><value>Markdown ファイル</value></data>
-  <data name="Annot_ExportFailed" xml:space="preserve"><value>エクスポートに失敗しました</value></data>
+  <data name="Annot_ExportFailed" xml:space="preserve"><value>何も保存されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="QuickChat_Thinking" xml:space="preserve"><value>考えています...</value></data>
   <data name="ModelMgr_CheckingConnection" xml:space="preserve"><value>確認しています...</value></data>
   <data name="ModelMgr_ConnectionFailed" xml:space="preserve"><value>接続に失敗しました</value></data>
@@ -1244,13 +1242,9 @@
   <data name="Plugin_BulkUninstallConfirmMessage" xml:space="preserve"><value>選択したプラグイン: {0} 件。各フォルダーは、プラグインがそこに保存しているデータと一緒に削除されます。この操作は元に戻せません。</value></data>
   <data name="Plugin_UninstallConfirmButton" xml:space="preserve"><value>アンインストール</value></data>
   <data name="Plugin_ConfirmCancelButton" xml:space="preserve"><value>キャンセル</value></data>
-  <data name="CollMgr_MoveTitle.Text" xml:space="preserve"><value>コレクションを移動</value></data>
-  <data name="CollMgr_MoveDestination.Text" xml:space="preserve"><value>移動先</value></data>
   <data name="CollMgr_MoveNowhere.Text" xml:space="preserve"><value>このコレクションの移動先はありません。コレクションは 1 階層までしか入れ子にできないため、サブコレクションを持つコレクションは最上位に置かれたままになります。</value></data>
-  <data name="CollMgr_MoveCancel.Content" xml:space="preserve"><value>キャンセル</value></data>
-  <data name="CollMgr_MoveConfirm.Content" xml:space="preserve"><value>移動</value></data>
   <data name="CollMgr_MoveToTopLevel" xml:space="preserve"><value>最上位</value></data>
-  <data name="CollMgr_MoveFailed" xml:space="preserve"><value>コレクションを移動できませんでした: {0}</value></data>
+  <data name="CollMgr_MoveFailed" xml:space="preserve"><value>コレクションは移動されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="HwAdvisor_GpuNotDetected" xml:space="preserve"><value>GPU が検出されません</value></data>
   <data name="HwAdvisor_NoDedicatedGpu" xml:space="preserve"><value>専用 GPU なし</value></data>
   <data name="HwAdvisor_CpuNotDetected" xml:space="preserve"><value>CPU が検出されません</value></data>
@@ -1596,14 +1590,14 @@
   <data name="Plugin_BulkUninstallFailed" xml:space="preserve"><value>一括アンインストールに失敗しました</value></data>
   <data name="Plugin_TypeExtension" xml:space="preserve"><value>拡張機能</value></data>
   <data name="Plugin_NeverActivated" xml:space="preserve"><value>なし</value></data>
-  <data name="CollMgr_LoadFailed" xml:space="preserve"><value>コレクションを読み込めませんでした。更新してみてください。</value></data>
-  <data name="CollMgr_CreateFailed" xml:space="preserve"><value>コレクションを作成できませんでした: {0}</value></data>
-  <data name="CollMgr_RenameFailed" xml:space="preserve"><value>コレクションの名前を変更できませんでした: {0}</value></data>
-  <data name="CollMgr_DeleteFailed" xml:space="preserve"><value>コレクションを削除できませんでした: {0}</value></data>
-  <data name="CollMgr_AddDocumentsFailed" xml:space="preserve"><value>ドキュメントを追加できませんでした: {0}</value></data>
+  <data name="CollMgr_LoadFailed" xml:space="preserve"><value>コレクションを読み込めませんでした。[更新] を選んでもう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="CollMgr_CreateFailed" xml:space="preserve"><value>コレクションは作成されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="CollMgr_RenameFailed" xml:space="preserve"><value>コレクションの名前は変更されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="CollMgr_DeleteFailed" xml:space="preserve"><value>コレクションは削除されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="CollMgr_AddDocumentsFailed" xml:space="preserve"><value>ドキュメントは追加されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="CollMgr_AddDocumentsFirstFailure" xml:space="preserve"><value>{0} {1}: {2}</value></data>
-  <data name="CollMgr_RemoveDocumentFailed" xml:space="preserve"><value>ドキュメントをコレクションから外せませんでした: {0}</value></data>
-  <data name="CollMgr_BulkDeleteFailed" xml:space="preserve"><value>コレクションを削除できませんでした: {0}</value></data>
+  <data name="CollMgr_RemoveDocumentFailed" xml:space="preserve"><value>ドキュメントは取り除かれませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="CollMgr_BulkDeleteFailed" xml:space="preserve"><value>選択したコレクションの一部は削除されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="QuickAct_LanguageSpanish" xml:space="preserve"><value>スペイン語</value></data>
   <data name="QuickAct_LanguageFrench" xml:space="preserve"><value>フランス語</value></data>
   <data name="QuickAct_LanguageGerman" xml:space="preserve"><value>ドイツ語</value></data>
@@ -2175,13 +2169,6 @@
   <data name="Vault_PageTitle.Text" xml:space="preserve"><value>Knowledge Vault</value></data>
   <data name="Annot_EditAnnotationTip.ToolTipService.ToolTip" xml:space="preserve"><value>注釈を編集</value></data>
   <data name="Annot_EditAnnotationTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>注釈を編集</value></data>
-  <data name="Annot_EditTitle.Text" xml:space="preserve"><value>注釈を編集</value></data>
-  <data name="Annot_EditNoteLabel.Text" xml:space="preserve"><value>メモ</value></data>
-  <data name="Annot_EditNotePh.PlaceholderText" xml:space="preserve"><value>このハイライトにメモを追加</value></data>
-  <data name="Annot_EditColorLabel.Text" xml:space="preserve"><value>色</value></data>
-  <data name="Annot_EditColorBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>注釈の色</value></data>
-  <data name="Annot_EditCancel.Content" xml:space="preserve"><value>キャンセル</value></data>
-  <data name="Annot_EditSave.Content" xml:space="preserve"><value>保存</value></data>
   <data name="Backup_RecalculateTip.ToolTipService.ToolTip" xml:space="preserve"><value>推定値を再計算</value></data>
   <data name="Backup_RecalculateTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>推定値を再計算</value></data>
   <data name="Chat_ExportAllTip.ToolTipService.ToolTip" xml:space="preserve"><value>すべての会話をエクスポート</value></data>
@@ -2192,10 +2179,6 @@
   <data name="CollMgr_SelectAll.Content" xml:space="preserve"><value>すべて選択</value></data>
   <data name="CollMgr_BulkDelete.Content" xml:space="preserve"><value>選択項目を削除</value></data>
   <data name="CollMgr_SelectCollectionBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>コレクションを選択</value></data>
-  <data name="CollMgr_RenameTitle.Text" xml:space="preserve"><value>コレクションの名前を変更</value></data>
-  <data name="CollMgr_RenamePh.PlaceholderText" xml:space="preserve"><value>コレクション名</value></data>
-  <data name="CollMgr_RenameCancel.Content" xml:space="preserve"><value>キャンセル</value></data>
-  <data name="CollMgr_RenameSave.Content" xml:space="preserve"><value>名前を変更</value></data>
   <data name="CollMgr_AddDocumentsDone" xml:space="preserve"><value>ドキュメントを追加しました</value></data>
   <data name="CollMgr_AddDocumentsIncomplete" xml:space="preserve"><value>一部のドキュメントを追加できませんでした</value></data>
   <data name="CollMgr_AddDocumentsCounts" xml:space="preserve"><value>追加: {0} 件。このコレクションに既に存在: {1} 件。失敗: {2} 件。</value></data>
@@ -3087,4 +3070,18 @@
   <data name="Chat_FolderResearch" xml:space="preserve"><value>リサーチ</value></data>
   <data name="Chat_FolderPersonal" xml:space="preserve"><value>プライベート</value></data>
   <data name="Chat_FolderArchive" xml:space="preserve"><value>アーカイブ</value></data>
+  <data name="CollMgr_MoveDialog.Title" xml:space="preserve"><value>コレクションを移動</value></data>
+  <data name="CollMgr_MoveDialog.PrimaryButtonText" xml:space="preserve"><value>移動</value></data>
+  <data name="CollMgr_MoveDialog.CloseButtonText" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="CollMgr_MoveDestination.Header" xml:space="preserve"><value>移動先</value></data>
+  <data name="CollMgr_RenameTitle" xml:space="preserve"><value>コレクションの名前を変更</value></data>
+  <data name="CollMgr_RenameField" xml:space="preserve"><value>コレクション名</value></data>
+  <data name="CollMgr_RenameConfirm" xml:space="preserve"><value>名前を変更</value></data>
+  <data name="Annot_EditDialog.Title" xml:space="preserve"><value>注釈を編集</value></data>
+  <data name="Annot_EditDialog.PrimaryButtonText" xml:space="preserve"><value>保存</value></data>
+  <data name="Annot_EditDialog.CloseButtonText" xml:space="preserve"><value>キャンセル</value></data>
+  <data name="Annot_EditNote.Header" xml:space="preserve"><value>メモ</value></data>
+  <data name="Annot_EditNote.PlaceholderText" xml:space="preserve"><value>このハイライトにメモを追加</value></data>
+  <data name="Annot_EditColor.Header" xml:space="preserve"><value>色</value></data>
+  <data name="Annot_NoMatch.Text" xml:space="preserve"><value>一致する注釈はありません。</value></data>
 </root>

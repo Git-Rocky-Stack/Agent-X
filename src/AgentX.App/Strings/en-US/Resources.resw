@@ -847,16 +847,14 @@
   <data name="Inbox_NothingToAccept" xml:space="preserve"><value>No pending items to accept</value></data>
   <data name="Inbox_AcceptedWithVault" xml:space="preserve"><value>{0}, already in the vault: {1}</value></data>
   <data name="Inbox_AcceptedFirstError" xml:space="preserve"><value>{0}. First error: {1}</value></data>
-  <data name="Annot_LoadFailed" xml:space="preserve"><value>Failed to load annotations</value></data>
+  <data name="Annot_LoadFailed" xml:space="preserve"><value>The annotations could not be loaded. Open this page again; the log has the reason.</value></data>
   <data name="Annot_UnknownDocument" xml:space="preserve"><value>Unknown</value></data>
-  <data name="Annot_Updated" xml:space="preserve"><value>Annotation updated</value></data>
-  <data name="Annot_UpdateFailed" xml:space="preserve"><value>Failed to update annotation</value></data>
-  <data name="Annot_Deleted" xml:space="preserve"><value>Annotation deleted</value></data>
-  <data name="Annot_DeleteFailed" xml:space="preserve"><value>Failed to delete annotation</value></data>
+  <data name="Annot_UpdateFailed" xml:space="preserve"><value>The annotation was not saved. Try again; the log has the reason.</value></data>
+  <data name="Annot_DeleteFailed" xml:space="preserve"><value>The annotation was not deleted. Try again; the log has the reason.</value></data>
   <data name="Annot_ExportUnavailable" xml:space="preserve"><value>Export unavailable</value></data>
   <data name="Annot_ExportCancelled" xml:space="preserve"><value>Export cancelled</value></data>
   <data name="Annot_MarkdownFile" xml:space="preserve"><value>Markdown file</value></data>
-  <data name="Annot_ExportFailed" xml:space="preserve"><value>Export failed</value></data>
+  <data name="Annot_ExportFailed" xml:space="preserve"><value>Nothing was saved. Try again; the log has the reason.</value></data>
   <data name="QuickChat_Thinking" xml:space="preserve"><value>Thinking...</value></data>
   <data name="ModelMgr_CheckingConnection" xml:space="preserve"><value>Checking...</value></data>
   <data name="ModelMgr_ConnectionFailed" xml:space="preserve"><value>Connection failed</value></data>
@@ -1493,13 +1491,9 @@
   <data name="Plugin_BulkUninstallConfirmMessage" xml:space="preserve"><value>Selected plugins: {0}. Their folders are deleted, together with any data the plugins keep there. This cannot be undone.</value></data>
   <data name="Plugin_UninstallConfirmButton" xml:space="preserve"><value>Uninstall</value></data>
   <data name="Plugin_ConfirmCancelButton" xml:space="preserve"><value>Cancel</value></data>
-  <data name="CollMgr_MoveTitle.Text" xml:space="preserve"><value>Move Collection</value></data>
-  <data name="CollMgr_MoveDestination.Text" xml:space="preserve"><value>Destination</value></data>
   <data name="CollMgr_MoveNowhere.Text" xml:space="preserve"><value>There is nowhere to move this collection. Collections nest one level deep, so a collection with sub-collections stays at the top level.</value></data>
-  <data name="CollMgr_MoveCancel.Content" xml:space="preserve"><value>Cancel</value></data>
-  <data name="CollMgr_MoveConfirm.Content" xml:space="preserve"><value>Move</value></data>
   <data name="CollMgr_MoveToTopLevel" xml:space="preserve"><value>Top level</value></data>
-  <data name="CollMgr_MoveFailed" xml:space="preserve"><value>Failed to move the collection: {0}</value></data>
+  <data name="CollMgr_MoveFailed" xml:space="preserve"><value>The collection was not moved. Try again; the log has the reason.</value></data>
   <data name="HwAdvisor_GpuNotDetected" xml:space="preserve"><value>GPU not detected</value></data>
   <data name="HwAdvisor_NoDedicatedGpu" xml:space="preserve"><value>No dedicated GPU</value></data>
   <data name="HwAdvisor_CpuNotDetected" xml:space="preserve"><value>CPU not detected</value></data>
@@ -1845,14 +1839,14 @@
   <data name="Plugin_BulkUninstallFailed" xml:space="preserve"><value>Bulk uninstall failed</value></data>
   <data name="Plugin_TypeExtension" xml:space="preserve"><value>Extension</value></data>
   <data name="Plugin_NeverActivated" xml:space="preserve"><value>Never</value></data>
-  <data name="CollMgr_LoadFailed" xml:space="preserve"><value>Failed to load collections. Please try refreshing.</value></data>
-  <data name="CollMgr_CreateFailed" xml:space="preserve"><value>Failed to create collection: {0}</value></data>
-  <data name="CollMgr_RenameFailed" xml:space="preserve"><value>Failed to rename collection: {0}</value></data>
-  <data name="CollMgr_DeleteFailed" xml:space="preserve"><value>Failed to delete collection: {0}</value></data>
-  <data name="CollMgr_AddDocumentsFailed" xml:space="preserve"><value>Failed to add documents: {0}</value></data>
+  <data name="CollMgr_LoadFailed" xml:space="preserve"><value>The collections could not be loaded. Choose Refresh to try again; the log has the reason.</value></data>
+  <data name="CollMgr_CreateFailed" xml:space="preserve"><value>The collection was not created. Try again; the log has the reason.</value></data>
+  <data name="CollMgr_RenameFailed" xml:space="preserve"><value>The collection was not renamed. Try again; the log has the reason.</value></data>
+  <data name="CollMgr_DeleteFailed" xml:space="preserve"><value>The collection was not deleted. Try again; the log has the reason.</value></data>
+  <data name="CollMgr_AddDocumentsFailed" xml:space="preserve"><value>The documents were not added. Try again; the log has the reason.</value></data>
   <data name="CollMgr_AddDocumentsFirstFailure" xml:space="preserve"><value>{0} {1}: {2}</value></data>
-  <data name="CollMgr_RemoveDocumentFailed" xml:space="preserve"><value>Failed to remove document: {0}</value></data>
-  <data name="CollMgr_BulkDeleteFailed" xml:space="preserve"><value>Failed to delete collections: {0}</value></data>
+  <data name="CollMgr_RemoveDocumentFailed" xml:space="preserve"><value>The document was not removed. Try again; the log has the reason.</value></data>
+  <data name="CollMgr_BulkDeleteFailed" xml:space="preserve"><value>Not every selected collection was deleted. Try again; the log has the reason.</value></data>
   <data name="QuickAct_LanguageSpanish" xml:space="preserve"><value>Spanish</value></data>
   <data name="QuickAct_LanguageFrench" xml:space="preserve"><value>French</value></data>
   <data name="QuickAct_LanguageGerman" xml:space="preserve"><value>German</value></data>
@@ -2424,13 +2418,6 @@
   <data name="Vault_PageTitle.Text" xml:space="preserve"><value>Knowledge Vault</value></data>
   <data name="Annot_EditAnnotationTip.ToolTipService.ToolTip" xml:space="preserve"><value>Edit annotation</value></data>
   <data name="Annot_EditAnnotationTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Edit annotation</value></data>
-  <data name="Annot_EditTitle.Text" xml:space="preserve"><value>Edit Annotation</value></data>
-  <data name="Annot_EditNoteLabel.Text" xml:space="preserve"><value>Note</value></data>
-  <data name="Annot_EditNotePh.PlaceholderText" xml:space="preserve"><value>Add a note to this highlight</value></data>
-  <data name="Annot_EditColorLabel.Text" xml:space="preserve"><value>Color</value></data>
-  <data name="Annot_EditColorBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Annotation color</value></data>
-  <data name="Annot_EditCancel.Content" xml:space="preserve"><value>Cancel</value></data>
-  <data name="Annot_EditSave.Content" xml:space="preserve"><value>Save</value></data>
   <data name="Backup_RecalculateTip.ToolTipService.ToolTip" xml:space="preserve"><value>Recalculate estimate</value></data>
   <data name="Backup_RecalculateTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Recalculate estimate</value></data>
   <data name="Chat_ExportAllTip.ToolTipService.ToolTip" xml:space="preserve"><value>Export all conversations</value></data>
@@ -2441,10 +2428,6 @@
   <data name="CollMgr_SelectAll.Content" xml:space="preserve"><value>Select All</value></data>
   <data name="CollMgr_BulkDelete.Content" xml:space="preserve"><value>Delete Selected</value></data>
   <data name="CollMgr_SelectCollectionBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Select collection</value></data>
-  <data name="CollMgr_RenameTitle.Text" xml:space="preserve"><value>Rename Collection</value></data>
-  <data name="CollMgr_RenamePh.PlaceholderText" xml:space="preserve"><value>Collection name</value></data>
-  <data name="CollMgr_RenameCancel.Content" xml:space="preserve"><value>Cancel</value></data>
-  <data name="CollMgr_RenameSave.Content" xml:space="preserve"><value>Rename</value></data>
   <data name="CollMgr_AddDocumentsDone" xml:space="preserve"><value>Documents added</value></data>
   <data name="CollMgr_AddDocumentsIncomplete" xml:space="preserve"><value>Some documents were not added</value></data>
   <data name="CollMgr_AddDocumentsCounts" xml:space="preserve"><value>Added: {0}. Already in this collection: {1}. Failed: {2}.</value></data>
@@ -3197,4 +3180,18 @@
   <data name="Chat_FolderResearch" xml:space="preserve"><value>Research</value></data>
   <data name="Chat_FolderPersonal" xml:space="preserve"><value>Personal</value></data>
   <data name="Chat_FolderArchive" xml:space="preserve"><value>Archive</value></data>
+  <data name="CollMgr_MoveDialog.Title" xml:space="preserve"><value>Move Collection</value></data>
+  <data name="CollMgr_MoveDialog.PrimaryButtonText" xml:space="preserve"><value>Move</value></data>
+  <data name="CollMgr_MoveDialog.CloseButtonText" xml:space="preserve"><value>Cancel</value></data>
+  <data name="CollMgr_MoveDestination.Header" xml:space="preserve"><value>Destination</value></data>
+  <data name="CollMgr_RenameTitle" xml:space="preserve"><value>Rename Collection</value></data>
+  <data name="CollMgr_RenameField" xml:space="preserve"><value>Collection name</value></data>
+  <data name="CollMgr_RenameConfirm" xml:space="preserve"><value>Rename</value></data>
+  <data name="Annot_EditDialog.Title" xml:space="preserve"><value>Edit Annotation</value></data>
+  <data name="Annot_EditDialog.PrimaryButtonText" xml:space="preserve"><value>Save</value></data>
+  <data name="Annot_EditDialog.CloseButtonText" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Annot_EditNote.Header" xml:space="preserve"><value>Note</value></data>
+  <data name="Annot_EditNote.PlaceholderText" xml:space="preserve"><value>Add a note to this highlight</value></data>
+  <data name="Annot_EditColor.Header" xml:space="preserve"><value>Color</value></data>
+  <data name="Annot_NoMatch.Text" xml:space="preserve"><value>No annotation matches.</value></data>
 </root>

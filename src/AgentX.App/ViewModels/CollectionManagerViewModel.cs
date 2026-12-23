@@ -42,31 +42,10 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string _newCollectionDescription = string.Empty;
 
     // -- Multi-Select State -----------------------------------
-    // -- Rename Editor --------------------------------------------
-    [ObservableProperty] private bool _isRenaming;
-    [ObservableProperty] private CollectionDisplayItem? _renameTarget;
-    [ObservableProperty] private string _renameName = string.Empty;
-
     [ObservableProperty] private bool _isMultiSelectMode;
     [ObservableProperty] private int _selectedCount;
 
     public ObservableCollection<long> SelectedCollectionIds { get; } = new();
-
-    // -- Move Editor ("Move into...") --
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(MoveCollectionCommand))]
-    private bool _isMoving;
-
-    [ObservableProperty] private CollectionDisplayItem? _moveTarget;
-
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(MoveCollectionCommand))]
-    private CollectionMoveDestination? _selectedMoveDestination;
-
-    [ObservableProperty] private bool _hasMoveDestinations;
-
-    /// <summary>Where the collection in the move editor can go.</summary>
-    public ObservableCollection<CollectionMoveDestination> MoveDestinations { get; } = new();
 
     // -- Stats ------------------------------------------------
     [ObservableProperty] private int _totalCollections;
@@ -91,6 +70,18 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
     /// ContentDialog). While it is unset, Delete and Delete Selected delete nothing.
     /// </summary>
     public Func<ConfirmationRequest, Task<bool>>? ConfirmDestructiveActionAsync { get; set; }
+
+    /// <summary>
+    /// Asks for a collection's name, given the present one, and answers null when the user
+    /// cancels. The page supplies it.
+    /// </summary>
+    public Func<string, Task<string?>>? AskForNameAsync { get; set; }
+
+    /// <summary>
+    /// Asks where a collection should go and answers null when the user cancels or there is
+    /// nowhere to go. The page supplies it.
+    /// </summary>
+    public Func<CollectionMoveRequest, Task<CollectionMoveDestination?>>? AskForDestinationAsync { get; set; }
 
     /// <param name="collectionService">Collection reads and writes.</param>
     /// <param name="documentService">Imports the files picked for "Add Documents".</param>
@@ -258,36 +249,21 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to create collection: {Name}", name);
-            SetError(_localization.GetString("CollMgr_CreateFailed", ex.Message));
+            SetError(_localization.GetString("CollMgr_CreateFailed"));
         }
     }
 
-    /// <summary>
-    /// Opens the rename editor on a collection, seeded with its current name.
-    /// </summary>
-    [RelayCommand]
-    private void BeginRenameCollection(CollectionDisplayItem? item)
+    /// <summary>Asks for a collection's new name and stores it.</summary>
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private async Task RenameCollectionAsync(CollectionDisplayItem? item)
     {
-        if (item is null)
+        if (item is null || AskForNameAsync is null)
         {
             return;
         }
 
-        RenameTarget = item;
-        RenameName = item.Name;
-        IsRenaming = true;
-    }
-
-    /// <summary>
-    /// Commits the rename to the database and reflects it in the list.
-    /// </summary>
-    [RelayCommand]
-    private async Task RenameCollectionAsync()
-    {
-        var target = RenameTarget;
-        var newName = RenameName?.Trim();
-
-        if (target is null || string.IsNullOrEmpty(newName))
+        var name = (await AskForNameAsync(item.Name))?.Trim();
+        if (string.IsNullOrEmpty(name) || name == item.Name)
         {
             return;
         }
@@ -296,85 +272,26 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
 
         try
         {
-            await _collectionService.UpdateCollectionAsync(target.Id, newName, target.Description);
-            target.Name = newName;
-            Log.Information("Renamed collection {CollectionId} to {Name}", target.Id, newName);
+            await _collectionService.UpdateCollectionAsync(item.Id, name, item.Description);
+            item.Name = name;
+            Log.Information("Renamed collection {CollectionId}", item.Id);
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "Failed to rename collection {CollectionId}", target.Id);
-            SetError(_localization.GetString("CollMgr_RenameFailed", ex.Message));
-            return;
-        }
-        finally
-        {
-            IsRenaming = false;
-            RenameTarget = null;
+            Log.Error(ex, "Failed to rename collection {CollectionId}", item.Id);
+            SetError(_localization.GetString("CollMgr_RenameFailed"));
         }
     }
 
     /// <summary>
-    /// Closes the rename editor without writing anything.
+    /// Asks where a collection should go and moves it there, to the end of its new siblings,
+    /// where the collection service puts it too.
     /// </summary>
-    [RelayCommand]
-    private void CancelRename()
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    private async Task MoveCollectionAsync(CollectionDisplayItem? item)
     {
-        IsRenaming = false;
-        RenameTarget = null;
-        RenameName = string.Empty;
-    }
-
-    /// <summary>
-    /// Opens the move editor ("Move into...") on a collection with the places it can go. The
-    /// list shows two levels, top-level collections and their sub-collections, so a collection
-    /// can move to the top level or into another top-level collection, and only one without
-    /// sub-collections of its own can become a sub-collection (its children would otherwise
-    /// sink to a third level the list does not show).
-    /// </summary>
-    [RelayCommand]
-    private void BeginMoveCollection(CollectionDisplayItem? item)
-    {
-        if (item is null)
-        {
-            return;
-        }
-
-        MoveDestinations.Clear();
-
-        if (item.ParentCollectionId is not null)
-        {
-            MoveDestinations.Add(new CollectionMoveDestination(null, _localization.GetString("CollMgr_MoveToTopLevel")));
-        }
-
-        if (item.Children.Count == 0)
-        {
-            foreach (var candidate in Collections)
-            {
-                if (candidate.Id != item.Id && candidate.Id != item.ParentCollectionId)
-                {
-                    MoveDestinations.Add(new CollectionMoveDestination(candidate.Id, candidate.Name));
-                }
-            }
-        }
-
-        MoveTarget = item;
-        HasMoveDestinations = MoveDestinations.Count > 0;
-        SelectedMoveDestination = MoveDestinations.FirstOrDefault();
-        IsMoving = true;
-    }
-
-    private bool CanMoveCollection() => IsMoving && MoveTarget is not null && SelectedMoveDestination is not null;
-
-    /// <summary>
-    /// Moves the collection in the move editor to the chosen place and shows it there, at the
-    /// end of its new siblings, where the collection service puts it too.
-    /// </summary>
-    [RelayCommand(CanExecute = nameof(CanMoveCollection))]
-    private async Task MoveCollectionAsync()
-    {
-        var target = MoveTarget;
-        var destination = SelectedMoveDestination;
-        if (target is null || destination is null)
+        if (item is null || AskForDestinationAsync is null ||
+            await AskForDestinationAsync(new CollectionMoveRequest(item.Name, DestinationsFor(item))) is not { } destination)
         {
             return;
         }
@@ -383,19 +300,19 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
 
         try
         {
-            await _collectionService.MoveCollectionAsync(target.Id, destination.ParentId);
+            await _collectionService.MoveCollectionAsync(item.Id, destination.ParentId);
 
-            var oldSiblings = FindParentCollection(target.Id)?.Children ?? Collections;
-            oldSiblings.Remove(target);
-            target.ParentCollectionId = destination.ParentId;
+            var oldSiblings = FindParentCollection(item.Id)?.Children ?? Collections;
+            oldSiblings.Remove(item);
+            item.ParentCollectionId = destination.ParentId;
 
             if (destination.ParentId is null)
             {
-                Collections.Add(target);
+                Collections.Add(item);
             }
             else if (FindCollectionById(destination.ParentId.Value) is { } parent)
             {
-                parent.Children.Add(target);
+                parent.Children.Add(item);
             }
             else
             {
@@ -405,32 +322,37 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
 
             OnPropertyChanged(nameof(HasCollections));
             Log.Information("Moved collection {CollectionId} under {ParentId}",
-                target.Id, destination.ParentId?.ToString() ?? "the top level");
+                item.Id, destination.ParentId?.ToString() ?? "the top level");
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "Failed to move collection {CollectionId}", target.Id);
-            SetError(_localization.GetString("CollMgr_MoveFailed", ex.Message));
-        }
-        finally
-        {
-            CloseMoveEditor();
+            Log.Error(ex, "Failed to move collection {CollectionId}", item.Id);
+            SetError(_localization.GetString("CollMgr_MoveFailed"));
         }
     }
 
     /// <summary>
-    /// Closes the move editor without moving anything.
+    /// The places a collection can move to. The list shows two levels, so it can go to the top
+    /// level or into another top-level collection, and only one without sub-collections of its
+    /// own can become a sub-collection: its children would otherwise sink to a third level the
+    /// list does not show.
     /// </summary>
-    [RelayCommand]
-    private void CancelMove() => CloseMoveEditor();
-
-    private void CloseMoveEditor()
+    private List<CollectionMoveDestination> DestinationsFor(CollectionDisplayItem item)
     {
-        IsMoving = false;
-        MoveTarget = null;
-        SelectedMoveDestination = null;
-        MoveDestinations.Clear();
-        HasMoveDestinations = false;
+        var destinations = new List<CollectionMoveDestination>();
+        if (item.ParentCollectionId is not null)
+        {
+            destinations.Add(new CollectionMoveDestination(null, _localization.GetString("CollMgr_MoveToTopLevel")));
+        }
+
+        if (item.Children.Count == 0)
+        {
+            destinations.AddRange(Collections
+                .Where(candidate => candidate.Id != item.Id && candidate.Id != item.ParentCollectionId)
+                .Select(candidate => new CollectionMoveDestination(candidate.Id, candidate.Name)));
+        }
+
+        return destinations;
     }
 
     /// <summary>
@@ -504,7 +426,7 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to delete collection: {CollectionId}", id);
-            SetError(_localization.GetString("CollMgr_DeleteFailed", ex.Message));
+            SetError(_localization.GetString("CollMgr_DeleteFailed"));
         }
     }
 
@@ -574,7 +496,7 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to add documents to collection");
-            SetError(_localization.GetString("CollMgr_AddDocumentsFailed", ex.Message));
+            SetError(_localization.GetString("CollMgr_AddDocumentsFailed"));
             return;
         }
 
@@ -649,7 +571,7 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to remove document from collection");
-            SetError(_localization.GetString("CollMgr_RemoveDocumentFailed", ex.Message));
+            SetError(_localization.GetString("CollMgr_RemoveDocumentFailed"));
         }
     }
 
@@ -779,16 +701,25 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
                 await _collectionService.DeleteCollectionAsync(id);
             }
 
-            await LoadCollectionsAsync();
-            TotalCollections = await _collectionService.GetCollectionCountAsync();
-            OnPropertyChanged(nameof(HasCollections));
-
             Log.Information("Bulk deleted {Count} collections", count);
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Bulk delete collections failed");
-            SetError(_localization.GetString("CollMgr_BulkDeleteFailed", ex.Message));
+            SetError(_localization.GetString("CollMgr_BulkDeleteFailed"));
+        }
+
+        try
+        {
+            // Those deleted before one failed are gone as well, so the list is read again either way
+            await LoadCollectionsAsync();
+            TotalCollections = await _collectionService.GetCollectionCountAsync();
+            OnPropertyChanged(nameof(HasCollections));
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Failed to read the collections after a bulk delete");
+            SetError(_localization.GetString("CollMgr_LoadFailed"));
         }
         finally
         {
@@ -926,8 +857,11 @@ public sealed record CollectionAddOutcome(int Added, int AlreadyInCollection, IR
 /// <summary>A file "Add Documents" could not put in the collection, and why.</summary>
 public sealed record CollectionAddFailure(string FilePath, string Reason);
 
+/// <summary>A collection that is to be moved, by name, and the places it can go. There may be none.</summary>
+public sealed record CollectionMoveRequest(string Name, IReadOnlyList<CollectionMoveDestination> Destinations);
+
 /// <summary>
-/// A place "Move into..." offers: a top-level collection (its id), or the top level itself
+/// A place a collection can move to: a top-level collection (its id), or the top level itself
 /// (<paramref name="ParentId"/> null).
 /// </summary>
 public sealed record CollectionMoveDestination(long? ParentId, string Name)

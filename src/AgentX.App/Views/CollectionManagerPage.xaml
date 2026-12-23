@@ -287,9 +287,8 @@
                                         Orientation="Horizontal"
                                         Spacing="8"
                                         VerticalAlignment="Top">
-                                <!-- Opens the move editor below on this collection -->
                                 <Button x:Uid="CollMgr_MoveInto" Content="Move" Style="{StaticResource SecondaryButtonStyle}"
-                                        Command="{x:Bind ViewModel.BeginMoveCollectionCommand}"
+                                        Command="{x:Bind ViewModel.MoveCollectionCommand}"
                                         CommandParameter="{x:Bind ViewModel.SelectedCollection, Mode=OneWay}" />
 
                                 <Button x:Uid="CollMgr_AddDocuments" Content="Add Documents" Style="{StaticResource AccentButtonStyle}"
@@ -395,100 +394,5 @@
                 </ScrollViewer>
             </Grid>
         </controls:Faceplate>
-
-        <!-- ===========================================================
-             RENAME COLLECTION PANEL
-             Spans both panels so it reads as a modal layer over the page.
-             =========================================================== -->
-        <Grid Grid.Column="0" Grid.ColumnSpan="2"
-              Background="{ThemeResource OverlayBrush}"
-              Visibility="{x:Bind ViewModel.IsRenaming, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-            <Border Style="{StaticResource CardInsetStyle}" 
-                    MinWidth="380"
-                    MaxWidth="480"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center">
-                <StackPanel Spacing="16">
-                    <controls:EngravedLabel x:Uid="CollMgr_RenameTitle" Text="Rename Collection"
-                               Style="{StaticResource SectionTitleStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
-
-                    <TextBox Text="{x:Bind ViewModel.RenameName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                             x:Uid="CollMgr_RenamePh" PlaceholderText="Collection name"
-                             Style="{StaticResource InputTextBoxStyle}" />
-
-                    <StackPanel Orientation="Horizontal"
-                                Spacing="8"
-                                HorizontalAlignment="Right">
-                        <Button x:Uid="CollMgr_RenameCancel" Content="Cancel"
-                                Command="{x:Bind ViewModel.CancelRenameCommand}"
-                                Style="{StaticResource SecondaryButtonStyle}" />
-                        <Button x:Uid="CollMgr_RenameSave" Content="Rename"
-                                Command="{x:Bind ViewModel.RenameCollectionCommand}"
-                                Style="{StaticResource AccentButtonStyle}" />
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-        </Grid>
-
-        <!-- MOVE COLLECTION PANEL ("Move into...")
-             The same modal layer as the rename panel. The list shows two
-             levels, so the view model offers the top level and the other
-             top-level collections only. -->
-        <Grid Grid.Column="0" Grid.ColumnSpan="2"
-              Background="{ThemeResource OverlayBrush}"
-              Visibility="{x:Bind ViewModel.IsMoving, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-            <Border Style="{StaticResource CardInsetStyle}" 
-                    MinWidth="380"
-                    MaxWidth="480"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center">
-                <StackPanel Spacing="16">
-                    <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="CollMgr_MoveTitle" Text="Move Collection"
-                                   Style="{StaticResource SectionTitleStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" />
-
-                        <TextBlock Text="{x:Bind ViewModel.MoveTarget.Name, Mode=OneWay}"
-                                   Style="{StaticResource BodySecondaryStyle}"
-                                   MaxLines="1"
-                                   TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
-
-                    <StackPanel Spacing="8"
-                                Visibility="{x:Bind ViewModel.HasMoveDestinations, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                        <controls:EngravedLabel x:Name="MoveDestinationLabel" x:Uid="CollMgr_MoveDestination" Text="Destination"
-                                   Style="{StaticResource PlateLabelStyle}" />
-                        <ComboBox ItemsSource="{x:Bind ViewModel.MoveDestinations}"
-                                  SelectedItem="{x:Bind ViewModel.SelectedMoveDestination, Mode=TwoWay}"
-                                  HorizontalAlignment="Stretch"
-                                  AutomationProperties.LabeledBy="{x:Bind MoveDestinationLabel}">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="vm:CollectionMoveDestination">
-                                    <TextBlock Text="{x:Bind Name}" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                    </StackPanel>
-
-                    <TextBlock x:Uid="CollMgr_MoveNowhere"
-                               Text="There is nowhere to move this collection. Collections nest one level deep, so a collection with sub-collections stays at the top level."
-                               Style="{StaticResource BodySmallStyle}"
-                               TextWrapping="Wrap"
-                               Visibility="{x:Bind ViewModel.HasMoveDestinations, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
-
-                    <StackPanel Orientation="Horizontal"
-                                Spacing="8"
-                                HorizontalAlignment="Right">
-                        <Button x:Uid="CollMgr_MoveCancel" Content="Cancel"
-                                Command="{x:Bind ViewModel.CancelMoveCommand}"
-                                Style="{StaticResource SecondaryButtonStyle}" />
-                        <Button x:Uid="CollMgr_MoveConfirm" Content="Move"
-                                Command="{x:Bind ViewModel.MoveCollectionCommand}"
-                                Style="{StaticResource AccentButtonStyle}" />
-                    </StackPanel>
-                </StackPanel>
-            </Border>
-        </Grid>
     </Grid>
 </Page>
