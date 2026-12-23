@@ -95,7 +95,7 @@
             <SolidColorBrush x:Key="DisplayHoverBrush" Color="#148AE8FF" />
 
             <!-- The graph is drawn on a display -->
-            <SolidColorBrush x:Key="GraphTagBrush" Color="#FFA4ABB3" />
+            <SolidColorBrush x:Key="GraphCollectionBrush" Color="#FFA4ABB3" />
 
             <!-- Fields are amber displays: the lettering in them is yours -->
             <SolidColorBrush x:Key="InputBackgroundBrush" Color="#FF1E1303" />
@@ -264,7 +264,7 @@
             <SolidColorBrush x:Key="DisplayHoverBrush" Color="#148AE8FF" />
 
             <!-- The graph is drawn on a display -->
-            <SolidColorBrush x:Key="GraphTagBrush" Color="#FFA4ABB3" />
+            <SolidColorBrush x:Key="GraphCollectionBrush" Color="#FFA4ABB3" />
 
             <!-- Fields are amber displays: the lettering in them is yours -->
             <SolidColorBrush x:Key="InputBackgroundBrush" Color="#FF1E1303" />
@@ -420,7 +420,7 @@
             <SolidColorBrush x:Key="LcdHotBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 
             <!-- The graph -->
-            <SolidColorBrush x:Key="GraphTagBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="GraphCollectionBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 
             <!-- Input Field Brushes -->
             <SolidColorBrush x:Key="InputBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />

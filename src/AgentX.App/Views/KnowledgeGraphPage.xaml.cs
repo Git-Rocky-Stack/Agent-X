@@ -1,41 +1,40 @@
+using System.ComponentModel;
 using AgentX.App.Helpers;
 using AgentX.App.ViewModels;
 using AgentX.Core.Services.Intelligence.Models;
-using AgentX.Core.Services.Localization;
-using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
-using Serilog;
-using Windows.UI;
+using Windows.Foundation;
+using Windows.System;
 
 namespace AgentX.App.Views;
 
 /// <summary>
-/// Knowledge Graph visualization page. Renders a force-directed node graph
-/// on a Canvas, showing document relationships, collection clusters, and
-/// tag connections. Nodes are clickable for detail display in the sidebar.
-/// Supports zoom, search highlighting, cluster highlighting, and hover tooltips.
+/// The Knowledge Graph page. Draws the graph its view model describes on a canvas inside a scroll
+/// viewer: a closer view is a larger drawing, moved by dragging or with the scroll bars.
 /// </summary>
 public sealed partial class KnowledgeGraphPage : Page
 {
-    /// <summary>
-    /// Minimum canvas dimension required before rendering the graph.
-    /// Prevents rendering into a zero-size or negligible canvas.
-    /// </summary>
-    private const double MinCanvasDimension = 50.0;
+    private const double DrawingMargin = 40;
 
-    /// <summary>
-    /// Padding inside the canvas edges to prevent nodes from being clipped.
-    /// </summary>
-    private const double CanvasPadding = 40.0;
+    /// <summary>A pane smaller than this has not been laid out yet.</summary>
+    private const double SmallestPane = 50;
 
-    /// <summary>
-    /// Maximum characters for a node label displayed on the graph.
-    /// </summary>
-    private const int MaxLabelLength = 15;
+    private const double LabelWidth = 128;
+    private const double LabelGap = 4;
+    private const double Dimmed = 0.12;
+    private const double PickedRingGap = 6;
+
+    /// <summary>How far the pointer moves before a press on the glass is a drag and not a click.</summary>
+    private const double DragDistance = 4;
+
+    private double _drawnZoom = KnowledgeGraphViewModel.WholeGraph;
+    private Point? _zoomAnchor;
+    private (Point From, double Left, double Top)? _drag;
+    private bool _hasDragged;
 
     public KnowledgeGraphViewModel ViewModel { get; }
 
@@ -48,578 +47,399 @@ public sealed partial class KnowledgeGraphPage : Page
         Unloaded += OnPageUnloaded;
     }
 
-    // =================================================================
-    // LIFECYCLE
-    // =================================================================
-
     private async void OnPageLoaded(object sender, RoutedEventArgs e)
     {
-        Log.Debug("KnowledgeGraphPage loaded");
-
-        // Subscribe to ViewModel property changes for reactive rendering
-        ViewModel.PropertyChanged += ViewModel_PropertyChanged;
-
+        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
         await ViewModel.InitializeAsync();
-
-        // Initial render (DispatcherQueue ensures canvas has measured)
-        DispatcherQueue.TryEnqueue(RenderGraph);
     }
 
     private void OnPageUnloaded(object sender, RoutedEventArgs e)
     {
         // Pairs the subscription made on Loaded, and stops a layout still running for this page
-        ViewModel.PropertyChanged -= ViewModel_PropertyChanged;
+        ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
         ViewModel.CancelBuild();
     }
 
-    private void ViewModel_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         switch (e.PropertyName)
         {
-            case nameof(KnowledgeGraphViewModel.GraphData):
             case nameof(KnowledgeGraphViewModel.ZoomLevel):
-            case nameof(KnowledgeGraphViewModel.HighlightedNodeIds):
-                DispatcherQueue.TryEnqueue(RenderGraph);
+                ApplyZoom();
+                break;
+
+            // A build that brings a new picked item, new matches and a new graph is drawn once
+            case nameof(KnowledgeGraphViewModel.GraphData):
+            case nameof(KnowledgeGraphViewModel.LitNodeIds):
+            case nameof(KnowledgeGraphViewModel.ShowDocuments):
+            case nameof(KnowledgeGraphViewModel.ShowCollections):
+            case nameof(KnowledgeGraphViewModel.ShowTags):
+                RequestDrawing();
                 break;
 
             case nameof(KnowledgeGraphViewModel.SelectedNode):
-                DispatcherQueue.TryEnqueue(() =>
-                {
-                    UpdateDetailPanel();
-                    UpdateDetailColumnWidth();
-                });
+                ListScroller.ChangeView(null, 0, null, disableAnimation: true);
+                BringSelectedIntoView();
                 break;
         }
     }
 
-    // =================================================================
-    // CANVAS SIZE CHANGED
-    // =================================================================
+    // -- Keys and rows ---------------------------------------------------
 
-    private void GraphCanvas_SizeChanged(object sender, SizeChangedEventArgs e)
+    private void OnSearchKeyDown(object sender, KeyRoutedEventArgs e)
     {
-        // Re-render on canvas resize to keep the graph fitted
-        RenderGraph();
-    }
-
-    // =================================================================
-    // FILTER TOGGLE HANDLER
-    // =================================================================
-
-    private void OnFilterToggleChanged(object sender, RoutedEventArgs e)
-    {
-        // Re-render the graph when any filter toggle changes
-        RenderGraph();
-    }
-
-    // =================================================================
-    // DETAIL SIDEBAR
-    // =================================================================
-
-    /// <summary>
-    /// Updates the detail sidebar column width based on whether a node is selected.
-    /// </summary>
-    private void UpdateDetailColumnWidth()
-    {
-        DetailColumnDef.Width = ViewModel.SelectedNode != null
-            ? new GridLength(280)
-            : new GridLength(0);
-    }
-
-    /// <summary>
-    /// Populates the detail panel with the currently selected node's data.
-    /// </summary>
-    private void UpdateDetailPanel()
-    {
-        var node = ViewModel.SelectedNode;
-        if (node == null)
-            return;
-
-        NodeTypeText.Text = NodeTypeName(node.NodeType);
-        NodeLabelText.Text = node.Label;
-        NodeSubtitleText.Text = node.Subtitle ?? string.Empty;
-        SubtitlePanel.Visibility = !string.IsNullOrEmpty(node.Subtitle)
-            ? Visibility.Visible : Visibility.Collapsed;
-
-        // Stats
-        NodeConnections.Value = node.ConnectionCount.ToString();
-    }
-
-    // =================================================================
-    // GRAPH RENDERING
-    // =================================================================
-
-    /// <summary>
-    /// Clears the canvas and renders all visible nodes and edges from the
-    /// current graph data. Applies coordinate normalization, zoom, and
-    /// highlighting (search or cluster) to fit the graph into the available
-    /// canvas space with padding.
-    /// </summary>
-    private void RenderGraph()
-    {
-        GraphCanvas.Children.Clear();
-
-        var graphData = ViewModel.GraphData;
-        if (graphData == null || graphData.Nodes.Count == 0)
-            return;
-
-        var canvasWidth = GraphCanvas.ActualWidth;
-        var canvasHeight = GraphCanvas.ActualHeight;
-
-        if (canvasWidth < MinCanvasDimension || canvasHeight < MinCanvasDimension)
-            return;
-
-        // -- Filter nodes by toggle state -----------------------------
-        var visibleNodes = graphData.Nodes.Where(IsNodeVisible).ToList();
-        var visibleNodesById = visibleNodes.ToDictionary(n => n.Id);
-
-        if (visibleNodes.Count == 0)
-            return;
-
-        // HighContrast stays flat and system-colored: no glow tints
-        var highContrast = IsHighContrast();
-
-        // -- Calculate bounding box and normalization -----------------
-        var (offsetX, offsetY, scale) = CalculateTransform(visibleNodes, canvasWidth, canvasHeight);
-
-        // -- Zoom -----------------------------------------------------
-        var zoomScale = ViewModel.ZoomLevel;
-        var centerX = canvasWidth / 2.0;
-        var centerY = canvasHeight / 2.0;
-
-        // -- Highlight state ------------------------------------------
-        var isHighlighting = ViewModel.IsClusterHighlighted || ViewModel.HasSearchResults;
-        var highlightedIds = ViewModel.HighlightedNodeIds;
-
-        // -- Draw edges first (behind nodes) --------------------------
-        foreach (var edge in graphData.Edges)
+        if (e.Key == VirtualKey.Enter)
         {
-            // Only draw edges where both endpoints are visible
-            if (!visibleNodesById.TryGetValue(edge.SourceId, out var sourceNode)
-                || !visibleNodesById.TryGetValue(edge.TargetId, out var targetNode))
-                continue;
-
-            // Apply zoom transform (scale from canvas center)
-            var sx = (sourceNode.X * scale + offsetX - centerX) * zoomScale + centerX;
-            var sy = (sourceNode.Y * scale + offsetY - centerY) * zoomScale + centerY;
-            var tx = (targetNode.X * scale + offsetX - centerX) * zoomScale + centerX;
-            var ty = (targetNode.Y * scale + offsetY - centerY) * zoomScale + centerY;
-
-            // Determine edge highlighting
-            var bothHighlighted = isHighlighting &&
-                highlightedIds.Contains(edge.SourceId) && highlightedIds.Contains(edge.TargetId);
-
-            var edgeOpacity = isHighlighting
-                ? (bothHighlighted ? 0.6 : 0.06)
-                : 0.3;
-            var edgeThickness = bothHighlighted
-                ? Math.Clamp(edge.Weight * 1.2, 1.0, 4.0)
-                : Math.Clamp(edge.Weight * 0.8, 0.5, 3.0);
-
-            var line = new Line
-            {
-                X1 = sx,
-                Y1 = sy,
-                X2 = tx,
-                Y2 = ty,
-                Stroke = EdgeBrush(targetNode),
-                StrokeThickness = edgeThickness,
-                Opacity = edgeOpacity,
-            };
-
-            GraphCanvas.Children.Add(line);
-        }
-
-        // -- Draw nodes -----------------------------------------------
-        var textBrush = ThemeResources.Brush("WellTextSecondaryBrush");
-
-        var labelFont = (FontFamily)Application.Current.Resources["FontMono"];
-
-        foreach (var node in visibleNodes)
-        {
-            // Apply zoom transform
-            var rawX = node.X * scale + offsetX;
-            var rawY = node.Y * scale + offsetY;
-            var nx = (rawX - centerX) * zoomScale + centerX;
-            var ny = (rawY - centerY) * zoomScale + centerY;
-            var nodeBrush = NodeBrush(node.NodeType);
-            var nodeSize = node.Size * zoomScale;
-
-            var isNodeHighlighted = !isHighlighting || highlightedIds.Contains(node.Id);
-            var nodeOpacity = isNodeHighlighted ? 0.9 : 0.12;
-
-            // Draw glow ring for highlighted nodes when highlighting is active
-            if (isHighlighting && highlightedIds.Contains(node.Id) && !highContrast)
-            {
-                var glowSize = nodeSize + 8;
-                var glow = new Ellipse
-                {
-                    Width = glowSize,
-                    Height = glowSize,
-                    Fill = TintOf(nodeBrush, 50),
-                    IsHitTestVisible = false,
-                };
-                Canvas.SetLeft(glow, nx - glowSize / 2);
-                Canvas.SetTop(glow, ny - glowSize / 2);
-                GraphCanvas.Children.Add(glow);
-            }
-
-            // Draw the node circle
-            var ellipse = new Ellipse
-            {
-                Width = nodeSize,
-                Height = nodeSize,
-                Fill = nodeBrush,
-                Opacity = nodeOpacity,
-            };
-
-            // Highlight the selected node with the brightest tone on the glass, which is the
-            // system text color in HighContrast
-            if (ViewModel.SelectedNode != null && ViewModel.SelectedNode.Id == node.Id)
-            {
-                ellipse.Opacity = 1.0;
-                ellipse.StrokeThickness = 2;
-                ellipse.Stroke = ThemeResources.Brush("WellTextBrush") ?? FallbackBrush();
-            }
-
-            Canvas.SetLeft(ellipse, nx - nodeSize / 2);
-            Canvas.SetTop(ellipse, ny - nodeSize / 2);
-
-            // Make the node clickable
-            ellipse.Tag = node;
-            ellipse.PointerPressed += Node_PointerPressed;
-            ellipse.PointerEntered += Node_PointerEntered;
-            ellipse.PointerExited += Node_PointerExited;
-
-            GraphCanvas.Children.Add(ellipse);
-
-            // Draw label (only for visible/highlighted nodes)
-            if (isNodeHighlighted)
-            {
-                var scaledFontSize = 10 * Math.Min(zoomScale, 1.5);
-                var scaledMaxWidth = 80 * zoomScale;
-
-                var label = new TextBlock
-                {
-                    Text = TruncateLabel(node.Label, MaxLabelLength),
-                    FontFamily = labelFont,
-                    FontSize = scaledFontSize,
-                    Foreground = textBrush,
-                    TextAlignment = TextAlignment.Center,
-                    MaxWidth = scaledMaxWidth,
-                    TextTrimming = TextTrimming.CharacterEllipsis,
-                };
-
-                Canvas.SetLeft(label, nx - scaledMaxWidth / 2);
-                Canvas.SetTop(label, ny + nodeSize / 2 + 3);
-                GraphCanvas.Children.Add(label);
-            }
+            ViewModel.SelectFirstMatchCommand.Execute(null);
+            e.Handled = true;
         }
     }
 
-    // =================================================================
-    // NODE INTERACTION HANDLERS
-    // =================================================================
-
-    /// <summary>
-    /// Handles click/tap on a node ellipse to select it and optionally
-    /// trigger cluster highlighting for Collection/Tag nodes.
-    /// </summary>
-    private void Node_PointerPressed(object sender, PointerRoutedEventArgs e)
+    private void OnRowClick(object sender, RoutedEventArgs e)
     {
-        if (sender is Ellipse { Tag: GraphNode node })
+        if (sender is FrameworkElement { Tag: GraphNode node })
         {
             ViewModel.SelectNodeCommand.Execute(node);
 
-            // Trigger cluster highlight for Collection/Tag nodes
-            if (node.NodeType is GraphNodeType.Collection or GraphNodeType.Tag)
-            {
-                ViewModel.HighlightClusterCommand.Execute(node);
-            }
-
-            e.Handled = true;
-
-            // Re-render to update selection highlight
-            RenderGraph();
+            // The row is gone with its list; stay on this plate
+            CloseKey.Focus(FocusState.Programmatic);
         }
     }
 
-    /// <summary>
-    /// Provides hover feedback by increasing node opacity and showing tooltip.
-    /// </summary>
-    private void Node_PointerEntered(object sender, PointerRoutedEventArgs e)
+    /// <summary>The key goes away with the picked item, so the focus moves on before it does.</summary>
+    private void OnCloseClick(object sender, RoutedEventArgs e) => SearchField.Focus(FocusState.Programmatic);
+
+    private void OnOpenVaultClick(object sender, RoutedEventArgs e) => OpenVault(documentId: null);
+
+    private void OnOpenInVaultClick(object sender, RoutedEventArgs e) => OpenVault(ViewModel.SelectedNode?.EntityId);
+
+    private static void OpenVault(long? documentId)
     {
-        if (sender is Ellipse { Tag: GraphNode node } ellipse)
+        if (App.MainWindow is MainWindow mainWindow)
         {
-            // Increase opacity unless node is dimmed by highlighting
-            var isHighlighting = ViewModel.IsClusterHighlighted || ViewModel.HasSearchResults;
-            if (!isHighlighting || ViewModel.HighlightedNodeIds.Contains(node.Id))
-            {
-                ellipse.Opacity = 1.0;
-            }
-
-            ShowTooltip(node, e);
+            mainWindow.NavigateToPage("KnowledgeVault", documentId);
         }
     }
 
-    /// <summary>
-    /// Restores node opacity when pointer leaves and hides tooltip.
-    /// </summary>
-    private void Node_PointerExited(object sender, PointerRoutedEventArgs e)
+    // -- The size of the drawing -----------------------------------------
+
+    private void OnGlassSizeChanged(object sender, SizeChangedEventArgs e) => SizeDrawing();
+
+    private void OnDrawingSizeChanged(object sender, SizeChangedEventArgs e) => RequestDrawing();
+
+    private void SizeDrawing()
     {
-        if (sender is Ellipse { Tag: GraphNode node } ellipse)
+        GraphCanvas.Width = GraphScroller.ActualWidth * ViewModel.ZoomLevel;
+        GraphCanvas.Height = GraphScroller.ActualHeight * ViewModel.ZoomLevel;
+    }
+
+    /// <summary>Resizes the drawing and keeps the spot under the pointer, or else the middle, where it is.</summary>
+    private void ApplyZoom()
+    {
+        var anchor = _zoomAnchor ?? new Point(GraphScroller.ActualWidth / 2, GraphScroller.ActualHeight / 2);
+        var growth = ViewModel.ZoomLevel / _drawnZoom;
+        var left = ((GraphScroller.HorizontalOffset + anchor.X) * growth) - anchor.X;
+        var top = ((GraphScroller.VerticalOffset + anchor.Y) * growth) - anchor.Y;
+
+        _drawnZoom = ViewModel.ZoomLevel;
+        SizeDrawing();
+        GraphScroller.UpdateLayout();
+        GraphScroller.ChangeView(left, top, null, disableAnimation: true);
+    }
+
+    /// <summary>In a closer view an item picked from the list can stand outside the glass.</summary>
+    private void BringSelectedIntoView()
+    {
+        if (ViewModel.SelectedNode is not { } node || ViewModel.ZoomLevel <= KnowledgeGraphViewModel.WholeGraph)
         {
-            var isHighlighting = ViewModel.IsClusterHighlighted || ViewModel.HasSearchResults;
-
-            // Keep full opacity if this is the selected node
-            if (ViewModel.SelectedNode?.Id == node.Id)
-            {
-                ellipse.Opacity = 1.0;
-            }
-            else if (isHighlighting && !ViewModel.HighlightedNodeIds.Contains(node.Id))
-            {
-                ellipse.Opacity = 0.12;
-            }
-            else
-            {
-                ellipse.Opacity = 0.9;
-            }
-
-            HideTooltip();
+            return;
         }
-    }
 
-    // =================================================================
-    // CANVAS INTERACTION
-    // =================================================================
-
-    /// <summary>
-    /// Clicking on canvas background clears cluster highlight.
-    /// </summary>
-    private void GraphCanvas_PointerPressed(object sender, PointerRoutedEventArgs e)
-    {
-        if (ViewModel.IsClusterHighlighted)
+        var (x, y) = Fit(ShownNodes()).Place(node, ViewModel.ZoomLevel);
+        var (left, top) = (GraphScroller.HorizontalOffset, GraphScroller.VerticalOffset);
+        var isInView = x > left && x < left + GraphScroller.ActualWidth && y > top && y < top + GraphScroller.ActualHeight;
+        if (!isInView)
         {
-            ViewModel.ClearClusterHighlightCommand.Execute(null);
+            GraphScroller.ChangeView(x - (GraphScroller.ActualWidth / 2), y - (GraphScroller.ActualHeight / 2), null);
         }
     }
 
-    /// <summary>
-    /// Mouse wheel zoom on the canvas.
-    /// </summary>
-    private void GraphCanvas_PointerWheelChanged(object sender, PointerRoutedEventArgs e)
+    // -- The pointer on the glass ----------------------------------------
+
+    private void OnGlassPressed(object sender, PointerRoutedEventArgs e)
     {
-        var delta = e.GetCurrentPoint(GraphCanvas).Properties.MouseWheelDelta;
-        if (delta > 0)
-            ViewModel.ZoomInCommand.Execute(null);
-        else if (delta < 0)
-            ViewModel.ZoomOutCommand.Execute(null);
+        var point = e.GetCurrentPoint(GraphScroller);
+        if (point.Properties.IsLeftButtonPressed && GraphCanvas.CapturePointer(e.Pointer))
+        {
+            _drag = (point.Position, GraphScroller.HorizontalOffset, GraphScroller.VerticalOffset);
+            _hasDragged = false;
+        }
+    }
+
+    private void OnGlassMoved(object sender, PointerRoutedEventArgs e)
+    {
+        if (_drag is not { } drag)
+        {
+            return;
+        }
+
+        var position = e.GetCurrentPoint(GraphScroller).Position;
+        var (x, y) = (position.X - drag.From.X, position.Y - drag.From.Y);
+        _hasDragged |= Math.Abs(x) > DragDistance || Math.Abs(y) > DragDistance;
+        if (_hasDragged)
+        {
+            GraphScroller.ChangeView(drag.Left - x, drag.Top - y, null, disableAnimation: true);
+        }
+    }
+
+    private void OnGlassReleased(object sender, PointerRoutedEventArgs e)
+    {
+        var isClick = _drag is not null && !_hasDragged;
+        GraphCanvas.ReleasePointerCapture(e.Pointer);
+        if (isClick)
+        {
+            ViewModel.ClearSelectionCommand.Execute(null);
+        }
+    }
+
+    private void OnGlassLetGo(object sender, PointerRoutedEventArgs e) => _drag = null;
+
+    private void OnGlassWheel(object sender, PointerRoutedEventArgs e)
+    {
+        var point = e.GetCurrentPoint(GraphScroller);
+        var command = point.Properties.MouseWheelDelta > 0 ? ViewModel.ZoomInCommand : ViewModel.ZoomOutCommand;
+        if (command.CanExecute(null))
+        {
+            _zoomAnchor = point.Position;
+            command.Execute(null);
+            _zoomAnchor = null;
+        }
+
         e.Handled = true;
     }
 
-    // =================================================================
-    // TOOLTIP
-    // =================================================================
-
-    /// <summary>
-    /// Displays the hover tooltip near the pointer with node details.
-    /// </summary>
-    private void ShowTooltip(GraphNode node, PointerRoutedEventArgs e)
+    private void OnNodePressed(object sender, PointerRoutedEventArgs e)
     {
-        var localization = App.GetService<ILocalizationService>();
-        TooltipLabel.Text = node.Label;
-        TooltipType.Text = NodeTypeName(node.NodeType);
-        TooltipTypeIndicator.Fill = NodeBrush(node.NodeType);
-        TooltipConnections.Text = localization.GetString("Graph_ConnectionCount", node.ConnectionCount);
-
-        var point = e.GetCurrentPoint(GraphCanvas).Position;
-        NodeTooltip.Margin = new Thickness(point.X + 16, point.Y - 8, 0, 0);
-        NodeTooltip.Visibility = Visibility.Visible;
+        if (sender is Ellipse { Tag: GraphNode node })
+        {
+            HideTooltip();
+            ViewModel.SelectNodeCommand.Execute(node);
+            e.Handled = true;
+        }
     }
 
-    /// <summary>
-    /// Hides the hover tooltip.
-    /// </summary>
-    private void HideTooltip()
+    private void OnNodeEntered(object sender, PointerRoutedEventArgs e)
     {
-        NodeTooltip.Visibility = Visibility.Collapsed;
+        if (sender is Ellipse { Tag: GraphNode node })
+        {
+            TooltipName.Text = node.Label;
+            TooltipDetail.Text = ViewModel.CaptionOf(node);
+
+            // Beside the pointer, and on its other side near the right or bottom edge of the glass
+            var point = e.GetCurrentPoint(GraphScroller).Position;
+            NodeTooltip.Visibility = Visibility.Visible;
+            NodeTooltip.Margin = default;
+            NodeTooltip.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            var size = NodeTooltip.DesiredSize;
+            var x = point.X + 16 + size.Width > GraphScroller.ActualWidth ? point.X - 16 - size.Width : point.X + 16;
+            var y = Math.Min(point.Y, GraphScroller.ActualHeight - size.Height);
+            NodeTooltip.Margin = new Thickness(Math.Max(x, 0), Math.Max(y, 0), 0, 0);
+        }
     }
 
-    // =================================================================
-    // COORDINATE TRANSFORMATION
-    // =================================================================
+    private void OnNodeExited(object sender, PointerRoutedEventArgs e) => HideTooltip();
 
-    /// <summary>
-    /// Calculates the scale and offset needed to fit all visible nodes
-    /// into the canvas with padding, preserving aspect ratio.
-    /// Returns (offsetX, offsetY, scale).
-    /// </summary>
-    private static (double offsetX, double offsetY, double scale) CalculateTransform(
-        List<GraphNode> nodes, double canvasWidth, double canvasHeight)
+    private void HideTooltip() => NodeTooltip.Visibility = Visibility.Collapsed;
+
+    // -- The drawing -----------------------------------------------------
+
+    private bool _isDrawingRequested;
+
+    /// <summary>Draws once after everything that changed in this turn.</summary>
+    private void RequestDrawing()
     {
-        if (nodes.Count == 0)
-            return (canvasWidth / 2, canvasHeight / 2, 1.0);
+        if (_isDrawingRequested)
+        {
+            return;
+        }
 
-        var minX = nodes.Min(n => n.X);
-        var maxX = nodes.Max(n => n.X);
-        var minY = nodes.Min(n => n.Y);
-        var maxY = nodes.Max(n => n.Y);
-
-        var graphWidth = maxX - minX;
-        var graphHeight = maxY - minY;
-
-        // Handle degenerate cases (all nodes at same position)
-        if (graphWidth < 1.0) graphWidth = 1.0;
-        if (graphHeight < 1.0) graphHeight = 1.0;
-
-        var availableWidth = canvasWidth - CanvasPadding * 2;
-        var availableHeight = canvasHeight - CanvasPadding * 2;
-
-        var scaleX = availableWidth / graphWidth;
-        var scaleY = availableHeight / graphHeight;
-        var scale = Math.Min(scaleX, scaleY);
-
-        // Center the graph in the canvas
-        var centerX = (minX + maxX) / 2.0;
-        var centerY = (minY + maxY) / 2.0;
-
-        var offsetX = canvasWidth / 2.0 - centerX * scale;
-        var offsetY = canvasHeight / 2.0 - centerY * scale;
-
-        return (offsetX, offsetY, scale);
+        _isDrawingRequested = DispatcherQueue.TryEnqueue(() =>
+        {
+            _isDrawingRequested = false;
+            Draw();
+        });
     }
 
-    // =================================================================
-    // HELPERS
-    // =================================================================
-
-    /// <summary>
-    /// Determines whether a node should be visible based on the current filter toggles.
-    /// </summary>
-    private bool IsNodeVisible(GraphNode node)
+    private void Draw()
     {
-        return node.NodeType switch
+        GraphCanvas.Children.Clear();
+        HideTooltip();
+
+        var nodes = ShownNodes();
+        if (nodes.Count == 0 || GraphScroller.ActualWidth < SmallestPane || GraphScroller.ActualHeight < SmallestPane)
+        {
+            return;
+        }
+
+        var fit = Fit(nodes);
+        DrawLines(nodes.ToDictionary(node => node.Id), fit);
+        DrawNodes(nodes, fit);
+    }
+
+    private List<GraphNode> ShownNodes() =>
+        ViewModel.GraphData?.Nodes.Where(node => node.NodeType switch
         {
             GraphNodeType.Document => ViewModel.ShowDocuments,
             GraphNodeType.Collection => ViewModel.ShowCollections,
-            GraphNodeType.Tag => ViewModel.ShowTags,
-            _ => true,
+            _ => ViewModel.ShowTags,
+        }).ToList() ?? [];
+
+    private GraphFit Fit(IReadOnlyCollection<GraphNode> nodes) =>
+        GraphFit.For(nodes, GraphScroller.ActualWidth, GraphScroller.ActualHeight, DrawingMargin);
+
+    private void DrawLines(Dictionary<string, GraphNode> nodes, GraphFit fit)
+    {
+        foreach (var edge in ViewModel.GraphData!.Edges)
+        {
+            if (!nodes.TryGetValue(edge.SourceId, out var source) || !nodes.TryGetValue(edge.TargetId, out var target))
+            {
+                continue;
+            }
+
+            var isLit = IsLit(edge);
+            var (x1, y1) = fit.Place(source, ViewModel.ZoomLevel);
+            var (x2, y2) = fit.Place(target, ViewModel.ZoomLevel);
+            GraphCanvas.Children.Add(new Line
+            {
+                X1 = x1,
+                Y1 = y1,
+                X2 = x2,
+                Y2 = y2,
+                Stroke = LineBrush(target),
+                StrokeThickness = Math.Clamp(edge.Weight * (isLit == true ? 1.2 : 0.8), 0.5, 4),
+                Opacity = isLit switch { true => 0.7, false => 0.06, null => 0.3 },
+                IsHitTestVisible = false,
+            });
+        }
+    }
+
+    /// <summary>Whether a line belongs to what is lit; null while nothing is.</summary>
+    private bool? IsLit(GraphEdge edge)
+    {
+        if (ViewModel.SelectedNode is { } selected)
+        {
+            return edge.SourceId == selected.Id || edge.TargetId == selected.Id;
+        }
+
+        return ViewModel.LitNodeIds is { } lit ? lit.Contains(edge.SourceId) && lit.Contains(edge.TargetId) : null;
+    }
+
+    private void DrawNodes(IReadOnlyList<GraphNode> nodes, GraphFit fit)
+    {
+        // Circles grow more slowly than the distances between them, so a closer view has more room
+        var growth = Math.Sqrt(ViewModel.ZoomLevel);
+        var labels = new LabelPlacer();
+
+        // The picked item and the well connected ones get their names first
+        foreach (var node in nodes
+            .OrderByDescending(node => node.Id == ViewModel.SelectedNode?.Id)
+            .ThenByDescending(node => node.ConnectionCount))
+        {
+            var (x, y) = fit.Place(node, ViewModel.ZoomLevel);
+            var size = node.Size * growth;
+            var isLit = ViewModel.LitNodeIds?.Contains(node.Id) ?? true;
+            var isSelected = node.Id == ViewModel.SelectedNode?.Id;
+
+            var circle = new Ellipse
+            {
+                Width = size,
+                Height = size,
+                Fill = BrushFor(node.NodeType),
+                Opacity = isLit ? 1 : Dimmed,
+                Tag = node,
+            };
+            circle.PointerPressed += OnNodePressed;
+            circle.PointerEntered += OnNodeEntered;
+            circle.PointerExited += OnNodeExited;
+            Canvas.SetLeft(circle, x - (size / 2));
+            Canvas.SetTop(circle, y - (size / 2));
+            GraphCanvas.Children.Add(circle);
+
+            if (isSelected)
+            {
+                size += PickedRingGap * 2;
+                var ring = new Ellipse
+                {
+                    Width = size,
+                    Height = size,
+                    Stroke = ThemeResources.Brush("WellTextBrush"),
+                    StrokeThickness = 2,
+                    IsHitTestVisible = false,
+                };
+                Canvas.SetLeft(ring, x - (size / 2));
+                Canvas.SetTop(ring, y - (size / 2));
+                GraphCanvas.Children.Add(ring);
+            }
+
+            if (isLit)
+            {
+                DrawName(node, x, y, size / 2, labels);
+            }
+        }
+    }
+
+    /// <summary>Under the circle, or above it when another name stands there; else only the pointer tells it.</summary>
+    private void DrawName(GraphNode node, double x, double y, double radius, LabelPlacer labels)
+    {
+        var name = new TextBlock
+        {
+            Text = node.Label,
+            Style = (Style)Application.Current.Resources["StreamDimStyle"],
+            TextWrapping = TextWrapping.NoWrap,
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            MaxWidth = LabelWidth * ViewModel.ZoomLevel,
+            IsHitTestVisible = false,
         };
-    }
+        name.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
 
-    /// <summary>
-    /// Truncates a string to the specified maximum length, appending
-    /// an ellipsis if truncation occurs.
-    /// </summary>
-    private static string TruncateLabel(string text, int maxLength)
-    {
-        if (string.IsNullOrEmpty(text))
-            return string.Empty;
-
-        if (text.Length <= maxLength)
-            return text;
-
-        return string.Concat(text.AsSpan(0, maxLength - 1), "...");
-    }
-
-    /// <summary>
-    /// Brush for a node type, matching the page legend: documents cyan, collections silver, tags
-    /// amber because the user set them. The glass is dark in both modes, so these are display
-    /// tones, and HighContrast gets its SystemColor tokens.
-    /// </summary>
-    private static Brush NodeBrush(GraphNodeType type) =>
-        ThemeResources.Brush(type switch
+        var (width, height) = (name.DesiredSize.Width, name.DesiredSize.Height);
+        var left = Math.Clamp(x - (width / 2), 0, Math.Max(GraphCanvas.Width - width, 0));
+        var below = y + radius + LabelGap;
+        var above = y - radius - LabelGap - height;
+        if (below + height <= GraphCanvas.Height && labels.TryTake(left, below, width, height))
         {
-            GraphNodeType.Document => "LcdPhosphorBrush",
-            GraphNodeType.Collection => "GraphTagBrush",
-            _ => "LcdAmberBrush",
-        }) ?? FallbackBrush();
-
-    /// <summary>
-    /// Theme brush for an edge: links to a collection or tag take that node's tone, links
-    /// between documents the dim text tone of the glass.
-    /// </summary>
-    private static Brush EdgeBrush(GraphNode target) => target.NodeType switch
-    {
-        GraphNodeType.Collection or GraphNodeType.Tag => NodeBrush(target.NodeType),
-        _ => ThemeResources.Brush("WellTextSecondaryBrush") ?? FallbackBrush(),
-    };
-
-    /// <summary>Used only if a theme key is missing; still theme-resolved where possible.</summary>
-    private static Brush FallbackBrush() =>
-        ThemeResources.Brush("WellTextSecondaryBrush") ?? new SolidColorBrush(Colors.Gray);
-
-    /// <summary>
-    /// A translucent tint of a brush for glows and badges. HighContrast gets a transparent
-    /// brush instead: its surfaces stay flat and system-colored.
-    /// </summary>
-    private static Brush TintOf(Brush brush, byte alpha)
-    {
-        if (IsHighContrast() || brush is not SolidColorBrush solid)
+            Canvas.SetTop(name, below);
+        }
+        else if (above >= 0 && labels.TryTake(left, above, width, height))
         {
-            return new SolidColorBrush(Colors.Transparent);
+            Canvas.SetTop(name, above);
+        }
+        else
+        {
+            return;
         }
 
-        var color = solid.Color;
-        return new SolidColorBrush(Color.FromArgb(alpha, color.R, color.G, color.B));
+        Canvas.SetLeft(name, left);
+        GraphCanvas.Children.Add(name);
     }
 
-    private static bool IsHighContrast()
-    {
-        try
-        {
-            return new Windows.UI.ViewManagement.AccessibilitySettings().HighContrast;
-        }
-        catch
-        {
-            // Unavailable outside a view context; treat as normal contrast.
-            return false;
-        }
-    }
+    // -- Tones -----------------------------------------------------------
 
     /// <summary>
-    /// Determines whether the empty state overlay should be shown.
-    /// Visible only when: not loading and graph data is null or has no nodes.
+    /// The tone of a kind of item, as the keys under the graph show it. The glass is dark in both
+    /// modes, so these are display tones; HighContrast gets its system colors.
     /// </summary>
-    public Visibility ShowEmptyState(bool isLoading, KnowledgeGraphData? graphData)
+    public static Brush? BrushFor(GraphNodeType type) => ThemeResources.Brush(type switch
     {
-        if (isLoading)
-            return Visibility.Collapsed;
+        GraphNodeType.Document => "LcdPhosphorBrush",
+        GraphNodeType.Collection => "GraphCollectionBrush",
+        _ => "LcdAmberBrush",
+    });
 
-        if (graphData == null || graphData.Nodes.Count == 0)
-            return Visibility.Visible;
+    /// <summary>A line to a collection or tag has its tone; one between documents is plain.</summary>
+    private static Brush? LineBrush(GraphNode target) => target.NodeType == GraphNodeType.Document
+        ? ThemeResources.Brush("WellTextSecondaryBrush")
+        : BrushFor(target.NodeType);
 
-        return Visibility.Collapsed;
-    }
-
-    // =================================================================
-    // STATIC HELPERS for x:Bind in DataTemplate
-    // =================================================================
-
-    /// <summary>
-    /// Formats the zoom level for display (e.g., "1.0x").
-    /// </summary>
-    public static string FormatZoom(double zoomLevel) => $"{zoomLevel:F1}x";
-
-    /// <summary>
-    /// Formats the search match count for display (e.g., "3 found"), in the user's language.
-    /// </summary>
-    public static string FormatMatchCount(int count)
-    {
-        var localization = App.GetService<ILocalizationService>();
-        return localization.GetString("Graph_MatchCount", count);
-    }
-
-    /// <summary>The name shown for a node type, in the user's language.</summary>
-    private static string NodeTypeName(GraphNodeType nodeType)
-    {
-        var localization = App.GetService<ILocalizationService>();
-        return nodeType switch
-        {
-            GraphNodeType.Document => localization.GetString("Graph_NodeTypeDocument"),
-            GraphNodeType.Collection => localization.GetString("Graph_NodeTypeCollection"),
-            GraphNodeType.Tag => localization.GetString("Graph_NodeTypeTag"),
-            _ => nodeType.ToString()
-        };
-    }
+    public static string FormatZoom(double zoomLevel) => Figures.Percent(zoomLevel * 100);
 }

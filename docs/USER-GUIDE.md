@@ -192,7 +192,7 @@ A summary of the main capabilities, each described in its own section.
 | Hybrid search | Semantic (vector) and keyword (FTS5) results merged with Reciprocal Rank Fusion (k=60); vaults with fewer than about 10,000 embedded chunks are searched with an exact scan, larger ones through an HNSW index |
 | Ask Your Files | Question rephrasings and, for long questions, a hypothetical answer (HyDE); hybrid retrieval, deduplication, reranking, neighboring text, compression; numbered citations |
 | Conversation memory | Facts noted after each reply; up to eight that match a new message are added to its context; the Memories card in Inspect Context lists and deletes them |
-| Knowledge Graph | Force-directed view of documents, collections, and tags, with search, zoom, and cluster highlighting |
+| Knowledge Graph | Documents, collections, and tags and how they are connected, as a drawing and as a list |
 | Tagging | After indexing, the AI model suggests up to five tags per document |
 
 ### Data layer
@@ -540,22 +540,22 @@ Phrases such as "in the Pricing collection" or "from last week" in a query are s
 
 ## 14. Knowledge Graph
 
-Knowledge Graph (`Ctrl+G`) visualizes how documents relate through their collections and tags.
+Knowledge Graph (`Ctrl+G`) draws how documents are connected through their collections and tags.
 
 ### What it shows
 
-- Document nodes sized by chunk count.
-- Collection and tag nodes (fixed sizes), colored as in the legend.
-- Edges from each document to its collections and tags, and between two documents that share a collection or tag (thicker when they share more). There are no content-similarity edges.
-- Counts for documents, collections, tags, and connections.
+- A circle for each document, larger the more text it holds, and one of a fixed size for each collection and tag, in the color shown under the graph.
+- A line from each document to its collections and tags, and between two documents that share a collection or tag (thicker when they share more). The lines say nothing about how alike the contents are.
+- At the right, the most connected items and the ones that are not connected at all.
+- The number of documents, collections, tags, and connections.
 
 ### Controls
 
-- Refresh rebuilds the graph and its force-directed layout, which is computed once per build.
-- The SHOW check boxes hide or show documents, collections, and tags.
-- Zoom with the mouse wheel or the zoom buttons (0.25x to 4x) and reset the zoom; the view does not pan.
-- Search highlights the nodes whose name or subtitle contains the text.
-- Click a node to see its details; clicking a collection or tag also highlights its cluster. Nodes do not open documents, and there is no context menu.
+- Click a circle, or a row of the list, to pick it: it lights up with everything it is connected to, and the list shows those items by kind. **Open in Vault** opens a picked document. **Close**, or a click on empty space, goes back.
+- Type in the search field to light the matches and list them; Enter picks the first one.
+- Zoom with the mouse wheel or the keys, up to 400%, and drag the graph to move it. **Reset** shows the whole graph again.
+- The boxes under the graph hide or show documents, collections, and tags.
+- **Refresh** reads the vault again and draws the graph anew. Its layout is computed once each time.
 
 Use the graph to spot isolated documents, densely connected topics, and clusters that deserve their own collection.
 

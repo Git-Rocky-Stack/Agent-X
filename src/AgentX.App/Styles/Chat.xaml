@@ -58,10 +58,6 @@
         <Setter Property="Padding" Value="0,16,0,0" />
     </Style>
 
-    <Style x:Key="SidebarHeaderStyle" TargetType="Border">
-        <Setter Property="Padding" Value="0,0,0,16" />
-    </Style>
-
     <!-- Nothing here yet: the words stand where the first row will be -->
     <Style x:Key="WelcomeCardStyle" TargetType="Border">
         <Setter Property="MaxWidth" Value="640" />

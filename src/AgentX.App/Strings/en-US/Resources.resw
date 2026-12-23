@@ -323,16 +323,16 @@
 
   <!-- UserGuide: Knowledge Graph (Row 9) -->
   <data name="UserGuide_KnowledgeGraph_Title.Text" xml:space="preserve"><value>Knowledge Graph</value></data>
-  <data name="UserGuide_KnowledgeGraph_Description.Text" xml:space="preserve"><value>The Knowledge Graph draws your Knowledge Vault as a network. Documents, Collections and tags are nodes; a line joins each document to its Collections and tags, and joins two documents that share at least one Collection or tag. Open it from the navigation rail or with Ctrl+G to see which documents cluster together and which stand alone.</value></data>
+  <data name="UserGuide_KnowledgeGraph_Description.Text" xml:space="preserve"><value>The Knowledge Graph draws your Knowledge Vault as a network. Every document, collection and tag is a circle; a line joins each document to its collections and tags, and joins two documents that share at least one of them. Open it from the navigation rail or with Ctrl+G to see which documents belong together and which stand alone.</value></data>
   <data name="UserGuide_KnowledgeGraph_Elements_Title.Text" xml:space="preserve"><value>Graph Elements</value></data>
-  <data name="UserGuide_KnowledgeGraph_Element1.Text" xml:space="preserve"><value>Document Nodes: Circles in the Document color of the legend, sized by chunk count, so longer documents are larger. Hover a node to see its name, type and number of connections; click it to open Node Details, which also shows the file type.</value></data>
-  <data name="UserGuide_KnowledgeGraph_Element2.Text" xml:space="preserve"><value>Collection Nodes: Fixed-size hubs in the Collection color, each linked to its member documents. Node Details shows how many documents the Collection holds.</value></data>
-  <data name="UserGuide_KnowledgeGraph_Element3.Text" xml:space="preserve"><value>Tag Nodes: Smaller nodes in the Tag color, one per tag, whether it was assigned automatically or by hand (Node Details says which). Documents that share a tag are linked, so the layout tends to pull them together.</value></data>
-  <data name="UserGuide_KnowledgeGraph_Element4.Text" xml:space="preserve"><value>Edges: Solid lines. A link to a Collection or tag takes that node's color; a link between two documents uses a neutral tone and gets thicker the more Collections and tags they share. There are no similarity edges: the graph shows Collections and tags, not how alike two documents' contents are.</value></data>
+  <data name="UserGuide_KnowledgeGraph_Element1.Text" xml:space="preserve"><value>Documents: Circles in the color shown beside Documents, larger the more text they hold. Rest the pointer on one to see its full name and its number of connections; click it and the plate at the right lists what it is connected to.</value></data>
+  <data name="UserGuide_KnowledgeGraph_Element2.Text" xml:space="preserve"><value>Collections: Circles of one size, each joined to the documents in the collection.</value></data>
+  <data name="UserGuide_KnowledgeGraph_Element3.Text" xml:space="preserve"><value>Tags: Small circles, one for each tag, joined to the documents that carry it. Documents with a tag in common are joined too, so they end up close to each other.</value></data>
+  <data name="UserGuide_KnowledgeGraph_Element4.Text" xml:space="preserve"><value>Lines: A line to a collection or tag has its color. A line between two documents is plain and gets thicker the more collections and tags they share. The graph shows collections and tags, not how alike the contents of two documents are.</value></data>
   <data name="UserGuide_KnowledgeGraph_Interaction_Title.Text" xml:space="preserve"><value>Interaction</value></data>
-  <data name="UserGuide_KnowledgeGraph_Interaction1.Text" xml:space="preserve"><value>Select and Highlight: Click a node to select it and open Node Details (type, name, subtitle, connection count and position). Clicking a Collection or tag also highlights its cluster, that node and everything linked to it, and dims the rest; click it again, click empty space, or use the clear button next to Cluster Active to reset. Nodes do not open documents, and there is no right-click menu.</value></data>
-  <data name="UserGuide_KnowledgeGraph_Interaction2.Text" xml:space="preserve"><value>Zoom, Filter and Search: Zoom with the mouse wheel or the zoom buttons (0.25x to 4x), and go back with Reset Zoom; the view cannot be panned. The SHOW check boxes at the bottom hide or show documents, Collections and tags. Typing in the search box highlights the nodes whose name or subtitle contains the text and shows how many matched.</value></data>
-  <data name="UserGuide_KnowledgeGraph_Interaction3.Text" xml:space="preserve"><value>Layout: Positions come from a force-directed simulation of 100 steps that runs when the graph is built: linked nodes pull together while all nodes push apart. The layout then stays fixed; Refresh rebuilds the graph from the current vault. There is one layout, with no physics controls or navigator panel, and leaving the page cancels a build that is still running.</value></data>
+  <data name="UserGuide_KnowledgeGraph_Interaction1.Text" xml:space="preserve"><value>Pick an Item: Click a circle, or a row of the list at the right. It lights up with everything it is connected to, and the list shows those items by kind. Open in Vault opens a picked document. Click empty space or choose Close to go back to the most connected items and the ones that are not connected at all.</value></data>
+  <data name="UserGuide_KnowledgeGraph_Interaction2.Text" xml:space="preserve"><value>Zoom, Filter and Find: Zoom with the mouse wheel or the keys, up to 400%, and drag the graph to move it. The boxes under the graph hide or show documents, collections and tags. Type in the search field to light the matches and list them; Enter picks the first one.</value></data>
+  <data name="UserGuide_KnowledgeGraph_Interaction3.Text" xml:space="preserve"><value>Layout: Connected items pull together and all others push apart, in 100 steps each time the graph is drawn. After that everything stays where it is until you choose Refresh, which reads the vault again.</value></data>
 
   <!-- UserGuide: Weekly Digest (Row 10) -->
   <data name="UserGuide_WeeklyDigest_Title.Text" xml:space="preserve"><value>Weekly Digest</value></data>
@@ -1463,18 +1463,10 @@
   <data name="CollMgr_NoDocumentsInThis.Text" xml:space="preserve"><value>No documents in this collection</value></data>
   <data name="CollMgr_ClickAddDocumentsTo.Text" xml:space="preserve"><value>Click 'Add Documents' to assign files from your Knowledge Vault to this collection.</value></data>
   <data name="Graph_KnowledgeGraph.Text" xml:space="preserve"><value>Knowledge Graph</value></data>
-  <data name="Graph_VisualizeRelationshipsBetweenD.Text" xml:space="preserve"><value>Visualize relationships between documents, collections, and tags.</value></data>
-  <data name="Graph_SearchNodesPh.PlaceholderText" xml:space="preserve"><value>Search nodes</value></data>
+  <data name="Graph_SearchNodesPh.PlaceholderText" xml:space="preserve"><value>Find a document, collection or tag</value></data>
   <data name="Graph_RebuildTheKnowledgeGraphTip.ToolTipService.ToolTip" xml:space="preserve"><value>Rebuild the knowledge graph</value></data>
-  <data name="Graph_ZoomOutTip.ToolTipService.ToolTip" xml:space="preserve"><value>Zoom Out</value></data>
-  <data name="Graph_ZoomInTip.ToolTipService.ToolTip" xml:space="preserve"><value>Zoom In</value></data>
-  <data name="Graph_ResetZoomTip.ToolTipService.ToolTip" xml:space="preserve"><value>Reset Zoom</value></data>
-  <data name="Graph_NoGraphData.Text" xml:space="preserve"><value>No Graph Data</value></data>
-  <data name="Graph_ImportDocumentsAndOrganize.Text" xml:space="preserve"><value>Import documents and organize them into collections to see relationships visualized here.</value></data>
-  <data name="Graph_ClearClusterHighlightTip.ToolTipService.ToolTip" xml:space="preserve"><value>Clear cluster highlight</value></data>
-  <data name="Graph_NodeDetails.Text" xml:space="preserve"><value>Node Details</value></data>
-  <data name="Graph_CloseDetailsPanelTip.ToolTipService.ToolTip" xml:space="preserve"><value>Close details panel</value></data>
-  <data name="Graph_Type.Text" xml:space="preserve"><value>Type</value></data>
+  <data name="Graph_NoGraphData.Text" xml:space="preserve"><value>Nothing to draw yet</value></data>
+  <data name="Graph_ImportDocumentsAndOrganize.Text" xml:space="preserve"><value>Import documents and put them in collections or give them tags. This page then shows how they are connected.</value></data>
   <data name="Annot_Annotations.Text" xml:space="preserve"><value>Annotations</value></data>
   <data name="Annot_SearchAnnotationsPh.PlaceholderText" xml:space="preserve"><value>Search annotations</value></data>
   <data name="Annot_Search.Content" xml:space="preserve"><value>Search</value></data>
@@ -1732,10 +1724,7 @@
   <data name="AskFiles_CitationLabelWithPage" xml:space="preserve"><value>[{0}] {1}, p.{2}</value></data>
   <data name="AskFiles_AnswerFailed" xml:space="preserve"><value>The answer could not be written. Check in the Model Manager that a chat model is ready, then ask again; the log has the reason.</value></data>
   <data name="AskFiles_StatusUnavailable" xml:space="preserve"><value>How much can be searched could not be read; the log has the reason.</value></data>
-  <data name="Graph_LoadingGraph" xml:space="preserve"><value>Loading graph...</value></data>
-  <data name="Graph_BuildingGraph" xml:space="preserve"><value>Building knowledge graph...</value></data>
-  <data name="Graph_GraphSummary" xml:space="preserve"><value>Nodes: {0}, connections: {1}</value></data>
-  <data name="Graph_BuildFailed" xml:space="preserve"><value>Failed to build graph</value></data>
+  <data name="Graph_BuildFailed" xml:space="preserve"><value>The graph could not be drawn. Choose Refresh to try again; the log has the reason.</value></data>
   <data name="Digest_NoReportsYetGenerateOne" xml:space="preserve"><value>No reports yet. A digest counts what you imported, discussed and searched in the last seven days.</value></data>
   <data name="Digest_LoadReportsFailed" xml:space="preserve"><value>The reports could not be loaded. Open this page again; the log has the reason.</value></data>
   <data name="Digest_GeneratingDigest" xml:space="preserve"><value>Generating weekly digest...</value></data>
@@ -2526,11 +2515,6 @@
   <data name="Chat_VoiceInputTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Voice input: click to record</value></data>
   <data name="Chat_StopRecordingTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Stop recording and transcribe</value></data>
   <data name="Chat_InspectAssembledTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Context</value></data>
-  <data name="Graph_ZoomOutTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Zoom Out</value></data>
-  <data name="Graph_ZoomInTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Zoom In</value></data>
-  <data name="Graph_ResetZoomTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Reset Zoom</value></data>
-  <data name="Graph_ClearClusterHighlightTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Clear cluster highlight</value></data>
-  <data name="Graph_CloseDetailsPanelTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Close details panel</value></data>
   <data name="Plugin_Install.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Install Plugin</value></data>
   <data name="Plugin_Refresh.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Refresh plugins</value></data>
   <data name="Sync_RefreshStatusBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Refresh sync status</value></data>
@@ -2663,7 +2647,6 @@
   <data name="Graph_ZoomOutTip.Content" xml:space="preserve"><value>Zoom out</value></data>
   <data name="Graph_ZoomInTip.Content" xml:space="preserve"><value>Zoom in</value></data>
   <data name="Graph_ResetZoomTip.Content" xml:space="preserve"><value>Reset</value></data>
-  <data name="Graph_ClearClusterHighlightTip.Content" xml:space="preserve"><value>Clear highlight</value></data>
   <data name="Graph_CloseDetailsPanelTip.Content" xml:space="preserve"><value>Close</value></data>
   <data name="Vault_RefreshDocumentsTip.Content" xml:space="preserve"><value>Refresh</value></data>
   <data name="Vault_DismissDuplicateWarning.Content" xml:space="preserve"><value>Cancel Import</value></data>
@@ -2760,7 +2743,6 @@
   <data name="Digest_Searches.Label" xml:space="preserve"><value>Searches</value></data>
   <data name="Digest_StorageDelta.Label" xml:space="preserve"><value>Storage added</value></data>
   <data name="Digest_TokensUsed.Label" xml:space="preserve"><value>Tokens Used</value></data>
-  <data name="Graph_Connections2.Label" xml:space="preserve"><value>Connections</value></data>
   <data name="HwAdvisor_LogicalCores.Label" xml:space="preserve"><value>Logical Cores</value></data>
   <data name="HwAdvisor_PerformanceTier.Label" xml:space="preserve"><value>Performance tier</value></data>
   <data name="HwAdvisor_TotalRam.Label" xml:space="preserve"><value>Total RAM</value></data>
@@ -3110,7 +3092,6 @@
   <data name="Inbox_AcceptedCount" xml:space="preserve"><value>Items accepted: {0}</value></data>
   <data name="Inbox_AcceptedWithFailures" xml:space="preserve"><value>{0}, not accepted and still waiting: {1}</value></data>
   <data name="Graph_ConnectionCount" xml:space="preserve"><value>Connections: {0}</value></data>
-  <data name="Graph_MatchCount" xml:space="preserve"><value>Found: {0}</value></data>
   <data name="Plugin_BulkEnabling" xml:space="preserve"><value>Enabling plugins: {0}</value></data>
   <data name="Plugin_BulkEnabled" xml:space="preserve"><value>Plugins enabled: {0}</value></data>
   <data name="Plugin_BulkDisabling" xml:space="preserve"><value>Disabling plugins: {0}</value></data>
@@ -3198,4 +3179,15 @@
   <data name="AskFiles_SourcesNone" xml:space="preserve"><value>This answer cites no passage.</value></data>
   <data name="AskFiles_SourcePage" xml:space="preserve"><value>Page {0}</value></data>
   <data name="Rag_NothingMatches" xml:space="preserve"><value>Nothing in the searched documents matches this question. Ask it in other words.</value></data>
+  <data name="Graph_Purpose.Text" xml:space="preserve"><value>How your documents, collections and tags are connected.</value></data>
+  <data name="Graph_Drawing.Text" xml:space="preserve"><value>Drawing the graph...</value></data>
+  <data name="Graph_MostConnected" xml:space="preserve"><value>Most connected</value></data>
+  <data name="Graph_NotConnected" xml:space="preserve"><value>Not connected</value></data>
+  <data name="Graph_Matches" xml:space="preserve"><value>Matches</value></data>
+  <data name="Graph_NoMatches" xml:space="preserve"><value>Nothing in the graph has this name.</value></data>
+  <data name="Graph_NothingConnected" xml:space="preserve"><value>Nothing is connected to it yet.</value></data>
+  <data name="Graph_PlateNote" xml:space="preserve"><value>The items with the most connections are listed here.</value></data>
+  <data name="Graph_RowDetail" xml:space="preserve"><value>{0}, connections: {1}</value></data>
+  <data name="Graph_InCommon" xml:space="preserve"><value>In common: {0}</value></data>
+  <data name="Graph_OpenInVaultBtn.Content" xml:space="preserve"><value>Open in Vault</value></data>
 </root>

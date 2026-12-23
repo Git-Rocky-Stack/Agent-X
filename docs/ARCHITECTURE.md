@@ -472,7 +472,7 @@ Page view models, with the page each one serves:
 | `WebImportViewModel` | Web Import | URL, feed and sitemap import with one result per URL |
 | `CollectionManagerViewModel` | Collections | Collection CRUD, nesting ("Move into..."), document assignment, export |
 | `SearchViewModel` | Semantic Search | Semantic, keyword and hybrid search, filters, saved searches, history |
-| `KnowledgeGraphViewModel` | Knowledge Graph | Graph data loading, filters, selection and statistics |
+| `KnowledgeGraphViewModel` | Knowledge Graph | Graph data loading, filters, search, and what is lit and listed |
 | `ComparisonViewModel` | Compare Documents | Select documents, compare and export the report |
 | `AnnotationsViewModel` | Annotations | Search, filter, edit, delete and export annotations |
 | `InboxViewModel` | Smart Inbox | Review, accept, reject and defer inbox items |
@@ -918,10 +918,9 @@ detailed level (Compare Documents page).
 - **Layout:** 100 iterations of a force-directed layout (repulsion `5000 / d^2`, spring
   `0.01 x (d - 100)`, center gravity `0.01 x position`, damping 0.85) from positions seeded with
   `Random(42)`. The build can be cancelled.
-- **Colors:** the page resolves theme brushes per node type (documents `InfoBrush`, collections
-  `GraphTagBrush`, tags `WarningBrush`, edges by the node they link to), so the graph follows the
-  theme and high contrast. The service's reference hex values (`#58C4BC`, `#B3B3B3`, `#FFB000`)
-  are only for consumers without a theme.
+- **Colors:** the page resolves theme brushes per node type (documents `LcdPhosphorBrush`,
+  collections `GraphCollectionBrush`, tags `LcdAmberBrush`, lines by the node they lead to), so
+  the graph follows high contrast.
 
 **`DigestService`** with **`DigestInsightService`**: generates the Weekly Digest from the database
 (new documents and conversations, searches, tokens, storage change, top searches and collections,

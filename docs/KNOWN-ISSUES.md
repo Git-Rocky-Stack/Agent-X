@@ -201,7 +201,6 @@ texts are still English whatever the language:
   here. Conversations cannot be renamed.
 - Model Manager deletes a model at once, without asking.
 - Ask Your Files can be limited to one Collection, not to single documents.
-- The Knowledge Graph zooms but cannot be panned.
 - Workflows run only when you start them; there are no schedules or triggers.
 - Web Import reads a feed once, when you import it, and takes up to 100 pages from a sitemap.
 - The Weekly Digest covers a fixed seven-day window and is built only when you click Generate

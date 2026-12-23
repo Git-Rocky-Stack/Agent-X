@@ -5,45 +5,57 @@
     xmlns:controls="using:AgentX.App.Controls"
     xmlns:converters="using:AgentX.App.Converters"
     xmlns:local="using:AgentX.App.Views"
+    xmlns:vm="using:AgentX.App.ViewModels"
     Background="Transparent"
     NavigationCacheMode="Disabled">
 
     <Page.Resources>
-
-        <!-- =============================================================
-             CONVERTERS
-             ============================================================= -->
-
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
         <converters:BoolToVisibilityConverter x:Key="InverseBoolToVis" IsInverted="True" />
         <converters:NullToVisibilityConverter x:Key="NullToVis" />
-        <converters:NullToVisibilityConverter x:Key="InverseNullToVis" IsInverted="True" />
-
+        <converters:StringToVisibilityConverter x:Key="StringToVis" />
     </Page.Resources>
 
-    <!-- =============================================================
-         ROOT LAYOUT: 2-column grid (graph canvas + detail sidebar)
-         ============================================================= -->
-
     <Grid>
+
+        <!-- The side plate: 260 wide, 300 from 960, 320 from 1280 (breakpoints in Colors.xaml) -->
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="LayoutStates">
+                <VisualState x:Name="NarrowState">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="0" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="ListColumn.Width" Value="260" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="MediumState">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="960" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="ListColumn.Width" Value="300" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="WideState">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="1280" />
+                    </VisualState.StateTriggers>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+
         <Grid.ColumnDefinitions>
-            <!-- Main graph area -->
             <ColumnDefinition Width="*" />
-            <!-- Detail sidebar (visible when node selected) -->
-            <ColumnDefinition x:Name="DetailColumnDef" Width="0" />
+            <ColumnDefinition x:Name="ListColumn" Width="320" />
         </Grid.ColumnDefinitions>
 
-        <!-- =============================================================
-             COLUMN 0: MAIN GRAPH AREA
-             ============================================================= -->
-
-        <controls:Faceplate Grid.Column="0">
-            <Grid Padding="{StaticResource PaddingPage}" RowSpacing="20">
+        <!-- The graph -->
+        <controls:Faceplate Style="{StaticResource MainPlateStyle}">
+            <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
                 <Grid>
@@ -53,8 +65,8 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel>
                         <controls:EngravedLabel x:Uid="Graph_KnowledgeGraph" Text="Knowledge Graph"
-                                   Style="{StaticResource PageTitleStyle}" />
-                        <TextBlock x:Uid="Graph_VisualizeRelationshipsBetweenD" Text="Visualize relationships between documents, collections, and tags."
+                                                Style="{StaticResource PageTitleStyle}" />
+                        <TextBlock x:Uid="Graph_Purpose" Text="How your documents, collections and tags are connected."
                                    Style="{StaticResource BodySecondaryStyle}" />
                     </StackPanel>
                     <Button Grid.Column="1" Margin="16,0,0,0"
@@ -65,222 +77,283 @@
                             VerticalAlignment="Top" />
                 </Grid>
 
-                <!-- Finding a node, and how close the view is -->
-                <Grid Grid.Row="1" ColumnSpacing="16">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <Grid>
-                        <TextBox x:Name="GraphSearchBox"
-                                 Style="{StaticResource InputTextBoxStyle}"
-                                 x:Uid="Graph_SearchNodesPh" PlaceholderText="Search nodes"
-                                 Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                        <TextBlock Visibility="{x:Bind ViewModel.HasSearchResults, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                   Text="{x:Bind local:KnowledgeGraphPage.FormatMatchCount(ViewModel.SearchMatchCount), Mode=OneWay}"
-                                   Style="{StaticResource StreamDimStyle}"
-                                   Foreground="{ThemeResource LcdAmberBrush}"
-                                   IsHitTestVisible="False"
-                                   HorizontalAlignment="Right"
-                                   VerticalAlignment="Center"
-                                   Margin="0,0,20,0" />
-                    </Grid>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
-                        <Button x:Uid="Graph_ZoomOutTip" Content="Zoom out" ToolTipService.ToolTip="Zoom Out"
-                                Style="{StaticResource GhostButtonStyle}"
-                                Command="{x:Bind ViewModel.ZoomOutCommand}" />
-                        <TextBlock Text="{x:Bind local:KnowledgeGraphPage.FormatZoom(ViewModel.ZoomLevel), Mode=OneWay}"
-                                   Style="{StaticResource TelemetryStyle}"
-                                   MinWidth="44"
-                                   TextAlignment="Center"
-                                   VerticalAlignment="Center" />
-                        <Button x:Uid="Graph_ZoomInTip" Content="Zoom in" ToolTipService.ToolTip="Zoom In"
-                                Style="{StaticResource GhostButtonStyle}"
-                                Command="{x:Bind ViewModel.ZoomInCommand}" />
-                        <Button x:Uid="Graph_ResetZoomTip" Content="Reset" ToolTipService.ToolTip="Reset Zoom"
-                                Style="{StaticResource GhostButtonStyle}"
-                                Command="{x:Bind ViewModel.ResetZoomCommand}" />
+                <!-- Nothing in the vault to draw -->
+                <Border Grid.Row="1" Style="{StaticResource WelcomeCardStyle}"
+                        Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <StackPanel Spacing="16">
+                        <StackPanel Spacing="8">
+                            <TextBlock x:Uid="Graph_NoGraphData" Text="Nothing to draw yet"
+                                       Style="{StaticResource HeadingSmallStyle}" />
+                            <TextBlock x:Uid="Graph_ImportDocumentsAndOrganize" Text="Import documents and put them in collections or give them tags. This page then shows how they are connected."
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
+                        <Button x:Uid="OpenVaultBtn" Content="Open Vault"
+                                Click="OnOpenVaultClick"
+                                Style="{StaticResource SecondaryButtonStyle}" />
                     </StackPanel>
-                </Grid>
+                </Border>
 
-                <!-- The graph is drawn on the glass: Well and Lcd brushes only -->
-                <controls:Display Grid.Row="2" Padding="0">
-                    <Grid>
-                        <Canvas x:Name="GraphCanvas"
-                                    Background="Transparent"
-                                    SizeChanged="GraphCanvas_SizeChanged"
-                                    PointerPressed="GraphCanvas_PointerPressed"
-                                    PointerWheelChanged="GraphCanvas_PointerWheelChanged" />
+                <Grid Grid.Row="1" RowSpacing="16" Margin="0,24,0,0"
+                      Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
 
-                        <StackPanel Orientation="Horizontal" Spacing="12" Margin="20,16"
-                                    HorizontalAlignment="Left" VerticalAlignment="Top"
-                                    Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                            <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" Width="20" Height="20" />
-                            <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                                       Style="{StaticResource StreamStyle}" VerticalAlignment="Center" />
-                        </StackPanel>
-
-                        <StackPanel Spacing="8" Margin="20,16" MaxWidth="440"
-                                    HorizontalAlignment="Left" VerticalAlignment="Top"
-                                    Visibility="{x:Bind ShowEmptyState(ViewModel.IsLoading, ViewModel.GraphData), Mode=OneWay}">
-                            <TextBlock x:Uid="Graph_NoGraphData" Text="No Graph Data"
-                                       Style="{StaticResource StreamStyle}" />
-                            <TextBlock x:Uid="Graph_ImportDocumentsAndOrganize" Text="Import documents and organize them into collections to see relationships visualized here."
-                                       Style="{StaticResource StreamDimStyle}" />
-                        </StackPanel>
-
-                        <!-- What the pointer is on -->
-                        <Border x:Name="NodeTooltip"
-                                Background="{ThemeResource WellBrush}"
-                                BorderBrush="{ThemeResource WellTextSecondaryBrush}"
-                                BorderThickness="1"
-                                CornerRadius="{StaticResource RCard}"
-                                Padding="12,8"
-                                Visibility="Collapsed"
-                                HorizontalAlignment="Left" VerticalAlignment="Top"
-                                IsHitTestVisible="False">
-                            <StackPanel Spacing="4">
-                                <TextBlock x:Name="TooltipLabel" Style="{StaticResource StreamStyle}" />
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Ellipse x:Name="TooltipTypeIndicator" Width="8" Height="8" VerticalAlignment="Center" />
-                                    <TextBlock x:Name="TooltipType" Style="{StaticResource StreamDimStyle}" />
-                                    <TextBlock x:Name="TooltipConnections" Style="{StaticResource StreamDimStyle}" />
-                                </StackPanel>
+                    <!-- Finding an item, and how close the view is -->
+                    <StackPanel Spacing="16">
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="SearchField" x:Uid="Graph_SearchNodesPh" PlaceholderText="Find a document, collection or tag"
+                                     Style="{StaticResource InputTextBoxStyle}"
+                                     KeyDown="OnSearchKeyDown"
+                                     Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                                <Button x:Uid="Graph_ZoomOutTip" Content="Zoom out"
+                                        Style="{StaticResource GhostButtonStyle}"
+                                        Command="{x:Bind ViewModel.ZoomOutCommand}" />
+                                <TextBlock Text="{x:Bind local:KnowledgeGraphPage.FormatZoom(ViewModel.ZoomLevel), Mode=OneWay}"
+                                           Style="{StaticResource TelemetryStyle}"
+                                           MinWidth="48"
+                                           TextAlignment="Center"
+                                           VerticalAlignment="Center" />
+                                <Button x:Uid="Graph_ZoomInTip" Content="Zoom in"
+                                        Style="{StaticResource GhostButtonStyle}"
+                                        Command="{x:Bind ViewModel.ZoomInCommand}" />
+                                <Button x:Uid="Graph_ResetZoomTip" Content="Reset"
+                                        Style="{StaticResource GhostButtonStyle}"
+                                        Command="{x:Bind ViewModel.ResetZoomCommand}" />
                             </StackPanel>
+                        </Grid>
+
+                        <Border Style="{StaticResource InlineErrorBarStyle}"
+                                Visibility="{x:Bind ViewModel.LoadError, Mode=OneWay, Converter={StaticResource StringToVis}}">
+                            <TextBlock Text="{x:Bind ViewModel.LoadError, Mode=OneWay}"
+                                       Style="{StaticResource BodySmallStyle}"
+                                       Foreground="{ThemeResource ErrorBrush}" />
                         </Border>
-                    </Grid>
-                </controls:Display>
-
-                <!-- What the dots stand for, and which of them to show -->
-                <Grid Grid.Row="3" MinHeight="36">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Orientation="Horizontal" Spacing="24">
-                        <CheckBox x:Name="ShowDocsToggle" x:Uid="Graph_Documents" AutomationProperties.Name="Documents"
-                                  IsChecked="{x:Bind ViewModel.ShowDocuments, Mode=TwoWay}"
-                                  Checked="OnFilterToggleChanged"
-                                  Unchecked="OnFilterToggleChanged"
-                                  MinWidth="0">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Ellipse Width="10" Height="10" Fill="{ThemeResource LcdPhosphorBrush}"
-                                         Stroke="{ThemeResource MilledLineLowBrush}" StrokeThickness="1"
-                                         VerticalAlignment="Center" />
-                                <TextBlock x:Uid="Graph_DocumentsText" Text="Documents" Style="{StaticResource BodySmallStyle}"
-                                           Foreground="{ThemeResource TextPrimaryBrush}" VerticalAlignment="Center" />
-                                <TextBlock Text="{x:Bind ViewModel.DocumentCount, Mode=OneWay}" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </CheckBox>
-                        <CheckBox x:Name="ShowCollectionsToggle" x:Uid="Graph_Collections2" AutomationProperties.Name="Collections"
-                                  IsChecked="{x:Bind ViewModel.ShowCollections, Mode=TwoWay}"
-                                  Checked="OnFilterToggleChanged"
-                                  Unchecked="OnFilterToggleChanged"
-                                  MinWidth="0">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Ellipse Width="10" Height="10" Fill="{ThemeResource GraphTagBrush}"
-                                         Stroke="{ThemeResource MilledLineLowBrush}" StrokeThickness="1"
-                                         VerticalAlignment="Center" />
-                                <TextBlock x:Uid="Graph_Collections2Text" Text="Collections" Style="{StaticResource BodySmallStyle}"
-                                           Foreground="{ThemeResource TextPrimaryBrush}" VerticalAlignment="Center" />
-                                <TextBlock Text="{x:Bind ViewModel.CollectionCount, Mode=OneWay}" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </CheckBox>
-                        <CheckBox x:Name="ShowTagsToggle" x:Uid="Graph_Tags2" AutomationProperties.Name="Tags"
-                                  IsChecked="{x:Bind ViewModel.ShowTags, Mode=TwoWay}"
-                                  Checked="OnFilterToggleChanged"
-                                  Unchecked="OnFilterToggleChanged"
-                                  MinWidth="0">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <Ellipse Width="10" Height="10" Fill="{ThemeResource LcdAmberBrush}"
-                                         Stroke="{ThemeResource MilledLineLowBrush}" StrokeThickness="1"
-                                         VerticalAlignment="Center" />
-                                <TextBlock x:Uid="Graph_Tags2Text" Text="Tags" Style="{StaticResource BodySmallStyle}"
-                                           Foreground="{ThemeResource TextPrimaryBrush}" VerticalAlignment="Center" />
-                                <TextBlock Text="{x:Bind ViewModel.TagCount, Mode=OneWay}" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center" />
-                            </StackPanel>
-                        </CheckBox>
                     </StackPanel>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
-                        <Button x:Uid="Graph_ClearClusterHighlightTip" Content="Clear highlight"
-                                ToolTipService.ToolTip="Clear cluster highlight"
-                                Style="{StaticResource CompactButtonStyle}"
-                                Command="{x:Bind ViewModel.ClearClusterHighlightCommand}"
-                                Visibility="{x:Bind ViewModel.IsClusterHighlighted, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
-                        <TextBlock Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}"
-                                   Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                                   Style="{StaticResource CaptionStyle}"
-                                   VerticalAlignment="Center" />
-                    </StackPanel>
-                </Grid>
-            </Grid>
-        </controls:Faceplate>
 
-        <!-- =============================================================
-             COLUMN 1: NODE DETAIL SIDEBAR
-             ============================================================= -->
+                    <!-- Drawn on the glass, so with Well and Lcd brushes only. Closer views are moved by
+                         dragging the glass or with its scroll bars. -->
+                    <controls:Display Grid.Row="1" Padding="0">
+                        <Grid>
+                            <ScrollViewer x:Name="GraphScroller"
+                                          HorizontalScrollMode="Enabled"
+                                          HorizontalScrollBarVisibility="Auto"
+                                          VerticalScrollBarVisibility="Auto"
+                                          IsTabStop="False"
+                                          SizeChanged="OnGlassSizeChanged">
+                                <Canvas x:Name="GraphCanvas"
+                                        Background="Transparent"
+                                        SizeChanged="OnDrawingSizeChanged"
+                                        PointerPressed="OnGlassPressed"
+                                        PointerMoved="OnGlassMoved"
+                                        PointerReleased="OnGlassReleased"
+                                        PointerCaptureLost="OnGlassLetGo"
+                                        PointerWheelChanged="OnGlassWheel" />
+                            </ScrollViewer>
 
-        <controls:Faceplate Grid.Column="1" Visibility="{x:Bind ViewModel.SelectedNode, Mode=OneWay, Converter={StaticResource NullToVis}}" Style="{StaticResource DetailPlateStyle}">
-            <Grid x:Name="DetailSidebar">
+                            <StackPanel Orientation="Horizontal" Spacing="12" Margin="20,16"
+                                        HorizontalAlignment="Left" VerticalAlignment="Top"
+                                        Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                                <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" Width="20" Height="20" />
+                                <TextBlock x:Uid="Graph_Drawing" Text="Drawing the graph..."
+                                           Style="{StaticResource StreamStyle}" VerticalAlignment="Center" />
+                            </StackPanel>
 
-                <Grid.RowDefinitions>
-                    <!-- Header -->
-                    <RowDefinition Height="Auto" />
-                    <!-- Content -->
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
+                            <!-- The full name of what the pointer is on -->
+                            <Border x:Name="NodeTooltip"
+                                    Background="{ThemeResource WellBrush}"
+                                    BorderBrush="{ThemeResource WellTextSecondaryBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="{StaticResource RCard}"
+                                    Padding="12,8"
+                                    MaxWidth="360"
+                                    Visibility="Collapsed"
+                                    HorizontalAlignment="Left" VerticalAlignment="Top"
+                                    IsHitTestVisible="False">
+                                <StackPanel Spacing="4">
+                                    <TextBlock x:Name="TooltipName" Style="{StaticResource StreamStyle}" />
+                                    <TextBlock x:Name="TooltipDetail" Style="{StaticResource StreamDimStyle}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </controls:Display>
 
-                <!-- Sidebar Header -->
-                <Border Grid.Row="0"
-                        Style="{StaticResource SidebarHeaderStyle}">
-                    <Grid ColumnSpacing="16">
+                    <!-- What the circles stand for, and which of them to show -->
+                    <Grid Grid.Row="2" MinHeight="36" ColumnSpacing="16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-
-                        <controls:EngravedLabel x:Uid="Graph_NodeDetails" Text="Node Details"
-                                   Style="{StaticResource SectionTitleStyle}"
+                        <controls:FlowPanel ColumnSpacing="24" RowSpacing="4" VerticalAlignment="Center">
+                            <CheckBox x:Uid="Graph_Documents" AutomationProperties.Name="Documents"
+                                      IsChecked="{x:Bind ViewModel.ShowDocuments, Mode=TwoWay}"
+                                      MinWidth="0">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Ellipse Width="10" Height="10" Fill="{ThemeResource LcdPhosphorBrush}"
+                                             Stroke="{ThemeResource MilledLineLowBrush}" StrokeThickness="1"
+                                             VerticalAlignment="Center" />
+                                    <TextBlock x:Uid="Graph_DocumentsText" Text="Documents" Style="{StaticResource BodySmallStyle}"
+                                               Foreground="{ThemeResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{x:Bind ViewModel.GraphData.DocumentCount, Mode=OneWay}" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox x:Uid="Graph_Collections2" AutomationProperties.Name="Collections"
+                                      IsChecked="{x:Bind ViewModel.ShowCollections, Mode=TwoWay}"
+                                      MinWidth="0">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Ellipse Width="10" Height="10" Fill="{ThemeResource GraphCollectionBrush}"
+                                             Stroke="{ThemeResource MilledLineLowBrush}" StrokeThickness="1"
+                                             VerticalAlignment="Center" />
+                                    <TextBlock x:Uid="Graph_Collections2Text" Text="Collections" Style="{StaticResource BodySmallStyle}"
+                                               Foreground="{ThemeResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{x:Bind ViewModel.GraphData.CollectionCount, Mode=OneWay}" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox x:Uid="Graph_Tags2" AutomationProperties.Name="Tags"
+                                      IsChecked="{x:Bind ViewModel.ShowTags, Mode=TwoWay}"
+                                      MinWidth="0">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Ellipse Width="10" Height="10" Fill="{ThemeResource LcdAmberBrush}"
+                                             Stroke="{ThemeResource MilledLineLowBrush}" StrokeThickness="1"
+                                             VerticalAlignment="Center" />
+                                    <TextBlock x:Uid="Graph_Tags2Text" Text="Tags" Style="{StaticResource BodySmallStyle}"
+                                               Foreground="{ThemeResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{x:Bind ViewModel.GraphData.TagCount, Mode=OneWay}" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </CheckBox>
+                        </controls:FlowPanel>
+                        <TextBlock Grid.Column="1"
+                                   Text="{x:Bind ViewModel.ConnectionSummary, Mode=OneWay}"
+                                   Style="{StaticResource CaptionStyle}"
                                    VerticalAlignment="Center" />
-
-                        <Button Grid.Column="1"
-                                Style="{StaticResource ToolbarButtonStyle}"
-                                Command="{x:Bind ViewModel.ClearSelectionCommand}"
-                                x:Uid="Graph_CloseDetailsPanelTip" Content="Close" ToolTipService.ToolTip="Close details panel" />
                     </Grid>
-                </Border>
+                </Grid>
+            </Grid>
+        </controls:Faceplate>
 
-                <!-- Sidebar Content -->
-                <ScrollViewer Grid.Row="1"
+        <!-- The same items as a list: the most connected ones, the matches of a search, or what the
+             picked one is connected to -->
+        <controls:Faceplate Grid.Column="1" Style="{StaticResource DetailPlateStyle}">
+            <Grid RowSpacing="12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid ColumnSpacing="16" MinHeight="36">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <controls:EngravedLabel Text="{x:Bind ViewModel.PlateTitle, Mode=OneWay}"
+                                            Style="{StaticResource SectionTitleStyle}"
+                                            VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1"
+                               Text="{x:Bind ViewModel.MatchCount, Mode=OneWay}"
+                               Style="{StaticResource CaptionStyle}"
+                               VerticalAlignment="Center"
+                               Visibility="{x:Bind ViewModel.MatchCount, Mode=OneWay, Converter={StaticResource StringToVis}}" />
+                    <Button x:Name="CloseKey" Grid.Column="1"
+                            x:Uid="Graph_CloseDetailsPanelTip" Content="Close"
+                            Click="OnCloseClick"
+                            Style="{StaticResource ToolbarButtonStyle}"
+                            Command="{x:Bind ViewModel.ClearSelectionCommand}"
+                            Visibility="{x:Bind ViewModel.SelectedNode, Mode=OneWay, Converter={StaticResource NullToVis}}" />
+                </Grid>
+
+                <ScrollViewer x:Name="ListScroller" Grid.Row="1"
+                              Margin="-12,0,-16,0"
                               VerticalScrollBarVisibility="Auto"
-                              Padding="0,12,0,16">
-                    <StackPanel Spacing="16">
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Padding="12,0,16,0" Spacing="20">
 
-                        <StackPanel Spacing="4">
-                            <TextBlock x:Name="NodeLabelText"
-                                       Style="{StaticResource HeadingMediumStyle}"
-                                       TextWrapping="Wrap" />
-                            <TextBlock x:Name="NodeTypeText"
-                                       Style="{StaticResource CaptionStyle}" />
+                        <!-- The picked item -->
+                        <StackPanel Spacing="12"
+                                    Visibility="{x:Bind ViewModel.SelectedNode, Mode=OneWay, Converter={StaticResource NullToVis}}">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="{x:Bind ViewModel.SelectedNode.Label, Mode=OneWay}"
+                                           Style="{StaticResource HeadingMediumStyle}"
+                                           TextWrapping="Wrap" />
+                                <TextBlock Text="{x:Bind ViewModel.SelectedDetail, Mode=OneWay}"
+                                           Style="{StaticResource CaptionStyle}" />
+                            </StackPanel>
+                            <Button x:Uid="Graph_OpenInVaultBtn" Content="Open in Vault"
+                                    Click="OnOpenInVaultClick"
+                                    Style="{StaticResource CompactButtonStyle}"
+                                    Visibility="{x:Bind ViewModel.IsDocumentSelected, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
                         </StackPanel>
 
+                        <TextBlock Text="{x:Bind ViewModel.PlateNote, Mode=OneWay}"
+                                   Style="{StaticResource BodySecondaryStyle}"
+                                   Visibility="{x:Bind ViewModel.PlateNote, Mode=OneWay, Converter={StaticResource StringToVis}}" />
 
-                        <!-- Subtitle -->
-                        <StackPanel Spacing="4"
-                                    x:Name="SubtitlePanel">
-                            <controls:EngravedLabel x:Uid="Graph_Type" Text="Type"
-                                       Style="{StaticResource PlateLabelStyle}" />
-                            <TextBlock x:Name="NodeSubtitleText"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-
-                        <controls:Display Padding="16,12">
-                            <controls:Readout x:Name="NodeConnections" x:Uid="Graph_Connections2" Label="Connections" />
-                        </controls:Display>
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Groups, Mode=OneWay}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Spacing="20" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="vm:GraphRowGroup">
+                                    <StackPanel Spacing="4">
+                                        <Grid ColumnSpacing="16"
+                                              Visibility="{x:Bind Title, Converter={StaticResource StringToVis}}">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <controls:EngravedLabel Text="{x:Bind Title}"
+                                                                    Style="{StaticResource PlateLabelStyle}"
+                                                                    VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{x:Bind Count}"
+                                                       Style="{StaticResource CaptionStyle}"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                        <ItemsRepeater ItemsSource="{x:Bind Rows}" Margin="-12,0">
+                                            <ItemsRepeater.Layout>
+                                                <StackLayout />
+                                            </ItemsRepeater.Layout>
+                                            <ItemsRepeater.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:GraphRow">
+                                                    <Button Style="{StaticResource RowButtonStyle}"
+                                                            AutomationProperties.Name="{x:Bind Name}"
+                                                            Tag="{x:Bind Node}"
+                                                            Click="OnRowClick">
+                                                        <Grid ColumnSpacing="12">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto" />
+                                                                <ColumnDefinition Width="*" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <Ellipse Width="10" Height="10" Margin="0,4,0,0"
+                                                                     Fill="{x:Bind local:KnowledgeGraphPage.BrushFor(Node.NodeType)}"
+                                                                     Stroke="{ThemeResource MilledLineLowBrush}" StrokeThickness="1"
+                                                                     VerticalAlignment="Top" />
+                                                            <StackPanel Grid.Column="1" Spacing="2">
+                                                                <TextBlock Text="{x:Bind Name}"
+                                                                           Style="{StaticResource BodySmallStyle}"
+                                                                           Foreground="{ThemeResource TextPrimaryBrush}"
+                                                                           TextWrapping="Wrap" />
+                                                                <TextBlock Text="{x:Bind Detail}"
+                                                                           Style="{StaticResource CaptionStyle}" />
+                                                            </StackPanel>
+                                                        </Grid>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsRepeater.ItemTemplate>
+                                        </ItemsRepeater>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
                     </StackPanel>
                 </ScrollViewer>
             </Grid>
         </controls:Faceplate>
-
     </Grid>
 </Page>

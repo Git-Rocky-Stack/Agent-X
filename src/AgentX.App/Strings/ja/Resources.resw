@@ -161,16 +161,16 @@
   <data name="UserGuide_Collections_Working3.Text" xml:space="preserve"><value>検索範囲の限定：セマンティック検索と「ファイルに質問する」でコレクションを選ぶと、そのドキュメントだけを検索します。Knowledge Vault では、コレクション フィルターでそのメンバーだけを表示できます。選べるコレクションは一度に 1 つで、AND や OR で組み合わせることはできません。</value></data>
   <data name="UserGuide_Collections_Working4.Text" xml:space="preserve"><value>管理：コレクションの名前変更やエクスポート、個々のドキュメントをコレクションから外す操作ができます。選択したコレクションの見出しにある [移動] を押すと「コレクションを移動」が開き、「移動先」一覧に「最上位」(サブコレクションの場合) とその他の最上位のコレクションが表示されます。[移動] で適用されます。サブコレクションを持つコレクションは最上位のままになります。コレクションの削除ボタンでは、まず名前を示して確認があり、ドキュメントは Vault に残り、サブコレクションは 1 つ上の階層に移動します。複数選択モードの [選択項目を削除] でも、複数のコレクションについて同じ確認があります。既定の選択は [キャンセル] です。</value></data>
   <data name="UserGuide_KnowledgeGraph_Title.Text" xml:space="preserve"><value>ナレッジ グラフ</value></data>
-  <data name="UserGuide_KnowledgeGraph_Description.Text" xml:space="preserve"><value>ナレッジ グラフは、Knowledge Vault をネットワークとして描画します。ドキュメント、コレクション、タグがノードになり、各ドキュメントとそのコレクションやタグの間、および少なくとも 1 つのコレクションまたはタグを共有する 2 つのドキュメントの間が線で結ばれます。ナビゲーション レールまたは Ctrl+G で開くと、どのドキュメントがまとまり、どれが孤立しているかがわかります。</value></data>
+  <data name="UserGuide_KnowledgeGraph_Description.Text" xml:space="preserve"><value>ナレッジ グラフは、Knowledge Vault をネットワークとして描きます。ドキュメント、コレクション、タグはそれぞれ円で表されます。線は、ドキュメントとそのコレクションやタグを結び、少なくとも 1 つを共有する 2 つのドキュメントも結びます。ナビゲーション レールまたは Ctrl+G で開くと、どのドキュメントがまとまり、どれが孤立しているかがわかります。</value></data>
   <data name="UserGuide_KnowledgeGraph_Elements_Title.Text" xml:space="preserve"><value>グラフの要素</value></data>
-  <data name="UserGuide_KnowledgeGraph_Element1.Text" xml:space="preserve"><value>ドキュメント ノード：凡例のドキュメントの色で表示される円で、チャンク数に応じて大きさが変わるため、長いドキュメントほど大きくなります。ノードにポインターを合わせると名前、種類、接続数が表示され、クリックすると「ノードの詳細」が開き、ファイルの種類も表示されます。</value></data>
-  <data name="UserGuide_KnowledgeGraph_Element2.Text" xml:space="preserve"><value>コレクション ノード：コレクションの色で表示される固定サイズのハブで、それぞれ所属ドキュメントと結ばれます。「ノードの詳細」には、そのコレクションに含まれるドキュメント数が表示されます。</value></data>
-  <data name="UserGuide_KnowledgeGraph_Element3.Text" xml:space="preserve"><value>タグ ノード：タグの色で表示される小さめのノードで、自動で付けられたタグか手動で付けたタグかにかかわらず、タグごとに 1 つずつあります (どちらかは「ノードの詳細」でわかります)。タグを共有するドキュメント同士は結ばれるため、レイアウト上で引き寄せられやすくなります。</value></data>
-  <data name="UserGuide_KnowledgeGraph_Element4.Text" xml:space="preserve"><value>エッジ：すべて実線です。コレクションやタグへのリンクはそのノードの色になり、2 つのドキュメント間のリンクは中間色で、共有するコレクションやタグが多いほど太くなります。類似度によるエッジはありません。グラフが示すのはコレクションとタグであり、2 つのドキュメントの内容がどれだけ似ているかではありません。</value></data>
+  <data name="UserGuide_KnowledgeGraph_Element1.Text" xml:space="preserve"><value>ドキュメント: [ドキュメント] の横に示した色の円で、テキストが多いほど大きくなります。ポインターを合わせると完全な名前と接続数が表示され、クリックすると、つながっている項目が右側に一覧表示されます。</value></data>
+  <data name="UserGuide_KnowledgeGraph_Element2.Text" xml:space="preserve"><value>コレクション: 同じ大きさの円で、コレクション内のドキュメントと結ばれます。</value></data>
+  <data name="UserGuide_KnowledgeGraph_Element3.Text" xml:space="preserve"><value>タグ: タグごとに 1 つの小さな円で、そのタグが付いたドキュメントと結ばれます。同じタグを持つドキュメント同士も結ばれるため、互いに近くに並びます。</value></data>
+  <data name="UserGuide_KnowledgeGraph_Element4.Text" xml:space="preserve"><value>線: コレクションやタグへの線はその色になります。2 つのドキュメントを結ぶ線は無彩色で、共有するコレクションやタグが多いほど太くなります。グラフが示すのはコレクションとタグであり、内容がどれだけ似ているかではありません。</value></data>
   <data name="UserGuide_KnowledgeGraph_Interaction_Title.Text" xml:space="preserve"><value>操作</value></data>
-  <data name="UserGuide_KnowledgeGraph_Interaction1.Text" xml:space="preserve"><value>選択と強調表示：ノードをクリックすると選択され、「ノードの詳細」(種類、名前、サブタイトル、接続数、位置) が開きます。コレクションまたはタグをクリックすると、そのノードとつながっているすべてのノードからなるクラスターも強調表示され、それ以外は淡く表示されます。元に戻すには、もう一度クリックするか、何もない場所をクリックするか、「クラスター アクティブ」の横にある解除ボタンを使います。ノードからドキュメントを開くことはできず、右クリック メニューもありません。</value></data>
-  <data name="UserGuide_KnowledgeGraph_Interaction2.Text" xml:space="preserve"><value>ズーム、フィルター、検索：マウス ホイールまたはズーム ボタン (0.25 倍から 4 倍) でズームし、[ズームをリセット] で元に戻します。ビューをドラッグして移動することはできません。下部の「表示」のチェック ボックスで、ドキュメント、コレクション、タグの表示と非表示を切り替えます。検索ボックスに入力すると、名前またはサブタイトルにその文字列を含むノードが強調表示され、一致した数が表示されます。</value></data>
-  <data name="UserGuide_KnowledgeGraph_Interaction3.Text" xml:space="preserve"><value>レイアウト：ノードの位置は、グラフの作成時に実行される 100 ステップのフォース指向シミュレーションで決まります。つながったノードは引き合い、すべてのノードは互いに反発します。その後レイアウトは固定され、[更新] で現在の Knowledge Vault からグラフが作り直されます。レイアウトは 1 種類だけで、物理演算の操作やナビゲーター パネルはありません。作成中にページを離れると、その作成は取り消されます。</value></data>
+  <data name="UserGuide_KnowledgeGraph_Interaction1.Text" xml:space="preserve"><value>項目を選ぶ: 円、または右側の一覧の行をクリックします。その項目とつながっているものがすべて点灯し、一覧に種類別で表示されます。[Knowledge Vault で開く] で、選んだドキュメントを開けます。何もない場所をクリックするか [閉じる] を選ぶと、つながりの多い項目とつながりのない項目の一覧に戻ります。</value></data>
+  <data name="UserGuide_KnowledgeGraph_Interaction2.Text" xml:space="preserve"><value>ズーム、絞り込み、検索: マウス ホイールまたはキーで 400% まで拡大でき、グラフをドラッグして動かせます。グラフの下のチェック ボックスで、ドキュメント、コレクション、タグの表示を切り替えます。検索欄に入力すると一致した項目が点灯して一覧に表示され、Enter で最初の項目を選べます。</value></data>
+  <data name="UserGuide_KnowledgeGraph_Interaction3.Text" xml:space="preserve"><value>配置: グラフを描くたびに、つながった項目は引き寄せ合い、それ以外は離れ合う計算を 100 回行います。その後は、[更新] を選んで Knowledge Vault を読み直すまで位置は変わりません。</value></data>
   <data name="UserGuide_WeeklyDigest_Title.Text" xml:space="preserve"><value>週次ダイジェスト</value></data>
   <data name="UserGuide_WeeklyDigest_Description.Text" xml:space="preserve"><value>週次ダイジェストは、Agent-X での直近 7 日間の統計レポートで、Knowledge Vault、会話、検索履歴から計算されます。インポート、会話、検索の件数を数え、その週をさらに前の 7 日間と比較し、各レポートを保存するので後から振り返れます。AI モデルが書くものではなく、すべての数値はデータベースから直接取得されます。</value></data>
   <data name="UserGuide_WeeklyDigest_Features_Title.Text" xml:space="preserve"><value>ダイジェストの機能</value></data>
@@ -1214,18 +1214,10 @@
   <data name="CollMgr_NoDocumentsInThis.Text" xml:space="preserve"><value>このコレクションにはドキュメントがありません</value></data>
   <data name="CollMgr_ClickAddDocumentsTo.Text" xml:space="preserve"><value>[ドキュメントを追加] をクリックして、Knowledge Vault のファイルをこのコレクションに割り当てます。</value></data>
   <data name="Graph_KnowledgeGraph.Text" xml:space="preserve"><value>ナレッジ グラフ</value></data>
-  <data name="Graph_VisualizeRelationshipsBetweenD.Text" xml:space="preserve"><value>ドキュメント、コレクション、タグ間の関係を可視化します。</value></data>
-  <data name="Graph_SearchNodesPh.PlaceholderText" xml:space="preserve"><value>ノードを検索</value></data>
+  <data name="Graph_SearchNodesPh.PlaceholderText" xml:space="preserve"><value>ドキュメント、コレクション、タグを検索</value></data>
   <data name="Graph_RebuildTheKnowledgeGraphTip.ToolTipService.ToolTip" xml:space="preserve"><value>ナレッジ グラフを再構築</value></data>
-  <data name="Graph_ZoomOutTip.ToolTipService.ToolTip" xml:space="preserve"><value>縮小</value></data>
-  <data name="Graph_ZoomInTip.ToolTipService.ToolTip" xml:space="preserve"><value>拡大</value></data>
-  <data name="Graph_ResetZoomTip.ToolTipService.ToolTip" xml:space="preserve"><value>ズームをリセット</value></data>
-  <data name="Graph_NoGraphData.Text" xml:space="preserve"><value>グラフ データがありません</value></data>
-  <data name="Graph_ImportDocumentsAndOrganize.Text" xml:space="preserve"><value>ドキュメントをインポートしてコレクションに整理すると、ここに関係が可視化されます。</value></data>
-  <data name="Graph_ClearClusterHighlightTip.ToolTipService.ToolTip" xml:space="preserve"><value>クラスターの強調表示を解除</value></data>
-  <data name="Graph_NodeDetails.Text" xml:space="preserve"><value>ノードの詳細</value></data>
-  <data name="Graph_CloseDetailsPanelTip.ToolTipService.ToolTip" xml:space="preserve"><value>詳細パネルを閉じる</value></data>
-  <data name="Graph_Type.Text" xml:space="preserve"><value>種類</value></data>
+  <data name="Graph_NoGraphData.Text" xml:space="preserve"><value>まだ描くものがありません</value></data>
+  <data name="Graph_ImportDocumentsAndOrganize.Text" xml:space="preserve"><value>ドキュメントをインポートして、コレクションに入れるかタグを付けてください。このページにそのつながりが表示されます。</value></data>
   <data name="Annot_Annotations.Text" xml:space="preserve"><value>注釈</value></data>
   <data name="Annot_SearchAnnotationsPh.PlaceholderText" xml:space="preserve"><value>注釈を検索</value></data>
   <data name="Annot_Search.Content" xml:space="preserve"><value>検索</value></data>
@@ -1483,10 +1475,7 @@
   <data name="AskFiles_CitationLabelWithPage" xml:space="preserve"><value>[{0}] {1}、{2} ページ</value></data>
   <data name="AskFiles_AnswerFailed" xml:space="preserve"><value>回答を作成できませんでした。モデル マネージャーでチャット モデルが使えることを確認してから、もう一度質問してください。理由はログに記録されています。</value></data>
   <data name="AskFiles_StatusUnavailable" xml:space="preserve"><value>検索できる範囲を読み取れませんでした。理由はログに記録されています。</value></data>
-  <data name="Graph_LoadingGraph" xml:space="preserve"><value>グラフを読み込んでいます...</value></data>
-  <data name="Graph_BuildingGraph" xml:space="preserve"><value>ナレッジ グラフを構築しています...</value></data>
-  <data name="Graph_GraphSummary" xml:space="preserve"><value>ノード: {0}、接続: {1}</value></data>
-  <data name="Graph_BuildFailed" xml:space="preserve"><value>グラフを構築できませんでした</value></data>
+  <data name="Graph_BuildFailed" xml:space="preserve"><value>グラフを描けませんでした。[更新] を選んでもう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Digest_NoReportsYetGenerateOne" xml:space="preserve"><value>レポートはまだありません。ダイジェストは、過去 7 日間のインポート、会話、検索を集計します。</value></data>
   <data name="Digest_LoadReportsFailed" xml:space="preserve"><value>レポートを読み込めませんでした。このページを開き直してください。理由はログに記録されています。</value></data>
   <data name="Digest_GeneratingDigest" xml:space="preserve"><value>週次ダイジェストを生成しています...</value></data>
@@ -2277,11 +2266,6 @@
   <data name="Chat_VoiceInputTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>音声入力: クリックで録音</value></data>
   <data name="Chat_StopRecordingTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>録音を停止して文字起こし</value></data>
   <data name="Chat_InspectAssembledTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>コンテキスト</value></data>
-  <data name="Graph_ZoomOutTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>縮小</value></data>
-  <data name="Graph_ZoomInTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>拡大</value></data>
-  <data name="Graph_ResetZoomTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>ズームをリセット</value></data>
-  <data name="Graph_ClearClusterHighlightTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>クラスターの強調表示を解除</value></data>
-  <data name="Graph_CloseDetailsPanelTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>詳細パネルを閉じる</value></data>
   <data name="Plugin_Install.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>プラグインをインストール</value></data>
   <data name="Plugin_Refresh.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>プラグインを更新</value></data>
   <data name="Sync_RefreshStatusBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>同期ステータスを更新</value></data>
@@ -2553,7 +2537,6 @@
   <data name="Graph_ZoomOutTip.Content" xml:space="preserve"><value>縮小</value></data>
   <data name="Graph_ZoomInTip.Content" xml:space="preserve"><value>拡大</value></data>
   <data name="Graph_ResetZoomTip.Content" xml:space="preserve"><value>リセット</value></data>
-  <data name="Graph_ClearClusterHighlightTip.Content" xml:space="preserve"><value>強調表示を解除</value></data>
   <data name="Graph_CloseDetailsPanelTip.Content" xml:space="preserve"><value>閉じる</value></data>
   <data name="Vault_RefreshDocumentsTip.Content" xml:space="preserve"><value>更新</value></data>
   <data name="Vault_DismissDuplicateWarning.Content" xml:space="preserve"><value>インポートをキャンセル</value></data>
@@ -2650,7 +2633,6 @@
   <data name="Digest_Searches.Label" xml:space="preserve"><value>検索</value></data>
   <data name="Digest_StorageDelta.Label" xml:space="preserve"><value>増えた容量</value></data>
   <data name="Digest_TokensUsed.Label" xml:space="preserve"><value>使用トークン</value></data>
-  <data name="Graph_Connections2.Label" xml:space="preserve"><value>接続</value></data>
   <data name="HwAdvisor_LogicalCores.Label" xml:space="preserve"><value>論理コア</value></data>
   <data name="HwAdvisor_PerformanceTier.Label" xml:space="preserve"><value>パフォーマンス ティア</value></data>
   <data name="HwAdvisor_TotalRam.Label" xml:space="preserve"><value>合計 RAM</value></data>
@@ -3000,7 +2982,6 @@
   <data name="Inbox_AcceptedCount" xml:space="preserve"><value>承認したアイテム: {0}</value></data>
   <data name="Inbox_AcceptedWithFailures" xml:space="preserve"><value>{0}、承認できず待機中のもの: {1}</value></data>
   <data name="Graph_ConnectionCount" xml:space="preserve"><value>接続: {0}</value></data>
-  <data name="Graph_MatchCount" xml:space="preserve"><value>一致: {0}</value></data>
   <data name="Plugin_BulkEnabling" xml:space="preserve"><value>プラグインを有効にしています: {0}</value></data>
   <data name="Plugin_BulkEnabled" xml:space="preserve"><value>有効にしたプラグイン: {0}</value></data>
   <data name="Plugin_BulkDisabling" xml:space="preserve"><value>プラグインを無効にしています: {0}</value></data>
@@ -3088,4 +3069,15 @@
   <data name="AskFiles_SourcesNone" xml:space="preserve"><value>この回答には引用がありません。</value></data>
   <data name="AskFiles_SourcePage" xml:space="preserve"><value>{0} ページ</value></data>
   <data name="Rag_NothingMatches" xml:space="preserve"><value>検索したドキュメントに、この質問に合う箇所はありませんでした。別の言葉で質問してください。</value></data>
+  <data name="Graph_Purpose.Text" xml:space="preserve"><value>ドキュメント、コレクション、タグのつながりを示します。</value></data>
+  <data name="Graph_Drawing.Text" xml:space="preserve"><value>グラフを描いています...</value></data>
+  <data name="Graph_MostConnected" xml:space="preserve"><value>つながりの多い項目</value></data>
+  <data name="Graph_NotConnected" xml:space="preserve"><value>つながりのない項目</value></data>
+  <data name="Graph_Matches" xml:space="preserve"><value>一致した項目</value></data>
+  <data name="Graph_NoMatches" xml:space="preserve"><value>この名前の項目はグラフにありません。</value></data>
+  <data name="Graph_NothingConnected" xml:space="preserve"><value>まだ何もつながっていません。</value></data>
+  <data name="Graph_PlateNote" xml:space="preserve"><value>つながりの多い項目がここに表示されます。</value></data>
+  <data name="Graph_RowDetail" xml:space="preserve"><value>{0}、接続: {1}</value></data>
+  <data name="Graph_InCommon" xml:space="preserve"><value>共通: {0}</value></data>
+  <data name="Graph_OpenInVaultBtn.Content" xml:space="preserve"><value>Knowledge Vault で開く</value></data>
 </root>

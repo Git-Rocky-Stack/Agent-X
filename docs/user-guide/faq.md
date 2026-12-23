@@ -152,11 +152,11 @@ Quick Actions > Organize suggests Collections and tags for documents that are in
 ### What is the Knowledge Graph?
 
 The Knowledge Graph (`Ctrl+G`) draws your vault as a network:
-- Documents, Collections and tags are nodes
+- Each document, Collection and tag is a circle
 - A line joins each document to its Collections and tags
 - A line joins two documents that share at least one Collection or tag, thicker the more they share
 
-Click a node for its details; clicking a Collection or tag highlights its cluster. You can zoom (not pan) and search node names. The layout is a force-directed simulation run once per build; Refresh rebuilds it.
+Click a circle to light it up with everything it is connected to; the list at the right names those items, and **Open in Vault** opens a document. Search by name, zoom with the mouse wheel and drag the graph to move it. Refresh reads the vault again and redraws the graph.
 
 ### How do I use the command palette?
 

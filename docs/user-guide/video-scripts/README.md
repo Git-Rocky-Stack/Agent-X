@@ -212,8 +212,8 @@ Thanks for watching."
 **Target Audience:** Users who want to see how their documents relate
 
 **Learning Objectives:**
-- Understand the graph's nodes and edges
-- Select nodes and highlight clusters
+- Read the circles and lines of the graph
+- Pick an item and follow its connections
 - Filter, search and zoom
 - Use the graph to spot structure and gaps
 
@@ -223,25 +223,27 @@ Thanks for watching."
 - The Knowledge Graph draws the vault as a network (`Ctrl+G`)
 - It is built from collections and tags, not from how similar document contents are
 
-**[1:00-3:00] Graph elements**
-- Node types: documents, collections and tags, each in its color in the **LEGEND**
-- Document nodes are sized by chunk count
-- Edges join a document to its collections and tags, and two documents that share a
+**[1:00-3:00] What it shows**
+- Documents, collections and tags are circles, each kind in the color shown under the graph
+- Documents are larger the more text they hold
+- Lines join a document to its collections and tags, and two documents that share a
   collection or tag (thicker when they share more)
+- The list at the right starts with the most connected items and the ones not connected at all
 
-**[3:00-5:00] Interaction**
-- Hover a node for its name, type and connections; click it for **Node Details**
-- Click a collection or tag to highlight its cluster (**Cluster Active**); click again or use
-  the clear button to reset
-- **Search nodes...** highlights matching nodes
-- The **SHOW** check boxes hide or show documents, collections and tags
-- Nodes do not open documents
+**[3:00-5:00] Following connections**
+- Rest the pointer on a circle for its full name and number of connections
+- Click a circle or a row: it lights up with everything it is connected to, and the list names
+  those items by kind; **Close** goes back
+- **Open in Vault** opens a picked document
+- Type in the search field to light and list the matches; Enter picks the first one
+- The boxes under the graph hide or show documents, collections and tags
 
 **[5:00-6:30] Layout and zoom**
-- The layout is a force-directed simulation of 100 steps, run when the graph is built
-- Zoom with the mouse wheel or **Zoom In** and **Zoom Out** (0.25x to 4x), and go back with
-  **Reset Zoom**; the view cannot be panned
-- **Refresh** rebuilds the graph from the current vault
+- Connected items pull together and all others push apart, in 100 steps each time the graph
+  is drawn
+- Zoom with the mouse wheel or **Zoom in** and **Zoom out** (up to 400%), drag the graph to
+  move it, and go back with **Reset**
+- **Refresh** draws the graph again from the current vault
 
 **[6:30-8:00] Use Cases**
 - Finding documents that belong together

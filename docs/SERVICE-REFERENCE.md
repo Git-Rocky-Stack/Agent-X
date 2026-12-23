@@ -1006,7 +1006,7 @@ Finds duplicate documents for Quick Actions. The `intelligence.duplicate_detecti
 
 | Member | Description |
 |--------|-------------|
-| `Task<KnowledgeGraphData> BuildGraphAsync(CancellationToken ct = default)` | Loads all documents, collections and tags, makes a node for each, adds "in collection" and "tagged" edges plus document-to-document edges weighted by the collections and tags two documents share, and runs 100 iterations of a force-directed layout. Honors cancellation. Used by the Knowledge Graph page; see [KnowledgeGraphData](#intelligence-models). |
+| `Task<KnowledgeGraphData> BuildGraphAsync(CancellationToken ct = default)` | Loads all documents, collections and tags, makes a node for each, joins each document to its collections and tags, adds document-to-document edges weighted by the collections and tags two documents share, and runs 100 iterations of a force-directed layout. Honors cancellation. Used by the Knowledge Graph page; see [KnowledgeGraphData](#intelligence-models). |
 
 ---
 
@@ -2032,8 +2032,8 @@ Tool calling is not implemented: no provider sends `Tools` to a model, so `Tools
 | Type | Members |
 |------|---------|
 | `KnowledgeGraphData` | `Nodes`, `Edges`, `DocumentCount`, `CollectionCount`, `TagCount`. |
-| `GraphNode` | `Id`, `Label`, `NodeType` (`Document`, `Collection`, `Tag`), `ColorHex`, `Size`, `X`, `Y`, `Vx`, `Vy` (layout position and velocity), `EntityId`, `Subtitle`, `ConnectionCount`. |
-| `GraphEdge` | `SourceId`, `TargetId`, `Label`, `Weight`, `ColorHex`. |
+| `GraphNode` | `Id`, `Label`, `NodeType` (`Document`, `Collection`, `Tag`), `Size`, `X`, `Y`, `Vx`, `Vy` (layout position and velocity), `EntityId`, `FileType` (documents only), `ConnectionCount`. |
+| `GraphEdge` | `SourceId`, `TargetId`, `Weight`. |
 | `DuplicateGroup` | `ContentHash`, `MatchKind` (`Exact` or `Semantic`), `Documents`, `WastedStorageBytes` (the size of every copy after the first). |
 | `DuplicateDocument` | `DocumentId`, `FileName`, `FilePath`, `FileSizeBytes`, `ImportedAt`, `Evidence` (`DuplicateEvidence` for a near duplicate: `SupportingChunkCount`, `MaxSimilarity`, `AverageSimilarity`, `Confidence`). |
 

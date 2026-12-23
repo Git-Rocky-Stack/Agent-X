@@ -207,19 +207,6 @@ public sealed class PageTextsAreLocalizedTests
         Regex.Matches(template, @"\{\d+\}").Select(match => match.Value).Distinct().ToList();
 
     [Fact]
-    public void Knowledge_graph_names_node_types_and_counts_in_the_users_language()
-    {
-        var source = ReadView("KnowledgeGraphPage.xaml.cs");
-
-        source.Should().NotContain("node.NodeType.ToString()", "the enum member name is English");
-        source.Should().NotContain(" connection{", "the tooltip count comes from Graph_ConnectionCount");
-        source.Should().NotContain("} found\"", "the match count comes from Graph_MatchCount");
-        source.Should().Contain("GetString(\"Graph_ConnectionCount\"")
-            .And.Contain("GetString(\"Graph_MatchCount\"")
-            .And.Contain("GetString(\"Graph_NodeTypeDocument\")");
-    }
-
-    [Fact]
     public void Backup_history_rows_show_the_translated_backup_type()
     {
         var xaml = ReadView("BackupRestorePage.xaml");
@@ -254,7 +241,7 @@ public sealed class PageTextsAreLocalizedTests
             "CalSet_DisconnectConfirmMessage",
             "WfBuilder_WorkflowCopied",
             "WfBuilder_ExportStoredRunTitle",
-            "Graph_MatchCount",
+            "Graph_ConnectionCount",
         };
 
         foreach (var locale in Locales)

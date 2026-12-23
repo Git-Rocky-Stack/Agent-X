@@ -161,16 +161,16 @@
   <data name="UserGuide_Collections_Working3.Text" xml:space="preserve"><value>Restreindre la recherche : Dans la Recherche sémantique et Interroger vos fichiers, choisissez une collection pour ne chercher que dans ses documents ; dans le Coffre-fort de Connaissances, le filtre de collection n'affiche que ses membres. Une seule collection à la fois : les collections ne peuvent pas être combinées avec ET ou OU.</value></data>
   <data name="UserGuide_Collections_Working4.Text" xml:space="preserve"><value>Gérer : Renommez une collection, exportez-la ou retirez-en des documents un par un. Déplacer, dans l'en-tête de la collection sélectionnée, ouvre Déplacer la collection, dont la liste Destination propose Niveau supérieur (pour une sous-collection) et les autres collections de premier niveau ; Déplacer applique le choix. Une collection qui a elle-même des sous-collections reste au premier niveau. Le bouton de suppression d'une collection demande d'abord confirmation en la nommant : ses documents restent dans le coffre-fort et ses sous-collections remontent d'un niveau. Supprimer la sélection, en mode de sélection multiple, demande la même chose pour plusieurs collections. Annuler est le choix par défaut.</value></data>
   <data name="UserGuide_KnowledgeGraph_Title.Text" xml:space="preserve"><value>Graphe de connaissances</value></data>
-  <data name="UserGuide_KnowledgeGraph_Description.Text" xml:space="preserve"><value>Le Graphe de connaissances représente votre Coffre-fort de Connaissances sous forme de réseau. Les documents, les collections et les tags sont des nœuds ; une ligne relie chaque document à ses collections et à ses tags, et relie deux documents qui partagent au moins une collection ou un tag. Ouvrez-le depuis la barre de navigation ou avec Ctrl+G pour voir quels documents se regroupent et lesquels restent isolés.</value></data>
+  <data name="UserGuide_KnowledgeGraph_Description.Text" xml:space="preserve"><value>Le graphe de connaissances dessine votre Coffre-fort de Connaissances comme un réseau. Chaque document, collection et tag est un cercle ; une ligne relie chaque document à ses collections et à ses tags, et relie deux documents qui en partagent au moins un. Ouvrez-le depuis la barre de navigation ou avec Ctrl+G pour voir quels documents vont ensemble et lesquels sont isolés.</value></data>
   <data name="UserGuide_KnowledgeGraph_Elements_Title.Text" xml:space="preserve"><value>Éléments du graphe</value></data>
-  <data name="UserGuide_KnowledgeGraph_Element1.Text" xml:space="preserve"><value>Nœuds de document : Des cercles de la couleur Document de la légende, dont la taille dépend du nombre de fragments : les documents plus longs sont plus grands. Survolez un nœud pour voir son nom, son type et son nombre de connexions ; cliquez dessus pour ouvrir Détails du nœud, qui indique aussi le type de fichier.</value></data>
-  <data name="UserGuide_KnowledgeGraph_Element2.Text" xml:space="preserve"><value>Nœuds de collection : Des nœuds de taille fixe de la couleur Collection, chacun relié à ses documents membres. Détails du nœud indique combien de documents la collection contient.</value></data>
-  <data name="UserGuide_KnowledgeGraph_Element3.Text" xml:space="preserve"><value>Nœuds de tag : Des nœuds plus petits de la couleur Tag, un par tag, qu'il ait été attribué automatiquement ou à la main (Détails du nœud précise lequel). Les documents qui partagent un tag sont reliés, si bien que la disposition tend à les rapprocher.</value></data>
-  <data name="UserGuide_KnowledgeGraph_Element4.Text" xml:space="preserve"><value>Arêtes : Des lignes continues. Un lien vers une collection ou un tag prend la couleur de ce nœud ; un lien entre deux documents utilise un ton neutre et s'épaissit avec le nombre de collections et de tags qu'ils partagent. Il n'y a pas d'arêtes de similarité : le graphe montre les collections et les tags, pas la ressemblance entre les contenus de deux documents.</value></data>
+  <data name="UserGuide_KnowledgeGraph_Element1.Text" xml:space="preserve"><value>Documents : cercles de la couleur indiquée à côté de Documents, d'autant plus grands qu'ils contiennent de texte. Placez le pointeur sur un cercle pour voir son nom complet et son nombre de connexions ; cliquez dessus et le panneau de droite liste ce à quoi il est relié.</value></data>
+  <data name="UserGuide_KnowledgeGraph_Element2.Text" xml:space="preserve"><value>Collections : cercles de taille unique, chacun relié aux documents de la collection.</value></data>
+  <data name="UserGuide_KnowledgeGraph_Element3.Text" xml:space="preserve"><value>Tags : petits cercles, un par tag, reliés aux documents qui le portent. Les documents ayant un tag en commun sont aussi reliés et se retrouvent donc proches les uns des autres.</value></data>
+  <data name="UserGuide_KnowledgeGraph_Element4.Text" xml:space="preserve"><value>Lignes : une ligne vers une collection ou un tag en prend la couleur. Une ligne entre deux documents est neutre et s'épaissit avec le nombre de collections et de tags partagés. Le graphe montre les collections et les tags, pas la ressemblance entre les contenus de deux documents.</value></data>
   <data name="UserGuide_KnowledgeGraph_Interaction_Title.Text" xml:space="preserve"><value>Interaction</value></data>
-  <data name="UserGuide_KnowledgeGraph_Interaction1.Text" xml:space="preserve"><value>Sélectionner et mettre en surbrillance : Cliquez sur un nœud pour le sélectionner et ouvrir Détails du nœud (type, nom, sous-titre, nombre de connexions et position). Cliquer sur une collection ou un tag met aussi en surbrillance son cluster, ce nœud et tout ce qui lui est relié, et atténue le reste ; cliquez de nouveau dessus, sur un espace vide ou sur le bouton d'effacement à côté de Cluster actif pour réinitialiser. Les nœuds n'ouvrent pas les documents, et il n'y a pas de menu contextuel.</value></data>
-  <data name="UserGuide_KnowledgeGraph_Interaction2.Text" xml:space="preserve"><value>Zoom, filtres et recherche : Zoomez avec la molette de la souris ou les boutons de zoom (de 0,25x à 4x) et revenez en arrière avec Réinitialiser le zoom ; la vue ne peut pas être déplacée. Les cases à cocher AFFICHER, en bas, masquent ou affichent les documents, les collections et les tags. Saisir du texte dans la zone de recherche met en surbrillance les nœuds dont le nom ou le sous-titre le contient et indique combien correspondent.</value></data>
-  <data name="UserGuide_KnowledgeGraph_Interaction3.Text" xml:space="preserve"><value>Disposition : Les positions proviennent d'une simulation par forces de 100 étapes, exécutée à la construction du graphe : les nœuds reliés s'attirent tandis que tous les nœuds se repoussent. La disposition reste ensuite fixe ; Actualiser reconstruit le graphe à partir du coffre-fort actuel. Il n'existe qu'une seule disposition, sans réglages de physique ni panneau de navigation, et quitter la page annule une construction encore en cours.</value></data>
+  <data name="UserGuide_KnowledgeGraph_Interaction1.Text" xml:space="preserve"><value>Choisir un élément : cliquez sur un cercle ou sur une ligne de la liste de droite. Il s'allume avec tout ce à quoi il est relié, et la liste montre ces éléments par type. Ouvrir dans le Coffre-fort ouvre le document choisi. Cliquez dans un espace vide ou choisissez Fermer pour revenir aux éléments les plus reliés et à ceux qui ne le sont pas du tout.</value></data>
+  <data name="UserGuide_KnowledgeGraph_Interaction2.Text" xml:space="preserve"><value>Zoomer, filtrer et trouver : zoomez avec la molette de la souris ou les touches, jusqu'à 400 %, et faites glisser le graphe pour le déplacer. Les cases sous le graphe masquent ou affichent les documents, les collections et les tags. Saisissez du texte dans le champ de recherche pour allumer les résultats et les lister ; Entrée choisit le premier.</value></data>
+  <data name="UserGuide_KnowledgeGraph_Interaction3.Text" xml:space="preserve"><value>Disposition : les éléments reliés s'attirent et tous les autres se repoussent, en 100 étapes à chaque tracé du graphe. Ensuite tout reste en place jusqu'à ce que vous choisissiez Actualiser, qui relit le Coffre-fort.</value></data>
   <data name="UserGuide_WeeklyDigest_Title.Text" xml:space="preserve"><value>Résumé hebdomadaire</value></data>
   <data name="UserGuide_WeeklyDigest_Description.Text" xml:space="preserve"><value>Le Résumé hebdomadaire est un rapport statistique sur les sept derniers jours dans Agent-X, calculé à partir de votre coffre-fort, de vos conversations et de votre historique de recherche. Il compte ce que vous avez importé, discuté et recherché, compare la semaine aux sept jours précédents et conserve chaque rapport pour que vous puissiez revenir en arrière. Aucun modèle d'IA ne le rédige : chaque chiffre vient directement de la base de données.</value></data>
   <data name="UserGuide_WeeklyDigest_Features_Title.Text" xml:space="preserve"><value>Fonctionnalités du résumé</value></data>
@@ -1214,18 +1214,10 @@
   <data name="CollMgr_NoDocumentsInThis.Text" xml:space="preserve"><value>Aucun document dans cette collection</value></data>
   <data name="CollMgr_ClickAddDocumentsTo.Text" xml:space="preserve"><value>Cliquez sur « Ajouter des documents » pour affecter des fichiers de votre coffre-fort de connaissances à cette collection.</value></data>
   <data name="Graph_KnowledgeGraph.Text" xml:space="preserve"><value>Graphe de connaissances</value></data>
-  <data name="Graph_VisualizeRelationshipsBetweenD.Text" xml:space="preserve"><value>Visualisez les relations entre documents, collections et tags.</value></data>
-  <data name="Graph_SearchNodesPh.PlaceholderText" xml:space="preserve"><value>Rechercher des nœuds</value></data>
+  <data name="Graph_SearchNodesPh.PlaceholderText" xml:space="preserve"><value>Rechercher un document, une collection ou un tag</value></data>
   <data name="Graph_RebuildTheKnowledgeGraphTip.ToolTipService.ToolTip" xml:space="preserve"><value>Reconstruire le graphe de connaissances</value></data>
-  <data name="Graph_ZoomOutTip.ToolTipService.ToolTip" xml:space="preserve"><value>Zoom arrière</value></data>
-  <data name="Graph_ZoomInTip.ToolTipService.ToolTip" xml:space="preserve"><value>Zoom avant</value></data>
-  <data name="Graph_ResetZoomTip.ToolTipService.ToolTip" xml:space="preserve"><value>Réinitialiser le zoom</value></data>
-  <data name="Graph_NoGraphData.Text" xml:space="preserve"><value>Aucune donnée de graphe</value></data>
-  <data name="Graph_ImportDocumentsAndOrganize.Text" xml:space="preserve"><value>Importez des documents et organisez-les en collections pour visualiser ici leurs relations.</value></data>
-  <data name="Graph_ClearClusterHighlightTip.ToolTipService.ToolTip" xml:space="preserve"><value>Effacer la surbrillance du cluster</value></data>
-  <data name="Graph_NodeDetails.Text" xml:space="preserve"><value>Détails du nœud</value></data>
-  <data name="Graph_CloseDetailsPanelTip.ToolTipService.ToolTip" xml:space="preserve"><value>Fermer le panneau de détails</value></data>
-  <data name="Graph_Type.Text" xml:space="preserve"><value>Type</value></data>
+  <data name="Graph_NoGraphData.Text" xml:space="preserve"><value>Rien à tracer pour l'instant</value></data>
+  <data name="Graph_ImportDocumentsAndOrganize.Text" xml:space="preserve"><value>Importez des documents, puis placez-les dans des collections ou donnez-leur des tags. Cette page montre alors comment ils sont reliés.</value></data>
   <data name="Annot_Annotations.Text" xml:space="preserve"><value>Annotations</value></data>
   <data name="Annot_SearchAnnotationsPh.PlaceholderText" xml:space="preserve"><value>Rechercher des annotations</value></data>
   <data name="Annot_Search.Content" xml:space="preserve"><value>Rechercher</value></data>
@@ -1483,10 +1475,7 @@
   <data name="AskFiles_CitationLabelWithPage" xml:space="preserve"><value>[{0}] {1}, p. {2}</value></data>
   <data name="AskFiles_AnswerFailed" xml:space="preserve"><value>La réponse n'a pas pu être rédigée. Vérifiez dans le Gestionnaire de modèles qu'un modèle de chat est prêt, puis reposez la question ; le journal en donne la raison.</value></data>
   <data name="AskFiles_StatusUnavailable" xml:space="preserve"><value>Impossible de savoir ce qui est prêt pour la recherche ; le journal en donne la raison.</value></data>
-  <data name="Graph_LoadingGraph" xml:space="preserve"><value>Chargement du graphe...</value></data>
-  <data name="Graph_BuildingGraph" xml:space="preserve"><value>Construction du graphe de connaissances...</value></data>
-  <data name="Graph_GraphSummary" xml:space="preserve"><value>Nœuds : {0}, connexions : {1}</value></data>
-  <data name="Graph_BuildFailed" xml:space="preserve"><value>Impossible de construire le graphe</value></data>
+  <data name="Graph_BuildFailed" xml:space="preserve"><value>Le graphe n'a pas pu être tracé. Choisissez Actualiser pour réessayer ; le journal en donne la raison.</value></data>
   <data name="Digest_NoReportsYetGenerateOne" xml:space="preserve"><value>Pas encore de rapports. Un résumé compte ce que vous avez importé, discuté et recherché ces sept derniers jours.</value></data>
   <data name="Digest_LoadReportsFailed" xml:space="preserve"><value>Impossible de charger les rapports. Rouvrez cette page ; le journal en donne la raison.</value></data>
   <data name="Digest_GeneratingDigest" xml:space="preserve"><value>Génération du résumé hebdomadaire...</value></data>
@@ -2277,11 +2266,6 @@
   <data name="Chat_VoiceInputTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Saisie vocale : cliquez pour enregistrer</value></data>
   <data name="Chat_StopRecordingTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Arrêter l'enregistrement et transcrire</value></data>
   <data name="Chat_InspectAssembledTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Contexte</value></data>
-  <data name="Graph_ZoomOutTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Zoom arrière</value></data>
-  <data name="Graph_ZoomInTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Zoom avant</value></data>
-  <data name="Graph_ResetZoomTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Réinitialiser le zoom</value></data>
-  <data name="Graph_ClearClusterHighlightTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Effacer la surbrillance du cluster</value></data>
-  <data name="Graph_CloseDetailsPanelTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Fermer le panneau de détails</value></data>
   <data name="Plugin_Install.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Installer un plugin</value></data>
   <data name="Plugin_Refresh.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Actualiser les plugins</value></data>
   <data name="Sync_RefreshStatusBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Actualiser le statut de synchronisation</value></data>
@@ -2553,7 +2537,6 @@
   <data name="Graph_ZoomOutTip.Content" xml:space="preserve"><value>Dézoomer</value></data>
   <data name="Graph_ZoomInTip.Content" xml:space="preserve"><value>Zoomer</value></data>
   <data name="Graph_ResetZoomTip.Content" xml:space="preserve"><value>Réinitialiser</value></data>
-  <data name="Graph_ClearClusterHighlightTip.Content" xml:space="preserve"><value>Effacer la surbrillance</value></data>
   <data name="Graph_CloseDetailsPanelTip.Content" xml:space="preserve"><value>Fermer</value></data>
   <data name="Vault_RefreshDocumentsTip.Content" xml:space="preserve"><value>Actualiser</value></data>
   <data name="Vault_DismissDuplicateWarning.Content" xml:space="preserve"><value>Annuler l'import</value></data>
@@ -2650,7 +2633,6 @@
   <data name="Digest_Searches.Label" xml:space="preserve"><value>Recherches</value></data>
   <data name="Digest_StorageDelta.Label" xml:space="preserve"><value>Stockage ajouté</value></data>
   <data name="Digest_TokensUsed.Label" xml:space="preserve"><value>Tokens utilisés</value></data>
-  <data name="Graph_Connections2.Label" xml:space="preserve"><value>Connexions</value></data>
   <data name="HwAdvisor_LogicalCores.Label" xml:space="preserve"><value>Cœurs logiques</value></data>
   <data name="HwAdvisor_PerformanceTier.Label" xml:space="preserve"><value>Niveau de performance</value></data>
   <data name="HwAdvisor_TotalRam.Label" xml:space="preserve"><value>RAM totale</value></data>
@@ -3000,7 +2982,6 @@
   <data name="Inbox_AcceptedCount" xml:space="preserve"><value>Éléments acceptés : {0}</value></data>
   <data name="Inbox_AcceptedWithFailures" xml:space="preserve"><value>{0}, non acceptés et toujours en attente : {1}</value></data>
   <data name="Graph_ConnectionCount" xml:space="preserve"><value>Connexions : {0}</value></data>
-  <data name="Graph_MatchCount" xml:space="preserve"><value>Trouvés : {0}</value></data>
   <data name="Plugin_BulkEnabling" xml:space="preserve"><value>Activation des plugins : {0}</value></data>
   <data name="Plugin_BulkEnabled" xml:space="preserve"><value>Plugins activés : {0}</value></data>
   <data name="Plugin_BulkDisabling" xml:space="preserve"><value>Désactivation des plugins : {0}</value></data>
@@ -3088,4 +3069,15 @@
   <data name="AskFiles_SourcesNone" xml:space="preserve"><value>Cette réponse ne cite aucun passage.</value></data>
   <data name="AskFiles_SourcePage" xml:space="preserve"><value>Page {0}</value></data>
   <data name="Rag_NothingMatches" xml:space="preserve"><value>Rien dans les documents consultés ne correspond à cette question. Posez-la autrement.</value></data>
+  <data name="Graph_Purpose.Text" xml:space="preserve"><value>Comment vos documents, collections et tags sont reliés.</value></data>
+  <data name="Graph_Drawing.Text" xml:space="preserve"><value>Tracé du graphe...</value></data>
+  <data name="Graph_MostConnected" xml:space="preserve"><value>Les plus reliés</value></data>
+  <data name="Graph_NotConnected" xml:space="preserve"><value>Non reliés</value></data>
+  <data name="Graph_Matches" xml:space="preserve"><value>Résultats</value></data>
+  <data name="Graph_NoMatches" xml:space="preserve"><value>Rien dans le graphe ne porte ce nom.</value></data>
+  <data name="Graph_NothingConnected" xml:space="preserve"><value>Rien n'y est encore relié.</value></data>
+  <data name="Graph_PlateNote" xml:space="preserve"><value>Les éléments les plus reliés sont listés ici.</value></data>
+  <data name="Graph_RowDetail" xml:space="preserve"><value>{0}, connexions : {1}</value></data>
+  <data name="Graph_InCommon" xml:space="preserve"><value>En commun : {0}</value></data>
+  <data name="Graph_OpenInVaultBtn.Content" xml:space="preserve"><value>Ouvrir dans le Coffre-fort</value></data>
 </root>
