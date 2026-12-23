@@ -176,8 +176,13 @@
                                                     </ItemsRepeater>
                                                 </StackPanel>
                                             </controls:Display>
-                                            <TextBlock Text="{x:Bind FormattedTime}"
-                                                       Style="{StaticResource ChatTimestampStyle}" />
+                                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                                <TextBlock Text="{x:Bind FormattedTime}"
+                                                           Style="{StaticResource ChatTimestampStyle}" />
+                                                <TextBlock x:Uid="Chat_ReplyStopped" Text="Stopped"
+                                                           Style="{StaticResource MessageMetaStyle}"
+                                                           Visibility="{x:Bind WasStopped, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                                            </StackPanel>
                                         </StackPanel>
                                     </Grid>
                                 </DataTemplate>

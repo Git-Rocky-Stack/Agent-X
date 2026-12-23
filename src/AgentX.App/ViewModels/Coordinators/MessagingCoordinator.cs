@@ -144,7 +144,7 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
 
             if (orchestrated)
             {
-                // The new message is saved after its answer, so every saved message is earlier.
+                // Read before the new message is saved, so every message read is earlier.
                 var earlierMessages = await ReadEarlierMessagesAsync(exchange.ConversationId, promptMessageId: null);
                 exchange.TokenCount = await RunOrchestratedAsync(
                     exchange,
@@ -363,20 +363,21 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
         }
 
         // The prompt is saved before the answer streams, so a stopped send has usually persisted
-        // it. Reporting its id lets the chat act on that row instead of treating it as unsaved.
-        var (user, _) = await ResolvePersistedExchangeAsync(exchange);
-        var partial = exchange.Response.ToString();
-        var stopMarker = _localization.GetString("Chat_GenerationStopped");
+        // it, and with it what was written until then. Reporting their ids lets the chat act on
+        // those rows instead of treating them as unsaved.
+        var (user, assistant) = await ResolvePersistedExchangeAsync(exchange);
 
         return new SendMessageResult
         {
             ConversationId = exchange.ConversationId,
-            ResponseContent = partial.Length == 0 ? stopMarker : partial + "\n\n" + stopMarker,
+            ResponseContent = exchange.Response.ToString(),
             TokenCount = exchange.TokenCount,
             GenerationTimeMs = exchange.Stopwatch.Elapsed.TotalMilliseconds,
             WasCancelled = true,
             ConversationTitle = exchange.ConversationTitle,
             ContextInspection = exchange.ContextInspection,
+            AssistantMessageId = assistant?.Id,
+            AssistantMessageSortOrder = assistant?.SortOrder,
             UserMessageId = knownUserMessageId ?? user?.Id,
             UserMessageSortOrder = knownUserMessageId.HasValue ? null : user?.SortOrder
         };
@@ -498,6 +499,11 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
         }
     }
 
+    /// <summary>
+    /// Lets the agents answer. Each passage is shown as soon as it is written. The message is
+    /// saved before them, as in the normal chat; a reply stopped halfway is saved with what is
+    /// there, unless it was to replace an answer that exists.
+    /// </summary>
     private async Task<int> RunOrchestratedAsync(
         Exchange exchange,
         string userContent,
@@ -514,12 +520,60 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
             throw new InvalidOperationException("Multi-agent orchestration is not available in this app session.");
         }
 
-        var strategy = orchestrationMode == ChatOrchestrationMode.MultiAgentDebate
-            ? OrchestratorStrategy.Debate
-            : OrchestratorStrategy.Parallel;
+        if (!isRegeneration && exchange.ConversationId is long conversationId)
+        {
+            await _conversationService.AddMessageAsync(conversationId, "user", userContent, null, null);
+        }
 
-        // Each agent gets this text and its role, nothing else from the chat, so the text carries
-        // the recent conversation too: without it a follow-up question had nothing to refer to.
+        var isDebate = orchestrationMode == ChatOrchestrationMode.MultiAgentDebate;
+        var task = BuildAgentTask(userContent, systemPrompt, researchContext, earlierMessages);
+        var strategy = isDebate ? OrchestratorStrategy.Debate : OrchestratorStrategy.Parallel;
+        var round = 0;
+        var hasText = false;
+
+        try
+        {
+            await foreach (var passage in _multiAgentOrchestrator.RunAsync(task, strategy, generation.Token))
+            {
+                hasText |= passage.Text is not null;
+                var opensRound = isDebate && passage.Round > round;
+                round = Math.Max(round, passage.Round);
+
+                var section = AgentPassageText.Section(passage, opensRound, _localization);
+                if (exchange.Response.Length > 0)
+                {
+                    section = "\n\n" + section;
+                }
+
+                exchange.Response.Append(section);
+                RaiseToken(generation, section);
+            }
+        }
+        catch (Exception) when (generation.IsCancellationRequested && hasText && replacedMessageId is null)
+        {
+            await SaveAgentReplyAsync(exchange, replacedMessageId: null);
+            throw;
+        }
+
+        if (!hasText)
+        {
+            throw new InvalidOperationException("None of the agents wrote anything.");
+        }
+
+        return await SaveAgentReplyAsync(exchange, replacedMessageId);
+    }
+
+    /// <summary>
+    /// What every agent reads: the recent conversation, the new message, the system prompt and
+    /// the web results. An agent knows nothing else of the chat, so a follow-up question needs
+    /// the conversation to refer to.
+    /// </summary>
+    private static string BuildAgentTask(
+        string userContent,
+        string? systemPrompt,
+        string? researchContext,
+        IReadOnlyList<MessageEntity> earlierMessages)
+    {
         var conversation = FormatRecentConversation(earlierMessages);
         var task = conversation is null
             ? userContent
@@ -529,64 +583,41 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
             task = $"{task}\n\nActive system prompt:\n{systemPrompt}";
         }
 
-        if (!string.IsNullOrWhiteSpace(researchContext))
+        return string.IsNullOrWhiteSpace(researchContext) ? task : $"{task}\n\n{researchContext}";
+    }
+
+    /// <summary>
+    /// Saves the agents' reply with the active model, which wrote all of it, and the web sources
+    /// it was given. The answer it replaces goes once the new one is saved; when that fails both
+    /// stay. Returns the estimated token count.
+    /// </summary>
+    private async Task<int> SaveAgentReplyAsync(Exchange exchange, long? replacedMessageId)
+    {
+        var content = exchange.Response.ToString();
+        var tokenCount = EstimateTokenCount(content);
+        if (exchange.ConversationId is not long conversationId)
         {
-            task = $"{task}\n\n{researchContext}";
+            return tokenCount;
         }
 
-        var orchestration = await _multiAgentOrchestrator.RunAsync(
-            task,
-            BuildDefaultAgentRoles(orchestrationMode),
-            strategy,
-            generation.Token);
+        await _conversationService.AddMessageAsync(
+            conversationId,
+            "assistant",
+            content,
+            tokenCount,
+            exchange.Stopwatch.Elapsed.TotalMilliseconds,
+            modelId: ActiveModelIdOrNull(),
+            citationsJson: MessageCitations.Serialize(exchange.WebCitations));
 
-        var succeeded = orchestration.IsSuccess && !string.IsNullOrWhiteSpace(orchestration.FinalAnswer);
-        if (!succeeded && isRegeneration)
+        if (replacedMessageId is long replaced)
         {
-            // A failure notice must not replace an answer that exists.
-            throw new InvalidOperationException(BuildOrchestrationFailureMessage(orchestration));
-        }
-
-        // The orchestrator repeats its task at the top of the answer ("Task: ..." or "Topic: ...").
-        // Besides the message, the task holds what the agents were given to work with (the recent
-        // conversation, the system prompt, web results), so the answer names only the message.
-        var finalContent = succeeded
-            ? orchestration.FinalAnswer.Replace(task, userContent, StringComparison.Ordinal)
-            : BuildOrchestrationFailureMessage(orchestration);
-
-        exchange.Response.Append(finalContent);
-        RaiseToken(generation, finalContent);
-
-        var tokenCount = EstimateTokenCount(finalContent);
-        if (exchange.ConversationId is long conversationId)
-        {
-            if (!isRegeneration)
+            try
             {
-                await _conversationService.AddMessageAsync(conversationId, "user", userContent, null, null);
+                await _conversationService.DeleteMessageAsync(replaced);
             }
-
-            // A usable answer is saved with the model that wrote it (the orchestrator's agents all
-            // run on the active model) and the web sources it was given.
-            await _conversationService.AddMessageAsync(
-                conversationId,
-                "assistant",
-                finalContent,
-                tokenCount,
-                exchange.Stopwatch.Elapsed.TotalMilliseconds,
-                modelId: succeeded ? ActiveModelIdOrNull() : null,
-                citationsJson: succeeded ? MessageCitations.Serialize(exchange.WebCitations) : null);
-
-            if (replacedMessageId is long replaced)
+            catch (Exception ex)
             {
-                // The new answer is saved, so the old one goes now; if that fails both stay.
-                try
-                {
-                    await _conversationService.DeleteMessageAsync(replaced);
-                }
-                catch (Exception ex)
-                {
-                    Log.Warning(ex, "Regenerated response saved, but replaced response {MessageId} could not be removed", replaced);
-                }
+                Log.Warning(ex, "Regenerated response saved, but replaced response {MessageId} could not be removed", replaced);
             }
         }
 
@@ -689,35 +720,6 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
 
         kept.Reverse();
         return "Conversation so far (oldest first):\n\n" + string.Join("\n\n", kept);
-    }
-
-    private static IReadOnlyList<AgentRole> BuildDefaultAgentRoles(ChatOrchestrationMode orchestrationMode)
-    {
-        return orchestrationMode == ChatOrchestrationMode.MultiAgentDebate
-            ?
-            [
-                AgentRole.Researcher(),
-                AgentRole.Critic(),
-                AgentRole.Creative()
-            ]
-            :
-            [
-                AgentRole.Researcher(),
-                AgentRole.Critic(),
-                AgentRole.Synthesizer()
-            ];
-    }
-
-    private string BuildOrchestrationFailureMessage(OrchestrationResult orchestration)
-    {
-        if (orchestration.Errors.Count == 0)
-        {
-            return _localization.GetString("Chat_OrchestrationNoAnswerRetry");
-        }
-
-        var noAnswer = _localization.GetString("Chat_OrchestrationNoAnswer");
-        return noAnswer + "\n\n" +
-               string.Join("\n", orchestration.Errors.Select(error => $"- {error}"));
     }
 
     private static int EstimateTokenCount(string content)

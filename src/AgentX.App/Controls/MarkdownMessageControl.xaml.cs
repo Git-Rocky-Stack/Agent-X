@@ -60,7 +60,7 @@ public sealed partial class MarkdownMessageControl : UserControl
         var segments = Segments;
         if (segments is null || segments.Count == 0) return;
 
-        SegmentType? previous = null;
+        MarkdownSegment? previous = null;
         foreach (var segment in segments)
         {
             FrameworkElement element = segment.Type switch
@@ -71,20 +71,22 @@ public sealed partial class MarkdownMessageControl : UserControl
                 _ => CreateTextBlock(segment)
             };
 
-            element.Margin = new Thickness(element.Margin.Left, SpaceBetween(previous, segment.Type), 0, 0);
+            element.Margin = new Thickness(element.Margin.Left, SpaceBetween(previous, segment), 0, 0);
             ContentPanel.Children.Add(element);
-            previous = segment.Type;
+            previous = segment;
         }
     }
 
     /// <summary>
     /// The space above a block. Lines of one list stand close together, a list belongs to the
-    /// paragraph before it, and a heading keeps its distance from what came before.
+    /// paragraph before it, and a heading keeps its distance from what came before, except from
+    /// the heading it stands under.
     /// </summary>
-    private static double SpaceBetween(SegmentType? previous, SegmentType current) => (previous, current) switch
+    private static double SpaceBetween(MarkdownSegment? previous, MarkdownSegment current) => (previous?.Type, current.Type) switch
     {
         (null, _) => 0,
-        (_, SegmentType.Heading) => 20,
+        (SegmentType.Heading, SegmentType.Heading) => 12,
+        (_, SegmentType.Heading) => IsMainHeading(current) ? 28 : 20,
         (SegmentType.ListItem, SegmentType.ListItem) => 4,
         (SegmentType.Heading, _) or (_, SegmentType.ListItem) => 8,
         _ => 12
@@ -217,13 +219,16 @@ public sealed partial class MarkdownMessageControl : UserControl
 
     // -- Heading rendering --
 
+    /// <summary>Two sizes are enough inside a reply: the headings of its parts, and those below them.</summary>
+    private static bool IsMainHeading(MarkdownSegment heading) => heading.Level <= 2;
+
     private static FrameworkElement CreateHeading(MarkdownSegment segment)
     {
         return new TextBlock
         {
             Text = segment.Content,
             Style = (Style)Application.Current.Resources["StreamStyle"],
-            FontSize = 15,
+            FontSize = IsMainHeading(segment) ? 18 : 15,
             FontWeight = FontWeights.SemiBold,
             Foreground = ThemeResources.Brush("LcdPhosphorBrush"),
             TextWrapping = TextWrapping.Wrap

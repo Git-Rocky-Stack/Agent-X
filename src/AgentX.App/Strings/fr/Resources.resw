@@ -1529,9 +1529,9 @@
   <data name="Chat_ConnectionDisconnected" xml:space="preserve"><value>Déconnecté</value></data>
   <data name="Chat_ResearchModeOnTooltip" xml:space="preserve"><value>Activé : les réponses ajoutent des résultats de recherche web avec leurs sources. Nécessite Recherche web dans le chat et un fournisseur de recherche dans les Paramètres.</value></data>
   <data name="Chat_ResearchModeOffTooltip" xml:space="preserve"><value>Désactivé : les réponses proviennent du modèle d'IA et de la conversation, sans résultats de recherche web.</value></data>
-  <data name="Chat_OrchestrationParallelTooltip" xml:space="preserve"><value>Mode multi-agent en parallèle : le chercheur, le critique et le synthétiseur répondent ensemble</value></data>
-  <data name="Chat_OrchestrationDebateTooltip" xml:space="preserve"><value>Mode multi-agent en débat : les agents remettent en cause les positions avant la synthèse finale</value></data>
-  <data name="Chat_OrchestrationSoloTooltip" xml:space="preserve"><value>Mode solo : réponse de chat standard d'Agent-X</value></data>
+  <data name="Chat_OrchestrationParallelTooltip" xml:space="preserve"><value>Les faits et les objections sont rédigés séparément, puis une réponse finale réunit les deux. Trois appels au modèle.</value></data>
+  <data name="Chat_OrchestrationDebateTooltip" xml:space="preserve"><value>Faits, objections et idées se répondent en deux tours, puis vient une réponse finale. Sept appels au modèle.</value></data>
+  <data name="Chat_OrchestrationSoloTooltip" xml:space="preserve"><value>Une réponse du modèle.</value></data>
   <data name="Chat_IntelBadgeCurrent" xml:space="preserve"><value>Résumé à jour</value></data>
   <data name="Chat_IntelBadgeStale" xml:space="preserve"><value>Résumé plus à jour</value></data>
   <data name="Chat_IntelBadgePending" xml:space="preserve"><value>Pas encore de résumé</value></data>
@@ -1541,7 +1541,6 @@
   <data name="Chat_GenerationError" xml:space="preserve"><value>Aucune réponse n'a été rédigée. Réessayez ; le journal en donne la raison.</value></data>
   <data name="Chat_ResponseKeptTitle" xml:space="preserve"><value>Réponse conservée</value></data>
   <data name="Chat_ResponseKeptBody" xml:space="preserve"><value>Le modèle n'a renvoyé aucune nouvelle réponse : la précédente a donc été conservée.</value></data>
-  <data name="Chat_GenerationStopped" xml:space="preserve"><value>[Génération arrêtée]</value></data>
   <data name="Chat_ResponseInProgressTitle" xml:space="preserve"><value>Réponse en cours</value></data>
   <data name="Chat_ResponseInProgressBody" xml:space="preserve"><value>Arrêtez la réponse en cours ou attendez qu'elle se termine, puis réessayez.</value></data>
   <data name="Chat_DeleteFailedTitle" xml:space="preserve"><value>Échec de la suppression</value></data>
@@ -1589,8 +1588,6 @@
   <data name="Chat_ResearchTimedOut" xml:space="preserve"><value>La recherche web a expiré : cette réponse provient donc uniquement du modèle d'IA et de la conversation.</value></data>
   <data name="Chat_ResearchFailed" xml:space="preserve"><value>La recherche web a échoué : cette réponse provient donc uniquement du modèle d'IA et de la conversation.</value></data>
   <data name="Chat_NoWebSourcesTitle" xml:space="preserve"><value>Aucune source web</value></data>
-  <data name="Chat_OrchestrationNoAnswerRetry" xml:space="preserve"><value>L'orchestration multi-agent n'a pas renvoyé de réponse exploitable. Vérifiez le fournisseur d'IA actif, puis réessayez.</value></data>
-  <data name="Chat_OrchestrationNoAnswer" xml:space="preserve"><value>L'orchestration multi-agent n'a pas renvoyé de réponse exploitable.</value></data>
   <data name="Chat_BranchFailedTitle" xml:space="preserve"><value>Branche non créée</value></data>
   <data name="Chat_BranchLoadFailedTitle" xml:space="preserve"><value>Branches non chargées</value></data>
   <data name="Chat_BranchLoadFailedBody" xml:space="preserve"><value>Les branches de cette conversation n'ont pas pu être lues ; le journal en donne la raison.</value></data>
@@ -2989,4 +2986,13 @@
   <data name="Palette_Title.Title" xml:space="preserve"><value>Palette de commandes</value></data>
   <data name="Palette_Title.CloseButtonText" xml:space="preserve"><value>Annuler</value></data>
   <data name="Palette_NoMatch.Text" xml:space="preserve"><value>Aucune page ni aucune action ne porte ce nom.</value></data>
+  <data name="Chat_AgentRound" xml:space="preserve"><value>Tour {0}</value></data>
+  <data name="Chat_AgentFacts" xml:space="preserve"><value>Faits</value></data>
+  <data name="Chat_AgentObjections" xml:space="preserve"><value>Objections</value></data>
+  <data name="Chat_AgentIdeas" xml:space="preserve"><value>Idées</value></data>
+  <data name="Chat_AgentClosingAnswer" xml:space="preserve"><value>Réponse finale</value></data>
+  <data name="Chat_AgentWroteNothing" xml:space="preserve"><value>Cette partie n'a pas été rédigée. Le journal en donne la raison.</value></data>
+  <data name="UserGuide_AiChat_Advanced5.Text" xml:space="preserve"><value>Mode de réponse : La liste déroulante sous le champ de message détermine comment votre prochain message reçoit sa réponse. Solo donne une réponse. Avec Multi, le modèle rédige les faits et les objections séparément, puis une réponse finale qui réunit les deux. Avec Débat, faits, objections et idées se répondent en deux tours avant la réponse finale. Chaque partie s'affiche dès qu'elle est rédigée. Multi fait trois appels au modèle et Débat sept, que les fournisseurs cloud facturent et qui prennent d'autant plus de temps sur votre ordinateur.</value></data>
+  <data name="Chat_ReplyStopped.Text" xml:space="preserve"><value>Arrêté</value></data>
+  <data name="Chat_StoppedEmpty" xml:space="preserve"><value>Arrêté avant le début de la réponse.</value></data>
 </root>

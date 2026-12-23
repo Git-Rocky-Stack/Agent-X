@@ -28,7 +28,10 @@ public class MarkdownSegment
     /// <summary>The number an answer gave a list item ("2."), or null for an item without one.</summary>
     public string? Number { get; set; }
 
-    /// <summary>How deep a list item is nested, 0 for the outermost list.</summary>
+    /// <summary>
+    /// How deep a list item is nested, 0 for the outermost list; for a heading its number of
+    /// signs, 1 for the title.
+    /// </summary>
     public int Level { get; set; }
 }
 
@@ -46,6 +49,11 @@ public static class MarkdownParser
     // Regex for fenced code blocks: ```language\n...\n```
     private static readonly Regex CodeBlockRegex = new(
         @"```(\w*)\s*\n([\s\S]*?)```",
+        RegexOptions.Compiled);
+
+    // Regex for headings: one to six signs, a space and the text
+    private static readonly Regex HeadingRegex = new(
+        @"^(#{1,6})\s+(.*)$",
         RegexOptions.Compiled);
 
     // Regex for numbered list items: "1. ", "2. ", etc.
@@ -119,14 +127,18 @@ public static class MarkdownParser
         {
             var trimmedLine = rawLine.TrimStart();
 
-            // Check for heading (# / ## / ###)
-            if (trimmedLine.StartsWith("### ") || trimmedLine.StartsWith("## ") || trimmedLine.StartsWith("# "))
+            // Check for heading (# to ######)
+            if (HeadingRegex.Match(trimmedLine) is { Success: true } heading)
             {
                 // Flush any accumulated plain text before this heading
                 FlushTextBlock(currentBlock, segments);
 
-                var headingContent = trimmedLine.TrimStart('#').Trim();
-                segments.Add(new MarkdownSegment { Type = SegmentType.Heading, Content = headingContent });
+                segments.Add(new MarkdownSegment
+                {
+                    Type = SegmentType.Heading,
+                    Content = heading.Groups[2].Value.Trim(),
+                    Level = heading.Groups[1].Length
+                });
                 continue;
             }
 

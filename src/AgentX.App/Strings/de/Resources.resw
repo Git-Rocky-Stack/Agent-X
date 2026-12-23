@@ -1529,9 +1529,9 @@
   <data name="Chat_ConnectionDisconnected" xml:space="preserve"><value>Getrennt</value></data>
   <data name="Chat_ResearchModeOnTooltip" xml:space="preserve"><value>Ein: Antworten enthalten Websuchergebnisse mit ihren Quellen. Benötigt „Websuche im Chat“ und einen Suchanbieter in den Einstellungen.</value></data>
   <data name="Chat_ResearchModeOffTooltip" xml:space="preserve"><value>Aus: Antworten stammen aus dem KI-Modell und der Unterhaltung, ohne Websuchergebnisse.</value></data>
-  <data name="Chat_OrchestrationParallelTooltip" xml:space="preserve"><value>Multi-Agent parallel: Rechercheur, Kritiker und Synthesizer antworten gemeinsam</value></data>
-  <data name="Chat_OrchestrationDebateTooltip" xml:space="preserve"><value>Multi-Agent Debatte: Die Agenten hinterfragen Positionen vor der abschließenden Synthese</value></data>
-  <data name="Chat_OrchestrationSoloTooltip" xml:space="preserve"><value>Solomodus: normale Agent-X-Chatantwort</value></data>
+  <data name="Chat_OrchestrationParallelTooltip" xml:space="preserve"><value>Fakten und Einwände werden getrennt verfasst, dann führt eine Schlussantwort beide zusammen. Drei Modellaufrufe.</value></data>
+  <data name="Chat_OrchestrationDebateTooltip" xml:space="preserve"><value>Fakten, Einwände und Ideen antworten in zwei Runden aufeinander, dann folgt eine Schlussantwort. Sieben Modellaufrufe.</value></data>
+  <data name="Chat_OrchestrationSoloTooltip" xml:space="preserve"><value>Eine Antwort des Modells.</value></data>
   <data name="Chat_IntelBadgeCurrent" xml:space="preserve"><value>Zusammenfassung aktuell</value></data>
   <data name="Chat_IntelBadgeStale" xml:space="preserve"><value>Zusammenfassung veraltet</value></data>
   <data name="Chat_IntelBadgePending" xml:space="preserve"><value>Noch keine Zusammenfassung</value></data>
@@ -1541,7 +1541,6 @@
   <data name="Chat_GenerationError" xml:space="preserve"><value>Es wurde keine Antwort geschrieben. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
   <data name="Chat_ResponseKeptTitle" xml:space="preserve"><value>Antwort beibehalten</value></data>
   <data name="Chat_ResponseKeptBody" xml:space="preserve"><value>Das Modell hat keine neue Antwort geliefert, daher wurde die vorherige beibehalten.</value></data>
-  <data name="Chat_GenerationStopped" xml:space="preserve"><value>[Erstellung angehalten]</value></data>
   <data name="Chat_ResponseInProgressTitle" xml:space="preserve"><value>Antwort wird erstellt</value></data>
   <data name="Chat_ResponseInProgressBody" xml:space="preserve"><value>Stoppen Sie die aktuelle Antwort oder warten Sie, bis sie fertig ist, und versuchen Sie es dann erneut.</value></data>
   <data name="Chat_DeleteFailedTitle" xml:space="preserve"><value>Löschen fehlgeschlagen</value></data>
@@ -1589,8 +1588,6 @@
   <data name="Chat_ResearchTimedOut" xml:space="preserve"><value>Bei der Websuche ist eine Zeitüberschreitung aufgetreten, daher stammt diese Antwort nur aus dem KI-Modell und der Unterhaltung.</value></data>
   <data name="Chat_ResearchFailed" xml:space="preserve"><value>Die Websuche ist fehlgeschlagen, daher stammt diese Antwort nur aus dem KI-Modell und der Unterhaltung.</value></data>
   <data name="Chat_NoWebSourcesTitle" xml:space="preserve"><value>Keine Webquellen</value></data>
-  <data name="Chat_OrchestrationNoAnswerRetry" xml:space="preserve"><value>Die Multi-Agent-Orchestrierung hat keine brauchbare Antwort geliefert. Prüfen Sie den aktiven KI-Anbieter und versuchen Sie es erneut.</value></data>
-  <data name="Chat_OrchestrationNoAnswer" xml:space="preserve"><value>Die Multi-Agent-Orchestrierung hat keine brauchbare Antwort geliefert.</value></data>
   <data name="Chat_BranchFailedTitle" xml:space="preserve"><value>Zweig nicht erstellt</value></data>
   <data name="Chat_BranchLoadFailedTitle" xml:space="preserve"><value>Zweige nicht geladen</value></data>
   <data name="Chat_BranchLoadFailedBody" xml:space="preserve"><value>Die Zweige dieser Unterhaltung konnten nicht gelesen werden; der Grund steht im Protokoll.</value></data>
@@ -2989,4 +2986,13 @@
   <data name="Palette_Title.Title" xml:space="preserve"><value>Befehlspalette</value></data>
   <data name="Palette_Title.CloseButtonText" xml:space="preserve"><value>Abbrechen</value></data>
   <data name="Palette_NoMatch.Text" xml:space="preserve"><value>Keine Seite und keine Aktion heißt so.</value></data>
+  <data name="Chat_AgentRound" xml:space="preserve"><value>Runde {0}</value></data>
+  <data name="Chat_AgentFacts" xml:space="preserve"><value>Fakten</value></data>
+  <data name="Chat_AgentObjections" xml:space="preserve"><value>Einwände</value></data>
+  <data name="Chat_AgentIdeas" xml:space="preserve"><value>Ideen</value></data>
+  <data name="Chat_AgentClosingAnswer" xml:space="preserve"><value>Schlussantwort</value></data>
+  <data name="Chat_AgentWroteNothing" xml:space="preserve"><value>Dieser Teil wurde nicht geschrieben. Der Grund steht im Protokoll.</value></data>
+  <data name="UserGuide_AiChat_Advanced5.Text" xml:space="preserve"><value>Antwortmodus: Die Auswahl unter dem Nachrichtenfeld bestimmt, wie Ihre nächste Nachricht beantwortet wird. „Solo“ gibt eine Antwort. Bei „Multi“ schreibt das Modell Fakten und Einwände getrennt und danach eine Schlussantwort, die beide zusammenführt. Bei „Debatte“ antworten Fakten, Einwände und Ideen in zwei Runden aufeinander, bevor die Schlussantwort folgt. Jeder Teil erscheint, sobald er geschrieben ist. „Multi“ braucht drei Modellaufrufe und „Debatte“ sieben; Cloud-Anbieter berechnen sie, und auf Ihrem Computer dauern sie entsprechend länger.</value></data>
+  <data name="Chat_ReplyStopped.Text" xml:space="preserve"><value>Angehalten</value></data>
+  <data name="Chat_StoppedEmpty" xml:space="preserve"><value>Angehalten, bevor die Antwort begann.</value></data>
 </root>

@@ -13,6 +13,7 @@ public class ChatMessageItem : ObservableObject
 {
     private string _content = string.Empty;
     private bool _isStreaming;
+    private bool _wasStopped;
     private string _feedbackRating = "none";
     private bool _isEditing;
     private string _editContent = string.Empty;
@@ -100,6 +101,13 @@ public class ChatMessageItem : ObservableObject
                 OnPropertyChanged(nameof(HasInlineContextNote));
             }
         }
+    }
+
+    /// <summary>Whether the user stopped this answer before it was complete.</summary>
+    public bool WasStopped
+    {
+        get => _wasStopped;
+        set => SetProperty(ref _wasStopped, value);
     }
 
     public string InlineContextStoryText

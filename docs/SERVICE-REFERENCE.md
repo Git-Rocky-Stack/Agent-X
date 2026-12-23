@@ -385,13 +385,11 @@ The profiles are `RoutingProfile.CostOptimized` (`cost-optimized`), `QualityOpti
 
 **Namespace**: `AgentX.Core.AI.Agents` | **Implementation**: `MultiAgentOrchestrator`
 
-Runs several agent roles (`AgentRole`: name, expertise, system prompt, temperature) over one task with the active provider. Used by the chat's orchestration modes (`ChatOrchestrationMode` in [IMessagingCoordinator](#app-chat-coordinators)). Predefined roles: `AgentRole.Researcher()`, `Critic()`, `Synthesizer()`, `Creative()` and `TechnicalExpert(domain)`. Honors cancellation and reports failed agents in the result's `Errors`.
+Has several agents write on one message with the active provider, then lets the model read what they wrote and give the closing answer. Used by the chat's answer modes (`ChatOrchestrationMode` in [IMessagingCoordinator](#app-chat-coordinators)). An agent is an `AgentRole` (id, name, system prompt, temperature): `Researcher`, `Critic`, `Creative` and `Synthesizer`, which writes the closing answer.
 
 | Member | Description |
 |--------|-------------|
-| `Task<OrchestrationResult> RunAsync(string task, IReadOnlyList<AgentRole> agents, OrchestratorStrategy strategy = OrchestratorStrategy.Sequential, CancellationToken ct = default)` | Runs the agents with one of the `OrchestratorStrategy` values: `Sequential`, `Parallel`, `Debate`, `DivideAndConquer`, `GenerateCritiqueRefine`. |
-| `Task<DebateResult> RunDebateAsync(string task, IReadOnlyList<AgentRole> agents, int rounds = 2, CancellationToken ct = default)` | Rounds of positions and counterpoints, then a synthesis. |
-| `Task<ParallelResult> RunParallelAsync(string task, IReadOnlyList<AgentRole> agents, CancellationToken ct = default)` | All agents at once, with the combined output. |
+| `IAsyncEnumerable<AgentPassage> RunAsync(string task, OrchestratorStrategy strategy, CancellationToken ct = default)` | Yields each passage (`Agent`, `Round`, `Text`) once it is written, the closing answer last. `Parallel`: researcher and critic at the same time (three model calls). `Debate`: researcher, critic and creative over two rounds, each reading the newest passages of the others (seven model calls). An agent that fails yields a passage with a null `Text`, and the reason goes to the log; when none wrote anything there is no closing answer. Cancelling throws. |
 
 ---
 
@@ -407,7 +405,7 @@ Sends a message, streams the reply and saves both. For every reply it:
 2. asks [IModelRouterService](#imodelrouterservice-and-itasktypedetector) for this reply's provider and model when `EnableModelRouting` is on (the decision applies to this reply only);
 3. collects memory context: up to 8 memories with similarity 0.65 or more from [ISemanticMemoryService](#isemanticmemoryservice), plus the durable summary of the conversation, plus the supplemental context of this reply (Research Mode's web results);
 4. assembles the prompt with [IContextAssemblyService](#icontextassemblyservice-isemanticcontextselector-iconversationcompressionservice) and keeps the result as the latest context inspection;
-5. streams the reply and saves it with the id of the model that wrote it, its token count, its generation time and the sources it cites (`MessageCitations` JSON);
+5. streams the reply and saves it with the id of the model that wrote it, its token count, its generation time and the sources it cites (`MessageCitations` JSON); a reply the user stops is saved as far as it got;
 6. extracts memories from the conversation in the background.
 
 Starting a new generation cancels one that is still running. An empty reply is not saved. Belief and voice learning ([ITemporalIdentityService](#itemporalidentityservice)) are run by the chat view model after the reply, not by this service. `ChatService` also exposes a public `RoutingDecisionMade` event (not on the interface).

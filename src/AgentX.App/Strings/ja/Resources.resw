@@ -1529,9 +1529,9 @@
   <data name="Chat_ConnectionDisconnected" xml:space="preserve"><value>未接続</value></data>
   <data name="Chat_ResearchModeOnTooltip" xml:space="preserve"><value>オン: 回答に出典付きの Web 検索結果が加わります。設定の [チャットの Web 検索] と検索プロバイダーが必要です。</value></data>
   <data name="Chat_ResearchModeOffTooltip" xml:space="preserve"><value>オフ: 回答は AI モデルと会話をもとに作られ、Web 検索結果は加わりません。</value></data>
-  <data name="Chat_OrchestrationParallelTooltip" xml:space="preserve"><value>マルチエージェント並列モード: リサーチャー、批評家、統合役が一緒に回答します</value></data>
-  <data name="Chat_OrchestrationDebateTooltip" xml:space="preserve"><value>マルチエージェント討論モード: 最終的な統合の前に、エージェント同士が主張を検証し合います</value></data>
-  <data name="Chat_OrchestrationSoloTooltip" xml:space="preserve"><value>ソロ モード: 通常の Agent-X のチャット応答</value></data>
+  <data name="Chat_OrchestrationParallelTooltip" xml:space="preserve"><value>事実と反論を別々に書き、その両方をまとめた回答を作ります。モデルを 3 回呼び出します。</value></data>
+  <data name="Chat_OrchestrationDebateTooltip" xml:space="preserve"><value>事実、反論、アイデアが 2 ラウンドにわたって互いに応え、最後にまとめの回答を作ります。モデルを 7 回呼び出します。</value></data>
+  <data name="Chat_OrchestrationSoloTooltip" xml:space="preserve"><value>モデルが 1 回だけ回答します。</value></data>
   <data name="Chat_IntelBadgeCurrent" xml:space="preserve"><value>要約は最新</value></data>
   <data name="Chat_IntelBadgeStale" xml:space="preserve"><value>要約が古い</value></data>
   <data name="Chat_IntelBadgePending" xml:space="preserve"><value>要約はまだありません</value></data>
@@ -1541,7 +1541,6 @@
   <data name="Chat_GenerationError" xml:space="preserve"><value>応答は作成されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Chat_ResponseKeptTitle" xml:space="preserve"><value>応答を残しました</value></data>
   <data name="Chat_ResponseKeptBody" xml:space="preserve"><value>モデルから新しい応答がなかったため、以前の応答を残しました。</value></data>
-  <data name="Chat_GenerationStopped" xml:space="preserve"><value>[生成を停止しました]</value></data>
   <data name="Chat_ResponseInProgressTitle" xml:space="preserve"><value>応答を生成中です</value></data>
   <data name="Chat_ResponseInProgressBody" xml:space="preserve"><value>現在の応答を停止するか完了するまで待ってから、もう一度お試しください。</value></data>
   <data name="Chat_DeleteFailedTitle" xml:space="preserve"><value>削除に失敗しました</value></data>
@@ -1589,8 +1588,6 @@
   <data name="Chat_ResearchTimedOut" xml:space="preserve"><value>Web 検索がタイムアウトしたため、この回答は AI モデルと会話だけをもとに作られます。</value></data>
   <data name="Chat_ResearchFailed" xml:space="preserve"><value>Web 検索に失敗したため、この回答は AI モデルと会話だけをもとに作られます。</value></data>
   <data name="Chat_NoWebSourcesTitle" xml:space="preserve"><value>Web ソースなし</value></data>
-  <data name="Chat_OrchestrationNoAnswerRetry" xml:space="preserve"><value>マルチエージェント オーケストレーションから使用できる回答が返されませんでした。アクティブな AI プロバイダーを確認して、もう一度お試しください。</value></data>
-  <data name="Chat_OrchestrationNoAnswer" xml:space="preserve"><value>マルチエージェント オーケストレーションから使用できる回答が返されませんでした。</value></data>
   <data name="Chat_BranchFailedTitle" xml:space="preserve"><value>ブランチを作成できませんでした</value></data>
   <data name="Chat_BranchLoadFailedTitle" xml:space="preserve"><value>ブランチを読み込めませんでした</value></data>
   <data name="Chat_BranchLoadFailedBody" xml:space="preserve"><value>この会話のブランチを読み込めませんでした。理由はログに記録されています。</value></data>
@@ -2989,4 +2986,13 @@
   <data name="Palette_Title.Title" xml:space="preserve"><value>コマンド パレット</value></data>
   <data name="Palette_Title.CloseButtonText" xml:space="preserve"><value>キャンセル</value></data>
   <data name="Palette_NoMatch.Text" xml:space="preserve"><value>その名前のページや操作はありません。</value></data>
+  <data name="Chat_AgentRound" xml:space="preserve"><value>ラウンド {0}</value></data>
+  <data name="Chat_AgentFacts" xml:space="preserve"><value>事実</value></data>
+  <data name="Chat_AgentObjections" xml:space="preserve"><value>反論</value></data>
+  <data name="Chat_AgentIdeas" xml:space="preserve"><value>アイデア</value></data>
+  <data name="Chat_AgentClosingAnswer" xml:space="preserve"><value>まとめの回答</value></data>
+  <data name="Chat_AgentWroteNothing" xml:space="preserve"><value>この部分は作成されませんでした。理由はログに記録されています。</value></data>
+  <data name="UserGuide_AiChat_Advanced5.Text" xml:space="preserve"><value>回答モード：メッセージ欄の下のドロップダウンで、次のメッセージへの回答方法を選びます。「ソロ」は 1 つの回答を返します。「マルチ」では、モデルが事実と反論を別々に書き、その両方をまとめた回答を作ります。「ディベート」では、事実、反論、アイデアが 2 ラウンドにわたって互いに応えてから、まとめの回答を作ります。各部分は書き上がるとすぐに表示されます。「マルチ」はモデルを 3 回、「ディベート」は 7 回呼び出します。クラウド プロバイダーではその分の料金がかかり、お使いのコンピューターではその分時間がかかります。</value></data>
+  <data name="Chat_ReplyStopped.Text" xml:space="preserve"><value>停止しました</value></data>
+  <data name="Chat_StoppedEmpty" xml:space="preserve"><value>回答が始まる前に停止しました。</value></data>
 </root>

@@ -1272,19 +1272,21 @@ ChatViewModel -> MessagingCoordinator
             save the answer (tokens, time, model, citations)
             background: memory extraction
     multi-agent mode (Parallel or Debate):
-        MultiAgentOrchestrator.RunAsync(task, roles, strategy)
-            Parallel: Researcher, Critic, Synthesizer answer independently
-            Debate:   Researcher, Critic, Creative argue for 2 rounds
-            -> a synthesis document assembled from their answers (consensus,
-               disagreements, contributions), without another model call
-        save the user message and the synthesis like a standard reply
+        save user message
+        MultiAgentOrchestrator.RunAsync(task, strategy)
+            Parallel: Researcher and Critic write at the same time
+            Debate:   Researcher, Critic and Creative answer each other for 2 rounds
+            then the Synthesizer reads what they wrote and gives the closing answer
+                -> each passage appended to the answer bubble once it is written
+        save the passages as one reply (tokens, time, model, citations)
     |
     v
 ChatViewModel background pass: Temporal Identity processes the prompt (beliefs), learns
 the voice profile, and detects insights
 ```
 
-Stop cancels the generation; a failed or stopped regeneration keeps the previous answer.
+Stop cancels the generation and saves what was written so far as the reply; a failed or stopped
+regeneration keeps the previous answer.
 
 ### 8.3 RAG (Ask Your Files) Flow
 

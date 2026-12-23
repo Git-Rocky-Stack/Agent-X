@@ -125,7 +125,7 @@ thirtieth page reached on first run or through Jump To:
 - Memory: after each reply the model is asked to note facts worth keeping; up to eight stored
   facts that closely match a new message are added to the context. The context inspector lists
   them and can delete them. Suggested follow-up questions appear after replies.
-- Modes: Solo, Multi (researcher, critic and synthesizer respond together) and Debate.
+- Answer modes: Solo, Multi (facts and objections, then a closing answer; three model calls) and Debate (facts, objections and ideas over two rounds, then a closing answer; seven model calls).
 - Research Mode (off by default; Settings > Research Mode with a Brave or Serper API key or a
   SearXNG address) adds web search results to the answer and lists them under Web sources.
 - Voice input through the microphone button, once the speech-to-text model is installed.

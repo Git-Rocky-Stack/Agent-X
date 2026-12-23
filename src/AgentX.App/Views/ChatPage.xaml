@@ -567,6 +567,10 @@
                                                     <TextBlock Text="{x:Bind FormattedTime}"
                                                                VerticalAlignment="Center"
                                                                Style="{StaticResource ChatTimestampStyle}" />
+                                                    <TextBlock x:Uid="Chat_ReplyStopped" Text="Stopped"
+                                                               VerticalAlignment="Center"
+                                                               Style="{StaticResource MessageMetaStyle}"
+                                                               Visibility="{x:Bind WasStopped, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
                                                     <!-- The stats arrive when a streamed reply completes,
                                                          after this bubble is already realized. -->
                                                     <TextBlock Text="{x:Bind FormattedTokens, Mode=OneWay}"
@@ -579,8 +583,10 @@
                                                                Visibility="{x:Bind FormattedTokenSpeed, Mode=OneWay, Converter={StaticResource StringToVisibility}}" />
                                                 </StackPanel>
 
+                                                <!-- There is nothing to rate, copy or replace before the reply is written -->
                                                 <StackPanel Orientation="Horizontal"
-                                                            Spacing="8">
+                                                            Spacing="8"
+                                                            Visibility="{x:Bind IsStreaming, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}">
 
                                                     <!-- Thumbs up -->
                                                     <ToggleButton Style="{StaticResource ToolbarToggleButtonStyle}"

@@ -293,9 +293,10 @@ public class ChatService : IChatService
 
     /// <summary>
     /// Assembles the context for <paramref name="currentQuery"/>, streams the reply, and persists
-    /// it once it is complete, with the model that wrote it and the sources it was given. When
-    /// <paramref name="replacedMessageId"/> is set, that answer is removed only after the new one
-    /// has been saved, so a stop or a failure keeps it.
+    /// it with the model that wrote it and the sources it was given: once it is complete, or as
+    /// far as it got when the user stops it. When <paramref name="replacedMessageId"/> is set,
+    /// that answer is removed only after the new one is complete and saved, so a stop or a
+    /// failure keeps it.
     /// </summary>
     private async IAsyncEnumerable<string> StreamReplyAsync(
         long conversationId,
@@ -359,27 +360,43 @@ public class ChatService : IChatService
             ? _aiService.StreamChatAsync(chatMessages, systemPrompt, options, ct)
             : StreamFromRoutedProviderAsync(routedTarget, chatMessages, systemPrompt, options, ct);
 
-        await foreach (var token in stream)
+        // 8. Persist the assistant response
+        async Task SaveReplyAsync()
         {
-            responseBuilder.Append(token);
-            tokenCount++;
-            yield return token;
-        }
-
-        stopwatch.Stop();
-        var fullResponse = responseBuilder.ToString();
-
-        // 8. Persist the complete assistant response
-        if (!string.IsNullOrEmpty(fullResponse))
-        {
+            stopwatch.Stop();
             await _conversationService.AddMessageAsync(
                 conversationId,
                 "assistant",
-                fullResponse,
+                responseBuilder.ToString(),
                 tokenCount: tokenCount,
                 generationTimeMs: stopwatch.Elapsed.TotalMilliseconds,
                 modelId: answeringModelId,
                 citationsJson: MessageCitations.Serialize(supplementalContext?.Citations));
+        }
+
+        var isComplete = false;
+        try
+        {
+            await foreach (var token in stream)
+            {
+                responseBuilder.Append(token);
+                tokenCount++;
+                yield return token;
+            }
+
+            isComplete = true;
+        }
+        finally
+        {
+            if (!isComplete && ct.IsCancellationRequested && replacedMessageId is null && responseBuilder.Length > 0)
+            {
+                await SaveReplyAsync();
+            }
+        }
+
+        if (responseBuilder.Length > 0)
+        {
+            await SaveReplyAsync();
 
             if (replacedMessageId is long replaced)
             {

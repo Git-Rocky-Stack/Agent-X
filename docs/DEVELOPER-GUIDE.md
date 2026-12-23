@@ -1364,9 +1364,10 @@ With Enable Auto-Routing on (Settings, Multi-Model Routing), `ModelRouterService
 message (`TaskTypeDetector`) and picks a provider and model from the active profile (`balanced`,
 `cost-optimized` or `quality-optimized`) for that reply only.
 
-`MultiAgentOrchestrator` runs the chat's multi-agent modes: Parallel (researcher, critic and
-synthesizer) and Debate (researcher, critic and creative, two rounds). The final synthesis is
-assembled as text, without another model call. There is no tool calling.
+`MultiAgentOrchestrator` runs the chat's multi-agent modes: Parallel (researcher and critic at the
+same time) and Debate (researcher, critic and creative, two rounds). In both, a last model call reads
+what they wrote and gives the closing answer. `RunAsync` yields each passage once it is written, and
+`AgentPassageText` in the app words the headings above them. There is no tool calling.
 
 ---
 

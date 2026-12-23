@@ -27,6 +27,19 @@ public sealed class MarkdownParserTests
     }
 
     [Fact]
+    public void A_heading_keeps_its_level()
+    {
+        MarkdownParser.Parse("# Report\n## Round 1\n### Facts\n#### Detail\n#5 is not a heading")
+            .Select(segment => (segment.Type, segment.Level, segment.Content))
+            .Should().Equal(
+                (SegmentType.Heading, 1, "Report"),
+                (SegmentType.Heading, 2, "Round 1"),
+                (SegmentType.Heading, 3, "Facts"),
+                (SegmentType.Heading, 4, "Detail"),
+                (SegmentType.Text, 0, "#5 is not a heading"));
+    }
+
+    [Fact]
     public void A_nested_list_keeps_its_levels()
     {
         MarkdownParser.Parse("- Outer\n  - Inner\n    1. Innermost\n          - Deeper still")

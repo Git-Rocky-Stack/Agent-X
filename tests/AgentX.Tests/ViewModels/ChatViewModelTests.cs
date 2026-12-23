@@ -1537,8 +1537,9 @@ public sealed class ChatViewModelTests
         {
             ConversationId = 42,
             WasCancelled = true,
-            ResponseContent = "Partial\n\n[Generation stopped]",
-            UserMessageId = 1001
+            ResponseContent = "Partial",
+            UserMessageId = 1001,
+            AssistantMessageId = 1002
         });
         await sending;
 
@@ -1548,7 +1549,9 @@ public sealed class ChatViewModelTests
         viewModel.SendMessageCommand.CanExecute(null).Should().BeTrue();
         var answer = viewModel.Messages[1];
         answer.IsStreaming.Should().BeFalse();
-        answer.Content.Should().Be("Partial\n\n[Generation stopped]");
+        answer.Content.Should().Be("Partial", "what the model wrote stays its own words");
+        answer.WasStopped.Should().BeTrue();
+        answer.MessageId.Should().Be(1002, "a stopped answer is saved, so it can be rated and deleted like any other");
         viewModel.Messages[0].MessageId.Should().Be(1001, "the prompt was saved before the stop");
     }
 
@@ -2807,7 +2810,7 @@ public sealed class ChatViewModelTests
     }
 
     [Fact]
-    public async Task AStoppedResponseWithNoText_IsMarkedInTheUsersLanguage()
+    public async Task AStoppedResponseWithNoText_SaysSoInTheUsersLanguage()
     {
         SetupSend("Long question", new SendMessageResult { ConversationId = 42, WasCancelled = true, ResponseContent = string.Empty });
         var viewModel = CreateViewModel(ReswLocalization.For("es"));
@@ -2816,7 +2819,8 @@ public sealed class ChatViewModelTests
 
         await viewModel.SendMessageCommand.ExecuteAsync(null);
 
-        viewModel.Messages[1].Content.Should().Be("[Generación detenida]");
+        viewModel.Messages[1].Content.Should().Be("Se detuvo antes de que empezara la respuesta.");
+        viewModel.Messages[1].WasStopped.Should().BeFalse("the text already says it");
     }
 
     [Fact]

@@ -362,7 +362,7 @@ public sealed class AskFilesViewModelTests
     }
 
     [Fact]
-    public async Task Stop_KeepsWhatHasArrivedAndSaysThatItEndsThere()
+    public async Task Stop_KeepsWhatHasArrivedAndMarksItAsStopped()
     {
         var viewModel = CreateViewModel();
         AnswerUntilStopped("Revenue grew");
@@ -373,7 +373,8 @@ public sealed class AskFilesViewModelTests
         viewModel.AskCancelCommand.Execute(null);
         await asking;
 
-        viewModel.Messages.Last().Content.Should().Be("Revenue grew\n\n[Generation stopped]");
+        viewModel.Messages.Last().Content.Should().Be("Revenue grew");
+        viewModel.Messages.Last().WasStopped.Should().BeTrue();
         viewModel.Messages.Last().IsStreaming.Should().BeFalse();
         viewModel.IsGenerating.Should().BeFalse();
     }

@@ -1529,9 +1529,9 @@
   <data name="Chat_ConnectionDisconnected" xml:space="preserve"><value>Desconectado</value></data>
   <data name="Chat_ResearchModeOnTooltip" xml:space="preserve"><value>Activado: las respuestas añaden resultados de búsqueda web con sus fuentes. Requiere Búsqueda web en el chat y un proveedor de búsqueda en Configuración.</value></data>
   <data name="Chat_ResearchModeOffTooltip" xml:space="preserve"><value>Desactivado: las respuestas provienen del modelo de IA y de la conversación, sin resultados de búsqueda web.</value></data>
-  <data name="Chat_OrchestrationParallelTooltip" xml:space="preserve"><value>Modo multiagente en paralelo: el investigador, el crítico y el sintetizador responden juntos</value></data>
-  <data name="Chat_OrchestrationDebateTooltip" xml:space="preserve"><value>Modo multiagente en debate: los agentes cuestionan las posturas antes de la síntesis final</value></data>
-  <data name="Chat_OrchestrationSoloTooltip" xml:space="preserve"><value>Modo individual: respuesta de chat estándar de Agent-X</value></data>
+  <data name="Chat_OrchestrationParallelTooltip" xml:space="preserve"><value>Los hechos y las objeciones se escriben por separado y una respuesta final reúne ambos. Tres llamadas al modelo.</value></data>
+  <data name="Chat_OrchestrationDebateTooltip" xml:space="preserve"><value>Hechos, objeciones e ideas se responden entre sí en dos rondas y después llega una respuesta final. Siete llamadas al modelo.</value></data>
+  <data name="Chat_OrchestrationSoloTooltip" xml:space="preserve"><value>Una respuesta del modelo.</value></data>
   <data name="Chat_IntelBadgeCurrent" xml:space="preserve"><value>Resumen al día</value></data>
   <data name="Chat_IntelBadgeStale" xml:space="preserve"><value>Resumen desactualizado</value></data>
   <data name="Chat_IntelBadgePending" xml:space="preserve"><value>Aún no hay resumen</value></data>
@@ -1541,7 +1541,6 @@
   <data name="Chat_GenerationError" xml:space="preserve"><value>No se escribió ninguna respuesta. Inténtelo de nuevo; el motivo está en el registro.</value></data>
   <data name="Chat_ResponseKeptTitle" xml:space="preserve"><value>Respuesta conservada</value></data>
   <data name="Chat_ResponseKeptBody" xml:space="preserve"><value>El modelo no devolvió una nueva respuesta, así que se conservó la anterior.</value></data>
-  <data name="Chat_GenerationStopped" xml:space="preserve"><value>[Generación detenida]</value></data>
   <data name="Chat_ResponseInProgressTitle" xml:space="preserve"><value>Respuesta en curso</value></data>
   <data name="Chat_ResponseInProgressBody" xml:space="preserve"><value>Detenga la respuesta actual o espere a que termine y vuelva a intentarlo.</value></data>
   <data name="Chat_DeleteFailedTitle" xml:space="preserve"><value>Error al eliminar</value></data>
@@ -1589,8 +1588,6 @@
   <data name="Chat_ResearchTimedOut" xml:space="preserve"><value>Se agotó el tiempo de espera de la búsqueda web, así que esta respuesta solo proviene del modelo de IA y de la conversación.</value></data>
   <data name="Chat_ResearchFailed" xml:space="preserve"><value>La búsqueda web falló, así que esta respuesta solo proviene del modelo de IA y de la conversación.</value></data>
   <data name="Chat_NoWebSourcesTitle" xml:space="preserve"><value>Sin fuentes web</value></data>
-  <data name="Chat_OrchestrationNoAnswerRetry" xml:space="preserve"><value>La orquestación multiagente no devolvió una respuesta utilizable. Compruebe el proveedor de IA activo y vuelva a intentarlo.</value></data>
-  <data name="Chat_OrchestrationNoAnswer" xml:space="preserve"><value>La orquestación multiagente no devolvió una respuesta utilizable.</value></data>
   <data name="Chat_BranchFailedTitle" xml:space="preserve"><value>Rama no creada</value></data>
   <data name="Chat_BranchLoadFailedTitle" xml:space="preserve"><value>Ramas no cargadas</value></data>
   <data name="Chat_BranchLoadFailedBody" xml:space="preserve"><value>No se pudieron leer las ramas de esta conversación; el motivo está en el registro.</value></data>
@@ -2989,4 +2986,13 @@
   <data name="Palette_Title.Title" xml:space="preserve"><value>Paleta de comandos</value></data>
   <data name="Palette_Title.CloseButtonText" xml:space="preserve"><value>Cancelar</value></data>
   <data name="Palette_NoMatch.Text" xml:space="preserve"><value>Ninguna página ni acción tiene ese nombre.</value></data>
+  <data name="Chat_AgentRound" xml:space="preserve"><value>Ronda {0}</value></data>
+  <data name="Chat_AgentFacts" xml:space="preserve"><value>Hechos</value></data>
+  <data name="Chat_AgentObjections" xml:space="preserve"><value>Objeciones</value></data>
+  <data name="Chat_AgentIdeas" xml:space="preserve"><value>Ideas</value></data>
+  <data name="Chat_AgentClosingAnswer" xml:space="preserve"><value>Respuesta final</value></data>
+  <data name="Chat_AgentWroteNothing" xml:space="preserve"><value>Esta parte no se escribió. El motivo está en el registro.</value></data>
+  <data name="UserGuide_AiChat_Advanced5.Text" xml:space="preserve"><value>Modo de respuesta: La lista desplegable bajo el campo de mensaje decide cómo se responde a su próximo mensaje. Solo da una respuesta. En Multi, el modelo escribe los hechos y las objeciones por separado y después una respuesta final que reúne ambos. En Debate, hechos, objeciones e ideas se responden entre sí en dos rondas antes de la respuesta final. Cada parte aparece en cuanto está escrita. Multi hace tres llamadas al modelo y Debate siete, que los proveedores en la nube facturan y que en su equipo tardan otro tanto más.</value></data>
+  <data name="Chat_ReplyStopped.Text" xml:space="preserve"><value>Detenido</value></data>
+  <data name="Chat_StoppedEmpty" xml:space="preserve"><value>Se detuvo antes de que empezara la respuesta.</value></data>
 </root>

@@ -1101,16 +1101,14 @@ public partial class ChatViewModel : ObservableObject, IDisposable
 
         if (result.WasCancelled || result.HadError)
         {
-            if (generation.ReplacedAssistantMessage is not null)
+            if (generation.ReplacedAssistantMessage is not null && result.AssistantMessageId is null)
             {
-                // The coordinator kept the previous answer, so the screen shows it again.
+                // The previous answer was kept, so the screen shows it again.
                 RestoreReplacedAnswer(generation);
             }
             else if (result.WasCancelled)
             {
-                generation.AssistantMessage.Content = string.IsNullOrEmpty(result.ResponseContent)
-                    ? AppendStopMarker(generation.AssistantMessage.Content)
-                    : result.ResponseContent;
+                ShowStopped(generation.AssistantMessage, result.ResponseContent);
             }
             else
             {
@@ -1121,6 +1119,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             // a failure; stamping it lets edit, branch and delete act on the saved row. A send
             // that created its conversation keeps that conversation rather than orphaning it.
             StampPersistedIdentity(generation.UserMessage, result.UserMessageId, result.UserMessageSortOrder, result.ConversationId);
+            StampPersistedIdentity(generation.AssistantMessage, result.AssistantMessageId, result.AssistantMessageSortOrder, result.ConversationId);
             AdoptConversation(result.ConversationId, result.ConversationTitle);
             UpdateConversationRow();
 
@@ -1291,10 +1290,15 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         }
     }
 
-    private string AppendStopMarker(string content)
+    /// <summary>Shows a stopped answer as far as it got, or says that there is none of it.</summary>
+    private void ShowStopped(ChatMessageItem answer, string written)
     {
-        var marker = _localization.GetString("Chat_GenerationStopped");
-        return string.IsNullOrEmpty(content) ? marker : content + "\n\n" + marker;
+        answer.Content = string.IsNullOrEmpty(written) ? answer.Content : written;
+        answer.WasStopped = answer.Content.Length > 0;
+        if (!answer.WasStopped)
+        {
+            answer.Content = _localization.GetString("Chat_StoppedEmpty");
+        }
     }
 
     /// <summary>

@@ -1024,8 +1024,8 @@
   <data name="Chat_VoiceInputTip.ToolTipService.ToolTip" xml:space="preserve"><value>语音输入: 点击开始录音</value></data>
   <data name="Chat_StopRecordingTip.ToolTipService.ToolTip" xml:space="preserve"><value>停止录音并转写</value></data>
   <data name="Chat_InspectAssembledTip.ToolTipService.ToolTip" xml:space="preserve"><value>显示最新回答所依据的内容以及已存储的记忆</value></data>
-  <data name="Chat_ModeSolo.Text" xml:space="preserve"><value>单模型</value></data>
-  <data name="Chat_ModeMulti.Text" xml:space="preserve"><value>多模型</value></data>
+  <data name="Chat_ModeSolo.Text" xml:space="preserve"><value>单次</value></data>
+  <data name="Chat_ModeMulti.Text" xml:space="preserve"><value>多角度</value></data>
   <data name="Chat_ModeDebate.Text" xml:space="preserve"><value>辩论</value></data>
   <data name="Chat_SendBtn.ToolTipService.ToolTip" xml:space="preserve"><value>发送消息 (Enter)</value></data>
   <data name="Chat_SendBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>发送消息</value></data>
@@ -1529,9 +1529,9 @@
   <data name="Chat_ConnectionDisconnected" xml:space="preserve"><value>未连接</value></data>
   <data name="Chat_ResearchModeOnTooltip" xml:space="preserve"><value>开启：回答会加入带来源的网络搜索结果。需要在“设置”中开启“聊天中的网络搜索”并配置搜索提供商。</value></data>
   <data name="Chat_ResearchModeOffTooltip" xml:space="preserve"><value>关闭：回答来自 AI 模型和对话内容，不加入网络搜索结果。</value></data>
-  <data name="Chat_OrchestrationParallelTooltip" xml:space="preserve"><value>多智能体并行模式：研究者、评论者和综合者共同回答</value></data>
-  <data name="Chat_OrchestrationDebateTooltip" xml:space="preserve"><value>多智能体辩论模式：各智能体在最终综合前相互质疑观点</value></data>
-  <data name="Chat_OrchestrationSoloTooltip" xml:space="preserve"><value>单一模式：标准的 Agent-X 聊天回复</value></data>
+  <data name="Chat_OrchestrationParallelTooltip" xml:space="preserve"><value>分别写出事实和异议，再由最终回答综合两者。调用模型三次。</value></data>
+  <data name="Chat_OrchestrationDebateTooltip" xml:space="preserve"><value>事实、异议和想法在两轮中相互回应，最后给出最终回答。调用模型七次。</value></data>
+  <data name="Chat_OrchestrationSoloTooltip" xml:space="preserve"><value>模型给出一个回答。</value></data>
   <data name="Chat_IntelBadgeCurrent" xml:space="preserve"><value>摘要是最新的</value></data>
   <data name="Chat_IntelBadgeStale" xml:space="preserve"><value>摘要已过时</value></data>
   <data name="Chat_IntelBadgePending" xml:space="preserve"><value>尚无摘要</value></data>
@@ -1541,7 +1541,6 @@
   <data name="Chat_GenerationError" xml:space="preserve"><value>未生成回复。请重试；原因见日志。</value></data>
   <data name="Chat_ResponseKeptTitle" xml:space="preserve"><value>已保留回复</value></data>
   <data name="Chat_ResponseKeptBody" xml:space="preserve"><value>模型没有返回新回复，因此保留了之前的回复。</value></data>
-  <data name="Chat_GenerationStopped" xml:space="preserve"><value>[已停止生成]</value></data>
   <data name="Chat_ResponseInProgressTitle" xml:space="preserve"><value>正在生成回复</value></data>
   <data name="Chat_ResponseInProgressBody" xml:space="preserve"><value>请停止当前回复或等待其完成，然后重试。</value></data>
   <data name="Chat_DeleteFailedTitle" xml:space="preserve"><value>删除失败</value></data>
@@ -1589,8 +1588,6 @@
   <data name="Chat_ResearchTimedOut" xml:space="preserve"><value>网络搜索超时，因此此回答仅来自 AI 模型和对话内容。</value></data>
   <data name="Chat_ResearchFailed" xml:space="preserve"><value>网络搜索失败，因此此回答仅来自 AI 模型和对话内容。</value></data>
   <data name="Chat_NoWebSourcesTitle" xml:space="preserve"><value>没有网页来源</value></data>
-  <data name="Chat_OrchestrationNoAnswerRetry" xml:space="preserve"><value>多智能体编排未返回可用的回答。请检查当前的 AI 提供商，然后重试。</value></data>
-  <data name="Chat_OrchestrationNoAnswer" xml:space="preserve"><value>多智能体编排未返回可用的回答。</value></data>
   <data name="Chat_BranchFailedTitle" xml:space="preserve"><value>未创建分支</value></data>
   <data name="Chat_BranchLoadFailedTitle" xml:space="preserve"><value>未加载分支</value></data>
   <data name="Chat_BranchLoadFailedBody" xml:space="preserve"><value>无法读取此对话的分支；原因见日志。</value></data>
@@ -2989,4 +2986,13 @@
   <data name="Palette_Title.Title" xml:space="preserve"><value>命令面板</value></data>
   <data name="Palette_Title.CloseButtonText" xml:space="preserve"><value>取消</value></data>
   <data name="Palette_NoMatch.Text" xml:space="preserve"><value>没有叫此名称的页面或操作。</value></data>
+  <data name="Chat_AgentRound" xml:space="preserve"><value>第 {0} 轮</value></data>
+  <data name="Chat_AgentFacts" xml:space="preserve"><value>事实</value></data>
+  <data name="Chat_AgentObjections" xml:space="preserve"><value>异议</value></data>
+  <data name="Chat_AgentIdeas" xml:space="preserve"><value>想法</value></data>
+  <data name="Chat_AgentClosingAnswer" xml:space="preserve"><value>最终回答</value></data>
+  <data name="Chat_AgentWroteNothing" xml:space="preserve"><value>这一部分未能写出。原因见日志。</value></data>
+  <data name="UserGuide_AiChat_Advanced5.Text" xml:space="preserve"><value>回答模式：消息框下方的下拉列表决定如何回答您的下一条消息。“单次”给出一个回答。“多角度”让模型分别写出事实和异议，再写出综合两者的最终回答。“辩论”让事实、异议和想法在两轮中相互回应，然后给出最终回答。每一部分写好后立即显示。“多角度”调用模型三次，“辩论”调用七次；云提供商会按次计费，在您自己的电脑上则需要相应更长的时间。</value></data>
+  <data name="Chat_ReplyStopped.Text" xml:space="preserve"><value>已停止</value></data>
+  <data name="Chat_StoppedEmpty" xml:space="preserve"><value>在回答开始前已停止。</value></data>
 </root>

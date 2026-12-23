@@ -1347,6 +1347,16 @@
         </Setter>
     </Style>
 
+    <!-- A list shows its rows at once. Fluent fades and slides them in each time it is filled,
+         which leaves the plate empty for a moment. -->
+    <Style TargetType="ListView">
+        <Setter Property="ItemContainerTransitions">
+            <Setter.Value>
+                <TransitionCollection />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style TargetType="ComboBox">
         <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="VerticalContentAlignment" Value="Center" />

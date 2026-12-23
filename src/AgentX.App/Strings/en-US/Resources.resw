@@ -1715,9 +1715,9 @@
   <data name="Chat_ConnectionDisconnected" xml:space="preserve"><value>Disconnected</value></data>
   <data name="Chat_ResearchModeOnTooltip" xml:space="preserve"><value>On: answers add web search results with their sources. Needs Web search in chat and a search provider in Settings.</value></data>
   <data name="Chat_ResearchModeOffTooltip" xml:space="preserve"><value>Off: answers come from the AI model and the conversation, without web search results.</value></data>
-  <data name="Chat_OrchestrationParallelTooltip" xml:space="preserve"><value>Multi-agent parallel mode: researcher, critic, and synthesizer respond together</value></data>
-  <data name="Chat_OrchestrationDebateTooltip" xml:space="preserve"><value>Multi-agent debate mode: agents challenge positions before the final synthesis</value></data>
-  <data name="Chat_OrchestrationSoloTooltip" xml:space="preserve"><value>Solo mode: standard Agent-X chat response</value></data>
+  <data name="Chat_OrchestrationParallelTooltip" xml:space="preserve"><value>Facts and objections are written separately, then a closing answer draws on both. Three model calls.</value></data>
+  <data name="Chat_OrchestrationDebateTooltip" xml:space="preserve"><value>Facts, objections and ideas answer each other over two rounds, then comes a closing answer. Seven model calls.</value></data>
+  <data name="Chat_OrchestrationSoloTooltip" xml:space="preserve"><value>One answer from the model.</value></data>
   <data name="Chat_IntelBadgeCurrent" xml:space="preserve"><value>Summary up to date</value></data>
   <data name="Chat_IntelBadgeStale" xml:space="preserve"><value>Summary out of date</value></data>
   <data name="Chat_IntelBadgePending" xml:space="preserve"><value>No summary yet</value></data>
@@ -1727,7 +1727,6 @@
   <data name="Chat_GenerationError" xml:space="preserve"><value>No response was written. Try again; the log has the reason.</value></data>
   <data name="Chat_ResponseKeptTitle" xml:space="preserve"><value>Response kept</value></data>
   <data name="Chat_ResponseKeptBody" xml:space="preserve"><value>The model returned no new response, so the previous one was kept.</value></data>
-  <data name="Chat_GenerationStopped" xml:space="preserve"><value>[Generation stopped]</value></data>
   <data name="Chat_ResponseInProgressTitle" xml:space="preserve"><value>Response in progress</value></data>
   <data name="Chat_ResponseInProgressBody" xml:space="preserve"><value>Stop the current response or wait for it to finish, then try again.</value></data>
   <data name="Chat_DeleteFailedTitle" xml:space="preserve"><value>Delete failed</value></data>
@@ -1775,8 +1774,6 @@
   <data name="Chat_ResearchTimedOut" xml:space="preserve"><value>The web search timed out, so this answer comes from the AI model and the conversation only.</value></data>
   <data name="Chat_ResearchFailed" xml:space="preserve"><value>The web search failed, so this answer comes from the AI model and the conversation only.</value></data>
   <data name="Chat_NoWebSourcesTitle" xml:space="preserve"><value>No web sources</value></data>
-  <data name="Chat_OrchestrationNoAnswerRetry" xml:space="preserve"><value>Multi-agent orchestration did not return a usable answer. Check the active AI provider and try again.</value></data>
-  <data name="Chat_OrchestrationNoAnswer" xml:space="preserve"><value>Multi-agent orchestration did not return a usable answer.</value></data>
   <data name="Chat_BranchFailedTitle" xml:space="preserve"><value>Branch not created</value></data>
   <data name="Chat_BranchLoadFailedTitle" xml:space="preserve"><value>Branches not loaded</value></data>
   <data name="Chat_BranchLoadFailedBody" xml:space="preserve"><value>The branches of this conversation could not be read; the log has the reason.</value></data>
@@ -3099,4 +3096,13 @@
   <data name="Palette_Title.Title" xml:space="preserve"><value>Command Palette</value></data>
   <data name="Palette_Title.CloseButtonText" xml:space="preserve"><value>Cancel</value></data>
   <data name="Palette_NoMatch.Text" xml:space="preserve"><value>No page or action has that name.</value></data>
+  <data name="Chat_AgentRound" xml:space="preserve"><value>Round {0}</value></data>
+  <data name="Chat_AgentFacts" xml:space="preserve"><value>Facts</value></data>
+  <data name="Chat_AgentObjections" xml:space="preserve"><value>Objections</value></data>
+  <data name="Chat_AgentIdeas" xml:space="preserve"><value>Ideas</value></data>
+  <data name="Chat_AgentClosingAnswer" xml:space="preserve"><value>Closing answer</value></data>
+  <data name="Chat_AgentWroteNothing" xml:space="preserve"><value>This part was not written. The log has the reason.</value></data>
+  <data name="UserGuide_AiChat_Advanced5.Text" xml:space="preserve"><value>Answer Mode: The drop-down under the message field chooses how your next message is answered. Solo gives one answer. Multi has the model write facts and objections separately and then a closing answer that draws on both. Debate lets facts, objections and ideas answer each other over two rounds before the closing answer. Every part is shown as soon as it is written. Multi makes three model calls and Debate seven, which cloud providers bill, and on your own computer they take that much longer.</value></data>
+  <data name="Chat_ReplyStopped.Text" xml:space="preserve"><value>Stopped</value></data>
+  <data name="Chat_StoppedEmpty" xml:space="preserve"><value>Stopped before the answer began.</value></data>
 </root>

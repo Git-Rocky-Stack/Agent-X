@@ -541,6 +541,40 @@ public sealed class ChatServiceContextAssemblyTests
         writes.Should().BeEmpty();
     }
 
+    /// <summary>
+    /// A stopped answer stayed on screen and was gone when the conversation was opened again. It
+    /// is saved as far as it got, unless it was to replace an answer that exists.
+    /// </summary>
+    [Theory]
+    [InlineData(false, "add assistant: Half an")]
+    [InlineData(true)]
+    public async Task AStoppedAnswer_IsSavedAsFarAsItGot_UnlessItReplacesOne(bool hasAnswer, params string[] expectedWrites)
+    {
+        var prompt = Message(10, "user", "Why is startup failing?", 0);
+        var writes = hasAnswer
+            ? SetupRegenerationThread(prompt, Message(11, "assistant", "Previous answer", 1))
+            : SetupRegenerationThread(prompt);
+        using var stop = new CancellationTokenSource();
+        _aiService
+            .Setup(service => service.StreamChatAsync(
+                It.IsAny<IReadOnlyList<ChatMessage>>(), It.IsAny<string?>(), It.IsAny<ChatOptions?>(), It.IsAny<CancellationToken>()))
+            .Returns((IReadOnlyList<ChatMessage> _, string? _, ChatOptions? _, CancellationToken ct) => HalfAnAnswer(ct));
+
+        var act = () => DrainAsync(CreateSut().RegenerateResponseAsync(42, 10, stop.Token));
+
+        await act.Should().ThrowAsync<OperationCanceledException>();
+        writes.Should().Equal(expectedWrites);
+
+        async IAsyncEnumerable<string> HalfAnAnswer([EnumeratorCancellation] CancellationToken ct)
+        {
+            yield return "Half";
+            yield return " an";
+            await stop.CancelAsync();
+            ct.ThrowIfCancellationRequested();
+            yield return " answer";
+        }
+    }
+
     [Fact]
     public async Task RegenerateResponseAsync_WhenLaterMessagesFollowTheAnswer_RefusesAndChangesNothing()
     {

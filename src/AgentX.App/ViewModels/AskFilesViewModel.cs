@@ -120,7 +120,11 @@ public partial class AskFilesViewModel : ObservableObject
         catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
             _logger.Information("An answer was stopped by the user");
-            answer.EndWith(_localization.GetString("Chat_GenerationStopped"));
+            answer.WasStopped = answer.Content.Length > 0;
+            if (!answer.WasStopped)
+            {
+                answer.Content = _localization.GetString("Chat_StoppedEmpty");
+            }
         }
         catch (Exception ex)
         {
@@ -259,6 +263,9 @@ public partial class AskFilesMessage : ObservableObject
     private string _content = string.Empty;
 
     [ObservableProperty] private bool _isStreaming;
+
+    /// <summary>Whether the user stopped this answer before it was complete.</summary>
+    [ObservableProperty] private bool _wasStopped;
 
     /// <summary>
     /// Sources of the answer. Assigned when the answer completes, after the message is
