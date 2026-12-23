@@ -14,8 +14,12 @@
 .PARAMETER Profiles
     Which installers to build: 'slim', 'offline', or 'both' (default).
 
+    What is signed and listed in SHA256SUMS.txt is what this run built: the publish folder is emptied
+    before publishing, and installers of earlier runs stay in installer-output unsigned and unlisted.
+
 .PARAMETER SkipPublish
-    Reuse an existing publish\win-x64 instead of re-publishing.
+    Reuse an existing publish\win-x64 instead of re-publishing. For trying out the installer only:
+    nobody can say which source that folder came from, so -RequireSign refuses it.
 
 .EXAMPLE
     ./build-installers.ps1                       # publish + build both
@@ -48,6 +52,7 @@ $issPath = Join-Path $projectRoot "installer\AgentX-Setup.iss"
 $publishDir = Join-Path $projectRoot "publish\win-x64"
 $appProject = Join-Path $projectRoot "src\AgentX.App\AgentX.App.csproj"
 $modelFile = Join-Path $projectRoot "models\llama-3.2-3b-instruct-q4_k_m.gguf"
+$outputDir = Join-Path $projectRoot "installer-output"
 
 function Find-Iscc {
     $candidates = @(
@@ -64,6 +69,12 @@ function Find-Iscc {
 # -- Code signing (AX-QA-001 / AX-QA-007) ---------------------------------------------------
 $signingConfigured = -not [string]::IsNullOrWhiteSpace($CertificateThumbprint) -or
                      -not [string]::IsNullOrWhiteSpace($CertificatePath)
+if ($RequireSign -and -not $signingConfigured) {
+    throw "-RequireSign was set but no signing certificate was provided. Pass -CertificateThumbprint or -CertificatePath."
+}
+if ($RequireSign -and $SkipPublish) {
+    throw "-RequireSign makes a release, and -SkipPublish would sign a folder published earlier from unknown source. Leave one out."
+}
 
 function Find-SignTool {
     $candidates = Get-ChildItem -Path "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Recurse -Filter signtool.exe -ErrorAction SilentlyContinue |
@@ -103,8 +114,22 @@ function Confirm-Signature {
     }
 }
 
-# 1. Publish the self-contained, unpackaged WinUI app.
+# Compiles one installer and returns its path. The file an earlier run left under that name is removed
+# first, so a compile that writes nothing cannot pass the old one on to be signed.
+function Build-Installer {
+    param([string]$Suffix, [string[]]$Defines = @())
+    $path = Join-Path $outputDir "AgentX-Setup-$version-x64$Suffix.exe"
+    if (Test-Path $path) { Remove-Item $path -Force }
+    & $iscc @Defines $issPath | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw "Building $(Split-Path $path -Leaf) failed (exit $LASTEXITCODE)." }
+    if (-not (Test-Path $path)) { throw "Inno Setup did not write $path." }
+    return $path
+}
+
+# 1. Publish the self-contained, unpackaged WinUI app. The installer packs every file of the folder,
+# and dotnet publish leaves the files of an earlier publish where they are.
 if (-not $SkipPublish) {
+    if (Test-Path $publishDir) { Remove-Item $publishDir -Recurse -Force }
     Write-Host "Publishing Agent-X (Release, win-x64, self-contained)..."
     & dotnet publish $appProject -c Release -r win-x64 --self-contained true `
         -p:Platform=x64 -p:WindowsPackageType=None -o $publishDir
@@ -118,14 +143,15 @@ if (-not $SkipPublish) {
 # check fails the build if the security types are absent from the freshly published Core DLL.
 $coreDll = Join-Path $publishDir "AgentX.Core.dll"
 if (-not (Test-Path $coreDll)) { throw "Provenance check: $coreDll not found - publish incomplete." }
-$dllText = [IO.File]::ReadAllText($coreDll, [Text.Encoding]::Latin1)
+$dllText = [IO.File]::ReadAllText($coreDll, [Text.Encoding]::GetEncoding('iso-8859-1'))
 foreach ($type in @('LocalApiSecurity', 'ResolveContainedPath')) {
     if (-not $dllText.Contains($type)) {
         throw "Provenance check FAILED: '$type' absent from published AgentX.Core.dll. This build does not contain the security remediation (AX-QA-001) - do not ship it."
     }
 }
-$headCommit = (& git -C $projectRoot rev-parse HEAD 2>$null)
-Write-Host "Provenance OK: security types present in published Core DLL (commit $headCommit)."
+$source = if ($SkipPublish) { "unknown (reused publish folder)" } else { "commit $(& git -C $projectRoot rev-parse HEAD)" }
+if (-not $SkipPublish -and (& git -C $projectRoot status --porcelain)) { $source += " with uncommitted changes" }
+Write-Host "Provenance OK: security types present in published Core DLL (source: $source)."
 
 # 1c. Sign the application binaries before packaging (AX-QA-007).
 # The executable takes the project's assembly name (AgentX.App.csproj sets no AssemblyName), and
@@ -136,8 +162,6 @@ if (-not (Test-Path $appExe)) { throw "Application executable not found: $appExe
 if ($signingConfigured) {
     Write-Host "`nSigning application binaries..."
     Invoke-Sign -Files @($appExe)
-} elseif ($RequireSign) {
-    throw "-RequireSign was set but no signing certificate was provided. Pass -CertificateThumbprint or -CertificatePath."
 } else {
     Write-Warning "UNSIGNED BUILD: no signing certificate provided. Authenticode signatures are required for a public release (SmartScreen/trust). Pass -CertificateThumbprint (preferred) or -CertificatePath, or -RequireSign to enforce."
 }
@@ -147,12 +171,16 @@ Write-Host "Using ISCC: $iscc"
 
 $buildSlim = $Profiles -in @('slim', 'both')
 $buildOffline = $Profiles -in @('offline', 'both')
+$version = [regex]::Match([IO.File]::ReadAllText($issPath), '#define MyAppVersion "([^"]+)"').Groups[1].Value
+if (-not $version) { throw "Could not read MyAppVersion from $issPath." }
+$installers = @()
+$sumsPath = Join-Path $outputDir "SHA256SUMS.txt"
+if (Test-Path $sumsPath) { Remove-Item $sumsPath -Force }
 
 # 2a. SLIM installer (no model bundled).
 if ($buildSlim) {
     Write-Host "`nBuilding SLIM installer..."
-    & $iscc $issPath
-    if ($LASTEXITCODE -ne 0) { throw "SLIM installer build failed (exit $LASTEXITCODE)." }
+    $installers += Build-Installer
 }
 
 # 2b. OFFLINE installer (model bundled). Requires the GGUF to be present.
@@ -161,37 +189,31 @@ if ($buildOffline) {
         throw "OFFLINE build needs the model at $modelFile. Run scripts/download-model.ps1 first."
     }
     Write-Host "`nBuilding OFFLINE installer (bundling the model)..."
-    & $iscc "/DAgentXOffline=1" $issPath
-    if ($LASTEXITCODE -ne 0) { throw "OFFLINE installer build failed (exit $LASTEXITCODE)." }
+    $installers += Build-Installer -Suffix '-offline' -Defines '/DAgentXOffline=1'
 }
 
 # 3. Sign installers, verify every signature, and record provenance hashes (AX-QA-001 / 007).
-$outputDir = Join-Path $projectRoot "installer-output"
-$installers = @(Get-ChildItem $outputDir -Filter "AgentX-Setup-*.exe" -ErrorAction SilentlyContinue |
-    Select-Object -ExpandProperty FullName)
-
-if ($signingConfigured -and $installers.Count -gt 0) {
+if ($signingConfigured) {
     Write-Host "`nSigning installers..."
     Invoke-Sign -Files $installers
     Write-Host "`nVerifying Authenticode signatures..."
     Confirm-Signature -Files (@($appExe) + $installers)
 }
 
-# SHA-256 sums + source commit so the published asset can be proven to match HEAD.
-if ($installers.Count -gt 0) {
-    $sumsPath = Join-Path $outputDir "SHA256SUMS.txt"
-    $lines = @("# Agent-X installers - source commit $headCommit",
-               "# Generated by scripts/build-installers.ps1")
-    $lines += $installers | ForEach-Object {
-        "{0}  {1}" -f (Get-FileHash $_ -Algorithm SHA256).Hash.ToLower(), (Split-Path $_ -Leaf)
-    }
-    Set-Content -Path $sumsPath -Value $lines -Encoding ascii
-    Write-Host "`nWrote $sumsPath"
+# SHA-256 sums and the source, so a published asset can be proven to match its commit.
+$lines = @("# Agent-X installers - source $source",
+           "# Generated by scripts/build-installers.ps1")
+$lines += $installers | ForEach-Object {
+    "{0}  {1}" -f (Get-FileHash $_ -Algorithm SHA256).Hash.ToLower(), (Split-Path $_ -Leaf)
 }
+Set-Content -Path $sumsPath -Value $lines -Encoding ascii
+Write-Host "`nWrote $sumsPath"
 
-Write-Host "`nDone. Output in installer-output\:"
-Get-ChildItem $outputDir -Filter "AgentX-Setup-*.exe" -ErrorAction SilentlyContinue |
-    ForEach-Object { Write-Host ("  {0}  ({1:N1} MB)" -f $_.Name, ($_.Length / 1MB)) }
+Write-Host "`nDone. Built in installer-output\:"
+Get-Item $installers | ForEach-Object { Write-Host ("  {0}  ({1:N1} MB)" -f $_.Name, ($_.Length / 1MB)) }
+if ($Profiles -ne 'both') {
+    Write-Warning "SHA256SUMS.txt lists the $Profiles installer only. A release needs both, from one run."
+}
 if (-not $signingConfigured) {
     Write-Warning "Reminder: this build is UNSIGNED and must not be published. See docs/RELEASE-SIGNING.md."
 }

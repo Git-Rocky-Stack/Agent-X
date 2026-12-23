@@ -96,6 +96,67 @@ public sealed class ReleaseScriptsMatchTheAppTests
             .Should().Be(BuiltInModelBootstrap.DefaultModelFileName);
     }
 
+    /// <summary>
+    /// The script signed and listed every installer in installer-output, last year's included, and
+    /// packed whatever an earlier publish had left in the folder.
+    /// </summary>
+    [Fact]
+    public void BuildInstallers_SignsAndListsOnlyWhatItBuilt()
+    {
+        var script = Read("scripts", "build-installers.ps1");
+
+        var emptied = script.IndexOf("Remove-Item $publishDir -Recurse", StringComparison.Ordinal);
+        emptied.Should().BePositive();
+        script.IndexOf("& dotnet publish", StringComparison.Ordinal).Should().BeGreaterThan(emptied);
+
+        script.Should().NotContain("-Filter \"AgentX-Setup-*.exe\"", "that finds the installers of earlier runs too");
+        Regex.Matches(script, @"\$installers \+?= (.*)").Select(assignment => assignment.Groups[1].Value)
+            .Should().Equal("@()", "Build-Installer", "Build-Installer -Suffix '-offline' -Defines '/DAgentXOffline=1'");
+    }
+
+    /// <summary>The names the script expects are the names Inno Setup writes, for both profiles.</summary>
+    [Fact]
+    public void BuildInstallers_LooksForTheFilesTheInstallerScriptWrites()
+    {
+        var iss = Read("installer", "AgentX-Setup.iss");
+
+        iss.Should().Contain("OutputBaseFilename=AgentX-Setup-{#MyAppVersion}-x64{#OutputSuffix}")
+            .And.Contain("#define OutputSuffix \"-offline\"")
+            .And.Contain(@"OutputDir=..\installer-output");
+        Read("scripts", "build-installers.ps1").Should().Contain("\"AgentX-Setup-$version-x64$Suffix.exe\"");
+        Read("scripts", "publish-offline-installer.ps1").Should().Contain("\"AgentX-Setup-$Version-x64-offline.exe\"");
+    }
+
+    /// <summary>Every place that states the version states the same one.</summary>
+    [Fact]
+    public void TheInstallerCarriesTheVersionOfTheApp()
+    {
+        var app = Regex.Match(Read("Directory.Build.props"), "<Version>([^<]+)</Version>").Groups[1].Value;
+
+        Regex.Match(Read("installer", "AgentX-Setup.iss"), @"#define MyAppVersion ""([^""]+)""").Groups[1].Value
+            .Should().Be(app);
+    }
+
+    /// <summary>
+    /// The upload took any file of the right name, signed or not, and passed the storage secret on
+    /// the command line, which every program on the computer can read.
+    /// </summary>
+    [Fact]
+    public void PublishOfflineInstaller_ChecksTheFileBeforeItUploads_AndKeepsTheSecretOffTheCommandLine()
+    {
+        var script = Read("scripts", "publish-offline-installer.ps1");
+
+        var upload = script.IndexOf("& rclone @rcloneArgs", StringComparison.Ordinal);
+        upload.Should().BePositive();
+        foreach (var check in new[] { "if ($signature -ne 'Valid')", "-cnotcontains \"$hash  $assetName\"" })
+        {
+            script.IndexOf(check, StringComparison.Ordinal).Should().BeInRange(1, upload, check);
+        }
+
+        var arguments = Regex.Match(script, @"\$rcloneArgs = @\(([\s\S]*?)\n\)").Groups[1].Value;
+        arguments.Should().Contain("copyto").And.NotContain("R2_").And.NotContain("access-key");
+    }
+
     private static string ReadConstant(string source, string name)
     {
         var match = Regex.Match(source, $@"const\s+string\s+{name}\s*=\s*""([^""]+)""");

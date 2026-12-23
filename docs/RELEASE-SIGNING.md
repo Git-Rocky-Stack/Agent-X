@@ -58,21 +58,32 @@ scripts/build-installers.ps1 -Profiles both -RequireSign `
 ```
 
 `-RequireSign` makes a missing certificate a hard error, so a release run can never silently
-produce unsigned artifacts. Omit the certificate parameters for an unsigned **dev** build (a
+produce unsigned artifacts. It also refuses `-SkipPublish`, because nobody can say which source an
+existing publish folder came from. Omit the certificate parameters for an unsigned **dev** build (a
 loud warning is printed and the artifacts must not be published).
 
 ### What the script enforces
 
-1. **Provenance (AX-QA-001).** After publishing, it asserts the published `AgentX.Core.dll`
+1. **Only this run's files.** The publish folder is emptied before publishing, so no file of an
+   earlier publish is packed. Only the installers this run compiled are signed and listed; those
+   of earlier runs stay in `installer-output` as they are.
+2. **Provenance (AX-QA-001).** After publishing, it asserts the published `AgentX.Core.dll`
    contains the security types `LocalApiSecurity` and `ResolveContainedPath`. If they are absent
    the build aborts - this is exactly the regression that shipped in the public v2.1.1 asset,
    which was built from stale source. The source commit is printed.
-2. **Signing + timestamp (AX-QA-007).** The app binary and both installers are signed with
+3. **Signing + timestamp (AX-QA-007).** The app binary and both installers are signed with
    SHA-256 and an RFC-3161 timestamp, so signatures stay valid after the certificate expires.
-3. **Verification.** Every signed file is checked with `Get-AuthenticodeSignature`; any status
+4. **Verification.** Every signed file is checked with `Get-AuthenticodeSignature`; any status
    other than `Valid` aborts the build.
-4. **Hashes.** `installer-output/SHA256SUMS.txt` records the SHA-256 of each installer plus the
-   source commit, for the release notes.
+5. **Hashes.** `installer-output/SHA256SUMS.txt` records the SHA-256 of each installer this run
+   built plus the source commit (and says so when there were uncommitted changes), for the release
+   notes. A release needs both installers from one run (`-Profiles both`), because the manifest is
+   written anew each time.
+
+`scripts/publish-offline-installer.ps1` uploads the OFFLINE installer to Cloudflare R2. It stops
+unless the file has a valid signature and `SHA256SUMS.txt` beside it lists exactly that file, and it
+hands the R2 credentials to rclone in its environment, not on the command line. `-DryRun` makes the
+checks and uploads nothing.
 
 ### Why Authenticode stays local
 

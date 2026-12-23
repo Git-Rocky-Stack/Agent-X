@@ -239,7 +239,7 @@ The project also lists the `win-x86` and `win-arm64` runtime identifiers (`src/A
 ```powershell
 ./scripts/build-installers.ps1                    # publish, then SLIM and OFFLINE
 ./scripts/build-installers.ps1 -Profiles slim     # SLIM only
-./scripts/build-installers.ps1 -SkipPublish       # reuse publish/win-x64
+./scripts/build-installers.ps1 -SkipPublish       # reuse publish/win-x64 (not for a release)
 ```
 
 - The OFFLINE profile needs `models\llama-3.2-3b-instruct-q4_k_m.gguf`; `scripts/download-model.ps1` fetches it.

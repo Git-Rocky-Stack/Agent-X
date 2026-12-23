@@ -1837,8 +1837,9 @@ Output goes to `installer-output\AgentX-Setup-<version>-x64.exe` (OFFLINE adds `
 `scripts/build-installers.ps1 -Profiles slim|offline|both` runs the publish (unless `-SkipPublish`)
 and the compiles, and Authenticode-signs the binaries and installers when given a certificate
 (`-RequireSign` makes an unsigned build an error); see [RELEASE-SIGNING.md](RELEASE-SIGNING.md).
-`ReleaseScriptsMatchTheAppTests` checks that the scripts sign the executable the installer ships
-and fetch the model file the app loads.
+`ReleaseScriptsMatchTheAppTests` checks that the scripts sign the executable the installer ships,
+sign and list only what they built, fetch the model file the app loads, and that the installer
+carries the app's version.
 
 ### 11.4 Version Numbering
 
