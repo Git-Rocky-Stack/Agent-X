@@ -118,6 +118,11 @@
                                     Tag="WebImport"
                                     Style="{StaticResource AgentXNavItemStyle}" />
 
+                <NavigationViewItem x:Name="NavInbox"
+                                    x:Uid="Main_SmartInbox" Content="Smart Inbox"
+                                    Tag="Inbox"
+                                    Style="{StaticResource AgentXNavItemStyle}" />
+
                 <NavigationViewItem x:Name="NavCollections"
                                     x:Uid="Main_Collections" Content="Collections"
                                     Tag="Collections"
@@ -144,16 +149,6 @@
                 <NavigationViewItem x:Name="NavAnnotations"
                                     x:Uid="Main_Annotations" Content="Annotations"
                                     Tag="Annotations"
-                                    Style="{StaticResource AgentXNavItemStyle}" />
-
-
-                <!-- TRIAGE SECTION -->
-                <NavigationViewItemHeader x:Uid="Main_Triage" Content="TRIAGE"
-                                          Style="{StaticResource NavHeaderStyle}" />
-
-                <NavigationViewItem x:Name="NavInbox"
-                                    x:Uid="Main_SmartInbox" Content="Smart Inbox"
-                                    Tag="Inbox"
                                     Style="{StaticResource AgentXNavItemStyle}" />
 
 

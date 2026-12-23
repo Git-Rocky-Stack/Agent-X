@@ -231,7 +231,7 @@
   <data name="UserGuide_CommandPalette_Description.Text" xml:space="preserve"><value>コマンドパレットは、Agent-X のすべてのページに加え、いくつかの操作と現在開いているページに属するショートカットへキーボードから到達する手段です。Ctrl+K を押し、数文字入力して Enter を押します。</value></data>
   <data name="UserGuide_CommandPalette_HowToUse_Title.Text" xml:space="preserve"><value>使い方</value></data>
   <data name="UserGuide_CommandPalette_Step1.Text" xml:space="preserve"><value>アプリのどこでも Ctrl+K (または Ctrl+Shift+P) を押すと、現在のページの上にパレットが開き、すぐに入力を始められます。</value></data>
-  <data name="UserGuide_CommandPalette_Step2.Text" xml:space="preserve"><value>入力するとあいまい一致で絞り込まれます。入力した文字はコマンド名にその順序で含まれていれば、連続していなくても一致します。たとえば "knv" で Knowledge Vault、"テマ" で テーマを切り替え が見つかります。結果はナビゲーションレールと同じグループ（インテリジェンス、ナレッジ、仕分け、システム、サポート）に分かれ、その後に アクション、そして現在のページがショートカットを登録している場合は このページ が続きます。</value></data>
+  <data name="UserGuide_CommandPalette_Step2.Text" xml:space="preserve"><value>入力するとあいまい一致で絞り込まれます。入力した文字はコマンド名にその順序で含まれていれば、連続していなくても一致します。たとえば "knv" で Knowledge Vault、"テマ" で テーマを切り替え が見つかります。結果はナビゲーションレールと同じグループ（インテリジェンス、ナレッジ、システム、サポート）に分かれ、その後に アクション、そして現在のページがショートカットを登録している場合は このページ が続きます。</value></data>
   <data name="UserGuide_CommandPalette_Step3.Text" xml:space="preserve"><value>上下キー（または Tab と Shift+Tab）で結果を移動し、Enter で選択したコマンドを実行、Esc またはパレットの外をクリックすると閉じます。</value></data>
   <data name="UserGuide_CommandPalette_Coverage.Text" xml:space="preserve"><value>パレットには、ナビゲーションレールのすべてのページが同じ名前とグループ表示で並び、ショートカットを持つページにはそのキーが横に表示されます。さらに 3 つの操作（新しい会話、ファイルをインポート、テーマを切り替え）と、現在開いているページが登録したショートカットが加わります。レールに追加したページは自動的にパレットにも表示されます。ドキュメントと会話は、パレットではなく ジャンプ（Ctrl+P）から開きます。</value></data>
   <data name="UserGuide_FileFormats_Title.Text" xml:space="preserve"><value>対応ファイル形式</value></data>
@@ -396,7 +396,7 @@
   <data name="UserGuide_WebImport_Description.Text" xml:space="preserve"><value>Agent-X はローカル ファイルに加えて、Web ページも Knowledge Vault にインポートします。URL で指定した記事などのページ、RSS または Atom フィードの項目、サイトマップに記載されたページ、YouTube 動画の字幕が対象です。各ページはデータ フォルダー内の WebImports フォルダーに Markdown ファイルとして保存され、ローカル ファイルと同じようにインデックスが作成されるため (チャンク、埋め込み、キーワード インデックス、最大 5 個の AI タグ)、セマンティック検索、ファイルに質問する、Quick Actions、ワークフローで使えます。テキストがすでに Vault にあるページは重複として報告され、再度インポートされることはありません。</value></data>
   <data name="UserGuide_WebImport_Methods_Title.Text" xml:space="preserve"><value>インポート方法</value></data>
   <data name="UserGuide_WebImport_Method1.Text" xml:space="preserve"><value>URL の入力：Web インポート ページ (Ctrl+Shift+E) の [URL を入力] に 1 行に 1 つずつ URL を貼り付け、必要なら [コレクションに追加 (省略可)] でコレクションを選びます。[最初の URL をプレビュー] では、最初のページをインポートせずにタイトル、サイト、著者、単語数を表示します。[すべてインポート] は各 URL を順に取得、抽出、インポートし、保存したファイル名または失敗の理由とともに結果を一覧表示します。タグの入力欄はなく、タグはインデックス作成時に付きます。</value></data>
-  <data name="UserGuide_WebImport_Method2.Text" xml:space="preserve"><value>ブラウザー拡張機能：Chrome または Edge に Agent-X Web Clipper を読み込み、設定 &gt; 接続 の API トークンをそのポップアップに貼り付けて、読んでいるページをクリップします (ページ全体、選択範囲、またはリーダー表示)。クリップはボールトに直接入らず、トリアージのために Smart Inbox に届きます。拡張機能はこのコンピューター上のローカル API を通じてデスクトップ アプリと通信するため、クラウドを経由することはありません。</value></data>
+  <data name="UserGuide_WebImport_Method2.Text" xml:space="preserve"><value>ブラウザー拡張機能：Chrome または Edge に Agent-X Web Clipper を読み込み、設定 &gt; 接続 の API トークンをそのポップアップに貼り付けて、読んでいるページをクリップします (ページ全体、選択範囲、またはリーダー表示)。クリップはボールトに直接入らず、確認のために Smart Inbox に届きます。拡張機能はこのコンピューター上のローカル API を通じてデスクトップ アプリと通信するため、クラウドを経由することはありません。</value></data>
   <data name="UserGuide_WebImport_Method3.Text" xml:space="preserve"><value>一括インポートとフィード インポート：複数の URL を 1 行に 1 つずつ貼り付けて一度にインポートできます。RSS または Atom フィードのアドレスを [フィード URL] に入力して [フィードをインポート] をクリックすると、その時点でフィードに含まれている項目をインポートします。sitemap.xml のアドレスを [サイトマップ URL] に入力して [サイトマップからインポート] をクリックすると、記載されたページを最大 100 件インポートします。フィードはインポート時に一度だけ読み込まれます。Agent-X はスケジュールでフィードを再確認しないため、新しい項目を取り込むにはフィードをもう一度インポートしてください。</value></data>
   <data name="UserGuide_WebImport_Extraction_Title.Text" xml:space="preserve"><value>コンテンツ抽出</value></data>
   <data name="UserGuide_WebImport_Extraction_Description.Text" xml:space="preserve"><value>Agent-X は各ページの読み取り可能なテキストを保持します：</value></data>
@@ -421,7 +421,7 @@
   <data name="UserGuide_Citations_Using2.Text" xml:space="preserve"><value>本文中の番号：回答中の [n] は単なるテキストで、リンクではなく、ポインターを合わせても何も表示されません。「ファイルに質問する」では、回答の下のバッジに引用番号ごとのドキュメント名 (とページ) が表示され、「出典」パネルの同じ番号のカードにパッセージが表示されます。AI Chat では、回答の下にある同じ番号のチップが出典です。</value></data>
   <data name="UserGuide_Citations_Using3.Text" xml:space="preserve"><value>情報源を絞り込む：回答が見当違いのドキュメントばかり引用する場合は、関連するドキュメントをコレクションにまとめ、「ファイルに質問する」でそのコレクションを範囲に選びます。Knowledge Vault は引用回数を数えないため、引用回数による並べ替えや絞り込みはできません。</value></data>
   <data name="UserGuide_BrowserExtension_Title.Text" xml:space="preserve"><value>ブラウザー拡張</value></data>
-  <data name="UserGuide_BrowserExtension_Description.Text" xml:space="preserve"><value>Agent-X のブラウザー拡張機能 Agent-X Web Clipper は、ブラウザーとデスクトップ アプリをつなぐ橋渡し役です。読んでいるページ、選択したテキストだけ、または整形されたリーダー表示をクリップでき、開いているすべてのタブを一度にクリップすることもできます。各クリップはトリアージのために Smart Inbox に届きます。拡張機能は http://localhost:9846 のローカル API を通じてデスクトップ アプリと通信し、一度貼り付けたトークンで認証します。クラウド、プロキシ、第三者は一切介在しません。</value></data>
+  <data name="UserGuide_BrowserExtension_Description.Text" xml:space="preserve"><value>Agent-X のブラウザー拡張機能 Agent-X Web Clipper は、ブラウザーとデスクトップ アプリをつなぐ橋渡し役です。読んでいるページ、選択したテキストだけ、または整形されたリーダー表示をクリップでき、開いているすべてのタブを一度にクリップすることもできます。各クリップは確認のために Smart Inbox に届きます。拡張機能は http://localhost:9846 のローカル API を通じてデスクトップ アプリと通信し、一度貼り付けたトークンで認証します。クラウド、プロキシ、第三者は一切介在しません。</value></data>
   <data name="UserGuide_BrowserExtension_Installation_Title.Text" xml:space="preserve"><value>インストール</value></data>
   <data name="UserGuide_BrowserExtension_Step1.Text" xml:space="preserve"><value>拡張機能を Chrome または Edge に読み込みます (どちらの Chromium ベースのブラウザーにも対応)。ブラウザーの拡張機能ページを開き、デベロッパー モードをオンにして [パッケージ化されていない拡張機能を読み込む] を選び、Agent-X ビルドの browser-extension/dist フォルダーを選択します。拡張機能はオープンソースで、デスクトップ アプリと同じリポジトリから提供されます。</value></data>
   <data name="UserGuide_BrowserExtension_Step2.Text" xml:space="preserve"><value>Agent-X で 設定 &gt; 接続 を開き、[ローカル API を有効化] がオンになっていることを確認して、API トークンをコピーします。ローカル API はこのコンピューター上でのみ待ち受け (http://localhost:9846)、オンとオフの切り替えは設定を保存したときに反映されます。</value></data>
@@ -430,7 +430,7 @@
   <data name="UserGuide_BrowserExtension_Feature1.Text" xml:space="preserve"><value>クリップ モード：ページ全体は記事全体を、選択範囲はハイライトしたテキストだけを取り込み、リーダー表示はナビゲーションや広告を除いた本文を残します。各クリップにはテキストと共にページのタイトルと URL が含まれます。</value></data>
   <data name="UserGuide_BrowserExtension_Feature2.Text" xml:space="preserve"><value>すべてのタブをクリップ：1 つのボタンで現在のブラウザー ウィンドウのすべてのタブをクリップし、それぞれを個別の Smart Inbox アイテムにします。調べものの締めくくりに便利です。</value></data>
   <data name="UserGuide_BrowserExtension_Feature3.Text" xml:space="preserve"><value>最近のクリップ：ポップアップに最近クリップした内容が一覧表示されるため、クリップが Agent-X に届いたかをひと目で確認できます。拡張機能にはコンテキスト メニュー、キーボード ショートカット、サイド パネルはなく、すべての操作はポップアップから行います。</value></data>
-  <data name="UserGuide_BrowserExtension_Feature4.Text" xml:space="preserve"><value>ボールトに入る前のトリアージ：クリップは Knowledge Vault に直接入りません。Smart Inbox で待機し、そこで 1 件ずつ確認して、承認、延期、または却下します。</value></data>
+  <data name="UserGuide_BrowserExtension_Feature4.Text" xml:space="preserve"><value>ボールトに入る前の確認：クリップは Knowledge Vault に直接入りません。Smart Inbox で待機し、そこで 1 件ずつ確認して、承認、延期、または却下します。</value></data>
   <data name="UserGuide_BrowserExtension_NativeMessaging_Title.Text" xml:space="preserve"><value>ローカル API 接続</value></data>
   <data name="UserGuide_BrowserExtension_NativeMessaging_Description.Text" xml:space="preserve"><value>各クリップは http://localhost:9846 の Agent-X ローカル API への認証済みリクエストです。このローカル API はこのコンピューター上でのみ応答し、Web ページからのリクエストはブロックします。Agent-X が [ローカル API を有効化] をオンにした状態で実行されている必要があります。そうでない場合、ポップアップには Offline と表示され、クリップは後で送るためにキューに入ることなく失敗します。アプリが戻ってから、もう一度クリップしてください。データがこのコンピューターの外に出ることはありません。</value></data>
   <data name="UserGuide_MobileCompanion_Title.Text" xml:space="preserve"><value>モバイル コンパニオン アプリ</value></data>
@@ -766,7 +766,7 @@
   <data name="Inbox_GeneratePreviewsBtn.Content" xml:space="preserve"><value>AI プレビューを生成</value></data>
   <data name="Inbox_CleanupBtn.Content" xml:space="preserve"><value>処理済みを整理</value></data>
   <data name="Inbox_RefreshBtn.Content" xml:space="preserve"><value>更新</value></data>
-  <data name="Inbox_TriageSubtitle.Text" xml:space="preserve"><value>ナレッジベースに取り込む前に新しいファイルを確認します。AI がコレクションとタグを提案します。</value></data>
+  <data name="Inbox_TriageSubtitle.Text" xml:space="preserve"><value>届いたものを Knowledge Vault に入れる前に確認します。AI がコレクションとタグを提案できます。</value></data>
   <data name="Inbox_WebClipBadge.Text" xml:space="preserve"><value>Web クリップ</value></data>
   <data name="Inbox_AcceptBtn.ToolTipService.ToolTip" xml:space="preserve"><value>承認</value></data>
   <data name="Inbox_AcceptBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>承認</value></data>
@@ -775,7 +775,7 @@
   <data name="Inbox_RejectBtn.ToolTipService.ToolTip" xml:space="preserve"><value>却下</value></data>
   <data name="Inbox_RejectBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>却下</value></data>
   <data name="Inbox_EmptyTitle.Text" xml:space="preserve"><value>受信トレイは空です</value></data>
-  <data name="Inbox_EmptyHint.Text" xml:space="preserve"><value>Agent-X ブラウザー拡張機能でクリップしたページがここに表示され、仕分けできます。監視フォルダーのファイルは直接 Knowledge Vault に取り込まれます。</value></data>
+  <data name="Inbox_EmptyHint.Text" xml:space="preserve"><value>Agent-X ブラウザー拡張機能でクリップしたページは、ここで確認を待ちます。監視フォルダーのファイルは直接 Knowledge Vault に取り込まれます。</value></data>
   <data name="Comp_SelectTitle.Text" xml:space="preserve"><value>ドキュメントを選択</value></data>
   <data name="Comp_SelectedRun.Text" xml:space="preserve"><value>選択中：</value></data>
   <data name="Comp_DetailLevelBox.Header" xml:space="preserve"><value>詳細レベル</value></data>
@@ -1058,7 +1058,6 @@
   <data name="Main_SemanticSearch.Content" xml:space="preserve"><value>セマンティック検索</value></data>
   <data name="Main_KnowledgeGraph.Content" xml:space="preserve"><value>ナレッジ グラフ</value></data>
   <data name="Main_CompareDocuments.Content" xml:space="preserve"><value>ドキュメント比較</value></data>
-  <data name="Main_Triage.Content" xml:space="preserve"><value>仕分け</value></data>
   <data name="Main_SmartInbox.Content" xml:space="preserve"><value>Smart Inbox</value></data>
   <data name="Main_System.Content" xml:space="preserve"><value>システム</value></data>
   <data name="Main_ModelManager.Content" xml:space="preserve"><value>モデル マネージャー</value></data>
@@ -2040,7 +2039,7 @@
   <data name="Backup_DeleteBackupTip.ToolTipService.ToolTip" xml:space="preserve"><value>バックアップを削除</value></data>
   <data name="Backup_DeleteBackupTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>バックアップを削除</value></data>
   <data name="EmailSet_EmailConnector.Text" xml:space="preserve"><value>メール</value></data>
-  <data name="EmailSet_SyncGmailAndOutlook.Text" xml:space="preserve"><value>Gmail と Outlook のメールを Knowledge Vault に同期して、AI 検索と仕分けに活用します。</value></data>
+  <data name="EmailSet_SyncGmailAndOutlook.Text" xml:space="preserve"><value>Gmail と Outlook のメールを Knowledge Vault に取り込み、検索とチャットで使えるようにします。</value></data>
   <data name="EmailSet_Error.Title" xml:space="preserve"><value>エラー</value></data>
   <data name="EmailSet_ConnectedAccounts.Text" xml:space="preserve"><value>接続済みアカウント</value></data>
   <data name="EmailSet_Connect.Content" xml:space="preserve"><value>接続</value></data>
@@ -2064,7 +2063,7 @@
   <data name="EmailSet_SaveSettings.Content" xml:space="preserve"><value>設定を保存</value></data>
   <data name="EmailSet_SyncNow.Content" xml:space="preserve"><value>今すぐ同期</value></data>
   <data name="CalSet_CalendarConnector.Text" xml:space="preserve"><value>カレンダー</value></data>
-  <data name="CalSet_SyncGoogleCalendarAnd.Text" xml:space="preserve"><value>Google カレンダーと Microsoft Outlook の予定を Knowledge Vault に同期して、AI 検索に活用します。</value></data>
+  <data name="CalSet_SyncGoogleCalendarAnd.Text" xml:space="preserve"><value>Google カレンダーと Outlook の予定を Knowledge Vault に取り込み、検索とチャットで使えるようにします。</value></data>
   <data name="CalSet_Error.Title" xml:space="preserve"><value>エラー</value></data>
   <data name="CalSet_ConnectedAccounts.Text" xml:space="preserve"><value>接続済みアカウント</value></data>
   <data name="CalSet_GoogleCalendar.Text" xml:space="preserve"><value>Google カレンダー</value></data>

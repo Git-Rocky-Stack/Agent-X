@@ -103,7 +103,7 @@ Every feature is free and available to every user. The built-in model and Ollama
 
 | Feature | What it does |
 |---|---|
-| **Navigation** | A navigation rail with 29 pages (28 in five groups, and Settings in the footer), a Command Palette (`Ctrl+K`), Jump To (`Ctrl+P`) for pages, documents and conversations, and a Keyboard Shortcuts dialog (`F1`). |
+| **Navigation** | A navigation rail with 29 pages (28 in four groups, and Settings in the footer), a Command Palette (`Ctrl+K`), Jump To (`Ctrl+P`) for pages, documents and conversations, and a Keyboard Shortcuts dialog (`F1`). |
 | **Status strip** | Readouts for the model, indexing and the vault, the version, and lamps for the model (MDL), the Smart Inbox (INBOX), sync (SYNC), jobs (JOBS), backups (BAK) and privacy (LOCAL or NET). Clicking a lamp opens its page. The strip is refreshed a few seconds after start and every 30 seconds after that. |
 | **Themes** | Dark (the default), Light and System Default. A Windows contrast theme switches the app to the system contrast colors. |
 | **Display language** | Settings > Appearance > Language: Windows default, or English, Spanish, German, French, Japanese or Chinese (Simplified), each listed under its own name. The choice is saved at once; restart Agent-X to see every page in the new language. |
@@ -391,7 +391,7 @@ There is no single-instance check: starting Agent-X a second time opens a second
 
 ## Pages and Navigation
 
-The rail in `MainWindow.xaml` has 29 pages: 28 in five groups and Settings in its footer. The tag is the page's navigation key. Onboarding is not on the rail; it opens from Jump To.
+The rail in `MainWindow.xaml` has 29 pages: 28 in four groups and Settings in its footer. The tag is the page's navigation key. Onboarding is not on the rail; it opens from Jump To.
 
 | Group | Page | Tag | What it shows |
 |---|---|---|---|
@@ -406,12 +406,12 @@ The rail in `MainWindow.xaml` has 29 pages: 28 in five groups and Settings in it
 | | Workflows | `Workflows` | New Workflow, Import Workflow, templates, Run Workflow, Export JSON, and saving a result to the Knowledge Vault |
 | KNOWLEDGE | Knowledge Vault | `KnowledgeVault` | The document library, its filters and the Document Preview with passages and annotations |
 | | Web Import | `WebImport` | URLs, RSS or Atom feeds, and sitemaps |
+| | Smart Inbox | `Inbox` | Pages clipped with the browser extension, to **Accept**, **Defer** or **Reject** one at a time or with **Accept All Pending**; **Generate AI Previews** and **Clean Up Processed**. Calendar and email items are accepted into the vault automatically; a plugin connector can add items for review or as already accepted |
 | | Collections | `Collections` | Create, rename, move, delete and export Collections; add and remove documents |
 | | Semantic Search | `Search` | Semantic, Keyword and Hybrid search with filters, Saved Filters and Search History |
 | | Knowledge Graph | `KnowledgeGraph` | The force-directed graph of documents, Collections and tags |
 | | Compare Documents | `Comparison` | AI comparison of two or more documents |
 | | Annotations | `Annotations` | Every annotation, with search, color filter, editing and Export as Markdown |
-| TRIAGE | Smart Inbox | `Inbox` | Pages clipped with the browser extension, to **Accept**, **Defer** or **Reject** one at a time or with **Accept All Pending**; **Generate AI Previews** and **Clean Up Processed**. Calendar and email items are accepted into the vault automatically; a plugin connector can add items for review or as already accepted |
 | SYSTEM | Model Manager | `ModelManager` | The active provider's installed models (Set Active, copy the name, delete without confirmation); **Pull Model** by name (an Ollama library model, or with the built-in provider one of its two catalog files); and the **Speech-to-Text Model** section (Download, Cancel download, Remove) |
 | | Hardware Advisor | `HardwareAdvisor` | Detected GPU, CPU, memory and NPU, a performance tier, advice, and recommended Ollama models to install |
 | | Backup & Restore | `BackupRestore` | Create Backup, Restore from Backup, Backup History and Scheduled Backups |

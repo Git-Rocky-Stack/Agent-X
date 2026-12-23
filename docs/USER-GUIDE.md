@@ -257,8 +257,7 @@ The navigation rail groups the pages as follows.
 | Group | Pages |
 | --- | --- |
 | Intelligence | Dashboard, Operations, Weekly Digest, Analytics, Past Self, AI Chat, Ask Your Files, Quick Actions, Workflows |
-| Knowledge | Knowledge Vault, Web Import, Collections, Semantic Search, Knowledge Graph, Compare Documents, Annotations |
-| Triage | Smart Inbox |
+| Knowledge | Knowledge Vault, Web Import, Smart Inbox, Collections, Semantic Search, Knowledge Graph, Compare Documents, Annotations |
 | System | Model Manager, Hardware Advisor, Backup & Restore, Workspace Profiles, Plugin Manager, Collaborative Sync, Calendar, Email |
 | Support | User Guide, Privacy Policy, Terms of Service |
 

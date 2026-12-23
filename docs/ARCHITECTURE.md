@@ -1353,14 +1353,13 @@ KnowledgeGraphData {Nodes, Edges, counts}
 
 ## 9. Navigation Architecture
 
-The rail (`NavView.MenuItems`) has five placards and a footer:
+The rail (`NavView.MenuItems`) has four placards and a footer:
 
 ```
 INTELLIGENCE   Dashboard, Operations, Weekly Digest, Analytics, Past Self, AI Chat,
                Ask Your Files, Quick Actions, Workflows
-KNOWLEDGE      Knowledge Vault, Web Import, Collections, Semantic Search, Knowledge Graph,
-               Compare Documents, Annotations
-TRIAGE         Smart Inbox
+KNOWLEDGE      Knowledge Vault, Web Import, Smart Inbox, Collections, Semantic Search,
+               Knowledge Graph, Compare Documents, Annotations
 SYSTEM         Model Manager, Hardware Advisor, Backup & Restore, Workspace Profiles,
                Plugin Manager, Collaborative Sync, Calendar, Email
 SUPPORT        User Guide, Privacy Policy, Terms of Service
