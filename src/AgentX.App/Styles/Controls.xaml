@@ -1583,6 +1583,50 @@
         </Setter>
     </Style>
 
+    <!-- A scroller whose bar stays in view. Fluent hides it until the pointer moves, so a list that ends
+         on a whole row looks complete when more of it lies below. The bar is thin until it is pointed at. -->
+    <Style TargetType="ScrollViewer">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollViewer">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <ScrollContentPresenter x:Name="ScrollContentPresenter"
+                                                    Grid.RowSpan="2" Grid.ColumnSpan="2"
+                                                    ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                    Margin="{TemplateBinding Padding}" />
+                            <Grid Grid.Column="1" Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}">
+                                <ScrollBar x:Name="VerticalScrollBar" IndicatorMode="MouseIndicator" IsTabStop="False"
+                                           Orientation="Vertical" HorizontalAlignment="Right"
+                                           Maximum="{TemplateBinding ScrollableHeight}"
+                                           Value="{TemplateBinding VerticalOffset}"
+                                           ViewportSize="{TemplateBinding ViewportHeight}" />
+                            </Grid>
+                            <Grid Grid.Row="1" Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}">
+                                <ScrollBar x:Name="HorizontalScrollBar" IndicatorMode="MouseIndicator" IsTabStop="False"
+                                           Orientation="Horizontal"
+                                           Maximum="{TemplateBinding ScrollableWidth}"
+                                           Value="{TemplateBinding HorizontalOffset}"
+                                           ViewportSize="{TemplateBinding ViewportWidth}" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- A scroller without bars: the calendar moves by its two keys and the wheel -->
     <ControlTemplate x:Key="BareScrollTemplate" TargetType="ScrollViewer">
         <Grid Background="{TemplateBinding Background}">

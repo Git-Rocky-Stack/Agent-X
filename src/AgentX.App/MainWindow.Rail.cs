@@ -20,6 +20,9 @@ public sealed partial class MainWindow
         NavView.Loaded += (_, _) => SeatRail();
         NavView.SizeChanged += (_, _) => SeatRail();
         NavView.RegisterPropertyChangedCallback(NavigationView.IsPaneVisibleProperty, (_, _) => ShowRail());
+
+        // A page opened from elsewhere (a shortcut, a key on another page) can have its row out of view.
+        NavView.SelectionChanged += (_, args) => args.SelectedItemContainer?.StartBringIntoView();
     }
 
     private void SeatRail()
