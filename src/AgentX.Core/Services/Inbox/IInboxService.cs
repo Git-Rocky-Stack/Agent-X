@@ -131,7 +131,8 @@ public interface IInboxService
     /// </summary>
     /// <param name="itemId">Primary key of the inbox item to preview.</param>
     /// <param name="ct">Cancellation token.</param>
-    Task GeneratePreviewAsync(long itemId, CancellationToken ct = default);
+    /// <returns>False when the file holds no readable text, so there was nothing to preview.</returns>
+    Task<bool> GeneratePreviewAsync(long itemId, CancellationToken ct = default);
 
     /// <summary>
     /// Runs <see cref="GeneratePreviewAsync"/> for every pending item that does not yet
@@ -139,7 +140,11 @@ public interface IInboxService
     /// provider. The operation is cancellable; already-completed items are unaffected.
     /// </summary>
     /// <param name="ct">Cancellation token.</param>
-    Task GenerateAllPreviewsAsync(CancellationToken ct = default);
+    /// <returns>How many items got a preview and how many did not. One bad file does not stop the rest.</returns>
+    Task<InboxPreviewRun> GenerateAllPreviewsAsync(CancellationToken ct = default);
+
+    /// <summary>The number of pending items that have no preview yet.</summary>
+    Task<int> GetWithoutPreviewCountAsync();
 
     // -- Maintenance ----------------------------------------------------------
 
@@ -244,4 +249,11 @@ public interface IInboxService
         string sourcePluginId,
         string externalId,
         Func<ExternalItemContent, ExternalItemContent> markRemoved);
+}
+
+/// <summary>What a preview run did: items that got a preview, and items that did not.</summary>
+public readonly record struct InboxPreviewRun(int Generated, int NotGenerated)
+{
+    /// <summary>Every pending item had a preview already, or none was waiting.</summary>
+    public bool HadNothingToDo => Generated == 0 && NotGenerated == 0;
 }

@@ -88,8 +88,8 @@
   <data name="UserGuide_Dashboard_Features_Title.Text" xml:space="preserve"><value>Was Sie auf dem Dashboard finden:</value></data>
   <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>KI-Status und Schnellsuche: Die oberste Karte nennt den aktiven KI-Anbieter (standardmäßig das integrierte Modell), ob er erreichbar ist, und das aktuelle Modell; ist der Anbieter nicht erreichbar, sagt sie, was bei diesem Anbieter zu prüfen ist. „KI einrichten“ öffnet die Einstellungen. Geben Sie darunter einen Begriff in das Suchfeld ein und drücken Sie die Eingabetaste, um die Semantische Suche mit Ihrer Anfrage zu öffnen.</value></data>
   <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Tresor- und Systemkennzahlen: Eine Anzeige nennt die Anzahl Ihrer Dokumente und Sammlungen, den Speicherplatz Ihrer Dokumente und den bereits indexierten Anteil, Ihre Unterhaltungen und die verbrauchten Tokens sowie GPU, Arbeitsspeicher und Grafikspeicher. „Dateityp-Verteilung“ und „Top-Sammlungen“ schlüsseln den Tresor weiter auf. Die letzten Zeilen der Seite sagen, ob ein Dienst Daten von Ihrem Computer sendet, und welcher.</value></data>
-  <data name="UserGuide_Dashboard_Feature3.Text" xml:space="preserve"><value>Letzte Arbeit und Betrieb: „Neueste Dokumente“ und „Neueste Konversationen“ listen Ihre letzten Importe und Chats auf; klicken Sie auf einen Eintrag, um ihn zu öffnen, oder auf „Alle anzeigen“, um den Wissens-Tresor bzw. AI Chat zu öffnen. Der „Operations-Überblick“ hat je eine Lampe für Konversationsintelligenz, Sync-Zustand, den Rückstand der Smart Inbox, Workflow-Aktivität sowie Connectoren und Plugins; „Operations öffnen“ zeigt die Einzelheiten.</value></data>
-  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>Nächste Schritte und Überzeugungsentwicklung: „Empfohlene nächste Schritte“ schlägt vor, was als Nächstes zu tun ist, etwa wartende Dokumente indexieren, die Smart Inbox sortieren oder einen Workflow anlegen. „Ihre Überzeugungsentwicklung“ erscheint, sobald sich eine erfasste Haltung geändert hat. Sie listet bis zu fünf Themen mit früherer und aktueller Haltung und dem Ausmaß der Änderung auf; bestätigen Sie einen Eintrag, um ihn dauerhaft auszublenden, oder öffnen Sie „Vergangenes Ich“.</value></data>
+  <data name="UserGuide_Dashboard_Feature3.Text" xml:space="preserve"><value>Letzte Arbeit und Betrieb: „Neueste Dokumente“ und „Neueste Konversationen“ listen Ihre letzten Importe und Chats auf; klicken Sie auf einen Eintrag, um ihn zu öffnen, oder auf „Alle anzeigen“, um den Wissens-Tresor bzw. AI Chat zu öffnen. Der „Operations-Überblick“ hat je eine Lampe für Konversationszusammenfassungen, die Smart Inbox, die Synchronisierung, Workflows sowie Connectoren und Plugins; „Operations öffnen“ zeigt die Einzelheiten.</value></data>
+  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>Nächste Schritte und Überzeugungsentwicklung: Die Liste schlägt vor, was als Nächstes zu tun ist, etwa wartende Dokumente indexieren, die Smart Inbox sortieren oder einen Workflow anlegen. „Ihre Überzeugungsentwicklung“ erscheint, sobald sich eine erfasste Haltung geändert hat. Sie listet bis zu fünf Themen mit früherer und aktueller Haltung und dem Ausmaß der Änderung auf; bestätigen Sie einen Eintrag, um ihn dauerhaft auszublenden, oder öffnen Sie „Vergangenes Ich“.</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Title.Text" xml:space="preserve"><value>Die leuchtende Schaltfläche</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Description.Text" xml:space="preserve"><value>Die leuchtende Schaltfläche neben dem KI-Status ist der nächste Schritt. Sie hat einen von zwei Namen:</value></data>
   <data name="UserGuide_Dashboard_QuickAction1_Title.Text" xml:space="preserve"><value>KI einrichten</value></data>
@@ -253,7 +253,7 @@
   <data name="UserGuide_FileFormats_Images_Extraction.Text" xml:space="preserve"><value>Text in .png-, .jpg-, .jpeg-, .bmp- und .tiff-Bildern wird mit der in Windows integrierten Texterkennung gelesen, in den Sprachen Ihres Windows-Profils. Ein Bild ohne Text bleibt erhalten, bietet aber nichts zum Durchsuchen, und ist keine Texterkennungssprache installiert, schlägt der Import mit einer Meldung fehl. Bilder werden nicht an ein Bildmodell gesendet.</value></data>
   <data name="UserGuide_FileFormats_CodeList.Text" xml:space="preserve"><value>Code-Dateien: .cs, .js, .ts, .py, .java, .cpp, .c, .h, .go, .rs, .swift, .kt, .rb, .php, .html, .htm, .css, .scss, .sql, .sh, .yaml, .yml, .toml, .ini, .cfg und .xaml. Außerdem unterstützt: .pdf, .docx, .txt, .csv, .log, .json, .xml, .md, .mdx, .markdown, Bilder (.png, .jpg, .jpeg, .bmp, .tiff), Audio (.mp3, .wav, .m4a, .flac, .ogg, .webm; siehe Audio-Transkription) sowie .url- und .webloc-Webverknüpfungen. Excel-, PowerPoint-, EPUB-, RTF- und ältere .doc-Dateien werden nicht unterstützt.</value></data>
   <data name="UserGuide_Troubleshooting_Title.Text" xml:space="preserve"><value>Fehlerbehebung</value></data>
-  <data name="UserGuide_Troubleshooting_Description.Text" xml:space="preserve"><value>Häufige Probleme und ihre Lösungen. Die Seite „Operations“ (Strg+Umschalt+O) listet zuletzt importierte Dokumente mit etwaigen Indexierungsfehlern und der Schaltfläche „Indizierung wiederholen“ auf, dazu den Rückstand der Smart Inbox sowie den Sync- und Workflow-Status. Die Protokolldateien in %LOCALAPPDATA%\AgentX\Logs (eine pro Tag, sieben Tage aufbewahrt) halten Fehler ausführlich fest.</value></data>
+  <data name="UserGuide_Troubleshooting_Description.Text" xml:space="preserve"><value>Häufige Probleme und ihre Lösungen. Die Seite „Operations“ (Strg+Umschalt+O) listet zuletzt importierte Dokumente mit etwaigen Indexierungsfehlern und der Schaltfläche „Indizierung wiederholen“ auf, dazu die wartenden Elemente der Smart Inbox sowie den Sync- und Workflow-Status. Die Protokolldateien in %LOCALAPPDATA%\AgentX\Logs (eine pro Tag, sieben Tage aufbewahrt) halten Fehler ausführlich fest.</value></data>
   <data name="UserGuide_Troubleshooting_Issue1_Title.Text" xml:space="preserve"><value>„Ollama nicht erkannt"</value></data>
   <data name="UserGuide_Troubleshooting_Issue1_Description.Text" xml:space="preserve"><value>Ollama wird nur benötigt, wenn es der aktive Anbieter ist. Prüfen Sie, ob es läuft: In einem Terminal antwortet „ollama list“, wenn der Server läuft, und „ollama serve“ meldet, dass die Adresse belegt ist, wenn Ollama bereits läuft. Prüfen Sie dann in den Einstellungen unter „KI-Anbieter“ die Ollama-Adresse (standardmäßig http://localhost:11434) und klicken Sie auf „Verbindung testen“. Läuft Ollama auf einem anderen Computer, setzen Sie dort OLLAMA_HOST und geben Sie den Port in der Firewall frei.</value></data>
   <data name="UserGuide_Troubleshooting_Issue2_Title.Text" xml:space="preserve"><value>Langsame Antworten</value></data>
@@ -586,13 +586,13 @@
   <data name="UserGuide_Analytics_Feature3_Title.Text" xml:space="preserve"><value>Frühere Nachrichten finden</value></data>
   <data name="UserGuide_Analytics_Feature3_Description.Text" xml:space="preserve"><value>Beschreiben Sie, worum es ging, und „Frühere Nachrichten finden“ listet Nachrichten mit derselben Bedeutung aus früheren Konversationen auf; „Chat öffnen“ führt Sie dorthin. Ihr KI-Modell aktualisiert die Zusammenfassungen, die Themen und die durchsuchbaren Nachrichten beim Öffnen der Seite und wenn Sie auf Aktualisieren klicken.</value></data>
   <data name="UserGuide_Operations_Title.Text" xml:space="preserve"><value>Operations</value></data>
-  <data name="UserGuide_Operations_Description.Text" xml:space="preserve"><value>Die Seite „Operations“ (Strg+Umschalt+O) fasst den Status der Arbeit zusammen, die Agent-X im Hintergrund erledigt, in fünf Bereichen: „Konversationsintelligenz“ (dauerhafte Zusammenfassungen von Unterhaltungen), „Sync-Zustand“ (Collaborative Sync), „Import-Rückstand“ (ausstehende Elemente der Smart Inbox und zuletzt importierte Dokumente), „Workflow-Aktivität“ (letzte Läufe) und „Connectoren &amp; Plugins“. Den Status liest sie beim Öffnen der Seite und wenn Sie auf „Aktualisieren“ klicken.</value></data>
-  <data name="UserGuide_Operations_Feature1_Title.Text" xml:space="preserve"><value>Status-Überblick</value></data>
-  <data name="UserGuide_Operations_Feature1_Description.Text" xml:space="preserve"><value>„Aktueller Operations-Status“ nennt, wie viele der fünf Bereiche Aufmerksamkeit brauchen, und welche. Darunter hat jeder Bereich eine Lampe: Grün heißt in Ordnung, Gelb heißt wartend, Rot heißt Störung, und eine dunkle Lampe heißt ausgeschaltet.</value></data>
-  <data name="UserGuide_Operations_Feature2_Title.Text" xml:space="preserve"><value>Empfohlene Korrekturen</value></data>
-  <data name="UserGuide_Operations_Feature2_Description.Text" xml:space="preserve"><value>„Empfohlene Korrekturen“ listet, was der aktuelle Status erfordert, jeweils mit einer Schaltfläche, die es erledigt: veraltete Unterhaltungszusammenfassungen aktualisieren, manuell synchronisieren oder die Sync-Einrichtung abschließen, KI-Vorschauen für ausstehende Elemente der Smart Inbox erzeugen, die Indexierung eines zuletzt importierten Dokuments wiederholen, das Aufmerksamkeit braucht, einen ausgeschalteten Connector aktivieren (oder die Plugin-Verwaltung öffnen, wenn keiner aktiv ist) und einen Workflow-Lauf prüfen, der es nötig hat. Gibt es nichts zu beheben, wird die Liste nicht angezeigt.</value></data>
+  <data name="UserGuide_Operations_Description.Text" xml:space="preserve"><value>Die Seite „Operations“ (Strg+Umschalt+O) zeigt, wie es um die Arbeit steht, die Agent-X im Hintergrund erledigt, in fünf Bereichen: „Konversationszusammenfassungen“, „Smart Inbox“ (wartende Elemente und zuletzt importierte Dokumente), „Collaborative Sync“, „Workflows“ (letzte Ausführungen) und „Connectoren &amp; Plugins“. Den Status liest sie beim Öffnen der Seite und wenn Sie auf „Aktualisieren“ klicken.</value></data>
+  <data name="UserGuide_Operations_Feature1_Title.Text" xml:space="preserve"><value>Status</value></data>
+  <data name="UserGuide_Operations_Feature1_Description.Text" xml:space="preserve"><value>Die Anzeige oben sagt, wie viele Bereiche Aufmerksamkeit brauchen, und welche. Darunter hat jeder Bereich eine Lampe: Grün heißt in Ordnung, Gelb heißt wartend, Rot heißt Störung, und eine dunkle Lampe heißt ausgeschaltet oder noch nichts vorhanden. Eine nie eingerichtete Synchronisierung und ein von Ihnen ausgeschalteter Connector zählen nicht dazu.</value></data>
+  <data name="UserGuide_Operations_Feature2_Title.Text" xml:space="preserve"><value>Nächste Schritte</value></data>
+  <data name="UserGuide_Operations_Feature2_Description.Text" xml:space="preserve"><value>„Nächste Schritte“ listet, was Sie jetzt tun könnten, jeweils mit einer Schaltfläche, die es erledigt. Zuerst kommt, was gestört ist oder wartet: nach einem Fehler erneut synchronisieren, eine fehlgeschlagene Workflow-Ausführung prüfen, ein Dokument erneut indizieren, Konversationszusammenfassungen aktualisieren und Vorschauen für wartende Elemente der Smart Inbox generieren. Danach folgt, was Sie noch einrichten könnten: einen ausgeschalteten Connector, ein erstes Plugin oder die Synchronisierung. Gibt es nichts zu tun, wird die Liste nicht angezeigt.</value></data>
   <data name="UserGuide_Operations_Feature3_Title.Text" xml:space="preserve"><value>Aktualisieren und verwandte Seiten</value></data>
-  <data name="UserGuide_Operations_Feature3_Description.Text" xml:space="preserve"><value>Die Seite aktualisiert sich nicht von selbst: Klicken Sie auf „Aktualisieren“, um den Status erneut zu lesen, etwa während eines großen Imports oder einer Neuindexierung. Die Schaltflächen jedes Bereichs öffnen die zugehörige Seite (Analytics, Collaborative Sync, Smart Inbox, Wissens-Tresor, Workflows oder Plugin-Verwaltung), und ein von hier geöffnetes Element ist auf den Seiten Analytics, Collaborative Sync, Smart Inbox und Workflows mit „Aus Operations geöffnet“ gekennzeichnet.</value></data>
+  <data name="UserGuide_Operations_Feature3_Description.Text" xml:space="preserve"><value>Die Seite aktualisiert sich nicht von selbst: Klicken Sie auf „Aktualisieren“, um den Status erneut zu lesen, etwa während eines großen Imports oder einer Neuindexierung. Die Schaltflächen jedes Bereichs öffnen die zugehörige Seite. Ein von hier geöffneter Eintrag ist dort markiert, und ein Hinweis oben auf der Seite sagt, woher Sie kommen.</value></data>
   <data name="UserGuide_Sync_Title.Text" xml:space="preserve"><value>Collaborative Sync</value></data>
   <data name="UserGuide_Sync_Description.Text" xml:space="preserve"><value>Collaborative Sync tauscht Datensätze zwischen Agent-X-Installationen über einen Ordner aus, den alle erreichen, etwa eine Netzwerkfreigabe oder einen OneDrive- oder Dropbox-Ordner, ohne Server und ohne Konto. Jede Installation schreibt ihre Änderungen dort als verschlüsselte Pakete (.axs-Dateien, AES-256, mit einem Schlüssel, der aus der Passphrase unter „Verschlüsselungsschlüssel“ abgeleitet wird; sie muss auf allen Installationen gleich sein) und liest die der anderen. Synchronisiert werden Datensätze, keine Dateien: Dokumente (ihre Angaben, nicht die Originaldateien oder ihr Index), Sammlungen, Tags, Unterhaltungen (ohne ihre Nachrichten), Annotationen und Systemprompts. Ein synchronisiertes Dokument, dessen Datei auf dem anderen Computer fehlt, wird dort als fehlgeschlagen markiert. Einstellungen werden nicht synchronisiert. Ist unter „Sync-Umfang“ nur eine Auswahl von Sammlungen eingestellt, werden nur diese Sammlungen, ihre Dokumente und deren Annotationen ausgetauscht; Tags, Unterhaltungen und Systemprompts bleiben außen vor.</value></data>
   <data name="UserGuide_Sync_Feature1_Title.Text" xml:space="preserve"><value>Transport über gemeinsamen Ordner</value></data>
@@ -647,9 +647,9 @@
   <data name="Inbox_ItemDeferred" xml:space="preserve"><value>Element zurückgestellt</value></data>
   <data name="Inbox_DeferFailed" xml:space="preserve"><value>Das Element konnte nicht zurückgestellt werden</value></data>
   <data name="Inbox_AcceptAllFailed" xml:space="preserve"><value>Übernehmen aller Elemente fehlgeschlagen</value></data>
-  <data name="Inbox_PreviewsGenerated" xml:space="preserve"><value>KI-Vorschauen generiert</value></data>
+  <data name="Inbox_PreviewsGenerated" xml:space="preserve"><value>Generierte Vorschauen: {0}</value></data>
   <data name="Inbox_PreviewsCancelled" xml:space="preserve"><value>Generierung der Vorschauen abgebrochen</value></data>
-  <data name="Inbox_PreviewsFailed" xml:space="preserve"><value>Die Vorschauen konnten nicht generiert werden</value></data>
+  <data name="Inbox_PreviewsFailed" xml:space="preserve"><value>Es wurden keine Vorschauen generiert. Prüfen Sie, ob ein Modell läuft und ob die Dateien Text enthalten, und versuchen Sie es erneut.</value></data>
   <data name="Inbox_CleanedUp" xml:space="preserve"><value>Verarbeitete Elemente bereinigt</value></data>
   <data name="Inbox_CleanupFailed" xml:space="preserve"><value>Bereinigung fehlgeschlagen</value></data>
   <data name="Inbox_AcceptedQueued" xml:space="preserve"><value>Element übernommen und zur Indexierung eingereiht</value></data>
@@ -692,98 +692,39 @@
   <data name="ModelMgr_DownloadFailed" xml:space="preserve"><value>{0} konnte nicht heruntergeladen werden. Stellen Sie sicher, dass {1} verfügbar ist und der Modellname stimmt.</value></data>
   <data name="ModelMgr_DeleteFailed" xml:space="preserve"><value>Das Modell konnte nicht gelöscht werden. {0}</value></data>
   <data name="ModelMgr_SetActiveFailed" xml:space="preserve"><value>Das aktive Modell konnte nicht festgelegt werden. {0}</value></data>
-  <data name="Ops_RecallRefreshesPending" xml:space="preserve"><value>{0} Aktualisierungen ausstehend</value></data>
-  <data name="Ops_RecallRefreshPending" xml:space="preserve"><value>1 Aktualisierung ausstehend</value></data>
-  <data name="Ops_RecallStaleSummaries" xml:space="preserve"><value>{0} veraltete Zusammenfassungen</value></data>
-  <data name="Ops_RecallStaleSummary" xml:space="preserve"><value>1 veraltete Zusammenfassung</value></data>
-  <data name="Ops_RecallCurrent" xml:space="preserve"><value>Dauerhafter Recall aktuell</value></data>
-  <data name="Ops_RecallInactive" xml:space="preserve"><value>Dauerhafter Recall inaktiv</value></data>
-  <data name="Ops_RecallDetailSnapshots" xml:space="preserve"><value>Gespeicherte Snapshots: {0}, zuletzt {1}</value></data>
-  <data name="Ops_SummaryRefreshError" xml:space="preserve"><value>Aktualisierungsfehler</value></data>
+  <data name="Ops_SummaryRefreshError" xml:space="preserve"><value>Konnte nicht geschrieben werden</value></data>
   <data name="Ops_SummaryStale" xml:space="preserve"><value>Veraltet</value></data>
-  <data name="Ops_SummaryPending" xml:space="preserve"><value>{0} ausstehend</value></data>
+  <data name="Ops_SummaryPending" xml:space="preserve"><value>Neue Nachrichten: {0}</value></data>
   <data name="Ops_SummaryCurrent" xml:space="preserve"><value>Aktuell</value></data>
   <data name="Ops_SummaryUntitled" xml:space="preserve"><value>Unbenannte Konversation</value></data>
-  <data name="Ops_TextWithTime" xml:space="preserve"><value>{0} ({1})</value></data>
-  <data name="Ops_SummaryCovered" xml:space="preserve"><value>Abgedeckte Nachrichten: {0}, {1}</value></data>
-  <data name="Ops_SyncNotConfigured" xml:space="preserve"><value>Nicht konfiguriert</value></data>
   <data name="Ops_SyncOff" xml:space="preserve"><value>Collaborative Sync ist aus</value></data>
   <data name="Ops_SyncSetupHint" xml:space="preserve"><value>Richten Sie einen gemeinsamen Ordner ein, damit Agent-X auf mehreren Computern gleich bleibt.</value></data>
-  <data name="Ops_SyncHeadlineSyncing" xml:space="preserve"><value>Wird synchronisiert</value></data>
-  <data name="Ops_SyncHeadlineConflict" xml:space="preserve"><value>Konflikt erkannt</value></data>
-  <data name="Ops_SyncHeadlineError" xml:space="preserve"><value>Handlungsbedarf</value></data>
-  <data name="Ops_SyncHeadlineConfigured" xml:space="preserve"><value>Konfiguriert</value></data>
-  <data name="Ops_SyncStatusRunning" xml:space="preserve"><value>Austausch läuft</value></data>
-  <data name="Ops_SyncStatusConflict" xml:space="preserve"><value>Sync-Konflikte lösen</value></data>
-  <data name="Ops_SyncStatusError" xml:space="preserve"><value>Sync-Zustand prüfen</value></data>
-  <data name="Ops_SyncChangesPending" xml:space="preserve"><value>{0} lokale Änderungen ausstehend</value></data>
-  <data name="Ops_SyncChangePending" xml:space="preserve"><value>1 lokale Änderung ausstehend</value></data>
-  <data name="Ops_SyncStandingBy" xml:space="preserve"><value>Bereit</value></data>
-  <data name="Ops_SyncScopeSelected" xml:space="preserve"><value>Auf ausgewählte Sammlungen beschränkt.</value></data>
-  <data name="Ops_SyncScopeFull" xml:space="preserve"><value>Der gesamte Workspace wird synchronisiert.</value></data>
-  <data name="Ops_SyncPassFailed" xml:space="preserve"><value>Fehlgeschlagen</value></data>
-  <data name="Ops_SyncPassConflictOne" xml:space="preserve"><value>1 Konflikt</value></data>
-  <data name="Ops_SyncPassConflictsMany" xml:space="preserve"><value>{0} Konflikte</value></data>
-  <data name="Ops_SyncPassSucceeded" xml:space="preserve"><value>Erfolgreich</value></data>
-  <data name="Ops_SyncPassDetail" xml:space="preserve"><value>Änderungen: {0}, {1}, {2}</value></data>
-  <data name="Ops_SyncPassImport" xml:space="preserve"><value>Import-Sync</value></data>
-  <data name="Ops_SyncPassExport" xml:space="preserve"><value>Export-Sync</value></data>
-  <data name="Ops_SyncPassOther" xml:space="preserve"><value>Sync: {0}</value></data>
-  <data name="Ops_BacklogDetailConnectors" xml:space="preserve"><value>Importe aus Connectoren und überwachten Ordnern erscheinen hier.</value></data>
-  <data name="Ops_BacklogDetailIdle" xml:space="preserve"><value>Neue Elemente aus überwachten Ordnern und aktivierten Connectoren erscheinen hier.</value></data>
-  <data name="Ops_BacklogWaitingMany" xml:space="preserve"><value>{0} Elemente warten auf Triage</value></data>
-  <data name="Ops_BacklogWaitingOne" xml:space="preserve"><value>1 Element wartet auf Triage</value></data>
-  <data name="Ops_BacklogClear" xml:space="preserve"><value>Warteschlange leer</value></data>
+  <data name="Ops_SyncStatusRunning" xml:space="preserve"><value>Synchronisierung läuft</value></data>
+  <data name="Ops_SyncStatusConflict" xml:space="preserve"><value>Bei der letzten Synchronisierung gab es einen Konflikt</value></data>
+  <data name="Ops_SyncStatusError" xml:space="preserve"><value>Die letzte Synchronisierung ist fehlgeschlagen</value></data>
+  <data name="Ops_SyncChangesPending" xml:space="preserve"><value>Zu sendende Änderungen: {0}</value></data>
+  <data name="Ops_SyncStandingBy" xml:space="preserve"><value>Keine Änderungen zu senden</value></data>
+  <data name="Ops_SyncScopeSelected" xml:space="preserve"><value>Ausgewählte Sammlungen werden synchronisiert.</value></data>
+  <data name="Ops_SyncScopeFull" xml:space="preserve"><value>Alles wird synchronisiert.</value></data>
+  <data name="Ops_BacklogClear" xml:space="preserve"><value>Nichts wartet</value></data>
   <data name="Ops_InboxUntitled" xml:space="preserve"><value>Unbenanntes Posteingangselement</value></data>
-  <data name="Ops_InboxDetail" xml:space="preserve"><value>{0}, {1}</value></data>
-  <data name="Ops_InboxDetailSuggested" xml:space="preserve"><value>{0}, vorgeschlagen für {1}, {2}</value></data>
   <data name="Ops_ImportedUntitled" xml:space="preserve"><value>Importiertes Dokument</value></data>
   <data name="Ops_HealthSearchable" xml:space="preserve"><value>Durchsuchbar</value></data>
-  <data name="Ops_HealthProcessing" xml:space="preserve"><value>In Verarbeitung</value></data>
-  <data name="Ops_HealthNeedsAttention" xml:space="preserve"><value>Handlungsbedarf</value></data>
-  <data name="Ops_HealthReviewLink" xml:space="preserve"><value>Tresor-Verknüpfung prüfen</value></data>
-  <data name="Ops_HealthSearchableSince" xml:space="preserve"><value>durchsuchbar ({0})</value></data>
-  <data name="Ops_HealthSearchableNow" xml:space="preserve"><value>jetzt durchsuchbar</value></data>
-  <data name="Ops_HealthQueued" xml:space="preserve"><value>zur Indexierung eingereiht</value></data>
-  <data name="Ops_HealthIndexing" xml:space="preserve"><value>Indexierung läuft</value></data>
-  <data name="Ops_HealthReviewIndexing" xml:space="preserve"><value>Indexierungsstatus prüfen</value></data>
+  <data name="Ops_HealthQueued" xml:space="preserve"><value>Wartet auf Indizierung</value></data>
+  <data name="Ops_HealthIndexing" xml:space="preserve"><value>Wird indiziert</value></data>
   <data name="Ops_ImportedToCollection" xml:space="preserve"><value>nach {0}</value></data>
-  <data name="Ops_WorkflowSuccessRate" xml:space="preserve"><value>{0} % Erfolgsquote</value></data>
-  <data name="Ops_WorkflowRunsRecorded" xml:space="preserve"><value>{0} Läufe erfasst</value></data>
-  <data name="Ops_WorkflowRunRecorded" xml:space="preserve"><value>1 Lauf erfasst</value></data>
-  <data name="Ops_WorkflowReady" xml:space="preserve"><value>Bereit zur Automatisierung</value></data>
-  <data name="Ops_WorkflowsActiveMany" xml:space="preserve"><value>{0} aktiv in 30 Tagen</value></data>
-  <data name="Ops_WorkflowsActiveOne" xml:space="preserve"><value>1 aktiv in 30 Tagen</value></data>
-  <data name="Ops_WorkflowsEnabledMany" xml:space="preserve"><value>{0} aktiviert</value></data>
-  <data name="Ops_WorkflowsEnabledOne" xml:space="preserve"><value>1 aktiviert</value></data>
-  <data name="Ops_WorkflowsNoRecentRuns" xml:space="preserve"><value>Keine aktuellen Läufe</value></data>
-  <data name="Ops_WorkflowTop" xml:space="preserve"><value>Top-Workflow: {0}, Läufe: {1}</value></data>
-  <data name="Ops_WorkflowCreateHint" xml:space="preserve"><value>Erstellen oder starten Sie einen Workflow aus dem Tresor oder der Suche, um mehrstufige Aufgaben zu automatisieren.</value></data>
-  <data name="Ops_WorkflowAvgRun" xml:space="preserve"><value>Durchschnittlicher Lauf: {0}</value></data>
+  <data name="Ops_WorkflowSuccessRate" xml:space="preserve"><value>Erfolgsquote: {0}</value></data>
   <data name="Ops_RunUntitled" xml:space="preserve"><value>Workflow-Lauf</value></data>
-  <data name="Ops_ConnectorsEnabledMany" xml:space="preserve"><value>{0} Connectoren aktiviert</value></data>
-  <data name="Ops_ConnectorsEnabledOne" xml:space="preserve"><value>1 Connector aktiviert</value></data>
-  <data name="Ops_PluginsEnabledMany" xml:space="preserve"><value>{0} Plugins aktiviert</value></data>
-  <data name="Ops_PluginsEnabledOne" xml:space="preserve"><value>1 Plugin aktiviert</value></data>
-  <data name="Ops_PluginsInstalledMany" xml:space="preserve"><value>{0} Plugins installiert</value></data>
-  <data name="Ops_PluginsInstalledOne" xml:space="preserve"><value>1 Plugin installiert</value></data>
   <data name="Ops_NoPluginsInstalled" xml:space="preserve"><value>Keine Plugins installiert</value></data>
-  <data name="Ops_ConnectorsDetailInstall" xml:space="preserve"><value>Installieren oder aktivieren Sie Plugins, um externe Daten und Workflow-Erweiterungen in die App zu holen.</value></data>
   <data name="Ops_ConnectorEnabled" xml:space="preserve"><value>Aktiviert</value></data>
   <data name="Ops_ConnectorDisabled" xml:space="preserve"><value>Deaktiviert</value></data>
-  <data name="Ops_PluginInstalled" xml:space="preserve"><value>Installiert</value></data>
   <data name="Ops_ConnectorDetailDescription" xml:space="preserve"><value>{0}: {1}</value></data>
-  <data name="Ops_ConnectorDetailLastActive" xml:space="preserve"><value>{0}, zuletzt aktiv {1}</value></data>
-  <data name="Ops_ConnectorDetailVersion" xml:space="preserve"><value>{0}, v{1}</value></data>
-  <data name="Ops_SourcePending" xml:space="preserve"><value>Ausstehend</value></data>
   <data name="Ops_RunRecorded" xml:space="preserve"><value>Lauf erfasst</value></data>
   <data name="Ops_RunCompleted" xml:space="preserve"><value>Abgeschlossen</value></data>
   <data name="Ops_RunFailed" xml:space="preserve"><value>Fehlgeschlagen</value></data>
   <data name="Ops_RunCancelled" xml:space="preserve"><value>Abgebrochen</value></data>
   <data name="Ops_RunRunning" xml:space="preserve"><value>Läuft</value></data>
   <data name="Ops_RunPending" xml:space="preserve"><value>Ausstehend</value></data>
-  <data name="Ops_RunDurationUnavailable" xml:space="preserve"><value>Dauer nicht verfügbar</value></data>
-  <data name="Ops_RunTiming" xml:space="preserve"><value>{0}, {1}</value></data>
   <data name="Ops_PluginTypePlugin" xml:space="preserve"><value>Plugin</value></data>
   <data name="Ops_PluginTypeConnector" xml:space="preserve"><value>Connector</value></data>
   <data name="Ops_PluginTypeWorkflowStep" xml:space="preserve"><value>Workflow-Schritt</value></data>
@@ -795,22 +736,14 @@
   <data name="Ops_ActionEnableInPluginManager" xml:space="preserve"><value>{0} kann nur in der Plugin-Verwaltung aktiviert werden.</value></data>
   <data name="Ops_ActionAlreadyEnabled" xml:space="preserve"><value>{0} ist bereits aktiviert.</value></data>
   <data name="Ops_ActionEnabled" xml:space="preserve"><value>{0} aktiviert.</value></data>
-  <data name="Ops_ActionEnableFailed" xml:space="preserve"><value>Der Connector konnte nicht aktiviert werden: {0}</value></data>
-  <data name="Ops_ActionNoPreviewsNeeded" xml:space="preserve"><value>Keine ausstehenden Posteingangselemente brauchen eine Vorschau.</value></data>
-  <data name="Ops_ActionPreviewsGenerated" xml:space="preserve"><value>KI-Vorschauen für ausstehende Posteingangselemente generiert.</value></data>
-  <data name="Ops_ActionPreviewsTimedOut" xml:space="preserve"><value>Zeitüberschreitung beim Generieren der Posteingangsvorschauen.</value></data>
-  <data name="Ops_ActionPreviewsFailed" xml:space="preserve"><value>Die Vorschauen konnten nicht generiert werden: {0}</value></data>
+  <data name="Ops_ActionEnableFailed" xml:space="preserve"><value>Der Connector konnte nicht aktiviert werden. Öffnen Sie den Plugin Manager, um seine Details zu sehen.</value></data>
   <data name="Ops_ActionSelectDocument" xml:space="preserve"><value>Wählen Sie ein importiertes Dokument aus, bevor Sie die Indexierung wiederholen.</value></data>
-  <data name="Ops_ActionReindexQueued" xml:space="preserve"><value>Importiertes Dokument zur Neuindexierung eingereiht.</value></data>
-  <data name="Ops_ActionReindexFailed" xml:space="preserve"><value>Neuindexierung fehlgeschlagen: {0}</value></data>
-  <data name="Ops_ActionSummariesRefreshedMany" xml:space="preserve"><value>{0} Konversationszusammenfassungen aktualisiert.</value></data>
-  <data name="Ops_ActionSummaryRefreshedOne" xml:space="preserve"><value>1 Konversationszusammenfassung aktualisiert.</value></data>
-  <data name="Ops_ActionNoSummariesToRefresh" xml:space="preserve"><value>Keine veralteten Konversationszusammenfassungen mussten aktualisiert werden.</value></data>
-  <data name="Ops_ActionSummariesTimedOut" xml:space="preserve"><value>Zeitüberschreitung beim Aktualisieren der Konversationszusammenfassungen.</value></data>
-  <data name="Ops_ActionSummariesFailed" xml:space="preserve"><value>Aktualisierung der Zusammenfassungen fehlgeschlagen: {0}</value></data>
-  <data name="Ops_ActionSyncNotConfigured" xml:space="preserve"><value>Speichern Sie eine Sync-Konfiguration, bevor Sie die Synchronisierung aus Operations starten.</value></data>
-  <data name="Ops_ActionSyncTimedOut" xml:space="preserve"><value>Zeitüberschreitung der Synchronisierung nach 10 Minuten. Prüfen Sie die Verbindung zum Sync-Ordner und versuchen Sie es erneut.</value></data>
-  <data name="Ops_ActionSyncFailed" xml:space="preserve"><value>Synchronisierung fehlgeschlagen: {0}</value></data>
+  <data name="Ops_ActionReindexQueued" xml:space="preserve"><value>Das Dokument wird erneut indiziert.</value></data>
+  <data name="Ops_ActionReindexFailed" xml:space="preserve"><value>Das Dokument konnte nicht indiziert werden. Öffnen Sie es im Tresor, um es zu prüfen.</value></data>
+  <data name="Ops_ActionSummariesFailed" xml:space="preserve"><value>Es wurden keine Zusammenfassungen geschrieben. Prüfen Sie, ob ein Modell läuft, und versuchen Sie es erneut.</value></data>
+  <data name="Ops_ActionSyncNotConfigured" xml:space="preserve"><value>Sync ist noch nicht eingerichtet. Wählen Sie zuerst einen Sync-Ordner.</value></data>
+  <data name="Ops_ActionSyncTimedOut" xml:space="preserve"><value>Die Synchronisierung wurde nach 10 Minuten abgebrochen. Prüfen Sie, ob der Sync-Ordner erreichbar ist, und versuchen Sie es erneut.</value></data>
+  <data name="Ops_ActionSyncFailed" xml:space="preserve"><value>Die Synchronisierung ist fehlgeschlagen. Prüfen Sie, ob der Sync-Ordner erreichbar ist, und versuchen Sie es erneut.</value></data>
   <data name="Main_WindowTitle" xml:space="preserve"><value>Agent-X</value></data>
   <data name="Shortcut_CategoryNavigation" xml:space="preserve"><value>Navigation</value></data>
   <data name="Shortcut_CommandPalette" xml:space="preserve"><value>Befehlspalette</value></data>
@@ -843,7 +776,6 @@
   <data name="Inbox_CleanupBtn.Content" xml:space="preserve"><value>Verarbeitete bereinigen</value></data>
   <data name="Inbox_RefreshBtn.Content" xml:space="preserve"><value>Aktualisieren</value></data>
   <data name="Inbox_TriageSubtitle.Text" xml:space="preserve"><value>Prüfen Sie neue Dateien, bevor sie in Ihre Wissensbasis aufgenommen werden. Die KI schlägt Sammlungen und Tags vor.</value></data>
-  <data name="Inbox_OpenedFromOpsBadge.Text" xml:space="preserve"><value>Aus Operations geöffnet</value></data>
   <data name="Inbox_WebClipBadge.Text" xml:space="preserve"><value>Web-Clip</value></data>
   <data name="Inbox_AcceptBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Übernehmen</value></data>
   <data name="Inbox_AcceptBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Übernehmen</value></data>
@@ -901,19 +833,18 @@
   <data name="Ops_OpenPluginBtn.Content" xml:space="preserve"><value>Plugin öffnen</value></data>
   <data name="Ops_Title.Text" xml:space="preserve"><value>OPERATIONS</value></data>
   <data name="Ops_RefreshBtn.Content" xml:space="preserve"><value>Aktualisieren</value></data>
-  <data name="Ops_Loading.Text" xml:space="preserve"><value>Operations-Status wird geladen...</value></data>
-  <data name="Ops_SuggestedFixesTitle.Text" xml:space="preserve"><value>Empfohlene Korrekturen</value></data>
+  <data name="Ops_Loading.Text" xml:space="preserve"><value>Status wird gelesen...</value></data>
   <data name="Ops_RecentSummariesLabel.Text" xml:space="preserve"><value>Aktuelle Zusammenfassungen</value></data>
   <data name="Ops_OpenAnalyticsBtn.Content" xml:space="preserve"><value>Analytics öffnen</value></data>
-  <data name="Ops_RecentSyncPassesLabel.Text" xml:space="preserve"><value>Letzte Sync-Durchläufe</value></data>
+  <data name="Ops_RecentSyncPassesLabel.Text" xml:space="preserve"><value>Letzte Synchronisierungen</value></data>
   <data name="Ops_OpenSyncBtn.Content" xml:space="preserve"><value>Sync öffnen</value></data>
-  <data name="Ops_PendingItemsLabel.Text" xml:space="preserve"><value>Ausstehende Elemente</value></data>
+  <data name="Ops_PendingItemsLabel.Text" xml:space="preserve"><value>Wartende Elemente</value></data>
   <data name="Ops_RecentImportedLabel.Text" xml:space="preserve"><value>Zuletzt importierte Dokumente</value></data>
   <data name="Ops_OpenInboxBtn.Content" xml:space="preserve"><value>Posteingang öffnen</value></data>
   <data name="Ops_OpenVaultBtn.Content" xml:space="preserve"><value>Tresor öffnen</value></data>
   <data name="Ops_RecentRunsLabel.Text" xml:space="preserve"><value>Letzte Ausführungen</value></data>
   <data name="Ops_OpenWorkflowsBtn.Content" xml:space="preserve"><value>Workflows öffnen</value></data>
-  <data name="Ops_ConnectorPreviewLabel.Text" xml:space="preserve"><value>Connector-Vorschau</value></data>
+  <data name="Ops_ConnectorPreviewLabel.Text" xml:space="preserve"><value>Installierte Plugins</value></data>
   <data name="Ops_OpenPluginManagerBtn.Content" xml:space="preserve"><value>Plugin-Verwaltung öffnen</value></data>
   <data name="Ana_Title.Text" xml:space="preserve"><value>Analytics</value></data>
   <data name="Ana_RefreshBtn.Content" xml:space="preserve"><value>Aktualisieren</value></data>
@@ -958,7 +889,6 @@
   <data name="Sync_Synchronizing.Text" xml:space="preserve"><value>Synchronisiere...</value></data>
   <data name="Sync_HistoryTitle.Text" xml:space="preserve"><value>Sync-Verlauf</value></data>
   <data name="Sync_LoadingHistory.Text" xml:space="preserve"><value>Sync-Verlauf wird geladen...</value></data>
-  <data name="Sync_OpenedFromOpsBadge.Text" xml:space="preserve"><value>Aus Operations geöffnet</value></data>
   <data name="Sync_EmptyHistoryHint.Text" xml:space="preserve"><value>Jede Synchronisierung wird hier nach der Ausführung aufgelistet.</value></data>
   <data name="Onb_PrivateTitle.Text" xml:space="preserve"><value>Was hier bleibt</value></data>
   <data name="Onb_PrivateDesc.Text" xml:space="preserve"><value>Mit dem integrierten Modell oder mit Ollama auf diesem Computer werden Ihre Dokumente und Unterhaltungen hier verarbeitet. Cloud-Anbieter, die Websuche des Recherchemodus sowie die E-Mail- und Kalender-Connectors senden nur dann Daten, wenn Sie sie einrichten.</value></data>
@@ -1052,32 +982,14 @@
   <data name="Voice_PhaseFinalizing" xml:space="preserve"><value>Wird abgeschlossen...</value></data>
   <data name="Voice_PhaseComplete" xml:space="preserve"><value>Abgeschlossen</value></data>
   <data name="Cheatsheet_CurrentPage" xml:space="preserve"><value>Aktuelle Seite</value></data>
-  <data name="Ops_SummaryReady" xml:space="preserve"><value>Operations bereit</value></data>
-  <data name="Ops_SummaryReadyDetail" xml:space="preserve"><value>Einheitlicher Status für Konversationsintelligenz, Sync-Zustand, Import-Rückstand, Workflows und Connectoren.</value></data>
-  <data name="Ops_LoadFailed" xml:space="preserve"><value>Die Operations-Übersicht konnte nicht geladen werden. Öffnen Sie die einzelnen Bereiche für Details, oder versuchen Sie, die Ansicht zu aktualisieren.</value></data>
-  <data name="Ops_SummaryUnavailable" xml:space="preserve"><value>Operations nicht verfügbar</value></data>
-  <data name="Ops_SummaryUnavailableDetail" xml:space="preserve"><value>Der Snapshot konnte nicht geladen werden, die einzelnen Operations-Bereiche sind aber weiterhin verfügbar.</value></data>
-  <data name="Ops_SummaryAttentionMany" xml:space="preserve"><value>{0} Bereiche erfordern Aufmerksamkeit</value></data>
-  <data name="Ops_SummaryAttentionOne" xml:space="preserve"><value>1 Bereich erfordert Aufmerksamkeit</value></data>
-  <data name="Ops_SummaryNormal" xml:space="preserve"><value>Der Betrieb läuft normal</value></data>
+  <data name="Ops_LoadFailed" xml:space="preserve"><value>Der Status konnte nicht gelesen werden. Klicken Sie auf Aktualisieren, um es erneut zu versuchen.</value></data>
+  <data name="Ops_SummaryNormal" xml:space="preserve"><value>Nichts braucht Aufmerksamkeit</value></data>
   <data name="Ops_SummarySeparator" xml:space="preserve"><value>, </value></data>
-  <data name="Ops_SummaryMore" xml:space="preserve"><value>{0} weitere</value></data>
-  <data name="Ops_AttentionImportedDocuments" xml:space="preserve"><value>Importierte Dokumente müssen indexiert werden</value></data>
-  <data name="Ops_AttentionConnectors" xml:space="preserve"><value>Connectoren können aktiviert werden</value></data>
-  <data name="Ops_AttentionWorkflowRuns" xml:space="preserve"><value>Workflow-Ausführungen müssen geprüft werden</value></data>
-  <data name="Ops_RefreshSummariesError" xml:space="preserve"><value>Die Aktualisierung der Konversationszusammenfassungen ist fehlgeschlagen: {0}</value></data>
-  <data name="Ops_GeneratePreviewsError" xml:space="preserve"><value>Die Generierung der Posteingangsvorschauen ist fehlgeschlagen: {0}</value></data>
-  <data name="Ops_EnableConnectorError" xml:space="preserve"><value>Das Aktivieren des Connectors ist fehlgeschlagen: {0}</value></data>
-  <data name="Ops_ReindexDocumentError" xml:space="preserve"><value>Die Neuindexierung des Dokuments ist fehlgeschlagen: {0}</value></data>
-  <data name="Ops_FixRecallTitle" xml:space="preserve"><value>Konversationszusammenfassungen aktualisieren</value></data>
-  <data name="Ops_FixRecallDetail" xml:space="preserve"><value>Einige Zusammenfassungen fehlen oder sind veraltet.</value></data>
   <data name="Ops_FixRefreshSummaries" xml:space="preserve"><value>Zusammenfassungen aktualisieren</value></data>
-  <data name="Ops_FixConfigureSyncTitle" xml:space="preserve"><value>Sync einrichten</value></data>
-  <data name="Ops_FixConfigureSyncDetail" xml:space="preserve"><value>Wählen Sie einen gemeinsamen Ordner, damit Ihre Computer auf demselben Stand bleiben.</value></data>
-  <data name="Ops_FixRunSyncTitle" xml:space="preserve"><value>Sync jetzt starten</value></data>
-  <data name="Ops_FixRunSyncDetail" xml:space="preserve"><value>Der letzte Sync wurde nicht sauber abgeschlossen.</value></data>
+  <data name="Ops_FixRunSyncTitle" xml:space="preserve"><value>Erneut synchronisieren</value></data>
+  <data name="Ops_FixRunSyncDetail" xml:space="preserve"><value>Die letzte Synchronisierung ist fehlgeschlagen oder hatte einen Konflikt.</value></data>
   <data name="Ops_FixRunSyncNow" xml:space="preserve"><value>Jetzt synchronisieren</value></data>
-  <data name="Ops_FixPreviewsTitle" xml:space="preserve"><value>Posteingangsvorschauen generieren</value></data>
+  <data name="Ops_FixPreviewsTitle" xml:space="preserve"><value>Posteingangs-Vorschauen generieren</value></data>
   <data name="Ops_FixPreviewsDetail" xml:space="preserve"><value>Eine Vorschau zeigt, worum es in jedem wartenden Element geht.</value></data>
   <data name="Ops_FixGeneratePreviews" xml:space="preserve"><value>Vorschauen generieren</value></data>
   <data name="Ops_FixRetryIndexingTitle" xml:space="preserve"><value>Indexierung von {0} wiederholen</value></data>
@@ -1086,15 +998,6 @@
   <data name="Ops_FixEnableConnectorTitle" xml:space="preserve"><value>{0} aktivieren</value></data>
   <data name="Ops_FixEnableConnectorDetail" xml:space="preserve"><value>Er ist installiert, aber ausgeschaltet, und liefert daher nichts.</value></data>
   <data name="Ops_FixEnableConnector" xml:space="preserve"><value>Connector aktivieren</value></data>
-  <data name="Ops_FixConnectDetail" xml:space="preserve"><value>Ein Plugin kann E-Mails, Kalender und andere externe Inhalte hereinholen.</value></data>
-  <data name="Ops_FixReviewRunDetail" xml:space="preserve"><value>Diese Ausführung ist fehlgeschlagen oder wurde abgebrochen.</value></data>
-  <data name="Ops_DrillInConversation" xml:space="preserve"><value>Konversationszusammenfassung „{0}“ aus Operations geöffnet</value></data>
-  <data name="Ops_DrillInInboxItem" xml:space="preserve"><value>Posteingangselement „{0}“ aus Operations geöffnet</value></data>
-  <data name="Ops_DrillInDocument" xml:space="preserve"><value>Importiertes Dokument „{0}“ aus Operations geöffnet</value></data>
-  <data name="Ops_DrillInWorkflowRun" xml:space="preserve"><value>Gespeicherte Workflow-Ausführung für „{0}“ aus Operations geöffnet</value></data>
-  <data name="Ops_DrillInSyncEntry" xml:space="preserve"><value>Sync-Verlaufseintrag „{0}“ aus Operations geöffnet</value></data>
-  <data name="Ops_DrillInConnector" xml:space="preserve"><value>Connector „{0}“ aus Operations geöffnet</value></data>
-  <data name="Ops_DrillInRecommendation" xml:space="preserve"><value>Operations-Empfehlung „{0}“ geöffnet</value></data>
   <data name="Chat_StoryLegacy" xml:space="preserve"><value>Verwendet wurden die neuesten Nachrichten, die Platz fanden.</value></data>
   <data name="Chat_StoryLeadLexical" xml:space="preserve"><value>Nachrichten dieser Unterhaltung wurden nach übereinstimmenden Wörtern gewählt.</value></data>
   <data name="Chat_StoryLeadStale" xml:space="preserve"><value>Verwendet wurde die Zusammenfassung der Unterhaltung, die veraltet ist.</value></data>
@@ -1226,7 +1129,7 @@
   <data name="Dash_PreviouslyRun.Text" xml:space="preserve"><value>Früher: </value></data>
   <data name="Dash_CurrentlyRun.Text" xml:space="preserve"><value>Aktuell: </value></data>
   <data name="Dash_ExplorePastSelfBtn.Content" xml:space="preserve"><value>Vergangenes Ich erkunden</value></data>
-  <data name="Dash_NextStepsTitle.Text" xml:space="preserve"><value>Empfohlene nächste Schritte</value></data>
+  <data name="Dash_NextStepsTitle.Text" xml:space="preserve"><value>Nächste Schritte</value></data>
   <data name="Chat_InspectContextTip.ToolTipService.ToolTip" xml:space="preserve"><value>Zeigen, woraus diese Antwort entstand</value></data>
   <data name="Chat_WebSourcesLabel.Text" xml:space="preserve"><value>Webquellen</value></data>
   <data name="Chat_ConversationsTitle.Text" xml:space="preserve"><value>Chat</value></data>
@@ -1827,7 +1730,6 @@
   <data name="WfBuilder_RunDetailTokensOne" xml:space="preserve"><value>{0} Token</value></data>
   <data name="WfBuilder_RunDetailTokensMany" xml:space="preserve"><value>{0} Tokens</value></data>
   <data name="WfBuilder_RecentRuns.Text" xml:space="preserve"><value>Letzte Ausführungen</value></data>
-  <data name="WfBuilder_OpenedFromOperations.Text" xml:space="preserve"><value>Aus Operations geöffnet</value></data>
   <data name="WfBuilder_OpenResult.Content" xml:space="preserve"><value>Ergebnis öffnen</value></data>
   <data name="WfBuilder_SaveAsDocument.Content" xml:space="preserve"><value>Als Dokument speichern</value></data>
   <data name="WfBuilder_ExportResult.Content" xml:space="preserve"><value>Ergebnis exportieren</value></data>
@@ -1974,24 +1876,19 @@
   <data name="Dash_ConversationMessagesMany" xml:space="preserve"><value>{0} Nachrichten</value></data>
   <data name="Dash_ActionOpenAnalytics" xml:space="preserve"><value>Analytics öffnen</value></data>
   <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>Indexierung abschließen</value></data>
-  <data name="Dash_ActionIndexingDetailOne" xml:space="preserve"><value>1 importiertes Dokument ist noch nicht durchsuchbar.</value></data>
-  <data name="Dash_ActionIndexingDetailMany" xml:space="preserve"><value>{0} importierte Dokumente sind noch nicht durchsuchbar.</value></data>
   <data name="Dash_ActionReviewDocument" xml:space="preserve"><value>Dokument prüfen</value></data>
   <data name="Dash_ActionTriageTitle" xml:space="preserve"><value>Smart Inbox sortieren</value></data>
-  <data name="Dash_ActionTriageDetailOne" xml:space="preserve"><value>1 Element wartet auf eine Entscheidung.</value></data>
-  <data name="Dash_ActionTriageDetailMany" xml:space="preserve"><value>{0} Elemente warten auf eine Entscheidung.</value></data>
   <data name="Dash_ActionOpenInbox" xml:space="preserve"><value>Posteingang öffnen</value></data>
-  <data name="Dash_ActionOpenItem" xml:space="preserve"><value>Element öffnen</value></data>
   <data name="Dash_ActionSyncTitle" xml:space="preserve"><value>Sync einrichten</value></data>
   <data name="Dash_ActionSyncDetail" xml:space="preserve"><value>Wählen Sie einen gemeinsamen Ordner, damit Ihre Computer auf demselben Stand bleiben.</value></data>
   <data name="Dash_ActionOpenSync" xml:space="preserve"><value>Sync öffnen</value></data>
-  <data name="Dash_ActionConnectTitle" xml:space="preserve"><value>Live-Quelle verbinden</value></data>
+  <data name="Dash_ActionConnectTitle" xml:space="preserve"><value>Plugin hinzufügen</value></data>
   <data name="Dash_ActionConnectDetail" xml:space="preserve"><value>Ein Plugin kann E-Mails, Kalender und andere externe Inhalte hereinholen.</value></data>
   <data name="Dash_ActionOpenPlugins" xml:space="preserve"><value>Plugins öffnen</value></data>
   <data name="Dash_ActionOpenConnector" xml:space="preserve"><value>Connector öffnen</value></data>
   <data name="Dash_ActionRecallTitle" xml:space="preserve"><value>Konversationszusammenfassungen aktualisieren</value></data>
   <data name="Dash_ActionRecallDetail" xml:space="preserve"><value>Einige Zusammenfassungen fehlen oder sind veraltet.</value></data>
-  <data name="Dash_ActionReviewRunTitle" xml:space="preserve"><value>{0} prüfen</value></data>
+  <data name="Dash_ActionReviewRunTitle" xml:space="preserve"><value>Workflow-Ausführung: {0}</value></data>
   <data name="Dash_ActionReviewRunDetail" xml:space="preserve"><value>Diese Ausführung ist fehlgeschlagen oder wurde abgebrochen.</value></data>
   <data name="Dash_ActionReviewRun" xml:space="preserve"><value>Ausführung prüfen</value></data>
   <data name="Dash_ActionWorkflowTitle" xml:space="preserve"><value>Workflow erstellen</value></data>
@@ -2000,7 +1897,7 @@
   <data name="Dash_ActionImportTitle" xml:space="preserve"><value>Dokumente importieren</value></data>
   <data name="Dash_ActionImportDetail" xml:space="preserve"><value>Chat und Suche antworten aus dem Inhalt des Tresors.</value></data>
   <data name="Dash_ActionOpenVault" xml:space="preserve"><value>Tresor öffnen</value></data>
-  <data name="Dash_DrillInSourceLabel" xml:space="preserve"><value>Dashboard-Empfehlung „{0}“ geöffnet</value></data>
+  <data name="Dash_DrillInSourceLabel" xml:space="preserve"><value>Aus dem Dashboard geöffnet: {0}</value></data>
   <data name="Dash_UnknownTopic" xml:space="preserve"><value>Unbekanntes Thema</value></data>
   <data name="Chat_NewConversationTitle" xml:space="preserve"><value>Neue Unterhaltung</value></data>
   <data name="Chat_ConnectionChecking" xml:space="preserve"><value>Wird geprüft...</value></data>
@@ -2986,7 +2883,7 @@
   <data name="Ana_ThroughputOverline.Label" xml:space="preserve"><value>Geschwindigkeit</value></data>
   <data name="Ana_TokensOverline.Label" xml:space="preserve"><value>Verbrauchte Tokens</value></data>
   <data name="Ana_TotalRunsOverline.Label" xml:space="preserve"><value>Workflow-Ausführungen</value></data>
-  <data name="Dash_AiSessionsOverline.Label" xml:space="preserve"><value>KI-SITZUNGEN</value></data>
+  <data name="Dash_AiSessionsOverline.Label" xml:space="preserve"><value>Konversationen</value></data>
   <data name="Dash_DocsOverline.Label" xml:space="preserve"><value>DOKUMENTE</value></data>
   <data name="Dash_StorageOverline.Label" xml:space="preserve"><value>SPEICHER</value></data>
   <data name="Dash_SystemOverline.Label" xml:space="preserve"><value>SYSTEM</value></data>
@@ -3072,7 +2969,7 @@
   <data name="Workspace_DeleteProfile.Content" xml:space="preserve"><value>Profil löschen</value></data>
   <data name="Search_SortCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Ergebnisse sortieren</value></data>
   <data name="Search_RelevanceReadout.Label" xml:space="preserve"><value>Relevanz</value></data>
-  <data name="Ops_CurrentStatusReadout.Label" xml:space="preserve"><value>Aktueller Operations-Status</value></data>
+  <data name="Ops_CurrentStatusReadout.Label" xml:space="preserve"><value>Status</value></data>
   <data name="Onb_ModelSizeUpTo" xml:space="preserve"><value>Der Arbeitsspeicher dieses Computers eignet sich für Modelle mit bis zu {0} Parametern.</value></data>
   <data name="Vault_ViewDetailsTip.Content" xml:space="preserve"><value>Details</value></data>
   <data name="Plugin_UninstallButton.Content" xml:space="preserve"><value>Plugin deinstallieren</value></data>
@@ -3171,16 +3068,6 @@
   <data name="Dash_TokensUsedRun.Text" xml:space="preserve"><value>Verbrauchte Token: </value></data>
   <data name="Digest_Docs.Text" xml:space="preserve"><value>Dokumente</value></data>
   <data name="Digest_Files.Text" xml:space="preserve"><value>Dateien</value></data>
-  <data name="Ops_ConvIntelOverline.Text" xml:space="preserve"><value>Konversationsintelligenz</value></data>
-  <data name="Ops_IngestionOverline.Text" xml:space="preserve"><value>Import-Rückstand</value></data>
-  <data name="Ops_SyncHealthOverline.Text" xml:space="preserve"><value>Sync-Zustand</value></data>
-  <data name="Ops_WorkflowOverline.Text" xml:space="preserve"><value>Workflow-Aktivität</value></data>
-  <data name="Ops_ConnectorsOverline.Text" xml:space="preserve"><value>Connectoren &amp; Plugins</value></data>
-  <data name="Dash_ConvIntelOverline.Text" xml:space="preserve"><value>Konversationsintelligenz</value></data>
-  <data name="Dash_IngestionOverline.Text" xml:space="preserve"><value>Import-Rückstand</value></data>
-  <data name="Dash_SyncHealthOverline.Text" xml:space="preserve"><value>Sync-Zustand</value></data>
-  <data name="Dash_WorkflowOverline.Text" xml:space="preserve"><value>Workflow-Aktivität</value></data>
-  <data name="Dash_ConnectorsOverline.Text" xml:space="preserve"><value>Connectoren &amp; Plugins</value></data>
   <data name="Docs_IndexedOf" xml:space="preserve"><value>Indexiert: {0} von {1}</value></data>
   <data name="Ana_TokensPerMessage" xml:space="preserve"><value>Pro Nachricht: {0}</value></data>
   <data name="Ana_TokensPerConversation" xml:space="preserve"><value>Pro Konversation: {0}</value></data>
@@ -3315,4 +3202,41 @@
   <data name="Chat_CloseContext.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Kontext schließen</value></data>
   <data name="Chat_SuggestedTitle.Text" xml:space="preserve"><value>Als Nächstes fragen</value></data>
   <data name="Chat_SummaryCreate" xml:space="preserve"><value>Zusammenfassen</value></data>
+  <data name="Ops_AreaSummaries.Text" xml:space="preserve"><value>Konversationszusammenfassungen</value></data>
+  <data name="Ops_AreaInbox.Text" xml:space="preserve"><value>Smart Inbox</value></data>
+  <data name="Ops_AreaSync.Text" xml:space="preserve"><value>Collaborative Sync</value></data>
+  <data name="Ops_AreaWorkflows.Text" xml:space="preserve"><value>Workflows</value></data>
+  <data name="Ops_AreaPlugins.Text" xml:space="preserve"><value>Connectoren &amp; Plugins</value></data>
+  <data name="Ops_SummaryAttention" xml:space="preserve"><value>Braucht Aufmerksamkeit: {0}</value></data>
+  <data name="Ops_NotRead" xml:space="preserve"><value>Konnte nicht gelesen werden</value></data>
+  <data name="Ops_SummariesWaiting" xml:space="preserve"><value>Warten auf eine Zusammenfassung: {0}</value></data>
+  <data name="Ops_SummariesCurrent" xml:space="preserve"><value>Zusammenfassungen sind aktuell</value></data>
+  <data name="Ops_SummariesNone" xml:space="preserve"><value>Noch keine Zusammenfassungen</value></data>
+  <data name="Ops_SummariesWritten" xml:space="preserve"><value>Konversationen mit Zusammenfassung: {0}</value></data>
+  <data name="Ops_SyncErrorHint" xml:space="preserve"><value>Prüfen Sie, ob der Sync-Ordner erreichbar ist, und synchronisieren Sie dann erneut.</value></data>
+  <data name="Ops_SyncPassConflicts" xml:space="preserve"><value>Konflikte: {0}</value></data>
+  <data name="Ops_SyncPassChanges" xml:space="preserve"><value>Änderungen: {0}</value></data>
+  <data name="Ops_Took" xml:space="preserve"><value>Dauer {0}</value></data>
+  <data name="Ops_BacklogWaiting" xml:space="preserve"><value>Warten auf Einsortierung: {0}</value></data>
+  <data name="Ops_BacklogHint" xml:space="preserve"><value>Neue Elemente aus überwachten Ordnern und Connectoren kommen hier an.</value></data>
+  <data name="Ops_InboxSuggestedFor" xml:space="preserve"><value>vorgeschlagen für {0}</value></data>
+  <data name="Ops_HealthNotSearchable" xml:space="preserve"><value>Nicht durchsuchbar</value></data>
+  <data name="Ops_WorkflowsNotRun" xml:space="preserve"><value>Noch keine Ausführungen</value></data>
+  <data name="Ops_WorkflowsNone" xml:space="preserve"><value>Noch keine Workflows</value></data>
+  <data name="Ops_WorkflowsNoneHint" xml:space="preserve"><value>Ein Workflow führt mehrere Schritte nacheinander für Sie aus.</value></data>
+  <data name="Ops_WorkflowRunsToReview" xml:space="preserve"><value>Zu prüfende Ausführungen: {0}</value></data>
+  <data name="Ops_WorkflowRunsFine" xml:space="preserve"><value>Keine der letzten Ausführungen ist fehlgeschlagen</value></data>
+  <data name="Ops_WorkflowRuns" xml:space="preserve"><value>Ausführungen: {0}</value></data>
+  <data name="Ops_WorkflowAverage" xml:space="preserve"><value>durchschnittliche Dauer: {0}</value></data>
+  <data name="Ops_ConnectorsEnabled" xml:space="preserve"><value>Aktivierte Connectoren: {0}</value></data>
+  <data name="Ops_PluginsEnabled" xml:space="preserve"><value>Aktivierte Plugins: {0}</value></data>
+  <data name="Ops_NoPluginsHint" xml:space="preserve"><value>Ein Plugin kann externe Inhalte einbinden oder Workflows um Schritte erweitern.</value></data>
+  <data name="Ops_ConnectorVersion" xml:space="preserve"><value>Version {0}</value></data>
+  <data name="Ops_ActionSummariesWritten" xml:space="preserve"><value>Geschriebene Zusammenfassungen: {0}</value></data>
+  <data name="Inbox_PreviewsPartly" xml:space="preserve"><value>Generierte Vorschauen: {0}. Nicht generiert: {1}. Prüfen Sie, ob ein Modell läuft und ob die Dateien Text enthalten.</value></data>
+  <data name="Inbox_PreviewsNone" xml:space="preserve"><value>Jedes wartende Element hat bereits eine Vorschau.</value></data>
+  <data name="ArrivalNote_RowMark.Text" xml:space="preserve"><value>Diesen Eintrag haben Sie geöffnet</value></data>
+  <data name="Ops_DrillIn" xml:space="preserve"><value>Aus Operations geöffnet: {0}</value></data>
+  <data name="Dash_ActionIndexingDetail" xml:space="preserve"><value>Noch nicht durchsuchbare Dokumente: {0}</value></data>
+  <data name="Ops_NoPluginsEnabled" xml:space="preserve"><value>Kein Plugin ist eingeschaltet</value></data>
 </root>

@@ -540,7 +540,7 @@
                                                     <controls:StatusLamp Status="{x:Bind Status}" Text="{x:Bind StatusText}" />
                                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                                                         <TextBlock Visibility="{x:Bind IsFocused, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                                                   x:Uid="WfBuilder_OpenedFromOperations" Text="Opened from Operations"
+                                                                   x:Uid="ArrivalNote_RowMark" Text="You opened this one"
                                                                    Style="{StaticResource CaptionStyle}" Foreground="{ThemeResource TextPrimaryBrush}" />
                                                         <TextBlock Text="{x:Bind DetailText}"
                                                                    Style="{StaticResource CaptionStyle}" />

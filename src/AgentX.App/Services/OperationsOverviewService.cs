@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using AgentX.App.Helpers;
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Documents;
 using AgentX.Core.Helpers;
@@ -16,12 +17,16 @@ using Serilog;
 namespace AgentX.App.Services;
 
 /// <summary>
-/// Aggregates the app's operational signals into one dashboard-friendly snapshot. The text is
-/// written in the user's language; each status also carries an <see cref="OperationsStatusKind"/>
-/// so that logic and status colors never read the text.
+/// Reads the state of the app's background work into one snapshot. The text is written in the
+/// user's language; each status also carries an <see cref="OperationsStatusKind"/> so that logic
+/// and status colors never read the text. An area that could not be read says so: it is never
+/// shown as empty or healthy.
 /// </summary>
 public sealed class OperationsOverviewService : IOperationsOverviewService
 {
+    /// <summary>How many of its latest items an area lists.</summary>
+    private const int ListedItems = 3;
+
     private readonly IAnalyticsService _analyticsService;
     private readonly IDocumentService _documentService;
     private readonly IInboxService _inboxService;
@@ -54,150 +59,116 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
 
     public async Task<OperationsOverviewSnapshot> GetSnapshotAsync(CancellationToken ct = default)
     {
-        var conversationTask = SafeAsync(
-            () => _analyticsService.GetConversationIntelligenceAsync(maxRecent: 3, ct),
-            new ConversationIntelligenceOverview(),
-            "conversation intelligence");
-        var workflowTask = SafeAsync(
+        var conversationTask = ReadAsync(
+            () => _analyticsService.GetConversationIntelligenceAsync(maxRecent: ListedItems, ct),
+            "conversation summaries");
+        var workflowTask = ReadAsync(
             () => _analyticsService.GetWorkflowIntelligenceOverviewAsync(
-                maxRecentRuns: 3,
+                maxRecentRuns: ListedItems,
                 maxTopWorkflows: 1,
                 recentActivityDays: 30,
                 ct),
-            new WorkflowIntelligenceOverview(),
-            "workflow intelligence");
-        var inboxTask = SafeAsync(
-            () => _inboxService.GetPendingCountAsync(),
-            0,
-            "ingestion backlog");
-        var pendingItemsTask = SafeAsync(
-            () => _inboxService.GetAllItemsAsync(statusFilter: "pending", skip: 0, take: 3),
-            Array.Empty<InboxItemEntity>() as IReadOnlyList<InboxItemEntity>,
-            "pending inbox items");
-        var importedItemsTask = SafeAsync(
+            "workflow runs");
+        var inboxTask = ReadAsync(() => _inboxService.GetPendingCountAsync(), "inbox count");
+        var withoutPreviewTask = ReadAsync(() => _inboxService.GetWithoutPreviewCountAsync(), "inbox previews");
+        var pendingItemsTask = ReadAsync(
+            () => _inboxService.GetAllItemsAsync(statusFilter: "pending", skip: 0, take: ListedItems),
+            "waiting inbox items");
+        var importedItemsTask = ReadAsync(
             () => _inboxService.GetAllItemsAsync(statusFilter: "accepted", skip: 0, take: 8),
-            Array.Empty<InboxItemEntity>() as IReadOnlyList<InboxItemEntity>,
-            "recent imported documents");
-        var syncConfigTask = SafeAsync(
-            () => _syncService.GetConfigurationAsync(),
-            null as SyncConfiguration,
-            "sync configuration");
-        var syncHistoryTask = SafeAsync(
-            () => _syncService.GetSyncHistoryAsync(3),
-            Array.Empty<SyncLogEntity>() as IReadOnlyList<SyncLogEntity>,
-            "sync history");
-        var pluginTask = SafeAsync(
-            () => _pluginService.GetInstalledPluginsAsync(),
-            Array.Empty<PluginEntity>() as IReadOnlyList<PluginEntity>,
-            "plugin state");
-        var workflowListTask = SafeAsync(
-            () => _workflowService.GetAllWorkflowsAsync(),
-            Array.Empty<WorkflowEntity>() as IReadOnlyList<WorkflowEntity>,
-            "workflow list");
+            "recently imported documents");
+        var syncConfigTask = ReadAsync(() => _syncService.GetConfigurationAsync(), "sync configuration");
+        var syncHistoryTask = ReadAsync(() => _syncService.GetSyncHistoryAsync(ListedItems), "sync history");
+        var pluginTask = ReadAsync(() => _pluginService.GetInstalledPluginsAsync(), "plugins");
+        var workflowListTask = ReadAsync(() => _workflowService.GetAllWorkflowsAsync(), "workflow list");
 
         await Task.WhenAll(
             conversationTask,
             workflowTask,
             inboxTask,
+            withoutPreviewTask,
             pendingItemsTask,
             importedItemsTask,
             syncConfigTask,
             syncHistoryTask,
             pluginTask,
-            workflowListTask);
+            workflowListTask).ConfigureAwait(false);
 
-        var conversation = await conversationTask;
-        var workflow = await workflowTask;
-        var pendingInbox = await inboxTask;
-        var pendingItems = await pendingItemsTask;
-        var importedItems = await importedItemsTask;
-        var importedDocumentPreviews = await BuildImportedDocumentPreviewsAsync(importedItems, ct).ConfigureAwait(false);
-        var syncConfig = await syncConfigTask;
-        var syncHistory = await syncHistoryTask;
-        var plugins = await pluginTask;
-        var workflows = await workflowListTask;
-        var syncStatus = _syncService.Status;
-
-        var enabledConnectors = plugins
-            .Where(plugin => IsPluginType(plugin, PluginType.DataConnector) && plugin.IsEnabled)
-            .ToList();
-        var enabledConnectorCount = enabledConnectors.Count;
-        var enabledPluginCount = plugins.Count(plugin => plugin.IsEnabled);
+        var conversation = await conversationTask.ConfigureAwait(false);
+        var workflow = await workflowTask.ConfigureAwait(false);
+        var pendingCount = await inboxTask.ConfigureAwait(false);
+        var pendingItems = (await pendingItemsTask.ConfigureAwait(false)).Value ?? [];
+        var importedItems = (await importedItemsTask.ConfigureAwait(false)).Value ?? [];
+        var syncConfig = await syncConfigTask.ConfigureAwait(false);
+        var syncHistory = (await syncHistoryTask.ConfigureAwait(false)).Value ?? [];
+        var plugins = await pluginTask.ConfigureAwait(false);
+        var workflows = await workflowListTask.ConfigureAwait(false);
 
         return new OperationsOverviewSnapshot
         {
-            ConversationIntelligence = BuildConversationIntelligenceCard(conversation),
-            SyncHealth = BuildSyncHealthCard(syncConfig, syncStatus),
-            IngestionBacklog = BuildIngestionBacklogCard(pendingInbox, enabledConnectorCount),
-            WorkflowActivity = BuildWorkflowCard(workflow, workflows),
-            Connectors = BuildConnectorCard(plugins, enabledConnectors, enabledPluginCount),
-            RecentConversationSummaries = BuildConversationPreviews(conversation),
+            ConversationIntelligence = conversation is { IsRead: true, Value: { } summaries }
+                ? BuildConversationIntelligenceCard(summaries)
+                : NotRead(),
+            SyncHealth = syncConfig.IsRead ? BuildSyncHealthCard(syncConfig.Value, _syncService.Status) : NotRead(),
+            IngestionBacklog = pendingCount.IsRead ? BuildIngestionBacklogCard(pendingCount.Value) : NotRead(),
+            WorkflowActivity = workflow is { IsRead: true, Value: { } runs } && workflows is { IsRead: true, Value: { } list }
+                ? BuildWorkflowCard(runs, list.Count)
+                : NotRead(),
+            Connectors = plugins is { IsRead: true, Value: { } installed } ? BuildConnectorCard(installed) : NotRead(),
+            RecentConversationSummaries = BuildConversationPreviews(conversation.Value),
             RecentSyncPasses = BuildSyncPreviews(syncHistory),
+            InboxItemsWithoutPreview = (await withoutPreviewTask.ConfigureAwait(false)).Value,
             PendingInboxItems = BuildInboxPreviews(pendingItems),
-            RecentImportedDocuments = importedDocumentPreviews,
-            RecentWorkflowRuns = BuildWorkflowRunPreviews(workflow),
-            ConnectorPreviews = BuildConnectorPreviews(plugins)
+            RecentImportedDocuments = await BuildImportedDocumentPreviewsAsync(importedItems, ct).ConfigureAwait(false),
+            RecentWorkflowRuns = BuildWorkflowRunPreviews(workflow.Value),
+            ConnectorPreviews = BuildConnectorPreviews(plugins.Value ?? [])
         };
     }
 
-    private async Task<T> SafeAsync<T>(Func<Task<T>> load, T fallback, string area)
+    /// <summary>What a source answered, or that it did not.</summary>
+    private readonly record struct Reading<T>(bool IsRead, T? Value);
+
+    private async Task<Reading<T>> ReadAsync<T>(Func<Task<T>> read, string source)
     {
         try
         {
-            return await load().ConfigureAwait(false);
+            return new Reading<T>(true, await read().ConfigureAwait(false));
         }
         catch (Exception ex)
         {
-            _log.Warning(ex, "Operations overview: failed to load {Area}", area);
-            return fallback;
+            _log.Warning(ex, "Operations overview: failed to read {Source}", source);
+            return new Reading<T>(false, default);
         }
     }
+
+    private OperationsCardSnapshot NotRead() => new()
+    {
+        Status = _localization.GetString("Ops_NotRead"),
+        StatusKind = OperationsStatusKind.NotRead
+    };
 
     private OperationsCardSnapshot BuildConversationIntelligenceCard(ConversationIntelligenceOverview overview)
     {
-        var latestSummary = overview.RecentSummaries.FirstOrDefault();
-        var (status, statusKind) = overview.PendingRefreshes switch
-        {
-            > 1 => (_localization.GetString("Ops_RecallRefreshesPending", overview.PendingRefreshes),
-                OperationsStatusKind.RecallRefreshesPending),
-            1 => (_localization.GetString("Ops_RecallRefreshPending"), OperationsStatusKind.RecallRefreshesPending),
-            _ when overview.StaleConversations > 1 => (
-                _localization.GetString("Ops_RecallStaleSummaries", overview.StaleConversations),
-                OperationsStatusKind.RecallStaleSummaries),
-            _ when overview.StaleConversations == 1 => (
-                _localization.GetString("Ops_RecallStaleSummary"),
-                OperationsStatusKind.RecallStaleSummaries),
-            _ when overview.SummarizedConversations > 0 => (
-                _localization.GetString("Ops_RecallCurrent"),
-                OperationsStatusKind.RecallCurrent),
-            _ => (_localization.GetString("Ops_RecallInactive"), OperationsStatusKind.RecallInactive)
-        };
-
-        string detail;
-        if (latestSummary is null)
-        {
-            detail = string.Empty;
-        }
-        else
-        {
-            var snapshots = FormatCompactNumber(overview.CurrentSnapshots);
-            var latest = FormatHelper.TimeAgoWithMonths(latestSummary.GeneratedAt);
-            detail = _localization.GetString("Ops_RecallDetailSnapshots", snapshots, latest);
-        }
+        var (status, statusKind) = overview.PendingRefreshes > 0
+            ? (_localization.GetString("Ops_SummariesWaiting", overview.PendingRefreshes), OperationsStatusKind.SummariesWaiting)
+            : overview.SummarizedConversations > 0
+                ? (_localization.GetString("Ops_SummariesCurrent"), OperationsStatusKind.SummariesCurrent)
+                : (_localization.GetString("Ops_SummariesNone"), OperationsStatusKind.SummariesNone);
 
         return new OperationsCardSnapshot
         {
-            Headline = FormatCompactNumber(overview.SummarizedConversations),
+            Count = overview.SummarizedConversations,
             Status = status,
             StatusKind = statusKind,
-            Detail = detail
+            Detail = overview.SummarizedConversations > 0
+                ? _localization.GetString("Ops_SummariesWritten", overview.SummarizedConversations)
+                : string.Empty
         };
     }
 
-    private IReadOnlyList<OperationsConversationPreview> BuildConversationPreviews(ConversationIntelligenceOverview overview)
-    {
-        var items = overview.RecentSummaries
-            .Take(3)
+    private IReadOnlyList<OperationsConversationPreview> BuildConversationPreviews(ConversationIntelligenceOverview? overview) =>
+        (overview?.RecentSummaries ?? [])
+            .Take(ListedItems)
             .Select(summary =>
             {
                 var (status, statusKind) = summary.HasRefreshError
@@ -208,7 +179,6 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
                             ? (_localization.GetString("Ops_SummaryPending", summary.PendingMessageCount),
                                 OperationsStatusKind.SummaryPending)
                             : (_localization.GetString("Ops_SummaryCurrent"), OperationsStatusKind.SummaryCurrent);
-                var generated = FormatHelper.TimeAgoWithMonths(summary.GeneratedAt);
 
                 return new OperationsConversationPreview
                 {
@@ -218,16 +188,11 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
                         : summary.Title,
                     Status = status,
                     StatusKind = statusKind,
-                    Detail = !string.IsNullOrWhiteSpace(summary.PreviewText)
-                        ? _localization.GetString("Ops_TextWithTime", TrimForPreview(summary.PreviewText, 120), generated)
-                        : _localization.GetString(
-                            "Ops_SummaryCovered", FormatCompactNumber(summary.CoveredMessageCount), generated)
+                    When = FormatHelper.TimeAgoWithMonths(summary.GeneratedAt),
+                    Detail = OnOneLine(summary.PreviewText)
                 };
             })
             .ToArray();
-
-        return items;
-    }
 
     private OperationsCardSnapshot BuildSyncHealthCard(SyncConfiguration? config, SyncStatus status)
     {
@@ -235,68 +200,48 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
         {
             return new OperationsCardSnapshot
             {
-                Headline = _localization.GetString("Ops_SyncNotConfigured"),
                 Status = _localization.GetString("Ops_SyncOff"),
                 StatusKind = OperationsStatusKind.SyncNotConfigured,
                 Detail = _localization.GetString("Ops_SyncSetupHint")
             };
         }
 
-        var headline = status.SyncState switch
-        {
-            SyncState.Syncing => _localization.GetString("Ops_SyncHeadlineSyncing"),
-            SyncState.Conflict => _localization.GetString("Ops_SyncHeadlineConflict"),
-            SyncState.Error => _localization.GetString("Ops_SyncHeadlineError"),
-            _ when status.LastSyncAt.HasValue => FormatHelper.TimeAgoWithMonths(status.LastSyncAt.Value),
-            _ => _localization.GetString("Ops_SyncHeadlineConfigured")
-        };
-
         var (syncStatus, statusKind) = status.SyncState switch
         {
             SyncState.Syncing => (_localization.GetString("Ops_SyncStatusRunning"), OperationsStatusKind.SyncRunning),
             SyncState.Conflict => (_localization.GetString("Ops_SyncStatusConflict"), OperationsStatusKind.SyncConflict),
             SyncState.Error => (_localization.GetString("Ops_SyncStatusError"), OperationsStatusKind.SyncError),
-            _ when status.PendingChanges > 1 => (
+            _ when status.PendingChanges > 0 => (
                 _localization.GetString("Ops_SyncChangesPending", status.PendingChanges),
-                OperationsStatusKind.SyncChangesPending),
-            _ when status.PendingChanges == 1 => (
-                _localization.GetString("Ops_SyncChangePending"),
                 OperationsStatusKind.SyncChangesPending),
             _ => (_localization.GetString("Ops_SyncStandingBy"), OperationsStatusKind.SyncStandingBy)
         };
 
-        var detail = !string.IsNullOrWhiteSpace(status.ErrorMessage)
-            ? status.ErrorMessage
+        var detail = statusKind == OperationsStatusKind.SyncError
+            ? _localization.GetString("Ops_SyncErrorHint")
             : config.SyncScope == SyncScope.SelectedCollections
                 ? _localization.GetString("Ops_SyncScopeSelected")
                 : _localization.GetString("Ops_SyncScopeFull");
 
         return new OperationsCardSnapshot
         {
-            Headline = headline,
             Status = syncStatus,
             StatusKind = statusKind,
             Detail = detail
         };
     }
 
-    private IReadOnlyList<OperationsSyncPreview> BuildSyncPreviews(IReadOnlyList<SyncLogEntity> history)
-    {
-        var items = history
-            .Take(3)
+    private IReadOnlyList<OperationsSyncPreview> BuildSyncPreviews(IReadOnlyList<SyncLogEntity> history) =>
+        history
+            .Take(ListedItems)
             .Select(entry =>
             {
                 var (status, statusKind) = !entry.IsSuccess
-                    ? (_localization.GetString("Ops_SyncPassFailed"), OperationsStatusKind.SyncPassFailed)
-                    : entry.ConflictsDetected == 1
-                        ? (_localization.GetString("Ops_SyncPassConflictOne"), OperationsStatusKind.SyncPassConflicts)
-                        : entry.ConflictsDetected > 1
-                            ? (_localization.GetString("Ops_SyncPassConflictsMany", entry.ConflictsDetected),
-                                OperationsStatusKind.SyncPassConflicts)
-                            : (_localization.GetString("Ops_SyncPassSucceeded"), OperationsStatusKind.SyncPassSucceeded);
-                var changes = FormatCompactNumber(entry.ChangesApplied);
-                var duration = FormatCompactDuration(entry.DurationMs);
-                var synced = FormatHelper.TimeAgoWithMonths(entry.SyncedAt);
+                    ? (_localization.GetString("Sync_HistoryStatusFailed"), OperationsStatusKind.SyncPassFailed)
+                    : entry.ConflictsDetected > 0
+                        ? (_localization.GetString("Ops_SyncPassConflicts", entry.ConflictsDetected),
+                            OperationsStatusKind.SyncPassConflicts)
+                        : (_localization.GetString("Sync_HistoryStatusSuccess"), OperationsStatusKind.SyncPassSucceeded);
 
                 return new OperationsSyncPreview
                 {
@@ -304,260 +249,172 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
                     Title = BuildSyncPassTitle(entry.Direction),
                     Status = status,
                     StatusKind = statusKind,
+                    When = FormatHelper.TimeAgoWithMonths(entry.SyncedAt),
                     Detail = !entry.IsSuccess && !string.IsNullOrWhiteSpace(entry.ErrorMessage)
-                        ? TrimForPreview(entry.ErrorMessage, 120)
-                        : _localization.GetString("Ops_SyncPassDetail", changes, duration, synced)
+                        ? OnOneLine(entry.ErrorMessage)
+                        : Join(
+                            _localization.GetString("Ops_SyncPassChanges", entry.ChangesApplied),
+                            _localization.GetString("Ops_Took", FormatDuration(entry.DurationMs)))
                 };
             })
             .ToArray();
 
-        return items;
-    }
-
-    /// <summary>"Import sync" or "Export sync"; a direction the sync service does not write is named as stored.</summary>
+    /// <summary>"Import" or "Export"; a direction the sync service does not write is named as stored.</summary>
     private string BuildSyncPassTitle(string direction) => direction.Trim().ToLowerInvariant() switch
     {
-        "import" => _localization.GetString("Ops_SyncPassImport"),
-        "export" => _localization.GetString("Ops_SyncPassExport"),
-        _ => _localization.GetString("Ops_SyncPassOther", ToTitleCase(direction))
+        "import" => _localization.GetString("Sync_HistoryDirectionImport"),
+        "export" => _localization.GetString("Sync_HistoryDirectionExport"),
+        _ => ToTitleCase(direction)
     };
 
-    private OperationsCardSnapshot BuildIngestionBacklogCard(int pendingCount, int enabledConnectorCount)
-    {
-        var detail = pendingCount > 0
-            ? string.Empty
-            : enabledConnectorCount > 0
-                ? _localization.GetString("Ops_BacklogDetailConnectors")
-                : _localization.GetString("Ops_BacklogDetailIdle");
-
-        var (status, statusKind) = pendingCount switch
+    private OperationsCardSnapshot BuildIngestionBacklogCard(int pendingCount) => pendingCount > 0
+        ? new OperationsCardSnapshot
         {
-            > 1 => (_localization.GetString("Ops_BacklogWaitingMany", pendingCount), OperationsStatusKind.BacklogWaiting),
-            1 => (_localization.GetString("Ops_BacklogWaitingOne"), OperationsStatusKind.BacklogWaiting),
-            _ => (_localization.GetString("Ops_BacklogClear"), OperationsStatusKind.BacklogClear)
+            Count = pendingCount,
+            Status = _localization.GetString("Ops_BacklogWaiting", pendingCount),
+            StatusKind = OperationsStatusKind.BacklogWaiting
+        }
+        : new OperationsCardSnapshot
+        {
+            Status = _localization.GetString("Ops_BacklogClear"),
+            StatusKind = OperationsStatusKind.BacklogClear,
+            Detail = _localization.GetString("Ops_BacklogHint")
         };
 
-        return new OperationsCardSnapshot
-        {
-            Headline = FormatCompactNumber(pendingCount),
-            Status = status,
-            StatusKind = statusKind,
-            Detail = detail
-        };
-    }
-
-    private IReadOnlyList<OperationsInboxPreview> BuildInboxPreviews(IReadOnlyList<InboxItemEntity> items)
-    {
-        var previews = items
-            .Take(3)
-            .Select(item =>
+    private IReadOnlyList<OperationsInboxPreview> BuildInboxPreviews(IReadOnlyList<InboxItemEntity> items) =>
+        items
+            .Take(ListedItems)
+            .Select(item => new OperationsInboxPreview
             {
-                var (source, sourceKind) = DescribeInboxSource(item);
-                var added = FormatHelper.TimeAgoWithMonths(item.AddedAt);
-
-                return new OperationsInboxPreview
-                {
-                    ItemId = item.Id,
-                    Title = string.IsNullOrWhiteSpace(item.FileName)
-                        ? _localization.GetString("Ops_InboxUntitled")
-                        : item.FileName,
-                    Status = source,
-                    StatusKind = sourceKind,
-                    Detail = string.IsNullOrEmpty(item.SuggestedCollectionName)
-                        ? _localization.GetString("Ops_InboxDetail", item.FileType, added)
-                        : _localization.GetString("Ops_InboxDetailSuggested", item.FileType, item.SuggestedCollectionName, added)
-                };
+                ItemId = item.Id,
+                Title = string.IsNullOrWhiteSpace(item.FileName)
+                    ? _localization.GetString("Ops_InboxUntitled")
+                    : item.FileName,
+                Detail = Join(
+                    DescribeSource(item),
+                    DescribeFileType(item.FileType),
+                    string.IsNullOrWhiteSpace(item.SuggestedCollectionName)
+                        ? null
+                        : _localization.GetString("Ops_InboxSuggestedFor", item.SuggestedCollectionName),
+                    FormatHelper.TimeAgoWithMonths(item.AddedAt))
             })
             .ToArray();
-
-        return previews;
-    }
 
     private async Task<IReadOnlyList<OperationsImportedDocumentPreview>> BuildImportedDocumentPreviewsAsync(
         IReadOnlyList<InboxItemEntity> items,
         CancellationToken ct)
     {
         var candidates = items
-            .Where(item => item.DocumentId.HasValue && item.DocumentId.Value > 0)
+            .Where(item => item.DocumentId is > 0)
             .OrderByDescending(item => item.ProcessedAt ?? item.AddedAt)
-            .Take(3)
-            .ToArray();
+            .Take(ListedItems);
 
-        if (candidates.Length == 0)
-        {
-            return [];
-        }
-
-        var previewTasks = candidates.Select(item => BuildImportedDocumentPreviewAsync(item, ct));
-        return await Task.WhenAll(previewTasks).ConfigureAwait(false);
+        var previews = await Task
+            .WhenAll(candidates.Select(item => BuildImportedDocumentPreviewAsync(item, ct)))
+            .ConfigureAwait(false);
+        return previews.OfType<OperationsImportedDocumentPreview>().ToArray();
     }
 
-    private async Task<OperationsImportedDocumentPreview> BuildImportedDocumentPreviewAsync(
+    /// <summary>
+    /// The state of one imported document, or null when the vault no longer has it or it could not
+    /// be read: there is nothing to open or to index again then.
+    /// </summary>
+    private async Task<OperationsImportedDocumentPreview?> BuildImportedDocumentPreviewAsync(
         InboxItemEntity item,
         CancellationToken ct)
     {
-        DocumentEntity? document = null;
-
-        try
+        ct.ThrowIfCancellationRequested();
+        var documentId = item.DocumentId!.Value;
+        var reading = await ReadAsync(() => _documentService.GetDocumentAsync(documentId), "imported document")
+            .ConfigureAwait(false);
+        if (reading.Value is not { } document)
         {
-            ct.ThrowIfCancellationRequested();
-            document = await _documentService.GetDocumentAsync(item.DocumentId!.Value).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            _log.Warning(ex, "Operations overview: failed to load imported document {DocumentId}", item.DocumentId!.Value);
+            return null;
         }
 
-        var health = BuildImportedDocumentHealth(document);
-        var (source, sourceKind) = DescribeInboxSource(item);
+        var (health, healthStatus) = DescribeHealth(document);
 
         return new OperationsImportedDocumentPreview
         {
-            DocumentId = item.DocumentId!.Value,
+            DocumentId = documentId,
             Title = string.IsNullOrWhiteSpace(item.FileName)
                 ? _localization.GetString("Ops_ImportedUntitled")
                 : item.FileName,
-            Status = source,
-            StatusKind = sourceKind,
             Health = health,
-            HealthStatus = health switch
-            {
-                OperationsDocumentHealth.Searchable => _localization.GetString("Ops_HealthSearchable"),
-                OperationsDocumentHealth.Processing => _localization.GetString("Ops_HealthProcessing"),
-                _ => _localization.GetString("Ops_HealthNeedsAttention")
-            },
-            Detail = BuildImportedDocumentDetail(item, document, health)
+            HealthStatus = healthStatus,
+            When = health == OperationsDocumentHealth.Searchable && document.LastIndexedAt is { } indexedAt
+                ? FormatHelper.TimeAgoWithMonths(indexedAt)
+                : string.Empty,
+            Detail = health == OperationsDocumentHealth.NeedsAttention && !string.IsNullOrWhiteSpace(document.IndexingError)
+                ? OnOneLine(document.IndexingError)
+                : Join(
+                    DescribeSource(item),
+                    DescribeFileType(item.FileType),
+                    string.IsNullOrWhiteSpace(item.SuggestedCollectionName)
+                        ? null
+                        : _localization.GetString("Ops_ImportedToCollection", item.SuggestedCollectionName))
         };
     }
 
-    private static OperationsDocumentHealth BuildImportedDocumentHealth(DocumentEntity? document) =>
+    private (OperationsDocumentHealth Health, string Status) DescribeHealth(DocumentEntity document) =>
         document switch
         {
-            null => OperationsDocumentHealth.NeedsAttention,
-            { IndexingStatus: "completed", ChunkCount: > 0 } => OperationsDocumentHealth.Searchable,
-            { IndexingStatus: "pending" } => OperationsDocumentHealth.Processing,
-            { IndexingStatus: "processing" } => OperationsDocumentHealth.Processing,
-            { IndexingStatus: "failed" } => OperationsDocumentHealth.NeedsAttention,
-            { IndexingStatus: "completed", ChunkCount: <= 0 } => OperationsDocumentHealth.NeedsAttention,
-            _ => OperationsDocumentHealth.NeedsAttention
+            { IndexingStatus: "completed", ChunkCount: > 0 } =>
+                (OperationsDocumentHealth.Searchable, _localization.GetString("Ops_HealthSearchable")),
+            { IndexingStatus: "pending" } =>
+                (OperationsDocumentHealth.Processing, _localization.GetString("Ops_HealthQueued")),
+            { IndexingStatus: "processing" } =>
+                (OperationsDocumentHealth.Processing, _localization.GetString("Ops_HealthIndexing")),
+            _ => (OperationsDocumentHealth.NeedsAttention, _localization.GetString("Ops_HealthNotSearchable"))
         };
 
-    private string BuildImportedDocumentHealthDetail(DocumentEntity? document, OperationsDocumentHealth health)
+    private OperationsCardSnapshot BuildWorkflowCard(WorkflowIntelligenceOverview overview, int workflowCount)
     {
-        if (document is null)
+        if (overview.TotalRuns == 0)
         {
-            return _localization.GetString("Ops_HealthReviewLink");
+            return workflowCount > 0
+                ? new OperationsCardSnapshot
+                {
+                    Status = _localization.GetString("Ops_WorkflowsNotRun"),
+                    StatusKind = OperationsStatusKind.WorkflowsNotRun
+                }
+                : new OperationsCardSnapshot
+                {
+                    Status = _localization.GetString("Ops_WorkflowsNone"),
+                    StatusKind = OperationsStatusKind.WorkflowsNone,
+                    Detail = _localization.GetString("Ops_WorkflowsNoneHint")
+                };
         }
 
-        return health switch
-        {
-            OperationsDocumentHealth.Searchable when document.LastIndexedAt.HasValue =>
-                _localization.GetString("Ops_HealthSearchableSince", FormatHelper.TimeAgoWithMonths(document.LastIndexedAt.Value)),
-            OperationsDocumentHealth.Searchable => _localization.GetString("Ops_HealthSearchableNow"),
-            OperationsDocumentHealth.Processing when string.Equals(document.IndexingStatus, "pending", StringComparison.OrdinalIgnoreCase) =>
-                _localization.GetString("Ops_HealthQueued"),
-            OperationsDocumentHealth.Processing => _localization.GetString("Ops_HealthIndexing"),
-            OperationsDocumentHealth.NeedsAttention when !string.IsNullOrWhiteSpace(document.IndexingError) =>
-                TrimForPreview(document.IndexingError, 72),
-            _ => _localization.GetString("Ops_HealthReviewIndexing")
-        };
-    }
-
-    private string BuildImportedDocumentDetail(
-        InboxItemEntity item,
-        DocumentEntity? document,
-        OperationsDocumentHealth health)
-    {
-        var parts = new List<string>();
-
-        if (!string.IsNullOrWhiteSpace(item.FileType))
-        {
-            parts.Add(ToTitleCase(item.FileType));
-        }
-
-        if (!string.IsNullOrWhiteSpace(item.SuggestedCollectionName))
-        {
-            parts.Add(_localization.GetString("Ops_ImportedToCollection", item.SuggestedCollectionName));
-        }
-
-        parts.Add(BuildImportedDocumentHealthDetail(document, health));
-        return string.Join(", ", parts);
-    }
-
-    private OperationsCardSnapshot BuildWorkflowCard(
-        WorkflowIntelligenceOverview overview,
-        IReadOnlyList<WorkflowEntity> workflows)
-    {
-        var enabledCount = workflows.Count(workflow => workflow.IsEnabled);
-        var topWorkflow = overview.TopWorkflows.FirstOrDefault();
-        var outcomeRuns = overview.SuccessfulRuns + overview.FailedOrCancelledRuns;
-
-        var (status, statusKind) = overview.TotalRuns switch
-        {
-            > 0 when outcomeRuns > 0 => (
-                _localization.GetString("Ops_WorkflowSuccessRate", overview.SuccessRate.ToString("F0", CultureInfo.CurrentCulture)),
-                OperationsStatusKind.WorkflowSuccessRate),
-            > 1 => (
-                _localization.GetString("Ops_WorkflowRunsRecorded", FormatCompactNumber(overview.TotalRuns)),
-                OperationsStatusKind.WorkflowRunsRecorded),
-            1 => (_localization.GetString("Ops_WorkflowRunRecorded"), OperationsStatusKind.WorkflowRunsRecorded),
-            _ => (_localization.GetString("Ops_WorkflowReady"), OperationsStatusKind.WorkflowReadyToAutomate)
-        };
-
-        var (supportingPrimary, supportingPrimaryKind) = overview.ActiveWorkflowsRecently switch
-        {
-            > 1 => (
-                _localization.GetString("Ops_WorkflowsActiveMany", FormatCompactNumber(overview.ActiveWorkflowsRecently)),
-                OperationsStatusKind.WorkflowsActiveRecently),
-            1 => (_localization.GetString("Ops_WorkflowsActiveOne"), OperationsStatusKind.WorkflowsActiveRecently),
-            _ when enabledCount > 1 => (
-                _localization.GetString("Ops_WorkflowsEnabledMany", FormatCompactNumber(enabledCount)),
-                OperationsStatusKind.WorkflowsEnabled),
-            _ when enabledCount == 1 => (_localization.GetString("Ops_WorkflowsEnabledOne"), OperationsStatusKind.WorkflowsEnabled),
-            _ => (_localization.GetString("Ops_WorkflowsNoRecentRuns"), OperationsStatusKind.WorkflowsNoRecentRuns)
-        };
-
-        string detail;
-        if (topWorkflow is not null)
-        {
-            detail = _localization.GetString(
-                "Ops_WorkflowTop", topWorkflow.WorkflowName, FormatCompactNumber(topWorkflow.RunCount));
-        }
-        else
-        {
-            detail = enabledCount switch
-            {
-                > 0 => string.Empty,
-                _ => _localization.GetString("Ops_WorkflowCreateHint")
-            };
-        }
+        var runsToReview = overview.RecentRuns
+            .Take(ListedItems)
+            .Count(run => NormalizeWorkflowStatus(run.Status).Kind.NeedsReview());
+        var hasOutcomes = overview.SuccessfulRuns + overview.FailedOrCancelledRuns > 0;
 
         return new OperationsCardSnapshot
         {
-            Headline = FormatCompactNumber(overview.TotalRuns),
-            Status = status,
-            StatusKind = statusKind,
-            SupportingPrimary = supportingPrimary,
-            SupportingPrimaryKind = supportingPrimaryKind,
-            SupportingSecondary = overview.AverageRunDurationMs > 0
-                ? _localization.GetString("Ops_WorkflowAvgRun", FormatCompactDuration(overview.AverageRunDurationMs))
-                : string.Empty,
-            Detail = detail
+            Count = overview.TotalRuns,
+            Status = runsToReview > 0
+                ? _localization.GetString("Ops_WorkflowRunsToReview", runsToReview)
+                : _localization.GetString("Ops_WorkflowRunsFine"),
+            StatusKind = runsToReview > 0 ? OperationsStatusKind.WorkflowRunsToReview : OperationsStatusKind.WorkflowRunsFine,
+            Detail = Join(
+                _localization.GetString("Ops_WorkflowRuns", Figures.Grouped(overview.TotalRuns)),
+                hasOutcomes
+                    ? _localization.GetString("Ops_WorkflowSuccessRate", Figures.Percent(overview.SuccessRate))
+                    : null,
+                overview.AverageRunDurationMs > 0
+                    ? _localization.GetString("Ops_WorkflowAverage", FormatDuration(overview.AverageRunDurationMs))
+                    : null)
         };
     }
 
-    private IReadOnlyList<OperationsWorkflowRunPreview> BuildWorkflowRunPreviews(WorkflowIntelligenceOverview overview)
-    {
-        var items = overview.RecentRuns
-            .Take(3)
+    private IReadOnlyList<OperationsWorkflowRunPreview> BuildWorkflowRunPreviews(WorkflowIntelligenceOverview? overview) =>
+        (overview?.RecentRuns ?? [])
+            .Take(ListedItems)
             .Select(run =>
             {
                 var (status, statusKind) = NormalizeWorkflowStatus(run.Status);
-                var when = FormatHelper.TimeAgoWithMonths(run.CompletedAt ?? run.StartedAt);
 
                 return new OperationsWorkflowRunPreview
                 {
@@ -568,136 +425,92 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
                         : run.WorkflowName,
                     Status = status,
                     StatusKind = statusKind,
+                    When = FormatHelper.TimeAgoWithMonths(run.CompletedAt ?? run.StartedAt),
                     Detail = !string.IsNullOrWhiteSpace(run.PreviewText)
-                        ? _localization.GetString("Ops_TextWithTime", TrimForPreview(run.PreviewText, 120), when)
-                        : BuildWorkflowTimingDetail(run, when)
+                        ? OnOneLine(run.PreviewText)
+                        : run.DurationMs is { } duration
+                            ? _localization.GetString("Ops_Took", FormatDuration(duration))
+                            : string.Empty
                 };
             })
             .ToArray();
 
-        return items;
-    }
-
-    private OperationsCardSnapshot BuildConnectorCard(
-        IReadOnlyList<PluginEntity> plugins,
-        IReadOnlyList<PluginEntity> enabledConnectors,
-        int enabledPluginCount)
+    private OperationsCardSnapshot BuildConnectorCard(IReadOnlyList<PluginEntity> plugins)
     {
-        var enabledConnectorCount = enabledConnectors.Count;
-        var connectorNames = enabledConnectors
-            .Select(plugin => plugin.Name)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Take(3)
-            .ToList();
-
-        var (status, statusKind) = enabledConnectorCount switch
+        if (plugins.Count == 0)
         {
-            > 1 => (_localization.GetString("Ops_ConnectorsEnabledMany", enabledConnectorCount), OperationsStatusKind.ConnectorsEnabled),
-            1 => (_localization.GetString("Ops_ConnectorsEnabledOne"), OperationsStatusKind.ConnectorsEnabled),
-            _ when enabledPluginCount > 1 => (
-                _localization.GetString("Ops_PluginsEnabledMany", enabledPluginCount),
-                OperationsStatusKind.PluginsEnabled),
-            _ when enabledPluginCount == 1 => (_localization.GetString("Ops_PluginsEnabledOne"), OperationsStatusKind.PluginsEnabled),
-            _ when plugins.Count > 1 => (
-                _localization.GetString("Ops_PluginsInstalledMany", plugins.Count),
-                OperationsStatusKind.PluginsInstalled),
-            _ when plugins.Count == 1 => (_localization.GetString("Ops_PluginsInstalledOne"), OperationsStatusKind.PluginsInstalled),
-            _ => (_localization.GetString("Ops_NoPluginsInstalled"), OperationsStatusKind.NoPluginsInstalled)
-        };
+            return new OperationsCardSnapshot
+            {
+                Status = _localization.GetString("Ops_NoPluginsInstalled"),
+                StatusKind = OperationsStatusKind.NoPluginsInstalled,
+                Detail = _localization.GetString("Ops_NoPluginsHint")
+            };
+        }
+
+        var enabledConnectors = plugins.Count(plugin => plugin.IsEnabled && IsPluginType(plugin, PluginType.DataConnector));
+        var enabledPlugins = plugins.Count(plugin => plugin.IsEnabled);
+
+        var (status, statusKind) = enabledConnectors > 0
+            ? (_localization.GetString("Ops_ConnectorsEnabled", enabledConnectors), OperationsStatusKind.ConnectorsEnabled)
+            : enabledPlugins > 0
+                ? (_localization.GetString("Ops_PluginsEnabled", enabledPlugins), OperationsStatusKind.PluginsEnabled)
+                : (_localization.GetString("Ops_NoPluginsEnabled"), OperationsStatusKind.NoPluginsEnabled);
 
         return new OperationsCardSnapshot
         {
-            Headline = FormatCompactNumber(enabledConnectorCount > 0
-                ? enabledConnectorCount
-                : enabledPluginCount > 0
-                    ? enabledPluginCount
-                    : plugins.Count),
+            Count = plugins.Count,
             Status = status,
-            StatusKind = statusKind,
-            Detail = connectorNames.Count > 0
-                ? string.Join(", ", connectorNames)
-                : plugins.Count > 0
-                    ? string.Empty
-                    : _localization.GetString("Ops_ConnectorsDetailInstall")
+            StatusKind = statusKind
         };
     }
 
-    private IReadOnlyList<OperationsConnectorPreview> BuildConnectorPreviews(IReadOnlyList<PluginEntity> plugins)
-    {
-        var items = plugins
+    private IReadOnlyList<OperationsConnectorPreview> BuildConnectorPreviews(IReadOnlyList<PluginEntity> plugins) =>
+        plugins
             .OrderByDescending(plugin => plugin.IsEnabled)
             .ThenByDescending(plugin => plugin.LastActivatedAt ?? plugin.InstalledAt)
             .ThenBy(plugin => plugin.Name)
-            .Take(3)
-            .Select(plugin =>
+            .Take(ListedItems)
+            .Select(plugin => new OperationsConnectorPreview
             {
-                var isConnector = IsPluginType(plugin, PluginType.DataConnector);
-                var (status, statusKind) = plugin.IsEnabled
-                    ? (_localization.GetString("Ops_ConnectorEnabled"), OperationsStatusKind.ConnectorEnabled)
-                    : isConnector
-                        ? (_localization.GetString("Ops_ConnectorDisabled"), OperationsStatusKind.ConnectorDisabled)
-                        : (_localization.GetString("Ops_PluginInstalled"), OperationsStatusKind.PluginInstalled);
-
-                return new OperationsConnectorPreview
-                {
-                    PluginId = plugin.Id,
-                    IsEnabled = plugin.IsEnabled,
-                    CanEnableFromOperations = !plugin.IsEnabled && isConnector,
-                    Title = string.IsNullOrWhiteSpace(plugin.Name)
-                        ? plugin.PluginId
-                        : plugin.Name,
-                    Status = status,
-                    StatusKind = statusKind,
-                    Detail = BuildConnectorDetail(plugin)
-                };
+                PluginId = plugin.Id,
+                IsEnabled = plugin.IsEnabled,
+                CanEnableFromOperations = !plugin.IsEnabled && IsPluginType(plugin, PluginType.DataConnector),
+                Title = string.IsNullOrWhiteSpace(plugin.Name)
+                    ? plugin.PluginId
+                    : plugin.Name,
+                Status = plugin.IsEnabled
+                    ? _localization.GetString("Ops_ConnectorEnabled")
+                    : _localization.GetString("Ops_ConnectorDisabled"),
+                StatusKind = plugin.IsEnabled
+                    ? OperationsStatusKind.ConnectorEnabled
+                    : OperationsStatusKind.ConnectorDisabled,
+                Detail = BuildConnectorDetail(plugin)
             })
             .ToArray();
-
-        return items;
-    }
 
     private string BuildConnectorDetail(PluginEntity plugin)
     {
         var pluginType = FormatPluginType(plugin.PluginType);
 
-        if (!string.IsNullOrWhiteSpace(plugin.Description))
-        {
-            return _localization.GetString("Ops_ConnectorDetailDescription", pluginType, TrimForPreview(plugin.Description, 120));
-        }
-
-        return plugin.LastActivatedAt.HasValue
-            ? _localization.GetString(
-                "Ops_ConnectorDetailLastActive", pluginType, FormatHelper.TimeAgoWithMonths(plugin.LastActivatedAt.Value))
-            : _localization.GetString("Ops_ConnectorDetailVersion", pluginType, plugin.Version);
+        return string.IsNullOrWhiteSpace(plugin.Description)
+            ? Join(pluginType, _localization.GetString("Ops_ConnectorVersion", plugin.Version))
+            : _localization.GetString("Ops_ConnectorDetailDescription", pluginType, OnOneLine(plugin.Description));
     }
 
     private static bool IsPluginType(PluginEntity plugin, PluginType expectedType) =>
         string.Equals(plugin.PluginType, expectedType.ToString(), StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>
-    /// Where an inbox item came from: the category or type its connector recorded, as stored, or
-    /// "Pending" in the user's language when it names none.
-    /// </summary>
-    private (string Label, OperationsStatusKind Kind) DescribeInboxSource(InboxItemEntity item) =>
-        BuildInboxSourceLabel(item) is { } source
-            ? (source, OperationsStatusKind.Other)
-            : (_localization.GetString("Ops_SourcePending"), OperationsStatusKind.SourcePending);
+    /// <summary>The category or type the item's connector recorded; null when it names neither.</summary>
+    private static string? DescribeSource(InboxItemEntity item) =>
+        !string.IsNullOrWhiteSpace(item.SourceCategory) ? ToTitleCase(item.SourceCategory)
+        : !string.IsNullOrWhiteSpace(item.SourceType) ? ToTitleCase(item.SourceType)
+        : null;
 
-    /// <summary>The category or type the item's connector recorded, title-cased; null when it names neither.</summary>
-    private static string? BuildInboxSourceLabel(InboxItemEntity item)
-    {
-        if (!string.IsNullOrWhiteSpace(item.SourceCategory))
-        {
-            return ToTitleCase(item.SourceCategory);
-        }
-
-        if (!string.IsNullOrWhiteSpace(item.SourceType))
-        {
-            return ToTitleCase(item.SourceType);
-        }
-
-        return null;
-    }
+    /// <summary>"PDF" for a file extension, "Email Message" for a connector's own type.</summary>
+    private static string? DescribeFileType(string? fileType) =>
+        string.IsNullOrWhiteSpace(fileType) ? null
+        : fileType.TrimStart('.') is { Length: <= 4 } extension ? extension.ToUpperInvariant()
+        : ToTitleCase(fileType);
 
     /// <summary>
     /// A run's status in the user's language. A status the workflow engine does not write is shown
@@ -719,15 +532,6 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
             "pending" => (_localization.GetString("Ops_RunPending"), OperationsStatusKind.RunPending),
             _ => (ToTitleCase(status), OperationsStatusKind.Other)
         };
-    }
-
-    private string BuildWorkflowTimingDetail(WorkflowRecentRunMetric run, string when)
-    {
-        var duration = run.DurationMs.HasValue
-            ? FormatCompactDuration(run.DurationMs.Value)
-            : _localization.GetString("Ops_RunDurationUnavailable");
-
-        return _localization.GetString("Ops_RunTiming", duration, when);
     }
 
     private string FormatPluginType(string pluginType)
@@ -780,27 +584,16 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
                 .Select(word => char.ToUpperInvariant(word[0]) + word[1..].ToLowerInvariant()));
     }
 
-    private static string TrimForPreview(string value, int maxLength)
-    {
-        if (string.IsNullOrWhiteSpace(value))
-        {
-            return string.Empty;
-        }
+    /// <summary>The text without its line breaks; the page cuts it to the lines it has.</summary>
+    private static string OnOneLine(string? value) => (value ?? string.Empty).ReplaceLineEndings(" ").Trim();
 
-        var normalized = value.ReplaceLineEndings(" ").Trim();
-        return normalized.Length <= maxLength
-            ? normalized
-            : $"{normalized[..Math.Max(0, maxLength - 3)].TrimEnd()}...";
-    }
+    /// <summary>Lists the parts that say something, with the separator of the user's language.</summary>
+    private string Join(params string?[] parts) =>
+        string.Join(
+            _localization.GetString("Ops_SummarySeparator"),
+            parts.Where(part => !string.IsNullOrWhiteSpace(part)));
 
-    private static string FormatCompactNumber(int value) => FormatCompactNumber((long)value);
-
-    private static string FormatCompactNumber(long value) =>
-        value >= 1_000_000 ? $"{value / 1_000_000.0:F1}M"
-        : value >= 1_000 ? $"{value / 1_000.0:F1}K"
-        : value.ToString();
-
-    private string FormatCompactDuration(double milliseconds)
+    private string FormatDuration(double milliseconds)
     {
         if (milliseconds >= 60_000)
         {

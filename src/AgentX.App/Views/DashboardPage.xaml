@@ -4,6 +4,7 @@
     xmlns:helpers="using:AgentX.App.Helpers"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:vm="using:AgentX.App.ViewModels"
+    xmlns:services="using:AgentX.App.Services"
     xmlns:converters="using:AgentX.App.Converters"
     xmlns:controls="using:AgentX.App.Controls"
     xmlns:local="using:AgentX.App.Views"
@@ -136,7 +137,7 @@
                         <controls:Readout Grid.Column="1" x:Uid="Dash_StorageOverline" Label="STORAGE"
                                           Value="{x:Bind ViewModel.TotalStorageSize, Mode=OneWay}" />
 
-                        <controls:Readout Grid.Column="2" x:Uid="Dash_AiSessionsOverline" Label="AI SESSIONS"
+                        <controls:Readout Grid.Column="2" x:Uid="Dash_AiSessionsOverline" Label="Conversations"
                                           Value="{x:Bind ViewModel.TotalConversations, Mode=OneWay}">
                             <TextBlock Style="{StaticResource StreamDimStyle}">
                                 <Run x:Uid="Dash_TokensUsedRun" Text="Tokens used: " /><Run Text="{x:Bind helpers:Figures.Grouped(ViewModel.TotalTokensUsed), Mode=OneWay}" />
@@ -160,15 +161,15 @@
 
                 <!-- What to do next -->
                 <StackPanel Spacing="16"
-                            Visibility="{x:Bind ViewModel.HasRecommendedActions, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                    <controls:EngravedLabel x:Uid="Dash_NextStepsTitle" Text="Recommended Next Steps"
+                            Visibility="{x:Bind ViewModel.HasNextSteps, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <controls:EngravedLabel x:Uid="Dash_NextStepsTitle" Text="Next Steps"
                                             Style="{StaticResource SectionTitleStyle}" />
-                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.RecommendedActions, Mode=OneWay}">
+                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.NextSteps, Mode=OneWay}">
                         <ItemsRepeater.Layout>
                             <StackLayout Spacing="16" />
                         </ItemsRepeater.Layout>
                         <ItemsRepeater.ItemTemplate>
-                            <DataTemplate x:DataType="vm:DashboardRecommendedActionItem">
+                            <DataTemplate x:DataType="services:NextStep">
                                 <Grid ColumnSpacing="24">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*" />
@@ -183,7 +184,7 @@
                                     </StackPanel>
 
                                     <Button Grid.Column="1"
-                                            Command="{Binding ViewModel.OpenRecommendedActionCommand, ElementName=DashboardRoot}"
+                                            Command="{Binding ViewModel.OpenNextStepCommand, ElementName=DashboardRoot}"
                                             CommandParameter="{Binding}"
                                             Content="{x:Bind CommandText}"
                                             Style="{StaticResource SecondaryButtonStyle}"
@@ -220,35 +221,35 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0" Spacing="2">
-                            <TextBlock x:Uid="Dash_ConvIntelOverline" Text="Conversation Intelligence"
+                            <TextBlock x:Uid="Ops_AreaSummaries" Text="Conversation Summaries"
                                        Style="{StaticResource BodyStrongStyle}" />
                             <controls:StatusLamp Status="{x:Bind ViewModel.Operations.ConversationIntelligence.StatusToneToken, Mode=OneWay}"
                                                  Text="{x:Bind ViewModel.Operations.ConversationIntelligence.Status, Mode=OneWay}" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Spacing="2">
-                            <TextBlock x:Uid="Dash_SyncHealthOverline" Text="Sync Health"
+                            <TextBlock x:Uid="Ops_AreaSync" Text="Collaborative Sync"
                                        Style="{StaticResource BodyStrongStyle}" />
                             <controls:StatusLamp Status="{x:Bind ViewModel.Operations.SyncHealth.StatusToneToken, Mode=OneWay}"
                                                  Text="{x:Bind ViewModel.Operations.SyncHealth.Status, Mode=OneWay}" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="2" Spacing="2">
-                            <TextBlock x:Uid="Dash_IngestionOverline" Text="Ingestion Backlog"
+                            <TextBlock x:Uid="Ops_AreaInbox" Text="Smart Inbox"
                                        Style="{StaticResource BodyStrongStyle}" />
                             <controls:StatusLamp Status="{x:Bind ViewModel.Operations.IngestionBacklog.StatusToneToken, Mode=OneWay}"
                                                  Text="{x:Bind ViewModel.Operations.IngestionBacklog.Status, Mode=OneWay}" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="3" Spacing="2">
-                            <TextBlock x:Uid="Dash_WorkflowOverline" Text="Workflow Activity"
+                            <TextBlock x:Uid="Ops_AreaWorkflows" Text="Workflows"
                                        Style="{StaticResource BodyStrongStyle}" />
                             <controls:StatusLamp Status="{x:Bind ViewModel.Operations.WorkflowActivity.StatusToneToken, Mode=OneWay}"
                                                  Text="{x:Bind ViewModel.Operations.WorkflowActivity.Status, Mode=OneWay}" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="4" Spacing="2">
-                            <TextBlock x:Uid="Dash_ConnectorsOverline" Text="Connectors &amp; Plugins"
+                            <TextBlock x:Uid="Ops_AreaPlugins" Text="Connectors &amp; Plugins"
                                        Style="{StaticResource BodyStrongStyle}" />
                             <controls:StatusLamp Status="{x:Bind ViewModel.Operations.Connectors.StatusToneToken, Mode=OneWay}"
                                                  Text="{x:Bind ViewModel.Operations.Connectors.Status, Mode=OneWay}" />

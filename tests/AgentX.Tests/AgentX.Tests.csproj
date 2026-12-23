@@ -167,6 +167,8 @@
     <Compile Include="..\..\src\AgentX.App\Services\IOperationsActionService.cs" Link="Services\IOperationsActionService.cs" />
     <Compile Include="..\..\src\AgentX.App\Services\IOperationsDrillInService.cs" Link="Services\IOperationsDrillInService.cs" />
     <Compile Include="..\..\src\AgentX.App\Services\OperationsActionService.cs" Link="Services\OperationsActionService.cs" />
+    <Compile Include="..\..\src\AgentX.App\Services\InboxPreviewText.cs" Link="Services\InboxPreviewText.cs" />
+    <Compile Include="..\..\src\AgentX.App\Services\NextStepList.cs" Link="Services\NextStepList.cs" />
     <Compile Include="..\..\src\AgentX.App\Services\SyncResultText.cs" Link="Services\SyncResultText.cs" />
     <Compile Include="..\..\src\AgentX.App\Services\OperationsDrillInService.cs" Link="Services\OperationsDrillInService.cs" />
     <Compile Include="..\..\src\AgentX.App\Services\IOperationsOverviewService.cs" Link="Services\IOperationsOverviewService.cs" />

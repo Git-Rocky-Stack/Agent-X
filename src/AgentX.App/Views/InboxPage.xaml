@@ -176,7 +176,7 @@
                                                                    Style="{StaticResource CaptionStyle}"
                                                                    VerticalAlignment="Center"
                                                                    Visibility="{x:Bind IsBrowserClip, Converter={StaticResource BoolToVis}}" />
-                                                        <TextBlock x:Uid="Inbox_OpenedFromOpsBadge" Text="Opened from Operations"
+                                                        <TextBlock x:Uid="ArrivalNote_RowMark" Text="You opened this one"
                                                                    Style="{StaticResource CaptionStyle}"
                                                                    VerticalAlignment="Center"
                                                                    Visibility="{x:Bind IsFocused, Mode=OneWay, Converter={StaticResource BoolToVis}}" />

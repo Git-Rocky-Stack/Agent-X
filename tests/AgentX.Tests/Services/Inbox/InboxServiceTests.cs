@@ -1059,7 +1059,8 @@ public sealed class InboxServiceTests : IDisposable
         // One pending item that ALREADY has a preview -> excluded by the Preview == null filter.
         SeedItem(h, NewItem(status: "pending", preview: "already done"));
 
-        await h.Service.GenerateAllPreviewsAsync();
+        (await h.Service.GetWithoutPreviewCountAsync()).Should().Be(0);
+        (await h.Service.GenerateAllPreviewsAsync()).HadNothingToDo.Should().BeTrue();
 
         h.Ai.Verify(a => a.StreamChatAsync(
             It.IsAny<IReadOnlyList<ChatMessage>>(), It.IsAny<string?>(), It.IsAny<ChatOptions?>(), It.IsAny<CancellationToken>()),
@@ -1080,7 +1081,8 @@ public sealed class InboxServiceTests : IDisposable
         SetupCollections(h);
         SetupAi(h, TriageResponse("Preview here.", "none", "tag"));
 
-        await h.Service.GenerateAllPreviewsAsync();
+        (await h.Service.GetWithoutPreviewCountAsync()).Should().Be(2);
+        (await h.Service.GenerateAllPreviewsAsync()).Should().Be(new InboxPreviewRun(2, 0));
 
         using var fresh = h.Fresh();
         (await fresh.InboxItems.CountAsync(i => i.Preview == "Preview here.")).Should().Be(2);
@@ -1096,9 +1098,8 @@ public sealed class InboxServiceTests : IDisposable
         // AI throws (non-cancellation) -> GeneratePreview rethrows -> batch catches, logs, continues.
         SetupAiFault(h, new InvalidOperationException("ai down"));
 
-        var act = () => h.Service.GenerateAllPreviewsAsync();
-
-        await act.Should().NotThrowAsync(); // failure is swallowed per-item
+        // One bad item does not stop the batch, but the caller is told about it.
+        (await h.Service.GenerateAllPreviewsAsync()).Should().Be(new InboxPreviewRun(0, 1));
         using var fresh = h.Fresh();
         (await fresh.InboxItems.FindAsync(await FirstIdAsync(h)))!.Preview.Should().BeNull();
     }

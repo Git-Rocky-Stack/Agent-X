@@ -253,8 +253,8 @@
   <data name="UserGuide_Dashboard_Features_Title.Text" xml:space="preserve"><value>What you will find on the Dashboard:</value></data>
   <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>AI Status and Quick Search: The top card names the active AI provider (the built-in model by default), whether it is reachable, and the current model; when the provider cannot be reached, it says what to check for that provider. Setup AI opens Settings. Type in the search box below it and press Enter to open Semantic Search with your query.</value></data>
   <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Vault and System Figures: One display counts your documents and Collections, the storage your documents use and the share of them already indexed, your conversations and the tokens used, and your GPU, RAM and video memory. File Type Distribution and Top Collections break the vault down further. The last lines of the page say whether any service is set to send data off your computer, and which ones.</value></data>
-  <data name="UserGuide_Dashboard_Feature3.Text" xml:space="preserve"><value>Recent Work and Operations: Recent Documents and Recent Conversations list your latest imports and chats; click one to open it, or click View All to open the Knowledge Vault or AI Chat. The Operations Overview has one lamp each for conversation intelligence, sync health, the Smart Inbox backlog, workflow activity, and connectors and plugins; Open Operations shows the details.</value></data>
-  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>Next Steps and Belief Evolution: Recommended Next Steps suggests what to do next, such as indexing waiting documents, sorting the Smart Inbox or creating a workflow. Your Belief Evolution appears once a recorded stance has changed. It lists up to five topics with the earlier and the current stance and the size of the change; acknowledge one to dismiss it for good, or open Past Self.</value></data>
+  <data name="UserGuide_Dashboard_Feature3.Text" xml:space="preserve"><value>Recent Work and Operations: Recent Documents and Recent Conversations list your latest imports and chats; click one to open it, or click View All to open the Knowledge Vault or AI Chat. The Operations Overview has one lamp each for conversation summaries, the Smart Inbox, sync, workflows, and connectors and plugins; Open Operations shows the details.</value></data>
+  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>Next Steps and Belief Evolution: The list suggests what to do next, such as indexing waiting documents, sorting the Smart Inbox or creating a workflow. Your Belief Evolution appears once a recorded stance has changed. It lists up to five topics with the earlier and the current stance and the size of the change; acknowledge one to dismiss it for good, or open Past Self.</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Title.Text" xml:space="preserve"><value>The Lit Button</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Description.Text" xml:space="preserve"><value>The lit button beside the AI status is the next thing to do. It has one of two names:</value></data>
   <data name="UserGuide_Dashboard_QuickAction1_Title.Text" xml:space="preserve"><value>Setup AI</value></data>
@@ -458,13 +458,13 @@
 
   <!-- UserGuide: Troubleshooting (Row 18) -->
   <data name="UserGuide_Troubleshooting_Title.Text" xml:space="preserve"><value>Troubleshooting</value></data>
-  <data name="UserGuide_Troubleshooting_Description.Text" xml:space="preserve"><value>Common problems and their fixes. The Operations page (Ctrl+Shift+O) lists recently imported documents with any indexing error and a Retry Index button, the Smart Inbox backlog, and sync and workflow status. The log files in %LOCALAPPDATA%\AgentX\Logs (one per day, kept for seven days) record errors in detail.</value></data>
+  <data name="UserGuide_Troubleshooting_Description.Text" xml:space="preserve"><value>Common problems and their fixes. The Operations page (Ctrl+Shift+O) lists recently imported documents with any indexing error and a Retry Index button, the items waiting in the Smart Inbox, and sync and workflow status. The log files in %LOCALAPPDATA%\AgentX\Logs (one per day, kept for seven days) record errors in detail.</value></data>
   <data name="UserGuide_Troubleshooting_Issue1_Title.Text" xml:space="preserve"><value>"Ollama not detected"</value></data>
   <data name="UserGuide_Troubleshooting_Issue1_Description.Text" xml:space="preserve"><value>Ollama is needed only when it is the active provider. Check that it is running: in a terminal, 'ollama list' answers when the server is up, and 'ollama serve' reports that the address is in use when it is already running. Then check the Ollama address under AI Providers in Settings (http://localhost:11434 by default) and click Test Connection. For Ollama on another computer, set OLLAMA_HOST there and allow its port through the firewall.</value></data>
   <data name="UserGuide_Troubleshooting_Issue2_Title.Text" xml:space="preserve"><value>Slow responses</value></data>
   <data name="UserGuide_Troubleshooting_Issue2_Description.Text" xml:space="preserve"><value>Use a smaller model: the Hardware Advisor suggests sizes for your GPU memory or RAM, and a quantized variant such as Q4_K_M needs much less memory than FP16. For short questions, lower Context Window or Max Tokens under Inference in Settings, and close other programs that use the GPU. The built-in model uses an NVIDIA GPU only when the NVIDIA CUDA 12 Toolkit is installed; Automatic GPU layers under AI Providers in Settings then picks the layer count, or turn it off and set GPU Layers yourself. Ollama uses a supported GPU on its own.</value></data>
   <data name="UserGuide_Troubleshooting_Issue3_Title.Text" xml:space="preserve"><value>Documents not indexing</value></data>
-  <data name="UserGuide_Troubleshooting_Issue3_Description.Text" xml:space="preserve"><value>The document's row in the Knowledge Vault, its Document Preview (under WHY INDEXING FAILED) and the Recent imported documents list on the Operations page show why it failed. Common causes: the format is not supported (see Supported File Formats) or the file has no readable text, such as a scanned PDF; an audio file was imported before the speech-to-text model was installed (install it on the Model Manager page and the file is queued again); no embedding model is available (with the default Embedding Model setting, the built-in model must be installed or Ollama must be running with all-minilm pulled); or the original file was moved or deleted, so it cannot be read again. Fix the cause, then use Retry Index in Operations or Re-index in the Knowledge Vault; there is no bulk re-index in Settings.</value></data>
+  <data name="UserGuide_Troubleshooting_Issue3_Description.Text" xml:space="preserve"><value>The document's row in the Knowledge Vault, its Document Preview (under WHY INDEXING FAILED) and the Recently imported documents list on the Operations page show why it failed. Common causes: the format is not supported (see Supported File Formats) or the file has no readable text, such as a scanned PDF; an audio file was imported before the speech-to-text model was installed (install it on the Model Manager page and the file is queued again); no embedding model is available (with the default Embedding Model setting, the built-in model must be installed or Ollama must be running with all-minilm pulled); or the original file was moved or deleted, so it cannot be read again. Fix the cause, then use Retry Index in Operations or Re-index in the Knowledge Vault; there is no bulk re-index in Settings.</value></data>
   <data name="UserGuide_Troubleshooting_Issue4_Title.Text" xml:space="preserve"><value>High memory usage</value></data>
   <data name="UserGuide_Troubleshooting_Issue4_Description.Text" xml:space="preserve"><value>Use a smaller or more strongly quantized model (see the Hardware Advisor), lower Context Window under Inference in Settings, and close other memory-heavy programs. Web Import starts a headless browser for pages that need JavaScript, which uses extra memory while it runs. There are no settings for an in-memory chunk limit, for turning off that browser or for a disk-based vector index.</value></data>
   <data name="UserGuide_Troubleshooting_Issue5_Title.Text" xml:space="preserve"><value>Search returns no results</value></data>
@@ -850,13 +850,13 @@
   <data name="UserGuide_Analytics_Feature3_Title.Text" xml:space="preserve"><value>Finding Past Messages</value></data>
   <data name="UserGuide_Analytics_Feature3_Description.Text" xml:space="preserve"><value>Describe what was said, and Find past messages lists messages with the same meaning from earlier conversations; Open Chat takes you there. Your AI model brings the summaries, the themes and the searchable messages up to date when the page opens and when you click Refresh.</value></data>
   <data name="UserGuide_Operations_Title.Text" xml:space="preserve"><value>Operations</value></data>
-  <data name="UserGuide_Operations_Description.Text" xml:space="preserve"><value>The Operations page (Ctrl+Shift+O) gathers the status of work Agent-X does in the background, in five areas: Conversation Intelligence (durable conversation summaries), Sync Health (Collaborative Sync), Ingestion Backlog (pending Smart Inbox items and recently imported documents), Workflow Activity (recent runs) and Connectors &amp; Plugins. It reads the status when you open the page and when you click Refresh.</value></data>
-  <data name="UserGuide_Operations_Feature1_Title.Text" xml:space="preserve"><value>Status Snapshot</value></data>
-  <data name="UserGuide_Operations_Feature1_Description.Text" xml:space="preserve"><value>Current operations status says how many of the five areas need attention and names them. Below it, each area has a lamp: green is healthy, amber is waiting, red is a fault, and a dark lamp means switched off.</value></data>
-  <data name="UserGuide_Operations_Feature2_Title.Text" xml:space="preserve"><value>Suggested Fixes</value></data>
-  <data name="UserGuide_Operations_Feature2_Description.Text" xml:space="preserve"><value>Suggested Fixes lists what the current status calls for, each with a button that does it: refresh stale conversation summaries, run a manual sync or finish setting up sync, generate AI previews for pending inbox items, retry indexing a recently imported document that needs attention, enable a connector that is off (or open Plugin Manager when none is enabled), and review a workflow run that needs it. When nothing needs fixing, the list is not shown.</value></data>
+  <data name="UserGuide_Operations_Description.Text" xml:space="preserve"><value>The Operations page (Ctrl+Shift+O) shows how the work Agent-X does in the background is going, in five areas: Conversation Summaries, Smart Inbox (waiting items and recently imported documents), Collaborative Sync, Workflows (recent runs) and Connectors &amp; Plugins. It reads the status when you open the page and when you click Refresh.</value></data>
+  <data name="UserGuide_Operations_Feature1_Title.Text" xml:space="preserve"><value>Status</value></data>
+  <data name="UserGuide_Operations_Feature1_Description.Text" xml:space="preserve"><value>The display at the top says how many areas need attention and names them. Below it, each area has a lamp: green is healthy, amber is waiting, red is a fault, and a dark lamp means switched off or nothing there yet. Sync that you never set up, and a connector that you switched off, do not count as needing attention.</value></data>
+  <data name="UserGuide_Operations_Feature2_Title.Text" xml:space="preserve"><value>Next Steps</value></data>
+  <data name="UserGuide_Operations_Feature2_Description.Text" xml:space="preserve"><value>Next Steps lists what you could do now, each with a button that does it. What is at fault or waiting comes first: sync again after a failure, review a failed workflow run, index a document again, refresh conversation summaries and generate previews for waiting inbox items. What you could still set up follows: a connector that is off, a first plugin, or sync. When there is nothing to do, the list is not shown.</value></data>
   <data name="UserGuide_Operations_Feature3_Title.Text" xml:space="preserve"><value>Refresh and Related Pages</value></data>
-  <data name="UserGuide_Operations_Feature3_Description.Text" xml:space="preserve"><value>The page does not update by itself: click Refresh to read the status again, for example while a large import or a re-index runs. Each area's buttons open the page behind it (Analytics, Collaborative Sync, Smart Inbox, Knowledge Vault, Workflows or Plugin Manager), and an item opened from here is marked Opened from Operations on the Analytics, Collaborative Sync, Smart Inbox and Workflows pages.</value></data>
+  <data name="UserGuide_Operations_Feature3_Description.Text" xml:space="preserve"><value>The page does not update by itself: click Refresh to read the status again, for example while a large import or a re-index runs. The buttons in each area open the page behind it. An item you open from here is marked there, and a note at the top of that page says where you came from.</value></data>
   <data name="UserGuide_Sync_Title.Text" xml:space="preserve"><value>Collaborative Sync</value></data>
   <data name="UserGuide_Sync_Description.Text" xml:space="preserve"><value>Collaborative Sync exchanges records between Agent-X installations through a folder they can all reach, such as a network share or a OneDrive or Dropbox folder, with no server and no account. Each installation writes its changes there as encrypted packages (.axs files, AES-256, with a key derived from the Encryption Key passphrase, which must be the same on every installation) and reads the others'. It syncs records, not files: documents (their details, not the original files or their index), collections, tags, conversations (without their messages), annotations and system prompts. A synced document whose file is not on the other computer is marked failed there. Settings are not synced. With Sync Scope set to selected collections, only those collections, their documents and the documents' annotations are exchanged; tags, conversations and system prompts are left out.</value></data>
   <data name="UserGuide_Sync_Feature1_Title.Text" xml:space="preserve"><value>Shared-Folder Transport</value></data>
@@ -911,9 +911,9 @@
   <data name="Inbox_ItemDeferred" xml:space="preserve"><value>Item deferred</value></data>
   <data name="Inbox_DeferFailed" xml:space="preserve"><value>Failed to defer item</value></data>
   <data name="Inbox_AcceptAllFailed" xml:space="preserve"><value>Failed to accept all</value></data>
-  <data name="Inbox_PreviewsGenerated" xml:space="preserve"><value>AI previews generated</value></data>
+  <data name="Inbox_PreviewsGenerated" xml:space="preserve"><value>Previews generated: {0}</value></data>
   <data name="Inbox_PreviewsCancelled" xml:space="preserve"><value>Preview generation cancelled</value></data>
-  <data name="Inbox_PreviewsFailed" xml:space="preserve"><value>Failed to generate previews</value></data>
+  <data name="Inbox_PreviewsFailed" xml:space="preserve"><value>No previews were generated. Check that a model is running and that the files contain text, then try again.</value></data>
   <data name="Inbox_CleanedUp" xml:space="preserve"><value>Processed items cleaned up</value></data>
   <data name="Inbox_CleanupFailed" xml:space="preserve"><value>Cleanup failed</value></data>
   <data name="Inbox_AcceptedQueued" xml:space="preserve"><value>Item accepted and queued for indexing</value></data>
@@ -956,98 +956,39 @@
   <data name="ModelMgr_DownloadFailed" xml:space="preserve"><value>Failed to download {0}. Ensure {1} is available and the model name is correct.</value></data>
   <data name="ModelMgr_DeleteFailed" xml:space="preserve"><value>Failed to delete model. {0}</value></data>
   <data name="ModelMgr_SetActiveFailed" xml:space="preserve"><value>Failed to set active model. {0}</value></data>
-  <data name="Ops_RecallRefreshesPending" xml:space="preserve"><value>{0} refreshes pending</value></data>
-  <data name="Ops_RecallRefreshPending" xml:space="preserve"><value>1 refresh pending</value></data>
-  <data name="Ops_RecallStaleSummaries" xml:space="preserve"><value>{0} stale summaries</value></data>
-  <data name="Ops_RecallStaleSummary" xml:space="preserve"><value>1 stale summary</value></data>
-  <data name="Ops_RecallCurrent" xml:space="preserve"><value>Durable recall current</value></data>
-  <data name="Ops_RecallInactive" xml:space="preserve"><value>Durable recall inactive</value></data>
-  <data name="Ops_RecallDetailSnapshots" xml:space="preserve"><value>{0} stored snapshots, latest {1}</value></data>
-  <data name="Ops_SummaryRefreshError" xml:space="preserve"><value>Refresh error</value></data>
-  <data name="Ops_SummaryStale" xml:space="preserve"><value>Stale</value></data>
-  <data name="Ops_SummaryPending" xml:space="preserve"><value>{0} pending</value></data>
-  <data name="Ops_SummaryCurrent" xml:space="preserve"><value>Current</value></data>
+  <data name="Ops_SummaryRefreshError" xml:space="preserve"><value>Could not be written</value></data>
+  <data name="Ops_SummaryStale" xml:space="preserve"><value>Out of date</value></data>
+  <data name="Ops_SummaryPending" xml:space="preserve"><value>New messages: {0}</value></data>
+  <data name="Ops_SummaryCurrent" xml:space="preserve"><value>Up to date</value></data>
   <data name="Ops_SummaryUntitled" xml:space="preserve"><value>Untitled conversation</value></data>
-  <data name="Ops_TextWithTime" xml:space="preserve"><value>{0} ({1})</value></data>
-  <data name="Ops_SummaryCovered" xml:space="preserve"><value>{0} messages covered, {1}</value></data>
-  <data name="Ops_SyncNotConfigured" xml:space="preserve"><value>Not configured</value></data>
   <data name="Ops_SyncOff" xml:space="preserve"><value>Collaborative sync is off</value></data>
   <data name="Ops_SyncSetupHint" xml:space="preserve"><value>Set up a shared folder to keep Agent-X the same on several computers.</value></data>
-  <data name="Ops_SyncHeadlineSyncing" xml:space="preserve"><value>Syncing now</value></data>
-  <data name="Ops_SyncHeadlineConflict" xml:space="preserve"><value>Conflict detected</value></data>
-  <data name="Ops_SyncHeadlineError" xml:space="preserve"><value>Needs attention</value></data>
-  <data name="Ops_SyncHeadlineConfigured" xml:space="preserve"><value>Configured</value></data>
-  <data name="Ops_SyncStatusRunning" xml:space="preserve"><value>Exchange in progress</value></data>
-  <data name="Ops_SyncStatusConflict" xml:space="preserve"><value>Resolve sync conflicts</value></data>
-  <data name="Ops_SyncStatusError" xml:space="preserve"><value>Review sync health</value></data>
-  <data name="Ops_SyncChangesPending" xml:space="preserve"><value>{0} local changes pending</value></data>
-  <data name="Ops_SyncChangePending" xml:space="preserve"><value>1 local change pending</value></data>
-  <data name="Ops_SyncStandingBy" xml:space="preserve"><value>Standing by</value></data>
-  <data name="Ops_SyncScopeSelected" xml:space="preserve"><value>Scoped to selected collections.</value></data>
-  <data name="Ops_SyncScopeFull" xml:space="preserve"><value>Syncing the full workspace.</value></data>
-  <data name="Ops_SyncPassFailed" xml:space="preserve"><value>Failed</value></data>
-  <data name="Ops_SyncPassConflictOne" xml:space="preserve"><value>1 conflict</value></data>
-  <data name="Ops_SyncPassConflictsMany" xml:space="preserve"><value>{0} conflicts</value></data>
-  <data name="Ops_SyncPassSucceeded" xml:space="preserve"><value>Success</value></data>
-  <data name="Ops_SyncPassDetail" xml:space="preserve"><value>{0} changes, {1}, {2}</value></data>
-  <data name="Ops_SyncPassImport" xml:space="preserve"><value>Import sync</value></data>
-  <data name="Ops_SyncPassExport" xml:space="preserve"><value>Export sync</value></data>
-  <data name="Ops_SyncPassOther" xml:space="preserve"><value>{0} sync</value></data>
-  <data name="Ops_BacklogDetailConnectors" xml:space="preserve"><value>Connector and watch-folder imports will surface here.</value></data>
-  <data name="Ops_BacklogDetailIdle" xml:space="preserve"><value>Watch folders and enabled connectors will surface new items here.</value></data>
-  <data name="Ops_BacklogWaitingMany" xml:space="preserve"><value>{0} items awaiting triage</value></data>
-  <data name="Ops_BacklogWaitingOne" xml:space="preserve"><value>1 item awaiting triage</value></data>
-  <data name="Ops_BacklogClear" xml:space="preserve"><value>Queue clear</value></data>
+  <data name="Ops_SyncStatusRunning" xml:space="preserve"><value>Syncing now</value></data>
+  <data name="Ops_SyncStatusConflict" xml:space="preserve"><value>The last sync met a conflict</value></data>
+  <data name="Ops_SyncStatusError" xml:space="preserve"><value>The last sync failed</value></data>
+  <data name="Ops_SyncChangesPending" xml:space="preserve"><value>Changes to send: {0}</value></data>
+  <data name="Ops_SyncStandingBy" xml:space="preserve"><value>No changes to send</value></data>
+  <data name="Ops_SyncScopeSelected" xml:space="preserve"><value>Selected collections are synced.</value></data>
+  <data name="Ops_SyncScopeFull" xml:space="preserve"><value>Everything is synced.</value></data>
+  <data name="Ops_BacklogClear" xml:space="preserve"><value>Nothing is waiting</value></data>
   <data name="Ops_InboxUntitled" xml:space="preserve"><value>Untitled inbox item</value></data>
-  <data name="Ops_InboxDetail" xml:space="preserve"><value>{0}, {1}</value></data>
-  <data name="Ops_InboxDetailSuggested" xml:space="preserve"><value>{0}, suggested for {1}, {2}</value></data>
   <data name="Ops_ImportedUntitled" xml:space="preserve"><value>Imported document</value></data>
   <data name="Ops_HealthSearchable" xml:space="preserve"><value>Searchable</value></data>
-  <data name="Ops_HealthProcessing" xml:space="preserve"><value>Processing</value></data>
-  <data name="Ops_HealthNeedsAttention" xml:space="preserve"><value>Needs Attention</value></data>
-  <data name="Ops_HealthReviewLink" xml:space="preserve"><value>review vault link</value></data>
-  <data name="Ops_HealthSearchableSince" xml:space="preserve"><value>searchable {0}</value></data>
-  <data name="Ops_HealthSearchableNow" xml:space="preserve"><value>searchable now</value></data>
-  <data name="Ops_HealthQueued" xml:space="preserve"><value>queued for indexing</value></data>
-  <data name="Ops_HealthIndexing" xml:space="preserve"><value>indexing in progress</value></data>
-  <data name="Ops_HealthReviewIndexing" xml:space="preserve"><value>review indexing status</value></data>
+  <data name="Ops_HealthQueued" xml:space="preserve"><value>Waiting to be indexed</value></data>
+  <data name="Ops_HealthIndexing" xml:space="preserve"><value>Being indexed</value></data>
   <data name="Ops_ImportedToCollection" xml:space="preserve"><value>to {0}</value></data>
-  <data name="Ops_WorkflowSuccessRate" xml:space="preserve"><value>{0}% success rate</value></data>
-  <data name="Ops_WorkflowRunsRecorded" xml:space="preserve"><value>{0} runs recorded</value></data>
-  <data name="Ops_WorkflowRunRecorded" xml:space="preserve"><value>1 run recorded</value></data>
-  <data name="Ops_WorkflowReady" xml:space="preserve"><value>Ready to automate</value></data>
-  <data name="Ops_WorkflowsActiveMany" xml:space="preserve"><value>{0} active in 30 days</value></data>
-  <data name="Ops_WorkflowsActiveOne" xml:space="preserve"><value>1 active in 30 days</value></data>
-  <data name="Ops_WorkflowsEnabledMany" xml:space="preserve"><value>{0} enabled</value></data>
-  <data name="Ops_WorkflowsEnabledOne" xml:space="preserve"><value>1 enabled</value></data>
-  <data name="Ops_WorkflowsNoRecentRuns" xml:space="preserve"><value>No recent runs</value></data>
-  <data name="Ops_WorkflowTop" xml:space="preserve"><value>Top workflow: {0}, {1} runs</value></data>
-  <data name="Ops_WorkflowCreateHint" xml:space="preserve"><value>Create or launch a workflow from Vault or Search to start automating multi-step tasks.</value></data>
-  <data name="Ops_WorkflowAvgRun" xml:space="preserve"><value>{0} avg run</value></data>
+  <data name="Ops_WorkflowSuccessRate" xml:space="preserve"><value>success rate: {0}</value></data>
   <data name="Ops_RunUntitled" xml:space="preserve"><value>Workflow run</value></data>
-  <data name="Ops_ConnectorsEnabledMany" xml:space="preserve"><value>{0} connectors enabled</value></data>
-  <data name="Ops_ConnectorsEnabledOne" xml:space="preserve"><value>1 connector enabled</value></data>
-  <data name="Ops_PluginsEnabledMany" xml:space="preserve"><value>{0} plugins enabled</value></data>
-  <data name="Ops_PluginsEnabledOne" xml:space="preserve"><value>1 plugin enabled</value></data>
-  <data name="Ops_PluginsInstalledMany" xml:space="preserve"><value>{0} plugins installed</value></data>
-  <data name="Ops_PluginsInstalledOne" xml:space="preserve"><value>1 plugin installed</value></data>
   <data name="Ops_NoPluginsInstalled" xml:space="preserve"><value>No plugins installed</value></data>
-  <data name="Ops_ConnectorsDetailInstall" xml:space="preserve"><value>Install or enable plugins to bring external data and workflow extensions into the app.</value></data>
   <data name="Ops_ConnectorEnabled" xml:space="preserve"><value>Enabled</value></data>
   <data name="Ops_ConnectorDisabled" xml:space="preserve"><value>Disabled</value></data>
-  <data name="Ops_PluginInstalled" xml:space="preserve"><value>Installed</value></data>
   <data name="Ops_ConnectorDetailDescription" xml:space="preserve"><value>{0}: {1}</value></data>
-  <data name="Ops_ConnectorDetailLastActive" xml:space="preserve"><value>{0}, last active {1}</value></data>
-  <data name="Ops_ConnectorDetailVersion" xml:space="preserve"><value>{0}, v{1}</value></data>
-  <data name="Ops_SourcePending" xml:space="preserve"><value>Pending</value></data>
   <data name="Ops_RunRecorded" xml:space="preserve"><value>Run recorded</value></data>
   <data name="Ops_RunCompleted" xml:space="preserve"><value>Completed</value></data>
   <data name="Ops_RunFailed" xml:space="preserve"><value>Failed</value></data>
   <data name="Ops_RunCancelled" xml:space="preserve"><value>Cancelled</value></data>
   <data name="Ops_RunRunning" xml:space="preserve"><value>Running</value></data>
   <data name="Ops_RunPending" xml:space="preserve"><value>Pending</value></data>
-  <data name="Ops_RunDurationUnavailable" xml:space="preserve"><value>Duration unavailable</value></data>
-  <data name="Ops_RunTiming" xml:space="preserve"><value>{0}, {1}</value></data>
   <data name="Ops_PluginTypePlugin" xml:space="preserve"><value>Plugin</value></data>
   <data name="Ops_PluginTypeConnector" xml:space="preserve"><value>Connector</value></data>
   <data name="Ops_PluginTypeWorkflowStep" xml:space="preserve"><value>Workflow step</value></data>
@@ -1059,22 +1000,14 @@
   <data name="Ops_ActionEnableInPluginManager" xml:space="preserve"><value>{0} can only be enabled from Plugin Manager.</value></data>
   <data name="Ops_ActionAlreadyEnabled" xml:space="preserve"><value>{0} is already enabled.</value></data>
   <data name="Ops_ActionEnabled" xml:space="preserve"><value>Enabled {0}.</value></data>
-  <data name="Ops_ActionEnableFailed" xml:space="preserve"><value>Connector enable failed: {0}</value></data>
-  <data name="Ops_ActionNoPreviewsNeeded" xml:space="preserve"><value>No pending inbox items need preview generation.</value></data>
-  <data name="Ops_ActionPreviewsGenerated" xml:space="preserve"><value>Generated AI previews for pending inbox items.</value></data>
-  <data name="Ops_ActionPreviewsTimedOut" xml:space="preserve"><value>Inbox preview generation timed out.</value></data>
-  <data name="Ops_ActionPreviewsFailed" xml:space="preserve"><value>Preview generation failed: {0}</value></data>
+  <data name="Ops_ActionEnableFailed" xml:space="preserve"><value>The connector could not be enabled. Open Plugin Manager to see its details.</value></data>
   <data name="Ops_ActionSelectDocument" xml:space="preserve"><value>Select an imported document before retrying indexing.</value></data>
-  <data name="Ops_ActionReindexQueued" xml:space="preserve"><value>Queued imported document for re-indexing.</value></data>
-  <data name="Ops_ActionReindexFailed" xml:space="preserve"><value>Re-index failed: {0}</value></data>
-  <data name="Ops_ActionSummariesRefreshedMany" xml:space="preserve"><value>Refreshed {0} conversation summaries.</value></data>
-  <data name="Ops_ActionSummaryRefreshedOne" xml:space="preserve"><value>Refreshed 1 conversation summary.</value></data>
-  <data name="Ops_ActionNoSummariesToRefresh" xml:space="preserve"><value>No stale conversation summaries needed refresh.</value></data>
-  <data name="Ops_ActionSummariesTimedOut" xml:space="preserve"><value>Conversation summary refresh timed out.</value></data>
-  <data name="Ops_ActionSummariesFailed" xml:space="preserve"><value>Summary refresh failed: {0}</value></data>
-  <data name="Ops_ActionSyncNotConfigured" xml:space="preserve"><value>Save a sync configuration before running sync from Operations.</value></data>
-  <data name="Ops_ActionSyncTimedOut" xml:space="preserve"><value>Sync timed out after 10 minutes. Check sync folder connectivity and try again.</value></data>
-  <data name="Ops_ActionSyncFailed" xml:space="preserve"><value>Sync failed: {0}</value></data>
+  <data name="Ops_ActionReindexQueued" xml:space="preserve"><value>The document is being indexed again.</value></data>
+  <data name="Ops_ActionReindexFailed" xml:space="preserve"><value>The document could not be indexed. Open it in the vault to check it.</value></data>
+  <data name="Ops_ActionSummariesFailed" xml:space="preserve"><value>No summaries were written. Check that a model is running, then try again.</value></data>
+  <data name="Ops_ActionSyncNotConfigured" xml:space="preserve"><value>Sync is not set up yet. Choose a sync folder first.</value></data>
+  <data name="Ops_ActionSyncTimedOut" xml:space="preserve"><value>Sync was stopped after 10 minutes. Check that the sync folder can be reached, then try again.</value></data>
+  <data name="Ops_ActionSyncFailed" xml:space="preserve"><value>Sync failed. Check that the sync folder can be reached, then try again.</value></data>
   <data name="Main_WindowTitle" xml:space="preserve"><value>Agent-X</value></data>
   <data name="Shortcut_CategoryNavigation" xml:space="preserve"><value>Navigation</value></data>
   <data name="Shortcut_CommandPalette" xml:space="preserve"><value>Command Palette</value></data>
@@ -1107,7 +1040,6 @@
   <data name="Inbox_CleanupBtn.Content" xml:space="preserve"><value>Clean Up Processed</value></data>
   <data name="Inbox_RefreshBtn.Content" xml:space="preserve"><value>Refresh</value></data>
   <data name="Inbox_TriageSubtitle.Text" xml:space="preserve"><value>Review new files before they enter your knowledge base. AI suggests collections and tags.</value></data>
-  <data name="Inbox_OpenedFromOpsBadge.Text" xml:space="preserve"><value>Opened from Operations</value></data>
   <data name="Inbox_WebClipBadge.Text" xml:space="preserve"><value>Web clip</value></data>
   <data name="Inbox_AcceptBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Accept</value></data>
   <data name="Inbox_AcceptBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Accept</value></data>
@@ -1165,19 +1097,18 @@
   <data name="Ops_OpenPluginBtn.Content" xml:space="preserve"><value>Open Plugin</value></data>
   <data name="Ops_Title.Text" xml:space="preserve"><value>OPERATIONS</value></data>
   <data name="Ops_RefreshBtn.Content" xml:space="preserve"><value>Refresh</value></data>
-  <data name="Ops_Loading.Text" xml:space="preserve"><value>Loading operations status...</value></data>
-  <data name="Ops_SuggestedFixesTitle.Text" xml:space="preserve"><value>Suggested Fixes</value></data>
+  <data name="Ops_Loading.Text" xml:space="preserve"><value>Reading the status...</value></data>
   <data name="Ops_RecentSummariesLabel.Text" xml:space="preserve"><value>Recent summaries</value></data>
   <data name="Ops_OpenAnalyticsBtn.Content" xml:space="preserve"><value>Open Analytics</value></data>
-  <data name="Ops_RecentSyncPassesLabel.Text" xml:space="preserve"><value>Recent sync passes</value></data>
+  <data name="Ops_RecentSyncPassesLabel.Text" xml:space="preserve"><value>Recent syncs</value></data>
   <data name="Ops_OpenSyncBtn.Content" xml:space="preserve"><value>Open Sync</value></data>
-  <data name="Ops_PendingItemsLabel.Text" xml:space="preserve"><value>Pending items</value></data>
-  <data name="Ops_RecentImportedLabel.Text" xml:space="preserve"><value>Recent imported documents</value></data>
+  <data name="Ops_PendingItemsLabel.Text" xml:space="preserve"><value>Waiting items</value></data>
+  <data name="Ops_RecentImportedLabel.Text" xml:space="preserve"><value>Recently imported documents</value></data>
   <data name="Ops_OpenInboxBtn.Content" xml:space="preserve"><value>Open Inbox</value></data>
   <data name="Ops_OpenVaultBtn.Content" xml:space="preserve"><value>Open Vault</value></data>
   <data name="Ops_RecentRunsLabel.Text" xml:space="preserve"><value>Recent runs</value></data>
   <data name="Ops_OpenWorkflowsBtn.Content" xml:space="preserve"><value>Open Workflows</value></data>
-  <data name="Ops_ConnectorPreviewLabel.Text" xml:space="preserve"><value>Connector preview</value></data>
+  <data name="Ops_ConnectorPreviewLabel.Text" xml:space="preserve"><value>Installed plugins</value></data>
   <data name="Ops_OpenPluginManagerBtn.Content" xml:space="preserve"><value>Open Plugin Manager</value></data>
   <data name="Ana_Title.Text" xml:space="preserve"><value>Analytics</value></data>
   <data name="Ana_RefreshBtn.Content" xml:space="preserve"><value>Refresh</value></data>
@@ -1222,7 +1153,6 @@
   <data name="Sync_Synchronizing.Text" xml:space="preserve"><value>Synchronizing...</value></data>
   <data name="Sync_HistoryTitle.Text" xml:space="preserve"><value>Sync History</value></data>
   <data name="Sync_LoadingHistory.Text" xml:space="preserve"><value>Loading sync history...</value></data>
-  <data name="Sync_OpenedFromOpsBadge.Text" xml:space="preserve"><value>Opened from Operations</value></data>
   <data name="Sync_EmptyHistoryHint.Text" xml:space="preserve"><value>Each sync is listed here after it runs.</value></data>
   <data name="Onb_PrivateTitle.Text" xml:space="preserve"><value>What stays here</value></data>
   <data name="Onb_PrivateDesc.Text" xml:space="preserve"><value>With the built-in model, or Ollama on this computer, your documents and conversations are processed here. Cloud providers, Research Mode web search and the email and calendar connectors send data only when you set them up.</value></data>
@@ -1316,30 +1246,12 @@
   <data name="Voice_PhaseFinalizing" xml:space="preserve"><value>Finalizing...</value></data>
   <data name="Voice_PhaseComplete" xml:space="preserve"><value>Complete</value></data>
   <data name="Cheatsheet_CurrentPage" xml:space="preserve"><value>Current page</value></data>
-  <data name="Ops_SummaryReady" xml:space="preserve"><value>Operations ready</value></data>
-  <data name="Ops_SummaryReadyDetail" xml:space="preserve"><value>Unified status for conversation intelligence, sync posture, ingestion backlog, workflows, and connectors.</value></data>
-  <data name="Ops_LoadFailed" xml:space="preserve"><value>Failed to load the operations overview. Open individual surfaces for details or try refreshing.</value></data>
-  <data name="Ops_SummaryUnavailable" xml:space="preserve"><value>Operations unavailable</value></data>
-  <data name="Ops_SummaryUnavailableDetail" xml:space="preserve"><value>Snapshot loading failed, but the individual operations surfaces are still available.</value></data>
-  <data name="Ops_SummaryAttentionMany" xml:space="preserve"><value>{0} areas need attention</value></data>
-  <data name="Ops_SummaryAttentionOne" xml:space="preserve"><value>1 area needs attention</value></data>
-  <data name="Ops_SummaryNormal" xml:space="preserve"><value>Operations running normally</value></data>
+  <data name="Ops_LoadFailed" xml:space="preserve"><value>The status could not be read. Click Refresh to try again.</value></data>
+  <data name="Ops_SummaryNormal" xml:space="preserve"><value>Nothing needs attention</value></data>
   <data name="Ops_SummarySeparator" xml:space="preserve"><value>, </value></data>
-  <data name="Ops_SummaryMore" xml:space="preserve"><value>{0} more</value></data>
-  <data name="Ops_AttentionImportedDocuments" xml:space="preserve"><value>Imported documents need indexing</value></data>
-  <data name="Ops_AttentionConnectors" xml:space="preserve"><value>Connectors can be enabled</value></data>
-  <data name="Ops_AttentionWorkflowRuns" xml:space="preserve"><value>Workflow runs need review</value></data>
-  <data name="Ops_RefreshSummariesError" xml:space="preserve"><value>Refreshing conversation summaries failed: {0}</value></data>
-  <data name="Ops_GeneratePreviewsError" xml:space="preserve"><value>Generating inbox previews failed: {0}</value></data>
-  <data name="Ops_EnableConnectorError" xml:space="preserve"><value>Enabling the connector failed: {0}</value></data>
-  <data name="Ops_ReindexDocumentError" xml:space="preserve"><value>Re-indexing the document failed: {0}</value></data>
-  <data name="Ops_FixRecallTitle" xml:space="preserve"><value>Refresh conversation summaries</value></data>
-  <data name="Ops_FixRecallDetail" xml:space="preserve"><value>Some summaries are missing or out of date.</value></data>
   <data name="Ops_FixRefreshSummaries" xml:space="preserve"><value>Refresh Summaries</value></data>
-  <data name="Ops_FixConfigureSyncTitle" xml:space="preserve"><value>Set up sync</value></data>
-  <data name="Ops_FixConfigureSyncDetail" xml:space="preserve"><value>Choose a shared folder to keep your computers in step.</value></data>
-  <data name="Ops_FixRunSyncTitle" xml:space="preserve"><value>Run sync now</value></data>
-  <data name="Ops_FixRunSyncDetail" xml:space="preserve"><value>The last sync did not finish cleanly.</value></data>
+  <data name="Ops_FixRunSyncTitle" xml:space="preserve"><value>Sync again</value></data>
+  <data name="Ops_FixRunSyncDetail" xml:space="preserve"><value>The last sync failed or met a conflict.</value></data>
   <data name="Ops_FixRunSyncNow" xml:space="preserve"><value>Run Sync Now</value></data>
   <data name="Ops_FixPreviewsTitle" xml:space="preserve"><value>Generate inbox previews</value></data>
   <data name="Ops_FixPreviewsDetail" xml:space="preserve"><value>A preview shows what each waiting item is about.</value></data>
@@ -1350,15 +1262,6 @@
   <data name="Ops_FixEnableConnectorTitle" xml:space="preserve"><value>Enable {0}</value></data>
   <data name="Ops_FixEnableConnectorDetail" xml:space="preserve"><value>It is installed but switched off, so it brings nothing in.</value></data>
   <data name="Ops_FixEnableConnector" xml:space="preserve"><value>Enable Connector</value></data>
-  <data name="Ops_FixConnectDetail" xml:space="preserve"><value>A plugin can bring in mail, calendars and other outside content.</value></data>
-  <data name="Ops_FixReviewRunDetail" xml:space="preserve"><value>This run failed or was cancelled.</value></data>
-  <data name="Ops_DrillInConversation" xml:space="preserve"><value>Opened conversation summary "{0}" from Operations</value></data>
-  <data name="Ops_DrillInInboxItem" xml:space="preserve"><value>Opened inbox item "{0}" from Operations</value></data>
-  <data name="Ops_DrillInDocument" xml:space="preserve"><value>Opened imported document "{0}" from Operations</value></data>
-  <data name="Ops_DrillInWorkflowRun" xml:space="preserve"><value>Opened stored workflow run for "{0}" from Operations</value></data>
-  <data name="Ops_DrillInSyncEntry" xml:space="preserve"><value>Opened sync history entry "{0}" from Operations</value></data>
-  <data name="Ops_DrillInConnector" xml:space="preserve"><value>Opened connector "{0}" from Operations</value></data>
-  <data name="Ops_DrillInRecommendation" xml:space="preserve"><value>Opened Operations recommendation "{0}"</value></data>
   <data name="Chat_StoryLegacy" xml:space="preserve"><value>Used the newest messages that fit.</value></data>
   <data name="Chat_StoryLeadLexical" xml:space="preserve"><value>Picked messages from this conversation by matching words.</value></data>
   <data name="Chat_StoryLeadStale" xml:space="preserve"><value>Used the conversation summary, which is out of date.</value></data>
@@ -1490,7 +1393,7 @@
   <data name="Dash_PreviouslyRun.Text" xml:space="preserve"><value>Previously: </value></data>
   <data name="Dash_CurrentlyRun.Text" xml:space="preserve"><value>Currently: </value></data>
   <data name="Dash_ExplorePastSelfBtn.Content" xml:space="preserve"><value>Explore Past Self</value></data>
-  <data name="Dash_NextStepsTitle.Text" xml:space="preserve"><value>Recommended Next Steps</value></data>
+  <data name="Dash_NextStepsTitle.Text" xml:space="preserve"><value>Next Steps</value></data>
   <data name="Chat_InspectContextTip.ToolTipService.ToolTip" xml:space="preserve"><value>Show what this answer was built from</value></data>
   <data name="Chat_WebSourcesLabel.Text" xml:space="preserve"><value>Web sources</value></data>
   <data name="Chat_ConversationsTitle.Text" xml:space="preserve"><value>Chat</value></data>
@@ -2091,7 +1994,6 @@
   <data name="WfBuilder_RunDetailTokensOne" xml:space="preserve"><value>{0} token</value></data>
   <data name="WfBuilder_RunDetailTokensMany" xml:space="preserve"><value>{0} tokens</value></data>
   <data name="WfBuilder_RecentRuns.Text" xml:space="preserve"><value>Recent Runs</value></data>
-  <data name="WfBuilder_OpenedFromOperations.Text" xml:space="preserve"><value>Opened from Operations</value></data>
   <data name="WfBuilder_OpenResult.Content" xml:space="preserve"><value>Open Result</value></data>
   <data name="WfBuilder_SaveAsDocument.Content" xml:space="preserve"><value>Save as Document</value></data>
   <data name="WfBuilder_ExportResult.Content" xml:space="preserve"><value>Export Result</value></data>
@@ -2238,24 +2140,19 @@
   <data name="Dash_ConversationMessagesMany" xml:space="preserve"><value>{0} messages</value></data>
   <data name="Dash_ActionOpenAnalytics" xml:space="preserve"><value>Open Analytics</value></data>
   <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>Finish indexing</value></data>
-  <data name="Dash_ActionIndexingDetailOne" xml:space="preserve"><value>1 imported document cannot be searched yet.</value></data>
-  <data name="Dash_ActionIndexingDetailMany" xml:space="preserve"><value>{0} imported documents cannot be searched yet.</value></data>
   <data name="Dash_ActionReviewDocument" xml:space="preserve"><value>Review Document</value></data>
   <data name="Dash_ActionTriageTitle" xml:space="preserve"><value>Sort the Smart Inbox</value></data>
-  <data name="Dash_ActionTriageDetailOne" xml:space="preserve"><value>1 item is waiting for a decision.</value></data>
-  <data name="Dash_ActionTriageDetailMany" xml:space="preserve"><value>{0} items are waiting for a decision.</value></data>
   <data name="Dash_ActionOpenInbox" xml:space="preserve"><value>Open Inbox</value></data>
-  <data name="Dash_ActionOpenItem" xml:space="preserve"><value>Open Item</value></data>
   <data name="Dash_ActionSyncTitle" xml:space="preserve"><value>Set up sync</value></data>
   <data name="Dash_ActionSyncDetail" xml:space="preserve"><value>Choose a shared folder to keep your computers in step.</value></data>
   <data name="Dash_ActionOpenSync" xml:space="preserve"><value>Open Sync</value></data>
-  <data name="Dash_ActionConnectTitle" xml:space="preserve"><value>Connect a live source</value></data>
+  <data name="Dash_ActionConnectTitle" xml:space="preserve"><value>Add a plugin</value></data>
   <data name="Dash_ActionConnectDetail" xml:space="preserve"><value>A plugin can bring in mail, calendars and other outside content.</value></data>
   <data name="Dash_ActionOpenPlugins" xml:space="preserve"><value>Open Plugins</value></data>
   <data name="Dash_ActionOpenConnector" xml:space="preserve"><value>Open Connector</value></data>
   <data name="Dash_ActionRecallTitle" xml:space="preserve"><value>Refresh conversation summaries</value></data>
   <data name="Dash_ActionRecallDetail" xml:space="preserve"><value>Some summaries are missing or out of date.</value></data>
-  <data name="Dash_ActionReviewRunTitle" xml:space="preserve"><value>Review {0}</value></data>
+  <data name="Dash_ActionReviewRunTitle" xml:space="preserve"><value>Workflow run: {0}</value></data>
   <data name="Dash_ActionReviewRunDetail" xml:space="preserve"><value>This run failed or was cancelled.</value></data>
   <data name="Dash_ActionReviewRun" xml:space="preserve"><value>Review Run</value></data>
   <data name="Dash_ActionWorkflowTitle" xml:space="preserve"><value>Create a workflow</value></data>
@@ -2264,7 +2161,7 @@
   <data name="Dash_ActionImportTitle" xml:space="preserve"><value>Import documents</value></data>
   <data name="Dash_ActionImportDetail" xml:space="preserve"><value>Chat and search answer from what is in the vault.</value></data>
   <data name="Dash_ActionOpenVault" xml:space="preserve"><value>Open Vault</value></data>
-  <data name="Dash_DrillInSourceLabel" xml:space="preserve"><value>Opened dashboard recommendation "{0}"</value></data>
+  <data name="Dash_DrillInSourceLabel" xml:space="preserve"><value>Opened from the Dashboard: {0}</value></data>
   <data name="Dash_UnknownTopic" xml:space="preserve"><value>Unknown Topic</value></data>
   <data name="Chat_NewConversationTitle" xml:space="preserve"><value>New Conversation</value></data>
   <data name="Chat_ConnectionChecking" xml:space="preserve"><value>Checking...</value></data>
@@ -3096,7 +2993,7 @@
   <data name="Ana_ThroughputOverline.Label" xml:space="preserve"><value>Speed</value></data>
   <data name="Ana_TokensOverline.Label" xml:space="preserve"><value>Tokens used</value></data>
   <data name="Ana_TotalRunsOverline.Label" xml:space="preserve"><value>Workflow runs</value></data>
-  <data name="Dash_AiSessionsOverline.Label" xml:space="preserve"><value>AI SESSIONS</value></data>
+  <data name="Dash_AiSessionsOverline.Label" xml:space="preserve"><value>Conversations</value></data>
   <data name="Dash_DocsOverline.Label" xml:space="preserve"><value>DOCUMENTS</value></data>
   <data name="Dash_StorageOverline.Label" xml:space="preserve"><value>STORAGE</value></data>
   <data name="Dash_SystemOverline.Label" xml:space="preserve"><value>SYSTEM</value></data>
@@ -3182,7 +3079,7 @@
   <data name="Workspace_DeleteProfile.Content" xml:space="preserve"><value>Delete Profile</value></data>
   <data name="Search_SortCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sort results</value></data>
   <data name="Search_RelevanceReadout.Label" xml:space="preserve"><value>Relevance</value></data>
-  <data name="Ops_CurrentStatusReadout.Label" xml:space="preserve"><value>Current operations status</value></data>
+  <data name="Ops_CurrentStatusReadout.Label" xml:space="preserve"><value>Status</value></data>
   <data name="Onb_ModelSizeUpTo" xml:space="preserve"><value>The memory of this computer suits models of up to {0} parameters.</value></data>
   <data name="Vault_ViewDetailsTip.Content" xml:space="preserve"><value>Details</value></data>
   <data name="Plugin_UninstallButton.Content" xml:space="preserve"><value>Uninstall Plugin</value></data>
@@ -3281,16 +3178,6 @@
   <data name="Dash_TokensUsedRun.Text" xml:space="preserve"><value>Tokens used: </value></data>
   <data name="Digest_Docs.Text" xml:space="preserve"><value>Documents</value></data>
   <data name="Digest_Files.Text" xml:space="preserve"><value>Files</value></data>
-  <data name="Ops_ConvIntelOverline.Text" xml:space="preserve"><value>Conversation Intelligence</value></data>
-  <data name="Ops_IngestionOverline.Text" xml:space="preserve"><value>Ingestion Backlog</value></data>
-  <data name="Ops_SyncHealthOverline.Text" xml:space="preserve"><value>Sync Health</value></data>
-  <data name="Ops_WorkflowOverline.Text" xml:space="preserve"><value>Workflow Activity</value></data>
-  <data name="Ops_ConnectorsOverline.Text" xml:space="preserve"><value>Connectors &amp; Plugins</value></data>
-  <data name="Dash_ConvIntelOverline.Text" xml:space="preserve"><value>Conversation Intelligence</value></data>
-  <data name="Dash_IngestionOverline.Text" xml:space="preserve"><value>Ingestion Backlog</value></data>
-  <data name="Dash_SyncHealthOverline.Text" xml:space="preserve"><value>Sync Health</value></data>
-  <data name="Dash_WorkflowOverline.Text" xml:space="preserve"><value>Workflow Activity</value></data>
-  <data name="Dash_ConnectorsOverline.Text" xml:space="preserve"><value>Connectors &amp; Plugins</value></data>
   <data name="Docs_IndexedOf" xml:space="preserve"><value>Indexed: {0} of {1}</value></data>
   <data name="Ana_TokensPerMessage" xml:space="preserve"><value>Per message: {0}</value></data>
   <data name="Ana_TokensPerConversation" xml:space="preserve"><value>Per conversation: {0}</value></data>
@@ -3425,4 +3312,41 @@
   <data name="Chat_CloseContext.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Close context</value></data>
   <data name="Chat_SuggestedTitle.Text" xml:space="preserve"><value>Ask next</value></data>
   <data name="Chat_SummaryCreate" xml:space="preserve"><value>Write Summary</value></data>
+  <data name="Ops_AreaSummaries.Text" xml:space="preserve"><value>Conversation Summaries</value></data>
+  <data name="Ops_AreaInbox.Text" xml:space="preserve"><value>Smart Inbox</value></data>
+  <data name="Ops_AreaSync.Text" xml:space="preserve"><value>Collaborative Sync</value></data>
+  <data name="Ops_AreaWorkflows.Text" xml:space="preserve"><value>Workflows</value></data>
+  <data name="Ops_AreaPlugins.Text" xml:space="preserve"><value>Connectors &amp; Plugins</value></data>
+  <data name="Ops_SummaryAttention" xml:space="preserve"><value>Needs attention: {0}</value></data>
+  <data name="Ops_NotRead" xml:space="preserve"><value>Could not be read</value></data>
+  <data name="Ops_SummariesWaiting" xml:space="preserve"><value>Waiting for a summary: {0}</value></data>
+  <data name="Ops_SummariesCurrent" xml:space="preserve"><value>Summaries are up to date</value></data>
+  <data name="Ops_SummariesNone" xml:space="preserve"><value>No summaries yet</value></data>
+  <data name="Ops_SummariesWritten" xml:space="preserve"><value>Conversations with a summary: {0}</value></data>
+  <data name="Ops_SyncErrorHint" xml:space="preserve"><value>Check that the sync folder can be reached, then sync again.</value></data>
+  <data name="Ops_SyncPassConflicts" xml:space="preserve"><value>Conflicts: {0}</value></data>
+  <data name="Ops_SyncPassChanges" xml:space="preserve"><value>Changes: {0}</value></data>
+  <data name="Ops_Took" xml:space="preserve"><value>took {0}</value></data>
+  <data name="Ops_BacklogWaiting" xml:space="preserve"><value>Waiting to be sorted: {0}</value></data>
+  <data name="Ops_BacklogHint" xml:space="preserve"><value>New items from watch folders and connectors arrive here.</value></data>
+  <data name="Ops_InboxSuggestedFor" xml:space="preserve"><value>suggested for {0}</value></data>
+  <data name="Ops_HealthNotSearchable" xml:space="preserve"><value>Cannot be searched</value></data>
+  <data name="Ops_WorkflowsNotRun" xml:space="preserve"><value>No runs yet</value></data>
+  <data name="Ops_WorkflowsNone" xml:space="preserve"><value>No workflows yet</value></data>
+  <data name="Ops_WorkflowsNoneHint" xml:space="preserve"><value>A workflow runs several steps for you, one after another.</value></data>
+  <data name="Ops_WorkflowRunsToReview" xml:space="preserve"><value>Runs to review: {0}</value></data>
+  <data name="Ops_WorkflowRunsFine" xml:space="preserve"><value>No recent run failed</value></data>
+  <data name="Ops_WorkflowRuns" xml:space="preserve"><value>Runs: {0}</value></data>
+  <data name="Ops_WorkflowAverage" xml:space="preserve"><value>average time: {0}</value></data>
+  <data name="Ops_ConnectorsEnabled" xml:space="preserve"><value>Connectors enabled: {0}</value></data>
+  <data name="Ops_PluginsEnabled" xml:space="preserve"><value>Plugins enabled: {0}</value></data>
+  <data name="Ops_NoPluginsHint" xml:space="preserve"><value>A plugin can bring in outside content or add steps to workflows.</value></data>
+  <data name="Ops_ConnectorVersion" xml:space="preserve"><value>version {0}</value></data>
+  <data name="Ops_ActionSummariesWritten" xml:space="preserve"><value>Summaries written: {0}</value></data>
+  <data name="Inbox_PreviewsPartly" xml:space="preserve"><value>Previews generated: {0}. Not generated: {1}. Check that a model is running and that the files contain text.</value></data>
+  <data name="Inbox_PreviewsNone" xml:space="preserve"><value>Every waiting item already has a preview.</value></data>
+  <data name="ArrivalNote_RowMark.Text" xml:space="preserve"><value>You opened this one</value></data>
+  <data name="Ops_DrillIn" xml:space="preserve"><value>Opened from Operations: {0}</value></data>
+  <data name="Dash_ActionIndexingDetail" xml:space="preserve"><value>Documents that cannot be searched yet: {0}</value></data>
+  <data name="Ops_NoPluginsEnabled" xml:space="preserve"><value>No plugin is switched on</value></data>
 </root>

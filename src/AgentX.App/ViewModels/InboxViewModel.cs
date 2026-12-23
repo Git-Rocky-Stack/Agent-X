@@ -304,9 +304,9 @@ public partial class InboxViewModel : ObservableObject
 
         try
         {
-            await _inboxService.GenerateAllPreviewsAsync(_previewCts.Token);
+            var run = await _inboxService.GenerateAllPreviewsAsync(_previewCts.Token);
             await LoadInboxItemsAsync();
-            StatusMessage = _localization.GetString("Inbox_PreviewsGenerated");
+            StatusMessage = InboxPreviewText.Describe(run, _localization).Message;
         }
         catch (OperationCanceledException)
         {

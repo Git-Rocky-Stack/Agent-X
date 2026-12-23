@@ -424,7 +424,7 @@
                                                 <Run x:Uid="Sync_ConflictsRun" Text="Conflicts: " /><Run Text="{x:Bind ConflictsDetected, Mode=OneWay}" />
                                             </TextBlock>
                                             <TextBlock Visibility="{x:Bind IsFocused, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                                       x:Uid="Sync_OpenedFromOpsBadge" Text="Opened from Operations"
+                                                       x:Uid="ArrivalNote_RowMark" Text="You opened this one"
                                                        Style="{StaticResource CaptionStyle}" />
                                         </controls:FlowPanel>
                                         <TextBlock Visibility="{x:Bind HasErrorMessage, Mode=OneWay, Converter={StaticResource BoolToVis}}"

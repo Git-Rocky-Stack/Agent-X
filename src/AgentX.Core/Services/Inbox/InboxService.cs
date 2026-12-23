@@ -400,7 +400,7 @@ public sealed class InboxService : IInboxService
     // -- AI preview generation ------------------------------------------------
 
     /// <inheritdoc />
-    public async Task GeneratePreviewAsync(long itemId, CancellationToken ct = default)
+    public async Task<bool> GeneratePreviewAsync(long itemId, CancellationToken ct = default)
     {
         InboxItemEntity item;
         try
@@ -425,7 +425,7 @@ public sealed class InboxService : IInboxService
             Log.Warning(
                 "InboxService: File is empty or unreadable for item {ItemId} '{FileName}' - skipping preview",
                 item.Id, item.FileName);
-            return;
+            return false;
         }
 
         // Fetch the current collection list for the suggestion prompt.
@@ -513,10 +513,11 @@ public sealed class InboxService : IInboxService
             item.Id, item.FileName,
             item.SuggestedCollectionName ?? "none",
             item.SuggestedTags ?? "none");
+        return true;
     }
 
     /// <inheritdoc />
-    public async Task GenerateAllPreviewsAsync(CancellationToken ct = default)
+    public async Task<InboxPreviewRun> GenerateAllPreviewsAsync(CancellationToken ct = default)
     {
         try
         {
@@ -542,8 +543,14 @@ public sealed class InboxService : IInboxService
 
                 try
                 {
-                    await GeneratePreviewAsync(id, ct).ConfigureAwait(false);
-                    succeeded++;
+                    if (await GeneratePreviewAsync(id, ct).ConfigureAwait(false))
+                    {
+                        succeeded++;
+                    }
+                    else
+                    {
+                        failed++;
+                    }
                 }
                 catch (OperationCanceledException)
                 {
@@ -563,6 +570,7 @@ public sealed class InboxService : IInboxService
             Log.Information(
                 "InboxService: GenerateAllPreviews complete - {Succeeded} succeeded, {Failed} failed",
                 succeeded, failed);
+            return new InboxPreviewRun(succeeded, failed);
         }
         catch (OperationCanceledException)
         {
@@ -575,6 +583,10 @@ public sealed class InboxService : IInboxService
             throw;
         }
     }
+
+    /// <inheritdoc />
+    public Task<int> GetWithoutPreviewCountAsync() =>
+        _db.InboxItems.CountAsync(i => i.Status == "pending" && i.Preview == null);
 
     // -- Maintenance ----------------------------------------------------------
 

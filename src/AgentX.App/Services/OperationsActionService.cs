@@ -82,7 +82,7 @@ public sealed class OperationsActionService : IOperationsActionService
         catch (Exception ex)
         {
             _log.Warning(ex, "Operations: connector enable failed for plugin {PluginId}", pluginId);
-            return new OperationsActionResult(false, _localization.GetString("Ops_ActionEnableFailed", ex.Message));
+            return new OperationsActionResult(false, _localization.GetString("Ops_ActionEnableFailed"));
         }
     }
 
@@ -90,24 +90,18 @@ public sealed class OperationsActionService : IOperationsActionService
     {
         try
         {
-            var pendingCount = await _inboxService.GetPendingCountAsync().ConfigureAwait(false);
-            if (pendingCount <= 0)
-            {
-                return new OperationsActionResult(true, _localization.GetString("Ops_ActionNoPreviewsNeeded"));
-            }
-
-            await _inboxService.GenerateAllPreviewsAsync(ct).ConfigureAwait(false);
-            return new OperationsActionResult(true, _localization.GetString("Ops_ActionPreviewsGenerated"));
+            var run = await _inboxService.GenerateAllPreviewsAsync(ct).ConfigureAwait(false);
+            var (isSuccess, message) = InboxPreviewText.Describe(run, _localization);
+            return new OperationsActionResult(isSuccess, message);
         }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            _log.Warning("Operations: inbox preview generation timed out");
-            return new OperationsActionResult(false, _localization.GetString("Ops_ActionPreviewsTimedOut"));
+            throw;
         }
         catch (Exception ex)
         {
             _log.Warning(ex, "Operations: inbox preview generation failed");
-            return new OperationsActionResult(false, _localization.GetString("Ops_ActionPreviewsFailed", ex.Message));
+            return new OperationsActionResult(false, _localization.GetString("Inbox_PreviewsFailed"));
         }
     }
 
@@ -130,7 +124,7 @@ public sealed class OperationsActionService : IOperationsActionService
         catch (Exception ex)
         {
             _log.Warning(ex, "Operations: imported document re-index failed for document {DocumentId}", documentId);
-            return new OperationsActionResult(false, _localization.GetString("Ops_ActionReindexFailed", ex.Message));
+            return new OperationsActionResult(false, _localization.GetString("Ops_ActionReindexFailed"));
         }
     }
 
@@ -144,24 +138,20 @@ public sealed class OperationsActionService : IOperationsActionService
                 .RefreshStaleSummariesAsync(maxConversations, ct)
                 .ConfigureAwait(false);
 
-            var message = refreshed switch
-            {
-                > 1 => _localization.GetString("Ops_ActionSummariesRefreshedMany", refreshed),
-                1 => _localization.GetString("Ops_ActionSummaryRefreshedOne"),
-                _ => _localization.GetString("Ops_ActionNoSummariesToRefresh")
-            };
-
-            return new OperationsActionResult(true, message);
+            // The key is offered only while summaries are waiting, so writing none is a failure:
+            // the service skips the work when no model answers, and logs each one that failed.
+            return refreshed > 0
+                ? new OperationsActionResult(true, _localization.GetString("Ops_ActionSummariesWritten", refreshed))
+                : new OperationsActionResult(false, _localization.GetString("Ops_ActionSummariesFailed"));
         }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            _log.Warning("Operations: conversation summary refresh timed out");
-            return new OperationsActionResult(false, _localization.GetString("Ops_ActionSummariesTimedOut"));
+            throw;
         }
         catch (Exception ex)
         {
             _log.Warning(ex, "Operations: conversation summary refresh failed");
-            return new OperationsActionResult(false, _localization.GetString("Ops_ActionSummariesFailed", ex.Message));
+            return new OperationsActionResult(false, _localization.GetString("Ops_ActionSummariesFailed"));
         }
     }
 
@@ -194,7 +184,7 @@ public sealed class OperationsActionService : IOperationsActionService
         catch (Exception ex)
         {
             _log.Warning(ex, "Operations: manual sync failed");
-            return new OperationsActionResult(false, _localization.GetString("Ops_ActionSyncFailed", ex.Message));
+            return new OperationsActionResult(false, _localization.GetString("Ops_ActionSyncFailed"));
         }
     }
 }

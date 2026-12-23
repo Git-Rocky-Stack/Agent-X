@@ -64,39 +64,22 @@ public sealed class OperationsActionServiceTests
         _pluginService.Verify(service => service.EnablePluginAsync(It.IsAny<long>()), Times.Never);
     }
 
-    [Fact]
-    public async Task GenerateInboxPreviewsAsync_returns_noop_message_when_backlog_is_clear()
+    [Theory]
+    [InlineData(0, 0, true, "Every waiting item already has a preview.")]
+    [InlineData(3, 0, true, "Previews generated: 3")]
+    [InlineData(2, 1, false, "Previews generated: 2. Not generated: 1. Check that a model is running and that the files contain text.")]
+    [InlineData(0, 3, false, "No previews were generated. Check that a model is running and that the files contain text, then try again.")]
+    public async Task GenerateInboxPreviewsAsync_reports_what_was_generated(int generated, int notGenerated, bool isSuccess, string message)
     {
-        _inboxService
-            .Setup(service => service.GetPendingCountAsync())
-            .ReturnsAsync(0);
-
-        var sut = CreateService();
-
-        var result = await sut.GenerateInboxPreviewsAsync();
-
-        result.IsSuccess.Should().BeTrue();
-        result.Message.Should().Be("No pending inbox items need preview generation.");
-        _inboxService.Verify(service => service.GenerateAllPreviewsAsync(It.IsAny<CancellationToken>()), Times.Never);
-    }
-
-    [Fact]
-    public async Task GenerateInboxPreviewsAsync_runs_inbox_preview_generation_when_items_are_pending()
-    {
-        _inboxService
-            .Setup(service => service.GetPendingCountAsync())
-            .ReturnsAsync(3);
+        // It used to say "Generated AI previews for pending inbox items" even when every one had failed.
         _inboxService
             .Setup(service => service.GenerateAllPreviewsAsync(It.IsAny<CancellationToken>()))
-            .Returns(Task.CompletedTask);
+            .ReturnsAsync(new InboxPreviewRun(generated, notGenerated));
 
-        var sut = CreateService();
+        var result = await CreateService().GenerateInboxPreviewsAsync();
 
-        var result = await sut.GenerateInboxPreviewsAsync();
-
-        result.IsSuccess.Should().BeTrue();
-        result.Message.Should().Be("Generated AI previews for pending inbox items.");
-        _inboxService.Verify(service => service.GenerateAllPreviewsAsync(It.IsAny<CancellationToken>()), Times.Once);
+        result.IsSuccess.Should().Be(isSuccess);
+        result.Message.Should().Be(message);
     }
 
     [Fact]
@@ -111,7 +94,7 @@ public sealed class OperationsActionServiceTests
         var result = await sut.ReindexImportedDocumentAsync(501);
 
         result.IsSuccess.Should().BeTrue();
-        result.Message.Should().Be("Queued imported document for re-indexing.");
+        result.Message.Should().Be("The document is being indexed again.");
         _documentService.Verify(service => service.ReindexDocumentAsync(501, It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -139,7 +122,7 @@ public sealed class OperationsActionServiceTests
         var result = await sut.RefreshConversationSummariesAsync();
 
         result.IsSuccess.Should().BeTrue();
-        result.Message.Should().Be("Refreshed 2 conversation summaries.");
+        result.Message.Should().Be("Summaries written: 2");
     }
 
     [Fact]
@@ -154,7 +137,7 @@ public sealed class OperationsActionServiceTests
         var result = await sut.RunManualSyncAsync();
 
         result.IsSuccess.Should().BeFalse();
-        result.Message.Should().Contain("Save a sync configuration");
+        result.Message.Should().Be("Sync is not set up yet. Choose a sync folder first.");
         _syncService.Verify(service => service.SyncNowAsync(It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -219,15 +202,30 @@ public sealed class OperationsActionServiceTests
     }
 
     [Fact]
-    public async Task RefreshConversationSummariesAsync_counts_a_single_summary()
+    public async Task RefreshConversationSummariesAsync_that_wrote_nothing_is_a_failure()
     {
+        // The service returns 0 when no model runs, which used to read "No stale summaries needed refresh".
         _conversationSummaryService
             .Setup(service => service.RefreshStaleSummariesAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(1);
+            .ReturnsAsync(0);
 
         var result = await CreateService().RefreshConversationSummariesAsync();
 
-        result.Message.Should().Be("Refreshed 1 conversation summary.");
+        result.IsSuccess.Should().BeFalse();
+        result.Message.Should().Be("No summaries were written. Check that a model is running, then try again.");
+    }
+
+    [Fact]
+    public async Task A_failure_says_what_to_check_and_keeps_the_reason_for_the_log()
+    {
+        _documentService
+            .Setup(service => service.ReindexDocumentAsync(501, It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("SQLite Error 5: 'database is locked'."));
+
+        var result = await CreateService().ReindexImportedDocumentAsync(501);
+
+        result.IsSuccess.Should().BeFalse();
+        result.Message.Should().NotContain("SQLite").And.NotBeEmpty();
     }
 
     [Fact]

@@ -58,7 +58,6 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
         _pluginService = pluginService;
         _localization = localization;
         _operationsDrillInService = operationsDrillInService;
-        StatusMessage = localization.GetString("Plugin_StatusReady");
         Log.Debug("PluginManagerViewModel created with services");
     }
 

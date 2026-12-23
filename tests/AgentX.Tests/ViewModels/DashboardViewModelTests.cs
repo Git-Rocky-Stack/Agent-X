@@ -85,34 +85,31 @@ public sealed class DashboardViewModelTests
             {
                 ConversationIntelligence = new OperationsCardSnapshot
                 {
-                    Headline = "5",
+                    Count = 5,
                     Status = "Durable recall current",
                     Detail = "6 stored snapshots | latest 10 minutes ago"
                 },
                 SyncHealth = new OperationsCardSnapshot
                 {
-                    Headline = "Configured",
                     Status = "2 local changes pending",
                     Detail = "Syncing the full workspace."
                 },
                 IngestionBacklog = new OperationsCardSnapshot
                 {
-                    Headline = "4",
+                    Count = 4,
                     Status = "4 items awaiting triage",
                     Detail = "Open Smart Inbox to triage connector and watch-folder imports."
                 },
                 Connectors = new OperationsCardSnapshot
                 {
-                    Headline = "2",
+                    Count = 2,
                     Status = "2 connectors enabled",
                     Detail = "Email Connector | Calendar Connector"
                 },
                 WorkflowActivity = new OperationsCardSnapshot
                 {
-                    Headline = "7",
+                    Count = 7,
                     Status = "86% success rate",
-                    SupportingPrimary = "2 active / 30d",
-                    SupportingSecondary = "42s avg run",
                     Detail = "Top workflow: Research Briefing | 4 runs"
                 }
             });
@@ -128,28 +125,25 @@ public sealed class DashboardViewModelTests
         _documentService.Verify(service => service.GetRecentDocumentsAsync(5, It.IsAny<CancellationToken>()), Times.Once);
         _conversationService.Verify(service => service.GetRecentConversationsAsync(5, false, It.IsAny<CancellationToken>()), Times.Once);
 
-        viewModel.Operations!.ConversationIntelligence.Headline.Should().Be("5");
+        viewModel.Operations!.ConversationIntelligence.Count.Should().Be(5);
         viewModel.Operations!.ConversationIntelligence.Status.Should().Be("Durable recall current");
         viewModel.Operations!.ConversationIntelligence.Detail.Should().Contain("stored snapshots");
 
-        viewModel.Operations!.SyncHealth.Headline.Should().Be("Configured");
         viewModel.Operations!.SyncHealth.Status.Should().Be("2 local changes pending");
         viewModel.Operations!.SyncHealth.Detail.Should().Be("Syncing the full workspace.");
 
-        viewModel.Operations!.IngestionBacklog.Headline.Should().Be("4");
+        viewModel.Operations!.IngestionBacklog.Count.Should().Be(4);
         viewModel.Operations!.IngestionBacklog.Status.Should().Be("4 items awaiting triage");
         viewModel.Operations!.IngestionBacklog.Detail.Should().Contain("connector and watch-folder");
 
-        viewModel.Operations!.Connectors.Headline.Should().Be("2");
+        viewModel.Operations!.Connectors.Count.Should().Be(2);
         viewModel.Operations!.Connectors.Status.Should().Be("2 connectors enabled");
         viewModel.Operations!.Connectors.Detail.Should().Contain("Email Connector");
 
-        viewModel.Operations!.WorkflowActivity.Headline.Should().Be("7");
+        viewModel.Operations!.WorkflowActivity.Count.Should().Be(7);
         viewModel.Operations!.WorkflowActivity.Status.Should().Be("86% success rate");
-        viewModel.Operations!.WorkflowActivity.SupportingPrimary.Should().Be("2 active / 30d");
-        viewModel.Operations!.WorkflowActivity.SupportingSecondary.Should().Be("42s avg run");
         viewModel.Operations!.WorkflowActivity.Detail.Should().Contain("Research Briefing");
-        viewModel.RecommendedActions.Select(action => action.Route)
+        viewModel.NextSteps.Select(action => action.Route)
             .Should().Equal("KnowledgeVault", "Inbox");
     }
 
@@ -161,40 +155,36 @@ public sealed class DashboardViewModelTests
             {
                 ConversationIntelligence = new OperationsCardSnapshot
                 {
-                    Headline = "0",
-                    StatusKind = OperationsStatusKind.RecallInactive,
+                    Count = 0,
+                    StatusKind = OperationsStatusKind.SummariesNone,
                     Status = "Durable recall inactive",
                     Detail = "Open Analytics to inspect summary coverage."
                 },
                 SyncHealth = new OperationsCardSnapshot
                 {
-                    Headline = "Not configured",
                     StatusKind = OperationsStatusKind.SyncNotConfigured,
                     Status = "Collaborative sync is off",
                     Detail = "Configure a shared folder to keep multiple installations aligned."
                 },
                 IngestionBacklog = new OperationsCardSnapshot
                 {
-                    Headline = "0",
+                    Count = 0,
                     StatusKind = OperationsStatusKind.BacklogClear,
                     Status = "Queue clear",
                     Detail = "Watch folders and enabled connectors will surface new items here."
                 },
                 Connectors = new OperationsCardSnapshot
                 {
-                    Headline = "0",
+                    Count = 0,
                     StatusKind = OperationsStatusKind.NoPluginsInstalled,
                     Status = "No plugins installed",
                     Detail = "Install or enable plugins to bring external data and workflow extensions into the app."
                 },
                 WorkflowActivity = new OperationsCardSnapshot
                 {
-                    Headline = "0",
-                    StatusKind = OperationsStatusKind.WorkflowReadyToAutomate,
+                    Count = 0,
+                    StatusKind = OperationsStatusKind.WorkflowsNone,
                     Status = "Ready to automate",
-                    SupportingPrimaryKind = OperationsStatusKind.WorkflowsNoRecentRuns,
-                    SupportingPrimary = "No recent runs",
-                    SupportingSecondary = "Avg duration unavailable",
                     Detail = "Create or launch a workflow from Vault or Search to start automating multi-step tasks."
                 }
             });
@@ -206,11 +196,9 @@ public sealed class DashboardViewModelTests
         viewModel.Operations!.Connectors.Status.Should().Be("No plugins installed");
         viewModel.Operations!.IngestionBacklog.Status.Should().Be("Queue clear");
         viewModel.Operations!.WorkflowActivity.Status.Should().Be("Ready to automate");
-        viewModel.Operations!.WorkflowActivity.SupportingPrimary.Should().Be("No recent runs");
-        viewModel.Operations!.WorkflowActivity.SupportingSecondary.Should().Be("Avg duration unavailable");
         viewModel.Operations!.WorkflowActivity.Detail.Should().Contain("Vault or Search");
-        viewModel.RecommendedActions.Select(action => action.Route)
-            .Should().Equal("KnowledgeVault", "SyncSettings", "PluginManager");
+        viewModel.NextSteps.Select(action => action.Route)
+            .Should().Equal("KnowledgeVault", "PluginManager", "SyncSettings");
     }
 
     [Fact]
@@ -222,7 +210,7 @@ public sealed class DashboardViewModelTests
 
         await viewModel.InitializeAsync();
 
-        viewModel.RecommendedActions.Select(action => action.Route)
+        viewModel.NextSteps.Select(action => action.Route)
             .Should().NotContain(new[] { "SyncSettings", "PluginManager", "Workflows" });
     }
 
@@ -238,40 +226,36 @@ public sealed class DashboardViewModelTests
             {
                 ConversationIntelligence = new OperationsCardSnapshot
                 {
-                    Headline = "0",
-                    StatusKind = OperationsStatusKind.RecallInactive,
+                    Count = 0,
+                    StatusKind = OperationsStatusKind.SummariesNone,
                     Status = "Durable recall inactive",
                     Detail = "Open Analytics to inspect summary coverage."
                 },
                 SyncHealth = new OperationsCardSnapshot
                 {
-                    Headline = "Not configured",
                     StatusKind = OperationsStatusKind.SyncNotConfigured,
                     Status = "Collaborative sync is off",
                     Detail = "Configure a shared folder to keep multiple installations aligned."
                 },
                 IngestionBacklog = new OperationsCardSnapshot
                 {
-                    Headline = "0",
+                    Count = 0,
                     StatusKind = OperationsStatusKind.BacklogClear,
                     Status = "Queue clear",
                     Detail = "Watch folders and enabled connectors will surface new items here."
                 },
                 Connectors = new OperationsCardSnapshot
                 {
-                    Headline = "0",
+                    Count = 0,
                     StatusKind = OperationsStatusKind.NoPluginsInstalled,
                     Status = "No plugins installed",
                     Detail = "Install or enable plugins to bring external data and workflow extensions into the app."
                 },
                 WorkflowActivity = new OperationsCardSnapshot
                 {
-                    Headline = "0",
-                    StatusKind = OperationsStatusKind.WorkflowReadyToAutomate,
+                    Count = 0,
+                    StatusKind = OperationsStatusKind.WorkflowsNone,
                     Status = "Ready to automate",
-                    SupportingPrimaryKind = OperationsStatusKind.WorkflowsNoRecentRuns,
-                    SupportingPrimary = "No recent runs",
-                    SupportingSecondary = "Avg duration unavailable",
                     Detail = "Create or launch a workflow from Vault or Search to start automating multi-step tasks."
                 }
             });
@@ -282,8 +266,8 @@ public sealed class DashboardViewModelTests
 
         await viewModel.InitializeAsync();
 
-        viewModel.RecommendedActions.Select(action => action.Route)
-            .Should().Equal("SyncSettings", "PluginManager", "Analytics");
+        viewModel.NextSteps.Select(action => action.Route)
+            .Should().Equal("PluginManager", "SyncSettings", "Workflows");
         viewModel.IsOllamaConnected.Should().BeFalse("the status tray shows this, with its own key");
     }
 
@@ -425,15 +409,13 @@ public sealed class DashboardViewModelTests
     // The card said "Your beliefs are consistent" / "No detected contradictions" when no belief
     // had been recorded at all, so there was nothing to compare.
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task InitializeAsync_with_no_recorded_beliefs_does_not_claim_they_are_consistent(bool withEnglishResources)
+    [Fact]
+    public async Task InitializeAsync_with_no_recorded_beliefs_does_not_claim_they_are_consistent()
     {
         _temporalIdentity.Setup(service => service.GetActiveTopicDetailsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<ActiveTopic>());
 
-        var viewModel = CreateViewModel(localization: EnglishOrNone(withEnglishResources));
+        var viewModel = CreateViewModel();
 
         await viewModel.InitializeAsync();
 
@@ -444,10 +426,8 @@ public sealed class DashboardViewModelTests
         viewModel.BeliefConflictsDetail.Should().NotContain("contradictions");
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task InitializeAsync_with_recorded_beliefs_and_no_conflict_says_they_are_consistent(bool withEnglishResources)
+    [Fact]
+    public async Task InitializeAsync_with_recorded_beliefs_and_no_conflict_says_they_are_consistent()
     {
         // A view recorded twice was compared with itself over time.
         _temporalIdentity.Setup(service => service.GetActiveTopicDetailsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
@@ -456,7 +436,7 @@ public sealed class DashboardViewModelTests
                 new("Microservices", new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2026, 9, 1, 0, 0, 0, DateTimeKind.Utc))
             });
 
-        var viewModel = CreateViewModel(localization: EnglishOrNone(withEnglishResources));
+        var viewModel = CreateViewModel();
 
         await viewModel.InitializeAsync();
 
@@ -493,11 +473,9 @@ public sealed class DashboardViewModelTests
     }
 
     [Theory]
-    [InlineData(1, "Your view on 1 topic has evolved over time.", false)]
-    [InlineData(3, "Your views on 3 topics have evolved over time.", false)]
-    [InlineData(1, "Your view on 1 topic has evolved over time.", true)]
-    [InlineData(3, "Your views on 3 topics have evolved over time.", true)]
-    public async Task InitializeAsync_with_conflicts_lists_them(int count, string expectedDetail, bool withEnglishResources)
+    [InlineData(1, "Your view on 1 topic has evolved over time.")]
+    [InlineData(3, "Your views on 3 topics have evolved over time.")]
+    public async Task InitializeAsync_with_conflicts_lists_them(int count, string expectedDetail)
     {
         var conflicts = Enumerable.Range(1, count)
             .Select(i => new BeliefConflictEntity { Id = i, PreviousStance = "before", CurrentStance = "after" })
@@ -505,7 +483,7 @@ public sealed class DashboardViewModelTests
         _temporalIdentity.Setup(service => service.GetBeliefConflictsAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(conflicts);
 
-        var viewModel = CreateViewModel(localization: EnglishOrNone(withEnglishResources));
+        var viewModel = CreateViewModel();
 
         await viewModel.InitializeAsync();
 
@@ -515,17 +493,15 @@ public sealed class DashboardViewModelTests
         viewModel.BeliefConflictsDetail.Should().Be(expectedDetail);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task AcknowledgingTheLastConflict_says_so_rather_than_claiming_consistency(bool withEnglishResources)
+    [Fact]
+    public async Task AcknowledgingTheLastConflict_says_so_rather_than_claiming_consistency()
     {
         var conflict = new BeliefConflictEntity { Id = 7, PreviousStance = "before", CurrentStance = "after" };
         _temporalIdentity.Setup(service => service.GetBeliefConflictsAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<BeliefConflictEntity> { conflict });
         _temporalIdentity.Setup(service => service.AcknowledgeConflictAsync(7, It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
-        var viewModel = CreateViewModel(localization: EnglishOrNone(withEnglishResources));
+        var viewModel = CreateViewModel();
         await viewModel.InitializeAsync();
 
         await viewModel.AcknowledgeConflictCommand.ExecuteAsync(viewModel.BeliefConflicts.Single());
@@ -535,15 +511,13 @@ public sealed class DashboardViewModelTests
         viewModel.BeliefConflictsDetail.Should().Be("All belief conflicts have been acknowledged.");
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task InitializeAsync_when_the_belief_history_cannot_be_read_says_so(bool withEnglishResources)
+    [Fact]
+    public async Task InitializeAsync_when_the_belief_history_cannot_be_read_says_so()
     {
         _temporalIdentity.Setup(service => service.GetBeliefConflictsAsync(It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("database unavailable"));
 
-        var viewModel = CreateViewModel(localization: EnglishOrNone(withEnglishResources));
+        var viewModel = CreateViewModel();
 
         await viewModel.InitializeAsync();
 
@@ -573,20 +547,19 @@ public sealed class DashboardViewModelTests
             {
                 ConversationIntelligence = new OperationsCardSnapshot
                 {
-                    Headline = "5",
+                    Count = 5,
                     Status = "Durable recall current",
                     Detail = "6 stored snapshots | latest 10 minutes ago"
                 },
                 SyncHealth = new OperationsCardSnapshot
                 {
-                    Headline = "Configured",
                     StatusKind = OperationsStatusKind.SyncStandingBy,
                     Status = "Standing by",
                     Detail = "Syncing the full workspace."
                 },
                 IngestionBacklog = new OperationsCardSnapshot
                 {
-                    Headline = "2",
+                    Count = 2,
                     Status = "2 items awaiting triage",
                     Detail = "Open Smart Inbox to triage connector and watch-folder imports."
                 },
@@ -596,7 +569,6 @@ public sealed class DashboardViewModelTests
                     {
                         ItemId = 701,
                         Title = "Board recap.msg",
-                        Status = "Email Connector",
                         Detail = "Message awaiting preview generation"
                     }
                 ],
@@ -606,7 +578,6 @@ public sealed class DashboardViewModelTests
                     {
                         DocumentId = 501,
                         Title = "Quarterly Brief.docx",
-                        Status = "Email Connector",
                         Health = OperationsDocumentHealth.NeedsAttention,
                         HealthStatus = "Needs Attention",
                         Detail = "Embedding request failed."
@@ -614,9 +585,9 @@ public sealed class DashboardViewModelTests
                 ],
                 Connectors = new OperationsCardSnapshot
                 {
-                    Headline = "1",
+                    Count = 1,
                     Status = "1 plugin installed",
-                    StatusKind = OperationsStatusKind.PluginsInstalled,
+                    StatusKind = OperationsStatusKind.NoPluginsEnabled,
                     Detail = "Email Connector is installed but currently disabled."
                 },
                 ConnectorPreviews =
@@ -633,12 +604,9 @@ public sealed class DashboardViewModelTests
                 ],
                 WorkflowActivity = new OperationsCardSnapshot
                 {
-                    Headline = "0",
-                    StatusKind = OperationsStatusKind.WorkflowReadyToAutomate,
+                    Count = 0,
+                    StatusKind = OperationsStatusKind.WorkflowsNone,
                     Status = "Ready to automate",
-                    SupportingPrimaryKind = OperationsStatusKind.WorkflowsNoRecentRuns,
-                    SupportingPrimary = "No recent runs",
-                    SupportingSecondary = "Avg duration unavailable",
                     Detail = "Create or launch a workflow from Vault or Search to start automating multi-step tasks."
                 }
             });
@@ -647,44 +615,32 @@ public sealed class DashboardViewModelTests
 
         await viewModel.InitializeAsync();
 
-        viewModel.RecommendedActions.Select(action => action.Route)
+        viewModel.NextSteps.Select(action => action.Route)
             .Should().Equal("KnowledgeVault", "Inbox", "PluginManager");
-        viewModel.RecommendedActions.Select(action => action.TargetId)
+        viewModel.NextSteps.Select(action => action.TargetId)
             .Should().Equal(501, 701, 301);
     }
 
     [Fact]
-    public void Recommended_action_command_routes_to_target_page()
+    public void Next_step_command_routes_to_target_page()
     {
         var viewModel = CreateViewModel();
         var navigations = new List<string>();
         viewModel.NavigateRequested = (page, _) => navigations.Add(page);
 
-        viewModel.OpenRecommendedActionCommand.Execute(new DashboardRecommendedActionItem
-        {
-            Title = "Review intelligence trends",
-            CommandText = "Open Analytics",
-            Route = "Analytics"
-        });
+        viewModel.OpenNextStepCommand.Execute(new NextStep("Review intelligence trends", "", "Open Analytics", "Open Analytics", "Analytics"));
 
         navigations.Should().Equal("Analytics");
     }
 
     [Fact]
-    public void OpenRecommendedActionCommand_stages_workflow_run_request_when_ids_are_present()
+    public void OpenNextStepCommand_stages_workflow_run_request_when_ids_are_present()
     {
         var viewModel = CreateViewModel();
         var navigations = new List<string>();
         viewModel.NavigateRequested = (page, _) => navigations.Add(page);
 
-        viewModel.OpenRecommendedActionCommand.Execute(new DashboardRecommendedActionItem
-        {
-            Title = "Review Research Briefing",
-            CommandText = "Review Run",
-            Route = "Workflows",
-            TargetId = 41,
-            SecondaryTargetId = 88
-        });
+        viewModel.OpenNextStepCommand.Execute(new NextStep("Review Research Briefing", "", "Review Run", "Review Run", "Workflows", TargetId: 41, SecondaryTargetId: 88));
 
         _operationsDrillInService.Verify(service => service.StageWorkflowRunRequest(
             It.Is<OperationsWorkflowRunDrillInRequest>(request =>
@@ -746,8 +702,8 @@ public sealed class DashboardViewModelTests
 
         await viewModel.InitializeAsync();
 
-        viewModel.RecommendedActions[0].Title.Should().Be("Import documents");
-        viewModel.RecommendedActions[0].Route.Should().Be("KnowledgeVault");
+        viewModel.NextSteps[0].Title.Should().Be("Import documents");
+        viewModel.NextSteps[0].Route.Should().Be("KnowledgeVault");
     }
 
     [Fact]
@@ -900,10 +856,8 @@ public sealed class DashboardViewModelTests
         viewModel.TotalRamInfo.Should().Be(new HardwareCapability { TotalRamBytes = 32_000_000_000 }.TotalRamFormatted + " RAM");
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task InitializeAsync_NamesTheVramAndTotalRam(bool withEnglishResources)
+    [Fact]
+    public async Task InitializeAsync_NamesTheVramAndTotalRam()
     {
         var hardware = new HardwareCapability
         {
@@ -912,7 +866,7 @@ public sealed class DashboardViewModelTests
             TotalRamBytes = 32_000_000_000,
             AvailableRamBytes = 24_000_000_000
         };
-        var viewModel = CreateViewModel(localization: EnglishOrNone(withEnglishResources));
+        var viewModel = CreateViewModel();
 
         await viewModel.InitializeAsync();
 
@@ -967,13 +921,13 @@ public sealed class DashboardViewModelTests
 
         await viewModel.InitializeAsync();
 
-        var backlog = viewModel.RecommendedActions[0];
+        var backlog = viewModel.NextSteps[0];
         backlog.Route.Should().Be("KnowledgeVault");
         backlog.Title.Should().Be("Terminer l'indexation");
-        backlog.Detail.Should().Be("2 documents importés ne peuvent pas encore être recherchés.");
+        backlog.Detail.Should().Be("Documents pas encore consultables par la recherche : 2");
         backlog.CommandText.Should().Be("Ouvrir le coffre-fort");
-        viewModel.RecommendedActions[1].Detail.Should()
-            .Be("4 éléments attendent une décision.");
+        viewModel.NextSteps[1].Detail.Should()
+            .Be("À trier : 4");
     }
 
     [Fact]
@@ -1007,29 +961,17 @@ public sealed class DashboardViewModelTests
     }
 
     [Fact]
-    public void OpenRecommendedActionCommand_NamesTheRecommendationInTheUsersLanguage()
+    public void OpenNextStepCommand_NamesTheRecommendationInTheUsersLanguage()
     {
         var viewModel = CreateViewModel(localization: ReswLocalization.For("de"));
 
-        viewModel.OpenRecommendedActionCommand.Execute(new DashboardRecommendedActionItem
-        {
-            Title = "Connector verbinden",
-            Route = "PluginManager",
-            TargetId = 7
-        });
+        viewModel.OpenNextStepCommand.Execute(new NextStep("Connector verbinden", "", "", "", "PluginManager", TargetId: 7));
 
         _operationsDrillInService.Verify(service => service.StagePluginRequest(
             It.Is<OperationsPluginDrillInRequest>(request =>
                 request.PluginId == 7 &&
-                request.SourceLabel == "Dashboard-Empfehlung \u201EConnector verbinden\u201C geöffnet")), Times.Once);
+                request.SourceLabel == "Aus dem Dashboard geöffnet: Connector verbinden")), Times.Once);
     }
-
-    /// <summary>
-    /// The shipped en-US resources, or none: the view model then uses its English fallbacks, which
-    /// must read the same.
-    /// </summary>
-    private static ILocalizationService? EnglishOrNone(bool withEnglishResources) =>
-        withEnglishResources ? ReswLocalization.For("en-US") : null;
 
     private DashboardViewModel CreateViewModel(IStartupGate? startupGate = null, ILocalizationService? localization = null)
     {
@@ -1056,6 +998,6 @@ public sealed class DashboardViewModelTests
             gate,
             _privacyStatusService.Object,
             _operationsDrillInService.Object,
-            localization);
+            localization ?? ReswLocalization.For());
     }
 }
