@@ -63,46 +63,28 @@
                                    Style="{StaticResource BodySecondaryStyle}" />
                     </StackPanel>
 
-                    <!-- Input row -->
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
+                    <!-- The model's name, then its download -->
+                    <StackPanel>
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
 
-                        <TextBox Style="{StaticResource InputTextBoxStyle}"
-                                 x:Uid="ModelMgr_EGLlama32Ph" PlaceholderText="e.g., llama3.2, mistral, phi3, deepseek-r1"
-                                 Text="{x:Bind ViewModel.DownloadModelName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                 IsEnabled="{x:Bind ViewModel.IsDownloading, Mode=OneWay, Converter={StaticResource InverseBool}}" />
-
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
-                            <Button x:Uid="ModelMgr_PullModel" Content="Pull Model"
+                            <TextBox Style="{StaticResource InputTextBoxStyle}"
+                                     x:Uid="ModelMgr_EGLlama32Ph" PlaceholderText="e.g., llama3.2, mistral, phi3, deepseek-r1"
+                                     Text="{x:Bind ViewModel.DownloadModelName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     IsEnabled="{x:Bind ViewModel.Download.IsRunning, Mode=OneWay, Converter={StaticResource InverseBool}}" />
+                            <Button Grid.Column="1" x:Uid="ModelMgr_PullModel" Content="Pull Model"
                                     Style="{StaticResource AccentButtonStyle}"
                                     Command="{x:Bind ViewModel.PullModelCommand}" />
-                            <Button
-                                    Style="{StaticResource SecondaryButtonStyle}"
-                                    x:Uid="ModelMgr_Cancel" Content="Cancel"
-                                    Command="{x:Bind ViewModel.CancelDownloadCommand}"
-                                    Visibility="{x:Bind ViewModel.IsDownloading, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
-                            <Button x:Uid="ModelMgr_BrowseModels" Content="Browse Models"
+                            <Button Grid.Column="2" x:Uid="ModelMgr_BrowseModels" Content="Browse Models"
                                     Style="{StaticResource SecondaryButtonStyle}"
                                     Command="{x:Bind ViewModel.OpenOllamaLibraryCommand}" />
-                        </StackPanel>
-                    </Grid>
-
-                    <!-- Download progress -->
-                    <StackPanel Spacing="8"
-                                Visibility="{x:Bind ViewModel.IsDownloading, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                        <ProgressBar Value="{x:Bind ViewModel.DownloadProgress, Mode=OneWay}"
-                                     Maximum="100"
-                                     Style="{StaticResource AccentProgressBarStyle}" />
-                        <TextBlock Text="{x:Bind ViewModel.DownloadStatus, Mode=OneWay}"
-                                   Style="{StaticResource BodySmallStyle}"
-                                   Foreground="{ThemeResource TextSecondaryBrush}" />
+                        </Grid>
+                        <controls:ModelDownloadPanel Download="{x:Bind ViewModel.Download}" />
                     </StackPanel>
-
-                    <!-- How the last download ended -->
-                    <controls:OutcomeNote Outcome="{x:Bind ViewModel.DownloadOutcome, Mode=OneWay}" />
 
                     <!-- Common model suggestions -->
                     <StackPanel Spacing="8">
@@ -143,13 +125,10 @@
                         </Grid.ColumnDefinitions>
                         <controls:EngravedLabel x:Uid="ModelMgr_InstalledModels" Text="Installed Models"
                                    Style="{StaticResource SectionTitleStyle}" />
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center"
-                                    Visibility="{x:Bind HasModels(ViewModel.TotalModels), Mode=OneWay}">
-                            <TextBlock Text="{x:Bind ViewModel.TotalModels, Mode=OneWay}"
-                                       Style="{StaticResource CaptionStyle}" />
-                            <TextBlock Text="{x:Bind ViewModel.TotalModelSize, Mode=OneWay}"
-                                       Style="{StaticResource CaptionStyle}" />
-                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.SizeOnDisk, Mode=OneWay}"
+                                   Style="{StaticResource CaptionStyle}"
+                                   VerticalAlignment="Center"
+                                   Visibility="{x:Bind HasModels(ViewModel.TotalModels), Mode=OneWay}" />
                     </Grid>
 
                     <controls:OutcomeNote Outcome="{x:Bind ViewModel.ListOutcome, Mode=OneWay}" />

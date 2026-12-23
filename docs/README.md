@@ -413,7 +413,7 @@ The rail in `MainWindow.xaml` has 29 pages: 28 in four groups and Settings in it
 | | Compare Documents | `Comparison` | AI comparison of two or more documents |
 | | Annotations | `Annotations` | Every annotation, with search, color filter, editing and Export as Markdown |
 | SYSTEM | Model Manager | `ModelManager` | The active provider's installed models (Set Active, copy the name, delete without confirmation); **Pull Model** by name (an Ollama library model, or with the built-in provider one of its two catalog files); and the **Speech-to-Text Model** section (Download, Cancel download, Remove) |
-| | Hardware Advisor | `HardwareAdvisor` | Detected GPU, CPU, memory and NPU, a performance tier, advice, and recommended Ollama models to install |
+| | Hardware Advisor | `HardwareAdvisor` | Graphics card, processor, memory and neural processor, how large a model may be, and Ollama models that fit, to install |
 | | Backup & Restore | `BackupRestore` | Create Backup, Scheduled Backups and Restore from Backup, with the backups made so far |
 | | Workspace Profiles | `WorkspaceProfiles` | Named records (a description, a model name, the collections in use and notes), one of them marked as the default. Profiles are not applied: all of them share one vault, one set of conversations and one set of settings |
 | | Plugin Manager | `PluginManager` | Install, enable, disable and uninstall plugins |

@@ -20,23 +20,23 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
     private readonly IModelManager _modelManager;
     private readonly IAiService _aiService;
     private readonly ILocalizationService _localization;
-    private CancellationTokenSource? _downloadCts;
 
     // -- Page Properties ----------------------------------------
     [ObservableProperty] private bool _isLoading;
-    [ObservableProperty] private bool _isDownloading;
-    [ObservableProperty] private string _downloadModelName = string.Empty;
-    [ObservableProperty] private double _downloadProgress;
-    [ObservableProperty] private string _downloadStatus = string.Empty;
 
-    /// <summary>How the last download ended.</summary>
-    [ObservableProperty] private Outcome? _downloadOutcome;
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(PullModelCommand))]
+    private string _downloadModelName = string.Empty;
+
+    public ModelDownload Download { get; }
 
     // "Checking" in the user's language, set by the constructor.
     [ObservableProperty] private string _connectionStatus;
     [ObservableProperty] private bool _isConnected;
     [ObservableProperty] private int _totalModels;
-    [ObservableProperty] private string _totalModelSize = "0 MB";
+
+    /// <summary>The room the listed models take together, at the end of the list's title line.</summary>
+    [ObservableProperty] private string _sizeOnDisk = string.Empty;
 
     /// <summary>Why the list could not be read, or a model in it not deleted or made active.</summary>
     [ObservableProperty] private Outcome? _listOutcome;
@@ -65,6 +65,7 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
         _aiService = aiService;
         _localization = localization ?? throw new ArgumentNullException(nameof(localization));
         _connectionStatus = _localization.GetString("ModelMgr_CheckingConnection");
+        Download = new ModelDownload(modelManager, _localization);
         SpeechModel = new SpeechModelViewModel(transcriptionService, documentService, localization, notifications);
         Log.Debug("ModelManagerViewModel created with services");
     }
@@ -146,7 +147,7 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
             }
 
             TotalModels = InstalledModels.Count;
-            TotalModelSize = FormatHelper.FormatBytes(totalSize);
+            SizeOnDisk = _localization.GetString("ModelMgr_OnDisk", AiModel.FormatSize(totalSize));
         }
         catch (Exception ex)
         {
@@ -171,65 +172,13 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
     [RelayCommand(CanExecute = nameof(CanPullModel))]
     private async Task PullModelAsync()
     {
-        if (string.IsNullOrWhiteSpace(DownloadModelName)) return;
+        if (!await Download.RunAsync(DownloadModelName.Trim().ToLowerInvariant())) return;
 
-        var modelName = DownloadModelName.Trim().ToLowerInvariant();
-        Log.Information("Pulling model: {ModelName}", modelName);
-
-        IsDownloading = true;
-        DownloadProgress = 0;
-        DownloadStatus = _localization.GetString("ModelMgr_PreparingDownload", modelName);
-        DownloadOutcome = null;
-
-        _downloadCts = new CancellationTokenSource();
-
-        try
-        {
-            var progressReporter = new Progress<ModelDownloadProgress>(p =>
-            {
-                DownloadStatus = DescribeDownload(p);
-                DownloadProgress = p.PercentComplete;
-            });
-            await _modelManager.PullModelAsync(modelName, progressReporter, _downloadCts.Token);
-
-            DownloadOutcome = Outcome.Done(_localization.GetString("ModelMgr_Downloaded", modelName));
-            DownloadModelName = string.Empty;
-
-            // Refresh model list after download
-            await LoadModelsAsync();
-        }
-        catch (OperationCanceledException)
-        {
-            DownloadOutcome = Outcome.Stopped(_localization.GetString("ModelMgr_DownloadCancelled"));
-            Log.Information("Model download cancelled: {ModelName}", modelName);
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "Failed to pull model: {ModelName}", modelName);
-            DownloadOutcome = Outcome.Failed(_localization.GetString("ModelMgr_DownloadFailed", modelName));
-        }
-        finally
-        {
-            IsDownloading = false;
-            _downloadCts?.Dispose();
-            _downloadCts = null;
-        }
+        DownloadModelName = string.Empty;
+        await LoadModelsAsync();
     }
 
-    private bool CanPullModel() => !string.IsNullOrWhiteSpace(DownloadModelName) && !IsDownloading;
-
-    partial void OnDownloadModelNameChanged(string value)
-    {
-        PullModelCommand.NotifyCanExecuteChanged();
-    }
-
-    // -- Cancel Download Command --------------------------------
-    [RelayCommand]
-    private void CancelDownload()
-    {
-        _downloadCts?.Cancel();
-        Log.Information("Download cancellation requested");
-    }
+    private bool CanPullModel() => !string.IsNullOrWhiteSpace(DownloadModelName);
 
     // -- Delete Model Command -----------------------------------
     [RelayCommand]
@@ -289,7 +238,7 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
         }
     }
 
-    // -- Set Download Model Name (for suggestion chips) ---------
+    // -- Popular Models -----------------------------------------
     [RelayCommand]
     private void SetModelSuggestion(string? modelName)
     {
@@ -317,28 +266,9 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
         }
     }
 
-    // -- Helpers ------------------------------------------------
-
-    /// <summary>How much has arrived. A model comes in several files, each counted from the start.</summary>
-    private string DescribeDownload(ModelDownloadProgress progress)
-    {
-        if (progress.TotalBytes > 0)
-        {
-            return _localization.GetString(
-                "ModelMgr_DownloadedSoFar",
-                FormatHelper.FormatBytes(progress.CompletedBytes),
-                FormatHelper.FormatBytes(progress.TotalBytes),
-                Figures.Percent(progress.PercentComplete));
-        }
-
-        // Before the first file there is nothing to count; after the last one the server checks them.
-        return DownloadProgress > 0 ? _localization.GetString("ModelMgr_CheckingDownload") : DownloadStatus;
-    }
-
     public void Dispose()
     {
-        _downloadCts?.Cancel();
-        _downloadCts?.Dispose();
+        Download.Dispose();
         SpeechModel.Dispose();
         Log.Debug("ModelManagerViewModel disposed");
     }
@@ -356,12 +286,12 @@ public sealed partial class ModelDisplayItem(AiModel model, bool isActive, strin
     public string Size { get; } = model.SizeFormatted;
     public string ModifiedAt { get; } = FormatHelper.TimeAgoWithMonths(model.ModifiedAt);
 
-    /// <summary>In millions or billions: 137M, 7.0B.</summary>
+    /// <summary>In millions or billions: 137M, 3.8B, 7B.</summary>
     public string Parameters { get; } = model.ParameterCount switch
     {
         0 => notReported,
         < 1000 => $"{model.ParameterCount}M",
-        _ => $"{model.ParameterCount / 1000.0:F1}B"
+        _ => $"{model.ParameterCount / 1000.0:0.#}B"
     };
 
     /// <summary>In thousands of tokens: 8K, 128K.</summary>

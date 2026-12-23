@@ -408,6 +408,7 @@ namespace AgentX.Core.AI;
 public interface IHardwareDetector
 {
     Task<HardwareCapability> DetectAsync(CancellationToken ct = default);
+    Task<HardwareCapability> RescanAsync(CancellationToken ct = default);
 }
 ```
 
@@ -602,7 +603,7 @@ A model a provider offers.
 | `ContextLength` | `int` | `0` | Context length, when the provider reports it. |
 | `ModifiedAt` | `DateTime` | `default` | Last modification time. |
 | `Digest` | `string` | `""` | Content digest, when the provider reports it. |
-| `SizeFormatted` | `string` | *(computed)* | `"{MB:F1} MB"` below 1,000,000,000 bytes, otherwise `"{GB:F1} GB"`. |
+| `SizeFormatted` | `string` | *(computed)* | `"{MB:F0} MB"` below 1,000,000,000 bytes, otherwise `"{GB:F1} GB"`. |
 
 ---
 
@@ -611,13 +612,37 @@ A model a provider offers.
 ```csharp
 namespace AgentX.Core.AI.Models;
 
-public class HardwareCapability
+public sealed record HardwareCapability
 ```
 
-Hardware detected by `IHardwareDetector`.
+Hardware detected by `IHardwareDetector`. Memory is worded in the binary gigabytes Windows shows.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
+| `GpuName` | `string` | `""` | Graphics adapter with the most memory of its own; empty when none was reported. |
+| `GpuVramBytes` | `long` | `0` | The graphics card's own memory in bytes; 0 for graphics that borrow the computer's RAM. |
+| `HasNpu` | `bool` | `false` | Whether a neural processor was found. |
+| `NpuName` | `string` | `""` | Its name. |
+| `CpuCores` | `int` | `0` | Physical cores of the first processor (`Win32_Processor.NumberOfCores`). |
+| `CpuName` | `string` | `""` | Processor name. |
+| `TotalRamBytes` | `long` | `0` | Total RAM in bytes. |
+| `AvailableRamBytes` | `long` | `0` | Free RAM in bytes. |
+
+**Computed members:**
+
+| Member | Type | Description |
+|--------|------|-------------|
+| `GpuVramFormatted` | `string` | `"{GB:F1} GB"`. |
+| `TotalRamFormatted` | `string` | `"{GB:F0} GB"`. |
+| `AvailableRamFormatted` | `string` | `"{GB:F1} GB"`. |
+| `ModelMemoryBytes`, `ModelMemoryFormatted` | `long`, `string` | What a model has to fit into: the graphics card's memory, or without a card the free RAM up to 7.5 billion bytes, because a processor works through larger models too slowly. |
+| `Holds(long modelBytes)` | `bool` | Whether a model file of this size fits, with 15% and 500 million bytes to spare for the conversation and the runtime. |
+| `RecommendedMaxModelParameters` | `string` | The largest usual model that fits: `"3B"`, `"8B"`, `"14B"`, `"32B"` or `"70B"`. Shown inside a localized sentence. |
+| `IsGpuKnown` | `bool` | False when no adapter was reported or only Windows' stand-in driver answered. |
+| `IsNvidiaGpu` | `bool` | Whether `GpuName` contains `NVIDIA`. |
+| `RecommendedGpuLayers` | `int` | 0 for other GPUs; for NVIDIA: 0 below 2 GB, 16 below 4 GB, 28 below 6 GB, otherwise 33. |
+
+----------|------|---------|-------------|
 | `GpuName` | `string` | `"Unknown"` | GPU with the most memory (`"Detection failed"` when detection failed). |
 | `GpuVramBytes` | `long` | `0` | Dedicated GPU memory in bytes. |
 | `HasNpu` | `bool` | `false` | Whether an NPU was found. |

@@ -74,7 +74,7 @@ public sealed class ModelManagerViewModelTests
         new[] { bare.Parameters, bare.Context, bare.Quantization }.Should().AllBe("Not reported");
         bare.Digest.Should().BeEmpty();
         new[] { full.Parameters, full.Context, full.Quantization, full.Digest }
-            .Should().Equal("7.0B", "128K", "Q4_K_M", "0123456789ab");
+            .Should().Equal("7B", "128K", "Q4_K_M", "0123456789ab");
     }
 
     [Theory]
@@ -92,6 +92,22 @@ public sealed class ModelManagerViewModelTests
     }
 
     [Fact]
+    public async Task The_list_says_how_much_room_the_models_take()
+    {
+        _modelManager.Setup(m => m.GetInstalledModelsAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(
+            [
+                new AiModel { Id = "llama3.2:latest", SizeBytes = 2_020_000_000 },
+                new AiModel { Id = "qwen2.5-coder:7b", SizeBytes = 4_680_000_000 },
+            ]);
+        var sut = CreateSut();
+
+        await sut.InitializeAsync();
+
+        sut.SizeOnDisk.Should().Be("On disk: 6.7 GB", "the total is in the units of the rows it adds up");
+    }
+
+    [Fact]
     public async Task A_failed_download_says_what_to_check()
     {
         _modelManager.Setup(m => m.PullModelAsync("llama3", It.IsAny<IProgress<ModelDownloadProgress>?>(), It.IsAny<CancellationToken>()))
@@ -101,8 +117,8 @@ public sealed class ModelManagerViewModelTests
 
         await sut.PullModelCommand.ExecuteAsync(null);
 
-        sut.DownloadOutcome!.IsFailure.Should().BeTrue();
-        sut.DownloadOutcome.Text.Should()
+        sut.Download.Outcome!.IsFailure.Should().BeTrue();
+        sut.Download.Outcome.Text.Should()
             .StartWith("llama3 was not downloaded. Check that Ollama is running")
             .And.NotContain("manifest not found", "the reason a program gives goes to the log");
         sut.DownloadModelName.Should().Be("llama3", "the name can be corrected and tried again");
@@ -117,22 +133,22 @@ public sealed class ModelManagerViewModelTests
             .Returns(async (string _, IProgress<ModelDownloadProgress>? progress, CancellationToken _) =>
             {
                 progress!.Report(new ModelDownloadProgress { Status = "pulling manifest" });
-                progress.Report(new ModelDownloadProgress { Status = "pulling 6a0746a1ec1a", CompletedBytes = 1024, TotalBytes = 2048 });
+                progress.Report(new ModelDownloadProgress { Status = "pulling 6a0746a1ec1a", CompletedBytes = 1_000_000_000, TotalBytes = 2_000_000_000 });
                 progress.Report(new ModelDownloadProgress { Status = "verifying sha256 digest" });
                 await Task.Yield();
             });
-        sut.PropertyChanged += (_, e) =>
+        sut.Download.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(sut.DownloadStatus))
-                shown.Add(sut.DownloadStatus);
+            if (e.PropertyName == nameof(ModelDownload.Status))
+                shown.Add(sut.Download.Status);
         };
         sut.DownloadModelName = "llama3";
 
         using var ui = new SingleThreadSynchronizationContext();
         await ui.RunAsync(() => sut.PullModelCommand.ExecuteAsync(null));
 
-        shown.Should().Equal("Preparing to download llama3", "1.0 KB of 2.0 KB (50%)", "Checking the download");
-        sut.DownloadOutcome.Should().Be(Outcome.Done("Downloaded: llama3"));
+        shown.Should().Equal("Preparing to download llama3", "1.0 GB of 2.0 GB (50%)", "Checking the download");
+        sut.Download.Outcome.Should().Be(Outcome.Done("Downloaded: llama3"));
     }
 
     [Theory]

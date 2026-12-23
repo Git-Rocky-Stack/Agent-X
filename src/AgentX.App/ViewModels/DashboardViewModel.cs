@@ -73,8 +73,6 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
 
     // -- System ----------------------------------------------
     [ObservableProperty] private string _gpuName = string.Empty;
-    [ObservableProperty] private string _availableRam = string.Empty;
-    [ObservableProperty] private bool _hasNpu;
     [ObservableProperty] private string _appVersion = "1.1.0";
     [ObservableProperty] private string _totalRamInfo = string.Empty;
     [ObservableProperty] private string _gpuVramInfo = string.Empty;
@@ -178,10 +176,7 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
         ActiveModelName = _localization.GetString("Dash_NoModelLoaded");
         ConnectionStatus = _localization.GetString("Dash_CheckingConnection");
 
-        var detecting = _localization.GetString("Dash_Detecting");
-        GpuName = detecting;
-        AvailableRam = detecting;
-
+        GpuName = _localization.GetString("Dash_Detecting");
     }
 
     public async Task InitializeAsync()
@@ -351,54 +346,32 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// The system card, in the user's language. Core formats sizes but words nothing, so the words
-    /// around them and the texts for values Windows did not report come from the resources, the
-    /// same ones the Hardware Advisor uses where the text is the same.
+    /// The system card. A figure Windows did not report is left out; only the graphics adapter,
+    /// which heads the card, is said to be missing.
     /// </summary>
     private async Task LoadSystemInfoAsync()
     {
         try
         {
-            var hw = await _hardwareDetector.DetectAsync();
-            var ramNotDetected = _localization.GetString("HwAdvisor_RamNotDetected");
+            var hardware = await _hardwareDetector.DetectAsync();
 
-            GpuName = IsHardwarePlaceholder(hw.GpuName)
-                ? _localization.GetString("HwAdvisor_GpuNotDetected")
-                : hw.GpuName.Trim();
-            AvailableRam = hw.TotalRamBytes > 0 ? hw.AvailableRamFormatted : ramNotDetected;
-            HasNpu = hw.HasNpu;
-            TotalRamInfo = hw.TotalRamBytes > 0
-                ? _localization.GetString("Dash_TotalRam", hw.TotalRamFormatted)
-                : ramNotDetected;
-            GpuVramInfo = hw.GpuVramBytes > 0
-                ? _localization.GetString("Dash_GpuVram", hw.GpuVramFormatted)
-                : _localization.GetString("Dash_IntegratedGpu");
+            GpuName = hardware.IsGpuKnown
+                ? hardware.GpuName
+                : _localization.GetString("HwAdvisor_GpuNotDetected");
+            TotalRamInfo = hardware.TotalRamBytes > 0
+                ? _localization.GetString("Dash_TotalRam", hardware.TotalRamFormatted)
+                : string.Empty;
+            GpuVramInfo = hardware.GpuVramBytes > 0
+                ? _localization.GetString("Dash_GpuVram", hardware.GpuVramFormatted)
+                : hardware.IsGpuKnown ? _localization.GetString("Dash_IntegratedGpu") : string.Empty;
         }
         catch (Exception ex)
         {
             Log.Warning(ex, "Failed to detect hardware for dashboard");
-            var unknown = _localization.GetString("HwAdvisor_Unknown");
             GpuName = _localization.GetString("HwAdvisor_DetectionFailed");
-            AvailableRam = unknown;
-            HasNpu = false;
-            TotalRamInfo = unknown;
-            GpuVramInfo = unknown;
+            TotalRamInfo = string.Empty;
+            GpuVramInfo = string.Empty;
         }
-    }
-
-    /// <summary>
-    /// True for an empty GPU name or one of the placeholders detection reports when a read fails or
-    /// is blocked, which the Hardware Advisor also treats as "not detected".
-    /// </summary>
-    private static bool IsHardwarePlaceholder(string? value)
-    {
-        if (string.IsNullOrWhiteSpace(value)) return true;
-
-        var v = value.Trim();
-        return v.Equals("Unknown", StringComparison.OrdinalIgnoreCase)
-            || v.Equals("Unknown GPU", StringComparison.OrdinalIgnoreCase)
-            || v.Equals("Detection failed", StringComparison.OrdinalIgnoreCase)
-            || v.Contains("Microsoft Basic", StringComparison.OrdinalIgnoreCase);
     }
 
     private async Task LoadRecentActivityAsync()

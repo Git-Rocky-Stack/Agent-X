@@ -12,48 +12,58 @@
     <Page.Resources>
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
         <converters:BoolToVisibilityConverter x:Key="InverseBoolToVis" IsInverted="True" />
+        <converters:StringToVisibilityConverter x:Key="StringToVis" />
 
-        <!-- One recommended model: its name, what it is good at, its size and its key -->
+        <!-- A model: its name over what it is good for, its size and its key, then its download -->
         <DataTemplate x:Key="RecommendedModelTemplate" x:DataType="vm:RecommendedModel">
             <Border Style="{StaticResource CardStyle}">
-                <Grid RowSpacing="12" ColumnSpacing="12">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <Grid ColumnSpacing="24">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
 
-                    <TextBlock Grid.ColumnSpan="2"
-                               Text="{x:Bind Name, Mode=OneWay}"
-                               Style="{StaticResource BodyStrongStyle}" />
+                        <StackPanel Spacing="4" VerticalAlignment="Center">
+                            <TextBlock Text="{x:Bind Name}" Style="{StaticResource BodyStrongStyle}" />
+                            <TextBlock Text="{x:Bind Description}"
+                                       Style="{StaticResource BodySecondaryStyle}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
 
-                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2"
-                               Text="{x:Bind Description, Mode=OneWay}"
-                               Style="{StaticResource BodySecondaryStyle}"
-                               MaxLines="3"
-                               TextTrimming="CharacterEllipsis" />
+                        <TextBlock Grid.Column="1" Text="{x:Bind Size}"
+                                   Style="{StaticResource CaptionStyle}"
+                                   VerticalAlignment="Center" />
 
-                    <TextBlock Grid.Row="2"
-                               Text="{x:Bind Size, Mode=OneWay}"
-                               Style="{StaticResource CaptionStyle}"
-                               VerticalAlignment="Center" />
-
-                    <controls:StatusLamp Grid.Row="2" Grid.Column="1"
-                                         Status="ready" x:Uid="HwAdvisor_Installed" Text="Installed"
-                                         MinHeight="36"
-                                         Visibility="{x:Bind IsInstalled, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
-                    <Button Grid.Row="2" Grid.Column="1"
-                            x:Uid="HwAdvisor_Install" Content="Install"
-                            Style="{StaticResource CompactButtonStyle}"
-                            Visibility="{x:Bind IsInstalled, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}"
-                            Tag="{x:Bind Name, Mode=OneWay}"
-                            Click="OnInstallModelClick" />
-                </Grid>
+                        <controls:StatusLamp Grid.Column="2" Status="ready"
+                                             x:Uid="HwAdvisor_Installed" Text="Installed"
+                                             MinHeight="36" VerticalAlignment="Center"
+                                             Visibility="{x:Bind IsInstalled, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                        <Button Grid.Column="2" x:Uid="HwAdvisor_Install" Content="Install"
+                                Style="{StaticResource CompactButtonStyle}"
+                                VerticalAlignment="Center"
+                                Command="{x:Bind InstallCommand}"
+                                Visibility="{x:Bind IsInstalled, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
+                    </Grid>
+                    <controls:ModelDownloadPanel Download="{x:Bind Download}" />
+                </StackPanel>
             </Border>
+        </DataTemplate>
+
+        <!-- The models for one purpose under their heading -->
+        <DataTemplate x:Key="ModelGroupTemplate" x:DataType="vm:RecommendedModelGroup">
+            <StackPanel Spacing="12">
+                <TextBlock Text="{x:Bind Title}"
+                           Style="{StaticResource HeadingSmallStyle}"
+                           AutomationProperties.HeadingLevel="Level3" />
+                <ItemsRepeater ItemsSource="{x:Bind Models}"
+                               ItemTemplate="{StaticResource RecommendedModelTemplate}">
+                    <ItemsRepeater.Layout>
+                        <StackLayout Spacing="12" />
+                    </ItemsRepeater.Layout>
+                </ItemsRepeater>
+            </StackPanel>
         </DataTemplate>
     </Page.Resources>
 
@@ -64,59 +74,39 @@
 
             <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1640" HorizontalAlignment="Left"
                         MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1640), Mode=OneWay}">
-                <!-- =======================================================
-                     ROW 0: PAGE HEADER
-                     ======================================================= -->
-                <Grid ColumnSpacing="16">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
 
-                    <StackPanel>
-                        <controls:EngravedLabel x:Uid="HwAdvisor_PageTitle" Text="Hardware Advisor"
-                                   Style="{StaticResource PageTitleStyle}" />
-                        <TextBlock x:Uid="HwAdvisor_AnalyzeYourSystemTo" Text="Analyze your system to find the best AI models for your hardware."
+                        <StackPanel>
+                            <controls:EngravedLabel x:Uid="HwAdvisor_PageTitle" Text="Hardware Advisor"
+                                                    Style="{StaticResource PageTitleStyle}" />
+                            <TextBlock x:Uid="HwAdvisor_AnalyzeYourSystemTo" Text="What this computer can run, and the Ollama models that fit."
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
+
+                        <Button x:Uid="HwAdvisor_ReScan" Content="Re-scan" Grid.Column="1"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Command="{x:Bind ViewModel.ScanCommand}"
+                                VerticalAlignment="Top" />
+                    </Grid>
+
+                    <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,36,0,0"
+                                Visibility="{x:Bind ViewModel.IsFirstScan, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                        <ProgressRing IsActive="{x:Bind ViewModel.IsFirstScan, Mode=OneWay}"
+                                      Width="20" Height="20" />
+                        <TextBlock VerticalAlignment="Center" x:Uid="HwAdvisor_ScanningYourHardware" Text="Scanning your hardware"
                                    Style="{StaticResource BodySecondaryStyle}" />
                     </StackPanel>
-
-                    <Button x:Uid="HwAdvisor_ReScan" Content="Re-scan" Grid.Column="1"
-                            Style="{StaticResource SecondaryButtonStyle}"
-                            Command="{x:Bind ViewModel.RefreshHardwareCommand}"
-                            VerticalAlignment="Top" />
-                </Grid>
-
-                <!-- =======================================================
-                     ROW 1: DETECTING SPINNER (shown while scanning)
-                     ======================================================= -->
-                <StackPanel Orientation="Horizontal" Spacing="12"
-                            Visibility="{x:Bind ViewModel.IsDetecting, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                    <ProgressRing IsActive="{x:Bind ViewModel.IsDetecting, Mode=OneWay}"
-                                  Width="20" Height="20" />
-                    <TextBlock VerticalAlignment="Center" x:Uid="HwAdvisor_ScanningYourHardware" Text="Scanning your hardware"
-                               Style="{StaticResource BodySecondaryStyle}" />
+                    <controls:OutcomeNote Margin="0,12,0,0" Outcome="{x:Bind ViewModel.Outcome, Mode=OneWay}" />
                 </StackPanel>
 
-                <!-- =======================================================
-                     ROW 1 (shared): ELEVATION HINT (UAC acknowledgement)
-
-                     Shown only after detection completes with partial/empty
-                     sensor data - the typical signature of running unelevated.
-                     LibreHardwareMonitor / WMI sensor reads require admin, so we
-                     surface the requirement instead of silently showing blanks.
-                     Mutually exclusive with the detecting spinner above (IsDetecting
-                     vs !IsDetecting && IsDetectionIncomplete), so sharing the row
-                     never causes overlap.
-                     ======================================================= -->
-                <InfoBar Severity="Informational"
-                         IsOpen="{x:Bind ViewModel.IsDetectionIncomplete, Mode=OneWay}"
-                         Visibility="{x:Bind ViewModel.IsDetectionIncomplete, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                         IsClosable="False"
-                         x:Uid="HwAdvisor_SomeHardwareDetailsAre" Title="Some hardware details are unavailable"
-                         Message="Run Agent-X as administrator for full GPU, VRAM, and sensor detection. Without elevation, some readings may be incomplete." />
-
-                <!-- What this machine is made of, on one display -->
-                <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.IsDetecting, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
+                <!-- What this computer is made of -->
+                <StackPanel Spacing="12"
+                            Visibility="{x:Bind ViewModel.HasReadings, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                     <controls:Display Padding="20,16">
                         <Grid ColumnSpacing="24">
                             <Grid.ColumnDefinitions>
@@ -126,52 +116,56 @@
                             </Grid.ColumnDefinitions>
 
                             <controls:Readout Grid.Column="0" x:Uid="HwAdvisor_VideoMemory" Label="Video Memory"
-                                              Value="{x:Bind ViewModel.GpuVram, Mode=OneWay}">
-                                <TextBlock Text="{x:Bind ViewModel.GpuName, Mode=OneWay}"
-                                           Style="{StaticResource LcdStyle}"
-                                           TextWrapping="Wrap"
-                                           MaxLines="2" />
-                            </controls:Readout>
-
-                            <controls:Readout Grid.Column="1" x:Uid="HwAdvisor_LogicalCores" Label="Logical Cores"
-                                              Value="{x:Bind ViewModel.CpuCores, Mode=OneWay}">
+                                              Value="{x:Bind ViewModel.Readings.VideoMemory, Mode=OneWay}">
                                 <StackPanel Spacing="4">
-                                    <TextBlock Text="{x:Bind ViewModel.CpuName, Mode=OneWay}"
+                                    <TextBlock Text="{x:Bind ViewModel.Readings.GpuName, Mode=OneWay}"
                                                Style="{StaticResource LcdStyle}"
-                                               TextWrapping="Wrap"
-                                               MaxLines="2" />
-                                    <TextBlock Text="{x:Bind ViewModel.CpuArchitecture, Mode=OneWay}"
-                                               Style="{StaticResource StreamDimStyle}" />
+                                               TextWrapping="Wrap" />
+                                    <TextBlock x:Uid="HwAdvisor_SharesRam" Text="Uses the computer's RAM"
+                                               Style="{StaticResource StreamDimStyle}"
+                                               Visibility="{x:Bind ViewModel.Readings.GpuSharesRam, Mode=OneWay, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}" />
                                 </StackPanel>
                             </controls:Readout>
 
+                            <controls:Readout Grid.Column="1" x:Uid="HwAdvisor_ProcessorCores" Label="Processor cores"
+                                              Value="{x:Bind ViewModel.Readings.CpuCores, Mode=OneWay}">
+                                <TextBlock Text="{x:Bind ViewModel.Readings.CpuName, Mode=OneWay}"
+                                           Style="{StaticResource LcdStyle}"
+                                           TextWrapping="Wrap" />
+                            </controls:Readout>
+
                             <controls:Readout Grid.Column="2" x:Uid="HwAdvisor_TotalRam" Label="Total RAM"
-                                              Value="{x:Bind ViewModel.TotalRam, Mode=OneWay}">
-                                <StackPanel Spacing="4">
+                                              Value="{x:Bind ViewModel.Readings.TotalRam, Mode=OneWay}">
+                                <StackPanel Spacing="8">
                                     <TextBlock Style="{StaticResource StreamDimStyle}">
-                                        <Run Text="{x:Bind ViewModel.AvailableRam, Mode=OneWay}" /><Run Text=" " /><Run x:Uid="HwAdvisor_AvailableRun" Text="available" />
+                                        <Run Text="{x:Bind ViewModel.Readings.AvailableRam, Mode=OneWay}" /><Run Text=" " /><Run x:Uid="HwAdvisor_AvailableRun" Text="available" />
                                     </TextBlock>
-                                    <controls:SegmentMeter Value="{x:Bind ViewModel.RamUsagePercent, Mode=OneWay}"
+                                    <controls:SegmentMeter Value="{x:Bind ViewModel.Readings.RamInUsePercent, Mode=OneWay}"
                                                            Maximum="100"
-                                                           Margin="0,4,0,0"
                                                            x:Uid="HwAdvisor_RamMeter"
-                                                           AutomationProperties.Name="RAM usage percent" />
+                                                           AutomationProperties.Name="Memory in use" />
                                 </StackPanel>
                             </controls:Readout>
                         </Grid>
                     </controls:Display>
-
-                    <controls:StatusLamp Status="ready"
-                                         Text="{x:Bind ViewModel.NpuText, Mode=OneWay}"
-                                         Visibility="{x:Bind ViewModel.HasNpu, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
-                    <controls:StatusLamp Status="off" x:Uid="HwAdvisor_NoNpu" Text="No neural processor found"
-                                         Visibility="{x:Bind ViewModel.HasNpu, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
+                    <TextBlock Text="{x:Bind ViewModel.Readings.NeuralProcessor, Mode=OneWay}"
+                               Style="{StaticResource BodySecondaryStyle}"
+                               Visibility="{x:Bind ViewModel.Readings.NeuralProcessor, Mode=OneWay, Converter={StaticResource StringToVis}}" />
+                    <TextBlock x:Uid="HwAdvisor_StaysHere" Text="These readings stay on this computer."
+                               Style="{StaticResource BodySecondaryStyle}" />
                 </StackPanel>
 
                 <!-- What that is good for -->
-                <StackPanel Spacing="16" Visibility="{x:Bind ViewModel.IsDetecting, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
-                    <controls:EngravedLabel x:Uid="HwAdvisor_RecommendedConfiguration" Text="Recommended Configuration"
-                                            Style="{StaticResource SectionTitleStyle}" />
+                <StackPanel Spacing="16"
+                            Visibility="{x:Bind ViewModel.HasReadings, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <StackPanel Spacing="8">
+                        <controls:EngravedLabel x:Uid="HwAdvisor_RecommendedModelsForYour" Text="Recommended Models"
+                                                Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Text="{x:Bind ViewModel.Readings.Advice, Mode=OneWay}"
+                                   Style="{StaticResource BodySecondaryStyle}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+
                     <controls:Display Padding="20,16">
                         <Grid ColumnSpacing="24">
                             <Grid.ColumnDefinitions>
@@ -180,98 +174,33 @@
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
 
-                            <controls:Readout Grid.Column="0" x:Uid="HwAdvisor_ModelSize" Label="Model size"
-                                              Value="{x:Bind ViewModel.RecommendedModelSize, Mode=OneWay}" />
+                            <controls:Readout Grid.Column="0" x:Uid="HwAdvisor_ModelMemory" Label="Memory for a model"
+                                              Value="{x:Bind ViewModel.Readings.ModelMemory, Mode=OneWay}">
+                                <TextBlock Text="{x:Bind ViewModel.Readings.ModelMemoryPlace, Mode=OneWay}"
+                                           Style="{StaticResource StreamDimStyle}" />
+                            </controls:Readout>
 
-                            <controls:Readout Grid.Column="1" x:Uid="HwAdvisor_PerformanceTier" Label="Performance tier"
-                                              Value="{x:Bind ViewModel.PerformanceTier, Mode=OneWay}" />
+                            <controls:Readout Grid.Column="1" x:Uid="HwAdvisor_ModelSize" Label="Model size"
+                                              Value="{x:Bind ViewModel.Readings.ModelSize, Mode=OneWay}">
+                                <TextBlock x:Uid="HwAdvisor_ModelSizeUnit" Text="B: billions of parameters"
+                                           Style="{StaticResource StreamDimStyle}" />
+                            </controls:Readout>
                         </Grid>
                     </controls:Display>
-                    <TextBlock HorizontalAlignment="Left" Text="{x:Bind ViewModel.AdvisoryMessage, Mode=OneWay}"
+
+                    <TextBlock x:Uid="HwAdvisor_NeedsOllama" Text="These models run in Ollama. To install them here, make Ollama the active provider in Settings."
                                Style="{StaticResource BodySecondaryStyle}"
-                               MaxWidth="700"
-                               TextWrapping="Wrap" />
+                               TextWrapping="Wrap"
+                               Visibility="{x:Bind ViewModel.NeedsOllama, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+
+                    <ItemsRepeater Margin="0,8,0,0"
+                                   ItemsSource="{x:Bind ViewModel.Groups}"
+                                   ItemTemplate="{StaticResource ModelGroupTemplate}">
+                        <ItemsRepeater.Layout>
+                            <StackLayout Spacing="24" />
+                        </ItemsRepeater.Layout>
+                    </ItemsRepeater>
                 </StackPanel>
-
-                <!-- =======================================================
-                     ROW 4: ERROR MESSAGE (conditional)
-                     ======================================================= -->
-                <Border Style="{StaticResource InlineErrorBarStyle}" Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                    <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
-                               Style="{StaticResource BodySmallStyle}"
-                               Foreground="{ThemeResource ErrorBrush}"
-                               VerticalAlignment="Center" />
-                </Border>
-
-                <!-- =======================================================
-                     ROW 5: RECOMMENDED MODELS
-                     ======================================================= -->
-                <StackPanel Spacing="24"
-                            Visibility="{x:Bind ViewModel.IsDetecting, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
-
-                    <!-- Section heading -->
-                    <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="HwAdvisor_RecommendedModelsForYour" Text="Recommended Models for Your System"
-                                   Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock x:Uid="HwAdvisor_TheseModelsAreOptimized" Text="These models are optimized for your detected hardware capabilities."
-                                   Style="{StaticResource BodySecondaryStyle}" />
-                    </StackPanel>
-
-                    <StackPanel Spacing="12"
-                                Visibility="{x:Bind HasItems(ViewModel.ChatModels.Count), Mode=OneWay}">
-                        <TextBlock x:Uid="HwAdvisor_ChatModels" Text="Chat Models"
-                                   Style="{StaticResource HeadingSmallStyle}"
-                                   AutomationProperties.HeadingLevel="Level3" />
-                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.ChatModels, Mode=OneWay}"
-                                       ItemTemplate="{StaticResource RecommendedModelTemplate}">
-                            <ItemsRepeater.Layout>
-                                <UniformGridLayout MinItemWidth="320"
-                                                   MinItemHeight="0"
-                                                   MinColumnSpacing="12"
-                                                   MinRowSpacing="12"
-                                                   ItemsStretch="Fill" />
-                            </ItemsRepeater.Layout>
-                        </ItemsRepeater>
-                    </StackPanel>
-
-                    <StackPanel Spacing="12"
-                                Visibility="{x:Bind HasItems(ViewModel.CodeModels.Count), Mode=OneWay}">
-                        <TextBlock x:Uid="HwAdvisor_CodeModels" Text="Code Models"
-                                   Style="{StaticResource HeadingSmallStyle}"
-                                   AutomationProperties.HeadingLevel="Level3" />
-                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.CodeModels, Mode=OneWay}"
-                                       ItemTemplate="{StaticResource RecommendedModelTemplate}">
-                            <ItemsRepeater.Layout>
-                                <UniformGridLayout MinItemWidth="320"
-                                                   MinItemHeight="0"
-                                                   MinColumnSpacing="12"
-                                                   MinRowSpacing="12"
-                                                   ItemsStretch="Fill" />
-                            </ItemsRepeater.Layout>
-                        </ItemsRepeater>
-                    </StackPanel>
-
-                    <StackPanel Spacing="12"
-                                Visibility="{x:Bind HasItems(ViewModel.EmbeddingModels.Count), Mode=OneWay}">
-                        <TextBlock x:Uid="HwAdvisor_EmbeddingModels" Text="Embedding Models"
-                                   Style="{StaticResource HeadingSmallStyle}"
-                                   AutomationProperties.HeadingLevel="Level3" />
-                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.EmbeddingModels, Mode=OneWay}"
-                                       ItemTemplate="{StaticResource RecommendedModelTemplate}">
-                            <ItemsRepeater.Layout>
-                                <UniformGridLayout MinItemWidth="320"
-                                                   MinItemHeight="0"
-                                                   MinColumnSpacing="12"
-                                                   MinRowSpacing="12"
-                                                   ItemsStretch="Fill" />
-                            </ItemsRepeater.Layout>
-                        </ItemsRepeater>
-                    </StackPanel>
-                </StackPanel>
-
-                <TextBlock x:Uid="HwAdvisor_StaysHere" Text="These readings stay on this computer."
-                           Style="{StaticResource CaptionStyle}"
-                           Visibility="{x:Bind ViewModel.IsDetecting, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
             </StackPanel>
         </ScrollViewer>
     </controls:Faceplate>

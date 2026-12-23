@@ -758,7 +758,7 @@ public sealed class DashboardViewModelTests
         _hardwareDetector.Setup(detector => detector.DetectAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new HardwareCapability
             {
-                GpuName = "Unknown GPU",
+                GpuName = "Microsoft Basic Display Adapter",
                 GpuVramBytes = 0,
                 TotalRamBytes = 32_000_000_000,
                 AvailableRamBytes = 24_000_000_000
@@ -767,8 +767,8 @@ public sealed class DashboardViewModelTests
 
         await viewModel.InitializeAsync();
 
-        viewModel.GpuName.Should().Be("Keine GPU erkannt", "a placeholder GPU name reads as the Hardware Advisor shows it");
-        viewModel.GpuVramInfo.Should().Be("Integrierte GPU");
+        viewModel.GpuName.Should().Be("Keine GPU erkannt", "Windows' stand-in driver is no graphics adapter");
+        viewModel.GpuVramInfo.Should().BeEmpty("nothing is known about an adapter that was not found");
         viewModel.TotalRamInfo.Should().Be(new HardwareCapability { TotalRamBytes = 32_000_000_000 }.TotalRamFormatted + " RAM");
     }
 
@@ -789,20 +789,19 @@ public sealed class DashboardViewModelTests
         viewModel.GpuName.Should().Be("RTX Test");
         viewModel.GpuVramInfo.Should().Be($"{hardware.GpuVramFormatted} VRAM");
         viewModel.TotalRamInfo.Should().Be($"{hardware.TotalRamFormatted} RAM");
-        viewModel.AvailableRam.Should().Be(hardware.AvailableRamFormatted);
     }
 
     [Fact]
-    public async Task InitializeAsync_SaysWhenWindowsReportedNoMemory()
+    public async Task InitializeAsync_LeavesOutWhatWindowsDidNotReport()
     {
         _hardwareDetector.Setup(detector => detector.DetectAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new HardwareCapability { GpuName = "RTX Test", GpuVramBytes = 8_000_000_000 });
+            .ReturnsAsync(new HardwareCapability { GpuName = "Intel(R) Graphics" });
         var viewModel = CreateViewModel(localization: ReswLocalization.For("fr"));
 
         await viewModel.InitializeAsync();
 
-        viewModel.AvailableRam.Should().Be("Non détectée");
-        viewModel.TotalRamInfo.Should().Be("Non détectée");
+        viewModel.TotalRamInfo.Should().BeEmpty();
+        viewModel.GpuVramInfo.Should().Be("GPU intégré");
     }
 
     [Fact]
@@ -815,8 +814,8 @@ public sealed class DashboardViewModelTests
         await viewModel.InitializeAsync();
 
         viewModel.GpuName.Should().Be("No se pudo detectar");
-        viewModel.AvailableRam.Should().Be("Desconocido");
-        viewModel.GpuVramInfo.Should().Be("Desconocido");
+        viewModel.TotalRamInfo.Should().BeEmpty();
+        viewModel.GpuVramInfo.Should().BeEmpty();
     }
 
     [Fact]

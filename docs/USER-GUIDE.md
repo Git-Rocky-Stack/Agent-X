@@ -774,24 +774,30 @@ Embedding models should include names such as `embed`, `nomic`, `bge`, or `minil
 
 ## 23. Hardware Advisor
 
-Hardware Advisor detects system capacity and recommends suitable Ollama models. Recommendations depend on one figure: the GPU's video memory, or the available system RAM when no GPU memory is reported. **Install** downloads a recommended model through the active provider, which works when Ollama is active. The advisor runs no benchmarks and does not check CUDA, ROCm, or oneAPI support.
+Hardware Advisor reads what this computer has and lists the Ollama models that fit. The readings stay on this computer. The advisor runs no benchmarks and does not check CUDA, ROCm, or oneAPI support.
 
-### Detection areas
+### What it reads
 
-- GPU name and video memory, from Windows, and a tier by memory: No dedicated GPU, Entry, Mainstream, Performance, Enthusiast, or Professional.
-- System RAM.
-- CPU and operating environment.
-- Recommended model size tier.
-- Chat, code, and embedding model suggestions.
+- **Video Memory** and the graphics card. When there are several cards, the one with the most memory of its own counts. A card that borrows the computer's RAM has no video memory of its own and says so.
+- **Processor cores** and the processor.
+- **Total RAM**, how much of it is available, and how much is in use.
+- A neural processor, when there is one. Ollama models do not use it.
 
-Tier names, advice, and model descriptions follow the app language.
+**Re-scan** reads everything again, for example after docking the laptop or closing a large program.
 
-### How to use recommendations
+### Recommended Models
 
-- Use smaller or quantized models when video memory is limited.
-- Keep context windows smaller on low-memory machines.
-- Prefer small embedding models such as `all-minilm` when indexing large vaults.
-- Refresh after changing GPUs, drivers, or runtime configuration.
+- **Memory for a model** is the graphics card's memory. Without a card of that kind it is a part of the available RAM.
+- **Model size** is the largest size that fits, in billions of parameters.
+- The chat, code, and embedding models below are the largest that fit, with their download size. When none fits, the smallest one is listed.
+
+**Install** downloads a model and shows the progress in its row, with **Cancel** beside it. An installed model shows a green lamp in place of the key. The models run in Ollama, so installing them here needs Ollama as the active provider.
+
+### If answers are slow
+
+- Choose a smaller or quantized model: one that does not fit into video memory runs partly on the processor.
+- Keep the context window small on a computer with little memory.
+- Use a small embedding model such as `all-minilm` for a large vault.
 
 ---
 

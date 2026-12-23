@@ -17,7 +17,7 @@ namespace AgentX.Tests.CodeQuality;
 /// generated <c>XxxCommand</c> property is bound or invoked (<c>.XxxCommand</c>), or the
 /// underlying method is called (<c>.Xxx(</c>), in a file outside the view models that names
 /// the view model's type (the page, window, control or dialog holding it) or in the XAML of
-/// such a code-behind. Commands invoked only from inside their own view model are not
+/// such a code-behind, or when the template of a row binds the command of its item. Commands invoked only from inside their own view model are not
 /// reachable: that is an internal helper wearing a command attribute.
 /// </para>
 /// <para>
@@ -59,7 +59,8 @@ public sealed class NoUnreachableViewModelCommandsTests
                     if (IsUsedByAHost(hosts, $@"\.{Regex.Escape(command)}\b") ||
                         IsUsedByAHost(hosts, $@"\.{Regex.Escape(method)}\s*\(") ||
                         IsDrivenByABoundProperty(hosts, viewModelText, command) ||
-                        IsHandedOutByABoundProperty(hosts, viewModelText, command))
+                        IsHandedOutByABoundProperty(hosts, viewModelText, command) ||
+                        IsBoundInARowTemplate(sources, viewModelType, command))
                     {
                         continue;
                     }
@@ -108,6 +109,19 @@ public sealed class NoUnreachableViewModelCommandsTests
 
         return stem + "Command";
     }
+
+    /// <summary>
+    /// Recognises the command of an item in a list: the row's template names the item's type and
+    /// binds the command without a path.
+    /// </summary>
+    private static bool IsBoundInARowTemplate(
+        IReadOnlyDictionary<string, string> sources,
+        string itemType,
+        string command) =>
+        sources.Any(source =>
+            source.Key.EndsWith(".xaml", StringComparison.OrdinalIgnoreCase)
+            && Regex.IsMatch(source.Value, $@"x:DataType=""\w+:{Regex.Escape(itemType)}""")
+            && Regex.IsMatch(source.Value, $@"\{{x:Bind {Regex.Escape(command)}\b"));
 
     /// <summary>
     /// Recognises a command property that picks between commands, such as the one key of a wizard that

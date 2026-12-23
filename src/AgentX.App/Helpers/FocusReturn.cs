@@ -12,7 +12,8 @@ namespace AgentX.App.Helpers;
 /// the page; when the command was done, someone working by keyboard found themselves on another
 /// control. While the command runs, focus waits on the next key of the same row, so that the
 /// Cancel beside a Run is one press away; when that key goes away again, focus still belongs to
-/// the first.
+/// the first. When the first is gone itself, as an Install is once the model is there, the key
+/// nearest to it gets focus.
 /// </summary>
 internal static class FocusReturn
 {
@@ -21,6 +22,9 @@ internal static class FocusReturn
 
     /// <summary>Has focus only because the framework, or this class, put it there.</summary>
     private static DependencyObject? _standIn;
+
+    /// <summary>The key that asked to be the stand-in: it goes before the next key of the row.</summary>
+    private static Control? _offered;
 
     /// <summary>Where focus went when the stand-in was taken off the page.</summary>
     private static DependencyObject? _afterStandIn;
@@ -140,9 +144,34 @@ internal static class FocusReturn
         return true;
     }
 
+    /// <summary>
+    /// Lets a Cancel that appears away from its key's row hold focus while the command runs.
+    /// </summary>
+    public static void OfferStandIn(Control cancel)
+    {
+        if (FocusManager.GetFocusedElement(cancel.XamlRoot) is Control { IsEnabled: false } off)
+        {
+            WhenEnabledAgain(off, off);
+        }
+
+        if (Waiting.Count == 0 || !HasStandInFocus(cancel.XamlRoot))
+        {
+            return;
+        }
+
+        _offered = cancel;
+        FocusInPlace(cancel);
+        StandIn(cancel);
+    }
+
     /// <summary>Moves focus from wherever the framework sent it to the next key in the row, when there is one.</summary>
     private static void WaitBeside(Control control)
     {
+        if (_offered is not null && ReferenceEquals(_offered, _standIn))
+        {
+            return;
+        }
+
         if (control.IsEnabled || !control.IsLoaded || !HasStandInFocus(control.XamlRoot) ||
             VisualTreeHelper.GetParent(control) is not Panel row)
         {
@@ -176,11 +205,46 @@ internal static class FocusReturn
 
         control.IsEnabledChanged -= OnIsEnabledChanged;
         Waiting.Remove(control);
-        if (control.IsLoaded && HasStandInFocus(control.XamlRoot))
+        if (control.IsLoaded && HasStandInFocus(control.XamlRoot) &&
+            (IsOnThePage(control) ? control : NearestTo(control)) is { } next)
         {
-            FocusInPlace(control);
-            StandIn(control);
+            FocusInPlace(next);
+            StandIn(next);
         }
+    }
+
+    /// <summary>The first key after one that is gone, or the last before it, looking further out step by step.</summary>
+    private static Control? NearestTo(UIElement gone)
+    {
+        for (var current = gone; VisualTreeHelper.GetParent(current) is UIElement parent; current = parent)
+        {
+            var siblings = ChildrenInOrder(parent);
+            var place = siblings.IndexOf(current);
+            var nearest = siblings.Skip(place + 1).Select(sibling => KeyIn(sibling, FocusManager.FindFirstFocusableElement))
+                .Concat(siblings.Take(place).Reverse().Select(sibling => KeyIn(sibling, FocusManager.FindLastFocusableElement)))
+                .FirstOrDefault(key => key is not null);
+            if (nearest is not null)
+            {
+                return nearest;
+            }
+        }
+
+        return null;
+    }
+
+    private static Control? KeyIn(UIElement element, Func<DependencyObject, DependencyObject> find) =>
+        element.Visibility == Visibility.Collapsed ? null
+        : element is Control { IsEnabled: true, IsTabStop: true } control ? control
+        : find(element) as Control;
+
+    private static List<UIElement> ChildrenInOrder(UIElement parent)
+    {
+        var children = Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(parent))
+            .Select(index => VisualTreeHelper.GetChild(parent, index))
+            .OfType<UIElement>();
+        return parent is ItemsRepeater repeater
+            ? children.Where(row => repeater.GetElementIndex(row) >= 0).OrderBy(repeater.GetElementIndex).ToList()
+            : children.ToList();
     }
 
     /// <summary>

@@ -267,11 +267,12 @@ Ensures the built-in model file (Llama 3.2 3B Instruct, Q4_K_M GGUF, about 1.9 G
 
 **Namespace**: `AgentX.Core.AI` | **Implementation**: `HardwareDetector`
 
-Reads the GPU, CPU, memory and NPU through WMI on a background thread. The dedicated video memory comes from the display driver's 64-bit registry value when it publishes one (WMI's `AdapterRAM` saturates at 4 GB). The result is cached for the life of the process. Used by the Hardware Advisor, the Dashboard and onboarding.
+Reads the graphics adapters, the processor and the neural processor on a background thread, and the RAM from the kernel. A graphics card's own memory comes from DXGI. When DXGI does not list the adapter, the display driver's 64-bit registry value stands in, then WMI's `AdapterRAM`, which saturates at 4 GB. Graphics built into the processor count as 0 bytes, whatever share of the RAM their driver reports. Used by the Hardware Advisor, the Dashboard and onboarding.
 
 | Member | Description |
 |--------|-------------|
-| `Task<HardwareCapability> DetectAsync(CancellationToken ct = default)` | Detects once, then returns the cached [HardwareCapability](#ai-models). |
+| `Task<HardwareCapability> DetectAsync(CancellationToken ct = default)` | Reads the devices once and keeps them; the free RAM in the returned [HardwareCapability](#ai-models) is always current. |
+| `Task<HardwareCapability> RescanAsync(CancellationToken ct = default)` | Reads everything again. |
 
 ---
 
@@ -1978,7 +1979,7 @@ The shared types the services above take and return. Models of a single service 
 | `ChatOptions` | `ModelId` (null uses the active model), `Temperature` (0.7), `MaxTokens` (2,048), `ContextWindow` (4,096), `TopP` (0.9), `FrequencyPenalty`, `PresencePenalty`, `StopSequences`, `ResponseFormat` (`Text` or `JsonObject`, which uses the provider's JSON mode), `CacheSystemPrompt` and `SystemPromptBlocks` (prompt caching, used by Anthropic; `SystemPromptBlock(string Text, bool Cacheable)`), `JsonSchema` and `JsonSchemaName` (strict structured output, used by OpenAI), and `Tools`, `ForceToolCall`, `ForceToolName`. |
 | `AiModel` | `Id`, `Name`, `ProviderId`, `Family`, `IsAvailable`, `SizeBytes`, `SizeFormatted`, `QuantizationLevel`, `ParameterCount`, `ContextLength`, `ModifiedAt`, `Digest`. |
 | `ModelDownloadProgress` | `ModelId`, `Status`, `CompletedBytes`, `TotalBytes`, `PercentComplete`. |
-| `HardwareCapability` | `GpuName`, `GpuVramBytes`, `HasNpu`, `NpuName`, `CpuCores`, `CpuName`, `TotalRamBytes`, `AvailableRamBytes`, formatted sizes; `RecommendedMaxModelParameters` from available RAM (`3B` below 4 GB, `7B` below 8 GB, `13B` below 16 GB, `34B` below 32 GB, else `70B+`); `IsNvidiaGpu`; `RecommendedGpuLayers` from VRAM on an NVIDIA GPU (0 below 2 GB, 16 below 4 GB, 28 below 6 GB, else 33; 0 without an NVIDIA GPU). |
+| `HardwareCapability` | `GpuName`, `GpuVramBytes`, `HasNpu`, `NpuName`, `CpuCores`, `CpuName`, `TotalRamBytes`, `AvailableRamBytes`, formatted sizes. A record; names are empty when Windows does not report them, and `GpuVramBytes` counts only memory the card has of its own. `ModelMemoryBytes` is the card's memory, or the free RAM (up to 7.5 billion bytes) without one; `Holds(modelBytes)` tells whether a model of that size fits with room for its context; `RecommendedMaxModelParameters` follows from it (`3B`, `8B`, `14B`, `32B` or `70B`); `IsGpuKnown`; `IsNvidiaGpu`; `RecommendedGpuLayers` from VRAM on an NVIDIA GPU (0 below 2 GB, 16 below 4 GB, 28 below 6 GB, else 33; 0 without an NVIDIA GPU). |
 | `ToolCall`, `ToolDefinition` | Tool-calling shapes (`Id`, `Name`, `Arguments`; `Name`, `Description`, `Parameters`, `Handler`). |
 
 Tool calling is not implemented: no provider sends `Tools` to a model, so `Tools`, `ForceToolCall`, `ForceToolName`, the tool factories and `ToolCalls` have no effect today.

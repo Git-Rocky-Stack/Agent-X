@@ -9,67 +9,95 @@ using Xunit;
 namespace AgentX.Tests.CodeQuality;
 
 /// <summary>
-/// Guards the model facts the Hardware Advisor shows. The advisor told users that
-/// <c>llama3.2:latest</c> was an 8B, 4.7 GB model (the tag is the 3B, 2.0 GB model) and
-/// recommended <c>phi3:medium</c>, a 7.9 GB download, to machines with 4-8 GB of memory.
-/// The recommendations are read from the view model itself, with the English descriptions
-/// the app ships, for every memory tier.
+/// Guards the model facts the Hardware Advisor shows. It once called <c>llama3.2:latest</c> an 8B
+/// model of 4.7 GB (it is the 3B one of 2.0 GB), <c>mistral-large</c> a 23 GB download (it is
+/// 73 GB) and offered a tag the library does not have. The facts are read from the view model,
+/// with the English descriptions the app ships.
 /// </summary>
 public sealed class HardwareAdvisorModelFactsTests
 {
-    /// <summary>One video memory size in each of the advisor's tiers, in GB.</summary>
-    private static readonly int[] TierSizes = { 2, 6, 12, 24 };
+    private const long Gigabyte = 1_073_741_824;
+
+    /// <summary>The downloads in the Ollama registry's manifests on 2026-12-23, in GB.</summary>
+    private static readonly Dictionary<string, double> RegistrySizes = new()
+    {
+        ["llama3.3:70b"] = 42.5,
+        ["qwen2.5:32b"] = 19.9,
+        ["qwen2.5:14b"] = 9.0,
+        ["phi3:medium"] = 7.9,
+        ["deepseek-r1:8b"] = 5.2,
+        ["llama3.1:8b"] = 4.9,
+        ["mistral:7b"] = 4.4,
+        ["phi3:mini"] = 2.2,
+        ["llama3.2:3b"] = 2.0,
+        ["qwen2.5:0.5b"] = 0.4,
+        ["qwen2.5-coder:32b"] = 19.9,
+        ["deepseek-coder-v2:16b"] = 8.9,
+        ["qwen2.5-coder:7b"] = 4.7,
+        ["qwen2.5-coder:1.5b"] = 1.0,
+        ["bge-m3"] = 1.2,
+        ["mxbai-embed-large"] = 0.7,
+        ["nomic-embed-text"] = 0.3,
+        ["all-minilm:l6-v2"] = 0.05,
+    };
 
     [Fact]
-    public async Task Llama_3_2_tags_are_described_as_the_3B_model()
+    public async Task Every_model_has_the_size_of_its_download()
     {
-        var entries = new List<RecommendedModel>();
-        foreach (var gigabytes in TierSizes)
-        {
-            entries.AddRange(await RecommendAsync(gigabytes));
-        }
+        var groups = await GroupsForAsync(gigabytes: 8);
 
-        var llama32 = entries.Where(e => e.Name.StartsWith("llama3.2", StringComparison.Ordinal)).ToList();
-        llama32.Should().NotBeEmpty();
-        llama32.Should().OnlyContain(e => e.Size == "2.0 GB" && e.Description.Contains("(3B)"),
-            "llama3.2 and llama3.2:latest are the 3B model in the Ollama library");
+        var all = groups.SelectMany(group => group.All).ToList();
+        all.Select(model => model.Name).Should().BeEquivalentTo(RegistrySizes.Keys);
+        all.Should().OnlyContain(model => Math.Abs(model.SizeBytes / 1e9 - RegistrySizes[model.Name]) < 0.06);
     }
 
     [Fact]
-    public async Task Phi3_medium_is_not_recommended_below_8_GB()
+    public async Task Every_group_lists_its_largest_model_first()
     {
-        (await RecommendAsync(6)).Should().NotContain(e => e.Name == "phi3:medium");
-
-        var entries = new List<RecommendedModel>();
-        foreach (var gigabytes in TierSizes)
+        foreach (var group in await GroupsForAsync(gigabytes: 8))
         {
-            entries.AddRange(await RecommendAsync(gigabytes));
+            group.All.Select(model => model.SizeBytes).Should().BeInDescendingOrder(group.Title);
         }
-
-        entries.Where(e => e.Name == "phi3:medium").Should().NotBeEmpty()
-            .And.OnlyContain(e => e.Size == "7.9 GB");
     }
 
-    /// <summary>The models the advisor recommends for a GPU with this much video memory.</summary>
-    private static async Task<IReadOnlyList<RecommendedModel>> RecommendAsync(int gigabytes)
+    [Fact]
+    public async Task Llama_3_2_is_described_as_the_3B_model()
+    {
+        var groups = await GroupsForAsync(gigabytes: 4);
+
+        groups[0].Models.Single(model => model.Name == "llama3.2:3b").Description.Should().Contain("(3B)");
+    }
+
+    [Theory]
+    [InlineData(2)]
+    [InlineData(6)]
+    [InlineData(8)]
+    [InlineData(12)]
+    [InlineData(24)]
+    [InlineData(48)]
+    public async Task What_is_offered_fits(int gigabytes)
+    {
+        var hardware = new HardwareCapability { GpuVramBytes = gigabytes * Gigabyte };
+
+        foreach (var group in await GroupsForAsync(gigabytes))
+        {
+            group.Models.Should().NotBeEmpty();
+            group.Models.Should().OnlyContain(model => hardware.Holds(model.SizeBytes), group.Title);
+        }
+    }
+
+    private static async Task<IReadOnlyList<RecommendedModelGroup>> GroupsForAsync(int gigabytes)
     {
         var detector = new Mock<IHardwareDetector>();
-        detector.Setup(d => d.DetectAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new HardwareCapability
+        detector.Setup(d => d.RescanAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new HardwareCapability
         {
             GpuName = "Test GPU",
-            GpuVramBytes = gigabytes * 1_000_000_000L,
-            CpuName = "Test CPU",
-            CpuCores = 8,
-            TotalRamBytes = 64_000_000_000,
-            AvailableRamBytes = 48_000_000_000,
+            GpuVramBytes = gigabytes * Gigabyte,
+            AvailableRamBytes = 48 * Gigabyte,
         });
-        var modelManager = new Mock<IModelManager>();
-        modelManager.Setup(m => m.GetInstalledModelsAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Array.Empty<AiModel>());
-
         var viewModel = new HardwareAdvisorViewModel(
-            detector.Object, modelManager.Object, ReswLocalization.For());
-        await viewModel.InitializeAsync();
-        return viewModel.RecommendedModels.ToList();
+            detector.Object, Mock.Of<IModelManager>(), Mock.Of<IAiService>(), ReswLocalization.For());
+        await viewModel.ScanCommand.ExecuteAsync(null);
+        return viewModel.Groups;
     }
 }

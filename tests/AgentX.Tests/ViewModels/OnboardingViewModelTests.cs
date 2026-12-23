@@ -185,7 +185,7 @@ public sealed class OnboardingViewModelTests : IDisposable
         viewModel.AvailableModels.Select(m => m.ModelId).Should().Equal("llama3.2:latest", "qwen2.5:latest", "all-minilm:latest");
         viewModel.SelectedChatModel.Should().Be("qwen2.5:latest", "the saved model names it without its tag");
         viewModel.SelectedEmbeddingModel.Should().Be("all-minilm:latest");
-        viewModel.SuitableModels.Should().Contain("13B");
+        viewModel.SuitableModels.Should().Contain("8B");
         _settingsService.Verify(s => s.SaveSettingsAsync(It.IsAny<AppSettings>()), Times.Never, "nothing is saved until the end");
     }
 

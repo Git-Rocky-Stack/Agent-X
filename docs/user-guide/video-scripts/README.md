@@ -317,8 +317,8 @@ Thanks for watching."
 **[1:00-2:30] What Agent-X detected**
 - The setup wizard's line under the built-in model, for example "CUDA acceleration available"
   or "GPU acceleration needs the NVIDIA CUDA 12 Toolkit"
-- The **Hardware Advisor** page: graphics card, video memory, processor, RAM, a performance
-  tier and recommended models
+- The **Hardware Advisor** page: graphics card, video memory, processor, RAM, how large a
+  model may be and the models that fit
 
 **[2:30-4:00] Requirements**
 - An NVIDIA GPU with at least 2 GB of video memory

@@ -198,12 +198,12 @@
   <data name="UserGuide_ModelManager_Capability4.Text" xml:space="preserve"><value>Modelle löschen: Geben Sie Speicherplatz frei, indem Sie nicht mehr benötigte Modelle entfernen. Gelöscht wird jeweils ein Modell, und zwar sofort: Es gibt keine Rückfrage und kein Rückgängigmachen. Laden Sie das Modell erneut herunter (Pull), falls Sie es versehentlich entfernt haben.</value></data>
   <data name="UserGuide_ModelManager_Capability5.Text" xml:space="preserve"><value>Spracherkennungsmodell: Dieser Bereich installiert das Whisper-Basismodell (whisper-base), das importierte Audiodateien und die Spracheingabe in AI Chat auf diesem Computer transkribiert. Er zeigt „Installiert“ mit der Größe auf dem Datenträger oder „Nicht installiert“; „Herunterladen“ lädt das Modell mit Fortschrittsbalken, „Download abbrechen“ stoppt und behält nichts, und „Entfernen“ löscht es. Heruntergeladen wird erst, wenn Sie „Herunterladen“ wählen. Nach einem Download werden Audiodateien, die ohne das Modell nicht transkribiert werden konnten, erneut eingereiht, und die Seite nennt ihre Anzahl.</value></data>
   <data name="UserGuide_HardwareAdvisor_Title.Text" xml:space="preserve"><value>Hardware-Berater</value></data>
-  <data name="UserGuide_HardwareAdvisor_Description.Text" xml:space="preserve"><value>Der Hardware-Berater liest GPU, Prozessor, Arbeitsspeicher und NPU Ihres Computers aus und schlägt passende Ollama-Modelle vor. Er scannt beim Öffnen der Seite, und „Erneut scannen“ wiederholt den Vorgang nach einer Hardwareänderung. Seine Vorschläge hängen von einer einzigen Zahl ab: dem Grafikspeicher der GPU oder, wenn kein GPU-Speicher gemeldet wird, dem verfügbaren Arbeitsspeicher. Benchmarks führt der Berater nicht aus.</value></data>
+  <data name="UserGuide_HardwareAdvisor_Description.Text" xml:space="preserve"><value>Der Hardware-Berater liest Grafikkarte, Prozessor, Arbeitsspeicher und neuronalen Prozessor Ihres Computers aus und schlägt passende Ollama-Modelle vor. Er tut das beim Öffnen der Seite, und „Erneut scannen“ wiederholt es nach einer Hardwareänderung. Seine Vorschläge hängen von einer einzigen Zahl ab: dem eigenen Speicher der Grafikkarte oder, wenn es keine solche Karte gibt, dem freien Arbeitsspeicher. Benchmarks führt der Berater nicht aus.</value></data>
   <data name="UserGuide_HardwareAdvisor_Detects_Title.Text" xml:space="preserve"><value>Was er erkennt</value></data>
-  <data name="UserGuide_HardwareAdvisor_Detect1.Text" xml:space="preserve"><value>GPU-Erkennung: Name und Grafikspeicher der Grafikkarte stammen von Windows (WMI und der Registrierungseintrag des Grafiktreibers), und die Karte erhält anhand ihres Speichers eine Stufe: Keine dedizierte GPU, Einsteiger, Mittelklasse, Leistung, Enthusiast oder Professionell. Ob CUDA, ROCm oder oneAPI unterstützt wird, prüft der Berater nicht.</value></data>
-  <data name="UserGuide_HardwareAdvisor_Detect2.Text" xml:space="preserve"><value>Prozessor und Arbeitsspeicher: Name, Kerne und logische Kerne des Prozessors, gesamter und verfügbarer Arbeitsspeicher sowie, ob eine NPU vorhanden ist. Meldet Windows einige dieser Angaben nicht, weist ein Hinweis darauf hin, dass einige Hardwaredetails nicht verfügbar sind.</value></data>
-  <data name="UserGuide_HardwareAdvisor_Detect3.Text" xml:space="preserve"><value>Empfohlene Modelle: Unter 4 GB: kleine Modelle wie phi3:mini und qwen2.5:0.5b; 4 bis 8 GB: llama3.2:3b und mistral:7b; 8 bis 16 GB: Modelle mit 7B und 8B wie llama3.1:8b und deepseek-r1:8b; ab 16 GB: große Modelle wie qwen2.5:32b und llama3.1:70b-q4_0. Jede Stufe nennt außerdem Code-Modelle und ein oder zwei Embedding-Modelle (all-minilm, nomic-embed-text, mxbai-embed-large), gruppiert nach Chat, Code und Embedding.</value></data>
-  <data name="UserGuide_HardwareAdvisor_Detect4.Text" xml:space="preserve"><value>Installation und Hinweise: Bereits vorhandene Modelle sind als „Installiert“ markiert, und „Installieren“ lädt die übrigen über den aktiven Anbieter herunter, was mit Ollama funktioniert (der integrierte Anbieter lädt nur seine eigenen .gguf-Modelle). Ein kurzer Hinweis erklärt, was die erkannte GPU oder CPU für die Geschwindigkeit bedeutet und welche Modellgrößen zu erwarten sind. Einstellungen für Quantisierung, Kontextlänge oder GPU-Auslagerung gibt es hier nicht.</value></data>
+  <data name="UserGuide_HardwareAdvisor_Detect1.Text" xml:space="preserve"><value>Grafikkarte: Ihr Name und ihr eigener Speicher stammen von Windows. In den Prozessor eingebaute Grafik hat keinen eigenen Speicher; die Seite sagt dann, dass sie den Arbeitsspeicher des Computers nutzt. Ob CUDA, ROCm oder oneAPI unterstützt wird, prüft der Berater nicht.</value></data>
+  <data name="UserGuide_HardwareAdvisor_Detect2.Text" xml:space="preserve"><value>Prozessor und Arbeitsspeicher: Name und Kerne des Prozessors sowie der Arbeitsspeicher des Computers und wie viel davon frei ist. Ein neuronaler Prozessor wird genannt, wenn es einen gibt; die Modelle hier nutzen ihn nicht. Was Windows nicht meldet, wird als nicht erkannt angezeigt.</value></data>
+  <data name="UserGuide_HardwareAdvisor_Detect3.Text" xml:space="preserve"><value>Empfohlene Modelle: Die Seite zeigt, wie viel Speicher ein Modell belegen darf und wie groß ein übliches Modell höchstens sein kann, und darunter bis zu vier Chat-Modelle, zwei Code-Modelle und vier Embedding-Modelle, die passen, das größte zuerst. 8 GB auf der Grafikkarte reichen zum Beispiel für llama3.1:8b und qwen2.5-coder:7b, 24 GB für qwen2.5:32b.</value></data>
+  <data name="UserGuide_HardwareAdvisor_Detect4.Text" xml:space="preserve"><value>Installieren: Bereits vorhandene Modelle sind als „Installiert“ markiert. „Installieren“ lädt ein weiteres über Ollama herunter und zeigt den Fortschritt in derselben Zeile, mit einer Taste zum Abbrechen. Solange ein anderer Anbieter als Ollama aktiv ist, sind die Tasten abgeschaltet, und die Seite nennt den Grund.</value></data>
   <data name="UserGuide_Settings_Title.Text" xml:space="preserve"><value>Einstellungen</value></data>
   <data name="UserGuide_Settings_Description.Text" xml:space="preserve"><value>Die Einstellungen sind eine durchgehende Seite mit Abschnitten: KI-Anbieter, Darstellung (Design und Sprache), Multi-Modell-Routing, Kostenverfolgung, Inferenz, Wissens-Tresor, Recherchemodus, Speicher (wo der Datenordner liegt), Datenbankverschlüsselung und Verbindungen (die lokale API für die Browsererweiterung und die Android-App). Design und Sprache werden gespeichert, sobald Sie sie wählen (starten Sie Agent-X neu, um jede Seite in einer neuen Sprache zu sehen), und die Datenbankverschlüsselung hat einen eigenen Schalter; den Rest der Seite legt „Einstellungen speichern“ in settings.json im Datenordner ab, API-Schlüssel von Windows verschlüsselt, und wendet ihn sofort an. „Auf Standard zurücksetzen“ fragt zuerst nach und stellt dann die Standardwerte wieder her und speichert sie. Sicherungen enthalten keine Einstellungen.</value></data>
   <data name="UserGuide_Settings_Group1_Title.Text" xml:space="preserve"><value>KI-Anbieter</value></data>
@@ -1200,53 +1200,28 @@
   <data name="CollMgr_MoveToTopLevel" xml:space="preserve"><value>Oberste Ebene</value></data>
   <data name="CollMgr_MoveFailed" xml:space="preserve"><value>Die Sammlung wurde nicht verschoben. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
   <data name="HwAdvisor_GpuNotDetected" xml:space="preserve"><value>Keine GPU erkannt</value></data>
-  <data name="HwAdvisor_NoDedicatedGpu" xml:space="preserve"><value>Keine dedizierte GPU</value></data>
   <data name="HwAdvisor_CpuNotDetected" xml:space="preserve"><value>Keine CPU erkannt</value></data>
   <data name="HwAdvisor_RamNotDetected" xml:space="preserve"><value>Nicht erkannt</value></data>
   <data name="HwAdvisor_UpToModelSize" xml:space="preserve"><value>Bis zu {0}</value></data>
-  <data name="HwAdvisor_GpuTierEntry" xml:space="preserve"><value>Einsteiger</value></data>
-  <data name="HwAdvisor_GpuTierMainstream" xml:space="preserve"><value>Mittelklasse</value></data>
-  <data name="HwAdvisor_GpuTierPerformance" xml:space="preserve"><value>Leistung</value></data>
-  <data name="HwAdvisor_GpuTierEnthusiast" xml:space="preserve"><value>Enthusiast</value></data>
-  <data name="HwAdvisor_GpuTierProfessional" xml:space="preserve"><value>Professionell</value></data>
-  <data name="HwAdvisor_PerfTierBasic" xml:space="preserve"><value>Basis</value></data>
-  <data name="HwAdvisor_PerfTierStandard" xml:space="preserve"><value>Standard</value></data>
-  <data name="HwAdvisor_PerfTierPerformance" xml:space="preserve"><value>Leistung</value></data>
-  <data name="HwAdvisor_PerfTierHighEnd" xml:space="preserve"><value>Oberklasse</value></data>
-  <data name="HwAdvisor_PerfTierProfessional" xml:space="preserve"><value>Professionell</value></data>
-  <data name="HwAdvisor_AdviceGpu" xml:space="preserve"><value>Ihre GPU ({0}) hat {1} Videospeicher. Das ermöglicht GPU-beschleunigte Inferenz und deutlich schnellere Antworten.</value></data>
-  <data name="HwAdvisor_AdviceNoGpu" xml:space="preserve"><value>Keine dedizierte GPU erkannt. Modelle laufen auf der CPU, was langsamer ist, aber funktioniert. Für die beste Leistung empfiehlt sich eine GPU mit mindestens 8 GB VRAM.</value></data>
-  <data name="HwAdvisor_AdviceUnder4" xml:space="preserve"><value>Bei knappem Speicher bleiben Sie am besten bei kleinen Modellen (bis 3B Parameter). Sie sind schnell und für einfache Aufgaben erstaunlich leistungsfähig.</value></data>
-  <data name="HwAdvisor_AdviceUnder8" xml:space="preserve"><value>Sie können Modelle mit 7B Parametern problemlos ausführen. Sie bieten für die meisten alltäglichen KI-Aufgaben eine gute Balance aus Qualität und Geschwindigkeit.</value></data>
-  <data name="HwAdvisor_AdviceUnder16" xml:space="preserve"><value>Ihr System bewältigt Modelle bis 13B Parameter und liefert starke Leistung bei Chat, Code und logischem Denken.</value></data>
-  <data name="HwAdvisor_AdviceOver16" xml:space="preserve"><value>Ihre Hardware eignet sich hervorragend für lokale KI. Sie können große Modelle mit 30-70B Parametern ausführen, mit Schlussfolgerungen und Texten nahe an Spitzenmodellen.</value></data>
-  <data name="HwAdvisor_AdviceNpu" xml:space="preserve"><value>NPU erkannt ({0}). Manche Modelle können die NPU für zusätzliche Beschleunigung nutzen.</value></data>
-  <data name="HwAdvisor_AdviceDetectionFailed" xml:space="preserve"><value>Die Hardwareerkennung konnte nicht abgeschlossen werden. Prüfen Sie, ob Agent-X die nötigen Berechtigungen hat, und wählen Sie dann "Erneut scannen".</value></data>
-  <data name="HwAdvisor_Unknown" xml:space="preserve"><value>Unbekannt</value></data>
+  <data name="HwAdvisor_AdviceGpu" xml:space="preserve"><value>Modelle, die in den Speicher der Grafikkarte passen, antworten schnell. Ein größeres wird zum Teil vom Prozessor berechnet und ist viel langsamer.</value></data>
+  <data name="HwAdvisor_AdviceNoGpu" xml:space="preserve"><value>Es wurde keine Grafikkarte mit eigenem Speicher gefunden, daher laufen Modelle auf dem Prozessor. Mit kleinen Modellen bleibt die Wartezeit kurz.</value></data>
   <data name="HwAdvisor_DetectionFailed" xml:space="preserve"><value>Nicht erkannt</value></data>
-  <data name="HwAdvisor_CpuCoreCount" xml:space="preserve"><value>CPU mit {0} Kernen</value></data>
-  <data name="HwAdvisor_UnableToDetermine" xml:space="preserve"><value>Nicht bestimmbar</value></data>
-  <data name="HwAdvisor_DetectionFailedError" xml:space="preserve"><value>Die Hardware konnte nicht erkannt werden, daher fehlen hier Angaben. Öffnen Sie diese Seite erneut; der Grund steht im Protokoll.</value></data>
-  <data name="HwAdvisor_InstallFailed" xml:space="preserve"><value>{0} wurde nicht installiert. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
-  <data name="HwAdvisor_ModelPhi3Mini" xml:space="preserve"><value>Microsoft Phi-3 Mini (3.8B). Für seine Größe erstaunlich leistungsfähig. Ideal für schnelle Fragen und Zusammenfassungen.</value></data>
-  <data name="HwAdvisor_ModelQwen25Tiny" xml:space="preserve"><value>Alibaba Qwen 2.5 (0.5B). Ultraleichtes Modell mit schnellen Antworten und einfachem logischem Denken.</value></data>
-  <data name="HwAdvisor_ModelQwen25Coder1_5b" xml:space="preserve"><value>Qwen 2.5 Coder (1.5B). Leichte Codevervollständigung und -generierung.</value></data>
-  <data name="HwAdvisor_ModelAllMiniLm" xml:space="preserve"><value>Sentence Transformers MiniLM. Schnelle, effiziente Text-Embeddings für die semantische Suche.</value></data>
-  <data name="HwAdvisor_ModelLlama32" xml:space="preserve"><value>Meta Llama 3.2 (3B). Ausgezeichnete Balance aus Qualität und Geschwindigkeit für alltägliche Aufgaben.</value></data>
-  <data name="HwAdvisor_ModelMistral7b" xml:space="preserve"><value>Mistral 7B. Schnell, vielseitig und hält sich gut an Anweisungen.</value></data>
-  <data name="HwAdvisor_ModelQwen25Coder7b" xml:space="preserve"><value>Qwen 2.5 Coder (7B). Solide Codegenerierung, -vervollständigung, -prüfung und Fehlersuche.</value></data>
-  <data name="HwAdvisor_ModelLlama31_8b" xml:space="preserve"><value>Meta Llama 3.1 (8B). Offenes Spitzenmodell. Hervorragend für Chat, Analyse und Schreiben.</value></data>
-  <data name="HwAdvisor_ModelMistralLatest" xml:space="preserve"><value>Mistral 7B v0.3. Schnell und auf Anweisungen abgestimmt. Ein starker Allrounder.</value></data>
-  <data name="HwAdvisor_ModelDeepSeekR1_8b" xml:space="preserve"><value>DeepSeek R1 (8B). Starkes Reasoning-Modell mit schrittweisem Denken (Chain of Thought).</value></data>
-  <data name="HwAdvisor_ModelPhi3Medium" xml:space="preserve"><value>Microsoft Phi-3 Medium (14B, Q4). Starkes logisches Denken in kompakter Form.</value></data>
-  <data name="HwAdvisor_ModelDeepSeekCoderV2" xml:space="preserve"><value>DeepSeek Coder V2 (16B). Fortgeschrittenes Codeverständnis in über 300 Programmiersprachen.</value></data>
-  <data name="HwAdvisor_ModelNomicEmbed" xml:space="preserve"><value>Nomic Embed Text. Hochwertige Embeddings mit einem Kontextfenster von 8K.</value></data>
-  <data name="HwAdvisor_ModelLlama31_70b" xml:space="preserve"><value>Meta Llama 3.1 (70B, Q4). Offenes Flaggschiffmodell. Nahezu GPT-4-Qualität bei komplexen Aufgaben.</value></data>
-  <data name="HwAdvisor_ModelQwen25_32b" xml:space="preserve"><value>Alibaba Qwen 2.5 (32B). Außergewöhnliches mehrsprachiges Modell mit starkem logischem Denken.</value></data>
-  <data name="HwAdvisor_ModelMistralLarge" xml:space="preserve"><value>Mistral Large. Modell für den Unternehmenseinsatz, das Anweisungen hervorragend befolgt.</value></data>
-  <data name="HwAdvisor_ModelLlama32Latest" xml:space="preserve"><value>Meta Llama 3.2 (3B). Schnelle, effiziente Wahl für kurze Alltagsaufgaben.</value></data>
-  <data name="HwAdvisor_ModelQwen25Coder32b" xml:space="preserve"><value>Qwen 2.5 Coder (32B). Spitzen-Codemodell für komplexe Aufgaben über mehrere Dateien.</value></data>
-  <data name="HwAdvisor_ModelMxbaiEmbedLarge" xml:space="preserve"><value>Mixedbread Embed Large. Embeddings auf dem neuesten Stand für RAG und Suche.</value></data>
+  <data name="HwAdvisor_DetectionFailedError" xml:space="preserve"><value>Die Hardware konnte nicht ausgelesen werden. Wählen Sie „Erneut scannen“, um es noch einmal zu versuchen; der Grund steht im Protokoll.</value></data>
+  <data name="HwAdvisor_ModelPhi3Mini" xml:space="preserve"><value>Microsoft Phi-3 Mini (3.8B). Kurze Fragen und Zusammenfassungen, vor allem auf Englisch.</value></data>
+  <data name="HwAdvisor_ModelQwen25Tiny" xml:space="preserve"><value>Alibaba Qwen 2.5 (0.5B). Sehr schnell, nur für einfache Fragen.</value></data>
+  <data name="HwAdvisor_ModelQwen25Coder1_5b" xml:space="preserve"><value>Qwen 2.5 Coder (1.5B). Ergänzt kurze Codeabschnitte.</value></data>
+  <data name="HwAdvisor_ModelAllMiniLm" xml:space="preserve"><value>MiniLM. Für englische Dokumente; das kleinste und schnellste.</value></data>
+  <data name="HwAdvisor_ModelLlama32" xml:space="preserve"><value>Meta Llama 3.2 (3B). Alltagsfragen und Zusammenfassungen mit wenig Speicher.</value></data>
+  <data name="HwAdvisor_ModelMistral7b" xml:space="preserve"><value>Mistral (7B). Hält sich eng an Anweisungen; Chat und Texte.</value></data>
+  <data name="HwAdvisor_ModelQwen25Coder7b" xml:space="preserve"><value>Qwen 2.5 Coder (7B). Schreibt, erklärt und korrigiert Code.</value></data>
+  <data name="HwAdvisor_ModelLlama31_8b" xml:space="preserve"><value>Meta Llama 3.1 (8B). Chat, Analysen und Texte; liest lange Dokumente.</value></data>
+  <data name="HwAdvisor_ModelDeepSeekR1_8b" xml:space="preserve"><value>DeepSeek R1 (8B). Löst schwierige Fragen Schritt für Schritt und braucht deshalb länger.</value></data>
+  <data name="HwAdvisor_ModelPhi3Medium" xml:space="preserve"><value>Microsoft Phi-3 Medium (14B). Schlussfolgern und Analysen, vor allem auf Englisch.</value></data>
+  <data name="HwAdvisor_ModelDeepSeekCoderV2" xml:space="preserve"><value>DeepSeek Coder V2 (16B). Schreibt und erklärt Code in vielen Programmiersprachen.</value></data>
+  <data name="HwAdvisor_ModelNomicEmbed" xml:space="preserve"><value>Nomic Embed Text. Für englische Dokumente; erfasst längere Abschnitte.</value></data>
+  <data name="HwAdvisor_ModelQwen25_32b" xml:space="preserve"><value>Alibaba Qwen 2.5 (32B). Viele Sprachen, Analysen und lange Antworten.</value></data>
+  <data name="HwAdvisor_ModelQwen25Coder32b" xml:space="preserve"><value>Qwen 2.5 Coder (32B). Größere Programmieraufgaben über mehrere Dateien.</value></data>
+  <data name="HwAdvisor_ModelMxbaiEmbedLarge" xml:space="preserve"><value>Mixedbread Embed Large. Für englische Dokumente; genauer als die kleineren.</value></data>
   <data name="Settings_BuiltInLlm.Text" xml:space="preserve"><value>Integriertes Modell</value></data>
   <data name="Settings_GpuLayersAutomatic.Header" xml:space="preserve"><value>GPU-Schichten automatisch</value></data>
   <data name="Settings_GpuLayers.Text" xml:space="preserve"><value>GPU-Schichten</value></data>
@@ -1289,17 +1264,10 @@
   <data name="ModelMgr_CopyModelNameTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Modellnamen kopieren</value></data>
   <data name="ModelMgr_DeleteModelTip.ToolTipService.ToolTip" xml:space="preserve"><value>Modell löschen</value></data>
   <data name="ModelMgr_DeleteModelTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Modell löschen</value></data>
-  <data name="HwAdvisor_AnalyzeYourSystemTo.Text" xml:space="preserve"><value>Analysieren Sie Ihr System, um die besten KI-Modelle für Ihre Hardware zu finden.</value></data>
+  <data name="HwAdvisor_AnalyzeYourSystemTo.Text" xml:space="preserve"><value>Was dieser Computer ausführen kann und welche Ollama-Modelle dazu passen.</value></data>
   <data name="HwAdvisor_ScanningYourHardware.Text" xml:space="preserve"><value>Hardware wird gescannt</value></data>
-  <data name="HwAdvisor_SomeHardwareDetailsAre.Title" xml:space="preserve"><value>Einige Hardwaredetails sind nicht verfügbar</value></data>
-  <data name="HwAdvisor_NoNpu.Text" xml:space="preserve"><value>Kein Neuralprozessor gefunden</value></data>
-  <data name="HwAdvisor_RecommendedConfiguration.Text" xml:space="preserve"><value>Empfohlene Konfiguration</value></data>
-  <data name="HwAdvisor_RecommendedModelsForYour.Text" xml:space="preserve"><value>Empfohlene Modelle für Ihr System</value></data>
-  <data name="HwAdvisor_TheseModelsAreOptimized.Text" xml:space="preserve"><value>Diese Modelle sind für Ihre erkannten Hardware-Fähigkeiten optimiert.</value></data>
-  <data name="HwAdvisor_ChatModels.Text" xml:space="preserve"><value>Chat-Modelle</value></data>
+  <data name="HwAdvisor_RecommendedModelsForYour.Text" xml:space="preserve"><value>Empfohlene Modelle</value></data>
   <data name="HwAdvisor_Installed.Text" xml:space="preserve"><value>Installiert</value></data>
-  <data name="HwAdvisor_CodeModels.Text" xml:space="preserve"><value>Code-Modelle</value></data>
-  <data name="HwAdvisor_EmbeddingModels.Text" xml:space="preserve"><value>Embedding-Modelle</value></data>
   <data name="WfBuilder_Workflows.Text" xml:space="preserve"><value>Workflows</value></data>
   <data name="WfBuilder_NewWorkflow.Content" xml:space="preserve"><value>Neuer Workflow</value></data>
   <data name="WfBuilder_ImportWorkflow.Content" xml:space="preserve"><value>Workflow importieren</value></data>
@@ -2379,8 +2347,6 @@
   <data name="Digest_Searches.Label" xml:space="preserve"><value>Suchanfragen</value></data>
   <data name="Digest_StorageDelta.Label" xml:space="preserve"><value>Zusätzlicher Speicher</value></data>
   <data name="Digest_TokensUsed.Label" xml:space="preserve"><value>Verwendete Tokens</value></data>
-  <data name="HwAdvisor_LogicalCores.Label" xml:space="preserve"><value>Logische Kerne</value></data>
-  <data name="HwAdvisor_PerformanceTier.Label" xml:space="preserve"><value>Leistungsstufe</value></data>
   <data name="HwAdvisor_TotalRam.Label" xml:space="preserve"><value>RAM gesamt</value></data>
   <data name="HwAdvisor_VideoMemory.Label" xml:space="preserve"><value>Videospeicher</value></data>
   <data name="PastSelf_AvgSentenceLength.Label" xml:space="preserve"><value>Wörter pro Satz</value></data>
@@ -2523,7 +2489,7 @@
   <data name="Search_SavedFilterModeSemantic" xml:space="preserve"><value>Semantisch</value></data>
   <data name="Search_SavedFilterModeKeyword" xml:space="preserve"><value>Stichwort</value></data>
   <data name="Search_SavedFilterModeHybrid" xml:space="preserve"><value>Hybrid</value></data>
-  <data name="HwAdvisor_NpuFound" xml:space="preserve"><value>Neuronaler Prozessor: {0}</value></data>
+  <data name="HwAdvisor_NpuFound" xml:space="preserve"><value>Neuronaler Prozessor: {0}. Die Modelle hier nutzen ihn nicht.</value></data>
   <data name="Chat_MsgsLabel.Text" xml:space="preserve"><value>Nachrichten: </value></data>
   <data name="Digest_Messages.Text" xml:space="preserve"><value>Nachrichten: </value></data>
   <data name="Digest_Tokens.Text" xml:space="preserve"><value>Token: </value></data>
@@ -3019,4 +2985,19 @@
   <data name="CollMgr_DocumentsLoadFailed" xml:space="preserve"><value>Die Dokumente dieser Sammlung konnten nicht geladen werden. Wählen Sie die Sammlung erneut; der Grund steht im Protokoll.</value></data>
   <data name="CollMgr_NoneYetTitle.Text" xml:space="preserve"><value>Noch keine Sammlungen</value></data>
   <data name="CollMgr_NoneYetText.Text" xml:space="preserve"><value>Eine Sammlung hält zusammengehörige Dokumente an einem Ort. Geben Sie der ersten links einen Namen.</value></data>
+  <data name="ModelMgr_OnDisk" xml:space="preserve"><value>Auf dem Datenträger: {0}</value></data>
+  <data name="HwAdvisor_ChatModels" xml:space="preserve"><value>Chat-Modelle</value></data>
+  <data name="HwAdvisor_CodeModels" xml:space="preserve"><value>Code-Modelle</value></data>
+  <data name="HwAdvisor_EmbeddingModels" xml:space="preserve"><value>Embedding-Modelle</value></data>
+  <data name="HwAdvisor_ProcessorCores.Label" xml:space="preserve"><value>Prozessorkerne</value></data>
+  <data name="HwAdvisor_NoVideoMemory" xml:space="preserve"><value>Keiner</value></data>
+  <data name="HwAdvisor_SharesRam.Text" xml:space="preserve"><value>Nutzt den Arbeitsspeicher des Computers</value></data>
+  <data name="HwAdvisor_ModelMemory.Label" xml:space="preserve"><value>Speicher für ein Modell</value></data>
+  <data name="HwAdvisor_OnGraphicsCard" xml:space="preserve"><value>Auf der Grafikkarte</value></data>
+  <data name="HwAdvisor_InRam" xml:space="preserve"><value>Im Arbeitsspeicher, vom Prozessor berechnet</value></data>
+  <data name="HwAdvisor_ModelSizeUnit.Text" xml:space="preserve"><value>B: Milliarden Parameter</value></data>
+  <data name="HwAdvisor_NeedsOllama.Text" xml:space="preserve"><value>Diese Modelle laufen in Ollama. Um sie hier zu installieren, machen Sie Ollama in den Einstellungen zum aktiven Anbieter.</value></data>
+  <data name="HwAdvisor_ModelLlama33_70b" xml:space="preserve"><value>Meta Llama 3.3 (70B). Die gründlichsten Antworten in dieser Liste.</value></data>
+  <data name="HwAdvisor_ModelQwen25_14b" xml:space="preserve"><value>Alibaba Qwen 2.5 (14B). Viele Sprachen, Alltagsfragen und Analysen.</value></data>
+  <data name="HwAdvisor_ModelBgeM3" xml:space="preserve"><value>BGE-M3. Durchsucht Dokumente in vielen Sprachen.</value></data>
 </root>

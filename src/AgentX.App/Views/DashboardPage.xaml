@@ -151,9 +151,11 @@
                                            MaxLines="1"
                                            TextTrimming="CharacterEllipsis" />
                                 <TextBlock Text="{x:Bind ViewModel.TotalRamInfo, Mode=OneWay}"
-                                           Style="{StaticResource StreamDimStyle}" />
+                                           Style="{StaticResource StreamDimStyle}"
+                                           Visibility="{x:Bind ViewModel.TotalRamInfo, Mode=OneWay, Converter={StaticResource StringToVis}}" />
                                 <TextBlock Text="{x:Bind ViewModel.GpuVramInfo, Mode=OneWay}"
-                                           Style="{StaticResource StreamDimStyle}" />
+                                           Style="{StaticResource StreamDimStyle}"
+                                           Visibility="{x:Bind ViewModel.GpuVramInfo, Mode=OneWay, Converter={StaticResource StringToVis}}" />
                             </StackPanel>
                         </controls:Readout>
                     </Grid>
