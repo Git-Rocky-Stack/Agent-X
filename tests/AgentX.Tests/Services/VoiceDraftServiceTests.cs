@@ -293,9 +293,9 @@ public sealed class VoiceDraftServiceTests
     }
 
     [Fact]
-    public void SignificantWords_KeepsWordsThatCanNameATopic()
+    public void TopicWords_KeepsWordsThatCanNameATopic()
     {
-        VoiceDraftService.SignificantWords("An email to the team: I think we should ship the Q4 roadmap, roadmap!")
+        TopicWords.In("An email to the team: I think we should ship the Q4 roadmap, roadmap!")
             .Should().Equal("team", "ship", "roadmap");
     }
 
@@ -327,8 +327,8 @@ public sealed class VoiceDraftServiceTests
         List<ResurfacedInsight>? insights = null)
     {
         _temporalIdentity.Setup(s => s.GetVoiceProfileAsync(It.IsAny<CancellationToken>())).ReturnsAsync(profile);
-        _temporalIdentity.Setup(s => s.GetActiveTopicsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(topics.ToList());
+        _temporalIdentity.Setup(s => s.GetRecordedTopicsAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(topics.Select(topic => new RecordedTopic(topic, DateTime.UtcNow, DateTime.UtcNow)).ToList());
         _temporalIdentity.Setup(s => s.GetPastSelfAsync(It.IsAny<string>(), It.IsAny<DateTime?>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((string topic, DateTime? at, CancellationToken _) => pastSelf?.Invoke(topic, at));
         _temporalIdentity.Setup(s => s.GetRelevantInsightsAsync(It.IsAny<string[]>(), It.IsAny<CancellationToken>()))

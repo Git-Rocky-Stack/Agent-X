@@ -105,6 +105,12 @@ public interface ITemporalIdentityService
         CancellationToken ct = default);
 
     /// <summary>
+    /// The saved insights about a recorded topic, the most significant first: those that share at
+    /// least two of the words that name it, or its only one.
+    /// </summary>
+    Task<List<ResurfacedInsight>> GetInsightsOnTopicAsync(string topic, CancellationToken ct = default);
+
+    /// <summary>
     /// Get top insights by significance.
     /// For "my greatest hits" views.
     /// </summary>
@@ -176,18 +182,8 @@ public interface ITemporalIdentityService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Get topics the user has been exploring recently.
-    /// Shows active curiosity areas.
+    /// Every topic the user has stated a view on, the most recently stated first, each in the
+    /// wording it was recorded under, which is the wording <see cref="GetPastSelfAsync"/> looks up.
     /// </summary>
-    Task<List<string>> GetActiveTopicsAsync(
-        int days = 30,
-        CancellationToken ct = default);
-
-    /// <summary>
-    /// The topics <see cref="GetActiveTopicsAsync"/> lists, in the same order, each with when it
-    /// was first and most recently recorded.
-    /// </summary>
-    Task<List<ActiveTopic>> GetActiveTopicDetailsAsync(
-        int days = 30,
-        CancellationToken ct = default);
+    Task<List<RecordedTopic>> GetRecordedTopicsAsync(CancellationToken ct = default);
 }

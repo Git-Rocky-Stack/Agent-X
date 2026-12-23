@@ -37,10 +37,7 @@ public class UserGuideSectionSelector : DataTemplateSelector
 
     // Temporal Identity
     public DataTemplate? WeeklyDigestTemplate { get; set; }
-    public DataTemplate? TemporalIdentityTemplate { get; set; }
     public DataTemplate? PastSelfTemplate { get; set; }
-    public DataTemplate? GenerativeIdentityTemplate { get; set; }
-    public DataTemplate? InsightHarvestingTemplate { get; set; }
 
     // Automation (NEW)
     public DataTemplate? WorkflowsTemplate { get; set; }
@@ -120,10 +117,7 @@ public class UserGuideSectionSelector : DataTemplateSelector
 
                 // Temporal Identity
                 "WeeklyDigestTemplate" => WeeklyDigestTemplate,
-                "TemporalIdentityTemplate" => TemporalIdentityTemplate,
                 "PastSelfTemplate" => PastSelfTemplate,
-                "GenerativeIdentityTemplate" => GenerativeIdentityTemplate,
-                "InsightHarvestingTemplate" => InsightHarvestingTemplate,
 
                 // Automation
                 "WorkflowsTemplate" => WorkflowsTemplate,

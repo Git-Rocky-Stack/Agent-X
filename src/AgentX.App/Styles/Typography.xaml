@@ -100,6 +100,14 @@
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
+    <!-- The name of the item that is open beside a list. Its first line stands on the line of the
+         page title on the list's plate, whose box is 44 tall. -->
+    <Style x:Key="OpenItemTitleStyle" TargetType="TextBlock" BasedOn="{StaticResource HeadingLargeStyle}">
+        <Setter Property="LineHeight" Value="28" />
+        <Setter Property="Padding" Value="0,8,0,8" />
+        <Setter Property="AutomationProperties.HeadingLevel" Value="Level2" />
+    </Style>
+
     <Style x:Key="HeadingMediumStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource FontPrimary}" />
         <Setter Property="FontSize" Value="18" />

@@ -280,68 +280,8 @@
   <data name="UserGuide_GettingHelp_Footer1.Text" xml:space="preserve"><value>Agent-X，由 Strategia 出品</value></data>
   <data name="UserGuide_GettingHelp_Footer2.Text" xml:space="preserve"><value>面向每个人的本地优先 AI</value></data>
 
-  <data name="UserGuide_TemporalIdentity_Title.Text" xml:space="preserve"><value>时序身份连贯性</value></data>
-  <data name="UserGuide_TemporalIdentity_Description.Text" xml:space="preserve"><value>时序身份会根据您在应用中的操作，在本地保存一份关于您如何思考和写作的简单记录：您在聊天消息中表达的观点、AI 回复中的洞见时刻和您的注释、一个基础的文风画像，以及您打开某个对话或 Vault 文档的时长。这份记录由针对英语措辞的固定词语规则生成，而不是 AI 模型。“过往的自己”和仪表板会读取这份记录，“以我的口吻起草”会将其中一部分发送给您的 AI 提供商。</value></data>
-  <data name="UserGuide_TemporalIdentity_Tracking_Title.Text" xml:space="preserve"><value>追踪内容</value></data>
-  <data name="UserGuide_TemporalIdentity_Tracking1.Text" xml:space="preserve"><value>观点：每次回复后，系统会在您的消息中查找长度为 20 到 100 个字符、包含“I think”“I believe”或“I feel”且其后跟有“that”的句子。“that”之后的部分（4 到 49 个字符）成为一个观点的主题，每条消息最多五个；第一个提到该主题的句子成为您的立场，并用基于词表的分数（例如 good、agree、support 与 bad、disagree、wrong 的对比）记录其积极程度。其他措辞不会被追踪。</value></data>
-  <data name="UserGuide_TemporalIdentity_Tracking2.Text" xml:space="preserve"><value>洞见：每次回复后，系统还会在对话的 AI 回复中查找“key insight”“important”“realize”等标记词或感叹号，每条匹配的回复只会被保存一次，作为洞见。您在 Vault 预览中保存的每条注释也会成为洞见。参见“洞见采集”。</value></data>
-  <data name="UserGuide_TemporalIdentity_Tracking3.Text" xml:space="preserve"><value>文风：您发送的每条消息都会更新文风画像中的两个移动平均值：每句的单词数，以及一个正式程度分数（出现“therefore”或“however”时上升，出现缩写等撇号时下降）。“过往的自己”会显示该画像，“以我的口吻起草”会使用它。</value></data>
-  <data name="UserGuide_TemporalIdentity_Tracking4.Text" xml:space="preserve"><value>变化与阅读时长：当某个已知主题的积极程度分数变化超过 0.5 时，系统会记录这一变化以及之前和新的立场（参见“冲突检测”）。Agent-X 还会记录对话在 AI Chat 中、文档在 Knowledge Vault 预览中保持打开的时长；不足一秒的查看会被忽略，每次查看最多计为 30 分钟。目前还没有页面显示这些时长。</value></data>
-  <data name="UserGuide_TemporalIdentity_BeliefEvolution_Title.Text" xml:space="preserve"><value>观点演变</value></data>
-  <data name="UserGuide_TemporalIdentity_BeliefEvolution_Description.Text" xml:space="preserve"><value>没有时间线视图。在“过往的自己”页面中，按记录时的措辞输入主题（不区分大小写），然后点击“显示观点演变”：页面会说明该观点从哪个月开始被追踪、是否发生过变化，并显示当前立场及其置信度。之前的立场显示在仪表板的观点卡片上，而不是这里。“获取活跃主题”会列出过去 30 天内记录的主题。</value></data>
-  <data name="UserGuide_TemporalIdentity_Conflicts_Title.Text" xml:space="preserve"><value>冲突检测</value></data>
-  <data name="UserGuide_TemporalIdentity_Conflicts_Description.Text" xml:space="preserve"><value>每一次记录下来的变化都是一个观点冲突。仪表板上的“您的观点演变”卡片按变化幅度从大到小列出最多五个未确认的冲突，并显示主题、之前和当前的立场。确认某个冲突即可将其永久隐藏。没有可选择的处理方式，也没有置信度设置，确认操作也不会让检测变得更准确。</value></data>
-  <data name="UserGuide_TemporalIdentity_Conflicts1.Text" xml:space="preserve"><value>请把冲突当作反思的提示，而不是结论。立场就是您写下的句子，变化只通过词表分数来衡量，因此换一种说法的句子可能看起来像改变了主意，而真正的转变却可能被忽略。</value></data>
-  <data name="UserGuide_TemporalIdentity_Conflicts2.Text" xml:space="preserve"><value>冲突卡片显示主题、两种立场以及变化幅度（0.5 到 2 之间）。它不会链接到来源对话，不显示两种立场之间相隔的时间，也没有 AI 分析，并且无法添加注释。</value></data>
   <data name="UserGuide_PastSelf_Title.Text" xml:space="preserve"><value>过往的自己</value></data>
-  <data name="UserGuide_PastSelf_Description.Text" xml:space="preserve"><value>“过往的自己”根据时序身份保存的记录回答“我当时对这个主题怎么看？”，并提供“以我的口吻起草”。它按记录时的措辞查找主题，不区分大小写；查找本身不会把您的对话当作自由文本阅读，也不会询问 AI 模型。只有“以我的口吻起草”会使用您的 AI 提供商。</value></data>
-  <data name="UserGuide_PastSelf_Timeline_Title.Text" xml:space="preserve"><value>选择时间</value></data>
-  <data name="UserGuide_PastSelf_Timeline_Description.Text" xml:space="preserve"><value>没有时间线。请通过“时间范围”选项选择要查询的时间点：全部时间、过去一周、过去一个月（默认选中）、过去一年或自定义日期。</value></data>
-  <data name="UserGuide_PastSelf_Timeline1.Text" xml:space="preserve"><value>“全部时间”查询最早记录的立场；其他选项查询您在那个时间点的立场。因此，对于之后发生过变化的观点，您会看到之前的立场；在那个时间点之后才首次记录的观点则找不到。</value></data>
-  <data name="UserGuide_PastSelf_Timeline2.Text" xml:space="preserve"><value>“搜索过往的自己”可以找到按记录时的词语输入的主题；大小写以及首尾空格都不影响。“获取活跃主题”会打开“您一直在探索的主题”面板：列出您在过去 30 天内表达过观点的最多 15 个主题，每个主题都使用“搜索过往的自己”所查找的措辞，并显示首次和最近记录的时间。面板上方的搜索结果保持不变。</value></data>
-  <data name="UserGuide_PastSelf_Timeline3.Text" xml:space="preserve"><value>没有并排比较两个时间段的功能。要查看某个观点是否发生了变化，请使用“显示观点演变”或仪表板上的观点卡片。</value></data>
-  <data name="UserGuide_PastSelf_Querying_Title.Text" xml:space="preserve"><value>查询过往的自己</value></data>
-  <data name="UserGuide_PastSelf_Querying_Description.Text" xml:space="preserve"><value>输入一个主题，然后点击“搜索过往的自己”。找到后，页面会显示您在所选时间点的立场及置信度条、该观点最初被记录时那条消息的摘录，以及标题或文件名包含该主题且时间在该时间点前后 30 天内的对话和文档（各最多三个）；“相关会话”和“相关文档”只在有内容时显示。如果您的观点在所选时间点之后发生了变化，会显示“您的观点已发生演变”标签，并在当时的立场下方以“自 &lt;日期&gt; 起您的观点”显示您现在的立场。如果到那时还没有任何记录，则只显示未找到记录的提示。“获取相关洞见”会追加最多五条与您输入的任一词语匹配的洞见。</value></data>
-  <data name="UserGuide_PastSelf_QueryExample_Label.Text" xml:space="preserve"><value>查询示例：已记录的主题和时间段</value></data>
-  <data name="UserGuide_PastSelf_UseCases_Title.Text" xml:space="preserve"><value>使用场景</value></data>
-  <data name="UserGuide_PastSelf_UseCase1_Title.Text" xml:space="preserve"><value>思想考古</value></data>
-  <data name="UserGuide_PastSelf_UseCase1_Description.Text" xml:space="preserve"><value>查询您曾表达过看法的主题，即可看到最早记录的立场（“全部时间”）以及其来源消息的摘录。</value></data>
-  <data name="UserGuide_PastSelf_UseCase2_Title.Text" xml:space="preserve"><value>决策回顾</value></data>
-  <data name="UserGuide_PastSelf_UseCase2_Description.Text" xml:space="preserve"><value>选择过去某个决定的日期（“自定义日期”）并搜索该主题，即可看到您当时的立场，以及那段时间前后与该主题相关的对话和文档。</value></data>
-  <data name="UserGuide_PastSelf_UseCase3_Title.Text" xml:space="preserve"><value>一致性检查</value></data>
-  <data name="UserGuide_PastSelf_UseCase3_Description.Text" xml:space="preserve"><value>“显示观点演变”或仪表板上的观点卡片会告诉您，您对某个主题的立场自首次记录以来是否发生了变化。</value></data>
-  <data name="UserGuide_PastSelf_UseCase4_Title.Text" xml:space="preserve"><value>成长追踪</value></data>
-  <data name="UserGuide_PastSelf_UseCase4_Description.Text" xml:space="preserve"><value>“获取活跃主题”显示您在过去 30 天里表达过看法的主题，“加载画像”显示您的句子长度和正式程度目前稳定在什么水平。没有总结两个时间段之间思维变化的功能。</value></data>
-  <data name="UserGuide_GenerativeIdentity_Title.Text" xml:space="preserve"><value>生成式身份：以我的口吻起草</value></data>
-  <data name="UserGuide_GenerativeIdentity_Description.Text" xml:space="preserve"><value>“过往的自己”页面上的“以我的口吻起草”会让您当前的 AI 提供商根据您对要写内容的简短描述和可选的目标撰写一份草稿。请求会向模型说明您的文风画像（每句单词数和正式程度），引用最多五条截至页面上所选时间范围时您在与请求有共同词语的主题上记录的立场，并附上最多三条截至当时保存的相关洞见作为背景。系统要求模型只写草稿本身，使用请求的语言，并且不得编造关于您的事实或观点。使用云提供商时，这些文本会离开您的电脑。没有可用的 AI 提供商时，不会发送任何内容。</value></data>
-  <data name="UserGuide_GenerativeIdentity_HowItWorks_Title.Text" xml:space="preserve"><value>工作原理</value></data>
-  <data name="UserGuide_GenerativeIdentity_Step1.Text" xml:space="preserve"><value>您发送的每条聊天消息都会更新文风画像。“过往的自己”页面上的“加载画像”会显示样本数、平均句长和文风标签（Casual、Balanced 或 Formal）；在您发送第一条消息之前显示“Not enough data”。</value></data>
-  <data name="UserGuide_GenerativeIdentity_Step2.Text" xml:space="preserve"><value>在页面顶部选择一个时间范围（“全部时间”会使用截至目前记录的所有内容），输入上下文以及可选的目标，然后点击“生成草稿”。草稿会随着模型的撰写逐步显示；点击“取消”会停止撰写且不保留任何内容。草稿下方的说明会指出由哪个模型撰写、是否参考了您的文风画像，以及使用了哪些截至哪一天记录的观点。如果无法连接 AI 提供商或提供商出错，该区域会说明原因且不显示草稿。</value></data>
-  <data name="UserGuide_GenerativeIdentity_Step3.Text" xml:space="preserve"><value>“复制”会把完成的草稿放到剪贴板上（撰写草稿期间不可用）；您可以将其粘贴到需要的地方，例如 AI Chat 的消息框。没有评分功能，不能调整设置后重新生成，也无法将草稿直接插入对话。</value></data>
-  <data name="UserGuide_GenerativeIdentity_Voice_Title.Text" xml:space="preserve"><value>语气分析</value></data>
-  <data name="UserGuide_GenerativeIdentity_Voice_Description.Text" xml:space="preserve"><value>文风画像包含两项指标，都根据您的聊天消息更新：</value></data>
-  <data name="UserGuide_GenerativeIdentity_Voice1.Text" xml:space="preserve"><value>句子长度：每句平均单词数。第一条消息确定初始值，前十条消息的权重相同，之后每条新消息占 10% 的权重。</value></data>
-  <data name="UserGuide_GenerativeIdentity_Voice2.Text" xml:space="preserve"><value>正式程度：取值 0 到 1 的分数。使用“therefore”或“however”的消息得 0.8，否则为 0.5 减去每个撇号（如缩写）0.05，最低为 0。前 20 条消息的权重相同，之后每条新消息占 5% 的权重。不分析词汇、惯用语或标点习惯。</value></data>
-  <data name="UserGuide_GenerativeIdentity_Voice3.Text" xml:space="preserve"><value>文风标签：低于 0.3 显示为 Casual，低于 0.6 显示为 Balanced，更高则为 Formal。只有一个画像，没有可选择的不同语体，也无法在应用中编辑或重置。</value></data>
-  <data name="UserGuide_GenerativeIdentity_Access_Title.Text" xml:space="preserve"><value>使用“以我之名起草”</value></data>
-  <data name="UserGuide_GenerativeIdentity_Access_Description.Text" xml:space="preserve"><value>“以我的口吻起草”只在“过往的自己”页面中提供：</value></data>
-  <data name="UserGuide_GenerativeIdentity_Access1.Text" xml:space="preserve"><value>打开“过往的自己”，选择一个时间范围，转到“以我的口吻起草”，填写上下文和可选的目标，然后点击“生成草稿”。没有长度或语气选项。</value></data>
-  <data name="UserGuide_GenerativeIdentity_Access2.Text" xml:space="preserve"><value>AI Chat 没有 /draft 或 /refine 命令，也无法从对话中启动“以我的口吻起草”。</value></data>
-  <data name="UserGuide_InsightHarvesting_Title.Text" xml:space="preserve"><value>洞见采集</value></data>
-  <data name="UserGuide_InsightHarvesting_Description.Text" xml:space="preserve"><value>洞见采集会为看起来重要的时刻保存简短记录。每次回复后，Agent-X 会在对话的 AI 回复中查找标记词，并把每条匹配的回复保存一次，作为洞见；您保存的每条注释也会成为洞见。洞见保存在您的电脑上，只是“以我的口吻起草”会把最多三条相关洞见放进发给 AI 提供商的请求中。只有在“过往的自己”页面中获取相关洞见时才能看到它们；它们不会出现在仪表板、每周摘要或搜索中。</value></data>
-  <data name="UserGuide_InsightHarvesting_Automatic_Title.Text" xml:space="preserve"><value>自动检测</value></data>
-  <data name="UserGuide_InsightHarvesting_Automatic_Description.Text" xml:space="preserve"><value>每次回复后，系统会使用固定词表，对对话中尚未采集的 AI 回复进行检测：</value></data>
-  <data name="UserGuide_InsightHarvesting_Automatic1.Text" xml:space="preserve"><value>突破类词语：包含“breakthrough”“key insight”“important”“realize”“discover”“aha”或“eureka”的回复会被采集，这些词会使其基础重要性 0.6 增加 0.2。</value></data>
-  <data name="UserGuide_InsightHarvesting_Automatic2.Text" xml:space="preserve"><value>兴奋标记：感叹号或“amazing”“incredible”“fascinating”“interesting”同样会使回复被采集，并增加 0.1。由于这些词很常见，许多普通回复也会被采集。</value></data>
-  <data name="UserGuide_InsightHarvesting_Automatic3.Text" xml:space="preserve"><value>高亮：您在 Vault 预览中保存的每条注释都会成为重要性为 0.7 的洞见，其主题取自备注；没有备注时取自高亮文本。不会检测新的关联或综合结论。</value></data>
-  <data name="UserGuide_InsightHarvesting_Cards_Title.Text" xml:space="preserve"><value>保存的洞见</value></data>
-  <data name="UserGuide_InsightHarvesting_Cards_Description.Text" xml:space="preserve"><value>每条洞见保存回复的前 500 个字符、一个主题（如果回复中有“I think that ...”的说法则取之，否则为 General Insight）、重要性分数以及采集时间。例如：</value></data>
-  <data name="UserGuide_InsightHarvesting_CardExample_Title.Text" xml:space="preserve"><value>“The key insight is that productivity comes from doing less of what does not matter.”</value></data>
-  <data name="UserGuide_InsightHarvesting_CardExample_Content.Text" xml:space="preserve"><value>因包含“key insight”而从 AI 回复中采集。主题：General Insight。重要性：0.8。</value></data>
-  <data name="UserGuide_InsightHarvesting_Managing_Title.Text" xml:space="preserve"><value>管理洞见</value></data>
-  <data name="UserGuide_InsightHarvesting_Managing1.Text" xml:space="preserve"><value>洞见只在“过往的自己”页面中列出：输入一个词并点击“获取相关洞见”，即可看到最多五条重要性高于 0.5、正文包含您输入的词语的洞见，按重要性从高到低排列，并显示其时间和匹配原因。仪表板上没有洞见列表，命令面板中也没有相关条目，且不支持排序或筛选。</value></data>
-  <data name="UserGuide_InsightHarvesting_Managing2.Text" xml:space="preserve"><value>洞见不会链接回其所在的对话，也无法带出处复制、另存为注释或转换为 Vault 笔记。</value></data>
-  <data name="UserGuide_InsightHarvesting_Managing3.Text" xml:space="preserve"><value>无法在应用中为洞见加星标、忽略、编辑或删除，也没有任何反馈能调整检测；词表是固定的。</value></data>
+  <data name="UserGuide_PastSelf_Description.Text" xml:space="preserve"><value>“过往的自己”显示您在过去某个时间对某个主题的看法，并按您的写作方式撰写草稿。</value></data>
 
   <!-- UserGuide Extended sections (parity restoration) -->
   <data name="UserGuide_KeyboardShortcuts_Action8.Text" xml:space="preserve"><value>显示“键盘快捷键”列表：全局快捷键以及当前页面注册的快捷键</value></data>
@@ -493,7 +433,7 @@
   <data name="UserGuide_Annotations_Surface1.Text" xml:space="preserve"><value>注释页面：列出每条注释及其文档名称、高亮文本、备注和颜色。Vault 预览会按从新到旧的顺序列出所显示文档的注释，每条都带有删除按钮。</value></data>
   <data name="UserGuide_Annotations_Surface2.Text" xml:space="preserve"><value>不会在文本中标出：预览中的段落文本不会在有注释的位置高亮显示，也无法将带注释的文档导出为 PDF。</value></data>
   <data name="UserGuide_Annotations_Surface3.Text" xml:space="preserve"><value>不会用于回答：“向您的文件提问”和 AI Chat 不会提高带注释段落的权重，也不会向模型特别指出它们。</value></data>
-  <data name="UserGuide_Annotations_Surface4.Text" xml:space="preserve"><value>洞见：每条新注释也会成为洞见（参见“洞见采集”）。注释不会出现在每周摘要或知识图谱中。</value></data>
+  <data name="UserGuide_Annotations_Surface4.Text" xml:space="preserve"><value>洞见：每条新注释也会成为洞见（参见“过往的自己”）。注释不会出现在每周摘要或知识图谱中。</value></data>
   <data name="UserGuide_AudioTranscription_Title.Text" xml:space="preserve"><value>音频转录</value></data>
   <data name="UserGuide_AudioTranscription_Description.Text" xml:space="preserve"><value>在“模型管理器”页面安装本地 Whisper 模型后，Agent-X 会在您自己的计算机上将语音转录为文本。通过“导入文件夹”、监视文件夹或空 Vault 的拖放区将音频文件（WAV、MP3、M4A、FLAC、OGG、WebM）导入 Knowledge Vault，每个文件都会作为带时间戳的转录文本导入，语义搜索、向您的文件提问、Quick Actions 和工作流都能像使用其他文档一样使用它。在 AI Chat 中，麦克风按钮可将语音转换为消息框中的文字。</value></data>
   <data name="UserGuide_AudioTranscription_HowItWorks_Title.Text" xml:space="preserve"><value>转录的工作方式</value></data>
@@ -1277,7 +1217,7 @@
   <data name="CollMgr_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>描述(可选)</value></data>
   <data name="CollMgr_Loading.Text" xml:space="preserve"><value>正在加载...</value></data>
   <data name="CollMgr_SelectACollection.Text" xml:space="preserve"><value>选择一个合集</value></data>
-  <data name="CollMgr_ChooseACollectionFrom.Text" xml:space="preserve"><value>在左侧面板中选择一个合集以查看其文档。合集可帮助您将 Knowledge Vault 整理为主题分组。</value></data>
+  <data name="CollMgr_ChooseACollectionFrom.Text" xml:space="preserve"><value>其中的文档会列在此处。</value></data>
   <data name="CollMgr_Updated.Text" xml:space="preserve"><value>更新于 </value></data>
   <data name="CollMgr_DocumentsInThisCollection.Text" xml:space="preserve"><value>此合集中的文档</value></data>
   <data name="CollMgr_RemoveFromCollectionTip.ToolTipService.ToolTip" xml:space="preserve"><value>从合集中移除</value></data>
@@ -1419,39 +1359,14 @@
   <data name="Digest_NoConversationsThisPeriod.Text" xml:space="preserve"><value>本时段没有会话</value></data>
   <data name="Digest_ReportHistory.Text" xml:space="preserve"><value>报告历史</value></data>
   <data name="PastSelf_PastSelf.Text" xml:space="preserve"><value>过往的自己</value></data>
-  <data name="PastSelf_QueryYourBeliefsInsights.Text" xml:space="preserve"><value>查询您的观点、洞见及其随时间的演变。</value></data>
-  <data name="PastSelf_WhatDidIThink.Text" xml:space="preserve"><value>我当时怎么想？</value></data>
-  <data name="PastSelf_EnterATopicEPh.PlaceholderText" xml:space="preserve"><value>输入主题(例如“远程办公”“AI 安全”“微服务”)</value></data>
-  <data name="PastSelf_SearchPastSelf.Content" xml:space="preserve"><value>搜索过往的自己</value></data>
-  <data name="PastSelf_TimePeriod.Text" xml:space="preserve"><value>时间范围</value></data>
-  <data name="PastSelf_AllTime.Content" xml:space="preserve"><value>全部时间</value></data>
-  <data name="PastSelf_PastWeek.Content" xml:space="preserve"><value>过去一周</value></data>
-  <data name="PastSelf_PastMonth.Content" xml:space="preserve"><value>过去一个月</value></data>
-  <data name="PastSelf_PastYear.Content" xml:space="preserve"><value>过去一年</value></data>
-  <data name="PastSelf_CustomDate.Content" xml:space="preserve"><value>自定义日期</value></data>
-  <data name="PastSelf_QuickActions.Text" xml:space="preserve"><value>快捷操作</value></data>
-  <data name="PastSelf_GetRelevantInsights.Content" xml:space="preserve"><value>获取相关洞见</value></data>
-  <data name="PastSelf_ShowBeliefEvolution.Content" xml:space="preserve"><value>显示观点演变</value></data>
-  <data name="PastSelf_GetActiveTopics.Content" xml:space="preserve"><value>获取活跃主题</value></data>
-  <data name="PastSelf_SearchingYourPast.Text" xml:space="preserve"><value>正在搜索您的过往...</value></data>
-  <data name="PastSelf_YourViewHasEvolved.Text" xml:space="preserve"><value>您的观点已发生演变</value></data>
-  <data name="PastSelf_Confidence.Text" xml:space="preserve"><value>置信度</value></data>
-  <data name="PastSelf_EvidenceFromYourConversations.Text" xml:space="preserve"><value>来自会话的证据</value></data>
-  <data name="PastSelf_RelatedConversations.Text" xml:space="preserve"><value>相关会话</value></data>
-  <data name="PastSelf_RelatedDocuments.Text" xml:space="preserve"><value>相关文档</value></data>
-  <data name="PastSelf_RelevantInsightsFromYour.Text" xml:space="preserve"><value>来自过往的相关洞见</value></data>
-  <data name="PastSelf_TopicsYouVeBeen.Text" xml:space="preserve"><value>您一直在探索的主题</value></data>
   <data name="PastSelf_DraftAsMe.Text" xml:space="preserve"><value>以我的口吻起草</value></data>
-  <data name="PastSelf_GenerateTextInYour.Text" xml:space="preserve"><value>您的 AI 提供商会以从您的聊天消息中测得的写作风格撰写草稿，并遵循您在上方所选时间范围之前记录的观点。</value></data>
-  <data name="PastSelf_LoadProfile.Content" xml:space="preserve"><value>加载画像</value></data>
-  <data name="PastSelf_Words.Text" xml:space="preserve"><value> 词</value></data>
-  <data name="PastSelf_Context.Text" xml:space="preserve"><value>上下文</value></data>
-  <data name="PastSelf_DescribeWhatYouRePh.PlaceholderText" xml:space="preserve"><value>描述您要写的内容(例如“给团队的一封关于 Q4 路线图的邮件”)</value></data>
-  <data name="PastSelf_Goal.Text" xml:space="preserve"><value>目标</value></data>
-  <data name="PastSelf_WhatYouWantToPh.PlaceholderText" xml:space="preserve"><value>您想达成的目标(可选,例如“说服他们采用新时间表”)</value></data>
+  <data name="PastSelf_GenerateTextInYour.Text" xml:space="preserve"><value>您的 AI 提供商会按您的写作方式撰写文字，并遵循您记录的观点。</value></data>
+  <data name="PastSelf_Context.Text" xml:space="preserve"><value>要写的内容</value></data>
+  <data name="PastSelf_DescribeWhatYouRePh.PlaceholderText" xml:space="preserve"><value>示例：给团队的邮件，介绍下个季度的计划</value></data>
+  <data name="PastSelf_Goal.Text" xml:space="preserve"><value>目标（可选）</value></data>
+  <data name="PastSelf_WhatYouWantToPh.PlaceholderText" xml:space="preserve"><value>示例：让他们同意新的日期</value></data>
   <data name="PastSelf_GenerateDraft.Content" xml:space="preserve"><value>生成草稿</value></data>
-  <data name="PastSelf_GeneratedDraft.Text" xml:space="preserve"><value>已生成的草稿</value></data>
-  <data name="PastSelf_Copy.Content" xml:space="preserve"><value>复制</value></data>
+  <data name="PastSelf_Copy.Content" xml:space="preserve"><value>复制草稿</value></data>
   <data name="QuickAct_QuickActions.Text" xml:space="preserve"><value>Quick Actions</value></data>
   <data name="QuickAct_ExtractKeyPoints.Content" xml:space="preserve"><value>提取要点</value></data>
   <data name="QuickAct_InputText.Text" xml:space="preserve"><value>文本</value></data>
@@ -1919,48 +1834,21 @@
   <data name="Main_JumpToUntitledConversation" xml:space="preserve"><value>未命名对话</value></data>
   <data name="Main_JumpToOnboarding" xml:space="preserve"><value>新手引导</value></data>
   <data name="PastSelf_CancelDraft.Content" xml:space="preserve"><value>取消</value></data>
-  <data name="PastSelf_DraftWriting.Text" xml:space="preserve"><value>正在撰写草稿...</value></data>
-  <data name="PastSelf_DraftNeedsContext" xml:space="preserve"><value>请先在“上下文”中描述您要写的内容。</value></data>
+  <data name="PastSelf_DraftWriting.Text" xml:space="preserve"><value>正在撰写草稿</value></data>
   <data name="PastSelf_DraftNoProvider" xml:space="preserve"><value>没有可用的 AI 提供商，因此未撰写草稿。请在“设置 &gt; AI 提供商”中选择一个提供商，用“测试连接”检查后再试。</value></data>
-  <data name="PastSelf_DraftFailed" xml:space="preserve"><value>AI 提供商无法撰写草稿：{0}</value></data>
-  <data name="PastSelf_DraftEmpty" xml:space="preserve"><value>AI 提供商返回了空草稿。请重试，或更详细地描述上下文。</value></data>
+  <data name="PastSelf_DraftFailed" xml:space="preserve"><value>AI 提供商未能撰写草稿。请在“设置 &gt; AI 提供商”中用“测试连接”检查后再试。</value></data>
+  <data name="PastSelf_DraftEmpty" xml:space="preserve"><value>AI 提供商返回了空草稿。请重试，或更详细地说明要写的内容。</value></data>
   <data name="PastSelf_DraftCancelled" xml:space="preserve"><value>已取消草稿，未保留任何内容。</value></data>
   <data name="PastSelf_DraftBasisModel" xml:space="preserve"><value>撰写者：{0}</value></data>
-  <data name="PastSelf_DraftBasisVoice" xml:space="preserve"><value>遵循上方画像中测得的写作风格。</value></data>
+  <data name="PastSelf_DraftBasisVoice" xml:space="preserve"><value>遵循上方的写作风格。</value></data>
   <data name="PastSelf_DraftBasisNoVoice" xml:space="preserve"><value>尚未测得写作风格，因此草稿使用中性语气。</value></data>
   <data name="PastSelf_DraftBasisViews" xml:space="preserve"><value>使用的观点（截至 {0} 的记录）：{1}</value></data>
   <data name="PastSelf_DraftBasisNoViews" xml:space="preserve"><value>截至 {0} 记录的观点均与此草稿无关。</value></data>
   <data name="PastSelf_DraftBasisInsights" xml:space="preserve"><value>作为背景使用的已保存洞见：{0}</value></data>
-  <data name="PastSelf_NoRecords" xml:space="preserve"><value>在所选时间范围内未找到关于“{0}”的记录。</value></data>
-  <data name="PastSelf_ThoughtAbout" xml:space="preserve"><value>以下是您对 {0} 的看法。</value></data>
-  <data name="PastSelf_ThoughtAboutWhen" xml:space="preserve"><value>以下是您{1}对 {0} 的看法。</value></data>
-  <data name="PastSelf_TimeToday" xml:space="preserve"><value>今天</value></data>
-  <data name="PastSelf_TimeYesterday" xml:space="preserve"><value>昨天</value></data>
-  <data name="PastSelf_TimeDaysAgo" xml:space="preserve"><value>{0} 天前</value></data>
-  <data name="PastSelf_TimeAboutAWeekAgo" xml:space="preserve"><value>大约一周前</value></data>
-  <data name="PastSelf_TimeWeeksAgo" xml:space="preserve"><value>大约 {0} 周前</value></data>
-  <data name="PastSelf_TimeAboutAMonthAgo" xml:space="preserve"><value>大约一个月前</value></data>
-  <data name="PastSelf_TimeMonthsAgo" xml:space="preserve"><value>大约 {0} 个月前</value></data>
-  <data name="PastSelf_TimeAboutAYearAgo" xml:space="preserve"><value>大约一年前</value></data>
-  <data name="PastSelf_TimeYearsAgo" xml:space="preserve"><value>大约 {0} 年前</value></data>
-  <data name="PastSelf_SearchFailed" xml:space="preserve"><value>搜索失败：{0}</value></data>
-  <data name="PastSelf_InsightsFound" xml:space="preserve"><value>找到的相关洞见：{0}</value></data>
-  <data name="PastSelf_NoInsights" xml:space="preserve"><value>未找到相关洞见。</value></data>
-  <data name="PastSelf_InsightRelatedTo" xml:space="preserve"><value>相关主题：{0}</value></data>
-  <data name="PastSelf_InsightsFailed" xml:space="preserve"><value>无法获取洞见：{0}</value></data>
-  <data name="PastSelf_NoEvolution" xml:space="preserve"><value>尚未记录“{0}”的观点演变。</value></data>
-  <data name="PastSelf_BeliefEvolved" xml:space="preserve"><value>自 {1} 以来，您对 {0} 的观点已发生演变。</value></data>
-  <data name="PastSelf_BeliefConsistent" xml:space="preserve"><value>自 {1} 以来，您对 {0} 的观点一直未变。</value></data>
-  <data name="PastSelf_EvolutionFailed" xml:space="preserve"><value>无法获取观点演变：{0}</value></data>
-  <data name="PastSelf_ActiveTopicsFound" xml:space="preserve"><value>近期探索的主题：{0}</value></data>
-  <data name="PastSelf_NoActiveTopics" xml:space="preserve"><value>过去 30 天内未检测到活跃主题。</value></data>
-  <data name="PastSelf_ActiveTopicsFailed" xml:space="preserve"><value>无法获取活跃主题：{0}</value></data>
-  <data name="PastSelf_VoiceProfileFailed" xml:space="preserve"><value>无法加载写作画像：{0}</value></data>
-  <data name="PastSelf_StyleNotEnoughData" xml:space="preserve"><value>数据不足</value></data>
+  <data name="PastSelf_VoiceProfileFailed" xml:space="preserve"><value>无法读取您的写作风格。</value></data>
   <data name="PastSelf_StyleCasual" xml:space="preserve"><value>随意</value></data>
   <data name="PastSelf_StyleBalanced" xml:space="preserve"><value>适中</value></data>
   <data name="PastSelf_StyleFormal" xml:space="preserve"><value>正式</value></data>
-  <data name="PastSelf_GuideQueryExample.Text" xml:space="preserve"><value>主题：Remote work is better for focus；时间范围：过去一年</value></data>
   <data name="Settings_ApiKey2.Text" xml:space="preserve"><value>API 密钥</value></data>
   <data name="Settings_Endpoint3.Text" xml:space="preserve"><value>API 地址</value></data>
   <data name="Settings_DefaultModel2.Text" xml:space="preserve"><value>默认模型</value></data>
@@ -2113,7 +2001,6 @@
   <data name="TimeAgo_DateFormat" xml:space="preserve"><value>yyyy年M月d日</value></data>
   <data name="PastSelf_ViewSince" xml:space="preserve"><value>自 {0} 起您的观点</value></data>
   <data name="PastSelf_TopicRecorded" xml:space="preserve"><value>记录于：{0}</value></data>
-  <data name="PastSelf_TopicRecordedSpan" xml:space="preserve"><value>首次记录：{0}；最近记录：{1}</value></data>
   <data name="Privacy_AgentXIsDesigned.Text" xml:space="preserve"><value>Agent-X 以隐私为核心原则设计。您的所有数据 (文档、会话、嵌入和设置) 均存储在您的本地设备上。我们不运营任何处理或存储您个人数据的云服务器。</value></data>
   <data name="Privacy_OurLocalFirstArchitecture.Text" xml:space="preserve"><value>我们的本地优先架构意味着,您对在 Agent-X 中创建或导入的每一条信息都保有完全的所有权和控制权。无需创建账户,没有数据同步,也不传输任何遥测数据。</value></data>
   <data name="Privacy_InformationWeCollect.Text" xml:space="preserve"><value>我们收集的信息</value></data>
@@ -2811,9 +2698,9 @@
   <data name="HwAdvisor_PerformanceTier.Label" xml:space="preserve"><value>性能等级</value></data>
   <data name="HwAdvisor_TotalRam.Label" xml:space="preserve"><value>总内存</value></data>
   <data name="HwAdvisor_VideoMemory.Label" xml:space="preserve"><value>显存</value></data>
-  <data name="PastSelf_AvgSentenceLength.Label" xml:space="preserve"><value>平均句长</value></data>
-  <data name="PastSelf_Samples.Label" xml:space="preserve"><value>样本</value></data>
-  <data name="PastSelf_Style.Label" xml:space="preserve"><value>风格</value></data>
+  <data name="PastSelf_AvgSentenceLength.Label" xml:space="preserve"><value>每句词数</value></data>
+  <data name="PastSelf_Samples.Label" xml:space="preserve"><value>已测量的消息</value></data>
+  <data name="PastSelf_Style.Label" xml:space="preserve"><value>您的写作风格</value></data>
   <data name="Settings_Today.Label" xml:space="preserve"><value>今日</value></data>
   <data name="Settings_TotalSpend.Label" xml:space="preserve"><value>总支出</value></data>
   <data name="Settings_TotalTokens.Label" xml:space="preserve"><value>总 Token 数</value></data>
@@ -2977,7 +2864,6 @@
   <data name="WfBuilder_Tok.Text" xml:space="preserve"><value>令牌：</value></data>
   <data name="WfBuilder_Tokens.Text" xml:space="preserve"><value>令牌：</value></data>
   <data name="Comp_TokensRun.Text" xml:space="preserve"><value>令牌：</value></data>
-  <data name="CollMgr_Documents.Text" xml:space="preserve"><value>文档：</value></data>
   <data name="Dash_CollectionsRun.Text" xml:space="preserve"><value>合集：</value></data>
   <data name="Dash_TokensUsedRun.Text" xml:space="preserve"><value>已用令牌：</value></data>
   <data name="Digest_Docs.Text" xml:space="preserve"><value>文档</value></data>
@@ -3187,4 +3073,45 @@
   <data name="WfBuilder_RunDetailSteps" xml:space="preserve"><value>步骤：{0}/{1}</value></data>
   <data name="WfBuilder_RunDetailTokens" xml:space="preserve"><value>步骤：{0}/{1}，Token：{2}</value></data>
   <data name="Search_SearchFailedModel" xml:space="preserve"><value>搜索失败。此模式需要嵌入模型：请在模型管理器中检查，或使用关键词模式。</value></data>
+  <data name="PastSelf_FindTopic.PlaceholderText" xml:space="preserve"><value>查找主题</value></data>
+  <data name="PastSelf_TopicList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>已记录的主题</value></data>
+  <data name="PastSelf_NoMatch.Text" xml:space="preserve"><value>没有包含这些词的主题。</value></data>
+  <data name="PastSelf_NoTopicsYet.Text" xml:space="preserve"><value>尚未记录任何观点</value></data>
+  <data name="PastSelf_NoTopicsHint.Text" xml:space="preserve"><value>在 AI Chat 中用英语写“I think that...”、“I believe that...”或“I feel that...”，该观点就会保存在这里。</value></data>
+  <data name="PastSelf_PickATopic.Text" xml:space="preserve"><value>选择一个主题</value></data>
+  <data name="PastSelf_PickATopicHint.Text" xml:space="preserve"><value>您对该主题的看法会在此处打开：首次记录时的看法，或您所选时间的看法。</value></data>
+  <data name="PastSelf_When.Text" xml:space="preserve"><value>您当时的观点</value></data>
+  <data name="PastSelf_WhenFirst.Content" xml:space="preserve"><value>首次记录</value></data>
+  <data name="PastSelf_WhenWeekAgo.Content" xml:space="preserve"><value>一周前</value></data>
+  <data name="PastSelf_WhenMonthAgo.Content" xml:space="preserve"><value>一个月前</value></data>
+  <data name="PastSelf_WhenYearAgo.Content" xml:space="preserve"><value>一年前</value></data>
+  <data name="PastSelf_WhenOnDate.Content" xml:space="preserve"><value>指定日期</value></data>
+  <data name="PastSelf_ViewThen.Label" xml:space="preserve"><value>当时的观点</value></data>
+  <data name="PastSelf_FirstRecorded.Label" xml:space="preserve"><value>首次记录</value></data>
+  <data name="PastSelf_LastRecorded.Label" xml:space="preserve"><value>最近记录</value></data>
+  <data name="PastSelf_Confidence.Label" xml:space="preserve"><value>置信度</value></data>
+  <data name="PastSelf_NothingThen" xml:space="preserve"><value>到那时为止，该主题尚无任何记录。您最早的观点记录于 {0}。</value></data>
+  <data name="PastSelf_WhatYouWrote.Text" xml:space="preserve"><value>您写的内容</value></data>
+  <data name="PastSelf_Conversations.Text" xml:space="preserve"><value>那段时间的对话</value></data>
+  <data name="PastSelf_Documents.Text" xml:space="preserve"><value>那段时间的文档</value></data>
+  <data name="PastSelf_Insights.Text" xml:space="preserve"><value>关于该主题的已保存洞见</value></data>
+  <data name="PastSelf_TopicsFailed" xml:space="preserve"><value>无法读取已记录的主题。请重新打开此页面。</value></data>
+  <data name="PastSelf_LookUpFailed" xml:space="preserve"><value>无法读取该观点。请重新选择主题。</value></data>
+  <data name="PastSelf_NoStyleYet" xml:space="preserve"><value>尚未测量写作风格。写作风格根据您在 AI Chat 中发送的消息测量。</value></data>
+  <data name="PastSelf_DraftMoment.Text" xml:space="preserve"><value>遵循我的观点，时间为</value></data>
+  <data name="PastSelf_DraftToday.Content" xml:space="preserve"><value>今天</value></data>
+  <data name="UserGuide_PastSelf_Topics_Title.Text" xml:space="preserve"><value>主题的来源</value></data>
+  <data name="UserGuide_PastSelf_Topics1.Text" xml:space="preserve"><value>当您在 AI Chat 中发送的消息包含“I think that...”、“I believe that...”或“I feel that...”时，句子的其余部分会成为主题，您的观点会连同日期一起记录。仅适用于英语句子。</value></data>
+  <data name="UserGuide_PastSelf_Topics2.Text" xml:space="preserve"><value>所有内容都保存在您的电脑上。只有“以我的口吻起草”会将其中一部分发送给您的 AI 提供商。</value></data>
+  <data name="UserGuide_PastSelf_LookUp_Title.Text" xml:space="preserve"><value>查看以前的观点</value></data>
+  <data name="UserGuide_PastSelf_LookUp1.Text" xml:space="preserve"><value>从列表中选择一个主题。“查找主题”会将列表缩小到包含您所输入词语的主题。</value></data>
+  <data name="UserGuide_PastSelf_LookUp2.Text" xml:space="preserve"><value>“首次记录”显示您最早的观点。其他按键显示一周、一个月或一年前，或您所选日期时的观点。</value></data>
+  <data name="UserGuide_PastSelf_LookUp3.Text" xml:space="preserve"><value>如果您的观点后来发生了变化，当前观点会连同变化日期显示在下方。仪表板的“您的观点演变”会列出最近的变化。</value></data>
+  <data name="UserGuide_PastSelf_LookUp4.Text" xml:space="preserve"><value>观点下方依次是最初读取该观点的消息、该时间前后 30 天内与主题相关的对话和文档，以及已保存的洞见：您的注释，以及包含“important”或“key insight”等词的 AI 回复。</value></data>
+  <data name="UserGuide_PastSelf_Draft_Title.Text" xml:space="preserve"><value>以我的口吻起草</value></data>
+  <data name="UserGuide_PastSelf_Draft1.Text" xml:space="preserve"><value>说明要写的内容，按需添加目标，选择遵循今天的观点还是以前的观点，然后点击“生成草稿”。“取消”会停止撰写，且不保留任何内容。</value></data>
+  <data name="UserGuide_PastSelf_Draft2.Text" xml:space="preserve"><value>草稿遵循根据您的聊天消息测得的写作风格：每句的词数，以及语气是随意还是正式。</value></data>
+  <data name="UserGuide_PastSelf_Draft3.Text" xml:space="preserve"><value>您的写作风格、最多五条观点以及最多三条相关洞见会发送给当前的 AI 提供商。使用云提供商时，这些文字会离开您的电脑。</value></data>
+  <data name="UserGuide_PastSelf_Draft4.Text" xml:space="preserve"><value>草稿下方显示撰写它的模型以及所用的观点。“复制草稿”会将文字复制到剪贴板。</value></data>
+  <data name="CollMgr_Created.Text" xml:space="preserve"><value>创建于 </value></data>
 </root>

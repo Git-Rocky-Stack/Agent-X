@@ -17,6 +17,7 @@
              =========================================================== -->
 
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
+        <converters:CountToVisibilityConverter x:Key="CountToVis" />
         <converters:BoolToVisibilityConverter x:Key="InverseBoolToVis" IsInverted="True" />
         <converters:NullToVisibilityConverter x:Key="NullToVis" />
         <converters:NullToVisibilityConverter x:Key="InverseNullToVis" IsInverted="True" />
@@ -194,7 +195,8 @@
                                                       HorizontalContentAlignment="Stretch" />
                                     <ItemsRepeater ItemsSource="{x:Bind Children}"
                                                    ItemTemplate="{StaticResource CollectionRowTemplate}"
-                                                   Margin="24,0,0,0">
+                                                   Margin="24,0,0,0"
+                                                   Visibility="{x:Bind Children.Count, Mode=OneWay, Converter={StaticResource CountToVis}}">
                                         <ItemsRepeater.Layout>
                                             <StackLayout Spacing="8" />
                                         </ItemsRepeater.Layout>
@@ -247,12 +249,11 @@
                         Style="{StaticResource WelcomeCardStyle}">
                     <StackPanel HorizontalAlignment="Left"
                                 Spacing="8">
-                        <TextBlock x:Uid="CollMgr_SelectACollection" Text="Select a Collection"
+                        <TextBlock x:Uid="CollMgr_SelectACollection" Text="Pick a collection"
                                    Style="{StaticResource HeadingSmallStyle}" />
-                        <TextBlock x:Uid="CollMgr_ChooseACollectionFrom" Text="Choose a collection from the left panel to view its documents. Collections help you organize your knowledge vault into focused groups."
+                        <TextBlock x:Uid="CollMgr_ChooseACollectionFrom" Text="Its documents are listed here."
                                    Style="{StaticResource BodySecondaryStyle}"
-                                   TextWrapping="Wrap"
-                                   MaxWidth="380" />
+                                   TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>
 
@@ -262,21 +263,29 @@
                               HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1640" HorizontalAlignment="Left"
                                 MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1640), Mode=OneWay}">
-                        <!-- Row 0: Collection header -->
+                        <!-- Its name, what it is for and how old it is, with what can be done with it -->
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
-                            <StackPanel Spacing="4">
+                            <StackPanel>
                                 <TextBlock Text="{x:Bind ViewModel.SelectedCollection.Name, Mode=OneWay}"
-                                           Style="{StaticResource HeadingLargeStyle}"
-                                           VerticalAlignment="Center" />
+                                           Style="{StaticResource OpenItemTitleStyle}" />
 
                                 <TextBlock Text="{x:Bind ViewModel.SelectedCollection.Description, Mode=OneWay}"
                                            Style="{StaticResource BodySecondaryStyle}"
                                            Visibility="{x:Bind ViewModel.SelectedCollection.Description, Mode=OneWay, Converter={StaticResource StringToVis}}" />
+
+                                <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,8,0,0">
+                                    <TextBlock Style="{StaticResource CaptionStyle}">
+                                        <Run x:Uid="CollMgr_Created" Text="Created " /><Run Text="{x:Bind ViewModel.SelectedCollection.CreatedAtFormatted, Mode=OneWay}" />
+                                    </TextBlock>
+                                    <TextBlock Style="{StaticResource CaptionStyle}">
+                                        <Run x:Uid="CollMgr_Updated" Text="Updated " /><Run Text="{x:Bind ViewModel.SelectedCollection.UpdatedAtFormatted, Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
                             </StackPanel>
 
                             <StackPanel Grid.Column="1"
@@ -293,23 +302,7 @@
                             </StackPanel>
                         </Grid>
 
-                        <!-- Row 1: Stats badges -->
-                        <StackPanel Orientation="Horizontal" Spacing="16">
-                            <TextBlock VerticalAlignment="Center" Style="{StaticResource CaptionStyle}">
-                                <Run x:Uid="CollMgr_Documents" Text="Documents: " /><Run Text="{x:Bind ViewModel.SelectedCollection.DocumentCount, Mode=OneWay}" />
-                            </TextBlock>
-
-                            <TextBlock VerticalAlignment="Center" Text="{x:Bind ViewModel.SelectedCollection.CreatedAtFormatted, Mode=OneWay}"
-                                       Style="{StaticResource CaptionStyle}" />
-
-                            <TextBlock VerticalAlignment="Center" Style="{StaticResource CaptionStyle}">
-                                <Run x:Uid="CollMgr_Updated" Text="Updated " /><Run Text="{x:Bind ViewModel.SelectedCollection.UpdatedAtFormatted, Mode=OneWay}" />
-                            </TextBlock>
-                        </StackPanel>
-
-                        <Border Style="{StaticResource SeparatorStyle}" />
-
-                        <!-- Row 3: Error message -->
+                        <!-- What went wrong -->
                         <Border Style="{StaticResource InlineErrorBarStyle}" Visibility="{x:Bind ViewModel.HasError, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
                                        Style="{StaticResource BodySmallStyle}"
@@ -317,10 +310,20 @@
                                        VerticalAlignment="Center" />
                         </Border>
 
-                        <!-- Row 4: Documents in this collection -->
+                        <!-- Its documents -->
                         <StackPanel Spacing="16">
-                            <controls:EngravedLabel x:Uid="CollMgr_DocumentsInThisCollection" Text="Documents in this Collection"
-                                       Style="{StaticResource SectionTitleStyle}" />
+                            <Grid ColumnSpacing="16">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <controls:EngravedLabel x:Uid="CollMgr_DocumentsInThisCollection" Text="Documents in this Collection"
+                                                        Style="{StaticResource SectionTitleStyle}" />
+                                <TextBlock Grid.Column="1"
+                                           Text="{x:Bind ViewModel.SelectedCollection.DocumentCount, Mode=OneWay}"
+                                           Style="{StaticResource CaptionStyle}"
+                                           VerticalAlignment="Center" />
+                            </Grid>
 
                             <!-- Documents grid -->
                             <ItemsRepeater x:Name="CollectionDocumentsRepeater"

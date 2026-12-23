@@ -28,8 +28,8 @@
     <Grid>
 
         <!-- ======= ADAPTIVE LAYOUT (Tier 3) - see Colors.xaml breakpoints =======
-             Narrow (<960):  sidebar 240   |  Medium (>=960): sidebar 260
-             Wide (>=1280):  sidebar 280 (markup default) -->
+             Narrow (<960):  sidebar 260   |  Medium (>=960): sidebar 300
+             Wide (>=1280):  sidebar 320 (markup default) -->
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="LayoutStates">
                 <VisualState x:Name="NarrowState">
@@ -37,7 +37,7 @@
                         <AdaptiveTrigger MinWindowWidth="0" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="SidebarColumn.Width" Value="240" />
+                        <Setter Target="SidebarColumn.Width" Value="260" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="MediumState">
@@ -45,7 +45,7 @@
                         <AdaptiveTrigger MinWindowWidth="960" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="SidebarColumn.Width" Value="260" />
+                        <Setter Target="SidebarColumn.Width" Value="300" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="WideState">
@@ -58,7 +58,7 @@
 
         <Grid.ColumnDefinitions>
             <!-- Left panel: Plugin list sidebar (adaptive width - 240/260/280) -->
-            <ColumnDefinition x:Name="SidebarColumn" Width="280" />
+            <ColumnDefinition x:Name="SidebarColumn" Width="320" />
             <!-- Right panel: Selected plugin detail -->
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
@@ -272,8 +272,8 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <StackPanel Spacing="4">
-                                <TextBlock x:Name="DetailName" Style="{StaticResource HeadingLargeStyle}" />
+                            <StackPanel>
+                                <TextBlock x:Name="DetailName" Style="{StaticResource OpenItemTitleStyle}" />
                                 <TextBlock x:Name="DetailAuthor" Style="{StaticResource BodySecondaryStyle}" />
                                 <TextBlock x:Name="DetailDescription" Style="{StaticResource BodyStyle}"
                                            Margin="0,12,0,0" MaxWidth="640" HorizontalAlignment="Left"

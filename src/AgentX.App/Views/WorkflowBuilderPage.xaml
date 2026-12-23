@@ -309,10 +309,9 @@
                                                   DismissCommand="{x:Bind ViewModel.DismissFocusedWorkflowRunLandingCommand}" />
 
                             <StackPanel Spacing="20">
-                                <StackPanel Spacing="8">
+                                <StackPanel>
                                     <TextBlock Text="{x:Bind ViewModel.SelectedWorkflowName, Mode=OneWay}"
-                                               Style="{StaticResource HeadingLargeStyle}"
-                                               TextWrapping="Wrap" />
+                                               Style="{StaticResource OpenItemTitleStyle}" />
                                     <TextBlock Text="{x:Bind ViewModel.SelectedWorkflowSummary, Mode=OneWay}"
                                                Style="{StaticResource BodySecondaryStyle}"
                                                TextWrapping="Wrap"

@@ -280,68 +280,8 @@
   <data name="UserGuide_GettingHelp_Footer1.Text" xml:space="preserve"><value>Agent-X de Strategia</value></data>
   <data name="UserGuide_GettingHelp_Footer2.Text" xml:space="preserve"><value>IA local-first para todos</value></data>
 
-  <data name="UserGuide_TemporalIdentity_Title.Text" xml:space="preserve"><value>Coherencia de identidad temporal</value></data>
-  <data name="UserGuide_TemporalIdentity_Description.Text" xml:space="preserve"><value>La identidad temporal guarda un registro local sencillo de cómo piensa y escribe, a partir de lo que hace en la aplicación: las creencias que expresa en los mensajes del chat, los momentos de insight en las respuestas de la IA y sus anotaciones, un perfil de voz básico y cuánto tiempo mantiene abierta una conversación o un documento de la bóveda. El registro se construye con reglas de palabras fijas sobre frases en inglés, no con un modelo de IA. Tu yo del pasado y el Panel lo leen, y Redactar como yo envía partes de él a su proveedor de IA.</value></data>
-  <data name="UserGuide_TemporalIdentity_Tracking_Title.Text" xml:space="preserve"><value>Qué registra</value></data>
-  <data name="UserGuide_TemporalIdentity_Tracking1.Text" xml:space="preserve"><value>Creencias: Después de cada respuesta, se buscan en su mensaje frases de entre 20 y 100 caracteres que contengan «I think», «I believe» o «I feel» seguido de «that». El resto de la frase después de «that» (de 4 a 49 caracteres) se convierte en el tema de una creencia, hasta cinco por mensaje; la primera frase que lo menciona pasa a ser su postura, y una puntuación basada en listas de palabras (por ejemplo, good, agree o support frente a bad, disagree o wrong) registra lo positiva que es. Las demás formulaciones no se registran.</value></data>
-  <data name="UserGuide_TemporalIdentity_Tracking2.Text" xml:space="preserve"><value>Ideas: Después de cada respuesta, también se examinan las respuestas de la IA de la conversación en busca de palabras clave como «key insight», «important» o «realize», o de un signo de exclamación, y cada respuesta que coincide se guarda una vez como idea. Cada anotación que guarde en la vista previa de la bóveda también se convierte en idea. Consulte Recolección de insights.</value></data>
-  <data name="UserGuide_TemporalIdentity_Tracking3.Text" xml:space="preserve"><value>Voz: Cada mensaje que envía actualiza un perfil de voz con dos medias móviles: las palabras por frase y una puntuación de formalidad que sube con «therefore» o «however» y baja con los apóstrofos, como en las contracciones. Tu yo del pasado muestra el perfil y Redactar como yo lo utiliza.</value></data>
-  <data name="UserGuide_TemporalIdentity_Tracking4.Text" xml:space="preserve"><value>Cambios y tiempo de lectura: Cuando la puntuación de positividad de un tema conocido varía más de 0,5, el cambio se registra con la postura anterior y la nueva (consulte Detección de conflictos). Agent-X también registra cuánto tiempo permanece abierta una conversación en AI Chat y un documento en la vista previa de la Bóveda de Conocimiento; las vistas de menos de un segundo se omiten y cada vista cuenta como máximo 30 minutos. Todavía ninguna página muestra estos tiempos.</value></data>
-  <data name="UserGuide_TemporalIdentity_BeliefEvolution_Title.Text" xml:space="preserve"><value>Evolución de creencias</value></data>
-  <data name="UserGuide_TemporalIdentity_BeliefEvolution_Description.Text" xml:space="preserve"><value>No hay vista de línea temporal. En la página Tu yo del pasado, escriba un tema tal como se registró (las mayúsculas no importan) y haga clic en Mostrar evolución de creencias: se indica desde qué mes se sigue la creencia y si ha cambiado, y se muestra la postura actual con su confianza. La postura anterior aparece en la tarjeta de creencias del Panel, no aquí. Obtener temas activos muestra los temas registrados en los últimos 30 días.</value></data>
-  <data name="UserGuide_TemporalIdentity_Conflicts_Title.Text" xml:space="preserve"><value>Detección de conflictos</value></data>
-  <data name="UserGuide_TemporalIdentity_Conflicts_Description.Text" xml:space="preserve"><value>Cada cambio registrado es un conflicto de creencias. La tarjeta La evolución de sus creencias del Panel muestra hasta cinco conflictos sin confirmar, primero el cambio mayor, con el tema, la postura anterior y la actual. Confirme un conflicto para ocultarlo definitivamente. No hay opciones de resolución ni ajuste de confianza, y confirmar no enseña nada al detector.</value></data>
-  <data name="UserGuide_TemporalIdentity_Conflicts1.Text" xml:space="preserve"><value>Tome un conflicto como una invitación a reflexionar, no como un veredicto. Las posturas son frases que usted escribió y el cambio se mide solo con la puntuación de las listas de palabras, así que una frase reformulada puede parecer un cambio de opinión mientras que un giro real puede pasar desapercibido.</value></data>
-  <data name="UserGuide_TemporalIdentity_Conflicts2.Text" xml:space="preserve"><value>Una tarjeta de conflicto muestra el tema, las dos posturas y la magnitud del cambio (entre 0,5 y 2). No enlaza con las conversaciones de origen, no muestra el tiempo transcurrido entre ambas posturas ni añade ningún análisis de IA, y no se puede anotar.</value></data>
   <data name="UserGuide_PastSelf_Title.Text" xml:space="preserve"><value>Tu yo del pasado</value></data>
-  <data name="UserGuide_PastSelf_Description.Text" xml:space="preserve"><value>Tu yo del pasado responde a «¿qué pensaba entonces sobre este tema?» a partir del registro de la identidad temporal, e incluye Redactar como yo. Busca los temas por su redacción registrada, sin distinguir mayúsculas; la búsqueda en sí no lee sus conversaciones como texto libre ni consulta a un modelo de IA. Solo Redactar como yo usa su proveedor de IA.</value></data>
-  <data name="UserGuide_PastSelf_Timeline_Title.Text" xml:space="preserve"><value>Elegir un momento</value></data>
-  <data name="UserGuide_PastSelf_Timeline_Description.Text" xml:space="preserve"><value>No hay línea temporal. Elija el momento sobre el que preguntar con las opciones de Período: Todo el tiempo, Última semana, Último mes (seleccionado de forma predeterminada), Último año o Fecha personalizada.</value></data>
-  <data name="UserGuide_PastSelf_Timeline1.Text" xml:space="preserve"><value>Todo el tiempo pide la primera postura registrada; las demás opciones piden la postura que tenía en ese momento, de modo que, si una creencia cambió después, verá la postura anterior, y una creencia registrada por primera vez después de ese momento no se encuentra.</value></data>
-  <data name="UserGuide_PastSelf_Timeline2.Text" xml:space="preserve"><value>Buscar en tu yo del pasado encuentra un tema escrito con las palabras con las que se registró; las mayúsculas y los espacios al principio o al final no importan. Obtener temas activos abre el panel Temas que ha estado explorando: hasta 15 temas sobre los que expresó opiniones en los últimos 30 días, cada uno con la redacción que busca Buscar en tu yo del pasado y con cuándo se registró por primera y por última vez. Un resultado de búsqueda situado encima se mantiene tal cual.</value></data>
-  <data name="UserGuide_PastSelf_Timeline3.Text" xml:space="preserve"><value>No hay una comparación en paralelo de dos períodos. Para ver si una opinión cambió, use Mostrar evolución de creencias o la tarjeta de creencias del Panel.</value></data>
-  <data name="UserGuide_PastSelf_Querying_Title.Text" xml:space="preserve"><value>Consultar a tu yo del pasado</value></data>
-  <data name="UserGuide_PastSelf_Querying_Description.Text" xml:space="preserve"><value>Escriba un tema y haga clic en Buscar en tu yo del pasado. Si se encuentra, la página muestra su postura en el momento elegido con una barra de confianza, un extracto del mensaje en el que se registró la creencia por primera vez y hasta tres conversaciones y documentos cuyo título o nombre de archivo contiene el tema y que datan de los 30 días en torno a ese momento; Conversaciones relacionadas y Documentos relacionados solo aparecen cuando los hay. Si su opinión cambió después del momento elegido, aparece la etiqueta «Su punto de vista ha evolucionado» y, debajo de la postura que tenía entonces, «Su punto de vista desde el &lt;fecha&gt;» muestra la postura que tiene ahora. Si no se había registrado nada hasta entonces, solo aparece el mensaje de que no se encontraron registros. Obtener ideas relevantes añade hasta cinco ideas que coinciden con alguna de las palabras que escribió.</value></data>
-  <data name="UserGuide_PastSelf_QueryExample_Label.Text" xml:space="preserve"><value>Ejemplo de búsqueda: un tema registrado y un período</value></data>
-  <data name="UserGuide_PastSelf_UseCases_Title.Text" xml:space="preserve"><value>Casos de uso</value></data>
-  <data name="UserGuide_PastSelf_UseCase1_Title.Text" xml:space="preserve"><value>Arqueología intelectual</value></data>
-  <data name="UserGuide_PastSelf_UseCase1_Description.Text" xml:space="preserve"><value>Busque un tema sobre el que haya dado su opinión para ver la primera postura registrada (Todo el tiempo) y un extracto del mensaje del que procede.</value></data>
-  <data name="UserGuide_PastSelf_UseCase2_Title.Text" xml:space="preserve"><value>Revisión de decisiones</value></data>
-  <data name="UserGuide_PastSelf_UseCase2_Description.Text" xml:space="preserve"><value>Elija la fecha de una decisión pasada (Fecha personalizada) y busque el tema para ver la postura que tenía entonces, junto con conversaciones y documentos sobre ese tema de alrededor de esa fecha.</value></data>
-  <data name="UserGuide_PastSelf_UseCase3_Title.Text" xml:space="preserve"><value>Comprobación de coherencia</value></data>
-  <data name="UserGuide_PastSelf_UseCase3_Description.Text" xml:space="preserve"><value>Mostrar evolución de creencias, o la tarjeta de creencias del Panel, le indica si su postura sobre un tema ha cambiado desde que se registró por primera vez.</value></data>
-  <data name="UserGuide_PastSelf_UseCase4_Title.Text" xml:space="preserve"><value>Seguimiento del crecimiento</value></data>
-  <data name="UserGuide_PastSelf_UseCase4_Description.Text" xml:space="preserve"><value>Obtener temas activos muestra sobre qué ha opinado en los últimos 30 días, y Cargar perfil muestra dónde se han estabilizado la longitud de sus frases y su formalidad. No hay un resumen de cómo cambió su forma de pensar entre dos períodos.</value></data>
-  <data name="UserGuide_GenerativeIdentity_Title.Text" xml:space="preserve"><value>Identidad generativa: Redactar como yo</value></data>
-  <data name="UserGuide_GenerativeIdentity_Description.Text" xml:space="preserve"><value>Redactar como yo, en la página Tu yo del pasado, hace que su proveedor de IA activo escriba un borrador a partir de una breve descripción de lo que quiere escribir y un objetivo opcional. La solicitud describe al modelo su perfil de voz (palabras por frase y formalidad) y cita hasta cinco posturas que había registrado, hasta el Período elegido en la página, sobre temas que comparten alguna palabra con su solicitud, además de hasta tres ideas relacionadas guardadas hasta entonces como contexto. Se pide al modelo que escriba solo el borrador, en el idioma de su solicitud, y que no invente hechos ni opiniones sobre usted. Con un proveedor en la nube, este texto sale de su equipo. No se envía nada si no hay ningún proveedor de IA disponible.</value></data>
-  <data name="UserGuide_GenerativeIdentity_HowItWorks_Title.Text" xml:space="preserve"><value>Cómo funciona</value></data>
-  <data name="UserGuide_GenerativeIdentity_Step1.Text" xml:space="preserve"><value>Cada mensaje de chat que envía actualiza el perfil de voz. Cargar perfil, en la página Tu yo del pasado, muestra el número de muestras, la longitud media de las frases y una etiqueta de estilo (Casual, Balanced o Formal), o Not enough data antes de su primer mensaje.</value></data>
-  <data name="UserGuide_GenerativeIdentity_Step2.Text" xml:space="preserve"><value>Elija un Período en la parte superior de la página (Todo el tiempo usa todo lo registrado hasta ahora), escriba el contexto y, si quiere, el objetivo, y haga clic en Generar borrador. El borrador aparece a medida que el modelo lo escribe; Cancelar lo detiene y no conserva nada. Debajo del borrador, una nota indica qué modelo lo escribió, si su perfil de voz lo guió y qué opiniones registradas se usaron, y a qué fecha. Si no hay ningún proveedor de IA accesible o el proveedor falla, la sección lo indica y no muestra ningún borrador.</value></data>
-  <data name="UserGuide_GenerativeIdentity_Step3.Text" xml:space="preserve"><value>Copiar pone el borrador terminado en el portapapeles (no está disponible mientras se escribe el borrador); péguelo donde lo necesite, por ejemplo en el cuadro de mensaje de AI Chat. No hay valoración, ni regeneración con ajustes distintos, ni forma de insertar el borrador directamente en una conversación.</value></data>
-  <data name="UserGuide_GenerativeIdentity_Voice_Title.Text" xml:space="preserve"><value>Análisis de voz</value></data>
-  <data name="UserGuide_GenerativeIdentity_Voice_Description.Text" xml:space="preserve"><value>El perfil de voz tiene dos medidas, ambas actualizadas a partir de sus mensajes de chat:</value></data>
-  <data name="UserGuide_GenerativeIdentity_Voice1.Text" xml:space="preserve"><value>Longitud de las frases: El número medio de palabras por frase. Su primer mensaje la fija, los diez primeros mensajes cuentan por igual y, a partir de ahí, cada mensaje nuevo cuenta un 10 %.</value></data>
-  <data name="UserGuide_GenerativeIdentity_Voice2.Text" xml:space="preserve"><value>Formalidad: Una puntuación de 0 a 1: 0,8 para un mensaje que usa «therefore» o «however»; si no, 0,5 menos 0,05 por cada apóstrofo, como en las contracciones (nunca por debajo de 0). Los primeros 20 mensajes cuentan por igual y, a partir de ahí, cada mensaje nuevo cuenta un 5 %. No se analizan el vocabulario, las expresiones características ni los hábitos de puntuación.</value></data>
-  <data name="UserGuide_GenerativeIdentity_Voice3.Text" xml:space="preserve"><value>Etiqueta de estilo: Por debajo de 0,3 el perfil indica Casual, por debajo de 0,6 Balanced y, por encima, Formal. Hay un único perfil, sin registros distintos entre los que elegir, y no se puede editar ni restablecer en la aplicación.</value></data>
-  <data name="UserGuide_GenerativeIdentity_Access_Title.Text" xml:space="preserve"><value>Acceder a Redactar como yo</value></data>
-  <data name="UserGuide_GenerativeIdentity_Access_Description.Text" xml:space="preserve"><value>Redactar como yo solo está en la página Tu yo del pasado:</value></data>
-  <data name="UserGuide_GenerativeIdentity_Access1.Text" xml:space="preserve"><value>Abra Tu yo del pasado, elija un Período, vaya a Redactar como yo, rellene el contexto y el objetivo opcional y haga clic en Generar borrador. No hay opciones de longitud ni de tono.</value></data>
-  <data name="UserGuide_GenerativeIdentity_Access2.Text" xml:space="preserve"><value>AI Chat no tiene comandos /draft ni /refine, y Redactar como yo no se puede iniciar desde una conversación.</value></data>
-  <data name="UserGuide_InsightHarvesting_Title.Text" xml:space="preserve"><value>Recolección de insights</value></data>
-  <data name="UserGuide_InsightHarvesting_Description.Text" xml:space="preserve"><value>La recolección de insights guarda registros breves de momentos que parecían importantes. Después de cada respuesta, Agent-X examina las respuestas de la IA de la conversación en busca de palabras clave y guarda una vez cada respuesta que coincide como idea; cada anotación que guarde también se convierte en una. Las ideas se quedan en su equipo, salvo que Redactar como yo incluye hasta tres relacionadas en su solicitud a su proveedor de IA. Solo las verá en la página Tu yo del pasado, cuando pida ideas relevantes; no se muestran en el Panel, en el Resumen semanal ni en la búsqueda.</value></data>
-  <data name="UserGuide_InsightHarvesting_Automatic_Title.Text" xml:space="preserve"><value>Detección automática</value></data>
-  <data name="UserGuide_InsightHarvesting_Automatic_Description.Text" xml:space="preserve"><value>La detección se ejecuta después de cada respuesta, sobre las respuestas de la IA de la conversación que aún no se han capturado, con listas de palabras fijas:</value></data>
-  <data name="UserGuide_InsightHarvesting_Automatic1.Text" xml:space="preserve"><value>Palabras de avance: Se captura una respuesta que contenga «breakthrough», «key insight», «important», «realize», «discover», «aha» o «eureka», y estas palabras suman 0,2 a su relevancia base de 0,6.</value></data>
-  <data name="UserGuide_InsightHarvesting_Automatic2.Text" xml:space="preserve"><value>Marcadores de entusiasmo: Un signo de exclamación o «amazing», «incredible», «fascinating» o «interesting» también hacen que se capture una respuesta y suman 0,1. Como estas palabras son habituales, también se capturan muchas respuestas corrientes.</value></data>
-  <data name="UserGuide_InsightHarvesting_Automatic3.Text" xml:space="preserve"><value>Resaltados: Cada anotación que guarde en la vista previa de la bóveda se convierte en una idea con relevancia 0,7, cuyo tema se toma de su nota o, si no tiene nota, del texto resaltado. No se detectan conexiones nuevas ni síntesis.</value></data>
-  <data name="UserGuide_InsightHarvesting_Cards_Title.Text" xml:space="preserve"><value>Ideas guardadas</value></data>
-  <data name="UserGuide_InsightHarvesting_Cards_Description.Text" xml:space="preserve"><value>Cada idea guarda los primeros 500 caracteres de la respuesta, un tema (la frase «I think that ...» si la respuesta la contiene; si no, General Insight), una puntuación de relevancia y el momento en que se capturó. Por ejemplo:</value></data>
-  <data name="UserGuide_InsightHarvesting_CardExample_Title.Text" xml:space="preserve"><value>«The key insight is that productivity comes from doing less of what does not matter.»</value></data>
-  <data name="UserGuide_InsightHarvesting_CardExample_Content.Text" xml:space="preserve"><value>Capturada de una respuesta de la IA porque dice «key insight». Tema: General Insight. Relevancia: 0,8.</value></data>
-  <data name="UserGuide_InsightHarvesting_Managing_Title.Text" xml:space="preserve"><value>Gestionar insights</value></data>
-  <data name="UserGuide_InsightHarvesting_Managing1.Text" xml:space="preserve"><value>Las ideas solo se muestran en la página Tu yo del pasado: escriba una palabra y haga clic en Obtener ideas relevantes para ver hasta cinco ideas con una relevancia superior a 0,5 cuyo texto contiene alguna de sus palabras, primero la más relevante, cada una con su antigüedad y el motivo de la coincidencia. No hay lista de ideas en el Panel, ni entrada en la paleta de comandos, ni opciones de ordenación o filtrado.</value></data>
-  <data name="UserGuide_InsightHarvesting_Managing2.Text" xml:space="preserve"><value>Una idea no enlaza con su conversación, y no se puede copiar con atribución, guardar como anotación ni convertir en una nota de la bóveda.</value></data>
-  <data name="UserGuide_InsightHarvesting_Managing3.Text" xml:space="preserve"><value>Las ideas no se pueden marcar con estrella, descartar, editar ni eliminar en la aplicación, y ningún comentario ajusta el detector; las listas de palabras son fijas.</value></data>
+  <data name="UserGuide_PastSelf_Description.Text" xml:space="preserve"><value>Tu yo del pasado muestra lo que pensaba sobre un tema en un momento anterior y escribe borradores como lo haría usted.</value></data>
 
   <!-- UserGuide Extended sections (parity restoration) -->
   <data name="UserGuide_KeyboardShortcuts_Action8.Text" xml:space="preserve"><value>Mostrar la lista Atajos de teclado: los atajos globales y los que registra la página actual</value></data>
@@ -493,7 +433,7 @@
   <data name="UserGuide_Annotations_Surface1.Text" xml:space="preserve"><value>Página Anotaciones: Muestra cada anotación con el nombre del documento, el texto resaltado, la nota y el color. La vista previa de la bóveda muestra las anotaciones del documento que presenta, de la más reciente a la más antigua, cada una con un botón para eliminarla.</value></data>
   <data name="UserGuide_Annotations_Surface2.Text" xml:space="preserve"><value>Sin marcas en el texto: El texto del pasaje en la vista previa no aparece resaltado donde hay anotaciones, y no se pueden exportar documentos anotados a PDF.</value></data>
   <data name="UserGuide_Annotations_Surface3.Text" xml:space="preserve"><value>No en las respuestas: Pregunta a tus archivos y AI Chat no dan más peso a los pasajes anotados ni los señalan al modelo.</value></data>
-  <data name="UserGuide_Annotations_Surface4.Text" xml:space="preserve"><value>Ideas: Cada anotación nueva se convierte además en una idea (consulte Recolección de insights). Las anotaciones no forman parte del Resumen semanal ni del Grafo de conocimiento.</value></data>
+  <data name="UserGuide_Annotations_Surface4.Text" xml:space="preserve"><value>Ideas: Cada anotación nueva se convierte además en una idea (consulte Tu yo del pasado). Las anotaciones no forman parte del Resumen semanal ni del Grafo de conocimiento.</value></data>
   <data name="UserGuide_AudioTranscription_Title.Text" xml:space="preserve"><value>Transcripción de audio</value></data>
   <data name="UserGuide_AudioTranscription_Description.Text" xml:space="preserve"><value>Agent-X transcribe la voz en su propio equipo con un modelo Whisper local, una vez que lo instala en la página Gestor de modelos. Importe archivos de audio (WAV, MP3, M4A, FLAC, OGG, WebM) a la Bóveda de Conocimiento con Importar carpeta, con una carpeta vigilada o con la zona de colocación de una bóveda vacía, y cada uno se importa como una transcripción con marcas de tiempo que Búsqueda semántica, Pregunta a tus archivos, Quick Actions y Workflows usan como cualquier otro documento. En AI Chat, el botón del micrófono convierte la voz en texto en el cuadro de mensaje.</value></data>
   <data name="UserGuide_AudioTranscription_HowItWorks_Title.Text" xml:space="preserve"><value>Cómo funciona la transcripción</value></data>
@@ -1276,9 +1216,9 @@
   <data name="CollMgr_NewCollectionNamePh.PlaceholderText" xml:space="preserve"><value>Nombre de la nueva colección</value></data>
   <data name="CollMgr_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>Descripción (opcional)</value></data>
   <data name="CollMgr_Loading.Text" xml:space="preserve"><value>Cargando...</value></data>
-  <data name="CollMgr_SelectACollection.Text" xml:space="preserve"><value>Seleccione una colección</value></data>
-  <data name="CollMgr_ChooseACollectionFrom.Text" xml:space="preserve"><value>Elija una colección en el panel izquierdo para ver sus documentos. Las colecciones le ayudan a organizar su bóveda de conocimiento en grupos temáticos.</value></data>
-  <data name="CollMgr_Updated.Text" xml:space="preserve"><value>Actualizado </value></data>
+  <data name="CollMgr_SelectACollection.Text" xml:space="preserve"><value>Elija una colección</value></data>
+  <data name="CollMgr_ChooseACollectionFrom.Text" xml:space="preserve"><value>Aquí se muestran sus documentos.</value></data>
+  <data name="CollMgr_Updated.Text" xml:space="preserve"><value>Actualizada </value></data>
   <data name="CollMgr_DocumentsInThisCollection.Text" xml:space="preserve"><value>Documentos en esta colección</value></data>
   <data name="CollMgr_RemoveFromCollectionTip.ToolTipService.ToolTip" xml:space="preserve"><value>Quitar de la colección</value></data>
   <data name="CollMgr_RemoveFromCollectionTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Quitar de la colección</value></data>
@@ -1419,39 +1359,14 @@
   <data name="Digest_NoConversationsThisPeriod.Text" xml:space="preserve"><value>No hubo conversaciones en este período</value></data>
   <data name="Digest_ReportHistory.Text" xml:space="preserve"><value>Historial de informes</value></data>
   <data name="PastSelf_PastSelf.Text" xml:space="preserve"><value>Tu yo del pasado</value></data>
-  <data name="PastSelf_QueryYourBeliefsInsights.Text" xml:space="preserve"><value>Consulte sus creencias, ideas y evolución a lo largo del tiempo.</value></data>
-  <data name="PastSelf_WhatDidIThink.Text" xml:space="preserve"><value>¿Qué pensaba?</value></data>
-  <data name="PastSelf_EnterATopicEPh.PlaceholderText" xml:space="preserve"><value>Introduzca un tema (p. ej., 'trabajo remoto', 'seguridad de la IA', 'microservicios')</value></data>
-  <data name="PastSelf_SearchPastSelf.Content" xml:space="preserve"><value>Buscar en tu yo del pasado</value></data>
-  <data name="PastSelf_TimePeriod.Text" xml:space="preserve"><value>Período</value></data>
-  <data name="PastSelf_AllTime.Content" xml:space="preserve"><value>Todo el tiempo</value></data>
-  <data name="PastSelf_PastWeek.Content" xml:space="preserve"><value>Última semana</value></data>
-  <data name="PastSelf_PastMonth.Content" xml:space="preserve"><value>Último mes</value></data>
-  <data name="PastSelf_PastYear.Content" xml:space="preserve"><value>Último año</value></data>
-  <data name="PastSelf_CustomDate.Content" xml:space="preserve"><value>Fecha personalizada</value></data>
-  <data name="PastSelf_QuickActions.Text" xml:space="preserve"><value>Acciones rápidas</value></data>
-  <data name="PastSelf_GetRelevantInsights.Content" xml:space="preserve"><value>Obtener ideas relevantes</value></data>
-  <data name="PastSelf_ShowBeliefEvolution.Content" xml:space="preserve"><value>Mostrar evolución de creencias</value></data>
-  <data name="PastSelf_GetActiveTopics.Content" xml:space="preserve"><value>Obtener temas activos</value></data>
-  <data name="PastSelf_SearchingYourPast.Text" xml:space="preserve"><value>Buscando en su pasado...</value></data>
-  <data name="PastSelf_YourViewHasEvolved.Text" xml:space="preserve"><value>Su punto de vista ha evolucionado</value></data>
-  <data name="PastSelf_Confidence.Text" xml:space="preserve"><value>Confianza</value></data>
-  <data name="PastSelf_EvidenceFromYourConversations.Text" xml:space="preserve"><value>Evidencia de sus conversaciones</value></data>
-  <data name="PastSelf_RelatedConversations.Text" xml:space="preserve"><value>Conversaciones relacionadas</value></data>
-  <data name="PastSelf_RelatedDocuments.Text" xml:space="preserve"><value>Documentos relacionados</value></data>
-  <data name="PastSelf_RelevantInsightsFromYour.Text" xml:space="preserve"><value>Ideas relevantes de su pasado</value></data>
-  <data name="PastSelf_TopicsYouVeBeen.Text" xml:space="preserve"><value>Temas que ha estado explorando</value></data>
   <data name="PastSelf_DraftAsMe.Text" xml:space="preserve"><value>Redactar como yo</value></data>
-  <data name="PastSelf_GenerateTextInYour.Text" xml:space="preserve"><value>Su proveedor de IA escribe el borrador con el estilo de escritura medido en sus mensajes de chat y sigue los puntos de vista que había registrado hasta el período elegido arriba.</value></data>
-  <data name="PastSelf_LoadProfile.Content" xml:space="preserve"><value>Cargar perfil</value></data>
-  <data name="PastSelf_Words.Text" xml:space="preserve"><value> palabras</value></data>
-  <data name="PastSelf_Context.Text" xml:space="preserve"><value>Contexto</value></data>
-  <data name="PastSelf_DescribeWhatYouRePh.PlaceholderText" xml:space="preserve"><value>Describa sobre qué está escribiendo (p. ej., 'Un correo al equipo sobre la hoja de ruta del T4')</value></data>
-  <data name="PastSelf_Goal.Text" xml:space="preserve"><value>Objetivo</value></data>
-  <data name="PastSelf_WhatYouWantToPh.PlaceholderText" xml:space="preserve"><value>Lo que quiere lograr (opcional, p. ej., 'Convencerlos de adoptar el nuevo calendario')</value></data>
+  <data name="PastSelf_GenerateTextInYour.Text" xml:space="preserve"><value>Su proveedor de IA escribe el texto como lo haría usted y sigue los puntos de vista que ha registrado.</value></data>
+  <data name="PastSelf_Context.Text" xml:space="preserve"><value>Qué escribir</value></data>
+  <data name="PastSelf_DescribeWhatYouRePh.PlaceholderText" xml:space="preserve"><value>Ejemplo: un correo al equipo sobre el plan del próximo trimestre</value></data>
+  <data name="PastSelf_Goal.Text" xml:space="preserve"><value>Objetivo (opcional)</value></data>
+  <data name="PastSelf_WhatYouWantToPh.PlaceholderText" xml:space="preserve"><value>Ejemplo: que acepten las nuevas fechas</value></data>
   <data name="PastSelf_GenerateDraft.Content" xml:space="preserve"><value>Generar borrador</value></data>
-  <data name="PastSelf_GeneratedDraft.Text" xml:space="preserve"><value>Borrador generado</value></data>
-  <data name="PastSelf_Copy.Content" xml:space="preserve"><value>Copiar</value></data>
+  <data name="PastSelf_Copy.Content" xml:space="preserve"><value>Copiar borrador</value></data>
   <data name="QuickAct_QuickActions.Text" xml:space="preserve"><value>Quick Actions</value></data>
   <data name="QuickAct_ExtractKeyPoints.Content" xml:space="preserve"><value>Extraer puntos clave</value></data>
   <data name="QuickAct_InputText.Text" xml:space="preserve"><value>Texto</value></data>
@@ -1919,48 +1834,21 @@
   <data name="Main_JumpToUntitledConversation" xml:space="preserve"><value>Conversación sin título</value></data>
   <data name="Main_JumpToOnboarding" xml:space="preserve"><value>Configuración inicial</value></data>
   <data name="PastSelf_CancelDraft.Content" xml:space="preserve"><value>Cancelar</value></data>
-  <data name="PastSelf_DraftWriting.Text" xml:space="preserve"><value>Escribiendo el borrador...</value></data>
-  <data name="PastSelf_DraftNeedsContext" xml:space="preserve"><value>Primero describa en Contexto lo que quiere escribir.</value></data>
+  <data name="PastSelf_DraftWriting.Text" xml:space="preserve"><value>Escribiendo el borrador</value></data>
   <data name="PastSelf_DraftNoProvider" xml:space="preserve"><value>No hay ningún proveedor de IA disponible, así que no se escribió ningún borrador. Elija uno en Configuración &gt; Proveedores de IA y compruébelo con Probar conexión; después, vuelva a intentarlo.</value></data>
-  <data name="PastSelf_DraftFailed" xml:space="preserve"><value>El proveedor de IA no pudo escribir el borrador: {0}</value></data>
-  <data name="PastSelf_DraftEmpty" xml:space="preserve"><value>El proveedor de IA devolvió un borrador vacío. Vuelva a intentarlo o describa el contexto con más detalle.</value></data>
+  <data name="PastSelf_DraftFailed" xml:space="preserve"><value>El proveedor de IA no pudo escribir el borrador. Compruébelo en Configuración &gt; Proveedores de IA con Probar conexión y vuelva a intentarlo.</value></data>
+  <data name="PastSelf_DraftEmpty" xml:space="preserve"><value>El proveedor de IA devolvió un borrador vacío. Vuelva a intentarlo o explique mejor qué escribir.</value></data>
   <data name="PastSelf_DraftCancelled" xml:space="preserve"><value>Borrador cancelado. No se conservó nada.</value></data>
   <data name="PastSelf_DraftBasisModel" xml:space="preserve"><value>Escrito por {0}.</value></data>
-  <data name="PastSelf_DraftBasisVoice" xml:space="preserve"><value>Sigue el estilo de escritura de su perfil de voz, que aparece arriba.</value></data>
+  <data name="PastSelf_DraftBasisVoice" xml:space="preserve"><value>Sigue el estilo de escritura de arriba.</value></data>
   <data name="PastSelf_DraftBasisNoVoice" xml:space="preserve"><value>Todavía no se ha medido ningún estilo de escritura, así que el borrador usa una voz neutra.</value></data>
   <data name="PastSelf_DraftBasisViews" xml:space="preserve"><value>Puntos de vista usados, registrados hasta el {0}: {1}</value></data>
   <data name="PastSelf_DraftBasisNoViews" xml:space="preserve"><value>Ninguno de sus puntos de vista registrados hasta el {0} tiene relación con este borrador.</value></data>
   <data name="PastSelf_DraftBasisInsights" xml:space="preserve"><value>Ideas guardadas usadas como contexto: {0}</value></data>
-  <data name="PastSelf_NoRecords" xml:space="preserve"><value>No se encontraron registros sobre "{0}" del período seleccionado.</value></data>
-  <data name="PastSelf_ThoughtAbout" xml:space="preserve"><value>Esto es lo que pensaba sobre {0}.</value></data>
-  <data name="PastSelf_ThoughtAboutWhen" xml:space="preserve"><value>Esto es lo que pensaba sobre {0} {1}.</value></data>
-  <data name="PastSelf_TimeToday" xml:space="preserve"><value>hoy</value></data>
-  <data name="PastSelf_TimeYesterday" xml:space="preserve"><value>ayer</value></data>
-  <data name="PastSelf_TimeDaysAgo" xml:space="preserve"><value>hace {0} días</value></data>
-  <data name="PastSelf_TimeAboutAWeekAgo" xml:space="preserve"><value>hace aproximadamente una semana</value></data>
-  <data name="PastSelf_TimeWeeksAgo" xml:space="preserve"><value>hace aproximadamente {0} semanas</value></data>
-  <data name="PastSelf_TimeAboutAMonthAgo" xml:space="preserve"><value>hace aproximadamente un mes</value></data>
-  <data name="PastSelf_TimeMonthsAgo" xml:space="preserve"><value>hace aproximadamente {0} meses</value></data>
-  <data name="PastSelf_TimeAboutAYearAgo" xml:space="preserve"><value>hace aproximadamente un año</value></data>
-  <data name="PastSelf_TimeYearsAgo" xml:space="preserve"><value>hace aproximadamente {0} años</value></data>
-  <data name="PastSelf_SearchFailed" xml:space="preserve"><value>No se pudo completar la búsqueda: {0}</value></data>
-  <data name="PastSelf_InsightsFound" xml:space="preserve"><value>Ideas relevantes encontradas: {0}</value></data>
-  <data name="PastSelf_NoInsights" xml:space="preserve"><value>No se encontraron ideas relevantes.</value></data>
-  <data name="PastSelf_InsightRelatedTo" xml:space="preserve"><value>Relacionada con {0}</value></data>
-  <data name="PastSelf_InsightsFailed" xml:space="preserve"><value>No se pudieron obtener las ideas: {0}</value></data>
-  <data name="PastSelf_NoEvolution" xml:space="preserve"><value>Todavía no se ha registrado ninguna evolución de creencias para "{0}".</value></data>
-  <data name="PastSelf_BeliefEvolved" xml:space="preserve"><value>Su creencia sobre {0} ha evolucionado desde {1}.</value></data>
-  <data name="PastSelf_BeliefConsistent" xml:space="preserve"><value>Su creencia sobre {0} se ha mantenido igual desde {1}.</value></data>
-  <data name="PastSelf_EvolutionFailed" xml:space="preserve"><value>No se pudo obtener la evolución de la creencia: {0}</value></data>
-  <data name="PastSelf_ActiveTopicsFound" xml:space="preserve"><value>Temas explorados recientemente: {0}</value></data>
-  <data name="PastSelf_NoActiveTopics" xml:space="preserve"><value>No se detectaron temas activos en los últimos 30 días.</value></data>
-  <data name="PastSelf_ActiveTopicsFailed" xml:space="preserve"><value>No se pudieron obtener los temas activos: {0}</value></data>
-  <data name="PastSelf_VoiceProfileFailed" xml:space="preserve"><value>No se pudo cargar el perfil de voz: {0}</value></data>
-  <data name="PastSelf_StyleNotEnoughData" xml:space="preserve"><value>No hay suficientes datos</value></data>
+  <data name="PastSelf_VoiceProfileFailed" xml:space="preserve"><value>No se pudo leer su estilo de escritura.</value></data>
   <data name="PastSelf_StyleCasual" xml:space="preserve"><value>Informal</value></data>
   <data name="PastSelf_StyleBalanced" xml:space="preserve"><value>Equilibrado</value></data>
   <data name="PastSelf_StyleFormal" xml:space="preserve"><value>Formal</value></data>
-  <data name="PastSelf_GuideQueryExample.Text" xml:space="preserve"><value>Tema: Remote work is better for focus; Período: Último año</value></data>
   <data name="Settings_ApiKey2.Text" xml:space="preserve"><value>Clave de API</value></data>
   <data name="Settings_Endpoint3.Text" xml:space="preserve"><value>Dirección de la API</value></data>
   <data name="Settings_DefaultModel2.Text" xml:space="preserve"><value>Modelo predeterminado</value></data>
@@ -2113,7 +2001,6 @@
   <data name="TimeAgo_DateFormat" xml:space="preserve"><value>d MMM yyyy</value></data>
   <data name="PastSelf_ViewSince" xml:space="preserve"><value>Su punto de vista desde el {0}</value></data>
   <data name="PastSelf_TopicRecorded" xml:space="preserve"><value>Registrado: {0}</value></data>
-  <data name="PastSelf_TopicRecordedSpan" xml:space="preserve"><value>Registrado por primera vez: {0}; por última vez: {1}</value></data>
   <data name="Privacy_AgentXIsDesigned.Text" xml:space="preserve"><value>Agent-X está diseñado con la privacidad como principio fundamental. Todos sus datos (documentos, conversaciones, embeddings y ajustes) se almacenan localmente en su dispositivo. No operamos servidores en la nube que procesen o almacenen sus datos personales.</value></data>
   <data name="Privacy_OurLocalFirstArchitecture.Text" xml:space="preserve"><value>Nuestra arquitectura local primero significa que usted conserva la plena propiedad y el control de cada dato que crea o importa en Agent-X. No hay cuentas que crear, ni sincronización de datos, ni telemetría transmitida.</value></data>
   <data name="Privacy_InformationWeCollect.Text" xml:space="preserve"><value>Información que recopilamos</value></data>
@@ -2811,9 +2698,9 @@
   <data name="HwAdvisor_PerformanceTier.Label" xml:space="preserve"><value>Nivel de rendimiento</value></data>
   <data name="HwAdvisor_TotalRam.Label" xml:space="preserve"><value>RAM total</value></data>
   <data name="HwAdvisor_VideoMemory.Label" xml:space="preserve"><value>Memoria de vídeo</value></data>
-  <data name="PastSelf_AvgSentenceLength.Label" xml:space="preserve"><value>Longitud media de frase</value></data>
-  <data name="PastSelf_Samples.Label" xml:space="preserve"><value>Muestras</value></data>
-  <data name="PastSelf_Style.Label" xml:space="preserve"><value>Estilo</value></data>
+  <data name="PastSelf_AvgSentenceLength.Label" xml:space="preserve"><value>Palabras por frase</value></data>
+  <data name="PastSelf_Samples.Label" xml:space="preserve"><value>Mensajes medidos</value></data>
+  <data name="PastSelf_Style.Label" xml:space="preserve"><value>Su estilo de escritura</value></data>
   <data name="Settings_Today.Label" xml:space="preserve"><value>Hoy</value></data>
   <data name="Settings_TotalSpend.Label" xml:space="preserve"><value>Gasto total</value></data>
   <data name="Settings_TotalTokens.Label" xml:space="preserve"><value>Tokens totales</value></data>
@@ -2977,7 +2864,6 @@
   <data name="WfBuilder_Tok.Text" xml:space="preserve"><value>Tokens: </value></data>
   <data name="WfBuilder_Tokens.Text" xml:space="preserve"><value>Tokens: </value></data>
   <data name="Comp_TokensRun.Text" xml:space="preserve"><value>Tokens: </value></data>
-  <data name="CollMgr_Documents.Text" xml:space="preserve"><value>Documentos: </value></data>
   <data name="Dash_CollectionsRun.Text" xml:space="preserve"><value>Colecciones: </value></data>
   <data name="Dash_TokensUsedRun.Text" xml:space="preserve"><value>Tokens usados: </value></data>
   <data name="Digest_Docs.Text" xml:space="preserve"><value>Documentos</value></data>
@@ -3187,4 +3073,45 @@
   <data name="WfBuilder_RunDetailSteps" xml:space="preserve"><value>Pasos: {0} de {1}</value></data>
   <data name="WfBuilder_RunDetailTokens" xml:space="preserve"><value>Pasos: {0} de {1}, tokens: {2}</value></data>
   <data name="Search_SearchFailedModel" xml:space="preserve"><value>La búsqueda ha fallado. Este modo necesita un modelo de embeddings: revíselo en el Gestor de modelos o use Palabra clave.</value></data>
+  <data name="PastSelf_FindTopic.PlaceholderText" xml:space="preserve"><value>Buscar un tema</value></data>
+  <data name="PastSelf_TopicList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Temas registrados</value></data>
+  <data name="PastSelf_NoMatch.Text" xml:space="preserve"><value>Ningún tema contiene estas palabras.</value></data>
+  <data name="PastSelf_NoTopicsYet.Text" xml:space="preserve"><value>Aún no hay puntos de vista registrados</value></data>
+  <data name="PastSelf_NoTopicsHint.Text" xml:space="preserve"><value>Escriba en inglés "I think that...", "I believe that..." o "I feel that..." en AI Chat y el punto de vista se guardará aquí.</value></data>
+  <data name="PastSelf_PickATopic.Text" xml:space="preserve"><value>Elija un tema</value></data>
+  <data name="PastSelf_PickATopicHint.Text" xml:space="preserve"><value>Aquí se abre lo que pensaba al respecto, tal como se registró primero o en el momento que elija.</value></data>
+  <data name="PastSelf_When.Text" xml:space="preserve"><value>Su punto de vista tal como era</value></data>
+  <data name="PastSelf_WhenFirst.Content" xml:space="preserve"><value>Primer registro</value></data>
+  <data name="PastSelf_WhenWeekAgo.Content" xml:space="preserve"><value>Hace una semana</value></data>
+  <data name="PastSelf_WhenMonthAgo.Content" xml:space="preserve"><value>Hace un mes</value></data>
+  <data name="PastSelf_WhenYearAgo.Content" xml:space="preserve"><value>Hace un año</value></data>
+  <data name="PastSelf_WhenOnDate.Content" xml:space="preserve"><value>En una fecha</value></data>
+  <data name="PastSelf_ViewThen.Label" xml:space="preserve"><value>Su punto de vista entonces</value></data>
+  <data name="PastSelf_FirstRecorded.Label" xml:space="preserve"><value>Primer registro</value></data>
+  <data name="PastSelf_LastRecorded.Label" xml:space="preserve"><value>Último registro</value></data>
+  <data name="PastSelf_Confidence.Label" xml:space="preserve"><value>Confianza</value></data>
+  <data name="PastSelf_NothingThen" xml:space="preserve"><value>Hasta entonces no se había registrado nada sobre este tema. Su primer punto de vista es del {0}.</value></data>
+  <data name="PastSelf_WhatYouWrote.Text" xml:space="preserve"><value>Lo que escribió</value></data>
+  <data name="PastSelf_Conversations.Text" xml:space="preserve"><value>Conversaciones de esa época</value></data>
+  <data name="PastSelf_Documents.Text" xml:space="preserve"><value>Documentos de esa época</value></data>
+  <data name="PastSelf_Insights.Text" xml:space="preserve"><value>Ideas guardadas sobre este tema</value></data>
+  <data name="PastSelf_TopicsFailed" xml:space="preserve"><value>No se pudieron leer los temas registrados. Vuelva a abrir la página.</value></data>
+  <data name="PastSelf_LookUpFailed" xml:space="preserve"><value>No se pudo leer este punto de vista. Vuelva a elegir el tema.</value></data>
+  <data name="PastSelf_NoStyleYet" xml:space="preserve"><value>Aún no se ha medido ningún estilo de escritura. Se mide a partir de los mensajes que envía en AI Chat.</value></data>
+  <data name="PastSelf_DraftMoment.Text" xml:space="preserve"><value>Seguir mis puntos de vista de</value></data>
+  <data name="PastSelf_DraftToday.Content" xml:space="preserve"><value>Hoy</value></data>
+  <data name="UserGuide_PastSelf_Topics_Title.Text" xml:space="preserve"><value>De dónde vienen los temas</value></data>
+  <data name="UserGuide_PastSelf_Topics1.Text" xml:space="preserve"><value>Cuando un mensaje que envía en AI Chat dice "I think that...", "I believe that..." o "I feel that...", el resto de la frase se convierte en un tema y su punto de vista se registra con la fecha. Funciona con frases en inglés.</value></data>
+  <data name="UserGuide_PastSelf_Topics2.Text" xml:space="preserve"><value>Todo se guarda en su equipo. Solo Redactar como yo envía partes a su proveedor de IA.</value></data>
+  <data name="UserGuide_PastSelf_LookUp_Title.Text" xml:space="preserve"><value>Consultar un punto de vista anterior</value></data>
+  <data name="UserGuide_PastSelf_LookUp1.Text" xml:space="preserve"><value>Elija un tema de la lista. Buscar un tema limita la lista a los que contienen sus palabras.</value></data>
+  <data name="UserGuide_PastSelf_LookUp2.Text" xml:space="preserve"><value>Primer registro muestra su primer punto de vista. Las demás teclas muestran el que tenía hace una semana, un mes o un año, o en la fecha que elija.</value></data>
+  <data name="UserGuide_PastSelf_LookUp3.Text" xml:space="preserve"><value>Si su punto de vista cambió después, el actual aparece debajo con la fecha del cambio. El Panel muestra los cambios recientes en La evolución de sus creencias.</value></data>
+  <data name="UserGuide_PastSelf_LookUp4.Text" xml:space="preserve"><value>Debajo del punto de vista están el mensaje del que se leyó por primera vez, las conversaciones y los documentos sobre el tema a menos de 30 días de ese momento y las ideas guardadas: sus anotaciones y las respuestas de la IA con palabras como "important" o "key insight".</value></data>
+  <data name="UserGuide_PastSelf_Draft_Title.Text" xml:space="preserve"><value>Redactar como yo</value></data>
+  <data name="UserGuide_PastSelf_Draft1.Text" xml:space="preserve"><value>Indique qué escribir, añada un objetivo si lo desea, elija si se siguen los puntos de vista de hoy o los anteriores y haga clic en Generar borrador. Cancelar lo detiene y no guarda nada.</value></data>
+  <data name="UserGuide_PastSelf_Draft2.Text" xml:space="preserve"><value>El borrador sigue su estilo de escritura, medido en sus mensajes de chat: cuántas palabras tiene una frase y lo informal o formal que es.</value></data>
+  <data name="UserGuide_PastSelf_Draft3.Text" xml:space="preserve"><value>Su estilo de escritura, hasta cinco de sus puntos de vista y hasta tres ideas sobre el asunto se envían al proveedor de IA activo. Con un proveedor en la nube, este texto sale de su equipo.</value></data>
+  <data name="UserGuide_PastSelf_Draft4.Text" xml:space="preserve"><value>Debajo del borrador aparecen el modelo que lo escribió y los puntos de vista utilizados. Copiar borrador pone el texto en el portapapeles.</value></data>
+  <data name="CollMgr_Created.Text" xml:space="preserve"><value>Creada </value></data>
 </root>

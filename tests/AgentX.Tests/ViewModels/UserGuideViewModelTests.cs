@@ -9,11 +9,11 @@ namespace AgentX.Tests.ViewModels;
 public class UserGuideViewModelTests
 {
     [Fact]
-    public void Initial_state_populates_all_46_sections()
+    public void Initial_state_populates_every_section()
     {
         var sut = new UserGuideViewModel();
 
-        sut.Sections.Should().HaveCount(46);
+        sut.Sections.Should().HaveCount(43);
     }
 
     [Fact]
@@ -61,11 +61,8 @@ public class UserGuideViewModelTests
             "InboxTemplate",
             "AnnotationsTemplate",
             "AudioTranscriptionTemplate",
-            // Temporal Identity
-            "TemporalIdentityTemplate",
+            // Past Self and reports
             "PastSelfTemplate",
-            "GenerativeIdentityTemplate",
-            "InsightHarvestingTemplate",
             "WeeklyDigestTemplate",
             "AnalyticsTemplate",
             // Automation (on-demand pipelines only - no scheduler/rule engine exists)
@@ -140,6 +137,6 @@ public class UserGuideViewModelTests
         var sut = new UserGuideViewModel();
 
         sut.Sections.Last().TemplateKey.Should().Be("GettingHelpTemplate");
-        sut.Sections.Last().DisplayOrder.Should().Be(46);
+        sut.Sections.Last().DisplayOrder.Should().Be(43);
     }
 }

@@ -565,51 +565,53 @@ public sealed class TemporalIdentityServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task GetActiveTopics_returns_recent_topics_weighted_by_confidence_and_recency()
+    public async Task GetRecordedTopics_lists_every_topic_with_when_it_was_recorded_the_latest_first()
     {
+        // Fifteen topics of the last thirty days were listed, so an older view could not be
+        // found on the Past Self page at all, and Draft as Me never saw it.
         using var db = _dbFactory.CreateContext();
         var now = DateTime.UtcNow;
-        db.Set<TemporalBeliefEntity>().AddRange(
-            new TemporalBeliefEntity { Topic = "strong-recent", LastObservedAt = now.AddDays(-1), ConfidenceLevel = 0.9 },
-            new TemporalBeliefEntity { Topic = "weak-recent", LastObservedAt = now.AddDays(-1), ConfidenceLevel = 0.1 },
-            new TemporalBeliefEntity { Topic = "stale", LastObservedAt = now.AddDays(-90), ConfidenceLevel = 1.0 });
+        db.Set<TemporalBeliefEntity>().Add(
+            new TemporalBeliefEntity { Topic = "Old view", FirstDetectedAt = now.AddDays(-900), LastObservedAt = now.AddDays(-800) });
+        db.Set<TemporalBeliefEntity>().AddRange(Enumerable.Range(1, 20).Select(day => new TemporalBeliefEntity
+        {
+            Topic = $"Topic {day}",
+            FirstDetectedAt = now.AddDays(-day - 1),
+            LastObservedAt = now.AddDays(-day),
+        }));
         await db.SaveChangesAsync();
 
-        var topics = await new TemporalIdentityService(db).GetActiveTopicsAsync(days: 30);
+        var topics = await new TemporalIdentityService(db).GetRecordedTopicsAsync();
 
-        topics.Should().Equal("strong-recent", "weak-recent"); // stale excluded, weighted order
+        topics.Should().HaveCount(21);
+        topics[0].Should().Be(new RecordedTopic("Topic 1", now.AddDays(-2), now.AddDays(-1)));
+        topics[^1].Should().Be(new RecordedTopic("Old view", now.AddDays(-900), now.AddDays(-800)));
     }
 
-    [Fact]
-    public async Task GetActiveTopicDetails_lists_the_same_topics_with_when_each_was_recorded()
+    [Theory]
+    [InlineData("Remote work is better for focus", "Two remote days a week protect focus", true)]
+    [InlineData("Remote work is better for focus", "Hard work pays off", false)]
+    [InlineData("Microservices rock", "A microservice needs one owner; teams rock at that", true)]
+    [InlineData("Monoliths are fine", "The monolith deploys in one step and that is fine", true)]
+    [InlineData("Docker is it", "Docker layers are cached", true)]
+    [InlineData("It is so", "It is so", false)]
+    public async Task GetInsightsOnTopic_needs_two_of_the_topics_words_or_its_only_one(string topic, string insight, bool found)
     {
+        // The page asked with every typed word, so "for" and "is" matched nearly every insight.
         using var db = _dbFactory.CreateContext();
-        var now = DateTime.UtcNow;
-        db.Set<TemporalBeliefEntity>().AddRange(
-            new TemporalBeliefEntity
-            {
-                Topic = "Remote work is better for focus",
-                FirstDetectedAt = now.AddDays(-20),
-                LastObservedAt = now.AddDays(-1),
-                ConfidenceLevel = 0.9,
-            },
-            new TemporalBeliefEntity
-            {
-                Topic = "Ai safety matters",
-                FirstDetectedAt = now.AddDays(-2),
-                LastObservedAt = now.AddDays(-2),
-                ConfidenceLevel = 0.5,
-            },
-            new TemporalBeliefEntity { Topic = "stale", FirstDetectedAt = now.AddDays(-99), LastObservedAt = now.AddDays(-90) });
+        db.Set<InsightMomentEntity>().Add(new InsightMomentEntity
+        {
+            Topic = "General Insight",
+            InsightText = insight,
+            SignificanceScore = 0.7,
+            CapturedAt = DateTime.UtcNow,
+            RelatedTopicsJson = "[]",
+        });
         await db.SaveChangesAsync();
-        var svc = new TemporalIdentityService(db);
 
-        var details = await svc.GetActiveTopicDetailsAsync(days: 30);
+        var insights = await new TemporalIdentityService(db).GetInsightsOnTopicAsync(topic);
 
-        details.Should().Equal(
-            new ActiveTopic("Remote work is better for focus", now.AddDays(-20), now.AddDays(-1)),
-            new ActiveTopic("Ai safety matters", now.AddDays(-2), now.AddDays(-2)));
-        details.Select(topic => topic.Topic).Should().Equal(await svc.GetActiveTopicsAsync(days: 30));
+        insights.Should().HaveCount(found ? 1 : 0);
     }
 
     // --- Annotations & auto-detected insights -----------------------------------
@@ -789,7 +791,7 @@ public sealed class TemporalIdentityServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task ProcessMessage_new_belief_is_immediately_an_active_topic()
+    public async Task ProcessMessage_new_belief_is_listed_at_once()
     {
         using var db = _dbFactory.CreateContext();
         var svc = new TemporalIdentityService(db);
@@ -797,8 +799,8 @@ public sealed class TemporalIdentityServiceTests : IDisposable
 
         await svc.ProcessMessageAsync(msg.Id);
 
-        // LastObservedAt was left at DateTime.MinValue, so a belief seen once was filtered out.
-        (await svc.GetActiveTopicsAsync(days: 30)).Should().Equal("Microservices rock");
+        (await svc.GetRecordedTopicsAsync()).Should().ContainSingle(topic => topic.Topic == "Microservices rock")
+            .Which.LastRecordedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
     }
 
     [Fact]

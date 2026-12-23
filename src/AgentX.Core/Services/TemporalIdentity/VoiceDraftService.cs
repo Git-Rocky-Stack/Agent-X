@@ -36,12 +36,6 @@ public sealed class VoiceDraftService : IVoiceDraftService
     /// <summary>Below this many measured messages the voice profile is only an early estimate.</summary>
     internal const int FewSamples = 10;
 
-    /// <summary>
-    /// How far back, in days, recorded topics are listed: far enough to cover every topic, not
-    /// only the recent ones.
-    /// </summary>
-    private const int AllRecordedTopicsDays = 36500;
-
     /// <summary>The longest stance or insight quoted in the prompt, in characters.</summary>
     private const int MaxQuoteLength = 300;
 
@@ -51,22 +45,6 @@ public sealed class VoiceDraftService : IVoiceDraftService
         MaxTokens = 1024,
     };
 
-    /// <summary>
-    /// Words that name no topic on their own (function words, and words for the kind of text
-    /// being written), so they never make a recorded view look related to a request.
-    /// </summary>
-    private static readonly HashSet<string> StopWords = new(StringComparer.Ordinal)
-    {
-        "about", "after", "again", "also", "been", "before", "being", "believe", "between", "both",
-        "could", "does", "doing", "draft", "each", "email", "feel", "from", "have", "having", "here",
-        "into", "just", "letter", "like", "make", "message", "more", "most", "much", "must", "need",
-        "note", "only", "other", "over", "post", "really", "reply", "same", "should", "some", "such",
-        "than", "that", "their", "them", "then", "there", "these", "they", "thing", "think", "this",
-        "those", "through", "very", "want", "were", "what", "when", "where", "which", "while",
-        "will", "with", "would", "write", "writing", "your",
-    };
-
-    private static readonly Regex WordSeparators = new(@"[^\p{L}\p{Nd}]+", RegexOptions.CultureInvariant);
     private static readonly Regex WhiteSpace = new(@"\s+", RegexOptions.CultureInvariant);
 
     private readonly ITemporalIdentityService _temporalIdentity;
@@ -95,7 +73,7 @@ public sealed class VoiceDraftService : IVoiceDraftService
         }
 
         var asOf = request.At ?? DateTime.UtcNow;
-        var words = SignificantWords($"{request.Context} {request.Goal}");
+        var words = TopicWords.In($"{request.Context} {request.Goal}");
         var profile = await _temporalIdentity.GetVoiceProfileAsync(ct).ConfigureAwait(false);
         var views = await FindViewsAsync(words, asOf, ct).ConfigureAwait(false);
         var insights = await FindInsightsAsync(words, asOf, ct).ConfigureAwait(false);
@@ -160,13 +138,13 @@ public sealed class VoiceDraftService : IVoiceDraftService
         if (words.Count == 0)
             return [];
 
-        var stems = words.Select(Stem).ToHashSet(StringComparer.Ordinal);
-        var topics = await _temporalIdentity.GetActiveTopicsAsync(AllRecordedTopicsDays, ct).ConfigureAwait(false);
+        var stems = words.Select(TopicWords.Stem).ToHashSet(StringComparer.Ordinal);
+        var topics = await _temporalIdentity.GetRecordedTopicsAsync(ct).ConfigureAwait(false);
         var related = topics
             .Select((topic, rank) => (
-                Topic: topic,
+                topic.Topic,
                 Rank: rank,
-                Shared: SignificantWords(topic).Select(Stem).Distinct(StringComparer.Ordinal).Count(stems.Contains)))
+                Shared: TopicWords.Shared(topic.Topic, stems)))
             .Where(candidate => candidate.Shared > 0)
             .OrderByDescending(candidate => candidate.Shared)
             .ThenBy(candidate => candidate.Rank)
@@ -285,24 +263,6 @@ public sealed class VoiceDraftService : IVoiceDraftService
 
         return prompt.ToString().TrimEnd();
     }
-
-    /// <summary>
-    /// The distinct lower-case words of <paramref name="text"/> that can name a topic: four
-    /// letters or more, and not a <see cref="StopWords">stop word</see>.
-    /// </summary>
-    internal static IReadOnlyList<string> SignificantWords(string? text) =>
-        string.IsNullOrWhiteSpace(text)
-            ? []
-            : WordSeparators.Split(text.ToLowerInvariant())
-                .Where(word => word.Length >= 4 && !StopWords.Contains(word))
-                .Distinct(StringComparer.Ordinal)
-                .ToList();
-
-    /// <summary>Folds a plain plural ("rocks" matches "rock"); both sides of a comparison are folded alike.</summary>
-    private static string Stem(string word) =>
-        word.Length > 4 && word.EndsWith('s') && !word.EndsWith("ss", StringComparison.Ordinal)
-            ? word[..^1]
-            : word;
 
     private static string DescribeWriter(IAiProvider provider, string? modelId)
     {

@@ -462,7 +462,7 @@ Page view models, with the page each one serves:
 | `OperationsViewModel` | Operations | Operations overview (connectors, inbox, indexing, summaries, sync, workflows) and guided actions |
 | `DigestViewModel` | Weekly Digest | Generate and show digest reports |
 | `AnalyticsViewModel` | Analytics | Usage, file type, indexing, workflow and conversation-intelligence metrics |
-| `PastSelfViewModel` | Past Self | Past stances and insights by time period, active topics, Draft As Me |
+| `PastSelfViewModel` | Past Self | The recorded topics, the view held on one at a chosen time, insights, Draft as Me |
 | `ChatViewModel` | AI Chat | Conversation list, streaming messages, branches, memories, context inspector (with the coordinators) |
 | `AskFilesViewModel` | Ask Your Files | RAG questions with streamed answers and citation badges |
 | `QuickActionsViewModel` | Quick Actions | Summarize, extract key points, translate, find duplicates and near-duplicates, suggest organization, recommended actions |

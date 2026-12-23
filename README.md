@@ -95,7 +95,7 @@ Requirements: Windows 10 build 19041 or later, or Windows 11, on x64. No account
 
 **Document intelligence**
 - **Document Comparison:** compare two or more documents (similarities, differences, contradictions, unique points and a summary) and export the report as Markdown.
-- **Temporal Identity and Past Self:** Agent-X records what you believe, highlight and spend time reading, learns your writing voice, and answers as you would have at a chosen point in time. **Draft as Me** has your AI provider write a draft in that voice.
+- **Temporal Identity and Past Self:** Agent-X records what you believe, highlight and spend time reading, measures your writing voice, and shows the view you held on a topic at a time you choose. **Draft as Me** has your AI provider write a draft in that voice.
 - **Weekly Digest** (the last seven days, computed locally without AI calls) and **Analytics** (usage, indexing health, 30-day trends).
 
 **Automation and power use**

@@ -280,68 +280,8 @@
   <data name="UserGuide_GettingHelp_Footer1.Text" xml:space="preserve"><value>Agent-X von Strategia</value></data>
   <data name="UserGuide_GettingHelp_Footer2.Text" xml:space="preserve"><value>Local-First-KI für alle</value></data>
 
-  <data name="UserGuide_TemporalIdentity_Title.Text" xml:space="preserve"><value>Zeitliche Identitätskohärenz</value></data>
-  <data name="UserGuide_TemporalIdentity_Description.Text" xml:space="preserve"><value>Die zeitliche Identität führt eine einfache lokale Aufzeichnung darüber, wie Sie denken und schreiben, gewonnen aus Ihrer Arbeit in der App: Überzeugungen, die Sie in Chatnachrichten äußern, Erkenntnismomente in KI-Antworten und Ihre Annotationen, ein einfaches Stilprofil und wie lange Sie eine Unterhaltung oder ein Tresor-Dokument geöffnet lassen. Die Aufzeichnung entsteht mit festen Wortregeln für englische Formulierungen, nicht mit einem KI-Modell. „Vergangenes Ich“ und das Dashboard lesen sie, und „Als ich entwerfen“ sendet Teile davon an Ihren KI-Anbieter.</value></data>
-  <data name="UserGuide_TemporalIdentity_Tracking_Title.Text" xml:space="preserve"><value>Was es erfasst</value></data>
-  <data name="UserGuide_TemporalIdentity_Tracking1.Text" xml:space="preserve"><value>Überzeugungen: Nach jeder Antwort wird Ihre Nachricht nach Sätzen mit 20 bis 100 Zeichen durchsucht, die „I think“, „I believe“ oder „I feel“ gefolgt von „that“ enthalten. Der Rest des Satzes nach „that“ (4 bis 49 Zeichen) wird zum Thema einer Überzeugung, bis zu fünf pro Nachricht; der erste Satz, der es erwähnt, wird zu Ihrer Haltung, und ein Wortlistenwert (etwa good, agree oder support gegenüber bad, disagree oder wrong) hält fest, wie positiv sie ist. Andere Formulierungen werden nicht erfasst.</value></data>
-  <data name="UserGuide_TemporalIdentity_Tracking2.Text" xml:space="preserve"><value>Erkenntnisse: Nach jeder Antwort werden außerdem die KI-Antworten der Unterhaltung nach Markierungswörtern wie „key insight“, „important“ oder „realize“ oder nach einem Ausrufezeichen durchsucht, und jede passende Antwort wird einmal als Erkenntnis gespeichert. Auch jede Annotation, die Sie in der Tresor-Vorschau speichern, wird zur Erkenntnis. Siehe Insight-Sammlung.</value></data>
-  <data name="UserGuide_TemporalIdentity_Tracking3.Text" xml:space="preserve"><value>Stil: Jede gesendete Nachricht aktualisiert ein Stilprofil mit zwei gleitenden Durchschnitten: Wörter pro Satz und ein Förmlichkeitswert, der mit „therefore“ oder „however“ steigt und mit Apostrophen wie in Zusammenziehungen sinkt. „Vergangenes Ich“ zeigt das Profil an, und „Als ich entwerfen“ verwendet es.</value></data>
-  <data name="UserGuide_TemporalIdentity_Tracking4.Text" xml:space="preserve"><value>Änderungen und Lesezeit: Verschiebt sich der Positivitätswert eines bekannten Themas um mehr als 0,5, wird die Änderung mit der früheren und der neuen Haltung erfasst (siehe Konflikterkennung). Außerdem erfasst Agent-X, wie lange eine Unterhaltung in AI Chat und ein Dokument in der Vorschau des Wissens-Tresors geöffnet bleibt; Ansichten unter einer Sekunde werden übersprungen, und eine Ansicht zählt höchstens 30 Minuten. Noch zeigt keine Seite diese Zeiten an.</value></data>
-  <data name="UserGuide_TemporalIdentity_BeliefEvolution_Title.Text" xml:space="preserve"><value>Überzeugungsentwicklung</value></data>
-  <data name="UserGuide_TemporalIdentity_BeliefEvolution_Description.Text" xml:space="preserve"><value>Eine Zeitleistenansicht gibt es nicht. Geben Sie auf der Seite „Vergangenes Ich“ ein Thema so ein, wie es erfasst wurde (Groß- und Kleinschreibung spielt keine Rolle), und klicken Sie auf „Entwicklung der Überzeugungen anzeigen“: Die Anzeige nennt, seit welchem Monat die Überzeugung verfolgt wird und ob sie sich geändert hat, und zeigt die aktuelle Haltung mit ihrer Konfidenz. Die frühere Haltung steht auf der Überzeugungskarte des Dashboards, nicht hier. „Aktive Themen abrufen“ listet die in den letzten 30 Tagen erfassten Themen auf.</value></data>
-  <data name="UserGuide_TemporalIdentity_Conflicts_Title.Text" xml:space="preserve"><value>Konflikterkennung</value></data>
-  <data name="UserGuide_TemporalIdentity_Conflicts_Description.Text" xml:space="preserve"><value>Jede erfasste Änderung ist ein Überzeugungskonflikt. Die Karte „Ihre Überzeugungsentwicklung“ im Dashboard listet bis zu fünf unbestätigte Konflikte auf, die größte Änderung zuerst, mit Thema sowie früherer und aktueller Haltung. Bestätigen Sie einen Konflikt, um ihn dauerhaft auszublenden. Es gibt keine Auflösungsoptionen und keine Konfidenzeinstellung, und das Bestätigen bringt der Erkennung nichts bei.</value></data>
-  <data name="UserGuide_TemporalIdentity_Conflicts1.Text" xml:space="preserve"><value>Verstehen Sie einen Konflikt als Anlass zum Nachdenken, nicht als Urteil. Die Haltungen sind Sätze, die Sie geschrieben haben, und die Änderung wird nur über den Wortlistenwert gemessen: Ein umformulierter Satz kann wie ein Sinneswandel aussehen, während eine echte Kehrtwende unbemerkt bleiben kann.</value></data>
-  <data name="UserGuide_TemporalIdentity_Conflicts2.Text" xml:space="preserve"><value>Eine Konfliktkarte zeigt das Thema, beide Haltungen und das Ausmaß der Änderung (zwischen 0,5 und 2). Sie verlinkt nicht auf die Ursprungsunterhaltungen, zeigt nicht die Zeit zwischen den beiden Haltungen, enthält keine KI-Analyse und lässt sich nicht kommentieren.</value></data>
   <data name="UserGuide_PastSelf_Title.Text" xml:space="preserve"><value>Vergangenes Ich</value></data>
-  <data name="UserGuide_PastSelf_Description.Text" xml:space="preserve"><value>„Vergangenes Ich“ beantwortet die Frage „Was habe ich damals über dieses Thema gedacht?“ anhand der Aufzeichnung der zeitlichen Identität und enthält „Als ich entwerfen“. Es sucht Themen anhand ihres erfassten Wortlauts, unabhängig von Groß- und Kleinschreibung; die Suche selbst liest Ihre Unterhaltungen nicht als freien Text und fragt kein KI-Modell. Nur „Als ich entwerfen“ verwendet Ihren KI-Anbieter.</value></data>
-  <data name="UserGuide_PastSelf_Timeline_Title.Text" xml:space="preserve"><value>Zeitpunkt wählen</value></data>
-  <data name="UserGuide_PastSelf_Timeline_Description.Text" xml:space="preserve"><value>Eine Zeitleiste gibt es nicht. Den Zeitpunkt, nach dem Sie fragen, wählen Sie unter „Zeitraum“: „Gesamter Zeitraum“, „Letzte Woche“, „Letzter Monat“ (standardmäßig ausgewählt), „Letztes Jahr“ oder „Benutzerdefiniertes Datum“.</value></data>
-  <data name="UserGuide_PastSelf_Timeline1.Text" xml:space="preserve"><value>„Gesamter Zeitraum“ fragt nach der zuerst erfassten Haltung; die übrigen Optionen fragen nach der Haltung zu diesem Zeitpunkt. Bei einer Überzeugung, die sich später geändert hat, sehen Sie daher die frühere Haltung, und eine Überzeugung, die erst nach diesem Zeitpunkt erfasst wurde, wird nicht gefunden.</value></data>
-  <data name="UserGuide_PastSelf_Timeline2.Text" xml:space="preserve"><value>„Vergangenes Ich durchsuchen“ findet ein Thema, wenn Sie es mit den Wörtern eingeben, unter denen es erfasst wurde; Groß- und Kleinschreibung sowie Leerzeichen am Anfang und Ende spielen keine Rolle. „Aktive Themen abrufen“ öffnet den Bereich „Themen, die Sie beschäftigt haben“: bis zu 15 Themen, zu denen Sie sich in den letzten 30 Tagen geäußert haben, jeweils in dem Wortlaut, nach dem „Vergangenes Ich durchsuchen“ sucht, und mit dem Zeitpunkt der ersten und der letzten Erfassung. Ein Suchergebnis darüber bleibt unverändert.</value></data>
-  <data name="UserGuide_PastSelf_Timeline3.Text" xml:space="preserve"><value>Einen Vergleich zweier Zeiträume nebeneinander gibt es nicht. Ob sich eine Sichtweise geändert hat, zeigen „Entwicklung der Überzeugungen anzeigen“ oder die Überzeugungskarte im Dashboard.</value></data>
-  <data name="UserGuide_PastSelf_Querying_Title.Text" xml:space="preserve"><value>Das vergangene Ich abfragen</value></data>
-  <data name="UserGuide_PastSelf_Querying_Description.Text" xml:space="preserve"><value>Geben Sie ein Thema ein und klicken Sie auf „Vergangenes Ich durchsuchen“. Wird es gefunden, zeigt die Seite Ihre Haltung zum gewählten Zeitpunkt mit einem Konfidenzbalken, einen Auszug aus der Nachricht, in der die Überzeugung zuerst erfasst wurde, und bis zu drei Unterhaltungen und Dokumente, deren Titel oder Dateiname das Thema enthält und die aus den 30 Tagen um diesen Zeitpunkt stammen; „Zugehörige Konversationen“ und „Zugehörige Dokumente“ erscheinen nur, wenn es welche gibt. Hat sich Ihre Sichtweise nach dem gewählten Zeitpunkt geändert, erscheint die Markierung „Ihre Sichtweise hat sich weiterentwickelt“, und unter der damaligen Haltung nennt „Ihre Sichtweise seit &lt;Datum&gt;“ Ihre heutige Haltung. Wurde bis dahin nichts erfasst, erscheint nur die Meldung, dass keine Einträge gefunden wurden. „Relevante Erkenntnisse abrufen“ ergänzt bis zu fünf Erkenntnisse, die zu einem der eingegebenen Wörter passen.</value></data>
-  <data name="UserGuide_PastSelf_QueryExample_Label.Text" xml:space="preserve"><value>Beispiel für eine Suche: ein erfasstes Thema und ein Zeitraum</value></data>
-  <data name="UserGuide_PastSelf_UseCases_Title.Text" xml:space="preserve"><value>Anwendungsfälle</value></data>
-  <data name="UserGuide_PastSelf_UseCase1_Title.Text" xml:space="preserve"><value>Intellektuelle Archäologie</value></data>
-  <data name="UserGuide_PastSelf_UseCase1_Description.Text" xml:space="preserve"><value>Schlagen Sie ein Thema nach, zu dem Sie eine Meinung geäußert haben, um die zuerst erfasste Haltung („Gesamter Zeitraum“) und einen Auszug aus der zugehörigen Nachricht zu sehen.</value></data>
-  <data name="UserGuide_PastSelf_UseCase2_Title.Text" xml:space="preserve"><value>Entscheidungsrückblick</value></data>
-  <data name="UserGuide_PastSelf_UseCase2_Description.Text" xml:space="preserve"><value>Wählen Sie das Datum einer früheren Entscheidung („Benutzerdefiniertes Datum“) und suchen Sie das Thema, um Ihre damalige Haltung zu sehen, zusammen mit Unterhaltungen und Dokumenten zu diesem Thema aus der Zeit um dieses Datum.</value></data>
-  <data name="UserGuide_PastSelf_UseCase3_Title.Text" xml:space="preserve"><value>Konsistenzprüfung</value></data>
-  <data name="UserGuide_PastSelf_UseCase3_Description.Text" xml:space="preserve"><value>„Entwicklung der Überzeugungen anzeigen“ oder die Überzeugungskarte im Dashboard zeigt Ihnen, ob sich Ihre Haltung zu einem Thema seit der ersten Erfassung geändert hat.</value></data>
-  <data name="UserGuide_PastSelf_UseCase4_Title.Text" xml:space="preserve"><value>Entwicklungsverfolgung</value></data>
-  <data name="UserGuide_PastSelf_UseCase4_Description.Text" xml:space="preserve"><value>„Aktive Themen abrufen“ zeigt, wozu Sie sich in den letzten 30 Tagen geäußert haben, und „Profil laden“ zeigt, wo sich Ihre Satzlänge und Förmlichkeit eingependelt haben. Eine Zusammenfassung, wie sich Ihr Denken zwischen zwei Zeiträumen verändert hat, gibt es nicht.</value></data>
-  <data name="UserGuide_GenerativeIdentity_Title.Text" xml:space="preserve"><value>Generative Identität: Als ich entwerfen</value></data>
-  <data name="UserGuide_GenerativeIdentity_Description.Text" xml:space="preserve"><value>„Als ich entwerfen“ auf der Seite „Vergangenes Ich“ lässt Ihren aktiven KI-Anbieter einen Entwurf schreiben, ausgehend von einer kurzen Beschreibung dessen, was Sie schreiben möchten, und einem optionalen Ziel. Die Anfrage beschreibt dem Modell Ihr Stilprofil (Wörter pro Satz und Förmlichkeit) und zitiert bis zu fünf Haltungen, die Sie bis zu dem auf der Seite gewählten Zeitraum zu Themen erfasst hatten, die ein Wort mit Ihrer Anfrage gemeinsam haben, dazu als Hintergrund bis zu drei passende Erkenntnisse, die bis dahin gespeichert waren. Das Modell soll nur den Entwurf schreiben, in der Sprache Ihrer Anfrage, und keine Fakten oder Meinungen über Sie erfinden. Mit einem Cloud-Anbieter verlässt dieser Text Ihren Computer. Ist kein KI-Anbieter verfügbar, wird nichts gesendet.</value></data>
-  <data name="UserGuide_GenerativeIdentity_HowItWorks_Title.Text" xml:space="preserve"><value>So funktioniert es</value></data>
-  <data name="UserGuide_GenerativeIdentity_Step1.Text" xml:space="preserve"><value>Jede gesendete Chatnachricht aktualisiert das Stilprofil. „Profil laden“ auf der Seite „Vergangenes Ich“ zeigt die Anzahl der Stichproben, die durchschnittliche Satzlänge und eine Stilbezeichnung (Casual, Balanced oder Formal) oder vor Ihrer ersten Nachricht „Not enough data“.</value></data>
-  <data name="UserGuide_GenerativeIdentity_Step2.Text" xml:space="preserve"><value>Wählen Sie oben auf der Seite einen Zeitraum („Gesamter Zeitraum“ verwendet alles, was bis jetzt erfasst wurde), geben Sie den Kontext und bei Bedarf das Ziel ein und klicken Sie auf „Entwurf erstellen“. Der Entwurf erscheint, während das Modell ihn schreibt; „Abbrechen“ stoppt ihn und behält nichts. Unter dem Entwurf steht, welches Modell ihn geschrieben hat, ob Ihr Stilprofil ihn geleitet hat und welche Ihrer erfassten Sichtweisen mit welchem Stichtag verwendet wurden. Ist kein KI-Anbieter erreichbar oder schlägt er fehl, sagt der Bereich das und zeigt keinen Entwurf.</value></data>
-  <data name="UserGuide_GenerativeIdentity_Step3.Text" xml:space="preserve"><value>„Kopieren“ legt den fertigen Entwurf in die Zwischenablage (solange der Entwurf geschrieben wird, ist die Schaltfläche nicht verfügbar); fügen Sie ihn ein, wo Sie ihn brauchen, zum Beispiel in das Nachrichtenfeld von AI Chat. Es gibt keine Bewertung, keine Neugenerierung mit angepassten Einstellungen und keine Möglichkeit, den Entwurf direkt in eine Unterhaltung einzufügen.</value></data>
-  <data name="UserGuide_GenerativeIdentity_Voice_Title.Text" xml:space="preserve"><value>Stilanalyse</value></data>
-  <data name="UserGuide_GenerativeIdentity_Voice_Description.Text" xml:space="preserve"><value>Das Stilprofil hat zwei Kennzahlen, die beide aus Ihren Chatnachrichten aktualisiert werden:</value></data>
-  <data name="UserGuide_GenerativeIdentity_Voice1.Text" xml:space="preserve"><value>Satzlänge: Die durchschnittliche Anzahl der Wörter pro Satz. Ihre erste Nachricht legt den Wert fest, die ersten zehn Nachrichten zählen gleich viel, und danach geht jede neue Nachricht mit 10 % ein.</value></data>
-  <data name="UserGuide_GenerativeIdentity_Voice2.Text" xml:space="preserve"><value>Förmlichkeit: Ein Wert von 0 bis 1: 0,8 für eine Nachricht mit „therefore“ oder „however“, sonst 0,5 minus 0,05 für jeden Apostroph, wie bei Zusammenziehungen (nie unter 0). Die ersten 20 Nachrichten zählen gleich viel, danach geht jede neue Nachricht mit 5 % ein. Wortschatz, typische Wendungen und Zeichensetzungsgewohnheiten werden nicht analysiert.</value></data>
-  <data name="UserGuide_GenerativeIdentity_Voice3.Text" xml:space="preserve"><value>Stilbezeichnung: Unter 0,3 lautet das Profil Casual, unter 0,6 Balanced, darüber Formal. Es gibt ein einziges Profil ohne wählbare Stilebenen, und es lässt sich in der App weder bearbeiten noch zurücksetzen.</value></data>
-  <data name="UserGuide_GenerativeIdentity_Access_Title.Text" xml:space="preserve"><value>Zugriff auf Draft As Me</value></data>
-  <data name="UserGuide_GenerativeIdentity_Access_Description.Text" xml:space="preserve"><value>„Als ich entwerfen“ gibt es nur auf der Seite „Vergangenes Ich“:</value></data>
-  <data name="UserGuide_GenerativeIdentity_Access1.Text" xml:space="preserve"><value>Öffnen Sie „Vergangenes Ich“, wählen Sie einen Zeitraum, gehen Sie zu „Als ich entwerfen“, füllen Sie den Kontext und optional das Ziel aus und klicken Sie auf „Entwurf erstellen“. Optionen für Länge oder Tonfall gibt es nicht.</value></data>
-  <data name="UserGuide_GenerativeIdentity_Access2.Text" xml:space="preserve"><value>AI Chat kennt keine Befehle /draft oder /refine, und „Als ich entwerfen“ lässt sich nicht aus einer Unterhaltung heraus starten.</value></data>
-  <data name="UserGuide_InsightHarvesting_Title.Text" xml:space="preserve"><value>Insight-Sammlung</value></data>
-  <data name="UserGuide_InsightHarvesting_Description.Text" xml:space="preserve"><value>Die Insight-Sammlung hält kurze Aufzeichnungen von Momenten fest, die bedeutsam wirkten. Nach jeder Antwort durchsucht Agent-X die KI-Antworten der Unterhaltung nach Markierungswörtern und speichert jede passende Antwort einmal als Erkenntnis; auch jede Annotation, die Sie speichern, wird zu einer Erkenntnis. Erkenntnisse bleiben auf Ihrem Computer, nur „Als ich entwerfen“ nimmt bis zu drei passende in seine Anfrage an Ihren KI-Anbieter auf. Sie sehen sie nur auf der Seite „Vergangenes Ich“, wenn Sie relevante Erkenntnisse abrufen; im Dashboard, im Wochen-Digest oder in der Suche werden sie nicht angezeigt.</value></data>
-  <data name="UserGuide_InsightHarvesting_Automatic_Title.Text" xml:space="preserve"><value>Automatische Erkennung</value></data>
-  <data name="UserGuide_InsightHarvesting_Automatic_Description.Text" xml:space="preserve"><value>Die Erkennung läuft nach jeder Antwort über die noch nicht erfassten KI-Antworten der Unterhaltung und arbeitet mit festen Wortlisten:</value></data>
-  <data name="UserGuide_InsightHarvesting_Automatic1.Text" xml:space="preserve"><value>Durchbruchswörter: Eine Antwort, die „breakthrough“, „key insight“, „important“, „realize“, „discover“, „aha“ oder „eureka“ enthält, wird erfasst, und diese Wörter erhöhen ihre Grundbedeutsamkeit von 0,6 um 0,2.</value></data>
-  <data name="UserGuide_InsightHarvesting_Automatic2.Text" xml:space="preserve"><value>Begeisterungsmarker: Ein Ausrufezeichen oder „amazing“, „incredible“, „fascinating“ oder „interesting“ führt ebenfalls zur Erfassung einer Antwort und fügt 0,1 hinzu. Da diese Wörter häufig sind, werden auch viele gewöhnliche Antworten erfasst.</value></data>
-  <data name="UserGuide_InsightHarvesting_Automatic3.Text" xml:space="preserve"><value>Hervorhebungen: Jede Annotation, die Sie in der Tresor-Vorschau speichern, wird zu einer Erkenntnis mit der Bedeutsamkeit 0,7; ihr Thema stammt aus der Notiz oder, ohne Notiz, aus dem hervorgehobenen Text. Neue Verknüpfungen oder Synthesen werden nicht erkannt.</value></data>
-  <data name="UserGuide_InsightHarvesting_Cards_Title.Text" xml:space="preserve"><value>Gespeicherte Erkenntnisse</value></data>
-  <data name="UserGuide_InsightHarvesting_Cards_Description.Text" xml:space="preserve"><value>Jede Erkenntnis speichert die ersten 500 Zeichen der Antwort, ein Thema (die Formulierung „I think that ...“, falls die Antwort sie enthält, sonst General Insight), einen Bedeutsamkeitswert und den Zeitpunkt der Erfassung. Zum Beispiel:</value></data>
-  <data name="UserGuide_InsightHarvesting_CardExample_Title.Text" xml:space="preserve"><value>„The key insight is that productivity comes from doing less of what does not matter.“</value></data>
-  <data name="UserGuide_InsightHarvesting_CardExample_Content.Text" xml:space="preserve"><value>Aus einer KI-Antwort erfasst, weil sie „key insight“ enthält. Thema: General Insight. Bedeutsamkeit: 0,8.</value></data>
-  <data name="UserGuide_InsightHarvesting_Managing_Title.Text" xml:space="preserve"><value>Insights verwalten</value></data>
-  <data name="UserGuide_InsightHarvesting_Managing1.Text" xml:space="preserve"><value>Erkenntnisse werden nur auf der Seite „Vergangenes Ich“ aufgelistet: Geben Sie ein Wort ein und klicken Sie auf „Relevante Erkenntnisse abrufen“, um bis zu fünf Erkenntnisse mit einer Bedeutsamkeit über 0,5 zu sehen, deren Text eines Ihrer Wörter enthält, die bedeutsamste zuerst, jeweils mit Alter und Grund der Übereinstimmung. Eine Erkenntnisliste im Dashboard, einen Eintrag in der Befehlspalette oder Sortieren und Filtern gibt es nicht.</value></data>
-  <data name="UserGuide_InsightHarvesting_Managing2.Text" xml:space="preserve"><value>Eine Erkenntnis verlinkt nicht auf ihre Unterhaltung und lässt sich weder mit Quellenangabe kopieren noch als Annotation speichern oder in eine Tresor-Notiz umwandeln.</value></data>
-  <data name="UserGuide_InsightHarvesting_Managing3.Text" xml:space="preserve"><value>Erkenntnisse lassen sich in der App weder markieren noch verwerfen, bearbeiten oder löschen, und kein Feedback stimmt die Erkennung ab; die Wortlisten sind fest.</value></data>
+  <data name="UserGuide_PastSelf_Description.Text" xml:space="preserve"><value>Vergangenes Ich zeigt, was Sie früher über ein Thema dachten, und schreibt Entwürfe so, wie Sie schreiben.</value></data>
 
   <!-- UserGuide Extended sections (parity restoration) -->
   <data name="UserGuide_KeyboardShortcuts_Action8.Text" xml:space="preserve"><value>Die Liste „Tastenkombinationen“ anzeigen: die globalen Tastenkürzel und die der aktuellen Seite</value></data>
@@ -493,7 +433,7 @@
   <data name="UserGuide_Annotations_Surface1.Text" xml:space="preserve"><value>Seite „Annotationen“: Listet jede Annotation mit Dokumentnamen, hervorgehobenem Text, Notiz und Farbe auf. Die Tresor-Vorschau listet die Annotationen des angezeigten Dokuments auf, die neuesten zuerst, jeweils mit einer Schaltfläche zum Löschen.</value></data>
   <data name="UserGuide_Annotations_Surface2.Text" xml:space="preserve"><value>Nicht im Text markiert: Der Passagentext in der Vorschau wird an annotierten Stellen nicht hervorgehoben, und annotierte Dokumente lassen sich nicht als PDF exportieren.</value></data>
   <data name="UserGuide_Annotations_Surface3.Text" xml:space="preserve"><value>Nicht in Antworten: „Fragen Sie Ihre Dateien“ und AI Chat gewichten annotierte Passagen nicht stärker und weisen das Modell nicht auf sie hin.</value></data>
-  <data name="UserGuide_Annotations_Surface4.Text" xml:space="preserve"><value>Erkenntnisse: Jede neue Annotation wird zusätzlich zu einer Erkenntnis (siehe Insight-Sammlung). Im Wochen-Digest und im Wissensgraphen kommen Annotationen nicht vor.</value></data>
+  <data name="UserGuide_Annotations_Surface4.Text" xml:space="preserve"><value>Erkenntnisse: Jede neue Annotation wird zusätzlich zu einer Erkenntnis (siehe Vergangenes Ich). Im Wochen-Digest und im Wissensgraphen kommen Annotationen nicht vor.</value></data>
   <data name="UserGuide_AudioTranscription_Title.Text" xml:space="preserve"><value>Audio-Transkription</value></data>
   <data name="UserGuide_AudioTranscription_Description.Text" xml:space="preserve"><value>Agent-X transkribiert Sprache lokal auf Ihrem Rechner mit einem Whisper-Modell, sobald Sie es auf der Seite „Modellverwaltung“ installiert haben. Importieren Sie Audiodateien (WAV, MP3, M4A, FLAC, OGG, WebM) mit „Ordner importieren“, über einen überwachten Ordner oder über die Ablagefläche eines leeren Tresors in den Wissens-Tresor; jede wird als Transkript mit Zeitmarken importiert, das die semantische Suche, „Fragen Sie Ihre Dateien“, Quick Actions und Workflows wie jedes andere Dokument nutzen. Im AI Chat wandelt die Mikrofon-Schaltfläche Sprache in Text im Nachrichtenfeld um.</value></data>
   <data name="UserGuide_AudioTranscription_HowItWorks_Title.Text" xml:space="preserve"><value>So funktioniert die Transkription</value></data>
@@ -1276,8 +1216,8 @@
   <data name="CollMgr_NewCollectionNamePh.PlaceholderText" xml:space="preserve"><value>Name der neuen Sammlung</value></data>
   <data name="CollMgr_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>Beschreibung (optional)</value></data>
   <data name="CollMgr_Loading.Text" xml:space="preserve"><value>Wird geladen...</value></data>
-  <data name="CollMgr_SelectACollection.Text" xml:space="preserve"><value>Sammlung auswählen</value></data>
-  <data name="CollMgr_ChooseACollectionFrom.Text" xml:space="preserve"><value>Wählen Sie links eine Sammlung aus, um ihre Dokumente anzuzeigen. Sammlungen helfen Ihnen, Ihren Wissens-Tresor in thematische Gruppen zu gliedern.</value></data>
+  <data name="CollMgr_SelectACollection.Text" xml:space="preserve"><value>Wählen Sie eine Sammlung</value></data>
+  <data name="CollMgr_ChooseACollectionFrom.Text" xml:space="preserve"><value>Die Dokumente darin werden hier aufgelistet.</value></data>
   <data name="CollMgr_Updated.Text" xml:space="preserve"><value>Aktualisiert </value></data>
   <data name="CollMgr_DocumentsInThisCollection.Text" xml:space="preserve"><value>Dokumente in dieser Sammlung</value></data>
   <data name="CollMgr_RemoveFromCollectionTip.ToolTipService.ToolTip" xml:space="preserve"><value>Aus Sammlung entfernen</value></data>
@@ -1419,39 +1359,14 @@
   <data name="Digest_NoConversationsThisPeriod.Text" xml:space="preserve"><value>In diesem Zeitraum keine Konversationen</value></data>
   <data name="Digest_ReportHistory.Text" xml:space="preserve"><value>Berichtsverlauf</value></data>
   <data name="PastSelf_PastSelf.Text" xml:space="preserve"><value>Vergangenes Ich</value></data>
-  <data name="PastSelf_QueryYourBeliefsInsights.Text" xml:space="preserve"><value>Fragen Sie Ihre Überzeugungen, Erkenntnisse und Entwicklung im Zeitverlauf ab.</value></data>
-  <data name="PastSelf_WhatDidIThink.Text" xml:space="preserve"><value>Was dachte ich?</value></data>
-  <data name="PastSelf_EnterATopicEPh.PlaceholderText" xml:space="preserve"><value>Thema eingeben (z. B. „Remote-Arbeit“, „KI-Sicherheit“, „Microservices“)</value></data>
-  <data name="PastSelf_SearchPastSelf.Content" xml:space="preserve"><value>Vergangenes Ich durchsuchen</value></data>
-  <data name="PastSelf_TimePeriod.Text" xml:space="preserve"><value>Zeitraum</value></data>
-  <data name="PastSelf_AllTime.Content" xml:space="preserve"><value>Gesamter Zeitraum</value></data>
-  <data name="PastSelf_PastWeek.Content" xml:space="preserve"><value>Letzte Woche</value></data>
-  <data name="PastSelf_PastMonth.Content" xml:space="preserve"><value>Letzter Monat</value></data>
-  <data name="PastSelf_PastYear.Content" xml:space="preserve"><value>Letztes Jahr</value></data>
-  <data name="PastSelf_CustomDate.Content" xml:space="preserve"><value>Benutzerdefiniertes Datum</value></data>
-  <data name="PastSelf_QuickActions.Text" xml:space="preserve"><value>Schnellaktionen</value></data>
-  <data name="PastSelf_GetRelevantInsights.Content" xml:space="preserve"><value>Relevante Erkenntnisse abrufen</value></data>
-  <data name="PastSelf_ShowBeliefEvolution.Content" xml:space="preserve"><value>Entwicklung der Überzeugungen anzeigen</value></data>
-  <data name="PastSelf_GetActiveTopics.Content" xml:space="preserve"><value>Aktive Themen abrufen</value></data>
-  <data name="PastSelf_SearchingYourPast.Text" xml:space="preserve"><value>Ihre Vergangenheit wird durchsucht...</value></data>
-  <data name="PastSelf_YourViewHasEvolved.Text" xml:space="preserve"><value>Ihre Sichtweise hat sich weiterentwickelt</value></data>
-  <data name="PastSelf_Confidence.Text" xml:space="preserve"><value>Konfidenz</value></data>
-  <data name="PastSelf_EvidenceFromYourConversations.Text" xml:space="preserve"><value>Belege aus Ihren Konversationen</value></data>
-  <data name="PastSelf_RelatedConversations.Text" xml:space="preserve"><value>Zugehörige Konversationen</value></data>
-  <data name="PastSelf_RelatedDocuments.Text" xml:space="preserve"><value>Zugehörige Dokumente</value></data>
-  <data name="PastSelf_RelevantInsightsFromYour.Text" xml:space="preserve"><value>Relevante Erkenntnisse aus Ihrer Vergangenheit</value></data>
-  <data name="PastSelf_TopicsYouVeBeen.Text" xml:space="preserve"><value>Themen, die Sie beschäftigt haben</value></data>
   <data name="PastSelf_DraftAsMe.Text" xml:space="preserve"><value>Als ich entwerfen</value></data>
-  <data name="PastSelf_GenerateTextInYour.Text" xml:space="preserve"><value>Ihr KI-Anbieter schreibt den Entwurf in dem Schreibstil, der aus Ihren Chatnachrichten gemessen wurde, und folgt den Sichtweisen, die Sie bis zum oben gewählten Zeitraum erfasst hatten.</value></data>
-  <data name="PastSelf_LoadProfile.Content" xml:space="preserve"><value>Profil laden</value></data>
-  <data name="PastSelf_Words.Text" xml:space="preserve"><value> Wörter</value></data>
-  <data name="PastSelf_Context.Text" xml:space="preserve"><value>Kontext</value></data>
-  <data name="PastSelf_DescribeWhatYouRePh.PlaceholderText" xml:space="preserve"><value>Beschreiben Sie, worüber Sie schreiben (z. B. „Eine E-Mail an das Team zur Q4-Roadmap“)</value></data>
-  <data name="PastSelf_Goal.Text" xml:space="preserve"><value>Ziel</value></data>
-  <data name="PastSelf_WhatYouWantToPh.PlaceholderText" xml:space="preserve"><value>Was Sie erreichen möchten (optional, z. B. „Sie vom neuen Zeitplan überzeugen“)</value></data>
+  <data name="PastSelf_GenerateTextInYour.Text" xml:space="preserve"><value>Ihr KI-Anbieter schreibt den Text so, wie Sie schreiben, und folgt Ihren erfassten Sichtweisen.</value></data>
+  <data name="PastSelf_Context.Text" xml:space="preserve"><value>Was geschrieben werden soll</value></data>
+  <data name="PastSelf_DescribeWhatYouRePh.PlaceholderText" xml:space="preserve"><value>Beispiel: eine E-Mail an das Team über den Plan für das nächste Quartal</value></data>
+  <data name="PastSelf_Goal.Text" xml:space="preserve"><value>Ziel (optional)</value></data>
+  <data name="PastSelf_WhatYouWantToPh.PlaceholderText" xml:space="preserve"><value>Beispiel: Das Team stimmt den neuen Terminen zu</value></data>
   <data name="PastSelf_GenerateDraft.Content" xml:space="preserve"><value>Entwurf erstellen</value></data>
-  <data name="PastSelf_GeneratedDraft.Text" xml:space="preserve"><value>Erstellter Entwurf</value></data>
-  <data name="PastSelf_Copy.Content" xml:space="preserve"><value>Kopieren</value></data>
+  <data name="PastSelf_Copy.Content" xml:space="preserve"><value>Entwurf kopieren</value></data>
   <data name="QuickAct_QuickActions.Text" xml:space="preserve"><value>Quick Actions</value></data>
   <data name="QuickAct_ExtractKeyPoints.Content" xml:space="preserve"><value>Kernpunkte extrahieren</value></data>
   <data name="QuickAct_InputText.Text" xml:space="preserve"><value>Text</value></data>
@@ -1919,48 +1834,21 @@
   <data name="Main_JumpToUntitledConversation" xml:space="preserve"><value>Unbenannte Unterhaltung</value></data>
   <data name="Main_JumpToOnboarding" xml:space="preserve"><value>Ersteinrichtung</value></data>
   <data name="PastSelf_CancelDraft.Content" xml:space="preserve"><value>Abbrechen</value></data>
-  <data name="PastSelf_DraftWriting.Text" xml:space="preserve"><value>Der Entwurf wird geschrieben...</value></data>
-  <data name="PastSelf_DraftNeedsContext" xml:space="preserve"><value>Beschreiben Sie zuerst unter „Kontext“, was Sie schreiben möchten.</value></data>
+  <data name="PastSelf_DraftWriting.Text" xml:space="preserve"><value>Der Entwurf wird geschrieben</value></data>
   <data name="PastSelf_DraftNoProvider" xml:space="preserve"><value>Es ist kein KI-Anbieter verfügbar, daher wurde kein Entwurf geschrieben. Wählen Sie unter Einstellungen &gt; KI-Anbieter einen aus, prüfen Sie ihn mit „Verbindung testen“ und versuchen Sie es dann erneut.</value></data>
-  <data name="PastSelf_DraftFailed" xml:space="preserve"><value>Der KI-Anbieter konnte den Entwurf nicht schreiben: {0}</value></data>
-  <data name="PastSelf_DraftEmpty" xml:space="preserve"><value>Der KI-Anbieter hat einen leeren Entwurf zurückgegeben. Versuchen Sie es erneut, oder beschreiben Sie den Kontext genauer.</value></data>
+  <data name="PastSelf_DraftFailed" xml:space="preserve"><value>Der KI-Anbieter konnte den Entwurf nicht schreiben. Prüfen Sie ihn unter Einstellungen &gt; KI-Anbieter mit „Verbindung testen“ und versuchen Sie es dann erneut.</value></data>
+  <data name="PastSelf_DraftEmpty" xml:space="preserve"><value>Der KI-Anbieter hat einen leeren Entwurf geliefert. Versuchen Sie es erneut oder beschreiben Sie genauer, was geschrieben werden soll.</value></data>
   <data name="PastSelf_DraftCancelled" xml:space="preserve"><value>Entwurf abgebrochen. Nichts davon wurde behalten.</value></data>
   <data name="PastSelf_DraftBasisModel" xml:space="preserve"><value>Geschrieben von {0}.</value></data>
-  <data name="PastSelf_DraftBasisVoice" xml:space="preserve"><value>Folgt dem Schreibstil aus Ihrem Stilprofil oben.</value></data>
+  <data name="PastSelf_DraftBasisVoice" xml:space="preserve"><value>Folgt dem oben gezeigten Schreibstil.</value></data>
   <data name="PastSelf_DraftBasisNoVoice" xml:space="preserve"><value>Es wurde noch kein Schreibstil gemessen, daher klingt der Entwurf neutral.</value></data>
   <data name="PastSelf_DraftBasisViews" xml:space="preserve"><value>Verwendete Sichtweisen, erfasst bis {0}: {1}</value></data>
   <data name="PastSelf_DraftBasisNoViews" xml:space="preserve"><value>Keine Ihrer bis {0} erfassten Sichtweisen betrifft diesen Entwurf.</value></data>
   <data name="PastSelf_DraftBasisInsights" xml:space="preserve"><value>Als Hintergrund verwendete gespeicherte Erkenntnisse: {0}</value></data>
-  <data name="PastSelf_NoRecords" xml:space="preserve"><value>Keine Einträge zu „{0}“ aus dem gewählten Zeitraum gefunden.</value></data>
-  <data name="PastSelf_ThoughtAbout" xml:space="preserve"><value>So haben Sie über {0} gedacht.</value></data>
-  <data name="PastSelf_ThoughtAboutWhen" xml:space="preserve"><value>So haben Sie {1} über {0} gedacht.</value></data>
-  <data name="PastSelf_TimeToday" xml:space="preserve"><value>heute</value></data>
-  <data name="PastSelf_TimeYesterday" xml:space="preserve"><value>gestern</value></data>
-  <data name="PastSelf_TimeDaysAgo" xml:space="preserve"><value>vor {0} Tagen</value></data>
-  <data name="PastSelf_TimeAboutAWeekAgo" xml:space="preserve"><value>vor etwa einer Woche</value></data>
-  <data name="PastSelf_TimeWeeksAgo" xml:space="preserve"><value>vor etwa {0} Wochen</value></data>
-  <data name="PastSelf_TimeAboutAMonthAgo" xml:space="preserve"><value>vor etwa einem Monat</value></data>
-  <data name="PastSelf_TimeMonthsAgo" xml:space="preserve"><value>vor etwa {0} Monaten</value></data>
-  <data name="PastSelf_TimeAboutAYearAgo" xml:space="preserve"><value>vor etwa einem Jahr</value></data>
-  <data name="PastSelf_TimeYearsAgo" xml:space="preserve"><value>vor etwa {0} Jahren</value></data>
-  <data name="PastSelf_SearchFailed" xml:space="preserve"><value>Die Suche ist fehlgeschlagen: {0}</value></data>
-  <data name="PastSelf_InsightsFound" xml:space="preserve"><value>Gefundene relevante Erkenntnisse: {0}</value></data>
-  <data name="PastSelf_NoInsights" xml:space="preserve"><value>Keine relevanten Erkenntnisse gefunden.</value></data>
-  <data name="PastSelf_InsightRelatedTo" xml:space="preserve"><value>Bezieht sich auf {0}</value></data>
-  <data name="PastSelf_InsightsFailed" xml:space="preserve"><value>Die Erkenntnisse konnten nicht abgerufen werden: {0}</value></data>
-  <data name="PastSelf_NoEvolution" xml:space="preserve"><value>Für „{0}“ wurde noch keine Entwicklung einer Überzeugung erfasst.</value></data>
-  <data name="PastSelf_BeliefEvolved" xml:space="preserve"><value>Ihre Überzeugung zu {0} hat sich seit {1} weiterentwickelt.</value></data>
-  <data name="PastSelf_BeliefConsistent" xml:space="preserve"><value>Ihre Überzeugung zu {0} ist seit {1} unverändert.</value></data>
-  <data name="PastSelf_EvolutionFailed" xml:space="preserve"><value>Die Entwicklung der Überzeugung konnte nicht abgerufen werden: {0}</value></data>
-  <data name="PastSelf_ActiveTopicsFound" xml:space="preserve"><value>Kürzlich behandelte Themen: {0}</value></data>
-  <data name="PastSelf_NoActiveTopics" xml:space="preserve"><value>In den letzten 30 Tagen wurden keine aktiven Themen erkannt.</value></data>
-  <data name="PastSelf_ActiveTopicsFailed" xml:space="preserve"><value>Die aktiven Themen konnten nicht abgerufen werden: {0}</value></data>
-  <data name="PastSelf_VoiceProfileFailed" xml:space="preserve"><value>Das Stilprofil konnte nicht geladen werden: {0}</value></data>
-  <data name="PastSelf_StyleNotEnoughData" xml:space="preserve"><value>Nicht genug Daten</value></data>
+  <data name="PastSelf_VoiceProfileFailed" xml:space="preserve"><value>Ihr Schreibstil konnte nicht gelesen werden.</value></data>
   <data name="PastSelf_StyleCasual" xml:space="preserve"><value>Locker</value></data>
   <data name="PastSelf_StyleBalanced" xml:space="preserve"><value>Ausgewogen</value></data>
   <data name="PastSelf_StyleFormal" xml:space="preserve"><value>Förmlich</value></data>
-  <data name="PastSelf_GuideQueryExample.Text" xml:space="preserve"><value>Thema: Remote work is better for focus; Zeitraum: Letztes Jahr</value></data>
   <data name="Settings_ApiKey2.Text" xml:space="preserve"><value>API-Schlüssel</value></data>
   <data name="Settings_Endpoint3.Text" xml:space="preserve"><value>API-Adresse</value></data>
   <data name="Settings_DefaultModel2.Text" xml:space="preserve"><value>Standardmodell</value></data>
@@ -2113,7 +2001,6 @@
   <data name="TimeAgo_DateFormat" xml:space="preserve"><value>d. MMM yyyy</value></data>
   <data name="PastSelf_ViewSince" xml:space="preserve"><value>Ihre Sichtweise seit {0}</value></data>
   <data name="PastSelf_TopicRecorded" xml:space="preserve"><value>Erfasst: {0}</value></data>
-  <data name="PastSelf_TopicRecordedSpan" xml:space="preserve"><value>Zuerst erfasst: {0}; zuletzt erfasst: {1}</value></data>
   <data name="Privacy_AgentXIsDesigned.Text" xml:space="preserve"><value>Agent-X wurde mit Datenschutz als Grundprinzip entwickelt. Alle Ihre Daten (Dokumente, Konversationen, Embeddings und Einstellungen) werden lokal auf Ihrem Gerät gespeichert. Wir betreiben keine Cloud-Server, die Ihre personenbezogenen Daten verarbeiten oder speichern.</value></data>
   <data name="Privacy_OurLocalFirstArchitecture.Text" xml:space="preserve"><value>Unsere Local-First-Architektur bedeutet, dass Sie die volle Eigentümerschaft und Kontrolle über jede Information behalten, die Sie in Agent-X erstellen oder importieren. Es gibt keine Konten, keine Datensynchronisierung und keine Telemetrie-Übertragung.</value></data>
   <data name="Privacy_InformationWeCollect.Text" xml:space="preserve"><value>Welche Informationen wir erfassen</value></data>
@@ -2811,9 +2698,9 @@
   <data name="HwAdvisor_PerformanceTier.Label" xml:space="preserve"><value>Leistungsstufe</value></data>
   <data name="HwAdvisor_TotalRam.Label" xml:space="preserve"><value>RAM gesamt</value></data>
   <data name="HwAdvisor_VideoMemory.Label" xml:space="preserve"><value>Videospeicher</value></data>
-  <data name="PastSelf_AvgSentenceLength.Label" xml:space="preserve"><value>Ø Satzlänge</value></data>
-  <data name="PastSelf_Samples.Label" xml:space="preserve"><value>Beispiele</value></data>
-  <data name="PastSelf_Style.Label" xml:space="preserve"><value>Stil</value></data>
+  <data name="PastSelf_AvgSentenceLength.Label" xml:space="preserve"><value>Wörter pro Satz</value></data>
+  <data name="PastSelf_Samples.Label" xml:space="preserve"><value>Gemessene Nachrichten</value></data>
+  <data name="PastSelf_Style.Label" xml:space="preserve"><value>Ihr Schreibstil</value></data>
   <data name="Settings_Today.Label" xml:space="preserve"><value>Heute</value></data>
   <data name="Settings_TotalSpend.Label" xml:space="preserve"><value>Gesamtausgaben</value></data>
   <data name="Settings_TotalTokens.Label" xml:space="preserve"><value>Tokens gesamt</value></data>
@@ -2977,7 +2864,6 @@
   <data name="WfBuilder_Tok.Text" xml:space="preserve"><value>Token: </value></data>
   <data name="WfBuilder_Tokens.Text" xml:space="preserve"><value>Token: </value></data>
   <data name="Comp_TokensRun.Text" xml:space="preserve"><value>Token: </value></data>
-  <data name="CollMgr_Documents.Text" xml:space="preserve"><value>Dokumente: </value></data>
   <data name="Dash_CollectionsRun.Text" xml:space="preserve"><value>Sammlungen: </value></data>
   <data name="Dash_TokensUsedRun.Text" xml:space="preserve"><value>Verbrauchte Token: </value></data>
   <data name="Digest_Docs.Text" xml:space="preserve"><value>Dokumente</value></data>
@@ -3187,4 +3073,45 @@
   <data name="WfBuilder_RunDetailSteps" xml:space="preserve"><value>Schritte: {0} von {1}</value></data>
   <data name="WfBuilder_RunDetailTokens" xml:space="preserve"><value>Schritte: {0} von {1}, Tokens: {2}</value></data>
   <data name="Search_SearchFailedModel" xml:space="preserve"><value>Die Suche ist fehlgeschlagen. Dieser Modus braucht ein Embedding-Modell: Prüfen Sie es in der Modellverwaltung oder verwenden Sie „Stichwort“.</value></data>
+  <data name="PastSelf_FindTopic.PlaceholderText" xml:space="preserve"><value>Thema suchen</value></data>
+  <data name="PastSelf_TopicList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Erfasste Themen</value></data>
+  <data name="PastSelf_NoMatch.Text" xml:space="preserve"><value>Kein Thema enthält diese Wörter.</value></data>
+  <data name="PastSelf_NoTopicsYet.Text" xml:space="preserve"><value>Noch keine Sichtweisen erfasst</value></data>
+  <data name="PastSelf_NoTopicsHint.Text" xml:space="preserve"><value>Schreiben Sie im AI Chat auf Englisch „I think that...“, „I believe that...“ oder „I feel that...“, dann wird die Sichtweise hier aufbewahrt.</value></data>
+  <data name="PastSelf_PickATopic.Text" xml:space="preserve"><value>Wählen Sie ein Thema</value></data>
+  <data name="PastSelf_PickATopicHint.Text" xml:space="preserve"><value>Hier öffnet sich, was Sie darüber dachten: wie zuerst erfasst oder zu einem Zeitpunkt Ihrer Wahl.</value></data>
+  <data name="PastSelf_When.Text" xml:space="preserve"><value>Ihre Sichtweise, wie sie war</value></data>
+  <data name="PastSelf_WhenFirst.Content" xml:space="preserve"><value>Zuerst erfasst</value></data>
+  <data name="PastSelf_WhenWeekAgo.Content" xml:space="preserve"><value>Vor einer Woche</value></data>
+  <data name="PastSelf_WhenMonthAgo.Content" xml:space="preserve"><value>Vor einem Monat</value></data>
+  <data name="PastSelf_WhenYearAgo.Content" xml:space="preserve"><value>Vor einem Jahr</value></data>
+  <data name="PastSelf_WhenOnDate.Content" xml:space="preserve"><value>An einem Datum</value></data>
+  <data name="PastSelf_ViewThen.Label" xml:space="preserve"><value>Ihre Sichtweise damals</value></data>
+  <data name="PastSelf_FirstRecorded.Label" xml:space="preserve"><value>Zuerst erfasst</value></data>
+  <data name="PastSelf_LastRecorded.Label" xml:space="preserve"><value>Zuletzt erfasst</value></data>
+  <data name="PastSelf_Confidence.Label" xml:space="preserve"><value>Konfidenz</value></data>
+  <data name="PastSelf_NothingThen" xml:space="preserve"><value>Bis dahin wurde zu diesem Thema nichts erfasst. Ihre erste Sichtweise stammt vom {0}.</value></data>
+  <data name="PastSelf_WhatYouWrote.Text" xml:space="preserve"><value>Was Sie geschrieben haben</value></data>
+  <data name="PastSelf_Conversations.Text" xml:space="preserve"><value>Unterhaltungen aus dieser Zeit</value></data>
+  <data name="PastSelf_Documents.Text" xml:space="preserve"><value>Dokumente aus dieser Zeit</value></data>
+  <data name="PastSelf_Insights.Text" xml:space="preserve"><value>Gespeicherte Erkenntnisse zu diesem Thema</value></data>
+  <data name="PastSelf_TopicsFailed" xml:space="preserve"><value>Die erfassten Themen konnten nicht gelesen werden. Öffnen Sie die Seite erneut.</value></data>
+  <data name="PastSelf_LookUpFailed" xml:space="preserve"><value>Diese Sichtweise konnte nicht gelesen werden. Wählen Sie das Thema erneut.</value></data>
+  <data name="PastSelf_NoStyleYet" xml:space="preserve"><value>Es wurde noch kein Schreibstil gemessen. Er wird aus den Nachrichten ermittelt, die Sie im AI Chat senden.</value></data>
+  <data name="PastSelf_DraftMoment.Text" xml:space="preserve"><value>Meinen Sichtweisen folgen von</value></data>
+  <data name="PastSelf_DraftToday.Content" xml:space="preserve"><value>Heute</value></data>
+  <data name="UserGuide_PastSelf_Topics_Title.Text" xml:space="preserve"><value>Woher die Themen stammen</value></data>
+  <data name="UserGuide_PastSelf_Topics1.Text" xml:space="preserve"><value>Wenn eine Nachricht, die Sie im AI Chat senden, „I think that...“, „I believe that...“ oder „I feel that...“ enthält, wird der Rest des Satzes zu einem Thema und Ihre Sichtweise mit Datum erfasst. Das funktioniert bei englischen Sätzen.</value></data>
+  <data name="UserGuide_PastSelf_Topics2.Text" xml:space="preserve"><value>Alles bleibt auf Ihrem Computer. Nur „Als ich entwerfen“ sendet Teile davon an Ihren KI-Anbieter.</value></data>
+  <data name="UserGuide_PastSelf_LookUp_Title.Text" xml:space="preserve"><value>Eine frühere Sichtweise nachschlagen</value></data>
+  <data name="UserGuide_PastSelf_LookUp1.Text" xml:space="preserve"><value>Wählen Sie ein Thema aus der Liste. „Thema suchen“ grenzt die Liste auf Themen ein, die Ihre Wörter enthalten.</value></data>
+  <data name="UserGuide_PastSelf_LookUp2.Text" xml:space="preserve"><value>„Zuerst erfasst“ zeigt Ihre erste Sichtweise. Die anderen Tasten zeigen die Sichtweise von vor einer Woche, einem Monat oder einem Jahr oder von einem Datum Ihrer Wahl.</value></data>
+  <data name="UserGuide_PastSelf_LookUp3.Text" xml:space="preserve"><value>Hat sich Ihre Sichtweise später geändert, steht die heutige mit dem Datum der Änderung darunter. Das Dashboard listet kürzliche Änderungen unter „Ihre Überzeugungsentwicklung“ auf.</value></data>
+  <data name="UserGuide_PastSelf_LookUp4.Text" xml:space="preserve"><value>Unter der Sichtweise stehen die Nachricht, aus der sie zuerst gelesen wurde, Unterhaltungen und Dokumente zum Thema aus einem Zeitraum von 30 Tagen um diesen Zeitpunkt sowie gespeicherte Erkenntnisse: Ihre Annotationen und KI-Antworten mit Wörtern wie „important“ oder „key insight“.</value></data>
+  <data name="UserGuide_PastSelf_Draft_Title.Text" xml:space="preserve"><value>Als ich entwerfen</value></data>
+  <data name="UserGuide_PastSelf_Draft1.Text" xml:space="preserve"><value>Beschreiben Sie, was geschrieben werden soll, fügen Sie bei Bedarf ein Ziel hinzu, wählen Sie heutige oder frühere Sichtweisen und klicken Sie auf „Entwurf erstellen“. „Abbrechen“ stoppt den Vorgang und behält nichts.</value></data>
+  <data name="UserGuide_PastSelf_Draft2.Text" xml:space="preserve"><value>Der Entwurf folgt Ihrem Schreibstil, der aus Ihren Chatnachrichten gemessen wird: wie viele Wörter ein Satz hat und wie locker oder formell er ist.</value></data>
+  <data name="UserGuide_PastSelf_Draft3.Text" xml:space="preserve"><value>Ihr Schreibstil, bis zu fünf Ihrer Sichtweisen und bis zu drei Erkenntnisse zum Thema gehen an den aktiven KI-Anbieter. Bei einem Cloud-Anbieter verlässt dieser Text Ihren Computer.</value></data>
+  <data name="UserGuide_PastSelf_Draft4.Text" xml:space="preserve"><value>Unter dem Entwurf stehen das Modell, das ihn geschrieben hat, und die verwendeten Sichtweisen. „Entwurf kopieren“ legt den Text in die Zwischenablage.</value></data>
+  <data name="CollMgr_Created.Text" xml:space="preserve"><value>Erstellt </value></data>
 </root>

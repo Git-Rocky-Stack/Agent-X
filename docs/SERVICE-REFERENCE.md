@@ -1107,6 +1107,7 @@ Reads do not track entities, updates run as single `ExecuteUpdate` statements, a
 | `Task CaptureInsightAsync(string topic, string insight, InsightSource source, long? sourceId, double? significance = null, CancellationToken ct = default)` | Saves an insight. The significance defaults to 0.7. |
 | `Task DetectInsightsAsync(long conversationId, CancellationToken ct = default)` | Looks through the conversation's assistant messages and saves, once per message, each one that contains a breakthrough word (breakthrough, key insight, important, realize, discover, aha, eureka) or an excitement marker (an exclamation mark, amazing, incredible, fascinating, interesting). Significance is 0.6, plus 0.2 for a breakthrough word and 0.1 for an excitement marker; the text is cut at 500 characters. |
 | `Task<List<ResurfacedInsight>> GetRelevantInsightsAsync(string[] currentTopics, CancellationToken ct = default)` | Up to 5 insights with significance above 0.5 whose topics, or whose text, match one of `currentTopics` (ignoring case), most significant first. |
+| `Task<List<ResurfacedInsight>> GetInsightsOnTopicAsync(string topic, CancellationToken ct = default)` | Up to 5 insights that share at least two of the words that name the topic (or its only one), most significant first; used by the Past Self page. |
 | `Task<List<InsightMomentEntity>> GetTopInsightsAsync(int count = 10, CancellationToken ct = default)` | The most significant insights, newer first among equals. No caller in the app. |
 | `Task RecordEngagementAsync(EngagementTargetType targetType, long targetId, int secondsSpent, CancellationToken ct = default)` | Adds time to the target's single engagement row (created on the first call with depth `Read`) and counts a revisit on each later call. Depth becomes `Engaged` above 60 seconds in total and `Deep` above 300 seconds with more than 2 revisits. Concurrent calls are all counted. |
 | `Task<List<EngagementMetricsEntity>> GetMostEngagedContentAsync(DateTime start, DateTime end, int count = 10, CancellationToken ct = default)` | Rows last engaged between `start` and `end`, ordered by time spent weighted by depth. No caller in the app. |
@@ -1115,8 +1116,7 @@ Reads do not track entities, updates run as single `ExecuteUpdate` statements, a
 | `Task<VoiceProfileEntity?> GetVoiceProfileAsync(CancellationToken ct = default)` | The voice profile, or null before the first measured message. |
 | `Task<List<ProblemSolvingPattern>> FindSimilarProblemsAsync(string currentProblem, CancellationToken ct = default)` | Up to 5 newest conversations whose title contains one of the problem's words (longer than 4 characters, lower-cased), with a problem type guessed from the title and a fixed success rate (0.8 when the conversation used more than 1,000 tokens, else 0.5). No caller in the app. |
 | `Task<double> GetExpertiseLevelAsync(string topic, CancellationToken ct = default)` | 0.1 per conversation whose title contains the topic plus the hours of engagement recorded under it, capped at 1.0; the engagement part is always 0 today (see `GetEngagedContentForTopicAsync`). No caller in the app. |
-| `Task<List<string>> GetActiveTopicsAsync(int days = 30, CancellationToken ct = default)` | Up to 15 belief topics observed in the last `days` days, ordered by confidence and recency. |
-| `Task<List<ActiveTopic>> GetActiveTopicDetailsAsync(int days = 30, CancellationToken ct = default)` | The same topics as `ActiveTopic(Topic, FirstRecordedAt, LastRecordedAt)`; used by "Get Active Topics" on the Past Self page. |
+| `Task<List<RecordedTopic>> GetRecordedTopicsAsync(CancellationToken ct = default)` | Every topic with a recorded view as `RecordedTopic(Topic, FirstRecordedAt, LastRecordedAt)`, the most recently recorded first; the list on the Past Self page, and the topics Draft as Me picks from. |
 
 `InsightSource` values: `ConversationMessage`, `DocumentAnnotation`, `SearchBreakthrough`, `WorkflowSuccess`, `UserExplicitSave`. `EngagementTargetType` values: `Document`, `Conversation`, `Annotation`, `WorkflowRun`, `WebClip` (the app records the first two). `EngagementDepth` values: `Skimmed`, `Read`, `Engaged`, `Deep`, `Core`.
 
@@ -1126,7 +1126,7 @@ Reads do not track entities, updates run as single `ExecuteUpdate` statements, a
 
 **Namespace**: `AgentX.Core.Services.TemporalIdentity` | **Implementation**: `VoiceDraftService`
 
-"Draft as Me" on the Past Self page: the active AI provider writes a draft in the user's voice, following the views they had recorded by the time period chosen on the page (All time, Past week, Past month, Past year or Custom date).
+"Draft as Me" on the Past Self page: the active AI provider writes a draft in the user's voice, following the views they had recorded by the time chosen for the draft (Today, A week ago, A month ago or A year ago).
 
 | Member | Description |
 |--------|-------------|

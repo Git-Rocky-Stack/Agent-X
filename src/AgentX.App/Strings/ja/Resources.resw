@@ -280,68 +280,8 @@
   <data name="UserGuide_GettingHelp_Footer1.Text" xml:space="preserve"><value>Agent-X by Strategia</value></data>
   <data name="UserGuide_GettingHelp_Footer2.Text" xml:space="preserve"><value>すべての人にローカルファーストの AI を</value></data>
 
-  <data name="UserGuide_TemporalIdentity_Title.Text" xml:space="preserve"><value>時系列的アイデンティティの一貫性</value></data>
-  <data name="UserGuide_TemporalIdentity_Description.Text" xml:space="preserve"><value>時系列的アイデンティティは、アプリでの操作をもとに、あなたの考え方と書き方を簡単な記録としてローカルに残します。記録されるのは、チャットのメッセージで述べた信念、AI の回答に含まれるインサイトの瞬間と注釈、基本的な文体プロファイル、会話や Vault のドキュメントを開いていた時間です。記録は AI モデルではなく、英語の言い回しに対する固定の単語ルールで作られます。Past Self とダッシュボードがこの記録を読み取り、「自分らしく下書き」はその一部を AI プロバイダーに送ります。</value></data>
-  <data name="UserGuide_TemporalIdentity_Tracking_Title.Text" xml:space="preserve"><value>追跡される項目</value></data>
-  <data name="UserGuide_TemporalIdentity_Tracking1.Text" xml:space="preserve"><value>信念：回答のたびに、あなたのメッセージから、「I think」「I believe」「I feel」の後に「that」が続く 20～100 文字の文が探されます。「that」以降の部分 (4～49 文字) が信念のトピックになり (1 メッセージにつき最大 5 件)、そのトピックに最初に触れた文があなたの立場として記録されます。単語リストによるスコア (good、agree、support と bad、disagree、wrong など) で、その立場がどれだけ肯定的かが記録されます。これ以外の言い回しは追跡されません。</value></data>
-  <data name="UserGuide_TemporalIdentity_Tracking2.Text" xml:space="preserve"><value>インサイト：回答のたびに、会話内の AI の回答からも「key insight」「important」「realize」などのマーカー語や感嘆符が探され、該当する回答はそれぞれ一度だけインサイトとして保存されます。Vault のプレビューで保存した注釈も、それぞれインサイトになります。「Insight の収集」を参照してください。</value></data>
-  <data name="UserGuide_TemporalIdentity_Tracking3.Text" xml:space="preserve"><value>文体：送信したメッセージごとに文体プロファイルが更新されます。内容は 2 つの移動平均で、1 文あたりの単語数と、「therefore」や「however」で上がり、短縮形などのアポストロフィで下がる丁寧さのスコアです。Past Self でプロファイルを確認でき、「自分らしく下書き」がこれを使います。</value></data>
-  <data name="UserGuide_TemporalIdentity_Tracking4.Text" xml:space="preserve"><value>変化と閲覧時間：既知のトピックの肯定度スコアが 0.5 を超えて変わると、以前の立場と新しい立場とともにその変化が記録されます (「矛盾の検出」を参照)。また Agent-X は、会話が AI Chat で開かれていた時間と、ドキュメントが Knowledge Vault のプレビューで開かれていた時間も記録します。1 秒未満の表示は記録されず、1 回の表示は最大 30 分として数えられます。これらの時間を表示するページはまだありません。</value></data>
-  <data name="UserGuide_TemporalIdentity_BeliefEvolution_Title.Text" xml:space="preserve"><value>信念の変化</value></data>
-  <data name="UserGuide_TemporalIdentity_BeliefEvolution_Description.Text" xml:space="preserve"><value>タイムライン表示はありません。Past Self ページで、記録されたときの表記でトピックを入力し (大文字と小文字は区別されません)、[考えの変遷を表示] をクリックすると、その信念を何月から追跡しているか、変化したかどうかが表示され、現在の立場が確信度とともに示されます。以前の立場はここではなく、ダッシュボードの信念カードに表示されます。[アクティブなトピックを取得] では、過去 30 日間に記録されたトピックが一覧表示されます。</value></data>
-  <data name="UserGuide_TemporalIdentity_Conflicts_Title.Text" xml:space="preserve"><value>矛盾の検出</value></data>
-  <data name="UserGuide_TemporalIdentity_Conflicts_Description.Text" xml:space="preserve"><value>記録された変化はそれぞれ信念の矛盾として扱われます。ダッシュボードの「信念の変化」カードには、未確認の矛盾が変化の大きい順に最大 5 件、トピック、以前と現在の立場とともに表示されます。矛盾を確認済みにすると、以後表示されなくなります。解決方法の選択肢や確信度の設定はなく、確認済みにしても検出の精度は変わりません。</value></data>
-  <data name="UserGuide_TemporalIdentity_Conflicts1.Text" xml:space="preserve"><value>矛盾は判定ではなく、振り返りのきっかけとして捉えてください。立場はあなたが書いた文そのもので、変化は単語リストのスコアだけで測られます。そのため、言い回しを変えただけの文が考えの変化に見えることもあれば、本当の方針転換が見逃されることもあります。</value></data>
-  <data name="UserGuide_TemporalIdentity_Conflicts2.Text" xml:space="preserve"><value>矛盾カードには、トピック、2 つの立場、変化の大きさ (0.5～2) が表示されます。元の会話へのリンク、2 つの立場の間の経過時間、AI による分析はなく、注釈を付けることもできません。</value></data>
   <data name="UserGuide_PastSelf_Title.Text" xml:space="preserve"><value>Past Self</value></data>
-  <data name="UserGuide_PastSelf_Description.Text" xml:space="preserve"><value>Past Self は、時系列的アイデンティティの記録をもとに「当時このトピックについてどう考えていたか」に答え、「自分らしく下書き」も備えています。トピックは記録された表記で検索され、大文字と小文字は区別されません。検索そのものは会話を自由なテキストとして読んだり AI モデルに問い合わせたりはしません。AI プロバイダーを使うのは「自分らしく下書き」だけです。</value></data>
-  <data name="UserGuide_PastSelf_Timeline_Title.Text" xml:space="preserve"><value>期間の選択</value></data>
-  <data name="UserGuide_PastSelf_Timeline_Description.Text" xml:space="preserve"><value>タイムラインはありません。問い合わせる時点は [期間] の選択肢 (全期間、過去 1 週間、過去 1 か月 (既定)、過去 1 年、カスタム日付) で選びます。</value></data>
-  <data name="UserGuide_PastSelf_Timeline1.Text" xml:space="preserve"><value>[全期間] では最初に記録された立場を、その他の選択肢ではその時点での立場を問い合わせます。そのため、その後に変化した信念では以前の立場が表示され、その時点より後に初めて記録された信念は見つかりません。</value></data>
-  <data name="UserGuide_PastSelf_Timeline2.Text" xml:space="preserve"><value>[Past Self を検索] では、記録されたときと同じ単語で入力したトピックが見つかります。大文字と小文字、前後のスペースは区別されません。[アクティブなトピックを取得] を押すと「最近探求しているトピック」パネルが開き、過去 30 日間に意見を述べたトピックが最大 15 件、[Past Self を検索] で検索できる表記のまま、初回と最後の記録日時とともに表示されます。その上に表示されている検索結果はそのまま残ります。</value></data>
-  <data name="UserGuide_PastSelf_Timeline3.Text" xml:space="preserve"><value>2 つの期間を並べて比較する機能はありません。考えが変わったかどうかは、[考えの変遷を表示] かダッシュボードの信念カードで確認します。</value></data>
-  <data name="UserGuide_PastSelf_Querying_Title.Text" xml:space="preserve"><value>Past Self への問い合わせ</value></data>
-  <data name="UserGuide_PastSelf_Querying_Description.Text" xml:space="preserve"><value>トピックを入力して [Past Self を検索] をクリックします。見つかった場合は、選んだ時点でのあなたの立場が確信度バーとともに表示され、その信念が最初に記録されたメッセージの抜粋と、タイトルまたはファイル名にトピックを含み、その時点の前後 30 日以内の会話とドキュメント (それぞれ最大 3 件) も表示されます。「関連する会話」と「関連ドキュメント」は該当するものがある場合にだけ表示されます。選んだ時点の後に考えが変わっている場合は「あなたの見方は変化しています」というタグが付き、当時の立場の下に「&lt;日付&gt; 以降のあなたの見方」として現在の立場が表示されます。その時点までに何も記録されていなかった場合は、記録が見つからなかったというメッセージだけが表示されます。[関連するインサイトを取得] では、入力した単語のいずれかに一致するインサイトが最大 5 件追加されます。</value></data>
-  <data name="UserGuide_PastSelf_QueryExample_Label.Text" xml:space="preserve"><value>検索の例: 記録されたトピックと期間</value></data>
-  <data name="UserGuide_PastSelf_UseCases_Title.Text" xml:space="preserve"><value>ユース ケース</value></data>
-  <data name="UserGuide_PastSelf_UseCase1_Title.Text" xml:space="preserve"><value>知的考古学</value></data>
-  <data name="UserGuide_PastSelf_UseCase1_Description.Text" xml:space="preserve"><value>意見を述べたことのあるトピックを調べると、最初に記録された立場 ([全期間]) と、その元になったメッセージの抜粋を確認できます。</value></data>
-  <data name="UserGuide_PastSelf_UseCase2_Title.Text" xml:space="preserve"><value>意思決定のレビュー</value></data>
-  <data name="UserGuide_PastSelf_UseCase2_Description.Text" xml:space="preserve"><value>過去の決定の日付を選び ([カスタム日付])、トピックを検索すると、当時の立場と、その日付前後のそのトピックに関する会話やドキュメントを確認できます。</value></data>
-  <data name="UserGuide_PastSelf_UseCase3_Title.Text" xml:space="preserve"><value>一貫性チェック</value></data>
-  <data name="UserGuide_PastSelf_UseCase3_Description.Text" xml:space="preserve"><value>[考えの変遷を表示] またはダッシュボードの信念カードで、あるトピックについての立場が最初の記録から変わったかどうかがわかります。</value></data>
-  <data name="UserGuide_PastSelf_UseCase4_Title.Text" xml:space="preserve"><value>成長の追跡</value></data>
-  <data name="UserGuide_PastSelf_UseCase4_Description.Text" xml:space="preserve"><value>[アクティブなトピックを取得] では過去 30 日間に意見を述べたトピックが、[プロファイルを読み込む] では文の長さと丁寧さの現在の傾向がわかります。2 つの期間の間で考え方がどう変わったかをまとめる機能はありません。</value></data>
-  <data name="UserGuide_GenerativeIdentity_Title.Text" xml:space="preserve"><value>生成的アイデンティティ：自分らしく下書き</value></data>
-  <data name="UserGuide_GenerativeIdentity_Description.Text" xml:space="preserve"><value>Past Self ページの「自分らしく下書き」は、書きたい内容の短い説明と任意のゴールをもとに、有効な AI プロバイダーに下書きを書かせます。リクエストでは、モデルにあなたの文体プロファイル (1 文あたりの単語数と丁寧さ) を伝え、ページで選んだ期間までに記録された、リクエストと共通の単語を含むトピックについての立場を最大 5 件引用し、その時点までに保存された関連インサイトを背景情報として最大 3 件添えます。モデルには、下書きだけを、リクエストと同じ言語で書き、あなたに関する事実や意見を作り上げないよう指示します。クラウド プロバイダーを使う場合、このテキストは PC の外に送られます。使用できる AI プロバイダーがない場合は何も送信されません。</value></data>
-  <data name="UserGuide_GenerativeIdentity_HowItWorks_Title.Text" xml:space="preserve"><value>仕組み</value></data>
-  <data name="UserGuide_GenerativeIdentity_Step1.Text" xml:space="preserve"><value>チャットでメッセージを送信するたびに文体プロファイルが更新されます。Past Self ページの [プロファイルを読み込む] では、サンプル数、平均の文の長さ、文体ラベル (Casual、Balanced、Formal) が表示されます。最初のメッセージを送る前は「Not enough data」と表示されます。</value></data>
-  <data name="UserGuide_GenerativeIdentity_Step2.Text" xml:space="preserve"><value>ページ上部で期間を選び ([全期間] では現在までに記録されたすべてを使います)、コンテキストと、必要に応じてゴールを入力して [下書きを生成] をクリックします。下書きはモデルが書くそばから表示され、[キャンセル] で中止すると何も残りません。下書きの下には、どのモデルが書いたか、文体プロファイルが反映されたかどうか、記録済みの見方のうちどれがどの日付時点で使われたかが表示されます。AI プロバイダーに接続できない場合やプロバイダーが失敗した場合は、そのことが表示され、下書きは表示されません。</value></data>
-  <data name="UserGuide_GenerativeIdentity_Step3.Text" xml:space="preserve"><value>[コピー] では完成した下書きをクリップボードにコピーできます (下書きの作成中は使えません)。必要な場所、たとえば AI Chat のメッセージ ボックスに貼り付けてください。評価、設定を変えての再生成、会話への直接挿入の機能はありません。</value></data>
-  <data name="UserGuide_GenerativeIdentity_Voice_Title.Text" xml:space="preserve"><value>ボイス解析</value></data>
-  <data name="UserGuide_GenerativeIdentity_Voice_Description.Text" xml:space="preserve"><value>文体プロファイルには 2 つの指標があり、どちらもチャットのメッセージから更新されます：</value></data>
-  <data name="UserGuide_GenerativeIdentity_Voice1.Text" xml:space="preserve"><value>文の長さ：1 文あたりの平均単語数です。最初のメッセージで値が決まり、最初の 10 件のメッセージは同じ重みで平均され、それ以降は新しいメッセージが 10% の重みを持ちます。</value></data>
-  <data name="UserGuide_GenerativeIdentity_Voice2.Text" xml:space="preserve"><value>丁寧さ：0 から 1 までのスコアで、「therefore」または「however」を含むメッセージは 0.8、それ以外は 0.5 から短縮形などのアポストロフィ 1 つにつき 0.05 を引いた値です (0 未満にはなりません)。最初の 20 件のメッセージは同じ重みで平均され、それ以降は新しいメッセージが 5% の重みを持ちます。語彙、特徴的な言い回し、句読点の癖は分析されません。</value></data>
-  <data name="UserGuide_GenerativeIdentity_Voice3.Text" xml:space="preserve"><value>文体ラベル：0.3 未満は Casual、0.6 未満は Balanced、それ以上は Formal と表示されます。プロファイルは 1 つだけで、選べる文体の種類はなく、アプリ内で編集やリセットはできません。</value></data>
-  <data name="UserGuide_GenerativeIdentity_Access_Title.Text" xml:space="preserve"><value>Draft As Me へのアクセス</value></data>
-  <data name="UserGuide_GenerativeIdentity_Access_Description.Text" xml:space="preserve"><value>「自分らしく下書き」は Past Self ページにしかありません：</value></data>
-  <data name="UserGuide_GenerativeIdentity_Access1.Text" xml:space="preserve"><value>Past Self を開いて期間を選び、「自分らしく下書き」に移動してコンテキストと任意のゴールを入力し、[下書きを生成] をクリックします。長さやトーンの選択肢はありません。</value></data>
-  <data name="UserGuide_GenerativeIdentity_Access2.Text" xml:space="preserve"><value>AI Chat には /draft や /refine のコマンドはなく、会話から「自分らしく下書き」を始めることはできません。</value></data>
-  <data name="UserGuide_InsightHarvesting_Title.Text" xml:space="preserve"><value>Insight の収集</value></data>
-  <data name="UserGuide_InsightHarvesting_Description.Text" xml:space="preserve"><value>Insight の収集は、重要そうに見えた瞬間を短い記録として残します。回答のたびに、Agent-X は会話内の AI の回答からマーカー語を探し、該当する回答をそれぞれ一度だけインサイトとして保存します。保存した注釈もそれぞれインサイトになります。インサイトは PC 上に保存されますが、「自分らしく下書き」は関連するインサイトを最大 3 件、AI プロバイダーへのリクエストに含めます。インサイトが表示されるのは、Past Self ページで関連するインサイトを取得したときだけです。ダッシュボード、週次ダイジェスト、検索には表示されません。</value></data>
-  <data name="UserGuide_InsightHarvesting_Automatic_Title.Text" xml:space="preserve"><value>自動検出</value></data>
-  <data name="UserGuide_InsightHarvesting_Automatic_Description.Text" xml:space="preserve"><value>検出は回答のたびに、会話内でまだ保存されていない AI の回答に対して、固定の単語リストを使って行われます：</value></data>
-  <data name="UserGuide_InsightHarvesting_Automatic1.Text" xml:space="preserve"><value>ブレークスルー語：「breakthrough」「key insight」「important」「realize」「discover」「aha」「eureka」を含む回答が保存され、これらの語で重要度が基準の 0.6 から 0.2 加算されます。</value></data>
-  <data name="UserGuide_InsightHarvesting_Automatic2.Text" xml:space="preserve"><value>感嘆マーカー：感嘆符や「amazing」「incredible」「fascinating」「interesting」でも回答が保存され、0.1 加算されます。これらの語はよく使われるため、ごく普通の回答も多く保存されます。</value></data>
-  <data name="UserGuide_InsightHarvesting_Automatic3.Text" xml:space="preserve"><value>ハイライト：Vault のプレビューで保存した注釈は、それぞれ重要度 0.7 のインサイトになります。トピックはメモから、メモがなければハイライトしたテキストから取られます。新しい関連付けや統合は検出されません。</value></data>
-  <data name="UserGuide_InsightHarvesting_Cards_Title.Text" xml:space="preserve"><value>保存されるインサイト</value></data>
-  <data name="UserGuide_InsightHarvesting_Cards_Description.Text" xml:space="preserve"><value>各インサイトには、回答の最初の 500 文字、トピック (回答に「I think that ...」の言い回しがあればそれ、なければ General Insight)、重要度スコア、保存された日時が記録されます。例：</value></data>
-  <data name="UserGuide_InsightHarvesting_CardExample_Title.Text" xml:space="preserve"><value>「The key insight is that productivity comes from doing less of what does not matter.」</value></data>
-  <data name="UserGuide_InsightHarvesting_CardExample_Content.Text" xml:space="preserve"><value>「key insight」を含むため AI の回答から保存。トピック：General Insight。重要度：0.8。</value></data>
-  <data name="UserGuide_InsightHarvesting_Managing_Title.Text" xml:space="preserve"><value>Insight の管理</value></data>
-  <data name="UserGuide_InsightHarvesting_Managing1.Text" xml:space="preserve"><value>インサイトが一覧表示されるのは Past Self ページだけです。単語を入力して [関連するインサイトを取得] をクリックすると、入力した単語を本文に含み重要度が 0.5 を超えるインサイトが、重要度の高い順に最大 5 件、経過時間と一致した理由とともに表示されます。ダッシュボードのインサイト一覧、コマンド パレットの項目、並べ替えや絞り込みはありません。</value></data>
-  <data name="UserGuide_InsightHarvesting_Managing2.Text" xml:space="preserve"><value>インサイトから元の会話に戻るリンクはなく、出典付きでのコピー、注釈としての保存、Vault のメモへの変換もできません。</value></data>
-  <data name="UserGuide_InsightHarvesting_Managing3.Text" xml:space="preserve"><value>インサイトにスターを付ける、非表示にする、編集する、削除することはアプリではできず、フィードバックで検出が調整されることもありません。単語リストは固定です。</value></data>
+  <data name="UserGuide_PastSelf_Description.Text" xml:space="preserve"><value>Past Self は、以前のある時点であなたがトピックをどう考えていたかを示し、あなたの書き方で下書きを作成します。</value></data>
 
   <!-- UserGuide Extended sections (parity restoration) -->
   <data name="UserGuide_KeyboardShortcuts_Action8.Text" xml:space="preserve"><value>「キーボードショートカット」の一覧を表示：グローバル ショートカットと現在のページのショートカット</value></data>
@@ -493,7 +433,7 @@
   <data name="UserGuide_Annotations_Surface1.Text" xml:space="preserve"><value>注釈ページ：すべての注釈が、ドキュメント名、ハイライトしたテキスト、メモ、色とともに一覧表示されます。Vault のプレビューには表示中のドキュメントの注釈が新しい順に一覧表示され、それぞれに削除ボタンがあります。</value></data>
   <data name="UserGuide_Annotations_Surface2.Text" xml:space="preserve"><value>テキスト内には表示されない：プレビューのパッセージでは、注釈を付けた箇所はハイライト表示されません。注釈付きドキュメントを PDF にエクスポートする機能もありません。</value></data>
   <data name="UserGuide_Annotations_Surface3.Text" xml:space="preserve"><value>回答には使われない：「ファイルに質問する」と AI Chat は、注釈の付いた箇所を重視したりモデルに示したりしません。</value></data>
-  <data name="UserGuide_Annotations_Surface4.Text" xml:space="preserve"><value>インサイト：新しい注釈はそれぞれインサイトにもなります (「Insight の収集」を参照)。注釈は週次ダイジェストやナレッジ グラフには含まれません。</value></data>
+  <data name="UserGuide_Annotations_Surface4.Text" xml:space="preserve"><value>インサイト：新しい注釈はそれぞれインサイトにもなります (「Past Self」を参照)。注釈は週次ダイジェストやナレッジ グラフには含まれません。</value></data>
   <data name="UserGuide_AudioTranscription_Title.Text" xml:space="preserve"><value>音声文字起こし</value></data>
   <data name="UserGuide_AudioTranscription_Description.Text" xml:space="preserve"><value>Agent-X は、モデル マネージャー ページでローカルの Whisper モデルをインストールすると、お使いのコンピューター上で音声を文字起こしします。音声ファイル (WAV、MP3、M4A、FLAC、OGG、WebM) を [フォルダーをインポート]、監視フォルダー、または空の Vault のドロップ ゾーンから Knowledge Vault に取り込むと、それぞれがタイムスタンプ付きのトランスクリプトとしてインポートされ、セマンティック検索、ファイルに質問する、Quick Actions、ワークフローで他のドキュメントと同じように使えます。AI Chat では、マイク ボタンで話した内容をメッセージ ボックスにテキストとして入力できます。</value></data>
   <data name="UserGuide_AudioTranscription_HowItWorks_Title.Text" xml:space="preserve"><value>文字起こしの仕組み</value></data>
@@ -1277,7 +1217,7 @@
   <data name="CollMgr_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>説明 (省略可)</value></data>
   <data name="CollMgr_Loading.Text" xml:space="preserve"><value>読み込んでいます...</value></data>
   <data name="CollMgr_SelectACollection.Text" xml:space="preserve"><value>コレクションを選択</value></data>
-  <data name="CollMgr_ChooseACollectionFrom.Text" xml:space="preserve"><value>左側のパネルからコレクションを選択すると、そのドキュメントが表示されます。コレクションを使うと、Knowledge Vault をテーマごとのグループに整理できます。</value></data>
+  <data name="CollMgr_ChooseACollectionFrom.Text" xml:space="preserve"><value>そのドキュメントがここに表示されます。</value></data>
   <data name="CollMgr_Updated.Text" xml:space="preserve"><value>更新: </value></data>
   <data name="CollMgr_DocumentsInThisCollection.Text" xml:space="preserve"><value>このコレクションのドキュメント</value></data>
   <data name="CollMgr_RemoveFromCollectionTip.ToolTipService.ToolTip" xml:space="preserve"><value>コレクションから削除</value></data>
@@ -1419,39 +1359,14 @@
   <data name="Digest_NoConversationsThisPeriod.Text" xml:space="preserve"><value>この期間の会話はありません</value></data>
   <data name="Digest_ReportHistory.Text" xml:space="preserve"><value>レポート履歴</value></data>
   <data name="PastSelf_PastSelf.Text" xml:space="preserve"><value>Past Self</value></data>
-  <data name="PastSelf_QueryYourBeliefsInsights.Text" xml:space="preserve"><value>自分の考え、気づき、変化を時間軸で振り返りましょう。</value></data>
-  <data name="PastSelf_WhatDidIThink.Text" xml:space="preserve"><value>私は何を考えていた？</value></data>
-  <data name="PastSelf_EnterATopicEPh.PlaceholderText" xml:space="preserve"><value>トピックを入力 (例: 「リモートワーク」「AI の安全性」「マイクロサービス」)</value></data>
-  <data name="PastSelf_SearchPastSelf.Content" xml:space="preserve"><value>Past Self を検索</value></data>
-  <data name="PastSelf_TimePeriod.Text" xml:space="preserve"><value>期間</value></data>
-  <data name="PastSelf_AllTime.Content" xml:space="preserve"><value>全期間</value></data>
-  <data name="PastSelf_PastWeek.Content" xml:space="preserve"><value>過去 1 週間</value></data>
-  <data name="PastSelf_PastMonth.Content" xml:space="preserve"><value>過去 1 か月</value></data>
-  <data name="PastSelf_PastYear.Content" xml:space="preserve"><value>過去 1 年</value></data>
-  <data name="PastSelf_CustomDate.Content" xml:space="preserve"><value>カスタム日付</value></data>
-  <data name="PastSelf_QuickActions.Text" xml:space="preserve"><value>クイック アクション</value></data>
-  <data name="PastSelf_GetRelevantInsights.Content" xml:space="preserve"><value>関連するインサイトを取得</value></data>
-  <data name="PastSelf_ShowBeliefEvolution.Content" xml:space="preserve"><value>考えの変遷を表示</value></data>
-  <data name="PastSelf_GetActiveTopics.Content" xml:space="preserve"><value>アクティブなトピックを取得</value></data>
-  <data name="PastSelf_SearchingYourPast.Text" xml:space="preserve"><value>過去を検索しています...</value></data>
-  <data name="PastSelf_YourViewHasEvolved.Text" xml:space="preserve"><value>あなたの見方は変化しています</value></data>
-  <data name="PastSelf_Confidence.Text" xml:space="preserve"><value>確信度</value></data>
-  <data name="PastSelf_EvidenceFromYourConversations.Text" xml:space="preserve"><value>会話からの根拠</value></data>
-  <data name="PastSelf_RelatedConversations.Text" xml:space="preserve"><value>関連する会話</value></data>
-  <data name="PastSelf_RelatedDocuments.Text" xml:space="preserve"><value>関連ドキュメント</value></data>
-  <data name="PastSelf_RelevantInsightsFromYour.Text" xml:space="preserve"><value>過去からの関連インサイト</value></data>
-  <data name="PastSelf_TopicsYouVeBeen.Text" xml:space="preserve"><value>最近探求しているトピック</value></data>
   <data name="PastSelf_DraftAsMe.Text" xml:space="preserve"><value>自分らしく下書き</value></data>
-  <data name="PastSelf_GenerateTextInYour.Text" xml:space="preserve"><value>AI プロバイダーが、チャットのメッセージから測定したあなたの文体で、上で選んだ期間までに記録された見方に沿って下書きを作成します。</value></data>
-  <data name="PastSelf_LoadProfile.Content" xml:space="preserve"><value>プロファイルを読み込む</value></data>
-  <data name="PastSelf_Words.Text" xml:space="preserve"><value> 語</value></data>
-  <data name="PastSelf_Context.Text" xml:space="preserve"><value>コンテキスト</value></data>
-  <data name="PastSelf_DescribeWhatYouRePh.PlaceholderText" xml:space="preserve"><value>何について書くかを入力 (例: 「Q4 ロードマップについてチームへのメール」)</value></data>
-  <data name="PastSelf_Goal.Text" xml:space="preserve"><value>ゴール</value></data>
-  <data name="PastSelf_WhatYouWantToPh.PlaceholderText" xml:space="preserve"><value>達成したいこと (省略可。例: 「新しいスケジュールの採用を説得する」)</value></data>
+  <data name="PastSelf_GenerateTextInYour.Text" xml:space="preserve"><value>AI プロバイダーが、記録された見方に沿って、あなたの書き方で文章を作成します。</value></data>
+  <data name="PastSelf_Context.Text" xml:space="preserve"><value>書く内容</value></data>
+  <data name="PastSelf_DescribeWhatYouRePh.PlaceholderText" xml:space="preserve"><value>例：次の四半期の計画についてチームに送るメール</value></data>
+  <data name="PastSelf_Goal.Text" xml:space="preserve"><value>目的（任意）</value></data>
+  <data name="PastSelf_WhatYouWantToPh.PlaceholderText" xml:space="preserve"><value>例：新しい日程に同意してもらう</value></data>
   <data name="PastSelf_GenerateDraft.Content" xml:space="preserve"><value>下書きを生成</value></data>
-  <data name="PastSelf_GeneratedDraft.Text" xml:space="preserve"><value>生成された下書き</value></data>
-  <data name="PastSelf_Copy.Content" xml:space="preserve"><value>コピー</value></data>
+  <data name="PastSelf_Copy.Content" xml:space="preserve"><value>下書きをコピー</value></data>
   <data name="QuickAct_QuickActions.Text" xml:space="preserve"><value>Quick Actions</value></data>
   <data name="QuickAct_ExtractKeyPoints.Content" xml:space="preserve"><value>要点を抽出</value></data>
   <data name="QuickAct_InputText.Text" xml:space="preserve"><value>テキスト</value></data>
@@ -1919,48 +1834,21 @@
   <data name="Main_JumpToUntitledConversation" xml:space="preserve"><value>無題の会話</value></data>
   <data name="Main_JumpToOnboarding" xml:space="preserve"><value>初期設定</value></data>
   <data name="PastSelf_CancelDraft.Content" xml:space="preserve"><value>キャンセル</value></data>
-  <data name="PastSelf_DraftWriting.Text" xml:space="preserve"><value>下書きを作成しています...</value></data>
-  <data name="PastSelf_DraftNeedsContext" xml:space="preserve"><value>まず「コンテキスト」に書きたい内容を入力してください。</value></data>
+  <data name="PastSelf_DraftWriting.Text" xml:space="preserve"><value>下書きを作成中</value></data>
   <data name="PastSelf_DraftNoProvider" xml:space="preserve"><value>利用できる AI プロバイダーがないため、下書きは作成されませんでした。設定 &gt; AI プロバイダーでプロバイダーを選び、[接続をテスト] で確認してから、もう一度お試しください。</value></data>
-  <data name="PastSelf_DraftFailed" xml:space="preserve"><value>AI プロバイダーが下書きを作成できませんでした: {0}</value></data>
-  <data name="PastSelf_DraftEmpty" xml:space="preserve"><value>AI プロバイダーから空の下書きが返されました。もう一度試すか、コンテキストをより詳しく入力してください。</value></data>
+  <data name="PastSelf_DraftFailed" xml:space="preserve"><value>AI プロバイダーは下書きを作成できませんでした。設定 &gt; AI プロバイダーの [接続をテスト] で確認してから、もう一度お試しください。</value></data>
+  <data name="PastSelf_DraftEmpty" xml:space="preserve"><value>AI プロバイダーから空の下書きが返されました。もう一度試すか、書く内容を詳しく入力してください。</value></data>
   <data name="PastSelf_DraftCancelled" xml:space="preserve"><value>下書きの作成をキャンセルしました。内容は保持されていません。</value></data>
   <data name="PastSelf_DraftBasisModel" xml:space="preserve"><value>作成: {0}</value></data>
-  <data name="PastSelf_DraftBasisVoice" xml:space="preserve"><value>上の文体プロファイルの書き方に沿っています。</value></data>
+  <data name="PastSelf_DraftBasisVoice" xml:space="preserve"><value>上に表示された文体に沿っています。</value></data>
   <data name="PastSelf_DraftBasisNoVoice" xml:space="preserve"><value>文体がまだ測定されていないため、下書きは中立的な文体で作成されています。</value></data>
   <data name="PastSelf_DraftBasisViews" xml:space="preserve"><value>{0} までに記録された見方のうち使用したもの: {1}</value></data>
   <data name="PastSelf_DraftBasisNoViews" xml:space="preserve"><value>{0} までに記録された見方に、この下書きに関係するものはありません。</value></data>
   <data name="PastSelf_DraftBasisInsights" xml:space="preserve"><value>背景として使用した保存済みインサイト: {0}</value></data>
-  <data name="PastSelf_NoRecords" xml:space="preserve"><value>選択した期間に「{0}」の記録は見つかりませんでした。</value></data>
-  <data name="PastSelf_ThoughtAbout" xml:space="preserve"><value>{0} についてのあなたの考えは次のとおりです。</value></data>
-  <data name="PastSelf_ThoughtAboutWhen" xml:space="preserve"><value>{1}の {0} についてのあなたの考えは次のとおりです。</value></data>
-  <data name="PastSelf_TimeToday" xml:space="preserve"><value>今日</value></data>
-  <data name="PastSelf_TimeYesterday" xml:space="preserve"><value>昨日</value></data>
-  <data name="PastSelf_TimeDaysAgo" xml:space="preserve"><value>{0} 日前</value></data>
-  <data name="PastSelf_TimeAboutAWeekAgo" xml:space="preserve"><value>約 1 週間前</value></data>
-  <data name="PastSelf_TimeWeeksAgo" xml:space="preserve"><value>約 {0} 週間前</value></data>
-  <data name="PastSelf_TimeAboutAMonthAgo" xml:space="preserve"><value>約 1 か月前</value></data>
-  <data name="PastSelf_TimeMonthsAgo" xml:space="preserve"><value>約 {0} か月前</value></data>
-  <data name="PastSelf_TimeAboutAYearAgo" xml:space="preserve"><value>約 1 年前</value></data>
-  <data name="PastSelf_TimeYearsAgo" xml:space="preserve"><value>約 {0} 年前</value></data>
-  <data name="PastSelf_SearchFailed" xml:space="preserve"><value>検索できませんでした: {0}</value></data>
-  <data name="PastSelf_InsightsFound" xml:space="preserve"><value>見つかった関連インサイト: {0} 件</value></data>
-  <data name="PastSelf_NoInsights" xml:space="preserve"><value>関連するインサイトは見つかりませんでした。</value></data>
-  <data name="PastSelf_InsightRelatedTo" xml:space="preserve"><value>関連: {0}</value></data>
-  <data name="PastSelf_InsightsFailed" xml:space="preserve"><value>インサイトを取得できませんでした: {0}</value></data>
-  <data name="PastSelf_NoEvolution" xml:space="preserve"><value>「{0}」の考えの変遷はまだ記録されていません。</value></data>
-  <data name="PastSelf_BeliefEvolved" xml:space="preserve"><value>{0} についての考えは {1} 以降に変化しています。</value></data>
-  <data name="PastSelf_BeliefConsistent" xml:space="preserve"><value>{0} についての考えは {1} 以降変わっていません。</value></data>
-  <data name="PastSelf_EvolutionFailed" xml:space="preserve"><value>考えの変遷を取得できませんでした: {0}</value></data>
-  <data name="PastSelf_ActiveTopicsFound" xml:space="preserve"><value>最近取り上げたトピック: {0} 件</value></data>
-  <data name="PastSelf_NoActiveTopics" xml:space="preserve"><value>過去 30 日間にアクティブなトピックは検出されませんでした。</value></data>
-  <data name="PastSelf_ActiveTopicsFailed" xml:space="preserve"><value>アクティブなトピックを取得できませんでした: {0}</value></data>
-  <data name="PastSelf_VoiceProfileFailed" xml:space="preserve"><value>文体プロファイルを読み込めませんでした: {0}</value></data>
-  <data name="PastSelf_StyleNotEnoughData" xml:space="preserve"><value>データ不足</value></data>
+  <data name="PastSelf_VoiceProfileFailed" xml:space="preserve"><value>文体を読み込めませんでした。</value></data>
   <data name="PastSelf_StyleCasual" xml:space="preserve"><value>カジュアル</value></data>
   <data name="PastSelf_StyleBalanced" xml:space="preserve"><value>バランス</value></data>
   <data name="PastSelf_StyleFormal" xml:space="preserve"><value>フォーマル</value></data>
-  <data name="PastSelf_GuideQueryExample.Text" xml:space="preserve"><value>トピック: Remote work is better for focus、期間: 過去 1 年</value></data>
   <data name="Settings_ApiKey2.Text" xml:space="preserve"><value>API キー</value></data>
   <data name="Settings_Endpoint3.Text" xml:space="preserve"><value>API のアドレス</value></data>
   <data name="Settings_DefaultModel2.Text" xml:space="preserve"><value>既定のモデル</value></data>
@@ -2113,7 +2001,6 @@
   <data name="TimeAgo_DateFormat" xml:space="preserve"><value>yyyy年M月d日</value></data>
   <data name="PastSelf_ViewSince" xml:space="preserve"><value>{0} 以降のあなたの見方</value></data>
   <data name="PastSelf_TopicRecorded" xml:space="preserve"><value>記録: {0}</value></data>
-  <data name="PastSelf_TopicRecordedSpan" xml:space="preserve"><value>初回の記録: {0}、最後の記録: {1}</value></data>
   <data name="Privacy_AgentXIsDesigned.Text" xml:space="preserve"><value>Agent-X はプライバシーを基本原則として設計されています。ドキュメント、会話、埋め込み、設定など、すべてのデータはデバイスにローカル保存されます。当社は、お客様の個人データを処理・保存するクラウド サーバーを運用していません。</value></data>
   <data name="Privacy_OurLocalFirstArchitecture.Text" xml:space="preserve"><value>ローカルファーストのアーキテクチャにより、Agent-X で作成またはインポートしたすべての情報の所有権と管理権はお客様が完全に保持します。アカウント作成、データ同期、テレメトリ送信は一切ありません。</value></data>
   <data name="Privacy_InformationWeCollect.Text" xml:space="preserve"><value>収集する情報</value></data>
@@ -2811,9 +2698,9 @@
   <data name="HwAdvisor_PerformanceTier.Label" xml:space="preserve"><value>パフォーマンス ティア</value></data>
   <data name="HwAdvisor_TotalRam.Label" xml:space="preserve"><value>合計 RAM</value></data>
   <data name="HwAdvisor_VideoMemory.Label" xml:space="preserve"><value>ビデオ メモリ</value></data>
-  <data name="PastSelf_AvgSentenceLength.Label" xml:space="preserve"><value>平均文長</value></data>
-  <data name="PastSelf_Samples.Label" xml:space="preserve"><value>サンプル</value></data>
-  <data name="PastSelf_Style.Label" xml:space="preserve"><value>スタイル</value></data>
+  <data name="PastSelf_AvgSentenceLength.Label" xml:space="preserve"><value>1 文あたりの語数</value></data>
+  <data name="PastSelf_Samples.Label" xml:space="preserve"><value>測定したメッセージ</value></data>
+  <data name="PastSelf_Style.Label" xml:space="preserve"><value>あなたの文体</value></data>
   <data name="Settings_Today.Label" xml:space="preserve"><value>今日</value></data>
   <data name="Settings_TotalSpend.Label" xml:space="preserve"><value>合計支出</value></data>
   <data name="Settings_TotalTokens.Label" xml:space="preserve"><value>合計トークン</value></data>
@@ -2977,7 +2864,6 @@
   <data name="WfBuilder_Tok.Text" xml:space="preserve"><value>トークン: </value></data>
   <data name="WfBuilder_Tokens.Text" xml:space="preserve"><value>トークン: </value></data>
   <data name="Comp_TokensRun.Text" xml:space="preserve"><value>トークン: </value></data>
-  <data name="CollMgr_Documents.Text" xml:space="preserve"><value>ドキュメント: </value></data>
   <data name="Dash_CollectionsRun.Text" xml:space="preserve"><value>コレクション: </value></data>
   <data name="Dash_TokensUsedRun.Text" xml:space="preserve"><value>使用トークン: </value></data>
   <data name="Digest_Docs.Text" xml:space="preserve"><value>ドキュメント</value></data>
@@ -3187,4 +3073,45 @@
   <data name="WfBuilder_RunDetailSteps" xml:space="preserve"><value>ステップ: {1} 中 {0}</value></data>
   <data name="WfBuilder_RunDetailTokens" xml:space="preserve"><value>ステップ: {1} 中 {0}、トークン: {2}</value></data>
   <data name="Search_SearchFailedModel" xml:space="preserve"><value>検索に失敗しました。このモードには埋め込みモデルが必要です。モデル マネージャーで確認するか、キーワードを使用してください。</value></data>
+  <data name="PastSelf_FindTopic.PlaceholderText" xml:space="preserve"><value>トピックを検索</value></data>
+  <data name="PastSelf_TopicList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>記録されたトピック</value></data>
+  <data name="PastSelf_NoMatch.Text" xml:space="preserve"><value>これらの語を含むトピックはありません。</value></data>
+  <data name="PastSelf_NoTopicsYet.Text" xml:space="preserve"><value>記録された見方はまだありません</value></data>
+  <data name="PastSelf_NoTopicsHint.Text" xml:space="preserve"><value>AI Chat で英語で "I think that..."、"I believe that..."、"I feel that..." と書くと、その見方がここに残ります。</value></data>
+  <data name="PastSelf_PickATopic.Text" xml:space="preserve"><value>トピックを選択</value></data>
+  <data name="PastSelf_PickATopicHint.Text" xml:space="preserve"><value>そのトピックについての見方がここに開きます。最初の記録、または選んだ時点の見方を表示できます。</value></data>
+  <data name="PastSelf_When.Text" xml:space="preserve"><value>当時の見方</value></data>
+  <data name="PastSelf_WhenFirst.Content" xml:space="preserve"><value>最初の記録</value></data>
+  <data name="PastSelf_WhenWeekAgo.Content" xml:space="preserve"><value>1 週間前</value></data>
+  <data name="PastSelf_WhenMonthAgo.Content" xml:space="preserve"><value>1 か月前</value></data>
+  <data name="PastSelf_WhenYearAgo.Content" xml:space="preserve"><value>1 年前</value></data>
+  <data name="PastSelf_WhenOnDate.Content" xml:space="preserve"><value>日付を指定</value></data>
+  <data name="PastSelf_ViewThen.Label" xml:space="preserve"><value>そのときの見方</value></data>
+  <data name="PastSelf_FirstRecorded.Label" xml:space="preserve"><value>最初の記録</value></data>
+  <data name="PastSelf_LastRecorded.Label" xml:space="preserve"><value>最後の記録</value></data>
+  <data name="PastSelf_Confidence.Label" xml:space="preserve"><value>確信度</value></data>
+  <data name="PastSelf_NothingThen" xml:space="preserve"><value>その時点では、このトピックの記録はありませんでした。最初の見方は {0} のものです。</value></data>
+  <data name="PastSelf_WhatYouWrote.Text" xml:space="preserve"><value>あなたが書いた内容</value></data>
+  <data name="PastSelf_Conversations.Text" xml:space="preserve"><value>その頃の会話</value></data>
+  <data name="PastSelf_Documents.Text" xml:space="preserve"><value>その頃のドキュメント</value></data>
+  <data name="PastSelf_Insights.Text" xml:space="preserve"><value>このトピックの保存済みのインサイト</value></data>
+  <data name="PastSelf_TopicsFailed" xml:space="preserve"><value>記録されたトピックを読み込めませんでした。ページを開き直してください。</value></data>
+  <data name="PastSelf_LookUpFailed" xml:space="preserve"><value>この見方を読み込めませんでした。トピックを選び直してください。</value></data>
+  <data name="PastSelf_NoStyleYet" xml:space="preserve"><value>文体はまだ測定されていません。AI Chat で送信したメッセージから測定されます。</value></data>
+  <data name="PastSelf_DraftMoment.Text" xml:space="preserve"><value>従う見方の時点</value></data>
+  <data name="PastSelf_DraftToday.Content" xml:space="preserve"><value>今日</value></data>
+  <data name="UserGuide_PastSelf_Topics_Title.Text" xml:space="preserve"><value>トピックの元になるもの</value></data>
+  <data name="UserGuide_PastSelf_Topics1.Text" xml:space="preserve"><value>AI Chat で送信したメッセージに "I think that..."、"I believe that..."、"I feel that..." が含まれていると、文の残りの部分がトピックになり、見方が日付とともに記録されます。英語の文が対象です。</value></data>
+  <data name="UserGuide_PastSelf_Topics2.Text" xml:space="preserve"><value>すべてお使いのコンピューターに保存されます。一部を AI プロバイダーに送信するのは「自分らしく下書き」だけです。</value></data>
+  <data name="UserGuide_PastSelf_LookUp_Title.Text" xml:space="preserve"><value>以前の見方を調べる</value></data>
+  <data name="UserGuide_PastSelf_LookUp1.Text" xml:space="preserve"><value>一覧からトピックを選びます。「トピックを検索」で、入力した語を含むものに絞り込めます。</value></data>
+  <data name="UserGuide_PastSelf_LookUp2.Text" xml:space="preserve"><value>「最初の記録」では最初に示した見方が表示されます。ほかのキーでは、1 週間前、1 か月前、1 年前、または選んだ日付の時点の見方が表示されます。</value></data>
+  <data name="UserGuide_PastSelf_LookUp3.Text" xml:space="preserve"><value>その後に見方が変わった場合は、変わった日付とともに現在の見方が下に表示されます。最近の変化はダッシュボードの「信念の変化」にも一覧されます。</value></data>
+  <data name="UserGuide_PastSelf_LookUp4.Text" xml:space="preserve"><value>見方の下には、最初に読み取られたメッセージ、その時点の前後 30 日以内の関連する会話とドキュメント、保存済みのインサイトが表示されます。インサイトは、あなたの注釈と、"important" や "key insight" などの語を含む AI の返信です。</value></data>
+  <data name="UserGuide_PastSelf_Draft_Title.Text" xml:space="preserve"><value>自分らしく下書き</value></data>
+  <data name="UserGuide_PastSelf_Draft1.Text" xml:space="preserve"><value>書く内容を入力し、必要に応じて目的を加え、現在の見方と以前の見方のどちらに沿うかを選んで、[下書きを生成] をクリックします。[キャンセル] で停止すると何も残りません。</value></data>
+  <data name="UserGuide_PastSelf_Draft2.Text" xml:space="preserve"><value>下書きは、チャットのメッセージから測定したあなたの文体に沿います。測定するのは、1 文の語数と、くだけた文か改まった文かです。</value></data>
+  <data name="UserGuide_PastSelf_Draft3.Text" xml:space="preserve"><value>あなたの文体、最大 5 件の見方、関連する最大 3 件のインサイトが、アクティブな AI プロバイダーに送られます。クラウド プロバイダーの場合、このテキストはコンピューターの外に送信されます。</value></data>
+  <data name="UserGuide_PastSelf_Draft4.Text" xml:space="preserve"><value>下書きの下には、作成したモデルと使用した見方が表示されます。[下書きをコピー] でテキストをクリップボードにコピーします。</value></data>
+  <data name="CollMgr_Created.Text" xml:space="preserve"><value>作成: </value></data>
 </root>

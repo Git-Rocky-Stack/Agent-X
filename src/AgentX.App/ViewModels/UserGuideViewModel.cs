@@ -166,43 +166,25 @@ public partial class UserGuideViewModel : ObservableObject
             ),
 
             // ===============================================================
-            // TEMPORAL IDENTITY
+            // PAST SELF AND REPORTS
             // ===============================================================
-
-            new UserGuideSection(
-                TitleKey: "UserGuide_TemporalIdentity_Title",
-                TemplateKey: "TemporalIdentityTemplate",
-                DisplayOrder: 22
-            ),
 
             new UserGuideSection(
                 TitleKey: "UserGuide_PastSelf_Title",
                 TemplateKey: "PastSelfTemplate",
-                DisplayOrder: 23
-            ),
-
-            new UserGuideSection(
-                TitleKey: "UserGuide_GenerativeIdentity_Title",
-                TemplateKey: "GenerativeIdentityTemplate",
-                DisplayOrder: 24
-            ),
-
-            new UserGuideSection(
-                TitleKey: "UserGuide_InsightHarvesting_Title",
-                TemplateKey: "InsightHarvestingTemplate",
-                DisplayOrder: 25
+                DisplayOrder: 22
             ),
 
             new UserGuideSection(
                 TitleKey: "UserGuide_WeeklyDigest_Title",
                 TemplateKey: "WeeklyDigestTemplate",
-                DisplayOrder: 26
+                DisplayOrder: 23
             ),
 
             new UserGuideSection(
                 TitleKey: "UserGuide_Analytics_Title",
                 TemplateKey: "AnalyticsTemplate",
-                DisplayOrder: 27
+                DisplayOrder: 24
             ),
 
             // ===============================================================
@@ -212,7 +194,7 @@ public partial class UserGuideViewModel : ObservableObject
             new UserGuideSection(
                 TitleKey: "UserGuide_Workflows_Title",
                 TemplateKey: "WorkflowsTemplate",
-                DisplayOrder: 28
+                DisplayOrder: 25
             ),
 
             // ===============================================================
@@ -222,49 +204,49 @@ public partial class UserGuideViewModel : ObservableObject
             new UserGuideSection(
                 TitleKey: "UserGuide_ModelManager_Title",
                 TemplateKey: "ModelManagerTemplate",
-                DisplayOrder: 29
+                DisplayOrder: 26
             ),
 
             new UserGuideSection(
                 TitleKey: "UserGuide_HardwareAdvisor_Title",
                 TemplateKey: "HardwareAdvisorTemplate",
-                DisplayOrder: 30
+                DisplayOrder: 27
             ),
 
             new UserGuideSection(
                 TitleKey: "UserGuide_Settings_Title",
                 TemplateKey: "SettingsTemplate",
-                DisplayOrder: 31
+                DisplayOrder: 28
             ),
 
             new UserGuideSection(
                 TitleKey: "UserGuide_WorkspaceProfiles_Title",
                 TemplateKey: "WorkspaceProfilesTemplate",
-                DisplayOrder: 32
+                DisplayOrder: 29
             ),
 
             new UserGuideSection(
                 TitleKey: "UserGuide_Plugins_Title",
                 TemplateKey: "PluginsTemplate",
-                DisplayOrder: 33
+                DisplayOrder: 30
             ),
 
             new UserGuideSection(
                 TitleKey: "UserGuide_Integrations_Title",
                 TemplateKey: "IntegrationsTemplate",
-                DisplayOrder: 34
+                DisplayOrder: 31
             ),
 
             new UserGuideSection(
                 TitleKey: "UserGuide_Sync_Title",
                 TemplateKey: "SyncTemplate",
-                DisplayOrder: 35
+                DisplayOrder: 32
             ),
 
             new UserGuideSection(
                 TitleKey: "UserGuide_Operations_Title",
                 TemplateKey: "OperationsTemplate",
-                DisplayOrder: 36
+                DisplayOrder: 33
             ),
 
             // ===============================================================
@@ -274,25 +256,25 @@ public partial class UserGuideViewModel : ObservableObject
             new UserGuideSection(
                 TitleKey: "UserGuide_CommandPalette_Title",
                 TemplateKey: "CommandPaletteTemplate",
-                DisplayOrder: 37
+                DisplayOrder: 34
             ),
 
             new UserGuideSection(
                 TitleKey: "UserGuide_KeyboardShortcuts_Title",
                 TemplateKey: "KeyboardShortcutsTemplate",
-                DisplayOrder: 38
+                DisplayOrder: 35
             ),
 
             new UserGuideSection(
                 TitleKey: "UserGuide_AdvancedQueries_Title",
                 TemplateKey: "AdvancedQueriesTemplate",
-                DisplayOrder: 39
+                DisplayOrder: 36
             ),
 
             new UserGuideSection(
                 TitleKey: "UserGuide_PerformanceTuning_Title",
                 TemplateKey: "PerformanceTuningTemplate",
-                DisplayOrder: 40
+                DisplayOrder: 37
             ),
 
             // ===============================================================
@@ -302,37 +284,37 @@ public partial class UserGuideViewModel : ObservableObject
             new UserGuideSection(
                 TitleKey: "UserGuide_FileFormats_Title",
                 TemplateKey: "SupportedFileFormatsTemplate",
-                DisplayOrder: 41
+                DisplayOrder: 38
             ),
 
             new UserGuideSection(
                 TitleKey: "UserGuide_Export_Title",
                 TemplateKey: "ExportTemplate",
-                DisplayOrder: 42
+                DisplayOrder: 39
             ),
 
             new UserGuideSection(
                 TitleKey: "UserGuide_BackupRestore_Title",
                 TemplateKey: "BackupRestoreTemplate",
-                DisplayOrder: 43
+                DisplayOrder: 40
             ),
 
             new UserGuideSection(
                 TitleKey: "UserGuide_Troubleshooting_Title",
                 TemplateKey: "TroubleshootingTemplate",
-                DisplayOrder: 44
+                DisplayOrder: 41
             ),
 
             new UserGuideSection(
                 TitleKey: "UserGuide_Privacy_Title",
                 TemplateKey: "PrivacyAndSecurityTemplate",
-                DisplayOrder: 45
+                DisplayOrder: 42
             ),
 
             new UserGuideSection(
                 TitleKey: "UserGuide_GettingHelp_Title",
                 TemplateKey: "GettingHelpTemplate",
-                DisplayOrder: 46
+                DisplayOrder: 43
             )
         };
     }

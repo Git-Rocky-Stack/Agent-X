@@ -702,16 +702,16 @@ Agent-X keeps a local record of views you state in AI Chat, built with fixed wor
 
 ### Past Self
 
-- **Time period**: All time, Past week, Past month (the default), Past year, or Custom date. All time looks up the stance you recorded first; the other options look up the stance you held at that moment.
-- **Search Past Self** finds a topic typed with the words it was recorded in (capitals and surrounding spaces do not matter). It shows your stance then, with a confidence bar, an excerpt of the message it came from, and up to three related conversations and documents. When your view changed later, a "Your view has evolved" tag appears, and "Your view since <date>" gives your current stance.
-- **Show Belief Evolution** says since which month a topic has been tracked, whether it has changed, and your current stance. The earlier stance is shown on the Dashboard's belief card.
-- **Get Active Topics** lists up to 15 topics you stated views on in the last 30 days, with when each was first and last recorded.
-- **Get Relevant Insights** lists up to five saved insights that contain a word you typed. Insights cannot be edited or deleted in the app.
-- **Load Profile** shows the voice profile: samples, average sentence length, and a style label (Casual, Balanced, or Formal).
+The list on the left holds every topic you have stated a view on, the latest first; **Find a topic** narrows it to those that contain your words. Pick a topic to see:
+
+- **Your view then.** **First recorded** (the default) shows the first view you gave; **A week ago**, **A month ago**, **A year ago**, and **On a date** show the view you held at that time. When your view changed later, today's view stands under it with the date of the change. Below are the dates of the first and the last record and the confidence, which comes from how firmly the sentence was worded.
+- **What you wrote:** the message the view was first read from.
+- **Conversations and documents around then:** up to three of each that name the topic, from within 30 days of that time.
+- **Saved insights on this topic:** up to five that share at least two of the topic's words. Insights cannot be edited or deleted in the app.
 
 ### Draft as Me
 
-Enter what you want to write and, if you like, a goal, then click **Generate Draft**. Your active AI provider writes the draft; the request includes your voice profile, up to five stances you had recorded by the chosen time on topics that share a word with your request, and up to three related insights. The draft appears as it is written; **Cancel** stops it. A note under the draft names the model and the views that were used. **Copy** puts the finished draft on the clipboard. With a cloud provider, this text leaves your computer; nothing is sent when no AI provider is available.
+Say what to write and, if you like, a goal, choose whether the draft follows today's views or those of a week, a month, or a year ago, then click **Generate Draft**. The section shows the writing style the draft follows: Casual, Balanced, or Formal, the words per sentence, and the number of messages it was measured from. Your active AI provider writes the draft; the request includes this style, up to five views you had recorded by the chosen time on topics that share a word with your request, and up to three related insights. The draft appears as it is written; **Cancel** stops it. A note under the draft names the model and the views that were used. **Copy Draft** puts the finished draft on the clipboard. With a cloud provider, this text leaves your computer; nothing is sent when no AI provider is available.
 
 ---
 

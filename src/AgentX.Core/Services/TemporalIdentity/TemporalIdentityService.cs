@@ -32,6 +32,9 @@ public class TemporalIdentityService : ITemporalIdentityService
     /// <summary>The same for the formality score, where each new message counts for 1/20.</summary>
     private const int FormalityWindow = 20;
 
+    /// <summary>The most insights one look-up returns.</summary>
+    private const int MaxInsights = 5;
+
     private readonly AgentXDbContext _db;
 
     public TemporalIdentityService(AgentXDbContext db)
@@ -86,8 +89,6 @@ public class TemporalIdentityService : ITemporalIdentityService
             {
                 Topic = topic,
                 FirstDetectedAt = now,
-                // Left at DateTime.MinValue before, so GetActiveTopicsAsync (which filters on
-                // LastObservedAt) never listed a belief seen only once.
                 LastObservedAt = now,
                 UpdatedAt = now,
                 SentimentScore = analysis.Sentiment,
@@ -259,19 +260,43 @@ public class TemporalIdentityService : ITemporalIdentityService
 
             if (overlap > 0 || currentTopics.Any(t => insight.InsightText.Contains(t, StringComparison.OrdinalIgnoreCase)))
             {
-                relevant.Add(new ResurfacedInsight
-                {
-                    Id = insight.Id,
-                    Insight = insight.InsightText,
-                    OriginalDate = insight.CapturedAt,
-                    RelatedTopics = insightTopics,
-                    Significance = insight.SignificanceScore,
-                });
+                relevant.Add(Resurface(insight, insightTopics));
             }
         }
 
-        return relevant.OrderByDescending(i => i.Significance).Take(5).ToList();
+        return relevant.OrderByDescending(i => i.Significance).Take(MaxInsights).ToList();
     }
+
+    public async Task<List<ResurfacedInsight>> GetInsightsOnTopicAsync(string topic, CancellationToken ct = default)
+    {
+        var stems = TopicWords.In(topic).Select(TopicWords.Stem).ToHashSet(StringComparer.Ordinal);
+        if (stems.Count == 0)
+            return [];
+
+        // One shared word is too little for a topic of several: "work" alone would match any
+        // insight about work.
+        var needed = Math.Min(2, stems.Count);
+        var insights = await _db.Set<InsightMomentEntity>()
+            .AsNoTracking()
+            .OrderByDescending(i => i.SignificanceScore)
+            .ThenByDescending(i => i.CapturedAt)
+            .ToListAsync(ct);
+
+        return insights
+            .Where(insight => TopicWords.Shared(insight.InsightText, stems) >= needed)
+            .Take(MaxInsights)
+            .Select(insight => Resurface(insight, JsonSerializer.Deserialize<string[]>(insight.RelatedTopicsJson) ?? []))
+            .ToList();
+    }
+
+    private static ResurfacedInsight Resurface(InsightMomentEntity insight, string[] topics) => new()
+    {
+        Id = insight.Id,
+        Insight = insight.InsightText,
+        OriginalDate = insight.CapturedAt,
+        RelatedTopics = topics,
+        Significance = insight.SignificanceScore,
+    };
 
     // --- Engagement Tracking ---------------------------------------------------
 
@@ -455,27 +480,13 @@ public class TemporalIdentityService : ITemporalIdentityService
         return Math.Min(1.0, (conversationCount * 0.1) + (engagement / 3600.0));
     }
 
-    public async Task<List<string>> GetActiveTopicsAsync(
-        int days = 30,
-        CancellationToken ct = default)
-    {
-        var topics = await GetActiveTopicDetailsAsync(days, ct);
-        return topics.Select(t => t.Topic).ToList();
-    }
-
-    public Task<List<ActiveTopic>> GetActiveTopicDetailsAsync(
-        int days = 30,
-        CancellationToken ct = default)
-    {
-        var since = DateTime.UtcNow.AddDays(-days);
-        return _db.Set<TemporalBeliefEntity>()
+    public Task<List<RecordedTopic>> GetRecordedTopicsAsync(CancellationToken ct = default) =>
+        _db.Set<TemporalBeliefEntity>()
             .AsNoTracking()
-            .Where(b => b.LastObservedAt >= since)
-            .OrderByDescending(b => b.ConfidenceLevel * b.LastObservedAt.Ticks)
-            .Take(15)
-            .Select(b => new ActiveTopic(b.Topic, b.FirstDetectedAt, b.LastObservedAt))
+            .OrderByDescending(b => b.LastObservedAt)
+            .ThenBy(b => b.Id)
+            .Select(b => new RecordedTopic(b.Topic, b.FirstDetectedAt, b.LastObservedAt))
             .ToListAsync(ct);
-    }
 
     // --- Helpers -----------------------------------------------------------------
 
