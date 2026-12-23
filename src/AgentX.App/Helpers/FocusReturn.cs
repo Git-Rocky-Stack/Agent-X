@@ -1,28 +1,96 @@
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 
 namespace AgentX.App.Helpers;
 
 /// <summary>
-/// Gives keyboard focus back to a key that lost it by being switched off. A key whose command is
-/// running is disabled, and the framework then moves focus to whatever stands next to it; when
-/// the command was done, someone working by keyboard found themselves on another control.
+/// Gives keyboard focus back to a key or field that lost it by being switched off. A key whose
+/// command is running is disabled, and the framework then moves focus to whatever comes next on
+/// the page; when the command was done, someone working by keyboard found themselves on another
+/// control. While the command runs, focus waits on the next key of the same row, so that the
+/// Cancel beside a Run is one press away; when that key goes away again, focus still belongs to
+/// the first.
 /// </summary>
 internal static class FocusReturn
 {
-    private static Control? _waiting;
+    /// <summary>Switched off while they had focus. More than one when a Cancel is pressed during a Run.</summary>
+    private static readonly List<Control> Waiting = [];
+
+    /// <summary>Has focus only because the framework, or this class, put it there.</summary>
     private static DependencyObject? _standIn;
 
+    /// <summary>Where focus went when the stand-in was taken off the page.</summary>
+    private static DependencyObject? _afterStandIn;
+
+    private static long _standInSince;
+
+    /// <summary>
+    /// The focused key was switched off and kept focus, as the framework sometimes lets it. When it
+    /// does move focus on, it does so before it reports that the key is off.
+    /// </summary>
+    private static bool _keptWhileOff;
+
+    /// <summary>Quicker than anyone presses a key: focus moved on because the element went away.</summary>
+    private const int PassedOverWithinMs = 100;
+
     /// <summary>Watches every window of the calling thread. Called once, at startup.</summary>
-    public static void Attach() => FocusManager.LosingFocus += (_, e) =>
+    public static void Attach()
     {
-        if (e.OldFocusedElement is ButtonBase { IsEnabled: false } key)
+        FocusManager.GotFocus += (_, e) =>
         {
-            WhenEnabledAgain(key, e.NewFocusedElement);
+            _keptWhileOff = false;
+            if (e.NewFocusedElement is Control control)
+            {
+                control.IsEnabledChanged -= OnFocusedIsEnabledChanged;
+                control.IsEnabledChanged += OnFocusedIsEnabledChanged;
+            }
+        };
+        FocusManager.LosingFocus += OnLosingFocus;
+    }
+
+    private static void OnFocusedIsEnabledChanged(object sender, DependencyPropertyChangedEventArgs e) =>
+        _keptWhileOff = e.NewValue is false;
+
+    private static void OnLosingFocus(object? sender, LosingFocusEventArgs e)
+    {
+        if (e.OldFocusedElement is Control old)
+        {
+            old.IsEnabledChanged -= OnFocusedIsEnabledChanged;
         }
-    };
+
+        if (e.OldFocusedElement is Control { IsEnabled: false } control)
+        {
+            if (_keptWhileOff)
+            {
+                // Nobody took focus away: this is the user moving on
+                return;
+            }
+
+            if (ReferenceEquals(control, _standIn) && Waiting.Count > 0)
+            {
+                // It never had focus of its own: focus moves on, and still belongs to the first
+                StandIn(e.NewFocusedElement);
+            }
+            else
+            {
+                WhenEnabledAgain(control, e.NewFocusedElement);
+            }
+
+            var owner = Waiting[^1];
+            owner.DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => WaitBeside(owner));
+        }
+        else if (e.OldFocusedElement is Control { Visibility: Visibility.Collapsed } || StandInWasPassedOver(e))
+        {
+            StandIn(e.NewFocusedElement);
+        }
+        else if (ReferenceEquals(e.OldFocusedElement, _standIn))
+        {
+            _afterStandIn = e.NewFocusedElement;
+        }
+    }
 
     /// <summary>
     /// Focuses <paramref name="control"/> once it is enabled, unless the user has moved on from
@@ -30,15 +98,62 @@ internal static class FocusReturn
     /// </summary>
     public static void WhenEnabledAgain(Control control, DependencyObject? standIn)
     {
-        if (_waiting is not null)
+        Waiting.RemoveAll(waiting =>
         {
-            _waiting.IsEnabledChanged -= OnIsEnabledChanged;
+            var over = ReferenceEquals(waiting, control) || !waiting.IsLoaded;
+            if (over)
+            {
+                waiting.IsEnabledChanged -= OnIsEnabledChanged;
+            }
+
+            return over;
+        });
+
+        Waiting.Add(control);
+        control.IsEnabledChanged += OnIsEnabledChanged;
+        StandIn(standIn);
+    }
+
+    private static void StandIn(DependencyObject? element)
+    {
+        _standIn = element;
+        _afterStandIn = null;
+        _standInSince = Environment.TickCount64;
+    }
+
+    /// <summary>
+    /// True when a list was filled anew under the stand-in. Its row is recycled, so it neither
+    /// counts as unloaded nor as hidden, and the event names the keyboard whoever moved focus.
+    /// </summary>
+    private static bool StandInWasPassedOver(LosingFocusEventArgs e) =>
+        Waiting.Count > 0 && ReferenceEquals(e.OldFocusedElement, _standIn) &&
+        Environment.TickCount64 - _standInSince < PassedOverWithinMs;
+
+    /// <summary>Moves focus from wherever the framework sent it to the next key in the row, when there is one.</summary>
+    private static void WaitBeside(Control control)
+    {
+        if (control.IsEnabled || !control.IsLoaded || !HasStandInFocus(control.XamlRoot) ||
+            VisualTreeHelper.GetParent(control) is not Panel row)
+        {
+            return;
         }
 
-        _waiting = control;
-        _standIn = standIn;
-        control.IsEnabledChanged += OnIsEnabledChanged;
+        var next = row.Children
+            .SkipWhile(child => !ReferenceEquals(child, control))
+            .Skip(1)
+            .OfType<Control>()
+            .FirstOrDefault(key => key is { IsEnabled: true, Visibility: Visibility.Visible });
+        if (next is not null && !ReferenceEquals(next, _standIn))
+        {
+            FocusInPlace(next);
+            StandIn(next);
+        }
     }
+
+    private static bool HasStandInFocus(XamlRoot root) =>
+        FocusManager.GetFocusedElement(root) is var focused &&
+        (focused is null || ReferenceEquals(focused, _standIn) ||
+         (ReferenceEquals(focused, _afterStandIn) && _standIn is FrameworkElement { IsLoaded: false }));
 
     private static void OnIsEnabledChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
@@ -49,18 +164,22 @@ internal static class FocusReturn
         }
 
         control.IsEnabledChanged -= OnIsEnabledChanged;
-        var standIn = _standIn;
-        _waiting = null;
-        _standIn = null;
-
-        if (control.IsLoaded && FocusManager.GetFocusedElement(control.XamlRoot) is var focused &&
-            (focused is null || ReferenceEquals(focused, standIn)))
+        Waiting.Remove(control);
+        if (control.IsLoaded && HasStandInFocus(control.XamlRoot))
         {
-            // The page stays where it is: what the key did may just have scrolled its result into view
-            control.BringIntoViewRequested += StayPut;
-            control.LostFocus += LetGo;
-            control.Focus(FocusState.Programmatic);
+            FocusInPlace(control);
+            StandIn(control);
         }
+    }
+
+    /// <summary>
+    /// The page stays where it is: what the key did may just have scrolled its result into view.
+    /// </summary>
+    private static void FocusInPlace(Control control)
+    {
+        control.BringIntoViewRequested += StayPut;
+        control.LostFocus += LetGo;
+        control.Focus(FocusState.Programmatic);
     }
 
     private static void StayPut(UIElement sender, BringIntoViewRequestedEventArgs e)
