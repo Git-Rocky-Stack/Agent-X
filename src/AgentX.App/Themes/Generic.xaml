@@ -38,6 +38,7 @@
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="*" />
+                                    <RowDefinition Height="Auto" />
                                 </Grid.RowDefinitions>
 
                                 <!-- Brushed stripe header; side padding clears the bolts -->
@@ -71,6 +72,14 @@
                                                   Padding="{TemplateBinding Padding}"
                                                   HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
                                                   VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+
+                                <!-- Lower bolt rail. The bottom bolts occupy 8 to 28px off
+                                     the edge while body padding is 20, so without this rail
+                                     they sat on top of the last row of content. The stripe
+                                     does the same job for the top pair. -->
+                                <Border Grid.Row="2"
+                                        Height="16"
+                                        Visibility="{TemplateBinding BoltsVisibility}" />
                             </Grid>
                         </Border>
 
