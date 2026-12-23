@@ -335,7 +335,7 @@ public sealed partial class KnowledgeVaultPage : Page
 
     private void OnViewDetailClick(object sender, RoutedEventArgs e)
     {
-        if (sender is Button button && button.Tag is long id)
+        if (sender is FrameworkElement { Tag: long id })
         {
             ViewModel.SelectDocumentCommand.Execute(id);
         }
@@ -343,7 +343,7 @@ public sealed partial class KnowledgeVaultPage : Page
 
     private void OnReindexClick(object sender, RoutedEventArgs e)
     {
-        if (sender is Button button && button.Tag is long id)
+        if (sender is FrameworkElement { Tag: long id })
         {
             ViewModel.ReindexDocumentCommand.Execute(id);
         }
@@ -351,7 +351,7 @@ public sealed partial class KnowledgeVaultPage : Page
 
     private void OnOpenInExplorerClick(object sender, RoutedEventArgs e)
     {
-        if (sender is Button button && button.Tag is string filePath)
+        if (sender is FrameworkElement { Tag: string filePath })
         {
             ViewModel.OpenInExplorerCommand.Execute(filePath);
         }
@@ -359,7 +359,7 @@ public sealed partial class KnowledgeVaultPage : Page
 
     private async void OnLaunchDocumentInWorkflowClick(object sender, RoutedEventArgs e)
     {
-        if (sender is Button button && button.Tag is long id)
+        if (sender is FrameworkElement { Tag: long id })
         {
             await ViewModel.LaunchDocumentInWorkflowCommand.ExecuteAsync(id);
         }
@@ -367,7 +367,7 @@ public sealed partial class KnowledgeVaultPage : Page
 
     private void OnGenerateTitleClick(object sender, RoutedEventArgs e)
     {
-        if (sender is Button button && button.Tag is long id)
+        if (sender is FrameworkElement { Tag: long id })
         {
             ViewModel.GenerateTitleCommand.Execute(id);
         }
@@ -375,7 +375,7 @@ public sealed partial class KnowledgeVaultPage : Page
 
     private void OnDeleteDocumentClick(object sender, RoutedEventArgs e)
     {
-        if (sender is Button button && button.Tag is long id)
+        if (sender is FrameworkElement { Tag: long id })
         {
             ViewModel.DeleteDocumentCommand.Execute(id);
         }

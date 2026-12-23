@@ -188,6 +188,62 @@
     </Style>
 
     <!-- ===============================================================
+         MESSAGE BAR AND DATE FIELD
+         Implicit: both exist only to take Fluent's own look off the
+         control. Neither shows an icon; the close mark is a word.
+         =============================================================== -->
+
+    <Style x:Key="MessageBarCloseButtonStyle" TargetType="Button">
+        <Setter Property="Foreground" Value="{ThemeResource TextSecondaryBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,0,8,0" />
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="Transparent" Padding="8,4,8,4">
+                        <TextBlock x:Name="Word"
+                                   x:Uid="StatusBar_Close" Text="Dismiss"
+                                   Style="{StaticResource CaptionStrongStyle}"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   VerticalAlignment="Center" />
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Word.Foreground" Value="{ThemeResource TextPrimaryBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Word.Foreground" Value="{ThemeResource TextTertiaryBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style TargetType="InfoBar">
+        <Setter Property="IsIconVisible" Value="False" />
+        <Setter Property="CornerRadius" Value="{StaticResource RControl}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontPrimary}" />
+        <Setter Property="CloseButtonStyle" Value="{StaticResource MessageBarCloseButtonStyle}" />
+    </Style>
+
+    <Style TargetType="CalendarDatePicker">
+        <Setter Property="FontFamily" Value="{StaticResource FontPrimary}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="CornerRadius" Value="{StaticResource RCard}" />
+        <Setter Property="MinHeight" Value="32" />
+    </Style>
+
+    <!-- ===============================================================
          BADGE / CHIP STYLES
          =============================================================== -->
 

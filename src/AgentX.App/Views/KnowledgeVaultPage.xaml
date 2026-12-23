@@ -371,9 +371,7 @@
 
                         <TextBox Style="{StaticResource SearchInputStyle}"
                                  x:Uid="Vault_SearchDocumentsByNamePh" PlaceholderText="Filter by file name or tag..."
-                                 Text="{x:Bind ViewModel.SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                 BorderThickness="0"
-                                 Background="Transparent" />
+                                 Text="{x:Bind ViewModel.SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
                         <Button Grid.Column="1"
                                 Style="{StaticResource ToolbarButtonStyle}"
@@ -537,10 +535,9 @@
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="*" />
-                                        <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
 
-                                    <!-- Row 0: File type icon + name + badges + selection checkbox -->
+                                    <!-- Row 0: name, type and status badges, selection checkbox -->
                                     <Grid Grid.Row="0" ColumnSpacing="12">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
@@ -616,34 +613,42 @@
                                                MaxLines="2"
                                                TextTrimming="CharacterEllipsis" />
 
-                                    <!-- Row 2: Stats row (pages, words, chunks) -->
+                                    <!-- Row 2: the numbers, each under its own name -->
                                     <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="16">
-                                        <TextBlock Style="{StaticResource CaptionStyle}">
-                                            <Run Text="{x:Bind PageCount, Mode=OneWay}" />
-                                            <Run x:Uid="Vault_Pages" Text="pages" />
-                                        </TextBlock>
-
-                                        <TextBlock Style="{StaticResource CaptionStyle}">
-                                            <Run Text="{x:Bind WordCountFormatted, Mode=OneWay}" />
-                                            <Run x:Uid="Vault_Words" Text="words" />
-                                        </TextBlock>
-
-                                        <TextBlock Style="{StaticResource CaptionStyle}">
-                                            <Run Text="{x:Bind ChunkCount, Mode=OneWay}" />
-                                            <Run x:Uid="Vault_Chunks" Text="chunks" />
-                                        </TextBlock>
+                                        <StackPanel>
+                                            <TextBlock x:Uid="Vault_SpecPages" Text="Pages"
+                                                       Style="{StaticResource CaptionStyle}" />
+                                            <TextBlock Text="{x:Bind PageCount, Mode=OneWay}"
+                                                       Style="{StaticResource TelemetryStyle}" />
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock x:Uid="Vault_SpecWords" Text="Words"
+                                                       Style="{StaticResource CaptionStyle}" />
+                                            <TextBlock Text="{x:Bind WordCountFormatted, Mode=OneWay}"
+                                                       Style="{StaticResource TelemetryStyle}" />
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock x:Uid="Vault_SpecChunks" Text="Chunks"
+                                                       Style="{StaticResource CaptionStyle}" />
+                                            <TextBlock Text="{x:Bind ChunkCount, Mode=OneWay}"
+                                                       Style="{StaticResource TelemetryStyle}" />
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock x:Uid="Vault_SpecSize" Text="Size"
+                                                       Style="{StaticResource CaptionStyle}" />
+                                            <TextBlock Text="{x:Bind FileSizeFormatted}"
+                                                       Style="{StaticResource TelemetryStyle}" />
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock x:Uid="Vault_SpecAdded" Text="Added"
+                                                       Style="{StaticResource CaptionStyle}" />
+                                            <TextBlock Text="{x:Bind ImportedAtFormatted}"
+                                                       Style="{StaticResource TelemetryStyle}" />
+                                        </StackPanel>
                                     </StackPanel>
 
-                                    <!-- Row 3: Size + date -->
-                                    <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="12">
-                                        <TextBlock Text="{x:Bind FileSizeFormatted}"
-                                                   Style="{StaticResource CaptionStyle}" />
-                                        <TextBlock Text="{x:Bind ImportedAtFormatted}"
-                                                   Style="{StaticResource CaptionStyle}" />
-                                    </StackPanel>
-
-                                    <!-- Row 4: Tags row -->
-                                    <ItemsRepeater Grid.Row="4"
+                                    <!-- Row 3: Tags row -->
+                                    <ItemsRepeater Grid.Row="3"
                                                    VerticalAlignment="Top"
                                                    ItemsSource="{x:Bind Tags}">
                                         <ItemsRepeater.Layout>
@@ -653,28 +658,19 @@
                                             <DataTemplate x:DataType="x:String">
                                                 <Border Style="{StaticResource TagBadgeStyle}">
                                                     <TextBlock Style="{StaticResource CaptionStyle}" Text="{x:Bind}"
+                                                               TextWrapping="NoWrap"
                                                                Foreground="{ThemeResource TextSecondaryBrush}" />
                                                 </Border>
                                             </DataTemplate>
                                         </ItemsRepeater.ItemTemplate>
                                     </ItemsRepeater>
 
-                                    <!-- Row 5: Action buttons -->
-                                    <StackPanel Grid.Row="5"
+                                    <!-- Row 4: the two everyday actions, the rest behind More -->
+                                    <StackPanel Grid.Row="4"
                                                 Orientation="Horizontal"
-                                                Spacing="4"
-                                                HorizontalAlignment="Right">
-                                        <!-- Generate Title -->
-                                        <Button Style="{StaticResource ToolbarButtonStyle}"
-                                                Tag="{x:Bind Id}"
-                                                Click="OnGenerateTitleClick"
-                                                x:Uid="Vault_GenerateAiTitleTip" ToolTipService.ToolTip="Generate AI title"
-                                                AutomationProperties.Name="Generate AI title">
-                                            <TextBlock x:Uid="Vault_AiTitle" Text="AI Title" />
-                                        </Button>
-
-                                        <!-- View Detail -->
-                                        <Button Style="{StaticResource ToolbarButtonStyle}"
+                                                Spacing="8"
+                                                VerticalAlignment="Bottom">
+                                        <Button Style="{StaticResource CompactButtonStyle}"
                                                 Tag="{x:Bind Id}"
                                                 Click="OnViewDetailClick"
                                                 x:Uid="Vault_ViewDetailsTip" ToolTipService.ToolTip="View details"
@@ -682,8 +678,7 @@
                                             <TextBlock x:Name="DetailLabel" x:Uid="Vault_Detail" Text="Detail" />
                                         </Button>
 
-                                        <!-- Use in Workflow -->
-                                        <Button Style="{StaticResource ToolbarButtonStyle}"
+                                        <Button Style="{StaticResource CompactButtonStyle}"
                                                 Tag="{x:Bind Id}"
                                                 Click="OnLaunchDocumentInWorkflowClick"
                                                 x:Uid="Vault_UseThisDocumentInTip" ToolTipService.ToolTip="Use this document in a workflow"
@@ -691,26 +686,23 @@
                                             <TextBlock x:Name="WorkflowLabel" x:Uid="Vault_Workflow" Text="Workflow" />
                                         </Button>
 
-                                        <!-- Re-index -->
                                         <Button Style="{StaticResource ToolbarButtonStyle}"
-                                                Tag="{x:Bind Id}"
-                                                Click="OnReindexClick"
-                                                x:Uid="Vault_ReIndexDocumentTip" Content="Re-index" ToolTipService.ToolTip="Re-index document"
-                                                AutomationProperties.Name="Re-index document" />
-
-                                        <!-- Open in Explorer -->
-                                        <Button Style="{StaticResource ToolbarButtonStyle}"
-                                                Tag="{x:Bind FilePath}"
-                                                Click="OnOpenInExplorerClick"
-                                                x:Uid="Vault_OpenFileLocationTip" Content="Show in folder" ToolTipService.ToolTip="Open file location"
-                                                AutomationProperties.Name="Open file location" />
-
-                                        <!-- Delete -->
-                                        <Button Style="{StaticResource ToolbarButtonStyle}"
-                                                Tag="{x:Bind Id}"
-                                                Click="OnDeleteDocumentClick"
-                                                x:Uid="Vault_DeleteDocumentTip" Content="Delete" ToolTipService.ToolTip="Delete document"
-                                                AutomationProperties.Name="Delete document" />
+                                                x:Uid="Vault_MoreActionsBtn" Content="More"
+                                                AutomationProperties.Name="More document actions">
+                                            <Button.Flyout>
+                                                <MenuFlyout>
+                                                    <MenuFlyoutItem x:Uid="Vault_MenuAiTitle" Text="Generate AI title"
+                                                                    Tag="{x:Bind Id}" Click="OnGenerateTitleClick" />
+                                                    <MenuFlyoutItem x:Uid="Vault_MenuReindex" Text="Re-index"
+                                                                    Tag="{x:Bind Id}" Click="OnReindexClick" />
+                                                    <MenuFlyoutItem x:Uid="Vault_MenuShowInFolder" Text="Show in folder"
+                                                                    Tag="{x:Bind FilePath}" Click="OnOpenInExplorerClick" />
+                                                    <MenuFlyoutSeparator />
+                                                    <MenuFlyoutItem x:Uid="Vault_MenuDelete" Text="Delete"
+                                                                    Tag="{x:Bind Id}" Click="OnDeleteDocumentClick" />
+                                                </MenuFlyout>
+                                            </Button.Flyout>
+                                        </Button>
                                     </StackPanel>
                                 </Grid>
                             </Border>

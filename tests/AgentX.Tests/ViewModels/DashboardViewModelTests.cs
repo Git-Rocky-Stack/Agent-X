@@ -868,7 +868,7 @@ public sealed class DashboardViewModelTests
 
         viewModel.GpuName.Should().Be("Keine GPU erkannt", "a placeholder GPU name reads as the Hardware Advisor shows it");
         viewModel.GpuVramInfo.Should().Be("Integrierte GPU");
-        viewModel.TotalRamInfo.Should().Be(new HardwareCapability { TotalRamBytes = 32_000_000_000 }.TotalRamFormatted + " gesamt");
+        viewModel.TotalRamInfo.Should().Be(new HardwareCapability { TotalRamBytes = 32_000_000_000 }.TotalRamFormatted + " RAM");
     }
 
     [Theory]
@@ -889,7 +889,7 @@ public sealed class DashboardViewModelTests
 
         viewModel.GpuName.Should().Be("RTX Test");
         viewModel.GpuVramInfo.Should().Be($"{hardware.GpuVramFormatted} VRAM");
-        viewModel.TotalRamInfo.Should().Be($"{hardware.TotalRamFormatted} total");
+        viewModel.TotalRamInfo.Should().Be($"{hardware.TotalRamFormatted} RAM");
         viewModel.AvailableRam.Should().Be(hardware.AvailableRamFormatted);
     }
 

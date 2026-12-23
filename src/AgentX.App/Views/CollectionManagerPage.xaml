@@ -210,8 +210,6 @@
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
 
                                     <!-- Multi-select checkbox -->
@@ -250,32 +248,22 @@
                                         </TextBlock>
                                     </Border>
 
-                                    <!-- Rename button -->
                                     <Button Grid.Column="3"
                                             Style="{StaticResource ToolbarButtonStyle}"
-                                            Command="{Binding ViewModel.BeginRenameCollectionCommand, ElementName=CollectionsRoot}"
-                                            CommandParameter="{x:Bind}"
-                                            x:Uid="CollMgr_RenameCollectionTip" Content="Rename" ToolTipService.ToolTip="Rename collection"
-                                            AutomationProperties.Name="Rename collection"
-                                            Opacity="0.5" />
-
-                                    <!-- Export button -->
-                                    <Button Grid.Column="4"
-                                            Style="{StaticResource ToolbarButtonStyle}"
-                                            Tag="{x:Bind Id}"
-                                            Click="OnExportCollectionClick"
-                                            x:Uid="CollMgr_ExportCollectionTip" Content="Export" ToolTipService.ToolTip="Export collection"
-                                            AutomationProperties.Name="Export collection"
-                                            Opacity="0.5" />
-
-                                    <!-- Delete button -->
-                                    <Button Grid.Column="5"
-                                            Style="{StaticResource ToolbarButtonStyle}"
-                                            Tag="{x:Bind Id}"
-                                            Click="OnDeleteCollectionClick"
-                                            x:Uid="CollMgr_DeleteCollectionTip" Content="Delete" ToolTipService.ToolTip="Delete collection"
-                                            AutomationProperties.Name="Delete collection"
-                                            Opacity="0.5" />
+                                            x:Uid="CollMgr_MoreActionsBtn" Content="More"
+                                            AutomationProperties.Name="More collection actions">
+                                        <Button.Flyout>
+                                            <MenuFlyout>
+                                                <MenuFlyoutItem x:Uid="CollMgr_MenuRename" Text="Rename"
+                                                                Tag="{x:Bind}" Click="OnRenameCollectionClick" />
+                                                <MenuFlyoutItem x:Uid="CollMgr_MenuExport" Text="Export"
+                                                                Tag="{x:Bind Id}" Click="OnExportCollectionClick" />
+                                                <MenuFlyoutSeparator />
+                                                <MenuFlyoutItem x:Uid="CollMgr_MenuDelete" Text="Delete"
+                                                                Tag="{x:Bind Id}" Click="OnDeleteCollectionClick" />
+                                            </MenuFlyout>
+                                        </Button.Flyout>
+                                    </Button>
                                 </Grid>
                             </Border>
 
@@ -321,8 +309,7 @@
                                                         Tag="{x:Bind Id}"
                                                         Click="OnDeleteCollectionClick"
                                                         x:Uid="CollMgr_DeleteCollectionTip2" Content="Delete" ToolTipService.ToolTip="Delete collection"
-                                                        AutomationProperties.Name="Delete collection"
-                                                        Opacity="0.5" />
+                                                        AutomationProperties.Name="Delete collection" />
                                             </Grid>
                                         </Border>
                                     </DataTemplate>

@@ -21,7 +21,7 @@ namespace AgentX.Tests.CodeQuality;
 /// with comments stripped (a key named in a comment is prose). A reference that lives
 /// inside the definition block of another orphan does not count, so a style used only
 /// by another dead style is still dead. Fluent lightweight-styling override keys
-/// (TextControl*, ComboBox*, ToggleSwitch*, NavigationView*) are consumed by WinUI's
+/// (TextControl*, ComboBox*, InfoBar*, NavigationView* and so on) are consumed by WinUI's
 /// own templates by name and are allowed by prefix.
 /// </para>
 /// </summary>
@@ -30,7 +30,7 @@ public sealed class NoOrphanKeyedResourcesTests
     /// <summary>Keys WinUI's generic templates consume by name (lightweight styling).</summary>
     private static readonly string[] FrameworkConsumedPrefixes =
     {
-        "TextControl", "ComboBox", "ToggleSwitch", "NavigationView",
+        "TextControl", "ComboBox", "ToggleSwitch", "NavigationView", "InfoBar", "CalendarDatePicker",
         "SystemAccentColor", "AccentButton", "CheckBox", "RadioButton", "ContentControlThemeFontFamily",
     };
 

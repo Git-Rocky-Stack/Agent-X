@@ -48,9 +48,17 @@ public sealed partial class CollectionManagerPage : Page
     /// </summary>
     private void OnDeleteCollectionClick(object sender, RoutedEventArgs e)
     {
-        if (sender is Button button && button.Tag is long id)
+        if (sender is FrameworkElement { Tag: long id })
         {
             ViewModel.DeleteCollectionCommand.Execute(id);
+        }
+    }
+
+    private void OnRenameCollectionClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: CollectionDisplayItem item })
+        {
+            ViewModel.BeginRenameCollectionCommand.Execute(item);
         }
     }
 

@@ -1519,7 +1519,6 @@
   <data name="Dash_ViewAllConvBtn.Content" xml:space="preserve"><value>すべて表示</value></data>
   <data name="Dash_NoConvTitle.Text" xml:space="preserve"><value>会話はまだありません</value></data>
   <data name="Dash_NoConvHint.Text" xml:space="preserve"><value>チャットを開始すると、ここに会話が表示されます</value></data>
-  <data name="Dash_MsgsRun.Text" xml:space="preserve"><value> 件</value></data>
   <data name="Dash_FileTypesTitle.Text" xml:space="preserve"><value>ファイル タイプの分布</value></data>
   <data name="Dash_NoDataYet.Text" xml:space="preserve"><value>データはまだありません</value></data>
   <data name="Dash_TopCollectionsTitle.Text" xml:space="preserve"><value>上位コレクション</value></data>
@@ -1778,22 +1777,10 @@
   <data name="Vault_DragAndDropFiles.Text" xml:space="preserve"><value>ここにファイルをドラッグ アンド ドロップ</value></data>
   <data name="Vault_OrClickImportTo.Text" xml:space="preserve"><value>または [インポート] をクリックしてファイルを選択</value></data>
   <data name="Vault_LoadingDocuments.Text" xml:space="preserve"><value>ドキュメントを読み込んでいます...</value></data>
-  <data name="Vault_Pages.Text" xml:space="preserve"><value>ページ</value></data>
-  <data name="Vault_Words.Text" xml:space="preserve"><value>語</value></data>
-  <data name="Vault_Chunks.Text" xml:space="preserve"><value>チャンク</value></data>
-  <data name="Vault_GenerateAiTitleTip.ToolTipService.ToolTip" xml:space="preserve"><value>AI タイトルを生成</value></data>
-  <data name="Vault_GenerateAiTitleTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>AI タイトルを生成</value></data>
-  <data name="Vault_AiTitle.Text" xml:space="preserve"><value>AI タイトル</value></data>
   <data name="Vault_ViewDetailsTip.ToolTipService.ToolTip" xml:space="preserve"><value>詳細を表示</value></data>
   <data name="Vault_Detail.Text" xml:space="preserve"><value>詳細</value></data>
   <data name="Vault_UseThisDocumentInTip.ToolTipService.ToolTip" xml:space="preserve"><value>このドキュメントをワークフローで使用</value></data>
   <data name="Vault_Workflow.Text" xml:space="preserve"><value>ワークフロー</value></data>
-  <data name="Vault_ReIndexDocumentTip.ToolTipService.ToolTip" xml:space="preserve"><value>ドキュメントを再インデックス</value></data>
-  <data name="Vault_ReIndexDocumentTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>ドキュメントを再インデックス</value></data>
-  <data name="Vault_OpenFileLocationTip.ToolTipService.ToolTip" xml:space="preserve"><value>ファイルの場所を開く</value></data>
-  <data name="Vault_OpenFileLocationTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>ファイルの場所を開く</value></data>
-  <data name="Vault_DeleteDocumentTip.ToolTipService.ToolTip" xml:space="preserve"><value>ドキュメントを削除</value></data>
-  <data name="Vault_DeleteDocumentTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>ドキュメントを削除</value></data>
   <data name="Vault_NoDocumentsYet.Text" xml:space="preserve"><value>ドキュメントはまだありません</value></data>
   <data name="Vault_ImportYourFirstDocuments.Text" xml:space="preserve"><value>最初のドキュメントをインポートして、Knowledge Vault の構築を始めましょう。PDF、Word ファイル、Markdown、テキスト ファイルなどに対応しています。</value></data>
   <data name="Vault_ImportYourFirstFiles.Text" xml:space="preserve"><value>最初のファイルをインポート</value></data>
@@ -1826,8 +1813,6 @@
   <data name="CollMgr_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>説明 (省略可)</value></data>
   <data name="CollMgr_CreateCollection.Text" xml:space="preserve"><value>コレクションを作成</value></data>
   <data name="CollMgr_Loading.Text" xml:space="preserve"><value>読み込んでいます...</value></data>
-  <data name="CollMgr_DeleteCollectionTip.ToolTipService.ToolTip" xml:space="preserve"><value>コレクションを削除</value></data>
-  <data name="CollMgr_DeleteCollectionTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>コレクションを削除</value></data>
   <data name="CollMgr_DeleteCollectionTip2.ToolTipService.ToolTip" xml:space="preserve"><value>コレクションを削除</value></data>
   <data name="CollMgr_DeleteCollectionTip2.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>コレクションを削除</value></data>
   <data name="CollMgr_Collections2.Text" xml:space="preserve"><value>個のコレクション</value></data>
@@ -2154,7 +2139,6 @@
   <data name="WfBuilder_NewWorkflow.Content" xml:space="preserve"><value>新しいワークフロー</value></data>
   <data name="WfBuilder_ImportWorkflow.Content" xml:space="preserve"><value>ワークフローをインポート</value></data>
   <data name="WfBuilder_Steps.Text" xml:space="preserve"><value> ステップ</value></data>
-  <data name="WfBuilder_Template.Text" xml:space="preserve"><value>テンプレート</value></data>
   <data name="WfBuilder_Runs.Text" xml:space="preserve"><value> 回の実行</value></data>
   <data name="WfBuilder_UseTemplate.Content" xml:space="preserve"><value>テンプレートを使用</value></data>
   <data name="WfBuilder_Edit.Content" xml:space="preserve"><value>編集</value></data>
@@ -2626,7 +2610,7 @@
   <data name="Dash_NoModelLoaded" xml:space="preserve"><value>モデルが読み込まれていません</value></data>
   <data name="Dash_CheckingConnection" xml:space="preserve"><value>接続を確認しています...</value></data>
   <data name="Dash_Detecting" xml:space="preserve"><value>検出しています...</value></data>
-  <data name="Dash_TotalRam" xml:space="preserve"><value>合計 {0}</value></data>
+  <data name="Dash_TotalRam" xml:space="preserve"><value>RAM {0}</value></data>
   <data name="Dash_GpuVram" xml:space="preserve"><value>VRAM {0}</value></data>
   <data name="Dash_IntegratedGpu" xml:space="preserve"><value>内蔵 GPU</value></data>
   <data name="Dash_RecallInactive" xml:space="preserve"><value>永続的なリコールは無効です</value></data>
@@ -3341,10 +3325,6 @@
   <data name="CollMgr_SelectAll.Content" xml:space="preserve"><value>すべて選択</value></data>
   <data name="CollMgr_BulkDelete.Content" xml:space="preserve"><value>選択項目を削除</value></data>
   <data name="CollMgr_SelectCollectionBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>コレクションを選択</value></data>
-  <data name="CollMgr_RenameCollectionTip.ToolTipService.ToolTip" xml:space="preserve"><value>コレクションの名前を変更</value></data>
-  <data name="CollMgr_RenameCollectionTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>コレクションの名前を変更</value></data>
-  <data name="CollMgr_ExportCollectionTip.ToolTipService.ToolTip" xml:space="preserve"><value>コレクションをエクスポート</value></data>
-  <data name="CollMgr_ExportCollectionTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>コレクションをエクスポート</value></data>
   <data name="CollMgr_RenameTitle.Text" xml:space="preserve"><value>コレクションの名前を変更</value></data>
   <data name="CollMgr_RenamePh.PlaceholderText" xml:space="preserve"><value>コレクション名</value></data>
   <data name="CollMgr_RenameCancel.Content" xml:space="preserve"><value>キャンセル</value></data>
@@ -3745,9 +3725,6 @@
   <data name="Chat_StopGenBtn.Content" xml:space="preserve"><value>停止</value></data>
   <data name="CollMgr_MultiSelectTip.Content" xml:space="preserve"><value>選択</value></data>
   <data name="CollMgr_RefreshCollectionsTip.Content" xml:space="preserve"><value>更新</value></data>
-  <data name="CollMgr_RenameCollectionTip.Content" xml:space="preserve"><value>名前変更</value></data>
-  <data name="CollMgr_ExportCollectionTip.Content" xml:space="preserve"><value>エクスポート</value></data>
-  <data name="CollMgr_DeleteCollectionTip.Content" xml:space="preserve"><value>削除</value></data>
   <data name="CollMgr_DeleteCollectionTip2.Content" xml:space="preserve"><value>削除</value></data>
   <data name="CollMgr_RemoveFromCollectionTip.Content" xml:space="preserve"><value>外す</value></data>
   <data name="Graph_ZoomOutTip.Content" xml:space="preserve"><value>縮小</value></data>
@@ -3757,9 +3734,6 @@
   <data name="Graph_CloseDetailsPanelTip.Content" xml:space="preserve"><value>閉じる</value></data>
   <data name="Vault_RefreshDocumentsTip.Content" xml:space="preserve"><value>更新</value></data>
   <data name="Vault_DismissDuplicateWarning.Content" xml:space="preserve"><value>閉じる</value></data>
-  <data name="Vault_ReIndexDocumentTip.Content" xml:space="preserve"><value>再インデックス</value></data>
-  <data name="Vault_OpenFileLocationTip.Content" xml:space="preserve"><value>フォルダーで表示</value></data>
-  <data name="Vault_DeleteDocumentTip.Content" xml:space="preserve"><value>削除</value></data>
   <data name="Vault_ClosePreviewTip.Content" xml:space="preserve"><value>閉じる</value></data>
   <data name="Vault_PreviousPassageTip.Content" xml:space="preserve"><value>前へ</value></data>
   <data name="Vault_NextPassageTip.Content" xml:space="preserve"><value>次へ</value></data>
@@ -3795,4 +3769,21 @@
   <data name="WfBuilder_MoveDownTip.Content" xml:space="preserve"><value>下へ</value></data>
   <data name="WfBuilder_RemoveStepTip.Content" xml:space="preserve"><value>削除</value></data>
   <data name="Chat_StopRecordingTip.Content" xml:space="preserve"><value>停止</value></data>
+  <data name="StatusBar_Close.Text" xml:space="preserve"><value>閉じる</value></data>
+  <data name="Vault_MenuAiTitle.Text" xml:space="preserve"><value>AI タイトルを生成</value></data>
+  <data name="Vault_MenuReindex.Text" xml:space="preserve"><value>再インデックス</value></data>
+  <data name="Vault_MenuShowInFolder.Text" xml:space="preserve"><value>フォルダーで表示</value></data>
+  <data name="Vault_MenuDelete.Text" xml:space="preserve"><value>削除</value></data>
+  <data name="CollMgr_MenuRename.Text" xml:space="preserve"><value>名前変更</value></data>
+  <data name="CollMgr_MenuExport.Text" xml:space="preserve"><value>エクスポート</value></data>
+  <data name="CollMgr_MenuDelete.Text" xml:space="preserve"><value>削除</value></data>
+  <data name="Vault_MoreActionsBtn.Content" xml:space="preserve"><value>その他</value></data>
+  <data name="CollMgr_MoreActionsBtn.Content" xml:space="preserve"><value>その他</value></data>
+  <data name="Vault_MoreActionsBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>ドキュメントのその他の操作</value></data>
+  <data name="CollMgr_MoreActionsBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>コレクションのその他の操作</value></data>
+  <data name="Vault_SpecPages.Text" xml:space="preserve"><value>ページ</value></data>
+  <data name="Vault_SpecWords.Text" xml:space="preserve"><value>単語</value></data>
+  <data name="Vault_SpecChunks.Text" xml:space="preserve"><value>チャンク</value></data>
+  <data name="Vault_SpecSize.Text" xml:space="preserve"><value>サイズ</value></data>
+  <data name="Vault_SpecAdded.Text" xml:space="preserve"><value>追加</value></data>
 </root>

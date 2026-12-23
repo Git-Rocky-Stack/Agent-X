@@ -64,6 +64,20 @@ public sealed partial class SegmentMeter : UserControl
         set => SetValue(SegmentCountProperty, value);
     }
 
+    public static readonly DependencyProperty HighIsGoodProperty = DependencyProperty.Register(
+        nameof(HighIsGood), typeof(bool), typeof(SegmentMeter),
+        new PropertyMetadata(false, static (d, _) => ((SegmentMeter)d).Render()));
+
+    /// <summary>
+    /// True when a full meter is the goal (percent indexed) rather than a limit (memory in use):
+    /// every lit segment then stays GO instead of climbing through HOLD into the red zone.
+    /// </summary>
+    public bool HighIsGood
+    {
+        get => (bool)GetValue(HighIsGoodProperty);
+        set => SetValue(HighIsGoodProperty, value);
+    }
+
     private static bool AnimationsEnabled
     {
         get
@@ -139,7 +153,7 @@ public sealed partial class SegmentMeter : UserControl
         {
             var zone = (i + 1) / (double)_segments.Length;
             var color = i < lit
-                ? zone <= 0.6 ? GoColor : zone <= 0.85 ? HoldColor : HotColor
+                ? HighIsGood || zone <= 0.6 ? GoColor : zone <= 0.85 ? HoldColor : HotColor
                 : UnlitColor;
             if (_segments[i].Fill is SolidColorBrush b) b.Color = color;
         }

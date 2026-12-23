@@ -1519,7 +1519,6 @@
   <data name="Dash_ViewAllConvBtn.Content" xml:space="preserve"><value>查看全部</value></data>
   <data name="Dash_NoConvTitle.Text" xml:space="preserve"><value>暂无会话</value></data>
   <data name="Dash_NoConvHint.Text" xml:space="preserve"><value>开始聊天后,您的会话将显示在此处</value></data>
-  <data name="Dash_MsgsRun.Text" xml:space="preserve"><value> 条</value></data>
   <data name="Dash_FileTypesTitle.Text" xml:space="preserve"><value>文件类型分布</value></data>
   <data name="Dash_NoDataYet.Text" xml:space="preserve"><value>暂无数据</value></data>
   <data name="Dash_TopCollectionsTitle.Text" xml:space="preserve"><value>热门合集</value></data>
@@ -1778,22 +1777,10 @@
   <data name="Vault_DragAndDropFiles.Text" xml:space="preserve"><value>将文件拖放到此处</value></data>
   <data name="Vault_OrClickImportTo.Text" xml:space="preserve"><value>或点击“导入”浏览文件</value></data>
   <data name="Vault_LoadingDocuments.Text" xml:space="preserve"><value>正在加载文档...</value></data>
-  <data name="Vault_Pages.Text" xml:space="preserve"><value>页</value></data>
-  <data name="Vault_Words.Text" xml:space="preserve"><value>词</value></data>
-  <data name="Vault_Chunks.Text" xml:space="preserve"><value>块</value></data>
-  <data name="Vault_GenerateAiTitleTip.ToolTipService.ToolTip" xml:space="preserve"><value>生成 AI 标题</value></data>
-  <data name="Vault_GenerateAiTitleTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>生成 AI 标题</value></data>
-  <data name="Vault_AiTitle.Text" xml:space="preserve"><value>AI 标题</value></data>
   <data name="Vault_ViewDetailsTip.ToolTipService.ToolTip" xml:space="preserve"><value>查看详情</value></data>
   <data name="Vault_Detail.Text" xml:space="preserve"><value>详情</value></data>
   <data name="Vault_UseThisDocumentInTip.ToolTipService.ToolTip" xml:space="preserve"><value>在工作流中使用此文档</value></data>
   <data name="Vault_Workflow.Text" xml:space="preserve"><value>工作流</value></data>
-  <data name="Vault_ReIndexDocumentTip.ToolTipService.ToolTip" xml:space="preserve"><value>重新索引文档</value></data>
-  <data name="Vault_ReIndexDocumentTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>重新索引文档</value></data>
-  <data name="Vault_OpenFileLocationTip.ToolTipService.ToolTip" xml:space="preserve"><value>打开文件位置</value></data>
-  <data name="Vault_OpenFileLocationTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>打开文件位置</value></data>
-  <data name="Vault_DeleteDocumentTip.ToolTipService.ToolTip" xml:space="preserve"><value>删除文档</value></data>
-  <data name="Vault_DeleteDocumentTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>删除文档</value></data>
   <data name="Vault_NoDocumentsYet.Text" xml:space="preserve"><value>暂无文档</value></data>
   <data name="Vault_ImportYourFirstDocuments.Text" xml:space="preserve"><value>导入您的第一批文档,开始构建 Knowledge Vault。支持 PDF、Word 文件、Markdown、文本文件等。</value></data>
   <data name="Vault_ImportYourFirstFiles.Text" xml:space="preserve"><value>导入您的第一批文件</value></data>
@@ -1826,8 +1813,6 @@
   <data name="CollMgr_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>描述(可选)</value></data>
   <data name="CollMgr_CreateCollection.Text" xml:space="preserve"><value>创建合集</value></data>
   <data name="CollMgr_Loading.Text" xml:space="preserve"><value>正在加载...</value></data>
-  <data name="CollMgr_DeleteCollectionTip.ToolTipService.ToolTip" xml:space="preserve"><value>删除合集</value></data>
-  <data name="CollMgr_DeleteCollectionTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>删除合集</value></data>
   <data name="CollMgr_DeleteCollectionTip2.ToolTipService.ToolTip" xml:space="preserve"><value>删除合集</value></data>
   <data name="CollMgr_DeleteCollectionTip2.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>删除合集</value></data>
   <data name="CollMgr_Collections2.Text" xml:space="preserve"><value>个合集</value></data>
@@ -2154,7 +2139,6 @@
   <data name="WfBuilder_NewWorkflow.Content" xml:space="preserve"><value>新建工作流</value></data>
   <data name="WfBuilder_ImportWorkflow.Content" xml:space="preserve"><value>导入工作流</value></data>
   <data name="WfBuilder_Steps.Text" xml:space="preserve"><value> 个步骤</value></data>
-  <data name="WfBuilder_Template.Text" xml:space="preserve"><value>模板</value></data>
   <data name="WfBuilder_Runs.Text" xml:space="preserve"><value> 次运行</value></data>
   <data name="WfBuilder_UseTemplate.Content" xml:space="preserve"><value>使用模板</value></data>
   <data name="WfBuilder_Edit.Content" xml:space="preserve"><value>编辑</value></data>
@@ -2626,7 +2610,7 @@
   <data name="Dash_NoModelLoaded" xml:space="preserve"><value>未加载模型</value></data>
   <data name="Dash_CheckingConnection" xml:space="preserve"><value>正在检查连接...</value></data>
   <data name="Dash_Detecting" xml:space="preserve"><value>正在检测...</value></data>
-  <data name="Dash_TotalRam" xml:space="preserve"><value>共 {0}</value></data>
+  <data name="Dash_TotalRam" xml:space="preserve"><value>{0} 内存</value></data>
   <data name="Dash_GpuVram" xml:space="preserve"><value>显存 {0}</value></data>
   <data name="Dash_IntegratedGpu" xml:space="preserve"><value>集成显卡</value></data>
   <data name="Dash_RecallInactive" xml:space="preserve"><value>持久回忆未启用</value></data>
@@ -3341,10 +3325,6 @@
   <data name="CollMgr_SelectAll.Content" xml:space="preserve"><value>全选</value></data>
   <data name="CollMgr_BulkDelete.Content" xml:space="preserve"><value>删除所选</value></data>
   <data name="CollMgr_SelectCollectionBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>选择合集</value></data>
-  <data name="CollMgr_RenameCollectionTip.ToolTipService.ToolTip" xml:space="preserve"><value>重命名合集</value></data>
-  <data name="CollMgr_RenameCollectionTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>重命名合集</value></data>
-  <data name="CollMgr_ExportCollectionTip.ToolTipService.ToolTip" xml:space="preserve"><value>导出合集</value></data>
-  <data name="CollMgr_ExportCollectionTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>导出合集</value></data>
   <data name="CollMgr_RenameTitle.Text" xml:space="preserve"><value>重命名合集</value></data>
   <data name="CollMgr_RenamePh.PlaceholderText" xml:space="preserve"><value>合集名称</value></data>
   <data name="CollMgr_RenameCancel.Content" xml:space="preserve"><value>取消</value></data>
@@ -3745,9 +3725,6 @@
   <data name="Chat_StopGenBtn.Content" xml:space="preserve"><value>停止</value></data>
   <data name="CollMgr_MultiSelectTip.Content" xml:space="preserve"><value>选择</value></data>
   <data name="CollMgr_RefreshCollectionsTip.Content" xml:space="preserve"><value>刷新</value></data>
-  <data name="CollMgr_RenameCollectionTip.Content" xml:space="preserve"><value>重命名</value></data>
-  <data name="CollMgr_ExportCollectionTip.Content" xml:space="preserve"><value>导出</value></data>
-  <data name="CollMgr_DeleteCollectionTip.Content" xml:space="preserve"><value>删除</value></data>
   <data name="CollMgr_DeleteCollectionTip2.Content" xml:space="preserve"><value>删除</value></data>
   <data name="CollMgr_RemoveFromCollectionTip.Content" xml:space="preserve"><value>移除</value></data>
   <data name="Graph_ZoomOutTip.Content" xml:space="preserve"><value>缩小</value></data>
@@ -3757,9 +3734,6 @@
   <data name="Graph_CloseDetailsPanelTip.Content" xml:space="preserve"><value>关闭</value></data>
   <data name="Vault_RefreshDocumentsTip.Content" xml:space="preserve"><value>刷新</value></data>
   <data name="Vault_DismissDuplicateWarning.Content" xml:space="preserve"><value>关闭</value></data>
-  <data name="Vault_ReIndexDocumentTip.Content" xml:space="preserve"><value>重新索引</value></data>
-  <data name="Vault_OpenFileLocationTip.Content" xml:space="preserve"><value>在文件夹中显示</value></data>
-  <data name="Vault_DeleteDocumentTip.Content" xml:space="preserve"><value>删除</value></data>
   <data name="Vault_ClosePreviewTip.Content" xml:space="preserve"><value>关闭</value></data>
   <data name="Vault_PreviousPassageTip.Content" xml:space="preserve"><value>上一个</value></data>
   <data name="Vault_NextPassageTip.Content" xml:space="preserve"><value>下一个</value></data>
@@ -3795,4 +3769,21 @@
   <data name="WfBuilder_MoveDownTip.Content" xml:space="preserve"><value>下移</value></data>
   <data name="WfBuilder_RemoveStepTip.Content" xml:space="preserve"><value>删除</value></data>
   <data name="Chat_StopRecordingTip.Content" xml:space="preserve"><value>停止</value></data>
+  <data name="StatusBar_Close.Text" xml:space="preserve"><value>关闭</value></data>
+  <data name="Vault_MenuAiTitle.Text" xml:space="preserve"><value>生成 AI 标题</value></data>
+  <data name="Vault_MenuReindex.Text" xml:space="preserve"><value>重新索引</value></data>
+  <data name="Vault_MenuShowInFolder.Text" xml:space="preserve"><value>在文件夹中显示</value></data>
+  <data name="Vault_MenuDelete.Text" xml:space="preserve"><value>删除</value></data>
+  <data name="CollMgr_MenuRename.Text" xml:space="preserve"><value>重命名</value></data>
+  <data name="CollMgr_MenuExport.Text" xml:space="preserve"><value>导出</value></data>
+  <data name="CollMgr_MenuDelete.Text" xml:space="preserve"><value>删除</value></data>
+  <data name="Vault_MoreActionsBtn.Content" xml:space="preserve"><value>更多</value></data>
+  <data name="CollMgr_MoreActionsBtn.Content" xml:space="preserve"><value>更多</value></data>
+  <data name="Vault_MoreActionsBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>更多文档操作</value></data>
+  <data name="CollMgr_MoreActionsBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>更多集合操作</value></data>
+  <data name="Vault_SpecPages.Text" xml:space="preserve"><value>页数</value></data>
+  <data name="Vault_SpecWords.Text" xml:space="preserve"><value>字数</value></data>
+  <data name="Vault_SpecChunks.Text" xml:space="preserve"><value>分块</value></data>
+  <data name="Vault_SpecSize.Text" xml:space="preserve"><value>大小</value></data>
+  <data name="Vault_SpecAdded.Text" xml:space="preserve"><value>添加</value></data>
 </root>

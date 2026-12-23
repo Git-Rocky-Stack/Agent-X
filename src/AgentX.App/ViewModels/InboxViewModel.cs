@@ -118,7 +118,7 @@ public partial class InboxViewModel : ObservableObject
                     StatusLabel = DescribeStatus(item.Status),
                     Preview = item.Preview ?? string.Empty,
                     SuggestedCollectionName = item.SuggestedCollectionName ?? string.Empty,
-                    SuggestedTags = item.SuggestedTags ?? string.Empty,
+                    SuggestedTags = item.SuggestedTags?.Replace(",", ", ", StringComparison.Ordinal) ?? string.Empty,
                     AddedAt = item.AddedAt,
                     HasPreview = !string.IsNullOrEmpty(item.Preview),
                     SourceType = item.SourceType ?? string.Empty,

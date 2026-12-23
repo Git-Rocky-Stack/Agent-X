@@ -99,14 +99,10 @@
             <!-- Quick search: a recessed dark well carved into the chassis. Enter searches; it has
                  no shortcut of its own (Ctrl+K opens the Command Palette, which the instrument
                  strip hints at). -->
-            <Border Style="{StaticResource WellStyle}" Padding="16,4">
-                <TextBox x:Uid="Dash_SearchBox" PlaceholderText="Search your knowledge vault..."
-                         Style="{StaticResource SearchInputStyle}"
-                         Text="{x:Bind ViewModel.QuickSearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                         KeyDown="OnQuickSearchKeyDown"
-                         BorderThickness="0"
-                         Background="Transparent" />
-            </Border>
+            <TextBox x:Uid="Dash_SearchBox" PlaceholderText="Search your knowledge vault..."
+                     Style="{StaticResource SearchInputStyle}"
+                     Text="{x:Bind ViewModel.QuickSearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                     KeyDown="OnQuickSearchKeyDown" />
 
             <!-- ==========================================================
                  ROW 3: HERO STAT CARDS (4 columns with gradient icons)
@@ -121,81 +117,78 @@
 
                 <!-- Card 1: Documents -->
                 <controls:Faceplate Grid.Column="0" Kicker="MOD - DOCS - 02">
-                    <Grid>                        <StackPanel Spacing="8">
-                            <TextBlock x:Uid="Dash_DocsOverline" Text="DOCUMENTS"
-                                       Style="{StaticResource OverlineStyle}" />
-                            <Border Style="{StaticResource WellStyle}" Padding="12,2" HorizontalAlignment="Left">
-                                <TextBlock Text="{x:Bind ViewModel.TotalDocuments, Mode=OneWay}"
-                                           Style="{StaticResource MetricMediumStyle}"
-                                           Foreground="{ThemeResource LcdPhosphorBrush}" />
-                            </Border>
-                            <TextBlock Style="{StaticResource CaptionStyle}">
-                                <Run x:Uid="Dash_AcrossRun" Text="across " /><Run FontFamily="{StaticResource FontTelemetry}" Text="{x:Bind ViewModel.TotalCollections, Mode=OneWay}"
-                                     Foreground="{ThemeResource TextSecondaryBrush}" /><Run x:Uid="Dash_CollectionsRun" Text=" collections" />
-                            </TextBlock>
-                        </StackPanel>
-                    </Grid>
+                    <StackPanel Spacing="8">
+                        <TextBlock x:Uid="Dash_DocsOverline" Text="DOCUMENTS"
+                                   Style="{StaticResource OverlineStyle}" />
+                        <Border Style="{StaticResource WellStyle}" Padding="12,2" HorizontalAlignment="Left">
+                            <TextBlock Text="{x:Bind ViewModel.TotalDocuments, Mode=OneWay}"
+                                       Style="{StaticResource MetricMediumStyle}"
+                                       Foreground="{ThemeResource LcdPhosphorBrush}" />
+                        </Border>
+                        <TextBlock Style="{StaticResource CaptionStyle}">
+                            <Run x:Uid="Dash_AcrossRun" Text="across " /><Run FontFamily="{StaticResource FontTelemetry}" Text="{x:Bind ViewModel.TotalCollections, Mode=OneWay}"
+                                 Foreground="{ThemeResource TextSecondaryBrush}" /><Run x:Uid="Dash_CollectionsRun" Text=" collections" />
+                        </TextBlock>
+                    </StackPanel>
                 </controls:Faceplate>
 
                 <!-- Card 2: Storage -->
                 <controls:Faceplate Grid.Column="1" Kicker="MOD - STOR - 03">
-                    <Grid>                        <StackPanel Spacing="8">
-                            <TextBlock x:Uid="Dash_StorageOverline" Text="STORAGE"
-                                       Style="{StaticResource OverlineStyle}" />
-                            <Border Style="{StaticResource WellStyle}" Padding="12,2" HorizontalAlignment="Left">
-                                <TextBlock Text="{x:Bind ViewModel.TotalStorageSize, Mode=OneWay}"
-                                           Style="{StaticResource MetricMediumStyle}"
-                                           Foreground="{ThemeResource LcdPhosphorBrush}" />
-                            </Border>
-                            <StackPanel Spacing="4">
-                                <TextBlock Style="{StaticResource CaptionStyle}">
-                                    <Run FontFamily="{StaticResource FontTelemetry}" Text="{x:Bind ViewModel.IndexedPercent, Mode=OneWay}"
-                                         Foreground="{ThemeResource TextSecondaryBrush}" /><Run x:Uid="Dash_IndexedRun" Text="% indexed" />
-                                </TextBlock>
-                                <controls:SegmentMeter Value="{x:Bind ViewModel.IndexedPercent, Mode=OneWay}"
-                                                       Maximum="100"
-                                                       x:Uid="Dash_IndexedMeter"
-                                                       AutomationProperties.Name="Indexed percent" />
-                            </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock x:Uid="Dash_StorageOverline" Text="STORAGE"
+                                   Style="{StaticResource OverlineStyle}" />
+                        <Border Style="{StaticResource WellStyle}" Padding="12,2" HorizontalAlignment="Left">
+                            <TextBlock Text="{x:Bind ViewModel.TotalStorageSize, Mode=OneWay}"
+                                       Style="{StaticResource MetricMediumStyle}"
+                                       Foreground="{ThemeResource LcdPhosphorBrush}" />
+                        </Border>
+                        <StackPanel Spacing="4">
+                            <TextBlock Style="{StaticResource CaptionStyle}">
+                                <Run FontFamily="{StaticResource FontTelemetry}" Text="{x:Bind ViewModel.IndexedPercent, Mode=OneWay}"
+                                     Foreground="{ThemeResource TextSecondaryBrush}" /><Run x:Uid="Dash_IndexedRun" Text="% indexed" />
+                            </TextBlock>
+                            <controls:SegmentMeter Value="{x:Bind ViewModel.IndexedPercent, Mode=OneWay}"
+                                                   Maximum="100"
+                                                   HighIsGood="True"
+                                               x:Uid="Dash_IndexedMeter"
+                                                   AutomationProperties.Name="Indexed percent" />
                         </StackPanel>
-                    </Grid>
+                    </StackPanel>
                 </controls:Faceplate>
 
                 <!-- Card 3: AI Sessions -->
                 <controls:Faceplate Grid.Column="2" Kicker="MOD - SESS - 04">
-                    <Grid>                        <StackPanel Spacing="8">
-                            <TextBlock x:Uid="Dash_AiSessionsOverline" Text="AI SESSIONS"
-                                       Style="{StaticResource OverlineStyle}" />
-                            <Border Style="{StaticResource WellStyle}" Padding="12,2" HorizontalAlignment="Left">
-                                <TextBlock Text="{x:Bind ViewModel.TotalConversations, Mode=OneWay}"
-                                           Style="{StaticResource MetricMediumStyle}"
-                                           Foreground="{ThemeResource LcdPhosphorBrush}" />
-                            </Border>
-                            <TextBlock Style="{StaticResource CaptionStyle}">
-                                <Run FontFamily="{StaticResource FontTelemetry}" Text="{x:Bind ViewModel.TotalTokensUsed, Mode=OneWay}"
-                                     Foreground="{ThemeResource TextSecondaryBrush}" /><Run x:Uid="Dash_TokensUsedRun" Text=" tokens used" />
-                            </TextBlock>
-                        </StackPanel>
-                    </Grid>
+                    <StackPanel Spacing="8">
+                        <TextBlock x:Uid="Dash_AiSessionsOverline" Text="AI SESSIONS"
+                                   Style="{StaticResource OverlineStyle}" />
+                        <Border Style="{StaticResource WellStyle}" Padding="12,2" HorizontalAlignment="Left">
+                            <TextBlock Text="{x:Bind ViewModel.TotalConversations, Mode=OneWay}"
+                                       Style="{StaticResource MetricMediumStyle}"
+                                       Foreground="{ThemeResource LcdPhosphorBrush}" />
+                        </Border>
+                        <TextBlock Style="{StaticResource CaptionStyle}">
+                            <Run FontFamily="{StaticResource FontTelemetry}" Text="{x:Bind helpers:Figures.Grouped(ViewModel.TotalTokensUsed), Mode=OneWay}"
+                                 Foreground="{ThemeResource TextSecondaryBrush}" /><Run x:Uid="Dash_TokensUsedRun" Text=" tokens used" />
+                        </TextBlock>
+                    </StackPanel>
                 </controls:Faceplate>
 
                 <!-- Card 4: System -->
                 <controls:Faceplate Grid.Column="3" Kicker="MOD - SYS - 05">
-                    <Grid>                        <StackPanel Spacing="8">
-                            <TextBlock x:Uid="Dash_SystemOverline" Text="SYSTEM"
-                                       Style="{StaticResource OverlineStyle}" />
-                            <TextBlock Text="{x:Bind ViewModel.GpuName, Mode=OneWay}"
-                                       Style="{StaticResource HeadingSmallStyle}"
-                                       MaxLines="1"
-                                       TextTrimming="CharacterEllipsis" />
-                            <StackPanel Spacing="2">
-                                <TextBlock Text="{x:Bind ViewModel.TotalRamInfo, Mode=OneWay}"
-                                           Style="{StaticResource CaptionStyle}" />
-                                <TextBlock Text="{x:Bind ViewModel.GpuVramInfo, Mode=OneWay}"
-                                           Style="{StaticResource CaptionStyle}" />
-                            </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock x:Uid="Dash_SystemOverline" Text="SYSTEM"
+                                   Style="{StaticResource OverlineStyle}" />
+                        <TextBlock Text="{x:Bind ViewModel.GpuName, Mode=OneWay}"
+                                   Style="{StaticResource HeadingSmallStyle}"
+                                   MaxLines="1"
+                                   TextTrimming="CharacterEllipsis" />
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="{x:Bind ViewModel.TotalRamInfo, Mode=OneWay}"
+                                       Style="{StaticResource TelemetryStyle}" />
+                            <TextBlock Text="{x:Bind ViewModel.GpuVramInfo, Mode=OneWay}"
+                                       Style="{StaticResource TelemetryStyle}" />
                         </StackPanel>
-                    </Grid>
+                    </StackPanel>
                 </controls:Faceplate>
             </Grid>
 
@@ -258,7 +251,7 @@
 
                             <Button Grid.Row="2"
                                     x:Uid="Dash_OpenAnalyticsBtn" Content="Open Analytics"
-                                    Style="{StaticResource ToolbarButtonStyle}"
+                                    Style="{StaticResource CompactButtonStyle}"
                                     HorizontalAlignment="Left"
                                     Command="{x:Bind ViewModel.NavigateToAnalyticsCommand}" />
                         </Grid>
@@ -287,7 +280,7 @@
 
                             <Button Grid.Row="2"
                                     x:Uid="Dash_OpenSyncBtn" Content="Open Sync"
-                                    Style="{StaticResource ToolbarButtonStyle}"
+                                    Style="{StaticResource CompactButtonStyle}"
                                     HorizontalAlignment="Left"
                                     Command="{x:Bind ViewModel.NavigateToSyncSettingsCommand}" />
                         </Grid>
@@ -316,7 +309,7 @@
 
                             <Button Grid.Row="2"
                                     x:Uid="Dash_OpenPluginsBtn" Content="Open Plugins"
-                                    Style="{StaticResource ToolbarButtonStyle}"
+                                    Style="{StaticResource CompactButtonStyle}"
                                     HorizontalAlignment="Left"
                                     Command="{x:Bind ViewModel.NavigateToPluginManagerCommand}" />
                         </Grid>
@@ -345,7 +338,7 @@
 
                             <Button Grid.Row="2"
                                     x:Uid="Dash_OpenInboxBtn" Content="Open Inbox"
-                                    Style="{StaticResource ToolbarButtonStyle}"
+                                    Style="{StaticResource CompactButtonStyle}"
                                     HorizontalAlignment="Left"
                                     Command="{x:Bind ViewModel.NavigateToInboxCommand}" />
                         </Grid>
@@ -386,7 +379,7 @@
 
                             <Button Grid.Row="2"
                                     x:Uid="Dash_OpenWorkflowsBtn" Content="Open Workflows"
-                                    Style="{StaticResource ToolbarButtonStyle}"
+                                    Style="{StaticResource CompactButtonStyle}"
                                     HorizontalAlignment="Left"
                                     Command="{x:Bind ViewModel.NavigateToWorkflowsCommand}" />
                         </Grid>
@@ -533,19 +526,12 @@
                                                            TextTrimming="CharacterEllipsis" />
                                             </StackPanel>
 
-                                            <!-- Time ago and message count -->
+                                            <!-- Time ago -->
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center"
                                                         HorizontalAlignment="Right" Spacing="2">
                                                 <TextBlock Text="{x:Bind TimeAgo}"
                                                            Style="{StaticResource CaptionStyle}"
                                                            HorizontalAlignment="Right" />
-                                                <Border Style="{StaticResource BadgeDefaultStyle}"
-                                                        Padding="4,2"
-                                                        HorizontalAlignment="Right">
-                                                    <TextBlock Style="{StaticResource CaptionStyle}">
-                                                        <Run Text="{x:Bind MessageCount}" /><Run x:Uid="Dash_MsgsRun" Text=" msgs" />
-                                                    </TextBlock>
-                                                </Border>
                                             </StackPanel>
                                         </Grid>
                                     </Border>
@@ -722,7 +708,7 @@
                         </ItemsRepeater.Layout>
                         <ItemsRepeater.ItemTemplate>
                             <DataTemplate x:DataType="vm:BeliefConflictDisplayItem">
-                                <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
+                                <Border Background="{ThemeResource CardBrush}"
                                         CornerRadius="{StaticResource RControl}"
                                         Padding="16">
                                     <Grid RowSpacing="8">
@@ -732,7 +718,7 @@
                                             <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
 
-                                        <Grid Row="0">
+                                        <Grid Grid.Row="0">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
@@ -788,8 +774,7 @@
                         <TextBlock x:Uid="Dash_NoBeliefTitle" Text="No belief evolution detected yet."
                                    Style="{StaticResource BodySecondaryStyle}" />
                         <TextBlock x:Uid="Dash_NoBeliefHint" Text="As you use the app, it will track when your views on topics evolve over time."
-                                   Style="{StaticResource CaptionStyle}"
-                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                                   Style="{StaticResource CaptionStyle}" />
                     </StackPanel>
 
                     <!-- Action Button -->

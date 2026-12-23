@@ -171,7 +171,7 @@
 
             <!-- Input Field Brushes (console plate forms: recessed wells) -->
             <SolidColorBrush x:Key="InputBackgroundBrush" Color="#FF0A0A0A" />
-            <SolidColorBrush x:Key="InputBorderBrush" Color="#14FFFFFF" />
+            <SolidColorBrush x:Key="InputBorderBrush" Color="#29FFFFFF" />
             <SolidColorBrush x:Key="InputPlaceholderBrush" Color="#FF8A8A8A" />
 
             <!-- Fluent lightweight overrides: keep TextBox/PasswordBox/
@@ -186,8 +186,8 @@
             <SolidColorBrush x:Key="TextControlForegroundPointerOver" Color="#FFF5F5F5" />
             <SolidColorBrush x:Key="TextControlForegroundFocused" Color="#FFF5F5F5" />
             <SolidColorBrush x:Key="TextControlForegroundDisabled" Color="#FF5A5A5A" />
-            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#14FFFFFF" />
-            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#29FFFFFF" />
+            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#29FFFFFF" />
+            <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="#3DFFFFFF" />
             <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="#FFAA2024" />
             <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="#0DFFFFFF" />
             <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#FF8A8A8A" />
@@ -200,10 +200,40 @@
             <SolidColorBrush x:Key="ComboBoxForeground" Color="#FFF5F5F5" />
             <SolidColorBrush x:Key="ComboBoxForegroundPointerOver" Color="#FFF5F5F5" />
             <SolidColorBrush x:Key="ComboBoxForegroundPressed" Color="#FFF5F5F5" />
-            <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#14FFFFFF" />
-            <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#29FFFFFF" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#29FFFFFF" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#3DFFFFFF" />
             <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#FFAA2024" />
             <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="#FF8A8A8A" />
+
+            <!-- Date fields are the same well as every other input. Fluent
+                 draws a calendar icon in them; the console has no icons, so it
+                 is painted out. -->
+            <SolidColorBrush x:Key="CalendarDatePickerBackground" Color="#FF0A0A0A" />
+            <SolidColorBrush x:Key="CalendarDatePickerBackgroundPointerOver" Color="#FF0D0D0D" />
+            <SolidColorBrush x:Key="CalendarDatePickerBackgroundPressed" Color="#FF080808" />
+            <SolidColorBrush x:Key="CalendarDatePickerBackgroundFocused" Color="#FF080808" />
+            <SolidColorBrush x:Key="CalendarDatePickerBackgroundDisabled" Color="#FF101010" />
+            <SolidColorBrush x:Key="CalendarDatePickerBorderBrush" Color="#29FFFFFF" />
+            <SolidColorBrush x:Key="CalendarDatePickerBorderBrushPointerOver" Color="#3DFFFFFF" />
+            <SolidColorBrush x:Key="CalendarDatePickerBorderBrushPressed" Color="#FFAA2024" />
+            <SolidColorBrush x:Key="CalendarDatePickerTextForeground" Color="#FF8A8A8A" />
+            <SolidColorBrush x:Key="CalendarDatePickerTextForegroundPointerOver" Color="#FF8A8A8A" />
+            <SolidColorBrush x:Key="CalendarDatePickerTextForegroundPressed" Color="#FF8A8A8A" />
+            <SolidColorBrush x:Key="CalendarDatePickerTextForegroundSelected" Color="#FFF5F5F5" />
+            <SolidColorBrush x:Key="CalendarDatePickerTextForegroundDisabled" Color="#FF5A5A5A" />
+            <SolidColorBrush x:Key="CalendarDatePickerCalendarGlyphForeground" Color="#00000000" />
+            <SolidColorBrush x:Key="CalendarDatePickerCalendarGlyphForegroundPointerOver" Color="#00000000" />
+            <SolidColorBrush x:Key="CalendarDatePickerCalendarGlyphForegroundPressed" Color="#00000000" />
+            <SolidColorBrush x:Key="CalendarDatePickerCalendarGlyphForegroundDisabled" Color="#00000000" />
+
+            <!-- Message bars: the status tints, not Fluent's olive and maroon -->
+            <SolidColorBrush x:Key="InfoBarErrorSeverityBackgroundBrush" Color="#26C8453E" />
+            <SolidColorBrush x:Key="InfoBarWarningSeverityBackgroundBrush" Color="#26FFB000" />
+            <SolidColorBrush x:Key="InfoBarSuccessSeverityBackgroundBrush" Color="#2641E25E" />
+            <SolidColorBrush x:Key="InfoBarInformationalSeverityBackgroundBrush" Color="#2658C4BC" />
+            <SolidColorBrush x:Key="InfoBarBorderBrush" Color="#29FFFFFF" />
+            <SolidColorBrush x:Key="InfoBarTitleForeground" Color="#FFF5F5F5" />
+            <SolidColorBrush x:Key="InfoBarMessageForeground" Color="#FFF5F5F5" />
 
             <!-- Bat-lever toggle (DESIGN.md): recessed dark track in both
                  shifts, machined metal thumb, armed red when on -->
@@ -391,6 +421,36 @@
             <SolidColorBrush x:Key="ComboBoxBorderBrushPointerOver" Color="#80000000" />
             <SolidColorBrush x:Key="ComboBoxBorderBrushPressed" Color="#FFAA2024" />
             <SolidColorBrush x:Key="ComboBoxPlaceHolderForeground" Color="#FF8A8A8A" />
+
+            <!-- Date fields are the same well as every other input. Fluent
+                 draws a calendar icon in them; the console has no icons, so it
+                 is painted out. -->
+            <SolidColorBrush x:Key="CalendarDatePickerBackground" Color="#FF0A0A0A" />
+            <SolidColorBrush x:Key="CalendarDatePickerBackgroundPointerOver" Color="#FF0D0D0D" />
+            <SolidColorBrush x:Key="CalendarDatePickerBackgroundPressed" Color="#FF080808" />
+            <SolidColorBrush x:Key="CalendarDatePickerBackgroundFocused" Color="#FF080808" />
+            <SolidColorBrush x:Key="CalendarDatePickerBackgroundDisabled" Color="#FF1A1A1A" />
+            <SolidColorBrush x:Key="CalendarDatePickerBorderBrush" Color="#66000000" />
+            <SolidColorBrush x:Key="CalendarDatePickerBorderBrushPointerOver" Color="#80000000" />
+            <SolidColorBrush x:Key="CalendarDatePickerBorderBrushPressed" Color="#FFAA2024" />
+            <SolidColorBrush x:Key="CalendarDatePickerTextForeground" Color="#FF8A8A8A" />
+            <SolidColorBrush x:Key="CalendarDatePickerTextForegroundPointerOver" Color="#FF8A8A8A" />
+            <SolidColorBrush x:Key="CalendarDatePickerTextForegroundPressed" Color="#FF8A8A8A" />
+            <SolidColorBrush x:Key="CalendarDatePickerTextForegroundSelected" Color="#FFF5F5F5" />
+            <SolidColorBrush x:Key="CalendarDatePickerTextForegroundDisabled" Color="#FF62625E" />
+            <SolidColorBrush x:Key="CalendarDatePickerCalendarGlyphForeground" Color="#00000000" />
+            <SolidColorBrush x:Key="CalendarDatePickerCalendarGlyphForegroundPointerOver" Color="#00000000" />
+            <SolidColorBrush x:Key="CalendarDatePickerCalendarGlyphForegroundPressed" Color="#00000000" />
+            <SolidColorBrush x:Key="CalendarDatePickerCalendarGlyphForegroundDisabled" Color="#00000000" />
+
+            <!-- Message bars: the status tints, not Fluent's olive and maroon -->
+            <SolidColorBrush x:Key="InfoBarErrorSeverityBackgroundBrush" Color="#26C8453E" />
+            <SolidColorBrush x:Key="InfoBarWarningSeverityBackgroundBrush" Color="#26FFB000" />
+            <SolidColorBrush x:Key="InfoBarSuccessSeverityBackgroundBrush" Color="#2641E25E" />
+            <SolidColorBrush x:Key="InfoBarInformationalSeverityBackgroundBrush" Color="#2658C4BC" />
+            <SolidColorBrush x:Key="InfoBarBorderBrush" Color="#2E000000" />
+            <SolidColorBrush x:Key="InfoBarTitleForeground" Color="#FF1A1A1A" />
+            <SolidColorBrush x:Key="InfoBarMessageForeground" Color="#FF1A1A1A" />
 
             <!-- Bat-lever toggle: the recessed track stays dark on silver
                  hardware (displays-stay-dark); hover darkens the armed fill -->

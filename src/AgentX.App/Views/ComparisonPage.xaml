@@ -101,10 +101,12 @@
                                 </Grid.ColumnDefinitions>
                                 <CheckBox Grid.Column="0"
                                           IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
+                                          MinWidth="0"
                                           AutomationProperties.LabeledBy="{Binding ElementName=CompareFileNameLabel}" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
                                     <TextBlock x:Name="CompareFileNameLabel" Text="{x:Bind FileName}"
                                                Style="{StaticResource BodyStyle}"
+                                               MaxLines="2"
                                                TextTrimming="CharacterEllipsis" />
                                     <TextBlock Text="{x:Bind FileType}"
                                                Style="{StaticResource CaptionStyle}" />

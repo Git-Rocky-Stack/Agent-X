@@ -1855,7 +1855,6 @@
   <data name="Dash_ViewAllConvBtn.Content" xml:space="preserve"><value>View All</value></data>
   <data name="Dash_NoConvTitle.Text" xml:space="preserve"><value>No conversations yet</value></data>
   <data name="Dash_NoConvHint.Text" xml:space="preserve"><value>Start a chat to see your conversations here</value></data>
-  <data name="Dash_MsgsRun.Text" xml:space="preserve"><value> msgs</value></data>
   <data name="Dash_FileTypesTitle.Text" xml:space="preserve"><value>File Type Distribution</value></data>
   <data name="Dash_NoDataYet.Text" xml:space="preserve"><value>No data yet</value></data>
   <data name="Dash_TopCollectionsTitle.Text" xml:space="preserve"><value>Top Collections</value></data>
@@ -2114,22 +2113,10 @@
   <data name="Vault_DragAndDropFiles.Text" xml:space="preserve"><value>Drag and drop files here</value></data>
   <data name="Vault_OrClickImportTo.Text" xml:space="preserve"><value>or click Import to browse your files</value></data>
   <data name="Vault_LoadingDocuments.Text" xml:space="preserve"><value>Loading documents...</value></data>
-  <data name="Vault_Pages.Text" xml:space="preserve"><value>pages</value></data>
-  <data name="Vault_Words.Text" xml:space="preserve"><value>words</value></data>
-  <data name="Vault_Chunks.Text" xml:space="preserve"><value>chunks</value></data>
-  <data name="Vault_GenerateAiTitleTip.ToolTipService.ToolTip" xml:space="preserve"><value>Generate AI title</value></data>
-  <data name="Vault_GenerateAiTitleTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Generate AI title</value></data>
-  <data name="Vault_AiTitle.Text" xml:space="preserve"><value>AI Title</value></data>
   <data name="Vault_ViewDetailsTip.ToolTipService.ToolTip" xml:space="preserve"><value>View details</value></data>
   <data name="Vault_Detail.Text" xml:space="preserve"><value>Detail</value></data>
   <data name="Vault_UseThisDocumentInTip.ToolTipService.ToolTip" xml:space="preserve"><value>Use this document in a workflow</value></data>
   <data name="Vault_Workflow.Text" xml:space="preserve"><value>Workflow</value></data>
-  <data name="Vault_ReIndexDocumentTip.ToolTipService.ToolTip" xml:space="preserve"><value>Re-index document</value></data>
-  <data name="Vault_ReIndexDocumentTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Re-index document</value></data>
-  <data name="Vault_OpenFileLocationTip.ToolTipService.ToolTip" xml:space="preserve"><value>Open file location</value></data>
-  <data name="Vault_OpenFileLocationTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Open file location</value></data>
-  <data name="Vault_DeleteDocumentTip.ToolTipService.ToolTip" xml:space="preserve"><value>Delete document</value></data>
-  <data name="Vault_DeleteDocumentTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Delete document</value></data>
   <data name="Vault_NoDocumentsYet.Text" xml:space="preserve"><value>No documents yet</value></data>
   <data name="Vault_ImportYourFirstDocuments.Text" xml:space="preserve"><value>Import your first documents to start building your knowledge vault. PDFs, Word files, Markdown, text files, and more are supported.</value></data>
   <data name="Vault_ImportYourFirstFiles.Text" xml:space="preserve"><value>Import Your First Files</value></data>
@@ -2162,8 +2149,6 @@
   <data name="CollMgr_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>Description (optional)</value></data>
   <data name="CollMgr_CreateCollection.Text" xml:space="preserve"><value>Create Collection</value></data>
   <data name="CollMgr_Loading.Text" xml:space="preserve"><value>Loading...</value></data>
-  <data name="CollMgr_DeleteCollectionTip.ToolTipService.ToolTip" xml:space="preserve"><value>Delete collection</value></data>
-  <data name="CollMgr_DeleteCollectionTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Delete collection</value></data>
   <data name="CollMgr_DeleteCollectionTip2.ToolTipService.ToolTip" xml:space="preserve"><value>Delete collection</value></data>
   <data name="CollMgr_DeleteCollectionTip2.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Delete collection</value></data>
   <data name="CollMgr_Collections2.Text" xml:space="preserve"><value>collections</value></data>
@@ -2490,7 +2475,6 @@
   <data name="WfBuilder_NewWorkflow.Content" xml:space="preserve"><value>New Workflow</value></data>
   <data name="WfBuilder_ImportWorkflow.Content" xml:space="preserve"><value>Import Workflow</value></data>
   <data name="WfBuilder_Steps.Text" xml:space="preserve"><value> steps</value></data>
-  <data name="WfBuilder_Template.Text" xml:space="preserve"><value>Template</value></data>
   <data name="WfBuilder_Runs.Text" xml:space="preserve"><value> runs</value></data>
   <data name="WfBuilder_UseTemplate.Content" xml:space="preserve"><value>Use Template</value></data>
   <data name="WfBuilder_Edit.Content" xml:space="preserve"><value>Edit</value></data>
@@ -2603,8 +2587,8 @@
   <data name="Search_SavedFilterModeSemantic" xml:space="preserve"><value>semantic</value></data>
   <data name="Search_SavedFilterModeKeyword" xml:space="preserve"><value>keyword</value></data>
   <data name="Search_SavedFilterModeHybrid" xml:space="preserve"><value>hybrid</value></data>
-  <data name="Comp_DetailLevelSummary" xml:space="preserve"><value>summary</value></data>
-  <data name="Comp_DetailLevelDetailed" xml:space="preserve"><value>detailed</value></data>
+  <data name="Comp_DetailLevelSummary" xml:space="preserve"><value>Summary</value></data>
+  <data name="Comp_DetailLevelDetailed" xml:space="preserve"><value>Detailed</value></data>
   <data name="Comp_DocumentsAvailableOne" xml:space="preserve"><value>{0} document available</value></data>
   <data name="Comp_DocumentsAvailableMany" xml:space="preserve"><value>{0} documents available</value></data>
   <data name="Comp_LoadDocumentsFailed" xml:space="preserve"><value>Failed to load documents</value></data>
@@ -2962,7 +2946,7 @@
   <data name="Dash_NoModelLoaded" xml:space="preserve"><value>No model loaded</value></data>
   <data name="Dash_CheckingConnection" xml:space="preserve"><value>Checking connection...</value></data>
   <data name="Dash_Detecting" xml:space="preserve"><value>Detecting...</value></data>
-  <data name="Dash_TotalRam" xml:space="preserve"><value>{0} total</value></data>
+  <data name="Dash_TotalRam" xml:space="preserve"><value>{0} RAM</value></data>
   <data name="Dash_GpuVram" xml:space="preserve"><value>{0} VRAM</value></data>
   <data name="Dash_IntegratedGpu" xml:space="preserve"><value>Integrated GPU</value></data>
   <data name="Dash_RecallInactive" xml:space="preserve"><value>Durable recall inactive</value></data>
@@ -3677,10 +3661,6 @@
   <data name="CollMgr_SelectAll.Content" xml:space="preserve"><value>Select All</value></data>
   <data name="CollMgr_BulkDelete.Content" xml:space="preserve"><value>Delete Selected</value></data>
   <data name="CollMgr_SelectCollectionBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Select collection</value></data>
-  <data name="CollMgr_RenameCollectionTip.ToolTipService.ToolTip" xml:space="preserve"><value>Rename collection</value></data>
-  <data name="CollMgr_RenameCollectionTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Rename collection</value></data>
-  <data name="CollMgr_ExportCollectionTip.ToolTipService.ToolTip" xml:space="preserve"><value>Export collection</value></data>
-  <data name="CollMgr_ExportCollectionTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Export collection</value></data>
   <data name="CollMgr_RenameTitle.Text" xml:space="preserve"><value>Rename Collection</value></data>
   <data name="CollMgr_RenamePh.PlaceholderText" xml:space="preserve"><value>Collection name</value></data>
   <data name="CollMgr_RenameCancel.Content" xml:space="preserve"><value>Cancel</value></data>
@@ -3855,9 +3835,6 @@
   <data name="Chat_StopGenBtn.Content" xml:space="preserve"><value>Stop</value></data>
   <data name="CollMgr_MultiSelectTip.Content" xml:space="preserve"><value>Select</value></data>
   <data name="CollMgr_RefreshCollectionsTip.Content" xml:space="preserve"><value>Refresh</value></data>
-  <data name="CollMgr_RenameCollectionTip.Content" xml:space="preserve"><value>Rename</value></data>
-  <data name="CollMgr_ExportCollectionTip.Content" xml:space="preserve"><value>Export</value></data>
-  <data name="CollMgr_DeleteCollectionTip.Content" xml:space="preserve"><value>Delete</value></data>
   <data name="CollMgr_DeleteCollectionTip2.Content" xml:space="preserve"><value>Delete</value></data>
   <data name="CollMgr_RemoveFromCollectionTip.Content" xml:space="preserve"><value>Remove</value></data>
   <data name="Graph_ZoomOutTip.Content" xml:space="preserve"><value>Zoom out</value></data>
@@ -3867,9 +3844,6 @@
   <data name="Graph_CloseDetailsPanelTip.Content" xml:space="preserve"><value>Close</value></data>
   <data name="Vault_RefreshDocumentsTip.Content" xml:space="preserve"><value>Refresh</value></data>
   <data name="Vault_DismissDuplicateWarning.Content" xml:space="preserve"><value>Dismiss</value></data>
-  <data name="Vault_ReIndexDocumentTip.Content" xml:space="preserve"><value>Re-index</value></data>
-  <data name="Vault_OpenFileLocationTip.Content" xml:space="preserve"><value>Show in folder</value></data>
-  <data name="Vault_DeleteDocumentTip.Content" xml:space="preserve"><value>Delete</value></data>
   <data name="Vault_ClosePreviewTip.Content" xml:space="preserve"><value>Close</value></data>
   <data name="Vault_PreviousPassageTip.Content" xml:space="preserve"><value>Previous</value></data>
   <data name="Vault_NextPassageTip.Content" xml:space="preserve"><value>Next</value></data>
@@ -3905,4 +3879,21 @@
   <data name="WfBuilder_MoveDownTip.Content" xml:space="preserve"><value>Move down</value></data>
   <data name="WfBuilder_RemoveStepTip.Content" xml:space="preserve"><value>Delete</value></data>
   <data name="Chat_StopRecordingTip.Content" xml:space="preserve"><value>Stop</value></data>
+  <data name="StatusBar_Close.Text" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="Vault_MenuAiTitle.Text" xml:space="preserve"><value>Generate AI title</value></data>
+  <data name="Vault_MenuReindex.Text" xml:space="preserve"><value>Re-index</value></data>
+  <data name="Vault_MenuShowInFolder.Text" xml:space="preserve"><value>Show in folder</value></data>
+  <data name="Vault_MenuDelete.Text" xml:space="preserve"><value>Delete</value></data>
+  <data name="CollMgr_MenuRename.Text" xml:space="preserve"><value>Rename</value></data>
+  <data name="CollMgr_MenuExport.Text" xml:space="preserve"><value>Export</value></data>
+  <data name="CollMgr_MenuDelete.Text" xml:space="preserve"><value>Delete</value></data>
+  <data name="Vault_MoreActionsBtn.Content" xml:space="preserve"><value>More</value></data>
+  <data name="CollMgr_MoreActionsBtn.Content" xml:space="preserve"><value>More</value></data>
+  <data name="Vault_MoreActionsBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>More document actions</value></data>
+  <data name="CollMgr_MoreActionsBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>More collection actions</value></data>
+  <data name="Vault_SpecPages.Text" xml:space="preserve"><value>Pages</value></data>
+  <data name="Vault_SpecWords.Text" xml:space="preserve"><value>Words</value></data>
+  <data name="Vault_SpecChunks.Text" xml:space="preserve"><value>Chunks</value></data>
+  <data name="Vault_SpecSize.Text" xml:space="preserve"><value>Size</value></data>
+  <data name="Vault_SpecAdded.Text" xml:space="preserve"><value>Added</value></data>
 </root>

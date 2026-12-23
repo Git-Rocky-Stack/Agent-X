@@ -187,7 +187,7 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
         GpuName = detecting;
         AvailableRam = detecting;
         TotalRamInfo = ProviderStatusText.Resolve(
-            _localization?.GetString("Dash_TotalRam", "-- GB"), "Dash_TotalRam", "{0} total", "-- GB");
+            _localization?.GetString("Dash_TotalRam", "-- GB"), "Dash_TotalRam", "{0} RAM", "-- GB");
         GpuVramInfo = ProviderStatusText.Resolve(
             _localization?.GetString("Dash_GpuVram", "--"), "Dash_GpuVram", "{0} VRAM", "--");
 
@@ -438,7 +438,7 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
             HasNpu = hw.HasNpu;
             TotalRamInfo = hw.TotalRamBytes > 0
                 ? ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_TotalRam", hw.TotalRamFormatted), "Dash_TotalRam", "{0} total", hw.TotalRamFormatted)
+                    _localization?.GetString("Dash_TotalRam", hw.TotalRamFormatted), "Dash_TotalRam", "{0} RAM", hw.TotalRamFormatted)
                 : ramNotDetected;
             GpuVramInfo = hw.GpuVramBytes > 0
                 ? ProviderStatusText.Resolve(

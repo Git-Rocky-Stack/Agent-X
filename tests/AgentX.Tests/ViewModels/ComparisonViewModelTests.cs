@@ -151,7 +151,7 @@ public sealed class ComparisonViewModelTests
         viewModel.AvailableDocuments[0].IsSelected = true;
         viewModel.AvailableDocuments[1].IsSelected = true;
 
-        viewModel.DetailLevels.Select(level => level.ToString()).Should().Equal("summary", "detailed");
+        viewModel.DetailLevels.Select(level => level.ToString()).Should().Equal("Summary", "Detailed");
         viewModel.DetailLevel.Should().BeSameAs(viewModel.DetailLevels[1]);
 
         viewModel.DetailLevel = viewModel.DetailLevels[0];
