@@ -110,6 +110,20 @@ public static class FormatHelper
         ? words.GetString("TimeAgo_MonthAgo", "1mo ago", months)
         : words.GetString("TimeAgo_MonthsAgo", "{0}mo ago", months);
 
+    /// <summary>
+    /// The date of a stored time where the user is, in the order their language writes one
+    /// ("Sep 27, 2026" in English). Times are stored in UTC.
+    /// </summary>
+    public static string Date(DateTime storedAt) => DateOf(LocalizedWords.Current, Local(storedAt));
+
+    /// <summary><see cref="Date(DateTime)"/> followed by the time of day.</summary>
+    public static string DateAndTime(DateTime storedAt) =>
+        $"{Date(storedAt)} {Local(storedAt).ToString("t", CultureInfo.CurrentCulture)}";
+
+    private static DateTime Local(DateTime storedAt) => storedAt.Kind == DateTimeKind.Local
+        ? storedAt
+        : DateTime.SpecifyKind(storedAt, DateTimeKind.Utc).ToLocalTime();
+
     /// <summary>The date itself, in the order the user's language writes a date.</summary>
     private static string DateOf(LocalizedWords words, DateTime dateTime)
     {

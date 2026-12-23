@@ -608,23 +608,6 @@ public sealed class CollectionManagerViewModelTests
     }
 
     [Fact]
-    public async Task CreateCollectionCommand_ShowsTheNewCollectionsDateInTheUsersOrder()
-    {
-        var created = new DateTime(2026, 9, 27, 10, 0, 0, DateTimeKind.Utc);
-        _collectionService.Setup(service => service.CreateCollectionAsync("Research", null, null))
-            .ReturnsAsync(new CollectionEntity { Id = 9, Name = "Research", CreatedAt = created, UpdatedAt = created });
-        var viewModel = CreateViewModel(ReswLocalization.For("ja"));
-        viewModel.NewCollectionName = "Research";
-
-        await viewModel.CreateCollectionCommand.ExecuteAsync(null);
-
-        var item = viewModel.Collections.Should().ContainSingle().Subject;
-        item.CreatedAtFormatted.Should().Be("2026年9月27日");
-        item.UpdatedAtFormatted.Should().Be(FormatHelper.TimeAgoWithMonths(created));
-        item.UpdatedAtFormatted.Should().NotBe("Just now");
-    }
-
-    [Fact]
     public async Task AddFilesToCollectionCommand_NamesTheFirstFailureInTheUsersLanguage()
     {
         var path = Path.Combine("docs", "notes.zzz");

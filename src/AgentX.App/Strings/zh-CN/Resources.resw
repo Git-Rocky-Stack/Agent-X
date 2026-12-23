@@ -447,14 +447,14 @@
   <data name="UserGuide_AudioTranscription_Note_Label.Text" xml:space="preserve"><value>提示</value></data>
   <data name="UserGuide_AudioTranscription_Note.Text" xml:space="preserve"><value>转录需要语音转文字模型（Whisper base 模型）。请在“模型管理器”页面的“语音转文字模型”下点击“下载”进行安装；不会自动下载。缺少该模型时，AI Chat 的语音输入会提示您到那里安装，导入的音频文件会被标记为失败，原因（英文）为“The speech-to-text model is not installed. Install it on the Model Manager page to transcribe this audio file.”。下载完成后，这些文件以及早期版本以占位转录导入的音频都会重新排队转录。无法解码的音频，或在本机上无法加载的 Whisper 运行时，也会使文件被标记为失败并注明原因。没有用于开启或关闭转录的功能开关或设置。</value></data>
   <data name="UserGuide_WorkspaceProfiles_Title.Text" xml:space="preserve"><value>工作区配置文件</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Description.Text" xml:space="preserve"><value>工作区配置文件是已保存的预设。每个配置文件保存名称、描述、Ollama 模型标识符、以逗号分隔的合集 ID 列表以及自由格式的自定义设置。配置文件只是记录：选择配置文件或将其设为默认不会切换模型、不会更改所用的合集，也不会更改任何设置。所有配置文件共享相同的文档、对话和设置。</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Description.Text" xml:space="preserve"><value>工作区配置文件保存某项工作的相关信息：名称、描述、模型、所用的合集以及您的备注。配置文件只是记录：打开配置文件或将其设为默认不会切换模型、不会更改所用的合集，也不会更改任何设置。所有配置文件共享相同的文档、对话和设置。</value></data>
   <data name="UserGuide_WorkspaceProfiles_Creating_Title.Text" xml:space="preserve"><value>创建配置文件</value></data>
   <data name="UserGuide_WorkspaceProfiles_Create1.Text" xml:space="preserve"><value>从侧边栏打开“工作区配置文件”，在左侧面板中输入名称和可选的描述，然后单击“创建配置文件”。新配置文件会在编辑器中打开。</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Create2.Text" xml:space="preserve"><value>输入要随配置文件保存的内容：Ollama 模型标识符（例如 llama3.2）、以逗号分隔的合集 ID，以及任意自定义设置文本。单击“保存配置文件”进行保存。</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Create3.Text" xml:space="preserve"><value>“设为默认”会将一个配置文件标记为默认，并移除其他配置文件的标记。关闭“默认配置文件”开关并保存即可移除标记。“复制”会复制配置文件，“删除配置文件”只删除该配置文件。Agent-X 启动时不会加载任何配置文件。</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Create2.Text" xml:space="preserve"><value>输入模型（例如 llama3.2）和备注，并勾选属于该配置文件的合集。单击“保存配置文件”进行保存。</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Create3.Text" xml:space="preserve"><value>“默认配置文件”开关会将一个配置文件标记为默认；保存后，其他配置文件的标记会被移除。“复制”会按上次保存的内容复制配置文件。“删除配置文件”会先请求确认，并且只删除该配置文件。Agent-X 启动时不会加载任何配置文件。</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCases_Title.Text" xml:space="preserve"><value>使用场景</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCase1.Text" xml:space="preserve"><value>模型备注：记录每个项目适用的 Ollama 模型，切换项目时在“设置”中自行选择该模型。</value></data>
-  <data name="UserGuide_WorkspaceProfiles_UseCase2.Text" xml:space="preserve"><value>项目参考：将某个客户或项目的合集 ID 和备注集中保存，以便重新开展该工作时随时查阅。</value></data>
+  <data name="UserGuide_WorkspaceProfiles_UseCase2.Text" xml:space="preserve"><value>项目参考：将某个客户或项目的合集和备注集中保存，以便重新开展该工作时随时查阅。</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCase3.Text" xml:space="preserve"><value>变体：复制配置文件以记录一个变体，而不修改原始配置文件。</value></data>
   <data name="UserGuide_Plugins_Title.Text" xml:space="preserve"><value>插件与可扩展性</value></data>
   <data name="UserGuide_Plugins_Description.Text" xml:space="preserve"><value>插件为 Agent-X 增加功能。插件是一个 .agentx-plugin 包（根目录包含 manifest.json 的 ZIP 压缩包；普通 .zip 文件也可以），在插件管理器页面中安装和管理。目前应用集成了两类插件：文档处理器，让 Knowledge Vault 支持新的文件格式；数据连接器，将条目推送到 Smart Inbox。插件在 Agent-X 内部以您的 Windows 帐户权限运行，没有沙盒隔离，因此请只安装您信任的插件。内置的日历和邮件连接器有各自的页面，不在此处管理。</value></data>
@@ -1600,35 +1600,24 @@
   <data name="WfBuilder_ExportResult2.Content" xml:space="preserve"><value>导出结果</value></data>
   <data name="WfBuilder_OpenVault.Content" xml:space="preserve"><value>打开 Knowledge Vault</value></data>
   <data name="Workspace_Profiles.Text" xml:space="preserve"><value>配置文件</value></data>
-  <data name="Workspace_RefreshProfilesTip.ToolTipService.ToolTip" xml:space="preserve"><value>刷新配置文件</value></data>
   <data name="Workspace_NewProfileNamePh.PlaceholderText" xml:space="preserve"><value>新配置文件名称</value></data>
   <data name="Workspace_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>描述(可选)</value></data>
   <data name="Workspace_LoadingProfiles.Text" xml:space="preserve"><value>正在加载配置文件...</value></data>
   <data name="Workspace_Default.Text" xml:space="preserve"><value>默认</value></data>
   <data name="Workspace_NoProfilesYet.Text" xml:space="preserve"><value>暂无配置文件</value></data>
-  <data name="Workspace_CreateOneAboveTo.Text" xml:space="preserve"><value>在上方创建一个配置文件,即可保存您的工作区配置。</value></data>
   <data name="Workspace_SelectAProfile.Text" xml:space="preserve"><value>选择一个配置文件</value></data>
-  <data name="Workspace_ChooseAWorkspaceProfile.Text" xml:space="preserve"><value>在左侧面板中选择一个工作区配置文件以查看和编辑其配置。配置文件可保存模型、合集和设置预设。</value></data>
-  <data name="Workspace_Default2.Text" xml:space="preserve"><value>默认</value></data>
+  <data name="Workspace_ChooseAWorkspaceProfile.Text" xml:space="preserve"><value>配置文件保存某项工作所用的模型、合集和备注。</value></data>
   <data name="Workspace_Created.Text" xml:space="preserve"><value>创建于 </value></data>
   <data name="Workspace_Updated.Text" xml:space="preserve"><value>更新于 </value></data>
-  <data name="Workspace_ProfileConfiguration.Text" xml:space="preserve"><value>配置文件设置</value></data>
-  <data name="Workspace_EditThisProfileS.Text" xml:space="preserve"><value>编辑此配置文件的工作区设置。点击“保存”后更改才会生效。</value></data>
-  <data name="Workspace_ProfileName.Text" xml:space="preserve"><value>配置文件名称</value></data>
-  <data name="Workspace_EnterADisplayNamePh.PlaceholderText" xml:space="preserve"><value>输入此配置文件的显示名称</value></data>
+  <data name="Workspace_ProfileConfiguration.Text" xml:space="preserve"><value>详细信息</value></data>
+  <data name="Workspace_EditThisProfileS.Text" xml:space="preserve"><value>配置文件只是记录：Agent-X 不会据此切换模型、合集或任何设置。</value></data>
+  <data name="Workspace_ProfileName.Text" xml:space="preserve"><value>名称</value></data>
   <data name="Workspace_Description.Text" xml:space="preserve"><value>描述</value></data>
-  <data name="Workspace_OptionalDescriptionOfThisPh.PlaceholderText" xml:space="preserve"><value>此配置文件用途的说明(可选)</value></data>
-  <data name="Workspace_ActiveModelId.Text" xml:space="preserve"><value>当前模型 ID</value></data>
-  <data name="Workspace_EGLlama32Ph.PlaceholderText" xml:space="preserve"><value>例如 llama3.2、mistral、phi3</value></data>
-  <data name="Workspace_TheOllamaModelIdentifier.Text" xml:space="preserve"><value>随此配置文件保存的 Ollama 模型标识符。选择此配置文件不会切换模型。</value></data>
-  <data name="Workspace_ActiveCollectionIds.Text" xml:space="preserve"><value>启用的合集 ID</value></data>
-  <data name="Workspace_EG13Ph.PlaceholderText" xml:space="preserve"><value>例如 1,3,7(逗号分隔)</value></data>
-  <data name="Workspace_CommaSeparatedListOf.Text" xml:space="preserve"><value>随此配置文件保存的合集 ID 列表(逗号分隔)。选择此配置文件不会更改合集。</value></data>
-  <data name="Workspace_CustomSettings.Text" xml:space="preserve"><value>自定义设置</value></data>
-  <data name="Workspace_JsonOrKeyValuePh.PlaceholderText" xml:space="preserve"><value>用于附加配置的 JSON 或 key=value 键值对</value></data>
-  <data name="Workspace_FreeFormSettingsStored.Text" xml:space="preserve"><value>与此配置文件一起保存的自由格式设置。可使用 JSON 或任意结构化格式。</value></data>
-  <data name="Workspace_DefaultProfile.Text" xml:space="preserve"><value>默认配置文件</value></data>
-  <data name="Workspace_ThisProfileWillBe.Text" xml:space="preserve"><value>将此配置文件设为默认。配置文件是已保存的预设，Agent-X 不会自动应用它们。</value></data>
+  <data name="Workspace_ActiveModelId.Text" xml:space="preserve"><value>模型</value></data>
+  <data name="Workspace_EGLlama32Ph.PlaceholderText" xml:space="preserve"><value>示例：llama3.2</value></data>
+  <data name="Workspace_ActiveCollectionIds.Text" xml:space="preserve"><value>合集</value></data>
+  <data name="Workspace_CustomSettings.Text" xml:space="preserve"><value>备注</value></data>
+  <data name="Workspace_JsonOrKeyValuePh.PlaceholderText" xml:space="preserve"><value>示例：温度 0.2，简短回答</value></data>
   <data name="Settings_Settings.Text" xml:space="preserve"><value>设置</value></data>
   <data name="Settings_ConfigureYourAiProviders.Text" xml:space="preserve"><value>配置您的 AI 提供商、推理参数和 Knowledge Vault 设置。</value></data>
   <data name="Settings_AiProviders.Text" xml:space="preserve"><value>AI 提供商</value></data>
@@ -2318,7 +2307,6 @@
   <data name="Plugin_Install.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>安装插件</value></data>
   <data name="Plugin_Refresh.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>刷新插件</value></data>
   <data name="Sync_RefreshStatusBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>刷新同步状态</value></data>
-  <data name="Workspace_RefreshProfilesTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>刷新配置文件</value></data>
   <data name="Plugin_Active.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>启用插件</value></data>
 
   <!-- Guide accuracy pass 2026-07: Comparison / Smart Inbox / Analytics / Operations / Collaborative Sync sections -->
@@ -2412,20 +2400,13 @@
   <data name="Backup_RestoreFailed" xml:space="preserve"><value>还原失败：{0}</value></data>
   <data name="Backup_Deleted" xml:space="preserve"><value>备份已删除</value></data>
   <data name="Backup_DeleteFailed" xml:space="preserve"><value>无法删除备份</value></data>
-  <data name="Workspace_LoadFailed" xml:space="preserve"><value>无法加载工作区配置文件。请尝试刷新。</value></data>
-  <data name="Workspace_RefreshFailed" xml:space="preserve"><value>无法刷新配置文件。请重试。</value></data>
-  <data name="Workspace_ProfileCreated" xml:space="preserve"><value>已创建配置文件“{0}”。</value></data>
-  <data name="Workspace_CreateFailed" xml:space="preserve"><value>无法创建配置文件：{0}</value></data>
+  <data name="Workspace_LoadFailed" xml:space="preserve"><value>无法加载配置文件。请重新打开此页面；原因见日志。</value></data>
+  <data name="Workspace_CreateFailed" xml:space="preserve"><value>未创建配置文件。请重试；原因见日志。</value></data>
   <data name="Workspace_ProfileMissing" xml:space="preserve"><value>该配置文件已不存在，可能已被删除。</value></data>
-  <data name="Workspace_ProfileSaved" xml:space="preserve"><value>已保存配置文件“{0}”。</value></data>
-  <data name="Workspace_SaveFailed" xml:space="preserve"><value>无法保存配置文件：{0}</value></data>
-  <data name="Workspace_ProfileDeleted" xml:space="preserve"><value>已删除配置文件“{0}”。</value></data>
-  <data name="Workspace_DeleteFailed" xml:space="preserve"><value>无法删除配置文件：{0}</value></data>
-  <data name="Workspace_ProfileIsDefault" xml:space="preserve"><value>配置文件“{0}”现已设为默认。</value></data>
-  <data name="Workspace_SetDefaultFailed" xml:space="preserve"><value>无法设置默认配置文件：{0}</value></data>
+  <data name="Workspace_SaveFailed" xml:space="preserve"><value>未保存配置文件。请重试；原因见日志。</value></data>
+  <data name="Workspace_DeleteFailed" xml:space="preserve"><value>未删除配置文件。请重试；原因见日志。</value></data>
   <data name="Workspace_CopyName" xml:space="preserve"><value>{0}（副本）</value></data>
-  <data name="Workspace_ProfileDuplicated" xml:space="preserve"><value>已将配置文件复制为“{0}”。</value></data>
-  <data name="Workspace_DuplicateFailed" xml:space="preserve"><value>无法复制配置文件：{0}</value></data>
+  <data name="Workspace_DuplicateFailed" xml:space="preserve"><value>未复制配置文件。请重试；原因见日志。</value></data>
   <data name="Onb_TestingConnection" xml:space="preserve"><value>正在测试连接</value></data>
   <data name="Onb_EndpointInvalid" xml:space="preserve"><value>请以 URL 形式输入 Ollama 地址，例如 http://localhost:11434。</value></data>
   <data name="Onb_OllamaConnected" xml:space="preserve"><value>已连接</value></data>
@@ -2612,7 +2593,6 @@
   <data name="Search_ApplyFilterBtn.Content" xml:space="preserve"><value>应用</value></data>
   <data name="Search_RemoveFilterBtn.Content" xml:space="preserve"><value>移除</value></data>
   <data name="Sync_RefreshStatusBtn.Content" xml:space="preserve"><value>刷新</value></data>
-  <data name="Workspace_RefreshProfilesTip.Content" xml:space="preserve"><value>刷新</value></data>
   <data name="Chat_PinnedTag.Text" xml:space="preserve"><value>已固定</value></data>
   <data name="Chat_FavoriteTag.Text" xml:space="preserve"><value>收藏</value></data>
   <data name="WebImport_RowImportedTag.Text" xml:space="preserve"><value>已导入</value></data>
@@ -2766,7 +2746,6 @@
   <data name="Workspace_CreateProfile.Content" xml:space="preserve"><value>创建配置文件</value></data>
   <data name="Workspace_Duplicate.Content" xml:space="preserve"><value>复制</value></data>
   <data name="Workspace_SaveProfile.Content" xml:space="preserve"><value>保存配置文件</value></data>
-  <data name="Workspace_SetAsDefault.Content" xml:space="preserve"><value>设为默认</value></data>
   <data name="Workspace_DeleteProfile.Content" xml:space="preserve"><value>删除配置文件</value></data>
   <data name="Search_SortCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>结果排序</value></data>
   <data name="Search_RelevanceReadout.Label" xml:space="preserve"><value>相关性</value></data>
@@ -3114,4 +3093,13 @@
   <data name="UserGuide_PastSelf_Draft3.Text" xml:space="preserve"><value>您的写作风格、最多五条观点以及最多三条相关洞见会发送给当前的 AI 提供商。使用云提供商时，这些文字会离开您的电脑。</value></data>
   <data name="UserGuide_PastSelf_Draft4.Text" xml:space="preserve"><value>草稿下方显示撰写它的模型以及所用的观点。“复制草稿”会将文字复制到剪贴板。</value></data>
   <data name="CollMgr_Created.Text" xml:space="preserve"><value>创建于 </value></data>
+  <data name="Workspace_CollectionsFailed" xml:space="preserve"><value>无法加载合集，因此无法在此更改。请重新打开此页面；原因见日志。</value></data>
+  <data name="Workspace_NoCollections" xml:space="preserve"><value>还没有合集。</value></data>
+  <data name="Workspace_DeleteConfirmTitle" xml:space="preserve"><value>删除此配置文件？</value></data>
+  <data name="Workspace_DeleteConfirmMessage" xml:space="preserve"><value>“{0}”将被删除。您的文档、合集和对话会保留。此操作无法撤消。</value></data>
+  <data name="Workspace_DefaultProfile.Header" xml:space="preserve"><value>默认配置文件</value></data>
+  <data name="Workspace_Saved.Text" xml:space="preserve"><value>已保存</value></data>
+  <data name="Workspace_ProfileList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>已保存的配置文件</value></data>
+  <data name="Workspace_DeleteConfirmButton" xml:space="preserve"><value>删除</value></data>
+  <data name="Workspace_ConfirmCancelButton" xml:space="preserve"><value>取消</value></data>
 </root>

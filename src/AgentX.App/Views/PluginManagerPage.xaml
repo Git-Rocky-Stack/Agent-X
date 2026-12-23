@@ -97,7 +97,7 @@
                         HorizontalAlignment="Stretch"
                         Command="{x:Bind ViewModel.InstallPluginCommand}" />
 
-                <!-- The installed ones: the blue LED marks the one that is open -->
+                <!-- The installed ones: the lit row is the one that is open -->
                 <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="12"
                             VerticalAlignment="Top"
                             Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVis}}">
@@ -107,42 +107,39 @@
                                VerticalAlignment="Center" />
                 </StackPanel>
 
-                <ScrollViewer Grid.Row="2"
+                <ScrollViewer Grid.Row="2" Margin="-12,0,-12,0"
                               VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
                     <ItemsRepeater x:Name="PluginRepeater" ItemsSource="{x:Bind ViewModel.Plugins, Mode=OneWay}">
-                        <ItemsRepeater.Layout>
-                            <StackLayout Spacing="8" />
-                        </ItemsRepeater.Layout>
                         <ItemsRepeater.ItemTemplate>
                             <DataTemplate x:DataType="vm:PluginDisplayItem">
-                                <Grid MinHeight="44">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-
-                                    <CheckBox IsChecked="{x:Bind IsSelected, Mode=OneWay}"
-                                              Command="{Binding ViewModel.TogglePluginSelectionCommand, ElementName=PluginsRoot}"
-                                              CommandParameter="{x:Bind Id}"
-                                              MinWidth="0"
-                                              Margin="0,0,8,0"
-                                              VerticalAlignment="Center"
-                                              x:Uid="Plugin_SelectPluginBox"
-                                              AutomationProperties.Name="Select plugin"
-                                              Visibility="{Binding ViewModel.IsMultiSelectMode, ElementName=PluginsRoot, Converter={StaticResource BoolToVis}}" />
-
-                                    <RadioButton Grid.Column="1"
-                                                 GroupName="PluginList"
+                                <Grid>
+                                    <RadioButton GroupName="PluginList"
+                                                 Style="{StaticResource PlateRowStyle}"
                                                  IsChecked="{x:Bind IsCurrent, Mode=OneWay}"
                                                  Tag="{x:Bind}"
                                                  Click="OnPluginItemClick"
-                                                 HorizontalAlignment="Stretch"
-                                                 HorizontalContentAlignment="Stretch"
-                                                 AutomationProperties.Name="{x:Bind Name, Mode=OneWay}">
-                                        <StackPanel Spacing="2">
+                                                 AutomationProperties.Name="{x:Bind Name, Mode=OneWay}" />
+
+                                    <Grid Margin="12,8,12,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <CheckBox IsChecked="{x:Bind IsSelected, Mode=OneWay}"
+                                                  Command="{Binding ViewModel.TogglePluginSelectionCommand, ElementName=PluginsRoot}"
+                                                  CommandParameter="{x:Bind Id}"
+                                                  MinWidth="0"
+                                                  Margin="0,0,8,0"
+                                                  VerticalAlignment="Center"
+                                                  x:Uid="Plugin_SelectPluginBox"
+                                                  AutomationProperties.Name="Select plugin"
+                                                  Visibility="{Binding ViewModel.IsMultiSelectMode, ElementName=PluginsRoot, Converter={StaticResource BoolToVis}}" />
+
+                                        <StackPanel Grid.Column="1" Spacing="2" IsHitTestVisible="False">
                                             <TextBlock Text="{x:Bind Name, Mode=OneWay}"
                                                        Style="{StaticResource BodyStrongStyle}"
                                                        MaxLines="1"
@@ -153,14 +150,15 @@
                                                 <Run Text="{x:Bind Author, Mode=OneWay}" /><Run Text=", v" /><Run Text="{x:Bind Version, Mode=OneWay}" />
                                             </TextBlock>
                                         </StackPanel>
-                                    </RadioButton>
 
-                                    <TextBlock Grid.Column="2"
-                                               Margin="8,0,0,0"
-                                               x:Uid="Plugin_RowDisabled" Text="Disabled"
-                                               Style="{StaticResource CaptionStyle}"
-                                               VerticalAlignment="Center"
-                                               Visibility="{x:Bind IsEnabled, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
+                                        <TextBlock Grid.Column="2"
+                                                   Margin="8,0,0,0"
+                                                   x:Uid="Plugin_RowDisabled" Text="Disabled"
+                                                   Style="{StaticResource CaptionStyle}"
+                                                   IsHitTestVisible="False"
+                                                   VerticalAlignment="Center"
+                                                   Visibility="{x:Bind IsEnabled, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
+                                    </Grid>
                                 </Grid>
                             </DataTemplate>
                         </ItemsRepeater.ItemTemplate>

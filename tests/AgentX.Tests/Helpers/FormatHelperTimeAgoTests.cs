@@ -214,6 +214,28 @@ public sealed class FormatHelperLocalizedTextCollection
 public sealed class FormatHelperLocalizedTextTests
 {
     [Fact]
+    public void Date_WritesAStoredTimeInTheUsersOrder()
+    {
+        // Midday, so that the day is the same in nearly every time zone the tests run in.
+        var stored = new DateTime(2026, 9, 27, 12, 0, 0, DateTimeKind.Unspecified);
+        var previous = FormatHelper.LocalizedText;
+        try
+        {
+            FormatHelper.LocalizedText = null;
+            FormatHelper.Date(stored).Should().Be(stored.ToString("MMM d, yyyy", CultureInfo.CurrentCulture));
+
+            FormatHelper.LocalizedText = ReswLocalization.For("ja").GetString;
+            FormatHelper.Date(stored).Should().Be("2026年9月27日");
+            FormatHelper.DateAndTime(stored).Should().Be(
+                "2026年9月27日 " + DateTime.SpecifyKind(stored, DateTimeKind.Utc).ToLocalTime().ToString("t", CultureInfo.CurrentCulture));
+        }
+        finally
+        {
+            FormatHelper.LocalizedText = previous;
+        }
+    }
+
+    [Fact]
     public void TimeAgo_AndTimeAgoWithMonths_UseTheWordingTheAppSetsAtStartup()
     {
         var previous = FormatHelper.LocalizedText;

@@ -901,7 +901,7 @@ public partial class SyncSettingsViewModel : ObservableObject, IDisposable
         IsSuccess = entry.IsSuccess,
         IsFocused = false,
         SyncedAtFormatted = FormatHelper.TimeAgoWithMonths(entry.SyncedAt),
-        SyncedAtFull = entry.SyncedAt.ToLocalTime().ToString("MMM d, yyyy h:mm tt"),
+        SyncedAtFull = FormatHelper.DateAndTime(entry.SyncedAt),
         DurationFormatted = FormatHelper.FormatDuration(entry.DurationMs),
         ErrorMessage = entry.ErrorMessage,
         ExportLabel = _localization.GetString("Sync_HistoryDirectionExport"),

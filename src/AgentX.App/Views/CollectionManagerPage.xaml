@@ -23,36 +23,36 @@
         <converters:NullToVisibilityConverter x:Key="InverseNullToVis" IsInverted="True" />
         <converters:StringToVisibilityConverter x:Key="StringToVis" />
 
-        <!-- One collection: what it is called, how much it holds, what can be done with it.
-             The blue LED marks the one that is open. Parents and children use the same row. -->
+        <!-- One collection: what it is called, how much it holds, what can be done with it. The lit
+             row is the one that is open. Parents and children use the same row. -->
         <DataTemplate x:Key="CollectionRowTemplate" x:DataType="vm:CollectionDisplayItem">
-            <Grid ColumnSpacing="8" MinHeight="44">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-
-                <CheckBox IsChecked="{x:Bind IsSelected, Mode=OneWay}"
-                          Command="{Binding ViewModel.ToggleCollectionSelectionCommand, ElementName=CollectionsRoot}"
-                          CommandParameter="{x:Bind Id}"
-                          MinWidth="0"
-                          Margin="0"
-                          VerticalAlignment="Center"
-                          x:Uid="CollMgr_SelectCollectionBox"
-                          AutomationProperties.Name="Select collection"
-                          Visibility="{Binding ViewModel.IsMultiSelectMode, ElementName=CollectionsRoot, Converter={StaticResource BoolToVis}}" />
-
-                <RadioButton Grid.Column="1"
-                             GroupName="CollectionTree"
+            <Grid>
+                <RadioButton GroupName="CollectionTree"
+                             Style="{StaticResource PlateRowStyle}"
                              IsChecked="{x:Bind IsCurrent, Mode=OneWay}"
                              Tag="{x:Bind}"
                              Click="OnCollectionItemClick"
-                             HorizontalAlignment="Stretch"
-                             HorizontalContentAlignment="Stretch"
-                             AutomationProperties.Name="{x:Bind Name, Mode=OneWay}">
-                    <StackPanel Spacing="2">
+                             AutomationProperties.Name="{x:Bind Name, Mode=OneWay}" />
+
+                <Grid Margin="12,8,12,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <CheckBox IsChecked="{x:Bind IsSelected, Mode=OneWay}"
+                              Command="{Binding ViewModel.ToggleCollectionSelectionCommand, ElementName=CollectionsRoot}"
+                              CommandParameter="{x:Bind Id}"
+                              MinWidth="0"
+                              Margin="0,0,8,0"
+                              VerticalAlignment="Center"
+                              x:Uid="CollMgr_SelectCollectionBox"
+                              AutomationProperties.Name="Select collection"
+                              Visibility="{Binding ViewModel.IsMultiSelectMode, ElementName=CollectionsRoot, Converter={StaticResource BoolToVis}}" />
+
+                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center" IsHitTestVisible="False">
                         <TextBlock Text="{x:Bind Name, Mode=OneWay}"
                                    Style="{StaticResource BodyStrongStyle}"
                                    MaxLines="1"
@@ -63,30 +63,32 @@
                                    MaxLines="1"
                                    TextTrimming="CharacterEllipsis" />
                     </StackPanel>
-                </RadioButton>
 
-                <TextBlock Grid.Column="2"
-                           Text="{x:Bind DocumentCount, Mode=OneWay}"
-                           Style="{StaticResource CaptionStyle}"
-                           VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2"
+                               Margin="8,0,8,0"
+                               Text="{x:Bind DocumentCount, Mode=OneWay}"
+                               Style="{StaticResource CaptionStyle}"
+                               IsHitTestVisible="False"
+                               VerticalAlignment="Center" />
 
-                <Button Grid.Column="3"
-                        Style="{StaticResource ToolbarButtonStyle}"
-                        x:Uid="CollMgr_MoreActionsBtn" Content="More"
-                        VerticalAlignment="Center"
-                        AutomationProperties.Name="More collection actions">
-                    <Button.Flyout>
-                        <MenuFlyout Placement="BottomEdgeAlignedRight">
-                            <MenuFlyoutItem x:Uid="CollMgr_MenuRename" Text="Rename"
-                                            Tag="{x:Bind}" Click="OnRenameCollectionClick" />
-                            <MenuFlyoutItem x:Uid="CollMgr_MenuExport" Text="Export"
-                                            Tag="{x:Bind Id}" Click="OnExportCollectionClick" />
-                            <MenuFlyoutSeparator />
-                            <MenuFlyoutItem x:Uid="CollMgr_MenuDelete" Text="Delete"
-                                            Tag="{x:Bind Id}" Click="OnDeleteCollectionClick" />
-                        </MenuFlyout>
-                    </Button.Flyout>
-                </Button>
+                    <Button Grid.Column="3"
+                            Style="{StaticResource ToolbarButtonStyle}"
+                            x:Uid="CollMgr_MoreActionsBtn" Content="More"
+                            VerticalAlignment="Center"
+                            AutomationProperties.Name="More collection actions">
+                        <Button.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                <MenuFlyoutItem x:Uid="CollMgr_MenuRename" Text="Rename"
+                                                Tag="{x:Bind}" Click="OnRenameCollectionClick" />
+                                <MenuFlyoutItem x:Uid="CollMgr_MenuExport" Text="Export"
+                                                Tag="{x:Bind Id}" Click="OnExportCollectionClick" />
+                                <MenuFlyoutSeparator />
+                                <MenuFlyoutItem x:Uid="CollMgr_MenuDelete" Text="Delete"
+                                                Tag="{x:Bind Id}" Click="OnDeleteCollectionClick" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                </Grid>
             </Grid>
         </DataTemplate>
 
@@ -164,7 +166,7 @@
                              x:Uid="CollMgr_DescriptionOptionalPh" PlaceholderText="Description (optional)"
                              Text="{x:Bind ViewModel.NewCollectionDescription, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                     <Button x:Uid="CollMgr_CreateCollection" Content="Create Collection"
-                            Style="{StaticResource AccentButtonStyle}"
+                            Style="{StaticResource SecondaryButtonStyle}"
                             HorizontalAlignment="Stretch"
                             Command="{x:Bind ViewModel.CreateCollectionCommand}" />
                 </StackPanel>
@@ -179,28 +181,21 @@
                                VerticalAlignment="Center" />
                 </StackPanel>
 
-                <ScrollViewer Grid.Row="2"
+                <ScrollViewer Grid.Row="2" Margin="-12,0,-12,0"
                               VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
                     <ItemsRepeater ItemsSource="{x:Bind ViewModel.Collections, Mode=OneWay}">
-                        <ItemsRepeater.Layout>
-                            <StackLayout Spacing="8" />
-                        </ItemsRepeater.Layout>
                         <ItemsRepeater.ItemTemplate>
                             <DataTemplate x:DataType="vm:CollectionDisplayItem">
-                                <StackPanel Spacing="8">
+                                <StackPanel>
                                     <ContentPresenter Content="{x:Bind}"
                                                       ContentTemplate="{StaticResource CollectionRowTemplate}"
                                                       HorizontalContentAlignment="Stretch" />
                                     <ItemsRepeater ItemsSource="{x:Bind Children}"
                                                    ItemTemplate="{StaticResource CollectionRowTemplate}"
                                                    Margin="24,0,0,0"
-                                                   Visibility="{x:Bind Children.Count, Mode=OneWay, Converter={StaticResource CountToVis}}">
-                                        <ItemsRepeater.Layout>
-                                            <StackLayout Spacing="8" />
-                                        </ItemsRepeater.Layout>
-                                    </ItemsRepeater>
+                                                   Visibility="{x:Bind Children.Count, Mode=OneWay, Converter={StaticResource CountToVis}}" />
                                 </StackPanel>
                             </DataTemplate>
                         </ItemsRepeater.ItemTemplate>

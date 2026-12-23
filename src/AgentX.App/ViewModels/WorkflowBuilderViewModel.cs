@@ -1924,7 +1924,7 @@ public sealed partial class WorkflowRunHistoryDisplayItem : ObservableObject
         RunId = run.RunId;
         Status = run.Status;
         StartedAt = run.StartedAt;
-        StartedAtText = run.StartedAt.ToLocalTime().ToString("MMM d, h:mm tt");
+        StartedAtText = FormatHelper.DateAndTime(run.StartedAt);
         FinalOutput = run.FinalOutput;
         ErrorMessage = run.ErrorMessage ?? string.Empty;
         StepsCompleted = run.StepsCompleted;

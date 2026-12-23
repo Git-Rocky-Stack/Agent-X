@@ -447,14 +447,14 @@
   <data name="UserGuide_AudioTranscription_Note_Label.Text" xml:space="preserve"><value>注意</value></data>
   <data name="UserGuide_AudioTranscription_Note.Text" xml:space="preserve"><value>文字起こしには音声認識モデル (Whisper base モデル) が必要です。モデル マネージャー ページの「音声認識モデル」で [ダウンロード] を選んでインストールしてください。自動ではダウンロードされません。モデルがない場合、AI Chat の音声入力はモデル マネージャーでインストールするよう案内し、インポートした音声ファイルは失敗として扱われ、理由として英語で「The speech-to-text model is not installed. Install it on the Model Manager page to transcribe this audio file.」と表示されます。ダウンロード後は、それらのファイルと、以前のバージョンが仮のトランスクリプトでインポートした音声が、再び文字起こしのキューに入ります。デコードできない音声や、この PC で Whisper ランタイムを読み込めない場合も、ファイルは理由付きで失敗として扱われます。文字起こしのオン/オフを切り替える機能フラグや設定はありません。</value></data>
   <data name="UserGuide_WorkspaceProfiles_Title.Text" xml:space="preserve"><value>ワークスペース プロファイル</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Description.Text" xml:space="preserve"><value>ワークスペース プロファイルは保存されたプリセットです。各プロファイルには、名前、説明、Ollama モデルの識別子、カンマ区切りのコレクション ID のリスト、自由形式のカスタム設定が保存されます。プロファイルは記録にすぎません。プロファイルを選択したり既定に設定したりしても、モデル、使用するコレクション、設定は変わりません。すべてのプロファイルは同じドキュメント、会話、設定を共有します。</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Description.Text" xml:space="preserve"><value>ワークスペース プロファイルには、名前、説明、モデル、使うコレクション、メモという、1 つの作業に関する情報をまとめておけます。プロファイルは記録にすぎません。開いたり既定に設定したりしても、モデル、使用するコレクション、設定は変わりません。すべてのプロファイルは同じドキュメント、会話、設定を共有します。</value></data>
   <data name="UserGuide_WorkspaceProfiles_Creating_Title.Text" xml:space="preserve"><value>プロファイルの作成</value></data>
   <data name="UserGuide_WorkspaceProfiles_Create1.Text" xml:space="preserve"><value>サイドバーから「ワークスペース プロファイル」を開き、左側のパネルに名前と説明 (省略可) を入力して「プロファイルを作成」をクリックします。新しいプロファイルがエディターに表示されます。</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Create2.Text" xml:space="preserve"><value>プロファイルに保存したい内容を入力します。Ollama モデルの識別子 (例: llama3.2)、カンマ区切りのコレクション ID、任意のカスタム設定テキストです。「プロファイルを保存」をクリックすると保存されます。</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Create3.Text" xml:space="preserve"><value>「既定に設定」は 1 つのプロファイルを既定としてマークし、他のプロファイルからマークを外します。「既定のプロファイル」スイッチをオフにして保存すると、マークが外れます。「複製」はプロファイルをコピーし、「プロファイルを削除」はプロファイルのみを削除します。Agent-X は起動時にプロファイルを読み込みません。</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Create2.Text" xml:space="preserve"><value>モデル (例: llama3.2) とメモを入力し、プロファイルに含めるコレクションにチェックを付けます。「プロファイルを保存」をクリックすると保存されます。</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Create3.Text" xml:space="preserve"><value>「既定のプロファイル」スイッチは 1 つのプロファイルを既定としてマークします。保存すると、他のプロファイルのマークは外れます。「複製」は最後に保存した内容でプロファイルをコピーします。「プロファイルを削除」は確認のうえ、プロファイルのみを削除します。Agent-X は起動時にプロファイルを読み込みません。</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCases_Title.Text" xml:space="preserve"><value>ユース ケース</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCase1.Text" xml:space="preserve"><value>モデルのメモ: プロジェクトごとに適した Ollama モデルを記録しておき、プロジェクトを切り替えるときに「設定」でそのモデルを自分で選択します。</value></data>
-  <data name="UserGuide_WorkspaceProfiles_UseCase2.Text" xml:space="preserve"><value>プロジェクトの参照情報: クライアントやプロジェクトに属するコレクション ID やメモを 1 か所にまとめ、その作業を再開するときにすぐ参照できるようにします。</value></data>
+  <data name="UserGuide_WorkspaceProfiles_UseCase2.Text" xml:space="preserve"><value>プロジェクトの参照情報: クライアントやプロジェクトに属するコレクションやメモを 1 か所にまとめ、その作業を再開するときにすぐ参照できるようにします。</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCase3.Text" xml:space="preserve"><value>バリエーション: プロファイルを複製して、元のプロファイルを変更せずにバリエーションを記録します。</value></data>
   <data name="UserGuide_Plugins_Title.Text" xml:space="preserve"><value>プラグインと拡張性</value></data>
   <data name="UserGuide_Plugins_Description.Text" xml:space="preserve"><value>プラグインは Agent-X に機能を追加します。プラグインは .agentx-plugin パッケージ (ルートに manifest.json を含む ZIP アーカイブ。通常の .zip でもかまいません) で、プラグイン マネージャー ページでインストールと管理を行います。現在アプリが組み込んでいるのは 2 種類です。Knowledge Vault に新しいファイル形式を読み込ませるドキュメント プロセッサーと、Smart Inbox に項目を送るデータ コネクターです。プラグインは Agent-X の内部で Windows アカウントの権限で動作し、サンドボックス化されていないため、信頼できるプラグインだけをインストールしてください。組み込みのカレンダーとメールのコネクターには専用のページがあり、ここでは管理しません。</value></data>
@@ -1600,35 +1600,24 @@
   <data name="WfBuilder_ExportResult2.Content" xml:space="preserve"><value>結果をエクスポート</value></data>
   <data name="WfBuilder_OpenVault.Content" xml:space="preserve"><value>Knowledge Vault を開く</value></data>
   <data name="Workspace_Profiles.Text" xml:space="preserve"><value>プロファイル</value></data>
-  <data name="Workspace_RefreshProfilesTip.ToolTipService.ToolTip" xml:space="preserve"><value>プロファイルを更新</value></data>
   <data name="Workspace_NewProfileNamePh.PlaceholderText" xml:space="preserve"><value>新しいプロファイル名</value></data>
   <data name="Workspace_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>説明 (省略可)</value></data>
   <data name="Workspace_LoadingProfiles.Text" xml:space="preserve"><value>プロファイルを読み込んでいます...</value></data>
   <data name="Workspace_Default.Text" xml:space="preserve"><value>既定</value></data>
   <data name="Workspace_NoProfilesYet.Text" xml:space="preserve"><value>プロファイルはまだありません</value></data>
-  <data name="Workspace_CreateOneAboveTo.Text" xml:space="preserve"><value>上でプロファイルを作成すると、ワークスペース構成を保存できます。</value></data>
   <data name="Workspace_SelectAProfile.Text" xml:space="preserve"><value>プロファイルを選択</value></data>
-  <data name="Workspace_ChooseAWorkspaceProfile.Text" xml:space="preserve"><value>左側のパネルからワークスペース プロファイルを選択すると、構成を表示・編集できます。プロファイルには、モデル、コレクション、設定のプリセットを保存できます。</value></data>
-  <data name="Workspace_Default2.Text" xml:space="preserve"><value>既定</value></data>
+  <data name="Workspace_ChooseAWorkspaceProfile.Text" xml:space="preserve"><value>プロファイルには、1 つの作業に使うモデル、コレクション、メモをまとめておけます。</value></data>
   <data name="Workspace_Created.Text" xml:space="preserve"><value>作成: </value></data>
   <data name="Workspace_Updated.Text" xml:space="preserve"><value>更新: </value></data>
-  <data name="Workspace_ProfileConfiguration.Text" xml:space="preserve"><value>プロファイル構成</value></data>
-  <data name="Workspace_EditThisProfileS.Text" xml:space="preserve"><value>このプロファイルのワークスペース設定を編集します。[保存] をクリックすると変更が保存されます。</value></data>
-  <data name="Workspace_ProfileName.Text" xml:space="preserve"><value>プロファイル名</value></data>
-  <data name="Workspace_EnterADisplayNamePh.PlaceholderText" xml:space="preserve"><value>このプロファイルの表示名を入力</value></data>
+  <data name="Workspace_ProfileConfiguration.Text" xml:space="preserve"><value>詳細</value></data>
+  <data name="Workspace_EditThisProfileS.Text" xml:space="preserve"><value>プロファイルは記録です。Agent-X が内容に合わせてモデル、コレクション、設定を切り替えることはありません。</value></data>
+  <data name="Workspace_ProfileName.Text" xml:space="preserve"><value>名前</value></data>
   <data name="Workspace_Description.Text" xml:space="preserve"><value>説明</value></data>
-  <data name="Workspace_OptionalDescriptionOfThisPh.PlaceholderText" xml:space="preserve"><value>このプロファイルの目的の説明 (省略可)</value></data>
-  <data name="Workspace_ActiveModelId.Text" xml:space="preserve"><value>アクティブなモデル ID</value></data>
-  <data name="Workspace_EGLlama32Ph.PlaceholderText" xml:space="preserve"><value>例: llama3.2、mistral、phi3</value></data>
-  <data name="Workspace_TheOllamaModelIdentifier.Text" xml:space="preserve"><value>このプロファイルに保存される Ollama モデルの識別子。プロファイルを選択してもモデルは切り替わりません。</value></data>
-  <data name="Workspace_ActiveCollectionIds.Text" xml:space="preserve"><value>アクティブなコレクション ID</value></data>
-  <data name="Workspace_EG13Ph.PlaceholderText" xml:space="preserve"><value>例: 1,3,7 (カンマ区切り)</value></data>
-  <data name="Workspace_CommaSeparatedListOf.Text" xml:space="preserve"><value>このプロファイルに保存されるコレクション ID のカンマ区切りリスト。プロファイルを選択してもコレクションは変わりません。</value></data>
-  <data name="Workspace_CustomSettings.Text" xml:space="preserve"><value>カスタム設定</value></data>
-  <data name="Workspace_JsonOrKeyValuePh.PlaceholderText" xml:space="preserve"><value>追加構成用の JSON または key=value ペア</value></data>
-  <data name="Workspace_FreeFormSettingsStored.Text" xml:space="preserve"><value>このプロファイルと一緒に保存される自由形式の設定です。JSON などの構造化形式を使用してください。</value></data>
-  <data name="Workspace_DefaultProfile.Text" xml:space="preserve"><value>既定のプロファイル</value></data>
-  <data name="Workspace_ThisProfileWillBe.Text" xml:space="preserve"><value>このプロファイルを既定として設定します。プロファイルは保存されたプリセットで、Agent-X が自動的に適用することはありません。</value></data>
+  <data name="Workspace_ActiveModelId.Text" xml:space="preserve"><value>モデル</value></data>
+  <data name="Workspace_EGLlama32Ph.PlaceholderText" xml:space="preserve"><value>例: llama3.2</value></data>
+  <data name="Workspace_ActiveCollectionIds.Text" xml:space="preserve"><value>コレクション</value></data>
+  <data name="Workspace_CustomSettings.Text" xml:space="preserve"><value>メモ</value></data>
+  <data name="Workspace_JsonOrKeyValuePh.PlaceholderText" xml:space="preserve"><value>例: 温度 0.2、短い回答</value></data>
   <data name="Settings_Settings.Text" xml:space="preserve"><value>設定</value></data>
   <data name="Settings_ConfigureYourAiProviders.Text" xml:space="preserve"><value>AI プロバイダー、推論パラメーター、Knowledge Vault の設定を構成します。</value></data>
   <data name="Settings_AiProviders.Text" xml:space="preserve"><value>AI プロバイダー</value></data>
@@ -2318,7 +2307,6 @@
   <data name="Plugin_Install.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>プラグインをインストール</value></data>
   <data name="Plugin_Refresh.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>プラグインを更新</value></data>
   <data name="Sync_RefreshStatusBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>同期ステータスを更新</value></data>
-  <data name="Workspace_RefreshProfilesTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>プロファイルを更新</value></data>
   <data name="Plugin_Active.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>プラグインを有効化</value></data>
 
   <!-- Guide accuracy pass 2026-07: Comparison / Smart Inbox / Analytics / Operations / Collaborative Sync sections -->
@@ -2412,20 +2400,13 @@
   <data name="Backup_RestoreFailed" xml:space="preserve"><value>復元に失敗しました: {0}</value></data>
   <data name="Backup_Deleted" xml:space="preserve"><value>バックアップを削除しました</value></data>
   <data name="Backup_DeleteFailed" xml:space="preserve"><value>バックアップを削除できませんでした</value></data>
-  <data name="Workspace_LoadFailed" xml:space="preserve"><value>ワークスペース プロファイルを読み込めませんでした。更新してみてください。</value></data>
-  <data name="Workspace_RefreshFailed" xml:space="preserve"><value>プロファイルを更新できませんでした。もう一度お試しください。</value></data>
-  <data name="Workspace_ProfileCreated" xml:space="preserve"><value>プロファイル「{0}」を作成しました。</value></data>
-  <data name="Workspace_CreateFailed" xml:space="preserve"><value>プロファイルを作成できませんでした: {0}</value></data>
+  <data name="Workspace_LoadFailed" xml:space="preserve"><value>プロファイルを読み込めませんでした。このページを開き直してください。理由はログに記録されています。</value></data>
+  <data name="Workspace_CreateFailed" xml:space="preserve"><value>プロファイルは作成されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Workspace_ProfileMissing" xml:space="preserve"><value>プロファイルはもう存在しません。削除された可能性があります。</value></data>
-  <data name="Workspace_ProfileSaved" xml:space="preserve"><value>プロファイル「{0}」を保存しました。</value></data>
-  <data name="Workspace_SaveFailed" xml:space="preserve"><value>プロファイルを保存できませんでした: {0}</value></data>
-  <data name="Workspace_ProfileDeleted" xml:space="preserve"><value>プロファイル「{0}」を削除しました。</value></data>
-  <data name="Workspace_DeleteFailed" xml:space="preserve"><value>プロファイルを削除できませんでした: {0}</value></data>
-  <data name="Workspace_ProfileIsDefault" xml:space="preserve"><value>プロファイル「{0}」を既定に設定しました。</value></data>
-  <data name="Workspace_SetDefaultFailed" xml:space="preserve"><value>既定のプロファイルを設定できませんでした: {0}</value></data>
+  <data name="Workspace_SaveFailed" xml:space="preserve"><value>プロファイルは保存されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Workspace_DeleteFailed" xml:space="preserve"><value>プロファイルは削除されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Workspace_CopyName" xml:space="preserve"><value>{0} (コピー)</value></data>
-  <data name="Workspace_ProfileDuplicated" xml:space="preserve"><value>プロファイルを「{0}」として複製しました。</value></data>
-  <data name="Workspace_DuplicateFailed" xml:space="preserve"><value>プロファイルを複製できませんでした: {0}</value></data>
+  <data name="Workspace_DuplicateFailed" xml:space="preserve"><value>プロファイルは複製されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Onb_TestingConnection" xml:space="preserve"><value>接続をテストしています</value></data>
   <data name="Onb_EndpointInvalid" xml:space="preserve"><value>Ollama のアドレスを URL で入力してください (例: http://localhost:11434)。</value></data>
   <data name="Onb_OllamaConnected" xml:space="preserve"><value>接続済み</value></data>
@@ -2612,7 +2593,6 @@
   <data name="Search_ApplyFilterBtn.Content" xml:space="preserve"><value>適用</value></data>
   <data name="Search_RemoveFilterBtn.Content" xml:space="preserve"><value>外す</value></data>
   <data name="Sync_RefreshStatusBtn.Content" xml:space="preserve"><value>更新</value></data>
-  <data name="Workspace_RefreshProfilesTip.Content" xml:space="preserve"><value>更新</value></data>
   <data name="Chat_PinnedTag.Text" xml:space="preserve"><value>固定</value></data>
   <data name="Chat_FavoriteTag.Text" xml:space="preserve"><value>お気に入り</value></data>
   <data name="WebImport_RowImportedTag.Text" xml:space="preserve"><value>インポート済み</value></data>
@@ -2766,7 +2746,6 @@
   <data name="Workspace_CreateProfile.Content" xml:space="preserve"><value>プロファイルを作成</value></data>
   <data name="Workspace_Duplicate.Content" xml:space="preserve"><value>複製</value></data>
   <data name="Workspace_SaveProfile.Content" xml:space="preserve"><value>プロファイルを保存</value></data>
-  <data name="Workspace_SetAsDefault.Content" xml:space="preserve"><value>既定に設定</value></data>
   <data name="Workspace_DeleteProfile.Content" xml:space="preserve"><value>プロファイルを削除</value></data>
   <data name="Search_SortCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>結果の並べ替え</value></data>
   <data name="Search_RelevanceReadout.Label" xml:space="preserve"><value>関連度</value></data>
@@ -3114,4 +3093,13 @@
   <data name="UserGuide_PastSelf_Draft3.Text" xml:space="preserve"><value>あなたの文体、最大 5 件の見方、関連する最大 3 件のインサイトが、アクティブな AI プロバイダーに送られます。クラウド プロバイダーの場合、このテキストはコンピューターの外に送信されます。</value></data>
   <data name="UserGuide_PastSelf_Draft4.Text" xml:space="preserve"><value>下書きの下には、作成したモデルと使用した見方が表示されます。[下書きをコピー] でテキストをクリップボードにコピーします。</value></data>
   <data name="CollMgr_Created.Text" xml:space="preserve"><value>作成: </value></data>
+  <data name="Workspace_CollectionsFailed" xml:space="preserve"><value>コレクションを読み込めなかったため、ここでは変更できません。このページを開き直してください。理由はログに記録されています。</value></data>
+  <data name="Workspace_NoCollections" xml:space="preserve"><value>コレクションはまだありません。</value></data>
+  <data name="Workspace_DeleteConfirmTitle" xml:space="preserve"><value>このプロファイルを削除しますか?</value></data>
+  <data name="Workspace_DeleteConfirmMessage" xml:space="preserve"><value>「{0}」を削除します。ドキュメント、コレクション、会話は残ります。この操作は元に戻せません。</value></data>
+  <data name="Workspace_DefaultProfile.Header" xml:space="preserve"><value>既定のプロファイル</value></data>
+  <data name="Workspace_Saved.Text" xml:space="preserve"><value>保存済み</value></data>
+  <data name="Workspace_ProfileList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>保存済みのプロファイル</value></data>
+  <data name="Workspace_DeleteConfirmButton" xml:space="preserve"><value>削除</value></data>
+  <data name="Workspace_ConfirmCancelButton" xml:space="preserve"><value>キャンセル</value></data>
 </root>

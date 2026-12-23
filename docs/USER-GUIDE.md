@@ -464,7 +464,7 @@ A URL you type may point to this computer or your local network, so intranet pag
 
 ## 12. Collections and Workspace Profiles
 
-Collections organize documents inside your vault. Workspace Profiles are saved presets you can keep for reference.
+Collections organize documents inside your vault. Workspace Profiles are records you keep of what suits a piece of work.
 
 ### Collections
 
@@ -484,9 +484,9 @@ Collections scope Semantic Search, Ask Your Files, workflow document lookups, th
 
 ### Workspace Profiles
 
-A workspace profile is a named preset that stores a description, an Ollama model identifier, a comma-separated list of collection IDs, and free-form custom settings. Profiles are records only:
+A workspace profile keeps what belongs to one piece of work: a name, a description, a model, the collections it uses and your notes. Profiles are records only:
 
-- Selecting, saving, or marking a profile as the default does not switch the active model, change the collections in scope, or change any setting.
+- Opening, saving, or marking a profile as the default does not switch the active model, change the collections in scope, or change any setting.
 - Agent-X does not load a profile at startup, including the default profile.
 - All profiles share the same vault, conversations, and settings. A profile is not a separate environment.
 
@@ -494,13 +494,12 @@ No profile exists until you create one, and any profile can be deleted.
 
 | Action | Result |
 | --- | --- |
-| Create Profile | Adds a profile with a name and an optional description |
-| Save Profile | Stores the edited fields and the Default Profile switch |
-| Set as Default | Marks the profile as the default and removes the mark from every other profile |
-| Duplicate | Copies the profile as "Name (Copy)", without the default mark |
-| Delete Profile | Removes the profile only; documents, collections, and conversations are not affected |
+| Create Profile | Adds a profile with a name and an optional description, and opens it |
+| Save Profile | Stores the fields, the checked collections and the Default profile switch |
+| Duplicate | Copies the profile, as it was last saved, as "Name (Copy)", without the default mark |
+| Delete Profile | Asks first, then removes the profile only; documents, collections, and conversations are not affected |
 
-At most one profile carries the default mark. Turning the Default Profile switch off and saving leaves no default profile.
+At most one profile carries the default mark: saving a profile with the switch on removes the mark from the others, and saving with it off leaves no default profile.
 
 ---
 

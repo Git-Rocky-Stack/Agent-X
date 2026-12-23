@@ -447,14 +447,14 @@
   <data name="UserGuide_AudioTranscription_Note_Label.Text" xml:space="preserve"><value>Remarque</value></data>
   <data name="UserGuide_AudioTranscription_Note.Text" xml:space="preserve"><value>La transcription a besoin du modèle de reconnaissance vocale (le modèle Whisper base). Installez-le avec Télécharger sous Modèle de reconnaissance vocale, sur la page Gestionnaire de modèles ; rien ne le télécharge de lui-même. Sans lui, la saisie vocale d'AI Chat invite à l'y installer, et un fichier audio importé est marqué en échec avec la raison (en anglais) « The speech-to-text model is not installed. Install it on the Model Manager page to transcribe this audio file. ». Après le téléchargement, ces fichiers, ainsi que l'audio que des versions antérieures avaient importé avec une transcription provisoire, sont remis en file de transcription. Un audio impossible à décoder, ou un moteur Whisper qui ne peut pas se charger sur cet ordinateur, marque aussi le fichier en échec avec sa raison. Aucun feature flag ni réglage n'active ou ne désactive la transcription.</value></data>
   <data name="UserGuide_WorkspaceProfiles_Title.Text" xml:space="preserve"><value>Profils d’espace de travail</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Description.Text" xml:space="preserve"><value>Les profils d’espace de travail sont des préréglages enregistrés. Chaque profil enregistre un nom, une description, un identifiant de modèle Ollama, une liste d’ID de collections séparés par des virgules et des paramètres personnalisés en texte libre. Les profils ne sont que des enregistrements : sélectionner un profil ou le définir par défaut ne change ni le modèle, ni les collections utilisées, ni aucun paramètre. Tous les profils partagent les mêmes documents, conversations et paramètres.</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Description.Text" xml:space="preserve"><value>Un profil d'espace de travail réunit ce qui va avec un travail : un nom, une description, un modèle, les collections utilisées et vos notes. Les profils ne sont que des enregistrements : en ouvrir un ou le définir par défaut ne change ni le modèle, ni les collections utilisées, ni aucun paramètre. Tous les profils partagent les mêmes documents, conversations et paramètres.</value></data>
   <data name="UserGuide_WorkspaceProfiles_Creating_Title.Text" xml:space="preserve"><value>Créer des profils</value></data>
   <data name="UserGuide_WorkspaceProfiles_Create1.Text" xml:space="preserve"><value>Ouvrez « Profils d’espace de travail » dans la barre latérale, saisissez un nom et, si vous le souhaitez, une description dans le volet de gauche, puis cliquez sur « Créer un profil ». Le nouveau profil s’ouvre dans l’éditeur.</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Create2.Text" xml:space="preserve"><value>Saisissez les informations à conserver avec le profil : un identifiant de modèle Ollama (par exemple llama3.2), des ID de collections séparés par des virgules et tout texte de paramètres personnalisés. Cliquez sur « Enregistrer le profil » pour les enregistrer.</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Create3.Text" xml:space="preserve"><value>« Définir par défaut » marque un profil comme profil par défaut et retire la marque des autres. Désactiver l’interrupteur « Profil par défaut » puis enregistrer retire la marque. « Dupliquer » copie un profil et « Supprimer le profil » ne supprime que le profil. Agent-X ne charge aucun profil au démarrage.</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Create2.Text" xml:space="preserve"><value>Saisissez le modèle (par exemple llama3.2) et vos notes, puis cochez les collections qui vont avec le profil. Cliquez sur « Enregistrer le profil » pour tout enregistrer.</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Create3.Text" xml:space="preserve"><value>L'interrupteur « Profil par défaut » marque un profil comme profil par défaut ; à l'enregistrement, la marque est retirée des autres. « Dupliquer » copie un profil tel qu'il a été enregistré en dernier. « Supprimer le profil » demande confirmation et ne supprime que le profil. Agent-X ne charge aucun profil au démarrage.</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCases_Title.Text" xml:space="preserve"><value>Cas d’usage</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCase1.Text" xml:space="preserve"><value>Notes de modèles : notez le modèle Ollama adapté à chaque projet, puis sélectionnez-le vous-même dans Paramètres lorsque vous changez de projet.</value></data>
-  <data name="UserGuide_WorkspaceProfiles_UseCase2.Text" xml:space="preserve"><value>Références de projet : regroupez au même endroit les ID de collections et les notes d’un client ou d’un projet pour les avoir sous la main lorsque vous reprenez ce travail.</value></data>
+  <data name="UserGuide_WorkspaceProfiles_UseCase2.Text" xml:space="preserve"><value>Références de projet : regroupez au même endroit les collections et les notes d'un client ou d'un projet pour les avoir sous la main lorsque vous reprenez ce travail.</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCase3.Text" xml:space="preserve"><value>Variantes : dupliquez un profil pour enregistrer une variante sans modifier l’original.</value></data>
   <data name="UserGuide_Plugins_Title.Text" xml:space="preserve"><value>Plugins et extensibilité</value></data>
   <data name="UserGuide_Plugins_Description.Text" xml:space="preserve"><value>Les plugins ajoutent des fonctionnalités à Agent-X. Un plugin est un paquet .agentx-plugin (une archive ZIP avec un manifest.json à la racine ; un simple .zip fonctionne aussi) que vous installez et gérez dans la page Gestionnaire de plugins. Aujourd'hui, l'application intègre deux types : les processeurs de documents, qui apprennent de nouveaux formats de fichier au Coffre-fort de Connaissances, et les connecteurs de données, qui envoient des éléments dans la Smart Inbox. Les plugins s'exécutent dans Agent-X avec les droits de votre compte Windows et ne sont pas isolés dans un bac à sable : n'installez que des plugins de confiance. Les connecteurs intégrés Calendrier et E-mail ont leurs propres pages et ne se gèrent pas ici.</value></data>
@@ -1600,35 +1600,24 @@
   <data name="WfBuilder_ExportResult2.Content" xml:space="preserve"><value>Exporter le résultat</value></data>
   <data name="WfBuilder_OpenVault.Content" xml:space="preserve"><value>Ouvrir le coffre-fort</value></data>
   <data name="Workspace_Profiles.Text" xml:space="preserve"><value>Profils</value></data>
-  <data name="Workspace_RefreshProfilesTip.ToolTipService.ToolTip" xml:space="preserve"><value>Actualiser les profils</value></data>
   <data name="Workspace_NewProfileNamePh.PlaceholderText" xml:space="preserve"><value>Nom du nouveau profil</value></data>
   <data name="Workspace_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>Description (facultatif)</value></data>
   <data name="Workspace_LoadingProfiles.Text" xml:space="preserve"><value>Chargement des profils...</value></data>
   <data name="Workspace_Default.Text" xml:space="preserve"><value>Par défaut</value></data>
   <data name="Workspace_NoProfilesYet.Text" xml:space="preserve"><value>Pas encore de profils</value></data>
-  <data name="Workspace_CreateOneAboveTo.Text" xml:space="preserve"><value>Créez-en un ci-dessus pour enregistrer la configuration de votre espace de travail.</value></data>
-  <data name="Workspace_SelectAProfile.Text" xml:space="preserve"><value>Sélectionnez un profil</value></data>
-  <data name="Workspace_ChooseAWorkspaceProfile.Text" xml:space="preserve"><value>Choisissez un profil d'espace de travail dans le panneau de gauche pour afficher et modifier sa configuration. Les profils permettent d'enregistrer des préréglages de modèle, de collections et de paramètres.</value></data>
-  <data name="Workspace_Default2.Text" xml:space="preserve"><value>Par défaut</value></data>
+  <data name="Workspace_SelectAProfile.Text" xml:space="preserve"><value>Choisissez un profil</value></data>
+  <data name="Workspace_ChooseAWorkspaceProfile.Text" xml:space="preserve"><value>Un profil réunit le modèle, les collections et les notes qui vont avec un travail.</value></data>
   <data name="Workspace_Created.Text" xml:space="preserve"><value>Créé </value></data>
   <data name="Workspace_Updated.Text" xml:space="preserve"><value>Mis à jour </value></data>
-  <data name="Workspace_ProfileConfiguration.Text" xml:space="preserve"><value>Configuration du profil</value></data>
-  <data name="Workspace_EditThisProfileS.Text" xml:space="preserve"><value>Modifiez les paramètres d'espace de travail de ce profil. Les modifications sont enregistrées lorsque vous cliquez sur Enregistrer.</value></data>
-  <data name="Workspace_ProfileName.Text" xml:space="preserve"><value>Nom du profil</value></data>
-  <data name="Workspace_EnterADisplayNamePh.PlaceholderText" xml:space="preserve"><value>Saisissez un nom d'affichage pour ce profil</value></data>
+  <data name="Workspace_ProfileConfiguration.Text" xml:space="preserve"><value>Détails</value></data>
+  <data name="Workspace_EditThisProfileS.Text" xml:space="preserve"><value>Un profil n'est qu'un enregistrement : Agent-X ne change ni le modèle, ni les collections, ni aucun paramètre en fonction de son contenu.</value></data>
+  <data name="Workspace_ProfileName.Text" xml:space="preserve"><value>Nom</value></data>
   <data name="Workspace_Description.Text" xml:space="preserve"><value>Description</value></data>
-  <data name="Workspace_OptionalDescriptionOfThisPh.PlaceholderText" xml:space="preserve"><value>Description facultative de l'objectif de ce profil</value></data>
-  <data name="Workspace_ActiveModelId.Text" xml:space="preserve"><value>ID du modèle actif</value></data>
-  <data name="Workspace_EGLlama32Ph.PlaceholderText" xml:space="preserve"><value>p. ex. llama3.2, mistral, phi3</value></data>
-  <data name="Workspace_TheOllamaModelIdentifier.Text" xml:space="preserve"><value>L'identifiant du modèle Ollama enregistré avec ce profil. Sélectionner le profil ne change pas de modèle.</value></data>
-  <data name="Workspace_ActiveCollectionIds.Text" xml:space="preserve"><value>ID des collections actives</value></data>
-  <data name="Workspace_EG13Ph.PlaceholderText" xml:space="preserve"><value>p. ex. 1,3,7 (séparés par des virgules)</value></data>
-  <data name="Workspace_CommaSeparatedListOf.Text" xml:space="preserve"><value>Liste, séparée par des virgules, des ID de collections enregistrés avec ce profil. Sélectionner le profil ne modifie pas les collections.</value></data>
-  <data name="Workspace_CustomSettings.Text" xml:space="preserve"><value>Paramètres personnalisés</value></data>
-  <data name="Workspace_JsonOrKeyValuePh.PlaceholderText" xml:space="preserve"><value>JSON ou paires clé=valeur pour une configuration supplémentaire</value></data>
-  <data name="Workspace_FreeFormSettingsStored.Text" xml:space="preserve"><value>Paramètres libres enregistrés avec ce profil. Utilisez JSON ou tout format structuré.</value></data>
-  <data name="Workspace_DefaultProfile.Text" xml:space="preserve"><value>Profil par défaut</value></data>
-  <data name="Workspace_ThisProfileWillBe.Text" xml:space="preserve"><value>Définit ce profil comme profil par défaut. Les profils sont des préréglages enregistrés ; Agent-X ne les applique pas automatiquement.</value></data>
+  <data name="Workspace_ActiveModelId.Text" xml:space="preserve"><value>Modèle</value></data>
+  <data name="Workspace_EGLlama32Ph.PlaceholderText" xml:space="preserve"><value>Exemple : llama3.2</value></data>
+  <data name="Workspace_ActiveCollectionIds.Text" xml:space="preserve"><value>Collections</value></data>
+  <data name="Workspace_CustomSettings.Text" xml:space="preserve"><value>Notes</value></data>
+  <data name="Workspace_JsonOrKeyValuePh.PlaceholderText" xml:space="preserve"><value>Exemple : température 0,2, réponses courtes</value></data>
   <data name="Settings_Settings.Text" xml:space="preserve"><value>Paramètres</value></data>
   <data name="Settings_ConfigureYourAiProviders.Text" xml:space="preserve"><value>Configurez vos fournisseurs d'IA, les paramètres d'inférence et les réglages du coffre-fort de connaissances.</value></data>
   <data name="Settings_AiProviders.Text" xml:space="preserve"><value>Fournisseurs d'IA</value></data>
@@ -2318,7 +2307,6 @@
   <data name="Plugin_Install.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Installer un plugin</value></data>
   <data name="Plugin_Refresh.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Actualiser les plugins</value></data>
   <data name="Sync_RefreshStatusBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Actualiser le statut de synchronisation</value></data>
-  <data name="Workspace_RefreshProfilesTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Actualiser les profils</value></data>
   <data name="Plugin_Active.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Plugin activé</value></data>
 
   <!-- Guide accuracy pass 2026-07: Comparison / Smart Inbox / Analytics / Operations / Collaborative Sync sections -->
@@ -2412,20 +2400,13 @@
   <data name="Backup_RestoreFailed" xml:space="preserve"><value>Échec de la restauration : {0}</value></data>
   <data name="Backup_Deleted" xml:space="preserve"><value>Sauvegarde supprimée</value></data>
   <data name="Backup_DeleteFailed" xml:space="preserve"><value>Impossible de supprimer la sauvegarde</value></data>
-  <data name="Workspace_LoadFailed" xml:space="preserve"><value>Impossible de charger les profils d'espace de travail. Essayez d'actualiser.</value></data>
-  <data name="Workspace_RefreshFailed" xml:space="preserve"><value>Impossible d'actualiser les profils. Veuillez réessayer.</value></data>
-  <data name="Workspace_ProfileCreated" xml:space="preserve"><value>Profil « {0} » créé.</value></data>
-  <data name="Workspace_CreateFailed" xml:space="preserve"><value>Impossible de créer le profil : {0}</value></data>
+  <data name="Workspace_LoadFailed" xml:space="preserve"><value>Impossible de charger les profils. Rouvrez cette page ; le journal en donne la raison.</value></data>
+  <data name="Workspace_CreateFailed" xml:space="preserve"><value>Le profil n'a pas été créé. Réessayez ; le journal en donne la raison.</value></data>
   <data name="Workspace_ProfileMissing" xml:space="preserve"><value>Le profil n'existe plus. Il a peut-être été supprimé.</value></data>
-  <data name="Workspace_ProfileSaved" xml:space="preserve"><value>Profil « {0} » enregistré.</value></data>
-  <data name="Workspace_SaveFailed" xml:space="preserve"><value>Impossible d'enregistrer le profil : {0}</value></data>
-  <data name="Workspace_ProfileDeleted" xml:space="preserve"><value>Profil « {0} » supprimé.</value></data>
-  <data name="Workspace_DeleteFailed" xml:space="preserve"><value>Impossible de supprimer le profil : {0}</value></data>
-  <data name="Workspace_ProfileIsDefault" xml:space="preserve"><value>Le profil « {0} » est désormais le profil par défaut.</value></data>
-  <data name="Workspace_SetDefaultFailed" xml:space="preserve"><value>Impossible de définir le profil par défaut : {0}</value></data>
+  <data name="Workspace_SaveFailed" xml:space="preserve"><value>Le profil n'a pas été enregistré. Réessayez ; le journal en donne la raison.</value></data>
+  <data name="Workspace_DeleteFailed" xml:space="preserve"><value>Le profil n'a pas été supprimé. Réessayez ; le journal en donne la raison.</value></data>
   <data name="Workspace_CopyName" xml:space="preserve"><value>{0} (copie)</value></data>
-  <data name="Workspace_ProfileDuplicated" xml:space="preserve"><value>Profil dupliqué sous le nom « {0} ».</value></data>
-  <data name="Workspace_DuplicateFailed" xml:space="preserve"><value>Impossible de dupliquer le profil : {0}</value></data>
+  <data name="Workspace_DuplicateFailed" xml:space="preserve"><value>Le profil n'a pas été dupliqué. Réessayez ; le journal en donne la raison.</value></data>
   <data name="Onb_TestingConnection" xml:space="preserve"><value>Test de la connexion</value></data>
   <data name="Onb_EndpointInvalid" xml:space="preserve"><value>Saisissez l'adresse d'Ollama sous forme d'URL, par exemple http://localhost:11434.</value></data>
   <data name="Onb_OllamaConnected" xml:space="preserve"><value>Connecté</value></data>
@@ -2612,7 +2593,6 @@
   <data name="Search_ApplyFilterBtn.Content" xml:space="preserve"><value>Appliquer</value></data>
   <data name="Search_RemoveFilterBtn.Content" xml:space="preserve"><value>Retirer</value></data>
   <data name="Sync_RefreshStatusBtn.Content" xml:space="preserve"><value>Actualiser</value></data>
-  <data name="Workspace_RefreshProfilesTip.Content" xml:space="preserve"><value>Actualiser</value></data>
   <data name="Chat_PinnedTag.Text" xml:space="preserve"><value>Épinglée</value></data>
   <data name="Chat_FavoriteTag.Text" xml:space="preserve"><value>Favori</value></data>
   <data name="WebImport_RowImportedTag.Text" xml:space="preserve"><value>Importé</value></data>
@@ -2766,7 +2746,6 @@
   <data name="Workspace_CreateProfile.Content" xml:space="preserve"><value>Créer un profil</value></data>
   <data name="Workspace_Duplicate.Content" xml:space="preserve"><value>Dupliquer</value></data>
   <data name="Workspace_SaveProfile.Content" xml:space="preserve"><value>Enregistrer le profil</value></data>
-  <data name="Workspace_SetAsDefault.Content" xml:space="preserve"><value>Définir par défaut</value></data>
   <data name="Workspace_DeleteProfile.Content" xml:space="preserve"><value>Supprimer le profil</value></data>
   <data name="Search_SortCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Trier les résultats</value></data>
   <data name="Search_RelevanceReadout.Label" xml:space="preserve"><value>Pertinence</value></data>
@@ -3114,4 +3093,13 @@
   <data name="UserGuide_PastSelf_Draft3.Text" xml:space="preserve"><value>Votre style d'écriture, jusqu'à cinq de vos points de vue et jusqu'à trois idées sur le sujet sont transmis au fournisseur d'IA actif. Avec un fournisseur cloud, ce texte quitte votre ordinateur.</value></data>
   <data name="UserGuide_PastSelf_Draft4.Text" xml:space="preserve"><value>Sous le brouillon figurent le modèle qui l'a rédigé et les points de vue utilisés. Copier le brouillon place le texte dans le presse-papiers.</value></data>
   <data name="CollMgr_Created.Text" xml:space="preserve"><value>Créée </value></data>
+  <data name="Workspace_CollectionsFailed" xml:space="preserve"><value>Impossible de charger les collections ; elles ne peuvent donc pas être modifiées ici. Rouvrez cette page ; le journal en donne la raison.</value></data>
+  <data name="Workspace_NoCollections" xml:space="preserve"><value>Il n'y a pas encore de collections.</value></data>
+  <data name="Workspace_DeleteConfirmTitle" xml:space="preserve"><value>Supprimer ce profil ?</value></data>
+  <data name="Workspace_DeleteConfirmMessage" xml:space="preserve"><value>« {0} » sera supprimé. Vos documents, collections et conversations sont conservés. Cette action est irréversible.</value></data>
+  <data name="Workspace_DefaultProfile.Header" xml:space="preserve"><value>Profil par défaut</value></data>
+  <data name="Workspace_Saved.Text" xml:space="preserve"><value>Enregistré</value></data>
+  <data name="Workspace_ProfileList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Profils enregistrés</value></data>
+  <data name="Workspace_DeleteConfirmButton" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Workspace_ConfirmCancelButton" xml:space="preserve"><value>Annuler</value></data>
 </root>

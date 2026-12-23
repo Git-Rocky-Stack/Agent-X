@@ -176,7 +176,7 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
             // The document links are not loaded with the tree, so counting them showed 0
             // (or whatever links happened to be tracked already).
             DocumentCount = entity.DocumentCount,
-            CreatedAtFormatted = FormatDate(entity.CreatedAt),
+            CreatedAtFormatted = FormatHelper.Date(entity.CreatedAt),
             UpdatedAtFormatted = FormatHelper.TimeAgoWithMonths(entity.UpdatedAt)
         };
 
@@ -443,11 +443,11 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
         Log.Information("Delete collection requested: {CollectionId}", id);
 
         var name = FindCollectionById(id)?.Name ?? string.Empty;
-        var confirmed = await IsConfirmedAsync(new ConfirmationRequest(
+        var confirmed = await new ConfirmationRequest(
             _localization.GetString("CollMgr_DeleteConfirmTitle"),
             _localization.GetString("CollMgr_DeleteConfirmMessage", name),
             _localization.GetString("CollMgr_DeleteConfirmButton"),
-            _localization.GetString("CollMgr_ConfirmCancelButton")));
+            _localization.GetString("CollMgr_ConfirmCancelButton")).IsConfirmedByAsync(ConfirmDestructiveActionAsync);
         if (!confirmed)
         {
             Log.Information("Delete of collection {CollectionId} was not confirmed", id);
@@ -757,11 +757,11 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
         if (SelectedCollectionIds.Count == 0) return;
 
         var count = SelectedCollectionIds.Count;
-        var confirmed = await IsConfirmedAsync(new ConfirmationRequest(
+        var confirmed = await new ConfirmationRequest(
             _localization.GetString("CollMgr_BulkDeleteConfirmTitle"),
             _localization.GetString("CollMgr_BulkDeleteConfirmMessage", count),
             _localization.GetString("CollMgr_DeleteConfirmButton"),
-            _localization.GetString("CollMgr_ConfirmCancelButton")));
+            _localization.GetString("CollMgr_ConfirmCancelButton")).IsConfirmedByAsync(ConfirmDestructiveActionAsync);
         if (!confirmed)
         {
             Log.Information("Bulk delete of {Count} collections was not confirmed", count);
@@ -838,29 +838,6 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>
-    /// A date in the order the user's language writes one ("Sep 27, 2026" in English), from the
-    /// pattern relative times use once they show the date itself.
-    /// </summary>
-    private string FormatDate(DateTime date)
-    {
-        const string EnglishPattern = "MMM d, yyyy";
-        var pattern = _localization.GetString("TimeAgo_DateFormat");
-        if (string.IsNullOrWhiteSpace(pattern) || pattern == "TimeAgo_DateFormat")
-        {
-            pattern = EnglishPattern;
-        }
-
-        try
-        {
-            return date.ToString(pattern, CultureInfo.CurrentCulture);
-        }
-        catch (FormatException)
-        {
-            return date.ToString(EnglishPattern, CultureInfo.CurrentCulture);
-        }
-    }
-
-    /// <summary>
     /// Recursively finds a collection by ID in the tree.
     /// </summary>
     private CollectionDisplayItem? FindCollectionById(long id)
@@ -916,29 +893,6 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
             if (parent is not null) return parent;
         }
         return null;
-    }
-
-    /// <summary>
-    /// Asks <see cref="ConfirmDestructiveActionAsync"/>. No handler, or a dialog that fails to
-    /// open, counts as "not confirmed": nothing is deleted without an answer.
-    /// </summary>
-    private async Task<bool> IsConfirmedAsync(ConfirmationRequest request)
-    {
-        if (ConfirmDestructiveActionAsync is not { } confirm)
-        {
-            Log.Warning("No confirmation handler is attached; '{Title}' was not carried out", request.Title);
-            return false;
-        }
-
-        try
-        {
-            return await confirm(request);
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "The confirmation '{Title}' could not be shown", request.Title);
-            return false;
-        }
     }
 
     private void SetError(string message)

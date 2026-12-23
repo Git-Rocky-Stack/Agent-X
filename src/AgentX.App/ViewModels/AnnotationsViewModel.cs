@@ -239,11 +239,11 @@ public partial class AnnotationsViewModel : ObservableObject
     {
         var documentName = Annotations.FirstOrDefault(a => a.Id == annotationId)?.DocumentName
             ?? _localization.GetString("Annot_UnknownDocument");
-        var confirmed = await IsConfirmedAsync(new ConfirmationRequest(
+        var confirmed = await new ConfirmationRequest(
             _localization.GetString("Annot_DeleteConfirmTitle"),
             _localization.GetString("Annot_DeleteConfirmMessage", documentName),
             _localization.GetString("Annot_DeleteConfirmButton"),
-            _localization.GetString("Annot_ConfirmCancelButton")));
+            _localization.GetString("Annot_ConfirmCancelButton")).IsConfirmedByAsync(ConfirmDestructiveActionAsync);
         if (!confirmed)
         {
             Log.Information("Delete of annotation {Id} was not confirmed", annotationId);
@@ -327,29 +327,6 @@ public partial class AnnotationsViewModel : ObservableObject
     };
 
     partial void OnEditColorChanged(string value) => OnPropertyChanged(nameof(EditColorOption));
-
-    /// <summary>
-    /// Asks <see cref="ConfirmDestructiveActionAsync"/>. No handler, or a dialog that fails to
-    /// open, counts as "not confirmed": nothing is deleted without an answer.
-    /// </summary>
-    private async Task<bool> IsConfirmedAsync(ConfirmationRequest request)
-    {
-        if (ConfirmDestructiveActionAsync is not { } confirm)
-        {
-            Log.Warning("No confirmation handler is attached; '{Title}' was not carried out", request.Title);
-            return false;
-        }
-
-        try
-        {
-            return await confirm(request);
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "The confirmation '{Title}' could not be shown", request.Title);
-            return false;
-        }
-    }
 }
 
 /// <summary>An annotation color choice: the stored color value and the name shown for it.</summary>

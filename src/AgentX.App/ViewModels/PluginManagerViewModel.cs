@@ -167,11 +167,11 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
         var target = Plugins.FirstOrDefault(p => p.Id == id);
         var pluginName = target?.Name ?? $"#{id}";
 
-        var confirmed = await IsConfirmedAsync(new ConfirmationRequest(
+        var confirmed = await new ConfirmationRequest(
             _localization.GetString("Plugin_UninstallConfirmTitle"),
             _localization.GetString("Plugin_UninstallConfirmMessage", pluginName),
             _localization.GetString("Plugin_UninstallConfirmButton"),
-            _localization.GetString("Plugin_ConfirmCancelButton")));
+            _localization.GetString("Plugin_ConfirmCancelButton")).IsConfirmedByAsync(ConfirmDestructiveActionAsync);
         if (!confirmed)
         {
             Log.Information("Uninstall of plugin ID {PluginId} was not confirmed", id);
@@ -447,11 +447,11 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
         if (SelectedPluginIds.Count == 0) return;
 
         var count = SelectedPluginIds.Count;
-        var confirmed = await IsConfirmedAsync(new ConfirmationRequest(
+        var confirmed = await new ConfirmationRequest(
             _localization.GetString("Plugin_BulkUninstallConfirmTitle"),
             _localization.GetString("Plugin_BulkUninstallConfirmMessage", count),
             _localization.GetString("Plugin_UninstallConfirmButton"),
-            _localization.GetString("Plugin_ConfirmCancelButton")));
+            _localization.GetString("Plugin_ConfirmCancelButton")).IsConfirmedByAsync(ConfirmDestructiveActionAsync);
         if (!confirmed)
         {
             Log.Information("Bulk uninstall of {Count} plugins was not confirmed", count);
@@ -593,29 +593,6 @@ public partial class PluginManagerViewModel : ObservableObject, IDisposable
 
         FocusedPluginId = 0;
         FocusedPluginSourceLabel = string.Empty;
-    }
-
-    /// <summary>
-    /// Asks <see cref="ConfirmDestructiveActionAsync"/>. No handler, or a dialog that fails to
-    /// open, counts as "not confirmed": nothing is uninstalled without an answer.
-    /// </summary>
-    private async Task<bool> IsConfirmedAsync(ConfirmationRequest request)
-    {
-        if (ConfirmDestructiveActionAsync is not { } confirm)
-        {
-            Log.Warning("No confirmation handler is attached; '{Title}' was not carried out", request.Title);
-            return false;
-        }
-
-        try
-        {
-            return await confirm(request);
-        }
-        catch (Exception ex)
-        {
-            Log.Error(ex, "The confirmation '{Title}' could not be shown", request.Title);
-            return false;
-        }
     }
 
     private void SetError(string message)

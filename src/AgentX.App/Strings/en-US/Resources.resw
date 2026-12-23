@@ -134,20 +134,13 @@
   <data name="Backup_RestoreFailed" xml:space="preserve"><value>Restore failed: {0}</value></data>
   <data name="Backup_Deleted" xml:space="preserve"><value>Backup deleted</value></data>
   <data name="Backup_DeleteFailed" xml:space="preserve"><value>Failed to delete backup</value></data>
-  <data name="Workspace_LoadFailed" xml:space="preserve"><value>Failed to load workspace profiles. Please try refreshing.</value></data>
-  <data name="Workspace_RefreshFailed" xml:space="preserve"><value>Failed to refresh profiles. Please try again.</value></data>
-  <data name="Workspace_ProfileCreated" xml:space="preserve"><value>Profile "{0}" created successfully.</value></data>
-  <data name="Workspace_CreateFailed" xml:space="preserve"><value>Failed to create profile: {0}</value></data>
+  <data name="Workspace_LoadFailed" xml:space="preserve"><value>The profiles could not be loaded. Open this page again; the log has the reason.</value></data>
+  <data name="Workspace_CreateFailed" xml:space="preserve"><value>The profile was not created. Try again; the log has the reason.</value></data>
   <data name="Workspace_ProfileMissing" xml:space="preserve"><value>Profile no longer exists. It may have been deleted.</value></data>
-  <data name="Workspace_ProfileSaved" xml:space="preserve"><value>Profile "{0}" saved successfully.</value></data>
-  <data name="Workspace_SaveFailed" xml:space="preserve"><value>Failed to save profile: {0}</value></data>
-  <data name="Workspace_ProfileDeleted" xml:space="preserve"><value>Profile "{0}" deleted.</value></data>
-  <data name="Workspace_DeleteFailed" xml:space="preserve"><value>Failed to delete profile: {0}</value></data>
-  <data name="Workspace_ProfileIsDefault" xml:space="preserve"><value>Profile "{0}" is now the default.</value></data>
-  <data name="Workspace_SetDefaultFailed" xml:space="preserve"><value>Failed to set default profile: {0}</value></data>
+  <data name="Workspace_SaveFailed" xml:space="preserve"><value>The profile was not saved. Try again; the log has the reason.</value></data>
+  <data name="Workspace_DeleteFailed" xml:space="preserve"><value>The profile was not deleted. Try again; the log has the reason.</value></data>
   <data name="Workspace_CopyName" xml:space="preserve"><value>{0} (Copy)</value></data>
-  <data name="Workspace_ProfileDuplicated" xml:space="preserve"><value>Profile duplicated as "{0}".</value></data>
-  <data name="Workspace_DuplicateFailed" xml:space="preserve"><value>Failed to duplicate profile: {0}</value></data>
+  <data name="Workspace_DuplicateFailed" xml:space="preserve"><value>The profile was not duplicated. Try again; the log has the reason.</value></data>
   <data name="Onb_TestingConnection" xml:space="preserve"><value>Testing the connection</value></data>
   <data name="Onb_EndpointInvalid" xml:space="preserve"><value>Enter the Ollama address as a URL, for example http://localhost:11434.</value></data>
   <data name="Onb_OllamaConnected" xml:space="preserve"><value>Connected</value></data>
@@ -693,14 +686,14 @@
 
   <!-- UserGuide: Workspace Profiles -->
   <data name="UserGuide_WorkspaceProfiles_Title.Text" xml:space="preserve"><value>Workspace Profiles</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Description.Text" xml:space="preserve"><value>Workspace Profiles are saved presets. Each profile stores a name, a description, an Ollama model identifier, a comma-separated list of collection IDs, and free-form custom settings. Profiles are records only: selecting a profile or marking it as the default does not switch the model, change the collections in scope, or change any setting. All profiles share the same documents, conversations, and settings.</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Description.Text" xml:space="preserve"><value>A workspace profile keeps what belongs to one piece of work: a name, a description, a model, the collections it uses and your notes. Profiles are records only: opening one or marking it as the default does not switch the model, the collections in use or any setting. All profiles share the same documents, conversations and settings.</value></data>
   <data name="UserGuide_WorkspaceProfiles_Creating_Title.Text" xml:space="preserve"><value>Creating Profiles</value></data>
   <data name="UserGuide_WorkspaceProfiles_Create1.Text" xml:space="preserve"><value>Open Workspace Profiles from the sidebar, enter a name and an optional description in the left panel, and click Create Profile. The new profile opens in the editor.</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Create2.Text" xml:space="preserve"><value>Enter the details you want to keep with the profile: an Ollama model identifier (for example llama3.2), collection IDs separated by commas, and any custom settings text. Click Save Profile to store them.</value></data>
-  <data name="UserGuide_WorkspaceProfiles_Create3.Text" xml:space="preserve"><value>Set as Default marks one profile as your default and removes the mark from the others. Turning the Default Profile switch off and saving removes the mark. Duplicate copies a profile, and Delete Profile removes only the profile. Agent-X does not load any profile at startup.</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Create2.Text" xml:space="preserve"><value>Enter the model (for example llama3.2) and any notes, and check the collections that belong to the profile. Click Save Profile to store them.</value></data>
+  <data name="UserGuide_WorkspaceProfiles_Create3.Text" xml:space="preserve"><value>The Default profile switch marks one profile as your default; saving it removes the mark from the others. Duplicate copies a profile as it was last saved. Delete Profile asks first and removes only the profile. Agent-X does not load any profile at startup.</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCases_Title.Text" xml:space="preserve"><value>Use Cases</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCase1.Text" xml:space="preserve"><value>Model notes: record which Ollama model suits each project, then choose that model yourself in Settings when you switch projects.</value></data>
-  <data name="UserGuide_WorkspaceProfiles_UseCase2.Text" xml:space="preserve"><value>Project references: keep the collection IDs and notes that belong to a client or project in one place, so they are at hand when you pick that work up again.</value></data>
+  <data name="UserGuide_WorkspaceProfiles_UseCase2.Text" xml:space="preserve"><value>Project references: keep the collections and notes that belong to a client or project in one place, so they are at hand when you pick that work up again.</value></data>
   <data name="UserGuide_WorkspaceProfiles_UseCase3.Text" xml:space="preserve"><value>Variations: duplicate a profile to record a variation without changing the original.</value></data>
 
   <!-- UserGuide: Plugins -->
@@ -1856,35 +1849,24 @@
   <data name="WfBuilder_ExportResult2.Content" xml:space="preserve"><value>Export Result</value></data>
   <data name="WfBuilder_OpenVault.Content" xml:space="preserve"><value>Open Vault</value></data>
   <data name="Workspace_Profiles.Text" xml:space="preserve"><value>Profiles</value></data>
-  <data name="Workspace_RefreshProfilesTip.ToolTipService.ToolTip" xml:space="preserve"><value>Refresh profiles</value></data>
   <data name="Workspace_NewProfileNamePh.PlaceholderText" xml:space="preserve"><value>New profile name</value></data>
   <data name="Workspace_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>Description (optional)</value></data>
   <data name="Workspace_LoadingProfiles.Text" xml:space="preserve"><value>Loading profiles...</value></data>
   <data name="Workspace_Default.Text" xml:space="preserve"><value>Default</value></data>
   <data name="Workspace_NoProfilesYet.Text" xml:space="preserve"><value>No profiles yet</value></data>
-  <data name="Workspace_CreateOneAboveTo.Text" xml:space="preserve"><value>Create one above to save your workspace configuration.</value></data>
-  <data name="Workspace_SelectAProfile.Text" xml:space="preserve"><value>Select a Profile</value></data>
-  <data name="Workspace_ChooseAWorkspaceProfile.Text" xml:space="preserve"><value>Choose a workspace profile from the left panel to view and edit its configuration. Profiles let you save model, collection, and settings presets.</value></data>
-  <data name="Workspace_Default2.Text" xml:space="preserve"><value>Default</value></data>
+  <data name="Workspace_SelectAProfile.Text" xml:space="preserve"><value>Pick a profile</value></data>
+  <data name="Workspace_ChooseAWorkspaceProfile.Text" xml:space="preserve"><value>A profile keeps the model, the collections and the notes that belong to one piece of work.</value></data>
   <data name="Workspace_Created.Text" xml:space="preserve"><value>Created </value></data>
   <data name="Workspace_Updated.Text" xml:space="preserve"><value>Updated </value></data>
-  <data name="Workspace_ProfileConfiguration.Text" xml:space="preserve"><value>Profile Configuration</value></data>
-  <data name="Workspace_EditThisProfileS.Text" xml:space="preserve"><value>Edit this profile's workspace settings. Changes are saved when you click Save.</value></data>
-  <data name="Workspace_ProfileName.Text" xml:space="preserve"><value>Profile name</value></data>
-  <data name="Workspace_EnterADisplayNamePh.PlaceholderText" xml:space="preserve"><value>Enter a display name for this profile</value></data>
+  <data name="Workspace_ProfileConfiguration.Text" xml:space="preserve"><value>Details</value></data>
+  <data name="Workspace_EditThisProfileS.Text" xml:space="preserve"><value>A profile is a record: Agent-X does not switch the model, the collections or any setting to match it.</value></data>
+  <data name="Workspace_ProfileName.Text" xml:space="preserve"><value>Name</value></data>
   <data name="Workspace_Description.Text" xml:space="preserve"><value>Description</value></data>
-  <data name="Workspace_OptionalDescriptionOfThisPh.PlaceholderText" xml:space="preserve"><value>Optional description of this profile's purpose</value></data>
-  <data name="Workspace_ActiveModelId.Text" xml:space="preserve"><value>Active model ID</value></data>
-  <data name="Workspace_EGLlama32Ph.PlaceholderText" xml:space="preserve"><value>e.g., llama3.2, mistral, phi3</value></data>
-  <data name="Workspace_TheOllamaModelIdentifier.Text" xml:space="preserve"><value>The Ollama model identifier saved with this profile. Selecting the profile does not switch models.</value></data>
-  <data name="Workspace_ActiveCollectionIds.Text" xml:space="preserve"><value>Active collection IDs</value></data>
-  <data name="Workspace_EG13Ph.PlaceholderText" xml:space="preserve"><value>e.g., 1,3,7 (comma-separated)</value></data>
-  <data name="Workspace_CommaSeparatedListOf.Text" xml:space="preserve"><value>Comma-separated list of collection IDs saved with this profile. Selecting the profile does not change collections.</value></data>
-  <data name="Workspace_CustomSettings.Text" xml:space="preserve"><value>Custom settings</value></data>
-  <data name="Workspace_JsonOrKeyValuePh.PlaceholderText" xml:space="preserve"><value>JSON or key=value pairs for additional configuration</value></data>
-  <data name="Workspace_FreeFormSettingsStored.Text" xml:space="preserve"><value>Free-form settings stored with this profile. Use JSON or any structured format.</value></data>
-  <data name="Workspace_DefaultProfile.Text" xml:space="preserve"><value>Default Profile</value></data>
-  <data name="Workspace_ThisProfileWillBe.Text" xml:space="preserve"><value>Marks this profile as your default. Profiles are saved presets; Agent-X does not apply them automatically.</value></data>
+  <data name="Workspace_ActiveModelId.Text" xml:space="preserve"><value>Model</value></data>
+  <data name="Workspace_EGLlama32Ph.PlaceholderText" xml:space="preserve"><value>Example: llama3.2</value></data>
+  <data name="Workspace_ActiveCollectionIds.Text" xml:space="preserve"><value>Collections</value></data>
+  <data name="Workspace_CustomSettings.Text" xml:space="preserve"><value>Notes</value></data>
+  <data name="Workspace_JsonOrKeyValuePh.PlaceholderText" xml:space="preserve"><value>Example: temperature 0.2, short answers</value></data>
   <data name="Settings_Settings.Text" xml:space="preserve"><value>Settings</value></data>
   <data name="Settings_ConfigureYourAiProviders.Text" xml:space="preserve"><value>Configure your AI providers, inference parameters, and knowledge vault settings.</value></data>
   <data name="Settings_AiProviders.Text" xml:space="preserve"><value>AI Providers</value></data>
@@ -2574,7 +2556,6 @@
   <data name="Plugin_Install.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Install Plugin</value></data>
   <data name="Plugin_Refresh.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Refresh plugins</value></data>
   <data name="Sync_RefreshStatusBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Refresh sync status</value></data>
-  <data name="Workspace_RefreshProfilesTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Refresh profiles</value></data>
   <data name="Plugin_Active.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Plugin enabled</value></data>
   <data name="Chat_PinConversationItem.Text" xml:space="preserve"><value>Pin conversation</value></data>
   <data name="Chat_UnpinConversationItem.Text" xml:space="preserve"><value>Unpin conversation</value></data>
@@ -2722,7 +2703,6 @@
   <data name="Search_ApplyFilterBtn.Content" xml:space="preserve"><value>Apply</value></data>
   <data name="Search_RemoveFilterBtn.Content" xml:space="preserve"><value>Remove</value></data>
   <data name="Sync_RefreshStatusBtn.Content" xml:space="preserve"><value>Refresh</value></data>
-  <data name="Workspace_RefreshProfilesTip.Content" xml:space="preserve"><value>Refresh</value></data>
   <data name="Chat_PinnedTag.Text" xml:space="preserve"><value>Pinned</value></data>
   <data name="Chat_FavoriteTag.Text" xml:space="preserve"><value>Favorite</value></data>
   <data name="WebImport_RowImportedTag.Text" xml:space="preserve"><value>Imported</value></data>
@@ -2876,7 +2856,6 @@
   <data name="Workspace_CreateProfile.Content" xml:space="preserve"><value>Create Profile</value></data>
   <data name="Workspace_Duplicate.Content" xml:space="preserve"><value>Duplicate</value></data>
   <data name="Workspace_SaveProfile.Content" xml:space="preserve"><value>Save Profile</value></data>
-  <data name="Workspace_SetAsDefault.Content" xml:space="preserve"><value>Set as Default</value></data>
   <data name="Workspace_DeleteProfile.Content" xml:space="preserve"><value>Delete Profile</value></data>
   <data name="Search_SortCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sort results</value></data>
   <data name="Search_RelevanceReadout.Label" xml:space="preserve"><value>Relevance</value></data>
@@ -3224,4 +3203,13 @@
   <data name="UserGuide_PastSelf_Draft3.Text" xml:space="preserve"><value>Your writing style, up to five of your views and up to three insights on the subject go to the active AI provider. With a cloud provider, this text leaves your computer.</value></data>
   <data name="UserGuide_PastSelf_Draft4.Text" xml:space="preserve"><value>Under the draft stand the model that wrote it and the views it used. Copy Draft puts the text on the clipboard.</value></data>
   <data name="CollMgr_Created.Text" xml:space="preserve"><value>Created </value></data>
+  <data name="Workspace_CollectionsFailed" xml:space="preserve"><value>The collections could not be loaded, so they cannot be changed here. Open this page again; the log has the reason.</value></data>
+  <data name="Workspace_NoCollections" xml:space="preserve"><value>There are no collections yet.</value></data>
+  <data name="Workspace_DeleteConfirmTitle" xml:space="preserve"><value>Delete this profile?</value></data>
+  <data name="Workspace_DeleteConfirmMessage" xml:space="preserve"><value>"{0}" will be deleted. Your documents, collections and conversations stay. This cannot be undone.</value></data>
+  <data name="Workspace_DefaultProfile.Header" xml:space="preserve"><value>Default profile</value></data>
+  <data name="Workspace_Saved.Text" xml:space="preserve"><value>Saved</value></data>
+  <data name="Workspace_ProfileList.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Saved profiles</value></data>
+  <data name="Workspace_DeleteConfirmButton" xml:space="preserve"><value>Delete</value></data>
+  <data name="Workspace_ConfirmCancelButton" xml:space="preserve"><value>Cancel</value></data>
 </root>

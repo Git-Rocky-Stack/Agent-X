@@ -85,6 +85,56 @@
         <Setter Property="Background" Value="Transparent" />
     </Style>
 
+    <!-- The same row where it holds keys of its own: this is the plate, and the texts and keys lie
+         on it (the texts are not hit-testable, so a press anywhere else opens the row). -->
+    <Style x:Key="PlateRowStyle" TargetType="RadioButton">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualPrimaryBrush" Value="{ThemeResource RingBrush}" />
+        <Setter Property="FocusVisualPrimaryThickness" Value="2" />
+        <Setter Property="FocusVisualSecondaryThickness" Value="0" />
+        <Setter Property="FocusVisualMargin" Value="1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Grid Background="Transparent">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Hover.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Press.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled" />
+                            </VisualStateGroup>
+                            <VisualStateGroup x:Name="CheckStates">
+                                <VisualState x:Name="Checked">
+                                    <VisualState.Setters>
+                                        <Setter Target="Lit.Opacity" Value="1" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Unchecked" />
+                                <VisualState x:Name="Indeterminate" />
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Border x:Name="Lit" Background="{ThemeResource ListViewItemBackgroundSelected}" CornerRadius="{StaticResource RControl}" Margin="4,2,4,2" Opacity="0" />
+                        <Border x:Name="Hover" Background="{ThemeResource ListViewItemBackgroundPointerOver}" CornerRadius="{StaticResource RControl}" Margin="4,2,4,2" Opacity="0" />
+                        <Border x:Name="Press" Background="{ThemeResource ListViewItemBackgroundPressed}" CornerRadius="{StaticResource RControl}" Margin="4,2,4,2" Opacity="0" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style x:Key="PromptPickerItemStyle" TargetType="Border" BasedOn="{StaticResource ConversationItemStyle}" />
 
 </ResourceDictionary>

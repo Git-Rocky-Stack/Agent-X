@@ -176,8 +176,8 @@ Knowledge Vault preview. No page displays these times yet.
 ---
 
 ## Workspace Profiles are records only
-A profile stores a name, description, Ollama model name, Collection IDs and free-form settings.
-Selecting a profile or marking it as the default changes nothing: no model, scope or setting is
+A profile stores a name, a description, a model name, the collections it uses and notes.
+Opening a profile or marking it as the default changes nothing: no model, scope or setting is
 applied, and nothing loads a profile at startup.
 
 ---
