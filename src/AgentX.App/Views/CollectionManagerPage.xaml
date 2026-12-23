@@ -252,8 +252,7 @@
 
                                     <!-- Rename button -->
                                     <Button Grid.Column="3"
-                                            Style="{StaticResource GhostButtonStyle}"
-                                            Padding="4" MinHeight="28" MinWidth="28"
+                                            Style="{StaticResource ToolbarButtonStyle}"
                                             Command="{Binding ViewModel.BeginRenameCollectionCommand, ElementName=CollectionsRoot}"
                                             CommandParameter="{x:Bind}"
                                             x:Uid="CollMgr_RenameCollectionTip" Content="Rename" ToolTipService.ToolTip="Rename collection"
@@ -262,8 +261,7 @@
 
                                     <!-- Export button -->
                                     <Button Grid.Column="4"
-                                            Style="{StaticResource GhostButtonStyle}"
-                                            Padding="4" MinHeight="28" MinWidth="28"
+                                            Style="{StaticResource ToolbarButtonStyle}"
                                             Tag="{x:Bind Id}"
                                             Click="OnExportCollectionClick"
                                             x:Uid="CollMgr_ExportCollectionTip" Content="Export" ToolTipService.ToolTip="Export collection"
@@ -272,8 +270,7 @@
 
                                     <!-- Delete button -->
                                     <Button Grid.Column="5"
-                                            Style="{StaticResource GhostButtonStyle}"
-                                            Padding="4" MinHeight="28" MinWidth="28"
+                                            Style="{StaticResource ToolbarButtonStyle}"
                                             Tag="{x:Bind Id}"
                                             Click="OnDeleteCollectionClick"
                                             x:Uid="CollMgr_DeleteCollectionTip" Content="Delete" ToolTipService.ToolTip="Delete collection"
@@ -320,8 +317,7 @@
 
                                                 <!-- Delete button -->
                                                 <Button Grid.Column="2"
-                                                        Style="{StaticResource GhostButtonStyle}"
-                                                        Padding="4" MinHeight="24" MinWidth="24"
+                                                        Style="{StaticResource ToolbarButtonStyle}"
                                                         Tag="{x:Bind Id}"
                                                         Click="OnDeleteCollectionClick"
                                                         x:Uid="CollMgr_DeleteCollectionTip2" Content="Delete" ToolTipService.ToolTip="Delete collection"
@@ -506,8 +502,7 @@
 
                                             <!-- Remove button -->
                                             <Button Grid.Column="2"
-                                                    Style="{StaticResource GhostButtonStyle}"
-                                                    Padding="4" MinHeight="32" MinWidth="32"
+                                                    Style="{StaticResource ToolbarButtonStyle}"
                                                     Tag="{x:Bind Id}"
                                                     Click="OnRemoveDocumentFromCollectionClick"
                                                     x:Uid="CollMgr_RemoveFromCollectionTip" Content="Remove" ToolTipService.ToolTip="Remove from collection"

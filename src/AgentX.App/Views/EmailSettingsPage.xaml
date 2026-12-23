@@ -71,7 +71,7 @@
                                 x:Uid="EmailSet_Connect" Content="Connect"
                                 Command="{x:Bind ViewModel.ConnectGoogleCommand, Mode=OneWay}"
                                 Visibility="{x:Bind ViewModel.IsGoogleConnected, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}"
-                                Style="{StaticResource AccentButtonStyle}"
+                                Style="{StaticResource SecondaryButtonStyle}"
                                 MinWidth="120"/>
                         <Button Grid.Column="1"
                                 x:Uid="EmailSet_Disconnect" Content="Disconnect"
@@ -98,7 +98,7 @@
                                 x:Uid="EmailSet_Connect2" Content="Connect"
                                 Command="{x:Bind ViewModel.ConnectMicrosoftCommand, Mode=OneWay}"
                                 Visibility="{x:Bind ViewModel.IsMicrosoftConnected, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}"
-                                Style="{StaticResource AccentButtonStyle}"
+                                Style="{StaticResource SecondaryButtonStyle}"
                                 MinWidth="120"/>
                         <Button Grid.Column="1"
                                 x:Uid="EmailSet_Disconnect2" Content="Disconnect"

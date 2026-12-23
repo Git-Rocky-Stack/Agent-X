@@ -115,7 +115,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
-                            <!-- Search TextBox with icon -->
+                            <!-- Search box -->
                             <TextBox x:Name="SearchInputBox"
                                      Style="{StaticResource ChatInputStyle}"
                                      x:Uid="Search_InputBox" PlaceholderText="Search your documents..."
@@ -128,8 +128,7 @@
                             <!-- Search button -->
                             <Button Grid.Column="1"
                                     Style="{StaticResource AccentButtonStyle}"
-                                    Padding="20,12,20,12"
-                                    MinHeight="52"
+                                    VerticalAlignment="Stretch"
                                     Command="{x:Bind ViewModel.SearchCommand}"
                                     IsEnabled="{x:Bind ViewModel.IsSearching, Mode=OneWay, Converter={StaticResource InverseBool}}"
                                     x:Uid="Search_SearchBtn" ToolTipService.ToolTip="Search (Enter)"
@@ -140,8 +139,7 @@
                             <!-- Clear button (visible when there's a query) -->
                             <Button Grid.Column="2"
                                     Style="{StaticResource SecondaryButtonStyle}"
-                                    Padding="12,12,12,12"
-                                    MinHeight="52"
+                                    VerticalAlignment="Stretch"
                                     Command="{x:Bind ViewModel.ClearSearchCommand}"
                                     Visibility="{x:Bind ViewModel.QueryText, Mode=OneWay, Converter={StaticResource StringToVis}}"
                                     x:Uid="Search_ClearBtn" Content="Clear" ToolTipService.ToolTip="Clear search"
@@ -802,8 +800,7 @@
 
                                     <!-- Apply button -->
                                     <Button Grid.Column="1"
-                                            Style="{StaticResource GhostButtonStyle}"
-                                            Padding="4,4,4,4" MinHeight="24"
+                                            Style="{StaticResource ToolbarButtonStyle}"
                                             Tag="{x:Bind}"
                                             Click="OnApplySavedFilterClick"
                                             x:Uid="Search_ApplyFilterBtn" Content="Apply" ToolTipService.ToolTip="Apply this filter"
@@ -811,8 +808,7 @@
 
                                     <!-- Remove button -->
                                     <Button Grid.Column="2"
-                                            Style="{StaticResource GhostButtonStyle}"
-                                            Padding="4,4,4,4" MinHeight="24"
+                                            Style="{StaticResource ToolbarButtonStyle}"
                                             Tag="{x:Bind Id}"
                                             Click="OnRemoveSavedFilterClick"
                                             x:Uid="Search_RemoveFilterBtn" Content="Remove" ToolTipService.ToolTip="Remove saved filter"

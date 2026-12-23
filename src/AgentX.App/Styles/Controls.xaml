@@ -9,18 +9,13 @@
     |  borders, deliberate corner radii, and quiet interaction state   |
     |  transitions (no gradient fades, no ambient glows).              |
     |                                                                  |
-    |  Button typography (deliberate hierarchy - confirmed consistent):|
-    |    14px / SemiBold / 40px min-height - AccentButton, Secondary   |
-    |    14px / Normal   / 36px min-height - Ghost, GhostToggle        |
-    |    12px / SemiBold / 32px min-height - FilterChip (compact)      |
-    |    36x36 circle - IconButton               |
-    |  FontFamily = FontPrimary across all button tiers.               |
+    |  One button family, two heights:                                 |
+    |    40px, 14px type - Accent, Secondary, Ghost, GhostToggle       |
+    |    32px, 12px type - CompactAccent, Compact, Toolbar, FilterChip |
+    |  Buttons in one row share a height. A page never sets a button's |
+    |  Padding, MinHeight or FontSize; it picks a style.               |
     +==================================================================+
     -->
-
-    <!-- ===============================================================
-         TRANSITION DURATIONS
-         =============================================================== -->
 
     <!-- ===============================================================
          PRIMARY ACCENT BUTTON - the ARMED machined cap (DESIGN.md).
@@ -30,8 +25,14 @@
          =============================================================== -->
 
     <Style x:Key="AccentButtonStyle" TargetType="Button" BasedOn="{StaticResource ArmedCapButtonStyle}">
-        <Setter Property="Padding" Value="24,12,24,12" />
+        <Setter Property="Padding" Value="20,8,20,8" />
         <Setter Property="MinHeight" Value="40" />
+    </Style>
+
+    <Style x:Key="CompactAccentButtonStyle" TargetType="Button" BasedOn="{StaticResource AccentButtonStyle}">
+        <Setter Property="Padding" Value="12,4,12,4" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="MinHeight" Value="32" />
     </Style>
 
     <!-- ===============================================================
@@ -42,7 +43,12 @@
         <Setter Property="Foreground" Value="{ThemeResource TextSecondaryBrush}" />
         <Setter Property="Padding" Value="20,8,20,8" />
         <Setter Property="MinHeight" Value="40" />
-        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+
+    <Style x:Key="CompactButtonStyle" TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+        <Setter Property="Padding" Value="12,4,12,4" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="MinHeight" Value="32" />
     </Style>
 
     <!-- ===============================================================
@@ -58,7 +64,7 @@
         <Setter Property="FontFamily" Value="{StaticResource FontPrimary}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="FontWeight" Value="Normal" />
-        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="MinHeight" Value="40" />
     </Style>
 
     <!-- ===============================================================
@@ -78,7 +84,7 @@
         <Setter Property="FontFamily" Value="{StaticResource FontPrimary}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="FontWeight" Value="Normal" />
-        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="MinHeight" Value="40" />
     </Style>
 
     <!-- ===============================================================

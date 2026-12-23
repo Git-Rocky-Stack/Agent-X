@@ -342,9 +342,6 @@
 
                         <!-- Send button (visible when NOT generating) -->
                         <Button Style="{StaticResource AccentButtonStyle}"
-                                Padding="12,8,12,8"
-                                MinHeight="44"
-                                MinWidth="44"
                                 Command="{x:Bind ViewModel.AskCommand}"
                                 Visibility="{x:Bind ViewModel.IsGenerating, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}"
                                 x:Uid="AskFiles_SendBtn" Content="Send" ToolTipService.ToolTip="Send question (Enter)"
@@ -467,8 +464,7 @@
 
                                             <!-- Open button -->
                                             <Button Grid.Column="2"
-                                                    Style="{StaticResource GhostButtonStyle}"
-                                                    Padding="4,4,4,4" MinHeight="24"
+                                                    Style="{StaticResource ToolbarButtonStyle}"
                                                     Tag="{x:Bind FilePath}"
                                                     Click="OnOpenCitationClick"
                                                     x:Uid="AskFiles_OpenSourceBtn" Content="Open" ToolTipService.ToolTip="Open source document"

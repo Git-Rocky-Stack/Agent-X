@@ -899,7 +899,6 @@
                     <Button Grid.Column="0"
                             Style="{StaticResource SecondaryButtonStyle}"
                             HorizontalAlignment="Stretch"
-                            Padding="16,12"
                             Command="{x:Bind ViewModel.StartNewChatCommand}"
                             AutomationProperties.LabeledBy="{x:Bind NewChatTileLabel}">
                         <TextBlock HorizontalAlignment="Center"
@@ -911,7 +910,6 @@
                     <Button Grid.Column="1"
                             Style="{StaticResource SecondaryButtonStyle}"
                             HorizontalAlignment="Stretch"
-                            Padding="16,12"
                             Command="{x:Bind ViewModel.NavigateToVaultCommand}"
                             AutomationProperties.LabeledBy="{x:Bind ImportFilesTileLabel}">
                         <TextBlock HorizontalAlignment="Center"
@@ -923,7 +921,6 @@
                     <Button Grid.Column="2"
                             Style="{StaticResource SecondaryButtonStyle}"
                             HorizontalAlignment="Stretch"
-                            Padding="16,12"
                             Command="{x:Bind ViewModel.NavigateToSearchCommand}"
                             AutomationProperties.LabeledBy="{x:Bind SearchTileLabel}">
                         <TextBlock HorizontalAlignment="Center"
@@ -935,7 +932,6 @@
                     <Button Grid.Column="3"
                             Style="{StaticResource SecondaryButtonStyle}"
                             HorizontalAlignment="Stretch"
-                            Padding="16,12"
                             Command="{x:Bind ViewModel.NavigateToAskFilesCommand}"
                             AutomationProperties.LabeledBy="{x:Bind AskFilesTileLabel}">
                         <TextBlock HorizontalAlignment="Center"
@@ -947,7 +943,6 @@
                     <Button Grid.Column="4"
                             Style="{StaticResource SecondaryButtonStyle}"
                             HorizontalAlignment="Stretch"
-                            Padding="16,12"
                             Command="{x:Bind ViewModel.NavigateToQuickActionsCommand}"
                             AutomationProperties.LabeledBy="{x:Bind QuickActionsTileLabel}">
                         <TextBlock HorizontalAlignment="Center"

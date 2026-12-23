@@ -240,9 +240,7 @@
                                VerticalAlignment="Center" />
 
                     <Button Grid.Column="1"
-                            Style="{StaticResource AccentButtonStyle}"
-                            Padding="8,4,8,4"
-                            MinHeight="32"
+                            Style="{StaticResource CompactButtonStyle}"
                             Command="{x:Bind ViewModel.NewConversationCommand}"
                             x:Uid="Chat_NewConversationTip" ToolTipService.ToolTip="New conversation"
                             AutomationProperties.LabeledBy="{x:Bind NewLabel}">
@@ -267,7 +265,6 @@
                     <StackPanel Orientation="Horizontal" Spacing="4">
                         <Button x:Uid="Chat_AllFilterBtn" Content="All"
                                 Style="{StaticResource ToolbarButtonStyle}"
-                                MinHeight="28"
                                 Click="OnFolderFilterClick"
                                 Tag="" />
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.FolderNames, Mode=OneWay}">
@@ -278,7 +275,6 @@
                                 <DataTemplate x:DataType="x:String">
                                     <Button Content="{x:Bind}"
                                             Style="{StaticResource ToolbarButtonStyle}"
-                                            MinHeight="28"
                                             Click="OnFolderFilterClick"
                                             Tag="{x:Bind}" />
                                 </DataTemplate>
@@ -334,20 +330,14 @@
                                 <TextBlock Text="{Binding BranchLabel}"
                                            VerticalAlignment="Center"
                                            Style="{StaticResource CaptionStyle}" />
-                                <Button Grid.Column="1"
+                                <Button Style="{StaticResource ToolbarButtonStyle}" Grid.Column="1"
                                         x:Uid="Chat_MergeToMainTip" Content="Merge" ToolTipService.ToolTip="Merge to main"
                                         Click="MergeBranch_Click"
-                                        Tag="{Binding Conversation.Id}"
-                                        Padding="4,2,4,2"
-                                        MinHeight="24"
-                                        MinWidth="24" />
-                                <Button Grid.Column="2"
+                                        Tag="{Binding Conversation.Id}" />
+                                <Button Style="{StaticResource ToolbarButtonStyle}" Grid.Column="2"
                                         x:Uid="Chat_DeleteBranchTip" Content="Delete" ToolTipService.ToolTip="Delete branch"
                                         Click="DeleteBranch_Click"
-                                        Tag="{Binding Conversation.Id}"
-                                        Padding="4,2,4,2"
-                                        MinHeight="24"
-                                        MinWidth="24" />
+                                        Tag="{Binding Conversation.Id}" />
                             </Grid>
                         </DataTemplate>
                     </TreeView.ItemTemplate>
@@ -374,8 +364,7 @@
                     <!-- Exports every listed conversation in one pass; the per-conversation
                          export dialog only ever covers the open thread. -->
                     <Button Grid.Column="1"
-                            Style="{StaticResource GhostButtonStyle}"
-                            Padding="4" MinWidth="0" MinHeight="0"
+                            Style="{StaticResource ToolbarButtonStyle}"
                             Click="OnExportAllConversationsClick"
                             x:Uid="Chat_ExportAllTip" Content="Export all" ToolTipService.ToolTip="Export all conversations"
                             AutomationProperties.Name="Export all conversations" />
@@ -807,16 +796,12 @@
                                                 <StackPanel Orientation="Horizontal"
                                                             Spacing="4"
                                                             HorizontalAlignment="Right">
-                                                    <Button Style="{StaticResource GhostButtonStyle}"
+                                                    <Button Style="{StaticResource ToolbarButtonStyle}"
                                                             x:Uid="Chat_CancelEditBtn" Content="Cancel"
-                                                            Padding="8,4,8,4"
-                                                            MinHeight="28"
                                                             Click="OnCancelEditClick"
                                                             Tag="{x:Bind}" />
-                                                    <Button Style="{StaticResource AccentButtonStyle}"
+                                                    <Button Style="{StaticResource CompactAccentButtonStyle}"
                                                             x:Uid="Chat_SaveResendBtn" Content="Save &amp; Resend"
-                                                            Padding="8,4,8,4"
-                                                            MinHeight="28"
                                                             Click="OnSaveEditClick"
                                                             Tag="{x:Bind}" />
                                                 </StackPanel>
@@ -1296,8 +1281,7 @@
                                                 x:Uid="Chat_ClearMemoriesBtn" Content="Clear all"
                                                 Style="{StaticResource ToolbarButtonStyle}"
                                                 Command="{x:Bind ViewModel.ClearMemoriesCommand}"
-                                                Visibility="{x:Bind ViewModel.HasMemories, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
-                                                MinHeight="28" />
+                                                Visibility="{x:Bind ViewModel.HasMemories, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
                                     </Grid>
 
                                     <TextBlock x:Uid="Chat_MemoriesHint"
@@ -1358,10 +1342,8 @@
                         </ItemsRepeater.Layout>
                         <ItemsRepeater.ItemTemplate>
                             <DataTemplate x:DataType="x:String">
-                                <Button Style="{StaticResource GhostButtonStyle}"
+                                <Button Style="{StaticResource ToolbarButtonStyle}"
                                         Content="{x:Bind}"
-                                        Padding="12,4"
-                                        MinHeight="28"
                                         MaxWidth="300"
                                         Click="OnSuggestedQuestionClick"
                                         ToolTipService.ToolTip="{x:Bind}">
@@ -1410,37 +1392,24 @@
                         <!-- Voice input buttons -->
                         <StackPanel Grid.Column="1"
                                     Spacing="4"
-                                    VerticalAlignment="Bottom"
-                                    Margin="0,0,0,2">
+                                    VerticalAlignment="Bottom">
 
-                            <!-- Idle: Microphone button (click to start recording, right-click to pick file) -->
-                            <Button Style="{StaticResource ToolbarButtonStyle}"
-                                    Padding="12,8,12,8"
-                                    MinHeight="44"
-                                    MinWidth="44"
+                            <!-- Idle: Voice button (click to start recording, right-click to pick file) -->
+                            <Button Style="{StaticResource GhostButtonStyle}"
                                     Command="{x:Bind ViewModel.ToggleVoiceRecordingCommand}"
                                     Visibility="{x:Bind ViewModel.IsVoiceActive, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}"
                                     x:Uid="Chat_VoiceInputTip" Content="Voice" ToolTipService.ToolTip="Voice input - click to record"
                                     RightTapped="OnMicRightTapped" />
 
-                            <!-- Recording: Stop button with red indicator -->
+                            <!-- Recording: Stop button, edged in the fault red while it is live -->
                             <Button Style="{StaticResource SecondaryButtonStyle}"
-                                    Padding="12,8,12,8"
-                                    MinHeight="44"
-                                    MinWidth="44"
                                     BorderBrush="{ThemeResource ErrorBrush}"
                                     Command="{x:Bind ViewModel.ToggleVoiceRecordingCommand}"
                                     Visibility="{x:Bind ViewModel.IsRecording, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
-                                    x:Uid="Chat_StopRecordingTip" ToolTipService.ToolTip="Stop recording and transcribe">
-                                <Ellipse Width="8" Height="8"
-                                         Fill="{ThemeResource ErrorBrush}" />
-                            </Button>
+                                    x:Uid="Chat_StopRecordingTip" Content="Stop" ToolTipService.ToolTip="Stop recording and transcribe" />
 
                             <!-- Processing: Transcribing spinner -->
-                            <Button Style="{StaticResource ToolbarButtonStyle}"
-                                    Padding="12,8,12,8"
-                                    MinHeight="44"
-                                    MinWidth="44"
+                            <Button Style="{StaticResource GhostButtonStyle}"
                                     IsEnabled="False"
                                     Visibility="{x:Bind ViewModel.IsTranscribing, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
                                     ToolTipService.ToolTip="{x:Bind ViewModel.VoiceStatusMessage, Mode=OneWay}">
@@ -1452,9 +1421,6 @@
                         <ToggleButton Grid.Column="2"
                                       x:Name="ResearchModeToggle"
                                       Style="{StaticResource GhostToggleButtonStyle}"
-                                      Padding="8,8,8,8"
-                                      MinHeight="44"
-                                      MinWidth="44"
                                       IsChecked="{x:Bind ViewModel.IsResearchMode, Mode=TwoWay}"
                                       x:Uid="Chat_ResearchModeToggle" Content="Research"
                                       AutomationProperties.Name="Research mode"
@@ -1462,14 +1428,11 @@
 
                         <ToggleButton Grid.Column="3"
                                       Style="{StaticResource GhostToggleButtonStyle}"
-                                      Padding="8,8,8,8"
-                                      MinHeight="44"
-                                      MinWidth="44"
                                       IsChecked="{x:Bind ViewModel.IsContextInspectorOpen, Mode=TwoWay}"
                                       x:Uid="Chat_InspectAssembledTip" Content="Context" ToolTipService.ToolTip="Inspect the latest assembled chat context" />
 
                         <ComboBox Grid.Column="4"
-                                  MinHeight="44"
+                                  MinHeight="40"
                                   MinWidth="124"
                                   MaxWidth="148"
                                   SelectedIndex="{x:Bind ViewModel.OrchestrationModeIndex, Mode=TwoWay}"
@@ -1489,14 +1452,10 @@
                         <!-- Action buttons stack -->
                         <StackPanel Grid.Column="5"
                                     Spacing="4"
-                                    VerticalAlignment="Bottom"
-                                    Margin="0,0,0,2">
+                                    VerticalAlignment="Bottom">
 
                             <!-- Send button (visible when NOT generating) -->
                             <Button Style="{StaticResource AccentButtonStyle}"
-                                    Padding="12,8,12,8"
-                                    MinHeight="44"
-                                    MinWidth="44"
                                     Command="{x:Bind ViewModel.SendMessageCommand}"
                                     Visibility="{x:Bind ViewModel.IsGenerating, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}"
                                     x:Uid="Chat_SendBtn" Content="Send" ToolTipService.ToolTip="Send message (Enter)"
@@ -1504,9 +1463,6 @@
 
                             <!-- Stop button (visible when generating) -->
                             <Button Style="{StaticResource SecondaryButtonStyle}"
-                                    Padding="12,8,12,8"
-                                    MinHeight="44"
-                                    MinWidth="44"
                                     BorderBrush="{ThemeResource ErrorBrush}"
                                     Command="{x:Bind ViewModel.StopGenerationCommand}"
                                     Visibility="{x:Bind ViewModel.IsGenerating, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"

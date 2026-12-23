@@ -697,7 +697,6 @@
                                           x:Uid="Settings_RevealApiToken" Content="Show"
                                           AutomationProperties.Name="Show API token"
                                           Style="{StaticResource GhostToggleButtonStyle}"
-                                          MinHeight="40"
                                           IsChecked="{x:Bind ViewModel.IsApiTokenRevealed, Mode=TwoWay}" />
 
                             <Button Grid.Column="2"

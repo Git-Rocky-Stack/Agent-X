@@ -305,7 +305,9 @@
     <Style x:Key="MachinedCapButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="{ThemeResource ControlCapBrush}" />
         <Setter Property="Foreground" Value="{ThemeResource TextPrimaryBrush}" />
-        <Setter Property="BorderBrush" Value="{ThemeResource ControlCapBorderBrush}" />
+        <!-- The strong hairline, not the cap border the cards wear: a card may
+             melt into its panel, a control has to show where it can be pressed. -->
+        <Setter Property="BorderBrush" Value="{ThemeResource BorderMediumBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{StaticResource RControl}" />
         <Setter Property="Padding" Value="16,8" />

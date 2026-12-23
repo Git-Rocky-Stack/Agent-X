@@ -665,7 +665,7 @@
 
                     <!-- Back Button (hidden on first step) -->
                     <Button x:Uid="Onb_BackBtn" Content="Back"
-                            Style="{StaticResource SecondaryButtonStyle}"
+                            Style="{StaticResource SecondaryButtonStyle}" HorizontalAlignment="Stretch"
                             Command="{x:Bind ViewModel.PreviousStepCommand}"
                             Visibility="{x:Bind ViewModel.CanGoBack, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                             VerticalAlignment="Center" />
@@ -679,15 +679,13 @@
                         <Button x:Uid="Onb_GetStartedBtn" Content="Get Started"
                                 Style="{StaticResource AccentButtonStyle}"
                                 Command="{x:Bind ViewModel.NextStepCommand}"
-                                Visibility="{x:Bind ViewModel.IsStep0Visible, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                Padding="32,12,32,12" />
+                                Visibility="{x:Bind ViewModel.IsStep0Visible, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
 
                         <!-- "Next" - Steps 1, 2, 3 (not 0 or 4) -->
                         <Button x:Uid="Onb_NextBtn" Content="Next"
                                 Style="{StaticResource AccentButtonStyle}"
                                 Command="{x:Bind ViewModel.NextStepCommand}"
-                                Visibility="{x:Bind ViewModel.ShowNextButton, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                Padding="32,12,32,12" />
+                                Visibility="{x:Bind ViewModel.ShowNextButton, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
 
                         <!-- "Launch Agent-X" - Only on Step 4. The one polished
                              chrome cap on the bench: DESIGN.md allows at most one
@@ -696,8 +694,7 @@
                         <Button x:Uid="Onb_LaunchBtn" Content="Launch Agent-X"
                                 Style="{StaticResource ChromeCapButtonStyle}"
                                 Command="{x:Bind ViewModel.CompleteOnboardingCommand}"
-                                Visibility="{x:Bind ViewModel.IsStep4Visible, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                Padding="32,12,32,12" />
+                                Visibility="{x:Bind ViewModel.IsStep4Visible, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
                     </StackPanel>
                 </Grid>
             </Border>

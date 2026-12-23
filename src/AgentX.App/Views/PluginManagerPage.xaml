@@ -295,10 +295,8 @@
                                TextAlignment="Center"
                                MaxWidth="200"
                                HorizontalAlignment="Center" />
-                    <Button Style="{StaticResource AccentButtonStyle}"
+                    <Button Style="{StaticResource CompactButtonStyle}"
                             HorizontalAlignment="Center"
-                            Padding="16,8,16,8"
-                            MinHeight="34"
                             Command="{x:Bind ViewModel.InstallPluginCommand}"
                             AutomationProperties.LabeledBy="{x:Bind InstallButtonLabel}">
                         <TextBlock x:Name="InstallButtonLabel" x:Uid="Plugin_InstallButton" />
@@ -433,8 +431,7 @@
                                           VerticalAlignment="Center" />
                             <Button x:Name="DetailUninstallSmall"
                                     x:Uid="Plugin_Uninstall" Content="Uninstall"
-                                    Style="{StaticResource GhostButtonStyle}"
-                                    Padding="12,8,12,8" MinHeight="34"
+                                    Style="{StaticResource ToolbarButtonStyle}"
                                     Click="OnUninstallPluginClick" />
                         </StackPanel>
                     </Grid>

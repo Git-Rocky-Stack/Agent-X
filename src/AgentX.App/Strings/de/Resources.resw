@@ -3794,4 +3794,5 @@
   <data name="WfBuilder_MoveUpTip.Content" xml:space="preserve"><value>Nach oben</value></data>
   <data name="WfBuilder_MoveDownTip.Content" xml:space="preserve"><value>Nach unten</value></data>
   <data name="WfBuilder_RemoveStepTip.Content" xml:space="preserve"><value>Löschen</value></data>
+  <data name="Chat_StopRecordingTip.Content" xml:space="preserve"><value>Stopp</value></data>
 </root>

@@ -143,9 +143,7 @@
                         </Border>
 
                         <!-- Refresh button -->
-                        <Button Style="{StaticResource SecondaryButtonStyle}"
-                                Padding="12,8,12,8"
-                                MinHeight="36"
+                        <Button Style="{StaticResource CompactButtonStyle}"
                                 Command="{x:Bind ViewModel.RefreshGraphCommand}"
                                 x:Uid="Graph_RebuildTheKnowledgeGraphTip" ToolTipService.ToolTip="Rebuild the knowledge graph"
                                 AutomationProperties.LabeledBy="{x:Bind RefreshLabel}">
@@ -201,8 +199,7 @@
                         BorderThickness="1"
                         Padding="4">
                     <StackPanel Orientation="Horizontal" Spacing="2">
-                        <Button Style="{StaticResource GhostButtonStyle}"
-                                Padding="8,4,8,4" MinHeight="32" MinWidth="32"
+                        <Button Style="{StaticResource ToolbarButtonStyle}"
                                 Command="{x:Bind ViewModel.ZoomOutCommand}"
                                 x:Uid="Graph_ZoomOutTip" Content="Zoom out" ToolTipService.ToolTip="Zoom Out" />
 
@@ -212,15 +209,13 @@
                                    Foreground="{ThemeResource TextSecondaryBrush}"
                                    Text="{x:Bind local:KnowledgeGraphPage.FormatZoom(ViewModel.ZoomLevel), Mode=OneWay}" />
 
-                        <Button Style="{StaticResource GhostButtonStyle}"
-                                Padding="8,4,8,4" MinHeight="32" MinWidth="32"
+                        <Button Style="{StaticResource ToolbarButtonStyle}"
                                 Command="{x:Bind ViewModel.ZoomInCommand}"
                                 x:Uid="Graph_ZoomInTip" Content="Zoom in" ToolTipService.ToolTip="Zoom In" />
 
                         <Border Width="1" Background="{ThemeResource BorderSubtleBrush}" Margin="2,4,2,4" />
 
-                        <Button Style="{StaticResource GhostButtonStyle}"
-                                Padding="8,4,8,4" MinHeight="32" MinWidth="32"
+                        <Button Style="{StaticResource ToolbarButtonStyle}"
                                 Command="{x:Bind ViewModel.ResetZoomCommand}"
                                 x:Uid="Graph_ResetZoomTip" Content="Reset" ToolTipService.ToolTip="Reset Zoom" />
                     </StackPanel>
@@ -338,8 +333,7 @@
                                            Style="{StaticResource CaptionStrongStyle}"
                                            Foreground="{ThemeResource TextAccentBrush}"
                                            VerticalAlignment="Center" />
-                                <Button Style="{StaticResource GhostButtonStyle}"
-                                        Padding="4,2,4,2" MinHeight="20" MinWidth="20"
+                                <Button Style="{StaticResource ToolbarButtonStyle}"
                                         Command="{x:Bind ViewModel.ClearClusterHighlightCommand}"
                                         x:Uid="Graph_ClearClusterHighlightTip" Content="Clear" ToolTipService.ToolTip="Clear cluster highlight" />
                             </StackPanel>
@@ -419,8 +413,7 @@
                                VerticalAlignment="Center" />
 
                     <Button Grid.Column="1"
-                            Style="{StaticResource GhostButtonStyle}"
-                            Padding="8,4,8,4" MinHeight="28"
+                            Style="{StaticResource ToolbarButtonStyle}"
                             Command="{x:Bind ViewModel.ClearSelectionCommand}"
                             x:Uid="Graph_CloseDetailsPanelTip" Content="Close" ToolTipService.ToolTip="Close details panel" />
                 </Grid>

@@ -160,65 +160,41 @@
                         <TextBlock x:Uid="ModelMgr_PopularModels" Text="Popular models:"
                                    Style="{StaticResource LabelStyle}" />
                         <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button Style="{StaticResource GhostButtonStyle}"
-                                    Padding="12,4,12,4" MinHeight="32"
+                            <Button Style="{StaticResource CompactButtonStyle}"
                                     Command="{x:Bind ViewModel.SetModelSuggestionCommand}"
                                     CommandParameter="llama3.2"
                                     AutomationProperties.LabeledBy="{x:Bind LlamaLabel}">
-                                <Border Style="{StaticResource BadgeDefaultStyle}" Padding="8,4">
-                                    <TextBlock x:Name="LlamaLabel" Text="llama3.2" Style="{StaticResource MonoSmallStyle}"
-                                               Foreground="{ThemeResource TextPrimaryBrush}" />
-                                </Border>
+                                <TextBlock x:Name="LlamaLabel" Text="llama3.2" Style="{StaticResource MonoSmallStyle}" />
                             </Button>
-                            <Button Style="{StaticResource GhostButtonStyle}"
-                                    Padding="12,4,12,4" MinHeight="32"
+                            <Button Style="{StaticResource CompactButtonStyle}"
                                     Command="{x:Bind ViewModel.SetModelSuggestionCommand}"
                                     CommandParameter="mistral"
                                     AutomationProperties.LabeledBy="{x:Bind MistralLabel}">
-                                <Border Style="{StaticResource BadgeDefaultStyle}" Padding="8,4">
-                                    <TextBlock x:Name="MistralLabel" Text="mistral" Style="{StaticResource MonoSmallStyle}"
-                                               Foreground="{ThemeResource TextPrimaryBrush}" />
-                                </Border>
+                                <TextBlock x:Name="MistralLabel" Text="mistral" Style="{StaticResource MonoSmallStyle}" />
                             </Button>
-                            <Button Style="{StaticResource GhostButtonStyle}"
-                                    Padding="12,4,12,4" MinHeight="32"
+                            <Button Style="{StaticResource CompactButtonStyle}"
                                     Command="{x:Bind ViewModel.SetModelSuggestionCommand}"
                                     CommandParameter="phi3"
                                     AutomationProperties.LabeledBy="{x:Bind PhiLabel}">
-                                <Border Style="{StaticResource BadgeDefaultStyle}" Padding="8,4">
-                                    <TextBlock x:Name="PhiLabel" Text="phi3" Style="{StaticResource MonoSmallStyle}"
-                                               Foreground="{ThemeResource TextPrimaryBrush}" />
-                                </Border>
+                                <TextBlock x:Name="PhiLabel" Text="phi3" Style="{StaticResource MonoSmallStyle}" />
                             </Button>
-                            <Button Style="{StaticResource GhostButtonStyle}"
-                                    Padding="12,4,12,4" MinHeight="32"
+                            <Button Style="{StaticResource CompactButtonStyle}"
                                     Command="{x:Bind ViewModel.SetModelSuggestionCommand}"
                                     CommandParameter="qwen2.5"
                                     AutomationProperties.LabeledBy="{x:Bind QwenLabel}">
-                                <Border Style="{StaticResource BadgeDefaultStyle}" Padding="8,4">
-                                    <TextBlock x:Name="QwenLabel" Text="qwen2.5" Style="{StaticResource MonoSmallStyle}"
-                                               Foreground="{ThemeResource TextPrimaryBrush}" />
-                                </Border>
+                                <TextBlock x:Name="QwenLabel" Text="qwen2.5" Style="{StaticResource MonoSmallStyle}" />
                             </Button>
-                            <Button Style="{StaticResource GhostButtonStyle}"
-                                    Padding="12,4,12,4" MinHeight="32"
+                            <Button Style="{StaticResource CompactButtonStyle}"
                                     Command="{x:Bind ViewModel.SetModelSuggestionCommand}"
                                     CommandParameter="gemma2"
                                     AutomationProperties.LabeledBy="{x:Bind GemmaLabel}">
-                                <Border Style="{StaticResource BadgeDefaultStyle}" Padding="8,4">
-                                    <TextBlock x:Name="GemmaLabel" Text="gemma2" Style="{StaticResource MonoSmallStyle}"
-                                               Foreground="{ThemeResource TextPrimaryBrush}" />
-                                </Border>
+                                <TextBlock x:Name="GemmaLabel" Text="gemma2" Style="{StaticResource MonoSmallStyle}" />
                             </Button>
-                            <Button Style="{StaticResource GhostButtonStyle}"
-                                    Padding="12,4,12,4" MinHeight="32"
+                            <Button Style="{StaticResource CompactButtonStyle}"
                                     Command="{x:Bind ViewModel.SetModelSuggestionCommand}"
                                     CommandParameter="deepseek-r1"
                                     AutomationProperties.LabeledBy="{x:Bind DeepseekRLabel}">
-                                <Border Style="{StaticResource BadgeDefaultStyle}" Padding="8,4">
-                                    <TextBlock x:Name="DeepseekRLabel" Text="deepseek-r1" Style="{StaticResource MonoSmallStyle}"
-                                               Foreground="{ThemeResource TextPrimaryBrush}" />
-                                </Border>
+                                <TextBlock x:Name="DeepseekRLabel" Text="deepseek-r1" Style="{StaticResource MonoSmallStyle}" />
                             </Button>
                         </StackPanel>
                     </StackPanel>
@@ -313,22 +289,19 @@
                                     <!-- Row 0: Action buttons -->
                                     <StackPanel Grid.Row="0" Grid.Column="1"
                                                 Orientation="Horizontal" Spacing="8">
-                                        <Button Style="{StaticResource SecondaryButtonStyle}"
-                                                Padding="16,8,16,8" MinHeight="34"
+                                        <Button Style="{StaticResource CompactButtonStyle}"
                                                 Tag="{x:Bind Id, Mode=OneWay}"
                                                 Click="OnSetActiveModelClick"
                                                 IsEnabled="{x:Bind IsActive, Mode=OneWay, Converter={StaticResource InverseBool}}"
                                                 AutomationProperties.LabeledBy="{Binding ElementName=SetActiveLabel}">
                                             <TextBlock x:Name="SetActiveLabel" x:Uid="ModelMgr_SetActive" Text="Set Active" />
                                         </Button>
-                                        <Button Style="{StaticResource GhostButtonStyle}"
-                                                Padding="12,8,12,8" MinHeight="34"
+                                        <Button Style="{StaticResource ToolbarButtonStyle}"
                                                 Tag="{x:Bind Name, Mode=OneWay}"
                                                 x:Uid="ModelMgr_CopyModelNameTip" Content="Copy" ToolTipService.ToolTip="Copy model name"
                                                 AutomationProperties.Name="Copy model name"
                                                 Click="OnCopyModelNameClick" />
-                                        <Button Style="{StaticResource GhostButtonStyle}"
-                                                Padding="12,8,12,8" MinHeight="34"
+                                        <Button Style="{StaticResource ToolbarButtonStyle}"
                                                 Tag="{x:Bind Id, Mode=OneWay}"
                                                 x:Uid="ModelMgr_DeleteModelTip" Content="Delete" ToolTipService.ToolTip="Delete model"
                                                 AutomationProperties.Name="Delete model"

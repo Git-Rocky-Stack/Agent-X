@@ -95,8 +95,7 @@
                                         CommandParameter="{x:Bind Value}"
                                         HorizontalAlignment="Stretch"
                                         HorizontalContentAlignment="Left"
-                                        Style="{StaticResource GhostButtonStyle}"
-                                        Padding="12,8" />
+                                        Style="{StaticResource GhostButtonStyle}" />
                             </DataTemplate>
                         </ItemsRepeater.ItemTemplate>
                     </ItemsRepeater>

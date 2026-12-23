@@ -3794,4 +3794,5 @@
   <data name="WfBuilder_MoveUpTip.Content" xml:space="preserve"><value>上移</value></data>
   <data name="WfBuilder_MoveDownTip.Content" xml:space="preserve"><value>下移</value></data>
   <data name="WfBuilder_RemoveStepTip.Content" xml:space="preserve"><value>删除</value></data>
+  <data name="Chat_StopRecordingTip.Content" xml:space="preserve"><value>停止</value></data>
 </root>

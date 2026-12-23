@@ -83,7 +83,6 @@
                     <Button Style="{StaticResource SecondaryButtonStyle}"
                             Command="{x:Bind ViewModel.ToggleMultiSelectCommand}"
                             x:Uid="Vault_ToggleMultiSelectModeTip" ToolTipService.ToolTip="Toggle multi-select mode"
-                            Padding="12,4" MinHeight="32"
                             AutomationProperties.LabeledBy="{x:Bind SelectLabel}">
                         <TextBlock x:Name="SelectLabel" x:Uid="Vault_Select" Text="Select" />
                     </Button>
@@ -115,10 +114,10 @@
                                    Style="{StaticResource CaptionStyle}" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <Button x:Uid="Vault_SkipDuplicates" Content="Skip Duplicates" Style="{StaticResource SecondaryButtonStyle}"
-                                Command="{x:Bind ViewModel.SkipDuplicatesCommand}" Padding="12,4" />
-                        <Button x:Uid="Vault_ImportAll" Content="Import All" Style="{StaticResource GhostButtonStyle}"
-                                Command="{x:Bind ViewModel.ImportAllAnywayCommand}" Padding="12,4" />
+                        <Button x:Uid="Vault_SkipDuplicates" Content="Skip Duplicates" Style="{StaticResource CompactButtonStyle}"
+                                Command="{x:Bind ViewModel.SkipDuplicatesCommand}" />
+                        <Button x:Uid="Vault_ImportAll" Content="Import All" Style="{StaticResource ToolbarButtonStyle}"
+                                Command="{x:Bind ViewModel.ImportAllAnywayCommand}" />
                         <Button Style="{StaticResource ToolbarButtonStyle}"
                                 x:Uid="Vault_DismissDuplicateWarning" Content="Dismiss"
                                 AutomationProperties.Name="Dismiss duplicate warning"
@@ -287,8 +286,7 @@
                             </ItemsRepeater.Layout>
                             <ItemsRepeater.ItemTemplate>
                                 <DataTemplate x:DataType="vm:TagDisplayItem">
-                                    <Button Style="{StaticResource GhostButtonStyle}"
-                                            Padding="8,4" MinHeight="28"
+                                    <Button Style="{StaticResource ToolbarButtonStyle}"
                                             Tag="{x:Bind Name}"
                                             Click="OnFilterTagClick"
                                             AutomationProperties.LabeledBy="{Binding ElementName=KnowledgeVaultPageLabel}">
@@ -415,12 +413,11 @@
                         <TextBlock Style="{StaticResource BodyStyle}">
                             <Run Text="{x:Bind ViewModel.SelectedCount, Mode=OneWay}" /><Run x:Uid="Vault_Selected" Text=" selected" />
                         </TextBlock>
-                        <Button x:Uid="Vault_SelectAll" Content="Select All" Style="{StaticResource GhostButtonStyle}"
-                                Command="{x:Bind ViewModel.SelectAllDocumentsCommand}"
-                                Padding="8,4" MinHeight="28" />
+                        <Button x:Uid="Vault_SelectAll" Content="Select All" Style="{StaticResource ToolbarButtonStyle}"
+                                Command="{x:Bind ViewModel.SelectAllDocumentsCommand}" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                        <Button Style="{StaticResource SecondaryButtonStyle}" Padding="12,4"
+                        <Button Style="{StaticResource CompactButtonStyle}"
                                 Command="{x:Bind ViewModel.BulkReindexCommand}"
                                 AutomationProperties.LabeledBy="{x:Bind ReIndexLabel}">
                             <TextBlock x:Name="ReIndexLabel" x:Uid="Vault_ReIndex" Text="Re-index" />
@@ -695,24 +692,21 @@
                                         </Button>
 
                                         <!-- Re-index -->
-                                        <Button Style="{StaticResource GhostButtonStyle}"
-                                                Padding="8,4,8,4" MinHeight="32"
+                                        <Button Style="{StaticResource ToolbarButtonStyle}"
                                                 Tag="{x:Bind Id}"
                                                 Click="OnReindexClick"
                                                 x:Uid="Vault_ReIndexDocumentTip" Content="Re-index" ToolTipService.ToolTip="Re-index document"
                                                 AutomationProperties.Name="Re-index document" />
 
                                         <!-- Open in Explorer -->
-                                        <Button Style="{StaticResource GhostButtonStyle}"
-                                                Padding="8,4,8,4" MinHeight="32"
+                                        <Button Style="{StaticResource ToolbarButtonStyle}"
                                                 Tag="{x:Bind FilePath}"
                                                 Click="OnOpenInExplorerClick"
                                                 x:Uid="Vault_OpenFileLocationTip" Content="Show in folder" ToolTipService.ToolTip="Open file location"
                                                 AutomationProperties.Name="Open file location" />
 
                                         <!-- Delete -->
-                                        <Button Style="{StaticResource GhostButtonStyle}"
-                                                Padding="8,4,8,4" MinHeight="32"
+                                        <Button Style="{StaticResource ToolbarButtonStyle}"
                                                 Tag="{x:Bind Id}"
                                                 Click="OnDeleteDocumentClick"
                                                 x:Uid="Vault_DeleteDocumentTip" Content="Delete" ToolTipService.ToolTip="Delete document"
@@ -1235,8 +1229,7 @@
                                             </StackPanel>
 
                                             <Button Grid.Column="2"
-                                                    Style="{StaticResource GhostButtonStyle}"
-                                                    Padding="4" MinWidth="0" MinHeight="0"
+                                                    Style="{StaticResource ToolbarButtonStyle}"
                                                     VerticalAlignment="Top"
                                                     Tag="{x:Bind Id}"
                                                     Click="OnDeleteAnnotationClick"

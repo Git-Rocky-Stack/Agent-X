@@ -384,8 +384,7 @@
                                             </Border>
 
                                             <Button Grid.Column="1"
-                                                    Style="{StaticResource AccentButtonStyle}"
-                                                    Padding="16,8,16,8" MinHeight="34"
+                                                    Style="{StaticResource CompactButtonStyle}"
                                                     Visibility="{x:Bind IsInstalled, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}"
                                                     Tag="{x:Bind Name, Mode=OneWay}"
                                                     Click="OnInstallModelClick"
@@ -473,8 +472,7 @@
                                             </Border>
 
                                             <Button Grid.Column="1"
-                                                    Style="{StaticResource AccentButtonStyle}"
-                                                    Padding="16,8,16,8" MinHeight="34"
+                                                    Style="{StaticResource CompactButtonStyle}"
                                                     Visibility="{x:Bind IsInstalled, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}"
                                                     Tag="{x:Bind Name, Mode=OneWay}"
                                                     Click="OnInstallModelClick"
@@ -562,8 +560,7 @@
                                             </Border>
 
                                             <Button Grid.Column="1"
-                                                    Style="{StaticResource AccentButtonStyle}"
-                                                    Padding="16,8,16,8" MinHeight="34"
+                                                    Style="{StaticResource CompactButtonStyle}"
                                                     Visibility="{x:Bind IsInstalled, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}"
                                                     Tag="{x:Bind Name, Mode=OneWay}"
                                                     Click="OnInstallModelClick"
