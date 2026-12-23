@@ -17,14 +17,37 @@ public sealed class InboxViewModelTests
     private readonly Mock<ICollectionService> _collectionService = new();
     private readonly Mock<IOperationsDrillInService> _operationsDrillInService = new();
 
+    public InboxViewModelTests() =>
+        _inboxService.Setup(service => service.GetStatusCountsAsync()).ReturnsAsync(Pending(0));
+
+    private static Dictionary<string, int> Pending(int count) => new() { ["pending"] = count };
+
+    [Fact]
+    public async Task Each_status_says_how_many_items_it_stands_for()
+    {
+        _collectionService.Setup(service => service.GetAllCollectionsAsync()).ReturnsAsync(Array.Empty<CollectionEntity>());
+        _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, int.MaxValue))
+            .ReturnsAsync(Array.Empty<InboxItemEntity>());
+        _inboxService.Setup(service => service.GetStatusCountsAsync())
+            .ReturnsAsync(new Dictionary<string, int> { ["pending"] = 2, ["accepted"] = 1200 });
+        var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For());
+
+        viewModel.StatusFilters.Should().OnlyContain(status => status.Count == null, "nothing was counted yet");
+        await viewModel.InitializeAsync();
+
+        viewModel.StatusFilters.Select(status => (status.Value, status.Count))
+            .Should().Equal(("pending", 2), ("accepted", 1200), ("rejected", 0), ("deferred", 0), ("all", 1202));
+        viewModel.PendingCount.Should().Be(2);
+    }
+
     [Fact]
     public async Task InitializeAsync_focuses_requested_operations_item()
     {
         _collectionService.Setup(service => service.GetAllCollectionsAsync())
             .ReturnsAsync(Array.Empty<CollectionEntity>());
-        _inboxService.Setup(service => service.GetPendingCountAsync())
-            .ReturnsAsync(2);
-        _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, 100))
+        _inboxService.Setup(service => service.GetStatusCountsAsync())
+            .ReturnsAsync(Pending(2));
+        _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, int.MaxValue))
             .ReturnsAsync(
             [
                 new InboxItemEntity
@@ -68,9 +91,9 @@ public sealed class InboxViewModelTests
     {
         _collectionService.Setup(service => service.GetAllCollectionsAsync())
             .ReturnsAsync(Array.Empty<CollectionEntity>());
-        _inboxService.Setup(service => service.GetPendingCountAsync())
-            .ReturnsAsync(1);
-        _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, 100))
+        _inboxService.Setup(service => service.GetStatusCountsAsync())
+            .ReturnsAsync(Pending(1));
+        _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, int.MaxValue))
             .ReturnsAsync(
             [
                 new InboxItemEntity
@@ -82,7 +105,7 @@ public sealed class InboxViewModelTests
                     AddedAt = DateTime.UtcNow.AddMinutes(-30)
                 }
             ]);
-        _inboxService.Setup(service => service.GetAllItemsAsync(null, 0, 100))
+        _inboxService.Setup(service => service.GetAllItemsAsync(null, 0, int.MaxValue))
             .ReturnsAsync(
             [
                 new InboxItemEntity
@@ -122,9 +145,9 @@ public sealed class InboxViewModelTests
     {
         _collectionService.Setup(service => service.GetAllCollectionsAsync())
             .ReturnsAsync(Array.Empty<CollectionEntity>());
-        _inboxService.Setup(service => service.GetPendingCountAsync())
-            .ReturnsAsync(2);
-        _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, 100))
+        _inboxService.Setup(service => service.GetStatusCountsAsync())
+            .ReturnsAsync(Pending(2));
+        _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, int.MaxValue))
             .ReturnsAsync(
             [
                 new InboxItemEntity
@@ -167,9 +190,9 @@ public sealed class InboxViewModelTests
     {
         _collectionService.Setup(service => service.GetAllCollectionsAsync())
             .ReturnsAsync(Array.Empty<CollectionEntity>());
-        _inboxService.Setup(service => service.GetPendingCountAsync())
-            .ReturnsAsync(2);
-        _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, 100))
+        _inboxService.Setup(service => service.GetStatusCountsAsync())
+            .ReturnsAsync(Pending(2));
+        _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, int.MaxValue))
             .ReturnsAsync(
             [
                 new InboxItemEntity
@@ -212,10 +235,10 @@ public sealed class InboxViewModelTests
     {
         _collectionService.Setup(service => service.GetAllCollectionsAsync())
             .ReturnsAsync(Array.Empty<CollectionEntity>());
-        _inboxService.SetupSequence(service => service.GetPendingCountAsync())
-            .ReturnsAsync(2)
-            .ReturnsAsync(1);
-        _inboxService.SetupSequence(service => service.GetAllItemsAsync("pending", 0, 100))
+        _inboxService.SetupSequence(service => service.GetStatusCountsAsync())
+            .ReturnsAsync(Pending(2))
+            .ReturnsAsync(Pending(1));
+        _inboxService.SetupSequence(service => service.GetAllItemsAsync("pending", 0, int.MaxValue))
             .ReturnsAsync(
             [
                 new InboxItemEntity
@@ -271,7 +294,7 @@ public sealed class InboxViewModelTests
     [Fact]
     public async Task AcceptItemCommand_when_content_is_already_in_the_vault_says_it_was_linked()
     {
-        _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, 100))
+        _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, int.MaxValue))
             .ReturnsAsync(Array.Empty<InboxItemEntity>());
         _inboxService.Setup(service => service.AcceptItemAsync(3, null))
             .ReturnsAsync(new InboxAcceptResult(3, InboxAcceptOutcome.AlreadyInVault, 12));
@@ -317,7 +340,7 @@ public sealed class InboxViewModelTests
     [Fact]
     public async Task A_list_that_cannot_be_read_is_not_called_empty()
     {
-        _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, 100))
+        _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, int.MaxValue))
             .ThrowsAsync(new InvalidOperationException("SQLITE_BUSY"));
         var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For());
 
@@ -361,9 +384,9 @@ public sealed class InboxViewModelTests
 
     private async Task<InboxViewModel> CreateWithClipAsync()
     {
-        _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, 100))
+        _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, int.MaxValue))
             .ReturnsAsync([new InboxItemEntity { Id = 4, FileName = "clip.md", Status = "pending", AddedAt = DateTime.UtcNow }]);
-        _inboxService.Setup(service => service.GetPendingCountAsync()).ReturnsAsync(1);
+        _inboxService.Setup(service => service.GetStatusCountsAsync()).ReturnsAsync(Pending(1));
         var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For());
         await viewModel.RefreshCommand.ExecuteAsync(null);
         return viewModel;
@@ -372,7 +395,7 @@ public sealed class InboxViewModelTests
     [Fact]
     public async Task AcceptAllCommand_with_failures_does_not_claim_everything_was_accepted()
     {
-        _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, 100))
+        _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, int.MaxValue))
             .ReturnsAsync(Array.Empty<InboxItemEntity>());
         _inboxService.Setup(service => service.AcceptAllPendingAsync())
             .ReturnsAsync(new InboxBatchAcceptResult(2, 1, 0, 1));
@@ -388,7 +411,7 @@ public sealed class InboxViewModelTests
     [Fact]
     public async Task AcceptAllCommand_that_accepts_nothing_is_a_failure()
     {
-        _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, 100))
+        _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, int.MaxValue))
             .ReturnsAsync(Array.Empty<InboxItemEntity>());
         _inboxService.Setup(service => service.AcceptAllPendingAsync())
             .ReturnsAsync(new InboxBatchAcceptResult(0, 0, 0, 2));
@@ -410,7 +433,7 @@ public sealed class InboxViewModelTests
             .Returns((string _, object[] args) => $"Übernommen: {args[0]}");
         localization.Setup(l => l.GetString("Inbox_AcceptedWithVault", It.IsAny<object[]>()))
             .Returns((string _, object[] args) => $"{args[0]}, bereits im Tresor: {args[1]}");
-        _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, 100))
+        _inboxService.Setup(service => service.GetAllItemsAsync("pending", 0, int.MaxValue))
             .ReturnsAsync(Array.Empty<InboxItemEntity>());
         _inboxService.Setup(service => service.AcceptAllPendingAsync())
             .ReturnsAsync(new InboxBatchAcceptResult(0, 1, 0, 0));
@@ -460,23 +483,23 @@ public sealed class InboxViewModelTests
     [Fact]
     public async Task FilterByStatusCommand_filters_by_the_value_behind_the_name()
     {
-        _inboxService.Setup(service => service.GetAllItemsAsync(It.IsAny<string?>(), 0, 100))
+        _inboxService.Setup(service => service.GetAllItemsAsync(It.IsAny<string?>(), 0, int.MaxValue))
             .ReturnsAsync(Array.Empty<InboxItemEntity>());
         var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For("fr"));
 
         await viewModel.FilterByStatusCommand.ExecuteAsync(viewModel.StatusFilters.Single(o => o.Label == "Reporté").Value);
         viewModel.StatusFilter.Should().Be("deferred");
-        _inboxService.Verify(service => service.GetAllItemsAsync("deferred", 0, 100), Times.Once);
+        _inboxService.Verify(service => service.GetAllItemsAsync("deferred", 0, int.MaxValue), Times.Once);
 
         await viewModel.FilterByStatusCommand.ExecuteAsync(viewModel.StatusFilters.Single(o => o.Label == "Tous").Value);
         viewModel.StatusFilter.Should().Be("all");
-        _inboxService.Verify(service => service.GetAllItemsAsync(null, 0, 100), Times.Once);
+        _inboxService.Verify(service => service.GetAllItemsAsync(null, 0, int.MaxValue), Times.Once);
     }
 
     [Fact]
     public async Task Each_item_shows_its_status_in_the_users_language()
     {
-        _inboxService.Setup(service => service.GetAllItemsAsync(null, 0, 100))
+        _inboxService.Setup(service => service.GetAllItemsAsync(null, 0, int.MaxValue))
             .ReturnsAsync(
             [
                 new InboxItemEntity { Id = 1, FileName = "a.md", Status = "pending", AddedAt = DateTime.UtcNow },
@@ -497,13 +520,13 @@ public sealed class InboxViewModelTests
     [Fact]
     public async Task RefreshCommand_picks_up_items_that_arrived_while_the_page_was_open()
     {
-        _inboxService.SetupSequence(service => service.GetAllItemsAsync("pending", 0, 100))
+        _inboxService.SetupSequence(service => service.GetAllItemsAsync("pending", 0, int.MaxValue))
             .ReturnsAsync(Array.Empty<InboxItemEntity>())
             .ReturnsAsync(
             [
                 new InboxItemEntity { Id = 3, FileName = "clip.md", FileType = "Markdown", Status = "pending", AddedAt = DateTime.UtcNow },
             ]);
-        _inboxService.Setup(service => service.GetPendingCountAsync()).ReturnsAsync(1);
+        _inboxService.Setup(service => service.GetStatusCountsAsync()).ReturnsAsync(Pending(1));
         _collectionService.Setup(service => service.GetAllCollectionsAsync())
             .ReturnsAsync(Array.Empty<CollectionEntity>());
         var viewModel = new InboxViewModel(_inboxService.Object, _collectionService.Object, ReswLocalization.For());

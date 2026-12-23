@@ -93,6 +93,7 @@
     <!-- KnowledgeVaultViewModel is pure document-orchestration logic aside from an App.GetService seam stubbed in tests. -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\KnowledgeVaultViewModel.cs" Link="ViewModels\KnowledgeVaultViewModel.cs" />
     <Compile Include="..\..\src\AgentX.App\ViewModels\FilterOption.cs" Link="ViewModels\FilterOption.cs" />
+    <Compile Include="..\..\src\AgentX.App\ViewModels\FilterChoice.cs" Link="ViewModels\FilterChoice.cs" />
     <Compile Include="..\..\src\AgentX.App\ViewModels\FilterPicker.cs" Link="ViewModels\FilterPicker.cs" />
     <Compile Include="..\..\src\AgentX.App\ViewModels\ConversationFolders.cs" Link="ViewModels\ConversationFolders.cs" />
     <Compile Include="..\..\src\AgentX.App\ViewModels\ChatChoices.cs" Link="ViewModels\ChatChoices.cs" />

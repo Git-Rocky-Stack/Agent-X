@@ -443,6 +443,21 @@ public sealed class InboxServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task GetStatusCountsAsync_CountsEachStatusThatHasItems()
+    {
+        var h = NewHarness();
+        h.Seed(ctx =>
+        {
+            ctx.InboxItems.Add(NewItem(status: "pending", fileName: "p1.txt"));
+            ctx.InboxItems.Add(NewItem(status: "pending", fileName: "p2.txt"));
+            ctx.InboxItems.Add(NewItem(status: "accepted", fileName: "a.txt"));
+        });
+
+        (await h.Service.GetStatusCountsAsync()).Should().Equal(
+            new Dictionary<string, int> { ["pending"] = 2, ["accepted"] = 1 });
+    }
+
+    [Fact]
     public async Task GetPendingCountAsync_DbDisposed_RethrowsFromCatch()
     {
         var h = NewHarness();

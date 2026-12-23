@@ -48,7 +48,7 @@ public partial class InboxViewModel : ObservableObject
     /// The STATUS list: each filter's value (what <see cref="StatusFilter"/> and the inbox
     /// service use) and the name shown for it in the user's language.
     /// </summary>
-    public IReadOnlyList<InboxStatusFilterOption> StatusFilters { get; }
+    public IReadOnlyList<FilterChoice> StatusFilters { get; }
 
     public InboxViewModel(
         IInboxService inboxService,
@@ -62,7 +62,7 @@ public partial class InboxViewModel : ObservableObject
         _operationsDrillInService = operationsDrillInService;
 
         StatusFilters = new[] { "pending", "accepted", "rejected", "deferred", "all" }
-            .Select(value => new InboxStatusFilterOption(value, DescribeStatus(value)))
+            .Select(value => new FilterChoice(value, DescribeStatus(value)))
             .ToList();
         MarkSelectedFilter();
     }
@@ -100,7 +100,7 @@ public partial class InboxViewModel : ObservableObject
         try
         {
             var filter = StatusFilter == "all" ? null : StatusFilter;
-            var items = await _inboxService.GetAllItemsAsync(filter, 0, 100);
+            var items = await _inboxService.GetAllItemsAsync(filter, take: int.MaxValue);
 
             InboxItems.Clear();
             foreach (var item in items)
@@ -131,7 +131,14 @@ public partial class InboxViewModel : ObservableObject
 
             ReapplyFocusedInboxItem();
             IsEmpty = InboxItems.Count == 0;
-            PendingCount = await _inboxService.GetPendingCountAsync();
+
+            var counts = await _inboxService.GetStatusCountsAsync();
+            foreach (var option in StatusFilters)
+            {
+                option.Count = option.Value == "all" ? counts.Values.Sum() : counts.GetValueOrDefault(option.Value);
+            }
+
+            PendingCount = counts.GetValueOrDefault("pending");
             return true;
         }
         catch (Exception ex)
@@ -404,19 +411,6 @@ public partial class InboxViewModel : ObservableObject
             option.IsSelected = option.Value == StatusFilter;
         }
     }
-}
-
-/// <summary>A STATUS filter: the value the inbox is filtered by and the name shown for it.</summary>
-public sealed partial class InboxStatusFilterOption(string value, string label) : ObservableObject
-{
-    public string Value { get; } = value;
-
-    public string Label { get; } = label;
-
-    /// <summary>True for the filter the list is showing.</summary>
-    [ObservableProperty] private bool _isSelected;
-
-    public override string ToString() => Label;
 }
 
 public partial class InboxDisplayItem : ObservableObject

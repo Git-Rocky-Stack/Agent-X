@@ -37,7 +37,7 @@ public sealed class AnnotationsViewModelTests
         capturedRequest!.Markdown.Should().Be("# Agent-X Annotations");
         capturedRequest.SuggestedFileName.Should().StartWith("agent-x-annotations-");
         capturedRequest.SuggestedFileName.Should().EndWith(".md");
-        vm.ExportStatus.Should().Be("Annotations exported to annotations.md: 3");
+        vm.Outcome.Should().Be(Outcome.Done("Annotations exported to annotations.md: 3"));
     }
 
     [Fact]
@@ -56,7 +56,7 @@ public sealed class AnnotationsViewModelTests
 
         await vm.ExportAnnotationsCommand.ExecuteAsync(null);
 
-        vm.ExportStatus.Should().Be("Export cancelled");
+        vm.Outcome.Should().BeNull("the user closed the dialog and knows it");
     }
 
     // --- Deleting ---
@@ -104,7 +104,7 @@ public sealed class AnnotationsViewModelTests
 
         annotations.Verify(service => service.DeleteAnnotationAsync(It.IsAny<long>()), Times.Never);
         vm.Annotations.Should().ContainSingle();
-        vm.ErrorMessage.Should().BeEmpty();
+        vm.Outcome.Should().BeNull();
     }
 
     [Fact]
@@ -201,7 +201,7 @@ public sealed class AnnotationsViewModelTests
         var annotations = new Mock<IAnnotationService>();
         annotations.Setup(service => service.GetAnnotationsByColorAsync(It.IsAny<string>()))
             .ReturnsAsync(Array.Empty<AnnotationEntity>());
-        annotations.Setup(service => service.GetAllAnnotationsAsync(0, 200))
+        annotations.Setup(service => service.GetAllAnnotationsAsync(0, int.MaxValue))
             .ReturnsAsync(Array.Empty<AnnotationEntity>());
         var vm = new AnnotationsViewModel(annotations.Object, ReswLocalization.For("de"));
 
@@ -211,14 +211,14 @@ public sealed class AnnotationsViewModelTests
 
         await vm.FilterByColorCommand.ExecuteAsync(vm.ColorOptions.Single(o => o.Label == "Alle").Value);
         vm.SelectedColorFilter.Should().Be("All");
-        annotations.Verify(service => service.GetAllAnnotationsAsync(0, 200), Times.Once);
+        annotations.Verify(service => service.GetAllAnnotationsAsync(0, int.MaxValue), Times.Once);
     }
 
     [Fact]
-    public async Task ColorStats_NameEachColourInTheUsersLanguage()
+    public async Task ColorOptions_SayHowManyAnnotationsEachColorHas()
     {
         var annotations = new Mock<IAnnotationService>();
-        annotations.Setup(service => service.GetAllAnnotationsAsync(0, 200))
+        annotations.Setup(service => service.GetAllAnnotationsAsync(0, int.MaxValue))
             .ReturnsAsync(Array.Empty<AnnotationEntity>());
         annotations.Setup(service => service.GetColorDistributionAsync())
             .ReturnsAsync(new Dictionary<string, int> { ["yellow"] = 3, ["purple"] = 1 });
@@ -226,8 +226,9 @@ public sealed class AnnotationsViewModelTests
 
         await vm.InitializeAsync();
 
-        vm.ColorStats.Select(stat => (stat.Color, stat.ColorLabel, stat.Count))
-            .Should().Equal(("yellow", "黄色", 3), ("purple", "紫", 1));
+        vm.ColorOptions.Select(option => (option.Value, option.Count)).Should().Equal(
+            ("All", 4), ("yellow", 3), ("green", 0), ("blue", 0), ("red", 0), ("purple", 1));
+        vm.ColorOptions[1].SpokenName.Should().Be("黄色: 3");
     }
 
     [Fact]
@@ -326,12 +327,13 @@ public sealed class AnnotationsViewModelTests
     public async Task AListThatCannotBeRead_SaysSoInsteadOfLookingEmpty()
     {
         var annotations = AnnotationsWith([]);
-        annotations.Setup(service => service.GetAllAnnotationsAsync(0, 200)).ThrowsAsync(new InvalidOperationException("locked"));
+        annotations.Setup(service => service.GetAllAnnotationsAsync(0, int.MaxValue)).ThrowsAsync(new InvalidOperationException("locked"));
         var vm = new AnnotationsViewModel(annotations.Object, ReswLocalization.For());
 
         await vm.InitializeAsync();
 
-        vm.ErrorMessage.Should().StartWith("The annotations could not be loaded.");
+        vm.Outcome!.IsFailure.Should().BeTrue();
+        vm.Outcome.Text.Should().StartWith("The annotations could not be loaded.");
         vm.IsEmpty.Should().BeFalse();
     }
 
@@ -339,7 +341,7 @@ public sealed class AnnotationsViewModelTests
     {
         var annotations = new Mock<IAnnotationService>();
         annotations.Setup(service => service.SearchAnnotationsAsync(It.IsAny<string>())).ReturnsAsync(found);
-        annotations.Setup(service => service.GetAllAnnotationsAsync(0, 200)).ReturnsAsync(found);
+        annotations.Setup(service => service.GetAllAnnotationsAsync(0, int.MaxValue)).ReturnsAsync(found);
         annotations.Setup(service => service.GetColorDistributionAsync()).ReturnsAsync(new Dictionary<string, int>());
         return annotations;
     }

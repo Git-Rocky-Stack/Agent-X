@@ -425,7 +425,7 @@
   <data name="UserGuide_Annotations_Title.Text" xml:space="preserve"><value>注釈とハイライト</value></data>
   <data name="UserGuide_Annotations_Description.Text" xml:space="preserve"><value>注釈は、Vault のドキュメントのテキストに付けるハイライトとメモです。注釈を追加するには、Knowledge Vault で [詳細] からドキュメントのプレビューを開き、「ドキュメントのテキスト」に表示されたパッセージのテキストを選択し、必要に応じてメモを入力して [注釈を保存] をクリックします。注釈ページにはすべての注釈が一覧表示され、検索、編集、削除、エクスポートができます。</value></data>
   <data name="UserGuide_Annotations_Creating_Title.Text" xml:space="preserve"><value>注釈の操作</value></data>
-  <data name="UserGuide_Annotations_Create1.Text" xml:space="preserve"><value>検索と絞り込み：検索ボックスに入力すると、ハイライトしたテキストかメモにその語句を含む注釈が見つかります。[色でフィルター] で色を選ぶこともでき、「分布」には色ごとの注釈の数が表示されます。</value></data>
+  <data name="UserGuide_Annotations_Create1.Text" xml:space="preserve"><value>検索と絞り込み：検索ボックスに入力すると、ハイライトしたテキストかメモにその語句を含む注釈が見つかります。[色でフィルター] で色を選ぶこともでき、それぞれの色には注釈の数が表示されます。</value></data>
   <data name="UserGuide_Annotations_Create2.Text" xml:space="preserve"><value>編集と削除：注釈を編集すると、メモと色を変更できます。削除する前に確認が表示されます。ドキュメント自体は変更されません。タグ、メモ内の Markdown、注釈どうしのリンクには対応していません。</value></data>
   <data name="UserGuide_Annotations_Create3.Text" xml:space="preserve"><value>エクスポート：[Markdown としてエクスポート] で、すべての注釈を名前を付けた Markdown ファイルに保存します。</value></data>
   <data name="UserGuide_Annotations_Surfacing_Title.Text" xml:space="preserve"><value>注釈の表示場所</value></data>
@@ -594,8 +594,6 @@
   <data name="Annot_UnknownDocument" xml:space="preserve"><value>不明</value></data>
   <data name="Annot_UpdateFailed" xml:space="preserve"><value>注釈は保存されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Annot_DeleteFailed" xml:space="preserve"><value>注釈は削除されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
-  <data name="Annot_ExportUnavailable" xml:space="preserve"><value>エクスポートを利用できません</value></data>
-  <data name="Annot_ExportCancelled" xml:space="preserve"><value>エクスポートをキャンセルしました</value></data>
   <data name="Annot_MarkdownFile" xml:space="preserve"><value>Markdown ファイル</value></data>
   <data name="Annot_ExportFailed" xml:space="preserve"><value>何も保存されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="QuickChat_Thinking" xml:space="preserve"><value>考えています</value></data>
@@ -674,7 +672,6 @@
   <data name="Shortcut_KeyboardShortcuts" xml:space="preserve"><value>キーボードショートカット</value></data>
   <data name="Shortcut_JumpTo" xml:space="preserve"><value>ジャンプ</value></data>
   <data name="Inbox_TargetCollectionOverline.Text" xml:space="preserve"><value>対象コレクション</value></data>
-  <data name="Inbox_ActionsOverline.Text" xml:space="preserve"><value>操作</value></data>
   <data name="Inbox_AcceptAllBtn.Content" xml:space="preserve"><value>保留中をすべて承認</value></data>
   <data name="Inbox_GeneratePreviewsBtn.Content" xml:space="preserve"><value>AI プレビューを生成</value></data>
   <data name="Inbox_CleanupBtn.Content" xml:space="preserve"><value>処理済みを整理</value></data>
@@ -1163,7 +1160,6 @@
   <data name="Annot_SearchAnnotationsPh.PlaceholderText" xml:space="preserve"><value>注釈を検索</value></data>
   <data name="Annot_Search.Content" xml:space="preserve"><value>検索</value></data>
   <data name="Annot_FilterByColor.Text" xml:space="preserve"><value>色でフィルター</value></data>
-  <data name="Annot_Distribution.Text" xml:space="preserve"><value>分布</value></data>
   <data name="Annot_ExportAsMarkdown.Content" xml:space="preserve"><value>Markdown としてエクスポート</value></data>
   <data name="Annot_YourHighlightsAndNotes.Text" xml:space="preserve"><value>すべてのドキュメントのハイライトとメモ。</value></data>
   <data name="Annot_DeleteAnnotationTip.ToolTipService.ToolTip" xml:space="preserve"><value>注釈を削除</value></data>
@@ -2399,8 +2395,6 @@
   <data name="HwAdvisor_ModelSize.Label" xml:space="preserve"><value>モデルサイズ</value></data>
   <data name="HwAdvisor_AvailableRun.Text" xml:space="preserve"><value>空き</value></data>
   <data name="HwAdvisor_RamMeter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>使用中のメモリ</value></data>
-  <data name="Inbox_PendingReadout.Label" xml:space="preserve"><value>待機中</value></data>
-  <data name="Annot_HighlightsReadout.Label" xml:space="preserve"><value>ハイライト</value></data>
   <data name="Inbox_AiPreviewReadout.Label" xml:space="preserve"><value>AI プレビュー</value></data>
   <data name="AskFiles_ClearConvBtn.Content" xml:space="preserve"><value>クリア</value></data>
   <data name="Chat_NewConversationTip.Content" xml:space="preserve"><value>新しい会話</value></data>

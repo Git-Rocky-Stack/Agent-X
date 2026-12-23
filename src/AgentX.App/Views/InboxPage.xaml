@@ -13,15 +13,11 @@
     <Page.Resources>
         <converters:StringToVisibilityConverter x:Key="StringToVis" />
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
-        <!-- Referenced by the focused-landing visibility hint below; without this
-             page-level definition the StaticResource lookup fails at page load. -->
     </Page.Resources>
 
     <Grid>
 
-        <!-- ======= ADAPTIVE LAYOUT (Tier 3) - see Colors.xaml breakpoints =======
-             Narrow (<960):  sidebar 220   |  Medium (>=960): sidebar 240
-             Wide (>=1280):  sidebar 260 (markup default) -->
+        <!-- Side plate: 260 wide, 300 from 960 on, 320 from 1280 on -->
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="LayoutStates">
                 <VisualState x:Name="NarrowState">
@@ -29,7 +25,7 @@
                         <AdaptiveTrigger MinWindowWidth="0" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="SidebarColumn.Width" Value="220" />
+                        <Setter Target="SidebarColumn.Width" Value="260" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="MediumState">
@@ -37,7 +33,7 @@
                         <AdaptiveTrigger MinWindowWidth="960" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
-                        <Setter Target="SidebarColumn.Width" Value="240" />
+                        <Setter Target="SidebarColumn.Width" Value="300" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="WideState">
@@ -49,37 +45,49 @@
         </VisualStateManager.VisualStateGroups>
 
         <Grid.ColumnDefinitions>
-            <ColumnDefinition x:Name="SidebarColumn" Width="260" />
+            <ColumnDefinition x:Name="SidebarColumn" Width="320" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <!-- Left: what is shown, where it goes, and what can be done with all of it -->
+        <!-- Which items are shown, where they go, and what can be done with all of them -->
         <controls:Faceplate Grid.Column="0" Style="{StaticResource LeftPlateStyle}">
-            <Border>
-                <StackPanel Spacing="28">
-                    <controls:Display Padding="16,12">
-                        <controls:Readout x:Uid="Inbox_PendingReadout" Label="Waiting"
-                                          Value="{x:Bind ViewModel.PendingCount, Mode=OneWay}" />
-                    </controls:Display>
-
-                    <!-- Status Filters -->
-                    <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="Inbox_StatusOverline" Text="Status"
-                                   Style="{StaticResource PlateLabelStyle}" />
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="-8,0,-16,0">
+                <StackPanel Padding="8,0,16,0" Spacing="28">
+                    <StackPanel Spacing="12">
+                        <!-- As tall as the page's title, so that both stand on one line -->
+                        <Grid MinHeight="44">
+                            <controls:EngravedLabel x:Uid="Inbox_StatusOverline" Text="Status"
+                                       Style="{StaticResource SectionTitleStyle}" />
+                        </Grid>
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.StatusFilters}">
                             <ItemsRepeater.Layout>
                                 <StackLayout Spacing="0" />
                             </ItemsRepeater.Layout>
                             <ItemsRepeater.ItemTemplate>
-                                <!-- The switch shows the status name in the user's language and filters
-                                     by the status value the inbox service uses. -->
-                                <DataTemplate x:DataType="vm:InboxStatusFilterOption">
-                                    <RadioButton Content="{x:Bind Label}"
+                                <!-- The name is the user's language's, the value the inbox service's -->
+                                <DataTemplate x:DataType="vm:FilterChoice">
+                                    <RadioButton AutomationProperties.Name="{x:Bind SpokenName, Mode=OneWay}"
                                                  GroupName="InboxStatus"
                                                  IsChecked="{x:Bind IsSelected, Mode=OneWay}"
                                                  Command="{Binding ViewModel.FilterByStatusCommand, ElementName=InboxRoot}"
                                                  CommandParameter="{x:Bind Value}"
-                                                 MinHeight="36" />
+                                                 MinHeight="36"
+                                                 HorizontalAlignment="Stretch"
+                                                 HorizontalContentAlignment="Stretch">
+                                        <Grid ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{x:Bind Label}" />
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{x:Bind CountText, Mode=OneWay}"
+                                                       Style="{StaticResource CaptionStyle}"
+                                                       MinWidth="24"
+                                                       TextAlignment="Right"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                    </RadioButton>
                                 </DataTemplate>
                             </ItemsRepeater.ItemTemplate>
                         </ItemsRepeater>
@@ -96,8 +104,6 @@
 
                     <!-- Batch Actions -->
                     <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="Inbox_ActionsOverline" Text="Actions"
-                                   Style="{StaticResource PlateLabelStyle}" />
                         <Button x:Uid="Inbox_AcceptAllBtn" Content="Accept All Pending"
                                 Command="{x:Bind ViewModel.AcceptAllCommand}"
                                 Style="{StaticResource AccentButtonStyle}"
@@ -115,15 +121,9 @@
                                 Command="{x:Bind ViewModel.CleanupProcessedCommand}"
                                 Style="{StaticResource GhostButtonStyle}"
                                 HorizontalAlignment="Stretch" />
-                        <!-- Items keep arriving (watch folders, web clips, connectors) while the page
-                             is open; the list otherwise reloads only on navigation. -->
-                        <Button x:Uid="Inbox_RefreshBtn" Content="Refresh"
-                                Command="{x:Bind ViewModel.RefreshCommand}"
-                                Style="{StaticResource GhostButtonStyle}"
-                                HorizontalAlignment="Stretch" />
                     </StackPanel>
                 </StackPanel>
-            </Border>
+            </ScrollViewer>
         </controls:Faceplate>
 
         <!-- Right: the items -->
@@ -142,12 +142,24 @@
                     <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1640" HorizontalAlignment="Left"
                                 MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1640), Mode=OneWay}">
                         <!-- Header -->
-                        <StackPanel>
-                            <controls:EngravedLabel x:Uid="Inbox_Title" Text="Smart Inbox"
-                                       Style="{StaticResource PageTitleStyle}" />
-                            <TextBlock x:Uid="Inbox_TriageSubtitle" Text="Review what arrives before it enters the Knowledge Vault. The AI can suggest a collection and tags."
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <controls:EngravedLabel x:Uid="Inbox_Title" Text="Smart Inbox"
+                                           Style="{StaticResource PageTitleStyle}" />
+                                <TextBlock x:Uid="Inbox_TriageSubtitle" Text="Review what arrives before it enters the Knowledge Vault. The AI can suggest a collection and tags."
+                                           Style="{StaticResource BodySecondaryStyle}" />
+                            </StackPanel>
+                            <!-- Clips keep arriving while the page is open; the list otherwise reloads
+                                 only on navigation. -->
+                            <Button Grid.Column="1" x:Uid="Inbox_RefreshBtn" Content="Refresh"
+                                    Command="{x:Bind ViewModel.RefreshCommand}"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    VerticalAlignment="Top" />
+                        </Grid>
 
                         <controls:ArrivalNote Text="{x:Bind ViewModel.FocusedInboxSourceLabel, Mode=OneWay}"
                                               DismissCommand="{x:Bind ViewModel.DismissFocusedInboxLandingCommand}" />

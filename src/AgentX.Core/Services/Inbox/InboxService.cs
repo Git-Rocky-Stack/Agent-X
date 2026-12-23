@@ -204,6 +204,24 @@ public sealed class InboxService : IInboxService
         }
     }
 
+    /// <inheritdoc />
+    public async Task<IReadOnlyDictionary<string, int>> GetStatusCountsAsync()
+    {
+        try
+        {
+            return await _db.InboxItems
+                .GroupBy(i => i.Status)
+                .Select(items => new { Status = items.Key, Count = items.Count() })
+                .ToDictionaryAsync(row => row.Status, row => row.Count)
+                .ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "InboxService: Failed to count the inbox items by status");
+            throw;
+        }
+    }
+
     // -- Single-item triage ---------------------------------------------------
 
     /// <inheritdoc />

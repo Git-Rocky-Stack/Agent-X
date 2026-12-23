@@ -425,7 +425,7 @@
   <data name="UserGuide_Annotations_Title.Text" xml:space="preserve"><value>Annotations et surlignages</value></data>
   <data name="UserGuide_Annotations_Description.Text" xml:space="preserve"><value>Les annotations sont des surlignages et des notes sur le texte des documents du coffre-fort. Pour en ajouter une, ouvrez l'aperçu d'un document dans le Coffre-fort de Connaissances avec Détails, sélectionnez du texte dans le passage affiché sous Texte du document, ajoutez une note si vous le souhaitez et cliquez sur Enregistrer l'annotation. La page Annotations liste toutes les annotations et permet de les rechercher, de les modifier, de les supprimer et de les exporter.</value></data>
   <data name="UserGuide_Annotations_Creating_Title.Text" xml:space="preserve"><value>Travailler avec les annotations</value></data>
-  <data name="UserGuide_Annotations_Create1.Text" xml:space="preserve"><value>Rechercher et filtrer : Tapez dans la zone de recherche pour trouver les annotations dont le texte surligné ou la note contient vos mots, ou choisissez une couleur sous FILTRER PAR COULEUR ; RÉPARTITION indique combien d'annotations compte chaque couleur.</value></data>
+  <data name="UserGuide_Annotations_Create1.Text" xml:space="preserve"><value>Rechercher et filtrer : Tapez dans la zone de recherche pour trouver les annotations dont le texte surligné ou la note contient vos mots, ou choisissez une couleur sous FILTRER PAR COULEUR ; chaque couleur indique combien d'annotations elle compte.</value></data>
   <data name="UserGuide_Annotations_Create2.Text" xml:space="preserve"><value>Modifier et supprimer : Modifiez une annotation pour changer sa note et sa couleur. Supprimer demande d'abord une confirmation ; le document lui-même n'est pas modifié. Les étiquettes, le Markdown dans les notes et les liens entre annotations ne sont pas pris en charge.</value></data>
   <data name="UserGuide_Annotations_Create3.Text" xml:space="preserve"><value>Exporter : Exporter en Markdown enregistre toutes les annotations dans un fichier Markdown que vous nommez.</value></data>
   <data name="UserGuide_Annotations_Surfacing_Title.Text" xml:space="preserve"><value>Où apparaissent les annotations</value></data>
@@ -594,8 +594,6 @@
   <data name="Annot_UnknownDocument" xml:space="preserve"><value>Inconnu</value></data>
   <data name="Annot_UpdateFailed" xml:space="preserve"><value>L'annotation n'a pas été enregistrée. Réessayez ; le journal en donne la raison.</value></data>
   <data name="Annot_DeleteFailed" xml:space="preserve"><value>L'annotation n'a pas été supprimée. Réessayez ; le journal en donne la raison.</value></data>
-  <data name="Annot_ExportUnavailable" xml:space="preserve"><value>Exportation indisponible</value></data>
-  <data name="Annot_ExportCancelled" xml:space="preserve"><value>Exportation annulée</value></data>
   <data name="Annot_MarkdownFile" xml:space="preserve"><value>fichier Markdown</value></data>
   <data name="Annot_ExportFailed" xml:space="preserve"><value>Rien n'a été enregistré. Réessayez ; le journal en donne la raison.</value></data>
   <data name="QuickChat_Thinking" xml:space="preserve"><value>Réflexion en cours</value></data>
@@ -674,7 +672,6 @@
   <data name="Shortcut_KeyboardShortcuts" xml:space="preserve"><value>Raccourcis clavier</value></data>
   <data name="Shortcut_JumpTo" xml:space="preserve"><value>Accéder à</value></data>
   <data name="Inbox_TargetCollectionOverline.Text" xml:space="preserve"><value>Collection cible</value></data>
-  <data name="Inbox_ActionsOverline.Text" xml:space="preserve"><value>Actions</value></data>
   <data name="Inbox_AcceptAllBtn.Content" xml:space="preserve"><value>Tout accepter</value></data>
   <data name="Inbox_GeneratePreviewsBtn.Content" xml:space="preserve"><value>Générer les aperçus IA</value></data>
   <data name="Inbox_CleanupBtn.Content" xml:space="preserve"><value>Nettoyer les éléments traités</value></data>
@@ -1163,7 +1160,6 @@
   <data name="Annot_SearchAnnotationsPh.PlaceholderText" xml:space="preserve"><value>Rechercher des annotations</value></data>
   <data name="Annot_Search.Content" xml:space="preserve"><value>Rechercher</value></data>
   <data name="Annot_FilterByColor.Text" xml:space="preserve"><value>Filtrer par couleur</value></data>
-  <data name="Annot_Distribution.Text" xml:space="preserve"><value>Répartition</value></data>
   <data name="Annot_ExportAsMarkdown.Content" xml:space="preserve"><value>Exporter en Markdown</value></data>
   <data name="Annot_YourHighlightsAndNotes.Text" xml:space="preserve"><value>Vos surlignages et notes dans tous les documents.</value></data>
   <data name="Annot_DeleteAnnotationTip.ToolTipService.ToolTip" xml:space="preserve"><value>Supprimer l'annotation</value></data>
@@ -2399,8 +2395,6 @@
   <data name="HwAdvisor_ModelSize.Label" xml:space="preserve"><value>Taille du modèle</value></data>
   <data name="HwAdvisor_AvailableRun.Text" xml:space="preserve"><value>disponibles</value></data>
   <data name="HwAdvisor_RamMeter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Mémoire utilisée</value></data>
-  <data name="Inbox_PendingReadout.Label" xml:space="preserve"><value>En attente</value></data>
-  <data name="Annot_HighlightsReadout.Label" xml:space="preserve"><value>Surlignages</value></data>
   <data name="Inbox_AiPreviewReadout.Label" xml:space="preserve"><value>Aperçu IA</value></data>
   <data name="AskFiles_ClearConvBtn.Content" xml:space="preserve"><value>Effacer</value></data>
   <data name="Chat_NewConversationTip.Content" xml:space="preserve"><value>Nouvelle conversation</value></data>

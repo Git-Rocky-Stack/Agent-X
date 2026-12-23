@@ -951,7 +951,7 @@ Open a document's preview in the Knowledge Vault with **Detail**. Under **DOCUME
 ### Tools on the Annotations page
 
 - Search annotations by their highlighted text or note.
-- Filter by color; DISTRIBUTION shows how many annotations each color has.
+- Filter by color; the list shows how many annotations each color has.
 - Edit note text and color.
 - Delete annotations (after a confirmation that names the document; the document itself is not changed).
 - **Export as Markdown** saves every annotation to a Markdown file you name.

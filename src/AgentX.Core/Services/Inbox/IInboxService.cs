@@ -56,6 +56,9 @@ public interface IInboxService
     /// </summary>
     Task<int> GetPendingCountAsync();
 
+    /// <summary>How many items there are in each status. A status without items is left out.</summary>
+    Task<IReadOnlyDictionary<string, int>> GetStatusCountsAsync();
+
     // -- Single-item triage ---------------------------------------------------
 
     /// <summary>

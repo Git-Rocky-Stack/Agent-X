@@ -603,7 +603,7 @@
   <data name="UserGuide_Annotations_Title.Text" xml:space="preserve"><value>Annotations &amp; Highlights</value></data>
   <data name="UserGuide_Annotations_Description.Text" xml:space="preserve"><value>Annotations are highlights and notes on the text of vault documents. To add one, open a document's preview in the Knowledge Vault with Details, select text in the passage shown under Document Text, add a note if you like and click Save Annotation. The Annotations page lists every annotation and lets you search, edit, delete and export them.</value></data>
   <data name="UserGuide_Annotations_Creating_Title.Text" xml:space="preserve"><value>Working with Annotations</value></data>
-  <data name="UserGuide_Annotations_Create1.Text" xml:space="preserve"><value>Search and filter: Type in the search box to find annotations whose highlighted text or note contains your words, or pick a color under FILTER BY COLOR; DISTRIBUTION shows how many annotations each color has.</value></data>
+  <data name="UserGuide_Annotations_Create1.Text" xml:space="preserve"><value>Search and filter: Type in the search box to find annotations whose highlighted text or note contains your words, or pick a color under FILTER BY COLOR; each color says how many annotations it has.</value></data>
   <data name="UserGuide_Annotations_Create2.Text" xml:space="preserve"><value>Edit and delete: Edit an annotation to change its note and color. Delete asks for confirmation first; the document itself is not changed. Tags, Markdown in notes and links between annotations are not supported.</value></data>
   <data name="UserGuide_Annotations_Create3.Text" xml:space="preserve"><value>Export: Export as Markdown saves every annotation to a Markdown file you name.</value></data>
   <data name="UserGuide_Annotations_Surfacing_Title.Text" xml:space="preserve"><value>Where Annotations Surface</value></data>
@@ -786,8 +786,6 @@
   <data name="Annot_UnknownDocument" xml:space="preserve"><value>Unknown</value></data>
   <data name="Annot_UpdateFailed" xml:space="preserve"><value>The annotation was not saved. Try again; the log has the reason.</value></data>
   <data name="Annot_DeleteFailed" xml:space="preserve"><value>The annotation was not deleted. Try again; the log has the reason.</value></data>
-  <data name="Annot_ExportUnavailable" xml:space="preserve"><value>Export unavailable</value></data>
-  <data name="Annot_ExportCancelled" xml:space="preserve"><value>Export cancelled</value></data>
   <data name="Annot_MarkdownFile" xml:space="preserve"><value>Markdown file</value></data>
   <data name="Annot_ExportFailed" xml:space="preserve"><value>Nothing was saved. Try again; the log has the reason.</value></data>
   <data name="QuickChat_Thinking" xml:space="preserve"><value>Thinking</value></data>
@@ -866,7 +864,6 @@
   <data name="Shortcut_KeyboardShortcuts" xml:space="preserve"><value>Keyboard Shortcuts</value></data>
   <data name="Shortcut_JumpTo" xml:space="preserve"><value>Jump To</value></data>
   <data name="Inbox_TargetCollectionOverline.Text" xml:space="preserve"><value>Target collection</value></data>
-  <data name="Inbox_ActionsOverline.Text" xml:space="preserve"><value>Actions</value></data>
   <data name="Inbox_AcceptAllBtn.Content" xml:space="preserve"><value>Accept All Pending</value></data>
   <data name="Inbox_GeneratePreviewsBtn.Content" xml:space="preserve"><value>Generate AI Previews</value></data>
   <data name="Inbox_CleanupBtn.Content" xml:space="preserve"><value>Clean Up Processed</value></data>
@@ -1355,7 +1352,6 @@
   <data name="Annot_SearchAnnotationsPh.PlaceholderText" xml:space="preserve"><value>Search annotations</value></data>
   <data name="Annot_Search.Content" xml:space="preserve"><value>Search</value></data>
   <data name="Annot_FilterByColor.Text" xml:space="preserve"><value>Filter by color</value></data>
-  <data name="Annot_Distribution.Text" xml:space="preserve"><value>Distribution</value></data>
   <data name="Annot_ExportAsMarkdown.Content" xml:space="preserve"><value>Export as Markdown</value></data>
   <data name="Annot_YourHighlightsAndNotes.Text" xml:space="preserve"><value>Your highlights and notes across all documents.</value></data>
   <data name="Annot_DeleteAnnotationTip.ToolTipService.ToolTip" xml:space="preserve"><value>Delete annotation</value></data>
@@ -2509,8 +2505,6 @@
   <data name="HwAdvisor_ModelSize.Label" xml:space="preserve"><value>Model size</value></data>
   <data name="HwAdvisor_AvailableRun.Text" xml:space="preserve"><value>available</value></data>
   <data name="HwAdvisor_RamMeter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Memory in use</value></data>
-  <data name="Inbox_PendingReadout.Label" xml:space="preserve"><value>Waiting</value></data>
-  <data name="Annot_HighlightsReadout.Label" xml:space="preserve"><value>Highlights</value></data>
   <data name="Inbox_AiPreviewReadout.Label" xml:space="preserve"><value>AI Preview</value></data>
   <data name="AskFiles_ClearConvBtn.Content" xml:space="preserve"><value>Clear</value></data>
   <data name="Chat_NewConversationTip.Content" xml:space="preserve"><value>New conversation</value></data>

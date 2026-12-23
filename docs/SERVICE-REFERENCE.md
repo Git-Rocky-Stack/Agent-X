@@ -1422,7 +1422,8 @@ The Smart Inbox holds items for triage before they enter the vault. Items come f
 | `Task<InboxItemEntity> AddToInboxAsync(string filePath, long? watchFolderId = null, string? sourceType = null, string? sourceUrl = null)` | Adds a pending item; a path that is already pending returns the existing row. |
 | `Task<IReadOnlyList<InboxItemEntity>> GetPendingItemsAsync()` | Pending items, oldest first. |
 | `Task<IReadOnlyList<InboxItemEntity>> GetAllItemsAsync(string? statusFilter = null, int skip = 0, int take = 50)` | A page of items, newest first, optionally of one status. |
-| `Task<int> GetPendingCountAsync()` | Number of pending items (the inbox badge). |
+| `Task<int> GetPendingCountAsync()` | Number of pending items (the INBOX lamp and Operations). |
+| `Task<IReadOnlyDictionary<string, int>> GetStatusCountsAsync()` | Number of items per status (the Smart Inbox page's STATUS list). |
 | `Task<InboxAcceptResult> AcceptItemAsync(long itemId, long? collectionId = null)` | Copies the file into app storage, imports it through `IDocumentService.ImportFileAsync` (which queues it for indexing) and marks the row accepted, linked to the document; identical content already in the vault is linked instead of imported twice. `collectionId` overrides the suggested collection. Throws, leaving the row as it was, when the file is gone, its type cannot be processed or import is unavailable. The result is `(ItemId, Outcome, DocumentId)` with outcome `Imported`, `AlreadyInVault` or `AlreadyAccepted`. |
 | `Task<InboxBatchAcceptResult> AcceptAllPendingAsync()` | "Accept All Pending": each pending item as `AcceptItemAsync` does, with its own suggested collection. Failed items stay pending. |
 | `Task<InboxBatchAcceptResult> AcceptSelectedAsync(IEnumerable<long> itemIds, long? collectionId = null)` | The same for chosen items; unknown ids are skipped. `InboxBatchAcceptResult` has `Imported`, `AlreadyInVault`, `AlreadyAccepted`, `Failed`, `Errors` and `Accepted`. |

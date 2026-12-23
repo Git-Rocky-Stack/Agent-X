@@ -13,7 +13,7 @@ public sealed partial class AnnotationEditDialog : ContentDialog
     /// <param name="edit">What the fields hold to begin with.</param>
     /// <param name="colors">The colors to choose from.</param>
     /// <param name="problem">Why the last attempt was not saved, or null.</param>
-    public AnnotationEditDialog(AnnotationEdit edit, IReadOnlyList<AnnotationColorOption> colors, string? problem)
+    public AnnotationEditDialog(AnnotationEdit edit, IReadOnlyList<FilterChoice> colors, string? problem)
     {
         _edit = edit;
         InitializeComponent();
@@ -30,6 +30,6 @@ public sealed partial class AnnotationEditDialog : ContentDialog
     /// <summary>The note and color as they are to be stored, or null when the user cancelled.</summary>
     public async Task<AnnotationEdit?> AskAsync(XamlRoot xamlRoot) =>
         await this.ShowOverAsync(xamlRoot) == ContentDialogResult.Primary
-            ? new AnnotationEdit(NoteBox.Text, (ColorBox.SelectedItem as AnnotationColorOption)?.Value ?? _edit.Color)
+            ? new AnnotationEdit(NoteBox.Text, (ColorBox.SelectedItem as FilterChoice)?.Value ?? _edit.Color)
             : null;
 }
