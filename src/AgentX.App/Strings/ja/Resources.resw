@@ -2120,8 +2120,6 @@
   <data name="Ana_RunStatusRunning" xml:space="preserve"><value>実行中</value></data>
   <data name="Ana_RunStatusPending" xml:space="preserve"><value>保留中</value></data>
   <data name="Ana_RunStatusUnknown" xml:space="preserve"><value>不明</value></data>
-  <data name="Ana_SummaryRefreshIssue" xml:space="preserve"><value>更新に失敗しました</value></data>
-  <data name="Ana_SummaryCurrent" xml:space="preserve"><value>最新</value></data>
   <data name="Palette_OpenHint.Text" xml:space="preserve"><value>開く</value></data>
   <data name="Palette_CloseHint.Text" xml:space="preserve"><value>閉じる</value></data>
   <data name="Palette_Actions" xml:space="preserve"><value>アクション</value></data>
@@ -2525,7 +2523,6 @@
   <data name="Ana_ModelDetail" xml:space="preserve"><value>会話：{0}、トークン：{1}</value></data>
   <data name="Ana_FileTypeDetail" xml:space="preserve"><value>ファイル：{0}、{1}</value></data>
   <data name="Ana_SummaryCovers" xml:space="preserve"><value>対象メッセージ：{0}</value></data>
-  <data name="Ana_SummaryNewMessages" xml:space="preserve"><value>新しいメッセージ：{0}</value></data>
   <data name="Ana_ThemeDetail" xml:space="preserve"><value>会話：{0}、7 日間にアクティブ：{1}</value></data>
   <data name="Ana_ThemeConversations" xml:space="preserve"><value>最近の会話：{0}</value></data>
   <data name="Ana_RecallCoverage" xml:space="preserve"><value>検索できるメッセージ：{1} 件中 {0} 件</value></data>
@@ -3000,4 +2997,7 @@
   <data name="HwAdvisor_ModelLlama33_70b" xml:space="preserve"><value>Meta Llama 3.3 (70B)。この一覧で最も詳しい回答を返します。</value></data>
   <data name="HwAdvisor_ModelQwen25_14b" xml:space="preserve"><value>Alibaba Qwen 2.5 (14B)。多くの言語、日常の質問、分析に。</value></data>
   <data name="HwAdvisor_ModelBgeM3" xml:space="preserve"><value>BGE-M3。多くの言語のドキュメントを検索します。</value></data>
+  <data name="FileType_CalendarEvent" xml:space="preserve"><value>カレンダーの予定</value></data>
+  <data name="FileType_EmailMessage" xml:space="preserve"><value>メール</value></data>
+  <data name="FileType_WorkflowResult" xml:space="preserve"><value>ワークフローの結果</value></data>
 </root>

@@ -92,7 +92,8 @@
                                    Style="{StaticResource BodyStyle}"
                                    MaxWidth="760"
                                    HorizontalAlignment="Left"
-                                   TextWrapping="Wrap" />
+                                   TextWrapping="Wrap"
+                                   Visibility="{x:Bind PreviewText, Converter={StaticResource StringToVis}}" />
                         <ItemsRepeater ItemsSource="{x:Bind KeyPoints}"
                                        Visibility="{x:Bind local:AnalyticsPage.WhenAny(KeyPoints)}">
                             <ItemsRepeater.Layout>
@@ -140,7 +141,8 @@
                                    Style="{StaticResource BodyStyle}"
                                    MaxWidth="760"
                                    HorizontalAlignment="Left"
-                                   TextWrapping="Wrap" />
+                                   TextWrapping="Wrap"
+                                   Visibility="{x:Bind PreviewText, Converter={StaticResource StringToVis}}" />
                         <TextBlock Text="{x:Bind ConversationsLabel}"
                                    Style="{StaticResource BodySecondaryStyle}"
                                    MaxWidth="760"
@@ -190,7 +192,8 @@
                                    Style="{StaticResource BodyStyle}"
                                    MaxWidth="760"
                                    HorizontalAlignment="Left"
-                                   TextWrapping="Wrap" />
+                                   TextWrapping="Wrap"
+                                   Visibility="{x:Bind PreviewText, Converter={StaticResource StringToVis}}" />
                     </StackPanel>
 
                     <Button Grid.Column="1"

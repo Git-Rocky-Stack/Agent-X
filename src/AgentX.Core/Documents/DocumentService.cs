@@ -470,10 +470,7 @@ public sealed class DocumentService : IDocumentService
 
         if (!string.IsNullOrWhiteSpace(summary))
         {
-            var trimmedSummary = summary.Trim();
-            return trimmedSummary.Length <= boundedChars
-                ? trimmedSummary
-                : $"{trimmedSummary[..boundedChars].TrimEnd()}...";
+            return Excerpt.Cut(summary.Trim(), boundedChars);
         }
 
         var chunkContent = await _db.DocumentChunks
@@ -483,15 +480,7 @@ public sealed class DocumentService : IDocumentService
             .Select(chunk => chunk.Content)
             .FirstOrDefaultAsync(ct);
 
-        if (string.IsNullOrWhiteSpace(chunkContent))
-        {
-            return null;
-        }
-
-        var trimmedContent = chunkContent.Trim();
-        return trimmedContent.Length <= boundedChars
-            ? trimmedContent
-            : $"{trimmedContent[..boundedChars].TrimEnd()}...";
+        return string.IsNullOrWhiteSpace(chunkContent) ? null : Excerpt.Cut(chunkContent.Trim(), boundedChars);
     }
 
     /// <inheritdoc />

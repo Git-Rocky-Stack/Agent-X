@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using AgentX.App.Services;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.Collections;
 using AgentX.Core.Services.Inbox;
 using AgentX.Core.Services.Localization;
@@ -112,7 +113,7 @@ public partial class InboxViewModel : ObservableObject
                     FilePath = item.FilePath,
                     FileTypeText = item.SourceType == "browser-extension"
                         ? string.Empty
-                        : Path.GetExtension(item.FileName).TrimStart('.').ToUpperInvariant(),
+                        : FileTypeHelper.GetLabel(Path.GetExtension(item.FileName)),
                     FileSizeBytes = item.FileSizeBytes,
                     Status = item.Status,
                     StatusLabel = DescribeStatus(item.Status),

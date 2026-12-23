@@ -114,8 +114,6 @@
   <data name="Ana_RunStatusRunning" xml:space="preserve"><value>Running</value></data>
   <data name="Ana_RunStatusPending" xml:space="preserve"><value>Pending</value></data>
   <data name="Ana_RunStatusUnknown" xml:space="preserve"><value>Unknown</value></data>
-  <data name="Ana_SummaryRefreshIssue" xml:space="preserve"><value>Update failed</value></data>
-  <data name="Ana_SummaryCurrent" xml:space="preserve"><value>Current</value></data>
   <data name="Palette_OpenHint.Text" xml:space="preserve"><value>Open</value></data>
   <data name="Palette_CloseHint.Text" xml:space="preserve"><value>Close</value></data>
   <data name="Palette_Actions" xml:space="preserve"><value>ACTIONS</value></data>
@@ -2635,7 +2633,6 @@
   <data name="Ana_ModelDetail" xml:space="preserve"><value>Conversations: {0}, tokens: {1}</value></data>
   <data name="Ana_FileTypeDetail" xml:space="preserve"><value>Files: {0}, {1}</value></data>
   <data name="Ana_SummaryCovers" xml:space="preserve"><value>Messages covered: {0}</value></data>
-  <data name="Ana_SummaryNewMessages" xml:space="preserve"><value>New messages: {0}</value></data>
   <data name="Ana_ThemeDetail" xml:space="preserve"><value>Conversations: {0}, active in 7 days: {1}</value></data>
   <data name="Ana_ThemeConversations" xml:space="preserve"><value>Latest: {0}</value></data>
   <data name="Ana_RecallCoverage" xml:space="preserve"><value>Searchable messages: {0} of {1}</value></data>
@@ -3110,4 +3107,7 @@
   <data name="HwAdvisor_ModelLlama33_70b" xml:space="preserve"><value>Meta Llama 3.3 (70B). The most thorough answers in this list.</value></data>
   <data name="HwAdvisor_ModelQwen25_14b" xml:space="preserve"><value>Alibaba Qwen 2.5 (14B). Many languages, everyday questions and analysis.</value></data>
   <data name="HwAdvisor_ModelBgeM3" xml:space="preserve"><value>BGE-M3. Searches documents in many languages.</value></data>
+  <data name="FileType_CalendarEvent" xml:space="preserve"><value>Calendar event</value></data>
+  <data name="FileType_EmailMessage" xml:space="preserve"><value>Email</value></data>
+  <data name="FileType_WorkflowResult" xml:space="preserve"><value>Workflow result</value></data>
 </root>

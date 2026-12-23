@@ -252,7 +252,7 @@ public sealed class AnalyticsViewModelTests
         viewModel.RecentConversationSummaries.Should().ContainSingle();
         viewModel.RecentConversationSummaries[0].Title.Should().Be("Persistent memory rollout");
         viewModel.RecentConversationSummaries[0].KeyPoints.Should().Contain("Analytics is the inspection surface.");
-        viewModel.RecentConversationSummaries[0].StatusLabel.Should().Be("Current");
+        viewModel.RecentConversationSummaries[0].StatusLabel.Should().Be("Up to date");
         viewModel.RecentConversationSummaries[0].CoverageLabel.Should().Be("Messages covered: 6");
 
         viewModel.HasSearchableMessages.Should().BeTrue();

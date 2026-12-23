@@ -131,7 +131,7 @@ public sealed partial class QuickActionsViewModel : ObservableObject, IDisposabl
                 Id = document.Id,
                 FileName = document.FileName,
                 IndexingStatus = document.IndexingStatus,
-                DisplayLabel = $"{document.FileName}  ({document.FileType.ToUpperInvariant()}, {FormatHelper.FormatBytes(document.FileSizeBytes)})"
+                DisplayLabel = $"{document.FileName}  ({FileTypeHelper.GetLabel(document.FileType)}, {FormatHelper.FormatBytes(document.FileSizeBytes)})"
             }).ToList();
         }
         catch (Exception ex)

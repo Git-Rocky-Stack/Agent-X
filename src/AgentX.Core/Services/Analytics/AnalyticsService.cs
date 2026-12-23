@@ -1,5 +1,6 @@
 using System.Text.Json;
 using AgentX.Core.Data;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.Analytics.Models;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
@@ -13,6 +14,8 @@ namespace AgentX.Core.Services.Analytics;
 /// </summary>
 public sealed class AnalyticsService : IAnalyticsService
 {
+    private const int WorkflowRunPreviewLength = 160;
+
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNameCaseInsensitive = true
@@ -422,7 +425,7 @@ public sealed class AnalyticsService : IAnalyticsService
                     return new WorkflowTopWorkflowMetric
                     {
                         WorkflowId = row.WorkflowId,
-                        WorkflowName = NormalizeWorkflowName(row.WorkflowName),
+                        WorkflowName = row.WorkflowName?.Trim() ?? string.Empty,
                         Category = row.Category ?? string.Empty,
                         RunCount = row.RunCount,
                         SuccessfulRuns = row.SuccessfulRuns,
@@ -440,12 +443,12 @@ public sealed class AnalyticsService : IAnalyticsService
                 {
                     WorkflowRunId = row.WorkflowRunId,
                     WorkflowId = row.WorkflowId,
-                    WorkflowName = NormalizeWorkflowName(row.WorkflowName),
+                    WorkflowName = row.WorkflowName?.Trim() ?? string.Empty,
                     Status = NormalizeWorkflowStatus(row.Status),
                     StartedAt = row.StartedAt,
                     CompletedAt = row.CompletedAt,
                     DurationMs = ComputeDurationMs(row.StartedAt, row.CompletedAt),
-                    PreviewText = BuildWorkflowRunPreview(row.FinalOutput, row.ErrorMessage, row.Status),
+                    PreviewText = BuildWorkflowRunPreview(row.FinalOutput, row.ErrorMessage),
                     HasErrorPreview = !string.IsNullOrWhiteSpace(row.ErrorMessage)
                 })
                 .ToList();
@@ -986,11 +989,6 @@ public sealed class AnalyticsService : IAnalyticsService
         }
     }
 
-    private static string NormalizeWorkflowName(string? workflowName) =>
-        string.IsNullOrWhiteSpace(workflowName)
-            ? "Untitled workflow"
-            : workflowName.Trim();
-
     private static string NormalizeWorkflowStatus(string status) =>
         string.IsNullOrWhiteSpace(status)
             ? "pending"
@@ -1006,31 +1004,9 @@ public sealed class AnalyticsService : IAnalyticsService
         return (long)Math.Round((completedAt.Value - startedAt).TotalMilliseconds);
     }
 
-    private static string BuildWorkflowRunPreview(
-        string? finalOutput,
-        string? errorMessage,
-        string status)
-    {
-        var source = !string.IsNullOrWhiteSpace(errorMessage)
-            ? errorMessage
-            : !string.IsNullOrWhiteSpace(finalOutput)
-                ? finalOutput
-                : NormalizeWorkflowStatus(status) switch
-                {
-                    "running" => "Run still in progress.",
-                    "pending" => "Run queued and waiting to start.",
-                    "cancelled" => "Run was cancelled before a final output was stored.",
-                    _ => "No stored output preview."
-                };
-
-        var compact = source
-            .Replace("\r\n", " ", StringComparison.Ordinal)
-            .Replace('\n', ' ')
-            .Replace('\r', ' ')
-            .Trim();
-
-        return compact.Length <= 160
-            ? compact
-            : $"{compact[..157].TrimEnd()}...";
-    }
+    /// <summary>What a run says about itself: its error, else its result. Empty when it has neither.</summary>
+    private static string BuildWorkflowRunPreview(string? finalOutput, string? errorMessage) =>
+        Excerpt.Cut(
+            string.IsNullOrWhiteSpace(errorMessage) ? Excerpt.Plain(finalOutput) : Excerpt.OnOneLine(errorMessage),
+            WorkflowRunPreviewLength);
 }

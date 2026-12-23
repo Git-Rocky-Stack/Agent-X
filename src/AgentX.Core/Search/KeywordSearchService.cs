@@ -2,6 +2,7 @@ using System.Data;
 using System.Data.Common;
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Helpers;
 using AgentX.Core.Search.Models;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -327,7 +328,7 @@ public sealed class KeywordSearchService : IKeywordSearchService
                 continue;
             }
 
-            string excerpt = BuildExcerpt(raw.Content, queryWords);
+            string excerpt = Excerpt.Around(raw.Content, MaxExcerptLength, queryWords);
             collectionsByDocId.TryGetValue(raw.DocumentId, out var collectionNames);
 
             results.Add(new SearchResult
@@ -479,100 +480,6 @@ public sealed class KeywordSearchService : IKeywordSearchService
     }
 
     /// <summary>
-    /// Builds a concise excerpt from the chunk content, attempting to center
-    /// on the portion most relevant to the query keywords.
-    /// </summary>
-    private static string BuildExcerpt(string content, IReadOnlyList<string> queryWords)
-    {
-        if (string.IsNullOrWhiteSpace(content))
-        {
-            return string.Empty;
-        }
-
-        string normalized = NormalizeWhitespace(content);
-
-        if (normalized.Length <= MaxExcerptLength)
-        {
-            return normalized;
-        }
-
-        // Try to find the best position to center the excerpt around a query keyword match.
-        int bestMatchIndex = FindBestMatchPosition(normalized, queryWords);
-
-        if (bestMatchIndex >= 0)
-        {
-            return ExtractCenteredExcerpt(normalized, bestMatchIndex);
-        }
-
-        return normalized[..MaxExcerptLength].TrimEnd() + "...";
-    }
-
-    /// <summary>
-    /// Finds the character position of the best (first) keyword match in the text.
-    /// </summary>
-    private static int FindBestMatchPosition(string text, IReadOnlyList<string> queryWords)
-    {
-        if (queryWords.Count == 0)
-        {
-            return -1;
-        }
-
-        var sortedWords = queryWords.OrderByDescending(w => w.Length).ToList();
-
-        foreach (string word in sortedWords)
-        {
-            int index = text.IndexOf(word, StringComparison.OrdinalIgnoreCase);
-            if (index >= 0)
-            {
-                return index;
-            }
-        }
-
-        return -1;
-    }
-
-    /// <summary>
-    /// Extracts an excerpt centered on the given position with ellipsis indicators.
-    /// </summary>
-    private static string ExtractCenteredExcerpt(string text, int centerPosition)
-    {
-        int halfWindow = MaxExcerptLength / 2;
-        int start = Math.Max(0, centerPosition - halfWindow);
-        int end = Math.Min(text.Length, start + MaxExcerptLength);
-
-        if (end - start < MaxExcerptLength)
-        {
-            start = Math.Max(0, end - MaxExcerptLength);
-        }
-
-        // Snap to word boundaries
-        if (start > 0)
-        {
-            int wordBoundary = text.IndexOf(' ', start);
-            if (wordBoundary >= 0 && wordBoundary < start + 30)
-            {
-                start = wordBoundary + 1;
-            }
-        }
-
-        if (end < text.Length)
-        {
-            int wordBoundary = text.LastIndexOf(' ', end - 1, Math.Min(end, 30));
-            if (wordBoundary > start)
-            {
-                end = wordBoundary;
-            }
-        }
-
-        string excerpt = text[start..end].Trim();
-
-        if (start > 0) excerpt = "..." + excerpt;
-        if (end < text.Length) excerpt += "...";
-
-        return excerpt;
-    }
-
-    /// <summary>
     /// Extracts meaningful words from the query text for keyword matching.
     /// </summary>
     private static IReadOnlyList<string> ExtractQueryWords(string queryText)
@@ -588,39 +495,6 @@ public sealed class KeywordSearchService : IKeywordSearchService
             .Where(w => w.Length >= 3)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
-    }
-
-    /// <summary>
-    /// Collapses consecutive whitespace characters into single spaces and trims.
-    /// </summary>
-    private static string NormalizeWhitespace(string text)
-    {
-        if (string.IsNullOrEmpty(text))
-        {
-            return string.Empty;
-        }
-
-        var result = new System.Text.StringBuilder(text.Length);
-        bool previousWasWhitespace = false;
-
-        foreach (char c in text)
-        {
-            if (char.IsWhiteSpace(c))
-            {
-                if (!previousWasWhitespace)
-                {
-                    result.Append(' ');
-                    previousWasWhitespace = true;
-                }
-            }
-            else
-            {
-                result.Append(c);
-                previousWasWhitespace = false;
-            }
-        }
-
-        return result.ToString().Trim();
     }
 
     /// <summary>

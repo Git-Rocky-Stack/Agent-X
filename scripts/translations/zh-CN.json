@@ -1829,8 +1829,6 @@
   "Ana_RunStatusRunning": "运行中",
   "Ana_RunStatusPending": "待处理",
   "Ana_RunStatusUnknown": "未知",
-  "Ana_SummaryRefreshIssue": "更新失败",
-  "Ana_SummaryCurrent": "最新",
   "Palette_OpenHint.Text": "打开",
   "Palette_CloseHint.Text": "关闭",
   "Palette_Actions": "操作",

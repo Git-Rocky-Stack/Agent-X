@@ -1,4 +1,5 @@
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.Export.Models;
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
@@ -107,13 +108,13 @@ public sealed class PptxFormatter : IExportFormatter
 
             if (message.Role == "user")
             {
-                var heading = TruncateText(message.Content, 200);
+                var heading = Excerpt.Cut(message.Content, 200);
                 var body = string.Empty;
 
                 // Pair with the following assistant response if available
                 if (i + 1 < messages.Count && messages[i + 1].Role == "assistant")
                 {
-                    body = TruncateText(messages[i + 1].Content, 800);
+                    body = Excerpt.Cut(messages[i + 1].Content, 800);
                     i++; // Skip the paired assistant message
                 }
 
@@ -129,7 +130,7 @@ public sealed class PptxFormatter : IExportFormatter
             {
                 // Orphaned assistant message (no preceding user question)
                 var slidePart = presentationPart.AddNewPart<SlidePart>();
-                slidePart.Slide = CreatePptxContentSlide("Response", TruncateText(message.Content, 800));
+                slidePart.Slide = CreatePptxContentSlide("Response", Excerpt.Cut(message.Content, 800));
                 slidePart.AddPart(slideLayoutPart);
 
                 var slideRelId = presentationPart.GetIdOfPart(slidePart);
@@ -196,12 +197,12 @@ public sealed class PptxFormatter : IExportFormatter
 
                 if (message.Role == "user")
                 {
-                    var heading = TruncateText(message.Content, 200);
+                    var heading = Excerpt.Cut(message.Content, 200);
                     var body = string.Empty;
 
                     if (i + 1 < messages.Count && messages[i + 1].Role == "assistant")
                     {
-                        body = TruncateText(messages[i + 1].Content, 800);
+                        body = Excerpt.Cut(messages[i + 1].Content, 800);
                         i++;
                     }
 
@@ -216,7 +217,7 @@ public sealed class PptxFormatter : IExportFormatter
                 else if (message.Role == "assistant")
                 {
                     var slidePart = presentationPart.AddNewPart<SlidePart>();
-                    slidePart.Slide = CreatePptxContentSlide("Response", TruncateText(message.Content, 800));
+                    slidePart.Slide = CreatePptxContentSlide("Response", Excerpt.Cut(message.Content, 800));
                     slidePart.AddPart(slideLayoutPart);
 
                     var slideRelId = presentationPart.GetIdOfPart(slidePart);
@@ -705,14 +706,4 @@ public sealed class PptxFormatter : IExportFormatter
     /// Truncates text to the specified maximum length, appending an ellipsis
     /// when the text exceeds the limit.
     /// </summary>
-    private static string TruncateText(string text, int maxLength)
-    {
-        if (string.IsNullOrEmpty(text))
-            return string.Empty;
-
-        if (text.Length <= maxLength)
-            return text;
-
-        return text[..maxLength] + "...";
-    }
 }

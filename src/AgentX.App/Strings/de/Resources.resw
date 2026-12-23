@@ -2120,8 +2120,6 @@
   <data name="Ana_RunStatusRunning" xml:space="preserve"><value>Läuft</value></data>
   <data name="Ana_RunStatusPending" xml:space="preserve"><value>Ausstehend</value></data>
   <data name="Ana_RunStatusUnknown" xml:space="preserve"><value>Unbekannt</value></data>
-  <data name="Ana_SummaryRefreshIssue" xml:space="preserve"><value>Aktualisierung fehlgeschlagen</value></data>
-  <data name="Ana_SummaryCurrent" xml:space="preserve"><value>Aktuell</value></data>
   <data name="Palette_OpenHint.Text" xml:space="preserve"><value>Öffnen</value></data>
   <data name="Palette_CloseHint.Text" xml:space="preserve"><value>Schließen</value></data>
   <data name="Palette_Actions" xml:space="preserve"><value>AKTIONEN</value></data>
@@ -2525,7 +2523,6 @@
   <data name="Ana_ModelDetail" xml:space="preserve"><value>Konversationen: {0}, Tokens: {1}</value></data>
   <data name="Ana_FileTypeDetail" xml:space="preserve"><value>Dateien: {0}, {1}</value></data>
   <data name="Ana_SummaryCovers" xml:space="preserve"><value>Abgedeckte Nachrichten: {0}</value></data>
-  <data name="Ana_SummaryNewMessages" xml:space="preserve"><value>Neue Nachrichten: {0}</value></data>
   <data name="Ana_ThemeDetail" xml:space="preserve"><value>Konversationen: {0}, in 7 Tagen aktiv: {1}</value></data>
   <data name="Ana_ThemeConversations" xml:space="preserve"><value>Zuletzt: {0}</value></data>
   <data name="Ana_RecallCoverage" xml:space="preserve"><value>Durchsuchbare Nachrichten: {0} von {1}</value></data>
@@ -3000,4 +2997,7 @@
   <data name="HwAdvisor_ModelLlama33_70b" xml:space="preserve"><value>Meta Llama 3.3 (70B). Die gründlichsten Antworten in dieser Liste.</value></data>
   <data name="HwAdvisor_ModelQwen25_14b" xml:space="preserve"><value>Alibaba Qwen 2.5 (14B). Viele Sprachen, Alltagsfragen und Analysen.</value></data>
   <data name="HwAdvisor_ModelBgeM3" xml:space="preserve"><value>BGE-M3. Durchsucht Dokumente in vielen Sprachen.</value></data>
+  <data name="FileType_CalendarEvent" xml:space="preserve"><value>Kalendertermin</value></data>
+  <data name="FileType_EmailMessage" xml:space="preserve"><value>E-Mail</value></data>
+  <data name="FileType_WorkflowResult" xml:space="preserve"><value>Workflow-Ergebnis</value></data>
 </root>

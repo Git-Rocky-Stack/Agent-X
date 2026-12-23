@@ -2120,8 +2120,6 @@
   <data name="Ana_RunStatusRunning" xml:space="preserve"><value>En ejecución</value></data>
   <data name="Ana_RunStatusPending" xml:space="preserve"><value>Pendiente</value></data>
   <data name="Ana_RunStatusUnknown" xml:space="preserve"><value>Desconocido</value></data>
-  <data name="Ana_SummaryRefreshIssue" xml:space="preserve"><value>Error al actualizar</value></data>
-  <data name="Ana_SummaryCurrent" xml:space="preserve"><value>Actualizado</value></data>
   <data name="Palette_OpenHint.Text" xml:space="preserve"><value>Abrir</value></data>
   <data name="Palette_CloseHint.Text" xml:space="preserve"><value>Cerrar</value></data>
   <data name="Palette_Actions" xml:space="preserve"><value>ACCIONES</value></data>
@@ -2525,7 +2523,6 @@
   <data name="Ana_ModelDetail" xml:space="preserve"><value>Conversaciones: {0}, tokens: {1}</value></data>
   <data name="Ana_FileTypeDetail" xml:space="preserve"><value>Archivos: {0}, {1}</value></data>
   <data name="Ana_SummaryCovers" xml:space="preserve"><value>Mensajes cubiertos: {0}</value></data>
-  <data name="Ana_SummaryNewMessages" xml:space="preserve"><value>Mensajes nuevos: {0}</value></data>
   <data name="Ana_ThemeDetail" xml:space="preserve"><value>Conversaciones: {0}, activas en 7 días: {1}</value></data>
   <data name="Ana_ThemeConversations" xml:space="preserve"><value>Últimas: {0}</value></data>
   <data name="Ana_RecallCoverage" xml:space="preserve"><value>Mensajes que se pueden buscar: {0} de {1}</value></data>
@@ -3000,4 +2997,7 @@
   <data name="HwAdvisor_ModelLlama33_70b" xml:space="preserve"><value>Meta Llama 3.3 (70B). Las respuestas más completas de esta lista.</value></data>
   <data name="HwAdvisor_ModelQwen25_14b" xml:space="preserve"><value>Alibaba Qwen 2.5 (14B). Muchos idiomas, preguntas cotidianas y análisis.</value></data>
   <data name="HwAdvisor_ModelBgeM3" xml:space="preserve"><value>BGE-M3. Busca en documentos en muchos idiomas.</value></data>
+  <data name="FileType_CalendarEvent" xml:space="preserve"><value>Evento de calendario</value></data>
+  <data name="FileType_EmailMessage" xml:space="preserve"><value>Correo</value></data>
+  <data name="FileType_WorkflowResult" xml:space="preserve"><value>Resultado de workflow</value></data>
 </root>

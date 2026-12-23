@@ -383,7 +383,7 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
             {
                 Id = d.Id,
                 FileName = d.FileName,
-                FileType = d.FileType.ToUpperInvariant(),
+                FileType = FileTypeHelper.GetLabel(d.FileType),
                 ImportedAgo = FormatHelper.TimeAgoWithMonths(d.ImportedAt),
                 FileSize = FormatHelper.FormatBytes(d.FileSizeBytes)
             });
@@ -425,7 +425,7 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
 
             FileTypes = ShareRow.List(
                 distribution.OrderByDescending(type => type.Value)
-                    .Select(type => new Share(type.Key.ToUpperInvariant(), type.Value)).ToList(),
+                    .Select(type => new Share(FileTypeHelper.GetLabel(type.Key), type.Value)).ToList(),
                 total, otherName, Describe);
 
             // The largest five; a document can be in several collections, so the rest is not added up.

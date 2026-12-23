@@ -1829,8 +1829,6 @@
   "Ana_RunStatusRunning": "実行中",
   "Ana_RunStatusPending": "保留中",
   "Ana_RunStatusUnknown": "不明",
-  "Ana_SummaryRefreshIssue": "更新に失敗しました",
-  "Ana_SummaryCurrent": "最新",
   "Palette_OpenHint.Text": "開く",
   "Palette_CloseHint.Text": "閉じる",
   "Palette_Actions": "アクション",

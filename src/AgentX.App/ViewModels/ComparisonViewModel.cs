@@ -97,7 +97,6 @@ public partial class ComparisonViewModel : ObservableObject
                 {
                     Id = doc.Id,
                     FileName = doc.FileName,
-                    FileType = doc.FileType,
                     IsSelected = chosen.Contains(doc.Id)
                 };
 
@@ -279,7 +278,6 @@ public partial class DocumentSelectItem : ObservableObject
 {
     [ObservableProperty] private long _id;
     [ObservableProperty] private string _fileName = string.Empty;
-    [ObservableProperty] private string _fileType = string.Empty;
     [ObservableProperty] private bool _isSelected;
 }
 

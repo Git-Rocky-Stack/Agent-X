@@ -306,7 +306,7 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
 
         TopWorkflows = overview.TopWorkflows.Select(workflow => new AnalyticsWorkflowTopItem
         {
-            WorkflowName = workflow.WorkflowName,
+            WorkflowName = NameOf(workflow.WorkflowName),
             UseLabel = workflow.SuccessfulRuns + workflow.FailedOrCancelledRuns > 0
                 ? _localization.GetString("Ana_WorkflowUse", workflow.RunCount, Figures.Percent(workflow.SuccessRate))
                 : _localization.GetString("Ana_WorkflowUseUnfinished", workflow.RunCount),
@@ -315,7 +315,7 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
 
         RecentWorkflowRuns = overview.RecentRuns.Select(run => new AnalyticsWorkflowRecentRunItem
         {
-            WorkflowName = run.WorkflowName,
+            WorkflowName = NameOf(run.WorkflowName),
             Status = run.Status,
             StatusLabel = BuildWorkflowStatusLabel(run.Status),
             TimeLabel = run.DurationMs is > 0
@@ -325,6 +325,8 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
         }).ToList();
 
         return overview.TotalRuns > 0;
+
+        string NameOf(string stored) => stored.Length > 0 ? stored : _localization.GetString("Ops_RunUntitled");
     }
 
     private async Task<bool> LoadPerformanceAsync(CancellationToken ct)
@@ -364,7 +366,7 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
 
         FileTypes = ShareRow.List(
             metrics.Select(type => new Share(
-                type.FileType.ToUpperInvariant(), type.Count, type.TotalSizeBytes)).ToList(),
+                FileTypeHelper.GetLabel(type.FileType), type.Count, type.TotalSizeBytes)).ToList(),
             metrics.Sum(type => type.Count),
             _localization.GetString("Ana_OtherShares"),
             share => _localization.GetString(
@@ -386,13 +388,7 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
 
     private AnalyticsConversationSummaryItem BuildSummaryItem(ConversationSummaryMetric summary)
     {
-        var (status, label) = summary switch
-        {
-            { HasRefreshError: true } => ("error", _localization.GetString("Ana_SummaryRefreshIssue")),
-            { IsStale: true, PendingMessageCount: > 0 } =>
-                ("stale", _localization.GetString("Ana_SummaryNewMessages", summary.PendingMessageCount)),
-            _ => ("current", _localization.GetString("Ana_SummaryCurrent"))
-        };
+        var (label, kind) = SummaryStatusText.Describe(summary, _localization);
 
         return new AnalyticsConversationSummaryItem
         {
@@ -400,9 +396,9 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
             Title = summary.Title,
             CoverageLabel = _localization.GetString("Ana_SummaryCovers", summary.CoveredMessageCount),
             GeneratedAtLabel = FormatHelper.TimeAgoWithMonths(summary.GeneratedAt),
-            Status = status,
+            Status = OperationsStatusTones.TokenFor(kind, label),
             StatusLabel = label,
-            PreviewText = summary.PreviewText,
+            PreviewText = Excerpt.Plain(summary.PreviewText),
             KeyPoints = summary.KeyPoints.ToList()
         };
     }
@@ -444,7 +440,7 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
         Themes = overview.Clusters.Select(theme => new AnalyticsThemeItem
         {
             Name = theme.Label,
-            PreviewText = theme.PreviewText,
+            PreviewText = Excerpt.Plain(theme.PreviewText),
             DetailLabel = _localization.GetString(
                 "Ana_ThemeDetail", theme.ConversationCount, theme.ActiveConversationCount7d),
             LastActiveLabel = FormatHelper.TimeAgoWithMonths(theme.LastActiveAt),

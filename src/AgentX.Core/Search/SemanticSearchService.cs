@@ -3,6 +3,7 @@ using AgentX.Core.Configuration;
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Data.VectorDb;
+using AgentX.Core.Helpers;
 using AgentX.Core.Search.Models;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
@@ -333,7 +334,7 @@ public sealed class SemanticSearchService : ISemanticSearchService
             }
 
             var doc = chunk.Document;
-            string excerpt = BuildExcerpt(chunk.Content, queryWords);
+            string excerpt = Excerpt.Around(chunk.Content, MaxExcerptLength, queryWords);
             var collectionNames = doc.DocumentCollections
                 .Select(dc => dc.Collection.Name)
                 .Where(name => !string.IsNullOrEmpty(name))
@@ -519,119 +520,6 @@ public sealed class SemanticSearchService : ISemanticSearchService
     // ===================================================================
 
     /// <summary>
-    /// Builds a concise excerpt from the chunk content, attempting to center
-    /// on the portion most relevant to the query keywords. If no keyword match
-    /// is found, falls back to the beginning of the text.
-    /// </summary>
-    private static string BuildExcerpt(string content, IReadOnlyList<string> queryWords)
-    {
-        if (string.IsNullOrWhiteSpace(content))
-        {
-            return string.Empty;
-        }
-
-        // Normalize whitespace for cleaner excerpts.
-        string normalized = NormalizeWhitespace(content);
-
-        if (normalized.Length <= MaxExcerptLength)
-        {
-            return normalized;
-        }
-
-        // Try to find the best position to center the excerpt around a query keyword match.
-        int bestMatchIndex = FindBestMatchPosition(normalized, queryWords);
-
-        if (bestMatchIndex >= 0)
-        {
-            return ExtractCenteredExcerpt(normalized, bestMatchIndex);
-        }
-
-        // Fallback: take the first MaxExcerptLength characters.
-        return normalized[..MaxExcerptLength].TrimEnd() + "...";
-    }
-
-    /// <summary>
-    /// Finds the character position of the best (first) keyword match in the text.
-    /// Returns -1 if no query words are found.
-    /// </summary>
-    private static int FindBestMatchPosition(string text, IReadOnlyList<string> queryWords)
-    {
-        if (queryWords.Count == 0)
-        {
-            return -1;
-        }
-
-        // Prefer longer query words as they tend to be more semantically meaningful.
-        // E.g., for "What is machine learning?", prefer matching "learning" over "is".
-        var sortedWords = queryWords
-            .OrderByDescending(w => w.Length)
-            .ToList();
-
-        foreach (string word in sortedWords)
-        {
-            int index = text.IndexOf(word, StringComparison.OrdinalIgnoreCase);
-            if (index >= 0)
-            {
-                return index;
-            }
-        }
-
-        return -1;
-    }
-
-    /// <summary>
-    /// Extracts an excerpt of <see cref="MaxExcerptLength"/> characters centered
-    /// on the given position, with word-boundary awareness and ellipsis indicators.
-    /// </summary>
-    private static string ExtractCenteredExcerpt(string text, int centerPosition)
-    {
-        // Calculate the window around the match.
-        int halfWindow = MaxExcerptLength / 2;
-        int start = Math.Max(0, centerPosition - halfWindow);
-        int end = Math.Min(text.Length, start + MaxExcerptLength);
-
-        // Adjust start if end hit the boundary to use available space.
-        if (end - start < MaxExcerptLength)
-        {
-            start = Math.Max(0, end - MaxExcerptLength);
-        }
-
-        // Snap to word boundaries to avoid cutting words mid-stream.
-        if (start > 0)
-        {
-            int wordBoundary = text.IndexOf(' ', start);
-            if (wordBoundary >= 0 && wordBoundary < start + 30)
-            {
-                start = wordBoundary + 1;
-            }
-        }
-
-        if (end < text.Length)
-        {
-            int wordBoundary = text.LastIndexOf(' ', end - 1, Math.Min(end, 30));
-            if (wordBoundary > start)
-            {
-                end = wordBoundary;
-            }
-        }
-
-        string excerpt = text[start..end].Trim();
-
-        // Add ellipsis indicators.
-        if (start > 0)
-        {
-            excerpt = "..." + excerpt;
-        }
-
-        if (end < text.Length)
-        {
-            excerpt += "...";
-        }
-
-        return excerpt;
-    }
-
-    /// <summary>
     /// Extracts meaningful words from the query text for keyword matching.
     /// Filters out very short words (likely stop words) and punctuation.
     /// </summary>
@@ -650,40 +538,6 @@ public sealed class SemanticSearchService : ISemanticSearchService
             .Where(w => w.Length >= 3)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToList();
-    }
-
-    /// <summary>
-    /// Collapses consecutive whitespace characters into single spaces
-    /// and trims the result.
-    /// </summary>
-    private static string NormalizeWhitespace(string text)
-    {
-        if (string.IsNullOrEmpty(text))
-        {
-            return string.Empty;
-        }
-
-        var result = new System.Text.StringBuilder(text.Length);
-        bool previousWasWhitespace = false;
-
-        foreach (char c in text)
-        {
-            if (char.IsWhiteSpace(c))
-            {
-                if (!previousWasWhitespace)
-                {
-                    result.Append(' ');
-                    previousWasWhitespace = true;
-                }
-            }
-            else
-            {
-                result.Append(c);
-                previousWasWhitespace = false;
-            }
-        }
-
-        return result.ToString().Trim();
     }
 
     /// <summary>

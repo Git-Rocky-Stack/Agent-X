@@ -1,5 +1,6 @@
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.Intelligence.Models;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
@@ -78,7 +79,7 @@ public class KnowledgeGraphService : IKnowledgeGraphService
                 NodeType = GraphNodeType.Document,
                 Size = size,
                 EntityId = doc.Id,
-                FileType = doc.FileType.ToUpperInvariant(),
+                FileType = FileTypeHelper.GetLabel(doc.FileType),
             };
 
             nodeLookup[nodeId] = node;

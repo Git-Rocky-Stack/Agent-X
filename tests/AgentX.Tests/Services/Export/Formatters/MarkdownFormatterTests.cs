@@ -249,9 +249,9 @@ public sealed class MarkdownFormatterTests
             ResearchConversation.Create(), new ExportOptions { IncludeCitations = true });
 
         var second = result.IndexOf(ResearchConversation.SecondAnswer, StringComparison.Ordinal);
-        result[..second].Should().Contain("1. Release notes - https://example.org/notes")
-            .And.Contain("2. Migration <guide> - https://example.org/migrate?a=1&b=2");
-        result[second..].Should().Contain("1. Blog - https://blog.example.org/v2")
+        result[..second].Should().Contain("1. Release notes: https://example.org/notes")
+            .And.Contain("2. Migration <guide>: https://example.org/migrate?a=1&b=2");
+        result[second..].Should().Contain("1. Blog: https://blog.example.org/v2")
             .And.NotContain("Release notes");
     }
 

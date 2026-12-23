@@ -305,7 +305,7 @@ public partial class SearchViewModel : ObservableObject
                     FileName = r.FileName,
                     FilePath = r.FilePath,
                     FileType = fileType,
-                    Excerpt = !string.IsNullOrEmpty(r.Excerpt) ? r.Excerpt : TruncateExcerpt(r.MatchedText, 300),
+                    Excerpt = !string.IsNullOrEmpty(r.Excerpt) ? r.Excerpt : Excerpt.Cut(Excerpt.OnOneLine(r.MatchedText), 300),
                     RelevancePercent = r.RelevancePercent,
                     PageNumber = r.PageNumber,
                     CollectionNames = collectionNames
@@ -744,30 +744,6 @@ public partial class SearchViewModel : ObservableObject
         };
     }
 
-    private static string TruncateExcerpt(string text, int maxLength)
-    {
-        if (string.IsNullOrWhiteSpace(text))
-            return string.Empty;
-
-        // Clean up whitespace
-        var cleaned = text.Replace("\r\n", " ").Replace("\n", " ").Replace("\r", " ");
-        while (cleaned.Contains("  "))
-            cleaned = cleaned.Replace("  ", " ");
-
-        cleaned = cleaned.Trim();
-
-        if (cleaned.Length <= maxLength)
-            return cleaned;
-
-        // Truncate at the last word boundary before maxLength
-        var truncated = cleaned[..maxLength];
-        var lastSpace = truncated.LastIndexOf(' ');
-        if (lastSpace > maxLength * 0.6)
-            truncated = truncated[..lastSpace];
-
-        return truncated + "...";
-    }
-
     private void AddToHistory(string query, int resultCount)
     {
         var searchType = SearchTypeName(SearchMode);
@@ -883,7 +859,7 @@ public partial class SearchResultItem : ObservableObject
     public string FileName { get; init; } = string.Empty;
     public string FilePath { get; init; } = string.Empty;
     public string FileType { get; init; } = string.Empty;
-    public string FileTypeLabel => FileType.ToUpperInvariant();
+    public string FileTypeLabel => FileTypeHelper.GetLabel(FileType);
     public string Excerpt { get; init; } = string.Empty;
     public int RelevancePercent { get; init; }
     public int? PageNumber { get; init; }

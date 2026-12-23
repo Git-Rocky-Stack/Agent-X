@@ -1,4 +1,5 @@
 using System.Text.Json;
+using AgentX.Core.Helpers;
 using AgentX.Core.Search.Models;
 
 namespace AgentX.Core.Services.Chat;
@@ -54,8 +55,8 @@ public static class MessageCitations
             .ToList();
 
     /// <summary>
-    /// One line per stored entry, for exports: "title - url" for a web page, and
-    /// "file, page N - "excerpt"" for a document. Malformed JSON yields no lines.
+    /// One line per stored entry, for exports: "title: url" for a web page, and
+    /// "file, page N: "excerpt"" for a document. Malformed JSON yields no lines.
     /// </summary>
     public static IReadOnlyList<string> Describe(string? citationsJson) =>
         Read(citationsJson).Select(Describe).ToList();
@@ -65,7 +66,7 @@ public static class MessageCitations
         if (entry.IsWeb)
         {
             var url = entry.Url ?? string.Empty;
-            return string.IsNullOrWhiteSpace(entry.Title) ? url : $"{entry.Title} - {url}";
+            return string.IsNullOrWhiteSpace(entry.Title) ? url : $"{entry.Title}: {url}";
         }
 
         var fileName = entry.FileName ?? "Unknown";
@@ -75,10 +76,7 @@ public static class MessageCitations
 
         if (!string.IsNullOrWhiteSpace(entry.Excerpt))
         {
-            var shortExcerpt = entry.Excerpt.Length > ExcerptLength
-                ? entry.Excerpt[..ExcerptLength] + "..."
-                : entry.Excerpt;
-            description += $" - \"{shortExcerpt}\"";
+            description += $": \"{Excerpt.Cut(Excerpt.OnOneLine(entry.Excerpt), ExcerptLength)}\"";
         }
 
         return description;

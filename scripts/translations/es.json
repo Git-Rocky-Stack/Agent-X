@@ -1829,8 +1829,6 @@
   "Ana_RunStatusRunning": "En ejecución",
   "Ana_RunStatusPending": "Pendiente",
   "Ana_RunStatusUnknown": "Desconocido",
-  "Ana_SummaryRefreshIssue": "Error al actualizar",
-  "Ana_SummaryCurrent": "Actualizado",
   "Palette_OpenHint.Text": "Abrir",
   "Palette_CloseHint.Text": "Cerrar",
   "Palette_Actions": "ACCIONES",

@@ -171,14 +171,7 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
             .Take(ListedItems)
             .Select(summary =>
             {
-                var (status, statusKind) = summary.HasRefreshError
-                    ? (_localization.GetString("Ops_SummaryRefreshError"), OperationsStatusKind.SummaryRefreshError)
-                    : summary.IsStale
-                        ? (_localization.GetString("Ops_SummaryStale"), OperationsStatusKind.SummaryStale)
-                        : summary.PendingMessageCount > 0
-                            ? (_localization.GetString("Ops_SummaryPending", summary.PendingMessageCount),
-                                OperationsStatusKind.SummaryPending)
-                            : (_localization.GetString("Ops_SummaryCurrent"), OperationsStatusKind.SummaryCurrent);
+                var (status, statusKind) = SummaryStatusText.Describe(summary, _localization);
 
                 return new OperationsConversationPreview
                 {
@@ -189,7 +182,7 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
                     Status = status,
                     StatusKind = statusKind,
                     When = FormatHelper.TimeAgoWithMonths(summary.GeneratedAt),
-                    Detail = OnOneLine(summary.PreviewText)
+                    Detail = Excerpt.Plain(summary.PreviewText)
                 };
             })
             .ToArray();
@@ -251,7 +244,7 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
                     StatusKind = statusKind,
                     When = FormatHelper.TimeAgoWithMonths(entry.SyncedAt),
                     Detail = !entry.IsSuccess && !string.IsNullOrWhiteSpace(entry.ErrorMessage)
-                        ? OnOneLine(entry.ErrorMessage)
+                        ? Excerpt.OnOneLine(entry.ErrorMessage)
                         : Join(
                             _localization.GetString("Ops_SyncPassChanges", entry.ChangesApplied),
                             _localization.GetString("Ops_Took", FormatHelper.FormatDuration(entry.DurationMs)))
@@ -292,7 +285,7 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
                     : item.FileName,
                 Detail = Join(
                     DescribeSource(item),
-                    DescribeFileType(item.FileType),
+                    FileTypeHelper.GetLabel(item.FileType),
                     string.IsNullOrWhiteSpace(item.SuggestedCollectionName)
                         ? null
                         : _localization.GetString("Ops_InboxSuggestedFor", item.SuggestedCollectionName),
@@ -346,10 +339,10 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
                 ? FormatHelper.TimeAgoWithMonths(indexedAt)
                 : string.Empty,
             Detail = health == OperationsDocumentHealth.NeedsAttention && !string.IsNullOrWhiteSpace(document.IndexingError)
-                ? OnOneLine(document.IndexingError)
+                ? Excerpt.OnOneLine(document.IndexingError)
                 : Join(
                     DescribeSource(item),
-                    DescribeFileType(item.FileType),
+                    FileTypeHelper.GetLabel(item.FileType),
                     string.IsNullOrWhiteSpace(item.SuggestedCollectionName)
                         ? null
                         : _localization.GetString("Ops_ImportedToCollection", item.SuggestedCollectionName))
@@ -425,12 +418,10 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
                         : run.WorkflowName,
                     Status = status,
                     StatusKind = statusKind,
-                    When = FormatHelper.TimeAgoWithMonths(run.CompletedAt ?? run.StartedAt),
-                    Detail = !string.IsNullOrWhiteSpace(run.PreviewText)
-                        ? OnOneLine(run.PreviewText)
-                        : run.DurationMs is { } duration
-                            ? _localization.GetString("Ops_Took", FormatHelper.FormatDuration(duration))
-                            : string.Empty
+                    When = Join(
+                        FormatHelper.TimeAgoWithMonths(run.CompletedAt ?? run.StartedAt),
+                        run.DurationMs is { } duration ? FormatHelper.FormatDuration(duration) : null),
+                    Detail = run.PreviewText
                 };
             })
             .ToArray();
@@ -494,7 +485,7 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
 
         return string.IsNullOrWhiteSpace(plugin.Description)
             ? Join(pluginType, _localization.GetString("Ops_ConnectorVersion", plugin.Version))
-            : _localization.GetString("Ops_ConnectorDetailDescription", pluginType, OnOneLine(plugin.Description));
+            : _localization.GetString("Ops_ConnectorDetailDescription", pluginType, Excerpt.OnOneLine(plugin.Description));
     }
 
     private static bool IsPluginType(PluginEntity plugin, PluginType expectedType) =>
@@ -505,12 +496,6 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
         !string.IsNullOrWhiteSpace(item.SourceCategory) ? ToTitleCase(item.SourceCategory)
         : !string.IsNullOrWhiteSpace(item.SourceType) ? ToTitleCase(item.SourceType)
         : null;
-
-    /// <summary>"PDF" for a file extension, "Email Message" for a connector's own type.</summary>
-    private static string? DescribeFileType(string? fileType) =>
-        string.IsNullOrWhiteSpace(fileType) ? null
-        : fileType.TrimStart('.') is { Length: <= 4 } extension ? extension.ToUpperInvariant()
-        : ToTitleCase(fileType);
 
     /// <summary>
     /// A run's status in the user's language. A status the workflow engine does not write is shown
@@ -583,9 +568,6 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
                 .Split(' ', StringSplitOptions.RemoveEmptyEntries)
                 .Select(word => char.ToUpperInvariant(word[0]) + word[1..].ToLowerInvariant()));
     }
-
-    /// <summary>The text without its line breaks; the page cuts it to the lines it has.</summary>
-    private static string OnOneLine(string? value) => (value ?? string.Empty).ReplaceLineEndings(" ").Trim();
 
     /// <summary>Lists the parts that say something, with the separator of the user's language.</summary>
     private string Join(params string?[] parts) =>

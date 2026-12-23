@@ -1891,8 +1891,5 @@ public class DocumentDisplayItem : ObservableObject
             _ => IndexingStatus
         };
 
-    /// <summary>
-    /// File type display label (uppercased).
-    /// </summary>
-    public string FileTypeLabel => FileType.ToUpperInvariant();
+    public string FileTypeLabel => FileTypeHelper.GetLabel(FileType);
 }

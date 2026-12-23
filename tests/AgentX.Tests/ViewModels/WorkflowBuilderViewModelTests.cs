@@ -1298,10 +1298,10 @@ public sealed class WorkflowBuilderViewModelTests : IDisposable
     }
 
     [Theory]
-    [InlineData("\n## Key points\r\n\r\n- one", "Key points")]
+    [InlineData("\n## Key points\r\n\r\n- one", "Key points: one")]
     [InlineData("- **Cheaper** offer: B", "Cheaper offer: B")]
     [InlineData(" \n", "")]
-    public void A_runs_row_shows_the_first_line_that_says_something(string output, string shown)
+    public void A_runs_row_shows_how_its_result_begins(string output, string shown)
     {
         var run = new WorkflowRunHistoryDisplayItem(
             new WorkflowRunHistoryItem { RunId = 1, Status = "completed", FinalOutput = output }, ReswLocalization.For());

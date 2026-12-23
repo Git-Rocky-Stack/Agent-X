@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using AgentX.Core.Helpers;
 using AgentX.Core.Search.Models;
 using Serilog;
 
@@ -83,7 +84,7 @@ public sealed partial class CitationService : ICitationService
             }
 
             var chunk = contextChunks[chunkIndex];
-            var excerpt = BuildExcerpt(chunk.ChunkText);
+            var excerpt = Excerpt.Cut(Excerpt.OnOneLine(chunk.ChunkText), ExcerptMaxLength);
 
             citations.Add(new Citation
             {
@@ -101,34 +102,5 @@ public sealed partial class CitationService : ICitationService
 
         _logger.Debug("Resolved {Count} valid citations from response", citations.Count);
         return citations;
-    }
-
-    /// <summary>
-    /// Builds a short, clean excerpt from the chunk text.
-    /// Truncates at word boundaries when possible to avoid cutting mid-word,
-    /// and normalizes whitespace for display.
-    /// </summary>
-    private static string BuildExcerpt(string chunkText)
-    {
-        if (string.IsNullOrWhiteSpace(chunkText))
-            return string.Empty;
-
-        // Normalize internal whitespace (newlines, tabs, multi-spaces) to single spaces
-        var normalized = Regex.Replace(chunkText.Trim(), @"\s+", " ");
-
-        if (normalized.Length <= ExcerptMaxLength)
-            return normalized;
-
-        // Truncate at the last space boundary before the limit to avoid mid-word cuts
-        var truncated = normalized[..ExcerptMaxLength];
-        var lastSpace = truncated.LastIndexOf(' ');
-
-        if (lastSpace > ExcerptMaxLength / 2)
-        {
-            // Only break at word boundary if it doesn't lose more than half the excerpt
-            truncated = truncated[..lastSpace];
-        }
-
-        return truncated + "...";
     }
 }

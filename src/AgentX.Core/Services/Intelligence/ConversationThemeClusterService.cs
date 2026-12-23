@@ -3,6 +3,7 @@ using System.Text.Json;
 using AgentX.Core.AI;
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Helpers;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
@@ -129,7 +130,7 @@ public sealed class ConversationThemeClusterService : IConversationThemeClusterS
             targetCluster = new ConversationThemeClusterEntity
             {
                 Label = "Emerging theme",
-                PreviewText = "Theme materialization in progress.",
+                PreviewText = string.Empty,
                 KeyPointsJson = "[]",
                 FirstSeenAt = latestSnapshot.GeneratedAt,
                 LastActiveAt = conversation.UpdatedAt,
@@ -329,10 +330,8 @@ public sealed class ConversationThemeClusterService : IConversationThemeClusterS
             ?? "Emerging theme";
 
         var now = DateTime.UtcNow;
-        cluster.Label = TrimForDisplay(fallbackLabel, MaxLabelChars);
-        cluster.PreviewText = TrimForDisplay(
-            mostRecentPreview ?? $"Theme spanning {members.Count} related conversation{(members.Count == 1 ? string.Empty : "s")}.",
-            MaxPreviewChars);
+        cluster.Label = Excerpt.Cut(Excerpt.Plain(fallbackLabel), MaxLabelChars);
+        cluster.PreviewText = Excerpt.Cut(Excerpt.Plain(mostRecentPreview), MaxPreviewChars);
         cluster.KeyPointsJson = JsonSerializer.Serialize(keyPoints, JsonOptions);
         cluster.ConversationCount = members.Count;
         cluster.ActiveConversationCount7d = members.Count(item => item.Conversation.UpdatedAt >= now.AddDays(-7));
@@ -393,16 +392,6 @@ public sealed class ConversationThemeClusterService : IConversationThemeClusterS
         return string.Join(
             " ",
             value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
-    }
-
-    private static string TrimForDisplay(string value, int maxChars)
-    {
-        if (value.Length <= maxChars)
-        {
-            return value;
-        }
-
-        return value[..maxChars].TrimEnd(' ', '.', ',', ';', ':') + "...";
     }
 
     private static string SerializeEmbedding(IReadOnlyList<float> embedding)

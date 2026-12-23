@@ -113,7 +113,7 @@ public sealed class OperationsOverviewServiceTests
         snapshot.PendingInboxItems[0].Detail.Should().StartWith("Email Connector, Document, suggested for Leadership, ");
         snapshot.RecentImportedDocuments[0].Detail.Should().Be("Embedding request failed.");
         snapshot.RecentImportedDocuments[1].Detail.Should().StartWith("Calendar Connector, ");
-        snapshot.RecentImportedDocuments[2].Detail.Should().Be("Email Connector, Email Message");
+        snapshot.RecentImportedDocuments[2].Detail.Should().Be("Email Connector, Email");
         snapshot.WorkflowActivity.Detail.Should().Be("Runs: 7, success rate: 86%, average time: 42 s");
         snapshot.ConnectorPreviews[0].Detail.Should().Be("Connector: Indexes meeting events and follow-up tasks.");
         AllTexts(snapshot).Should().NotContain(text => text.Contains('|'));

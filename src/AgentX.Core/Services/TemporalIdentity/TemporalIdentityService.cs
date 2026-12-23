@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.TemporalIdentity.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -96,7 +97,7 @@ public class TemporalIdentityService : ITemporalIdentityService
                 CurrentStance = SummarizeStance(content, topic),
                 EvidenceJson = JsonSerializer.Serialize(new[]
                 {
-                    new { type = "message", id = messageId, excerpt = GetExcerpt(content, topic) }
+                    new { type = "message", id = messageId, excerpt = Excerpt.Around(content, 100, [topic]) }
                 }),
             }, ct);
             return;
@@ -577,17 +578,7 @@ public class TemporalIdentityService : ITemporalIdentityService
                 return sentence.Trim();
             }
         }
-        return content.Length > 100 ? content.Substring(0, 97) + "..." : content;
-    }
-
-    private string GetExcerpt(string content, string topic)
-    {
-        var index = content.IndexOf(topic, StringComparison.OrdinalIgnoreCase);
-        if (index < 0) return content.Substring(0, Math.Min(100, content.Length));
-
-        var start = Math.Max(0, index - 20);
-        var end = Math.Min(content.Length, index + topic.Length + 20);
-        return "..." + content.Substring(start, end - start) + "...";
+        return Excerpt.Cut(content, 100);
     }
 
     private string[] GetEvidenceExcerpts(string evidenceJson)
@@ -829,9 +820,7 @@ public class TemporalIdentityService : ITemporalIdentityService
                 if (hasBreakthrough) significance += 0.2;
                 if (hasExcitement) significance += 0.1;
 
-                var insightText = message.Content.Length > 500
-                    ? message.Content.Substring(0, 500) + "..."
-                    : message.Content;
+                var insightText = Excerpt.Cut(message.Content, 500);
 
                 await CaptureInsightAsync(
                     topic,

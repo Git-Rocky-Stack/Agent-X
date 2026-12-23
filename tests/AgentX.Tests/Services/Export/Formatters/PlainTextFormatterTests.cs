@@ -266,8 +266,8 @@ public sealed class PlainTextFormatterTests
             ResearchConversation.Create(), new ExportOptions { IncludeCitations = true, IncludeModelInfo = true });
 
         var second = result.IndexOf(ResearchConversation.SecondAnswer, StringComparison.Ordinal);
-        result[..second].Should().Contain("1. Release notes - https://example.org/notes");
-        result[second..].Should().Contain("1. Blog - https://blog.example.org/v2")
+        result[..second].Should().Contain("1. Release notes: https://example.org/notes");
+        result[second..].Should().Contain("1. Blog: https://blog.example.org/v2")
             .And.NotContain("Release notes");
         result.Should().Contain("Model: claude-sonnet-5");
     }

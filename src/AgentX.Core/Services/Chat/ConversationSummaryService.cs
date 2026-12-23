@@ -5,6 +5,7 @@ using AgentX.Core.AI.Models;
 using AgentX.Core.Constants;
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.Chat.Models;
 using AgentX.Core.Services.Intelligence;
 using Microsoft.EntityFrameworkCore;
@@ -538,14 +539,8 @@ public sealed class ConversationSummaryService : IConversationSummaryService
         var source = !string.IsNullOrWhiteSpace(preview)
             ? preview
             : summary;
-        source = NormalizeText(source);
 
-        if (source.Length <= AppConstants.MaxConversationSummaryPreviewChars)
-        {
-            return source;
-        }
-
-        return source[..AppConstants.MaxConversationSummaryPreviewChars].TrimEnd() + "...";
+        return Excerpt.Cut(Excerpt.Plain(source), AppConstants.MaxConversationSummaryPreviewChars);
     }
 
     private static string NormalizeJsonEnvelope(string rawResponse)

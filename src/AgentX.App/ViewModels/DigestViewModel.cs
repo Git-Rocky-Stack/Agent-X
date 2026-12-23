@@ -166,7 +166,7 @@ public partial class DigestViewModel : ObservableObject
             TopSearches = Rows<DigestSearchTrend>(entity.Id, entity.TopSearchesJson, search => search.Query),
             TopCollections = Rows<DigestCollectionTrend>(entity.Id, entity.TopCollectionsJson, collection => collection.Name),
             FileTypes = Rows<DigestFileTypeTrend>(
-                entity.Id, entity.FileTypeBreakdownJson, type => type.Type.TrimStart('.').ToUpperInvariant()),
+                entity.Id, entity.FileTypeBreakdownJson, type => FileTypeHelper.GetLabel(type.Type)),
             Conversations = Stored<StoredConversation>(entity.Id, entity.HighlightsJson)
                 .Select(conversation => new DigestConversationRow(
                     conversation.Title,

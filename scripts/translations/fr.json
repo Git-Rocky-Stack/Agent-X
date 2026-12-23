@@ -1829,8 +1829,6 @@
   "Ana_RunStatusRunning": "En cours",
   "Ana_RunStatusPending": "En attente",
   "Ana_RunStatusUnknown": "Inconnu",
-  "Ana_SummaryRefreshIssue": "Échec de la mise à jour",
-  "Ana_SummaryCurrent": "À jour",
   "Palette_OpenHint.Text": "Ouvrir",
   "Palette_CloseHint.Text": "Fermer",
   "Palette_Actions": "ACTIONS",

@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.Export.Models;
 
 namespace AgentX.Core.Services.Export;
@@ -420,10 +421,7 @@ internal static class ExportContentBuilder
 
                 if (!string.IsNullOrWhiteSpace(doc.Summary))
                 {
-                    var summaryPreview = doc.Summary.Length > 200
-                        ? doc.Summary[..200] + "..."
-                        : doc.Summary;
-                    sb.AppendLine($"    Summary:   {summaryPreview}");
+                    sb.AppendLine($"    Summary:   {Excerpt.Cut(Excerpt.Plain(doc.Summary), 200)}");
                 }
 
                 sb.AppendLine();

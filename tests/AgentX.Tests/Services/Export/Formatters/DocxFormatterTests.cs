@@ -186,8 +186,8 @@ public sealed class DocxFormatterTests
 
         var xml = DocumentXml(result);
         var second = xml.IndexOf(ResearchConversation.SecondAnswer, StringComparison.Ordinal);
-        xml[..second].Should().Contain(">1. Release notes - https://example.org/notes<");
-        xml[second..].Should().Contain(">1. Blog - https://blog.example.org/v2<")
+        xml[..second].Should().Contain(">1. Release notes: https://example.org/notes<");
+        xml[second..].Should().Contain(">1. Blog: https://blog.example.org/v2<")
             .And.NotContain("Release notes");
         xml.Should().Contain("Model: claude-sonnet-5");
     }

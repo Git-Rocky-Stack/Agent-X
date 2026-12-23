@@ -2,6 +2,7 @@ using System.Globalization;
 using AgentX.Core.AI;
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Helpers;
 using AgentX.Core.Mathematics;
 using AgentX.Core.Services.Chat.Models;
 using Microsoft.EntityFrameworkCore;
@@ -271,13 +272,7 @@ public sealed class ConversationRecallService : IConversationRecallService
             : normalized[..MaxEmbeddingSourceChars];
     }
 
-    private static string BuildPreview(string content)
-    {
-        var normalized = NormalizeEmbeddingSource(content);
-        return normalized.Length <= MaxPreviewChars
-            ? normalized
-            : normalized[..MaxPreviewChars].TrimEnd() + "...";
-    }
+    private static string BuildPreview(string content) => Excerpt.Cut(Excerpt.Plain(content), MaxPreviewChars);
 
     private static string SerializeEmbedding(IReadOnlyList<float> embedding)
     {

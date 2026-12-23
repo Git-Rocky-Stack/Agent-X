@@ -5,6 +5,7 @@ using AgentX.Core.AI;
 using AgentX.Core.AI.Agents;
 using AgentX.Core.AI.Models;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Helpers;
 using AgentX.Core.Search.Models;
 using AgentX.Core.Services.Chat;
 using AgentX.Core.Services.Chat.Models;
@@ -112,9 +113,7 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
             {
                 try
                 {
-                    var title = userContent.Length > 60
-                        ? userContent[..60] + "..."
-                        : userContent;
+                    var title = Excerpt.Cut(Excerpt.OnOneLine(userContent), 60);
                     var newConv = await _conversationService.CreateConversationAsync(
                         title: title,
                         systemPrompt: systemPrompt,

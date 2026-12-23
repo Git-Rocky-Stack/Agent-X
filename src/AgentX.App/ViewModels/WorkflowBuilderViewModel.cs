@@ -1525,11 +1525,8 @@ public sealed partial class WorkflowRunHistoryDisplayItem : ObservableObject
         }
     }
 
-    /// <summary>The first line of the result that says something, without its Markdown marks.</summary>
-    public string PreviewText => FinalOutput
-        .Split('\n')
-        .Select(line => line.Trim().TrimStart('#', '>', '-', '*', ' ').Replace("**", string.Empty))
-        .FirstOrDefault(line => line.Length > 0) ?? string.Empty;
+    /// <summary>The beginning of the result; the row shows as much of it as it has room for.</summary>
+    public string PreviewText => Excerpt.Cut(Excerpt.Plain(FinalOutput), 200);
 
     /// <summary>False for a run that ended before its first step: the row already says all there is.</summary>
     public bool HasSomethingToOpen => HasOutput || StepResults.Count > 0;

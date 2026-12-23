@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using AgentX.Core.Documents.Models;
 
 namespace AgentX.Core.Helpers;
@@ -6,7 +7,7 @@ namespace AgentX.Core.Helpers;
 /// Provides file type classification, MIME type mapping, icon glyph resolution, and
 /// human-readable display names for document file extensions used throughout Agent-X.
 /// </summary>
-public static class FileTypeHelper
+public static partial class FileTypeHelper
 {
     /// <summary>
     /// Maps a file extension to a high-level category name.
@@ -74,6 +75,31 @@ public static class FileTypeHelper
 
         return DisplayNames.GetValueOrDefault(ext, $"{ext.TrimStart('.').ToUpperInvariant()} File");
     }
+
+    /// <summary>
+    /// How a document's type reads beside its name: an extension in capitals, or what the document
+    /// is when it did not come from a file. A plugin may name types of its own; those read as words.
+    /// </summary>
+    /// <param name="fileType">The stored type or an extension, with or without its dot.</param>
+    public static string GetLabel(string? fileType)
+    {
+        var type = (fileType ?? string.Empty).Trim().TrimStart('.');
+        return type.ToLowerInvariant() switch
+        {
+            "calendarevent" => LocalizedWords.Current.GetString("FileType_CalendarEvent", "Calendar event"),
+            "emailmessage" => LocalizedWords.Current.GetString("FileType_EmailMessage", "Email"),
+            "workflowresult" => LocalizedWords.Current.GetString("FileType_WorkflowResult", "Workflow result"),
+            _ when IsNamedInWords(type) => WordStart().Replace(type, start => " " + start.Value.ToLowerInvariant()),
+            _ => type.ToUpperInvariant()
+        };
+    }
+
+    /// <summary>"FieldNote" is a name; "docx" and "PDF" are extensions.</summary>
+    private static bool IsNamedInWords(string type) =>
+        type.Length > 4 && type.Any(char.IsUpper) && type.Any(char.IsLower);
+
+    [GeneratedRegex(@"(?<=\p{Ll})\p{Lu}")]
+    private static partial Regex WordStart();
 
     // -- Private Helpers -----------------------------------------------------
 
