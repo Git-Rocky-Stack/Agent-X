@@ -159,7 +159,7 @@
   <data name="UserGuide_Collections_Working1.Text" xml:space="preserve"><value>创建：在合集页面输入名称和可选的描述，然后点击“创建合集”。Quick Actions &gt;“整理”可以为不属于任何合集的文档推荐合集，但不会替您创建。</value></data>
   <data name="UserGuide_Collections_Working2.Text" xml:space="preserve"><value>添加文档：选择一个合集，点击“添加文档”并选择文件（PDF、Word、文本、Markdown、CSV、JSON 或 HTML）。新文件会被导入 Vault 并添加到合集；如果某个文件的内容已在 Vault 中，则会添加已有的文档，而不是副本。随后会显示摘要，说明有多少文件已添加、已在合集中或添加失败。网页导入也可以将导入的页面放入合集。</value></data>
   <data name="UserGuide_Collections_Working3.Text" xml:space="preserve"><value>限定检索范围：在语义搜索和“向您的文件提问”中选择一个合集，即可只搜索其中的文档；在 Knowledge Vault 中，合集筛选器只显示该合集的成员。一次只能选择一个合集，无法用 AND 或 OR 组合多个合集。</value></data>
-  <data name="UserGuide_Collections_Working4.Text" xml:space="preserve"><value>管理：可以重命名合集、导出合集，或从中移除单个文档。所选合集标题栏中的“移动到...”会打开“移动合集”，其“目标位置”列表提供“顶层”（针对子合集）和其他顶层合集；点击“移动”即可应用。自身含有子合集的合集只能留在顶层。合集的删除按钮会先确认并说明合集名称：其中的文档保留在 Vault 中，其子合集上移一级。多选模式下的“删除所选”会对多个合集进行同样的确认。默认选中“取消”。</value></data>
+  <data name="UserGuide_Collections_Working4.Text" xml:space="preserve"><value>管理：可以重命名合集、导出合集，或从中移除单个文档。所选合集标题栏中的“移动”会打开“移动合集”，其“目标位置”列表提供“顶层”（针对子合集）和其他顶层合集；点击“移动”即可应用。自身含有子合集的合集只能留在顶层。合集的删除按钮会先确认并说明合集名称：其中的文档保留在 Vault 中，其子合集上移一级。多选模式下的“删除所选”会对多个合集进行同样的确认。默认选中“取消”。</value></data>
   <data name="UserGuide_KnowledgeGraph_Title.Text" xml:space="preserve"><value>知识图谱</value></data>
   <data name="UserGuide_KnowledgeGraph_Description.Text" xml:space="preserve"><value>知识图谱将您的 Knowledge Vault 绘制为一张网络。文档、合集和标签都是节点；每个文档与其所属的合集和标签之间以线相连，至少共享一个合集或标签的两个文档之间也会相连。可从导航栏或按 Ctrl+G 打开它，查看哪些文档聚集在一起、哪些孤立存在。</value></data>
   <data name="UserGuide_KnowledgeGraph_Elements_Title.Text" xml:space="preserve"><value>图谱元素</value></data>
@@ -208,7 +208,7 @@
   <data name="UserGuide_Settings_Title.Text" xml:space="preserve"><value>设置</value></data>
   <data name="UserGuide_Settings_Description.Text" xml:space="preserve"><value>“设置”是一个可滚动的页面，包含以下部分：AI 提供商、外观（主题和语言）、多模型路由、成本跟踪、推理、Knowledge Vault、研究模式、存储（数据文件夹所在位置）、数据库加密和连接（供浏览器扩展和 Android 应用使用的本地 API）。主题和语言在选择后立即保存（重新启动 Agent-X 后所有页面才会显示新语言），数据库加密有单独的开关；页面上的其余设置由“保存设置”写入数据文件夹中的 settings.json（API 密钥由 Windows 加密）并立即生效。“恢复默认值”会先确认，然后恢复并保存默认值。备份不包含设置。</value></data>
   <data name="UserGuide_Settings_Group1_Title.Text" xml:space="preserve"><value>AI 提供商</value></data>
-  <data name="UserGuide_Settings_Group1_Description.Text" xml:space="preserve"><value>“当前提供商”用于为整个应用选择“内置 LLM(本地)”、“Ollama(本地)”、OpenAI 或 Anthropic Claude。在“内置 LLM(本地)”下，“自动设置 GPU 层”（默认开启）会根据 NVIDIA GPU 的显存分配 16 到 33 层（低于 2 GB 时不分配）；关闭后可自行设置“GPU 层数”（0 到 999；0 表示模型在 CPU 上运行）。只有安装了 NVIDIA CUDA 12 Toolkit 时，这些层才会在 GPU 上运行，保存后会重新加载内置模型。Ollama 需要填写“端点”、“默认聊天模型”和“嵌入模型”；OpenAI 和 Anthropic Claude 需要填写“API 密钥”、“端点”和“默认模型”，每个都有“测试连接”。API 密钥由 Windows 加密保存（DPAPI）。</value></data>
+  <data name="UserGuide_Settings_Group1_Description.Text" xml:space="preserve"><value>“当前提供商”用于为整个应用选择“内置模型”、“Ollama”、OpenAI 或 Anthropic Claude。在“内置模型”下，“自动设置 GPU 层”（默认开启）会根据 NVIDIA GPU 的显存分配 16 到 33 层（低于 2 GB 时不分配）；关闭后可自行设置“GPU 层数”（0 到 999；0 表示模型在 CPU 上运行）。只有安装了 NVIDIA CUDA 12 Toolkit 时，这些层才会在 GPU 上运行，保存后会重新加载内置模型。Ollama 需要填写“Ollama 地址”、“默认聊天模型”和“嵌入模型”；OpenAI 和 Anthropic Claude 需要填写“API 密钥”、“API 地址”和“默认模型”，每个都有“测试连接”。API 密钥由 Windows 加密保存（DPAPI）。</value></data>
   <data name="UserGuide_Settings_Group2_Title.Text" xml:space="preserve"><value>推理</value></data>
   <data name="UserGuide_Settings_Group2_Description.Text" xml:space="preserve"><value>“温度”（0 到 2，默认 0.7）决定回复的多样性，“最大 Token 数”（256 到 32,768，默认 4,096）限制回复长度，“上下文窗口”（2,048 到 131,072，默认 8,192）限制组装的对话上下文量，并会传给 Ollama。这些设置适用于所有对话；没有针对单个对话的覆盖设置，也没有 top_p、惩罚项或停止序列设置。</value></data>
   <data name="UserGuide_Settings_Group3_Title.Text" xml:space="preserve"><value>Knowledge Vault</value></data>
@@ -255,7 +255,7 @@
   <data name="UserGuide_Troubleshooting_Title.Text" xml:space="preserve"><value>故障排查</value></data>
   <data name="UserGuide_Troubleshooting_Description.Text" xml:space="preserve"><value>常见问题及其解决方法。Operations 页面（Ctrl+Shift+O）会列出最近导入的文档及其索引错误和“重试索引”按钮、Smart Inbox 积压以及同步和工作流状态。%LOCALAPPDATA%\AgentX\Logs 中的日志文件（每天一个，保留七天）会详细记录错误。</value></data>
   <data name="UserGuide_Troubleshooting_Issue1_Title.Text" xml:space="preserve"><value>“未检测到 Ollama”</value></data>
-  <data name="UserGuide_Troubleshooting_Issue1_Description.Text" xml:space="preserve"><value>只有当 Ollama 是当前提供商时才需要它。先确认它正在运行：在终端中，服务器运行时“ollama list”会有响应；如果已在运行，“ollama serve”会提示地址已被占用。然后在“设置”的“AI 提供商”下检查 Ollama 端点（默认为 http://localhost:11434）并点击“测试连接”。如果 Ollama 在另一台电脑上，请在那台电脑上设置 OLLAMA_HOST，并在防火墙中放行其端口。</value></data>
+  <data name="UserGuide_Troubleshooting_Issue1_Description.Text" xml:space="preserve"><value>只有当 Ollama 是当前提供商时才需要它。先确认它正在运行：在终端中，服务器运行时“ollama list”会有响应；如果已在运行，“ollama serve”会提示地址已被占用。然后在“设置”的“AI 提供商”下检查 Ollama 地址（默认为 http://localhost:11434）并点击“测试连接”。如果 Ollama 在另一台电脑上，请在那台电脑上设置 OLLAMA_HOST，并在防火墙中放行其端口。</value></data>
   <data name="UserGuide_Troubleshooting_Issue2_Title.Text" xml:space="preserve"><value>响应缓慢</value></data>
   <data name="UserGuide_Troubleshooting_Issue2_Description.Text" xml:space="preserve"><value>使用更小的模型：硬件顾问会根据您的 GPU 显存或内存推荐合适的大小，Q4_K_M 等量化版本所需内存远少于 FP16。对于简短的问题，可在“设置”的“推理”下调低“上下文窗口”或“最大 Token 数”，并关闭其他占用 GPU 的程序。只有安装了 NVIDIA CUDA 12 Toolkit 时，内置模型才会使用 NVIDIA GPU；此时“设置”中“AI 提供商”下的“自动设置 GPU 层”会决定层数，您也可以将其关闭并自行设置“GPU 层数”。Ollama 会自动使用受支持的 GPU。</value></data>
   <data name="UserGuide_Troubleshooting_Issue3_Title.Text" xml:space="preserve"><value>文档未建索引</value></data>
@@ -268,7 +268,7 @@
   <data name="UserGuide_Privacy_Description.Text" xml:space="preserve"><value>除非您选择了需要联网的服务，Agent-X 会把数据保留在您的电脑上。内置模型是默认提供商，云提供商需要 API 密钥并在“设置”中选择，仪表板的隐私栏会列出每个已开启、会把数据发送到电脑之外的服务。</value></data>
   <data name="UserGuide_Privacy_Point1.Text" xml:space="preserve"><value>本地存储：文档提取的文本、分块和嵌入、对话、记忆、注释、观点、洞见以及文风画像都保存在 %LOCALAPPDATA%\AgentX 下的 SQLite 数据库（agentx.db）中。设置保存在同一文件夹的 settings.json 中，其中的 API 密钥和 Google 客户端密钥由 Windows（DPAPI）加密。数据库加密（SQLCipher，AES-256）在您于“设置”中开启之前处于关闭状态；其密钥与您的 Windows 帐户绑定，任何其他人都无法恢复。</value></data>
   <data name="UserGuide_Privacy_Point2.Text" xml:space="preserve"><value>默认本地运行：内置模型在您的电脑上运行，是默认提供商。只有在您添加密钥并在“设置”中将 OpenAI 或 Anthropic 选为当前提供商之后，才会使用它们；提供商作用于整个应用，而不是单个对话。研究模式、日历和邮件连接器、模型路由以及同步各有独立的开关，网页导入只会获取您要求的内容。</value></data>
-  <data name="UserGuide_Privacy_Point3.Text" xml:space="preserve"><value>无遥测：Agent-X 不会向任何地方发送使用分析、崩溃报告或 AI 调用日志。它只为您设置的功能联网：当前 AI 提供商（位于其端点的 Ollama，或 OpenAI、Anthropic）、研究模式的网页搜索、网页导入、日历和邮件连接器及其登录，以及在您要求时下载内置模型或语音转文字模型。供浏览器扩展和 Android 应用使用的本地 API 只在本机（端口 9846）上监听，并需要其令牌。没有网络审计页面。</value></data>
+  <data name="UserGuide_Privacy_Point3.Text" xml:space="preserve"><value>无遥测：Agent-X 不会向任何地方发送使用分析、崩溃报告或 AI 调用日志。它只为您设置的功能联网：当前 AI 提供商（位于其地址的 Ollama，或 OpenAI、Anthropic）、研究模式的网页搜索、网页导入、日历和邮件连接器及其登录，以及在您要求时下载内置模型或语音转文字模型。供浏览器扩展和 Android 应用使用的本地 API 只在本机（端口 9846）上监听，并需要其令牌。没有网络审计页面。</value></data>
   <data name="UserGuide_Privacy_Point4.Text" xml:space="preserve"><value>数据由您掌控：Agent-X 不会上传您的数据，也不会将其用于训练。可在“备份与还原”页面备份数据库。删除文档前会先确认，然后将其从 Vault 中移除（原始文件仍保留在磁盘上），删除对话前也会先确认。没有清除全部数据的命令；如需从头开始，请先备份想保留的内容，然后关闭 Agent-X 并删除 %LOCALAPPDATA% 下的 AgentX 文件夹。</value></data>
   <data name="UserGuide_Privacy_Point5.Text" xml:space="preserve"><value>云提供商：当 OpenAI 或 Anthropic 处于启用状态时，您的提示词和对话上下文会发送给该提供商，仪表板的隐私栏和空白聊天都会显示这一点。每个回答都会连同撰写它的模型名称一起保存（导出时可通过“包含模型信息”包含），“设置”中的“成本跟踪”卡片会估算对 OpenAI 和 Anthropic 调用的费用，其总计在重启后仍会保留。提供商如何存储或使用您的数据，由其自身的条款决定。</value></data>
   <data name="UserGuide_GettingHelp_Title.Text" xml:space="preserve"><value>获取帮助</value></data>
@@ -708,7 +708,7 @@
   <data name="Ops_SummaryCovered" xml:space="preserve"><value>已覆盖消息：{0} 条，{1}</value></data>
   <data name="Ops_SyncNotConfigured" xml:space="preserve"><value>未配置</value></data>
   <data name="Ops_SyncOff" xml:space="preserve"><value>Collaborative Sync 已关闭</value></data>
-  <data name="Ops_SyncSetupHint" xml:space="preserve"><value>配置共享文件夹，使多个安装保持一致。</value></data>
+  <data name="Ops_SyncSetupHint" xml:space="preserve"><value>设置共享文件夹，让多台电脑上的 Agent-X 保持一致。</value></data>
   <data name="Ops_SyncHeadlineSyncing" xml:space="preserve"><value>正在同步</value></data>
   <data name="Ops_SyncHeadlineConflict" xml:space="preserve"><value>检测到冲突</value></data>
   <data name="Ops_SyncHeadlineError" xml:space="preserve"><value>需要处理</value></data>
@@ -811,12 +811,6 @@
   <data name="Ops_ActionSyncNotConfigured" xml:space="preserve"><value>请先保存同步配置，再从 Operations 运行同步。</value></data>
   <data name="Ops_ActionSyncTimedOut" xml:space="preserve"><value>同步在 10 分钟后超时。请检查同步文件夹的连接并重试。</value></data>
   <data name="Ops_ActionSyncFailed" xml:space="preserve"><value>同步失败：{0}</value></data>
-  <data name="Ops_ActionSyncSummary" xml:space="preserve"><value>已导出 {0} 项更改；已导入其他设备的文件 {1}/{2} 个，已应用 {3} 项更改。</value></data>
-  <data name="Ops_ActionSyncComplete" xml:space="preserve"><value>同步完成。{0}</value></data>
-  <data name="Ops_ActionSyncRetry" xml:space="preserve"><value>{0} 个文件将重试</value></data>
-  <data name="Ops_ActionSyncUnreadable" xml:space="preserve"><value>{0} 个文件无法读取</value></data>
-  <data name="Ops_ActionSyncSkipped" xml:space="preserve"><value>已跳过 {0} 项更改</value></data>
-  <data name="Ops_ActionSyncProblems" xml:space="preserve"><value>同步已完成，但存在问题：{0}。{1}</value></data>
   <data name="Main_WindowTitle" xml:space="preserve"><value>Agent-X</value></data>
   <data name="Shortcut_CategoryNavigation" xml:space="preserve"><value>导航</value></data>
   <data name="Shortcut_CommandPalette" xml:space="preserve"><value>命令面板</value></data>
@@ -860,7 +854,7 @@
   <data name="Inbox_EmptyTitle.Text" xml:space="preserve"><value>收件箱为空</value></data>
   <data name="Inbox_EmptyHint.Text" xml:space="preserve"><value>使用 Agent-X 浏览器扩展剪藏的页面将显示在此处以供分拣。监视文件夹中的文件会直接进入 Knowledge Vault。</value></data>
   <data name="Comp_SelectTitle.Text" xml:space="preserve"><value>选择文档</value></data>
-  <data name="Comp_SelectedRun.Text" xml:space="preserve"><value>个已选</value></data>
+  <data name="Comp_SelectedRun.Text" xml:space="preserve"><value>已选：</value></data>
   <data name="Comp_DetailLevelBox.Header" xml:space="preserve"><value>详细程度</value></data>
   <data name="Comp_CompareBtn.Content" xml:space="preserve"><value>对比</value></data>
   <data name="Comp_CancelBtn.Content" xml:space="preserve"><value>取消</value></data>
@@ -1007,7 +1001,7 @@
   <data name="Dash_PrivacyDetailSearXng" xml:space="preserve"><value>在聊天中开启研究模式后，您的问题会发送到位于 {0} 的 SearXNG 实例，并由其转发给公共搜索引擎。</value></data>
   <data name="Dash_PrivacyDetailCalendarSync" xml:space="preserve"><value>日历同步会与您已连接的 Google 或 Microsoft 账户交换数据。</value></data>
   <data name="Dash_PrivacyDetailEmailSync" xml:space="preserve"><value>邮件同步会与您已连接的 Gmail 或 Outlook 账户交换数据。</value></data>
-  <data name="Settings_OllamaInvalidEndpoint" xml:space="preserve"><value>端点无效（请使用 http://host:port 格式）</value></data>
+  <data name="Settings_OllamaInvalidEndpoint" xml:space="preserve"><value>请以 URL 形式输入地址，例如 http://localhost:11434。</value></data>
   <data name="Settings_ConnectionTesting" xml:space="preserve"><value>正在测试...</value></data>
   <data name="Settings_ConnectionConnected" xml:space="preserve"><value>已连接</value></data>
   <data name="Settings_ConnectionNotReachable" xml:space="preserve"><value>无法访问</value></data>
@@ -1046,7 +1040,7 @@
   <data name="Export_ConversationsSavedMany" xml:space="preserve"><value>已导出 {0} 个会话。已保存到 {1}</value></data>
   <data name="Export_CollectionSaved" xml:space="preserve"><value>合集已导出到 {0}。已保存到 {1}</value></data>
   <data name="QuickChat_Title" xml:space="preserve"><value>快速聊天</value></data>
-  <data name="QuickChat_Placeholder" xml:space="preserve"><value>输入您的问题...</value></data>
+  <data name="QuickChat_Placeholder" xml:space="preserve"><value>输入您的问题</value></data>
   <data name="QuickChat_Clear" xml:space="preserve"><value>清空</value></data>
   <data name="QuickChat_Ask" xml:space="preserve"><value>提问</value></data>
   <data name="Voice_Recording" xml:space="preserve"><value>正在录音...</value></data>
@@ -1167,7 +1161,6 @@
   <data name="Chat_CompareOpenBranchTitle" xml:space="preserve"><value>打开要对比的分支</value></data>
   <data name="Chat_CompareOpenBranchBody" xml:space="preserve"><value>此对话有多个分支。请从“分支”列表中打开要对比的分支，然后再次选择“对比分支”。</value></data>
   <data name="Provider_GenericName" xml:space="preserve"><value>AI 提供商</value></data>
-  <data name="Provider_ConnectedTo" xml:space="preserve"><value>已连接到 {0}</value></data>
   <data name="Provider_ConnectedModel" xml:space="preserve"><value>已连接：{0}</value></data>
   <data name="Provider_NotAvailable" xml:space="preserve"><value>{0} 不可用</value></data>
   <data name="Provider_CheckLocal" xml:space="preserve"><value>请检查内置模型是否已安装，以及是否有足够的可用内存来加载它。</value></data>
@@ -1176,7 +1169,7 @@
   <data name="Provider_CheckGeneric" xml:space="preserve"><value>请在“设置”中检查 AI 提供商。</value></data>
   <data name="Provider_TrayConnected" xml:space="preserve"><value>已连接</value></data>
   <data name="Provider_TrayDisconnected" xml:space="preserve"><value>未连接</value></data>
-  <data name="Provider_TrayDocuments" xml:space="preserve"><value>{0} 个文档</value></data>
+  <data name="Provider_TrayDocuments" xml:space="preserve"><value>文档：{0}</value></data>
   <data name="Chat_GenerationFailedHint" xml:space="preserve"><value>生成回复时出错。{0}</value></data>
   <data name="Chat_OfflineProviderUnavailable" xml:space="preserve"><value>无法生成回复：{0} 不可用。</value></data>
   <data name="Chat_OfflineNoProvider" xml:space="preserve"><value>无法生成回复：AI 提供商不可用。</value></data>
@@ -1245,10 +1238,10 @@
   <data name="Main_Settings2.Text" xml:space="preserve"><value>设置</value></data>
   <data name="Main_Exit.Text" xml:space="preserve"><value>退出</value></data>
   <data name="Dash_Title.Text" xml:space="preserve"><value>仪表板</value></data>
-  <data name="Dash_Subtitle.Text" xml:space="preserve"><value>您的私人 AI 智能中心。除非您选择云端 AI 提供商或设置网页搜索，否则您的文档和对话都会保留在这台电脑上。</value></data>
+  <data name="Dash_Subtitle.Text" xml:space="preserve"><value>除非您选择云端 AI 提供商或设置网页搜索，否则您的文档和对话都会保留在这台电脑上。</value></data>
   <data name="Dash_RefreshBtn.Content" xml:space="preserve"><value>刷新</value></data>
   <data name="Dash_SetupAiBtn.Content" xml:space="preserve"><value>设置 AI</value></data>
-  <data name="Dash_SearchBox.PlaceholderText" xml:space="preserve"><value>搜索 Knowledge Vault...</value></data>
+  <data name="Dash_SearchBox.PlaceholderText" xml:space="preserve"><value>搜索 Knowledge Vault</value></data>
   <data name="Dash_OpsOverviewTitle.Text" xml:space="preserve"><value>运行状况概览</value></data>
   <data name="Dash_OpenOperationsBtn.Content" xml:space="preserve"><value>打开 Operations</value></data>
   <data name="Dash_RecentDocsTitle.Text" xml:space="preserve"><value>最近的文档</value></data>
@@ -1274,13 +1267,13 @@
   <data name="Chat_WebSourcesLabel.Text" xml:space="preserve"><value>网页来源</value></data>
   <data name="Chat_ConversationsTitle.Text" xml:space="preserve"><value>聊天</value></data>
   <data name="Chat_NewConversationTip.ToolTipService.ToolTip" xml:space="preserve"><value>新建会话</value></data>
-  <data name="Chat_SearchConvBox.PlaceholderText" xml:space="preserve"><value>搜索会话...</value></data>
+  <data name="Chat_SearchConvBox.PlaceholderText" xml:space="preserve"><value>搜索会话</value></data>
   <data name="Chat_AllFilterBtn.Content" xml:space="preserve"><value>全部</value></data>
   <data name="Chat_MergeToMainTip.ToolTipService.ToolTip" xml:space="preserve"><value>合并到主线</value></data>
   <data name="Chat_DeleteBranchTip.ToolTipService.ToolTip" xml:space="preserve"><value>删除分支</value></data>
   <data name="Chat_ToggleSidebarBtn.ToolTipService.ToolTip" xml:space="preserve"><value>切换侧边栏</value></data>
   <data name="Chat_ToggleSidebarBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>切换侧边栏</value></data>
-  <data name="Chat_SelectModelBox.PlaceholderText" xml:space="preserve"><value>选择模型...</value></data>
+  <data name="Chat_SelectModelBox.PlaceholderText" xml:space="preserve"><value>选择模型</value></data>
   <data name="Chat_SystemPromptTip.ToolTipService.ToolTip" xml:space="preserve"><value>系统提示词</value></data>
   <data name="Chat_SystemPromptTitle.Text" xml:space="preserve"><value>系统提示词</value></data>
   <data name="Chat_SystemPromptHint.Text" xml:space="preserve"><value>为此会话设置 AI 的行为与个性。</value></data>
@@ -1291,7 +1284,7 @@
   <data name="Chat_FolderResearch.Content" xml:space="preserve"><value>研究</value></data>
   <data name="Chat_FolderPersonal.Content" xml:space="preserve"><value>个人</value></data>
   <data name="Chat_FolderArchive.Content" xml:space="preserve"><value>归档</value></data>
-  <data name="Chat_CustomFolderBox.PlaceholderText" xml:space="preserve"><value>自定义文件夹名称...</value></data>
+  <data name="Chat_CustomFolderBox.PlaceholderText" xml:space="preserve"><value>自定义文件夹名称</value></data>
   <data name="Chat_TokLabel.Text" xml:space="preserve"><value>token</value></data>
   <data name="Chat_CompareBranchesBtn.ToolTipService.ToolTip" xml:space="preserve"><value>对比分支</value></data>
   <data name="Chat_CompareBranchesBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>对比分支</value></data>
@@ -1319,7 +1312,7 @@
   <data name="Chat_DurableRecallTitle.Text" xml:space="preserve"><value>持久回忆</value></data>
   <data name="Chat_WhyThisContextTitle.Text" xml:space="preserve"><value>为何选用此上下文</value></data>
   <data name="Chat_CapturedRun.Text" xml:space="preserve"><value>捕获于 </value></data>
-  <data name="Chat_MessageBox.PlaceholderText" xml:space="preserve"><value>给 Agent-X 发消息...</value></data>
+  <data name="Chat_MessageBox.PlaceholderText" xml:space="preserve"><value>给 Agent-X 发消息</value></data>
   <data name="Chat_VoiceInputTip.ToolTipService.ToolTip" xml:space="preserve"><value>语音输入: 点击开始录音</value></data>
   <data name="Chat_StopRecordingTip.ToolTipService.ToolTip" xml:space="preserve"><value>停止录音并转写</value></data>
   <data name="Chat_InspectAssembledTip.ToolTipService.ToolTip" xml:space="preserve"><value>查看最近组装的聊天上下文</value></data>
@@ -1336,7 +1329,7 @@
   <data name="AskFiles_ClearConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>清空会话</value></data>
   <data name="AskFiles_EmptyTitle.Text" xml:space="preserve"><value>就您的文档提问</value></data>
   <data name="AskFiles_TryAskingOverline.Text" xml:space="preserve"><value>试试这样问</value></data>
-  <data name="AskFiles_QuestionBox.PlaceholderText" xml:space="preserve"><value>就您的文档提问...</value></data>
+  <data name="AskFiles_QuestionBox.PlaceholderText" xml:space="preserve"><value>就您的文档提问</value></data>
   <data name="AskFiles_SendBtn.ToolTipService.ToolTip" xml:space="preserve"><value>发送问题 (Enter)</value></data>
   <data name="AskFiles_SendBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>发送问题</value></data>
   <data name="AskFiles_SourcesTitle.Text" xml:space="preserve"><value>来源</value></data>
@@ -1346,8 +1339,8 @@
   <data name="AskFiles_OpenSourceBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>打开源文档</value></data>
   <data name="AskFiles_PageLabel.Text" xml:space="preserve"><value>页</value></data>
   <data name="AskFiles_GroundedNote.Text" xml:space="preserve"><value>所有回答均以您的文档为依据。</value></data>
-  <data name="Search_Title.Text" xml:space="preserve"><value>搜索</value></data>
-  <data name="Search_InputBox.PlaceholderText" xml:space="preserve"><value>搜索您的文档...</value></data>
+  <data name="Search_Title.Text" xml:space="preserve"><value>语义搜索</value></data>
+  <data name="Search_InputBox.PlaceholderText" xml:space="preserve"><value>搜索您的文档</value></data>
   <data name="Search_SearchBtn.ToolTipService.ToolTip" xml:space="preserve"><value>搜索 (Enter)</value></data>
   <data name="Search_ClearBtn.ToolTipService.ToolTip" xml:space="preserve"><value>清空搜索</value></data>
   <data name="Search_ClearBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>清空搜索</value></data>
@@ -1449,7 +1442,7 @@
   <data name="CollMgr_Collections.Text" xml:space="preserve"><value>合集</value></data>
   <data name="CollMgr_RefreshCollectionsTip.ToolTipService.ToolTip" xml:space="preserve"><value>刷新合集</value></data>
   <data name="CollMgr_RefreshCollectionsTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>刷新合集</value></data>
-  <data name="CollMgr_NewCollectionNamePh.PlaceholderText" xml:space="preserve"><value>新合集名称...</value></data>
+  <data name="CollMgr_NewCollectionNamePh.PlaceholderText" xml:space="preserve"><value>新合集名称</value></data>
   <data name="CollMgr_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>描述(可选)</value></data>
   <data name="CollMgr_Loading.Text" xml:space="preserve"><value>正在加载...</value></data>
   <data name="CollMgr_SelectACollection.Text" xml:space="preserve"><value>选择一个合集</value></data>
@@ -1462,7 +1455,7 @@
   <data name="CollMgr_ClickAddDocumentsTo.Text" xml:space="preserve"><value>点击“添加文档”,将 Knowledge Vault 中的文件分配到此合集。</value></data>
   <data name="Graph_KnowledgeGraph.Text" xml:space="preserve"><value>知识图谱</value></data>
   <data name="Graph_VisualizeRelationshipsBetweenD.Text" xml:space="preserve"><value>可视化文档、合集和标签之间的关系。</value></data>
-  <data name="Graph_SearchNodesPh.PlaceholderText" xml:space="preserve"><value>搜索节点...</value></data>
+  <data name="Graph_SearchNodesPh.PlaceholderText" xml:space="preserve"><value>搜索节点</value></data>
   <data name="Graph_RebuildTheKnowledgeGraphTip.ToolTipService.ToolTip" xml:space="preserve"><value>重建知识图谱</value></data>
   <data name="Graph_ZoomOutTip.ToolTipService.ToolTip" xml:space="preserve"><value>缩小</value></data>
   <data name="Graph_ZoomInTip.ToolTipService.ToolTip" xml:space="preserve"><value>放大</value></data>
@@ -1474,7 +1467,7 @@
   <data name="Graph_CloseDetailsPanelTip.ToolTipService.ToolTip" xml:space="preserve"><value>关闭详情面板</value></data>
   <data name="Graph_Type.Text" xml:space="preserve"><value>类型</value></data>
   <data name="Annot_Annotations.Text" xml:space="preserve"><value>注释</value></data>
-  <data name="Annot_SearchAnnotationsPh.PlaceholderText" xml:space="preserve"><value>搜索注释...</value></data>
+  <data name="Annot_SearchAnnotationsPh.PlaceholderText" xml:space="preserve"><value>搜索注释</value></data>
   <data name="Annot_Search.Content" xml:space="preserve"><value>搜索</value></data>
   <data name="Annot_FilterByColor.Text" xml:space="preserve"><value>按颜色筛选</value></data>
   <data name="Annot_Distribution.Text" xml:space="preserve"><value>分布</value></data>
@@ -1581,7 +1574,7 @@
   <data name="HwAdvisor_ModelLlama32Latest" xml:space="preserve"><value>Meta Llama 3.2 (3B). 快速高效，适合处理日常小任务。</value></data>
   <data name="HwAdvisor_ModelQwen25Coder32b" xml:space="preserve"><value>Qwen 2.5 Coder (32B). 顶级代码模型，适合复杂的多文件任务。</value></data>
   <data name="HwAdvisor_ModelMxbaiEmbedLarge" xml:space="preserve"><value>Mixedbread Embed Large. 用于 RAG 和搜索的先进嵌入模型。</value></data>
-  <data name="Settings_BuiltInLlm.Text" xml:space="preserve"><value>内置 LLM(本地)</value></data>
+  <data name="Settings_BuiltInLlm.Text" xml:space="preserve"><value>内置模型</value></data>
   <data name="Settings_GpuLayersAutomatic.Header" xml:space="preserve"><value>自动设置 GPU 层</value></data>
   <data name="Settings_GpuLayers.Text" xml:space="preserve"><value>GPU 层数</value></data>
   <data name="Settings_GpuLayersHint.Text" xml:space="preserve"><value>自动模式会根据 NVIDIA GPU 的显存选择 16 到 33 层（低于 2 GB 时为 0）；设为 0 则模型在 CPU 上运行。仅当安装了 NVIDIA CUDA 12 Toolkit 时，这些层才会在 GPU 上运行。保存后会重新加载内置模型。</value></data>
@@ -1596,7 +1589,7 @@
   <data name="Digest_ReportHistory.Text" xml:space="preserve"><value>报告历史</value></data>
   <data name="PastSelf_PastSelf.Text" xml:space="preserve"><value>过往的自己</value></data>
   <data name="PastSelf_QueryYourBeliefsInsights.Text" xml:space="preserve"><value>查询您的观点、洞见及其随时间的演变。</value></data>
-  <data name="PastSelf_WhatDidIThink.Text" xml:space="preserve"><value>我当时是怎么想的...</value></data>
+  <data name="PastSelf_WhatDidIThink.Text" xml:space="preserve"><value>我当时怎么想？</value></data>
   <data name="PastSelf_EnterATopicEPh.PlaceholderText" xml:space="preserve"><value>输入主题(例如“远程办公”“AI 安全”“微服务”)</value></data>
   <data name="PastSelf_SearchPastSelf.Content" xml:space="preserve"><value>搜索过往的自己</value></data>
   <data name="PastSelf_TimePeriod.Text" xml:space="preserve"><value>时间范围</value></data>
@@ -1678,7 +1671,7 @@
   <data name="WfBuilder_MoveUpTip.ToolTipService.ToolTip" xml:space="preserve"><value>上移</value></data>
   <data name="WfBuilder_MoveDownTip.ToolTipService.ToolTip" xml:space="preserve"><value>下移</value></data>
   <data name="WfBuilder_RemoveStepTip.ToolTipService.ToolTip" xml:space="preserve"><value>移除步骤</value></data>
-  <data name="WfBuilder_EnterPromptUseInputPh.PlaceholderText" xml:space="preserve"><value>输入提示词... 使用 {{input}} 表示原始输入,{{previous_output}} 表示上一步的输出</value></data>
+  <data name="WfBuilder_EnterPromptUseInputPh.PlaceholderText" xml:space="preserve"><value>使用 {{input}} 表示原始输入,{{previous_output}} 表示上一步的输出</value></data>
   <data name="WfBuilder_StepSettingsLabel.Text" xml:space="preserve"><value>步骤设置 (JSON)</value></data>
   <data name="WfBuilder_StepSettingsBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>步骤设置 (JSON)</value></data>
   <data name="WfBuilder_StepSettingsHintDocumentLookup" xml:space="preserve"><value>可选。{"collectionId": 3} 表示只搜索该 ID 对应的合集；不设置时搜索所有文档。提示词模板即为搜索查询。</value></data>
@@ -1701,7 +1694,7 @@
   <data name="WfBuilder_BestFor.Text" xml:space="preserve"><value>最适用于</value></data>
   <data name="WfBuilder_YouLlGet.Text" xml:space="preserve"><value>您将获得</value></data>
   <data name="WfBuilder_TryItWith.Text" xml:space="preserve"><value>试试用于</value></data>
-  <data name="WfBuilder_PasteOrTypeThePh.PlaceholderText" xml:space="preserve"><value>粘贴或输入要处理的内容...</value></data>
+  <data name="WfBuilder_PasteOrTypeThePh.PlaceholderText" xml:space="preserve"><value>粘贴或输入要处理的内容</value></data>
   <data name="WfBuilder_Run.Content" xml:space="preserve"><value>运行</value></data>
   <data name="WfBuilder_Cancel2.Content" xml:space="preserve"><value>取消</value></data>
   <data name="WfBuilder_Running.Text" xml:space="preserve"><value>正在运行:</value></data>
@@ -1779,8 +1772,6 @@
   <data name="AskFiles_GenerationStopped" xml:space="preserve"><value>已停止生成。</value></data>
   <data name="AskFiles_AnswerFailed" xml:space="preserve"><value>搜索您的文档时出错。请重试，或检查您的文档是否已完成索引。</value></data>
   <data name="AskFiles_AllCollections" xml:space="preserve"><value>全部合集</value></data>
-  <data name="AskFiles_ChunksAvailableOne" xml:space="preserve"><value>有 {0} 个知识块可用</value></data>
-  <data name="AskFiles_ChunksAvailableMany" xml:space="preserve"><value>有 {0} 个知识块可用</value></data>
   <data name="AskFiles_DocumentsBeingIndexed" xml:space="preserve"><value>正在为文档建立索引...</value></data>
   <data name="AskFiles_ImportToGetStarted" xml:space="preserve"><value>导入文档即可开始</value></data>
   <data name="AskFiles_StatusUnavailable" xml:space="preserve"><value>状态不可用</value></data>
@@ -1799,9 +1790,9 @@
   <data name="Digest_GeneratedAtFormat" xml:space="preserve"><value>{0:yyyy年M月d日} {0:HH:mm}</value></data>
   <data name="Digest_PeriodFormat" xml:space="preserve"><value>{0:M月d日} 至 {1:yyyy年M月d日}</value></data>
   <data name="Digest_ShortPeriodFormat" xml:space="preserve"><value>{0:M月d日} 至 {1:M月d日}</value></data>
-  <data name="Digest_TrendNew" xml:space="preserve"><value>本时段新增</value></data>
-  <data name="Digest_TrendChange" xml:space="preserve"><value>较上一时段 {0}</value></data>
-  <data name="Digest_TrendFlat" xml:space="preserve"><value>与上一时段持平</value></data>
+  <data name="Digest_TrendNew" xml:space="preserve"><value>上一时段为 0</value></data>
+  <data name="Digest_TrendChange" xml:space="preserve"><value>与上一时段相比 {0}</value></data>
+  <data name="Digest_TrendFlat" xml:space="preserve"><value>与上一时段相同</value></data>
   <data name="WfBuilder_NoResultToSave" xml:space="preserve"><value>没有可保存的工作流结果</value></data>
   <data name="WfBuilder_SavedResultToVault" xml:space="preserve"><value>已将工作流结果以“{0}”保存到 Knowledge Vault</value></data>
   <data name="WfBuilder_StoredRunNothingToSave" xml:space="preserve"><value>此已保存的运行没有可保存的结果内容</value></data>
@@ -1890,7 +1881,7 @@
   <data name="WfBuilder_OpenVault.Content" xml:space="preserve"><value>打开 Knowledge Vault</value></data>
   <data name="Workspace_Profiles.Text" xml:space="preserve"><value>配置文件</value></data>
   <data name="Workspace_RefreshProfilesTip.ToolTipService.ToolTip" xml:space="preserve"><value>刷新配置文件</value></data>
-  <data name="Workspace_NewProfileNamePh.PlaceholderText" xml:space="preserve"><value>新配置文件名称...</value></data>
+  <data name="Workspace_NewProfileNamePh.PlaceholderText" xml:space="preserve"><value>新配置文件名称</value></data>
   <data name="Workspace_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>描述(可选)</value></data>
   <data name="Workspace_LoadingProfiles.Text" xml:space="preserve"><value>正在加载配置文件...</value></data>
   <data name="Workspace_Default.Text" xml:space="preserve"><value>默认</value></data>
@@ -1922,14 +1913,14 @@
   <data name="Settings_ConfigureYourAiProviders.Text" xml:space="preserve"><value>配置您的 AI 提供商、推理参数和 Knowledge Vault 设置。</value></data>
   <data name="Settings_AiProviders.Text" xml:space="preserve"><value>AI 提供商</value></data>
   <data name="Settings_ActiveProvider.Text" xml:space="preserve"><value>当前提供商</value></data>
-  <data name="Settings_OllamaLocal.Text" xml:space="preserve"><value>Ollama(本地)</value></data>
-  <data name="Settings_Endpoint.Text" xml:space="preserve"><value>端点</value></data>
+  <data name="Settings_OllamaLocal.Text" xml:space="preserve"><value>Ollama</value></data>
+  <data name="Settings_Endpoint.Text" xml:space="preserve"><value>Ollama 地址</value></data>
   <data name="Settings_DefaultChatModel.Text" xml:space="preserve"><value>默认聊天模型</value></data>
   <data name="Settings_EmbeddingModel.Text" xml:space="preserve"><value>嵌入模型</value></data>
   <data name="Settings_TestConnection.Content" xml:space="preserve"><value>测试连接</value></data>
   <data name="Settings_Cloud.Text" xml:space="preserve"><value>云端</value></data>
   <data name="Settings_ApiKey.Text" xml:space="preserve"><value>API 密钥</value></data>
-  <data name="Settings_Endpoint2.Text" xml:space="preserve"><value>端点</value></data>
+  <data name="Settings_Endpoint2.Text" xml:space="preserve"><value>API 地址</value></data>
   <data name="Settings_DefaultModel.Text" xml:space="preserve"><value>默认模型</value></data>
   <data name="Settings_TestConnection2.Content" xml:space="preserve"><value>测试连接</value></data>
   <data name="Settings_Cloud2.Text" xml:space="preserve"><value>云端</value></data>
@@ -2022,8 +2013,6 @@
   <data name="Dash_UntitledConversation" xml:space="preserve"><value>未命名会话</value></data>
   <data name="Dash_ConversationMessagesOne" xml:space="preserve"><value>1 条消息</value></data>
   <data name="Dash_ConversationMessagesMany" xml:space="preserve"><value>{0} 条消息</value></data>
-  <data name="Dash_CollectionDocsOne" xml:space="preserve"><value>1 个文档</value></data>
-  <data name="Dash_CollectionDocsMany" xml:space="preserve"><value>{0} 个文档</value></data>
   <data name="Dash_ActionOpenAnalytics" xml:space="preserve"><value>打开 Analytics</value></data>
   <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>完成索引</value></data>
   <data name="Dash_ActionIndexingDetailOne" xml:space="preserve"><value>1 个已导入的文档尚无法搜索。</value></data>
@@ -2225,7 +2214,7 @@
   <data name="PastSelf_StyleFormal" xml:space="preserve"><value>正式</value></data>
   <data name="PastSelf_GuideQueryExample.Text" xml:space="preserve"><value>主题：Remote work is better for focus；时间范围：过去一年</value></data>
   <data name="Settings_ApiKey2.Text" xml:space="preserve"><value>API 密钥</value></data>
-  <data name="Settings_Endpoint3.Text" xml:space="preserve"><value>端点</value></data>
+  <data name="Settings_Endpoint3.Text" xml:space="preserve"><value>API 地址</value></data>
   <data name="Settings_DefaultModel2.Text" xml:space="preserve"><value>默认模型</value></data>
   <data name="Settings_NoteAnthropicDoesNot.Text" xml:space="preserve"><value>注意:Anthropic 不支持嵌入。请使用 Ollama 或 OpenAI 进行文档索引。</value></data>
   <data name="Settings_TestConnection3.Content" xml:space="preserve"><value>测试连接</value></data>
@@ -2282,17 +2271,17 @@
   <data name="Backup_ProtectYourKnowledgeBase.Text" xml:space="preserve"><value>使用加密备份和一键还原保护您的知识库。</value></data>
   <data name="Backup_CreateBackup.Text" xml:space="preserve"><value>创建备份</value></data>
   <data name="Backup_DestinationFolder.Text" xml:space="preserve"><value>目标文件夹</value></data>
-  <data name="Backup_SelectBackupDestinationPh.PlaceholderText" xml:space="preserve"><value>选择备份目标位置...</value></data>
+  <data name="Backup_SelectBackupDestinationPh.PlaceholderText" xml:space="preserve"><value>选择备份目标位置</value></data>
   <data name="Backup_Browse.Content" xml:space="preserve"><value>浏览</value></data>
   <data name="Backup_EncryptBackupAes256.Content" xml:space="preserve"><value>加密备份(AES-256)</value></data>
   <data name="Backup_EncryptionPasswordPh.PlaceholderText" xml:space="preserve"><value>加密密码</value></data>
   <data name="Backup_IncludeIndexedDocuments.Content" xml:space="preserve"><value>包含已索引的文档</value></data>
   <data name="Backup_NotesOptional.Text" xml:space="preserve"><value>备注(可选)</value></data>
-  <data name="Backup_AddANoteAboutPh.PlaceholderText" xml:space="preserve"><value>为此备份添加备注...</value></data>
+  <data name="Backup_AddANoteAboutPh.PlaceholderText" xml:space="preserve"><value>为此备份添加备注</value></data>
   <data name="Backup_CreateBackup2.Content" xml:space="preserve"><value>创建备份</value></data>
   <data name="Backup_RestoreFromBackup.Text" xml:space="preserve"><value>从备份还原</value></data>
   <data name="Backup_BackupFile.Text" xml:space="preserve"><value>备份文件</value></data>
-  <data name="Backup_SelectAgentxbakFilePh.PlaceholderText" xml:space="preserve"><value>选择 .agentxbak 文件...</value></data>
+  <data name="Backup_SelectAgentxbakFilePh.PlaceholderText" xml:space="preserve"><value>选择 .agentxbak 文件</value></data>
   <data name="Backup_Browse2.Content" xml:space="preserve"><value>浏览</value></data>
   <data name="Backup_RestoreComplete.Text" xml:space="preserve"><value>还原完成</value></data>
   <data name="Backup_Restore.Content" xml:space="preserve"><value>还原</value></data>
@@ -2355,7 +2344,7 @@
   <data name="ExportDlg_IncludeModelInfo.Header" xml:space="preserve"><value>包含模型信息</value></data>
   <data name="ExportDlg_IncludeMetadata.Header" xml:space="preserve"><value>包含元数据</value></data>
   <data name="ExportDlg_IncludeTimestamps.Header" xml:space="preserve"><value>包含时间戳</value></data>
-  <data name="JumpTo_JumpToPageDocumentPh.PlaceholderText" xml:space="preserve"><value>跳转到页面、文档或会话...</value></data>
+  <data name="JumpTo_JumpToPageDocumentPh.PlaceholderText" xml:space="preserve"><value>跳转到页面、文档或会话</value></data>
   <data name="Privacy_PrivacyPolicy.Text" xml:space="preserve"><value>隐私政策</value></data>
   <data name="Privacy_EffectiveDateFebruary26.Text" xml:space="preserve"><value>生效日期:2026 年 2 月 26 日</value></data>
   <data name="Privacy_StrategiaXWeUs.Text" xml:space="preserve"><value>Strategia-X(以下称“我们”)运营 Agent-X。本隐私政策说明您使用我们的桌面应用程序时,我们如何处理您的信息。</value></data>
@@ -2637,7 +2626,7 @@
   <data name="Annot_EditAnnotationTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>编辑注释</value></data>
   <data name="Annot_EditTitle.Text" xml:space="preserve"><value>编辑注释</value></data>
   <data name="Annot_EditNoteLabel.Text" xml:space="preserve"><value>备注</value></data>
-  <data name="Annot_EditNotePh.PlaceholderText" xml:space="preserve"><value>为此高亮添加备注...</value></data>
+  <data name="Annot_EditNotePh.PlaceholderText" xml:space="preserve"><value>为此高亮添加备注</value></data>
   <data name="Annot_EditColorLabel.Text" xml:space="preserve"><value>颜色</value></data>
   <data name="Annot_EditColorBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>注释颜色</value></data>
   <data name="Annot_EditCancel.Content" xml:space="preserve"><value>取消</value></data>
@@ -2648,7 +2637,7 @@
   <data name="Chat_ExportAllTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>导出所有对话</value></data>
   <data name="CollMgr_MultiSelectTip.ToolTipService.ToolTip" xml:space="preserve"><value>选择多个合集</value></data>
   <data name="CollMgr_MultiSelectTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>选择多个合集</value></data>
-  <data name="CollMgr_SelectedRun.Text" xml:space="preserve"><value>项已选择</value></data>
+  <data name="CollMgr_SelectedRun.Text" xml:space="preserve"><value>已选：</value></data>
   <data name="CollMgr_SelectAll.Content" xml:space="preserve"><value>全选</value></data>
   <data name="CollMgr_BulkDelete.Content" xml:space="preserve"><value>删除所选</value></data>
   <data name="CollMgr_SelectCollectionBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>选择合集</value></data>
@@ -2664,7 +2653,7 @@
   <data name="ExportDlg_CopyAsMarkdown.Content" xml:space="preserve"><value>复制为 Markdown</value></data>
   <data name="Plugin_MultiSelectTip.ToolTipService.ToolTip" xml:space="preserve"><value>选择多个插件</value></data>
   <data name="Plugin_MultiSelectTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>选择多个插件</value></data>
-  <data name="Plugin_SelectedRun.Text" xml:space="preserve"><value>项已选择</value></data>
+  <data name="Plugin_SelectedRun.Text" xml:space="preserve"><value>已选：</value></data>
   <data name="Plugin_SelectAll.Content" xml:space="preserve"><value>全选</value></data>
   <data name="Plugin_BulkEnable.Content" xml:space="preserve"><value>启用</value></data>
   <data name="Plugin_BulkDisable.Content" xml:space="preserve"><value>禁用</value></data>
@@ -2700,7 +2689,7 @@
   <data name="Plugin_Active.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>启用插件</value></data>
 
   <!-- Guide accuracy pass 2026-07: Comparison / Smart Inbox / Analytics / Operations / Collaborative Sync sections -->
-  <data name="Palette_SearchInput.PlaceholderText" xml:space="preserve"><value>输入页面或操作...</value></data>
+  <data name="Palette_SearchInput.PlaceholderText" xml:space="preserve"><value>输入页面或操作</value></data>
   <data name="Palette_NavigateHint.Text" xml:space="preserve"><value>导航</value></data>
   <data name="Sync_LoadFailed" xml:space="preserve"><value>无法加载同步设置。请重试。</value></data>
   <data name="Sync_CollectionsSelectedNone" xml:space="preserve"><value>未选择合集</value></data>
@@ -2738,19 +2727,9 @@
   <data name="Sync_AutoSyncStartedMinutes" xml:space="preserve"><value>自动同步已开启。首次自动同步将在大约 {0} 分钟后运行；如需立即同步，请使用“立即同步”。</value></data>
   <data name="Sync_OutcomeComplete" xml:space="preserve"><value>同步完成。</value></data>
   <data name="Sync_OutcomeWithProblems" xml:space="preserve"><value>同步已结束，但存在问题。</value></data>
-  <data name="Sync_ChangeCountOne" xml:space="preserve"><value>1 项更改</value></data>
-  <data name="Sync_ChangeCountMany" xml:space="preserve"><value>{0} 项更改</value></data>
-  <data name="Sync_OutcomeNoPeerChanges" xml:space="preserve"><value>{0}已导出 {1}；同步文件夹中没有其他设备的待导入更改。</value></data>
-  <data name="Sync_PeerFileCountOne" xml:space="preserve"><value>1 个来自其他设备的文件</value></data>
-  <data name="Sync_PeerFileCountMany" xml:space="preserve"><value>{0} 个来自其他设备的文件</value></data>
-  <data name="Sync_OutcomeImported" xml:space="preserve"><value>{0}已导出 {1}；已导入 {2}（应用了 {3} 项更改）。</value></data>
-  <data name="Sync_OutcomeImportedSkipped" xml:space="preserve"><value>{0}已导出 {1}；已导入 {2}（应用了 {3} 项更改，{4} 项早于本地副本，已跳过）。</value></data>
-  <data name="Sync_ProblemPendingRetry" xml:space="preserve"><value>{0} 个来自其他设备的文件包含无法保存的更改，将在下次同步时重试</value></data>
-  <data name="Sync_ProblemUnreadable" xml:space="preserve"><value>无法读取 {0} 个来自其他设备的文件（请确认两台设备使用相同的加密密钥）</value></data>
-  <data name="Sync_ProblemRejected" xml:space="preserve"><value>{0} 项更改无法应用，已跳过</value></data>
-  <data name="Sync_ProblemSeparator" xml:space="preserve"><value>；</value></data>
-  <data name="Sync_Problems" xml:space="preserve"><value>{0}。</value></data>
-  <data name="Sync_ProblemsWithFirstError" xml:space="preserve"><value>{0}。第一个问题：{1}</value></data>
+  <data name="Sync_ProblemPendingRetry" xml:space="preserve"><value>包含无法保存的更改的文件：{0}。下次同步时会重试。</value></data>
+  <data name="Sync_ProblemUnreadable" xml:space="preserve"><value>无法读取的其他电脑文件：{0}。请检查所有电脑是否使用相同的加密密钥。</value></data>
+  <data name="Sync_ProblemRejected" xml:space="preserve"><value>无法应用而跳过的更改：{0}。</value></data>
   <data name="Sync_StateIdle" xml:space="preserve"><value>空闲</value></data>
   <data name="Sync_StateSyncing" xml:space="preserve"><value>正在同步</value></data>
   <data name="Sync_StateError" xml:space="preserve"><value>错误</value></data>
@@ -2770,7 +2749,7 @@
   <data name="EmailSet_StatusReconnectRequired" xml:space="preserve"><value>需要重新连接</value></data>
   <data name="EmailSet_StatusConnected" xml:space="preserve"><value>已连接</value></data>
   <data name="EmailSet_EveryMinutes" xml:space="preserve"><value>每 {0} 分钟</value></data>
-  <data name="EmailSet_SyncResult" xml:space="preserve"><value>新增 {0}，更新 {1}，跳过 {2}，失败 {3}</value></data>
+  <data name="EmailSet_SyncResult" xml:space="preserve"><value>新增：{0}。更新：{1}。跳过：{2}。失败：{3}。</value></data>
   <data name="CalSet_NotSyncedYet" xml:space="preserve"><value>Agent-X 启动后尚未同步</value></data>
   <data name="CalSet_LoadFailed" xml:space="preserve"><value>无法加载设置：{0}</value></data>
   <data name="CalSet_ConnectionCancelled" xml:space="preserve"><value>连接已取消。</value></data>
@@ -2784,15 +2763,15 @@
   <data name="CalSet_StatusReconnectRequired" xml:space="preserve"><value>需要重新连接</value></data>
   <data name="CalSet_StatusConnected" xml:space="preserve"><value>已连接</value></data>
   <data name="CalSet_EveryMinutes" xml:space="preserve"><value>每 {0} 分钟</value></data>
-  <data name="CalSet_SyncResult" xml:space="preserve"><value>新增 {0}，更新 {1}，跳过 {2}，失败 {3}</value></data>
+  <data name="CalSet_SyncResult" xml:space="preserve"><value>新增：{0}。更新：{1}。跳过：{2}。失败：{3}。</value></data>
   <data name="Backup_LoadFailed" xml:space="preserve"><value>无法加载备份信息</value></data>
   <data name="Backup_IntegrityValid" xml:space="preserve"><value>有效</value></data>
   <data name="Backup_IntegrityInvalid" xml:space="preserve"><value>无效</value></data>
   <data name="Backup_SelectDestination" xml:space="preserve"><value>请选择备份目标位置</value></data>
   <data name="Backup_PasswordRequired" xml:space="preserve"><value>请输入密码以加密备份，或关闭加密。</value></data>
   <data name="Backup_PhasePreparing" xml:space="preserve"><value>正在准备...</value></data>
-  <data name="Backup_Created" xml:space="preserve"><value>备份创建成功（{0} MB，{1} ms）</value></data>
-  <data name="Backup_CreatedWithWarnings" xml:space="preserve"><value>备份创建成功（{0} MB，{1} ms），有 {2} 条警告：{3}</value></data>
+  <data name="Backup_Created" xml:space="preserve"><value>备份已创建。大小：{0} MB。</value></data>
+  <data name="Backup_CreatedWithWarnings" xml:space="preserve"><value>备份已创建，但有些项目需要检查。大小：{0} MB。{1}</value></data>
   <data name="Backup_Failed" xml:space="preserve"><value>备份失败：{0}</value></data>
   <data name="Backup_SelectRestoreFile" xml:space="preserve"><value>请选择要还原的备份文件</value></data>
   <data name="Backup_PhaseValidating" xml:space="preserve"><value>正在验证...</value></data>
@@ -3087,7 +3066,7 @@
   <data name="Digest_Conversations.Label" xml:space="preserve"><value>会话</value></data>
   <data name="Digest_NewDocuments.Label" xml:space="preserve"><value>新增文档</value></data>
   <data name="Digest_Searches.Label" xml:space="preserve"><value>搜索</value></data>
-  <data name="Digest_StorageDelta.Label" xml:space="preserve"><value>存储增量</value></data>
+  <data name="Digest_StorageDelta.Label" xml:space="preserve"><value>新增存储</value></data>
   <data name="Digest_TokensUsed.Label" xml:space="preserve"><value>已用 Token</value></data>
   <data name="Graph_Connections2.Label" xml:space="preserve"><value>连接</value></data>
   <data name="HwAdvisor_LogicalCores.Label" xml:space="preserve"><value>逻辑核心</value></data>
@@ -3113,7 +3092,7 @@
   <data name="Chat_NewConversationTip.Content" xml:space="preserve"><value>新建会话</value></data>
   <data name="Chat_NoSystemPrompt.Content" xml:space="preserve"><value>无系统提示词</value></data>
   <data name="CollMgr_CreateCollection.Content" xml:space="preserve"><value>创建合集</value></data>
-  <data name="CollMgr_MoveInto.Content" xml:space="preserve"><value>移动到...</value></data>
+  <data name="CollMgr_MoveInto.Content" xml:space="preserve"><value>移动</value></data>
   <data name="CollMgr_AddDocuments.Content" xml:space="preserve"><value>添加文档</value></data>
   <data name="Dash_NewChatLabel.Content" xml:space="preserve"><value>新建聊天</value></data>
   <data name="HwAdvisor_ReScan.Content" xml:space="preserve"><value>重新扫描</value></data>
@@ -3392,4 +3371,11 @@
   <data name="Plugin_TypeWorkflowStep" xml:space="preserve"><value>工作流步骤</value></data>
   <data name="Plugin_TypeDataConnector" xml:space="preserve"><value>数据连接器</value></data>
   <data name="Plugin_TypeTheme" xml:space="preserve"><value>主题</value></data>
+  <data name="Sync_OutcomeSent" xml:space="preserve"><value>已发送的更改：{0}。</value></data>
+  <data name="Sync_OutcomeReceived" xml:space="preserve"><value>已接收的更改：{0}。</value></data>
+  <data name="Sync_OutcomeNothingNew" xml:space="preserve"><value>其他电脑没有新的更改。</value></data>
+  <data name="Sync_OutcomeSkipped" xml:space="preserve"><value>因本机副本较新而跳过：{0}。</value></data>
+  <data name="Provider_BuiltIn" xml:space="preserve"><value>内置模型</value></data>
+  <data name="Dash_CollectionDocs" xml:space="preserve"><value>文档：{0}</value></data>
+  <data name="AskFiles_PassagesReady" xml:space="preserve"><value>可搜索的段落：{0}</value></data>
 </root>

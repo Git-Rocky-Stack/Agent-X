@@ -90,7 +90,7 @@
                 <!-- A new one -->
                 <StackPanel Grid.Row="1" Spacing="8">
                     <TextBox Style="{StaticResource InputTextBoxStyle}"
-                             x:Uid="Workspace_NewProfileNamePh" PlaceholderText="New profile name..."
+                             x:Uid="Workspace_NewProfileNamePh" PlaceholderText="New profile name"
                              Text="{x:Bind ViewModel.NewProfileName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                     <TextBox Style="{StaticResource InputTextBoxStyle}"
                              x:Uid="Workspace_DescriptionOptionalPh" PlaceholderText="Description (optional)"

@@ -544,14 +544,14 @@ public partial class SyncSettingsViewModel : ObservableObject, IDisposable
 
             if (result.HasProblems)
             {
-                SetError(BuildSyncProblemMessage(result));
+                SetError(SyncResultText.Problems(result, _localization));
             }
             else
             {
                 ClearFocusedSyncLanding();
             }
 
-            SetStatus(BuildSyncOutcomeMessage(result));
+            SetStatus(SyncResultText.Outcome(result, _localization));
 
             Log.Information(
                 "Manual sync completed: exported {Exported}, imported {Imported} of {Found} peer file(s), " +
@@ -883,43 +883,6 @@ public partial class SyncSettingsViewModel : ObservableObject, IDisposable
         return minutes == 1
             ? _localization.GetString("Sync_AutoSyncStartedOneMinute")
             : _localization.GetString("Sync_AutoSyncStartedMinutes", minutes);
-    }
-
-    /// <summary>Plain-language summary of a completed sync pass.</summary>
-    internal string BuildSyncOutcomeMessage(SyncRunResult result)
-    {
-        var lead = result.HasProblems
-            ? _localization.GetString("Sync_OutcomeWithProblems")
-            : _localization.GetString("Sync_OutcomeComplete");
-        var exported = result.ExportedChanges == 1
-            ? _localization.GetString("Sync_ChangeCountOne")
-            : _localization.GetString("Sync_ChangeCountMany", result.ExportedChanges);
-        if (result.PeerFilesFound == 0)
-            return _localization.GetString("Sync_OutcomeNoPeerChanges", lead, exported);
-
-        var files = result.PeerFilesImported == 1
-            ? _localization.GetString("Sync_PeerFileCountOne")
-            : _localization.GetString("Sync_PeerFileCountMany", result.PeerFilesImported);
-        return result.ConflictsResolved > 0
-            ? _localization.GetString("Sync_OutcomeImportedSkipped", lead, exported, files, result.ChangesApplied, result.ConflictsResolved)
-            : _localization.GetString("Sync_OutcomeImported", lead, exported, files, result.ChangesApplied);
-    }
-
-    /// <summary>Describes what went wrong in a pass, for the error banner.</summary>
-    internal string BuildSyncProblemMessage(SyncRunResult result)
-    {
-        var parts = new List<string>();
-        if (result.PeerFilesPendingRetry > 0)
-            parts.Add(_localization.GetString("Sync_ProblemPendingRetry", result.PeerFilesPendingRetry));
-        if (result.PeerFilesUnreadable > 0)
-            parts.Add(_localization.GetString("Sync_ProblemUnreadable", result.PeerFilesUnreadable));
-        if (result.ChangesRejected > 0)
-            parts.Add(_localization.GetString("Sync_ProblemRejected", result.ChangesRejected));
-
-        var problems = string.Join(_localization.GetString("Sync_ProblemSeparator"), parts);
-        return result.Errors.Count > 0
-            ? _localization.GetString("Sync_ProblemsWithFirstError", problems, result.Errors[0])
-            : _localization.GetString("Sync_Problems", problems);
     }
 
     /// <summary>Shows <paramref name="state"/> in the badge text and the typed state the LEDs read.</summary>

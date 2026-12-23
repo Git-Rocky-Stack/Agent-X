@@ -71,7 +71,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBox AutomationProperties.LabeledBy="{x:Bind DestinationFolderLabel}" Text="{x:Bind ViewModel.BackupDestination, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     x:Uid="Backup_SelectBackupDestinationPh" PlaceholderText="Select backup destination..."
+                                     x:Uid="Backup_SelectBackupDestinationPh" PlaceholderText="Select backup destination"
                                      Style="{StaticResource InputTextBoxStyle}" />
                             <Button Grid.Column="1" x:Uid="Backup_Browse" Content="Browse"
                                     Click="BrowseBackupDestination"
@@ -106,7 +106,7 @@
                     <StackPanel Spacing="8">
                         <controls:EngravedLabel x:Name="NotesOptionalLabel" x:Uid="Backup_NotesOptional" Text="Notes (optional)" Style="{StaticResource PlateLabelStyle}" />
                         <TextBox AutomationProperties.LabeledBy="{x:Bind NotesOptionalLabel}" Text="{x:Bind ViewModel.BackupNotes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                 x:Uid="Backup_AddANoteAboutPh" PlaceholderText="Add a note about this backup..."
+                                 x:Uid="Backup_AddANoteAboutPh" PlaceholderText="Add a note about this backup"
                                  Style="{StaticResource InputTextBoxStyle}" />
                     </StackPanel>
 
@@ -236,7 +236,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBox AutomationProperties.LabeledBy="{x:Bind BackupFileLabel}" Text="{x:Bind ViewModel.RestoreFilePath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     x:Uid="Backup_SelectAgentxbakFilePh" PlaceholderText="Select .agentxbak file..."
+                                     x:Uid="Backup_SelectAgentxbakFilePh" PlaceholderText="Select .agentxbak file"
                                      Style="{StaticResource InputTextBoxStyle}" />
                             <Button Grid.Column="1" x:Uid="Backup_Browse2" Content="Browse"
                                     Click="BrowseRestoreFile"

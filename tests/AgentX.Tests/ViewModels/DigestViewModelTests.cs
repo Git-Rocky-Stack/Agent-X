@@ -57,9 +57,9 @@ public sealed class DigestViewModelTests
         shown.ShortPeriodFormatted.Should().Be(
             $"{report.PeriodStart.ToLocalTime():MMM d} to {report.PeriodEnd.ToLocalTime():MMM d}");
         viewModel.StatusMessage.Should().Be($"Generated {shown.GeneratedAtFormatted}");
-        shown.TopSearches.Select(item => item.TrendLabel).Should().Equal("+3 vs prior period", "-2 vs prior period");
-        shown.TopCollections.Single().TrendLabel.Should().Be("new this period");
-        shown.FileTypeBreakdown.Single().TrendLabel.Should().Be("flat vs prior period");
+        shown.TopSearches.Select(item => item.TrendLabel).Should().Equal("+3 from the period before", "-2 from the period before");
+        shown.TopCollections.Single().TrendLabel.Should().Be("None in the period before");
+        shown.FileTypeBreakdown.Single().TrendLabel.Should().Be("Same as the period before");
         viewModel.ReportHistory.Single().Should().BeSameAs(shown, "the history marks the report that is open");
     }
 

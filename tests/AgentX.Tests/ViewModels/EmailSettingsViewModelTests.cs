@@ -105,8 +105,8 @@ public sealed class EmailSettingsViewModelTests
 
         email.Verify(e => e.SyncMessagesAsync(It.IsAny<CancellationToken>()), Times.Once);
         vm.LastSyncTime.Should().NotBe(ReswLocalization.For().GetString("EmailSet_NotSyncedYet"));
-        vm.SyncStatusText.Should().Contain("Added 4");
-        vm.SyncStatusText.Should().Contain("skipped 2");
+        vm.SyncStatusText.Should().Contain("Added: 4.");
+        vm.SyncStatusText.Should().Contain("Skipped: 2.");
     }
 
     [Theory]
@@ -175,7 +175,7 @@ public sealed class EmailSettingsViewModelTests
 
         offThreadWrites.Should().BeEmpty();
         vm.IsGoogleConnected.Should().BeTrue();
-        vm.SyncStatusText.Should().Contain("Added 3");
+        vm.SyncStatusText.Should().Contain("Added: 3.");
         vm.IsSyncing.Should().BeFalse();
     }
 
@@ -205,7 +205,7 @@ public sealed class EmailSettingsViewModelTests
         await vm.InitializeAsync();
 
         vm.LastSyncTime.Should().NotBe(ReswLocalization.For().GetString("EmailSet_NotSyncedYet"));
-        vm.SyncStatusText.Should().Contain("Added 7");
+        vm.SyncStatusText.Should().Contain("Added: 7.");
     }
 
     [Fact]

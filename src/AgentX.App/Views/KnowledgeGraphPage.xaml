@@ -74,7 +74,7 @@
                     <Grid>
                         <TextBox x:Name="GraphSearchBox"
                                  Style="{StaticResource InputTextBoxStyle}"
-                                 x:Uid="Graph_SearchNodesPh" PlaceholderText="Search nodes..."
+                                 x:Uid="Graph_SearchNodesPh" PlaceholderText="Search nodes"
                                  Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                         <TextBlock Visibility="{x:Bind ViewModel.HasSearchResults, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                                    Text="{x:Bind local:KnowledgeGraphPage.FormatMatchCount(ViewModel.SearchMatchCount), Mode=OneWay}"

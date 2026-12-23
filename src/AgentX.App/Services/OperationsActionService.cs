@@ -181,7 +181,10 @@ public sealed class OperationsActionService : IOperationsActionService
             // One real pass: export local changes, then import every peer file.
             var result = await _syncService.SyncNowAsync(timeoutCts.Token).ConfigureAwait(false);
 
-            return new OperationsActionResult(!result.HasProblems, DescribeSyncPass(result));
+            var outcome = SyncResultText.Outcome(result, _localization);
+            return result.HasProblems
+                ? new OperationsActionResult(false, $"{outcome} {SyncResultText.Problems(result, _localization)}")
+                : new OperationsActionResult(true, outcome);
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
@@ -193,29 +196,5 @@ public sealed class OperationsActionService : IOperationsActionService
             _log.Warning(ex, "Operations: manual sync failed");
             return new OperationsActionResult(false, _localization.GetString("Ops_ActionSyncFailed", ex.Message));
         }
-    }
-
-    /// <summary>What one sync pass did, in the user's language, with any problems first.</summary>
-    private string DescribeSyncPass(SyncRunResult result)
-    {
-        var summary = _localization.GetString(
-            "Ops_ActionSyncSummary",
-            result.ExportedChanges,
-            result.PeerFilesImported,
-            result.PeerFilesFound,
-            result.ChangesApplied);
-
-        if (!result.HasProblems)
-            return _localization.GetString("Ops_ActionSyncComplete", summary);
-
-        var problems = new List<string>();
-        if (result.PeerFilesPendingRetry > 0)
-            problems.Add(_localization.GetString("Ops_ActionSyncRetry", result.PeerFilesPendingRetry));
-        if (result.PeerFilesUnreadable > 0)
-            problems.Add(_localization.GetString("Ops_ActionSyncUnreadable", result.PeerFilesUnreadable));
-        if (result.ChangesRejected > 0)
-            problems.Add(_localization.GetString("Ops_ActionSyncSkipped", result.ChangesRejected));
-
-        return _localization.GetString("Ops_ActionSyncProblems", string.Join(", ", problems), summary);
     }
 }

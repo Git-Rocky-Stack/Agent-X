@@ -40,7 +40,7 @@
                      ROW 1: SEARCH SECTION
                      ========================================================== -->
                 <StackPanel Spacing="16">
-                    <controls:EngravedLabel x:Uid="PastSelf_WhatDidIThink" Text="What did I think about..."
+                    <controls:EngravedLabel x:Uid="PastSelf_WhatDidIThink" Text="What did I think?"
                                Style="{StaticResource SectionTitleStyle}"
                                AutomationProperties.HeadingLevel="Level2"/>
 

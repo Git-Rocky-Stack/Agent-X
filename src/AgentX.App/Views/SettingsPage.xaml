@@ -58,7 +58,7 @@
                     <!-- Built-in LLM: GPU layers (BuiltInModelSettingsViewModel). Saved with the
                          page; saving reloads the built-in model with the new value. -->
                     <StackPanel Spacing="16">
-                        <controls:EngravedLabel x:Uid="Settings_BuiltInLlm" Text="Built-in LLM (Local)"
+                        <controls:EngravedLabel x:Uid="Settings_BuiltInLlm" Text="Built-in model"
                                    Style="{StaticResource SectionTitleStyle}" />
 
                         <ToggleSwitch x:Uid="Settings_GpuLayersAutomatic" Header="Automatic GPU layers"
@@ -82,11 +82,11 @@
 
                     <!-- == Ollama (Local) =========================== -->
                     <StackPanel Spacing="16">
-                        <controls:EngravedLabel x:Uid="Settings_OllamaLocal" Text="Ollama (Local)"
+                        <controls:EngravedLabel x:Uid="Settings_OllamaLocal" Text="Ollama"
                                    Style="{StaticResource SectionTitleStyle}" />
 
                         <StackPanel Spacing="8">
-                            <controls:EngravedLabel x:Name="EndpointLabel" x:Uid="Settings_Endpoint" Text="Endpoint"
+                            <controls:EngravedLabel x:Name="EndpointLabel" x:Uid="Settings_Endpoint" Text="Ollama address"
                                        Style="{StaticResource PlateLabelStyle}" />
                             <TextBox AutomationProperties.LabeledBy="{x:Bind EndpointLabel}" Style="{StaticResource InputTextBoxStyle}"
                                      Text="{x:Bind ViewModel.OllamaEndpoint, Mode=TwoWay}"
@@ -154,7 +154,7 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Spacing="8">
-                                <controls:EngravedLabel x:Name="Endpoint2Label" x:Uid="Settings_Endpoint2" Text="Endpoint"
+                                <controls:EngravedLabel x:Name="Endpoint2Label" x:Uid="Settings_Endpoint2" Text="API address"
                                            Style="{StaticResource PlateLabelStyle}" />
                                 <TextBox AutomationProperties.LabeledBy="{x:Bind Endpoint2Label}" Style="{StaticResource InputTextBoxStyle}"
                                          Text="{x:Bind ViewModel.OpenAiEndpoint, Mode=TwoWay}"
@@ -208,7 +208,7 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Spacing="8">
-                                <controls:EngravedLabel x:Name="Endpoint3Label" x:Uid="Settings_Endpoint3" Text="Endpoint"
+                                <controls:EngravedLabel x:Name="Endpoint3Label" x:Uid="Settings_Endpoint3" Text="API address"
                                            Style="{StaticResource PlateLabelStyle}" />
                                 <TextBox AutomationProperties.LabeledBy="{x:Bind Endpoint3Label}" Style="{StaticResource InputTextBoxStyle}"
                                          Text="{x:Bind ViewModel.AnthropicEndpoint, Mode=TwoWay}"

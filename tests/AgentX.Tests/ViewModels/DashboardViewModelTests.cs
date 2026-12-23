@@ -305,12 +305,13 @@ public sealed class DashboardViewModelTests
     }
 
     [Theory]
-    [InlineData("Built-in LLM", true, "Connected to Built-in LLM")]
-    [InlineData("OpenAI", false, "OpenAI not available")]
-    [InlineData("", true, "Connected to AI provider")]
+    [InlineData("local", "Built-in model", true, "Connected: Built-in model")]
+    [InlineData("openai", "OpenAI", false, "OpenAI not available")]
+    [InlineData("other", "", true, "Connected: AI provider")]
     public async Task InitializeAsync_names_the_active_provider_in_the_connection_status(
-        string displayName, bool connected, string expected)
+        string providerId, string displayName, bool connected, string expected)
     {
+        _aiProvider.SetupGet(provider => provider.ProviderId).Returns(providerId);
         _aiProvider.SetupGet(provider => provider.DisplayName).Returns(displayName);
         _aiProvider.Setup(provider => provider.CheckConnectionAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(connected);
@@ -329,7 +330,7 @@ public sealed class DashboardViewModelTests
 
     [Theory]
     [InlineData("ollama", "Ollama", "Check that Ollama is running with a model downloaded, and that its address in Settings is correct.")]
-    [InlineData("local", "Built-in LLM", "Check that the built-in model is installed and that there is enough free memory to load it.")]
+    [InlineData("local", "Built-in model", "Check that the built-in model is installed and that there is enough free memory to load it.")]
     [InlineData("openai", "OpenAI", "Check the OpenAI API key in Settings and your network connection.")]
     public async Task InitializeAsync_when_the_active_provider_is_unreachable_says_what_to_check_for_it(
         string providerId, string displayName, string expected)
@@ -351,7 +352,7 @@ public sealed class DashboardViewModelTests
     public async Task InitializeAsync_when_the_active_provider_is_reachable_shows_no_hint()
     {
         _aiProvider.SetupGet(provider => provider.ProviderId).Returns("local");
-        _aiProvider.SetupGet(provider => provider.DisplayName).Returns("Built-in LLM");
+        _aiProvider.SetupGet(provider => provider.DisplayName).Returns("Built-in model");
 
         var viewModel = CreateViewModel();
 
@@ -1002,7 +1003,7 @@ public sealed class DashboardViewModelTests
 
         await viewModel.InitializeAsync();
 
-        viewModel.TopCollections.Select(item => item.CountLabel).Should().Equal("3 docs", "1 doc");
+        viewModel.TopCollections.Select(item => item.CountLabel).Should().Equal("Documents: 3", "Documents: 1");
     }
 
     [Fact]

@@ -328,7 +328,7 @@ public sealed class AskFilesViewModelTests
 
         await viewModel.InitializeAsync();
 
-        viewModel.IndexStatusMessage.Should().Be("42 knowledge chunks available");
+        viewModel.IndexStatusMessage.Should().Be("Passages ready to search: 42");
         viewModel.AvailableCollections.Should().ContainSingle().Which.Name.Should().Be("All Collections");
     }
 

@@ -67,7 +67,7 @@
                     <!-- Search -->
                     <StackPanel Spacing="8">
                         <TextBox Text="{x:Bind ViewModel.SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                 x:Uid="Annot_SearchAnnotationsPh" PlaceholderText="Search annotations..."
+                                 x:Uid="Annot_SearchAnnotationsPh" PlaceholderText="Search annotations"
                                  Style="{StaticResource InputTextBoxStyle}" />
                         <Button x:Uid="Annot_Search" Content="Search"
                                 Command="{x:Bind ViewModel.SearchCommand}"
@@ -260,7 +260,7 @@
                         <controls:EngravedLabel x:Name="EditNoteLabel" x:Uid="Annot_EditNoteLabel" Text="Note"
                                    Style="{StaticResource PlateLabelStyle}" />
                         <TextBox AutomationProperties.LabeledBy="{x:Bind EditNoteLabel}" Text="{x:Bind ViewModel.EditNoteText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                 x:Uid="Annot_EditNotePh" PlaceholderText="Add a note to this highlight..."
+                                 x:Uid="Annot_EditNotePh" PlaceholderText="Add a note to this highlight"
                                  Style="{StaticResource InputTextAreaStyle}"
                                  Height="120" />
                     </StackPanel>

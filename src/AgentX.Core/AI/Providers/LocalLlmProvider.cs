@@ -80,7 +80,7 @@ public sealed class LocalLlmProvider : IAiProvider
     public string ProviderId => "local";
 
     /// <inheritdoc />
-    public string DisplayName => "Built-in LLM";
+    public string DisplayName => "Built-in model";
 
     /// <inheritdoc />
     public bool IsAvailable => _isAvailable;

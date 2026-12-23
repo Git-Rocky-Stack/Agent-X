@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using AgentX.App.Helpers;
 using AgentX.Core.Documents;
 using AgentX.Core.Search;
 using AgentX.Core.Search.Models;
@@ -338,9 +339,7 @@ public partial class AskFilesViewModel : ObservableObject
 
             if (totalChunks > 0)
             {
-                IndexStatusMessage = totalChunks == 1
-                    ? _localization.GetString("AskFiles_ChunksAvailableOne", totalChunks.ToString("N0"))
-                    : _localization.GetString("AskFiles_ChunksAvailableMany", totalChunks.ToString("N0"));
+                IndexStatusMessage = _localization.GetString("AskFiles_PassagesReady", Figures.Grouped(totalChunks));
             }
             else if (totalDocs > 0)
             {

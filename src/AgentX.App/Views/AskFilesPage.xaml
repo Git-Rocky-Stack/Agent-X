@@ -272,7 +272,7 @@
                         <!-- Question TextBox -->
                         <TextBox x:Name="QuestionInputBox"
                                  Style="{StaticResource ChatInputStyle}"
-                                 x:Uid="AskFiles_QuestionBox" PlaceholderText="Ask a question about your documents..."
+                                 x:Uid="AskFiles_QuestionBox" PlaceholderText="Ask a question about your documents"
                                  Text="{x:Bind ViewModel.QuestionText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  KeyDown="QuestionInputBox_KeyDown"
                                  AcceptsReturn="False"

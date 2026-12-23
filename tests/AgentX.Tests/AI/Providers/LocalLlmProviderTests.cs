@@ -100,7 +100,7 @@ public sealed class LocalLlmProviderTests : IDisposable
     {
         var p = NewProvider();
         p.ProviderId.Should().Be("local");
-        p.DisplayName.Should().Be("Built-in LLM");
+        p.DisplayName.Should().Be("Built-in model");
         p.IsAvailable.Should().BeFalse();
     }
 

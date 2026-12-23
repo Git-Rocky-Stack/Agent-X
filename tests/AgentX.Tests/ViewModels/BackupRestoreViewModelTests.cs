@@ -224,7 +224,7 @@ public sealed class BackupRestoreViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task CreateBackup_reports_the_size_duration_and_warnings_in_one_message()
+    public async Task CreateBackup_reports_the_size_and_the_warnings_in_one_message()
     {
         _backup.Setup(b => b.CreateBackupAsync(
                 It.IsAny<BackupOptions>(), It.IsAny<IProgress<BackupProgress>>(), It.IsAny<CancellationToken>()))
@@ -243,7 +243,7 @@ public sealed class BackupRestoreViewModelTests : IDisposable
         await sut.CreateBackupCommand.ExecuteAsync(null);
 
         sut.StatusMessage.Should().Be(
-            $"Backup created successfully ({12.34:F1} MB, 850ms) with 2 warning(s): Skipped a.pdf. Skipped b.pdf.");
+            $"Backup created, but some items need a look. Size: {12.34:F1} MB. Skipped a.pdf. Skipped b.pdf.");
     }
 
     [Fact]

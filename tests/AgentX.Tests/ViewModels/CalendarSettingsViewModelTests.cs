@@ -118,8 +118,8 @@ public sealed class CalendarSettingsViewModelTests
             sync.EnabledCalendars["primary"])), Times.Once);
         calendar.Verify(c => c.SyncEventsAsync(It.IsAny<CancellationToken>()), Times.Once);
         vm.LastSyncTime.Should().NotBe(ReswLocalization.For().GetString("CalSet_NotSyncedYet"));
-        vm.SyncStatusText.Should().Contain("Added 2");
-        vm.SyncStatusText.Should().Contain("updated 1");
+        vm.SyncStatusText.Should().Contain("Added: 2.");
+        vm.SyncStatusText.Should().Contain("Updated: 1.");
     }
 
     [Fact]
@@ -136,7 +136,7 @@ public sealed class CalendarSettingsViewModelTests
         await vm.InitializeAsync();
 
         vm.LastSyncTime.Should().NotBe(ReswLocalization.For().GetString("CalSet_NotSyncedYet"));
-        vm.SyncStatusText.Should().Contain("Added 7");
+        vm.SyncStatusText.Should().Contain("Added: 7.");
     }
 
     [Theory]
@@ -203,7 +203,7 @@ public sealed class CalendarSettingsViewModelTests
 
         offThreadWrites.Should().BeEmpty();
         vm.IsGoogleConnected.Should().BeTrue();
-        vm.SyncStatusText.Should().Contain("Added 1");
+        vm.SyncStatusText.Should().Contain("Added: 1.");
         vm.IsSyncing.Should().BeFalse();
     }
 

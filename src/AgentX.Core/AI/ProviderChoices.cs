@@ -14,8 +14,8 @@ public static class ProviderChoices
     /// <summary>Provider ids and display names, in picker order.</summary>
     public static IReadOnlyList<(string Id, string DisplayName)> All { get; } =
     [
-        ("local", "Built-in LLM (Local)"),
-        ("ollama", "Ollama (Local)"),
+        ("local", "Built-in model"),
+        ("ollama", "Ollama"),
         ("openai", "OpenAI"),
         ("anthropic", "Anthropic Claude"),
     ];

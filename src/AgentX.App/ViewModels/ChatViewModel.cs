@@ -795,7 +795,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         IsChatPrivate = recipients.Count == 0;
         if (recipients.Count == 0)
         {
-            PrivacyHint = providerName is null
+            PrivacyHint = providerName is null || providerId == "local"
                 ? _localization.GetString("Chat_PrivacyLocalUnnamed")
                 : _localization.GetString("Chat_PrivacyLocal", providerName);
             return;

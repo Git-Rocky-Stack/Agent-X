@@ -91,10 +91,7 @@ public sealed class StatusBarService : IStatusBarService
         {
             var aiService = (IAiService)_serviceProvider.GetService(typeof(IAiService))!;
             var activeProvider = aiService.ActiveProvider;
-            if (!string.IsNullOrWhiteSpace(activeProvider.DisplayName))
-            {
-                providerName = activeProvider.DisplayName;
-            }
+            providerName = ProviderStatusText.NameOf(localization, activeProvider.ProviderId, activeProvider.DisplayName);
 
             connected = await activeProvider.CheckConnectionAsync();
 
@@ -140,9 +137,7 @@ public sealed class StatusBarService : IStatusBarService
         var state = new StatusBarState(
             connected,
             connected
-                ? (!string.IsNullOrEmpty(modelId)
-                    ? ProviderStatusText.ConnectedToModel(localization, modelId)
-                    : ProviderStatusText.ConnectedTo(localization, providerName))
+                ? ProviderStatusText.Connected(localization, string.IsNullOrEmpty(modelId) ? providerName : modelId)
                 : ProviderStatusText.NotAvailable(localization, providerName),
             modelId,
             isIndexing,

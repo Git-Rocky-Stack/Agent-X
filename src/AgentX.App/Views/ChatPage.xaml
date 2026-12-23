@@ -203,7 +203,7 @@
                             HorizontalAlignment="Stretch"
                             Command="{x:Bind ViewModel.NewConversationCommand}" />
                     <TextBox Style="{StaticResource InputTextBoxStyle}"
-                             x:Uid="Chat_SearchConvBox" PlaceholderText="Search conversations..."
+                             x:Uid="Chat_SearchConvBox" PlaceholderText="Search conversations"
                              Text="{x:Bind ViewModel.ConversationSearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
 
                     <!-- Folders: one flush key each, All first -->
@@ -340,7 +340,7 @@
                                   SelectedItem="{x:Bind ViewModel.SelectedModel, Mode=TwoWay}"
                                   SelectionChanged="OnModelSelectionChanged"
                                   DisplayMemberPath="Name"
-                                  x:Uid="Chat_SelectModelBox" PlaceholderText="Select model..."
+                                  x:Uid="Chat_SelectModelBox" PlaceholderText="Select model"
                                   MinWidth="220"
                                   VerticalAlignment="Center" />
 
@@ -413,7 +413,7 @@
                                         <Border Style="{StaticResource SeparatorStyle}" />
                                         <TextBox x:Name="CustomFolderBox"
                                                  Style="{StaticResource InputTextBoxStyle}"
-                                                 x:Uid="Chat_CustomFolderBox" PlaceholderText="Custom folder name..."
+                                                 x:Uid="Chat_CustomFolderBox" PlaceholderText="Custom folder name"
                                                  KeyDown="OnCustomFolderKeyDown" />
                                     </StackPanel>
                                 </Flyout>
@@ -1030,7 +1030,7 @@
                             <!-- The field takes the whole width; its keys sit in one row under it -->
                             <TextBox x:Name="ChatInputBox"
                                      Style="{StaticResource ChatInputStyle}"
-                                     x:Uid="Chat_MessageBox" PlaceholderText="Message Agent-X..."
+                                     x:Uid="Chat_MessageBox" PlaceholderText="Message Agent-X"
                                      Text="{x:Bind ViewModel.UserInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      KeyDown="ChatInputBox_KeyDown"
                                      MaxHeight="160" />

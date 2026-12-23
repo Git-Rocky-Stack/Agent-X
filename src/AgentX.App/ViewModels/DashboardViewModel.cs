@@ -319,15 +319,12 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
             }
 
             providerId = activeProvider.ProviderId;
-            if (!string.IsNullOrWhiteSpace(activeProvider.DisplayName))
-            {
-                providerName = activeProvider.DisplayName;
-            }
+            providerName = ProviderStatusText.NameOf(_localization, providerId, activeProvider.DisplayName);
 
             var connected = await activeProvider.CheckConnectionAsync();
             IsOllamaConnected = connected;
             ConnectionStatus = connected
-                ? ProviderStatusText.ConnectedTo(_localization, providerName)
+                ? ProviderStatusText.Connected(_localization, providerName)
                 : ProviderStatusText.NotAvailable(_localization, providerName);
             ActiveModelName = connected && !string.IsNullOrEmpty(_aiService.ActiveModelId)
                 ? _aiService.ActiveModelId
@@ -536,14 +533,11 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
                 Name = c.Name,
                 DocumentCount = c.DocumentCount,
                 BarWidthPercent = c.DocumentCount * 100.0 / maxDocCount,
-                CountLabel = c.DocumentCount == 1
-                    ? ProviderStatusText.Resolve(
-                        _localization?.GetString("Dash_CollectionDocsOne"), "Dash_CollectionDocsOne", "1 doc")
-                    : ProviderStatusText.Resolve(
-                        _localization?.GetString("Dash_CollectionDocsMany", c.DocumentCount),
-                        "Dash_CollectionDocsMany",
-                        "{0} docs",
-                        c.DocumentCount)
+                CountLabel = ProviderStatusText.Resolve(
+                    _localization?.GetString("Dash_CollectionDocs", c.DocumentCount),
+                    "Dash_CollectionDocs",
+                    "Documents: {0}",
+                    c.DocumentCount)
             });
 
             TopCollections = new ObservableCollection<DashboardTopCollectionItem>(topColItems);

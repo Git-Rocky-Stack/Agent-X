@@ -1098,7 +1098,10 @@ public sealed class MessagingCoordinator : IMessagingCoordinator
         {
             if (responseBuilder.Length == 0)
             {
-                var (_, providerName) = ActiveProviderIdentity();
+                var (providerId, displayName) = ActiveProviderIdentity();
+                var providerName = displayName is null
+                    ? null
+                    : ProviderStatusText.NameOf(_localization, providerId, displayName);
                 responseBuilder.AppendLine(providerName is null
                     ? ProviderStatusText.Resolve(
                         _localization?.GetString("Chat_OfflineNoProvider"),

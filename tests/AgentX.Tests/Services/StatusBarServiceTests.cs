@@ -105,11 +105,12 @@ public class StatusBarServiceTests
     // active, so someone on the built-in model or a cloud provider was pointed at Ollama.
 
     [Theory]
-    [InlineData("Ollama")]
-    [InlineData("Built-in LLM")]
-    [InlineData("Anthropic Claude")]
-    public async Task PollAsync_WhenConnectedWithoutModelName_NamesTheActiveProvider(string providerName)
+    [InlineData("ollama", "Ollama")]
+    [InlineData("local", "Built-in model")]
+    [InlineData("anthropic", "Anthropic Claude")]
+    public async Task PollAsync_WhenConnectedWithoutModelName_NamesTheActiveProvider(string providerId, string providerName)
     {
+        _providerMock.SetupGet(p => p.ProviderId).Returns(providerId);
         _providerMock.SetupGet(p => p.DisplayName).Returns(providerName);
         _providerMock.Setup(p => p.CheckConnectionAsync(It.IsAny<CancellationToken>())).ReturnsAsync(true);
         _aiServiceMock.SetupGet(a => a.ActiveModelId).Returns((string)null!);
@@ -123,13 +124,14 @@ public class StatusBarServiceTests
         await service.PollAsync();
 
         capturedState.Should().NotBeNull();
-        capturedState!.ConnectionStatus.Should().Be($"Connected to {providerName}");
+        capturedState!.ConnectionStatus.Should().Be($"Connected: {providerName}");
     }
 
     [Fact]
     public async Task PollAsync_WhenTheBuiltInModelIsNotAvailable_SaysSoWithoutMentioningOllama()
     {
-        _providerMock.SetupGet(p => p.DisplayName).Returns("Built-in LLM");
+        _providerMock.SetupGet(p => p.ProviderId).Returns("local");
+        _providerMock.SetupGet(p => p.DisplayName).Returns("Built-in model");
         _providerMock.Setup(p => p.CheckConnectionAsync(It.IsAny<CancellationToken>())).ReturnsAsync(false);
         _indexingServiceMock.SetupGet(i => i.IsProcessing).Returns(false);
         _documentServiceMock.Setup(d => d.GetTotalDocumentCountAsync()).ReturnsAsync(0L);
@@ -140,22 +142,23 @@ public class StatusBarServiceTests
 
         await service.PollAsync();
 
-        capturedState!.ConnectionStatus.Should().Be("Built-in LLM not available");
+        capturedState!.ConnectionStatus.Should().Be("Built-in model not available");
         capturedState.ConnectionStatus.Should().NotContain("Ollama");
     }
 
     // The provider-aware status was English whatever the user's language.
 
     [Theory]
-    [InlineData(true, null, "Verbunden mit Built-in LLM")]
+    [InlineData(true, null, "Verbunden: Integriertes Modell")]
     [InlineData(true, "llama3.2", "Verbunden: llama3.2")]
-    [InlineData(false, null, "Built-in LLM nicht verfügbar")]
+    [InlineData(false, null, "Integriertes Modell nicht verfügbar")]
     public async Task PollAsync_ReadsTheStatusFromTheUsersLanguage(bool connected, string? modelId, string expected)
     {
         _serviceProviderMock
             .Setup(sp => sp.GetService(typeof(ILocalizationService)))
             .Returns(ReswLocalization.For("de"));
-        _providerMock.SetupGet(p => p.DisplayName).Returns("Built-in LLM");
+        _providerMock.SetupGet(p => p.ProviderId).Returns("local");
+        _providerMock.SetupGet(p => p.DisplayName).Returns("Built-in model");
         _providerMock.Setup(p => p.CheckConnectionAsync(It.IsAny<CancellationToken>())).ReturnsAsync(connected);
         _aiServiceMock.SetupGet(a => a.ActiveModelId).Returns(modelId!);
         _documentServiceMock.Setup(d => d.GetTotalDocumentCountAsync()).ReturnsAsync(0L);

@@ -15,21 +15,27 @@ public static class ProviderStatusText
     public static string GenericName(ILocalizationService? localization) =>
         Resolve(localization?.GetString("Provider_GenericName"), "Provider_GenericName", "AI provider");
 
-    /// <summary>The provider is reachable but no model is named.</summary>
-    public static string ConnectedTo(ILocalizationService? localization, string providerName) =>
-        Resolve(
-            localization?.GetString("Provider_ConnectedTo", providerName),
-            "Provider_ConnectedTo",
-            "Connected to {0}",
-            providerName);
+    /// <summary>
+    /// What the provider is called on screen: the built-in model in the user's language, a product
+    /// by its own name, and <see cref="GenericName"/> when it has none.
+    /// </summary>
+    public static string NameOf(ILocalizationService? localization, string? providerId, string? displayName)
+    {
+        if (string.Equals(providerId?.Trim(), "local", StringComparison.OrdinalIgnoreCase))
+        {
+            return Resolve(localization?.GetString("Provider_BuiltIn"), "Provider_BuiltIn", "Built-in model");
+        }
 
-    /// <summary>The provider is reachable with <paramref name="modelId"/> active.</summary>
-    public static string ConnectedToModel(ILocalizationService? localization, string modelId) =>
+        return string.IsNullOrWhiteSpace(displayName) ? GenericName(localization) : displayName;
+    }
+
+    /// <summary>The provider is reachable. Names the active model, or the provider when none is named.</summary>
+    public static string Connected(ILocalizationService? localization, string name) =>
         Resolve(
-            localization?.GetString("Provider_ConnectedModel", modelId),
+            localization?.GetString("Provider_ConnectedModel", name),
             "Provider_ConnectedModel",
             "Connected: {0}",
-            modelId);
+            name);
 
     /// <summary>The provider cannot be reached.</summary>
     public static string NotAvailable(ILocalizationService? localization, string providerName) =>
@@ -78,14 +84,13 @@ public static class ProviderStatusText
     }
 
     /// <summary>
-    /// The tray icon's tooltip, for example "Agent-X | Connected | llama3.2 | 42 docs". The model is
+    /// The tray icon's tooltip, for example "Agent-X: Connected, llama3.2, documents: 42". The model is
     /// named only while connected, and the document count only when there are documents.
     /// </summary>
     public static string TrayTooltip(ILocalizationService? localization, bool isConnected, string? modelName, long documentCount)
     {
         var parts = new List<string>
         {
-            "Agent-X",
             isConnected
                 ? Resolve(localization?.GetString("Provider_TrayConnected"), "Provider_TrayConnected", "Connected")
                 : Resolve(localization?.GetString("Provider_TrayDisconnected"), "Provider_TrayDisconnected", "Disconnected")
@@ -101,11 +106,11 @@ public static class ProviderStatusText
             parts.Add(Resolve(
                 localization?.GetString("Provider_TrayDocuments", documentCount),
                 "Provider_TrayDocuments",
-                "{0} docs",
+                "documents: {0}",
                 documentCount));
         }
 
-        return string.Join(" | ", parts);
+        return $"Agent-X: {string.Join(", ", parts)}";
     }
 
     /// <summary>

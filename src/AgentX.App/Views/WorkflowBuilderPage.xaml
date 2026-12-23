@@ -252,7 +252,7 @@
                                                     <controls:EngravedLabel x:Uid="WfBuilder_PromptLabel" Text="Prompt template"
                                                                Style="{StaticResource PlateLabelStyle}" />
                                                     <TextBox Text="{x:Bind PromptTemplate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                             x:Uid="WfBuilder_EnterPromptUseInputPh" PlaceholderText="Enter prompt... Use {{input}} for original input, {{previous_output}} for last step's output"
+                                                             x:Uid="WfBuilder_EnterPromptUseInputPh" PlaceholderText="Use {{input}} for original input, {{previous_output}} for last step's output"
                                                              MinHeight="80"
                                                              MaxHeight="200"
                                                              AutomationProperties.Name="Prompt template"
@@ -385,7 +385,7 @@
                                 <controls:EngravedLabel x:Uid="WfBuilder_RunWorkflow" Text="Run Workflow"
                                            Style="{StaticResource SectionTitleStyle}" />
                                 <TextBox Text="{x:Bind ViewModel.RunInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                         x:Uid="WfBuilder_PasteOrTypeThePh" AutomationProperties.Name="Input" PlaceholderText="Paste or type the content you want to process..."
+                                         x:Uid="WfBuilder_PasteOrTypeThePh" AutomationProperties.Name="Input" PlaceholderText="Paste or type the content you want to process"
                                          MinHeight="120"
                                          MaxHeight="300"
                                          Style="{StaticResource InputTextAreaStyle}" />

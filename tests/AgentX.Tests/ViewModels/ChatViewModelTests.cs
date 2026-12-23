@@ -1956,13 +1956,13 @@ public sealed class ChatViewModelTests
     [Fact]
     public async Task InitializeAsync_WithTheBuiltInModelActive_ClaimsTheMessagesStayOnThisComputer()
     {
-        SetupActiveProvider("local", "Built-in LLM");
+        SetupActiveProvider("local", "Built-in model");
         var viewModel = CreateViewModel();
 
         await viewModel.InitializeAsync();
 
         viewModel.IsChatPrivate.Should().BeTrue();
-        viewModel.PrivacyHint.Should().Be("Built-in LLM runs on this computer, so your messages stay on this device.");
+        viewModel.PrivacyHint.Should().Be("The AI model runs on this computer, so your messages stay on this device.");
         _privacyStatusService.Verify(
             service => service.GetChatMessageRecipientsAsync("local", false, It.IsAny<CancellationToken>()),
             Times.Once);
@@ -2003,7 +2003,7 @@ public sealed class ChatViewModelTests
     [Fact]
     public async Task SwitchingResearchMode_UpdatesTheClaimForTheSearchProvider()
     {
-        SetupActiveProvider("local", "Built-in LLM");
+        SetupActiveProvider("local", "Built-in model");
         SetupRecipients("local", researchModeOn: true, new PromptRecipient(PromptRecipientKind.SearXng, "searx.example.org"));
         var viewModel = CreateViewModel();
         await viewModel.InitializeAsync();
@@ -2025,7 +2025,7 @@ public sealed class ChatViewModelTests
     [Fact]
     public async Task ShowingThePageAgainAfterTheProviderChanged_UpdatesTheClaim()
     {
-        var provider = SetupActiveProvider("local", "Built-in LLM");
+        var provider = SetupActiveProvider("local", "Built-in model");
         var viewModel = CreateViewModel();
         await viewModel.InitializeAsync();
         viewModel.IsChatPrivate.Should().BeTrue();
@@ -2043,7 +2043,7 @@ public sealed class ChatViewModelTests
     [Fact]
     public async Task RefreshConnection_ReevaluatesTheClaim()
     {
-        SetupActiveProvider("local", "Built-in LLM");
+        SetupActiveProvider("local", "Built-in model");
         var viewModel = CreateViewModel();
         await viewModel.InitializeAsync();
         SetupRecipients("local", researchModeOn: false, new PromptRecipient(PromptRecipientKind.ModelRouting, null));

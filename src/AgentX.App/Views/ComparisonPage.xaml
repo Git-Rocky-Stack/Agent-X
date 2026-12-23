@@ -79,8 +79,8 @@
                     <controls:EngravedLabel x:Uid="Comp_SelectTitle" Text="Select Documents"
                                Style="{StaticResource SectionTitleStyle}" />
                     <TextBlock Grid.Column="1" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center">
+                        <Run x:Uid="Comp_SelectedRun" Text="Selected:" />
                         <Run Text="{x:Bind ViewModel.SelectedDocuments.Count, Mode=OneWay}" />
-                        <Run x:Uid="Comp_SelectedRun" Text="selected" />
                     </TextBlock>
                 </Grid>
 

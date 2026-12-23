@@ -221,17 +221,10 @@ public partial class BackupRestoreViewModel : ObservableObject
             if (result.Success)
             {
                 var sizeMb = result.SizeMB.ToString("F1");
-                var durationMs = result.DurationMs.ToString("F0");
-                if (result.WarningMessages.Count > 0)
-                {
-                    var warnings = string.Join(" ", result.WarningMessages);
-                    StatusMessage = _localization.GetString(
-                        "Backup_CreatedWithWarnings", sizeMb, durationMs, result.WarningMessages.Count, warnings);
-                }
-                else
-                {
-                    StatusMessage = _localization.GetString("Backup_Created", sizeMb, durationMs);
-                }
+                StatusMessage = result.WarningMessages.Count > 0
+                    ? _localization.GetString(
+                        "Backup_CreatedWithWarnings", sizeMb, string.Join(" ", result.WarningMessages))
+                    : _localization.GetString("Backup_Created", sizeMb);
 
                 await LoadBackupHistoryAsync();
             }

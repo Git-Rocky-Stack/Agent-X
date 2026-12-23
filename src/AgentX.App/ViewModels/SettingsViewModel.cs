@@ -152,7 +152,7 @@ public partial class SettingsViewModel : ObservableObject
     /// Provider display names for the ComboBox items, in <see cref="ProviderChoices"/> order
     /// (the built-in model first, since it is the default provider).
     /// </summary>
-    public List<string> ProviderOptions { get; } = ProviderChoices.DisplayNames.ToList();
+    public IReadOnlyList<string> ProviderOptions { get; }
 
     /// <summary>
     /// Theme names in the user's language, in <see cref="ThemeIndex"/> order (Dark, Light,
@@ -194,6 +194,9 @@ public partial class SettingsViewModel : ObservableObject
         _modelRouterService = modelRouterService;
         _databaseEncryptionManager = databaseEncryptionManager;
         _localization = localization;
+        ProviderOptions = ProviderChoices.All
+            .Select(choice => ProviderStatusText.NameOf(localization, choice.Id, choice.DisplayName))
+            .ToList();
         ThemeOptions = new List<string>
         {
             localization.GetString("Settings_ThemeDark"),

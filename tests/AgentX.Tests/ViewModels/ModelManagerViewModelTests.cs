@@ -78,7 +78,7 @@ public sealed class ModelManagerViewModelTests
     }
 
     [Theory]
-    [InlineData(true, "Connected to Ollama")]
+    [InlineData(true, "Connected: Ollama")]
     [InlineData(false, "Ollama not available")]
     public async Task InitializeAsync_names_the_active_provider(bool reachable, string expected)
     {

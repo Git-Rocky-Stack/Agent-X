@@ -134,7 +134,7 @@ public sealed class PageTextsAreLocalizedTests
 
         // The English statuses read as they did.
         var english = ReswLocalization.For("en-US");
-        english.GetString("Settings_OllamaInvalidEndpoint").Should().Be("Invalid endpoint (use http://host:port)");
+        english.GetString("Settings_OllamaInvalidEndpoint").Should().Be("Enter the address as a URL, for example http://localhost:11434.");
         english.GetString("Settings_ConnectionTesting").Should().Be("Testing...");
         english.GetString("Settings_ConnectionConnected").Should().Be("Connected");
         english.GetString("Settings_ConnectionNotReachable").Should().Be("Not reachable");

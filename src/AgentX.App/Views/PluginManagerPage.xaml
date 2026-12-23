@@ -195,8 +195,8 @@
                     <StackPanel Spacing="8"
                                 Visibility="{x:Bind ViewModel.IsMultiSelectMode, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                         <TextBlock Style="{StaticResource CaptionStyle}">
+                            <Run x:Uid="Plugin_SelectedRun" Text="Selected:" />
                             <Run Text="{x:Bind ViewModel.SelectedCount, Mode=OneWay}" />
-                            <Run x:Uid="Plugin_SelectedRun" Text="selected" />
                         </TextBlock>
                         <controls:FlowPanel ColumnSpacing="8" RowSpacing="8">
                             <Button x:Uid="Plugin_SelectAll" Content="Select All"

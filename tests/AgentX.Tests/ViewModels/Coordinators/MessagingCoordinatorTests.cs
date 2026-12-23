@@ -204,7 +204,7 @@ public class MessagingCoordinatorTests
     public async Task SendMessageAsync_WhenTheBuiltInModelFails_AdvisesOnTheBuiltInModelNotOllama()
     {
         _provider.SetupGet(p => p.ProviderId).Returns("local");
-        _provider.SetupGet(p => p.DisplayName).Returns("Built-in LLM");
+        _provider.SetupGet(p => p.DisplayName).Returns("Built-in model");
         _chatService
             .Setup(s => s.SendMessageAsync(1, "fail", It.IsAny<CancellationToken>()))
             .Throws(new Exception("AI error"));
@@ -239,7 +239,7 @@ public class MessagingCoordinatorTests
     public async Task SendMessageAsync_WhenTheReplyFails_ExplainsInTheUsersLanguage()
     {
         _provider.SetupGet(p => p.ProviderId).Returns("local");
-        _provider.SetupGet(p => p.DisplayName).Returns("Built-in LLM");
+        _provider.SetupGet(p => p.DisplayName).Returns("Built-in model");
         _chatService
             .Setup(s => s.SendMessageAsync(1, "fail", It.IsAny<CancellationToken>()))
             .Throws(new Exception("AI error"));

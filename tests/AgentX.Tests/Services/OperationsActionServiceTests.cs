@@ -183,7 +183,7 @@ public sealed class OperationsActionServiceTests
         var result = await sut.RunManualSyncAsync();
 
         result.IsSuccess.Should().BeTrue();
-        result.Message.Should().Be("Sync complete. Exported 1 change(s); imported 2 of 2 peer file(s), 5 change(s) applied.");
+        result.Message.Should().Be("Sync complete. Changes sent: 1. Changes received: 5.");
         _syncService.Verify(service => service.SyncNowAsync(It.IsAny<CancellationToken>()), Times.Once);
         _syncService.Verify(service => service.StartAutoSyncAsync(It.IsAny<CancellationToken>()), Times.Never,
             "starting the loop is not an import: its first tick is a whole interval away");
@@ -213,7 +213,9 @@ public sealed class OperationsActionServiceTests
         var result = await sut.RunManualSyncAsync();
 
         result.IsSuccess.Should().BeFalse();
-        result.Message.Should().StartWith("Sync finished with problems: 1 file(s) will be retried.");
+        result.Message.Should().Be(
+            "Sync finished with problems. Changes sent: 0. Changes received: 0. " +
+            "Files with changes that could not be saved: 1. The next sync tries them again.");
     }
 
     [Fact]
@@ -250,7 +252,7 @@ public sealed class OperationsActionServiceTests
         (await sut.EnableConnectorAsync(41)).Message.Should().Be("<Ops_ActionAlreadyEnabled:Email Connector>");
         (await sut.EnableConnectorAsync(0)).Message.Should().Be("<Ops_ActionSelectConnector>");
         (await sut.RunManualSyncAsync()).Message.Should().Be(
-            "<Ops_ActionSyncProblems:<Ops_ActionSyncUnreadable:1>|<Ops_ActionSyncSummary:0|0|2|0>>");
+            "<Sync_OutcomeWithProblems> <Sync_OutcomeSent:0> <Sync_OutcomeReceived:0> <Sync_ProblemUnreadable:1>");
     }
 
     private OperationsActionService CreateService(ILocalizationService? localization = null) =>

@@ -159,7 +159,7 @@
   <data name="UserGuide_Collections_Working1.Text" xml:space="preserve"><value>Créer : Sur la page Collections, saisissez un nom et, si vous le souhaitez, une description, puis cliquez sur Créer une collection. Quick Actions &gt; Organiser peut suggérer des collections pour les documents qui n'en ont aucune, mais ne les crée pas à votre place.</value></data>
   <data name="UserGuide_Collections_Working2.Text" xml:space="preserve"><value>Ajouter des documents : Sélectionnez une collection, cliquez sur Ajouter des documents et choisissez des fichiers (PDF, Word, texte, Markdown, CSV, JSON ou HTML). Les nouveaux fichiers sont importés dans le coffre-fort et ajoutés ; si le contenu d'un fichier est déjà dans le coffre-fort, c'est le document existant qui est ajouté, pas une copie. Un résumé indique ensuite combien de fichiers ont été ajoutés, étaient déjà dans la collection ou ont échoué. L'Import Web peut aussi placer dans une collection les pages qu'il importe.</value></data>
   <data name="UserGuide_Collections_Working3.Text" xml:space="preserve"><value>Restreindre la recherche : Dans la Recherche sémantique et Interroger vos fichiers, choisissez une collection pour ne chercher que dans ses documents ; dans le Coffre-fort de Connaissances, le filtre de collection n'affiche que ses membres. Une seule collection à la fois : les collections ne peuvent pas être combinées avec ET ou OU.</value></data>
-  <data name="UserGuide_Collections_Working4.Text" xml:space="preserve"><value>Gérer : Renommez une collection, exportez-la ou retirez-en des documents un par un. Déplacer vers..., dans l'en-tête de la collection sélectionnée, ouvre Déplacer la collection, dont la liste Destination propose Niveau supérieur (pour une sous-collection) et les autres collections de premier niveau ; Déplacer applique le choix. Une collection qui a elle-même des sous-collections reste au premier niveau. Le bouton de suppression d'une collection demande d'abord confirmation en la nommant : ses documents restent dans le coffre-fort et ses sous-collections remontent d'un niveau. Supprimer la sélection, en mode de sélection multiple, demande la même chose pour plusieurs collections. Annuler est le choix par défaut.</value></data>
+  <data name="UserGuide_Collections_Working4.Text" xml:space="preserve"><value>Gérer : Renommez une collection, exportez-la ou retirez-en des documents un par un. Déplacer, dans l'en-tête de la collection sélectionnée, ouvre Déplacer la collection, dont la liste Destination propose Niveau supérieur (pour une sous-collection) et les autres collections de premier niveau ; Déplacer applique le choix. Une collection qui a elle-même des sous-collections reste au premier niveau. Le bouton de suppression d'une collection demande d'abord confirmation en la nommant : ses documents restent dans le coffre-fort et ses sous-collections remontent d'un niveau. Supprimer la sélection, en mode de sélection multiple, demande la même chose pour plusieurs collections. Annuler est le choix par défaut.</value></data>
   <data name="UserGuide_KnowledgeGraph_Title.Text" xml:space="preserve"><value>Graphe de connaissances</value></data>
   <data name="UserGuide_KnowledgeGraph_Description.Text" xml:space="preserve"><value>Le Graphe de connaissances représente votre Coffre-fort de Connaissances sous forme de réseau. Les documents, les collections et les tags sont des nœuds ; une ligne relie chaque document à ses collections et à ses tags, et relie deux documents qui partagent au moins une collection ou un tag. Ouvrez-le depuis la barre de navigation ou avec Ctrl+G pour voir quels documents se regroupent et lesquels restent isolés.</value></data>
   <data name="UserGuide_KnowledgeGraph_Elements_Title.Text" xml:space="preserve"><value>Éléments du graphe</value></data>
@@ -208,7 +208,7 @@
   <data name="UserGuide_Settings_Title.Text" xml:space="preserve"><value>Paramètres</value></data>
   <data name="UserGuide_Settings_Description.Text" xml:space="preserve"><value>Les Paramètres forment une seule page défilante composée de sections : Fournisseurs d'IA, Apparence (thème et langue), Routage multi-modèles, Suivi des coûts, Inférence, Coffre-fort de Connaissances, Mode recherche, Stockage (emplacement du dossier de données), Chiffrement de la base de données et Connexions (l'API locale de l'extension de navigateur et de l'application Android). Le thème et la langue sont enregistrés dès que vous les choisissez (redémarrez Agent-X pour voir toutes les pages dans une nouvelle langue), et le chiffrement de la base de données a son propre interrupteur ; le reste de la page est enregistré par Enregistrer les paramètres dans settings.json, dans le dossier de données, avec les clés d'API chiffrées par Windows, et s'applique aussitôt. Rétablir les valeurs par défaut demande d'abord confirmation, puis rétablit et enregistre les valeurs par défaut. Les sauvegardes n'incluent pas les paramètres.</value></data>
   <data name="UserGuide_Settings_Group1_Title.Text" xml:space="preserve"><value>Fournisseurs d'IA</value></data>
-  <data name="UserGuide_Settings_Group1_Description.Text" xml:space="preserve"><value>Fournisseur actif choisit pour toute l'application entre LLM intégré (local), Ollama (local), OpenAI et Anthropic Claude. Sous LLM intégré (local), Couches GPU automatiques (activé par défaut) attribue à un GPU NVIDIA de 16 à 33 couches selon sa mémoire vidéo (aucune en dessous de 2 Go) ; désactivez-le pour fixer vous-même Couches GPU (de 0 à 999 ; 0 garde le modèle sur le processeur). Les couches ne s'exécutent sur le GPU que si le NVIDIA CUDA 12 Toolkit est installé, et l'enregistrement recharge le modèle intégré. Ollama reçoit son Point de terminaison, le Modèle de chat par défaut et le Modèle d'embeddings ; OpenAI et Anthropic Claude reçoivent Clé API, Point de terminaison et Modèle par défaut, et chacun dispose de Tester la connexion. Les clés d'API sont stockées chiffrées par Windows (DPAPI).</value></data>
+  <data name="UserGuide_Settings_Group1_Description.Text" xml:space="preserve"><value>Fournisseur actif choisit pour toute l'application entre Modèle intégré, Ollama, OpenAI et Anthropic Claude. Sous Modèle intégré, Couches GPU automatiques (activé par défaut) attribue à un GPU NVIDIA de 16 à 33 couches selon sa mémoire vidéo (aucune en dessous de 2 Go) ; désactivez-le pour fixer vous-même Couches GPU (de 0 à 999 ; 0 garde le modèle sur le processeur). Les couches ne s'exécutent sur le GPU que si le NVIDIA CUDA 12 Toolkit est installé, et l'enregistrement recharge le modèle intégré. Ollama reçoit son Adresse d'Ollama, le Modèle de chat par défaut et le Modèle d'embeddings ; OpenAI et Anthropic Claude reçoivent Clé API, Adresse de l'API et Modèle par défaut, et chacun dispose de Tester la connexion. Les clés d'API sont stockées chiffrées par Windows (DPAPI).</value></data>
   <data name="UserGuide_Settings_Group2_Title.Text" xml:space="preserve"><value>Inférence</value></data>
   <data name="UserGuide_Settings_Group2_Description.Text" xml:space="preserve"><value>Température (de 0 à 2, 0,7 par défaut) règle la variété des réponses, Tokens max. (de 256 à 32 768, 4 096 par défaut) limite la longueur d'une réponse, et Fenêtre de contexte (de 2 048 à 131 072, 8 192 par défaut) limite la quantité de contexte de conversation assemblée et est transmise à Ollama. Ces valeurs s'appliquent à toutes les conversations ; il n'y a ni réglage propre à une conversation, ni réglage de top_p, de pénalités ou de séquences d'arrêt.</value></data>
   <data name="UserGuide_Settings_Group3_Title.Text" xml:space="preserve"><value>Coffre-fort de Connaissances</value></data>
@@ -255,7 +255,7 @@
   <data name="UserGuide_Troubleshooting_Title.Text" xml:space="preserve"><value>Dépannage</value></data>
   <data name="UserGuide_Troubleshooting_Description.Text" xml:space="preserve"><value>Problèmes courants et solutions. La page Operations (Ctrl+Maj+O) liste les documents importés récemment avec leurs éventuelles erreurs d'indexation et un bouton Réessayer l'indexation, l'arriéré de la Smart Inbox, ainsi que l'état de la synchronisation et des workflows. Les fichiers journaux de %LOCALAPPDATA%\AgentX\Logs (un par jour, conservés sept jours) consignent les erreurs en détail.</value></data>
   <data name="UserGuide_Troubleshooting_Issue1_Title.Text" xml:space="preserve"><value>« Ollama non détecté »</value></data>
-  <data name="UserGuide_Troubleshooting_Issue1_Description.Text" xml:space="preserve"><value>Ollama n'est nécessaire que s'il est le fournisseur actif. Vérifiez qu'il tourne : dans un terminal, « ollama list » répond quand le serveur est lancé, et « ollama serve » signale que l'adresse est déjà utilisée s'il tourne déjà. Vérifiez ensuite le point de terminaison d'Ollama sous Fournisseurs d'IA dans les Paramètres (http://localhost:11434 par défaut) et cliquez sur Tester la connexion. Pour un Ollama installé sur un autre ordinateur, définissez OLLAMA_HOST sur cet ordinateur et autorisez son port dans le pare-feu.</value></data>
+  <data name="UserGuide_Troubleshooting_Issue1_Description.Text" xml:space="preserve"><value>Ollama n'est nécessaire que s'il est le fournisseur actif. Vérifiez qu'il tourne : dans un terminal, « ollama list » répond quand le serveur est lancé, et « ollama serve » signale que l'adresse est déjà utilisée s'il tourne déjà. Vérifiez ensuite l'adresse d'Ollama sous Fournisseurs d'IA dans les Paramètres (http://localhost:11434 par défaut) et cliquez sur Tester la connexion. Pour un Ollama installé sur un autre ordinateur, définissez OLLAMA_HOST sur cet ordinateur et autorisez son port dans le pare-feu.</value></data>
   <data name="UserGuide_Troubleshooting_Issue2_Title.Text" xml:space="preserve"><value>Réponses lentes</value></data>
   <data name="UserGuide_Troubleshooting_Issue2_Description.Text" xml:space="preserve"><value>Utilisez un modèle plus petit : le Conseiller matériel suggère des tailles adaptées à la mémoire de votre GPU ou à votre RAM, et une variante quantifiée comme Q4_K_M demande beaucoup moins de mémoire que FP16. Pour des questions courtes, réduisez Fenêtre de contexte ou Tokens max. sous Inférence dans les Paramètres, et fermez les autres programmes qui utilisent le GPU. Le modèle intégré n'utilise un GPU NVIDIA que si le NVIDIA CUDA 12 Toolkit est installé ; Couches GPU automatiques, sous Fournisseurs d'IA dans les Paramètres, choisit alors le nombre de couches, ou désactivez-le et réglez vous-même Couches GPU. Ollama utilise de lui-même un GPU compatible.</value></data>
   <data name="UserGuide_Troubleshooting_Issue3_Title.Text" xml:space="preserve"><value>Documents non indexés</value></data>
@@ -268,7 +268,7 @@
   <data name="UserGuide_Privacy_Description.Text" xml:space="preserve"><value>Agent-X garde vos données sur votre ordinateur, sauf si vous choisissez un service qui a besoin du réseau. Le modèle intégré est le fournisseur par défaut, un fournisseur cloud nécessite une clé d'API et votre choix dans les Paramètres, et la ligne de confidentialité du tableau de bord liste chaque service activé qui envoie des données hors de la machine.</value></data>
   <data name="UserGuide_Privacy_Point1.Text" xml:space="preserve"><value>Stockage local : Le texte extrait des documents, les fragments et embeddings, les conversations, les mémoires, les annotations, les convictions, les idées et le profil de style sont conservés dans une base de données SQLite (agentx.db) sous %LOCALAPPDATA%\AgentX. Les paramètres sont dans settings.json dans le même dossier, avec les clés d'API et le code secret du client Google chiffrés par Windows (DPAPI). Le chiffrement de la base de données (SQLCipher, AES-256) est désactivé tant que vous ne l'activez pas dans les Paramètres ; sa clé est liée à votre compte Windows et personne d'autre ne peut la récupérer.</value></data>
   <data name="UserGuide_Privacy_Point2.Text" xml:space="preserve"><value>Local par défaut : Le modèle intégré s'exécute sur votre ordinateur et c'est le fournisseur par défaut. OpenAI ou Anthropic ne sont utilisés qu'une fois une clé ajoutée et l'un d'eux choisi comme fournisseur actif dans les Paramètres ; le fournisseur s'applique à toute l'application, pas à des conversations isolées. Le mode recherche, les connecteurs de calendrier et d'e-mail, le routage des modèles et la synchronisation ont chacun leur propre interrupteur, et l'Import Web ne récupère que ce que vous lui demandez.</value></data>
-  <data name="UserGuide_Privacy_Point3.Text" xml:space="preserve"><value>Aucune télémétrie : Agent-X n'envoie nulle part d'analyses d'utilisation, de rapports de plantage ni de journaux de vos appels à l'IA. Il ne se connecte au réseau que pour ce que vous configurez : le fournisseur d'IA actif (Ollama à son point de terminaison, ou OpenAI ou Anthropic), la recherche web du mode recherche, l'Import Web, les connecteurs de calendrier et d'e-mail et leur connexion, et le téléchargement du modèle intégré ou du modèle de reconnaissance vocale quand vous le demandez. L'API locale destinée à l'extension de navigateur et à l'application Android n'écoute que sur cet ordinateur (port 9846) et exige son jeton. Il n'y a pas de page d'audit réseau.</value></data>
+  <data name="UserGuide_Privacy_Point3.Text" xml:space="preserve"><value>Aucune télémétrie : Agent-X n'envoie nulle part d'analyses d'utilisation, de rapports de plantage ni de journaux de vos appels à l'IA. Il ne se connecte au réseau que pour ce que vous configurez : le fournisseur d'IA actif (Ollama à son adresse, ou OpenAI ou Anthropic), la recherche web du mode recherche, l'Import Web, les connecteurs de calendrier et d'e-mail et leur connexion, et le téléchargement du modèle intégré ou du modèle de reconnaissance vocale quand vous le demandez. L'API locale destinée à l'extension de navigateur et à l'application Android n'écoute que sur cet ordinateur (port 9846) et exige son jeton. Il n'y a pas de page d'audit réseau.</value></data>
   <data name="UserGuide_Privacy_Point4.Text" xml:space="preserve"><value>Vos données, votre contrôle : Agent-X ne téléverse pas vos données et ne les utilise pas pour l'entraînement. Sauvegardez la base de données depuis la page Sauvegarde et restauration. Supprimer un document demande confirmation puis le retire du coffre-fort (le fichier d'origine reste sur le disque), et la suppression d'une conversation demande aussi confirmation. Aucune commande n'efface toutes les données ; pour repartir de zéro, fermez Agent-X et supprimez le dossier AgentX sous %LOCALAPPDATA% après avoir sauvegardé ce que vous voulez garder.</value></data>
   <data name="UserGuide_Privacy_Point5.Text" xml:space="preserve"><value>Fournisseurs cloud : Avec OpenAI ou Anthropic actif, vos prompts et le contexte de la conversation sont envoyés à ce fournisseur, et la ligne de confidentialité du tableau de bord ainsi que le chat vide le signalent. Chaque réponse est enregistrée avec le nom du modèle qui l'a écrite (les exports peuvent l'inclure avec Inclure les informations sur le modèle), et la carte Suivi des coûts des Paramètres estime le coût des appels à OpenAI et Anthropic en conservant ses totaux d'un redémarrage à l'autre. La façon dont un fournisseur conserve ou utilise vos données relève de ses propres conditions.</value></data>
   <data name="UserGuide_GettingHelp_Title.Text" xml:space="preserve"><value>Obtenir de l'aide</value></data>
@@ -708,7 +708,7 @@
   <data name="Ops_SummaryCovered" xml:space="preserve"><value>Messages couverts : {0}, {1}</value></data>
   <data name="Ops_SyncNotConfigured" xml:space="preserve"><value>Non configurée</value></data>
   <data name="Ops_SyncOff" xml:space="preserve"><value>Collaborative Sync est désactivé</value></data>
-  <data name="Ops_SyncSetupHint" xml:space="preserve"><value>Configurez un dossier partagé pour garder plusieurs installations alignées.</value></data>
+  <data name="Ops_SyncSetupHint" xml:space="preserve"><value>Configurez un dossier partagé pour garder Agent-X identique sur plusieurs ordinateurs.</value></data>
   <data name="Ops_SyncHeadlineSyncing" xml:space="preserve"><value>Synchronisation en cours</value></data>
   <data name="Ops_SyncHeadlineConflict" xml:space="preserve"><value>Conflit détecté</value></data>
   <data name="Ops_SyncHeadlineError" xml:space="preserve"><value>Attention requise</value></data>
@@ -811,12 +811,6 @@
   <data name="Ops_ActionSyncNotConfigured" xml:space="preserve"><value>Enregistrez une configuration de synchronisation avant de lancer la synchronisation depuis Operations.</value></data>
   <data name="Ops_ActionSyncTimedOut" xml:space="preserve"><value>La synchronisation a expiré après 10 minutes. Vérifiez l'accès au dossier de synchronisation et réessayez.</value></data>
   <data name="Ops_ActionSyncFailed" xml:space="preserve"><value>Échec de la synchronisation : {0}</value></data>
-  <data name="Ops_ActionSyncSummary" xml:space="preserve"><value>{0} modification(s) exportée(s) ; {1} fichier(s) d'autres appareils sur {2} importé(s), {3} modification(s) appliquée(s).</value></data>
-  <data name="Ops_ActionSyncComplete" xml:space="preserve"><value>Synchronisation terminée. {0}</value></data>
-  <data name="Ops_ActionSyncRetry" xml:space="preserve"><value>{0} fichier(s) seront retentés</value></data>
-  <data name="Ops_ActionSyncUnreadable" xml:space="preserve"><value>{0} fichier(s) n'ont pas pu être lus</value></data>
-  <data name="Ops_ActionSyncSkipped" xml:space="preserve"><value>{0} modification(s) ont été ignorées</value></data>
-  <data name="Ops_ActionSyncProblems" xml:space="preserve"><value>Synchronisation terminée avec des problèmes : {0}. {1}</value></data>
   <data name="Main_WindowTitle" xml:space="preserve"><value>Agent-X</value></data>
   <data name="Shortcut_CategoryNavigation" xml:space="preserve"><value>Navigation</value></data>
   <data name="Shortcut_CommandPalette" xml:space="preserve"><value>Palette de commandes</value></data>
@@ -860,7 +854,7 @@
   <data name="Inbox_EmptyTitle.Text" xml:space="preserve"><value>La boîte de réception est vide</value></data>
   <data name="Inbox_EmptyHint.Text" xml:space="preserve"><value>Les pages que vous capturez avec l’extension de navigateur Agent-X apparaissent ici pour le tri. Les fichiers des dossiers surveillés vont directement dans le Coffre-fort de Connaissances.</value></data>
   <data name="Comp_SelectTitle.Text" xml:space="preserve"><value>Sélectionner des documents</value></data>
-  <data name="Comp_SelectedRun.Text" xml:space="preserve"><value>sélectionnés</value></data>
+  <data name="Comp_SelectedRun.Text" xml:space="preserve"><value>Sélection :</value></data>
   <data name="Comp_DetailLevelBox.Header" xml:space="preserve"><value>Niveau de détail</value></data>
   <data name="Comp_CompareBtn.Content" xml:space="preserve"><value>Comparer</value></data>
   <data name="Comp_CancelBtn.Content" xml:space="preserve"><value>Annuler</value></data>
@@ -1007,7 +1001,7 @@
   <data name="Dash_PrivacyDetailSearXng" xml:space="preserve"><value>Lorsque le mode recherche est activé dans le chat, vos questions sont envoyées à l'instance SearXNG à l'adresse {0}, qui les transmet à des moteurs de recherche publics.</value></data>
   <data name="Dash_PrivacyDetailCalendarSync" xml:space="preserve"><value>La synchronisation du calendrier échange des données avec votre compte Google ou Microsoft connecté.</value></data>
   <data name="Dash_PrivacyDetailEmailSync" xml:space="preserve"><value>La synchronisation des e-mails échange des données avec votre compte Gmail ou Outlook connecté.</value></data>
-  <data name="Settings_OllamaInvalidEndpoint" xml:space="preserve"><value>Point de terminaison non valide (utilisez http://host:port)</value></data>
+  <data name="Settings_OllamaInvalidEndpoint" xml:space="preserve"><value>Saisissez l'adresse sous forme d'URL, par exemple http://localhost:11434.</value></data>
   <data name="Settings_ConnectionTesting" xml:space="preserve"><value>Test en cours...</value></data>
   <data name="Settings_ConnectionConnected" xml:space="preserve"><value>Connecté</value></data>
   <data name="Settings_ConnectionNotReachable" xml:space="preserve"><value>Injoignable</value></data>
@@ -1046,7 +1040,7 @@
   <data name="Export_ConversationsSavedMany" xml:space="preserve"><value>{0} conversations exportées. Fichier enregistré dans {1}</value></data>
   <data name="Export_CollectionSaved" xml:space="preserve"><value>Collection exportée vers {0}. Fichier enregistré dans {1}</value></data>
   <data name="QuickChat_Title" xml:space="preserve"><value>Chat rapide</value></data>
-  <data name="QuickChat_Placeholder" xml:space="preserve"><value>Posez votre question...</value></data>
+  <data name="QuickChat_Placeholder" xml:space="preserve"><value>Posez votre question</value></data>
   <data name="QuickChat_Clear" xml:space="preserve"><value>Effacer</value></data>
   <data name="QuickChat_Ask" xml:space="preserve"><value>Demander</value></data>
   <data name="Voice_Recording" xml:space="preserve"><value>Enregistrement...</value></data>
@@ -1167,7 +1161,6 @@
   <data name="Chat_CompareOpenBranchTitle" xml:space="preserve"><value>Ouvrez une branche à comparer</value></data>
   <data name="Chat_CompareOpenBranchBody" xml:space="preserve"><value>Cette conversation a plusieurs branches. Ouvrez celle à comparer depuis la liste Branches, puis choisissez à nouveau Comparer les branches.</value></data>
   <data name="Provider_GenericName" xml:space="preserve"><value>Fournisseur d'IA</value></data>
-  <data name="Provider_ConnectedTo" xml:space="preserve"><value>Connecté à {0}</value></data>
   <data name="Provider_ConnectedModel" xml:space="preserve"><value>Connecté : {0}</value></data>
   <data name="Provider_NotAvailable" xml:space="preserve"><value>{0} non disponible</value></data>
   <data name="Provider_CheckLocal" xml:space="preserve"><value>Vérifiez que le modèle intégré est installé et qu'il y a assez de mémoire libre pour le charger.</value></data>
@@ -1176,7 +1169,7 @@
   <data name="Provider_CheckGeneric" xml:space="preserve"><value>Vérifiez le fournisseur d'IA dans les Paramètres.</value></data>
   <data name="Provider_TrayConnected" xml:space="preserve"><value>Connecté</value></data>
   <data name="Provider_TrayDisconnected" xml:space="preserve"><value>Déconnecté</value></data>
-  <data name="Provider_TrayDocuments" xml:space="preserve"><value>{0} documents</value></data>
+  <data name="Provider_TrayDocuments" xml:space="preserve"><value>documents : {0}</value></data>
   <data name="Chat_GenerationFailedHint" xml:space="preserve"><value>Une erreur s'est produite lors de la génération d'une réponse. {0}</value></data>
   <data name="Chat_OfflineProviderUnavailable" xml:space="preserve"><value>Impossible de générer une réponse : {0} n'est pas disponible.</value></data>
   <data name="Chat_OfflineNoProvider" xml:space="preserve"><value>Impossible de générer une réponse : le fournisseur d'IA n'est pas disponible.</value></data>
@@ -1245,10 +1238,10 @@
   <data name="Main_Settings2.Text" xml:space="preserve"><value>Paramètres</value></data>
   <data name="Main_Exit.Text" xml:space="preserve"><value>Quitter</value></data>
   <data name="Dash_Title.Text" xml:space="preserve"><value>TABLEAU DE BORD</value></data>
-  <data name="Dash_Subtitle.Text" xml:space="preserve"><value>Votre centre privé d'intelligence IA. Vos documents et conversations restent sur cet ordinateur, sauf si vous choisissez un fournisseur d'IA dans le cloud ou configurez la recherche web.</value></data>
+  <data name="Dash_Subtitle.Text" xml:space="preserve"><value>Vos documents et conversations restent sur cet ordinateur, sauf si vous choisissez un fournisseur d'IA dans le cloud ou configurez la recherche web.</value></data>
   <data name="Dash_RefreshBtn.Content" xml:space="preserve"><value>Actualiser</value></data>
   <data name="Dash_SetupAiBtn.Content" xml:space="preserve"><value>Configurer l'IA</value></data>
-  <data name="Dash_SearchBox.PlaceholderText" xml:space="preserve"><value>Rechercher dans votre coffre-fort...</value></data>
+  <data name="Dash_SearchBox.PlaceholderText" xml:space="preserve"><value>Rechercher dans votre coffre-fort</value></data>
   <data name="Dash_OpsOverviewTitle.Text" xml:space="preserve"><value>Aperçu des opérations</value></data>
   <data name="Dash_OpenOperationsBtn.Content" xml:space="preserve"><value>Ouvrir Operations</value></data>
   <data name="Dash_RecentDocsTitle.Text" xml:space="preserve"><value>Documents récents</value></data>
@@ -1274,13 +1267,13 @@
   <data name="Chat_WebSourcesLabel.Text" xml:space="preserve"><value>Sources web</value></data>
   <data name="Chat_ConversationsTitle.Text" xml:space="preserve"><value>Chat</value></data>
   <data name="Chat_NewConversationTip.ToolTipService.ToolTip" xml:space="preserve"><value>Nouvelle conversation</value></data>
-  <data name="Chat_SearchConvBox.PlaceholderText" xml:space="preserve"><value>Rechercher des conversations...</value></data>
+  <data name="Chat_SearchConvBox.PlaceholderText" xml:space="preserve"><value>Rechercher des conversations</value></data>
   <data name="Chat_AllFilterBtn.Content" xml:space="preserve"><value>Toutes</value></data>
   <data name="Chat_MergeToMainTip.ToolTipService.ToolTip" xml:space="preserve"><value>Fusionner dans la principale</value></data>
   <data name="Chat_DeleteBranchTip.ToolTipService.ToolTip" xml:space="preserve"><value>Supprimer la branche</value></data>
   <data name="Chat_ToggleSidebarBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Afficher/masquer la barre latérale</value></data>
   <data name="Chat_ToggleSidebarBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Afficher/masquer la barre latérale</value></data>
-  <data name="Chat_SelectModelBox.PlaceholderText" xml:space="preserve"><value>Sélectionner un modèle...</value></data>
+  <data name="Chat_SelectModelBox.PlaceholderText" xml:space="preserve"><value>Sélectionner un modèle</value></data>
   <data name="Chat_SystemPromptTip.ToolTipService.ToolTip" xml:space="preserve"><value>Prompt système</value></data>
   <data name="Chat_SystemPromptTitle.Text" xml:space="preserve"><value>Prompt système</value></data>
   <data name="Chat_SystemPromptHint.Text" xml:space="preserve"><value>Définissez le comportement et la personnalité de l'IA pour cette conversation.</value></data>
@@ -1291,7 +1284,7 @@
   <data name="Chat_FolderResearch.Content" xml:space="preserve"><value>Recherche</value></data>
   <data name="Chat_FolderPersonal.Content" xml:space="preserve"><value>Personnel</value></data>
   <data name="Chat_FolderArchive.Content" xml:space="preserve"><value>Archives</value></data>
-  <data name="Chat_CustomFolderBox.PlaceholderText" xml:space="preserve"><value>Nom de dossier personnalisé...</value></data>
+  <data name="Chat_CustomFolderBox.PlaceholderText" xml:space="preserve"><value>Nom de dossier personnalisé</value></data>
   <data name="Chat_TokLabel.Text" xml:space="preserve"><value>tok</value></data>
   <data name="Chat_CompareBranchesBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Comparer les branches</value></data>
   <data name="Chat_CompareBranchesBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Comparer les branches</value></data>
@@ -1319,7 +1312,7 @@
   <data name="Chat_DurableRecallTitle.Text" xml:space="preserve"><value>Rappel durable</value></data>
   <data name="Chat_WhyThisContextTitle.Text" xml:space="preserve"><value>Pourquoi ce contexte</value></data>
   <data name="Chat_CapturedRun.Text" xml:space="preserve"><value>Capturé </value></data>
-  <data name="Chat_MessageBox.PlaceholderText" xml:space="preserve"><value>Message à Agent-X...</value></data>
+  <data name="Chat_MessageBox.PlaceholderText" xml:space="preserve"><value>Message à Agent-X</value></data>
   <data name="Chat_VoiceInputTip.ToolTipService.ToolTip" xml:space="preserve"><value>Saisie vocale : cliquez pour enregistrer</value></data>
   <data name="Chat_StopRecordingTip.ToolTipService.ToolTip" xml:space="preserve"><value>Arrêter l'enregistrement et transcrire</value></data>
   <data name="Chat_InspectAssembledTip.ToolTipService.ToolTip" xml:space="preserve"><value>Inspecter le dernier contexte de discussion assemblé</value></data>
@@ -1336,7 +1329,7 @@
   <data name="AskFiles_ClearConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Effacer la conversation</value></data>
   <data name="AskFiles_EmptyTitle.Text" xml:space="preserve"><value>Posez des questions sur vos documents</value></data>
   <data name="AskFiles_TryAskingOverline.Text" xml:space="preserve"><value>ESSAYEZ DE DEMANDER</value></data>
-  <data name="AskFiles_QuestionBox.PlaceholderText" xml:space="preserve"><value>Posez une question sur vos documents...</value></data>
+  <data name="AskFiles_QuestionBox.PlaceholderText" xml:space="preserve"><value>Posez une question sur vos documents</value></data>
   <data name="AskFiles_SendBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Envoyer la question (Entrée)</value></data>
   <data name="AskFiles_SendBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Envoyer la question</value></data>
   <data name="AskFiles_SourcesTitle.Text" xml:space="preserve"><value>Sources</value></data>
@@ -1346,8 +1339,8 @@
   <data name="AskFiles_OpenSourceBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Ouvrir le document source</value></data>
   <data name="AskFiles_PageLabel.Text" xml:space="preserve"><value>Page</value></data>
   <data name="AskFiles_GroundedNote.Text" xml:space="preserve"><value>Toutes les réponses sont ancrées dans vos documents.</value></data>
-  <data name="Search_Title.Text" xml:space="preserve"><value>RECHERCHE</value></data>
-  <data name="Search_InputBox.PlaceholderText" xml:space="preserve"><value>Rechercher dans vos documents...</value></data>
+  <data name="Search_Title.Text" xml:space="preserve"><value>Recherche sémantique</value></data>
+  <data name="Search_InputBox.PlaceholderText" xml:space="preserve"><value>Rechercher dans vos documents</value></data>
   <data name="Search_SearchBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Rechercher (Entrée)</value></data>
   <data name="Search_ClearBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Effacer la recherche</value></data>
   <data name="Search_ClearBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Effacer la recherche</value></data>
@@ -1358,7 +1351,7 @@
   <data name="Search_ModeKeyword.ToolTipService.ToolTip" xml:space="preserve"><value>Recherche plein texte par mots-clés avec classement BM25</value></data>
   <data name="Search_ModeHybrid.Content" xml:space="preserve"><value>Hybride</value></data>
   <data name="Search_ModeHybrid.ToolTipService.ToolTip" xml:space="preserve"><value>Recherche sémantique + mots-clés combinée pour de meilleurs résultats</value></data>
-  <data name="Search_CollectionOverline.Text" xml:space="preserve"><value>COLLECTION</value></data>
+  <data name="Search_CollectionOverline.Text" xml:space="preserve"><value>Collection</value></data>
   <data name="Search_AdvancedBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Afficher/masquer les filtres de recherche avancés</value></data>
   <data name="Search_FileTypeOverline.Text" xml:space="preserve"><value>Type de fichier</value></data>
   <data name="Search_FilterAllTypes.Content" xml:space="preserve"><value>Tous les types</value></data>
@@ -1449,7 +1442,7 @@
   <data name="CollMgr_Collections.Text" xml:space="preserve"><value>Collections</value></data>
   <data name="CollMgr_RefreshCollectionsTip.ToolTipService.ToolTip" xml:space="preserve"><value>Actualiser les collections</value></data>
   <data name="CollMgr_RefreshCollectionsTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Actualiser les collections</value></data>
-  <data name="CollMgr_NewCollectionNamePh.PlaceholderText" xml:space="preserve"><value>Nom de la nouvelle collection...</value></data>
+  <data name="CollMgr_NewCollectionNamePh.PlaceholderText" xml:space="preserve"><value>Nom de la nouvelle collection</value></data>
   <data name="CollMgr_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>Description (facultatif)</value></data>
   <data name="CollMgr_Loading.Text" xml:space="preserve"><value>Chargement...</value></data>
   <data name="CollMgr_SelectACollection.Text" xml:space="preserve"><value>Sélectionnez une collection</value></data>
@@ -1462,7 +1455,7 @@
   <data name="CollMgr_ClickAddDocumentsTo.Text" xml:space="preserve"><value>Cliquez sur « Ajouter des documents » pour affecter des fichiers de votre coffre-fort de connaissances à cette collection.</value></data>
   <data name="Graph_KnowledgeGraph.Text" xml:space="preserve"><value>GRAPHE DE CONNAISSANCES</value></data>
   <data name="Graph_VisualizeRelationshipsBetweenD.Text" xml:space="preserve"><value>Visualisez les relations entre documents, collections et tags.</value></data>
-  <data name="Graph_SearchNodesPh.PlaceholderText" xml:space="preserve"><value>Rechercher des nœuds...</value></data>
+  <data name="Graph_SearchNodesPh.PlaceholderText" xml:space="preserve"><value>Rechercher des nœuds</value></data>
   <data name="Graph_RebuildTheKnowledgeGraphTip.ToolTipService.ToolTip" xml:space="preserve"><value>Reconstruire le graphe de connaissances</value></data>
   <data name="Graph_ZoomOutTip.ToolTipService.ToolTip" xml:space="preserve"><value>Zoom arrière</value></data>
   <data name="Graph_ZoomInTip.ToolTipService.ToolTip" xml:space="preserve"><value>Zoom avant</value></data>
@@ -1474,7 +1467,7 @@
   <data name="Graph_CloseDetailsPanelTip.ToolTipService.ToolTip" xml:space="preserve"><value>Fermer le panneau de détails</value></data>
   <data name="Graph_Type.Text" xml:space="preserve"><value>TYPE</value></data>
   <data name="Annot_Annotations.Text" xml:space="preserve"><value>Annotations</value></data>
-  <data name="Annot_SearchAnnotationsPh.PlaceholderText" xml:space="preserve"><value>Rechercher des annotations...</value></data>
+  <data name="Annot_SearchAnnotationsPh.PlaceholderText" xml:space="preserve"><value>Rechercher des annotations</value></data>
   <data name="Annot_Search.Content" xml:space="preserve"><value>Rechercher</value></data>
   <data name="Annot_FilterByColor.Text" xml:space="preserve"><value>FILTRER PAR COULEUR</value></data>
   <data name="Annot_Distribution.Text" xml:space="preserve"><value>RÉPARTITION</value></data>
@@ -1581,7 +1574,7 @@
   <data name="HwAdvisor_ModelLlama32Latest" xml:space="preserve"><value>Meta Llama 3.2 (3B). Option rapide et efficace pour les petites tâches du quotidien.</value></data>
   <data name="HwAdvisor_ModelQwen25Coder32b" xml:space="preserve"><value>Qwen 2.5 Coder (32B). Modèle de code de premier plan pour les tâches complexes sur plusieurs fichiers.</value></data>
   <data name="HwAdvisor_ModelMxbaiEmbedLarge" xml:space="preserve"><value>Mixedbread Embed Large. Embeddings de pointe pour le RAG et la recherche.</value></data>
-  <data name="Settings_BuiltInLlm.Text" xml:space="preserve"><value>LLM intégré (local)</value></data>
+  <data name="Settings_BuiltInLlm.Text" xml:space="preserve"><value>Modèle intégré</value></data>
   <data name="Settings_GpuLayersAutomatic.Header" xml:space="preserve"><value>Couches GPU automatiques</value></data>
   <data name="Settings_GpuLayers.Text" xml:space="preserve"><value>Couches GPU</value></data>
   <data name="Settings_GpuLayersHint.Text" xml:space="preserve"><value>Automatique choisit de 16 à 33 couches selon la mémoire vidéo d'un GPU NVIDIA (aucune en dessous de 2 Go) ; 0 laisse le modèle sur le processeur. Les couches ne s'exécutent sur le GPU que si NVIDIA CUDA 12 Toolkit est installé. L'enregistrement recharge le modèle intégré.</value></data>
@@ -1596,7 +1589,7 @@
   <data name="Digest_ReportHistory.Text" xml:space="preserve"><value>HISTORIQUE DES RAPPORTS</value></data>
   <data name="PastSelf_PastSelf.Text" xml:space="preserve"><value>MOI D'AVANT</value></data>
   <data name="PastSelf_QueryYourBeliefsInsights.Text" xml:space="preserve"><value>Interrogez vos convictions, vos idées et votre évolution au fil du temps.</value></data>
-  <data name="PastSelf_WhatDidIThink.Text" xml:space="preserve"><value>Que pensais-je de...</value></data>
+  <data name="PastSelf_WhatDidIThink.Text" xml:space="preserve"><value>Que pensais-je ?</value></data>
   <data name="PastSelf_EnterATopicEPh.PlaceholderText" xml:space="preserve"><value>Saisissez un sujet (p. ex. « télétravail », « sécurité de l'IA », « microservices »)</value></data>
   <data name="PastSelf_SearchPastSelf.Content" xml:space="preserve"><value>Rechercher dans mon moi d'avant</value></data>
   <data name="PastSelf_TimePeriod.Text" xml:space="preserve"><value>Période</value></data>
@@ -1678,7 +1671,7 @@
   <data name="WfBuilder_MoveUpTip.ToolTipService.ToolTip" xml:space="preserve"><value>Monter</value></data>
   <data name="WfBuilder_MoveDownTip.ToolTipService.ToolTip" xml:space="preserve"><value>Descendre</value></data>
   <data name="WfBuilder_RemoveStepTip.ToolTipService.ToolTip" xml:space="preserve"><value>Supprimer l'étape</value></data>
-  <data name="WfBuilder_EnterPromptUseInputPh.PlaceholderText" xml:space="preserve"><value>Saisissez le prompt... Utilisez {{input}} pour l'entrée d'origine, {{previous_output}} pour la sortie de la dernière étape</value></data>
+  <data name="WfBuilder_EnterPromptUseInputPh.PlaceholderText" xml:space="preserve"><value>Utilisez {{input}} pour l'entrée d'origine, {{previous_output}} pour la sortie de la dernière étape</value></data>
   <data name="WfBuilder_StepSettingsLabel.Text" xml:space="preserve"><value>Paramètres de l'étape (JSON)</value></data>
   <data name="WfBuilder_StepSettingsBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Paramètres de l'étape (JSON)</value></data>
   <data name="WfBuilder_StepSettingsHintDocumentLookup" xml:space="preserve"><value>Facultatif. {"collectionId": 3} ne recherche que dans la collection portant cet ID ; sans paramètres, tous les documents sont recherchés. Le modèle de prompt sert de requête de recherche.</value></data>
@@ -1701,7 +1694,7 @@
   <data name="WfBuilder_BestFor.Text" xml:space="preserve"><value>Idéal pour</value></data>
   <data name="WfBuilder_YouLlGet.Text" xml:space="preserve"><value>Vous obtiendrez</value></data>
   <data name="WfBuilder_TryItWith.Text" xml:space="preserve"><value>Essayez avec</value></data>
-  <data name="WfBuilder_PasteOrTypeThePh.PlaceholderText" xml:space="preserve"><value>Collez ou saisissez le contenu à traiter...</value></data>
+  <data name="WfBuilder_PasteOrTypeThePh.PlaceholderText" xml:space="preserve"><value>Collez ou saisissez le contenu à traiter</value></data>
   <data name="WfBuilder_Run.Content" xml:space="preserve"><value>Exécuter</value></data>
   <data name="WfBuilder_Cancel2.Content" xml:space="preserve"><value>Annuler</value></data>
   <data name="WfBuilder_Running.Text" xml:space="preserve"><value>En cours :</value></data>
@@ -1779,8 +1772,6 @@
   <data name="AskFiles_GenerationStopped" xml:space="preserve"><value>La génération a été arrêtée.</value></data>
   <data name="AskFiles_AnswerFailed" xml:space="preserve"><value>Une erreur s'est produite lors de la recherche dans vos documents. Réessayez ou vérifiez que vos documents ont bien été indexés.</value></data>
   <data name="AskFiles_AllCollections" xml:space="preserve"><value>Toutes les collections</value></data>
-  <data name="AskFiles_ChunksAvailableOne" xml:space="preserve"><value>{0} fragment de connaissances disponible</value></data>
-  <data name="AskFiles_ChunksAvailableMany" xml:space="preserve"><value>{0} fragments de connaissances disponibles</value></data>
   <data name="AskFiles_DocumentsBeingIndexed" xml:space="preserve"><value>Indexation des documents en cours...</value></data>
   <data name="AskFiles_ImportToGetStarted" xml:space="preserve"><value>Importez des documents pour commencer</value></data>
   <data name="AskFiles_StatusUnavailable" xml:space="preserve"><value>État indisponible</value></data>
@@ -1799,9 +1790,9 @@
   <data name="Digest_GeneratedAtFormat" xml:space="preserve"><value>{0:d MMM yyyy} à {0:HH:mm}</value></data>
   <data name="Digest_PeriodFormat" xml:space="preserve"><value>{0:d MMM} au {1:d MMM yyyy}</value></data>
   <data name="Digest_ShortPeriodFormat" xml:space="preserve"><value>{0:d MMM} au {1:d MMM}</value></data>
-  <data name="Digest_TrendNew" xml:space="preserve"><value>nouveau sur cette période</value></data>
+  <data name="Digest_TrendNew" xml:space="preserve"><value>Aucun sur la période précédente</value></data>
   <data name="Digest_TrendChange" xml:space="preserve"><value>{0} par rapport à la période précédente</value></data>
-  <data name="Digest_TrendFlat" xml:space="preserve"><value>stable par rapport à la période précédente</value></data>
+  <data name="Digest_TrendFlat" xml:space="preserve"><value>Identique à la période précédente</value></data>
   <data name="WfBuilder_NoResultToSave" xml:space="preserve"><value>Aucun résultat de flux de travail à enregistrer</value></data>
   <data name="WfBuilder_SavedResultToVault" xml:space="preserve"><value>Résultat du flux de travail enregistré dans le Coffre-fort de Connaissances sous « {0} »</value></data>
   <data name="WfBuilder_StoredRunNothingToSave" xml:space="preserve"><value>Cette exécution enregistrée ne contient aucun résultat à enregistrer</value></data>
@@ -1890,7 +1881,7 @@
   <data name="WfBuilder_OpenVault.Content" xml:space="preserve"><value>Ouvrir le coffre-fort</value></data>
   <data name="Workspace_Profiles.Text" xml:space="preserve"><value>Profils</value></data>
   <data name="Workspace_RefreshProfilesTip.ToolTipService.ToolTip" xml:space="preserve"><value>Actualiser les profils</value></data>
-  <data name="Workspace_NewProfileNamePh.PlaceholderText" xml:space="preserve"><value>Nom du nouveau profil...</value></data>
+  <data name="Workspace_NewProfileNamePh.PlaceholderText" xml:space="preserve"><value>Nom du nouveau profil</value></data>
   <data name="Workspace_DescriptionOptionalPh.PlaceholderText" xml:space="preserve"><value>Description (facultatif)</value></data>
   <data name="Workspace_LoadingProfiles.Text" xml:space="preserve"><value>Chargement des profils...</value></data>
   <data name="Workspace_Default.Text" xml:space="preserve"><value>Par défaut</value></data>
@@ -1922,14 +1913,14 @@
   <data name="Settings_ConfigureYourAiProviders.Text" xml:space="preserve"><value>Configurez vos fournisseurs d'IA, les paramètres d'inférence et les réglages du coffre-fort de connaissances.</value></data>
   <data name="Settings_AiProviders.Text" xml:space="preserve"><value>Fournisseurs d'IA</value></data>
   <data name="Settings_ActiveProvider.Text" xml:space="preserve"><value>Fournisseur actif</value></data>
-  <data name="Settings_OllamaLocal.Text" xml:space="preserve"><value>Ollama (local)</value></data>
-  <data name="Settings_Endpoint.Text" xml:space="preserve"><value>Point de terminaison</value></data>
+  <data name="Settings_OllamaLocal.Text" xml:space="preserve"><value>Ollama</value></data>
+  <data name="Settings_Endpoint.Text" xml:space="preserve"><value>Adresse d'Ollama</value></data>
   <data name="Settings_DefaultChatModel.Text" xml:space="preserve"><value>Modèle de chat par défaut</value></data>
   <data name="Settings_EmbeddingModel.Text" xml:space="preserve"><value>Modèle d'embeddings</value></data>
   <data name="Settings_TestConnection.Content" xml:space="preserve"><value>Tester la connexion</value></data>
   <data name="Settings_Cloud.Text" xml:space="preserve"><value>Cloud</value></data>
   <data name="Settings_ApiKey.Text" xml:space="preserve"><value>Clé API</value></data>
-  <data name="Settings_Endpoint2.Text" xml:space="preserve"><value>Point de terminaison</value></data>
+  <data name="Settings_Endpoint2.Text" xml:space="preserve"><value>Adresse de l'API</value></data>
   <data name="Settings_DefaultModel.Text" xml:space="preserve"><value>Modèle par défaut</value></data>
   <data name="Settings_TestConnection2.Content" xml:space="preserve"><value>Tester la connexion</value></data>
   <data name="Settings_Cloud2.Text" xml:space="preserve"><value>Cloud</value></data>
@@ -2022,8 +2013,6 @@
   <data name="Dash_UntitledConversation" xml:space="preserve"><value>Conversation sans titre</value></data>
   <data name="Dash_ConversationMessagesOne" xml:space="preserve"><value>1 message</value></data>
   <data name="Dash_ConversationMessagesMany" xml:space="preserve"><value>{0} messages</value></data>
-  <data name="Dash_CollectionDocsOne" xml:space="preserve"><value>1 doc</value></data>
-  <data name="Dash_CollectionDocsMany" xml:space="preserve"><value>{0} docs</value></data>
   <data name="Dash_ActionOpenAnalytics" xml:space="preserve"><value>Ouvrir Analytics</value></data>
   <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>Terminer l'indexation</value></data>
   <data name="Dash_ActionIndexingDetailOne" xml:space="preserve"><value>1 document importé ne peut pas encore être recherché.</value></data>
@@ -2225,7 +2214,7 @@
   <data name="PastSelf_StyleFormal" xml:space="preserve"><value>Soutenu</value></data>
   <data name="PastSelf_GuideQueryExample.Text" xml:space="preserve"><value>Sujet : Remote work is better for focus ; Période : Année passée</value></data>
   <data name="Settings_ApiKey2.Text" xml:space="preserve"><value>Clé API</value></data>
-  <data name="Settings_Endpoint3.Text" xml:space="preserve"><value>Point de terminaison</value></data>
+  <data name="Settings_Endpoint3.Text" xml:space="preserve"><value>Adresse de l'API</value></data>
   <data name="Settings_DefaultModel2.Text" xml:space="preserve"><value>Modèle par défaut</value></data>
   <data name="Settings_NoteAnthropicDoesNot.Text" xml:space="preserve"><value>Remarque : Anthropic ne prend pas en charge les embeddings. Utilisez Ollama ou OpenAI pour l'indexation des documents.</value></data>
   <data name="Settings_TestConnection3.Content" xml:space="preserve"><value>Tester la connexion</value></data>
@@ -2282,17 +2271,17 @@
   <data name="Backup_ProtectYourKnowledgeBase.Text" xml:space="preserve"><value>Protégez votre base de connaissances avec des sauvegardes chiffrées et une restauration en un clic.</value></data>
   <data name="Backup_CreateBackup.Text" xml:space="preserve"><value>Créer une sauvegarde</value></data>
   <data name="Backup_DestinationFolder.Text" xml:space="preserve"><value>Dossier de destination</value></data>
-  <data name="Backup_SelectBackupDestinationPh.PlaceholderText" xml:space="preserve"><value>Sélectionnez la destination de la sauvegarde...</value></data>
+  <data name="Backup_SelectBackupDestinationPh.PlaceholderText" xml:space="preserve"><value>Sélectionnez la destination de la sauvegarde</value></data>
   <data name="Backup_Browse.Content" xml:space="preserve"><value>Parcourir</value></data>
   <data name="Backup_EncryptBackupAes256.Content" xml:space="preserve"><value>Chiffrer la sauvegarde (AES-256)</value></data>
   <data name="Backup_EncryptionPasswordPh.PlaceholderText" xml:space="preserve"><value>Mot de passe de chiffrement</value></data>
   <data name="Backup_IncludeIndexedDocuments.Content" xml:space="preserve"><value>Inclure les documents indexés</value></data>
   <data name="Backup_NotesOptional.Text" xml:space="preserve"><value>Notes (facultatif)</value></data>
-  <data name="Backup_AddANoteAboutPh.PlaceholderText" xml:space="preserve"><value>Ajoutez une note sur cette sauvegarde...</value></data>
+  <data name="Backup_AddANoteAboutPh.PlaceholderText" xml:space="preserve"><value>Ajoutez une note sur cette sauvegarde</value></data>
   <data name="Backup_CreateBackup2.Content" xml:space="preserve"><value>Créer une sauvegarde</value></data>
   <data name="Backup_RestoreFromBackup.Text" xml:space="preserve"><value>Restaurer depuis une sauvegarde</value></data>
   <data name="Backup_BackupFile.Text" xml:space="preserve"><value>Fichier de sauvegarde</value></data>
-  <data name="Backup_SelectAgentxbakFilePh.PlaceholderText" xml:space="preserve"><value>Sélectionnez le fichier .agentxbak...</value></data>
+  <data name="Backup_SelectAgentxbakFilePh.PlaceholderText" xml:space="preserve"><value>Sélectionnez le fichier .agentxbak</value></data>
   <data name="Backup_Browse2.Content" xml:space="preserve"><value>Parcourir</value></data>
   <data name="Backup_RestoreComplete.Text" xml:space="preserve"><value>Restauration terminée</value></data>
   <data name="Backup_Restore.Content" xml:space="preserve"><value>Restaurer</value></data>
@@ -2355,7 +2344,7 @@
   <data name="ExportDlg_IncludeModelInfo.Header" xml:space="preserve"><value>Inclure les informations sur le modèle</value></data>
   <data name="ExportDlg_IncludeMetadata.Header" xml:space="preserve"><value>Inclure les métadonnées</value></data>
   <data name="ExportDlg_IncludeTimestamps.Header" xml:space="preserve"><value>Inclure les horodatages</value></data>
-  <data name="JumpTo_JumpToPageDocumentPh.PlaceholderText" xml:space="preserve"><value>Aller à une page, un document ou une conversation...</value></data>
+  <data name="JumpTo_JumpToPageDocumentPh.PlaceholderText" xml:space="preserve"><value>Aller à une page, un document ou une conversation</value></data>
   <data name="Privacy_PrivacyPolicy.Text" xml:space="preserve"><value>POLITIQUE DE CONFIDENTIALITÉ</value></data>
   <data name="Privacy_EffectiveDateFebruary26.Text" xml:space="preserve"><value>Date d'entrée en vigueur : 26 février 2026</value></data>
   <data name="Privacy_StrategiaXWeUs.Text" xml:space="preserve"><value>Strategia-X (« nous », « notre ») exploite Agent-X. Cette politique de confidentialité explique comment nous traitons vos informations lorsque vous utilisez notre application de bureau.</value></data>
@@ -2637,7 +2626,7 @@
   <data name="Annot_EditAnnotationTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Modifier l'annotation</value></data>
   <data name="Annot_EditTitle.Text" xml:space="preserve"><value>Modifier l'annotation</value></data>
   <data name="Annot_EditNoteLabel.Text" xml:space="preserve"><value>Note</value></data>
-  <data name="Annot_EditNotePh.PlaceholderText" xml:space="preserve"><value>Ajouter une note à ce surlignage...</value></data>
+  <data name="Annot_EditNotePh.PlaceholderText" xml:space="preserve"><value>Ajouter une note à ce surlignage</value></data>
   <data name="Annot_EditColorLabel.Text" xml:space="preserve"><value>Couleur</value></data>
   <data name="Annot_EditColorBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Couleur de l'annotation</value></data>
   <data name="Annot_EditCancel.Content" xml:space="preserve"><value>Annuler</value></data>
@@ -2648,7 +2637,7 @@
   <data name="Chat_ExportAllTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Exporter toutes les conversations</value></data>
   <data name="CollMgr_MultiSelectTip.ToolTipService.ToolTip" xml:space="preserve"><value>Sélectionner plusieurs collections</value></data>
   <data name="CollMgr_MultiSelectTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sélectionner plusieurs collections</value></data>
-  <data name="CollMgr_SelectedRun.Text" xml:space="preserve"><value>sélectionnée(s)</value></data>
+  <data name="CollMgr_SelectedRun.Text" xml:space="preserve"><value>Sélection :</value></data>
   <data name="CollMgr_SelectAll.Content" xml:space="preserve"><value>Tout sélectionner</value></data>
   <data name="CollMgr_BulkDelete.Content" xml:space="preserve"><value>Supprimer la sélection</value></data>
   <data name="CollMgr_SelectCollectionBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sélectionner la collection</value></data>
@@ -2664,7 +2653,7 @@
   <data name="ExportDlg_CopyAsMarkdown.Content" xml:space="preserve"><value>Copier au format Markdown</value></data>
   <data name="Plugin_MultiSelectTip.ToolTipService.ToolTip" xml:space="preserve"><value>Sélectionner plusieurs plugins</value></data>
   <data name="Plugin_MultiSelectTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Sélectionner plusieurs plugins</value></data>
-  <data name="Plugin_SelectedRun.Text" xml:space="preserve"><value>sélectionné(s)</value></data>
+  <data name="Plugin_SelectedRun.Text" xml:space="preserve"><value>Sélection :</value></data>
   <data name="Plugin_SelectAll.Content" xml:space="preserve"><value>Tout sélectionner</value></data>
   <data name="Plugin_BulkEnable.Content" xml:space="preserve"><value>Activer</value></data>
   <data name="Plugin_BulkDisable.Content" xml:space="preserve"><value>Désactiver</value></data>
@@ -2700,7 +2689,7 @@
   <data name="Plugin_Active.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Plugin activé</value></data>
 
   <!-- Guide accuracy pass 2026-07: Comparison / Smart Inbox / Analytics / Operations / Collaborative Sync sections -->
-  <data name="Palette_SearchInput.PlaceholderText" xml:space="preserve"><value>Saisissez une page ou une action...</value></data>
+  <data name="Palette_SearchInput.PlaceholderText" xml:space="preserve"><value>Saisissez une page ou une action</value></data>
   <data name="Palette_NavigateHint.Text" xml:space="preserve"><value>Naviguer</value></data>
   <data name="Sync_LoadFailed" xml:space="preserve"><value>Impossible de charger les paramètres de synchronisation. Veuillez réessayer.</value></data>
   <data name="Sync_CollectionsSelectedNone" xml:space="preserve"><value>Aucune collection sélectionnée</value></data>
@@ -2738,19 +2727,9 @@
   <data name="Sync_AutoSyncStartedMinutes" xml:space="preserve"><value>La synchronisation automatique est activée. La première synchronisation automatique aura lieu dans environ {0} minutes ; utilisez Synchroniser maintenant pour synchroniser immédiatement.</value></data>
   <data name="Sync_OutcomeComplete" xml:space="preserve"><value>Synchronisation terminée.</value></data>
   <data name="Sync_OutcomeWithProblems" xml:space="preserve"><value>Synchronisation terminée avec des problèmes.</value></data>
-  <data name="Sync_ChangeCountOne" xml:space="preserve"><value>1 modification</value></data>
-  <data name="Sync_ChangeCountMany" xml:space="preserve"><value>{0} modifications</value></data>
-  <data name="Sync_OutcomeNoPeerChanges" xml:space="preserve"><value>{0} Exporté : {1} ; aucune modification d'autres appareils n'attendait dans le dossier de synchronisation.</value></data>
-  <data name="Sync_PeerFileCountOne" xml:space="preserve"><value>1 fichier d'un autre appareil</value></data>
-  <data name="Sync_PeerFileCountMany" xml:space="preserve"><value>{0} fichiers d'autres appareils</value></data>
-  <data name="Sync_OutcomeImported" xml:space="preserve"><value>{0} Exporté : {1} ; importé : {2} ({3} modification(s) appliquée(s)).</value></data>
-  <data name="Sync_OutcomeImportedSkipped" xml:space="preserve"><value>{0} Exporté : {1} ; importé : {2} ({3} modification(s) appliquée(s), {4} plus ancienne(s) que la copie locale et ignorée(s)).</value></data>
-  <data name="Sync_ProblemPendingRetry" xml:space="preserve"><value>{0} fichier(s) d'autres appareils contenaient des modifications qui n'ont pas pu être enregistrées et seront retentées lors de la prochaine synchronisation</value></data>
-  <data name="Sync_ProblemUnreadable" xml:space="preserve"><value>{0} fichier(s) d'autres appareils n'ont pas pu être lus (vérifiez que les deux appareils utilisent la même clé de chiffrement)</value></data>
-  <data name="Sync_ProblemRejected" xml:space="preserve"><value>{0} modification(s) n'ont pas pu être appliquées et ont été ignorées</value></data>
-  <data name="Sync_ProblemSeparator" xml:space="preserve"><value> ; </value></data>
-  <data name="Sync_Problems" xml:space="preserve"><value>{0}.</value></data>
-  <data name="Sync_ProblemsWithFirstError" xml:space="preserve"><value>{0}. Premier problème : {1}</value></data>
+  <data name="Sync_ProblemPendingRetry" xml:space="preserve"><value>Fichiers dont les modifications n'ont pas pu être enregistrées : {0}. La prochaine synchronisation réessaiera.</value></data>
+  <data name="Sync_ProblemUnreadable" xml:space="preserve"><value>Fichiers d'autres ordinateurs illisibles : {0}. Vérifiez que tous les ordinateurs utilisent la même clé de chiffrement.</value></data>
+  <data name="Sync_ProblemRejected" xml:space="preserve"><value>Modifications impossibles à appliquer et ignorées : {0}.</value></data>
   <data name="Sync_StateIdle" xml:space="preserve"><value>Inactif</value></data>
   <data name="Sync_StateSyncing" xml:space="preserve"><value>Synchronisation en cours</value></data>
   <data name="Sync_StateError" xml:space="preserve"><value>Erreur</value></data>
@@ -2770,7 +2749,7 @@
   <data name="EmailSet_StatusReconnectRequired" xml:space="preserve"><value>Reconnexion requise</value></data>
   <data name="EmailSet_StatusConnected" xml:space="preserve"><value>Connecté</value></data>
   <data name="EmailSet_EveryMinutes" xml:space="preserve"><value>Toutes les {0} min</value></data>
-  <data name="EmailSet_SyncResult" xml:space="preserve"><value>{0} ajouté(s), {1} mis à jour, {2} ignoré(s), {3} en échec</value></data>
+  <data name="EmailSet_SyncResult" xml:space="preserve"><value>Ajoutés : {0}. Mis à jour : {1}. Ignorés : {2}. En échec : {3}.</value></data>
   <data name="CalSet_NotSyncedYet" xml:space="preserve"><value>Pas depuis le démarrage d'Agent-X</value></data>
   <data name="CalSet_LoadFailed" xml:space="preserve"><value>Impossible de charger les paramètres : {0}</value></data>
   <data name="CalSet_ConnectionCancelled" xml:space="preserve"><value>Connexion annulée.</value></data>
@@ -2784,15 +2763,15 @@
   <data name="CalSet_StatusReconnectRequired" xml:space="preserve"><value>Reconnexion requise</value></data>
   <data name="CalSet_StatusConnected" xml:space="preserve"><value>Connecté</value></data>
   <data name="CalSet_EveryMinutes" xml:space="preserve"><value>Toutes les {0} min</value></data>
-  <data name="CalSet_SyncResult" xml:space="preserve"><value>{0} ajouté(s), {1} mis à jour, {2} ignoré(s), {3} en échec</value></data>
+  <data name="CalSet_SyncResult" xml:space="preserve"><value>Ajoutés : {0}. Mis à jour : {1}. Ignorés : {2}. En échec : {3}.</value></data>
   <data name="Backup_LoadFailed" xml:space="preserve"><value>Impossible de charger les informations de sauvegarde</value></data>
   <data name="Backup_IntegrityValid" xml:space="preserve"><value>Valide</value></data>
   <data name="Backup_IntegrityInvalid" xml:space="preserve"><value>Non valide</value></data>
   <data name="Backup_SelectDestination" xml:space="preserve"><value>Veuillez sélectionner une destination de sauvegarde</value></data>
   <data name="Backup_PasswordRequired" xml:space="preserve"><value>Saisissez un mot de passe pour chiffrer la sauvegarde, ou désactivez le chiffrement.</value></data>
   <data name="Backup_PhasePreparing" xml:space="preserve"><value>Préparation...</value></data>
-  <data name="Backup_Created" xml:space="preserve"><value>Sauvegarde créée ({0} Mo, {1} ms)</value></data>
-  <data name="Backup_CreatedWithWarnings" xml:space="preserve"><value>Sauvegarde créée ({0} Mo, {1} ms) avec {2} avertissement(s) : {3}</value></data>
+  <data name="Backup_Created" xml:space="preserve"><value>Sauvegarde créée. Taille : {0} Mo.</value></data>
+  <data name="Backup_CreatedWithWarnings" xml:space="preserve"><value>Sauvegarde créée, mais certains éléments sont à vérifier. Taille : {0} Mo. {1}</value></data>
   <data name="Backup_Failed" xml:space="preserve"><value>Échec de la sauvegarde : {0}</value></data>
   <data name="Backup_SelectRestoreFile" xml:space="preserve"><value>Veuillez sélectionner un fichier de sauvegarde à restaurer</value></data>
   <data name="Backup_PhaseValidating" xml:space="preserve"><value>Validation...</value></data>
@@ -3087,7 +3066,7 @@
   <data name="Digest_Conversations.Label" xml:space="preserve"><value>Conversations</value></data>
   <data name="Digest_NewDocuments.Label" xml:space="preserve"><value>Nouveaux documents</value></data>
   <data name="Digest_Searches.Label" xml:space="preserve"><value>Recherches</value></data>
-  <data name="Digest_StorageDelta.Label" xml:space="preserve"><value>Delta de stockage</value></data>
+  <data name="Digest_StorageDelta.Label" xml:space="preserve"><value>Stockage ajouté</value></data>
   <data name="Digest_TokensUsed.Label" xml:space="preserve"><value>Tokens utilisés</value></data>
   <data name="Graph_Connections2.Label" xml:space="preserve"><value>CONNEXIONS</value></data>
   <data name="HwAdvisor_LogicalCores.Label" xml:space="preserve"><value>Cœurs logiques</value></data>
@@ -3113,7 +3092,7 @@
   <data name="Chat_NewConversationTip.Content" xml:space="preserve"><value>Nouvelle conversation</value></data>
   <data name="Chat_NoSystemPrompt.Content" xml:space="preserve"><value>Aucun prompt système</value></data>
   <data name="CollMgr_CreateCollection.Content" xml:space="preserve"><value>Créer une collection</value></data>
-  <data name="CollMgr_MoveInto.Content" xml:space="preserve"><value>Déplacer vers...</value></data>
+  <data name="CollMgr_MoveInto.Content" xml:space="preserve"><value>Déplacer</value></data>
   <data name="CollMgr_AddDocuments.Content" xml:space="preserve"><value>Ajouter des documents</value></data>
   <data name="Dash_NewChatLabel.Content" xml:space="preserve"><value>Nouvelle discussion</value></data>
   <data name="HwAdvisor_ReScan.Content" xml:space="preserve"><value>Analyser à nouveau</value></data>
@@ -3392,4 +3371,11 @@
   <data name="Plugin_TypeWorkflowStep" xml:space="preserve"><value>Étape de workflow</value></data>
   <data name="Plugin_TypeDataConnector" xml:space="preserve"><value>Connecteur de données</value></data>
   <data name="Plugin_TypeTheme" xml:space="preserve"><value>Thème</value></data>
+  <data name="Sync_OutcomeSent" xml:space="preserve"><value>Modifications envoyées : {0}.</value></data>
+  <data name="Sync_OutcomeReceived" xml:space="preserve"><value>Modifications reçues : {0}.</value></data>
+  <data name="Sync_OutcomeNothingNew" xml:space="preserve"><value>Rien de nouveau des autres ordinateurs.</value></data>
+  <data name="Sync_OutcomeSkipped" xml:space="preserve"><value>Ignorées, car la copie locale est plus récente : {0}.</value></data>
+  <data name="Provider_BuiltIn" xml:space="preserve"><value>Modèle intégré</value></data>
+  <data name="Dash_CollectionDocs" xml:space="preserve"><value>Documents : {0}</value></data>
+  <data name="AskFiles_PassagesReady" xml:space="preserve"><value>Passages prêts pour la recherche : {0}</value></data>
 </root>

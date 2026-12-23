@@ -91,7 +91,7 @@
                     <!-- What to look for, and where -->
                     <StackPanel Spacing="24">
                         <StackPanel>
-                            <controls:EngravedLabel x:Uid="Search_Title" Text="SEARCH"
+                            <controls:EngravedLabel x:Uid="Search_Title" Text="Semantic Search"
                                        Style="{StaticResource PageTitleStyle}" />
                             <TextBlock x:Uid="Search_Subtitle" Text="Search every document in your library."
                                        Style="{StaticResource BodySecondaryStyle}" />
@@ -105,7 +105,7 @@
 
                             <TextBox x:Name="SearchInputBox"
                                      Style="{StaticResource SearchInputStyle}"
-                                     x:Uid="Search_InputBox" PlaceholderText="Search your documents..."
+                                     x:Uid="Search_InputBox" PlaceholderText="Search your documents"
                                      Text="{x:Bind ViewModel.QueryText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                      KeyDown="SearchInputBox_KeyDown" />
 
@@ -170,7 +170,7 @@
                             </StackPanel>
 
                             <StackPanel Grid.Column="1" Spacing="8">
-                                <controls:EngravedLabel x:Name="CollectionLabel" x:Uid="Search_CollectionOverline" Text="COLLECTION"
+                                <controls:EngravedLabel x:Name="CollectionLabel" x:Uid="Search_CollectionOverline" Text="Collection"
                                            Style="{StaticResource PlateLabelStyle}" />
                                 <ComboBox AutomationProperties.LabeledBy="{x:Bind CollectionLabel}"
                                           ItemsSource="{x:Bind ViewModel.CollectionOptions}"

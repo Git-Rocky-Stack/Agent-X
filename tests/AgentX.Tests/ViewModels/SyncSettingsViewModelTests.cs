@@ -394,7 +394,7 @@ public sealed class SyncSettingsViewModelTests
         await viewModel.SyncNowCommand.ExecuteAsync(null);
 
         viewModel.StatusMessage.Should().Be(
-            "Sync complete. Exported 2 changes; imported 1 peer file (4 change(s) applied, 1 older than the local copy and skipped).");
+            "Sync complete. Changes sent: 2. Changes received: 4. Skipped, because the copy here is newer: 1.");
         viewModel.HasError.Should().BeFalse();
     }
 
@@ -410,8 +410,9 @@ public sealed class SyncSettingsViewModelTests
         await viewModel.SyncNowCommand.ExecuteAsync(null);
 
         viewModel.HasError.Should().BeTrue();
-        viewModel.ErrorMessage.Should().Contain("will be retried on the next sync");
-        viewModel.ErrorMessage.Should().Contain("constraint failed");
+        viewModel.ErrorMessage.Should().Be(
+            "Files with changes that could not be saved: 1. The next sync tries them again.",
+            "the reason is for the log, not the page");
         viewModel.StatusMessage.Should().StartWith("Sync finished with problems.");
     }
 

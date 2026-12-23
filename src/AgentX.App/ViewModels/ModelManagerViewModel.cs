@@ -95,7 +95,8 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
     {
         try
         {
-            return _aiService.ActiveProvider.DisplayName;
+            var provider = _aiService.ActiveProvider;
+            return ProviderStatusText.NameOf(_localization, provider.ProviderId, provider.DisplayName);
         }
         catch (InvalidOperationException)
         {
@@ -113,7 +114,7 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
             var connected = await _aiService.ActiveProvider.CheckConnectionAsync();
             IsConnected = connected;
             ConnectionStatus = connected
-                ? ProviderStatusText.ConnectedTo(_localization, providerName)
+                ? ProviderStatusText.Connected(_localization, providerName)
                 : ProviderStatusText.NotAvailable(_localization, providerName);
         }
         catch
