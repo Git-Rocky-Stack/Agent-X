@@ -207,8 +207,7 @@
                                     <TextBlock Grid.Column="1"
                                                Style="{StaticResource CaptionStyle}"
                                                VerticalAlignment="Center">
-                                        <Run Text="{x:Bind WordCount}" />
-                                        <Run x:Uid="WebImport_Words2" Text="words" />
+                                        <Run x:Uid="WebImport_Words2" Text="Words: " /><Run Text="{x:Bind WordCount}" />
                                     </TextBlock>
                                 </Grid>
                             </DataTemplate>

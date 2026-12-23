@@ -16,121 +16,115 @@
          WORKFLOWS
          =============================================================== -->
     <DataTemplate x:Key="WorkflowsTemplate">
-        <Border Style="{StaticResource CardStyle}">
+        <StackPanel Spacing="16">
+            <!-- Section Header -->
+            <controls:EngravedLabel x:Uid="UserGuide_Workflows_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
+
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_Workflows_Description" />
+
+            <!-- Creating Workflows -->
+            <TextBlock x:Uid="UserGuide_Workflows_Creating_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
+
+            <StackPanel Spacing="8">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="1" Style="{StaticResource StepNumberStyle}" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_Workflows_CreateStep1" />
+                </Grid>
+
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="2" Style="{StaticResource StepNumberStyle}" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_Workflows_CreateStep2" />
+                </Grid>
+
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="3" Style="{StaticResource StepNumberStyle}" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_Workflows_CreateStep3" />
+                </Grid>
+
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="4" Style="{StaticResource StepNumberStyle}" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_Workflows_CreateStep4" />
+                </Grid>
+            </StackPanel>
+
+            <!-- Workflow Triggers -->
+            <TextBlock x:Uid="UserGuide_Workflows_Triggers_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
+
             <StackPanel Spacing="16">
-                <!-- Section Header -->
-                <controls:EngravedLabel x:Uid="UserGuide_Workflows_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
-
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_Workflows_Description" />
-
-                <!-- Creating Workflows -->
-                <controls:EngravedLabel x:Uid="UserGuide_Workflows_Creating_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
-
-                <StackPanel Spacing="8">
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="1" Style="{StaticResource StepNumberStyle}" />
-                        <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
-                                   x:Uid="UserGuide_Workflows_CreateStep1" />
-                    </Grid>
-
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="2" Style="{StaticResource StepNumberStyle}" />
-                        <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
-                                   x:Uid="UserGuide_Workflows_CreateStep2" />
-                    </Grid>
-
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="3" Style="{StaticResource StepNumberStyle}" />
-                        <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
-                                   x:Uid="UserGuide_Workflows_CreateStep3" />
-                    </Grid>
-
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="4" Style="{StaticResource StepNumberStyle}" />
-                        <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
-                                   x:Uid="UserGuide_Workflows_CreateStep4" />
-                    </Grid>
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Workflows_Trigger1_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Workflows_Trigger1_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
                 </StackPanel>
 
-                <Border Style="{StaticResource SeparatorStyle}" />
-
-                <!-- Workflow Triggers -->
-                <controls:EngravedLabel x:Uid="UserGuide_Workflows_Triggers_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
-
-                <StackPanel Spacing="8">
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_Workflows_Trigger1_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Workflows_Trigger1_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_Workflows_Trigger2_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Workflows_Trigger2_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_Workflows_Trigger3_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Workflows_Trigger3_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Workflows_Trigger2_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Workflows_Trigger2_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
                 </StackPanel>
 
-                <Border Style="{StaticResource SeparatorStyle}" />
-
-                <!-- Example Workflows -->
-                <controls:EngravedLabel x:Uid="UserGuide_Workflows_Examples_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
-
-                <StackPanel Spacing="8">
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_Workflows_Example1" />
-                    </Border>
-
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_Workflows_Example2" />
-                    </Border>
-
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_Workflows_Example3" />
-                    </Border>
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Workflows_Trigger3_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Workflows_Trigger3_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
                 </StackPanel>
             </StackPanel>
-        </Border>
+
+            <!-- Example Workflows -->
+            <TextBlock x:Uid="UserGuide_Workflows_Examples_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
+
+            <StackPanel Spacing="8">
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_Workflows_Example1" />
+                </Border>
+
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_Workflows_Example2" />
+                </Border>
+
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_Workflows_Example3" />
+                </Border>
+            </StackPanel>
+        </StackPanel>
     </DataTemplate>
 
 </ResourceDictionary>

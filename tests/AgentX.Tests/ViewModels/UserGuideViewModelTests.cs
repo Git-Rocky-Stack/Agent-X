@@ -1,5 +1,6 @@
 using AgentX.App.Models;
 using AgentX.App.ViewModels;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -107,6 +108,20 @@ public class UserGuideViewModelTests
         {
             section.TitleKey.Should().NotBeNullOrEmpty();
             section.TitleKey.Should().StartWith("UserGuide_");
+        }
+    }
+
+    [Fact]
+    public void Each_title_key_is_the_title_the_section_shows()
+    {
+        // The contents list reads the titles through these keys, and two of them named texts
+        // that do not exist.
+        var titles = EnglishResources.Create();
+
+        foreach (var section in new UserGuideViewModel().Sections)
+        {
+            var key = section.TitleKey + ".Text";
+            titles.GetString(key).Should().NotBe(key, "the section of {0} has a title", section.TemplateKey);
         }
     }
 

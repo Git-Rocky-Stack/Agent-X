@@ -35,7 +35,6 @@ public partial class DigestViewModel : ObservableObject
     {
         _digestService = digestService ?? throw new ArgumentNullException(nameof(digestService));
         _localization = localization ?? throw new ArgumentNullException(nameof(localization));
-        StatusMessage = _localization.GetString("Digest_NoReportsYet");
     }
 
     // ===============================================================
@@ -45,23 +44,10 @@ public partial class DigestViewModel : ObservableObject
     public async Task InitializeAsync()
     {
         IsLoading = true;
+        StatusMessage = _localization.GetString("Digest_LoadingReports");
         try
         {
-            // Load the latest report
             var latest = await _digestService.GetLatestReportAsync();
-            if (latest is not null)
-            {
-                CurrentReport = MapToDisplay(latest);
-                HasReport = true;
-
-                // Mark as read when viewed
-                if (!latest.IsRead)
-                {
-                    await _digestService.MarkAsReadAsync(latest.Id);
-                }
-            }
-
-            // Load report history
             var history = await _digestService.GetReportHistoryAsync(10);
             ReportHistory.Clear();
             foreach (var report in history)
@@ -69,9 +55,19 @@ public partial class DigestViewModel : ObservableObject
                 ReportHistory.Add(MapToDisplay(report));
             }
 
-            StatusMessage = HasReport
-                ? _localization.GetString("Digest_LastGenerated", CurrentReport!.GeneratedAtFormatted)
-                : _localization.GetString("Digest_NoReportsYetGenerateOne");
+            if (latest is null)
+            {
+                StatusMessage = _localization.GetString("Digest_NoReportsYetGenerateOne");
+                return;
+            }
+
+            // The open report is the one in the history, so the list can mark it.
+            Show(ReportHistory.FirstOrDefault(report => report.Id == latest.Id) ?? MapToDisplay(latest));
+
+            if (!latest.IsRead)
+            {
+                await _digestService.MarkAsReadAsync(latest.Id);
+            }
         }
         catch (Exception ex)
         {
@@ -101,13 +97,8 @@ public partial class DigestViewModel : ObservableObject
         {
             var report = await _digestService.GenerateDigestAsync();
             var display = MapToDisplay(report);
-            CurrentReport = display;
-            HasReport = true;
-
-            // Insert at the top of the history
             ReportHistory.Insert(0, display);
-
-            StatusMessage = _localization.GetString("Digest_DigestGenerated");
+            Show(display);
             Log.Information("Digest report generated via UI");
         }
         catch (Exception ex)
@@ -129,9 +120,16 @@ public partial class DigestViewModel : ObservableObject
     {
         if (report is not null)
         {
-            CurrentReport = report;
-            HasReport = true;
+            Show(report);
         }
+    }
+
+    /// <summary>Opens a report and says when it was made.</summary>
+    private void Show(DigestReportDisplay report)
+    {
+        CurrentReport = report;
+        HasReport = true;
+        StatusMessage = _localization.GetString("Digest_GeneratedAt", report.GeneratedAtFormatted);
     }
 
     // ===============================================================
@@ -272,6 +270,9 @@ public class DigestReportDisplay
 
     /// <summary>The period the report covers, without the year.</summary>
     public string ShortPeriodFormatted { get; set; } = string.Empty;
+
+    /// <summary>What a screen reader says for the report's row in the history.</summary>
+    public override string ToString() => ShortPeriodFormatted;
 }
 
 // -- JSON Deserialization Models ----------------------------------

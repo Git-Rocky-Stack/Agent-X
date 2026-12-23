@@ -29,6 +29,9 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
     [ObservableProperty] private double _downloadProgress;
     [ObservableProperty] private string _downloadStatus = string.Empty;
 
+    /// <summary>Lamp word of how the last download ended: "success", "cancelled" or "failed".</summary>
+    [ObservableProperty] private string _downloadOutcome = string.Empty;
+
     // "Checking..." in the user's language, set by the constructor.
     [ObservableProperty] private string _connectionStatus;
     [ObservableProperty] private bool _isConnected;
@@ -199,6 +202,7 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
             });
             await _modelManager.PullModelAsync(modelName, progressReporter, _downloadCts.Token);
 
+            DownloadOutcome = "success";
             DownloadStatus = _localization.GetString("ModelMgr_Downloaded", modelName);
             DownloadModelName = string.Empty;
 
@@ -207,12 +211,14 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
         }
         catch (OperationCanceledException)
         {
+            DownloadOutcome = "cancelled";
             DownloadStatus = _localization.GetString("ModelMgr_DownloadCancelled");
             Log.Information("Model download cancelled: {ModelName}", modelName);
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Failed to pull model: {ModelName}", modelName);
+            DownloadOutcome = "failed";
             DownloadStatus = _localization.GetString("ModelMgr_DownloadFailedStatus", ex.Message);
             SetError(_localization.GetString("ModelMgr_DownloadFailed", modelName, ActiveProviderName()));
         }
@@ -400,6 +406,9 @@ public partial class ModelDisplayItem : ObservableObject
         < 1000 => $"{ParameterCount}M",
         _ => $"{ParameterCount / 1000.0:F1}B"
     };
+
+    /// <summary>The quantization for display; some providers do not report one.</summary>
+    public string QuantizationShown => string.IsNullOrEmpty(QuantizationLevel) ? "--" : QuantizationLevel;
 
     /// <summary>
     /// Short digest for display (first 12 characters).

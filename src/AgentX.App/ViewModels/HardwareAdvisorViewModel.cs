@@ -42,7 +42,7 @@ public partial class HardwareAdvisorViewModel : ObservableObject, IDisposable
     // -- NPU ----------------------------------------------------
     // The name is shown only while HasNpu is true.
     [ObservableProperty] private bool _hasNpu;
-    [ObservableProperty] private string _npuName = string.Empty;
+    [ObservableProperty] private string _npuText = string.Empty;
 
     // -- Recommendations ----------------------------------------
     [ObservableProperty] private string _recommendedModelSize = string.Empty;
@@ -129,7 +129,7 @@ public partial class HardwareAdvisorViewModel : ObservableObject, IDisposable
             : 0;
 
         HasNpu = capability.HasNpu;
-        NpuName = capability.HasNpu ? capability.NpuName : string.Empty;
+        NpuText = capability.HasNpu ? _localization.GetString("HwAdvisor_NpuFound", capability.NpuName) : string.Empty;
 
         RecommendedModelSize = _localization.GetString(
             "HwAdvisor_UpToModelSize", capability.RecommendedMaxModelParameters);

@@ -14,222 +14,193 @@
          ROW 1: WELCOME TO AGENT-X
          =============================================================== -->
     <DataTemplate x:Key="WelcomeTemplate">
-        <Border Style="{StaticResource CardAccentStyle}">
-            <StackPanel Spacing="16">
-                <!-- Section Header -->
-                <controls:EngravedLabel x:Uid="UserGuide_Welcome_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
+        <StackPanel Spacing="16">
+            <!-- Section Header -->
+            <controls:EngravedLabel x:Uid="UserGuide_Welcome_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_Welcome_Description1" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_Welcome_Description1" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_Welcome_Description2" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_Welcome_Description2" />
 
-                <TextBlock Style="{StaticResource BodySecondaryStyle}"
-                           x:Uid="UserGuide_Welcome_Description3" />
-            </StackPanel>
-        </Border>
+            <TextBlock Style="{StaticResource BodySecondaryStyle}"
+                       x:Uid="UserGuide_Welcome_Description3" />
+        </StackPanel>
     </DataTemplate>
 
     <!-- ===============================================================
          ROW 2: GETTING STARTED
          =============================================================== -->
     <DataTemplate x:Key="GettingStartedTemplate">
-        <Border Style="{StaticResource CardStyle}">
-            <StackPanel Spacing="16">
-                <!-- Section Header -->
-                <controls:EngravedLabel x:Uid="UserGuide_GettingStarted_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
+        <StackPanel Spacing="16">
+            <!-- Section Header -->
+            <controls:EngravedLabel x:Uid="UserGuide_GettingStarted_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
 
-                <!-- Prerequisites -->
-                <controls:EngravedLabel x:Uid="UserGuide_GettingStarted_Prerequisites_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
+            <!-- Prerequisites -->
+            <TextBlock x:Uid="UserGuide_GettingStarted_Prerequisites_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       AutomationProperties.HeadingLevel="Level3" />
 
-                <StackPanel Spacing="8">
-                    <!-- Prereq 1 -->
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="1" Style="{StaticResource StepNumberStyle}" />
-                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="UserGuide_GettingStarted_Prereq1" />
-                        </StackPanel>
-                    </Grid>
+            <StackPanel Spacing="8">
+                <!-- Prereq 1 -->
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="1" Style="{StaticResource StepNumberStyle}" />
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Style="{StaticResource BodyStyle}"
+                                   x:Uid="UserGuide_GettingStarted_Prereq1" />
+                    </StackPanel>
+                </Grid>
 
-                    <!-- Prereq 2 -->
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="2" Style="{StaticResource StepNumberStyle}" />
-                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="UserGuide_GettingStarted_Prereq2_Title" />
-                            <Border Background="{ThemeResource WellBrush}"
-                                    BorderBrush="{ThemeResource WellBorderBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="{StaticResource RControl}"
-                                    Padding="12,4" Margin="0,4,0,0">
-                                <TextBlock Text="ollama pull llama3.2"
-                                           Style="{StaticResource MonoStyle}"
-                                           Foreground="{ThemeResource WellTextBrush}" />
-                            </Border>
-                            <TextBlock Style="{StaticResource BodySecondaryStyle}"
-                                       x:Uid="UserGuide_GettingStarted_Prereq2_Description"
-                                       Margin="0,4,0,0" />
-                            <Border Background="{ThemeResource WellBrush}"
-                                    BorderBrush="{ThemeResource WellBorderBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="{StaticResource RControl}"
-                                    Padding="12,4" Margin="0,4,0,0">
-                                <TextBlock Text="ollama pull all-minilm"
-                                           Style="{StaticResource MonoStyle}"
-                                           Foreground="{ThemeResource WellTextBrush}" />
-                            </Border>
-                        </StackPanel>
-                    </Grid>
+                <!-- Prereq 2 -->
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="2" Style="{StaticResource StepNumberStyle}" />
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Style="{StaticResource BodyStyle}"
+                                   x:Uid="UserGuide_GettingStarted_Prereq2_Title" />
+                        <controls:Display Padding="16,12" Margin="0,4,0,4">
+                            <TextBlock Text="ollama pull llama3.2" Style="{StaticResource StreamStyle}" IsTextSelectionEnabled="True" />
+                        </controls:Display>
+                        <TextBlock Style="{StaticResource BodySecondaryStyle}"
+                                   x:Uid="UserGuide_GettingStarted_Prereq2_Description"
+                                   Margin="0,4,0,0" />
+                        <controls:Display Padding="16,12" Margin="0,4,0,4">
+                            <TextBlock Text="ollama pull all-minilm" Style="{StaticResource StreamStyle}" IsTextSelectionEnabled="True" />
+                        </controls:Display>
+                    </StackPanel>
+                </Grid>
 
-                    <!-- Prereq 3 -->
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="3" Style="{StaticResource StepNumberStyle}" />
-                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="UserGuide_GettingStarted_Prereq3_Title" />
-                            <Border Background="{ThemeResource WellBrush}"
-                                    BorderBrush="{ThemeResource WellBorderBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="{StaticResource RControl}"
-                                    Padding="12,4" Margin="0,4,0,0">
-                                <TextBlock Text="ollama serve"
-                                           Style="{StaticResource MonoStyle}"
-                                           Foreground="{ThemeResource WellTextBrush}" />
-                            </Border>
-                        </StackPanel>
-                    </Grid>
-                </StackPanel>
-
-                <Border Style="{StaticResource SeparatorStyle}" />
-
-                <!-- First Launch -->
-                <controls:EngravedLabel x:Uid="UserGuide_GettingStarted_FirstLaunch_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
-
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_GettingStarted_FirstLaunch_Description" />
-
-                <TextBlock Style="{StaticResource BodySecondaryStyle}"
-                           x:Uid="UserGuide_GettingStarted_FirstLaunch_Tip" />
+                <!-- Prereq 3 -->
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="3" Style="{StaticResource StepNumberStyle}" />
+                    <StackPanel Grid.Column="1" Spacing="2">
+                        <TextBlock Style="{StaticResource BodyStyle}"
+                                   x:Uid="UserGuide_GettingStarted_Prereq3_Title" />
+                        <controls:Display Padding="16,12" Margin="0,4,0,4">
+                            <TextBlock Text="ollama serve" Style="{StaticResource StreamStyle}" IsTextSelectionEnabled="True" />
+                        </controls:Display>
+                    </StackPanel>
+                </Grid>
             </StackPanel>
-        </Border>
+
+            <!-- First Launch -->
+            <TextBlock x:Uid="UserGuide_GettingStarted_FirstLaunch_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
+
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_GettingStarted_FirstLaunch_Description" />
+
+            <TextBlock Style="{StaticResource BodySecondaryStyle}"
+                       x:Uid="UserGuide_GettingStarted_FirstLaunch_Tip" />
+        </StackPanel>
     </DataTemplate>
 
     <!-- ===============================================================
          ROW 3: DASHBOARD
          =============================================================== -->
     <DataTemplate x:Key="DashboardTemplate">
-        <Border Style="{StaticResource CardStyle}">
-            <StackPanel Spacing="16">
-                <!-- Section Header -->
-                <controls:EngravedLabel x:Uid="UserGuide_Dashboard_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
+        <StackPanel Spacing="16">
+            <!-- Section Header -->
+            <controls:EngravedLabel x:Uid="UserGuide_Dashboard_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_Dashboard_Description" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_Dashboard_Description" />
 
-                <!-- Feature list -->
-                <controls:EngravedLabel x:Uid="UserGuide_Dashboard_Features_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
+            <!-- Feature list -->
+            <TextBlock x:Uid="UserGuide_Dashboard_Features_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
 
-                <StackPanel Spacing="8">
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_Dashboard_Feature1" />
-                    </Border>
+            <StackPanel Spacing="8">
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_Dashboard_Feature1" />
+                </Border>
 
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_Dashboard_Feature2" />
-                    </Border>
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_Dashboard_Feature2" />
+                </Border>
 
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_Dashboard_Feature3" />
-                    </Border>
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_Dashboard_Feature3" />
+                </Border>
 
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_Dashboard_Feature4" />
-                    </Border>
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_Dashboard_Feature4" />
+                </Border>
+            </StackPanel>
+
+            <TextBlock x:Uid="UserGuide_Dashboard_QuickActions_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
+
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_Dashboard_QuickActions_Description" />
+
+            <Grid ColumnSpacing="12" RowSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Column="0" Grid.Row="0" Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Dashboard_QuickAction1_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Dashboard_QuickAction1_Description"
+                               Style="{StaticResource BodySmallStyle}" />
                 </StackPanel>
 
-                <Border Style="{StaticResource SeparatorStyle}" />
+                <StackPanel Grid.Column="1" Grid.Row="0" Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Dashboard_QuickAction2_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Dashboard_QuickAction2_Description"
+                               Style="{StaticResource BodySmallStyle}" />
+                </StackPanel>
 
-                <controls:EngravedLabel x:Uid="UserGuide_Dashboard_QuickActions_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
+                <StackPanel Grid.Column="0" Grid.Row="1" Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Dashboard_QuickAction3_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Dashboard_QuickAction3_Description"
+                               Style="{StaticResource BodySmallStyle}" />
+                </StackPanel>
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_Dashboard_QuickActions_Description" />
-
-                <Grid ColumnSpacing="12" RowSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-
-                    <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource CardInsetStyle}">
-                        <StackPanel Spacing="4">
-                            <TextBlock x:Uid="UserGuide_Dashboard_QuickAction1_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Dashboard_QuickAction1_Description"
-                                       Style="{StaticResource BodySmallStyle}" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource CardInsetStyle}">
-                        <StackPanel Spacing="4">
-                            <TextBlock x:Uid="UserGuide_Dashboard_QuickAction2_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Dashboard_QuickAction2_Description"
-                                       Style="{StaticResource BodySmallStyle}" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardInsetStyle}">
-                        <StackPanel Spacing="4">
-                            <TextBlock x:Uid="UserGuide_Dashboard_QuickAction3_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Dashboard_QuickAction3_Description"
-                                       Style="{StaticResource BodySmallStyle}" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource CardInsetStyle}">
-                        <StackPanel Spacing="4">
-                            <TextBlock x:Uid="UserGuide_Dashboard_QuickAction4_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Dashboard_QuickAction4_Description"
-                                       Style="{StaticResource BodySmallStyle}" />
-                        </StackPanel>
-                    </Border>
-                </Grid>
-            </StackPanel>
-        </Border>
+                <StackPanel Grid.Column="1" Grid.Row="1" Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Dashboard_QuickAction4_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Dashboard_QuickAction4_Description"
+                               Style="{StaticResource BodySmallStyle}" />
+                </StackPanel>
+            </Grid>
+        </StackPanel>
     </DataTemplate>
 
 </ResourceDictionary>

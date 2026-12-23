@@ -20,6 +20,7 @@
         <converters:InverseBoolConverter x:Key="InverseBool" />
         <converters:StringToVisibilityConverter x:Key="StringToVis" />
 
+        <converters:CountToVisibilityConverter x:Key="CountToVis" />
     </Page.Resources>
 
     <!-- =============================================================
@@ -324,27 +325,17 @@
                     </Grid>
 
                     <Grid Grid.Row="2">
-                        <!-- Nothing asked yet -->
-                        <Border Style="{StaticResource WelcomeCardStyle}"
-                                Visibility="{x:Bind ShowEmptyState(ViewModel.HasResults, ViewModel.ShowNoResults, ViewModel.IsSearching), Mode=OneWay}">
-                            <StackPanel Spacing="8">
-                                <TextBlock x:Uid="Search_EmptyTitle" Text="Search Your Documents"
-                                           Style="{StaticResource HeadingSmallStyle}" />
-                                <TextBlock x:Uid="Search_EmptyBody" Text="Search across your entire document library using natural language. Vector embeddings find semantically similar content even when the exact words differ."
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Border>
+                        <!-- Nothing asked yet: what the three modes do -->
+                        <TextBlock x:Uid="Search_EmptyBody" Text="Semantic finds passages that mean the same as your question. Keyword finds the exact words. Hybrid uses both."
+                                   Style="{StaticResource BodySecondaryStyle}"
+                                   Visibility="{x:Bind ShowEmptyState(ViewModel.HasResults, ViewModel.ShowNoResults, ViewModel.IsSearching), Mode=OneWay}" />
 
-                        <!-- Nothing found -->
+                        <!-- Nothing found: the line above says so, this says what to do -->
                         <Border Style="{StaticResource WelcomeCardStyle}"
                                 Visibility="{x:Bind ViewModel.ShowNoResults, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                             <StackPanel Spacing="8">
-                                <TextBlock x:Uid="Search_NoResultsTitle" Text="No Results Found"
-                                           Style="{StaticResource HeadingSmallStyle}" />
-                                <TextBlock Style="{StaticResource BodySecondaryStyle}"
-                                    TextWrapping="Wrap">
-                                    <Run x:Uid="Search_NoResultsPrefixRun" Text="No results found for '" /><Run FontFamily="{StaticResource FontPrimary}" Text="{x:Bind ViewModel.QueryText, Mode=OneWay}" FontWeight="SemiBold" /><Run x:Uid="Search_NoResultsSuffixRun" Text="'. Try different keywords or broaden your filters." />
-                                </TextBlock>
+                                <TextBlock x:Uid="Search_NoResultsHint" Text="Try different words, another mode, or fewer filters."
+                                           Style="{StaticResource BodySecondaryStyle}" />
                                 <Button x:Uid="Search_ClearFiltersBtn" Content="Clear Filters"
                                         Style="{StaticResource SecondaryButtonStyle}"
                                         HorizontalAlignment="Left"
@@ -382,10 +373,6 @@
                                                                        Style="{StaticResource CaptionStyle}">
                                                                 <Run x:Uid="Search_PageRun" Text="Page" />
                                                                 <Run Text="{x:Bind PageNumber}" />
-                                                            </TextBlock>
-                                                            <TextBlock Style="{StaticResource CaptionStyle}">
-                                                                <Run x:Uid="Search_ChunkRun" Text="Chunk" />
-                                                                <Run Text="{x:Bind ChunkId}" />
                                                             </TextBlock>
                                                             <ItemsRepeater ItemsSource="{x:Bind CollectionNames}">
                                                                 <ItemsRepeater.Layout>
@@ -443,96 +430,92 @@
              COLUMN 1: WHAT WAS ASKED BEFORE
              ============================================================= -->
         <controls:Faceplate Grid.Column="1" Style="{StaticResource RightPlateStyle}">
-            <Grid RowSpacing="12">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" MaxHeight="280" />
-                </Grid.RowDefinitions>
+            <!-- The plate's edge is 12 further out than its text, so a row can light up past its words -->
+            <ScrollViewer Margin="-12,0,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="36" Margin="12,0,0,0">
+                    <!-- Kept on purpose, so above what merely happened -->
+                    <StackPanel Spacing="16"
+                                Visibility="{x:Bind ViewModel.HasSavedFilters, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                        <controls:EngravedLabel x:Uid="Search_SavedFiltersTitle" Text="Saved Filters"
+                                                Style="{StaticResource SectionTitleStyle}" />
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.SavedFilters, Mode=OneWay}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Spacing="20" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="vm:SavedFilterItem">
+                                    <StackPanel Spacing="8">
+                                        <StackPanel Spacing="4">
+                                            <TextBlock Text="{x:Bind QueryText}"
+                                                       Style="{StaticResource BodyStrongStyle}"
+                                                       MaxLines="1"
+                                                       TextTrimming="CharacterEllipsis" />
+                                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                                <TextBlock Text="{x:Bind SearchType}" Style="{StaticResource CaptionStyle}" />
+                                                <TextBlock Text="{x:Bind SavedAt}" Style="{StaticResource CaptionStyle}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <Button x:Uid="Search_ApplyFilterBtn" Content="Apply"
+                                                    Style="{StaticResource CompactButtonStyle}"
+                                                    Tag="{x:Bind}"
+                                                    Click="OnApplySavedFilterClick" />
+                                            <Button x:Uid="Search_RemoveFilterBtn" Content="Remove"
+                                                    Style="{StaticResource CompactButtonStyle}"
+                                                    Tag="{x:Bind Id}"
+                                                    Click="OnRemoveSavedFilterClick" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </StackPanel>
 
-                <controls:EngravedLabel x:Uid="Search_HistoryTitle" Text="Search History"
-                           Style="{StaticResource SectionTitleStyle}" />
-
-                <ListView Grid.Row="1"
-                          x:Name="HistoryListView"
-                          ItemsSource="{x:Bind ViewModel.SearchHistory, Mode=OneWay}"
-                          SelectionMode="None"
-                          Margin="-12,0,0,0"
-                          Background="Transparent"
-                          IsItemClickEnabled="True"
-                          ItemClick="OnHistoryItemClick">
-                    <ListView.ItemTemplate>
-                        <DataTemplate x:DataType="vm:SearchHistoryItem">
-                            <StackPanel Spacing="2" Padding="0,8,0,8">
-                                <TextBlock Text="{x:Bind QueryText}"
-                                           Style="{StaticResource BodyStrongStyle}"
-                                           MaxLines="1"
-                                           TextTrimming="CharacterEllipsis" />
-                                <StackPanel Orientation="Horizontal" Spacing="12">
-                                    <TextBlock Style="{StaticResource CaptionStyle}">
-                                        <Run Text="{x:Bind ResultCount}" />
-                                        <Run x:Uid="Search_HistoryResultsRun" Text="results" />
-                                    </TextBlock>
-                                    <TextBlock Text="{x:Bind SearchedAgo}"
-                                               Style="{StaticResource CaptionStyle}" />
-                                </StackPanel>
-                            </StackPanel>
-                        </DataTemplate>
-                    </ListView.ItemTemplate>
-                </ListView>
-
-                <Button Grid.Row="2"
-                        x:Uid="Search_ClearHistoryBtn" Content="Clear"
-                        ToolTipService.ToolTip="Clear search history"
-                        Style="{StaticResource CompactButtonStyle}"
-                        HorizontalAlignment="Left"
-                        Command="{x:Bind ViewModel.ClearHistoryCommand}" />
-
-                <controls:EngravedLabel Grid.Row="3"
-                           x:Uid="Search_SavedFiltersTitle" Text="Saved Filters"
-                           Style="{StaticResource SectionTitleStyle}"
-                           Margin="0,24,0,0"
-                           Visibility="{x:Bind ViewModel.HasSavedFilters, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
-
-                <ScrollViewer Grid.Row="4"
-                              VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Disabled"
-                              Visibility="{x:Bind ViewModel.HasSavedFilters, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.SavedFilters, Mode=OneWay}">
-                        <ItemsRepeater.Layout>
-                            <StackLayout Spacing="20" />
-                        </ItemsRepeater.Layout>
-                        <ItemsRepeater.ItemTemplate>
-                            <DataTemplate x:DataType="vm:SavedFilterItem">
-                                <StackPanel Spacing="8">
-                                    <StackPanel Spacing="2">
+                    <StackPanel Spacing="12"
+                                Visibility="{x:Bind ViewModel.SearchHistory.Count, Mode=OneWay, Converter={StaticResource CountToVis}}">
+                        <Grid ColumnSpacing="16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <controls:EngravedLabel x:Uid="Search_HistoryTitle" Text="Search History"
+                                                    Style="{StaticResource SectionTitleStyle}"
+                                                    VerticalAlignment="Center" />
+                            <Button Grid.Column="1"
+                                    x:Uid="Search_ClearHistoryBtn" Content="Clear"
+                                    ToolTipService.ToolTip="Clear search history"
+                                    Style="{StaticResource CompactButtonStyle}"
+                                    Command="{x:Bind ViewModel.ClearHistoryCommand}" />
+                        </Grid>
+                        <ListView x:Name="HistoryListView"
+                                  ItemsSource="{x:Bind ViewModel.SearchHistory, Mode=OneWay}"
+                                  SelectionMode="None"
+                                  Margin="-12,0,0,0"
+                                  Background="Transparent"
+                                  IsItemClickEnabled="True"
+                                  ItemContainerStyle="{StaticResource PlateListItemStyle}"
+                                  ItemClick="OnHistoryItemClick">
+                            <ListView.ItemTemplate>
+                                <DataTemplate x:DataType="vm:SearchHistoryItem">
+                                    <StackPanel Spacing="4" Padding="12,8">
                                         <TextBlock Text="{x:Bind QueryText}"
                                                    Style="{StaticResource BodyStrongStyle}"
                                                    MaxLines="1"
                                                    TextTrimming="CharacterEllipsis" />
                                         <StackPanel Orientation="Horizontal" Spacing="12">
-                                            <TextBlock Text="{x:Bind SearchType}" Style="{StaticResource CaptionStyle}" />
-                                            <TextBlock Text="{x:Bind SavedAt}" Style="{StaticResource CaptionStyle}" />
+                                            <TextBlock Style="{StaticResource CaptionStyle}">
+                                                <Run x:Uid="Search_HistoryResultsRun" Text="Results: " /><Run Text="{x:Bind ResultCount}" />
+                                            </TextBlock>
+                                            <TextBlock Text="{x:Bind SearchedAgo}"
+                                                       Style="{StaticResource CaptionStyle}" />
                                         </StackPanel>
                                     </StackPanel>
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <Button x:Uid="Search_ApplyFilterBtn" Content="Apply"
-                                                Style="{StaticResource CompactButtonStyle}"
-                                                Tag="{x:Bind}"
-                                                Click="OnApplySavedFilterClick" />
-                                        <Button x:Uid="Search_RemoveFilterBtn" Content="Remove"
-                                                Style="{StaticResource CompactButtonStyle}"
-                                                Tag="{x:Bind Id}"
-                                                Click="OnRemoveSavedFilterClick" />
-                                    </StackPanel>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsRepeater.ItemTemplate>
-                    </ItemsRepeater>
-                </ScrollViewer>
-            </Grid>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
         </controls:Faceplate>
 
     </Grid>

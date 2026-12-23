@@ -72,7 +72,7 @@ public sealed class HardwareAdvisorViewModelTests
         viewModel.GpuVram.Should().Be("[HwAdvisor_NoDedicatedGpu]");
         viewModel.GpuTier.Should().Be("[HwAdvisor_NoDedicatedGpu]");
         viewModel.PerformanceTier.Should().Be("[HwAdvisor_PerfTierStandard]");
-        viewModel.NpuName.Should().Be("Intel(R) AI Boost");
+        viewModel.NpuText.Should().Be("[HwAdvisor_NpuFound] Intel(R) AI Boost");
         viewModel.AdvisoryMessage.Should().Be(
             "[HwAdvisor_AdviceNoGpu] [HwAdvisor_AdviceUnder8] [HwAdvisor_AdviceNpu] Intel(R) AI Boost");
     }

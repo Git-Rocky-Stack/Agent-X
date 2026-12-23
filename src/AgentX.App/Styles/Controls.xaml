@@ -1978,17 +1978,6 @@
         <Setter Property="Padding" Value="16,12,16,12" />
     </Style>
 
-    <!-- A riveted tag. Not a pill: two-pixel corners, one hairline. -->
-    <Style x:Key="BadgeDefaultStyle" TargetType="Border">
-        <Setter Property="Background" Value="Transparent" />
-        <Setter Property="BorderBrush" Value="{ThemeResource TrayBorderBrush}" />
-        <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="{StaticResource RCard}" />
-        <Setter Property="Padding" Value="8,3,8,3" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-
-
     <!-- A milled line: a dark cut with a lit lower edge -->
     <Style x:Key="SeparatorStyle" TargetType="Border">
         <Setter Property="Height" Value="2" />

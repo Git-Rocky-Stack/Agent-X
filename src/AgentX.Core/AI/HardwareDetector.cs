@@ -1,4 +1,5 @@
 using System.Management;
+using System.Text.RegularExpressions;
 using AgentX.Core.AI.Models;
 using Serilog;
 
@@ -9,7 +10,7 @@ namespace AgentX.Core.AI;
 /// using Windows Management Instrumentation (WMI) queries. Reports GPU,
 /// CPU, RAM, and NPU information to guide model selection.
 /// </summary>
-public sealed class HardwareDetector : IHardwareDetector
+public sealed partial class HardwareDetector : IHardwareDetector
 {
     private readonly ILogger _logger;
     private HardwareCapability? _cachedResult;
@@ -228,7 +229,7 @@ public sealed class HardwareDetector : IHardwareDetector
                 try
                 {
                     var name = device["Name"]?.ToString();
-                    if (!string.IsNullOrEmpty(name))
+                    if (name is not null && IsNpuName(name))
                     {
                         capability.HasNpu = true;
                         capability.NpuName = name;
@@ -255,6 +256,15 @@ public sealed class HardwareDetector : IHardwareDetector
     }
 
     // -- Helpers -----------------------------------------------------
+
+    /// <summary>
+    /// The device query matches "NPU" anywhere, which also finds every "Input" device, so the
+    /// name has to carry it as a word of its own, or one of the vendors' names for the part.
+    /// </summary>
+    internal static bool IsNpuName(string deviceName) => NpuNamePattern().IsMatch(deviceName);
+
+    [GeneratedRegex(@"\bNPU\b|\bNeural (Processing|Processor)|\bAI (Boost|Engine)\b", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex NpuNamePattern();
 
     /// <summary>
     /// Heuristic to detect integrated GPUs by name pattern.

@@ -41,51 +41,18 @@
                                    Style="{StaticResource BodySecondaryStyle}" />
                     </StackPanel>
 
-                    <Button Grid.Column="1"
-                            x:Uid="ModelMgr_Refresh" Content="Refresh"
-                            Style="{StaticResource SecondaryButtonStyle}"
-                            Command="{x:Bind ViewModel.RefreshModelsCommand}"
-                            VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                        <controls:StatusLamp Status="{x:Bind ConnectionToken(ViewModel.IsConnected), Mode=OneWay}"
+                                             Text="{x:Bind ViewModel.ConnectionStatus, Mode=OneWay}"
+                                             VerticalAlignment="Center" />
+                        <Button x:Uid="ModelMgr_Refresh" Content="Refresh"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Command="{x:Bind ViewModel.RefreshModelsCommand}" />
+                    </StackPanel>
                 </Grid>
 
                 <!-- =======================================================
-                     ROW 1: CONNECTION STATUS CARD (Accent Hero)
-                     ======================================================= -->
-                <controls:Tray>
-                    <Grid ColumnSpacing="16">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Spacing="12">
-                            <!-- Status indicator row -->
-                            <controls:StatusLamp Status="{x:Bind ConnectionToken(ViewModel.IsConnected), Mode=OneWay}"
-                                                     Text="{x:Bind ViewModel.ConnectionStatus, Mode=OneWay}" />
-
-                            <!-- Badges row -->
-                            <StackPanel Orientation="Horizontal" Spacing="16">
-                                <!-- Model count badge -->
-                                <TextBlock VerticalAlignment="Center" Style="{StaticResource CaptionStyle}">
-                                    <Run Text="{x:Bind ViewModel.TotalModels, Mode=OneWay}" /><Run x:Uid="ModelMgr_Models" Text=" Models" />
-                                </TextBlock>
-
-                                <!-- Total size badge -->
-                                <TextBlock VerticalAlignment="Center" Text="{x:Bind ViewModel.TotalModelSize, Mode=OneWay}"
-                                           Style="{StaticResource CaptionStyle}" />
-                            </StackPanel>
-                        </StackPanel>
-
-                        <!-- Browse Models button -->
-                        <Button x:Uid="ModelMgr_BrowseModels" Content="Browse Models" Grid.Column="1"
-                                Style="{StaticResource AccentButtonStyle}"
-                                VerticalAlignment="Center"
-                                Command="{x:Bind ViewModel.OpenOllamaLibraryCommand}" />
-                    </Grid>
-                </controls:Tray>
-
-                <!-- =======================================================
-                     ROW 2: DOWNLOAD NEW MODEL CARD
+                     ROW 1: PULL A NEW MODEL
                      ======================================================= -->
                 <StackPanel Spacing="20">
                     <!-- Section heading -->
@@ -117,6 +84,9 @@
                                     x:Uid="ModelMgr_Cancel" Content="Cancel"
                                     Command="{x:Bind ViewModel.CancelDownloadCommand}"
                                     Visibility="{x:Bind ViewModel.IsDownloading, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                            <Button x:Uid="ModelMgr_BrowseModels" Content="Browse Models"
+                                    Style="{StaticResource SecondaryButtonStyle}"
+                                    Command="{x:Bind ViewModel.OpenOllamaLibraryCommand}" />
                         </StackPanel>
                     </Grid>
 
@@ -131,15 +101,14 @@
                                    Foreground="{ThemeResource TextSecondaryBrush}" />
                     </StackPanel>
 
-                    <!-- Download status (when not downloading but has status) -->
-                    <TextBlock Text="{x:Bind ViewModel.DownloadStatus, Mode=OneWay}"
-                               Style="{StaticResource BodySmallStyle}"
-                               Foreground="{ThemeResource SuccessBrush}"
-                               Visibility="{x:Bind ViewModel.IsDownloading, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
+                    <!-- How the last download ended -->
+                    <controls:StatusLamp Status="{x:Bind ViewModel.DownloadOutcome, Mode=OneWay}"
+                                         Text="{x:Bind ViewModel.DownloadStatus, Mode=OneWay}"
+                                         Visibility="{x:Bind ShowOutcome(ViewModel.IsDownloading, ViewModel.DownloadStatus), Mode=OneWay}" />
 
                     <!-- Common model suggestions -->
                     <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="ModelMgr_PopularModels" Text="Popular models:"
+                        <controls:EngravedLabel x:Uid="ModelMgr_PopularModels" Text="Popular models"
                                    Style="{StaticResource PlateLabelStyle}" />
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <Button Content="llama3.2" Style="{StaticResource CompactButtonStyle}"
@@ -186,9 +155,13 @@
                         </Grid.ColumnDefinitions>
                         <controls:EngravedLabel x:Uid="ModelMgr_InstalledModels" Text="Installed Models"
                                    Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource CaptionStyle}">
-                                <Run Text="{x:Bind ViewModel.TotalModels, Mode=OneWay}" />
-                            </TextBlock>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center"
+                                    Visibility="{x:Bind HasModels(ViewModel.TotalModels), Mode=OneWay}">
+                            <TextBlock Text="{x:Bind ViewModel.TotalModels, Mode=OneWay}"
+                                       Style="{StaticResource CaptionStyle}" />
+                            <TextBlock Text="{x:Bind ViewModel.TotalModelSize, Mode=OneWay}"
+                                       Style="{StaticResource CaptionStyle}" />
+                        </StackPanel>
                     </Grid>
 
                     <!-- Loading indicator -->
@@ -210,115 +183,78 @@
                         <ItemsRepeater.ItemTemplate>
                             <DataTemplate x:DataType="vm:ModelDisplayItem">
                                 <Border Style="{StaticResource CardStyle}">
-                                    <Grid ColumnSpacing="16" RowSpacing="12">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                            <RowDefinition Height="Auto" />
-                                        </Grid.RowDefinitions>
-
-                                        <!-- Row 0: Model name + active indicator -->
-                                        <StackPanel Grid.Row="0" Grid.Column="0"
-                                                    Orientation="Horizontal" Spacing="12">
-                                            <!-- Active dot indicator -->
-                                            <controls:Led State="Scope" VerticalAlignment="Center" Visibility="{x:Bind IsActive, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                                    <StackPanel Spacing="12">
+                                        <Grid ColumnSpacing="16">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
                                             <TextBlock Text="{x:Bind Name, Mode=OneWay}"
-                                                       Style="{StaticResource HeadingSmallStyle}" />
-                                            <!-- Active badge -->
-                                            <controls:StatusLamp Status="ready" x:Uid="ModelMgr_Active" Text="ACTIVE" Visibility="{x:Bind IsActive, Mode=OneWay, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center" />
-                                        </StackPanel>
-
-                                        <!-- Row 0: Action buttons -->
-                                        <StackPanel Grid.Row="0" Grid.Column="1"
-                                                    Orientation="Horizontal" Spacing="8">
-                                            <Button x:Uid="ModelMgr_SetActive" Content="Set Active" Style="{StaticResource CompactButtonStyle}"
-                                                    Tag="{x:Bind Id, Mode=OneWay}"
-                                                    Click="OnSetActiveModelClick"
-                                                    IsEnabled="{x:Bind IsActive, Mode=OneWay, Converter={StaticResource InverseBool}}" />
-                                            <Button Style="{StaticResource ToolbarButtonStyle}"
-                                                    Tag="{x:Bind Name, Mode=OneWay}"
-                                                    x:Uid="ModelMgr_CopyModelNameTip" Content="Copy" ToolTipService.ToolTip="Copy model name"
-                                                    AutomationProperties.Name="Copy model name"
-                                                    Click="OnCopyModelNameClick" />
-                                            <Button Style="{StaticResource ToolbarButtonStyle}"
-                                                    Tag="{x:Bind Id, Mode=OneWay}"
-                                                    x:Uid="ModelMgr_DeleteModelTip" Content="Delete" ToolTipService.ToolTip="Delete model"
-                                                    AutomationProperties.Name="Delete model"
-                                                    Click="OnDeleteModelClick" />
-                                        </StackPanel>
-
-                                        <!-- Row 1: Metadata badges -->
-                                        <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
-                                                    Orientation="Horizontal" Spacing="16">
-                                            <!-- Family badge -->
-                                            <TextBlock Visibility="{x:Bind Family, Mode=OneWay, Converter={StaticResource StringToVis}}" VerticalAlignment="Center" Text="{x:Bind Family, Mode=OneWay}"
-                                                       Style="{StaticResource CaptionStyle}" />
-
-                                            <!-- Size badge -->
-                                            <TextBlock VerticalAlignment="Center" Text="{x:Bind SizeFormatted, Mode=OneWay}"
-                                                       Style="{StaticResource CaptionStyle}" />
-
-                                            <!-- Quantization badge -->
-                                            <TextBlock Visibility="{x:Bind QuantizationLevel, Mode=OneWay, Converter={StaticResource StringToVis}}" VerticalAlignment="Center" Text="{x:Bind QuantizationLevel, Mode=OneWay}"
-                                                       Style="{StaticResource CaptionStyle}" />
-
-                                            <!-- Parameters badge -->
-                                            <Border Style="{StaticResource BadgeDefaultStyle}">
-                                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                                    <TextBlock Text="{x:Bind ParameterCountFormatted, Mode=OneWay}"
-                                                               Style="{StaticResource TelemetryStyle}" />
-                                                    <TextBlock x:Uid="ModelMgr_Params" Text="params"
-                                                               Style="{StaticResource TelemetryStyle}"
-                                                               Foreground="{ThemeResource TextTertiaryBrush}" />
-                                                </StackPanel>
-                                            </Border>
-
-                                            <!-- Context length badge -->
-                                            <Border Style="{StaticResource BadgeDefaultStyle}">
-                                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                                    <TextBlock Text="{x:Bind ContextLengthFormatted, Mode=OneWay}"
-                                                               Style="{StaticResource TelemetryStyle}" />
-                                                    <TextBlock x:Uid="ModelMgr_Ctx" Text="ctx"
-                                                               Style="{StaticResource TelemetryStyle}"
-                                                               Foreground="{ThemeResource TextTertiaryBrush}" />
-                                                </StackPanel>
-                                            </Border>
-                                        </StackPanel>
-
-                                        <!-- Row 2: Digest + Modified date -->
-                                        <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
-                                                    Orientation="Horizontal" Spacing="16">
-                                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                                <TextBlock x:Uid="ModelMgr_Digest" Text="Digest:"
-                                                           Style="{StaticResource CaptionStyle}" />
-                                                <TextBlock Text="{x:Bind DigestShort, Mode=OneWay}"
-                                                           Style="{StaticResource MonoSmallStyle}" />
+                                                       Style="{StaticResource HeadingSmallStyle}"
+                                                       TextWrapping="NoWrap"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                                <controls:StatusLamp Status="ready" x:Uid="ModelMgr_Active" Text="Active"
+                                                                     Margin="0,0,8,0"
+                                                                     Visibility="{x:Bind IsActive, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                                                                     VerticalAlignment="Center" />
+                                                <Button x:Uid="ModelMgr_SetActive" Content="Set Active"
+                                                        Style="{StaticResource CompactButtonStyle}"
+                                                        Tag="{x:Bind Id, Mode=OneWay}"
+                                                        Click="OnSetActiveModelClick"
+                                                        Visibility="{x:Bind IsActive, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
+                                                <Button Style="{StaticResource ToolbarButtonStyle}"
+                                                        Tag="{x:Bind Name, Mode=OneWay}"
+                                                        x:Uid="ModelMgr_CopyModelNameTip" Content="Copy" ToolTipService.ToolTip="Copy model name"
+                                                        AutomationProperties.Name="Copy model name"
+                                                        Click="OnCopyModelNameClick" />
+                                                <Button Style="{StaticResource ToolbarButtonStyle}"
+                                                        Tag="{x:Bind Id, Mode=OneWay}"
+                                                        x:Uid="ModelMgr_DeleteModelTip" Content="Delete" ToolTipService.ToolTip="Delete model"
+                                                        AutomationProperties.Name="Delete model"
+                                                        Click="OnDeleteModelClick" />
                                             </StackPanel>
+                                        </Grid>
+
+                                        <controls:Display Padding="16,12">
+                                            <Grid ColumnSpacing="24">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <controls:Readout Grid.Column="0" x:Uid="ModelMgr_ReadSize" Label="Size on disk"
+                                                                  Value="{x:Bind SizeFormatted, Mode=OneWay}" />
+                                                <controls:Readout Grid.Column="1" x:Uid="ModelMgr_ReadParameters" Label="Parameters"
+                                                                  Value="{x:Bind ParameterCountFormatted, Mode=OneWay}" />
+                                                <controls:Readout Grid.Column="2" x:Uid="ModelMgr_ReadContext" Label="Context"
+                                                                  Value="{x:Bind ContextLengthFormatted, Mode=OneWay}" />
+                                                <controls:Readout Grid.Column="3" x:Uid="ModelMgr_ReadQuantization" Label="Quantization"
+                                                                  Value="{x:Bind QuantizationShown, Mode=OneWay}" />
+                                            </Grid>
+                                        </controls:Display>
+
+                                        <StackPanel Orientation="Horizontal" Spacing="16">
+                                            <TextBlock Text="{x:Bind Family, Mode=OneWay}"
+                                                       Style="{StaticResource CaptionStyle}"
+                                                       Visibility="{x:Bind Family, Mode=OneWay, Converter={StaticResource StringToVis}}" />
                                             <TextBlock Text="{x:Bind ModifiedAtFormatted, Mode=OneWay}"
                                                        Style="{StaticResource CaptionStyle}" />
+                                            <TextBlock Text="{x:Bind DigestShort, Mode=OneWay}"
+                                                       Style="{StaticResource MonoSmallStyle}" />
                                         </StackPanel>
-                                    </Grid>
+                                    </StackPanel>
                                 </Border>
                             </DataTemplate>
                         </ItemsRepeater.ItemTemplate>
                     </ItemsRepeater>
 
                     <!-- Empty state (no models) -->
-                    <Border Style="{StaticResource WelcomeCardStyle}"
-                            Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
-                        <StackPanel Spacing="16" HorizontalAlignment="Left"
-                                    Visibility="{x:Bind HasNoModels(ViewModel.TotalModels), Mode=OneWay}">
-                            <TextBlock x:Uid="ModelMgr_NoModelsInstalled" Text="No models installed"
-                                       Style="{StaticResource HeadingSmallStyle}" />
-                            <TextBlock x:Uid="ModelMgr_PullAModelFrom" Text="Pull a model from the Ollama library to get started. Popular choices include llama3.2, mistral, and phi3."
-                                       Style="{StaticResource BodySecondaryStyle}"
-                                       MaxWidth="400" />
-                        </StackPanel>
-                    </Border>
+                    <TextBlock x:Uid="ModelMgr_NoModelsInstalled" Text="No models installed. Enter a name above, or pick a popular model, then select Pull Model."
+                               Style="{StaticResource BodySecondaryStyle}"
+                               Visibility="{x:Bind ShowNoModels(ViewModel.IsLoading, ViewModel.TotalModels), Mode=OneWay}" />
                 </StackPanel>
 
                 <!-- =======================================================
@@ -357,7 +293,7 @@
 
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
                             <Button x:Uid="ModelMgr_SttDownload" Content="Download"
-                                    Style="{StaticResource AccentButtonStyle}"
+                                    Style="{StaticResource SecondaryButtonStyle}"
                                     Command="{x:Bind SpeechModel.DownloadCommand}"
                                     Visibility="{x:Bind SpeechModel.CanDownload, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
                             <Button x:Uid="ModelMgr_SttCancel" Content="Cancel download"

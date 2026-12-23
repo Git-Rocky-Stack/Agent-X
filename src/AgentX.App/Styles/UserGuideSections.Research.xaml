@@ -15,472 +15,450 @@
          WEB SEARCH & RESEARCH
          =============================================================== -->
     <DataTemplate x:Key="WebSearchTemplate">
-        <Border Style="{StaticResource CardStyle}">
+        <StackPanel Spacing="16">
+            <!-- Section Header -->
+            <controls:EngravedLabel x:Uid="UserGuide_WebSearch_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
+
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_WebSearch_Description" />
+
+            <!-- How It Works -->
+            <TextBlock x:Uid="UserGuide_WebSearch_HowItWorks_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
+
+            <StackPanel Spacing="8">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="1" Style="{StaticResource StepNumberStyle}" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_WebSearch_Step1" />
+                </Grid>
+
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="2" Style="{StaticResource StepNumberStyle}" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_WebSearch_Step2" />
+                </Grid>
+
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="3" Style="{StaticResource StepNumberStyle}" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_WebSearch_Step3" />
+                </Grid>
+            </StackPanel>
+
+            <!-- Search Modes -->
+            <TextBlock x:Uid="UserGuide_WebSearch_Modes_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
+
             <StackPanel Spacing="16">
-                <!-- Section Header -->
-                <controls:EngravedLabel x:Uid="UserGuide_WebSearch_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
-
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_WebSearch_Description" />
-
-                <!-- How It Works -->
-                <controls:EngravedLabel x:Uid="UserGuide_WebSearch_HowItWorks_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
-
-                <StackPanel Spacing="8">
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="1" Style="{StaticResource StepNumberStyle}" />
-                        <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
-                                   x:Uid="UserGuide_WebSearch_Step1" />
-                    </Grid>
-
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="2" Style="{StaticResource StepNumberStyle}" />
-                        <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
-                                   x:Uid="UserGuide_WebSearch_Step2" />
-                    </Grid>
-
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="3" Style="{StaticResource StepNumberStyle}" />
-                        <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
-                                   x:Uid="UserGuide_WebSearch_Step3" />
-                    </Grid>
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_WebSearch_Mode1_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_WebSearch_Mode1_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
                 </StackPanel>
 
-                <Border Style="{StaticResource SeparatorStyle}" />
-
-                <!-- Search Modes -->
-                <controls:EngravedLabel x:Uid="UserGuide_WebSearch_Modes_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
-
-                <StackPanel Spacing="8">
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_WebSearch_Mode1_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_WebSearch_Mode1_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_WebSearch_Mode2_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_WebSearch_Mode2_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_WebSearch_Mode3_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_WebSearch_Mode3_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_WebSearch_Mode2_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_WebSearch_Mode2_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
                 </StackPanel>
 
-                <Border Style="{StaticResource SeparatorStyle}" />
-
-                <!-- Tips -->
-                <controls:EngravedLabel x:Uid="UserGuide_WebSearch_Tips_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
-
-                <StackPanel Spacing="8">
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_WebSearch_Tip1" />
-                    </Border>
-
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_WebSearch_Tip2" />
-                    </Border>
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_WebSearch_Mode3_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_WebSearch_Mode3_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
                 </StackPanel>
             </StackPanel>
-        </Border>
+
+            <!-- Tips -->
+            <TextBlock x:Uid="UserGuide_WebSearch_Tips_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
+
+            <StackPanel Spacing="8">
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_WebSearch_Tip1" />
+                </Border>
+
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_WebSearch_Tip2" />
+                </Border>
+            </StackPanel>
+        </StackPanel>
     </DataTemplate>
 
     <!-- ===============================================================
          WEB CONTENT IMPORT
          =============================================================== -->
     <DataTemplate x:Key="WebImportTemplate">
-        <Border Style="{StaticResource CardStyle}">
-            <StackPanel Spacing="16">
-                <!-- Section Header -->
-                <controls:EngravedLabel x:Uid="UserGuide_WebImport_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
+        <StackPanel Spacing="16">
+            <!-- Section Header -->
+            <controls:EngravedLabel x:Uid="UserGuide_WebImport_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_WebImport_Description" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_WebImport_Description" />
 
-                <!-- Import Methods -->
-                <controls:EngravedLabel x:Uid="UserGuide_WebImport_Methods_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
+            <!-- Import Methods -->
+            <TextBlock x:Uid="UserGuide_WebImport_Methods_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
 
-                <StackPanel Spacing="8">
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="1" Style="{StaticResource StepNumberStyle}" />
-                        <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
-                                   x:Uid="UserGuide_WebImport_Method1" />
-                    </Grid>
+            <StackPanel Spacing="8">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="1" Style="{StaticResource StepNumberStyle}" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_WebImport_Method1" />
+                </Grid>
 
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="2" Style="{StaticResource StepNumberStyle}" />
-                        <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
-                                   x:Uid="UserGuide_WebImport_Method2" />
-                    </Grid>
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="2" Style="{StaticResource StepNumberStyle}" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_WebImport_Method2" />
+                </Grid>
 
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="3" Style="{StaticResource StepNumberStyle}" />
-                        <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
-                                   x:Uid="UserGuide_WebImport_Method3" />
-                    </Grid>
-                </StackPanel>
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="3" Style="{StaticResource StepNumberStyle}" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_WebImport_Method3" />
+                </Grid>
+            </StackPanel>
 
-                <Border Style="{StaticResource SeparatorStyle}" />
+            <!-- Content Extraction -->
+            <TextBlock x:Uid="UserGuide_WebImport_Extraction_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
 
-                <!-- Content Extraction -->
-                <controls:EngravedLabel x:Uid="UserGuide_WebImport_Extraction_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_WebImport_Extraction_Description" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_WebImport_Extraction_Description" />
+            <StackPanel Spacing="8">
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_WebImport_Extraction1" />
+                </Border>
 
-                <StackPanel Spacing="8">
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_WebImport_Extraction1" />
-                    </Border>
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_WebImport_Extraction2" />
+                </Border>
 
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_WebImport_Extraction2" />
-                    </Border>
-
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_WebImport_Extraction3" />
-                    </Border>
-                </StackPanel>
-
-                <Border Style="{StaticResource SeparatorStyle}" />
-
-                <!-- JS Rendering -->
-                <controls:EngravedLabel x:Uid="UserGuide_WebImport_JsRendering_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
-
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_WebImport_JsRendering_Description" />
-
-                <Border Style="{StaticResource CardInsetStyle}" Padding="12">
-                    <StackPanel Spacing="4">
-                        <controls:EngravedLabel x:Uid="UserGuide_WebImport_JsRendering_Note_Label"
-                                   Style="{StaticResource PlateLabelStyle}" />
-                        <TextBlock x:Uid="UserGuide_WebImport_JsRendering_Note"
-                                   Style="{StaticResource BodySecondaryStyle}" />
-                    </StackPanel>
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_WebImport_Extraction3" />
                 </Border>
             </StackPanel>
-        </Border>
+
+            <!-- JS Rendering -->
+            <TextBlock x:Uid="UserGuide_WebImport_JsRendering_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
+
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_WebImport_JsRendering_Description" />
+
+            <StackPanel Spacing="4">
+                <controls:EngravedLabel x:Uid="UserGuide_WebImport_JsRendering_Note_Label"
+                           Style="{StaticResource PlateLabelStyle}" />
+                <TextBlock x:Uid="UserGuide_WebImport_JsRendering_Note"
+                           Style="{StaticResource BodySecondaryStyle}" />
+            </StackPanel>
+        </StackPanel>
     </DataTemplate>
 
     <!-- ===============================================================
          CITATIONS & SOURCES
          =============================================================== -->
     <DataTemplate x:Key="CitationsTemplate">
-        <Border Style="{StaticResource CardStyle}">
+        <StackPanel Spacing="16">
+            <!-- Section Header -->
+            <controls:EngravedLabel x:Uid="UserGuide_Citations_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
+
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_Citations_Description" />
+
+            <!-- Citation Types -->
+            <TextBlock x:Uid="UserGuide_Citations_Types_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
+
             <StackPanel Spacing="16">
-                <!-- Section Header -->
-                <controls:EngravedLabel x:Uid="UserGuide_Citations_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
-
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_Citations_Description" />
-
-                <!-- Citation Types -->
-                <controls:EngravedLabel x:Uid="UserGuide_Citations_Types_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
-
-                <StackPanel Spacing="8">
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_Citations_Type1_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Citations_Type1_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_Citations_Type2_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Citations_Type2_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_Citations_Type3_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Citations_Type3_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Citations_Type1_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Citations_Type1_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
                 </StackPanel>
 
-                <Border Style="{StaticResource SeparatorStyle}" />
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Citations_Type2_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Citations_Type2_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
+                </StackPanel>
 
-                <!-- Using Citations -->
-                <controls:EngravedLabel x:Uid="UserGuide_Citations_Using_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
-
-                <StackPanel Spacing="8">
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_Citations_Using1" />
-                    </Border>
-
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_Citations_Using2" />
-                    </Border>
-
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_Citations_Using3" />
-                    </Border>
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Citations_Type3_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Citations_Type3_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
                 </StackPanel>
             </StackPanel>
-        </Border>
+
+            <!-- Using Citations -->
+            <TextBlock x:Uid="UserGuide_Citations_Using_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
+
+            <StackPanel Spacing="8">
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_Citations_Using1" />
+                </Border>
+
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_Citations_Using2" />
+                </Border>
+
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_Citations_Using3" />
+                </Border>
+            </StackPanel>
+        </StackPanel>
     </DataTemplate>
 
     <!-- ===============================================================
          BROWSER EXTENSION
          =============================================================== -->
     <DataTemplate x:Key="BrowserExtensionTemplate">
-        <Border Style="{StaticResource CardStyle}">
-            <StackPanel Spacing="16">
-                <!-- Section Header -->
-                <controls:EngravedLabel x:Uid="UserGuide_BrowserExtension_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
+        <StackPanel Spacing="16">
+            <!-- Section Header -->
+            <controls:EngravedLabel x:Uid="UserGuide_BrowserExtension_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_BrowserExtension_Description" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_BrowserExtension_Description" />
 
-                <!-- Installation -->
-                <controls:EngravedLabel x:Uid="UserGuide_BrowserExtension_Installation_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
+            <!-- Installation -->
+            <TextBlock x:Uid="UserGuide_BrowserExtension_Installation_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
 
-                <StackPanel Spacing="8">
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="1" Style="{StaticResource StepNumberStyle}" />
-                        <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
-                                   x:Uid="UserGuide_BrowserExtension_Step1" />
-                    </Grid>
+            <StackPanel Spacing="8">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="1" Style="{StaticResource StepNumberStyle}" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_BrowserExtension_Step1" />
+                </Grid>
 
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="2" Style="{StaticResource StepNumberStyle}" />
-                        <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
-                                   x:Uid="UserGuide_BrowserExtension_Step2" />
-                    </Grid>
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="2" Style="{StaticResource StepNumberStyle}" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_BrowserExtension_Step2" />
+                </Grid>
 
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="3" Style="{StaticResource StepNumberStyle}" />
-                        <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
-                                   x:Uid="UserGuide_BrowserExtension_Step3" />
-                    </Grid>
-                </StackPanel>
-
-                <Border Style="{StaticResource SeparatorStyle}" />
-
-                <!-- Features -->
-                <controls:EngravedLabel x:Uid="UserGuide_BrowserExtension_Features_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
-
-                <StackPanel Spacing="8">
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_BrowserExtension_Feature1" />
-                    </Border>
-
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_BrowserExtension_Feature2" />
-                    </Border>
-
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_BrowserExtension_Feature3" />
-                    </Border>
-
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_BrowserExtension_Feature4" />
-                    </Border>
-                </StackPanel>
-
-                <Border Style="{StaticResource SeparatorStyle}" />
-
-                <!-- Native Messaging -->
-                <controls:EngravedLabel x:Uid="UserGuide_BrowserExtension_NativeMessaging_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
-
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_BrowserExtension_NativeMessaging_Description" />
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="3" Style="{StaticResource StepNumberStyle}" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_BrowserExtension_Step3" />
+                </Grid>
             </StackPanel>
-        </Border>
+
+            <!-- Features -->
+            <TextBlock x:Uid="UserGuide_BrowserExtension_Features_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
+
+            <StackPanel Spacing="8">
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_BrowserExtension_Feature1" />
+                </Border>
+
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_BrowserExtension_Feature2" />
+                </Border>
+
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_BrowserExtension_Feature3" />
+                </Border>
+
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_BrowserExtension_Feature4" />
+                </Border>
+            </StackPanel>
+
+            <!-- Native Messaging -->
+            <TextBlock x:Uid="UserGuide_BrowserExtension_NativeMessaging_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
+
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_BrowserExtension_NativeMessaging_Description" />
+        </StackPanel>
     </DataTemplate>
 
     <!-- ===============================================================
          MOBILE COMPANION APP
          =============================================================== -->
     <DataTemplate x:Key="MobileCompanionTemplate">
-        <Border Style="{StaticResource CardStyle}">
-            <StackPanel Spacing="16">
-                <!-- Section Header -->
-                <controls:EngravedLabel x:Uid="UserGuide_MobileCompanion_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
+        <StackPanel Spacing="16">
+            <!-- Section Header -->
+            <controls:EngravedLabel x:Uid="UserGuide_MobileCompanion_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_MobileCompanion_Description" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_MobileCompanion_Description" />
 
-                <!-- Pairing -->
-                <controls:EngravedLabel x:Uid="UserGuide_MobileCompanion_Pairing_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
+            <!-- Pairing -->
+            <TextBlock x:Uid="UserGuide_MobileCompanion_Pairing_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
 
-                <StackPanel Spacing="8">
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="1" Style="{StaticResource StepNumberStyle}" />
-                        <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
-                                   x:Uid="UserGuide_MobileCompanion_Step1" />
-                    </Grid>
+            <StackPanel Spacing="8">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="1" Style="{StaticResource StepNumberStyle}" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_MobileCompanion_Step1" />
+                </Grid>
 
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="2" Style="{StaticResource StepNumberStyle}" />
-                        <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
-                                   x:Uid="UserGuide_MobileCompanion_Step2" />
-                    </Grid>
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="2" Style="{StaticResource StepNumberStyle}" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_MobileCompanion_Step2" />
+                </Grid>
 
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="3" Style="{StaticResource StepNumberStyle}" />
-                        <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
-                                   x:Uid="UserGuide_MobileCompanion_Step3" />
-                    </Grid>
-                </StackPanel>
-
-                <Border Style="{StaticResource SeparatorStyle}" />
-
-                <!-- Features -->
-                <controls:EngravedLabel x:Uid="UserGuide_MobileCompanion_Features_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
-
-                <StackPanel Spacing="8">
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_MobileCompanion_Feature1_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_MobileCompanion_Feature1_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_MobileCompanion_Feature2_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_MobileCompanion_Feature2_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_MobileCompanion_Feature3_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_MobileCompanion_Feature3_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_MobileCompanion_Feature4_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_MobileCompanion_Feature4_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-
-                <Border Style="{StaticResource SeparatorStyle}" />
-
-                <!-- Sync -->
-                <controls:EngravedLabel x:Uid="UserGuide_MobileCompanion_Sync_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
-
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_MobileCompanion_Sync_Description" />
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="3" Style="{StaticResource StepNumberStyle}" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_MobileCompanion_Step3" />
+                </Grid>
             </StackPanel>
-        </Border>
+
+            <!-- Features -->
+            <TextBlock x:Uid="UserGuide_MobileCompanion_Features_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
+
+            <StackPanel Spacing="16">
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_MobileCompanion_Feature1_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_MobileCompanion_Feature1_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_MobileCompanion_Feature2_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_MobileCompanion_Feature2_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_MobileCompanion_Feature3_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_MobileCompanion_Feature3_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
+                </StackPanel>
+
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_MobileCompanion_Feature4_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_MobileCompanion_Feature4_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Sync -->
+            <TextBlock x:Uid="UserGuide_MobileCompanion_Sync_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
+
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_MobileCompanion_Sync_Description" />
+        </StackPanel>
     </DataTemplate>
 
 </ResourceDictionary>

@@ -135,7 +135,7 @@ public sealed partial class CalendarSettingsViewModel : ObservableObject
             SyncIntervalIndex = SyncIntervalOptions.IndexOf(SyncIntervalMinutes);
             if (SyncIntervalIndex < 0) SyncIntervalIndex = 2; // default to 15 min
 
-            // Check OAuth connection status.
+            UpdateNextSyncTime();
             await CheckConnectionStatusAsync();
         }
         catch (Exception ex)
@@ -408,6 +408,11 @@ public sealed partial class CalendarSettingsViewModel : ObservableObject
 
     // -- Reactive property changes ----------------------------------------------
 
+    partial void OnEnableCalendarSyncChanged(bool value)
+    {
+        UpdateNextSyncTime();
+    }
+
     partial void OnSyncIntervalMinutesChanged(int value)
     {
         UpdateNextSyncTime();
@@ -421,7 +426,9 @@ public sealed partial class CalendarSettingsViewModel : ObservableObject
 
     private void UpdateNextSyncTime()
     {
-        NextSyncTime = _localization.GetString("CalSet_EveryMinutes", SyncIntervalMinutes);
+        NextSyncTime = EnableCalendarSync
+            ? _localization.GetString("CalSet_EveryMinutes", SyncIntervalMinutes)
+            : _localization.GetString("CalSet_ScheduleOff");
     }
 
     private static string FormatSyncTime(DateTime completedAt)

@@ -75,7 +75,6 @@
   <data name="Encryption_Description.Text" xml:space="preserve"><value>Cifra tu Bóveda de Conocimiento con AES-256 (SQLCipher). La clave se gestiona automáticamente y queda vinculada a tu cuenta de Windows.</value></data>
 
   <data name="UserGuide_PageHeaderTitle.Text" xml:space="preserve"><value>GUÍA DEL USUARIO</value></data>
-  <data name="UserGuide_PageHeaderDescription.Text" xml:space="preserve"><value>Todo lo que necesitas saber para sacar el máximo partido a Agent-X.</value></data>
   <data name="UserGuide_Welcome_Title.Text" xml:space="preserve"><value>Te damos la bienvenida a Agent-X</value></data>
   <data name="UserGuide_Welcome_Description1.Text" xml:space="preserve"><value>Agent-X es un espacio de trabajo de IA local-first para pensar, investigar y escribir con sus propios documentos. De forma predeterminada conversa con un modelo integrado que se ejecuta en su equipo, y guarda sus documentos y conversaciones en una base de datos SQLite local que puede cifrar desde Configuración. Nada sale de su equipo a menos que elija un proveedor de IA en la nube, configure la búsqueda web o un conector de calendario o de correo, o importe páginas de la web; la parte inferior del Panel indica qué servicios están activados.</value></data>
   <data name="UserGuide_Welcome_Description2.Text" xml:space="preserve"><value>En una sola aplicación puede conversar con el modelo integrado, con modelos que ejecute en Ollama o, tras añadir una clave de API, con modelos de OpenAI y Anthropic; hacer preguntas sobre sus propios documentos y obtener respuestas basadas en ellos (Retrieval-Augmented Generation, RAG); crear una Bóveda de Conocimiento con etiquetado automático, detección de duplicados y un Grafo de conocimiento; buscar por significado, por palabra clave o de ambas formas (la búsqueda híbrida combina las coincidencias de palabras clave de FTS5 y los resultados semánticos mediante Reciprocal Rank Fusion); traer páginas web con la extensión del navegador o con Importación web; transcribir archivos de audio; ejecutar Workflows de varios pasos; y ampliar Agent-X con plugins, conectores de calendario y correo, y una aplicación complementaria para Android que explora y busca en su bóveda.</value></data>
@@ -951,7 +950,6 @@
   <data name="Voice_TooShortTitle" xml:space="preserve"><value>Grabación demasiado corta</value></data>
   <data name="Voice_TooShortMessage" xml:space="preserve"><value>La grabación fue demasiado corta para transcribirla. Hable durante más tiempo antes de detener la grabación.</value></data>
   <data name="Comp_SummaryTitle.Text" xml:space="preserve"><value>Resumen</value></data>
-  <data name="Comp_TokensRun.Text" xml:space="preserve"><value>tokens</value></data>
   <data name="Comp_MsRun.Text" xml:space="preserve"><value>ms</value></data>
   <data name="Comp_SimilaritiesTitle.Text" xml:space="preserve"><value>Similitudes</value></data>
   <data name="Comp_DifferencesTitle.Text" xml:space="preserve"><value>Diferencias</value></data>
@@ -1100,8 +1098,6 @@
   <data name="Sync_DismissBtn.Content" xml:space="preserve"><value>Descartar</value></data>
   <data name="Sync_LoadingHistory.Text" xml:space="preserve"><value>Cargando historial de sincronización...</value></data>
   <data name="Sync_OpenedFromOpsBadge.Text" xml:space="preserve"><value>Abierto desde Operations</value></data>
-  <data name="Sync_ChangesRun.Text" xml:space="preserve"><value> cambios</value></data>
-  <data name="Sync_ConflictsRun.Text" xml:space="preserve"><value> conflictos</value></data>
   <data name="Sync_EmptyHistoryHint.Text" xml:space="preserve"><value>Cada sincronización aparece aquí después de ejecutarse.</value></data>
   <data name="Onb_WelcomeTitle.Text" xml:space="preserve"><value>BIENVENIDO A AGENT-X</value></data>
   <data name="Onb_WelcomeSubtitle.Text" xml:space="preserve"><value>Su centro de inteligencia de IA local</value></data>
@@ -1426,9 +1422,6 @@
   <data name="Dash_RefreshBtn.Content" xml:space="preserve"><value>Actualizar</value></data>
   <data name="Dash_SetupAiBtn.Content" xml:space="preserve"><value>Configurar IA</value></data>
   <data name="Dash_SearchBox.PlaceholderText" xml:space="preserve"><value>Buscar en su bóveda de conocimiento...</value></data>
-  <data name="Dash_AcrossRun.Text" xml:space="preserve"><value>en </value></data>
-  <data name="Dash_CollectionsRun.Text" xml:space="preserve"><value> colecciones</value></data>
-  <data name="Dash_TokensUsedRun.Text" xml:space="preserve"><value> tokens usados</value></data>
   <data name="Dash_OpsOverviewTitle.Text" xml:space="preserve"><value>Resumen de Operations</value></data>
   <data name="Dash_OpsOverviewSubtitle.Text" xml:space="preserve"><value>Inteligencia de conversaciones, estado de sincronización, conectores, cola de ingesta y actividad de workflows en una sola superficie.</value></data>
   <data name="Dash_OpenOperationsBtn.Content" xml:space="preserve"><value>Abrir Operations</value></data>
@@ -1465,7 +1458,6 @@
   <data name="Dash_NextStepsSubtitle.Text" xml:space="preserve"><value>Las acciones de mayor impacto según su preparación de IA, la presión de entrada, el estado de sincronización y el impulso de los workflows.</value></data>
   <data name="Dash_AvailableRamLabel.Text" xml:space="preserve"><value>RAM disponible</value></data>
   <data name="Dash_VaultStorageLabel.Text" xml:space="preserve"><value>Almacenamiento de la bóveda</value></data>
-  <data name="Chat_MsgsLabel.Text" xml:space="preserve"><value>mensajes</value></data>
   <data name="Chat_InspectContextTip.ToolTipService.ToolTip" xml:space="preserve"><value>Inspeccionar el contexto completo usado para esta respuesta</value></data>
   <data name="Chat_ContextUsedLabel.Text" xml:space="preserve"><value>Contexto usado</value></data>
   <data name="Chat_WebSourcesLabel.Text" xml:space="preserve"><value>Fuentes web</value></data>
@@ -1544,7 +1536,6 @@
   <data name="AskFiles_PageLabel.Text" xml:space="preserve"><value>Página</value></data>
   <data name="AskFiles_GroundedNote.Text" xml:space="preserve"><value>Todas las respuestas se basan en sus documentos.</value></data>
   <data name="Search_Title.Text" xml:space="preserve"><value>BÚSQUEDA</value></data>
-  <data name="Search_Subtitle.Text" xml:space="preserve"><value>Busque en toda su biblioteca de documentos con IA semántica, palabras clave o ambas.</value></data>
   <data name="Search_InputBox.PlaceholderText" xml:space="preserve"><value>Buscar en sus documentos...</value></data>
   <data name="Search_SearchBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Buscar (Enter)</value></data>
   <data name="Search_ClearBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Borrar búsqueda</value></data>
@@ -1572,11 +1563,6 @@
   <data name="Search_SortOldest.Content" xml:space="preserve"><value>Más antiguos primero</value></data>
   <data name="Search_SortFileName.Content" xml:space="preserve"><value>Nombre de archivo</value></data>
   <data name="Search_SaveFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Guardar la búsqueda actual como filtro</value></data>
-  <data name="Search_EmptyTitle.Text" xml:space="preserve"><value>Busque en sus documentos</value></data>
-  <data name="Search_EmptyBody.Text" xml:space="preserve"><value>Busque en toda su biblioteca de documentos con lenguaje natural. Los embeddings vectoriales encuentran contenido semánticamente similar aunque las palabras exactas difieran.</value></data>
-  <data name="Search_NoResultsTitle.Text" xml:space="preserve"><value>No se encontraron resultados</value></data>
-  <data name="Search_NoResultsPrefixRun.Text" xml:space="preserve"><value>No se encontraron resultados para '</value></data>
-  <data name="Search_NoResultsSuffixRun.Text" xml:space="preserve"><value>'. Pruebe con otras palabras clave o amplíe los filtros.</value></data>
   <data name="Search_ClearFiltersBtn.Content" xml:space="preserve"><value>Borrar filtros</value></data>
   <data name="Search_PageRun.Text" xml:space="preserve"><value>Página</value></data>
   <data name="OAuthApp_Title.Text" xml:space="preserve"><value>Credenciales de la aplicación OAuth</value></data>
@@ -1603,12 +1589,10 @@
   <data name="OAuthApp_DisconnectMicrosoftFirst" xml:space="preserve"><value>Desconecte la cuenta de Microsoft antes de cambiar o quitar este ID de cliente: la cuenta inició sesión a través de él.</value></data>
   <data name="OAuthApp_GoogleNotSetUp" xml:space="preserve"><value>El inicio de sesión con Google no está configurado. Escriba su ID de cliente y su secreto en Credenciales de la aplicación OAuth en esta página, guárdelos y luego conecte.</value></data>
   <data name="OAuthApp_MicrosoftNotSetUp" xml:space="preserve"><value>El inicio de sesión con Microsoft no está configurado. Escriba su Id. de aplicación (cliente) en Credenciales de la aplicación OAuth en esta página, guárdelo y luego conecte.</value></data>
-  <data name="Search_ChunkRun.Text" xml:space="preserve"><value>Fragmento</value></data>
   <data name="Search_OpenBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Abrir en el Explorador</value></data>
   <data name="Search_WorkflowBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Usar este resultado en un flujo de trabajo</value></data>
   <data name="Search_HistoryTitle.Text" xml:space="preserve"><value>Historial de búsqueda</value></data>
   <data name="Search_ClearHistoryBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Borrar historial de búsqueda</value></data>
-  <data name="Search_HistoryResultsRun.Text" xml:space="preserve"><value>resultados</value></data>
   <data name="Search_SavedFiltersTitle.Text" xml:space="preserve"><value>Filtros guardados</value></data>
   <data name="Search_ApplyFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Aplicar este filtro</value></data>
   <data name="Search_ApplyFilterBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Aplicar este filtro</value></data>
@@ -1676,7 +1660,6 @@
   <data name="CollMgr_Loading.Text" xml:space="preserve"><value>Cargando...</value></data>
   <data name="CollMgr_SelectACollection.Text" xml:space="preserve"><value>Seleccione una colección</value></data>
   <data name="CollMgr_ChooseACollectionFrom.Text" xml:space="preserve"><value>Elija una colección en el panel izquierdo para ver sus documentos. Las colecciones le ayudan a organizar su bóveda de conocimiento en grupos temáticos.</value></data>
-  <data name="CollMgr_Documents.Text" xml:space="preserve"><value> documentos</value></data>
   <data name="CollMgr_Updated.Text" xml:space="preserve"><value>Actualizado </value></data>
   <data name="CollMgr_DocumentsInThisCollection.Text" xml:space="preserve"><value>Documentos en esta colección</value></data>
   <data name="CollMgr_RemoveFromCollectionTip.ToolTipService.ToolTip" xml:space="preserve"><value>Quitar de la colección</value></data>
@@ -1727,7 +1710,6 @@
   <data name="WebImport_ImportResults.Text" xml:space="preserve"><value>Resultados de importación</value></data>
   <data name="WebImport_Imported.Text" xml:space="preserve"><value>importados</value></data>
   <data name="WebImport_Failed.Text" xml:space="preserve"><value>fallidos</value></data>
-  <data name="WebImport_Words2.Text" xml:space="preserve"><value>palabras</value></data>
   <data name="WebImport_ClearResults.Content" xml:space="preserve"><value>Borrar resultados</value></data>
   <data name="WebImport_RssAtomFeed.Text" xml:space="preserve"><value>Fuente RSS / Atom</value></data>
   <data name="WebImport_SubscribeToAFeed.Text" xml:space="preserve"><value>Importe a su bóveda de conocimiento todos los elementos que una fuente contiene en este momento. La fuente se lee una sola vez; los elementos nuevos no se obtienen más adelante.</value></data>
@@ -1738,7 +1720,6 @@
   <data name="WebImport_SitemapUrl.Header" xml:space="preserve"><value>URL del sitemap</value></data>
   <data name="WebImport_ImportFromSitemap.Content" xml:space="preserve"><value>Importar desde sitemap</value></data>
   <data name="Digest_WeeklyDigest.Text" xml:space="preserve"><value>RESUMEN SEMANAL</value></data>
-  <data name="Digest_LoadingDigestReports.Text" xml:space="preserve"><value>Cargando informes de resumen...</value></data>
   <data name="CollMgr_DeleteConfirmTitle" xml:space="preserve"><value>¿Eliminar la colección?</value></data>
   <data name="CollMgr_DeleteConfirmMessage" xml:space="preserve"><value>"{0}" se eliminará. Sus documentos permanecen en su Bóveda de Conocimiento y sus subcolecciones suben un nivel. Esta acción no se puede deshacer.</value></data>
   <data name="CollMgr_BulkDeleteConfirmTitle" xml:space="preserve"><value>¿Eliminar las colecciones?</value></data>
@@ -1810,24 +1791,15 @@
   <data name="Settings_GpuLayersAutomatic.Header" xml:space="preserve"><value>Capas de GPU automáticas</value></data>
   <data name="Settings_GpuLayers.Text" xml:space="preserve"><value>Capas de GPU</value></data>
   <data name="Settings_GpuLayersHint.Text" xml:space="preserve"><value>Automático elige de 16 a 33 capas según la memoria de vídeo de una GPU NVIDIA (ninguna por debajo de 2 GB); 0 mantiene el modelo en la CPU. Las capas solo se ejecutan en la GPU si está instalado NVIDIA CUDA 12 Toolkit. Al guardar se vuelve a cargar el modelo integrado.</value></data>
-  <data name="Digest_NoDigestReportsYet.Text" xml:space="preserve"><value>Aún no hay informes de resumen</value></data>
-  <data name="Digest_GenerateYourFirstWeekly.Text" xml:space="preserve"><value>Genere su primer resumen semanal para ver resúmenes de actividad, tendencias de búsqueda y momentos destacados de las conversaciones.</value></data>
   <data name="Digest_TopSearches.Text" xml:space="preserve"><value>Búsquedas principales</value></data>
   <data name="Digest_NoSearchesRecordedThis.Text" xml:space="preserve"><value>No se registraron búsquedas en este período</value></data>
   <data name="Digest_TopCollections.Text" xml:space="preserve"><value>Colecciones principales</value></data>
-  <data name="Digest_Docs.Text" xml:space="preserve"><value> docs</value></data>
   <data name="Digest_NoCollectionsConfiguredYet.Text" xml:space="preserve"><value>Aún no hay colecciones configuradas</value></data>
   <data name="Digest_FileTypesImported.Text" xml:space="preserve"><value>Tipos de archivo importados</value></data>
-  <data name="Digest_Files.Text" xml:space="preserve"><value> archivos</value></data>
   <data name="Digest_NoFilesImportedThis.Text" xml:space="preserve"><value>No se importaron archivos en este período</value></data>
   <data name="Digest_ConversationHighlights.Text" xml:space="preserve"><value>Momentos destacados de conversaciones</value></data>
-  <data name="Digest_Messages.Text" xml:space="preserve"><value> mensajes</value></data>
-  <data name="Digest_Tokens.Text" xml:space="preserve"><value> tokens</value></data>
   <data name="Digest_NoConversationsThisPeriod.Text" xml:space="preserve"><value>No hubo conversaciones en este período</value></data>
   <data name="Digest_ReportHistory.Text" xml:space="preserve"><value>HISTORIAL DE INFORMES</value></data>
-  <data name="Digest_SelectAPreviousReport.Text" xml:space="preserve"><value>Seleccione un informe anterior para verlo</value></data>
-  <data name="Digest_Docs2.Text" xml:space="preserve"><value> docs</value></data>
-  <data name="Digest_Searches2.Text" xml:space="preserve"><value> búsquedas</value></data>
   <data name="PastSelf_PastSelf.Text" xml:space="preserve"><value>TU YO DEL PASADO</value></data>
   <data name="PastSelf_QueryYourBeliefsInsights.Text" xml:space="preserve"><value>Consulte sus creencias, ideas y evolución a lo largo del tiempo.</value></data>
   <data name="PastSelf_WhatDidIThink.Text" xml:space="preserve"><value>¿Qué pensaba sobre...?</value></data>
@@ -1894,7 +1866,6 @@
   <data name="QuickAct_Reasoning.Text" xml:space="preserve"><value>Razonamiento</value></data>
   <data name="ModelMgr_ManageYourLocalAi.Text" xml:space="preserve"><value>Gestione los modelos de IA que se ejecutan en este equipo: los modelos de Ollama y el modelo de voz a texto.</value></data>
   <data name="ModelMgr_Refresh.Content" xml:space="preserve"><value>Actualizar</value></data>
-  <data name="ModelMgr_Models.Text" xml:space="preserve"><value> Modelos</value></data>
   <data name="ModelMgr_PullNewModel.Text" xml:space="preserve"><value>Descargar nuevo modelo</value></data>
   <data name="ModelMgr_EnterAModelName.Text" xml:space="preserve"><value>Introduzca el nombre de un modelo de la biblioteca de Ollama para descargarlo en su equipo.</value></data>
   <data name="ModelMgr_EGLlama32Ph.PlaceholderText" xml:space="preserve"><value>p. ej., llama3.2, mistral, phi3, deepseek-r1</value></data>
@@ -1907,14 +1878,8 @@
   <data name="ModelMgr_CopyModelNameTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Copiar nombre del modelo</value></data>
   <data name="ModelMgr_DeleteModelTip.ToolTipService.ToolTip" xml:space="preserve"><value>Eliminar modelo</value></data>
   <data name="ModelMgr_DeleteModelTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Eliminar modelo</value></data>
-  <data name="ModelMgr_Params.Text" xml:space="preserve"><value>parámetros</value></data>
-  <data name="ModelMgr_Ctx.Text" xml:space="preserve"><value>contexto</value></data>
-  <data name="ModelMgr_Digest.Text" xml:space="preserve"><value>Digest:</value></data>
-  <data name="ModelMgr_NoModelsInstalled.Text" xml:space="preserve"><value>No hay modelos instalados</value></data>
-  <data name="ModelMgr_PullAModelFrom.Text" xml:space="preserve"><value>Descargue un modelo de la biblioteca de Ollama para empezar. Opciones populares: llama3.2, mistral y phi3.</value></data>
   <data name="HwAdvisor_AnalyzeYourSystemTo.Text" xml:space="preserve"><value>Analice su sistema para encontrar los mejores modelos de IA para su hardware.</value></data>
   <data name="HwAdvisor_ScanningYourHardware.Text" xml:space="preserve"><value>Analizando su hardware...</value></data>
-  <data name="HwAdvisor_DetectingGpuCpuMemory.Text" xml:space="preserve"><value>Detectando capacidades de GPU, CPU, memoria y NPU.</value></data>
   <data name="HwAdvisor_SomeHardwareDetailsAre.Title" xml:space="preserve"><value>Algunos detalles del hardware no están disponibles</value></data>
   <data name="HwAdvisor_NoNpu.Text" xml:space="preserve"><value>No se encontró un procesador neuronal</value></data>
   <data name="HwAdvisor_RecommendedConfiguration.Text" xml:space="preserve"><value>Configuración recomendada</value></data>
@@ -1923,18 +1888,10 @@
   <data name="HwAdvisor_ChatModels.Text" xml:space="preserve"><value>Modelos de chat</value></data>
   <data name="HwAdvisor_Installed.Text" xml:space="preserve"><value>Instalado</value></data>
   <data name="HwAdvisor_CodeModels.Text" xml:space="preserve"><value>Modelos de código</value></data>
-  <data name="HwAdvisor_Code.Text" xml:space="preserve"><value>Código</value></data>
-  <data name="HwAdvisor_Installed2.Text" xml:space="preserve"><value>Instalado</value></data>
   <data name="HwAdvisor_EmbeddingModels.Text" xml:space="preserve"><value>Modelos de embeddings</value></data>
-  <data name="HwAdvisor_Embedding.Text" xml:space="preserve"><value>Embedding</value></data>
-  <data name="HwAdvisor_Installed3.Text" xml:space="preserve"><value>Instalado</value></data>
-  <data name="HwAdvisor_LocalAiOnly.Text" xml:space="preserve"><value>Solo IA local</value></data>
-  <data name="HwAdvisor_AllModelsRunEntirely.Text" xml:space="preserve"><value> - Todos los modelos se ejecutan íntegramente en su hardware. No se envían datos a servidores externos. La información de su hardware nunca sale de este equipo.</value></data>
   <data name="WfBuilder_Workflows.Text" xml:space="preserve"><value>Workflows</value></data>
   <data name="WfBuilder_NewWorkflow.Content" xml:space="preserve"><value>Nuevo flujo de trabajo</value></data>
   <data name="WfBuilder_ImportWorkflow.Content" xml:space="preserve"><value>Importar flujo de trabajo</value></data>
-  <data name="WfBuilder_Steps.Text" xml:space="preserve"><value> pasos</value></data>
-  <data name="WfBuilder_Runs.Text" xml:space="preserve"><value> ejecuciones</value></data>
   <data name="WfBuilder_UseTemplate.Content" xml:space="preserve"><value>Personalizar una copia</value></data>
   <data name="WfBuilder_Edit.Content" xml:space="preserve"><value>Editar</value></data>
   <data name="WfBuilder_Delete.Content" xml:space="preserve"><value>Eliminar</value></data>
@@ -2034,9 +1991,6 @@
   <data name="Search_WorkflowSourceLabel" xml:space="preserve"><value>Se cargó el contexto de búsqueda de "{0}"</value></data>
   <data name="Search_HistoryJustNow" xml:space="preserve"><value>justo ahora</value></data>
   <data name="Search_AllCollections" xml:space="preserve"><value>Todas las colecciones</value></data>
-  <data name="Search_SavedFilterModeSemantic" xml:space="preserve"><value>semántica</value></data>
-  <data name="Search_SavedFilterModeKeyword" xml:space="preserve"><value>palabra clave</value></data>
-  <data name="Search_SavedFilterModeHybrid" xml:space="preserve"><value>híbrida</value></data>
   <data name="Comp_DetailLevelSummary" xml:space="preserve"><value>Resumen</value></data>
   <data name="Comp_DetailLevelDetailed" xml:space="preserve"><value>Detallado</value></data>
   <data name="Comp_LoadDocumentsFailed" xml:space="preserve"><value>No se pudieron cargar los documentos</value></data>
@@ -2068,12 +2022,9 @@
   <data name="Graph_ConnectionCountMany" xml:space="preserve"><value>{0} conexiones</value></data>
   <data name="Graph_GraphSummary" xml:space="preserve"><value>{0}, {1}</value></data>
   <data name="Graph_BuildFailed" xml:space="preserve"><value>No se pudo construir el grafo</value></data>
-  <data name="Digest_NoReportsYet" xml:space="preserve"><value>Aún no hay informes de resumen</value></data>
-  <data name="Digest_LastGenerated" xml:space="preserve"><value>Última generación: {0}</value></data>
   <data name="Digest_NoReportsYetGenerateOne" xml:space="preserve"><value>Aún no hay informes de resumen. Genere uno para ver su resumen semanal.</value></data>
   <data name="Digest_LoadReportsFailed" xml:space="preserve"><value>No se pudieron cargar los informes</value></data>
   <data name="Digest_GeneratingDigest" xml:space="preserve"><value>Generando el resumen semanal...</value></data>
-  <data name="Digest_DigestGenerated" xml:space="preserve"><value>Resumen generado correctamente</value></data>
   <data name="Digest_GenerateDigestFailed" xml:space="preserve"><value>No se pudo generar el resumen</value></data>
   <data name="Digest_GeneratedAtFormat" xml:space="preserve"><value>{0:d 'de' MMM 'de' yyyy} a las {0:H:mm}</value></data>
   <data name="Digest_PeriodFormat" xml:space="preserve"><value>{0:d 'de' MMM} - {1:d 'de' MMM 'de' yyyy}</value></data>
@@ -2164,8 +2115,6 @@
   <data name="WfBuilder_ExportResult.Content" xml:space="preserve"><value>Exportar resultado</value></data>
   <data name="WfBuilder_NoRunsRecordedYet.Text" xml:space="preserve"><value>Todavía no hay ejecuciones. Los resultados se guardan aquí y puedes volver a abrirlos sin ejecutar de nuevo.</value></data>
   <data name="WfBuilder_StepOutputs.Text" xml:space="preserve"><value>Salidas de los pasos</value></data>
-  <data name="WfBuilder_Tokens.Text" xml:space="preserve"><value>tokens</value></data>
-  <data name="WfBuilder_Tok.Text" xml:space="preserve"><value> tokens</value></data>
   <data name="WfBuilder_FinalOutput.Text" xml:space="preserve"><value>Salida final</value></data>
   <data name="WfBuilder_CopyToClipboard.Content" xml:space="preserve"><value>Copiar al portapapeles</value></data>
   <data name="WfBuilder_SaveAsDocument2.Content" xml:space="preserve"><value>Guardar como documento</value></data>
@@ -2721,8 +2670,6 @@
   <data name="EmailSet_MaxMessagesPerSync.Text" xml:space="preserve"><value>Mensajes máx. por sincronización</value></data>
   <data name="EmailSet_SyncDaysBack.Text" xml:space="preserve"><value>Días hacia atrás a sincronizar</value></data>
   <data name="EmailSet_IncludeAttachmentNamesIn.Header" xml:space="preserve"><value>Incluir nombres de adjuntos en el índice de búsqueda</value></data>
-  <data name="EmailSet_IncludeAttachmentNamesIn.OffContent" xml:space="preserve"><value>Excluir</value></data>
-  <data name="EmailSet_IncludeAttachmentNamesIn.OnContent" xml:space="preserve"><value>Incluir</value></data>
   <data name="EmailSet_FoldersToSync.Text" xml:space="preserve"><value>Carpetas que se sincronizan</value></data>
   <data name="EmailSet_FoldersToSyncHint.Text" xml:space="preserve"><value>El correo solo se lee de las carpetas seleccionadas. De forma predeterminada, solo está seleccionada la bandeja de entrada.</value></data>
   <data name="EmailSet_RefreshFolders.Content" xml:space="preserve"><value>Actualizar carpetas</value></data>
@@ -2730,9 +2677,6 @@
   <data name="EmailSet_NoFolderSelected.Text" xml:space="preserve"><value>No hay ninguna carpeta seleccionada, así que no se sincronizará ningún correo.</value></data>
   <data name="EmailSet_SaveSettings.Content" xml:space="preserve"><value>Guardar configuración</value></data>
   <data name="EmailSet_SyncNow.Content" xml:space="preserve"><value>Sincronizar ahora</value></data>
-  <data name="EmailSet_LastSynced.Text" xml:space="preserve"><value>Última sincronización</value></data>
-  <data name="EmailSet_NextSync.Text" xml:space="preserve"><value>Próxima sincronización</value></data>
-  <data name="EmailSet_Status.Text" xml:space="preserve"><value>Estado</value></data>
   <data name="CalSet_CalendarConnector.Text" xml:space="preserve"><value>CONECTOR DE CALENDARIO</value></data>
   <data name="CalSet_SyncGoogleCalendarAnd.Text" xml:space="preserve"><value>Sincronice eventos de Google Calendar y Microsoft Outlook con su bóveda de conocimiento para búsqueda con IA.</value></data>
   <data name="CalSet_Error.Title" xml:space="preserve"><value>Error</value></data>
@@ -2751,16 +2695,9 @@
   <data name="CalSet_SyncRangePastDays.Text" xml:space="preserve"><value>Rango de sincronización: días pasados</value></data>
   <data name="CalSet_SyncRangeFutureDays.Text" xml:space="preserve"><value>Rango de sincronización: días futuros</value></data>
   <data name="CalSet_IncludeAttendeeDetails.Header" xml:space="preserve"><value>Incluir detalles de asistentes</value></data>
-  <data name="CalSet_IncludeAttendeeDetails.OffContent" xml:space="preserve"><value>Excluir</value></data>
-  <data name="CalSet_IncludeAttendeeDetails.OnContent" xml:space="preserve"><value>Incluir</value></data>
   <data name="CalSet_IncludeEventDescriptions.Header" xml:space="preserve"><value>Incluir descripciones de eventos</value></data>
-  <data name="CalSet_IncludeEventDescriptions.OffContent" xml:space="preserve"><value>Excluir</value></data>
-  <data name="CalSet_IncludeEventDescriptions.OnContent" xml:space="preserve"><value>Incluir</value></data>
   <data name="CalSet_SaveSettings.Content" xml:space="preserve"><value>Guardar configuración</value></data>
   <data name="CalSet_SyncNow.Content" xml:space="preserve"><value>Sincronizar ahora</value></data>
-  <data name="CalSet_LastSynced.Text" xml:space="preserve"><value>Última sincronización</value></data>
-  <data name="CalSet_NextSync.Text" xml:space="preserve"><value>Próxima sincronización</value></data>
-  <data name="CalSet_Status.Text" xml:space="preserve"><value>Estado</value></data>
   <data name="Plugin_FocusedConnector.Text" xml:space="preserve"><value>Conector enfocado</value></data>
   <data name="Plugin_Dismiss.Content" xml:space="preserve"><value>Descartar</value></data>
   <data name="ExportDlg_ExportConversation.Title" xml:space="preserve"><value>Exportar conversación</value></data>
@@ -3622,11 +3559,8 @@
   <data name="Dash_SearchLabel.Content" xml:space="preserve"><value>Buscar</value></data>
   <data name="Dash_AskFilesLabel.Content" xml:space="preserve"><value>Preguntar a archivos</value></data>
   <data name="Dash_QuickActionsLabel.Content" xml:space="preserve"><value>Acciones rápidas</value></data>
-  <data name="Digest_GenerateFirstDigest.Content" xml:space="preserve"><value>Generar primer resumen</value></data>
   <data name="HwAdvisor_ReScan.Content" xml:space="preserve"><value>Volver a analizar</value></data>
   <data name="HwAdvisor_Install.Content" xml:space="preserve"><value>Instalar</value></data>
-  <data name="HwAdvisor_Install2.Content" xml:space="preserve"><value>Instalar</value></data>
-  <data name="HwAdvisor_Install3.Content" xml:space="preserve"><value>Instalar</value></data>
   <data name="Graph_RebuildTheKnowledgeGraphTip.Content" xml:space="preserve"><value>Actualizar</value></data>
   <data name="Vault_ImportFiles.Content" xml:space="preserve"><value>Importar archivos</value></data>
   <data name="Vault_ImportFolder.Content" xml:space="preserve"><value>Importar carpeta</value></data>
@@ -3678,7 +3612,6 @@
   <data name="Workspace_DeleteProfile.Content" xml:space="preserve"><value>Eliminar perfil</value></data>
   <data name="Search_SortCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Ordenar resultados</value></data>
   <data name="Search_RelevanceReadout.Label" xml:space="preserve"><value>Relevancia</value></data>
-  <data name="Digest_GenerateNewDigest.Content" xml:space="preserve"><value>Generar nuevo resumen</value></data>
   <data name="Ops_CurrentStatusReadout.Label" xml:space="preserve"><value>ESTADO ACTUAL DE OPERACIONES</value></data>
   <data name="Onb_ModelSizeUpTo" xml:space="preserve"><value>Modelos de hasta {0} parámetros</value></data>
   <data name="Vault_ViewDetailsTip.Content" xml:space="preserve"><value>Detalle</value></data>
@@ -3727,4 +3660,55 @@
   <data name="AskFiles_AllCollectionsBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Colección a consultar</value></data>
   <data name="Comp_FocusBox.Header" xml:space="preserve"><value>Tema de enfoque</value></data>
   <data name="Comp_FocusBox.PlaceholderText" xml:space="preserve"><value>Opcional</value></data>
+  <data name="UserGuide_AdvancedQueries_Technique1_Title.Text" xml:space="preserve"><value>Acotar a una colección</value></data>
+  <data name="UserGuide_AdvancedQueries_Technique2_Title.Text" xml:space="preserve"><value>Acotar el periodo</value></data>
+  <data name="UserGuide_AdvancedQueries_Technique3_Title.Text" xml:space="preserve"><value>Consultas comparativas</value></data>
+  <data name="UserGuide_AdvancedQueries_Technique4_Title.Text" xml:space="preserve"><value>Salida estructurada</value></data>
+  <data name="Digest_GeneratedAt" xml:space="preserve"><value>Generado: {0}</value></data>
+  <data name="Digest_LoadingReports" xml:space="preserve"><value>Cargando informes de resumen...</value></data>
+  <data name="Digest_Generate.Content" xml:space="preserve"><value>Generar resumen</value></data>
+  <data name="HwAdvisor_StaysHere.Text" xml:space="preserve"><value>Estas lecturas se quedan en este equipo.</value></data>
+  <data name="ModelMgr_ReadSize.Label" xml:space="preserve"><value>Tamaño en disco</value></data>
+  <data name="ModelMgr_ReadParameters.Label" xml:space="preserve"><value>Parámetros</value></data>
+  <data name="ModelMgr_ReadContext.Label" xml:space="preserve"><value>Contexto</value></data>
+  <data name="ModelMgr_ReadQuantization.Label" xml:space="preserve"><value>Cuantización</value></data>
+  <data name="EmailSet_IncludeAttachmentNamesIn.OffContent" xml:space="preserve"><value>Desactivada</value></data>
+  <data name="EmailSet_IncludeAttachmentNamesIn.OnContent" xml:space="preserve"><value>Activada</value></data>
+  <data name="EmailSet_ScheduleOff" xml:space="preserve"><value>Desactivada</value></data>
+  <data name="EmailSet_LastSynced.Label" xml:space="preserve"><value>Última sincronización</value></data>
+  <data name="EmailSet_Schedule.Label" xml:space="preserve"><value>Programación</value></data>
+  <data name="CalSet_IncludeAttendeeDetails.OffContent" xml:space="preserve"><value>Desactivada</value></data>
+  <data name="CalSet_IncludeAttendeeDetails.OnContent" xml:space="preserve"><value>Activada</value></data>
+  <data name="CalSet_IncludeEventDescriptions.OffContent" xml:space="preserve"><value>Desactivada</value></data>
+  <data name="CalSet_IncludeEventDescriptions.OnContent" xml:space="preserve"><value>Activada</value></data>
+  <data name="CalSet_ScheduleOff" xml:space="preserve"><value>Desactivada</value></data>
+  <data name="CalSet_LastSynced.Label" xml:space="preserve"><value>Última sincronización</value></data>
+  <data name="CalSet_Schedule.Label" xml:space="preserve"><value>Programación</value></data>
+  <data name="ModelMgr_NoModelsInstalled.Text" xml:space="preserve"><value>No hay modelos instalados. Escribe un nombre arriba o elige un modelo popular y selecciona Descargar modelo.</value></data>
+  <data name="Search_Subtitle.Text" xml:space="preserve"><value>Busca en todos los documentos de tu biblioteca.</value></data>
+  <data name="Search_EmptyBody.Text" xml:space="preserve"><value>Semántica encuentra pasajes que significan lo mismo que tu pregunta. Palabra clave encuentra las palabras exactas. Híbrida usa ambos.</value></data>
+  <data name="Search_NoResultsHint.Text" xml:space="preserve"><value>Prueba con otras palabras, otro modo o menos filtros.</value></data>
+  <data name="Search_SavedFilterModeSemantic" xml:space="preserve"><value>Semántica</value></data>
+  <data name="Search_SavedFilterModeKeyword" xml:space="preserve"><value>Palabra clave</value></data>
+  <data name="Search_SavedFilterModeHybrid" xml:space="preserve"><value>Híbrida</value></data>
+  <data name="HwAdvisor_NpuFound" xml:space="preserve"><value>Procesador neuronal: {0}</value></data>
+  <data name="Chat_MsgsLabel.Text" xml:space="preserve"><value>Mensajes: </value></data>
+  <data name="Digest_Messages.Text" xml:space="preserve"><value>Mensajes: </value></data>
+  <data name="Digest_Tokens.Text" xml:space="preserve"><value>Tokens: </value></data>
+  <data name="Digest_Docs2.Text" xml:space="preserve"><value>Documentos: </value></data>
+  <data name="Digest_Searches2.Text" xml:space="preserve"><value>Búsquedas: </value></data>
+  <data name="Search_HistoryResultsRun.Text" xml:space="preserve"><value>Resultados: </value></data>
+  <data name="Sync_ChangesRun.Text" xml:space="preserve"><value>Cambios: </value></data>
+  <data name="Sync_ConflictsRun.Text" xml:space="preserve"><value>Conflictos: </value></data>
+  <data name="WebImport_Words2.Text" xml:space="preserve"><value>Palabras: </value></data>
+  <data name="WfBuilder_Steps.Text" xml:space="preserve"><value>Pasos: </value></data>
+  <data name="WfBuilder_Runs.Text" xml:space="preserve"><value>Ejecuciones: </value></data>
+  <data name="WfBuilder_Tok.Text" xml:space="preserve"><value>Tokens: </value></data>
+  <data name="WfBuilder_Tokens.Text" xml:space="preserve"><value>Tokens: </value></data>
+  <data name="Comp_TokensRun.Text" xml:space="preserve"><value>Tokens: </value></data>
+  <data name="CollMgr_Documents.Text" xml:space="preserve"><value>Documentos: </value></data>
+  <data name="Dash_CollectionsRun.Text" xml:space="preserve"><value>Colecciones: </value></data>
+  <data name="Dash_TokensUsedRun.Text" xml:space="preserve"><value>Tokens usados: </value></data>
+  <data name="Digest_Docs.Text" xml:space="preserve"><value>Documentos</value></data>
+  <data name="Digest_Files.Text" xml:space="preserve"><value>Archivos</value></data>
 </root>

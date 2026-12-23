@@ -117,11 +117,11 @@
                                         <TextBlock Text="{x:Bind CategoryLabel}"
                                                    Style="{StaticResource CaptionStyle}" />
                                         <TextBlock Style="{StaticResource CaptionStyle}">
-                                            <Run Text="{x:Bind StepCount}" /><Run x:Uid="WfBuilder_Steps" Text=" steps" />
+                                            <Run x:Uid="WfBuilder_Steps" Text="Steps: " /><Run Text="{x:Bind StepCount}" />
                                         </TextBlock>
                                         <TextBlock Style="{StaticResource CaptionStyle}"
                                                    Visibility="{x:Bind views:WorkflowBuilderPage.IntToVisibility(RunCount)}">
-                                            <Run Text="{x:Bind RunCount}" /><Run x:Uid="WfBuilder_Runs" Text=" runs" />
+                                            <Run x:Uid="WfBuilder_Runs" Text="Runs: " /><Run Text="{x:Bind RunCount}" />
                                         </TextBlock>
                                     </controls:FlowPanel>
                                 </StackPanel>
@@ -486,8 +486,7 @@
                                                Style="{StaticResource SectionTitleStyle}" />
                                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
                                         <TextBlock Style="{StaticResource CaptionStyle}">
-                                            <Run Text="{x:Bind ViewModel.RunTotalTokens, Mode=OneWay}" />
-                                            <Run x:Uid="WfBuilder_Tokens" Text="tokens" />
+                                            <Run x:Uid="WfBuilder_Tokens" Text="Tokens: " /><Run Text="{x:Bind ViewModel.RunTotalTokens, Mode=OneWay}" />
                                         </TextBlock>
                                         <TextBlock Style="{StaticResource CaptionStyle}">
                                             <Run Text="{x:Bind ViewModel.RunDurationMs, Mode=OneWay}" />
@@ -521,7 +520,7 @@
                                                                Margin="8,0,16,0" />
                                                     <TextBlock Grid.Column="2"
                                                                Style="{StaticResource CaptionStyle}">
-                                                        <Run Text="{x:Bind TokensUsed}" /><Run x:Uid="WfBuilder_Tok" Text=" tokens" />
+                                                        <Run x:Uid="WfBuilder_Tok" Text="Tokens: " /><Run Text="{x:Bind TokensUsed}" />
                                                     </TextBlock>
                                                 </Grid>
                                                 <controls:Display Padding="16,12">

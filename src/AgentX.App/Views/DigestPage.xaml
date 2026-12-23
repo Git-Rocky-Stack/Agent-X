@@ -4,6 +4,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:helpers="using:AgentX.App.Helpers"
     xmlns:controls="using:AgentX.App.Controls"
+    xmlns:local="using:AgentX.App.Views"
     xmlns:vm="using:AgentX.App.ViewModels"
     xmlns:converters="using:AgentX.App.Converters"
     Background="Transparent"
@@ -13,6 +14,8 @@
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
         <converters:BoolToVisibilityConverter x:Key="InverseBoolToVis" IsInverted="True" />
         <converters:InverseBoolConverter x:Key="InverseBoolConverter" />
+        <converters:CountToVisibilityConverter x:Key="CountToVis" />
+        <converters:StringToVisibilityConverter x:Key="StringToVis" />
     </Page.Resources>
 
     <Grid>
@@ -49,22 +52,19 @@
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
 
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center"
-                                    Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                            <TextBlock Text="{x:Bind ViewModel.CurrentReport.PeriodFormatted, Mode=OneWay}"
-                                       Style="{StaticResource BodySecondaryStyle}"
-                                       VerticalAlignment="Center" />
-                            <Button x:Uid="Digest_GenerateNewDigest" Content="Generate New Digest"
-                                    Style="{StaticResource AccentButtonStyle}"
-                                    Command="{x:Bind ViewModel.GenerateDigestCommand}"
-                                    IsEnabled="{x:Bind ViewModel.IsGenerating, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}" />
-                        </StackPanel>
+                        <Button Grid.Column="1" x:Uid="Digest_Generate" Content="Generate Digest"
+                                Style="{StaticResource AccentButtonStyle}"
+                                VerticalAlignment="Center"
+                                Command="{x:Bind ViewModel.GenerateDigestCommand}"
+                                IsEnabled="{x:Bind ViewModel.IsGenerating, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}" />
                     </Grid>
 
                     <!-- =======================================================
-                         ROW 1: STATS BAR (4 columns)
+                         ROW 1: THE PERIOD AND ITS FIGURES
                          ======================================================= -->
-                    <StackPanel Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <StackPanel Spacing="16" Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{x:Bind ViewModel.CurrentReport.PeriodFormatted, Mode=OneWay}"
+                                   Style="{StaticResource HeadingSmallStyle}" />
                         <controls:Display Padding="20,16">
                             <Grid ColumnSpacing="24">
                                 <Grid.ColumnDefinitions>
@@ -88,264 +88,221 @@
                         </controls:Display>
                     </StackPanel>
 
-                    <!-- =======================================================
-                         ROW 2: MAIN CONTENT SECTIONS
-                         ======================================================= -->
-                    <Grid>
+                    <!-- What came of the week, below its figures -->
+                    <StackPanel Spacing="36"
+                                Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                        <Grid ColumnSpacing="36">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
 
-                        <!-- Loading state -->
-                        <StackPanel Orientation="Horizontal" Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                    HorizontalAlignment="Left"
-                                    Spacing="12">
-                            <ProgressRing IsActive="True" Width="20" Height="20" />
-                            <TextBlock VerticalAlignment="Center" x:Uid="Digest_LoadingDigestReports" Text="Loading digest reports..."
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-
-                        <!-- Empty state (no reports) -->
-                        <StackPanel Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" HorizontalAlignment="Left" Spacing="16">
-                            <TextBlock x:Uid="Digest_NoDigestReportsYet" Text="No Digest Reports Yet"
-                                       Style="{StaticResource HeadingSmallStyle}" />
-                            <TextBlock x:Uid="Digest_GenerateYourFirstWeekly" Text="Generate your first weekly digest to see activity summaries, search trends, and conversation highlights."
-                                       Style="{StaticResource BodySecondaryStyle}"
-                                       MaxWidth="420" />
-                            <Button x:Uid="Digest_GenerateFirstDigest" Content="Generate First Digest" Style="{StaticResource AccentButtonStyle}"
-                                    Command="{x:Bind ViewModel.GenerateDigestCommand}"
-                                    HorizontalAlignment="Left"
-                                    Margin="0,8,0,0" />
-                        </StackPanel>
-
-                        <!-- Report content (when a report exists) -->
-                        <StackPanel Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                    Spacing="20">
-
-                            <!-- === Row: Top Searches + Top Collections === -->
-                            <Grid ColumnSpacing="20">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-
-                                <!-- Top Searches Section -->
-                                <StackPanel Grid.Column="0" Spacing="16">
-                                    <controls:EngravedLabel x:Uid="Digest_TopSearches" Text="Top Searches"
-                                               Style="{StaticResource SectionTitleStyle}"
-                                               VerticalAlignment="Center" />
-
-
-                                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.CurrentReport.TopSearches, Mode=OneWay}">
-                                        <ItemsRepeater.Layout>
-                                            <StackLayout Spacing="8" />
-                                        </ItemsRepeater.Layout>
-                                        <ItemsRepeater.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:TopSearchItem">
-                                                <Grid Padding="0,8">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <StackPanel Spacing="2">
-                                                        <TextBlock Text="{x:Bind Query}"
-                                                                   Style="{StaticResource BodyStyle}"
-                                                                   TextTrimming="CharacterEllipsis" />
-                                                        <TextBlock Text="{x:Bind TrendLabel}"
-                                                                   Style="{StaticResource CaptionStyle}" />
-                                                    </StackPanel>
-                                                    <TextBlock Grid.Column="1"
-                                                               Text="{x:Bind Count}"
+                            <StackPanel Grid.Column="0" Spacing="16">
+                                <controls:EngravedLabel x:Uid="Digest_TopSearches" Text="Top Searches"
+                                                        Style="{StaticResource SectionTitleStyle}" />
+                                <ItemsRepeater ItemsSource="{x:Bind ViewModel.CurrentReport.TopSearches, Mode=OneWay}"
+                                               Visibility="{x:Bind ViewModel.CurrentReport.TopSearches.Count, Mode=OneWay, Converter={StaticResource CountToVis}}">
+                                    <ItemsRepeater.Layout>
+                                        <StackLayout Spacing="12" />
+                                    </ItemsRepeater.Layout>
+                                    <ItemsRepeater.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:TopSearchItem">
+                                            <Grid ColumnSpacing="16">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Spacing="4">
+                                                    <TextBlock Text="{x:Bind Query}"
                                                                Style="{StaticResource BodyStyle}"
-                                                               VerticalAlignment="Center" />
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ItemsRepeater.ItemTemplate>
-                                    </ItemsRepeater>
-
-                                    <!-- Empty state for no searches -->
-                                    <TextBlock x:Uid="Digest_NoSearchesRecordedThis" Text="No searches recorded this period"
-                                               Style="{StaticResource CaptionStyle}" />
-                                </StackPanel>
-
-                                <!-- Top Collections Section -->
-                                <StackPanel Grid.Column="1" Spacing="16">
-                                    <controls:EngravedLabel x:Uid="Digest_TopCollections" Text="Top Collections"
-                                               Style="{StaticResource SectionTitleStyle}"
-                                               VerticalAlignment="Center" />
-
-
-                                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.CurrentReport.TopCollections, Mode=OneWay}">
-                                        <ItemsRepeater.Layout>
-                                            <StackLayout Spacing="8" />
-                                        </ItemsRepeater.Layout>
-                                        <ItemsRepeater.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:TopCollectionItem">
-                                                <Grid Padding="0,8">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <StackPanel Spacing="2">
-                                                        <TextBlock Text="{x:Bind Name}"
-                                                                   Style="{StaticResource BodyStyle}"
-                                                                   TextTrimming="CharacterEllipsis" />
-                                                        <TextBlock Text="{x:Bind TrendLabel}"
-                                                                   Style="{StaticResource CaptionStyle}" />
-                                                    </StackPanel>
-                                                    <TextBlock Grid.Column="1"
-                                                               Style="{StaticResource CaptionStyle}">
-                                                        <Run Text="{x:Bind DocumentCount}" /><Run x:Uid="Digest_Docs" Text=" docs" />
-                                                    </TextBlock>
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ItemsRepeater.ItemTemplate>
-                                    </ItemsRepeater>
-
-                                    <!-- Empty state for no collections -->
-                                    <TextBlock x:Uid="Digest_NoCollectionsConfiguredYet" Text="No collections configured yet"
-                                               Style="{StaticResource CaptionStyle}" />
-                                </StackPanel>
-                            </Grid>
-
-                            <!-- === Row: File Type Breakdown + Conversation Highlights === -->
-                            <Grid ColumnSpacing="20">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-
-                                <!-- File Type Breakdown -->
-                                <StackPanel Grid.Column="0" Spacing="16">
-                                    <controls:EngravedLabel x:Uid="Digest_FileTypesImported" Text="File Types Imported"
-                                               Style="{StaticResource SectionTitleStyle}"
-                                               VerticalAlignment="Center" />
-
-
-                                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.CurrentReport.FileTypeBreakdown, Mode=OneWay}">
-                                        <ItemsRepeater.Layout>
-                                            <StackLayout Spacing="8" />
-                                        </ItemsRepeater.Layout>
-                                        <ItemsRepeater.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:FileTypeItem">
-                                                <Grid Padding="0,8">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="Auto" />
-                                                        <ColumnDefinition Width="*" />
-                                                        <ColumnDefinition Width="Auto" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <TextBlock VerticalAlignment="Center" Text="{x:Bind Type}"
-                                                                   Style="{StaticResource CaptionStyle}" />
-                                                    <TextBlock Grid.Column="1"
-                                                               Text="{x:Bind TrendLabel}"
+                                                               TextWrapping="NoWrap"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{x:Bind TrendLabel}"
                                                                Style="{StaticResource CaptionStyle}"
-                                                               VerticalAlignment="Center" />
-                                                    <TextBlock Grid.Column="2"
-                                                               Style="{StaticResource BodyStyle}">
-                                                        <Run Text="{x:Bind Count}" /><Run x:Uid="Digest_Files" Text=" files" />
-                                                    </TextBlock>
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ItemsRepeater.ItemTemplate>
-                                    </ItemsRepeater>
+                                                               Visibility="{x:Bind TrendLabel, Converter={StaticResource StringToVis}}" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="1" Text="{x:Bind Count}"
+                                                           Style="{StaticResource MonoStyle}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsRepeater.ItemTemplate>
+                                </ItemsRepeater>
+                                <TextBlock x:Uid="Digest_NoSearchesRecordedThis" Text="No searches recorded this period"
+                                           Style="{StaticResource CaptionStyle}"
+                                           Visibility="{x:Bind local:DigestPage.WhenNone(ViewModel.CurrentReport.TopSearches.Count), Mode=OneWay}" />
+                            </StackPanel>
 
-                                    <!-- Empty state -->
-                                    <TextBlock x:Uid="Digest_NoFilesImportedThis" Text="No files imported this period"
-                                               Style="{StaticResource CaptionStyle}" />
-                                </StackPanel>
-
-                                <!-- Conversation Highlights -->
-                                <StackPanel Grid.Column="1" Spacing="16">
-                                    <controls:EngravedLabel x:Uid="Digest_ConversationHighlights" Text="Conversation Highlights"
-                                               Style="{StaticResource SectionTitleStyle}"
+                            <StackPanel Grid.Column="1" Spacing="16">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <controls:EngravedLabel x:Uid="Digest_TopCollections" Text="Top Collections"
+                                                            Style="{StaticResource SectionTitleStyle}" />
+                                    <TextBlock Grid.Column="1" x:Uid="Digest_Docs" Text="Documents"
+                                               Style="{StaticResource CaptionStyle}"
                                                VerticalAlignment="Center" />
+                                </Grid>
+                                <ItemsRepeater ItemsSource="{x:Bind ViewModel.CurrentReport.TopCollections, Mode=OneWay}"
+                                               Visibility="{x:Bind ViewModel.CurrentReport.TopCollections.Count, Mode=OneWay, Converter={StaticResource CountToVis}}">
+                                    <ItemsRepeater.Layout>
+                                        <StackLayout Spacing="12" />
+                                    </ItemsRepeater.Layout>
+                                    <ItemsRepeater.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:TopCollectionItem">
+                                            <Grid ColumnSpacing="16">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Spacing="4">
+                                                    <TextBlock Text="{x:Bind Name}"
+                                                               Style="{StaticResource BodyStyle}"
+                                                               TextWrapping="NoWrap"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{x:Bind TrendLabel}"
+                                                               Style="{StaticResource CaptionStyle}"
+                                                               Visibility="{x:Bind TrendLabel, Converter={StaticResource StringToVis}}" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="1" Text="{x:Bind Count}"
+                                                           Style="{StaticResource MonoStyle}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsRepeater.ItemTemplate>
+                                </ItemsRepeater>
+                                <TextBlock x:Uid="Digest_NoCollectionsConfiguredYet" Text="No collections configured yet"
+                                           Style="{StaticResource CaptionStyle}"
+                                           Visibility="{x:Bind local:DigestPage.WhenNone(ViewModel.CurrentReport.TopCollections.Count), Mode=OneWay}" />
+                            </StackPanel>
+                        </Grid>
 
+                        <Grid ColumnSpacing="36">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
 
-                                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.CurrentReport.Highlights, Mode=OneWay}">
-                                        <ItemsRepeater.Layout>
-                                            <StackLayout Spacing="8" />
-                                        </ItemsRepeater.Layout>
-                                        <ItemsRepeater.ItemTemplate>
-                                            <DataTemplate x:DataType="vm:HighlightItem">
-                                                <Border Style="{StaticResource CardInsetStyle}"
-                                                        Padding="12,12">
-                                                    <StackPanel Spacing="4">
-                                                        <TextBlock Text="{x:Bind Title}"
-                                                                   Style="{StaticResource BodyStrongStyle}"
-                                                                   TextTrimming="CharacterEllipsis"
-                                                                   MaxLines="1" />
-                                                        <StackPanel Orientation="Horizontal" Spacing="16">
-                                                            <TextBlock Style="{StaticResource CaptionStyle}">
-                                                                <Run Text="{x:Bind MessageCount}" /><Run x:Uid="Digest_Messages" Text=" messages" />
-                                                            </TextBlock>
-                                                            <TextBlock Style="{StaticResource CaptionStyle}">
-                                                                <Run Text="{x:Bind TokensUsed}" /><Run x:Uid="Digest_Tokens" Text=" tokens" />
-                                                            </TextBlock>
-                                                        </StackPanel>
-                                                    </StackPanel>
-                                                </Border>
-                                            </DataTemplate>
-                                        </ItemsRepeater.ItemTemplate>
-                                    </ItemsRepeater>
+                            <StackPanel Grid.Column="0" Spacing="16">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <controls:EngravedLabel x:Uid="Digest_FileTypesImported" Text="File Types Imported"
+                                                            Style="{StaticResource SectionTitleStyle}" />
+                                    <TextBlock Grid.Column="1" x:Uid="Digest_Files" Text="Files"
+                                               Style="{StaticResource CaptionStyle}"
+                                               VerticalAlignment="Center" />
+                                </Grid>
+                                <ItemsRepeater ItemsSource="{x:Bind ViewModel.CurrentReport.FileTypeBreakdown, Mode=OneWay}"
+                                               Visibility="{x:Bind ViewModel.CurrentReport.FileTypeBreakdown.Count, Mode=OneWay, Converter={StaticResource CountToVis}}">
+                                    <ItemsRepeater.Layout>
+                                        <StackLayout Spacing="12" />
+                                    </ItemsRepeater.Layout>
+                                    <ItemsRepeater.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:FileTypeItem">
+                                            <Grid ColumnSpacing="16">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Spacing="4">
+                                                    <TextBlock Text="{x:Bind Type}"
+                                                               Style="{StaticResource BodyStyle}"
+                                                               TextWrapping="NoWrap"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <TextBlock Text="{x:Bind TrendLabel}"
+                                                               Style="{StaticResource CaptionStyle}"
+                                                               Visibility="{x:Bind TrendLabel, Converter={StaticResource StringToVis}}" />
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="1" Text="{x:Bind Count}"
+                                                           Style="{StaticResource MonoStyle}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsRepeater.ItemTemplate>
+                                </ItemsRepeater>
+                                <TextBlock x:Uid="Digest_NoFilesImportedThis" Text="No files imported this period"
+                                           Style="{StaticResource CaptionStyle}"
+                                           Visibility="{x:Bind local:DigestPage.WhenNone(ViewModel.CurrentReport.FileTypeBreakdown.Count), Mode=OneWay}" />
+                            </StackPanel>
 
-                                    <!-- Empty state -->
-                                    <TextBlock x:Uid="Digest_NoConversationsThisPeriod" Text="No conversations this period"
-                                               Style="{StaticResource CaptionStyle}" />
-                                </StackPanel>
-                            </Grid>
-                        </StackPanel>
-                    </Grid>
+                            <StackPanel Grid.Column="1" Spacing="16">
+                                <controls:EngravedLabel x:Uid="Digest_ConversationHighlights" Text="Conversation Highlights"
+                                                        Style="{StaticResource SectionTitleStyle}" />
+                                <ItemsRepeater ItemsSource="{x:Bind ViewModel.CurrentReport.Highlights, Mode=OneWay}"
+                                               Visibility="{x:Bind ViewModel.CurrentReport.Highlights.Count, Mode=OneWay, Converter={StaticResource CountToVis}}">
+                                    <ItemsRepeater.Layout>
+                                        <StackLayout Spacing="12" />
+                                    </ItemsRepeater.Layout>
+                                    <ItemsRepeater.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:HighlightItem">
+                                            <StackPanel Spacing="4">
+                                                <TextBlock Text="{x:Bind Title}"
+                                                           Style="{StaticResource BodyStyle}"
+                                                           TextWrapping="NoWrap"
+                                                           TextTrimming="CharacterEllipsis" />
+                                                <StackPanel Orientation="Horizontal" Spacing="16">
+                                                    <TextBlock Style="{StaticResource CaptionStyle}">
+                                                        <Run x:Uid="Digest_Messages" Text="Messages: " /><Run Text="{x:Bind MessageCount}" />
+                                                    </TextBlock>
+                                                    <TextBlock Style="{StaticResource CaptionStyle}">
+                                                        <Run x:Uid="Digest_Tokens" Text="Tokens: " /><Run Text="{x:Bind TokensUsed}" />
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsRepeater.ItemTemplate>
+                                </ItemsRepeater>
+                                <TextBlock x:Uid="Digest_NoConversationsThisPeriod" Text="No conversations this period"
+                                           Style="{StaticResource CaptionStyle}"
+                                           Visibility="{x:Bind local:DigestPage.WhenNone(ViewModel.CurrentReport.Highlights.Count), Mode=OneWay}" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
                 </StackPanel>
             </ScrollViewer>
         </controls:Faceplate>
 
         <!-- ===========================================================
-             COLUMN 1: REPORT HISTORY SIDEBAR
+             COLUMN 1: REPORT HISTORY (only once there is a report)
              =========================================================== -->
-        <controls:Faceplate Grid.Column="1" Width="280" Style="{StaticResource RightPlateStyle}">
+        <controls:Faceplate Grid.Column="1" Width="280" Style="{StaticResource RightPlateStyle}"
+                            Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}">
             <Grid RowSpacing="12">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <StackPanel Spacing="8">
-                    <controls:EngravedLabel x:Uid="Digest_ReportHistory" Text="Report History"
-                               Style="{StaticResource SectionTitleStyle}" />
-                    <TextBlock x:Uid="Digest_SelectAPreviousReport" Text="Select a previous report to view"
-                               Style="{StaticResource CaptionStyle}" />
-                </StackPanel>
+                <controls:EngravedLabel x:Name="ReportHistoryTitle" x:Uid="Digest_ReportHistory" Text="Report History"
+                                        Style="{StaticResource SectionTitleStyle}" />
 
-                <ScrollViewer Grid.Row="1"
-                              VerticalScrollBarVisibility="Auto"
-                              HorizontalScrollBarVisibility="Disabled">
-                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.ReportHistory, Mode=OneWay}">
-                        <ItemsRepeater.Layout>
-                            <StackLayout Spacing="4" />
-                        </ItemsRepeater.Layout>
-                        <ItemsRepeater.ItemTemplate>
-                            <DataTemplate x:DataType="vm:DigestReportDisplay">
-                                <Button Style="{StaticResource RowButtonStyle}"
-                                        Margin="-12,0,0,0"
-                                        Tag="{x:Bind}"
-                                        Click="OnReportHistoryItemClick"
-                                        AutomationProperties.Name="{x:Bind ShortPeriodFormatted}">
-                                    <StackPanel Spacing="4">
-                                        <TextBlock Text="{x:Bind ShortPeriodFormatted}"
-                                                   Style="{StaticResource BodyStrongStyle}" />
-                                        <StackPanel Orientation="Horizontal" Spacing="12">
-                                            <TextBlock Style="{StaticResource CaptionStyle}">
-                                                <Run Text="{x:Bind NewDocumentsCount}" /><Run x:Uid="Digest_Docs2" Text=" docs" />
-                                            </TextBlock>
-                                            <TextBlock Style="{StaticResource CaptionStyle}">
-                                                <Run Text="{x:Bind TotalSearches}" /><Run x:Uid="Digest_Searches2" Text=" searches" />
-                                            </TextBlock>
-                                        </StackPanel>
-                                        <TextBlock Text="{x:Bind GeneratedAtFormatted}"
-                                                   Style="{StaticResource CaptionStyle}" />
-                                    </StackPanel>
-                                </Button>
-                            </DataTemplate>
-                        </ItemsRepeater.ItemTemplate>
-                    </ItemsRepeater>
-                </ScrollViewer>
+                <ListView x:Name="ReportHistoryList" Grid.Row="1"
+                          Margin="-12,0,0,0"
+                          AutomationProperties.LabeledBy="{x:Bind ReportHistoryTitle}"
+                          ItemsSource="{x:Bind ViewModel.ReportHistory, Mode=OneWay}"
+                          SelectedItem="{x:Bind ViewModel.CurrentReport, Mode=OneWay}"
+                          SelectionChanged="OnReportSelected"
+                          SelectionMode="Single"
+                          ItemContainerStyle="{StaticResource PlateListItemStyle}">
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="vm:DigestReportDisplay">
+                            <StackPanel Spacing="4" Padding="12,8">
+                                <TextBlock Text="{x:Bind ShortPeriodFormatted}"
+                                           Style="{StaticResource BodyStrongStyle}" />
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <TextBlock Style="{StaticResource CaptionStyle}">
+                                        <Run x:Uid="Digest_Docs2" Text="Documents: " /><Run Text="{x:Bind NewDocumentsCount}" />
+                                    </TextBlock>
+                                    <TextBlock Style="{StaticResource CaptionStyle}">
+                                        <Run x:Uid="Digest_Searches2" Text="Searches: " /><Run Text="{x:Bind TotalSearches}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
             </Grid>
         </controls:Faceplate>
     </Grid>

@@ -18,7 +18,6 @@ public sealed class DigestViewModelTests
         _digestService.Setup(service => service.GetReportHistoryAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(Array.Empty<DigestReportEntity>());
         var viewModel = CreateViewModel();
-        viewModel.StatusMessage.Should().Be("No digest reports yet");
 
         await viewModel.InitializeAsync();
 
@@ -57,11 +56,28 @@ public sealed class DigestViewModelTests
             $"{report.PeriodStart.ToLocalTime():MMM d} - {report.PeriodEnd.ToLocalTime():MMM d, yyyy}");
         shown.ShortPeriodFormatted.Should().Be(
             $"{report.PeriodStart.ToLocalTime():MMM d} - {report.PeriodEnd.ToLocalTime():MMM d}");
-        viewModel.StatusMessage.Should().Be($"Last generated {shown.GeneratedAtFormatted}");
+        viewModel.StatusMessage.Should().Be($"Generated {shown.GeneratedAtFormatted}");
         shown.TopSearches.Select(item => item.TrendLabel).Should().Equal("+3 vs prior period", "-2 vs prior period");
         shown.TopCollections.Single().TrendLabel.Should().Be("new this period");
         shown.FileTypeBreakdown.Single().TrendLabel.Should().Be("flat vs prior period");
-        viewModel.ReportHistory.Single().ShortPeriodFormatted.Should().Be(shown.ShortPeriodFormatted);
+        viewModel.ReportHistory.Single().Should().BeSameAs(shown, "the history marks the report that is open");
+    }
+
+    [Fact]
+    public async Task SelectReport_opens_an_older_report_and_says_when_it_was_made()
+    {
+        var newer = new DigestReportEntity { Id = 2, GeneratedAt = new DateTime(2026, 9, 20, 9, 0, 0, DateTimeKind.Utc), IsRead = true };
+        var older = new DigestReportEntity { Id = 1, GeneratedAt = new DateTime(2026, 9, 13, 9, 0, 0, DateTimeKind.Utc), IsRead = true };
+        _digestService.Setup(service => service.GetLatestReportAsync(It.IsAny<CancellationToken>())).ReturnsAsync(newer);
+        _digestService.Setup(service => service.GetReportHistoryAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { newer, older });
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+
+        viewModel.SelectReportCommand.Execute(viewModel.ReportHistory[1]);
+
+        viewModel.CurrentReport!.Id.Should().Be(1);
+        viewModel.StatusMessage.Should().Be($"Generated {viewModel.CurrentReport.GeneratedAtFormatted}");
     }
 
     [Fact]

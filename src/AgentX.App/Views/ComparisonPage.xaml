@@ -176,8 +176,7 @@
                                            Style="{StaticResource SectionTitleStyle}" />
                                 <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16">
                                     <TextBlock Style="{StaticResource CaptionStyle}">
-                                        <Run Text="{x:Bind ViewModel.ReportTokensUsed, Mode=OneWay}" />
-                                        <Run x:Uid="Comp_TokensRun" Text="tokens" />
+                                        <Run x:Uid="Comp_TokensRun" Text="Tokens: " /><Run Text="{x:Bind ViewModel.ReportTokensUsed, Mode=OneWay}" />
                                     </TextBlock>
                                     <TextBlock Style="{StaticResource CaptionStyle}">
                                         <Run Text="{x:Bind ViewModel.ReportDurationMs, Mode=OneWay}" />

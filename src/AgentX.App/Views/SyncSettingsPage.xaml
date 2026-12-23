@@ -457,12 +457,12 @@
                                         </Grid>
                                         <controls:FlowPanel ColumnSpacing="16" RowSpacing="4">
                                             <TextBlock Style="{StaticResource CaptionStyle}">
-                                                <Run Text="{x:Bind ChangesApplied, Mode=OneWay}" /><Run x:Uid="Sync_ChangesRun" Text=" changes" />
+                                                <Run x:Uid="Sync_ChangesRun" Text="Changes: " /><Run Text="{x:Bind ChangesApplied, Mode=OneWay}" />
                                             </TextBlock>
                                             <TextBlock Text="{x:Bind DurationFormatted, Mode=OneWay}"
                                                        Style="{StaticResource CaptionStyle}" />
                                             <TextBlock Visibility="{x:Bind HasConflicts, Mode=OneWay, Converter={StaticResource BoolToVis}}" Style="{StaticResource CaptionStyle}">
-                                                <Run Text="{x:Bind ConflictsDetected, Mode=OneWay}" /><Run x:Uid="Sync_ConflictsRun" Text=" conflicts" />
+                                                <Run x:Uid="Sync_ConflictsRun" Text="Conflicts: " /><Run Text="{x:Bind ConflictsDetected, Mode=OneWay}" />
                                             </TextBlock>
                                             <TextBlock Visibility="{x:Bind IsFocused, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                                                        x:Uid="Sync_OpenedFromOpsBadge" Text="Opened from Operations"

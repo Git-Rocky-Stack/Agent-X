@@ -15,152 +15,144 @@
          ADVANCED QUERIES
          =============================================================== -->
     <DataTemplate x:Key="AdvancedQueriesTemplate">
-        <Border Style="{StaticResource CardStyle}">
+        <StackPanel Spacing="16">
+            <!-- Section Header -->
+            <controls:EngravedLabel x:Uid="UserGuide_AdvancedQueries_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
+
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_AdvancedQueries_Description" />
+
+            <!-- Techniques -->
+            <TextBlock x:Uid="UserGuide_AdvancedQueries_Techniques_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
+
             <StackPanel Spacing="16">
-                <!-- Section Header -->
-                <controls:EngravedLabel x:Uid="UserGuide_AdvancedQueries_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_AdvancedQueries_Technique1_Title" Text="Collection scoping"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_AdvancedQueries_Technique1"
+                               Style="{StaticResource BodySecondaryStyle}" />
+                </StackPanel>
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_AdvancedQueries_Description" />
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_AdvancedQueries_Technique2_Title" Text="Time bounding"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_AdvancedQueries_Technique2"
+                               Style="{StaticResource BodySecondaryStyle}" />
+                </StackPanel>
 
-                <!-- Techniques -->
-                <controls:EngravedLabel x:Uid="UserGuide_AdvancedQueries_Techniques_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_AdvancedQueries_Technique3_Title" Text="Comparative queries"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_AdvancedQueries_Technique3"
+                               Style="{StaticResource BodySecondaryStyle}" />
+                </StackPanel>
 
-                <StackPanel Spacing="8">
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock Text="Collection Scoping"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_AdvancedQueries_Technique1"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock Text="Time-Bounding"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_AdvancedQueries_Technique2"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock Text="Comparative Queries"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_AdvancedQueries_Technique3"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock Text="Structured Output"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_AdvancedQueries_Technique4"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_AdvancedQueries_Technique4_Title" Text="Structured output"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_AdvancedQueries_Technique4"
+                               Style="{StaticResource BodySecondaryStyle}" />
                 </StackPanel>
             </StackPanel>
-        </Border>
+        </StackPanel>
     </DataTemplate>
 
     <!-- ===============================================================
          PERFORMANCE TUNING
          =============================================================== -->
     <DataTemplate x:Key="PerformanceTuningTemplate">
-        <Border Style="{StaticResource CardStyle}">
-            <StackPanel Spacing="16">
-                <!-- Section Header -->
-                <controls:EngravedLabel x:Uid="UserGuide_PerformanceTuning_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
+        <StackPanel Spacing="16">
+            <!-- Section Header -->
+            <controls:EngravedLabel x:Uid="UserGuide_PerformanceTuning_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_PerformanceTuning_Description" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_PerformanceTuning_Description" />
 
-                <!-- Memory -->
-                <controls:EngravedLabel x:Uid="UserGuide_PerformanceTuning_Memory_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
+            <!-- Memory -->
+            <TextBlock x:Uid="UserGuide_PerformanceTuning_Memory_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_PerformanceTuning_Memory" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_PerformanceTuning_Memory" />
 
-                <Border Style="{StaticResource SeparatorStyle}" />
+            <!-- Queries -->
+            <TextBlock x:Uid="UserGuide_PerformanceTuning_Queries_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
 
-                <!-- Queries -->
-                <controls:EngravedLabel x:Uid="UserGuide_PerformanceTuning_Queries_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_PerformanceTuning_Queries" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_PerformanceTuning_Queries" />
+            <!-- Local Models -->
+            <TextBlock x:Uid="UserGuide_PerformanceTuning_Local_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
 
-                <Border Style="{StaticResource SeparatorStyle}" />
-
-                <!-- Local Models -->
-                <controls:EngravedLabel x:Uid="UserGuide_PerformanceTuning_Local_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
-
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_PerformanceTuning_Local" />
-            </StackPanel>
-        </Border>
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_PerformanceTuning_Local" />
+        </StackPanel>
     </DataTemplate>
 
     <!-- ===============================================================
          EXPORT & DATA PORTABILITY
          =============================================================== -->
     <DataTemplate x:Key="ExportTemplate">
-        <Border Style="{StaticResource CardStyle}">
-            <StackPanel Spacing="16">
-                <!-- Section Header -->
-                <controls:EngravedLabel x:Uid="UserGuide_Export_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
+        <StackPanel Spacing="16">
+            <!-- Section Header -->
+            <controls:EngravedLabel x:Uid="UserGuide_Export_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_Export_Description" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_Export_Description" />
 
-                <!-- Conversation Export -->
-                <controls:EngravedLabel x:Uid="UserGuide_Export_Conversations_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
+            <!-- Conversation Export -->
+            <TextBlock x:Uid="UserGuide_Export_Conversations_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_Export_Conversations" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_Export_Conversations" />
 
-                <Border Style="{StaticResource SeparatorStyle}" />
+            <!-- Document Export -->
+            <TextBlock x:Uid="UserGuide_Export_Documents_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
 
-                <!-- Document Export -->
-                <controls:EngravedLabel x:Uid="UserGuide_Export_Documents_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_Export_Documents" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_Export_Documents" />
+            <!-- Backups -->
+            <TextBlock x:Uid="UserGuide_Export_Backup_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
 
-                <Border Style="{StaticResource SeparatorStyle}" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_Export_Backup" />
 
-                <!-- Backups -->
-                <controls:EngravedLabel x:Uid="UserGuide_Export_Backup_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
+            <!-- Restore -->
+            <TextBlock x:Uid="UserGuide_Export_Restore_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_Export_Backup" />
-
-                <Border Style="{StaticResource SeparatorStyle}" />
-
-                <!-- Restore -->
-                <controls:EngravedLabel x:Uid="UserGuide_Export_Restore_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
-
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_Export_Restore" />
-            </StackPanel>
-        </Border>
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_Export_Restore" />
+        </StackPanel>
     </DataTemplate>
 
 </ResourceDictionary>

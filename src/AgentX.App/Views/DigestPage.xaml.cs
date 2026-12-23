@@ -20,13 +20,13 @@ public sealed partial class DigestPage : Page
         Loaded += async (_, _) => await ViewModel.InitializeAsync();
     }
 
-    /// <summary>
-    /// Handles report history item clicks in the sidebar.
-    /// Routes the selected report to the ViewModel for display.
-    /// </summary>
-    private void OnReportHistoryItemClick(object sender, RoutedEventArgs e)
+    /// <summary>Shown when a list of the report has nothing in it.</summary>
+    public static Visibility WhenNone(int count) => count == 0 ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>Opens the report chosen in the history. The list also follows the open report, so the same one is left alone.</summary>
+    private void OnReportSelected(object sender, SelectionChangedEventArgs e)
     {
-        if (sender is Button button && button.Tag is DigestReportDisplay report)
+        if (ReportHistoryList.SelectedItem is DigestReportDisplay report && !ReferenceEquals(report, ViewModel.CurrentReport))
         {
             ViewModel.SelectReportCommand.Execute(report);
         }

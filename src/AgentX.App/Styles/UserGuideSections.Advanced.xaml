@@ -18,1306 +18,800 @@
          ROW 11: SEMANTIC SEARCH
          =============================================================== -->
     <DataTemplate x:Key="SemanticSearchTemplate">
-        <Border Style="{StaticResource CardStyle}">
-            <StackPanel Spacing="16">
-                <!-- Section Header -->
-                <controls:EngravedLabel x:Uid="UserGuide_SemanticSearch_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
+        <StackPanel Spacing="16">
+            <!-- Section Header -->
+            <controls:EngravedLabel x:Uid="UserGuide_SemanticSearch_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_SemanticSearch_Description" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_SemanticSearch_Description" />
 
-                <!-- How it works -->
-                <controls:EngravedLabel x:Uid="UserGuide_SemanticSearch_HowItWorks_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
+            <!-- How it works -->
+            <TextBlock x:Uid="UserGuide_SemanticSearch_HowItWorks_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_SemanticSearch_HowItWorks_Description" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_SemanticSearch_HowItWorks_Description" />
 
-                <Border Style="{StaticResource SeparatorStyle}" />
+            <!-- Using search -->
+            <TextBlock x:Uid="UserGuide_SemanticSearch_Using_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
 
-                <!-- Using search -->
-                <controls:EngravedLabel x:Uid="UserGuide_SemanticSearch_Using_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
+            <StackPanel Spacing="8">
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_SemanticSearch_Using1" />
+                </Border>
 
-                <StackPanel Spacing="8">
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_SemanticSearch_Using1" />
-                    </Border>
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_SemanticSearch_Using2" />
+                </Border>
 
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_SemanticSearch_Using2" />
-                    </Border>
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_SemanticSearch_Using3" />
+                </Border>
 
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_SemanticSearch_Using3" />
-                    </Border>
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_SemanticSearch_Using4" />
+                </Border>
 
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_SemanticSearch_Using4" />
-                    </Border>
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_SemanticSearch_Using5" />
+                </Border>
 
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_SemanticSearch_Using5" />
-                    </Border>
-
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_SemanticSearch_Using6" />
-                    </Border>
-                </StackPanel>
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_SemanticSearch_Using6" />
+                </Border>
             </StackPanel>
-        </Border>
+        </StackPanel>
     </DataTemplate>
 
     <!-- ===============================================================
          ROW 12: MODEL MANAGER
          =============================================================== -->
     <DataTemplate x:Key="ModelManagerTemplate">
-        <Border Style="{StaticResource CardStyle}">
-            <StackPanel Spacing="16">
-                <!-- Section Header -->
-                <controls:EngravedLabel x:Uid="UserGuide_ModelManager_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
+        <StackPanel Spacing="16">
+            <!-- Section Header -->
+            <controls:EngravedLabel x:Uid="UserGuide_ModelManager_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_ModelManager_Description" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_ModelManager_Description" />
 
-                <!-- Capabilities -->
-                <controls:EngravedLabel x:Uid="UserGuide_ModelManager_Capabilities_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
+            <!-- Capabilities -->
+            <TextBlock x:Uid="UserGuide_ModelManager_Capabilities_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
 
-                <StackPanel Spacing="8">
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_ModelManager_Capability1" />
-                    </Border>
+            <StackPanel Spacing="8">
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_ModelManager_Capability1" />
+                </Border>
 
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_ModelManager_Capability2" />
-                    </Border>
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_ModelManager_Capability2" />
+                </Border>
 
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_ModelManager_Capability3" />
-                    </Border>
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_ModelManager_Capability3" />
+                </Border>
 
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_ModelManager_Capability4" />
-                    </Border>
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_ModelManager_Capability4" />
+                </Border>
 
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_ModelManager_Capability5" />
-                    </Border>
-                </StackPanel>
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_ModelManager_Capability5" />
+                </Border>
             </StackPanel>
-        </Border>
+        </StackPanel>
     </DataTemplate>
 
     <!-- ===============================================================
          ROW 13: HARDWARE ADVISOR
          =============================================================== -->
     <DataTemplate x:Key="HardwareAdvisorTemplate">
-        <Border Style="{StaticResource CardStyle}">
-            <StackPanel Spacing="16">
-                <!-- Section Header -->
-                <controls:EngravedLabel x:Uid="UserGuide_HardwareAdvisor_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
+        <StackPanel Spacing="16">
+            <!-- Section Header -->
+            <controls:EngravedLabel x:Uid="UserGuide_HardwareAdvisor_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_HardwareAdvisor_Description" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_HardwareAdvisor_Description" />
 
-                <!-- Features -->
-                <controls:EngravedLabel x:Uid="UserGuide_HardwareAdvisor_Detects_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
+            <!-- Features -->
+            <TextBlock x:Uid="UserGuide_HardwareAdvisor_Detects_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
 
-                <StackPanel Spacing="8">
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_HardwareAdvisor_Detect1" />
-                    </Border>
+            <StackPanel Spacing="8">
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_HardwareAdvisor_Detect1" />
+                </Border>
 
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_HardwareAdvisor_Detect2" />
-                    </Border>
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_HardwareAdvisor_Detect2" />
+                </Border>
 
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_HardwareAdvisor_Detect3" />
-                    </Border>
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_HardwareAdvisor_Detect3" />
+                </Border>
 
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_HardwareAdvisor_Detect4" />
-                    </Border>
-                </StackPanel>
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_HardwareAdvisor_Detect4" />
+                </Border>
             </StackPanel>
-        </Border>
+        </StackPanel>
     </DataTemplate>
 
     <!-- ===============================================================
          ROW 14: SETTINGS
          =============================================================== -->
     <DataTemplate x:Key="SettingsTemplate">
-        <Border Style="{StaticResource CardStyle}">
-            <StackPanel Spacing="16">
-                <!-- Section Header -->
-                <controls:EngravedLabel x:Uid="UserGuide_Settings_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
+        <StackPanel Spacing="16">
+            <!-- Section Header -->
+            <controls:EngravedLabel x:Uid="UserGuide_Settings_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_Settings_Description" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_Settings_Description" />
 
-                <!-- Settings Groups -->
-                <Grid ColumnSpacing="12" RowSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
+            <!-- Settings Groups -->
+            <Grid ColumnSpacing="12" RowSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-                    <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource CardInsetStyle}">
-                        <StackPanel Spacing="4">
-                            <TextBlock x:Uid="UserGuide_Settings_Group1_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Settings_Group1_Description"
-                                       Style="{StaticResource BodySmallStyle}" />
-                        </StackPanel>
-                    </Border>
+                <StackPanel Grid.Column="0" Grid.Row="0" Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Settings_Group1_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Settings_Group1_Description"
+                               Style="{StaticResource BodySmallStyle}" />
+                </StackPanel>
 
-                    <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource CardInsetStyle}">
-                        <StackPanel Spacing="4">
-                            <TextBlock x:Uid="UserGuide_Settings_Group2_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Settings_Group2_Description"
-                                       Style="{StaticResource BodySmallStyle}" />
-                        </StackPanel>
-                    </Border>
+                <StackPanel Grid.Column="1" Grid.Row="0" Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Settings_Group2_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Settings_Group2_Description"
+                               Style="{StaticResource BodySmallStyle}" />
+                </StackPanel>
 
-                    <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardInsetStyle}">
-                        <StackPanel Spacing="4">
-                            <TextBlock x:Uid="UserGuide_Settings_Group3_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Settings_Group3_Description"
-                                       Style="{StaticResource BodySmallStyle}" />
-                        </StackPanel>
-                    </Border>
+                <StackPanel Grid.Column="0" Grid.Row="1" Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Settings_Group3_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Settings_Group3_Description"
+                               Style="{StaticResource BodySmallStyle}" />
+                </StackPanel>
 
-                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource CardInsetStyle}">
-                        <StackPanel Spacing="4">
-                            <TextBlock x:Uid="UserGuide_Settings_Group4_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Settings_Group4_Description"
-                                       Style="{StaticResource BodySmallStyle}" />
-                        </StackPanel>
-                    </Border>
-                </Grid>
+                <StackPanel Grid.Column="1" Grid.Row="1" Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Settings_Group4_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Settings_Group4_Description"
+                               Style="{StaticResource BodySmallStyle}" />
+                </StackPanel>
+            </Grid>
 
-                <TextBlock Style="{StaticResource BodySecondaryStyle}"
-                           x:Uid="UserGuide_Settings_Shortcut" />
-            </StackPanel>
-        </Border>
+            <TextBlock Style="{StaticResource BodySecondaryStyle}"
+                       x:Uid="UserGuide_Settings_Shortcut" />
+        </StackPanel>
     </DataTemplate>
 
     <!-- ===============================================================
          ROW 15: KEYBOARD SHORTCUTS
          =============================================================== -->
     <DataTemplate x:Key="KeyboardShortcutsTemplate">
-        <Border Style="{StaticResource CardStyle}">
-            <StackPanel Spacing="16">
-                <!-- Section Header -->
-                <controls:EngravedLabel x:Uid="UserGuide_KeyboardShortcuts_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
+        <StackPanel Spacing="16">
+            <!-- Section Header -->
+            <controls:EngravedLabel x:Uid="UserGuide_KeyboardShortcuts_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_KeyboardShortcuts_Description" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_KeyboardShortcuts_Description" />
 
-                <!-- Shortcuts Table -->
-                <StackPanel Spacing="0">
+            <!-- Shortcuts Table -->
+            <StackPanel Spacing="8">
 
-                    <!-- Table Header -->
-                    <Border Background="{ThemeResource CardBrush}"
-                            CornerRadius="8,8,0,0"
-                            BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1,1,1,0"
-                            Padding="16,8">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="200" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <controls:EngravedLabel x:Uid="UserGuide_KeyboardShortcuts_Table_Shortcut"
-                                       Style="{StaticResource PlateLabelStyle}" />
-                            <controls:EngravedLabel Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Table_Action"
-                                       Style="{StaticResource PlateLabelStyle}" />
-                        </Grid>
-                    </Border>
+                <!-- Table Header -->
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <controls:EngravedLabel x:Uid="UserGuide_KeyboardShortcuts_Table_Shortcut"
+                                   Style="{StaticResource PlateLabelStyle}" />
+                        <controls:EngravedLabel Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Table_Action"
+                                   Style="{StaticResource PlateLabelStyle}" />
+                    </Grid>
+                </Border>
 
-                    <!-- Ctrl+K -->
-                    <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1,1,1,0"
-                            Padding="16,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="200" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid ColumnSpacing="4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                    <Border Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
-                                               VerticalAlignment="Center" />
-                                    <Border Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="K" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                            </Grid>
-                            <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action1"
-                                       Style="{StaticResource BodyStyle}" VerticalAlignment="Center" />
-                        </Grid>
-                    </Border>
+                <!-- Ctrl+K -->
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Ctrl+K" Style="{StaticResource MonoStyle}" />
+                        <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action1"
+                                   Style="{StaticResource BodyStyle}" />
+                    </Grid>
+                </Border>
 
-                    <!-- Ctrl+N -->
-                    <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1,1,1,0"
-                            Padding="16,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="200" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid ColumnSpacing="4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                    <Border Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
-                                               VerticalAlignment="Center" />
-                                    <Border Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="N" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                            </Grid>
-                            <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action2"
-                                       Style="{StaticResource BodyStyle}" VerticalAlignment="Center" />
-                        </Grid>
-                    </Border>
+                <!-- Ctrl+N -->
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Ctrl+N" Style="{StaticResource MonoStyle}" />
+                        <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action2"
+                                   Style="{StaticResource BodyStyle}" />
+                    </Grid>
+                </Border>
 
-                    <!-- Ctrl+I -->
-                    <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1,1,1,0"
-                            Padding="16,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="200" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid ColumnSpacing="4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                    <Border Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
-                                               VerticalAlignment="Center" />
-                                    <Border Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="I" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                            </Grid>
-                            <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action3"
-                                       Style="{StaticResource BodyStyle}" VerticalAlignment="Center" />
-                        </Grid>
-                    </Border>
+                <!-- Ctrl+I -->
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Ctrl+I" Style="{StaticResource MonoStyle}" />
+                        <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action3"
+                                   Style="{StaticResource BodyStyle}" />
+                    </Grid>
+                </Border>
 
-                    <!-- Ctrl+F -->
-                    <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1,1,1,0"
-                            Padding="16,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="200" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid ColumnSpacing="4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                    <Border Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
-                                               VerticalAlignment="Center" />
-                                    <Border Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="F" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                            </Grid>
-                            <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action4"
-                                       Style="{StaticResource BodyStyle}" VerticalAlignment="Center" />
-                        </Grid>
-                    </Border>
+                <!-- Ctrl+F -->
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Ctrl+F" Style="{StaticResource MonoStyle}" />
+                        <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action4"
+                                   Style="{StaticResource BodyStyle}" />
+                    </Grid>
+                </Border>
 
-                    <!-- Ctrl+Shift+F -->
-                    <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1,1,1,0"
-                            Padding="16,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="200" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid ColumnSpacing="4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                    <Border Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
-                                               VerticalAlignment="Center" />
-                                    <Border Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="Shift" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                                    <TextBlock Text="+" Style="{StaticResource BodySmallStyle}"
-                                               VerticalAlignment="Center" />
-                                    <Border Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="F" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                            </Grid>
-                            <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action5"
-                                       Style="{StaticResource BodyStyle}" VerticalAlignment="Center" />
-                        </Grid>
-                    </Border>
+                <!-- Ctrl+Shift+F -->
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Ctrl+Shift+F" Style="{StaticResource MonoStyle}" />
+                        <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action5"
+                                   Style="{StaticResource BodyStyle}" />
+                    </Grid>
+                </Border>
 
-                    <!-- Ctrl+, -->
-                    <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1,1,1,0"
-                            Padding="16,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="200" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid ColumnSpacing="4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                    <Border Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
-                                               VerticalAlignment="Center" />
-                                    <Border Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="," Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                            </Grid>
-                            <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action6"
-                                       Style="{StaticResource BodyStyle}" VerticalAlignment="Center" />
-                        </Grid>
-                    </Border>
+                <!-- Ctrl+, -->
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Ctrl+," Style="{StaticResource MonoStyle}" />
+                        <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action6"
+                                   Style="{StaticResource BodyStyle}" />
+                    </Grid>
+                </Border>
 
-                    <!-- Escape -->
-                    <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1,1,1,0"
-                            Padding="16,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="200" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid ColumnSpacing="4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                    <Border Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="Esc" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                            </Grid>
-                            <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action7"
-                                       Style="{StaticResource BodyStyle}" VerticalAlignment="Center" />
-                        </Grid>
-                    </Border>
+                <!-- Escape -->
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Esc" Style="{StaticResource MonoStyle}" />
+                        <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action7"
+                                   Style="{StaticResource BodyStyle}" />
+                    </Grid>
+                </Border>
 
-                    <!-- F1 -->
-                    <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1,1,1,0"
-                            Padding="16,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="200" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid ColumnSpacing="4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                    <Border Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="F1" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                            </Grid>
-                            <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action8"
-                                       Style="{StaticResource BodyStyle}" VerticalAlignment="Center" />
-                        </Grid>
-                    </Border>
+                <!-- F1 -->
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="F1" Style="{StaticResource MonoStyle}" />
+                        <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action8"
+                                   Style="{StaticResource BodyStyle}" />
+                    </Grid>
+                </Border>
 
-                    <!-- Ctrl+P -->
-                    <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1,1,1,0"
-                            Padding="16,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="200" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid ColumnSpacing="4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                    <Border Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
-                                               VerticalAlignment="Center" Margin="4,0" />
-                                    <Border Grid.Column="2" Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4"
-                                            HorizontalAlignment="Left">
-                                        <TextBlock Text="P" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                            </Grid>
-                            <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action9"
-                                       Style="{StaticResource BodyStyle}" VerticalAlignment="Center" />
-                        </Grid>
-                    </Border>
+                <!-- Ctrl+P -->
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Ctrl+P" Style="{StaticResource MonoStyle}" />
+                        <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action9"
+                                   Style="{StaticResource BodyStyle}" />
+                    </Grid>
+                </Border>
 
-                    <!-- Ctrl+D -->
-                    <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1,1,1,0"
-                            Padding="16,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="200" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid ColumnSpacing="4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                    <Border Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
-                                               VerticalAlignment="Center" Margin="4,0" />
-                                    <Border Grid.Column="2" Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4"
-                                            HorizontalAlignment="Left">
-                                        <TextBlock Text="D" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                            </Grid>
-                            <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action10"
-                                       Style="{StaticResource BodyStyle}" VerticalAlignment="Center" />
-                        </Grid>
-                    </Border>
+                <!-- Ctrl+D -->
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Ctrl+D" Style="{StaticResource MonoStyle}" />
+                        <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action10"
+                                   Style="{StaticResource BodyStyle}" />
+                    </Grid>
+                </Border>
 
-                    <!-- Ctrl+G -->
-                    <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1,1,1,0"
-                            Padding="16,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="200" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid ColumnSpacing="4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                    <Border Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
-                                               VerticalAlignment="Center" Margin="4,0" />
-                                    <Border Grid.Column="2" Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4"
-                                            HorizontalAlignment="Left">
-                                        <TextBlock Text="G" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                            </Grid>
-                            <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action11"
-                                       Style="{StaticResource BodyStyle}" VerticalAlignment="Center" />
-                        </Grid>
-                    </Border>
+                <!-- Ctrl+G -->
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Ctrl+G" Style="{StaticResource MonoStyle}" />
+                        <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action11"
+                                   Style="{StaticResource BodyStyle}" />
+                    </Grid>
+                </Border>
 
-                    <!-- Ctrl+Shift+W -->
-                    <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1,1,1,0"
-                            Padding="16,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="200" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid ColumnSpacing="4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                    <Border Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
-                                               VerticalAlignment="Center" Margin="4,0" />
-                                    <Border Grid.Column="2" Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="Shift" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                                    <TextBlock Grid.Column="3" Text="+" Style="{StaticResource BodySmallStyle}"
-                                               VerticalAlignment="Center" Margin="4,0" />
-                                    <Border Grid.Column="4" Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4"
-                                            HorizontalAlignment="Left">
-                                        <TextBlock Text="W" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                            </Grid>
-                            <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action12"
-                                       Style="{StaticResource BodyStyle}" VerticalAlignment="Center" />
-                        </Grid>
-                    </Border>
+                <!-- Ctrl+Shift+W -->
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Ctrl+Shift+W" Style="{StaticResource MonoStyle}" />
+                        <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action12"
+                                   Style="{StaticResource BodyStyle}" />
+                    </Grid>
+                </Border>
 
-                    <!-- Ctrl+Shift+E -->
-                    <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1,1,1,0"
-                            Padding="16,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="200" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid ColumnSpacing="4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                    <Border Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
-                                               VerticalAlignment="Center" Margin="4,0" />
-                                    <Border Grid.Column="2" Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="Shift" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                                    <TextBlock Grid.Column="3" Text="+" Style="{StaticResource BodySmallStyle}"
-                                               VerticalAlignment="Center" Margin="4,0" />
-                                    <Border Grid.Column="4" Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4"
-                                            HorizontalAlignment="Left">
-                                        <TextBlock Text="E" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                            </Grid>
-                            <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action13"
-                                       Style="{StaticResource BodyStyle}" VerticalAlignment="Center" />
-                        </Grid>
-                    </Border>
+                <!-- Ctrl+Shift+E -->
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Ctrl+Shift+E" Style="{StaticResource MonoStyle}" />
+                        <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action13"
+                                   Style="{StaticResource BodyStyle}" />
+                    </Grid>
+                </Border>
 
-                    <!-- Ctrl+Shift+A -->
-                    <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1,1,1,0"
-                            Padding="16,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="200" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid ColumnSpacing="4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                    <Border Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
-                                               VerticalAlignment="Center" Margin="4,0" />
-                                    <Border Grid.Column="2" Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="Shift" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                                    <TextBlock Grid.Column="3" Text="+" Style="{StaticResource BodySmallStyle}"
-                                               VerticalAlignment="Center" Margin="4,0" />
-                                    <Border Grid.Column="4" Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4"
-                                            HorizontalAlignment="Left">
-                                        <TextBlock Text="A" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                            </Grid>
-                            <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action14"
-                                       Style="{StaticResource BodyStyle}" VerticalAlignment="Center" />
-                        </Grid>
-                    </Border>
+                <!-- Ctrl+Shift+A -->
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Ctrl+Shift+A" Style="{StaticResource MonoStyle}" />
+                        <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action14"
+                                   Style="{StaticResource BodyStyle}" />
+                    </Grid>
+                </Border>
 
-                    <!-- Ctrl+Shift+O -->
-                    <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1,1,1,0"
-                            Padding="16,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="200" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid ColumnSpacing="4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                    <Border Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
-                                               VerticalAlignment="Center" Margin="4,0" />
-                                    <Border Grid.Column="2" Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="Shift" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                                    <TextBlock Grid.Column="3" Text="+" Style="{StaticResource BodySmallStyle}"
-                                               VerticalAlignment="Center" Margin="4,0" />
-                                    <Border Grid.Column="4" Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4"
-                                            HorizontalAlignment="Left">
-                                        <TextBlock Text="O" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                            </Grid>
-                            <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action15"
-                                       Style="{StaticResource BodyStyle}" VerticalAlignment="Center" />
-                        </Grid>
-                    </Border>
+                <!-- Ctrl+Shift+O -->
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Ctrl+Shift+O" Style="{StaticResource MonoStyle}" />
+                        <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action15"
+                                   Style="{StaticResource BodyStyle}" />
+                    </Grid>
+                </Border>
 
-                    <!-- Ctrl+1...9 (last row, closed bottom corners) -->
-                    <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1"
-                            CornerRadius="0,0,8,8"
-                            Padding="16,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="200" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid ColumnSpacing="4">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                    <Border Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4">
-                                        <TextBlock Text="Ctrl" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                                    <TextBlock Grid.Column="1" Text="+" Style="{StaticResource BodySmallStyle}"
-                                               VerticalAlignment="Center" Margin="4,0" />
-                                    <Border Grid.Column="2" Background="{ThemeResource CardElevatedBrush}"
-                                            BorderBrush="{ThemeResource BorderMediumBrush}"
-                                            BorderThickness="1"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="8,4"
-                                            HorizontalAlignment="Left">
-                                        <TextBlock Text="1-9" Style="{StaticResource MonoSmallStyle}"
-                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
-                                    </Border>
-                            </Grid>
-                            <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action16"
-                                       Style="{StaticResource BodyStyle}" VerticalAlignment="Center" />
-                        </Grid>
-                    </Border>
+                <!-- Ctrl+1...9 (last row, closed bottom corners) -->
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Ctrl+1-9" Style="{StaticResource MonoStyle}" />
+                        <TextBlock Grid.Column="1" x:Uid="UserGuide_KeyboardShortcuts_Action16"
+                                   Style="{StaticResource BodyStyle}" />
+                    </Grid>
+                </Border>
 
-                </StackPanel>
-
-                <TextBlock Style="{StaticResource BodySecondaryStyle}"
-                           x:Uid="UserGuide_KeyboardShortcuts_Footer" />
             </StackPanel>
-        </Border>
+
+            <TextBlock Style="{StaticResource BodySecondaryStyle}"
+                       x:Uid="UserGuide_KeyboardShortcuts_Footer" />
+        </StackPanel>
     </DataTemplate>
 
     <!-- ===============================================================
          ROW 16: COMMAND PALETTE
          =============================================================== -->
     <DataTemplate x:Key="CommandPaletteTemplate">
-        <Border Style="{StaticResource CardStyle}">
-            <StackPanel Spacing="16">
-                <!-- Section Header -->
-                <controls:EngravedLabel x:Uid="UserGuide_CommandPalette_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
+        <StackPanel Spacing="16">
+            <!-- Section Header -->
+            <controls:EngravedLabel x:Uid="UserGuide_CommandPalette_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_CommandPalette_Description" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_CommandPalette_Description" />
 
-                <controls:EngravedLabel x:Uid="UserGuide_CommandPalette_HowToUse_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
+            <TextBlock x:Uid="UserGuide_CommandPalette_HowToUse_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
 
-                <StackPanel Spacing="8">
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="1" Style="{StaticResource StepNumberStyle}" />
-                        <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
-                                   x:Uid="UserGuide_CommandPalette_Step1" />
-                    </Grid>
+            <StackPanel Spacing="8">
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="1" Style="{StaticResource StepNumberStyle}" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_CommandPalette_Step1" />
+                </Grid>
 
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="2" Style="{StaticResource StepNumberStyle}" />
-                        <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
-                                   x:Uid="UserGuide_CommandPalette_Step2" />
-                    </Grid>
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="2" Style="{StaticResource StepNumberStyle}" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_CommandPalette_Step2" />
+                </Grid>
 
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Text="3" Style="{StaticResource StepNumberStyle}" />
-                        <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}" VerticalAlignment="Center"
-                                   x:Uid="UserGuide_CommandPalette_Step3" />
-                    </Grid>
-                </StackPanel>
-
-                <TextBlock Style="{StaticResource BodySecondaryStyle}"
-                           x:Uid="UserGuide_CommandPalette_Coverage" />
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="3" Style="{StaticResource StepNumberStyle}" />
+                    <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_CommandPalette_Step3" />
+                </Grid>
             </StackPanel>
-        </Border>
+
+            <TextBlock Style="{StaticResource BodySecondaryStyle}"
+                       x:Uid="UserGuide_CommandPalette_Coverage" />
+        </StackPanel>
     </DataTemplate>
 
     <!-- ===============================================================
          ROW 17: SUPPORTED FILE FORMATS
          =============================================================== -->
     <DataTemplate x:Key="SupportedFileFormatsTemplate">
-        <Border Style="{StaticResource CardStyle}">
-            <StackPanel Spacing="16">
-                <!-- Section Header -->
-                <controls:EngravedLabel x:Uid="UserGuide_FileFormats_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
+        <StackPanel Spacing="16">
+            <!-- Section Header -->
+            <controls:EngravedLabel x:Uid="UserGuide_FileFormats_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_FileFormats_Description" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_FileFormats_Description" />
 
-                <!-- File Format Table -->
-                <StackPanel Spacing="0">
+            <!-- File Format Table -->
+            <StackPanel Spacing="8">
 
-                    <!-- Table Header -->
-                    <Border Background="{ThemeResource CardBrush}"
-                            CornerRadius="8,8,0,0"
-                            BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1,1,1,0"
-                            Padding="16,8">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="160" />
-                                <ColumnDefinition Width="120" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <controls:EngravedLabel x:Uid="UserGuide_FileFormats_Table_Format"
-                                       Style="{StaticResource PlateLabelStyle}" />
-                            <controls:EngravedLabel Grid.Column="1" x:Uid="UserGuide_FileFormats_Table_Extension"
-                                       Style="{StaticResource PlateLabelStyle}" />
-                            <controls:EngravedLabel Grid.Column="2" x:Uid="UserGuide_FileFormats_Table_Extraction"
-                                       Style="{StaticResource PlateLabelStyle}" />
-                        </Grid>
-                    </Border>
+                <!-- Table Header -->
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="160" />
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <controls:EngravedLabel x:Uid="UserGuide_FileFormats_Table_Format"
+                                   Style="{StaticResource PlateLabelStyle}" />
+                        <controls:EngravedLabel Grid.Column="1" x:Uid="UserGuide_FileFormats_Table_Extension"
+                                   Style="{StaticResource PlateLabelStyle}" />
+                        <controls:EngravedLabel Grid.Column="2" x:Uid="UserGuide_FileFormats_Table_Extraction"
+                                   Style="{StaticResource PlateLabelStyle}" />
+                    </Grid>
+                </Border>
 
-                    <!-- PDF -->
-                    <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1,1,1,0"
-                            Padding="16,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="160" />
-                                <ColumnDefinition Width="120" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock x:Uid="UserGuide_FileFormats_PDF"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock Grid.Column="1" Text=".pdf" Style="{StaticResource MonoSmallStyle}" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="2" x:Uid="UserGuide_FileFormats_PDF_Extraction"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </Grid>
-                    </Border>
+                <!-- PDF -->
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="160" />
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Uid="UserGuide_FileFormats_PDF"
+                                   Style="{StaticResource BodyStrongStyle}" />
+                        <TextBlock Grid.Column="1" Text=".pdf" Style="{StaticResource MonoSmallStyle}" />
+                        <TextBlock Grid.Column="2" x:Uid="UserGuide_FileFormats_PDF_Extraction"
+                                   Style="{StaticResource BodySecondaryStyle}" />
+                    </Grid>
+                </Border>
 
-                    <!-- Word -->
-                    <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1,1,1,0"
-                            Padding="16,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="160" />
-                                <ColumnDefinition Width="120" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock x:Uid="UserGuide_FileFormats_Word"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock Grid.Column="1" Text=".docx" Style="{StaticResource MonoSmallStyle}" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="2" x:Uid="UserGuide_FileFormats_Word_Extraction"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </Grid>
-                    </Border>
+                <!-- Word -->
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="160" />
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Uid="UserGuide_FileFormats_Word"
+                                   Style="{StaticResource BodyStrongStyle}" />
+                        <TextBlock Grid.Column="1" Text=".docx" Style="{StaticResource MonoSmallStyle}" />
+                        <TextBlock Grid.Column="2" x:Uid="UserGuide_FileFormats_Word_Extraction"
+                                   Style="{StaticResource BodySecondaryStyle}" />
+                    </Grid>
+                </Border>
 
-                    <!-- Plain Text -->
-                    <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1,1,1,0"
-                            Padding="16,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="160" />
-                                <ColumnDefinition Width="120" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock x:Uid="UserGuide_FileFormats_Text"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock Grid.Column="1" Text=".txt" Style="{StaticResource MonoSmallStyle}" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="2" x:Uid="UserGuide_FileFormats_Text_Extraction"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </Grid>
-                    </Border>
+                <!-- Plain Text -->
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="160" />
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Uid="UserGuide_FileFormats_Text"
+                                   Style="{StaticResource BodyStrongStyle}" />
+                        <TextBlock Grid.Column="1" Text=".txt" Style="{StaticResource MonoSmallStyle}" />
+                        <TextBlock Grid.Column="2" x:Uid="UserGuide_FileFormats_Text_Extraction"
+                                   Style="{StaticResource BodySecondaryStyle}" />
+                    </Grid>
+                </Border>
 
-                    <!-- Markdown -->
-                    <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1,1,1,0"
-                            Padding="16,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="160" />
-                                <ColumnDefinition Width="120" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock x:Uid="UserGuide_FileFormats_Markdown"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock Grid.Column="1" Text=".md" Style="{StaticResource MonoSmallStyle}" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="2" x:Uid="UserGuide_FileFormats_Markdown_Extraction"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </Grid>
-                    </Border>
+                <!-- Markdown -->
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="160" />
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Uid="UserGuide_FileFormats_Markdown"
+                                   Style="{StaticResource BodyStrongStyle}" />
+                        <TextBlock Grid.Column="1" Text=".md" Style="{StaticResource MonoSmallStyle}" />
+                        <TextBlock Grid.Column="2" x:Uid="UserGuide_FileFormats_Markdown_Extraction"
+                                   Style="{StaticResource BodySecondaryStyle}" />
+                    </Grid>
+                </Border>
 
-                    <!-- Code Files -->
-                    <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1,1,1,0"
-                            Padding="16,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="160" />
-                                <ColumnDefinition Width="120" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock x:Uid="UserGuide_FileFormats_Code"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock Grid.Column="1" Style="{StaticResource MonoSmallStyle}" VerticalAlignment="Center"
-                                       Text=".cs .py .js ..." />
-                            <TextBlock Grid.Column="2" x:Uid="UserGuide_FileFormats_Code_Extraction"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </Grid>
-                    </Border>
+                <!-- Code Files -->
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="160" />
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Uid="UserGuide_FileFormats_Code"
+                                   Style="{StaticResource BodyStrongStyle}" />
+                        <TextBlock Grid.Column="1" Style="{StaticResource MonoSmallStyle}"
+                                   Text=".cs .py .js ..." />
+                        <TextBlock Grid.Column="2" x:Uid="UserGuide_FileFormats_Code_Extraction"
+                                   Style="{StaticResource BodySecondaryStyle}" />
+                    </Grid>
+                </Border>
 
-                    <!-- Images (last row, bottom corners) -->
-                    <Border BorderBrush="{ThemeResource BorderSubtleBrush}"
-                            BorderThickness="1"
-                            CornerRadius="0,0,8,8"
-                            Padding="16,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="160" />
-                                <ColumnDefinition Width="120" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock x:Uid="UserGuide_FileFormats_Images"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock Grid.Column="1" Text=".png .jpg .jpeg" Style="{StaticResource MonoSmallStyle}" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="2" x:Uid="UserGuide_FileFormats_Images_Extraction"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </Grid>
-                    </Border>
+                <!-- Images (last row, bottom corners) -->
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="160" />
+                            <ColumnDefinition Width="120" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Uid="UserGuide_FileFormats_Images"
+                                   Style="{StaticResource BodyStrongStyle}" />
+                        <TextBlock Grid.Column="1" Text=".png .jpg .jpeg" Style="{StaticResource MonoSmallStyle}" />
+                        <TextBlock Grid.Column="2" x:Uid="UserGuide_FileFormats_Images_Extraction"
+                                   Style="{StaticResource BodySecondaryStyle}" />
+                    </Grid>
+                </Border>
 
-                </StackPanel>
-
-                <TextBlock Style="{StaticResource BodySecondaryStyle}"
-                           x:Uid="UserGuide_FileFormats_CodeList" />
             </StackPanel>
-        </Border>
+
+            <TextBlock Style="{StaticResource BodySecondaryStyle}"
+                       x:Uid="UserGuide_FileFormats_CodeList" />
+        </StackPanel>
     </DataTemplate>
 
     <!-- ===============================================================
          ROW 18: TROUBLESHOOTING
          =============================================================== -->
     <DataTemplate x:Key="TroubleshootingTemplate">
-        <Border Style="{StaticResource CardStyle}">
-            <StackPanel Spacing="16">
-                <!-- Section Header -->
-                <controls:EngravedLabel x:Uid="UserGuide_Troubleshooting_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
+        <StackPanel Spacing="16">
+            <!-- Section Header -->
+            <controls:EngravedLabel x:Uid="UserGuide_Troubleshooting_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_Troubleshooting_Description" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_Troubleshooting_Description" />
 
-                <!-- Issue 1: Ollama not detected -->
-                <Border Style="{StaticResource CardInsetStyle}">
-                    <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="UserGuide_Troubleshooting_Issue1_Title"
-                                   Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock Style="{StaticResource BodySecondaryStyle}"
-                                   x:Uid="UserGuide_Troubleshooting_Issue1_Description" />
-                    </StackPanel>
-                </Border>
-
-                <!-- Issue 2: Slow responses -->
-                <Border Style="{StaticResource CardInsetStyle}">
-                    <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="UserGuide_Troubleshooting_Issue2_Title"
-                                   Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock Style="{StaticResource BodySecondaryStyle}"
-                                   x:Uid="UserGuide_Troubleshooting_Issue2_Description" />
-                    </StackPanel>
-                </Border>
-
-                <!-- Issue 3: Documents not indexing -->
-                <Border Style="{StaticResource CardInsetStyle}">
-                    <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="UserGuide_Troubleshooting_Issue3_Title"
-                                   Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock Style="{StaticResource BodySecondaryStyle}"
-                                   x:Uid="UserGuide_Troubleshooting_Issue3_Description" />
-                    </StackPanel>
-                </Border>
-
-                <!-- Issue 4: High memory usage -->
-                <Border Style="{StaticResource CardInsetStyle}">
-                    <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="UserGuide_Troubleshooting_Issue4_Title"
-                                   Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock Style="{StaticResource BodySecondaryStyle}"
-                                   x:Uid="UserGuide_Troubleshooting_Issue4_Description" />
-                    </StackPanel>
-                </Border>
-
-                <!-- Issue 5: Search returns no results -->
-                <Border Style="{StaticResource CardInsetStyle}">
-                    <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="UserGuide_Troubleshooting_Issue5_Title"
-                                   Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock Style="{StaticResource BodySecondaryStyle}"
-                                   x:Uid="UserGuide_Troubleshooting_Issue5_Description" />
-                    </StackPanel>
-                </Border>
+            <!-- Issue 1: Ollama not detected -->
+            <StackPanel Spacing="8">
+                <TextBlock x:Uid="UserGuide_Troubleshooting_Issue1_Title"
+                           Style="{StaticResource HeadingSmallStyle}"
+                           AutomationProperties.HeadingLevel="Level3" />
+                <TextBlock Style="{StaticResource BodySecondaryStyle}"
+                           x:Uid="UserGuide_Troubleshooting_Issue1_Description" />
             </StackPanel>
-        </Border>
+
+            <!-- Issue 2: Slow responses -->
+            <StackPanel Spacing="8">
+                <TextBlock x:Uid="UserGuide_Troubleshooting_Issue2_Title"
+                           Style="{StaticResource HeadingSmallStyle}"
+                           AutomationProperties.HeadingLevel="Level3" />
+                <TextBlock Style="{StaticResource BodySecondaryStyle}"
+                           x:Uid="UserGuide_Troubleshooting_Issue2_Description" />
+            </StackPanel>
+
+            <!-- Issue 3: Documents not indexing -->
+            <StackPanel Spacing="8">
+                <TextBlock x:Uid="UserGuide_Troubleshooting_Issue3_Title"
+                           Style="{StaticResource HeadingSmallStyle}"
+                           AutomationProperties.HeadingLevel="Level3" />
+                <TextBlock Style="{StaticResource BodySecondaryStyle}"
+                           x:Uid="UserGuide_Troubleshooting_Issue3_Description" />
+            </StackPanel>
+
+            <!-- Issue 4: High memory usage -->
+            <StackPanel Spacing="8">
+                <TextBlock x:Uid="UserGuide_Troubleshooting_Issue4_Title"
+                           Style="{StaticResource HeadingSmallStyle}"
+                           AutomationProperties.HeadingLevel="Level3" />
+                <TextBlock Style="{StaticResource BodySecondaryStyle}"
+                           x:Uid="UserGuide_Troubleshooting_Issue4_Description" />
+            </StackPanel>
+
+            <!-- Issue 5: Search returns no results -->
+            <StackPanel Spacing="8">
+                <TextBlock x:Uid="UserGuide_Troubleshooting_Issue5_Title"
+                           Style="{StaticResource HeadingSmallStyle}"
+                           AutomationProperties.HeadingLevel="Level3" />
+                <TextBlock Style="{StaticResource BodySecondaryStyle}"
+                           x:Uid="UserGuide_Troubleshooting_Issue5_Description" />
+            </StackPanel>
+        </StackPanel>
     </DataTemplate>
 
     <!-- ===============================================================
          ROW 19: PRIVACY & SECURITY
          =============================================================== -->
     <DataTemplate x:Key="PrivacyAndSecurityTemplate">
-        <Border Style="{StaticResource CardInsetStyle}">
-            <StackPanel Spacing="16">
-                <!-- Section Header -->
-                <controls:EngravedLabel x:Uid="UserGuide_Privacy_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
+        <StackPanel Spacing="16">
+            <!-- Section Header -->
+            <controls:EngravedLabel x:Uid="UserGuide_Privacy_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_Privacy_Description" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_Privacy_Description" />
 
-                <StackPanel Spacing="8">
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_Privacy_Point1" />
-                    </Border>
+            <StackPanel Spacing="8">
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_Privacy_Point1" />
+                </Border>
 
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_Privacy_Point2" />
-                    </Border>
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_Privacy_Point2" />
+                </Border>
 
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_Privacy_Point3" />
-                    </Border>
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_Privacy_Point3" />
+                </Border>
 
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_Privacy_Point4" />
-                    </Border>
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_Privacy_Point4" />
+                </Border>
 
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_Privacy_Point5" />
-                    </Border>
-                </StackPanel>
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_Privacy_Point5" />
+                </Border>
             </StackPanel>
-        </Border>
+        </StackPanel>
     </DataTemplate>
 
     <!-- ===============================================================
          ROW 20: GETTING HELP
          =============================================================== -->
     <DataTemplate x:Key="GettingHelpTemplate">
-        <Border Style="{StaticResource CardStyle}">
-            <StackPanel Spacing="16">
-                <!-- Section Header -->
-                <controls:EngravedLabel x:Uid="UserGuide_GettingHelp_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
+        <StackPanel Spacing="16">
+            <!-- Section Header -->
+            <controls:EngravedLabel x:Uid="UserGuide_GettingHelp_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_GettingHelp_Description" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_GettingHelp_Description" />
 
-                <Grid ColumnSpacing="16" RowSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
+            <Grid ColumnSpacing="16" RowSpacing="12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
 
-                    <Border Grid.Column="0" Style="{StaticResource CardInsetStyle}">
-                        <StackPanel Spacing="4">
-                            <TextBlock x:Uid="UserGuide_GettingHelp_Email_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock Text="support@strategia-x.com"
-                                       Style="{StaticResource MonoStyle}"
-                                       Foreground="{ThemeResource TextSecondaryBrush}" />
-                            <TextBlock x:Uid="UserGuide_GettingHelp_Email_Description"
-                                       Style="{StaticResource BodySmallStyle}" />
-                        </StackPanel>
-                    </Border>
+                <StackPanel Grid.Column="0" Spacing="4">
+                    <TextBlock x:Uid="UserGuide_GettingHelp_Email_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock Text="support@strategia-x.com"
+                               Style="{StaticResource MonoStyle}"
+                               Foreground="{ThemeResource TextSecondaryBrush}" />
+                    <TextBlock x:Uid="UserGuide_GettingHelp_Email_Description"
+                               Style="{StaticResource BodySmallStyle}" />
+                </StackPanel>
 
-                    <Border Grid.Column="1" Style="{StaticResource CardInsetStyle}">
-                        <StackPanel Spacing="4">
-                            <TextBlock x:Uid="UserGuide_GettingHelp_Docs_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock Text="docs.strategia-x.com"
-                                       Style="{StaticResource MonoStyle}"
-                                       Foreground="{ThemeResource TextSecondaryBrush}" />
-                            <TextBlock x:Uid="UserGuide_GettingHelp_Docs_Description"
-                                       Style="{StaticResource BodySmallStyle}" />
-                        </StackPanel>
-                    </Border>
-                </Grid>
+                <StackPanel Grid.Column="1" Spacing="4">
+                    <TextBlock x:Uid="UserGuide_GettingHelp_Docs_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock Text="docs.strategia-x.com"
+                               Style="{StaticResource MonoStyle}"
+                               Foreground="{ThemeResource TextSecondaryBrush}" />
+                    <TextBlock x:Uid="UserGuide_GettingHelp_Docs_Description"
+                               Style="{StaticResource BodySmallStyle}" />
+                </StackPanel>
+            </Grid>
 
-                <TextBlock Style="{StaticResource CaptionStyle}"
-                           HorizontalAlignment="Center"
-                           Margin="0,8,0,0">
-                    <Run x:Uid="UserGuide_GettingHelp_Footer1" />
-                    <Run Text="  |  " />
-                    <Run x:Uid="UserGuide_GettingHelp_Footer2" />
-                </TextBlock>
-            </StackPanel>
-        </Border>
+            <TextBlock Style="{StaticResource CaptionStyle}"
+                       HorizontalAlignment="Center"
+                       Margin="0,8,0,0">
+                <Run x:Uid="UserGuide_GettingHelp_Footer1" />
+                <Run Text="  |  " />
+                <Run x:Uid="UserGuide_GettingHelp_Footer2" />
+            </TextBlock>
+        </StackPanel>
     </DataTemplate>
 
 </ResourceDictionary>

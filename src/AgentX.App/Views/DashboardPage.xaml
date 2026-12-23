@@ -114,7 +114,7 @@
                         <controls:Readout Grid.Column="0" x:Uid="Dash_DocsOverline" Label="DOCUMENTS"
                                           Value="{x:Bind ViewModel.TotalDocuments, Mode=OneWay}">
                             <TextBlock Style="{StaticResource StreamDimStyle}">
-                                <Run x:Uid="Dash_AcrossRun" Text="across " /><Run Text="{x:Bind ViewModel.TotalCollections, Mode=OneWay}" /><Run x:Uid="Dash_CollectionsRun" Text=" collections" />
+                                <Run x:Uid="Dash_CollectionsRun" Text="Collections: " /><Run Text="{x:Bind ViewModel.TotalCollections, Mode=OneWay}" />
                             </TextBlock>
                         </controls:Readout>
 
@@ -128,7 +128,7 @@
                         <controls:Readout Grid.Column="2" x:Uid="Dash_AiSessionsOverline" Label="AI SESSIONS"
                                           Value="{x:Bind ViewModel.TotalConversations, Mode=OneWay}">
                             <TextBlock Style="{StaticResource StreamDimStyle}">
-                                <Run Text="{x:Bind helpers:Figures.Grouped(ViewModel.TotalTokensUsed), Mode=OneWay}" /><Run x:Uid="Dash_TokensUsedRun" Text=" tokens used" />
+                                <Run x:Uid="Dash_TokensUsedRun" Text="Tokens used: " /><Run Text="{x:Bind helpers:Figures.Grouped(ViewModel.TotalTokensUsed), Mode=OneWay}" />
                             </TextBlock>
                         </controls:Readout>
 

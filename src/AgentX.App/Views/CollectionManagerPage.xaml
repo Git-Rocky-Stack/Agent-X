@@ -296,7 +296,7 @@
                         <!-- Row 1: Stats badges -->
                         <StackPanel Orientation="Horizontal" Spacing="16">
                             <TextBlock VerticalAlignment="Center" Style="{StaticResource CaptionStyle}">
-                                <Run Text="{x:Bind ViewModel.SelectedCollection.DocumentCount, Mode=OneWay}" /><Run x:Uid="CollMgr_Documents" Text=" documents" />
+                                <Run x:Uid="CollMgr_Documents" Text="Documents: " /><Run Text="{x:Bind ViewModel.SelectedCollection.DocumentCount, Mode=OneWay}" />
                             </TextBlock>
 
                             <TextBlock VerticalAlignment="Center" Text="{x:Bind ViewModel.SelectedCollection.CreatedAtFormatted, Mode=OneWay}"

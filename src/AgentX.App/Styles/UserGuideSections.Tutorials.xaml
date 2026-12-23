@@ -14,106 +14,112 @@
          FIRST CHAT TUTORIAL
          =============================================================== -->
     <DataTemplate x:Key="FirstChatTemplate">
-        <Border Style="{StaticResource CardStyle}">
-            <StackPanel Spacing="16">
-                <!-- Section Header -->
-                <controls:EngravedLabel x:Uid="UserGuide_FirstChat_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
+        <StackPanel Spacing="16">
+            <!-- Section Header -->
+            <controls:EngravedLabel x:Uid="UserGuide_FirstChat_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_FirstChat_Description" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_FirstChat_Description" />
 
-                <!-- Steps -->
-                <controls:EngravedLabel x:Uid="UserGuide_FirstChat_Step1_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
+            <!-- Steps -->
+            <TextBlock x:Uid="UserGuide_FirstChat_Step1_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_FirstChat_Step1" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_FirstChat_Step1" />
 
-                <controls:EngravedLabel x:Uid="UserGuide_FirstChat_Step2_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
+            <TextBlock x:Uid="UserGuide_FirstChat_Step2_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_FirstChat_Step2" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_FirstChat_Step2" />
 
-                <controls:EngravedLabel x:Uid="UserGuide_FirstChat_Step3_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
+            <TextBlock x:Uid="UserGuide_FirstChat_Step3_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_FirstChat_Step3" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_FirstChat_Step3" />
 
-                <Border Style="{StaticResource SeparatorStyle}" />
+            <!-- Tips -->
+            <TextBlock x:Uid="UserGuide_FirstChat_Tips_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
 
-                <!-- Tips -->
-                <controls:EngravedLabel x:Uid="UserGuide_FirstChat_Tips_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
+            <StackPanel Spacing="8">
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_FirstChat_Tip1" />
+                </Border>
 
-                <StackPanel Spacing="8">
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_FirstChat_Tip1" />
-                    </Border>
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_FirstChat_Tip2" />
+                </Border>
 
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_FirstChat_Tip2" />
-                    </Border>
-
-                    <Border Style="{StaticResource SpecRowStyle}">
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="UserGuide_FirstChat_Tip3" />
-                    </Border>
-                </StackPanel>
+                <Border Style="{StaticResource SpecRowStyle}">
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               x:Uid="UserGuide_FirstChat_Tip3" />
+                </Border>
             </StackPanel>
-        </Border>
+        </StackPanel>
     </DataTemplate>
 
     <!-- ===============================================================
          FIRST DOCUMENT TUTORIAL
          =============================================================== -->
     <DataTemplate x:Key="FirstDocumentTemplate">
-        <Border Style="{StaticResource CardStyle}">
-            <StackPanel Spacing="16">
-                <!-- Section Header -->
-                <controls:EngravedLabel x:Uid="UserGuide_FirstDocument_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
+        <StackPanel Spacing="16">
+            <!-- Section Header -->
+            <controls:EngravedLabel x:Uid="UserGuide_FirstDocument_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_FirstDocument_Description" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_FirstDocument_Description" />
 
-                <!-- Steps -->
-                <controls:EngravedLabel x:Uid="UserGuide_FirstDocument_Step1_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
+            <!-- Steps -->
+            <TextBlock x:Uid="UserGuide_FirstDocument_Step1_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_FirstDocument_Step1" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_FirstDocument_Step1" />
 
-                <controls:EngravedLabel x:Uid="UserGuide_FirstDocument_Step2_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
+            <TextBlock x:Uid="UserGuide_FirstDocument_Step2_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_FirstDocument_Step2" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_FirstDocument_Step2" />
 
-                <controls:EngravedLabel x:Uid="UserGuide_FirstDocument_Step3_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
+            <TextBlock x:Uid="UserGuide_FirstDocument_Step3_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_FirstDocument_Step3" />
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_FirstDocument_Step3" />
 
-                <Border Style="{StaticResource SeparatorStyle}" />
+            <!-- Supported Types -->
+            <TextBlock x:Uid="UserGuide_FirstDocument_Supported_Title"
+                       Style="{StaticResource HeadingSmallStyle}"
+                       Margin="0,12,0,0"
+                       AutomationProperties.HeadingLevel="Level3" />
 
-                <!-- Supported Types -->
-                <controls:EngravedLabel x:Uid="UserGuide_FirstDocument_Supported_Title"
-                           Style="{StaticResource SectionTitleStyle}" />
-
-                <Border Style="{StaticResource CardInsetStyle}" Padding="12">
-                    <TextBlock Style="{StaticResource BodyStyle}"
-                               x:Uid="UserGuide_FirstDocument_Supported" />
-                </Border>
-            </StackPanel>
-        </Border>
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_FirstDocument_Supported" />
+        </StackPanel>
     </DataTemplate>
 
 </ResourceDictionary>

@@ -89,8 +89,8 @@ public sealed class SearchViewModelTests
     [Fact]
     public async Task SavedFilters_ShowTheModeNameAndRestoreTheMode()
     {
-        // The badge shows the mode's name from the resources, and applying the filter
-        // restores the mode itself rather than parsing the badge text.
+        // The row shows the mode's name from the resources, and applying the filter
+        // restores the mode itself rather than parsing that name.
         _searchService.Setup(service => service.GetSavedFiltersAsync())
             .ReturnsAsync(new[]
             {
@@ -106,7 +106,7 @@ public sealed class SearchViewModelTests
         await viewModel.InitializeAsync();
 
         var filter = viewModel.SavedFilters.Should().ContainSingle().Subject;
-        filter.SearchType.Should().Be("hybrid");
+        filter.SearchType.Should().Be("Hybrid", "a saved filter names its mode with the word on the mode key");
         filter.Mode.Should().Be(SearchMode.Hybrid);
 
         await viewModel.ApplySavedFilterCommand.ExecuteAsync(filter);

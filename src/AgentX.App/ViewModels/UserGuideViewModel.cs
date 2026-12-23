@@ -300,7 +300,7 @@ public partial class UserGuideViewModel : ObservableObject
             // ===============================================================
 
             new UserGuideSection(
-                TitleKey: "UserGuide_SupportedFileFormats_Title",
+                TitleKey: "UserGuide_FileFormats_Title",
                 TemplateKey: "SupportedFileFormatsTemplate",
                 DisplayOrder: 41
             ),
@@ -324,7 +324,7 @@ public partial class UserGuideViewModel : ObservableObject
             ),
 
             new UserGuideSection(
-                TitleKey: "UserGuide_PrivacySecurity_Title",
+                TitleKey: "UserGuide_Privacy_Title",
                 TemplateKey: "PrivacyAndSecurityTemplate",
                 DisplayOrder: 45
             ),

@@ -43,8 +43,7 @@
                         <TextBlock Text="{x:Bind FormattedTime}"
                                    Style="{StaticResource CaptionStyle}" />
                         <TextBlock Style="{StaticResource CaptionStyle}">
-                            <Run Text="{x:Bind MessageCount}" />
-                            <Run x:Uid="Chat_MsgsLabel" Text="messages" />
+                            <Run x:Uid="Chat_MsgsLabel" Text="Messages: " /><Run Text="{x:Bind MessageCount}" />
                         </TextBlock>
                         <TextBlock Text="{x:Bind FolderName}"
                                    Style="{StaticResource CaptionStyle}"

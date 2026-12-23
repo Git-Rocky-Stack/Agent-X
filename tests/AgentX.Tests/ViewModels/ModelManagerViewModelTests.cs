@@ -68,6 +68,7 @@ public sealed class ModelManagerViewModelTests
         await sut.PullModelCommand.ExecuteAsync(null);
 
         sut.DownloadStatus.Should().Be("Download failed: manifest not found");
+        sut.DownloadOutcome.Should().Be("failed");
         sut.HasError.Should().BeTrue();
         sut.ErrorMessage.Should().Be(
             "Failed to download llama3. Ensure Ollama is available and the model name is correct.");

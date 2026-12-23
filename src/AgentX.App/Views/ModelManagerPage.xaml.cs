@@ -23,13 +23,15 @@ public sealed partial class ModelManagerPage : Page
     private string SpeechToken(bool isInstalled, bool isDownloading) =>
         isDownloading ? "pending" : isInstalled ? "ready" : "idle";
 
-    /// <summary>
-    /// Helper for empty state visibility: returns Visible when model count is 0.
-    /// </summary>
-    private Visibility HasNoModels(int totalModels)
-    {
-        return totalModels == 0 ? Visibility.Visible : Visibility.Collapsed;
-    }
+    /// <summary>The empty list says so only once the models have been read.</summary>
+    private Visibility ShowNoModels(bool isLoading, int totalModels) =>
+        !isLoading && totalModels == 0 ? Visibility.Visible : Visibility.Collapsed;
+
+    private Visibility HasModels(int totalModels) => totalModels > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+    /// <summary>How the last download ended stays on the page until the next one starts.</summary>
+    private Visibility ShowOutcome(bool isDownloading, string status) =>
+        !isDownloading && !string.IsNullOrEmpty(status) ? Visibility.Visible : Visibility.Collapsed;
 
     /// <summary>
     /// LED tone for the connection dot: GO when linked to Ollama, HOLD amber

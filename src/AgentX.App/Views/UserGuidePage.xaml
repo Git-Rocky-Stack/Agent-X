@@ -4,39 +4,66 @@
     xmlns:helpers="using:AgentX.App.Helpers"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:AgentX.App.Controls"
+    xmlns:models="using:AgentX.App.Models"
     Background="Transparent"
     NavigationCacheMode="Enabled">
 
-    <controls:Faceplate>
-        <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto"
-                      HorizontalScrollBarVisibility="Disabled"
-                      Padding="0">
-            <Grid Padding="{StaticResource PaddingPage}" MaxWidth="760" HorizontalAlignment="Center"
-                  MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 760), Mode=OneWay}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Contents: choosing a title goes to it, and the mark follows the reader -->
+        <controls:Faceplate Style="{StaticResource LeftPlateStyle}">
+            <Grid RowSpacing="20">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
-                <!-- Page Header -->
-                <StackPanel Grid.Row="0" Spacing="8" Margin="0,0,0,20">
-                    <controls:EngravedLabel x:Uid="UserGuide_PageHeaderTitle"
-                               Style="{StaticResource PageTitleStyle}"
-                               AutomationProperties.HeadingLevel="Level1" />
-                    <TextBlock x:Uid="UserGuide_PageHeaderDescription"
-                               Style="{StaticResource BodySecondaryStyle}" />
-                </StackPanel>
 
-                <!-- Sections rendered via ItemsControl + DataTemplateSelector -->
-                <ItemsControl Grid.Row="1"
-                              ItemsSource="{x:Bind ViewModel.Sections, Mode=OneWay}"
+                <controls:EngravedLabel x:Name="PageTitle" x:Uid="UserGuide_PageHeaderTitle"
+                                        Style="{StaticResource PageTitleStyle}" />
+
+                <ListView x:Name="ContentsList" Grid.Row="1"
+                          Margin="-12,0,0,0"
+                          AutomationProperties.LabeledBy="{x:Bind PageTitle}"
+                          ItemsSource="{x:Bind Contents}"
+                          SelectionMode="Single"
+                          SelectionChanged="OnTitleChosen"
+                          ItemContainerStyle="{StaticResource PlateListItemStyle}">
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="models:UserGuideSection">
+                            <TextBlock Text="{x:Bind Title}"
+                                       Style="{StaticResource BodyStyle}"
+                                       Margin="12,8" />
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </Grid>
+        </controls:Faceplate>
+
+        <controls:Faceplate Grid.Column="1">
+            <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled"
+                          Padding="0"
+                          ViewChanged="OnReaderMoved">
+                <!-- One reading column; its sections come from Styles/UserGuideSections.*.xaml -->
+                <ItemsControl x:Name="SectionItems"
+                              Padding="{StaticResource PaddingPage}"
+                              Margin="0,12,0,0"
+                              MaxWidth="760"
+                              HorizontalAlignment="Center"
+                              MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 760), Mode=OneWay}"
+                              ItemsSource="{x:Bind Contents}"
                               ItemTemplateSelector="{StaticResource SectionSelector}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <StackPanel Spacing="20" />
+                            <StackPanel Spacing="36" />
                         </ItemsPanelTemplate>
                     </ItemsControl.ItemsPanel>
                 </ItemsControl>
-            </Grid>
-        </ScrollViewer>
-    </controls:Faceplate>
+            </ScrollViewer>
+        </controls:Faceplate>
+    </Grid>
 </Page>

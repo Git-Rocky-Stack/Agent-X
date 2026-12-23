@@ -156,6 +156,7 @@ public sealed partial class EmailSettingsViewModel : ObservableObject
 
             SyncIntervalIndex = SyncIntervalOptions.IndexOf(SyncIntervalMinutes);
             if (SyncIntervalIndex < 0) SyncIntervalIndex = 1;
+            UpdateNextSyncTime();
 
             await CheckConnectionStatusAsync();
             await RefreshFoldersAsync();
@@ -513,6 +514,11 @@ public sealed partial class EmailSettingsViewModel : ObservableObject
 
     // -- Reactive property changes ----------------------------------------------
 
+    partial void OnEnableEmailSyncChanged(bool value)
+    {
+        UpdateNextSyncTime();
+    }
+
     partial void OnSyncIntervalMinutesChanged(int value)
     {
         UpdateNextSyncTime();
@@ -528,7 +534,9 @@ public sealed partial class EmailSettingsViewModel : ObservableObject
 
     private void UpdateNextSyncTime()
     {
-        NextSyncTime = _localization.GetString("EmailSet_EveryMinutes", SyncIntervalMinutes);
+        NextSyncTime = EnableEmailSync
+            ? _localization.GetString("EmailSet_EveryMinutes", SyncIntervalMinutes)
+            : _localization.GetString("EmailSet_ScheduleOff");
     }
 
     private static string FormatSyncTime(DateTime completedAt)

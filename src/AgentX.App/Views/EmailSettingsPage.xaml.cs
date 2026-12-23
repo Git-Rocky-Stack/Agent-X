@@ -20,6 +20,9 @@ public sealed partial class EmailSettingsPage : Page
         Loaded += async (_, _) => await ViewModel.InitializeAsync();
     }
 
+    /// <summary>Lamp word of an account: lit once it is connected.</summary>
+    public static string AccountTone(bool isConnected) => isConnected ? "connected" : "idle";
+
     private async void OnDisconnectGoogleClick(object sender, RoutedEventArgs e)
     {
         // Gmail is a product name, the same in every language.

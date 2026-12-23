@@ -75,7 +75,6 @@
   <data name="Encryption_Description.Text" xml:space="preserve"><value>使用 AES-256（SQLCipher）加密您的 Knowledge Vault。密钥由系统自动管理，并与您的 Windows 账户绑定。</value></data>
 
   <data name="UserGuide_PageHeaderTitle.Text" xml:space="preserve"><value>用户指南</value></data>
-  <data name="UserGuide_PageHeaderDescription.Text" xml:space="preserve"><value>充分用好 Agent-X 所需了解的一切。</value></data>
   <data name="UserGuide_Welcome_Title.Text" xml:space="preserve"><value>欢迎使用 Agent-X</value></data>
   <data name="UserGuide_Welcome_Description1.Text" xml:space="preserve"><value>Agent-X 是一个本地优先的 AI 工作区，用于借助您自己的文档进行思考、研究和写作。默认情况下，它使用在您电脑上运行的内置模型进行对话，并将您的文档和对话保存在本地 SQLite 数据库中，您可以在“设置”中为该数据库加密。除非您选择云端 AI 提供商、设置网页搜索或日历、邮件连接器，或从网页导入页面，否则任何数据都不会离开您的电脑；仪表板底部会列出已开启的服务。</value></data>
   <data name="UserGuide_Welcome_Description2.Text" xml:space="preserve"><value>在一个应用中，您可以与内置模型、在 Ollama 中运行的模型，或在添加 API 密钥后与 OpenAI 和 Anthropic 的模型对话；就您自己的文档提问，并获得基于文档内容的回答（检索增强生成，RAG）；构建带有自动标记、重复检测和知识图谱的 Knowledge Vault；按含义、关键词或两者结合进行搜索（混合搜索通过 Reciprocal Rank Fusion 合并 FTS5 关键词匹配和语义结果）；使用浏览器扩展或网页导入获取网页；转录音频文件；运行多步骤工作流；并通过插件、日历和邮件连接器，以及可浏览和搜索 Vault 的 Android 配套应用来扩展 Agent-X。</value></data>
@@ -951,7 +950,6 @@
   <data name="Voice_TooShortTitle" xml:space="preserve"><value>录音太短</value></data>
   <data name="Voice_TooShortMessage" xml:space="preserve"><value>录音太短，无法转录。请在停止录音前多说一会儿。</value></data>
   <data name="Comp_SummaryTitle.Text" xml:space="preserve"><value>摘要</value></data>
-  <data name="Comp_TokensRun.Text" xml:space="preserve"><value>token</value></data>
   <data name="Comp_MsRun.Text" xml:space="preserve"><value>ms</value></data>
   <data name="Comp_SimilaritiesTitle.Text" xml:space="preserve"><value>相同点</value></data>
   <data name="Comp_DifferencesTitle.Text" xml:space="preserve"><value>差异</value></data>
@@ -1100,8 +1098,6 @@
   <data name="Sync_DismissBtn.Content" xml:space="preserve"><value>关闭</value></data>
   <data name="Sync_LoadingHistory.Text" xml:space="preserve"><value>正在加载同步历史...</value></data>
   <data name="Sync_OpenedFromOpsBadge.Text" xml:space="preserve"><value>从 Operations 打开</value></data>
-  <data name="Sync_ChangesRun.Text" xml:space="preserve"><value> 项更改</value></data>
-  <data name="Sync_ConflictsRun.Text" xml:space="preserve"><value> 项冲突</value></data>
   <data name="Sync_EmptyHistoryHint.Text" xml:space="preserve"><value>每次同步运行后都会列在这里。</value></data>
   <data name="Onb_WelcomeTitle.Text" xml:space="preserve"><value>欢迎使用 Agent-X</value></data>
   <data name="Onb_WelcomeSubtitle.Text" xml:space="preserve"><value>您的本地优先 AI 智能中心</value></data>
@@ -1426,9 +1422,6 @@
   <data name="Dash_RefreshBtn.Content" xml:space="preserve"><value>刷新</value></data>
   <data name="Dash_SetupAiBtn.Content" xml:space="preserve"><value>设置 AI</value></data>
   <data name="Dash_SearchBox.PlaceholderText" xml:space="preserve"><value>搜索 Knowledge Vault...</value></data>
-  <data name="Dash_AcrossRun.Text" xml:space="preserve"><value> / </value></data>
-  <data name="Dash_CollectionsRun.Text" xml:space="preserve"><value> 个合集</value></data>
-  <data name="Dash_TokensUsedRun.Text" xml:space="preserve"><value> token 已用</value></data>
   <data name="Dash_OpsOverviewTitle.Text" xml:space="preserve"><value>运行状况概览</value></data>
   <data name="Dash_OpsOverviewSubtitle.Text" xml:space="preserve"><value>在一个界面上查看会话智能、同步状态、连接器、摄取积压与工作流活动。</value></data>
   <data name="Dash_OpenOperationsBtn.Content" xml:space="preserve"><value>打开 Operations</value></data>
@@ -1465,7 +1458,6 @@
   <data name="Dash_NextStepsSubtitle.Text" xml:space="preserve"><value>基于当前 AI 就绪度、摄取压力、同步状态与工作流势头的最高杠杆行动。</value></data>
   <data name="Dash_AvailableRamLabel.Text" xml:space="preserve"><value>可用内存</value></data>
   <data name="Dash_VaultStorageLabel.Text" xml:space="preserve"><value>Vault 存储</value></data>
-  <data name="Chat_MsgsLabel.Text" xml:space="preserve"><value>条消息</value></data>
   <data name="Chat_InspectContextTip.ToolTipService.ToolTip" xml:space="preserve"><value>查看此回复所用的完整上下文</value></data>
   <data name="Chat_ContextUsedLabel.Text" xml:space="preserve"><value>已用上下文</value></data>
   <data name="Chat_WebSourcesLabel.Text" xml:space="preserve"><value>网页来源</value></data>
@@ -1544,7 +1536,6 @@
   <data name="AskFiles_PageLabel.Text" xml:space="preserve"><value>页</value></data>
   <data name="AskFiles_GroundedNote.Text" xml:space="preserve"><value>所有回答均以您的文档为依据。</value></data>
   <data name="Search_Title.Text" xml:space="preserve"><value>搜索</value></data>
-  <data name="Search_Subtitle.Text" xml:space="preserve"><value>使用语义 AI、关键词或两者结合搜索整个文档库。</value></data>
   <data name="Search_InputBox.PlaceholderText" xml:space="preserve"><value>搜索您的文档...</value></data>
   <data name="Search_SearchBtn.ToolTipService.ToolTip" xml:space="preserve"><value>搜索 (Enter)</value></data>
   <data name="Search_ClearBtn.ToolTipService.ToolTip" xml:space="preserve"><value>清空搜索</value></data>
@@ -1572,11 +1563,6 @@
   <data name="Search_SortOldest.Content" xml:space="preserve"><value>最早优先</value></data>
   <data name="Search_SortFileName.Content" xml:space="preserve"><value>文件名</value></data>
   <data name="Search_SaveFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>将当前搜索保存为筛选器</value></data>
-  <data name="Search_EmptyTitle.Text" xml:space="preserve"><value>搜索您的文档</value></data>
-  <data name="Search_EmptyBody.Text" xml:space="preserve"><value>使用自然语言搜索整个文档库。即使措辞不同,向量嵌入也能找到语义相似的内容。</value></data>
-  <data name="Search_NoResultsTitle.Text" xml:space="preserve"><value>未找到结果</value></data>
-  <data name="Search_NoResultsPrefixRun.Text" xml:space="preserve"><value>未找到“</value></data>
-  <data name="Search_NoResultsSuffixRun.Text" xml:space="preserve"><value>”的相关结果。请尝试其他关键词或放宽筛选条件。</value></data>
   <data name="Search_ClearFiltersBtn.Content" xml:space="preserve"><value>清除筛选器</value></data>
   <data name="Search_PageRun.Text" xml:space="preserve"><value>页</value></data>
   <data name="OAuthApp_Title.Text" xml:space="preserve"><value>OAuth 应用凭据</value></data>
@@ -1603,12 +1589,10 @@
   <data name="OAuthApp_DisconnectMicrosoftFirst" xml:space="preserve"><value>更改或删除此客户端 ID 之前，请先断开 Microsoft 账户的连接：该账户是通过此客户端 ID 登录的。</value></data>
   <data name="OAuthApp_GoogleNotSetUp" xml:space="preserve"><value>尚未设置 Google 登录。请在此页面的“OAuth 应用凭据”中输入客户端 ID 和密钥，保存后再连接。</value></data>
   <data name="OAuthApp_MicrosoftNotSetUp" xml:space="preserve"><value>尚未设置 Microsoft 登录。请在此页面的“OAuth 应用凭据”中输入应用程序（客户端）ID，保存后再连接。</value></data>
-  <data name="Search_ChunkRun.Text" xml:space="preserve"><value>块</value></data>
   <data name="Search_OpenBtn.ToolTipService.ToolTip" xml:space="preserve"><value>在文件资源管理器中打开</value></data>
   <data name="Search_WorkflowBtn.ToolTipService.ToolTip" xml:space="preserve"><value>在工作流中使用此结果</value></data>
   <data name="Search_HistoryTitle.Text" xml:space="preserve"><value>搜索历史</value></data>
   <data name="Search_ClearHistoryBtn.ToolTipService.ToolTip" xml:space="preserve"><value>清空搜索历史</value></data>
-  <data name="Search_HistoryResultsRun.Text" xml:space="preserve"><value>条结果</value></data>
   <data name="Search_SavedFiltersTitle.Text" xml:space="preserve"><value>已保存的筛选器</value></data>
   <data name="Search_ApplyFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>应用此筛选器</value></data>
   <data name="Search_ApplyFilterBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>应用此筛选器</value></data>
@@ -1676,7 +1660,6 @@
   <data name="CollMgr_Loading.Text" xml:space="preserve"><value>正在加载...</value></data>
   <data name="CollMgr_SelectACollection.Text" xml:space="preserve"><value>选择一个合集</value></data>
   <data name="CollMgr_ChooseACollectionFrom.Text" xml:space="preserve"><value>在左侧面板中选择一个合集以查看其文档。合集可帮助您将 Knowledge Vault 整理为主题分组。</value></data>
-  <data name="CollMgr_Documents.Text" xml:space="preserve"><value> 个文档</value></data>
   <data name="CollMgr_Updated.Text" xml:space="preserve"><value>更新于 </value></data>
   <data name="CollMgr_DocumentsInThisCollection.Text" xml:space="preserve"><value>此合集中的文档</value></data>
   <data name="CollMgr_RemoveFromCollectionTip.ToolTipService.ToolTip" xml:space="preserve"><value>从合集中移除</value></data>
@@ -1727,7 +1710,6 @@
   <data name="WebImport_ImportResults.Text" xml:space="preserve"><value>导入结果</value></data>
   <data name="WebImport_Imported.Text" xml:space="preserve"><value>个已导入</value></data>
   <data name="WebImport_Failed.Text" xml:space="preserve"><value>个失败</value></data>
-  <data name="WebImport_Words2.Text" xml:space="preserve"><value>词</value></data>
   <data name="WebImport_ClearResults.Content" xml:space="preserve"><value>清空结果</value></data>
   <data name="WebImport_RssAtomFeed.Text" xml:space="preserve"><value>RSS / Atom 源</value></data>
   <data name="WebImport_SubscribeToAFeed.Text" xml:space="preserve"><value>将源中当前列出的所有条目导入 Knowledge Vault。源只读取一次，之后不会获取新条目。</value></data>
@@ -1738,7 +1720,6 @@
   <data name="WebImport_SitemapUrl.Header" xml:space="preserve"><value>站点地图 URL</value></data>
   <data name="WebImport_ImportFromSitemap.Content" xml:space="preserve"><value>从站点地图导入</value></data>
   <data name="Digest_WeeklyDigest.Text" xml:space="preserve"><value>每周摘要</value></data>
-  <data name="Digest_LoadingDigestReports.Text" xml:space="preserve"><value>正在加载摘要报告...</value></data>
   <data name="CollMgr_DeleteConfirmTitle" xml:space="preserve"><value>删除合集？</value></data>
   <data name="CollMgr_DeleteConfirmMessage" xml:space="preserve"><value>“{0}”将被删除。其中的文档会保留在 Knowledge Vault 中，其子合集会上移一级。此操作无法撤消。</value></data>
   <data name="CollMgr_BulkDeleteConfirmTitle" xml:space="preserve"><value>删除所选合集？</value></data>
@@ -1810,24 +1791,15 @@
   <data name="Settings_GpuLayersAutomatic.Header" xml:space="preserve"><value>自动设置 GPU 层</value></data>
   <data name="Settings_GpuLayers.Text" xml:space="preserve"><value>GPU 层数</value></data>
   <data name="Settings_GpuLayersHint.Text" xml:space="preserve"><value>自动模式会根据 NVIDIA GPU 的显存选择 16 到 33 层（低于 2 GB 时为 0）；设为 0 则模型在 CPU 上运行。仅当安装了 NVIDIA CUDA 12 Toolkit 时，这些层才会在 GPU 上运行。保存后会重新加载内置模型。</value></data>
-  <data name="Digest_NoDigestReportsYet.Text" xml:space="preserve"><value>暂无摘要报告</value></data>
-  <data name="Digest_GenerateYourFirstWeekly.Text" xml:space="preserve"><value>生成您的第一份每周摘要,查看活动汇总、搜索趋势和会话亮点。</value></data>
   <data name="Digest_TopSearches.Text" xml:space="preserve"><value>热门搜索</value></data>
   <data name="Digest_NoSearchesRecordedThis.Text" xml:space="preserve"><value>本时段未记录任何搜索</value></data>
   <data name="Digest_TopCollections.Text" xml:space="preserve"><value>热门合集</value></data>
-  <data name="Digest_Docs.Text" xml:space="preserve"><value> 个文档</value></data>
   <data name="Digest_NoCollectionsConfiguredYet.Text" xml:space="preserve"><value>尚未配置任何合集</value></data>
   <data name="Digest_FileTypesImported.Text" xml:space="preserve"><value>已导入的文件类型</value></data>
-  <data name="Digest_Files.Text" xml:space="preserve"><value> 个文件</value></data>
   <data name="Digest_NoFilesImportedThis.Text" xml:space="preserve"><value>本时段未导入任何文件</value></data>
   <data name="Digest_ConversationHighlights.Text" xml:space="preserve"><value>会话亮点</value></data>
-  <data name="Digest_Messages.Text" xml:space="preserve"><value> 条消息</value></data>
-  <data name="Digest_Tokens.Text" xml:space="preserve"><value> 个 Token</value></data>
   <data name="Digest_NoConversationsThisPeriod.Text" xml:space="preserve"><value>本时段没有会话</value></data>
   <data name="Digest_ReportHistory.Text" xml:space="preserve"><value>报告历史</value></data>
-  <data name="Digest_SelectAPreviousReport.Text" xml:space="preserve"><value>选择要查看的历史报告</value></data>
-  <data name="Digest_Docs2.Text" xml:space="preserve"><value> 个文档</value></data>
-  <data name="Digest_Searches2.Text" xml:space="preserve"><value> 次搜索</value></data>
   <data name="PastSelf_PastSelf.Text" xml:space="preserve"><value>过往的自己</value></data>
   <data name="PastSelf_QueryYourBeliefsInsights.Text" xml:space="preserve"><value>查询您的观点、洞见及其随时间的演变。</value></data>
   <data name="PastSelf_WhatDidIThink.Text" xml:space="preserve"><value>我当时是怎么想的...</value></data>
@@ -1894,7 +1866,6 @@
   <data name="QuickAct_Reasoning.Text" xml:space="preserve"><value>推理依据</value></data>
   <data name="ModelMgr_ManageYourLocalAi.Text" xml:space="preserve"><value>管理在此计算机上运行的 AI 模型：Ollama 模型和语音转文字模型。</value></data>
   <data name="ModelMgr_Refresh.Content" xml:space="preserve"><value>刷新</value></data>
-  <data name="ModelMgr_Models.Text" xml:space="preserve"><value> 个模型</value></data>
   <data name="ModelMgr_PullNewModel.Text" xml:space="preserve"><value>拉取新模型</value></data>
   <data name="ModelMgr_EnterAModelName.Text" xml:space="preserve"><value>输入 Ollama 库中的模型名称,即可下载到本机。</value></data>
   <data name="ModelMgr_EGLlama32Ph.PlaceholderText" xml:space="preserve"><value>例如 llama3.2、mistral、phi3、deepseek-r1</value></data>
@@ -1907,14 +1878,8 @@
   <data name="ModelMgr_CopyModelNameTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>复制模型名称</value></data>
   <data name="ModelMgr_DeleteModelTip.ToolTipService.ToolTip" xml:space="preserve"><value>删除模型</value></data>
   <data name="ModelMgr_DeleteModelTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>删除模型</value></data>
-  <data name="ModelMgr_Params.Text" xml:space="preserve"><value>参数</value></data>
-  <data name="ModelMgr_Ctx.Text" xml:space="preserve"><value>上下文</value></data>
-  <data name="ModelMgr_Digest.Text" xml:space="preserve"><value>摘要:</value></data>
-  <data name="ModelMgr_NoModelsInstalled.Text" xml:space="preserve"><value>未安装任何模型</value></data>
-  <data name="ModelMgr_PullAModelFrom.Text" xml:space="preserve"><value>从 Ollama 库拉取一个模型即可开始。热门选择包括 llama3.2、mistral 和 phi3。</value></data>
   <data name="HwAdvisor_AnalyzeYourSystemTo.Text" xml:space="preserve"><value>分析您的系统,为您的硬件找到最合适的 AI 模型。</value></data>
   <data name="HwAdvisor_ScanningYourHardware.Text" xml:space="preserve"><value>正在扫描您的硬件...</value></data>
-  <data name="HwAdvisor_DetectingGpuCpuMemory.Text" xml:space="preserve"><value>正在检测 GPU、CPU、内存和 NPU 能力。</value></data>
   <data name="HwAdvisor_SomeHardwareDetailsAre.Title" xml:space="preserve"><value>部分硬件信息不可用</value></data>
   <data name="HwAdvisor_NoNpu.Text" xml:space="preserve"><value>未找到神经处理器</value></data>
   <data name="HwAdvisor_RecommendedConfiguration.Text" xml:space="preserve"><value>推荐配置</value></data>
@@ -1923,18 +1888,10 @@
   <data name="HwAdvisor_ChatModels.Text" xml:space="preserve"><value>聊天模型</value></data>
   <data name="HwAdvisor_Installed.Text" xml:space="preserve"><value>已安装</value></data>
   <data name="HwAdvisor_CodeModels.Text" xml:space="preserve"><value>代码模型</value></data>
-  <data name="HwAdvisor_Code.Text" xml:space="preserve"><value>代码</value></data>
-  <data name="HwAdvisor_Installed2.Text" xml:space="preserve"><value>已安装</value></data>
   <data name="HwAdvisor_EmbeddingModels.Text" xml:space="preserve"><value>嵌入模型</value></data>
-  <data name="HwAdvisor_Embedding.Text" xml:space="preserve"><value>嵌入</value></data>
-  <data name="HwAdvisor_Installed3.Text" xml:space="preserve"><value>已安装</value></data>
-  <data name="HwAdvisor_LocalAiOnly.Text" xml:space="preserve"><value>仅本地 AI</value></data>
-  <data name="HwAdvisor_AllModelsRunEntirely.Text" xml:space="preserve"><value> - 所有模型完全在您的硬件上运行。不会向外部服务器发送任何数据,您的硬件信息也绝不会离开本机。</value></data>
   <data name="WfBuilder_Workflows.Text" xml:space="preserve"><value>工作流</value></data>
   <data name="WfBuilder_NewWorkflow.Content" xml:space="preserve"><value>新建工作流</value></data>
   <data name="WfBuilder_ImportWorkflow.Content" xml:space="preserve"><value>导入工作流</value></data>
-  <data name="WfBuilder_Steps.Text" xml:space="preserve"><value> 个步骤</value></data>
-  <data name="WfBuilder_Runs.Text" xml:space="preserve"><value> 次运行</value></data>
   <data name="WfBuilder_UseTemplate.Content" xml:space="preserve"><value>自定义副本</value></data>
   <data name="WfBuilder_Edit.Content" xml:space="preserve"><value>编辑</value></data>
   <data name="WfBuilder_Delete.Content" xml:space="preserve"><value>删除</value></data>
@@ -2034,9 +1991,6 @@
   <data name="Search_WorkflowSourceLabel" xml:space="preserve"><value>已从“{0}”加载搜索上下文</value></data>
   <data name="Search_HistoryJustNow" xml:space="preserve"><value>刚刚</value></data>
   <data name="Search_AllCollections" xml:space="preserve"><value>全部合集</value></data>
-  <data name="Search_SavedFilterModeSemantic" xml:space="preserve"><value>语义</value></data>
-  <data name="Search_SavedFilterModeKeyword" xml:space="preserve"><value>关键词</value></data>
-  <data name="Search_SavedFilterModeHybrid" xml:space="preserve"><value>混合</value></data>
   <data name="Comp_DetailLevelSummary" xml:space="preserve"><value>摘要</value></data>
   <data name="Comp_DetailLevelDetailed" xml:space="preserve"><value>详细</value></data>
   <data name="Comp_LoadDocumentsFailed" xml:space="preserve"><value>无法加载文档</value></data>
@@ -2068,12 +2022,9 @@
   <data name="Graph_ConnectionCountMany" xml:space="preserve"><value>{0} 个连接</value></data>
   <data name="Graph_GraphSummary" xml:space="preserve"><value>{0}，{1}</value></data>
   <data name="Graph_BuildFailed" xml:space="preserve"><value>无法构建图谱</value></data>
-  <data name="Digest_NoReportsYet" xml:space="preserve"><value>暂无摘要报告</value></data>
-  <data name="Digest_LastGenerated" xml:space="preserve"><value>上次生成时间：{0}</value></data>
   <data name="Digest_NoReportsYetGenerateOne" xml:space="preserve"><value>暂无摘要报告。生成一份即可查看您的每周总结。</value></data>
   <data name="Digest_LoadReportsFailed" xml:space="preserve"><value>无法加载报告</value></data>
   <data name="Digest_GeneratingDigest" xml:space="preserve"><value>正在生成每周摘要...</value></data>
-  <data name="Digest_DigestGenerated" xml:space="preserve"><value>摘要已成功生成</value></data>
   <data name="Digest_GenerateDigestFailed" xml:space="preserve"><value>无法生成摘要</value></data>
   <data name="Digest_GeneratedAtFormat" xml:space="preserve"><value>{0:yyyy年M月d日} {0:HH:mm}</value></data>
   <data name="Digest_PeriodFormat" xml:space="preserve"><value>{0:M月d日} - {1:yyyy年M月d日}</value></data>
@@ -2164,8 +2115,6 @@
   <data name="WfBuilder_ExportResult.Content" xml:space="preserve"><value>导出结果</value></data>
   <data name="WfBuilder_NoRunsRecordedYet.Text" xml:space="preserve"><value>尚无运行记录。结果会保存在这里，无需重新运行即可再次打开。</value></data>
   <data name="WfBuilder_StepOutputs.Text" xml:space="preserve"><value>步骤输出</value></data>
-  <data name="WfBuilder_Tokens.Text" xml:space="preserve"><value>个 Token</value></data>
-  <data name="WfBuilder_Tok.Text" xml:space="preserve"><value> 个 Token</value></data>
   <data name="WfBuilder_FinalOutput.Text" xml:space="preserve"><value>最终输出</value></data>
   <data name="WfBuilder_CopyToClipboard.Content" xml:space="preserve"><value>复制到剪贴板</value></data>
   <data name="WfBuilder_SaveAsDocument2.Content" xml:space="preserve"><value>另存为文档</value></data>
@@ -2721,8 +2670,6 @@
   <data name="EmailSet_MaxMessagesPerSync.Text" xml:space="preserve"><value>每次同步的最大邮件数</value></data>
   <data name="EmailSet_SyncDaysBack.Text" xml:space="preserve"><value>同步回溯天数</value></data>
   <data name="EmailSet_IncludeAttachmentNamesIn.Header" xml:space="preserve"><value>将附件名称纳入搜索索引</value></data>
-  <data name="EmailSet_IncludeAttachmentNamesIn.OffContent" xml:space="preserve"><value>不包含</value></data>
-  <data name="EmailSet_IncludeAttachmentNamesIn.OnContent" xml:space="preserve"><value>包含</value></data>
   <data name="EmailSet_FoldersToSync.Text" xml:space="preserve"><value>要同步的文件夹</value></data>
   <data name="EmailSet_FoldersToSyncHint.Text" xml:space="preserve"><value>仅从所选文件夹读取邮件。默认情况下仅选择收件箱。</value></data>
   <data name="EmailSet_RefreshFolders.Content" xml:space="preserve"><value>刷新文件夹</value></data>
@@ -2730,9 +2677,6 @@
   <data name="EmailSet_NoFolderSelected.Text" xml:space="preserve"><value>未选择任何文件夹，因此不会同步任何邮件。</value></data>
   <data name="EmailSet_SaveSettings.Content" xml:space="preserve"><value>保存设置</value></data>
   <data name="EmailSet_SyncNow.Content" xml:space="preserve"><value>立即同步</value></data>
-  <data name="EmailSet_LastSynced.Text" xml:space="preserve"><value>上次同步</value></data>
-  <data name="EmailSet_NextSync.Text" xml:space="preserve"><value>下次同步</value></data>
-  <data name="EmailSet_Status.Text" xml:space="preserve"><value>状态</value></data>
   <data name="CalSet_CalendarConnector.Text" xml:space="preserve"><value>日历连接器</value></data>
   <data name="CalSet_SyncGoogleCalendarAnd.Text" xml:space="preserve"><value>将 Google 日历和 Microsoft Outlook 事件同步到 Knowledge Vault,用于 AI 搜索。</value></data>
   <data name="CalSet_Error.Title" xml:space="preserve"><value>错误</value></data>
@@ -2751,16 +2695,9 @@
   <data name="CalSet_SyncRangePastDays.Text" xml:space="preserve"><value>同步范围:过去天数</value></data>
   <data name="CalSet_SyncRangeFutureDays.Text" xml:space="preserve"><value>同步范围:未来天数</value></data>
   <data name="CalSet_IncludeAttendeeDetails.Header" xml:space="preserve"><value>包含参与者详情</value></data>
-  <data name="CalSet_IncludeAttendeeDetails.OffContent" xml:space="preserve"><value>不包含</value></data>
-  <data name="CalSet_IncludeAttendeeDetails.OnContent" xml:space="preserve"><value>包含</value></data>
   <data name="CalSet_IncludeEventDescriptions.Header" xml:space="preserve"><value>包含事件描述</value></data>
-  <data name="CalSet_IncludeEventDescriptions.OffContent" xml:space="preserve"><value>不包含</value></data>
-  <data name="CalSet_IncludeEventDescriptions.OnContent" xml:space="preserve"><value>包含</value></data>
   <data name="CalSet_SaveSettings.Content" xml:space="preserve"><value>保存设置</value></data>
   <data name="CalSet_SyncNow.Content" xml:space="preserve"><value>立即同步</value></data>
-  <data name="CalSet_LastSynced.Text" xml:space="preserve"><value>上次同步</value></data>
-  <data name="CalSet_NextSync.Text" xml:space="preserve"><value>下次同步</value></data>
-  <data name="CalSet_Status.Text" xml:space="preserve"><value>状态</value></data>
   <data name="Plugin_FocusedConnector.Text" xml:space="preserve"><value>聚焦的连接器</value></data>
   <data name="Plugin_Dismiss.Content" xml:space="preserve"><value>关闭</value></data>
   <data name="ExportDlg_ExportConversation.Title" xml:space="preserve"><value>导出会话</value></data>
@@ -3622,11 +3559,8 @@
   <data name="Dash_SearchLabel.Content" xml:space="preserve"><value>搜索</value></data>
   <data name="Dash_AskFilesLabel.Content" xml:space="preserve"><value>文件问答</value></data>
   <data name="Dash_QuickActionsLabel.Content" xml:space="preserve"><value>快捷操作</value></data>
-  <data name="Digest_GenerateFirstDigest.Content" xml:space="preserve"><value>生成第一份摘要</value></data>
   <data name="HwAdvisor_ReScan.Content" xml:space="preserve"><value>重新扫描</value></data>
   <data name="HwAdvisor_Install.Content" xml:space="preserve"><value>安装</value></data>
-  <data name="HwAdvisor_Install2.Content" xml:space="preserve"><value>安装</value></data>
-  <data name="HwAdvisor_Install3.Content" xml:space="preserve"><value>安装</value></data>
   <data name="Graph_RebuildTheKnowledgeGraphTip.Content" xml:space="preserve"><value>刷新</value></data>
   <data name="Vault_ImportFiles.Content" xml:space="preserve"><value>导入文件</value></data>
   <data name="Vault_ImportFolder.Content" xml:space="preserve"><value>导入文件夹</value></data>
@@ -3678,7 +3612,6 @@
   <data name="Workspace_DeleteProfile.Content" xml:space="preserve"><value>删除配置文件</value></data>
   <data name="Search_SortCombo.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>结果排序</value></data>
   <data name="Search_RelevanceReadout.Label" xml:space="preserve"><value>相关性</value></data>
-  <data name="Digest_GenerateNewDigest.Content" xml:space="preserve"><value>生成新摘要</value></data>
   <data name="Ops_CurrentStatusReadout.Label" xml:space="preserve"><value>当前运行状况</value></data>
   <data name="Onb_ModelSizeUpTo" xml:space="preserve"><value>最多 {0} 参数的模型</value></data>
   <data name="Vault_ViewDetailsTip.Content" xml:space="preserve"><value>详情</value></data>
@@ -3727,4 +3660,55 @@
   <data name="AskFiles_AllCollectionsBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>要提问的集合</value></data>
   <data name="Comp_FocusBox.Header" xml:space="preserve"><value>聚焦主题</value></data>
   <data name="Comp_FocusBox.PlaceholderText" xml:space="preserve"><value>可选</value></data>
+  <data name="UserGuide_AdvancedQueries_Technique1_Title.Text" xml:space="preserve"><value>限定合集</value></data>
+  <data name="UserGuide_AdvancedQueries_Technique2_Title.Text" xml:space="preserve"><value>限定时间</value></data>
+  <data name="UserGuide_AdvancedQueries_Technique3_Title.Text" xml:space="preserve"><value>比较性提问</value></data>
+  <data name="UserGuide_AdvancedQueries_Technique4_Title.Text" xml:space="preserve"><value>结构化输出</value></data>
+  <data name="Digest_GeneratedAt" xml:space="preserve"><value>生成时间：{0}</value></data>
+  <data name="Digest_LoadingReports" xml:space="preserve"><value>正在加载摘要报告...</value></data>
+  <data name="Digest_Generate.Content" xml:space="preserve"><value>生成摘要</value></data>
+  <data name="HwAdvisor_StaysHere.Text" xml:space="preserve"><value>这些读数只保留在本机。</value></data>
+  <data name="ModelMgr_ReadSize.Label" xml:space="preserve"><value>磁盘占用</value></data>
+  <data name="ModelMgr_ReadParameters.Label" xml:space="preserve"><value>参数量</value></data>
+  <data name="ModelMgr_ReadContext.Label" xml:space="preserve"><value>上下文</value></data>
+  <data name="ModelMgr_ReadQuantization.Label" xml:space="preserve"><value>量化</value></data>
+  <data name="EmailSet_IncludeAttachmentNamesIn.OffContent" xml:space="preserve"><value>关</value></data>
+  <data name="EmailSet_IncludeAttachmentNamesIn.OnContent" xml:space="preserve"><value>开</value></data>
+  <data name="EmailSet_ScheduleOff" xml:space="preserve"><value>关</value></data>
+  <data name="EmailSet_LastSynced.Label" xml:space="preserve"><value>上次同步</value></data>
+  <data name="EmailSet_Schedule.Label" xml:space="preserve"><value>计划</value></data>
+  <data name="CalSet_IncludeAttendeeDetails.OffContent" xml:space="preserve"><value>关</value></data>
+  <data name="CalSet_IncludeAttendeeDetails.OnContent" xml:space="preserve"><value>开</value></data>
+  <data name="CalSet_IncludeEventDescriptions.OffContent" xml:space="preserve"><value>关</value></data>
+  <data name="CalSet_IncludeEventDescriptions.OnContent" xml:space="preserve"><value>开</value></data>
+  <data name="CalSet_ScheduleOff" xml:space="preserve"><value>关</value></data>
+  <data name="CalSet_LastSynced.Label" xml:space="preserve"><value>上次同步</value></data>
+  <data name="CalSet_Schedule.Label" xml:space="preserve"><value>计划</value></data>
+  <data name="ModelMgr_NoModelsInstalled.Text" xml:space="preserve"><value>尚未安装模型。请在上方输入名称或选择常用模型，然后选择“拉取模型”。</value></data>
+  <data name="Search_Subtitle.Text" xml:space="preserve"><value>搜索资料库中的所有文档。</value></data>
+  <data name="Search_EmptyBody.Text" xml:space="preserve"><value>“语义”查找与问题含义相同的段落，“关键词”查找完全匹配的词语，“混合”同时使用两者。</value></data>
+  <data name="Search_NoResultsHint.Text" xml:space="preserve"><value>请尝试其他词语、其他模式，或减少筛选条件。</value></data>
+  <data name="Search_SavedFilterModeSemantic" xml:space="preserve"><value>语义</value></data>
+  <data name="Search_SavedFilterModeKeyword" xml:space="preserve"><value>关键词</value></data>
+  <data name="Search_SavedFilterModeHybrid" xml:space="preserve"><value>混合</value></data>
+  <data name="HwAdvisor_NpuFound" xml:space="preserve"><value>神经处理器：{0}</value></data>
+  <data name="Chat_MsgsLabel.Text" xml:space="preserve"><value>消息：</value></data>
+  <data name="Digest_Messages.Text" xml:space="preserve"><value>消息：</value></data>
+  <data name="Digest_Tokens.Text" xml:space="preserve"><value>令牌：</value></data>
+  <data name="Digest_Docs2.Text" xml:space="preserve"><value>文档：</value></data>
+  <data name="Digest_Searches2.Text" xml:space="preserve"><value>搜索：</value></data>
+  <data name="Search_HistoryResultsRun.Text" xml:space="preserve"><value>结果：</value></data>
+  <data name="Sync_ChangesRun.Text" xml:space="preserve"><value>更改：</value></data>
+  <data name="Sync_ConflictsRun.Text" xml:space="preserve"><value>冲突：</value></data>
+  <data name="WebImport_Words2.Text" xml:space="preserve"><value>字数：</value></data>
+  <data name="WfBuilder_Steps.Text" xml:space="preserve"><value>步骤：</value></data>
+  <data name="WfBuilder_Runs.Text" xml:space="preserve"><value>运行：</value></data>
+  <data name="WfBuilder_Tok.Text" xml:space="preserve"><value>令牌：</value></data>
+  <data name="WfBuilder_Tokens.Text" xml:space="preserve"><value>令牌：</value></data>
+  <data name="Comp_TokensRun.Text" xml:space="preserve"><value>令牌：</value></data>
+  <data name="CollMgr_Documents.Text" xml:space="preserve"><value>文档：</value></data>
+  <data name="Dash_CollectionsRun.Text" xml:space="preserve"><value>合集：</value></data>
+  <data name="Dash_TokensUsedRun.Text" xml:space="preserve"><value>已用令牌：</value></data>
+  <data name="Digest_Docs.Text" xml:space="preserve"><value>文档</value></data>
+  <data name="Digest_Files.Text" xml:space="preserve"><value>文件</value></data>
 </root>

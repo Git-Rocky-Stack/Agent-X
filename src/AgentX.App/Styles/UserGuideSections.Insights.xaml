@@ -17,225 +17,185 @@
          DOCUMENT COMPARISON
          =============================================================== -->
     <DataTemplate x:Key="ComparisonTemplate">
-        <Border Style="{StaticResource CardStyle}">
+        <StackPanel Spacing="16">
+            <controls:EngravedLabel x:Uid="UserGuide_Comparison_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
+
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_Comparison_Description" />
+
             <StackPanel Spacing="16">
-                <controls:EngravedLabel x:Uid="UserGuide_Comparison_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Comparison_Feature1_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Comparison_Feature1_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
+                </StackPanel>
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_Comparison_Description" />
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Comparison_Feature2_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Comparison_Feature2_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
+                </StackPanel>
 
-                <StackPanel Spacing="8">
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_Comparison_Feature1_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Comparison_Feature1_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_Comparison_Feature2_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Comparison_Feature2_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_Comparison_Feature3_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Comparison_Feature3_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Comparison_Feature3_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Comparison_Feature3_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
                 </StackPanel>
             </StackPanel>
-        </Border>
+        </StackPanel>
     </DataTemplate>
 
     <!-- ===============================================================
          SMART INBOX
          =============================================================== -->
     <DataTemplate x:Key="InboxTemplate">
-        <Border Style="{StaticResource CardStyle}">
+        <StackPanel Spacing="16">
+            <controls:EngravedLabel x:Uid="UserGuide_Inbox_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
+
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_Inbox_Description" />
+
             <StackPanel Spacing="16">
-                <controls:EngravedLabel x:Uid="UserGuide_Inbox_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Inbox_Feature1_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Inbox_Feature1_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
+                </StackPanel>
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_Inbox_Description" />
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Inbox_Feature2_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Inbox_Feature2_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
+                </StackPanel>
 
-                <StackPanel Spacing="8">
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_Inbox_Feature1_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Inbox_Feature1_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_Inbox_Feature2_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Inbox_Feature2_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_Inbox_Feature3_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Inbox_Feature3_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Inbox_Feature3_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Inbox_Feature3_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
                 </StackPanel>
             </StackPanel>
-        </Border>
+        </StackPanel>
     </DataTemplate>
 
     <!-- ===============================================================
          ANALYTICS
          =============================================================== -->
     <DataTemplate x:Key="AnalyticsTemplate">
-        <Border Style="{StaticResource CardStyle}">
+        <StackPanel Spacing="16">
+            <controls:EngravedLabel x:Uid="UserGuide_Analytics_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
+
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_Analytics_Description" />
+
             <StackPanel Spacing="16">
-                <controls:EngravedLabel x:Uid="UserGuide_Analytics_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Analytics_Feature1_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Analytics_Feature1_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
+                </StackPanel>
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_Analytics_Description" />
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Analytics_Feature2_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Analytics_Feature2_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
+                </StackPanel>
 
-                <StackPanel Spacing="8">
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_Analytics_Feature1_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Analytics_Feature1_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_Analytics_Feature2_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Analytics_Feature2_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_Analytics_Feature3_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Analytics_Feature3_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Analytics_Feature3_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Analytics_Feature3_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
                 </StackPanel>
             </StackPanel>
-        </Border>
+        </StackPanel>
     </DataTemplate>
 
     <!-- ===============================================================
          OPERATIONS
          =============================================================== -->
     <DataTemplate x:Key="OperationsTemplate">
-        <Border Style="{StaticResource CardStyle}">
+        <StackPanel Spacing="16">
+            <controls:EngravedLabel x:Uid="UserGuide_Operations_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
+
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_Operations_Description" />
+
             <StackPanel Spacing="16">
-                <controls:EngravedLabel x:Uid="UserGuide_Operations_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Operations_Feature1_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Operations_Feature1_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
+                </StackPanel>
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_Operations_Description" />
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Operations_Feature2_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Operations_Feature2_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
+                </StackPanel>
 
-                <StackPanel Spacing="8">
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_Operations_Feature1_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Operations_Feature1_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_Operations_Feature2_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Operations_Feature2_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_Operations_Feature3_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Operations_Feature3_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Operations_Feature3_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Operations_Feature3_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
                 </StackPanel>
             </StackPanel>
-        </Border>
+        </StackPanel>
     </DataTemplate>
 
     <!-- ===============================================================
          COLLABORATIVE SYNC
          =============================================================== -->
     <DataTemplate x:Key="SyncTemplate">
-        <Border Style="{StaticResource CardStyle}">
+        <StackPanel Spacing="16">
+            <controls:EngravedLabel x:Uid="UserGuide_Sync_Title"
+                       Style="{StaticResource SectionTitleStyle}"
+                       AutomationProperties.HeadingLevel="Level2" />
+
+            <TextBlock Style="{StaticResource BodyStyle}"
+                       x:Uid="UserGuide_Sync_Description" />
+
             <StackPanel Spacing="16">
-                <controls:EngravedLabel x:Uid="UserGuide_Sync_Title"
-                           Style="{StaticResource SectionTitleStyle}"
-                           AutomationProperties.HeadingLevel="Level2" />
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Sync_Feature1_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Sync_Feature1_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
+                </StackPanel>
 
-                <TextBlock Style="{StaticResource BodyStyle}"
-                           x:Uid="UserGuide_Sync_Description" />
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Sync_Feature2_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Sync_Feature2_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
+                </StackPanel>
 
-                <StackPanel Spacing="8">
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_Sync_Feature1_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Sync_Feature1_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_Sync_Feature2_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Sync_Feature2_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
-
-                    <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <StackPanel Spacing="2">
-                            <TextBlock x:Uid="UserGuide_Sync_Feature3_Title"
-                                       Style="{StaticResource BodyStrongStyle}" />
-                            <TextBlock x:Uid="UserGuide_Sync_Feature3_Description"
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                        </StackPanel>
-                    </Border>
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="UserGuide_Sync_Feature3_Title"
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="UserGuide_Sync_Feature3_Description"
+                               Style="{StaticResource BodySecondaryStyle}" />
                 </StackPanel>
             </StackPanel>
-        </Border>
+        </StackPanel>
     </DataTemplate>
 
 </ResourceDictionary>
