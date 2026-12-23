@@ -571,6 +571,24 @@ public class ConversationService : IConversationService
         }
     }
 
+    /// <inheritdoc />
+    public async Task SetSystemPromptAsync(long conversationId, string? systemPrompt)
+    {
+        try
+        {
+            var conversation = await _db.Conversations.FindAsync(conversationId)
+                ?? throw new InvalidOperationException($"Conversation {conversationId} not found.");
+
+            conversation.SystemPrompt = string.IsNullOrWhiteSpace(systemPrompt) ? null : systemPrompt;
+            await _db.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            _log.Error(ex, "Failed to set the system prompt of conversation {ConversationId}", conversationId);
+            throw;
+        }
+    }
+
     // -- Folder / Tag Organization --------------------------------
 
     /// <inheritdoc />

@@ -3076,4 +3076,7 @@
   <data name="ExportDlg_ExportConversation.SecondaryButtonText" xml:space="preserve"><value>Copiar como Markdown</value></data>
   <data name="ExportDlg_ShowInFolder.Content" xml:space="preserve"><value>Mostrar en carpeta</value></data>
   <data name="Export_AllConversationsTitle" xml:space="preserve"><value>Todas las conversaciones</value></data>
+  <data name="Chat_PromptUnnamed" xml:space="preserve"><value>Prompt propio</value></data>
+  <data name="Chat_PromptFailedTitle" xml:space="preserve"><value>No se cambió el prompt</value></data>
+  <data name="Chat_PromptFailedBody" xml:space="preserve"><value>La conversación conserva el prompt que tenía. Vuelva a intentarlo; el motivo está en el registro.</value></data>
 </root>

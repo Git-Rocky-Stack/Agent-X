@@ -65,7 +65,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
 
     // -- Panel State --------------------------------------------
     [ObservableProperty] private bool _isConversationPaneOpen = true;
-    [ObservableProperty] private bool _showSystemPromptPicker;
     [ObservableProperty] private bool _isContextInspectorOpen;
 
     // -- Research Mode ------------------------------------------
@@ -233,7 +232,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     // -- Computed Properties ------------------------------------
     public bool HasNoConversations => Conversations.Count == 0;
     public bool HasNoMessages => Messages.Count == 0;
-    public bool HasActiveSystemPrompt => !string.IsNullOrEmpty(ActiveSystemPromptName);
     public bool CanSend => !string.IsNullOrWhiteSpace(UserInput) && !IsGenerating;
     public bool IsVoiceActive => IsRecording || IsTranscribing;
     /// <summary>
@@ -597,6 +595,22 @@ public partial class ChatViewModel : ObservableObject, IDisposable
                 });
         }
         catch (Exception ex) { Log.Warning(ex, "Failed to load system prompts"); }
+
+        // A conversation can be opened before the prompts have names
+        ShowSystemPrompt(ActiveSystemPrompt);
+    }
+
+    /// <summary>
+    /// Shows the instructions the open conversation follows. A conversation stores their text, so
+    /// one whose prompt was changed or deleted since has no name to show.
+    /// </summary>
+    private void ShowSystemPrompt(string? content)
+    {
+        ActiveSystemPrompt = content;
+        ActiveSystemPromptName = string.IsNullOrEmpty(content)
+            ? null
+            : SystemPrompts.FirstOrDefault(prompt => prompt.Content == content)?.Name
+              ?? _localization.GetString("Chat_PromptUnnamed");
     }
 
     private async Task UpdateMemoryCountAsync()
@@ -795,9 +809,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
 
     partial void OnIsTranscribingChanged(bool value)
         => OnPropertyChanged(nameof(IsVoiceActive));
-
-    partial void OnActiveSystemPromptNameChanged(string? value)
-        => OnPropertyChanged(nameof(HasActiveSystemPrompt));
 
     partial void OnActiveConversationIdChanged(long? value)
     {
@@ -1138,7 +1149,8 @@ public partial class ChatViewModel : ObservableObject, IDisposable
                 Title = ActiveConversationTitle,
                 LastMessage = PreviewOf(lastMessage),
                 UpdatedAt = DateTime.UtcNow,
-                IsPinned = false
+                IsPinned = false,
+                SystemPrompt = ActiveSystemPrompt
             });
             OnPropertyChanged(nameof(HasNoConversations));
         }
@@ -1283,8 +1295,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
 
         ActiveConversationId = null;
         ActiveConversationTitle = _localization.GetString("Chat_NewConversationTitle");
-        ActiveSystemPrompt = null;
-        ActiveSystemPromptName = null;
+        ShowSystemPrompt(null);
         Messages.Clear();
         SuggestedQuestions.Clear();
         ConversationSummaryRefreshError = string.Empty;
@@ -1339,8 +1350,8 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         // The sidebar is only a cache of the conversation list: a caller arriving before it has
         // loaded (Jump-To on a cold Chat page) or naming a thread it does not show (a filtered
         // list) still opens the conversation it asked for.
-        var title = Conversations.FirstOrDefault(c => c.Id == conversationId)?.Title;
-        if (title is null)
+        var conversation = Conversations.FirstOrDefault(c => c.Id == conversationId);
+        if (conversation is null)
         {
             var summary = await _conversationCoordinator.LoadConversationSummaryAsync(conversationId);
             if (summary is null)
@@ -1351,7 +1362,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
                 return;
             }
 
-            title = summary.Title;
+            conversation = MapToConversationListItem(summary);
         }
 
         // Picking another thread moves the screen off any running generation just as Ctrl+N
@@ -1360,7 +1371,8 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         var epoch = _conversationEpoch;
 
         ActiveConversationId = conversationId;
-        ActiveConversationTitle = title;
+        ActiveConversationTitle = conversation.Title;
+        ShowSystemPrompt(conversation.SystemPrompt);
         Messages.Clear();
         ConversationSummaryRefreshError = string.Empty;
 
@@ -1482,17 +1494,28 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task SelectSystemPromptAsync(SystemPromptItem? prompt)
     {
-        ShowSystemPromptPicker = false;
-
-        if (prompt is null)
+        // The model reads the prompt from the conversation, so an open one has to store it: the
+        // choice used to change nothing but the key's label once a conversation had begun.
+        if (ActiveConversationId is long conversationId)
         {
-            ActiveSystemPrompt = null;
-            ActiveSystemPromptName = null;
-            return;
+            if (!await _conversationCoordinator.SetSystemPromptAsync(conversationId, prompt?.Content))
+            {
+                _notificationService.ShowError(
+                    _localization.GetString("Chat_PromptFailedTitle"),
+                    _localization.GetString("Chat_PromptFailedBody"));
+                return;
+            }
+
+            if (Conversations.FirstOrDefault(c => c.Id == conversationId) is { } row)
+            {
+                row.SystemPrompt = prompt?.Content;
+            }
+
+            if (ActiveConversationId != conversationId) return;
         }
 
-        ActiveSystemPrompt = prompt.Content;
-        ActiveSystemPromptName = prompt.Name;
+        ShowSystemPrompt(prompt?.Content);
+        if (prompt is null) return;
 
         // A single counter update, awaited here rather than raced against the chat's own
         // queries on the shared context from a background task.
@@ -2081,7 +2104,8 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         UpdatedAt = s.UpdatedAt,
         IsPinned = s.IsPinned,
         MessageCount = s.MessageCount,
-        FolderName = s.FolderName
+        FolderName = s.FolderName,
+        SystemPrompt = s.SystemPrompt
     };
 
     private ChatMessageItem MapToChatMessageItem(MessageSummary ms) => new()

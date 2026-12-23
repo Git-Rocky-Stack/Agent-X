@@ -952,6 +952,28 @@ public sealed class ConversationServiceTests : IDisposable
     // ===========================================================================
 
     [Fact]
+    public async Task SetSystemPromptAsync_StoresTheTextAndBlankRemovesIt()
+    {
+        var h = NewHarness();
+        var id = SeedConv(h, NewConv());
+
+        await h.Service.SetSystemPromptAsync(id, "Answer in one line.");
+        using (var fresh = h.Fresh())
+        {
+            (await fresh.Conversations.FindAsync(id))!.SystemPrompt.Should().Be("Answer in one line.");
+        }
+
+        await h.Service.SetSystemPromptAsync(id, " ");
+        using (var fresh = h.Fresh())
+        {
+            (await fresh.Conversations.FindAsync(id))!.SystemPrompt.Should().BeNull();
+        }
+
+        await h.Service.Invoking(service => service.SetSystemPromptAsync(404, "x"))
+            .Should().ThrowAsync<InvalidOperationException>("a choice that was not stored must not look stored");
+    }
+
+    [Fact]
     public async Task SetConversationFolderAsync_SetsTrimmedFolder()
     {
         var h = NewHarness();

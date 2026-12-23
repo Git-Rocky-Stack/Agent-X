@@ -17,6 +17,9 @@ public class ConversationListItem : ObservableObject
     public long Id { get; set; }
     public string Title { get; set; } = string.Empty;
 
+    /// <summary>The instructions the model follows in this conversation, or null for none.</summary>
+    public string? SystemPrompt { get; set; }
+
     public string LastMessage
     {
         get => _lastMessage;

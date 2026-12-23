@@ -53,6 +53,12 @@ public interface IConversationCoordinator
     Task<bool> TogglePinAsync(long conversationId);
 
     /// <summary>
+    /// Stores the instructions the model follows in a conversation; null removes them.
+    /// </summary>
+    /// <returns>True when they were stored.</returns>
+    Task<bool> SetSystemPromptAsync(long conversationId, string? systemPrompt);
+
+    /// <summary>
     /// Sets the folder for a conversation.
     /// </summary>
     Task SetConversationFolderAsync(long conversationId, string? folder);
@@ -105,6 +111,9 @@ public sealed class ConversationSummary
     public bool IsPinned { get; init; }
     public int MessageCount { get; init; }
     public string? FolderName { get; init; }
+
+    /// <summary>The instructions the model follows in this conversation, or null for none.</summary>
+    public string? SystemPrompt { get; init; }
 }
 
 /// <summary>

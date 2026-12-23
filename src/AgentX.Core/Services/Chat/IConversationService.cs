@@ -47,6 +47,13 @@ public interface IConversationService
     Task UpdateConversationTitleAsync(long conversationId, string title);
 
     /// <summary>
+    /// Sets the instructions the model follows in a conversation from its next answer on.
+    /// Null or blank text removes them.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The conversation does not exist.</exception>
+    Task SetSystemPromptAsync(long conversationId, string? systemPrompt);
+
+    /// <summary>
     /// Toggles the pinned state of a conversation.
     /// </summary>
     Task TogglePinAsync(long conversationId);

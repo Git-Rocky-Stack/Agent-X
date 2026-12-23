@@ -3076,4 +3076,7 @@
   <data name="ExportDlg_ExportConversation.SecondaryButtonText" xml:space="preserve"><value>Markdown としてコピー</value></data>
   <data name="ExportDlg_ShowInFolder.Content" xml:space="preserve"><value>フォルダーで表示</value></data>
   <data name="Export_AllConversationsTitle" xml:space="preserve"><value>すべての会話</value></data>
+  <data name="Chat_PromptUnnamed" xml:space="preserve"><value>独自のプロンプト</value></data>
+  <data name="Chat_PromptFailedTitle" xml:space="preserve"><value>プロンプトは変更されていません</value></data>
+  <data name="Chat_PromptFailedBody" xml:space="preserve"><value>会話のプロンプトは以前のままです。もう一度お試しください。理由はログに記録されています。</value></data>
 </root>

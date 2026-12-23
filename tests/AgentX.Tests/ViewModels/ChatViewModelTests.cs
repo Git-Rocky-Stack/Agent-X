@@ -5,6 +5,7 @@ using AgentX.App.ViewModels.Coordinators;
 using AgentX.Core.AI;
 using AgentX.Core.AI.Context;
 using AgentX.Core.AI.Models;
+using AgentX.Core.Data.Entities;
 using AgentX.Core.Helpers;
 using AgentX.Core.Search.Models;
 using AgentX.Core.Services.Chat;
@@ -745,6 +746,56 @@ public sealed class ChatViewModelTests
 
     private void VerifyActivated(string modelId, Times times) =>
         _aiService.Verify(service => service.SetActiveModelAsync(modelId, It.IsAny<CancellationToken>()), times);
+
+    // -- The system prompt of a conversation ----------------------------------
+
+    [Fact]
+    public async Task OpeningAConversation_ShowsTheSystemPromptItFollows()
+    {
+        // The key kept showing the prompt of the conversation opened before
+        _systemPromptService.Setup(service => service.GetAllPromptsAsync(It.IsAny<string?>())).ReturnsAsync(
+            [new SystemPromptEntity { Id = 3, Name = "Code Helper", Content = "Write code." }]);
+        _conversationCoordinator.Setup(service => service.LoadConversationsAsync()).ReturnsAsync(
+        [
+            new ConversationSummary { Id = 1, Title = "Coded", SystemPrompt = "Write code." },
+            new ConversationSummary { Id = 2, Title = "Plain" },
+            new ConversationSummary { Id = 3, Title = "Old", SystemPrompt = "A prompt since deleted." }
+        ]);
+        _conversationCoordinator.Setup(service => service.LoadMessagesAsync(It.IsAny<long>()))
+            .ReturnsAsync(Array.Empty<MessageSummary>());
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+
+        await viewModel.SelectConversationCommand.ExecuteAsync(1L);
+        viewModel.ActiveSystemPromptName.Should().Be("Code Helper");
+
+        await viewModel.SelectConversationCommand.ExecuteAsync(2L);
+        viewModel.ActiveSystemPromptName.Should().BeNull();
+
+        await viewModel.SelectConversationCommand.ExecuteAsync(3L);
+        viewModel.ActiveSystemPromptName.Should().Be("Own prompt");
+        viewModel.ActiveSystemPrompt.Should().Be("A prompt since deleted.");
+    }
+
+    [Theory]
+    [InlineData(true, "Code Helper")]
+    [InlineData(false, null)]
+    public async Task ChoosingAPrompt_InAnOpenConversation_IsStoredWithIt(bool stored, string? shown)
+    {
+        _conversationCoordinator.Setup(service => service.SetSystemPromptAsync(42, "Write code.")).ReturnsAsync(stored);
+        var viewModel = CreateViewModel();
+        var prompt = new SystemPromptItem { Id = 3, Name = "Code Helper", Content = "Write code." };
+        viewModel.SystemPrompts.Add(prompt);
+        viewModel.ActiveConversationId = 42;
+
+        await viewModel.SelectSystemPromptCommand.ExecuteAsync(prompt);
+
+        _conversationCoordinator.Verify(service => service.SetSystemPromptAsync(42, "Write code."), Times.Once);
+        viewModel.ActiveSystemPromptName.Should().Be(shown);
+        _notificationService.Verify(
+            service => service.ShowError("Prompt not changed", It.IsAny<string>(), It.IsAny<int>()),
+            stored ? Times.Never() : Times.Once());
+    }
 
     // -- The conversation's row in the list -----------------------------------
 
@@ -2301,12 +2352,12 @@ public sealed class ChatViewModelTests
             Times.Once);
     }
 
-    private void SetupMemories(params AgentX.Core.Data.Entities.MemoryEntity[] memories) =>
+    private void SetupMemories(params MemoryEntity[] memories) =>
         _memoryService
             .Setup(service => service.GetAllMemoriesAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(memories);
 
-    private static AgentX.Core.Data.Entities.MemoryEntity StoredMemory(long id, string content) =>
+    private static MemoryEntity StoredMemory(long id, string content) =>
         new() { Id = id, Content = content };
 
     // --- Comparing branches ---
@@ -2465,7 +2516,7 @@ public sealed class ChatViewModelTests
     {
         var node = new ConversationBranchTree
         {
-            Conversation = new AgentX.Core.Data.Entities.ConversationEntity { Id = id, Title = title },
+            Conversation = new ConversationEntity { Id = id, Title = title },
             BranchLabel = label
         };
         node.Children.AddRange(children);

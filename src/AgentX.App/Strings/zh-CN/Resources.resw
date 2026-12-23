@@ -3076,4 +3076,7 @@
   <data name="ExportDlg_ExportConversation.SecondaryButtonText" xml:space="preserve"><value>复制为 Markdown</value></data>
   <data name="ExportDlg_ShowInFolder.Content" xml:space="preserve"><value>在文件夹中显示</value></data>
   <data name="Export_AllConversationsTitle" xml:space="preserve"><value>所有会话</value></data>
+  <data name="Chat_PromptUnnamed" xml:space="preserve"><value>自有提示词</value></data>
+  <data name="Chat_PromptFailedTitle" xml:space="preserve"><value>提示词未更改</value></data>
+  <data name="Chat_PromptFailedBody" xml:space="preserve"><value>对话保留原来的提示词。请重试；原因见日志。</value></data>
 </root>

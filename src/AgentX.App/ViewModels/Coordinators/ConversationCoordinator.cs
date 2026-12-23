@@ -46,7 +46,8 @@ public sealed class ConversationCoordinator : IConversationCoordinator
                 UpdatedAt = DateTime.UtcNow,
                 IsPinned = false,
                 MessageCount = 0,
-                FolderName = null
+                FolderName = null,
+                SystemPrompt = conv.SystemPrompt
             };
         }
         catch (Exception ex)
@@ -97,7 +98,8 @@ public sealed class ConversationCoordinator : IConversationCoordinator
                 UpdatedAt = conv.UpdatedAt,
                 IsPinned = conv.IsPinned,
                 MessageCount = conv.MessageCount,
-                FolderName = conv.FolderName
+                FolderName = conv.FolderName,
+                SystemPrompt = conv.SystemPrompt
             };
         }
         catch (Exception ex)
@@ -129,7 +131,8 @@ public sealed class ConversationCoordinator : IConversationCoordinator
                     UpdatedAt = conv.UpdatedAt,
                     IsPinned = conv.IsPinned,
                     MessageCount = conv.MessageCount,
-                    FolderName = conv.FolderName
+                    FolderName = conv.FolderName,
+                    SystemPrompt = conv.SystemPrompt
                 });
             }
         }
@@ -155,6 +158,21 @@ public sealed class ConversationCoordinator : IConversationCoordinator
         catch (Exception ex)
         {
             Log.Warning(ex, "Failed to toggle pin state for conversation {ConversationId}", conversationId);
+            return false;
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task<bool> SetSystemPromptAsync(long conversationId, string? systemPrompt)
+    {
+        try
+        {
+            await _conversationService.SetSystemPromptAsync(conversationId, systemPrompt);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "The system prompt of conversation {ConversationId} was not changed", conversationId);
             return false;
         }
     }
@@ -198,7 +216,8 @@ public sealed class ConversationCoordinator : IConversationCoordinator
                     UpdatedAt = conv.UpdatedAt,
                     IsPinned = conv.IsPinned,
                     MessageCount = conv.MessageCount,
-                    FolderName = conv.FolderName
+                    FolderName = conv.FolderName,
+                    SystemPrompt = conv.SystemPrompt
                 });
             }
         }
@@ -280,7 +299,8 @@ public sealed class ConversationCoordinator : IConversationCoordinator
                     UpdatedAt = conv.UpdatedAt,
                     IsPinned = conv.IsPinned,
                     MessageCount = conv.MessageCount,
-                    FolderName = conv.FolderName
+                    FolderName = conv.FolderName,
+                    SystemPrompt = conv.SystemPrompt
                 });
             }
         }

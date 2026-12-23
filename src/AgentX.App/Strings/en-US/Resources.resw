@@ -3186,4 +3186,7 @@
   <data name="ExportDlg_ExportConversation.SecondaryButtonText" xml:space="preserve"><value>Copy as Markdown</value></data>
   <data name="ExportDlg_ShowInFolder.Content" xml:space="preserve"><value>Show in Folder</value></data>
   <data name="Export_AllConversationsTitle" xml:space="preserve"><value>All conversations</value></data>
+  <data name="Chat_PromptUnnamed" xml:space="preserve"><value>Own prompt</value></data>
+  <data name="Chat_PromptFailedTitle" xml:space="preserve"><value>Prompt not changed</value></data>
+  <data name="Chat_PromptFailedBody" xml:space="preserve"><value>The conversation keeps the prompt it had. Try again; the log has the reason.</value></data>
 </root>
