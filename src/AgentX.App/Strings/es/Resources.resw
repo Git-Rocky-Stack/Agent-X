@@ -94,7 +94,7 @@
   <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>Estado de la IA y búsqueda rápida: La tarjeta superior indica el proveedor de IA activo (el modelo integrado de forma predeterminada), si está disponible y el modelo actual; si no se puede acceder al proveedor, indica qué comprobar para ese proveedor. Configurar IA abre Configuración. Escriba en el cuadro de búsqueda de debajo y pulse Intro para abrir la Búsqueda semántica con su consulta.</value></data>
   <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Cifras de la bóveda y del sistema: Una pantalla muestra el número de documentos y colecciones, el almacenamiento que ocupan sus documentos y la parte ya indexada, sus conversaciones y los tokens usados, y su GPU, RAM y memoria de vídeo. Distribución por tipo de archivo y Colecciones principales desglosan la bóveda. Las últimas líneas de la página indican si algún servicio envía datos fuera de su equipo, y cuáles.</value></data>
   <data name="UserGuide_Dashboard_Feature3.Text" xml:space="preserve"><value>Trabajo reciente y operaciones: Documentos recientes y Conversaciones recientes muestran sus últimas importaciones y conversaciones; haga clic en una para abrirla, o en Ver todo para abrir la Bóveda de Conocimiento o AI Chat. El Resumen de Operations tiene una lámpara para la inteligencia de conversaciones, otra para la sincronización, la cola de Smart Inbox, la actividad de los workflows y los conectores y plugins; Abrir Operations muestra los detalles.</value></data>
-  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>Próximos pasos y evolución de creencias: Próximos pasos recomendados sugiere qué hacer a continuación, como terminar de configurar la IA, indexar documentos pendientes, ordenar la Smart Inbox o crear un workflow. La evolución de sus creencias aparece cuando una postura registrada ha cambiado. Muestra hasta cinco temas con la postura anterior, la actual y la magnitud del cambio; confirme uno para descartarlo definitivamente, o abra Tu yo del pasado.</value></data>
+  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>Próximos pasos y evolución de creencias: Próximos pasos recomendados sugiere qué hacer a continuación, como indexar documentos pendientes, ordenar la Smart Inbox o crear un workflow. La evolución de sus creencias aparece cuando una postura registrada ha cambiado. Muestra hasta cinco temas con la postura anterior, la actual y la magnitud del cambio; confirme uno para descartarlo definitivamente, o abra Tu yo del pasado.</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Title.Text" xml:space="preserve"><value>El botón iluminado</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Description.Text" xml:space="preserve"><value>El botón iluminado junto al estado de la IA es lo siguiente que hacer. Tiene uno de dos nombres:</value></data>
   <data name="UserGuide_Dashboard_QuickAction1_Title.Text" xml:space="preserve"><value>Configurar IA</value></data>
@@ -2270,11 +2270,7 @@
   <data name="Dash_ConversationMessagesMany" xml:space="preserve"><value>{0} mensajes</value></data>
   <data name="Dash_CollectionDocsOne" xml:space="preserve"><value>1 doc.</value></data>
   <data name="Dash_CollectionDocsMany" xml:space="preserve"><value>{0} docs.</value></data>
-  <data name="Dash_ActionOpenOperations" xml:space="preserve"><value>Abrir Operations</value></data>
   <data name="Dash_ActionOpenAnalytics" xml:space="preserve"><value>Abrir Analytics</value></data>
-  <data name="Dash_ActionAiSetupTitle" xml:space="preserve"><value>Termine de configurar la IA local</value></data>
-  <data name="Dash_ActionAiSetupDetail" xml:space="preserve"><value>El chat y las respuestas de búsqueda necesitan un modelo.</value></data>
-  <data name="Dash_ActionAiSetupCommand" xml:space="preserve"><value>Configurar IA</value></data>
   <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>Terminar la indexación</value></data>
   <data name="Dash_ActionIndexingDetailOne" xml:space="preserve"><value>1 documento importado todavía no se puede buscar.</value></data>
   <data name="Dash_ActionIndexingDetailMany" xml:space="preserve"><value>{0} documentos importados todavía no se pueden buscar.</value></data>
@@ -2299,16 +2295,9 @@
   <data name="Dash_ActionWorkflowTitle" xml:space="preserve"><value>Crear un workflow</value></data>
   <data name="Dash_ActionWorkflowDetail" xml:space="preserve"><value>Deje que Agent-X repita una tarea y guarde el resultado en la bóveda.</value></data>
   <data name="Dash_ActionOpenWorkflows" xml:space="preserve"><value>Abrir workflows</value></data>
-  <data name="Dash_ActionAskTitle" xml:space="preserve"><value>Pregunte a toda su bóveda</value></data>
   <data name="Dash_ActionImportTitle" xml:space="preserve"><value>Importar documentos</value></data>
-  <data name="Dash_ActionAskDetail" xml:space="preserve"><value>Obtenga una respuesta a partir de muchos documentos.</value></data>
   <data name="Dash_ActionImportDetail" xml:space="preserve"><value>El chat y la búsqueda responden con lo que hay en la bóveda.</value></data>
-  <data name="Dash_ActionOpenAskFiles" xml:space="preserve"><value>Abrir Pregunta a tus archivos</value></data>
   <data name="Dash_ActionOpenVault" xml:space="preserve"><value>Abrir bóveda</value></data>
-  <data name="Dash_ActionHealthTitle" xml:space="preserve"><value>Revise el estado de todo el sistema</value></data>
-  <data name="Dash_ActionHealthDetail" xml:space="preserve"><value>Abra Operations para revisar en un solo lugar la sincronización, los workflows, los conectores, la carga de la bandeja y el estado del recuerdo.</value></data>
-  <data name="Dash_ActionTrendsTitle" xml:space="preserve"><value>Revise las tendencias de inteligencia</value></data>
-  <data name="Dash_ActionTrendsDetail" xml:space="preserve"><value>Use Analytics para revisar la cobertura del recuerdo, los temas y el impulso de los workflows en todo el espacio de trabajo.</value></data>
   <data name="Dash_DrillInSourceLabel" xml:space="preserve"><value>Recomendación del panel "{0}" abierta</value></data>
   <data name="Dash_UnknownTopic" xml:space="preserve"><value>Tema desconocido</value></data>
   <data name="Chat_NoModelSelected" xml:space="preserve"><value>Ningún modelo seleccionado</value></data>
@@ -2724,7 +2713,6 @@
   <data name="Privacy_CaliforniaResidentsMayContact.Text" xml:space="preserve"><value>Los residentes de California pueden contactarnos en support@strategia-x.com para cualquier solicitud relacionada con la CCPA.</value></data>
   <data name="Privacy_2026RockyElsalaymehFree.Text" xml:space="preserve"><value>(c) 2026 Rocky Elsalaymeh. Gratuito y de código abierto bajo la licencia MIT.</value></data>
   <data name="Privacy_AgentXLocalFirst.Text" xml:space="preserve"><value>Agent-X: Centro de inteligencia personal con IA local</value></data>
-  <data name="Terms_Legal.Text" xml:space="preserve"><value>LEGAL</value></data>
   <data name="Terms_TermsOfService.Text" xml:space="preserve"><value>TÉRMINOS DEL SERVICIO</value></data>
   <data name="Terms_EffectiveDateFebruary26.Text" xml:space="preserve"><value>Fecha de entrada en vigor: 26 de febrero de 2026</value></data>
   <data name="Terms_PleaseReadTheseTerms.Text" xml:space="preserve"><value>Lea atentamente estos Términos del servicio ('Términos') antes de usar Agent-X, una aplicación de escritorio desarrollada por Strategia-X ('Compañía', 'nosotros', 'nos', 'nuestro'). Al instalar o usar Agent-X, acepta quedar vinculado por estos Términos.</value></data>

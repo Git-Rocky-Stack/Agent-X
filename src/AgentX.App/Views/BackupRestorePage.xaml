@@ -19,10 +19,10 @@
         <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled">
 
-            <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="880" HorizontalAlignment="Center"
+            <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="880" HorizontalAlignment="Left"
                         MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
                 <!-- === PAGE HEADER === -->
-                <StackPanel Spacing="8">
+                <StackPanel>
                     <controls:EngravedLabel x:Uid="Backup_BackupRestore" Text="BACKUP &amp; RESTORE"
                                Style="{StaticResource PageTitleStyle}" />
                     <TextBlock x:Uid="Backup_ProtectYourKnowledgeBase" Text="Protect your knowledge base with encrypted backups and one-click restore."

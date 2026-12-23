@@ -32,7 +32,7 @@
                       HorizontalScrollBarVisibility="Disabled"
                       Padding="0">
 
-            <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="880" HorizontalAlignment="Center"
+            <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="880" HorizontalAlignment="Left"
                         MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
 
                 <!-- =======================================================
@@ -41,7 +41,7 @@
                      Title "Collaborative Sync", subtitle, status badge
                      showing sync state, and a Sync Now action button.
                      ======================================================= -->
-                <StackPanel Spacing="8">
+                <StackPanel>
                     <Grid ColumnSpacing="16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />

@@ -25,31 +25,21 @@
             <StackPanel Padding="{StaticResource PaddingPage}"
                   Spacing="36"
                   MaxWidth="760"
-                  HorizontalAlignment="Center"
+                  HorizontalAlignment="Left"
                         MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 760), Mode=OneWay}">
 
 
                 <!-- ==========================================================
                      ROW 0: PAGE HEADER
                      ========================================================== -->
-                <StackPanel Spacing="12" Margin="0,0,0,8">
-
-                    <!-- Overline label -->
-                    <controls:EngravedLabel x:Uid="Terms_Legal" Text="LEGAL"
-                               Style="{StaticResource PlateLabelStyle}" />
-
-                    <!-- Title -->
+                <StackPanel>
                     <controls:EngravedLabel x:Uid="Terms_TermsOfService" Text="TERMS OF SERVICE"
                                Style="{StaticResource PageTitleStyle}"
                                AutomationProperties.HeadingLevel="Level1" />
-
-                    <!-- Effective date -->
                     <TextBlock x:Uid="Terms_EffectiveDateFebruary26" Text="Effective Date: February 26, 2026"
-                               Style="{StaticResource CaptionStyle}" />
-
-                    <!-- Intro paragraph -->
-                    <TextBlock Style="{StaticResource BodySecondaryStyle}"
-                               Margin="0,4,0,0"
+                               Style="{StaticResource BodySecondaryStyle}" />
+                    <TextBlock Style="{StaticResource BodyStyle}"
+                               Margin="0,12,0,0"
                                x:Uid="Terms_PleaseReadTheseTerms" Text="Please read these Terms of Service ('Terms') carefully before using Agent-X, a desktop application developed by Strategia-X ('Company', 'we', 'us', 'our'). By installing or using Agent-X, you agree to be bound by these Terms." />
                 </StackPanel>
 

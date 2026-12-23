@@ -331,7 +331,7 @@
   <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>AI Status and Quick Search: The top card names the active AI provider (the built-in model by default), whether it is reachable, and the current model; when the provider cannot be reached, it says what to check for that provider. Setup AI opens Settings. Type in the search box below it and press Enter to open Semantic Search with your query.</value></data>
   <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Vault and System Figures: One display counts your documents and Collections, the storage your documents use and the share of them already indexed, your conversations and the tokens used, and your GPU, RAM and video memory. File Type Distribution and Top Collections break the vault down further. The last lines of the page say whether any service is set to send data off your computer, and which ones.</value></data>
   <data name="UserGuide_Dashboard_Feature3.Text" xml:space="preserve"><value>Recent Work and Operations: Recent Documents and Recent Conversations list your latest imports and chats; click one to open it, or click View All to open the Knowledge Vault or AI Chat. The Operations Overview has one lamp each for conversation intelligence, sync health, the Smart Inbox backlog, workflow activity, and connectors and plugins; Open Operations shows the details.</value></data>
-  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>Next Steps and Belief Evolution: Recommended Next Steps suggests what to do next, such as finishing AI setup, indexing waiting documents, sorting the Smart Inbox or creating a workflow. Your Belief Evolution appears once a recorded stance has changed. It lists up to five topics with the earlier and the current stance and the size of the change; acknowledge one to dismiss it for good, or open Past Self.</value></data>
+  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>Next Steps and Belief Evolution: Recommended Next Steps suggests what to do next, such as indexing waiting documents, sorting the Smart Inbox or creating a workflow. Your Belief Evolution appears once a recorded stance has changed. It lists up to five topics with the earlier and the current stance and the size of the change; acknowledge one to dismiss it for good, or open Past Self.</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Title.Text" xml:space="preserve"><value>The Lit Button</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Description.Text" xml:space="preserve"><value>The lit button beside the AI status is the next thing to do. It has one of two names:</value></data>
   <data name="UserGuide_Dashboard_QuickAction1_Title.Text" xml:space="preserve"><value>Setup AI</value></data>
@@ -2606,11 +2606,7 @@
   <data name="Dash_ConversationMessagesMany" xml:space="preserve"><value>{0} messages</value></data>
   <data name="Dash_CollectionDocsOne" xml:space="preserve"><value>1 doc</value></data>
   <data name="Dash_CollectionDocsMany" xml:space="preserve"><value>{0} docs</value></data>
-  <data name="Dash_ActionOpenOperations" xml:space="preserve"><value>Open Operations</value></data>
   <data name="Dash_ActionOpenAnalytics" xml:space="preserve"><value>Open Analytics</value></data>
-  <data name="Dash_ActionAiSetupTitle" xml:space="preserve"><value>Finish local AI setup</value></data>
-  <data name="Dash_ActionAiSetupDetail" xml:space="preserve"><value>Chat and search answers need a model to run.</value></data>
-  <data name="Dash_ActionAiSetupCommand" xml:space="preserve"><value>Setup AI</value></data>
   <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>Finish indexing</value></data>
   <data name="Dash_ActionIndexingDetailOne" xml:space="preserve"><value>1 imported document cannot be searched yet.</value></data>
   <data name="Dash_ActionIndexingDetailMany" xml:space="preserve"><value>{0} imported documents cannot be searched yet.</value></data>
@@ -2635,16 +2631,9 @@
   <data name="Dash_ActionWorkflowTitle" xml:space="preserve"><value>Create a workflow</value></data>
   <data name="Dash_ActionWorkflowDetail" xml:space="preserve"><value>Let Agent-X repeat a task and keep the result in the vault.</value></data>
   <data name="Dash_ActionOpenWorkflows" xml:space="preserve"><value>Open Workflows</value></data>
-  <data name="Dash_ActionAskTitle" xml:space="preserve"><value>Ask across your vault</value></data>
   <data name="Dash_ActionImportTitle" xml:space="preserve"><value>Import documents</value></data>
-  <data name="Dash_ActionAskDetail" xml:space="preserve"><value>Get one answer drawn from many documents.</value></data>
   <data name="Dash_ActionImportDetail" xml:space="preserve"><value>Chat and search answer from what is in the vault.</value></data>
-  <data name="Dash_ActionOpenAskFiles" xml:space="preserve"><value>Open Ask Your Files</value></data>
   <data name="Dash_ActionOpenVault" xml:space="preserve"><value>Open Vault</value></data>
-  <data name="Dash_ActionHealthTitle" xml:space="preserve"><value>Review system-wide health</value></data>
-  <data name="Dash_ActionHealthDetail" xml:space="preserve"><value>Open Operations for a single place to inspect sync, workflows, connectors, inbox pressure, and recall posture.</value></data>
-  <data name="Dash_ActionTrendsTitle" xml:space="preserve"><value>Review intelligence trends</value></data>
-  <data name="Dash_ActionTrendsDetail" xml:space="preserve"><value>Use Analytics to inspect recall coverage, themes, and workflow momentum across the workspace.</value></data>
   <data name="Dash_DrillInSourceLabel" xml:space="preserve"><value>Opened dashboard recommendation "{0}"</value></data>
   <data name="Dash_UnknownTopic" xml:space="preserve"><value>Unknown Topic</value></data>
   <data name="Chat_NoModelSelected" xml:space="preserve"><value>No model selected</value></data>
@@ -3060,7 +3049,6 @@
   <data name="Privacy_CaliforniaResidentsMayContact.Text" xml:space="preserve"><value>California residents may contact us at support@strategia-x.com for any CCPA-related requests.</value></data>
   <data name="Privacy_2026RockyElsalaymehFree.Text" xml:space="preserve"><value>(c) 2026 Rocky Elsalaymeh. Free and open-source under the MIT License.</value></data>
   <data name="Privacy_AgentXLocalFirst.Text" xml:space="preserve"><value>Agent-X: Local-First AI Personal Intelligence Hub</value></data>
-  <data name="Terms_Legal.Text" xml:space="preserve"><value>LEGAL</value></data>
   <data name="Terms_TermsOfService.Text" xml:space="preserve"><value>TERMS OF SERVICE</value></data>
   <data name="Terms_EffectiveDateFebruary26.Text" xml:space="preserve"><value>Effective Date: February 26, 2026</value></data>
   <data name="Terms_PleaseReadTheseTerms.Text" xml:space="preserve"><value>Please read these Terms of Service ('Terms') carefully before using Agent-X, a desktop application developed by Strategia-X ('Company', 'we', 'us', 'our'). By installing or using Agent-X, you agree to be bound by these Terms.</value></data>

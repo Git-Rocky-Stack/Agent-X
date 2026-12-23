@@ -134,10 +134,10 @@
         <controls:Faceplate Grid.Column="1">
             <Grid>
                 <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1200" HorizontalAlignment="Center"
-                                MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1200), Mode=OneWay}">
+                    <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1640" HorizontalAlignment="Left"
+                                MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1640), Mode=OneWay}">
                         <!-- Header -->
-                        <StackPanel Spacing="8">
+                        <StackPanel>
                             <controls:EngravedLabel x:Uid="Inbox_Title" Text="Smart Inbox"
                                        Style="{StaticResource PageTitleStyle}" />
                             <TextBlock x:Uid="Inbox_TriageSubtitle" Text="Review new files before they enter your knowledge base. AI suggests collections and tags."

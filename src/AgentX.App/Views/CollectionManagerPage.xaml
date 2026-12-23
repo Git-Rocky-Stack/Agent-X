@@ -243,7 +243,7 @@
             <Grid>
 
                 <!-- Empty state: No collection selected -->
-                <Border Padding="{StaticResource PaddingPage}" Visibility="{x:Bind ViewModel.SelectedCollection, Mode=OneWay, Converter={StaticResource InverseNullToVis}}"
+                <Border Margin="36,12,36,8" Visibility="{x:Bind ViewModel.SelectedCollection, Mode=OneWay, Converter={StaticResource InverseNullToVis}}"
                         Style="{StaticResource WelcomeCardStyle}">
                     <StackPanel HorizontalAlignment="Left"
                                 Spacing="8">
@@ -260,8 +260,8 @@
                 <ScrollViewer x:Name="PageScroller" Visibility="{x:Bind ViewModel.SelectedCollection, Mode=OneWay, Converter={StaticResource NullToVis}}"
                               VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled">
-                    <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1200" HorizontalAlignment="Center"
-                                MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1200), Mode=OneWay}">
+                    <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1640" HorizontalAlignment="Left"
+                                MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1640), Mode=OneWay}">
                         <!-- Row 0: Collection header -->
                         <Grid>
                             <Grid.ColumnDefinitions>

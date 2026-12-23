@@ -34,8 +34,8 @@
                           Padding="0">
 
                 <!-- Content column: fills up to the cap and centers (see Helpers/ContentColumn.cs) -->
-                <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1200" HorizontalAlignment="Center"
-                            MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1200), Mode=OneWay}">
+                <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1640" HorizontalAlignment="Left"
+                            MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1640), Mode=OneWay}">
                     <!-- =======================================================
                          ROW 0: PAGE HEADER
                          ======================================================= -->
@@ -45,7 +45,7 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <StackPanel Spacing="8">
+                        <StackPanel>
                             <controls:EngravedLabel x:Uid="Digest_WeeklyDigest" Text="WEEKLY DIGEST"
                                        Style="{StaticResource PageTitleStyle}" />
                             <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
@@ -54,7 +54,7 @@
 
                         <Button Grid.Column="1" x:Uid="Digest_Generate" Content="Generate Digest"
                                 Style="{StaticResource AccentButtonStyle}"
-                                VerticalAlignment="Center"
+                                VerticalAlignment="Top"
                                 Command="{x:Bind ViewModel.GenerateDigestCommand}"
                                 IsEnabled="{x:Bind ViewModel.IsGenerating, Mode=OneWay, Converter={StaticResource InverseBoolConverter}}" />
                     </Grid>

@@ -22,10 +22,10 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto" Padding="0">
-                <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="880" HorizontalAlignment="Center"
+                <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="880" HorizontalAlignment="Left"
                             MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
                     <!-- Header -->
-                    <StackPanel Spacing="8">
+                    <StackPanel>
                         <controls:EngravedLabel x:Uid="Settings_Settings" Text="SETTINGS"
                                    Style="{StaticResource PageTitleStyle}" />
                         <TextBlock x:Uid="Settings_ConfigureYourAiProviders" Text="Configure your AI providers, inference parameters, and knowledge vault settings."
@@ -670,7 +670,7 @@
 
             <!-- Save stays in view: the page is several screens long and only Theme, Language and the
                  watch folders take effect without it -->
-            <StackPanel Grid.Row="1" Padding="36,0,36,4" Spacing="12" MaxWidth="880" HorizontalAlignment="Center"
+            <StackPanel Grid.Row="1" Padding="36,0,36,4" Spacing="12" MaxWidth="880" HorizontalAlignment="Left"
                         MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
                 <Border Style="{StaticResource SeparatorStyle}" Margin="0,0,0,4" />
                 <InfoBar x:Uid="Settings_SaveError" Title="Settings were not saved"

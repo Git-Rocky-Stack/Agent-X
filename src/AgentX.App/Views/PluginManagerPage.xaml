@@ -240,7 +240,7 @@
                      Empty state: No plugin selected (WelcomeCard)
                      ======================================================= -->
                 <Border x:Name="EmptyStatePanel"
-                        Padding="{StaticResource PaddingPage}"
+                        Margin="36,12,36,8"
                         Style="{StaticResource WelcomeCardStyle}"
                         Visibility="Visible">
                     <StackPanel HorizontalAlignment="Left"
@@ -261,7 +261,7 @@
                               Visibility="Collapsed"
                               VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled">
-                    <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="880" HorizontalAlignment="Center"
+                    <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="880" HorizontalAlignment="Left"
                                 MinWidth="{x:Bind helpers:ContentColumn.Fill(DetailPanel.ViewportWidth, 880), Mode=OneWay}">
                         <!-- =======================================================
                              DETAIL ROW 0: PLUGIN HEADER

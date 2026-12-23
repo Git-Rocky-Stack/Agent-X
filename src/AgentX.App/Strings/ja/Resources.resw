@@ -94,7 +94,7 @@
   <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>AI の状態とクイック検索：上部のカードには、有効な AI プロバイダー (既定は内蔵モデル)、接続できるかどうか、現在のモデルが表示されます。プロバイダーに接続できない場合は、そのプロバイダーについて確認すべき点が示されます。[AI をセットアップ] で設定が開きます。その下の検索ボックスに入力して Enter を押すと、そのクエリでセマンティック検索が開きます。</value></data>
   <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Vault とシステムの数値：1 つの表示部に、ドキュメントとコレクションの数、ドキュメントが使うストレージとインデックス済みの割合、会話数と使用トークン数、GPU、RAM、ビデオ メモリが表示されます。「ファイル タイプの分布」と「上位コレクション」で Vault の内訳を確認できます。ページの最後の行には、PC の外にデータを送るサービスの有無と、そのサービス名が表示されます。</value></data>
   <data name="UserGuide_Dashboard_Feature3.Text" xml:space="preserve"><value>最近の作業と運用状況：「最近のドキュメント」と「最近の会話」に最新のインポートとチャットが表示されます。項目をクリックすると開き、[すべて表示] をクリックすると Knowledge Vault または AI Chat が開きます。「Operations の概要」には、会話インテリジェンス、同期の状態、Smart Inbox の未処理分、ワークフローのアクティビティ、コネクタとプラグインのランプが 1 つずつあり、[Operations を開く] で詳細を確認できます。</value></data>
-  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>次のステップと信念の変化：「推奨される次のステップ」は、AI のセットアップの完了、待機中のドキュメントのインデックス作成、Smart Inbox の整理、ワークフローの作成など、次に行うことを提案します。「信念の変化」は、記録された立場が変わると表示されます。最大 5 件のトピックについて、以前の立場、現在の立場、変化の大きさを確認できます。確認済みにすると以後表示されなくなります。Past Self を開いて詳しく見ることもできます。</value></data>
+  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>次のステップと信念の変化：「推奨される次のステップ」は、待機中のドキュメントのインデックス作成、Smart Inbox の整理、ワークフローの作成など、次に行うことを提案します。「信念の変化」は、記録された立場が変わると表示されます。最大 5 件のトピックについて、以前の立場、現在の立場、変化の大きさを確認できます。確認済みにすると以後表示されなくなります。Past Self を開いて詳しく見ることもできます。</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Title.Text" xml:space="preserve"><value>点灯しているボタン</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Description.Text" xml:space="preserve"><value>AI の状態の横で点灯しているボタンが、次に行う操作です。ボタンの名前は次のどちらかです：</value></data>
   <data name="UserGuide_Dashboard_QuickAction1_Title.Text" xml:space="preserve"><value>AI のセットアップ</value></data>
@@ -2270,11 +2270,7 @@
   <data name="Dash_ConversationMessagesMany" xml:space="preserve"><value>{0} 件のメッセージ</value></data>
   <data name="Dash_CollectionDocsOne" xml:space="preserve"><value>1 件</value></data>
   <data name="Dash_CollectionDocsMany" xml:space="preserve"><value>{0} 件</value></data>
-  <data name="Dash_ActionOpenOperations" xml:space="preserve"><value>Operations を開く</value></data>
   <data name="Dash_ActionOpenAnalytics" xml:space="preserve"><value>Analytics を開く</value></data>
-  <data name="Dash_ActionAiSetupTitle" xml:space="preserve"><value>ローカル AI のセットアップを完了</value></data>
-  <data name="Dash_ActionAiSetupDetail" xml:space="preserve"><value>チャットと検索の回答にはモデルが必要です。</value></data>
-  <data name="Dash_ActionAiSetupCommand" xml:space="preserve"><value>AI をセットアップ</value></data>
   <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>インデックス作成を完了</value></data>
   <data name="Dash_ActionIndexingDetailOne" xml:space="preserve"><value>取り込んだ 1 件のドキュメントがまだ検索できません。</value></data>
   <data name="Dash_ActionIndexingDetailMany" xml:space="preserve"><value>取り込んだ {0} 件のドキュメントがまだ検索できません。</value></data>
@@ -2299,16 +2295,9 @@
   <data name="Dash_ActionWorkflowTitle" xml:space="preserve"><value>ワークフローを作成</value></data>
   <data name="Dash_ActionWorkflowDetail" xml:space="preserve"><value>Agent-X が作業を繰り返し、結果をVault に残します。</value></data>
   <data name="Dash_ActionOpenWorkflows" xml:space="preserve"><value>ワークフローを開く</value></data>
-  <data name="Dash_ActionAskTitle" xml:space="preserve"><value>Knowledge Vault 全体に質問</value></data>
   <data name="Dash_ActionImportTitle" xml:space="preserve"><value>ドキュメントを取り込む</value></data>
-  <data name="Dash_ActionAskDetail" xml:space="preserve"><value>複数のドキュメントから 1 つの回答を得られます。</value></data>
   <data name="Dash_ActionImportDetail" xml:space="preserve"><value>チャットと検索はVault の内容をもとに回答します。</value></data>
-  <data name="Dash_ActionOpenAskFiles" xml:space="preserve"><value>「ファイルに質問する」を開く</value></data>
   <data name="Dash_ActionOpenVault" xml:space="preserve"><value>Knowledge Vault を開く</value></data>
-  <data name="Dash_ActionHealthTitle" xml:space="preserve"><value>システム全体の状態を確認</value></data>
-  <data name="Dash_ActionHealthDetail" xml:space="preserve"><value>Operations を開くと、同期、ワークフロー、コネクタ、受信トレイの負荷、リコールの状態を 1 か所で確認できます。</value></data>
-  <data name="Dash_ActionTrendsTitle" xml:space="preserve"><value>インテリジェンスの傾向を確認</value></data>
-  <data name="Dash_ActionTrendsDetail" xml:space="preserve"><value>Analytics で、ワークスペース全体のリコールのカバレッジ、テーマ、ワークフローの勢いを確認できます。</value></data>
   <data name="Dash_DrillInSourceLabel" xml:space="preserve"><value>ダッシュボードのおすすめ「{0}」を開きました</value></data>
   <data name="Dash_UnknownTopic" xml:space="preserve"><value>不明なトピック</value></data>
   <data name="Chat_NoModelSelected" xml:space="preserve"><value>モデルが選択されていません</value></data>
@@ -2724,7 +2713,6 @@
   <data name="Privacy_CaliforniaResidentsMayContact.Text" xml:space="preserve"><value>カリフォルニア州民の方は、CCPA 関連のご請求について support@strategia-x.com までご連絡ください。</value></data>
   <data name="Privacy_2026RockyElsalaymehFree.Text" xml:space="preserve"><value>(c) 2026 Rocky Elsalaymeh. MIT ライセンスの下で無料かつオープンソース。</value></data>
   <data name="Privacy_AgentXLocalFirst.Text" xml:space="preserve"><value>Agent-X: ローカルファーストの AI パーソナル インテリジェンス ハブ</value></data>
-  <data name="Terms_Legal.Text" xml:space="preserve"><value>法的情報</value></data>
   <data name="Terms_TermsOfService.Text" xml:space="preserve"><value>利用規約</value></data>
   <data name="Terms_EffectiveDateFebruary26.Text" xml:space="preserve"><value>発効日: 2026 年 2 月 26 日</value></data>
   <data name="Terms_PleaseReadTheseTerms.Text" xml:space="preserve"><value>Strategia-X(以下「当社」)が開発したデスクトップ アプリケーション Agent-X をご利用になる前に、本利用規約(以下「本規約」)をよくお読みください。Agent-X をインストールまたは使用することにより、本規約に拘束されることに同意したものとみなされます。</value></data>

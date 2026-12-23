@@ -94,7 +94,7 @@
   <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>KI-Status und Schnellsuche: Die oberste Karte nennt den aktiven KI-Anbieter (standardmäßig das integrierte Modell), ob er erreichbar ist, und das aktuelle Modell; ist der Anbieter nicht erreichbar, sagt sie, was bei diesem Anbieter zu prüfen ist. „KI einrichten“ öffnet die Einstellungen. Geben Sie darunter einen Begriff in das Suchfeld ein und drücken Sie die Eingabetaste, um die Semantische Suche mit Ihrer Anfrage zu öffnen.</value></data>
   <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Tresor- und Systemkennzahlen: Eine Anzeige nennt die Anzahl Ihrer Dokumente und Sammlungen, den Speicherplatz Ihrer Dokumente und den bereits indexierten Anteil, Ihre Unterhaltungen und die verbrauchten Tokens sowie GPU, Arbeitsspeicher und Grafikspeicher. „Dateityp-Verteilung“ und „Top-Sammlungen“ schlüsseln den Tresor weiter auf. Die letzten Zeilen der Seite sagen, ob ein Dienst Daten von Ihrem Computer sendet, und welcher.</value></data>
   <data name="UserGuide_Dashboard_Feature3.Text" xml:space="preserve"><value>Letzte Arbeit und Betrieb: „Neueste Dokumente“ und „Neueste Konversationen“ listen Ihre letzten Importe und Chats auf; klicken Sie auf einen Eintrag, um ihn zu öffnen, oder auf „Alle anzeigen“, um den Wissens-Tresor bzw. AI Chat zu öffnen. Der „Operations-Überblick“ hat je eine Lampe für Konversationsintelligenz, Sync-Zustand, den Rückstand der Smart Inbox, Workflow-Aktivität sowie Connectoren und Plugins; „Operations öffnen“ zeigt die Einzelheiten.</value></data>
-  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>Nächste Schritte und Überzeugungsentwicklung: „Empfohlene nächste Schritte“ schlägt vor, was als Nächstes zu tun ist, etwa die KI-Einrichtung abschließen, wartende Dokumente indexieren, die Smart Inbox sortieren oder einen Workflow anlegen. „Ihre Überzeugungsentwicklung“ erscheint, sobald sich eine erfasste Haltung geändert hat. Sie listet bis zu fünf Themen mit früherer und aktueller Haltung und dem Ausmaß der Änderung auf; bestätigen Sie einen Eintrag, um ihn dauerhaft auszublenden, oder öffnen Sie „Vergangenes Ich“.</value></data>
+  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>Nächste Schritte und Überzeugungsentwicklung: „Empfohlene nächste Schritte“ schlägt vor, was als Nächstes zu tun ist, etwa wartende Dokumente indexieren, die Smart Inbox sortieren oder einen Workflow anlegen. „Ihre Überzeugungsentwicklung“ erscheint, sobald sich eine erfasste Haltung geändert hat. Sie listet bis zu fünf Themen mit früherer und aktueller Haltung und dem Ausmaß der Änderung auf; bestätigen Sie einen Eintrag, um ihn dauerhaft auszublenden, oder öffnen Sie „Vergangenes Ich“.</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Title.Text" xml:space="preserve"><value>Die leuchtende Schaltfläche</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Description.Text" xml:space="preserve"><value>Die leuchtende Schaltfläche neben dem KI-Status ist der nächste Schritt. Sie hat einen von zwei Namen:</value></data>
   <data name="UserGuide_Dashboard_QuickAction1_Title.Text" xml:space="preserve"><value>KI einrichten</value></data>
@@ -2270,11 +2270,7 @@
   <data name="Dash_ConversationMessagesMany" xml:space="preserve"><value>{0} Nachrichten</value></data>
   <data name="Dash_CollectionDocsOne" xml:space="preserve"><value>1 Dok.</value></data>
   <data name="Dash_CollectionDocsMany" xml:space="preserve"><value>{0} Dok.</value></data>
-  <data name="Dash_ActionOpenOperations" xml:space="preserve"><value>Operations öffnen</value></data>
   <data name="Dash_ActionOpenAnalytics" xml:space="preserve"><value>Analytics öffnen</value></data>
-  <data name="Dash_ActionAiSetupTitle" xml:space="preserve"><value>Lokale KI-Einrichtung abschließen</value></data>
-  <data name="Dash_ActionAiSetupDetail" xml:space="preserve"><value>Chat und Suchantworten brauchen ein Modell.</value></data>
-  <data name="Dash_ActionAiSetupCommand" xml:space="preserve"><value>KI einrichten</value></data>
   <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>Indexierung abschließen</value></data>
   <data name="Dash_ActionIndexingDetailOne" xml:space="preserve"><value>1 importiertes Dokument ist noch nicht durchsuchbar.</value></data>
   <data name="Dash_ActionIndexingDetailMany" xml:space="preserve"><value>{0} importierte Dokumente sind noch nicht durchsuchbar.</value></data>
@@ -2299,16 +2295,9 @@
   <data name="Dash_ActionWorkflowTitle" xml:space="preserve"><value>Workflow erstellen</value></data>
   <data name="Dash_ActionWorkflowDetail" xml:space="preserve"><value>Lassen Sie Agent-X eine Aufgabe wiederholen und das Ergebnis im Tresor ablegen.</value></data>
   <data name="Dash_ActionOpenWorkflows" xml:space="preserve"><value>Workflows öffnen</value></data>
-  <data name="Dash_ActionAskTitle" xml:space="preserve"><value>Den ganzen Tresor befragen</value></data>
   <data name="Dash_ActionImportTitle" xml:space="preserve"><value>Dokumente importieren</value></data>
-  <data name="Dash_ActionAskDetail" xml:space="preserve"><value>Erhalten Sie eine Antwort aus vielen Dokumenten.</value></data>
   <data name="Dash_ActionImportDetail" xml:space="preserve"><value>Chat und Suche antworten aus dem Inhalt des Tresors.</value></data>
-  <data name="Dash_ActionOpenAskFiles" xml:space="preserve"><value>„Fragen Sie Ihre Dateien“ öffnen</value></data>
   <data name="Dash_ActionOpenVault" xml:space="preserve"><value>Tresor öffnen</value></data>
-  <data name="Dash_ActionHealthTitle" xml:space="preserve"><value>Systemweiten Zustand prüfen</value></data>
-  <data name="Dash_ActionHealthDetail" xml:space="preserve"><value>Öffnen Sie Operations, um Sync, Workflows, Connectoren, Posteingangslast und Recall-Zustand an einem Ort zu prüfen.</value></data>
-  <data name="Dash_ActionTrendsTitle" xml:space="preserve"><value>Intelligenztrends prüfen</value></data>
-  <data name="Dash_ActionTrendsDetail" xml:space="preserve"><value>Prüfen Sie mit Analytics Recall-Abdeckung, Themen und Workflow-Dynamik im gesamten Arbeitsbereich.</value></data>
   <data name="Dash_DrillInSourceLabel" xml:space="preserve"><value>Dashboard-Empfehlung „{0}“ geöffnet</value></data>
   <data name="Dash_UnknownTopic" xml:space="preserve"><value>Unbekanntes Thema</value></data>
   <data name="Chat_NoModelSelected" xml:space="preserve"><value>Kein Modell ausgewählt</value></data>
@@ -2724,7 +2713,6 @@
   <data name="Privacy_CaliforniaResidentsMayContact.Text" xml:space="preserve"><value>Einwohner Kaliforniens können uns für CCPA-bezogene Anfragen unter support@strategia-x.com kontaktieren.</value></data>
   <data name="Privacy_2026RockyElsalaymehFree.Text" xml:space="preserve"><value>(c) 2026 Rocky Elsalaymeh. Kostenlos und Open Source unter der MIT-Lizenz.</value></data>
   <data name="Privacy_AgentXLocalFirst.Text" xml:space="preserve"><value>Agent-X: Local-First-KI-Hub für persönliche Intelligenz</value></data>
-  <data name="Terms_Legal.Text" xml:space="preserve"><value>RECHTLICHES</value></data>
   <data name="Terms_TermsOfService.Text" xml:space="preserve"><value>NUTZUNGSBEDINGUNGEN</value></data>
   <data name="Terms_EffectiveDateFebruary26.Text" xml:space="preserve"><value>Gültig ab: 26. Februar 2026</value></data>
   <data name="Terms_PleaseReadTheseTerms.Text" xml:space="preserve"><value>Bitte lesen Sie diese Nutzungsbedingungen („Bedingungen“) sorgfältig, bevor Sie Agent-X verwenden, eine von Strategia-X („Unternehmen“, „wir“, „uns“, „unser“) entwickelte Desktop-Anwendung. Durch Installation oder Nutzung von Agent-X erklären Sie sich mit diesen Bedingungen einverstanden.</value></data>

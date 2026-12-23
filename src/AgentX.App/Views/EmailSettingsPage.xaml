@@ -25,7 +25,7 @@
             <StackPanel Padding="{StaticResource PaddingPage}"
                   Spacing="36"
                   MaxWidth="880"
-                  HorizontalAlignment="Center"
+                  HorizontalAlignment="Left"
                         MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
                 <!-- ==========================================================
                      ROW 0: PAGE HEADER
@@ -35,7 +35,7 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="8">
+                    <StackPanel>
                         <controls:EngravedLabel x:Uid="EmailSet_EmailConnector" Text="EMAIL CONNECTOR"
                                    Style="{StaticResource PageTitleStyle}"
                                    AutomationProperties.HeadingLevel="Level1"/>
@@ -45,7 +45,7 @@
                     <Button Grid.Column="1" x:Uid="EmailSet_SyncNow" Content="Sync Now"
                             Command="{x:Bind ViewModel.SyncNowCommand, Mode=OneWay}"
                             Style="{StaticResource SecondaryButtonStyle}"
-                            VerticalAlignment="Center"/>
+                            VerticalAlignment="Top"/>
                 </Grid>
 
                 <!-- ==========================================================

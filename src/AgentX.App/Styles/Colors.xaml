@@ -472,7 +472,7 @@
     <CornerRadius x:Key="ROverlay">8</CornerRadius>
 
     <Thickness x:Key="PaddingCard">20</Thickness>
-    <Thickness x:Key="PaddingPage">36,8,36,8</Thickness>
+    <Thickness x:Key="PaddingPage">36,0,36,8</Thickness>
 
     <!-- ===============================================================
          ADAPTIVE BREAKPOINTS  (Tier 3 - adaptive layout)

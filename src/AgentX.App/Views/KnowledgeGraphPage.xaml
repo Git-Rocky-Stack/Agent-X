@@ -51,7 +51,7 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="8">
+                    <StackPanel>
                         <controls:EngravedLabel x:Uid="Graph_KnowledgeGraph" Text="KNOWLEDGE GRAPH"
                                    Style="{StaticResource PageTitleStyle}" />
                         <TextBlock x:Uid="Graph_VisualizeRelationshipsBetweenD" Text="Visualize relationships between documents, collections, and tags."
@@ -62,7 +62,7 @@
                             ToolTipService.ToolTip="Rebuild the knowledge graph"
                             Style="{StaticResource SecondaryButtonStyle}"
                             Command="{x:Bind ViewModel.RefreshGraphCommand}"
-                            VerticalAlignment="Center" />
+                            VerticalAlignment="Top" />
                 </Grid>
 
                 <!-- Finding a node, and how close the view is -->

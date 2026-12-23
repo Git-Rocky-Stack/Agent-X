@@ -28,12 +28,12 @@
                           VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled">
 
-                <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1200" HorizontalAlignment="Center"
-                            MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1200), Mode=OneWay}">
+                <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1640" HorizontalAlignment="Left"
+                            MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1640), Mode=OneWay}">
                     <!-- ==========================================================
                          ROW 0: PAGE HEADER
                          ========================================================== -->
-                    <StackPanel Spacing="8">
+                    <StackPanel>
                         <controls:EngravedLabel x:Uid="QuickAct_QuickActions" Text="QUICK ACTIONS"
                                    Style="{StaticResource PageTitleStyle}" />
                         <TextBlock x:Uid="QuickAct_AiPoweredDocumentIntelligence" Text="AI-powered document intelligence tools. Summarize, translate, detect duplicates, and organize."
@@ -441,8 +441,8 @@
                  STATUS BAR (Bottom)
                  ========================================================== -->
             <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="12" Padding="36,12,36,4"
-                        MaxWidth="1200" HorizontalAlignment="Center"
-                        MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1200), Mode=OneWay}"
+                        MaxWidth="1640" HorizontalAlignment="Left"
+                        MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1640), Mode=OneWay}"
                         Visibility="{x:Bind ViewModel.StatusMessage, Mode=OneWay, Converter={StaticResource StringToVis}}">
                 <ProgressRing IsActive="{x:Bind ViewModel.IsProcessing, Mode=OneWay}"
                               Width="16" Height="16"

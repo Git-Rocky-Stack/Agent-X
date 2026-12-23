@@ -15,13 +15,13 @@
             <StackPanel Padding="{StaticResource PaddingPage}"
                   Spacing="36"
                   MaxWidth="760"
-                  HorizontalAlignment="Center"
+                  HorizontalAlignment="Left"
                         MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 760), Mode=OneWay}">
 
                 <!-- ==========================================================
                      ROW 0: PAGE HEADER
                      ========================================================== -->
-                <StackPanel Spacing="8">
+                <StackPanel>
                     <controls:EngravedLabel x:Uid="Privacy_PrivacyPolicy" Text="PRIVACY POLICY"
                                Style="{StaticResource PageTitleStyle}"
                                AutomationProperties.HeadingLevel="Level1" />
@@ -30,7 +30,7 @@
                     </TextBlock>
                     <TextBlock x:Uid="Privacy_StrategiaXWeUs" Text="Strategia-X ('we', 'us', 'our') operates Agent-X. This Privacy Policy explains how we handle your information when you use our desktop application."
                                Style="{StaticResource BodyStyle}"
-                               Margin="0,4,0,0" />
+                               Margin="0,12,0,0" />
                 </StackPanel>
 
 

@@ -150,7 +150,7 @@ public sealed class DashboardViewModelTests
         viewModel.Operations!.WorkflowActivity.SupportingSecondary.Should().Be("42s avg run");
         viewModel.Operations!.WorkflowActivity.Detail.Should().Contain("Research Briefing");
         viewModel.RecommendedActions.Select(action => action.Route)
-            .Should().Equal("Operations", "Inbox", "AskFiles");
+            .Should().Equal("KnowledgeVault", "Inbox");
     }
 
     [Fact]
@@ -210,7 +210,7 @@ public sealed class DashboardViewModelTests
         viewModel.Operations!.WorkflowActivity.SupportingSecondary.Should().Be("Avg duration unavailable");
         viewModel.Operations!.WorkflowActivity.Detail.Should().Contain("Vault or Search");
         viewModel.RecommendedActions.Select(action => action.Route)
-            .Should().Equal("Operations", "SyncSettings", "PluginManager");
+            .Should().Equal("KnowledgeVault", "SyncSettings", "PluginManager");
     }
 
     [Fact]
@@ -227,7 +227,7 @@ public sealed class DashboardViewModelTests
     }
 
     [Fact]
-    public async Task InitializeAsync_prioritizes_ai_setup_when_provider_is_unavailable()
+    public async Task InitializeAsync_leaves_ai_setup_to_the_status_at_the_top()
     {
         _aiProvider.Setup(provider => provider.CheckConnectionAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
@@ -283,7 +283,8 @@ public sealed class DashboardViewModelTests
         await viewModel.InitializeAsync();
 
         viewModel.RecommendedActions.Select(action => action.Route)
-            .Should().Equal("Settings", "SyncSettings", "PluginManager");
+            .Should().Equal("SyncSettings", "PluginManager", "Analytics");
+        viewModel.IsOllamaConnected.Should().BeFalse("the status tray shows this, with its own key");
     }
 
     [Fact]
@@ -736,6 +737,19 @@ public sealed class DashboardViewModelTests
     }
 
     [Fact]
+    public async Task InitializeAsync_with_an_empty_vault_recommends_importing_first()
+    {
+        _documentService.Setup(service => service.GetTotalDocumentCountAsync()).ReturnsAsync(0L);
+        _indexingService.Setup(service => service.GetIndexedDocumentCountAsync()).ReturnsAsync(0);
+        var viewModel = CreateViewModel();
+
+        await viewModel.InitializeAsync();
+
+        viewModel.RecommendedActions[0].Title.Should().Be("Import documents");
+        viewModel.RecommendedActions[0].Route.Should().Be("KnowledgeVault");
+    }
+
+    [Fact]
     public async Task InitializeAsync_says_how_many_documents_can_be_searched()
     {
         // The figure used to come from the job log, which read 100% beside failed documents.
@@ -953,10 +967,10 @@ public sealed class DashboardViewModelTests
         await viewModel.InitializeAsync();
 
         var backlog = viewModel.RecommendedActions[0];
-        backlog.Route.Should().Be("Operations");
+        backlog.Route.Should().Be("KnowledgeVault");
         backlog.Title.Should().Be("Terminer l'indexation");
         backlog.Detail.Should().Be("2 documents importés ne peuvent pas encore être recherchés.");
-        backlog.CommandText.Should().Be("Ouvrir Operations");
+        backlog.CommandText.Should().Be("Ouvrir le coffre-fort");
         viewModel.RecommendedActions[1].Detail.Should()
             .Be("4 éléments attendent une décision.");
     }

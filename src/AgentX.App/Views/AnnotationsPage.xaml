@@ -149,10 +149,10 @@
             <Grid>
                 <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled">
-                    <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="880" HorizontalAlignment="Center"
+                    <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="880" HorizontalAlignment="Left"
                                 MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
                         <!-- Page Header -->
-                        <StackPanel Spacing="8">
+                        <StackPanel>
                             <controls:EngravedLabel x:Uid="Annot_Annotations" Text="Annotations"
                                        Style="{StaticResource PageTitleStyle}" />
                             <TextBlock x:Uid="Annot_YourHighlightsAndNotes" Text="Your highlights and notes across all documents."

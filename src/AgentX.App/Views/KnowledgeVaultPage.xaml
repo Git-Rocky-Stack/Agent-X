@@ -41,8 +41,8 @@
                           Padding="0">
 
             <!-- Content column: fills up to the cap and centers (see Helpers/ContentColumn.cs) -->
-            <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1200" HorizontalAlignment="Center"
-                        MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1200), Mode=OneWay}">
+            <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="1640" HorizontalAlignment="Left"
+                        MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 1640), Mode=OneWay}">
                 <!-- =======================================================
                      ROW 0: PAGE HEADER
                      ======================================================= -->
@@ -52,7 +52,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Spacing="8">
+                    <StackPanel>
                         <controls:EngravedLabel x:Uid="Vault_PageTitle" Text="KNOWLEDGE VAULT"
                                    Style="{StaticResource PageTitleStyle}" />
                         <TextBlock x:Uid="Vault_ImportOrganizeAndIndex" Text="Import, organize, and index your documents for AI-powered search."
@@ -62,7 +62,7 @@
                     <StackPanel Grid.Column="1"
                                 Orientation="Horizontal"
                                 Spacing="8"
-                                VerticalAlignment="Center">
+                                VerticalAlignment="Top">
 
                         <!-- Import Files button -->
                         <Button x:Uid="Vault_ImportFiles" Content="Import Files" Style="{StaticResource AccentButtonStyle}"

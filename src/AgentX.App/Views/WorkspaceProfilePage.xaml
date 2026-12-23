@@ -184,7 +184,7 @@
 
                 <!-- Empty state: No profile selected -->
                 <Border Visibility="{x:Bind ViewModel.SelectedProfile, Mode=OneWay, Converter={StaticResource InverseNullToVis}}"
-                        Padding="{StaticResource PaddingPage}"
+                        Margin="36,12,36,8"
                         Style="{StaticResource WelcomeCardStyle}">
                     <StackPanel HorizontalAlignment="Left"
                                 Spacing="8">
@@ -201,7 +201,7 @@
                 <ScrollViewer x:Name="PageScroller" Visibility="{x:Bind ViewModel.SelectedProfile, Mode=OneWay, Converter={StaticResource NullToVis}}"
                               VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled">
-                    <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="880" HorizontalAlignment="Center"
+                    <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="880" HorizontalAlignment="Left"
                                 MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
                         <!-- =======================================================
                              ROW 0: PROFILE HEADER

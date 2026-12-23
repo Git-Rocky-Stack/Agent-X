@@ -140,10 +140,10 @@
         <controls:Faceplate Grid.Column="1">
             <Grid>
                 <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto">
-                    <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="880" HorizontalAlignment="Center"
+                    <StackPanel Padding="{StaticResource PaddingPage}" Spacing="36" MaxWidth="880" HorizontalAlignment="Left"
                                 MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
                         <!-- Header -->
-                        <StackPanel Spacing="8">
+                        <StackPanel>
                             <controls:EngravedLabel x:Uid="Comp_Title" Text="Compare Documents"
                                        Style="{StaticResource PageTitleStyle}" />
                             <TextBlock x:Uid="Comp_Subtitle" Text="Select at least two documents on the left to see what they share, where they differ and where they contradict each other."

@@ -94,7 +94,7 @@
   <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>AI 状态与快速搜索：顶部卡片显示当前的 AI 提供商（默认为内置模型）、是否可以连接以及当前模型；无法连接提供商时，卡片会说明针对该提供商需要检查什么。“设置 AI”会打开设置。在其下方的搜索框中输入内容并按 Enter，即可用该查询打开语义搜索。</value></data>
   <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Vault 与系统数据：一个显示屏列出文档和合集的数量、文档占用的存储空间及已索引的比例、对话数和已用 Token 数，以及 GPU、内存和显存。“文件类型分布”和“热门合集”进一步细分 Vault。页面最后几行说明是否有服务会将数据发送到您的电脑之外，以及是哪些服务。</value></data>
   <data name="UserGuide_Dashboard_Feature3.Text" xml:space="preserve"><value>近期工作与运行状况：“最近的文档”和“最近的会话”列出您最新的导入和聊天；单击某一项即可打开，单击“查看全部”会打开 Knowledge Vault 或 AI Chat。“运行状况概览”为对话智能、同步健康状况、Smart Inbox 积压、工作流活动以及连接器与插件各设一个指示灯；“打开 Operations”会显示详细信息。</value></data>
-  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>后续步骤与观点演变：“建议的后续步骤”会提示接下来要做的事，例如完成 AI 设置、为等待中的文档建立索引、整理 Smart Inbox 或创建工作流。当记录的立场发生变化时，会出现“您的观点演变”。它列出最多五个主题，并显示之前和当前的立场以及变化幅度；确认某一项即可将其永久隐藏，也可以打开“过往的自己”。</value></data>
+  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>后续步骤与观点演变：“建议的后续步骤”会提示接下来要做的事，例如为等待中的文档建立索引、整理 Smart Inbox 或创建工作流。当记录的立场发生变化时，会出现“您的观点演变”。它列出最多五个主题，并显示之前和当前的立场以及变化幅度；确认某一项即可将其永久隐藏，也可以打开“过往的自己”。</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Title.Text" xml:space="preserve"><value>亮起的按钮</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Description.Text" xml:space="preserve"><value>AI 状态旁边亮起的按钮就是接下来要做的事。它的名称是以下两者之一：</value></data>
   <data name="UserGuide_Dashboard_QuickAction1_Title.Text" xml:space="preserve"><value>设置 AI</value></data>
@@ -2270,11 +2270,7 @@
   <data name="Dash_ConversationMessagesMany" xml:space="preserve"><value>{0} 条消息</value></data>
   <data name="Dash_CollectionDocsOne" xml:space="preserve"><value>1 个文档</value></data>
   <data name="Dash_CollectionDocsMany" xml:space="preserve"><value>{0} 个文档</value></data>
-  <data name="Dash_ActionOpenOperations" xml:space="preserve"><value>打开 Operations</value></data>
   <data name="Dash_ActionOpenAnalytics" xml:space="preserve"><value>打开 Analytics</value></data>
-  <data name="Dash_ActionAiSetupTitle" xml:space="preserve"><value>完成本地 AI 设置</value></data>
-  <data name="Dash_ActionAiSetupDetail" xml:space="preserve"><value>聊天和搜索回答需要模型才能运行。</value></data>
-  <data name="Dash_ActionAiSetupCommand" xml:space="preserve"><value>设置 AI</value></data>
   <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>完成索引</value></data>
   <data name="Dash_ActionIndexingDetailOne" xml:space="preserve"><value>1 个已导入的文档尚无法搜索。</value></data>
   <data name="Dash_ActionIndexingDetailMany" xml:space="preserve"><value>{0} 个已导入的文档尚无法搜索。</value></data>
@@ -2299,16 +2295,9 @@
   <data name="Dash_ActionWorkflowTitle" xml:space="preserve"><value>创建工作流</value></data>
   <data name="Dash_ActionWorkflowDetail" xml:space="preserve"><value>让 Agent-X 重复执行任务，并将结果保存到 Vault 。</value></data>
   <data name="Dash_ActionOpenWorkflows" xml:space="preserve"><value>打开工作流</value></data>
-  <data name="Dash_ActionAskTitle" xml:space="preserve"><value>向整个 Knowledge Vault 提问</value></data>
   <data name="Dash_ActionImportTitle" xml:space="preserve"><value>导入文档</value></data>
-  <data name="Dash_ActionAskDetail" xml:space="preserve"><value>从多个文档中获得一个答案。</value></data>
   <data name="Dash_ActionImportDetail" xml:space="preserve"><value>聊天和搜索根据 Vault 中的内容回答。</value></data>
-  <data name="Dash_ActionOpenAskFiles" xml:space="preserve"><value>打开“向您的文件提问”</value></data>
   <data name="Dash_ActionOpenVault" xml:space="preserve"><value>打开 Knowledge Vault</value></data>
-  <data name="Dash_ActionHealthTitle" xml:space="preserve"><value>查看全系统运行状况</value></data>
-  <data name="Dash_ActionHealthDetail" xml:space="preserve"><value>打开 Operations，在一个地方查看同步、工作流、连接器、收件箱压力和回忆状态。</value></data>
-  <data name="Dash_ActionTrendsTitle" xml:space="preserve"><value>查看智能趋势</value></data>
-  <data name="Dash_ActionTrendsDetail" xml:space="preserve"><value>使用 Analytics 查看整个工作区的回忆覆盖、主题和工作流势头。</value></data>
   <data name="Dash_DrillInSourceLabel" xml:space="preserve"><value>已打开仪表板推荐“{0}”</value></data>
   <data name="Dash_UnknownTopic" xml:space="preserve"><value>未知主题</value></data>
   <data name="Chat_NoModelSelected" xml:space="preserve"><value>未选择模型</value></data>
@@ -2724,7 +2713,6 @@
   <data name="Privacy_CaliforniaResidentsMayContact.Text" xml:space="preserve"><value>加州居民可通过 support@strategia-x.com 与我们联系,提出任何 CCPA 相关请求。</value></data>
   <data name="Privacy_2026RockyElsalaymehFree.Text" xml:space="preserve"><value>(c) 2026 Rocky Elsalaymeh。基于 MIT 许可证,免费且开源。</value></data>
   <data name="Privacy_AgentXLocalFirst.Text" xml:space="preserve"><value>Agent-X: 本地优先的 AI 个人智能中枢</value></data>
-  <data name="Terms_Legal.Text" xml:space="preserve"><value>法律条款</value></data>
   <data name="Terms_TermsOfService.Text" xml:space="preserve"><value>服务条款</value></data>
   <data name="Terms_EffectiveDateFebruary26.Text" xml:space="preserve"><value>生效日期:2026 年 2 月 26 日</value></data>
   <data name="Terms_PleaseReadTheseTerms.Text" xml:space="preserve"><value>在使用 Agent-X(由 Strategia-X,以下称“公司”“我们”,开发的桌面应用程序)之前,请仔细阅读本服务条款(以下称“条款”)。安装或使用 Agent-X,即表示您同意受本条款约束。</value></data>

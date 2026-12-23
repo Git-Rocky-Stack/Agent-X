@@ -94,7 +94,7 @@
   <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>État de l'IA et recherche rapide : La carte du haut indique le fournisseur d'IA actif (le modèle intégré par défaut), s'il est joignable et le modèle en cours ; si le fournisseur est injoignable, elle indique ce qu'il faut vérifier pour ce fournisseur. Configurer l'IA ouvre les Paramètres. Tapez dans la zone de recherche située en dessous et appuyez sur Entrée pour ouvrir la Recherche sémantique avec votre requête.</value></data>
   <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Chiffres du coffre-fort et du système : Un afficheur indique le nombre de documents et de collections, l'espace occupé par vos documents et la part déjà indexée, vos conversations et les jetons utilisés, ainsi que votre GPU, votre RAM et votre mémoire vidéo. Répartition par type de fichier et Collections principales détaillent le coffre-fort. Les dernières lignes de la page disent si un service envoie des données hors de votre ordinateur, et lesquels.</value></data>
   <data name="UserGuide_Dashboard_Feature3.Text" xml:space="preserve"><value>Travail récent et opérations : Documents récents et Conversations récentes listent vos derniers imports et conversations ; cliquez sur un élément pour l'ouvrir, ou sur Tout afficher pour ouvrir le Coffre-fort de Connaissances ou AI Chat. L'Aperçu des opérations a un voyant pour l'intelligence des conversations, la synchronisation, l'arriéré de la Smart Inbox, l'activité des workflows, et les connecteurs et plugins ; Ouvrir Operations montre les détails.</value></data>
-  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>Prochaines étapes et évolution des convictions : Prochaines étapes recommandées propose la suite, par exemple terminer la configuration de l'IA, indexer des documents en attente, trier la Smart Inbox ou créer un workflow. L'évolution de vos convictions apparaît dès qu'une position enregistrée a changé. Elle liste jusqu'à cinq sujets avec la position antérieure, la position actuelle et l'ampleur du changement ; validez-en un pour l'écarter définitivement, ou ouvrez Moi d'avant.</value></data>
+  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>Prochaines étapes et évolution des convictions : Prochaines étapes recommandées propose la suite, par exemple indexer des documents en attente, trier la Smart Inbox ou créer un workflow. L'évolution de vos convictions apparaît dès qu'une position enregistrée a changé. Elle liste jusqu'à cinq sujets avec la position antérieure, la position actuelle et l'ampleur du changement ; validez-en un pour l'écarter définitivement, ou ouvrez Moi d'avant.</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Title.Text" xml:space="preserve"><value>Le bouton éclairé</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Description.Text" xml:space="preserve"><value>Le bouton éclairé à côté de l'état de l'IA est la prochaine chose à faire. Il porte l'un de ces deux noms :</value></data>
   <data name="UserGuide_Dashboard_QuickAction1_Title.Text" xml:space="preserve"><value>Configurer l'IA</value></data>
@@ -2270,11 +2270,7 @@
   <data name="Dash_ConversationMessagesMany" xml:space="preserve"><value>{0} messages</value></data>
   <data name="Dash_CollectionDocsOne" xml:space="preserve"><value>1 doc</value></data>
   <data name="Dash_CollectionDocsMany" xml:space="preserve"><value>{0} docs</value></data>
-  <data name="Dash_ActionOpenOperations" xml:space="preserve"><value>Ouvrir Operations</value></data>
   <data name="Dash_ActionOpenAnalytics" xml:space="preserve"><value>Ouvrir Analytics</value></data>
-  <data name="Dash_ActionAiSetupTitle" xml:space="preserve"><value>Terminez la configuration de l'IA locale</value></data>
-  <data name="Dash_ActionAiSetupDetail" xml:space="preserve"><value>Le chat et les réponses de recherche ont besoin d'un modèle.</value></data>
-  <data name="Dash_ActionAiSetupCommand" xml:space="preserve"><value>Configurer l'IA</value></data>
   <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>Terminer l'indexation</value></data>
   <data name="Dash_ActionIndexingDetailOne" xml:space="preserve"><value>1 document importé ne peut pas encore être recherché.</value></data>
   <data name="Dash_ActionIndexingDetailMany" xml:space="preserve"><value>{0} documents importés ne peuvent pas encore être recherchés.</value></data>
@@ -2299,16 +2295,9 @@
   <data name="Dash_ActionWorkflowTitle" xml:space="preserve"><value>Créer un workflow</value></data>
   <data name="Dash_ActionWorkflowDetail" xml:space="preserve"><value>Laissez Agent-X répéter une tâche et garder le résultat dans le coffre-fort.</value></data>
   <data name="Dash_ActionOpenWorkflows" xml:space="preserve"><value>Ouvrir les workflows</value></data>
-  <data name="Dash_ActionAskTitle" xml:space="preserve"><value>Interrogez tout votre coffre-fort</value></data>
   <data name="Dash_ActionImportTitle" xml:space="preserve"><value>Importer des documents</value></data>
-  <data name="Dash_ActionAskDetail" xml:space="preserve"><value>Obtenez une réponse tirée de plusieurs documents.</value></data>
   <data name="Dash_ActionImportDetail" xml:space="preserve"><value>Le chat et la recherche répondent à partir du contenu du coffre-fort.</value></data>
-  <data name="Dash_ActionOpenAskFiles" xml:space="preserve"><value>Ouvrir Interroger vos fichiers</value></data>
   <data name="Dash_ActionOpenVault" xml:space="preserve"><value>Ouvrir le coffre-fort</value></data>
-  <data name="Dash_ActionHealthTitle" xml:space="preserve"><value>Examinez l'état de tout le système</value></data>
-  <data name="Dash_ActionHealthDetail" xml:space="preserve"><value>Ouvrez Operations pour examiner au même endroit la synchronisation, les workflows, les connecteurs, la charge de la boîte de réception et l'état du rappel.</value></data>
-  <data name="Dash_ActionTrendsTitle" xml:space="preserve"><value>Examinez les tendances d'intelligence</value></data>
-  <data name="Dash_ActionTrendsDetail" xml:space="preserve"><value>Utilisez Analytics pour examiner la couverture du rappel, les thèmes et la dynamique des workflows dans tout l'espace de travail.</value></data>
   <data name="Dash_DrillInSourceLabel" xml:space="preserve"><value>Recommandation du tableau de bord « {0} » ouverte</value></data>
   <data name="Dash_UnknownTopic" xml:space="preserve"><value>Sujet inconnu</value></data>
   <data name="Chat_NoModelSelected" xml:space="preserve"><value>Aucun modèle sélectionné</value></data>
@@ -2724,7 +2713,6 @@
   <data name="Privacy_CaliforniaResidentsMayContact.Text" xml:space="preserve"><value>Les résidents de Californie peuvent nous contacter à support@strategia-x.com pour toute demande liée au CCPA.</value></data>
   <data name="Privacy_2026RockyElsalaymehFree.Text" xml:space="preserve"><value>(c) 2026 Rocky Elsalaymeh. Gratuit et open source sous licence MIT.</value></data>
   <data name="Privacy_AgentXLocalFirst.Text" xml:space="preserve"><value>Agent-X : Hub d'intelligence personnelle IA local d'abord</value></data>
-  <data name="Terms_Legal.Text" xml:space="preserve"><value>MENTIONS LÉGALES</value></data>
   <data name="Terms_TermsOfService.Text" xml:space="preserve"><value>CONDITIONS D'UTILISATION</value></data>
   <data name="Terms_EffectiveDateFebruary26.Text" xml:space="preserve"><value>Date d'entrée en vigueur : 26 février 2026</value></data>
   <data name="Terms_PleaseReadTheseTerms.Text" xml:space="preserve"><value>Veuillez lire attentivement ces Conditions d'utilisation (« Conditions ») avant d'utiliser Agent-X, une application de bureau développée par Strategia-X (« Société », « nous », « notre »). En installant ou en utilisant Agent-X, vous acceptez d'être lié par ces Conditions.</value></data>

@@ -2278,11 +2278,11 @@
          ================================================================ -->
     <!-- The main plate of a page that fills its window instead of scrolling: same margins as PaddingPage -->
     <Style x:Key="MainPlateStyle" TargetType="controls:Faceplate">
-        <Setter Property="Padding" Value="36,36,36,28" />
+        <Setter Property="Padding" Value="36,28,36,28" />
     </Style>
     <Style x:Key="LeftPlateStyle" TargetType="controls:Faceplate">
         <Setter Property="Margin" Value="0,0,6,0" />
-        <Setter Property="Padding" Value="24,36,24,28" />
+        <Setter Property="Padding" Value="24,28,24,28" />
     </Style>
     <Style x:Key="RightPlateStyle" TargetType="controls:Faceplate">
         <Setter Property="Margin" Value="6,0,0,0" />

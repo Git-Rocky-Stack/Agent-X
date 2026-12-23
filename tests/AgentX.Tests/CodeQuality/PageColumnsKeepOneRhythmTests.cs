@@ -15,14 +15,15 @@ namespace AgentX.Tests.CodeQuality;
 /// collapsed children, so a plain vertical list of sections belongs in one.
 /// </para>
 /// <para>
-/// Second, a centered column shrinks to its content. A page with little on it was half the width
-/// of the page next to it. Every page column fills up to one of three widths instead.
+/// Second, a column that is not stretched shrinks to its content, and a centered one also starts
+/// somewhere else on every page. Every page column fills up to one of three widths and starts at
+/// the plate's left margin, so titles and fields stand on one line from page to page.
 /// </para>
 /// </summary>
 public sealed class PageColumnsKeepOneRhythmTests
 {
     /// <summary>DESIGN.md Layout: consoles and lists, forms, reading.</summary>
-    private static readonly HashSet<string> ColumnWidths = ["1200", "880", "760"];
+    private static readonly HashSet<string> ColumnWidths = ["1640", "880", "760"];
 
     [Fact]
     public void SectionsThatCollapse_AreStackedNotGridded()
@@ -44,7 +45,7 @@ public sealed class PageColumnsKeepOneRhythmTests
     }
 
     [Fact]
-    public void PageColumns_FillOneOfTheThreeWidths()
+    public void PageColumns_StartAtTheLeftAndFillOneOfTheThreeWidths()
     {
         var columns = 0;
         var offenders = Scan(element =>
@@ -59,13 +60,14 @@ public sealed class PageColumnsKeepOneRhythmTests
             columns++;
             var width = element.Attribute("MaxWidth")!.Value;
             return !ColumnWidths.Contains(width) ||
+                   element.Attribute("HorizontalAlignment")?.Value != "Left" ||
                    element.Attribute("MinWidth")?.Value.Contains($"ContentColumn.Fill(") != true ||
                    !element.Attribute("MinWidth")!.Value.Contains($", {width})");
         });
 
         columns.Should().BeGreaterThan(20, "the scan must find the page columns, otherwise this guard passes forever");
         offenders.Should().BeEmpty(
-            "a page column is 1200, 880 or 760 wide and fills to it with ContentColumn.Fill. Offenders:\n  " +
+            "a page column is 1640, 880 or 760 wide, fills to it with ContentColumn.Fill and is aligned Left. Offenders:\n  " +
             string.Join("\n  ", offenders));
     }
 

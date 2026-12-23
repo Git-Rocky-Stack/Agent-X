@@ -588,6 +588,10 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>
+    /// Up to three things that need doing. Setting up AI is not among them: the status at the top
+    /// of the page already says so and has the key for it.
+    /// </summary>
     private void BuildRecommendedActions()
     {
         var items = new List<DashboardRecommendedActionItem>();
@@ -614,24 +618,21 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
             items.Add(item);
         }
 
-        var openOperations = ProviderStatusText.Resolve(
-            _localization?.GetString("Dash_ActionOpenOperations"), "Dash_ActionOpenOperations", "Open Operations");
-        var openAnalytics = ProviderStatusText.Resolve(
-            _localization?.GetString("Dash_ActionOpenAnalytics"), "Dash_ActionOpenAnalytics", "Open Analytics");
+        var openVault = ProviderStatusText.Resolve(
+            _localization?.GetString("Dash_ActionOpenVault"), "Dash_ActionOpenVault", "Open Vault");
 
-        if (!IsOllamaConnected)
+        if (IndexedDocuments is not null && TotalDocuments == 0)
         {
             AddAction(new DashboardRecommendedActionItem
             {
                 Title = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_ActionAiSetupTitle"), "Dash_ActionAiSetupTitle", "Finish local AI setup"),
+                    _localization?.GetString("Dash_ActionImportTitle"), "Dash_ActionImportTitle", "Import documents"),
                 Detail = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_ActionAiSetupDetail"),
-                    "Dash_ActionAiSetupDetail",
-                    "Chat and search answers need a model to run."),
-                CommandText = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_ActionAiSetupCommand"), "Dash_ActionAiSetupCommand", "Setup AI"),
-                Route = "Settings"
+                    _localization?.GetString("Dash_ActionImportDetail"),
+                    "Dash_ActionImportDetail",
+                    "Chat and search answer from what is in the vault."),
+                CommandText = openVault,
+                Route = "KnowledgeVault"
             });
         }
 
@@ -652,10 +653,10 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
                         "{0} imported documents cannot be searched yet.",
                         UnindexedDocuments),
                 CommandText = targetImportedDocument is null
-                    ? openOperations
+                    ? openVault
                     : ProviderStatusText.Resolve(
                         _localization?.GetString("Dash_ActionReviewDocument"), "Dash_ActionReviewDocument", "Review Document"),
-                Route = targetImportedDocument is null ? "Operations" : "KnowledgeVault",
+                Route = "KnowledgeVault",
                 TargetId = targetImportedDocument?.DocumentId ?? 0
             });
         }
@@ -732,7 +733,8 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
                     _localization?.GetString("Dash_ActionRecallDetail"),
                     "Dash_ActionRecallDetail",
                     "Some summaries are missing or out of date."),
-                CommandText = openAnalytics,
+                CommandText = ProviderStatusText.Resolve(
+                    _localization?.GetString("Dash_ActionOpenAnalytics"), "Dash_ActionOpenAnalytics", "Open Analytics"),
                 Route = "Analytics"
             });
         }
@@ -770,57 +772,6 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
                 CommandText = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionOpenWorkflows"), "Dash_ActionOpenWorkflows", "Open Workflows"),
                 Route = "Workflows"
-            });
-        }
-
-        if (items.Count < 3)
-        {
-            AddAction(new DashboardRecommendedActionItem
-            {
-                Title = IsOllamaConnected
-                    ? ProviderStatusText.Resolve(
-                        _localization?.GetString("Dash_ActionAskTitle"), "Dash_ActionAskTitle", "Ask across your vault")
-                    : ProviderStatusText.Resolve(
-                        _localization?.GetString("Dash_ActionImportTitle"), "Dash_ActionImportTitle", "Import documents"),
-                Detail = IsOllamaConnected
-                    ? ProviderStatusText.Resolve(
-                        _localization?.GetString("Dash_ActionAskDetail"),
-                        "Dash_ActionAskDetail",
-                        "Get one answer drawn from many documents.")
-                    : ProviderStatusText.Resolve(
-                        _localization?.GetString("Dash_ActionImportDetail"),
-                        "Dash_ActionImportDetail",
-                        "Chat and search answer from what is in the vault."),
-                CommandText = IsOllamaConnected
-                    ? ProviderStatusText.Resolve(
-                        _localization?.GetString("Dash_ActionOpenAskFiles"), "Dash_ActionOpenAskFiles", "Open Ask Your Files")
-                    : ProviderStatusText.Resolve(
-                        _localization?.GetString("Dash_ActionOpenVault"), "Dash_ActionOpenVault", "Open Vault"),
-                Route = IsOllamaConnected ? "AskFiles" : "KnowledgeVault"
-            });
-
-            AddAction(new DashboardRecommendedActionItem
-            {
-                Title = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_ActionHealthTitle"), "Dash_ActionHealthTitle", "Review system-wide health"),
-                Detail = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_ActionHealthDetail"),
-                    "Dash_ActionHealthDetail",
-                    "Open Operations for a single place to inspect sync, workflows, connectors, inbox pressure, and recall posture."),
-                CommandText = openOperations,
-                Route = "Operations"
-            });
-
-            AddAction(new DashboardRecommendedActionItem
-            {
-                Title = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_ActionTrendsTitle"), "Dash_ActionTrendsTitle", "Review intelligence trends"),
-                Detail = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_ActionTrendsDetail"),
-                    "Dash_ActionTrendsDetail",
-                    "Use Analytics to inspect recall coverage, themes, and workflow momentum across the workspace."),
-                CommandText = openAnalytics,
-                Route = "Analytics"
             });
         }
 

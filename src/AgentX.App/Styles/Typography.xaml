@@ -35,6 +35,9 @@
     <!-- The name of the page, once, at the top of its plate -->
     <Style x:Key="PageTitleStyle" TargetType="controls:EngravedLabel">
         <Setter Property="AutomationProperties.HeadingLevel" Value="Level1" />
+        <!-- As tall as a key, with or without one beside it: every title stands on the same line,
+             and its milled line runs into the middle of the key. -->
+        <Setter Property="MinHeight" Value="44" />
         <Setter Property="FontSize" Value="20" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="CharacterSpacing" Value="180" />
