@@ -155,21 +155,6 @@ public class BranchingCoordinatorTests
     // -- MergeToMainAsync --------------------------------------------
 
     [Fact]
-    public async Task MergeToMainAsync_CallsService_WithProvidedMessageIds()
-    {
-        // Arrange
-        var request = new MergeBranchRequest(20, 10, new List<long> { 1, 2, 3 });
-
-        // Act
-        await _coordinator.MergeToMainAsync(request);
-
-        // Assert
-        _branchService.Verify(
-            s => s.MergeMessagesAsync(20, It.Is<IReadOnlyList<long>>(ids => ids.Count == 3), 10, default),
-            Times.Once);
-    }
-
-    [Fact]
     public async Task MergeToMainAsync_AddsOnlyWhatTheBranchSaysBeyondTheConversation()
     {
         // The branch is a copy of the conversation up to message 2; merging the copy as well
@@ -178,7 +163,7 @@ public class BranchingCoordinatorTests
         HasMessages(20, (100, "user", "Question"), (101, "assistant", "Answer"),
             (102, "user", "The branch goes on"), (103, "assistant", "Its answer"));
 
-        await _coordinator.MergeToMainAsync(new MergeBranchRequest(20, 10, null));
+        (await _coordinator.MergeToMainAsync(20, 10)).Should().BeTrue();
 
         _branchService.Verify(
             s => s.MergeMessagesAsync(20, It.Is<IReadOnlyList<long>>(ids => ids.SequenceEqual(new long[] { 102, 103 })), 10, default),
@@ -193,7 +178,7 @@ public class BranchingCoordinatorTests
         NotificationRequestEventArgs? notification = null;
         _coordinator.NotificationRequested += (_, e) => notification = e;
 
-        await _coordinator.MergeToMainAsync(new MergeBranchRequest(20, 10, null));
+        (await _coordinator.MergeToMainAsync(20, 10)).Should().BeFalse();
 
         notification!.Title.Should().Be("Nothing to merge");
         _branchService.Verify(
@@ -215,10 +200,11 @@ public class BranchingCoordinatorTests
         NotificationRequestEventArgs? notification = null;
         _coordinator.NotificationRequested += (s, e) => notification = e;
 
-        var request = new MergeBranchRequest(20, 10, new List<long> { 1 });
+        HasMessages(10);
+        HasMessages(20, (100, "user", "Question"));
 
         // Act
-        await _coordinator.MergeToMainAsync(request);
+        await _coordinator.MergeToMainAsync(20, 10);
 
         // Assert
         notification.Should().NotBeNull();
@@ -237,27 +223,16 @@ public class BranchingCoordinatorTests
             .Setup(s => s.MergeMessagesAsync(It.IsAny<long>(), It.IsAny<IReadOnlyList<long>>(), It.IsAny<long>(), default))
             .ThrowsAsync(new Exception("Merge error"));
 
-        var request = new MergeBranchRequest(20, 10, new List<long> { 1 });
+        HasMessages(10);
+        HasMessages(20, (100, "user", "Question"));
 
         // Act
-        await _coordinator.MergeToMainAsync(request);
+        (await _coordinator.MergeToMainAsync(20, 10)).Should().BeFalse();
 
         // Assert
         notification.Should().NotBeNull();
         notification!.Level.Should().Be("error");
         notification.Title.Should().Be("Branch not merged");
-    }
-
-    [Fact]
-    public async Task MergeToMainAsync_DoesNothing_WhenRequestIsNull()
-    {
-        // Act
-        await _coordinator.MergeToMainAsync(null!);
-
-        // Assert
-        _branchService.Verify(
-            s => s.MergeMessagesAsync(It.IsAny<long>(), It.IsAny<IReadOnlyList<long>>(), It.IsAny<long>(), default),
-            Times.Never);
     }
 
     // -- DeleteBranchAsync -------------------------------------------
@@ -336,7 +311,9 @@ public class BranchingCoordinatorTests
         NotificationRequestEventArgs? notification = null;
         coordinator.NotificationRequested += (_, e) => notification = e;
 
-        await coordinator.MergeToMainAsync(new MergeBranchRequest(20, 10, new List<long> { 1 }));
+        HasMessages(10);
+        HasMessages(20, (100, "user", "Question"));
+        await coordinator.MergeToMainAsync(20, 10);
 
         notification!.Title.Should().Be("Branche fusionnée");
         notification.Message.Should().Be(

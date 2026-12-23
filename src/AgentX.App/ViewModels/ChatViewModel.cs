@@ -380,11 +380,11 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     private Task? _lastGenerationTask;
     private static readonly TimeSpan PreviousGenerationGrace = TimeSpan.FromSeconds(5);
 
-    // -- Which conversation the screen is on, as a generation sees it --
-    // Every move off a thread advances this counter, and a generation carries the value it
-    // started under, so work that finishes under a newer value is known to belong to a thread
-    // already left (a completion, or messages loaded for a thread the operator moved past).
-    private int _conversationEpoch;
+    /// <summary>
+    /// Counts the conversations asked for. Opening one takes several reads, and only the last one
+    /// asked for may come on screen.
+    /// </summary>
+    private int _conversationRequest;
     private readonly Dictionary<long, ChatContextInspectionSnapshot> _assistantMessageContextSnapshots = new();
     private bool _disposed;
 
@@ -504,7 +504,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         // chat sharing the singleton coordinator; adopting it would drag the screen onto that
         // thread and file a sidebar row for it. The stream's output is already persisted, so
         // the thread shows it when it is next opened.
-        if (_activeGeneration is not { IsLive: true } generation || generation.Epoch != _conversationEpoch)
+        if (_activeGeneration is not { IsLive: true } generation)
         {
             Log.Debug("Discarding a completion this chat is not waiting for");
             return;
@@ -870,10 +870,12 @@ public partial class ChatViewModel : ObservableObject, IDisposable
 
     private async Task LoadSuggestedQuestionsAsync()
     {
-        if (ActiveConversationId is null) return;
+        if (ActiveConversationId is not long conversationId) return;
         try
         {
-            var questions = await _memoryService.GetSuggestedQuestionsAsync(ActiveConversationId.Value);
+            var questions = await _memoryService.GetSuggestedQuestionsAsync(conversationId);
+            if (ActiveConversationId != conversationId) return;
+
             SuggestedQuestions.Clear();
             foreach (var q in questions) SuggestedQuestions.Add(q);
         }
@@ -1016,7 +1018,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         await RunGenerationAsync(
             new ChatGeneration
             {
-                Epoch = _conversationEpoch,
                 UserMessage = userMessage,
                 AssistantMessage = assistantMessage
             },
@@ -1337,7 +1338,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     {
         var generation = _activeGeneration;
         _activeGeneration = null;
-        _conversationEpoch++;
 
         if (generation is not null || IsGenerating)
         {
@@ -1367,10 +1367,13 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task NewConversationAsync()
     {
+        var request = ++_conversationRequest;
+
         // A generation belonging to the thread being left must not follow the operator into
         // the blank one: left running, its completion would carry the old thread's id into the
         // null one below and the new conversation would silently become the old one.
         await LeaveActiveGenerationAsync();
+        if (request != _conversationRequest) return;
 
         ActiveConversationId = null;
         ActiveConversationTitle = _localization.GetString("Chat_NewConversationTitle");
@@ -1387,8 +1390,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task DeleteConversationAsync(long conversationId)
     {
-        var isOpen = ActiveConversationId == conversationId;
-        if (isOpen && IsGenerating)
+        if (ActiveConversationId == conversationId && IsGenerating)
         {
             // Nothing may still be writing into the thread being deleted.
             await LeaveActiveGenerationAsync();
@@ -1408,7 +1410,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             Conversations.Remove(item);
         }
 
-        if (isOpen)
+        if (ActiveConversationId == conversationId)
         {
             // Time spent in a conversation that no longer exists is not recorded against it.
             _conversationEngagement.Discard();
@@ -1426,6 +1428,8 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     {
         if (conversationId <= 0) return;
 
+        var request = ++_conversationRequest;
+
         // The sidebar is only a cache of the conversation list: a caller arriving before it has
         // loaded (Jump-To on a cold Chat page) or naming a thread it does not show (a filtered
         // list) still opens the conversation it asked for.
@@ -1433,6 +1437,8 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         if (conversation is null)
         {
             var summary = await _conversationCoordinator.LoadConversationSummaryAsync(conversationId);
+            if (request != _conversationRequest) return;
+
             if (summary is null)
             {
                 _notificationService.ShowInfo(
@@ -1447,21 +1453,18 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         // Picking another thread moves the screen off any running generation just as Ctrl+N
         // does, so it stops that generation and clears the generation state with it.
         await LeaveActiveGenerationAsync();
-        var epoch = _conversationEpoch;
+        if (request != _conversationRequest) return;
 
         ActiveConversationId = conversationId;
         ActiveConversationTitle = conversation.Title;
         OpenFolder = conversation.FolderName;
         ShowSystemPrompt(conversation.SystemPrompt);
         Messages.Clear();
+        SuggestedQuestions.Clear();
         ConversationSummaryRefreshError = string.Empty;
 
         var messageSummaries = await _conversationCoordinator.LoadMessagesAsync(conversationId);
-        if (epoch != _conversationEpoch)
-        {
-            // Another thread was opened while this one loaded.
-            return;
-        }
+        if (request != _conversationRequest) return;
 
         if (messageSummaries is null)
         {
@@ -1583,8 +1586,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task SelectSystemPromptAsync(SystemPromptItem? prompt)
     {
-        // The model reads the prompt from the conversation, so an open one has to store it: the
-        // choice used to change nothing but the key's label once a conversation had begun.
+        // The model reads the prompt from the conversation, so an open one has to store it.
         if (ActiveConversationId is long conversationId)
         {
             if (!await _conversationCoordinator.SetSystemPromptAsync(conversationId, prompt?.Content))
@@ -1717,7 +1719,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             await RunGenerationAsync(
                 new ChatGeneration
                 {
-                    Epoch = _conversationEpoch,
                     UserMessage = userMessage,
                     AssistantMessage = replacement,
                     ReplacedAssistantMessage = message
@@ -1809,9 +1810,16 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task ToggleVoiceRecordingAsync()
     {
-        var transcription = await _voiceCoordinator.ToggleRecordingAsync();
-        if (!string.IsNullOrWhiteSpace(transcription))
-            UserInput = transcription;
+        AddToDraft(await _voiceCoordinator.ToggleRecordingAsync());
+    }
+
+    /// <summary>Puts what was dictated behind what is already written; nothing written is lost.</summary>
+    private void AddToDraft(string? transcription)
+    {
+        if (string.IsNullOrWhiteSpace(transcription)) return;
+
+        var needsSpace = UserInput.Length > 0 && !char.IsWhiteSpace(UserInput[^1]);
+        UserInput += needsSpace ? " " + transcription : transcription;
     }
 
     [RelayCommand]
@@ -1827,9 +1835,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         var file = await picker.PickSingleFileAsync();
         if (file is null) return;
 
-        var transcription = await _voiceCoordinator.TranscribeFileAsync(file.Path);
-        if (!string.IsNullOrWhiteSpace(transcription))
-            UserInput = transcription;
+        AddToDraft(await _voiceCoordinator.TranscribeFileAsync(file.Path));
     }
 
     // -- Commands: Branching --
@@ -1874,6 +1880,12 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     private async Task MergeBranchAsync()
     {
         if (BranchTree is not { } tree || OpenBranch() is not { Node: { } branch }) return;
+        if (IsGenerating)
+        {
+            // The question is saved before its answer, so it would arrive without one
+            NotifyGenerationInProgress();
+            return;
+        }
 
         var request = new ConfirmationRequest(
             _localization.GetString("Chat_MergeBranchTitle"),
@@ -1882,9 +1894,11 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             _localization.GetString("Chat_DeleteConversationCancel"));
         if (!await request.IsConfirmedByAsync(ConfirmBranchActionAsync)) return;
 
-        await _branchingCoordinator.MergeToMainAsync(
-            new MergeBranchRequest(branch.Conversation.Id, tree.Conversation.Id));
-        await SelectConversationAsync(tree.Conversation.Id);
+        if (await _branchingCoordinator.MergeToMainAsync(branch.Conversation.Id, tree.Conversation.Id)
+            && ActiveConversationId == branch.Conversation.Id)
+        {
+            await SelectConversationAsync(tree.Conversation.Id);
+        }
     }
 
     /// <summary>Deletes the branch on screen and opens the conversation it was made from.</summary>
@@ -1904,9 +1918,8 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         await LeaveActiveGenerationAsync();
         if (!await _branchingCoordinator.DeleteBranchAsync(branch.Conversation.Id)) return;
 
-        // Time spent in a conversation that no longer exists is not recorded against it
-        _conversationEngagement.Discard();
-        foreach (var id in WithDescendants(branch).Select(node => node.Conversation.Id).ToList())
+        var deleted = WithDescendants(branch).Select(node => node.Conversation.Id).ToList();
+        foreach (var id in deleted)
         {
             if (Conversations.FirstOrDefault(c => c.Id == id) is { } row)
             {
@@ -1914,7 +1927,12 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             }
         }
 
-        await SelectConversationAsync(origin.Conversation.Id);
+        if (ActiveConversationId is long open && deleted.Contains(open))
+        {
+            // Time spent in a conversation that no longer exists is not recorded against it
+            _conversationEngagement.Discard();
+            await SelectConversationAsync(origin.Conversation.Id);
+        }
     }
 
     /// <summary>Shows the branch on screen beside the conversation it was made from.</summary>
@@ -2083,7 +2101,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     [RelayCommand(CanExecute = nameof(CanRefreshConversationSummary))]
     private async Task RefreshConversationSummaryAsync()
     {
-        if (!ActiveConversationId.HasValue)
+        if (ActiveConversationId is not long conversationId)
         {
             return;
         }
@@ -2093,8 +2111,8 @@ public partial class ChatViewModel : ObservableObject, IDisposable
 
         try
         {
-            var result = await _chatService
-                .RefreshConversationSummaryInspectionAsync(ActiveConversationId.Value);
+            var result = await _chatService.RefreshConversationSummaryInspectionAsync(conversationId);
+            if (ActiveConversationId != conversationId) return;
 
             if (result.Succeeded && result.Snapshot is not null)
             {
@@ -2104,14 +2122,13 @@ public partial class ChatViewModel : ObservableObject, IDisposable
 
             ConversationSummaryRefreshError = DescribeSummaryRefreshFailure(result.FailureReason);
         }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
         catch (Exception ex)
         {
-            Log.Warning(ex, "Failed to refresh conversation summary for conversation {ConversationId}", ActiveConversationId.Value);
-            ConversationSummaryRefreshError = _localization.GetString("Chat_SummaryRefreshFailed");
+            Log.Warning(ex, "Failed to refresh conversation summary for conversation {ConversationId}", conversationId);
+            if (ActiveConversationId == conversationId)
+            {
+                ConversationSummaryRefreshError = _localization.GetString("Chat_SummaryRefreshFailed");
+            }
         }
         finally
         {
@@ -2382,13 +2399,9 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         Log.Debug("ChatViewModel disposed");
     }
 
-    /// <summary>
-    /// One generation started from this view model: the bubbles it streams into and the
-    /// conversation epoch it belongs to.
-    /// </summary>
+    /// <summary>One generation started from this view model, with the bubbles it streams into.</summary>
     private sealed class ChatGeneration
     {
-        public required int Epoch { get; init; }
         public required ChatMessageItem UserMessage { get; init; }
         public required ChatMessageItem AssistantMessage { get; init; }
 

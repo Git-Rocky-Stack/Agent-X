@@ -32,10 +32,10 @@ public interface IBranchingCoordinator
     Task<ConversationBranchTree?> LoadBranchTreeAsync(long conversationId);
 
     /// <summary>
-    /// Merges messages from a source branch into a target conversation.
+    /// Adds what a branch says beyond the conversation it was made from to the end of that one.
     /// </summary>
-    /// <param name="request">The merge request details.</param>
-    Task MergeToMainAsync(MergeBranchRequest request);
+    /// <returns>False when nothing was added, because there was nothing to add or it failed; the user has been told.</returns>
+    Task<bool> MergeToMainAsync(long branchConversationId, long mainConversationId);
 
     /// <summary>
     /// Deletes a branch with its messages and every branch made from it.
@@ -55,12 +55,3 @@ public sealed class BranchResult
     /// <summary>The title/label of the new branch.</summary>
     public string Title { get; init; } = string.Empty;
 }
-
-/// <summary>
-/// Parameter object for the merge-branch command, since [RelayCommand]
-/// only supports a single parameter.
-/// </summary>
-public record MergeBranchRequest(
-    long SourceConversationId,
-    long TargetConversationId,
-    IReadOnlyList<long>? MessageIds = null);

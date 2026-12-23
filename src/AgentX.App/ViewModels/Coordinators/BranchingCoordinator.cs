@@ -80,33 +80,26 @@ public sealed class BranchingCoordinator : IBranchingCoordinator
     }
 
     /// <inheritdoc />
-    public async Task MergeToMainAsync(MergeBranchRequest request)
+    public async Task<bool> MergeToMainAsync(long branchConversationId, long mainConversationId)
     {
-        if (request is null) return;
-
         try
         {
-            var messageIds = request.MessageIds;
-            if (messageIds is null || messageIds.Count == 0)
+            // The branch began as a copy of the conversation: only what it says beyond that is new
+            var branch = await _conversationService.GetMessagesAsync(branchConversationId);
+            var main = await _conversationService.GetMessagesAsync(mainConversationId);
+            var messageIds = ConversationOverlap.OnlyIn(branch, main).Select(m => m.Id).ToList();
+            if (messageIds.Count == 0)
             {
-                // The branch began as a copy of the conversation: only what it says beyond that is new
-                var messages = await _conversationService.GetMessagesAsync(request.SourceConversationId);
-                var target = await _conversationService.GetMessagesAsync(request.TargetConversationId);
-                messageIds = ConversationOverlap.OnlyIn(messages, target).Select(m => m.Id).ToList();
-                if (messageIds.Count == 0)
+                NotificationRequested?.Invoke(this, new NotificationRequestEventArgs
                 {
-                    NotificationRequested?.Invoke(this, new NotificationRequestEventArgs
-                    {
-                        Level = "info",
-                        Title = _localization.GetString("Chat_NothingToMergeTitle"),
-                        Message = _localization.GetString("Chat_NothingToMergeBody")
-                    });
-                    return;
-                }
+                    Level = "info",
+                    Title = _localization.GetString("Chat_NothingToMergeTitle"),
+                    Message = _localization.GetString("Chat_NothingToMergeBody")
+                });
+                return false;
             }
 
-            await _branchService.MergeMessagesAsync(
-                request.SourceConversationId, messageIds, request.TargetConversationId);
+            await _branchService.MergeMessagesAsync(branchConversationId, messageIds, mainConversationId);
 
             NotificationRequested?.Invoke(this, new NotificationRequestEventArgs
             {
@@ -114,17 +107,19 @@ public sealed class BranchingCoordinator : IBranchingCoordinator
                 Title = _localization.GetString("Chat_MergeCompleteTitle"),
                 Message = _localization.GetString("Chat_MergeCompleteBody")
             });
+            return true;
         }
         catch (Exception ex)
         {
             Log.Warning(ex, "Failed to merge messages from {SourceId} to {TargetId}",
-                request.SourceConversationId, request.TargetConversationId);
+                branchConversationId, mainConversationId);
             NotificationRequested?.Invoke(this, new NotificationRequestEventArgs
             {
                 Level = "error",
                 Title = _localization.GetString("Chat_MergeFailedTitle"),
                 Message = _localization.GetString("Chat_MergeFailedBody")
             });
+            return false;
         }
     }
 

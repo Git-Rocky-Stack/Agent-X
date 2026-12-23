@@ -2655,12 +2655,182 @@ public sealed class ChatViewModelTests
         var viewModel = await OpenBranchFamilyAsync(openConversationId: 90);
         viewModel.Conversations.Add(new ConversationListItem { Id = 42, Title = "Main" });
         viewModel.ConfirmBranchActionAsync = _ => Task.FromResult(true);
+        _branchingCoordinator.Setup(coordinator => coordinator.MergeToMainAsync(90, 42)).ReturnsAsync(true);
+
+        await viewModel.MergeBranchCommand.ExecuteAsync(null);
+
+        viewModel.ActiveConversationId.Should().Be(42);
+    }
+
+    [Fact]
+    public async Task ABranchThatWasNotMerged_StaysOpen()
+    {
+        var viewModel = await OpenBranchFamilyAsync(openConversationId: 90);
+        viewModel.Conversations.Add(new ConversationListItem { Id = 42, Title = "Main" });
+        viewModel.ConfirmBranchActionAsync = _ => Task.FromResult(true);
+        _branchingCoordinator.Setup(coordinator => coordinator.MergeToMainAsync(90, 42)).ReturnsAsync(false);
+
+        await viewModel.MergeBranchCommand.ExecuteAsync(null);
+
+        viewModel.ActiveConversationId.Should().Be(90, "the main conversation did not get anything to look at");
+    }
+
+    [Fact]
+    public async Task ABranchThatIsStillAnswering_IsNotMerged()
+    {
+        var viewModel = await OpenBranchFamilyAsync(openConversationId: 90);
+        viewModel.ConfirmBranchActionAsync = _ => Task.FromResult(true);
+        var answer = new TaskCompletionSource<SendMessageResult>();
+        _messagingCoordinator
+            .Setup(coordinator => coordinator.SendMessageAsync("And then?", 90, null, null, false))
+            .Returns(answer.Task);
+        viewModel.UserInput = "And then?";
+        var sending = viewModel.SendMessageCommand.ExecuteAsync(null);
 
         await viewModel.MergeBranchCommand.ExecuteAsync(null);
 
         _branchingCoordinator.Verify(
-            coordinator => coordinator.MergeToMainAsync(new MergeBranchRequest(90, 42, null)), Times.Once);
-        viewModel.ActiveConversationId.Should().Be(42);
+            coordinator => coordinator.MergeToMainAsync(It.IsAny<long>(), It.IsAny<long>()), Times.Never,
+            "the question would arrive without its answer");
+        viewModel.ActiveConversationId.Should().Be(90);
+        answer.SetResult(new SendMessageResult { ConversationId = 90, ResponseContent = "Answer" });
+        await sending;
+    }
+
+    // --- What is read for one conversation is shown in that one only ---
+
+    [Fact]
+    public async Task OfTwoConversationsPickedWhileAnAnswerIsStopped_TheSecondOpens()
+    {
+        var viewModel = CreateViewModelWithThreads(1, 2);
+        var stops = new Queue<TaskCompletionSource>([new(), new()]);
+        var pending = stops.ToArray();
+        _messagingCoordinator.Setup(coordinator => coordinator.StopGenerationAsync()).Returns(() => stops.Dequeue().Task);
+        _messagingCoordinator
+            .Setup(coordinator => coordinator.SendMessageAsync("Hello", null, null, null, false))
+            .Returns(new TaskCompletionSource<SendMessageResult>().Task);
+        viewModel.UserInput = "Hello";
+        _ = viewModel.SendMessageCommand.ExecuteAsync(null);
+
+        var first = viewModel.SelectConversationCommand.ExecuteAsync(1L);
+        var second = viewModel.SelectConversationCommand.ExecuteAsync(2L);
+        pending[1].SetResult();
+        pending[0].SetResult();
+        await Task.WhenAll(first, second);
+
+        viewModel.ActiveConversationId.Should().Be(2);
+        viewModel.Messages.Select(message => message.Content).Should().Equal("Message of 2");
+    }
+
+    [Fact]
+    public async Task AConversationThatIsStillLookedUp_DoesNotOpenOverOneThatWasPickedLater()
+    {
+        var viewModel = CreateViewModelWithThreads(2);
+        var lookup = new TaskCompletionSource<ConversationSummary?>();
+        _conversationCoordinator.Setup(coordinator => coordinator.LoadConversationSummaryAsync(1)).Returns(lookup.Task);
+
+        var first = viewModel.SelectConversationCommand.ExecuteAsync(1L);
+        await viewModel.SelectConversationCommand.ExecuteAsync(2L);
+        lookup.SetResult(new ConversationSummary { Id = 1, Title = "Thread 1" });
+        await first;
+
+        viewModel.ActiveConversationId.Should().Be(2);
+        viewModel.Messages.Select(message => message.Content).Should().Equal("Message of 2");
+    }
+
+    [Fact]
+    public async Task ASummaryRefreshedForTheConversationThatWasLeft_IsNotShownInTheOpenOne()
+    {
+        var viewModel = CreateViewModelWithThreads(1, 2);
+        var refresh = new TaskCompletionSource<ConversationSummaryRefreshResult>();
+        _chatService
+            .Setup(service => service.RefreshConversationSummaryInspectionAsync(1, It.IsAny<CancellationToken>()))
+            .Returns(refresh.Task);
+        await viewModel.SelectConversationCommand.ExecuteAsync(1L);
+        var refreshing = viewModel.RefreshConversationSummaryCommand.ExecuteAsync(null);
+
+        await viewModel.SelectConversationCommand.ExecuteAsync(2L);
+        refresh.SetResult(ConversationSummaryRefreshResult.Success(CreateInspectionSnapshot(1)));
+        await refreshing;
+
+        viewModel.HasContextInspection.Should().BeFalse();
+        viewModel.SummaryStateText.Should().Be("No summary yet");
+    }
+
+    [Fact]
+    public async Task ASummaryThatCouldNotBeRefreshed_IsNotReportedInAnotherConversation()
+    {
+        var viewModel = CreateViewModelWithThreads(1);
+        var refresh = new TaskCompletionSource<ConversationSummaryRefreshResult>();
+        _chatService
+            .Setup(service => service.RefreshConversationSummaryInspectionAsync(1, It.IsAny<CancellationToken>()))
+            .Returns(refresh.Task);
+        await viewModel.SelectConversationCommand.ExecuteAsync(1L);
+        var refreshing = viewModel.RefreshConversationSummaryCommand.ExecuteAsync(null);
+
+        await viewModel.NewConversationCommand.ExecuteAsync(null);
+        refresh.SetException(new InvalidOperationException("no model"));
+        await refreshing;
+
+        viewModel.ConversationSummaryRefreshError.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task FollowUpQuestions_AreThoseOfTheOpenConversation()
+    {
+        var viewModel = await SendFirstExchangeAsync();
+        viewModel.SuggestedQuestions.Add("And how do I undo that?");
+        viewModel.Conversations.Add(new ConversationListItem { Id = 1, Title = "Thread 1" });
+        _conversationCoordinator.Setup(coordinator => coordinator.LoadMessagesAsync(1)).ReturnsAsync([]);
+
+        await viewModel.SelectConversationCommand.ExecuteAsync(1L);
+
+        viewModel.SuggestedQuestions.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task FollowUpQuestionsThatArriveLate_AreNotShownInAnotherConversation()
+    {
+        var questions = new TaskCompletionSource<IReadOnlyList<string>>();
+        _memoryService
+            .Setup(service => service.GetSuggestedQuestionsAsync(42, It.IsAny<CancellationToken>()))
+            .Returns(questions.Task);
+        var viewModel = await SendFirstExchangeAsync();
+
+        await viewModel.NewConversationCommand.ExecuteAsync(null);
+        questions.SetResult(["And how do I undo that?"]);
+
+        viewModel.SuggestedQuestions.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("", "What changed?")]
+    [InlineData("About the report:", "About the report: What changed?")]
+    [InlineData("About the report:\r", "About the report:\rWhat changed?")]
+    public async Task WhatWasDictated_IsAddedToTheDraft(string draft, string expected)
+    {
+        _voiceCoordinator.Setup(coordinator => coordinator.ToggleRecordingAsync()).ReturnsAsync("What changed?");
+        var viewModel = CreateViewModel();
+        viewModel.UserInput = draft;
+
+        await viewModel.ToggleVoiceRecordingCommand.ExecuteAsync(null);
+
+        viewModel.UserInput.Should().Be(expected);
+    }
+
+    /// <summary>Lists the conversations; each holds the one message "Message of" and its id.</summary>
+    private ChatViewModel CreateViewModelWithThreads(params long[] ids)
+    {
+        _conversationCoordinator
+            .Setup(coordinator => coordinator.LoadMessagesAsync(It.IsAny<long>()))
+            .ReturnsAsync((long id) => [new MessageSummary { MessageId = id * 10, ConversationId = id, Role = "user", Content = $"Message of {id}" }]);
+        var viewModel = CreateViewModel();
+        foreach (var id in ids)
+        {
+            viewModel.Conversations.Add(new ConversationListItem { Id = id, Title = $"Thread {id}" });
+        }
+
+        return viewModel;
     }
 
     /// <summary>
