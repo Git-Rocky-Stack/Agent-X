@@ -25,10 +25,10 @@ public sealed class DashboardPageXamlTests
         lamps.Select(lamp => (string?)lamp.Attribute("State")).Should().BeEquivalentTo("Go", "Hold");
         lamps.Single(lamp => (string?)lamp.Attribute("State") == "Go")
             .Attribute("Visibility")!.Value
-            .Should().Be("{x:Bind ViewModel.IsOllamaConnected, Mode=OneWay, Converter={StaticResource BoolToVis}}");
+            .Should().Be("{x:Bind ViewModel.IsProviderConnected, Mode=OneWay, Converter={StaticResource BoolToVis}}");
         lamps.Single(lamp => (string?)lamp.Attribute("State") == "Hold")
             .Attribute("Visibility")!.Value
-            .Should().Be("{x:Bind ViewModel.IsOllamaConnected, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}");
+            .Should().Be("{x:Bind ViewModel.IsProviderConnected, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}");
     }
 
     [Fact]

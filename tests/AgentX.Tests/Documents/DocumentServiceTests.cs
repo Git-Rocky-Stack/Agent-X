@@ -1105,6 +1105,26 @@ public sealed class DocumentServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task GetAllDocumentsAsync_NotIndexed_ListsEverythingSearchDoesNotReach()
+    {
+        var h = NewHarness();
+        h.Seed(ctx =>
+        {
+            foreach (var status in new[] { "pending", "processing", "failed", "completed" })
+            {
+                ctx.Documents.Add(NewDoc(fileName: status, status: status));
+            }
+
+            ctx.SaveChanges();
+        });
+
+        var result = await h.Service.GetAllDocumentsAsync(
+            statusFilter: DocumentStatusFilter.NotIndexed, sortBy: null);
+
+        result.Select(d => d.FileName).Should().BeEquivalentTo("pending", "processing", "failed");
+    }
+
+    [Fact]
     public async Task GetAllDocumentsAsync_StatusFilter_Filters()
     {
         var h = NewHarness();

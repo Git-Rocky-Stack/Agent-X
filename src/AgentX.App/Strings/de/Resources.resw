@@ -85,14 +85,14 @@
   <data name="UserGuide_Dashboard_Title.Text" xml:space="preserve"><value>Dashboard</value></data>
   <data name="UserGuide_Dashboard_Description.Text" xml:space="preserve"><value>Das Dashboard ist die Seite, mit der Agent-X startet, und Strg+D bringt Sie jederzeit dorthin zurück. Auf einer scrollbaren Seite zeigt es den Zustand Ihres KI-Anbieters, Ihres Wissens-Tresors und Ihrer letzten Arbeit, mit Schaltflächen zu den Seiten hinter den einzelnen Angaben.</value></data>
   <data name="UserGuide_Dashboard_Features_Title.Text" xml:space="preserve"><value>Was Sie auf dem Dashboard finden:</value></data>
-  <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>KI-Status und Schnellsuche: Die oberste Karte nennt den aktiven KI-Anbieter (standardmäßig das integrierte Modell), ob er erreichbar ist, und das aktuelle Modell; ist der Anbieter nicht erreichbar, sagt sie, was bei diesem Anbieter zu prüfen ist. „KI einrichten“ öffnet die Einstellungen. Geben Sie darunter einen Begriff in das Suchfeld ein und drücken Sie die Eingabetaste, um die Semantische Suche mit Ihrer Anfrage zu öffnen.</value></data>
+  <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>KI-Status und Schnellsuche: Oben auf der Seite stehen der aktive KI-Anbieter (standardmäßig das integrierte Modell), ob er erreichbar ist, und das aktuelle Modell; ist der Anbieter nicht erreichbar, steht dort, was bei diesem Anbieter zu prüfen ist. „KI einrichten“ öffnet die Einstellungen. Geben Sie darunter einen Begriff in das Suchfeld ein und drücken Sie die Eingabetaste, um die Semantische Suche mit Ihrer Anfrage zu öffnen.</value></data>
   <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Tresor- und Systemkennzahlen: Eine Anzeige nennt die Anzahl Ihrer Dokumente und Sammlungen, den Speicherplatz Ihrer Dokumente und den bereits indexierten Anteil, Ihre Unterhaltungen und die verbrauchten Tokens sowie GPU, Arbeitsspeicher und Grafikspeicher. „Dokumenttypen“ und „Top-Sammlungen“ schlüsseln den Tresor weiter auf. Die letzten Zeilen der Seite sagen, ob ein Dienst Daten von Ihrem Computer sendet, und welcher.</value></data>
   <data name="UserGuide_Dashboard_Feature3.Text" xml:space="preserve"><value>Letzte Arbeit und Betrieb: „Neueste Dokumente“ und „Neueste Konversationen“ listen Ihre letzten Importe und Chats auf; klicken Sie auf einen Eintrag, um ihn zu öffnen, oder auf „Alle anzeigen“, um den Wissens-Tresor bzw. AI Chat zu öffnen. Der „Operations-Überblick“ hat je eine Lampe für Konversationszusammenfassungen, die Smart Inbox, die Synchronisierung, Workflows sowie Connectoren und Plugins; „Operations öffnen“ zeigt die Einzelheiten.</value></data>
   <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>Nächste Schritte und Überzeugungsentwicklung: Die Liste schlägt vor, was als Nächstes zu tun ist, etwa wartende Dokumente indexieren, die Smart Inbox sortieren oder einen Workflow anlegen. „Ihre Überzeugungsentwicklung“ erscheint, sobald sich eine erfasste Haltung geändert hat. Sie listet bis zu fünf Themen mit früherer und aktueller Haltung auf; bestätigen Sie einen Eintrag, um ihn dauerhaft auszublenden, oder öffnen Sie „Vergangenes Ich“.</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Title.Text" xml:space="preserve"><value>Die leuchtende Schaltfläche</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Description.Text" xml:space="preserve"><value>Die leuchtende Schaltfläche neben dem KI-Status ist der nächste Schritt. Sie hat einen von zwei Namen:</value></data>
   <data name="UserGuide_Dashboard_QuickAction1_Title.Text" xml:space="preserve"><value>KI einrichten</value></data>
-  <data name="UserGuide_Dashboard_QuickAction1_Description.Text" xml:space="preserve"><value>Öffnet die Einstellungen, um KI-Anbieter, Ollama und Modelle neu zu konfigurieren.</value></data>
+  <data name="UserGuide_Dashboard_QuickAction1_Description.Text" xml:space="preserve"><value>Öffnet die Einstellungen, in denen Sie den KI-Anbieter und seine Modelle wählen. Sie steht dort, solange der Anbieter nicht erreichbar ist.</value></data>
   <data name="UserGuide_Dashboard_QuickAction3_Title.Text" xml:space="preserve"><value>Neuer Chat</value></data>
   <data name="UserGuide_Dashboard_QuickAction3_Description.Text" xml:space="preserve"><value>Beginnen Sie eine neue Unterhaltung in AI Chat, wie mit Strg+N.</value></data>
   <data name="UserGuide_AiChat_Title.Text" xml:space="preserve"><value>AI Chat</value></data>
@@ -961,7 +961,7 @@
   <data name="Main_PrivacyPolicy.Content" xml:space="preserve"><value>Datenschutzerklärung</value></data>
   <data name="Main_TermsOfService.Content" xml:space="preserve"><value>Nutzungsbedingungen</value></data>
   <data name="Main_Settings.Content" xml:space="preserve"><value>Einstellungen</value></data>
-  <data name="Main_Initializing.Text" xml:space="preserve"><value>Initialisiere</value></data>
+  <data name="Main_Initializing.Text" xml:space="preserve"><value>Wird gestartet</value></data>
   <data name="Main_OpenAgentX.Text" xml:space="preserve"><value>Agent-X öffnen</value></data>
   <data name="Main_QuickChat.Text" xml:space="preserve"><value>Quick Chat</value></data>
   <data name="Main_Settings2.Text" xml:space="preserve"><value>Einstellungen</value></data>
@@ -1498,8 +1498,7 @@
   <data name="Dash_PrivacyUnavailableTitle" xml:space="preserve"><value>Clouddienste konnten nicht geprüft werden</value></data>
   <data name="Dash_PrivacyUnavailableSummary" xml:space="preserve"><value>Öffnen Sie die Einstellungen, um zu sehen, welche eingeschaltet sind.</value></data>
   <data name="Dash_SetupRequired" xml:space="preserve"><value>Einrichtung erforderlich</value></data>
-  <data name="Dash_AiStarting" xml:space="preserve"><value>KI-Dienst wird gestartet</value></data>
-  <data name="Dash_Initializing" xml:space="preserve"><value>Wird initialisiert</value></data>
+  <data name="Dash_AiStarting" xml:space="preserve"><value>Wird gestartet</value></data>
   <data name="Dash_UntitledConversation" xml:space="preserve"><value>Unbenannte Konversation</value></data>
   <data name="Dash_ActionOpenAnalytics" xml:space="preserve"><value>Analytics öffnen</value></data>
   <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>Indexierung abschließen</value></data>
@@ -2377,8 +2376,6 @@
   <data name="Vault_Code.Content" xml:space="preserve"><value>Code</value></data>
   <data name="Vault_Images.Content" xml:space="preserve"><value>Bilder</value></data>
   <data name="Vault_Completed.Content" xml:space="preserve"><value>Indexiert</value></data>
-  <data name="Vault_Processing.Content" xml:space="preserve"><value>In Verarbeitung</value></data>
-  <data name="Vault_Pending.Content" xml:space="preserve"><value>Ausstehend</value></data>
   <data name="Vault_Failed.Content" xml:space="preserve"><value>Fehlgeschlagen</value></data>
   <data name="Vault_ClearAllFiltersTip.Content" xml:space="preserve"><value>Alle zurücksetzen</value></data>
   <data name="Vault_ReIndex.Content" xml:space="preserve"><value>Neu indexieren</value></data>
@@ -3002,4 +2999,6 @@
   <data name="FileType_WorkflowResult" xml:space="preserve"><value>Workflow-Ergebnis</value></data>
   <data name="Settings_ApiKeysNote.Text" xml:space="preserve"><value>API-Schlüssel werden verschlüsselt gespeichert. Nur Ihr Windows-Konto auf diesem Computer kann sie lesen.</value></data>
   <data name="Workspace_NotSaved.Text" xml:space="preserve"><value>Nicht gespeichert</value></data>
+  <data name="Vault_NotIndexed.Content" xml:space="preserve"><value>Nicht indexiert</value></data>
+  <data name="Dash_AiService" xml:space="preserve"><value>KI-Dienst</value></data>
 </root>

@@ -66,8 +66,8 @@
                                      while it is being checked, is starting or cannot be reached. Both
                                      are theme brushes, so HighContrast draws them in system colors. -->
                                 <Grid VerticalAlignment="Center">
-                                    <controls:Led State="Go" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.IsOllamaConnected, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
-                                    <controls:Led State="Hold" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.IsOllamaConnected, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
+                                    <controls:Led State="Go" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.IsProviderConnected, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                                    <controls:Led State="Hold" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.IsProviderConnected, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
                                 </Grid>
                                 <TextBlock Text="{x:Bind ViewModel.ConnectionStatus, Mode=OneWay}"
                                            Style="{StaticResource BodyStyle}"
@@ -87,16 +87,16 @@
 
                         <!-- The one thing to do from here: set the AI up, or use it -->
                         <Button Grid.Column="1"
-                                x:Uid="Dash_SetupAiBtn" Content="Setup AI"
+                                x:Uid="Dash_SetupAiBtn" Content="Set Up AI"
                                 Style="{StaticResource AccentButtonStyle}"
                                 VerticalAlignment="Center"
-                                Visibility="{x:Bind ViewModel.IsOllamaConnected, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}"
+                                Visibility="{x:Bind ViewModel.NeedsAiSetup, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                                 Command="{x:Bind ViewModel.SetupAiCommand}" />
                         <Button Grid.Column="1"
                                 x:Uid="Dash_NewChatLabel" Content="New Chat"
                                 Style="{StaticResource AccentButtonStyle}"
                                 VerticalAlignment="Center"
-                                Visibility="{x:Bind ViewModel.IsOllamaConnected, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                                Visibility="{x:Bind ViewModel.IsProviderConnected, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                                 Command="{x:Bind ViewModel.StartNewChatCommand}" />
                     </Grid>
                 </controls:Tray>
@@ -148,8 +148,7 @@
                             <StackPanel Spacing="2">
                                 <TextBlock Text="{x:Bind ViewModel.GpuName, Mode=OneWay}"
                                            Style="{StaticResource LcdStyle}"
-                                           MaxLines="1"
-                                           TextTrimming="CharacterEllipsis" />
+                                           TextWrapping="Wrap" />
                                 <TextBlock Text="{x:Bind ViewModel.TotalRamInfo, Mode=OneWay}"
                                            Style="{StaticResource StreamDimStyle}"
                                            Visibility="{x:Bind ViewModel.TotalRamInfo, Mode=OneWay, Converter={StaticResource StringToVis}}" />

@@ -85,14 +85,14 @@
   <data name="UserGuide_Dashboard_Title.Text" xml:space="preserve"><value>ダッシュボード</value></data>
   <data name="UserGuide_Dashboard_Description.Text" xml:space="preserve"><value>ダッシュボードは Agent-X の起動時に最初に表示されるページで、Ctrl+D でいつでも戻れます。1 つのスクロール ページに、AI プロバイダー、Knowledge Vault、最近の作業の状態がまとめて表示され、各項目の詳細ページへ移動するボタンもあります。</value></data>
   <data name="UserGuide_Dashboard_Features_Title.Text" xml:space="preserve"><value>ダッシュボードで確認できること:</value></data>
-  <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>AI の状態とクイック検索：上部のカードには、有効な AI プロバイダー (既定は内蔵モデル)、接続できるかどうか、現在のモデルが表示されます。プロバイダーに接続できない場合は、そのプロバイダーについて確認すべき点が示されます。[AI をセットアップ] で設定が開きます。その下の検索ボックスに入力して Enter を押すと、そのクエリでセマンティック検索が開きます。</value></data>
+  <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>AI の状態とクイック検索：ページの上部には、有効な AI プロバイダー (既定は内蔵モデル)、接続できるかどうか、現在のモデルが表示されます。プロバイダーに接続できない場合は、そのプロバイダーについて確認すべき点が示されます。[AI をセットアップ] で設定が開きます。その下の検索ボックスに入力して Enter を押すと、そのクエリでセマンティック検索が開きます。</value></data>
   <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Vault とシステムの数値：1 つの表示部に、ドキュメントとコレクションの数、ドキュメントが使うストレージとインデックス済みの割合、会話数と使用トークン数、GPU、RAM、ビデオ メモリが表示されます。「ドキュメントの種類」と「上位コレクション」で Vault の内訳を確認できます。ページの最後の行には、PC の外にデータを送るサービスの有無と、そのサービス名が表示されます。</value></data>
   <data name="UserGuide_Dashboard_Feature3.Text" xml:space="preserve"><value>最近の作業と運用状況：「最近のドキュメント」と「最近の会話」に最新のインポートとチャットが表示されます。項目をクリックすると開き、[すべて表示] をクリックすると Knowledge Vault または AI Chat が開きます。「Operations の概要」には、会話の要約、Smart Inbox、同期、ワークフロー、コネクタとプラグインのランプが 1 つずつあり、[Operations を開く] で詳細を確認できます。</value></data>
   <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>次のステップと信念の変化：一覧は、待機中のドキュメントのインデックス作成、Smart Inbox の整理、ワークフローの作成など、次に行うことを提案します。「信念の変化」は、記録された立場が変わると表示されます。最大 5 件のトピックについて、以前の立場と現在の立場を確認できます。確認済みにすると以後表示されなくなります。Past Self を開いて詳しく見ることもできます。</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Title.Text" xml:space="preserve"><value>点灯しているボタン</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Description.Text" xml:space="preserve"><value>AI の状態の横で点灯しているボタンが、次に行う操作です。ボタンの名前は次のどちらかです：</value></data>
   <data name="UserGuide_Dashboard_QuickAction1_Title.Text" xml:space="preserve"><value>AI のセットアップ</value></data>
-  <data name="UserGuide_Dashboard_QuickAction1_Description.Text" xml:space="preserve"><value>設定を開いて、AI プロバイダー、Ollama、モデルを再構成します。</value></data>
+  <data name="UserGuide_Dashboard_QuickAction1_Description.Text" xml:space="preserve"><value>設定を開いて、AI プロバイダーとそのモデルを選びます。プロバイダーに接続できない間だけ表示されます。</value></data>
   <data name="UserGuide_Dashboard_QuickAction3_Title.Text" xml:space="preserve"><value>新しいチャット</value></data>
   <data name="UserGuide_Dashboard_QuickAction3_Description.Text" xml:space="preserve"><value>Ctrl+N と同じように、AI Chat で新しい会話を始めます。</value></data>
   <data name="UserGuide_AiChat_Title.Text" xml:space="preserve"><value>AI Chat</value></data>
@@ -961,7 +961,7 @@
   <data name="Main_PrivacyPolicy.Content" xml:space="preserve"><value>プライバシー ポリシー</value></data>
   <data name="Main_TermsOfService.Content" xml:space="preserve"><value>利用規約</value></data>
   <data name="Main_Settings.Content" xml:space="preserve"><value>設定</value></data>
-  <data name="Main_Initializing.Text" xml:space="preserve"><value>初期化しています</value></data>
+  <data name="Main_Initializing.Text" xml:space="preserve"><value>起動しています</value></data>
   <data name="Main_OpenAgentX.Text" xml:space="preserve"><value>Agent-X を開く</value></data>
   <data name="Main_QuickChat.Text" xml:space="preserve"><value>クイック チャット</value></data>
   <data name="Main_Settings2.Text" xml:space="preserve"><value>設定</value></data>
@@ -1498,8 +1498,7 @@
   <data name="Dash_PrivacyUnavailableTitle" xml:space="preserve"><value>クラウド サービスを確認できませんでした</value></data>
   <data name="Dash_PrivacyUnavailableSummary" xml:space="preserve"><value>どれがオンになっているかは、設定で確認できます。</value></data>
   <data name="Dash_SetupRequired" xml:space="preserve"><value>セットアップが必要です</value></data>
-  <data name="Dash_AiStarting" xml:space="preserve"><value>AI サービスを起動しています</value></data>
-  <data name="Dash_Initializing" xml:space="preserve"><value>初期化しています</value></data>
+  <data name="Dash_AiStarting" xml:space="preserve"><value>起動しています</value></data>
   <data name="Dash_UntitledConversation" xml:space="preserve"><value>無題の会話</value></data>
   <data name="Dash_ActionOpenAnalytics" xml:space="preserve"><value>Analytics を開く</value></data>
   <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>インデックス作成を完了</value></data>
@@ -2377,8 +2376,6 @@
   <data name="Vault_Code.Content" xml:space="preserve"><value>コード</value></data>
   <data name="Vault_Images.Content" xml:space="preserve"><value>画像</value></data>
   <data name="Vault_Completed.Content" xml:space="preserve"><value>インデックス済み</value></data>
-  <data name="Vault_Processing.Content" xml:space="preserve"><value>処理中</value></data>
-  <data name="Vault_Pending.Content" xml:space="preserve"><value>保留中</value></data>
   <data name="Vault_Failed.Content" xml:space="preserve"><value>失敗</value></data>
   <data name="Vault_ClearAllFiltersTip.Content" xml:space="preserve"><value>すべてクリア</value></data>
   <data name="Vault_ReIndex.Content" xml:space="preserve"><value>再インデックス</value></data>
@@ -3002,4 +2999,6 @@
   <data name="FileType_WorkflowResult" xml:space="preserve"><value>ワークフローの結果</value></data>
   <data name="Settings_ApiKeysNote.Text" xml:space="preserve"><value>API キーは暗号化して保存されます。読み取れるのは、このコンピューターのお使いの Windows アカウントだけです。</value></data>
   <data name="Workspace_NotSaved.Text" xml:space="preserve"><value>未保存</value></data>
+  <data name="Vault_NotIndexed.Content" xml:space="preserve"><value>未インデックス</value></data>
+  <data name="Dash_AiService" xml:space="preserve"><value>AI サービス</value></data>
 </root>

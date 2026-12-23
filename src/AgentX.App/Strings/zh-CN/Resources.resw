@@ -85,14 +85,14 @@
   <data name="UserGuide_Dashboard_Title.Text" xml:space="preserve"><value>仪表板</value></data>
   <data name="UserGuide_Dashboard_Description.Text" xml:space="preserve"><value>仪表板是 Agent-X 启动时打开的页面，按 Ctrl+D 可随时返回。它在一个可滚动的页面上显示 AI 提供商、Knowledge Vault 以及近期工作的状态，并提供按钮跳转到各项数据对应的页面。</value></data>
   <data name="UserGuide_Dashboard_Features_Title.Text" xml:space="preserve"><value>您将在仪表板上看到：</value></data>
-  <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>AI 状态与快速搜索：顶部卡片显示当前的 AI 提供商（默认为内置模型）、是否可以连接以及当前模型；无法连接提供商时，卡片会说明针对该提供商需要检查什么。“设置 AI”会打开设置。在其下方的搜索框中输入内容并按 Enter，即可用该查询打开语义搜索。</value></data>
+  <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>AI 状态与快速搜索：页面顶部显示当前的 AI 提供商（默认为内置模型）、是否可以连接以及当前模型；无法连接提供商时，那里会说明针对该提供商需要检查什么。“设置 AI”会打开设置。在其下方的搜索框中输入内容并按 Enter，即可用该查询打开语义搜索。</value></data>
   <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Vault 与系统数据：一个显示屏列出文档和合集的数量、文档占用的存储空间及已索引的比例、对话数和已用 Token 数，以及 GPU、内存和显存。“文档类型”和“热门合集”进一步细分 Vault。页面最后几行说明是否有服务会将数据发送到您的电脑之外，以及是哪些服务。</value></data>
   <data name="UserGuide_Dashboard_Feature3.Text" xml:space="preserve"><value>近期工作与运行状况：“最近的文档”和“最近的会话”列出您最新的导入和聊天；单击某一项即可打开，单击“查看全部”会打开 Knowledge Vault 或 AI Chat。“运行状况概览”为对话摘要、Smart Inbox、同步、工作流以及连接器与插件各设一个指示灯；“打开 Operations”会显示详细信息。</value></data>
   <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>后续步骤与观点演变：列表会提示接下来要做的事，例如为等待中的文档建立索引、整理 Smart Inbox 或创建工作流。当记录的立场发生变化时，会出现“您的观点演变”。它列出最多五个主题，并显示之前和当前的立场；确认某一项即可将其永久隐藏，也可以打开“过往的自己”。</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Title.Text" xml:space="preserve"><value>亮起的按钮</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Description.Text" xml:space="preserve"><value>AI 状态旁边亮起的按钮就是接下来要做的事。它的名称是以下两者之一：</value></data>
   <data name="UserGuide_Dashboard_QuickAction1_Title.Text" xml:space="preserve"><value>设置 AI</value></data>
-  <data name="UserGuide_Dashboard_QuickAction1_Description.Text" xml:space="preserve"><value>打开设置，以重新配置 AI 提供商、Ollama 和模型。</value></data>
+  <data name="UserGuide_Dashboard_QuickAction1_Description.Text" xml:space="preserve"><value>打开设置，选择 AI 提供商及其模型。仅在无法连接提供商时显示。</value></data>
   <data name="UserGuide_Dashboard_QuickAction3_Title.Text" xml:space="preserve"><value>新建聊天</value></data>
   <data name="UserGuide_Dashboard_QuickAction3_Description.Text" xml:space="preserve"><value>在 AI Chat 中开始新对话，与按 Ctrl+N 相同。</value></data>
   <data name="UserGuide_AiChat_Title.Text" xml:space="preserve"><value>AI Chat</value></data>
@@ -961,7 +961,7 @@
   <data name="Main_PrivacyPolicy.Content" xml:space="preserve"><value>隐私政策</value></data>
   <data name="Main_TermsOfService.Content" xml:space="preserve"><value>服务条款</value></data>
   <data name="Main_Settings.Content" xml:space="preserve"><value>设置</value></data>
-  <data name="Main_Initializing.Text" xml:space="preserve"><value>正在初始化</value></data>
+  <data name="Main_Initializing.Text" xml:space="preserve"><value>正在启动</value></data>
   <data name="Main_OpenAgentX.Text" xml:space="preserve"><value>打开 Agent-X</value></data>
   <data name="Main_QuickChat.Text" xml:space="preserve"><value>快速聊天</value></data>
   <data name="Main_Settings2.Text" xml:space="preserve"><value>设置</value></data>
@@ -1498,8 +1498,7 @@
   <data name="Dash_PrivacyUnavailableTitle" xml:space="preserve"><value>无法检查云服务</value></data>
   <data name="Dash_PrivacyUnavailableSummary" xml:space="preserve"><value>请打开“设置”查看哪些已启用。</value></data>
   <data name="Dash_SetupRequired" xml:space="preserve"><value>需要设置</value></data>
-  <data name="Dash_AiStarting" xml:space="preserve"><value>AI 服务正在启动</value></data>
-  <data name="Dash_Initializing" xml:space="preserve"><value>正在初始化</value></data>
+  <data name="Dash_AiStarting" xml:space="preserve"><value>正在启动</value></data>
   <data name="Dash_UntitledConversation" xml:space="preserve"><value>未命名会话</value></data>
   <data name="Dash_ActionOpenAnalytics" xml:space="preserve"><value>打开 Analytics</value></data>
   <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>完成索引</value></data>
@@ -2377,8 +2376,6 @@
   <data name="Vault_Code.Content" xml:space="preserve"><value>代码</value></data>
   <data name="Vault_Images.Content" xml:space="preserve"><value>图片</value></data>
   <data name="Vault_Completed.Content" xml:space="preserve"><value>已索引</value></data>
-  <data name="Vault_Processing.Content" xml:space="preserve"><value>处理中</value></data>
-  <data name="Vault_Pending.Content" xml:space="preserve"><value>待处理</value></data>
   <data name="Vault_Failed.Content" xml:space="preserve"><value>失败</value></data>
   <data name="Vault_ClearAllFiltersTip.Content" xml:space="preserve"><value>全部清除</value></data>
   <data name="Vault_ReIndex.Content" xml:space="preserve"><value>重新索引</value></data>
@@ -3002,4 +2999,6 @@
   <data name="FileType_WorkflowResult" xml:space="preserve"><value>工作流结果</value></data>
   <data name="Settings_ApiKeysNote.Text" xml:space="preserve"><value>API 密钥以加密方式保存，只有您在此计算机上的 Windows 帐户可以读取。</value></data>
   <data name="Workspace_NotSaved.Text" xml:space="preserve"><value>未保存</value></data>
+  <data name="Vault_NotIndexed.Content" xml:space="preserve"><value>未索引</value></data>
+  <data name="Dash_AiService" xml:space="preserve"><value>AI 服务</value></data>
 </root>

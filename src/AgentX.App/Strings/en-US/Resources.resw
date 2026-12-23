@@ -170,20 +170,20 @@
   <data name="UserGuide_GettingStarted_Prereq3_Title.Text" xml:space="preserve"><value>Keep Ollama running: When Agent-X uses Ollama, Ollama must be serving on http://localhost:11434 (the default address). If it is not already running in the background, start it with</value></data>
   <data name="UserGuide_GettingStarted_FirstLaunch_Title.Text" xml:space="preserve"><value>First Launch &amp; Setup</value></data>
   <data name="UserGuide_GettingStarted_FirstLaunch_Description.Text" xml:space="preserve"><value>The first time you open Agent-X, setup takes over in five steps. Built-in Model shows whether the model that ships with Agent-X is installed and what it runs on, and downloads it if your installer did not include it. Ollama looks for a server at the usual address, tests any other address you type, and lets you choose a chat model and an embedding model from the ones it finds. Cloud Providers takes optional OpenAI and Anthropic API keys. Summary shows what will answer your questions before anything is saved. You import documents afterwards, in the Knowledge Vault.</value></data>
-  <data name="UserGuide_GettingStarted_FirstLaunch_Tip.Text" xml:space="preserve"><value>The Dashboard's Setup AI button opens Settings, where you can change the AI provider, models and API keys at any time. To walk through setup again, press Ctrl+P and choose Onboarding: it starts from what you have saved. Leaving setup before Finish Setup counts as skipping it, so it does not come back on the next launch.</value></data>
+  <data name="UserGuide_GettingStarted_FirstLaunch_Tip.Text" xml:space="preserve"><value>The Dashboard's Set Up AI button opens Settings, where you can change the AI provider, models and API keys at any time. To walk through setup again, press Ctrl+P and choose Onboarding: it starts from what you have saved. Leaving setup before Finish Setup counts as skipping it, so it does not come back on the next launch.</value></data>
 
   <!-- UserGuide: Dashboard (Row 3) -->
   <data name="UserGuide_Dashboard_Title.Text" xml:space="preserve"><value>Dashboard</value></data>
   <data name="UserGuide_Dashboard_Description.Text" xml:space="preserve"><value>The Dashboard is the page Agent-X opens on at startup, and Ctrl+D brings you back to it. On one scrolling page it shows the state of your AI provider, your Knowledge Vault and your recent work, with buttons to the pages behind each figure.</value></data>
   <data name="UserGuide_Dashboard_Features_Title.Text" xml:space="preserve"><value>What you will find on the Dashboard:</value></data>
-  <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>AI Status and Quick Search: The top card names the active AI provider (the built-in model by default), whether it is reachable, and the current model; when the provider cannot be reached, it says what to check for that provider. Setup AI opens Settings. Type in the search box below it and press Enter to open Semantic Search with your query.</value></data>
+  <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>AI Status and Quick Search: The top of the page names the active AI provider (the built-in model by default), whether it is reachable, and the current model; when the provider cannot be reached, it says what to check for that provider. Set Up AI opens Settings. Type in the search box below it and press Enter to open Semantic Search with your query.</value></data>
   <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Vault and System Figures: One display counts your documents and Collections, the storage your documents use and the share of them already indexed, your conversations and the tokens used, and your GPU, RAM and video memory. Document Types and Top Collections break the vault down further. The last lines of the page say whether any service is set to send data off your computer, and which ones.</value></data>
   <data name="UserGuide_Dashboard_Feature3.Text" xml:space="preserve"><value>Recent Work and Operations: Recent Documents and Recent Conversations list your latest imports and chats; click one to open it, or click View All to open the Knowledge Vault or AI Chat. The Operations Overview has one lamp each for conversation summaries, the Smart Inbox, sync, workflows, and connectors and plugins; Open Operations shows the details.</value></data>
   <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>Next Steps and Belief Evolution: The list suggests what to do next, such as indexing waiting documents, sorting the Smart Inbox or creating a workflow. Your Belief Evolution appears once a recorded stance has changed. It lists up to five topics with the earlier and the current stance; acknowledge one to dismiss it for good, or open Past Self.</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Title.Text" xml:space="preserve"><value>The Lit Button</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Description.Text" xml:space="preserve"><value>The lit button beside the AI status is the next thing to do. It has one of two names:</value></data>
-  <data name="UserGuide_Dashboard_QuickAction1_Title.Text" xml:space="preserve"><value>Setup AI</value></data>
-  <data name="UserGuide_Dashboard_QuickAction1_Description.Text" xml:space="preserve"><value>Open Settings to reconfigure the AI provider, Ollama, and models.</value></data>
+  <data name="UserGuide_Dashboard_QuickAction1_Title.Text" xml:space="preserve"><value>Set Up AI</value></data>
+  <data name="UserGuide_Dashboard_QuickAction1_Description.Text" xml:space="preserve"><value>Open Settings to choose the AI provider and its models. It stands there while the provider cannot be reached.</value></data>
   <data name="UserGuide_Dashboard_QuickAction3_Title.Text" xml:space="preserve"><value>New Chat</value></data>
   <data name="UserGuide_Dashboard_QuickAction3_Description.Text" xml:space="preserve"><value>Start a new conversation in AI Chat, like Ctrl+N.</value></data>
 
@@ -1151,14 +1151,14 @@
   <data name="Main_PrivacyPolicy.Content" xml:space="preserve"><value>Privacy Policy</value></data>
   <data name="Main_TermsOfService.Content" xml:space="preserve"><value>Terms of Service</value></data>
   <data name="Main_Settings.Content" xml:space="preserve"><value>Settings</value></data>
-  <data name="Main_Initializing.Text" xml:space="preserve"><value>Initializing</value></data>
+  <data name="Main_Initializing.Text" xml:space="preserve"><value>Starting</value></data>
   <data name="Main_OpenAgentX.Text" xml:space="preserve"><value>Open Agent-X</value></data>
   <data name="Main_QuickChat.Text" xml:space="preserve"><value>Quick Chat</value></data>
   <data name="Main_Settings2.Text" xml:space="preserve"><value>Settings</value></data>
   <data name="Main_Exit.Text" xml:space="preserve"><value>Exit</value></data>
   <data name="Dash_Title.Text" xml:space="preserve"><value>Dashboard</value></data>
   <data name="Dash_RefreshBtn.Content" xml:space="preserve"><value>Refresh</value></data>
-  <data name="Dash_SetupAiBtn.Content" xml:space="preserve"><value>Setup AI</value></data>
+  <data name="Dash_SetupAiBtn.Content" xml:space="preserve"><value>Set Up AI</value></data>
   <data name="Dash_SearchBox.PlaceholderText" xml:space="preserve"><value>Search your knowledge vault</value></data>
   <data name="Dash_OpsOverviewTitle.Text" xml:space="preserve"><value>Operations Overview</value></data>
   <data name="Dash_OpenOperationsBtn.Content" xml:space="preserve"><value>Open Operations</value></data>
@@ -1688,8 +1688,7 @@
   <data name="Dash_PrivacyUnavailableTitle" xml:space="preserve"><value>Cloud services could not be checked</value></data>
   <data name="Dash_PrivacyUnavailableSummary" xml:space="preserve"><value>Open Settings to see which ones are switched on.</value></data>
   <data name="Dash_SetupRequired" xml:space="preserve"><value>Setup required</value></data>
-  <data name="Dash_AiStarting" xml:space="preserve"><value>AI service starting</value></data>
-  <data name="Dash_Initializing" xml:space="preserve"><value>Initializing</value></data>
+  <data name="Dash_AiStarting" xml:space="preserve"><value>Starting</value></data>
   <data name="Dash_UntitledConversation" xml:space="preserve"><value>Untitled Conversation</value></data>
   <data name="Dash_ActionOpenAnalytics" xml:space="preserve"><value>Open Analytics</value></data>
   <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>Finish indexing</value></data>
@@ -2487,8 +2486,6 @@
   <data name="Vault_Code.Content" xml:space="preserve"><value>Code</value></data>
   <data name="Vault_Images.Content" xml:space="preserve"><value>Images</value></data>
   <data name="Vault_Completed.Content" xml:space="preserve"><value>Indexed</value></data>
-  <data name="Vault_Processing.Content" xml:space="preserve"><value>Processing</value></data>
-  <data name="Vault_Pending.Content" xml:space="preserve"><value>Pending</value></data>
   <data name="Vault_Failed.Content" xml:space="preserve"><value>Failed</value></data>
   <data name="Vault_ClearAllFiltersTip.Content" xml:space="preserve"><value>Clear All</value></data>
   <data name="Vault_ReIndex.Content" xml:space="preserve"><value>Re-index</value></data>
@@ -3112,4 +3109,6 @@
   <data name="FileType_WorkflowResult" xml:space="preserve"><value>Workflow result</value></data>
   <data name="Settings_ApiKeysNote.Text" xml:space="preserve"><value>API keys are stored encrypted. Only your Windows account on this computer can read them.</value></data>
   <data name="Workspace_NotSaved.Text" xml:space="preserve"><value>Not saved</value></data>
+  <data name="Vault_NotIndexed.Content" xml:space="preserve"><value>Not indexed</value></data>
+  <data name="Dash_AiService" xml:space="preserve"><value>AI service</value></data>
 </root>

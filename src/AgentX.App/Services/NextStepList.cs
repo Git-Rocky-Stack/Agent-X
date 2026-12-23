@@ -16,6 +16,7 @@ public enum NextStepKind
 /// <summary>One thing to do next.</summary>
 /// <param name="CommandText">The key's label where it does the work: "Refresh Summaries".</param>
 /// <param name="OpenText">The key's label where it only opens the page: "Open Analytics".</param>
+/// <param name="Intent">What the page is asked to do on arrival, one of <see cref="NavigationIntents"/>.</param>
 public sealed record NextStep(
     string Title,
     string Detail,
@@ -24,7 +25,8 @@ public sealed record NextStep(
     string Route,
     NextStepKind Kind = NextStepKind.Navigate,
     long TargetId = 0,
-    long SecondaryTargetId = 0);
+    long SecondaryTargetId = 0,
+    string? Intent = null);
 
 /// <summary>
 /// Reads the next steps from an operations snapshot. Operations and the Dashboard both list them, so

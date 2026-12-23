@@ -266,24 +266,43 @@ public sealed class DashboardViewModelTests
 
         viewModel.NextSteps.Select(action => action.Route)
             .Should().Equal("PluginManager", "SyncSettings", "Workflows");
-        viewModel.IsOllamaConnected.Should().BeFalse("the status tray shows this, with its own key");
+        viewModel.IsProviderConnected.Should().BeFalse("the status tray shows this, with its own key");
     }
 
     [Fact]
-    public async Task InitializeAsync_defers_ai_status_when_ai_service_is_still_starting()
+    public async Task InitializeAsync_while_the_ai_service_is_starting_says_so_and_reads_the_status_afterwards()
     {
-        _aiService.SetupGet(service => service.ActiveProvider)
-            .Throws(new InvalidOperationException("AI service has not been initialized. Call InitializeAsync first."));
-        _aiService.SetupGet(service => service.ActiveModelId).Returns(string.Empty);
-
+        // The page stayed on "AI service starting" with a lit "Setup AI" key until it was opened again.
+        var started = new TaskCompletionSource();
+        _aiService.SetupGet(service => service.FirstInitialization).Returns(started.Task);
         var viewModel = CreateViewModel();
 
         await viewModel.InitializeAsync();
 
-        viewModel.IsOllamaConnected.Should().BeFalse();
-        viewModel.ConnectionStatus.Should().Be("AI service starting");
-        viewModel.ActiveModelName.Should().Be("Initializing");
+        viewModel.ConnectionStatus.Should().Be("Starting");
+        viewModel.ActiveModelName.Should().Be("AI service");
+        viewModel.IsProviderConnected.Should().BeFalse();
+        viewModel.NeedsAiSetup.Should().BeFalse("nobody knows yet whether anything has to be set up");
+        viewModel.HasProviderAttentionHint.Should().BeFalse();
         _aiProvider.Verify(provider => provider.CheckConnectionAsync(It.IsAny<CancellationToken>()), Times.Never);
+
+        started.SetResult();
+
+        viewModel.IsProviderConnected.Should().BeTrue();
+        viewModel.ConnectionStatus.Should().StartWith("Connected");
+        viewModel.IsAiStarting.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task InitializeAsync_when_the_ai_service_did_not_start_offers_to_set_it_up()
+    {
+        _aiService.SetupGet(service => service.ActiveProvider).Throws(new InvalidOperationException("no provider"));
+        var viewModel = CreateViewModel();
+
+        await viewModel.InitializeAsync();
+
+        viewModel.NeedsAiSetup.Should().BeTrue();
+        viewModel.HasProviderAttentionHint.Should().BeTrue();
     }
 
     [Theory]
@@ -342,19 +361,6 @@ public sealed class DashboardViewModelTests
 
         viewModel.HasProviderAttentionHint.Should().BeFalse();
         viewModel.ProviderAttentionHint.Should().BeEmpty();
-    }
-
-    [Fact]
-    public async Task InitializeAsync_while_the_ai_service_is_starting_shows_no_hint()
-    {
-        _aiService.SetupGet(service => service.ActiveProvider)
-            .Throws(new InvalidOperationException("AI service has not been initialized. Call InitializeAsync first."));
-
-        var viewModel = CreateViewModel();
-
-        await viewModel.InitializeAsync();
-
-        viewModel.HasProviderAttentionHint.Should().BeFalse();
     }
 
     [Fact]
@@ -547,6 +553,21 @@ public sealed class DashboardViewModelTests
         viewModel.OpenNextStepCommand.Execute(new NextStep("Review intelligence trends", "", "Open Analytics", "Open Analytics", "Analytics"));
 
         navigations.Should().Equal("Analytics");
+    }
+
+    [Fact]
+    public async Task The_indexing_step_opens_the_vault_on_the_documents_it_counts()
+    {
+        _documentService.Setup(service => service.GetTotalDocumentCountAsync()).ReturnsAsync(12);
+        _indexingService.Setup(service => service.GetIndexedDocumentCountAsync()).ReturnsAsync(9);
+        var viewModel = CreateViewModel();
+        var navigations = new List<(string Page, object? Parameter)>();
+        viewModel.NavigateRequested = (page, parameter) => navigations.Add((page, parameter));
+
+        await viewModel.InitializeAsync();
+        viewModel.OpenNextStepCommand.Execute(viewModel.NextSteps[0]);
+
+        navigations.Should().Equal(("KnowledgeVault", (object?)NavigationIntents.UnindexedDocuments));
     }
 
     [Fact]

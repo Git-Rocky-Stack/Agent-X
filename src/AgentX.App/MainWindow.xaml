@@ -280,7 +280,7 @@
                     <controls:LampTile x:Name="MdlLamp" x:Uid="Main_LampModel" Code="Model" State="Hold" VerticalAlignment="Center" />
                     <controls:Display Padding="12,0" Height="32" MinWidth="240" VerticalAlignment="Center">
                         <controls:GlowText x:Name="StatusText"
-                                           x:Uid="Main_Initializing" Text="Initializing"
+                                           x:Uid="Main_Initializing" Text="Starting"
                                            FontSize="14"
                                            VerticalAlignment="Center" />
                     </controls:Display>

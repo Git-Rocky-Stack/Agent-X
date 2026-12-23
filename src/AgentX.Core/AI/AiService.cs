@@ -37,6 +37,9 @@ public sealed class AiService : IAiService
     private readonly Dictionary<IAiProvider, (bool Connected, DateTime CheckedAtUtc)> _connectionCache =
         new(ReferenceEqualityComparer.Instance);
 
+    private readonly TaskCompletionSource _firstInitialization =
+        new(TaskCreationOptions.RunContinuationsAsynchronously);
+
     private volatile ServiceState _state = ServiceState.Empty;
     private bool _disposed;
 
@@ -61,6 +64,9 @@ public sealed class AiService : IAiService
     /// <inheritdoc />
     public IAiProvider ActiveProvider => _state.Active
         ?? throw new InvalidOperationException("AI service has not been initialized. Call InitializeAsync first.");
+
+    /// <inheritdoc />
+    public Task FirstInitialization => _firstInitialization.Task;
 
     /// <inheritdoc />
     public bool IsConnected => _state.IsConnected;
@@ -244,6 +250,7 @@ public sealed class AiService : IAiService
         }
         finally
         {
+            _firstInitialization.TrySetResult();
             _initLock.Release();
         }
     }

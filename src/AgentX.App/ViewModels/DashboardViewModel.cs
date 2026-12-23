@@ -42,9 +42,19 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
     private readonly ILocalizationService _localization;
 
     // -- AI Status -------------------------------------------
-    // IsOllamaConnected is true while the active provider answers, whichever provider it is. It
-    // drives the connection card's status dot.
-    [ObservableProperty] private bool _isOllamaConnected;
+
+    /// <summary>Whether the active provider answers, whichever provider it is.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(NeedsAiSetup))]
+    private bool _isProviderConnected;
+
+    /// <summary>Whether the app is still starting, so that nothing is known about the provider yet.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(NeedsAiSetup))]
+    private bool _isAiStarting;
+
+    public bool NeedsAiSetup => !IsProviderConnected && !IsAiStarting;
+
     [ObservableProperty] private string _activeModelName = string.Empty;
     [ObservableProperty] private string _connectionStatus = string.Empty;
 
@@ -256,32 +266,31 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
 
     private async Task LoadAiStatusAsync()
     {
+        if (!_aiService.FirstInitialization.IsCompleted)
+        {
+            IsAiStarting = true;
+            IsProviderConnected = false;
+            ConnectionStatus = _localization.GetString("Dash_AiStarting");
+            ActiveModelName = _localization.GetString("Dash_AiService");
+            ProviderAttentionHint = string.Empty;
+            _ = LoadAiStatusOnceStartedAsync();
+            return;
+        }
+
+        IsAiStarting = false;
+
         // The status names the active provider (the built-in model is the default), not Ollama.
         var providerName = ProviderStatusText.GenericName(_localization);
         string? providerId = null;
         var setupRequired = _localization.GetString("Dash_SetupRequired");
         try
         {
-            IAiProvider activeProvider;
-            try
-            {
-                activeProvider = _aiService.ActiveProvider;
-            }
-            catch (InvalidOperationException ex) when (ex.Message.Contains("not been initialized", StringComparison.OrdinalIgnoreCase))
-            {
-                Log.Debug("Dashboard AI status deferred until AI service initialization completes");
-                IsOllamaConnected = false;
-                ConnectionStatus = _localization.GetString("Dash_AiStarting");
-                ActiveModelName = _localization.GetString("Dash_Initializing");
-                ProviderAttentionHint = string.Empty;
-                return;
-            }
-
+            var activeProvider = _aiService.ActiveProvider;
             providerId = activeProvider.ProviderId;
             providerName = ProviderStatusText.NameOf(_localization, providerId, activeProvider.DisplayName);
 
             var connected = await activeProvider.CheckConnectionAsync();
-            IsOllamaConnected = connected;
+            IsProviderConnected = connected;
             ConnectionStatus = connected
                 ? ProviderStatusText.Connected(_localization, providerName)
                 : ProviderStatusText.NotAvailable(_localization, providerName);
@@ -297,11 +306,18 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
         catch (Exception ex)
         {
             Log.Warning(ex, "Failed to check AI connection status for dashboard");
-            IsOllamaConnected = false;
+            IsProviderConnected = false;
             ConnectionStatus = ProviderStatusText.NotAvailable(_localization, providerName);
             ActiveModelName = setupRequired;
             ProviderAttentionHint = ProviderStatusText.CheckHint(_localization, providerId, providerName);
         }
+    }
+
+    /// <summary>The page is often open before the AI service is: read the status again then.</summary>
+    private async Task LoadAiStatusOnceStartedAsync()
+    {
+        await _aiService.FirstInitialization;
+        await LoadAiStatusAsync();
     }
 
     private async Task LoadVaultStatsAsync()
@@ -518,7 +534,8 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
             command,
             command,
             "KnowledgeVault",
-            TargetId: document?.DocumentId ?? 0);
+            TargetId: document?.DocumentId ?? 0,
+            Intent: document is null ? NavigationIntents.UnindexedDocuments : null);
     }
 
     // -- Commands ---------------------------------------------
@@ -533,7 +550,7 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void SetupAi()
     {
-        Log.Debug("Navigate to Settings (Setup AI) requested from Dashboard");
+        Log.Debug("Navigate to Settings (Set Up AI) requested from Dashboard");
         NavigateRequested?.Invoke("Settings");
     }
 
@@ -579,7 +596,7 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
 
         _operationsDrillInService.StageTarget(action, _localization.GetString("Dash_DrillInSourceLabel", action.Title));
         Log.Debug("Navigate to {Route} requested from Dashboard recommended actions", action.Route);
-        NavigateRequested?.Invoke(action.Route);
+        NavigateRequested?.Invoke(action.Route, action.Intent);
     }
 
     /// <summary>

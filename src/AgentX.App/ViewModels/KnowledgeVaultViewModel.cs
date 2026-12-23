@@ -1501,12 +1501,17 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     /// </summary>
     public async Task ApplyNavigationParameterAsync(object? parameter)
     {
-        if (parameter is not long documentId || documentId <= 0)
+        switch (parameter)
         {
-            return;
-        }
+            case NavigationIntents.UnindexedDocuments:
+                ResetFilters();
+                StatusFilter = DocumentStatusFilter.NotIndexed;
+                break;
 
-        await FocusDocumentAsync(documentId, sourceLabel: null);
+            case long documentId when documentId > 0:
+                await FocusDocumentAsync(documentId, sourceLabel: null);
+                break;
+        }
     }
 
     /// <summary>

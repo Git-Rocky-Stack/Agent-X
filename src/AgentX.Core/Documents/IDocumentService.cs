@@ -122,7 +122,9 @@ public interface IDocumentService
     /// Optional file type to filter by (e.g., "pdf"), or a category: "code" or "image" match every
     /// extension the code or image processor reads (see <see cref="DocumentFileTypeFilter"/>).
     /// </param>
-    /// <param name="statusFilter">Optional indexing status to filter by (e.g., "completed").</param>
+    /// <param name="statusFilter">
+    /// Optional indexing status to filter by (e.g., "completed"), or <see cref="DocumentStatusFilter.NotIndexed"/>.
+    /// </param>
     /// <param name="tagFilter">Optional tag name to filter documents that have this tag assigned.</param>
     /// <param name="collectionId">Optional collection ID to filter documents belonging to a specific collection.</param>
     /// <param name="importedAfter">Optional lower bound (inclusive) for the ImportedAt date.</param>

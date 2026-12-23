@@ -521,7 +521,9 @@ public sealed class DocumentService : IDocumentService
         if (!string.IsNullOrWhiteSpace(statusFilter))
         {
             var normalizedStatus = statusFilter.ToLowerInvariant();
-            query = query.Where(d => d.IndexingStatus == normalizedStatus);
+            query = normalizedStatus == DocumentStatusFilter.NotIndexed
+                ? query.Where(d => d.IndexingStatus != "completed")
+                : query.Where(d => d.IndexingStatus == normalizedStatus);
         }
 
         // Tag filter: join through DocumentTags -> Tags

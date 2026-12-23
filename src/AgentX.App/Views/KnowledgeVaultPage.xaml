@@ -184,13 +184,9 @@
                                              Style="{StaticResource FilterKeyStyle}" GroupName="VaultStatus"
                                              IsChecked="{x:Bind helpers:FilterKey.IsLit(ViewModel.StatusFilter, 'completed'), Mode=OneWay}"
                                              Checked="OnStatusKeyChecked" />
-                                <RadioButton x:Uid="Vault_Processing" Content="Processing" Tag="processing"
+                                <RadioButton x:Uid="Vault_NotIndexed" Content="Not indexed" Tag="not-indexed"
                                              Style="{StaticResource FilterKeyStyle}" GroupName="VaultStatus"
-                                             IsChecked="{x:Bind helpers:FilterKey.IsLit(ViewModel.StatusFilter, 'processing'), Mode=OneWay}"
-                                             Checked="OnStatusKeyChecked" />
-                                <RadioButton x:Uid="Vault_Pending" Content="Pending" Tag="pending"
-                                             Style="{StaticResource FilterKeyStyle}" GroupName="VaultStatus"
-                                             IsChecked="{x:Bind helpers:FilterKey.IsLit(ViewModel.StatusFilter, 'pending'), Mode=OneWay}"
+                                             IsChecked="{x:Bind helpers:FilterKey.IsLit(ViewModel.StatusFilter, 'not-indexed'), Mode=OneWay}"
                                              Checked="OnStatusKeyChecked" />
                                 <RadioButton x:Uid="Vault_Failed" Content="Failed" Tag="failed"
                                              Style="{StaticResource FilterKeyStyle}" GroupName="VaultStatus"

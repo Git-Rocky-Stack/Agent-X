@@ -85,14 +85,14 @@
   <data name="UserGuide_Dashboard_Title.Text" xml:space="preserve"><value>Tableau de bord</value></data>
   <data name="UserGuide_Dashboard_Description.Text" xml:space="preserve"><value>Le tableau de bord est la page sur laquelle Agent-X s'ouvre au démarrage, et Ctrl+D vous y ramène. Sur une seule page que l'on fait défiler, il présente l'état de votre fournisseur d'IA, de votre Coffre-fort de Connaissances et de votre travail récent, avec des boutons vers les pages correspondant à chaque indicateur.</value></data>
   <data name="UserGuide_Dashboard_Features_Title.Text" xml:space="preserve"><value>Ce que vous trouverez sur le Tableau de bord :</value></data>
-  <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>État de l'IA et recherche rapide : La carte du haut indique le fournisseur d'IA actif (le modèle intégré par défaut), s'il est joignable et le modèle en cours ; si le fournisseur est injoignable, elle indique ce qu'il faut vérifier pour ce fournisseur. Configurer l'IA ouvre les Paramètres. Tapez dans la zone de recherche située en dessous et appuyez sur Entrée pour ouvrir la Recherche sémantique avec votre requête.</value></data>
+  <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>État de l'IA et recherche rapide : Le haut de la page indique le fournisseur d'IA actif (le modèle intégré par défaut), s'il est joignable et le modèle en cours ; si le fournisseur est injoignable, il indique ce qu'il faut vérifier pour ce fournisseur. Configurer l'IA ouvre les Paramètres. Tapez dans la zone de recherche située en dessous et appuyez sur Entrée pour ouvrir la Recherche sémantique avec votre requête.</value></data>
   <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Chiffres du coffre-fort et du système : Un afficheur indique le nombre de documents et de collections, l'espace occupé par vos documents et la part déjà indexée, vos conversations et les jetons utilisés, ainsi que votre GPU, votre RAM et votre mémoire vidéo. Types de documents et Collections principales détaillent le coffre-fort. Les dernières lignes de la page disent si un service envoie des données hors de votre ordinateur, et lesquels.</value></data>
   <data name="UserGuide_Dashboard_Feature3.Text" xml:space="preserve"><value>Travail récent et opérations : Documents récents et Conversations récentes listent vos derniers imports et conversations ; cliquez sur un élément pour l'ouvrir, ou sur Tout afficher pour ouvrir le Coffre-fort de Connaissances ou AI Chat. L'Aperçu des opérations a un voyant pour les résumés des conversations, la Smart Inbox, la synchronisation, les workflows, et les connecteurs et plugins ; Ouvrir Operations montre les détails.</value></data>
   <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>Prochaines étapes et évolution des convictions : La liste propose la suite, par exemple indexer des documents en attente, trier la Smart Inbox ou créer un workflow. L'évolution de vos convictions apparaît dès qu'une position enregistrée a changé. Elle liste jusqu'à cinq sujets avec la position antérieure et la position actuelle ; validez-en un pour l'écarter définitivement, ou ouvrez Moi d'avant.</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Title.Text" xml:space="preserve"><value>Le bouton éclairé</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Description.Text" xml:space="preserve"><value>Le bouton éclairé à côté de l'état de l'IA est la prochaine chose à faire. Il porte l'un de ces deux noms :</value></data>
   <data name="UserGuide_Dashboard_QuickAction1_Title.Text" xml:space="preserve"><value>Configurer l'IA</value></data>
-  <data name="UserGuide_Dashboard_QuickAction1_Description.Text" xml:space="preserve"><value>Ouvre les Paramètres pour reconfigurer le fournisseur d'IA, Ollama et les modèles.</value></data>
+  <data name="UserGuide_Dashboard_QuickAction1_Description.Text" xml:space="preserve"><value>Ouvre les Paramètres pour choisir le fournisseur d'IA et ses modèles. Il apparaît tant que le fournisseur est injoignable.</value></data>
   <data name="UserGuide_Dashboard_QuickAction3_Title.Text" xml:space="preserve"><value>Nouvelle discussion</value></data>
   <data name="UserGuide_Dashboard_QuickAction3_Description.Text" xml:space="preserve"><value>Commencez une nouvelle conversation dans AI Chat, comme avec Ctrl+N.</value></data>
   <data name="UserGuide_AiChat_Title.Text" xml:space="preserve"><value>AI Chat</value></data>
@@ -961,7 +961,7 @@
   <data name="Main_PrivacyPolicy.Content" xml:space="preserve"><value>Politique de confidentialité</value></data>
   <data name="Main_TermsOfService.Content" xml:space="preserve"><value>Conditions d'utilisation</value></data>
   <data name="Main_Settings.Content" xml:space="preserve"><value>Paramètres</value></data>
-  <data name="Main_Initializing.Text" xml:space="preserve"><value>Initialisation</value></data>
+  <data name="Main_Initializing.Text" xml:space="preserve"><value>Démarrage</value></data>
   <data name="Main_OpenAgentX.Text" xml:space="preserve"><value>Ouvrir Agent-X</value></data>
   <data name="Main_QuickChat.Text" xml:space="preserve"><value>Chat rapide</value></data>
   <data name="Main_Settings2.Text" xml:space="preserve"><value>Paramètres</value></data>
@@ -1498,8 +1498,7 @@
   <data name="Dash_PrivacyUnavailableTitle" xml:space="preserve"><value>Impossible de vérifier les services cloud</value></data>
   <data name="Dash_PrivacyUnavailableSummary" xml:space="preserve"><value>Ouvrez les Paramètres pour voir lesquels sont activés.</value></data>
   <data name="Dash_SetupRequired" xml:space="preserve"><value>Configuration requise</value></data>
-  <data name="Dash_AiStarting" xml:space="preserve"><value>Démarrage du service IA</value></data>
-  <data name="Dash_Initializing" xml:space="preserve"><value>Initialisation</value></data>
+  <data name="Dash_AiStarting" xml:space="preserve"><value>Démarrage</value></data>
   <data name="Dash_UntitledConversation" xml:space="preserve"><value>Conversation sans titre</value></data>
   <data name="Dash_ActionOpenAnalytics" xml:space="preserve"><value>Ouvrir Analytics</value></data>
   <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>Terminer l'indexation</value></data>
@@ -2377,8 +2376,6 @@
   <data name="Vault_Code.Content" xml:space="preserve"><value>Code</value></data>
   <data name="Vault_Images.Content" xml:space="preserve"><value>Images</value></data>
   <data name="Vault_Completed.Content" xml:space="preserve"><value>Indexé</value></data>
-  <data name="Vault_Processing.Content" xml:space="preserve"><value>En cours de traitement</value></data>
-  <data name="Vault_Pending.Content" xml:space="preserve"><value>En attente</value></data>
   <data name="Vault_Failed.Content" xml:space="preserve"><value>Échec</value></data>
   <data name="Vault_ClearAllFiltersTip.Content" xml:space="preserve"><value>Tout effacer</value></data>
   <data name="Vault_ReIndex.Content" xml:space="preserve"><value>Réindexer</value></data>
@@ -3002,4 +2999,6 @@
   <data name="FileType_WorkflowResult" xml:space="preserve"><value>Résultat de workflow</value></data>
   <data name="Settings_ApiKeysNote.Text" xml:space="preserve"><value>Les clés d'API sont enregistrées chiffrées. Seul votre compte Windows sur cet ordinateur peut les lire.</value></data>
   <data name="Workspace_NotSaved.Text" xml:space="preserve"><value>Non enregistré</value></data>
+  <data name="Vault_NotIndexed.Content" xml:space="preserve"><value>Non indexé</value></data>
+  <data name="Dash_AiService" xml:space="preserve"><value>Service IA</value></data>
 </root>

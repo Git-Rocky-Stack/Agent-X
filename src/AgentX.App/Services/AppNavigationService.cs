@@ -1,7 +1,10 @@
 using System;
 using System.Collections.Generic;
 using AgentX.Core.Services.Settings;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Media;
 using Serilog;
 
 namespace AgentX.App.Services;
@@ -78,7 +81,11 @@ public sealed class AppNavigationService : IAppNavigationService
 
         if (_pageMap.TryGetValue(pageKey, out var pageType))
         {
-            _contentFrame.Navigate(pageType, parameter);
+            var focused = FocusManager.GetFocusedElement(_contentFrame.XamlRoot);
+            if (_contentFrame.Navigate(pageType, parameter) && focused is not Control { FocusState: FocusState.Pointer })
+            {
+                FocusOnceShown(_contentFrame.Content as FrameworkElement);
+            }
 
             // Sync the NavigationView selection to reflect the new page
             if (_navItemMap.TryGetValue(pageKey, out var navItem))
@@ -132,9 +139,9 @@ public sealed class AppNavigationService : IAppNavigationService
                 try
                 {
                     var themeService = App.GetService<IThemeService>();
-                    var newTheme = themeService.CurrentTheme == Microsoft.UI.Xaml.ElementTheme.Dark
-                        ? Microsoft.UI.Xaml.ElementTheme.Light
-                        : Microsoft.UI.Xaml.ElementTheme.Dark;
+                    var newTheme = themeService.CurrentTheme == ElementTheme.Dark
+                        ? ElementTheme.Light
+                        : ElementTheme.Dark;
                     _ = themeService.SetThemeAsync(newTheme);
                     Log.Information("Theme toggled to {Theme} via command palette", newTheme);
                 }
@@ -151,6 +158,40 @@ public sealed class AppNavigationService : IAppNavigationService
     }
 
     // -- Private --------------------------------------------------
+
+    /// <summary>
+    /// Moves the keyboard focus into a page that something other than the rail opened. The key that
+    /// opened it is gone by then, and the focus would fall to the first key of the window.
+    /// </summary>
+    private static void FocusOnceShown(FrameworkElement? page)
+    {
+        if (page is null || page.IsLoaded)
+        {
+            return;
+        }
+
+        page.Loaded += OnLoaded;
+
+        void OnLoaded(object sender, RoutedEventArgs e)
+        {
+            page.Loaded -= OnLoaded;
+            if (!HoldsFocus(page) && FocusManager.FindFirstFocusableElement(page) is Control first)
+            {
+                first.Focus(FocusState.Programmatic);
+            }
+        }
+    }
+
+    private static bool HoldsFocus(FrameworkElement page)
+    {
+        var element = FocusManager.GetFocusedElement(page.XamlRoot) as DependencyObject;
+        while (element is not null && !ReferenceEquals(element, page))
+        {
+            element = VisualTreeHelper.GetParent(element);
+        }
+
+        return element is not null;
+    }
 
     private void OnSelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {

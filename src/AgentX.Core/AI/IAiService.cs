@@ -31,6 +31,13 @@ public interface IAiService : IDisposable
     Task InitializeAsync(CancellationToken ct = default);
 
     /// <summary>
+    /// Completes when the first <see cref="InitializeAsync"/> has finished, with or without a usable
+    /// provider. Until then <see cref="ActiveProvider"/> throws because the app is still starting,
+    /// not because something is wrong.
+    /// </summary>
+    Task FirstInitialization { get; }
+
+    /// <summary>
     /// Switches the active provider to the one identified by <paramref name="providerId"/>.
     /// The switch only happens when the provider is registered and reachable; the active model
     /// becomes that provider's configured default so provider and model always match.

@@ -85,14 +85,14 @@
   <data name="UserGuide_Dashboard_Title.Text" xml:space="preserve"><value>Panel</value></data>
   <data name="UserGuide_Dashboard_Description.Text" xml:space="preserve"><value>El Panel es la página con la que se abre Agent-X al iniciarse, y Ctrl+D le devuelve a él. En una sola página desplazable muestra el estado de su proveedor de IA, de su Bóveda de Conocimiento y de su trabajo reciente, con botones que llevan a las páginas de cada dato.</value></data>
   <data name="UserGuide_Dashboard_Features_Title.Text" xml:space="preserve"><value>Lo que encontrarás en el Panel:</value></data>
-  <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>Estado de la IA y búsqueda rápida: La tarjeta superior indica el proveedor de IA activo (el modelo integrado de forma predeterminada), si está disponible y el modelo actual; si no se puede acceder al proveedor, indica qué comprobar para ese proveedor. Configurar IA abre Configuración. Escriba en el cuadro de búsqueda de debajo y pulse Intro para abrir la Búsqueda semántica con su consulta.</value></data>
+  <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>Estado de la IA y búsqueda rápida: La parte superior de la página indica el proveedor de IA activo (el modelo integrado de forma predeterminada), si está disponible y el modelo actual; si no se puede acceder al proveedor, indica qué comprobar para ese proveedor. Configurar IA abre Configuración. Escriba en el cuadro de búsqueda de debajo y pulse Intro para abrir la Búsqueda semántica con su consulta.</value></data>
   <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Cifras de la bóveda y del sistema: Una pantalla muestra el número de documentos y colecciones, el almacenamiento que ocupan sus documentos y la parte ya indexada, sus conversaciones y los tokens usados, y su GPU, RAM y memoria de vídeo. Tipos de documento y Colecciones principales desglosan la bóveda. Las últimas líneas de la página indican si algún servicio envía datos fuera de su equipo, y cuáles.</value></data>
   <data name="UserGuide_Dashboard_Feature3.Text" xml:space="preserve"><value>Trabajo reciente y operaciones: Documentos recientes y Conversaciones recientes muestran sus últimas importaciones y conversaciones; haga clic en una para abrirla, o en Ver todo para abrir la Bóveda de Conocimiento o AI Chat. El Resumen de Operations tiene una lámpara para los resúmenes de conversaciones, la Smart Inbox, la sincronización, los workflows y los conectores y plugins; Abrir Operations muestra los detalles.</value></data>
   <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>Próximos pasos y evolución de creencias: La lista sugiere qué hacer a continuación, como indexar documentos pendientes, ordenar la Smart Inbox o crear un workflow. La evolución de sus creencias aparece cuando una postura registrada ha cambiado. Muestra hasta cinco temas con la postura anterior y la actual; confirme uno para descartarlo definitivamente, o abra Tu yo del pasado.</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Title.Text" xml:space="preserve"><value>El botón iluminado</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Description.Text" xml:space="preserve"><value>El botón iluminado junto al estado de la IA es lo siguiente que hacer. Tiene uno de dos nombres:</value></data>
   <data name="UserGuide_Dashboard_QuickAction1_Title.Text" xml:space="preserve"><value>Configurar IA</value></data>
-  <data name="UserGuide_Dashboard_QuickAction1_Description.Text" xml:space="preserve"><value>Abre Configuración para reconfigurar el proveedor de IA, Ollama y los modelos.</value></data>
+  <data name="UserGuide_Dashboard_QuickAction1_Description.Text" xml:space="preserve"><value>Abre Configuración para elegir el proveedor de IA y sus modelos. Aparece mientras no se puede acceder al proveedor.</value></data>
   <data name="UserGuide_Dashboard_QuickAction3_Title.Text" xml:space="preserve"><value>Nuevo chat</value></data>
   <data name="UserGuide_Dashboard_QuickAction3_Description.Text" xml:space="preserve"><value>Inicie una conversación nueva en AI Chat, igual que con Ctrl+N.</value></data>
   <data name="UserGuide_AiChat_Title.Text" xml:space="preserve"><value>AI Chat</value></data>
@@ -961,7 +961,7 @@
   <data name="Main_PrivacyPolicy.Content" xml:space="preserve"><value>Política de privacidad</value></data>
   <data name="Main_TermsOfService.Content" xml:space="preserve"><value>Términos del servicio</value></data>
   <data name="Main_Settings.Content" xml:space="preserve"><value>Configuración</value></data>
-  <data name="Main_Initializing.Text" xml:space="preserve"><value>Inicializando</value></data>
+  <data name="Main_Initializing.Text" xml:space="preserve"><value>Iniciando</value></data>
   <data name="Main_OpenAgentX.Text" xml:space="preserve"><value>Abrir Agent-X</value></data>
   <data name="Main_QuickChat.Text" xml:space="preserve"><value>Chat rápido</value></data>
   <data name="Main_Settings2.Text" xml:space="preserve"><value>Configuración</value></data>
@@ -1498,8 +1498,7 @@
   <data name="Dash_PrivacyUnavailableTitle" xml:space="preserve"><value>No se pudieron comprobar los servicios en la nube</value></data>
   <data name="Dash_PrivacyUnavailableSummary" xml:space="preserve"><value>Abra Configuración para ver cuáles están activados.</value></data>
   <data name="Dash_SetupRequired" xml:space="preserve"><value>Configuración necesaria</value></data>
-  <data name="Dash_AiStarting" xml:space="preserve"><value>Iniciando el servicio de IA</value></data>
-  <data name="Dash_Initializing" xml:space="preserve"><value>Inicializando</value></data>
+  <data name="Dash_AiStarting" xml:space="preserve"><value>Iniciando</value></data>
   <data name="Dash_UntitledConversation" xml:space="preserve"><value>Conversación sin título</value></data>
   <data name="Dash_ActionOpenAnalytics" xml:space="preserve"><value>Abrir Analytics</value></data>
   <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>Terminar la indexación</value></data>
@@ -2377,8 +2376,6 @@
   <data name="Vault_Code.Content" xml:space="preserve"><value>Código</value></data>
   <data name="Vault_Images.Content" xml:space="preserve"><value>Imágenes</value></data>
   <data name="Vault_Completed.Content" xml:space="preserve"><value>Indexado</value></data>
-  <data name="Vault_Processing.Content" xml:space="preserve"><value>Procesando</value></data>
-  <data name="Vault_Pending.Content" xml:space="preserve"><value>Pendiente</value></data>
   <data name="Vault_Failed.Content" xml:space="preserve"><value>Fallido</value></data>
   <data name="Vault_ClearAllFiltersTip.Content" xml:space="preserve"><value>Borrar todo</value></data>
   <data name="Vault_ReIndex.Content" xml:space="preserve"><value>Reindexar</value></data>
@@ -3002,4 +2999,6 @@
   <data name="FileType_WorkflowResult" xml:space="preserve"><value>Resultado de workflow</value></data>
   <data name="Settings_ApiKeysNote.Text" xml:space="preserve"><value>Las claves de API se guardan cifradas. Solo su cuenta de Windows en este equipo puede leerlas.</value></data>
   <data name="Workspace_NotSaved.Text" xml:space="preserve"><value>Sin guardar</value></data>
+  <data name="Vault_NotIndexed.Content" xml:space="preserve"><value>Sin indexar</value></data>
+  <data name="Dash_AiService" xml:space="preserve"><value>Servicio de IA</value></data>
 </root>

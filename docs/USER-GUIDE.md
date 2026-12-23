@@ -166,7 +166,7 @@ After launch, the background indexer queues documents that were left pending or 
 ### Re-running Onboarding
 
 - **Reopen the wizard**: press `Ctrl+P` (Jump To) and choose **Onboarding**. It starts from your saved settings, so only what you change is changed.
-- **Dashboard > Setup AI** opens Settings, where the provider, models, and keys can be changed at any time.
+- **Dashboard > Set Up AI** opens Settings, where the provider, models, and keys can be changed at any time.
 - **Leaving early**: leaving the wizard before **Finish Setup** (with a shortcut, the command palette, Jump To, the tray menu, or a status lamp) counts as skipping it, so it does not reappear on the next launch.
 - **Force onboarding**: delete `%LocalAppData%\AgentX\settings.json` while the app is closed.
 - **Skip onboarding**: set `"onboardingCompleted": true` in `settings.json` while the app is closed.
@@ -271,7 +271,7 @@ The Dashboard is the page Agent-X opens on at startup (after onboarding), and `C
 
 ### What to check first
 
-- **AI connection status:** names the active provider (the built-in model by default), whether it is reachable, and the current model; when the provider cannot be reached, it says what to check for that provider. **Setup AI** opens Settings.
+- **AI connection status:** names the active provider (the built-in model by default), whether it is reachable, and the current model; when the provider cannot be reached, it says what to check for that provider. **Set Up AI** opens Settings.
 - **Quick search:** type a query and press Enter to open Semantic Search with it.
 - **Document and storage figures:** document and collection counts, the storage documents use and the share already indexed, conversations and tokens used, and GPU, RAM, and video memory.
 - **Recent documents and recent conversations:** the latest imports and chats. The entries are a list only; **View All** opens the Knowledge Vault or AI Chat.
@@ -289,7 +289,7 @@ The Dashboard is the page Agent-X opens on at startup (after onboarding), and `C
 | Search the vault | **Search** or the quick search box |
 | Ask grounded questions | **Ask Files** |
 | Run a document task | **Quick Actions** |
-| Repair setup | **Setup AI** or the recommended step |
+| Repair setup | **Set Up AI** or the recommended step |
 
 Use **Refresh** when another page has changed documents, models, conversations, sync, or indexing state.
 

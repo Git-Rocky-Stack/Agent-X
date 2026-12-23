@@ -320,6 +320,27 @@ public sealed class KnowledgeVaultViewModelTests
     }
 
     [Fact]
+    public async Task ApplyNavigationParameterAsync_ForUnindexedDocuments_ShowsOnlyThose()
+    {
+        // The Dashboard counts them; opening the vault on the whole list left the user to find them.
+        var viewModel = new KnowledgeVaultViewModel(
+            _documentService.Object,
+            _indexingService.Object,
+            _aiService.Object,
+            _autoTagService.Object,
+            _collectionService.Object,
+            ReswLocalization.For(),
+            _workflowLaunchService.Object,
+            _operationsDrillInService.Object);
+        viewModel.FileTypeFilter = "pdf";
+
+        await viewModel.ApplyNavigationParameterAsync(NavigationIntents.UnindexedDocuments);
+
+        viewModel.StatusFilter.Should().Be(DocumentStatusFilter.NotIndexed);
+        viewModel.FileTypeFilter.Should().BeNull("a filter from an earlier visit would hide some of them");
+    }
+
+    [Fact]
     public async Task ApplyNavigationParameterAsync_WithNoPayload_SelectsNothing()
     {
         var viewModel = new KnowledgeVaultViewModel(
