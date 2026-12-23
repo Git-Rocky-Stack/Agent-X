@@ -215,10 +215,10 @@
                                                                    Style="{StaticResource CaptionStyle}" />
                                                     </StackPanel>
                                                     <Border Grid.Column="1"
-                                                            Style="{StaticResource BadgeAccentStyle}"
+                                                            Style="{StaticResource BadgeDefaultStyle}"
                                                             Padding="8,2">
                                                         <TextBlock Style="{StaticResource CaptionStyle}"
-                                                                   Foreground="{ThemeResource TextAccentBrush}">
+                                                                   Foreground="{ThemeResource TextSecondaryBrush}">
                                                             <Run Text="{x:Bind Count}" />
                                                         </TextBlock>
                                                     </Border>
@@ -308,13 +308,13 @@
                                                         <ColumnDefinition Width="*" />
                                                         <ColumnDefinition Width="Auto" />
                                                     </Grid.ColumnDefinitions>
-                                                    <Border Background="{ThemeResource AccentSubtleBrush}"
+                                                    <Border Background="{ThemeResource CardElevatedBrush}"
                                                             CornerRadius="{StaticResource RControl}"
                                                             Padding="8,2"
                                                             Margin="0,0,8,0">
                                                         <TextBlock Text="{x:Bind Type}"
                                                                    Style="{StaticResource CaptionStrongStyle}"
-                                                                   Foreground="{ThemeResource TextAccentBrush}"
+                                                                   Foreground="{ThemeResource TextPrimaryBrush}"
                                                                    CharacterSpacing="40" />
                                                     </Border>
                                                     <TextBlock Grid.Column="1"

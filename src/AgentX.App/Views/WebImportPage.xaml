@@ -164,7 +164,7 @@
                                    Style="{StaticResource HeadingSmallStyle}" />
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
                             <Border CornerRadius="{StaticResource RControl}"
-                                    Background="{ThemeResource AccentSubtleBrush}"
+                                    Background="{ThemeResource CardElevatedBrush}"
                                     Padding="8,4">
                                 <TextBlock Foreground="{ThemeResource SuccessBrush}"
                                            Style="{StaticResource CaptionStyle}">
@@ -173,7 +173,7 @@
                                 </TextBlock>
                             </Border>
                             <Border CornerRadius="{StaticResource RControl}"
-                                    Background="{ThemeResource AccentSubtleBrush}"
+                                    Background="{ThemeResource CardElevatedBrush}"
                                     Padding="8,4"
                                     Visibility="{x:Bind views:WebImportPage.IntToVisibility(ViewModel.FailCount)}">
                                 <TextBlock Foreground="{ThemeResource ErrorBrush}"

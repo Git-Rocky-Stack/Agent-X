@@ -68,9 +68,9 @@
                                Style="{StaticResource HeadingSmallStyle}" />
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <Border CornerRadius="{StaticResource RControl}"
-                                Background="{ThemeResource AccentSubtleBrush}"
+                                Background="{ThemeResource CardElevatedBrush}"
                                 Padding="8,2">
-                            <TextBlock Foreground="{ThemeResource AccentPrimaryBrush}"
+                            <TextBlock Foreground="{ThemeResource TextPrimaryBrush}"
                                        Style="{StaticResource CaptionStrongStyle}">
                                 <Run Text="{x:Bind ViewModel.PendingCount, Mode=OneWay}" />
                                 <Run x:Uid="Inbox_PendingRun" Text="pending" />
@@ -170,8 +170,7 @@
 
                             <StackPanel Spacing="4">
                                 <TextBlock x:Uid="Inbox_FocusedTitle" Text="Focused Inbox Item"
-                                           Style="{StaticResource BodyStrongStyle}"
-                                           Foreground="{ThemeResource AccentPrimaryBrush}" />
+                                           Style="{StaticResource BodyStrongStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.FocusedInboxSourceLabel, Mode=OneWay}"
                                            Style="{StaticResource BodySecondaryStyle}"
                                            TextWrapping="Wrap" />
@@ -204,12 +203,12 @@
                                     <StackPanel Spacing="12">
                                         <Border Visibility="{x:Bind IsFocused, Converter={StaticResource BoolToVis}}"
                                                 CornerRadius="{StaticResource RControl}"
-                                                Background="{ThemeResource AccentSubtleBrush}"
+                                                Background="{ThemeResource CardElevatedBrush}"
                                                 Padding="8,4"
                                                 HorizontalAlignment="Left">
                                             <TextBlock x:Uid="Inbox_OpenedFromOpsBadge" Text="Opened from Operations"
                                                        Style="{StaticResource CaptionStrongStyle}"
-                                                       Foreground="{ThemeResource AccentPrimaryBrush}" />
+                                                       Foreground="{ThemeResource TextPrimaryBrush}" />
                                         </Border>
 
                                         <!-- File Header Row -->
@@ -290,7 +289,7 @@
                                                        VerticalAlignment="Center" />
                                             <TextBlock Text="{x:Bind SuggestedCollectionName}"
                                                        Style="{StaticResource CaptionStyle}"
-                                                       Foreground="{ThemeResource AccentPrimaryBrush}"
+                                                       Foreground="{ThemeResource TextSecondaryBrush}"
                                                        VerticalAlignment="Center" />
                                             <TextBlock Text="{x:Bind SuggestedTags}"
                                                        Style="{StaticResource CaptionStyle}"

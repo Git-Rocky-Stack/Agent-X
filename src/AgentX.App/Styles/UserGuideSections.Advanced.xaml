@@ -194,7 +194,7 @@
                     <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource CardInsetStyle}">
                         <StackPanel Spacing="4">
                             <TextBlock x:Uid="UserGuide_Settings_Group1_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_Settings_Group1_Description"
                                        Style="{StaticResource BodySmallStyle}" />
                         </StackPanel>
@@ -203,7 +203,7 @@
                     <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource CardInsetStyle}">
                         <StackPanel Spacing="4">
                             <TextBlock x:Uid="UserGuide_Settings_Group2_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_Settings_Group2_Description"
                                        Style="{StaticResource BodySmallStyle}" />
                         </StackPanel>
@@ -212,7 +212,7 @@
                     <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardInsetStyle}">
                         <StackPanel Spacing="4">
                             <TextBlock x:Uid="UserGuide_Settings_Group3_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_Settings_Group3_Description"
                                        Style="{StaticResource BodySmallStyle}" />
                         </StackPanel>
@@ -221,7 +221,7 @@
                     <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource CardInsetStyle}">
                         <StackPanel Spacing="4">
                             <TextBlock x:Uid="UserGuide_Settings_Group4_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_Settings_Group4_Description"
                                        Style="{StaticResource BodySmallStyle}" />
                         </StackPanel>
@@ -1286,7 +1286,7 @@
                     <Border Grid.Column="0" Style="{StaticResource CardInsetStyle}">
                         <StackPanel Spacing="4">
                             <TextBlock x:Uid="UserGuide_GettingHelp_Email_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock Text="support@strategia-x.com"
                                        Style="{StaticResource MonoStyle}"
                                        Foreground="{ThemeResource TextSecondaryBrush}" />
@@ -1298,7 +1298,7 @@
                     <Border Grid.Column="1" Style="{StaticResource CardInsetStyle}">
                         <StackPanel Spacing="4">
                             <TextBlock x:Uid="UserGuide_GettingHelp_Docs_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock Text="docs.strategia-x.com"
                                        Style="{StaticResource MonoStyle}"
                                        Foreground="{ThemeResource TextSecondaryBrush}" />

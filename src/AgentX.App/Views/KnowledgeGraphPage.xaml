@@ -79,14 +79,14 @@
                                  Padding="36,8,12,8"
                                  CornerRadius="{StaticResource RControl}" />
                         <!-- Search match count badge -->
-                        <Border Background="{ThemeResource AccentSubtleBrush}"
+                        <Border Background="{ThemeResource CardElevatedBrush}"
                                 CornerRadius="{StaticResource RControl}"
                                 Padding="4,2,4,2"
                                 HorizontalAlignment="Right" VerticalAlignment="Center"
                                 Margin="0,0,8,0"
                                 Visibility="{x:Bind ViewModel.HasSearchResults, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                             <TextBlock Style="{StaticResource MonoSmallStyle}"
-                                       Foreground="{ThemeResource TextAccentBrush}"
+                                       Foreground="{ThemeResource TextPrimaryBrush}"
                                        Text="{x:Bind local:KnowledgeGraphPage.FormatMatchCount(ViewModel.SearchMatchCount), Mode=OneWay}" />
                         </Border>
                     </Grid>

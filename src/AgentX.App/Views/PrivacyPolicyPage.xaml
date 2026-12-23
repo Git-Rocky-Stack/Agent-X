@@ -46,19 +46,17 @@
                     <!-- Banner Text -->
                     <StackPanel Spacing="2" VerticalAlignment="Center">
                         <TextBlock x:Uid="Privacy_LocalFirstPrivacy" Text="Local-First Privacy"
-                                   Style="{StaticResource HeadingSmallStyle}"
-                                   Foreground="{ThemeResource TextAccentBrush}" />
+                                   Style="{StaticResource HeadingSmallStyle}" />
                         <TextBlock x:Uid="Privacy_YourDataNeverLeaves" Text="Your data never leaves your device. All AI processing, document storage, and conversations remain entirely on your machine."
                                    Style="{StaticResource BodySecondaryStyle}" />
                     </StackPanel>
 
                     <!-- Badge -->
                     <Border Grid.Column="1"
-                            Style="{StaticResource BadgeAccentStyle}"
+                            Style="{StaticResource BadgeDefaultStyle}"
                             VerticalAlignment="Center">
                         <TextBlock x:Uid="Privacy_Verified" Text="VERIFIED"
-                                   Style="{StaticResource BadgeStyle}"
-                                   Foreground="{ThemeResource TextAccentBrush}" />
+                                   Style="{StaticResource BadgeStyle}" />
                     </Border>
                 </Grid>
             </controls:Faceplate>
@@ -252,7 +250,7 @@
                     <!-- No Analytics -->
                     <StackPanel Spacing="4">
                         <TextBlock x:Uid="Privacy_NoAnalyticsServices" Text="No Analytics Services"
-                                   Style="{StaticResource AccentBodyStyle}"
+                                   Style="{StaticResource BodyStrongStyle}"
                                    Foreground="{ThemeResource SuccessBrush}" />
                         <TextBlock x:Uid="Privacy_WeDoNotUse2" Text="We do not use Google Analytics, Mixpanel, or any third-party analytics services. No usage data is collected or transmitted."
                                    Style="{StaticResource BodySecondaryStyle}"
@@ -262,7 +260,7 @@
                     <!-- No Advertising -->
                     <StackPanel Spacing="4">
                         <TextBlock x:Uid="Privacy_NoAdvertising" Text="No Advertising"
-                                   Style="{StaticResource AccentBodyStyle}"
+                                   Style="{StaticResource BodyStrongStyle}"
                                    Foreground="{ThemeResource SuccessBrush}" />
                         <TextBlock x:Uid="Privacy_WeDoNotDisplay" Text="We do not display ads or share data with advertisers. Agent-X is a paid product; our users are our customers, not our product."
                                    Style="{StaticResource BodySecondaryStyle}"
@@ -492,7 +490,7 @@
                         <TextBlock x:Uid="Privacy_AgentXDoesNot" Text="Agent-X does not implement additional encryption beyond what your operating system provides."
                                    Style="{StaticResource BodySecondaryStyle}" />
                         <TextBlock Margin="0,4,0,0"
-                                   Style="{StaticResource AccentBodyStyle}"
+                                   Style="{StaticResource BodyStrongStyle}"
                                    x:Uid="Privacy_NetworkSecurityByDefault" Text="Network security: by default, all AI processing is local. No data leaves your network." />
                     </StackPanel>
                 </StackPanel>

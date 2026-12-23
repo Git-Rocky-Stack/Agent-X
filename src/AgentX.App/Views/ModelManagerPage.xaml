@@ -165,9 +165,9 @@
                                     Command="{x:Bind ViewModel.SetModelSuggestionCommand}"
                                     CommandParameter="llama3.2"
                                     AutomationProperties.LabeledBy="{x:Bind LlamaLabel}">
-                                <Border Style="{StaticResource BadgeAccentStyle}" Padding="8,4">
+                                <Border Style="{StaticResource BadgeDefaultStyle}" Padding="8,4">
                                     <TextBlock x:Name="LlamaLabel" Text="llama3.2" Style="{StaticResource MonoSmallStyle}"
-                                               Foreground="{ThemeResource TextAccentBrush}" />
+                                               Foreground="{ThemeResource TextPrimaryBrush}" />
                                 </Border>
                             </Button>
                             <Button Style="{StaticResource GhostButtonStyle}"
@@ -175,9 +175,9 @@
                                     Command="{x:Bind ViewModel.SetModelSuggestionCommand}"
                                     CommandParameter="mistral"
                                     AutomationProperties.LabeledBy="{x:Bind MistralLabel}">
-                                <Border Style="{StaticResource BadgeAccentStyle}" Padding="8,4">
+                                <Border Style="{StaticResource BadgeDefaultStyle}" Padding="8,4">
                                     <TextBlock x:Name="MistralLabel" Text="mistral" Style="{StaticResource MonoSmallStyle}"
-                                               Foreground="{ThemeResource TextAccentBrush}" />
+                                               Foreground="{ThemeResource TextPrimaryBrush}" />
                                 </Border>
                             </Button>
                             <Button Style="{StaticResource GhostButtonStyle}"
@@ -185,9 +185,9 @@
                                     Command="{x:Bind ViewModel.SetModelSuggestionCommand}"
                                     CommandParameter="phi3"
                                     AutomationProperties.LabeledBy="{x:Bind PhiLabel}">
-                                <Border Style="{StaticResource BadgeAccentStyle}" Padding="8,4">
+                                <Border Style="{StaticResource BadgeDefaultStyle}" Padding="8,4">
                                     <TextBlock x:Name="PhiLabel" Text="phi3" Style="{StaticResource MonoSmallStyle}"
-                                               Foreground="{ThemeResource TextAccentBrush}" />
+                                               Foreground="{ThemeResource TextPrimaryBrush}" />
                                 </Border>
                             </Button>
                             <Button Style="{StaticResource GhostButtonStyle}"
@@ -195,9 +195,9 @@
                                     Command="{x:Bind ViewModel.SetModelSuggestionCommand}"
                                     CommandParameter="qwen2.5"
                                     AutomationProperties.LabeledBy="{x:Bind QwenLabel}">
-                                <Border Style="{StaticResource BadgeAccentStyle}" Padding="8,4">
+                                <Border Style="{StaticResource BadgeDefaultStyle}" Padding="8,4">
                                     <TextBlock x:Name="QwenLabel" Text="qwen2.5" Style="{StaticResource MonoSmallStyle}"
-                                               Foreground="{ThemeResource TextAccentBrush}" />
+                                               Foreground="{ThemeResource TextPrimaryBrush}" />
                                 </Border>
                             </Button>
                             <Button Style="{StaticResource GhostButtonStyle}"
@@ -205,9 +205,9 @@
                                     Command="{x:Bind ViewModel.SetModelSuggestionCommand}"
                                     CommandParameter="gemma2"
                                     AutomationProperties.LabeledBy="{x:Bind GemmaLabel}">
-                                <Border Style="{StaticResource BadgeAccentStyle}" Padding="8,4">
+                                <Border Style="{StaticResource BadgeDefaultStyle}" Padding="8,4">
                                     <TextBlock x:Name="GemmaLabel" Text="gemma2" Style="{StaticResource MonoSmallStyle}"
-                                               Foreground="{ThemeResource TextAccentBrush}" />
+                                               Foreground="{ThemeResource TextPrimaryBrush}" />
                                 </Border>
                             </Button>
                             <Button Style="{StaticResource GhostButtonStyle}"
@@ -215,9 +215,9 @@
                                     Command="{x:Bind ViewModel.SetModelSuggestionCommand}"
                                     CommandParameter="deepseek-r1"
                                     AutomationProperties.LabeledBy="{x:Bind DeepseekRLabel}">
-                                <Border Style="{StaticResource BadgeAccentStyle}" Padding="8,4">
+                                <Border Style="{StaticResource BadgeDefaultStyle}" Padding="8,4">
                                     <TextBlock x:Name="DeepseekRLabel" Text="deepseek-r1" Style="{StaticResource MonoSmallStyle}"
-                                               Foreground="{ThemeResource TextAccentBrush}" />
+                                               Foreground="{ThemeResource TextPrimaryBrush}" />
                                 </Border>
                             </Button>
                         </StackPanel>
@@ -339,11 +339,10 @@
                                     <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
                                                 Orientation="Horizontal" Spacing="8">
                                         <!-- Family badge -->
-                                        <Border Style="{StaticResource BadgeAccentStyle}"
+                                        <Border Style="{StaticResource BadgeDefaultStyle}"
                                                 Visibility="{x:Bind Family, Mode=OneWay, Converter={StaticResource StringToVis}}">
                                             <TextBlock Text="{x:Bind Family, Mode=OneWay, Converter={StaticResource UpperCase}}"
-                                                       Style="{StaticResource BadgeStyle}"
-                                                       Foreground="{ThemeResource TextAccentBrush}" />
+                                                       Style="{StaticResource BadgeStyle}" />
                                         </Border>
 
                                         <!-- Size badge -->

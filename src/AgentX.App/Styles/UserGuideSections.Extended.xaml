@@ -137,7 +137,7 @@
                 <Border Style="{StaticResource CardInsetStyle}">
                     <StackPanel Spacing="4">
                         <TextBlock x:Uid="UserGuide_AudioTranscription_Note_Label"
-                                   Style="{StaticResource AccentBodyStyle}" />
+                                   Style="{StaticResource BodyStrongStyle}" />
                         <TextBlock x:Uid="UserGuide_AudioTranscription_Note"
                                    Style="{StaticResource BodySmallStyle}" />
                     </StackPanel>

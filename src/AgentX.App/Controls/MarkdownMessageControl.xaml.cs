@@ -364,12 +364,12 @@ public sealed partial class MarkdownMessageControl : UserControl
             {
                 // Inline code: `content`
                 // Note: WinUI 3 does not support Background on Run, so we use
-                // a distinct foreground color with monospace font to differentiate.
+                // the monospace face and the brightest ink to set it apart.
                 var codeRun = new Run
                 {
                     Text = match.Groups[4].Value,
                     FontFamily = (FontFamily)Application.Current.Resources["FontMono"],
-                    Foreground = ThemeResources.Brush("TextAccentBrush")
+                    Foreground = ThemeResources.Brush("TextPrimaryBrush")
                 };
                 textBlock.Inlines.Add(codeRun);
             }

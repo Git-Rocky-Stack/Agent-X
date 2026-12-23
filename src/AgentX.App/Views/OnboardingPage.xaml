@@ -259,7 +259,7 @@
                                        HorizontalAlignment="Center"
                                        TextAlignment="Center">
                                 <Run x:Uid="Onb_OllamaHelpRun1" Text="Don't have Ollama? Visit" />
-                                <Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="ollama.com" Foreground="{ThemeResource TextAccentBrush}" FontWeight="SemiBold" />
+                                <Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="ollama.com" Foreground="{ThemeResource TextPrimaryBrush}" FontWeight="SemiBold" />
                                 <Run x:Uid="Onb_OllamaHelpRun2" Text="to install it." />
                             </TextBlock>
 
@@ -362,8 +362,8 @@
                                            HorizontalAlignment="Center"
                                            Margin="0,8,0,0">
                                     <Run x:Uid="Onb_DefaultChatRun" Text="Default chat model:" />
-                                    <Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="llama3.2" Foreground="{ThemeResource TextAccentBrush}" FontWeight="SemiBold" /><Run x:Uid="Onb_DefaultEmbRun" Text="  |  Default embedding model:" />
-                                    <Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="all-minilm" Foreground="{ThemeResource TextAccentBrush}" FontWeight="SemiBold" />
+                                    <Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="llama3.2" Foreground="{ThemeResource TextPrimaryBrush}" FontWeight="SemiBold" /><Run x:Uid="Onb_DefaultEmbRun" Text="  |  Default embedding model:" />
+                                    <Run FontFamily="{StaticResource FontPrimarySemiBold}" Text="all-minilm" Foreground="{ThemeResource TextPrimaryBrush}" FontWeight="SemiBold" />
                                 </TextBlock>
                             </StackPanel>
                         </controls:Faceplate>
@@ -573,7 +573,6 @@
                                     <TextBlock Grid.Column="1"
                                                Text="{x:Bind ViewModel.SummaryChatModel, Mode=OneWay}"
                                                Style="{StaticResource BodyStyle}"
-                                               Foreground="{ThemeResource TextAccentBrush}"
                                                HorizontalAlignment="Right" />
                                 </Grid>
 
@@ -590,7 +589,6 @@
                                     <TextBlock Grid.Column="1"
                                                Text="{x:Bind ViewModel.SummaryEmbeddingModel, Mode=OneWay}"
                                                Style="{StaticResource BodyStyle}"
-                                               Foreground="{ThemeResource TextAccentBrush}"
                                                HorizontalAlignment="Right" />
                                 </Grid>
 

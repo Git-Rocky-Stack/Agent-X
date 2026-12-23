@@ -561,9 +561,6 @@
     <!-- Red / Accent Scale (ARMED RED ramp - keys preserved, values
          rebuilt around Strategia #AA2024 per DESIGN.md D1) -->
 
-    <!-- Red Opacity Variants (armed glow family) -->
-    <Color x:Key="RedGlow20">#33AA2024</Color>
-
     <!-- Armed accents (machined-cap gradient stops) -->
     <Color x:Key="Armed">#FFAA2024</Color>
     <Color x:Key="ArmedLit">#FFE0252B</Color>

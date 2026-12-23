@@ -129,12 +129,12 @@
                                             <Run Text="{x:Bind StepCount}" /><Run x:Uid="WfBuilder_Steps" Text=" steps" />
                                         </TextBlock>
                                         <Border CornerRadius="{StaticResource RControl}"
-                                                Background="{ThemeResource AccentSubtleBrush}"
+                                                Background="{ThemeResource CardElevatedBrush}"
                                                 Padding="8,2"
                                                 Visibility="{x:Bind IsBuiltIn, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                                             <TextBlock x:Uid="WfBuilder_Template" Text="Template"
                                                        Style="{StaticResource CaptionStyle}"
-                                                       Foreground="{ThemeResource AccentPrimaryBrush}" />
+                                                       Foreground="{ThemeResource TextSecondaryBrush}" />
                                         </Border>
                                         <TextBlock Style="{StaticResource CaptionStyle}"
                                                    Visibility="{x:Bind views:WorkflowBuilderPage.IntToVisibility(RunCount)}">
@@ -368,8 +368,7 @@
 
                                     <StackPanel Spacing="4">
                                         <TextBlock x:Uid="WfBuilder_FocusedWorkflowRun" Text="Focused Workflow Run"
-                                                   Style="{StaticResource BodyStrongStyle}"
-                                                   Foreground="{ThemeResource AccentPrimaryBrush}" />
+                                                   Style="{StaticResource BodyStrongStyle}" />
                                         <TextBlock Text="{x:Bind ViewModel.FocusedWorkflowRunSourceLabel, Mode=OneWay}"
                                                    Style="{StaticResource BodySecondaryStyle}"
                                                    TextWrapping="Wrap" />
@@ -545,14 +544,14 @@
                                                 BorderBrush="{ThemeResource BorderSubtleBrush}"
                                                 BorderThickness="1">
                                             <StackPanel Spacing="8">
-                                                <Border Background="{ThemeResource AccentSubtleBrush}"
+                                                <Border Background="{ThemeResource CardElevatedBrush}"
                                                         CornerRadius="{StaticResource RControl}"
                                                         Padding="8,4"
                                                         HorizontalAlignment="Left"
                                                         Visibility="{x:Bind IsFocused, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                                                     <TextBlock x:Uid="WfBuilder_OpenedFromOperations" Text="Opened from Operations"
                                                                Style="{StaticResource CaptionStrongStyle}"
-                                                               Foreground="{ThemeResource AccentPrimaryBrush}" />
+                                                               Foreground="{ThemeResource TextPrimaryBrush}" />
                                                 </Border>
 
                                                 <Grid>
@@ -758,12 +757,12 @@
                                                         <StackPanel Orientation="Horizontal" Spacing="8">
                                                             <TextBlock Text="{x:Bind Name}"
                                                                        Style="{StaticResource HeadingSmallStyle}" />
-                                                            <Border Background="{ThemeResource AccentSubtleBrush}"
+                                                            <Border Background="{ThemeResource CardElevatedBrush}"
                                                                     CornerRadius="{StaticResource RControl}"
                                                                     Padding="8,2">
                                                                 <TextBlock Text="{x:Bind CategoryLabel}"
                                                                            Style="{StaticResource CaptionStyle}"
-                                                                           Foreground="{ThemeResource AccentPrimaryBrush}" />
+                                                                           Foreground="{ThemeResource TextSecondaryBrush}" />
                                                             </Border>
                                                         </StackPanel>
                                                         <TextBlock Text="{x:Bind Summary}"

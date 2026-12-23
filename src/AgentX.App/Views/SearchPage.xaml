@@ -326,7 +326,7 @@
                                     <TextBlock x:Uid="Search_MinRelevanceOverline" Text="MIN RELEVANCE"
                                                Style="{StaticResource OverlineStyle}" />
                                     <TextBlock Style="{StaticResource MonoSmallStyle}"
-                                               Foreground="{ThemeResource TextAccentBrush}"
+                                               Foreground="{ThemeResource TextPrimaryBrush}"
                                                Text="{x:Bind local:SearchPage.FormatPercent(ViewModel.MinScoreFilter), Mode=OneWay}" />
                                 </StackPanel>
                                 <Slider Minimum="0" Maximum="100" StepFrequency="5"
@@ -475,11 +475,11 @@
                                     <TextBlock x:Uid="Search_EnterToSearch" Text="Enter to search"
                                                Style="{StaticResource CaptionStyle}" />
                                 </Border>
-                                <Border Style="{StaticResource BadgeAccentStyle}"
+                                <Border Style="{StaticResource BadgeDefaultStyle}"
                                         HorizontalAlignment="Center">
                                     <TextBlock x:Uid="Search_SemanticAiBadge" Text="Semantic AI Search"
                                                Style="{StaticResource CaptionStrongStyle}"
-                                               Foreground="{ThemeResource TextAccentBrush}" />
+                                               Foreground="{ThemeResource TextPrimaryBrush}" />
                                 </Border>
                             </StackPanel>
                         </StackPanel>
@@ -551,7 +551,6 @@
 
                                                     <Border Style="{StaticResource FileTypeBadgeStyle}">
                                                         <TextBlock Style="{StaticResource BadgeStyle}" Text="{x:Bind FileType, Converter={StaticResource UpperCase}}"
-                                                                   Foreground="{ThemeResource TextAccentBrush}"
                                                                    CharacterSpacing="40" />
                                                     </Border>
                                                 </StackPanel>
@@ -790,11 +789,10 @@
                                                    TextTrimming="CharacterEllipsis"
                                                    Foreground="{ThemeResource TextPrimaryBrush}" />
                                         <StackPanel Orientation="Horizontal" Spacing="4">
-                                            <Border Background="{ThemeResource AccentSubtleBrush}"
+                                            <Border Background="{ThemeResource CardElevatedBrush}"
                                                     CornerRadius="{StaticResource RControl}"
                                                     Padding="4,1,4,1">
                                                 <TextBlock Style="{StaticResource BadgeStyle}" Text="{x:Bind SearchType, Converter={StaticResource UpperCase}}"
-                                                           Foreground="{ThemeResource TextAccentBrush}"
                                                            CharacterSpacing="40" />
                                             </Border>
                                             <TextBlock Text="{x:Bind SavedAt}"

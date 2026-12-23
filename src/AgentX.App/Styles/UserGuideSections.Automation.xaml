@@ -81,7 +81,7 @@
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
                         <StackPanel Spacing="2">
                             <TextBlock x:Uid="UserGuide_Workflows_Trigger1_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_Workflows_Trigger1_Description"
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
@@ -90,7 +90,7 @@
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
                         <StackPanel Spacing="2">
                             <TextBlock x:Uid="UserGuide_Workflows_Trigger2_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_Workflows_Trigger2_Description"
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
@@ -99,7 +99,7 @@
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
                         <StackPanel Spacing="2">
                             <TextBlock x:Uid="UserGuide_Workflows_Trigger3_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_Workflows_Trigger3_Description"
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>

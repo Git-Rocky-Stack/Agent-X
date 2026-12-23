@@ -67,8 +67,7 @@
                     <StackPanel Grid.Column="2" Spacing="4">
                         <TextBlock x:Uid="Backup_TotalEstimated" Text="Total Estimated" Style="{StaticResource CaptionStyle}" />
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <TextBlock Style="{StaticResource HeadingSmallStyle}"
-                                       Foreground="{ThemeResource AccentPrimaryBrush}">
+                            <TextBlock Style="{StaticResource HeadingSmallStyle}">
                                 <Run Text="{x:Bind ViewModel.EstimatedSizeMB, Mode=OneWay}" />
                             </TextBlock>
                             <TextBlock Text="MB" Style="{StaticResource CaptionStyle}"
@@ -299,7 +298,7 @@
 
                     <!-- Restore Result -->
                     <Border Visibility="{x:Bind ViewModel.RestoreCompleted, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                            Background="{ThemeResource AccentSubtleBrush}"
+                            Background="{ThemeResource CardElevatedBrush}"
                             CornerRadius="{StaticResource RControl}"
                             Padding="16">
                         <StackPanel Spacing="4">
@@ -359,7 +358,7 @@
                                              state instead of a constant green "Valid". -->
                                         <Border Grid.Column="1"
                                                 CornerRadius="{StaticResource RControl}"
-                                                Background="{ThemeResource AccentSubtleBrush}"
+                                                Background="{ThemeResource CardElevatedBrush}"
                                                 Padding="8,2"
                                                 VerticalAlignment="Center">
                                             <TextBlock Text="{x:Bind IntegrityLabel, Mode=OneWay}"

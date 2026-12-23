@@ -348,11 +348,11 @@
                         </Border>
 
                         <!-- Model badge (if configured) -->
-                        <Border Style="{StaticResource BadgeAccentStyle}"
+                        <Border Style="{StaticResource BadgeDefaultStyle}"
                                 Visibility="{x:Bind ViewModel.SelectedProfile.ActiveModelId, Mode=OneWay, Converter={StaticResource NullToVis}}">
                             <TextBlock Text="{x:Bind ViewModel.SelectedProfile.ActiveModelId, Mode=OneWay}"
                                        Style="{StaticResource MonoSmallStyle}"
-                                       Foreground="{ThemeResource TextAccentBrush}" />
+                                       Foreground="{ThemeResource TextPrimaryBrush}" />
                         </Border>
                     </StackPanel>
 

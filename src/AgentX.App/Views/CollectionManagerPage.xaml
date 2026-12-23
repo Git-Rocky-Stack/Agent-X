@@ -478,7 +478,6 @@
                                                 <StackPanel Orientation="Horizontal" Spacing="12">
                                                     <Border Style="{StaticResource FileTypeBadgeStyle}">
                                                         <TextBlock Style="{StaticResource BadgeStyle}" Text="{x:Bind FileTypeLabel, Converter={StaticResource UpperCase}}"
-                                                                   Foreground="{ThemeResource TextAccentBrush}"
                                                                    CharacterSpacing="40" />
                                                     </Border>
                                                     <TextBlock Text="{x:Bind FileSizeFormatted}"

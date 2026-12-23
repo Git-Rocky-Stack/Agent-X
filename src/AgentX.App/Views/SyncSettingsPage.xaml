@@ -197,7 +197,7 @@
                                HorizontalAlignment="Center"
                                x:Uid="Sync_E2ENote" Text="All sync data is encrypted end-to-end with your key."
                                Style="{StaticResource BodySmallStyle}"
-                               Foreground="{ThemeResource TextAccentBrush}" />
+                               Foreground="{ThemeResource TextSecondaryBrush}" />
                 </StackPanel>
             </Border>
 
@@ -511,8 +511,7 @@
                     <Border Style="{StaticResource BadgeDefaultStyle}"
                             HorizontalAlignment="Left"
                             Visibility="{x:Bind ViewModel.AutoSyncEnabled, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                        <TextBlock Style="{StaticResource BadgeStyle}"
-                                   Foreground="{ThemeResource TextAccentBrush}">
+                        <TextBlock Style="{StaticResource BadgeStyle}">
                             <Run x:Uid="Sync_AutoBadgeRun" Text="AUTO-SYNC ENABLED" />
                         </TextBlock>
                     </Border>
@@ -581,8 +580,7 @@
 
                         <StackPanel Spacing="4">
                             <TextBlock x:Uid="Sync_FocusedTitle" Text="Focused Sync History Entry"
-                                       Style="{StaticResource BodyStrongStyle}"
-                                       Foreground="{ThemeResource AccentPrimaryBrush}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock Text="{x:Bind ViewModel.FocusedSyncSourceLabel, Mode=OneWay}"
                                        Style="{StaticResource BodySecondaryStyle}"
                                        TextWrapping="Wrap" />
@@ -665,11 +663,10 @@
                                     <!-- Row 1, Col 1-2: Metadata badges -->
                                     <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
                                                 Orientation="Horizontal" Spacing="8">
-                                        <Border Style="{StaticResource BadgeAccentStyle}"
+                                        <Border Style="{StaticResource BadgeDefaultStyle}"
                                                 Visibility="{x:Bind IsFocused, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                                             <TextBlock x:Uid="Sync_OpenedFromOpsBadge" Text="OPENED FROM OPERATIONS"
-                                                       Style="{StaticResource BadgeStyle}"
-                                                       Foreground="{ThemeResource TextAccentBrush}" />
+                                                       Style="{StaticResource BadgeStyle}" />
                                         </Border>
 
                                         <!-- Changes applied badge -->

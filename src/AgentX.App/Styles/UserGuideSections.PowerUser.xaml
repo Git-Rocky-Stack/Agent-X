@@ -32,7 +32,7 @@
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
                         <StackPanel Spacing="2">
                             <TextBlock Text="Collection Scoping"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_AdvancedQueries_Technique1"
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
@@ -41,7 +41,7 @@
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
                         <StackPanel Spacing="2">
                             <TextBlock Text="Time-Bounding"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_AdvancedQueries_Technique2"
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
@@ -50,7 +50,7 @@
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
                         <StackPanel Spacing="2">
                             <TextBlock Text="Comparative Queries"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_AdvancedQueries_Technique3"
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
@@ -59,7 +59,7 @@
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
                         <StackPanel Spacing="2">
                             <TextBlock Text="Structured Output"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_AdvancedQueries_Technique4"
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>

@@ -207,7 +207,7 @@
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
                         <StackPanel Spacing="2">
                             <TextBlock x:Uid="UserGuide_QuickActions_Action1_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_QuickActions_Action1_Description"
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
@@ -216,7 +216,7 @@
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
                         <StackPanel Spacing="2">
                             <TextBlock x:Uid="UserGuide_QuickActions_Action2_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_QuickActions_Action2_Description"
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
@@ -225,7 +225,7 @@
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
                         <StackPanel Spacing="2">
                             <TextBlock x:Uid="UserGuide_QuickActions_Action3_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_QuickActions_Action3_Description"
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
@@ -234,7 +234,7 @@
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
                         <StackPanel Spacing="2">
                             <TextBlock x:Uid="UserGuide_QuickActions_Action4_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_QuickActions_Action4_Description"
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
@@ -243,7 +243,7 @@
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
                         <StackPanel Spacing="2">
                             <TextBlock x:Uid="UserGuide_QuickActions_Action5_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_QuickActions_Action5_Description"
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
@@ -252,7 +252,7 @@
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
                         <StackPanel Spacing="2">
                             <TextBlock x:Uid="UserGuide_QuickActions_Action6_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_QuickActions_Action6_Description"
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
@@ -671,7 +671,7 @@
                     <Border Style="{StaticResource CardInsetStyle}">
                         <StackPanel Spacing="4">
                             <TextBlock x:Uid="UserGuide_PastSelf_UseCase1_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_PastSelf_UseCase1_Description"
                                        Style="{StaticResource BodySmallStyle}" />
                         </StackPanel>
@@ -680,7 +680,7 @@
                     <Border Style="{StaticResource CardInsetStyle}">
                         <StackPanel Spacing="4">
                             <TextBlock x:Uid="UserGuide_PastSelf_UseCase2_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_PastSelf_UseCase2_Description"
                                        Style="{StaticResource BodySmallStyle}" />
                         </StackPanel>
@@ -689,7 +689,7 @@
                     <Border Style="{StaticResource CardInsetStyle}">
                         <StackPanel Spacing="4">
                             <TextBlock x:Uid="UserGuide_PastSelf_UseCase3_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_PastSelf_UseCase3_Description"
                                        Style="{StaticResource BodySmallStyle}" />
                         </StackPanel>
@@ -698,7 +698,7 @@
                     <Border Style="{StaticResource CardInsetStyle}">
                         <StackPanel Spacing="4">
                             <TextBlock x:Uid="UserGuide_PastSelf_UseCase4_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_PastSelf_UseCase4_Description"
                                        Style="{StaticResource BodySmallStyle}" />
                         </StackPanel>
@@ -867,7 +867,7 @@
                                        Foreground="{ThemeResource TextTertiaryBrush}" />
                         </Grid>
                         <TextBlock x:Uid="UserGuide_InsightHarvesting_CardExample_Title"
-                                   Style="{StaticResource AccentBodyStyle}" />
+                                   Style="{StaticResource BodyStrongStyle}" />
                         <TextBlock x:Uid="UserGuide_InsightHarvesting_CardExample_Content"
                                    Style="{StaticResource BodySecondaryStyle}" />
                     </StackPanel>

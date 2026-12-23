@@ -572,7 +572,6 @@
                                                 <!-- File type badge -->
                                                 <Border Style="{StaticResource FileTypeBadgeStyle}">
                                                     <TextBlock Style="{StaticResource BadgeStyle}" Text="{x:Bind FileTypeLabel, Converter={StaticResource UpperCase}}"
-                                                               Foreground="{ThemeResource TextAccentBrush}"
                                                                CharacterSpacing="40" />
                                                 </Border>
 
@@ -595,7 +594,7 @@
                                                         Visibility="{x:Bind HasFocusedSourceLabel, Converter={StaticResource BoolToVis}}">
                                                     <TextBlock Text="{x:Bind FocusedSourceLabel}"
                                                                Style="{StaticResource CaptionStyle}"
-                                                               Foreground="{ThemeResource TextAccentBrush}" />
+                                                               Foreground="{ThemeResource TextSecondaryBrush}" />
                                                 </Border>
                                             </StackPanel>
 
@@ -851,8 +850,7 @@
 
                             <StackPanel Spacing="4">
                                 <TextBlock x:Uid="Vault_FocusedDocument" Text="Focused Document"
-                                           Style="{StaticResource BodyStrongStyle}"
-                                           Foreground="{ThemeResource AccentPrimaryBrush}" />
+                                           Style="{StaticResource BodyStrongStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.SelectedDocument.FocusedSourceLabel, Mode=OneWay}"
                                            Style="{StaticResource BodySecondaryStyle}"
                                            TextWrapping="Wrap" />
@@ -883,12 +881,11 @@
                                 Visibility="{x:Bind ViewModel.SelectedDocument.HasFocusedSourceLabel, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="{x:Bind ViewModel.SelectedDocument.FocusedSourceLabel, Mode=OneWay}"
                                        Style="{StaticResource CaptionStyle}"
-                                       Foreground="{ThemeResource TextAccentBrush}" />
+                                       Foreground="{ThemeResource TextSecondaryBrush}" />
                         </Border>
                         <StackPanel Orientation="Horizontal" Spacing="4">
                             <Border Style="{StaticResource FileTypeBadgeStyle}">
                                 <TextBlock Style="{StaticResource BadgeStyle}" Text="{x:Bind ViewModel.SelectedDocument.FileTypeLabel, Mode=OneWay, Converter={StaticResource UpperCase}}"
-                                       Foreground="{ThemeResource TextAccentBrush}"
                                        CharacterSpacing="40" />
                         </Border>
                         <!-- Status badge: the same status tones as the rows. It was

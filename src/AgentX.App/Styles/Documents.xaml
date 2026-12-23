@@ -47,7 +47,7 @@
          =============================================================== -->
 
     <Style x:Key="FileTypeBadgeStyle" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource AccentSubtleBrush}" />
+        <Setter Property="Background" Value="{ThemeResource CardElevatedBrush}" />
         <Setter Property="CornerRadius" Value="{StaticResource RControl}" />
         <Setter Property="Padding" Value="8,3,8,3" />
     </Style>

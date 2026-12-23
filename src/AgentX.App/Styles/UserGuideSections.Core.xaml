@@ -194,7 +194,7 @@
                     <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource CardInsetStyle}">
                         <StackPanel Spacing="4">
                             <TextBlock x:Uid="UserGuide_Dashboard_QuickAction1_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_Dashboard_QuickAction1_Description"
                                        Style="{StaticResource BodySmallStyle}" />
                         </StackPanel>
@@ -203,7 +203,7 @@
                     <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource CardInsetStyle}">
                         <StackPanel Spacing="4">
                             <TextBlock x:Uid="UserGuide_Dashboard_QuickAction2_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_Dashboard_QuickAction2_Description"
                                        Style="{StaticResource BodySmallStyle}" />
                         </StackPanel>
@@ -212,7 +212,7 @@
                     <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CardInsetStyle}">
                         <StackPanel Spacing="4">
                             <TextBlock x:Uid="UserGuide_Dashboard_QuickAction3_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_Dashboard_QuickAction3_Description"
                                        Style="{StaticResource BodySmallStyle}" />
                         </StackPanel>
@@ -221,7 +221,7 @@
                     <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource CardInsetStyle}">
                         <StackPanel Spacing="4">
                             <TextBlock x:Uid="UserGuide_Dashboard_QuickAction4_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_Dashboard_QuickAction4_Description"
                                        Style="{StaticResource BodySmallStyle}" />
                         </StackPanel>

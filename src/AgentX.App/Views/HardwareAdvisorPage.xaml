@@ -123,11 +123,10 @@
                         </StackPanel>
 
                         <!-- Tier Badge -->
-                        <Border Style="{StaticResource BadgeAccentStyle}"
+                        <Border Style="{StaticResource BadgeDefaultStyle}"
                                 HorizontalAlignment="Left">
                             <TextBlock Text="{x:Bind ViewModel.GpuTier, Mode=OneWay, Converter={StaticResource UpperCase}}"
-                                       Style="{StaticResource BadgeStyle}"
-                                       Foreground="{ThemeResource TextAccentBrush}" />
+                                       Style="{StaticResource BadgeStyle}" />
                         </Border>
                     </StackPanel>
                 </controls:Faceplate>
@@ -271,12 +270,11 @@
                         <TextBlock x:Uid="HwAdvisor_PerformanceTier" Text="PERFORMANCE TIER"
                                    Style="{StaticResource OverlineStyle}"
                                    HorizontalAlignment="Center" />
-                        <Border Style="{StaticResource BadgeAccentStyle}"
+                        <Border Style="{StaticResource BadgeDefaultStyle}"
                                 Padding="16,8,16,8"
                                 HorizontalAlignment="Center">
                             <TextBlock Text="{x:Bind ViewModel.PerformanceTier, Mode=OneWay}"
                                        Style="{StaticResource HeadingSmallStyle}"
-                                       Foreground="{ThemeResource TextAccentBrush}"
                                        HorizontalAlignment="Center" />
                         </Border>
                     </StackPanel>
@@ -348,10 +346,9 @@
                                                        Style="{StaticResource HeadingSmallStyle}" />
 
                                             <Border Grid.Column="1"
-                                                    Style="{StaticResource BadgeAccentStyle}">
+                                                    Style="{StaticResource BadgeDefaultStyle}">
                                                 <TextBlock x:Uid="HwAdvisor_Chat" Text="CHAT"
-                                                           Style="{StaticResource BadgeStyle}"
-                                                           Foreground="{ThemeResource TextAccentBrush}" />
+                                                           Style="{StaticResource BadgeStyle}" />
                                             </Border>
                                         </Grid>
 

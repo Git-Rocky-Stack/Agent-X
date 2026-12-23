@@ -70,7 +70,7 @@
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
                         <StackPanel Spacing="2">
                             <TextBlock x:Uid="UserGuide_WebSearch_Mode1_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_WebSearch_Mode1_Description"
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
@@ -79,7 +79,7 @@
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
                         <StackPanel Spacing="2">
                             <TextBlock x:Uid="UserGuide_WebSearch_Mode2_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_WebSearch_Mode2_Description"
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
@@ -88,7 +88,7 @@
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
                         <StackPanel Spacing="2">
                             <TextBlock x:Uid="UserGuide_WebSearch_Mode3_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_WebSearch_Mode3_Description"
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
@@ -235,7 +235,7 @@
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
                         <StackPanel Spacing="2">
                             <TextBlock x:Uid="UserGuide_Citations_Type1_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_Citations_Type1_Description"
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
@@ -244,7 +244,7 @@
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
                         <StackPanel Spacing="2">
                             <TextBlock x:Uid="UserGuide_Citations_Type2_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_Citations_Type2_Description"
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
@@ -253,7 +253,7 @@
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
                         <StackPanel Spacing="2">
                             <TextBlock x:Uid="UserGuide_Citations_Type3_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_Citations_Type3_Description"
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
@@ -436,7 +436,7 @@
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
                         <StackPanel Spacing="2">
                             <TextBlock x:Uid="UserGuide_MobileCompanion_Feature1_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_MobileCompanion_Feature1_Description"
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
@@ -445,7 +445,7 @@
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
                         <StackPanel Spacing="2">
                             <TextBlock x:Uid="UserGuide_MobileCompanion_Feature2_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_MobileCompanion_Feature2_Description"
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
@@ -454,7 +454,7 @@
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
                         <StackPanel Spacing="2">
                             <TextBlock x:Uid="UserGuide_MobileCompanion_Feature3_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_MobileCompanion_Feature3_Description"
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
@@ -463,7 +463,7 @@
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
                         <StackPanel Spacing="2">
                             <TextBlock x:Uid="UserGuide_MobileCompanion_Feature4_Title"
-                                       Style="{StaticResource AccentBodyStyle}" />
+                                       Style="{StaticResource BodyStrongStyle}" />
                             <TextBlock x:Uid="UserGuide_MobileCompanion_Feature4_Description"
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>

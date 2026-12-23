@@ -48,7 +48,7 @@
                         <!-- Folder label -->
                         <TextBlock Text="{x:Bind FolderName}"
                                    Style="{StaticResource CaptionStyle}"
-                                   Foreground="{ThemeResource TextAccentBrush}"
+                                   Foreground="{ThemeResource TextSecondaryBrush}"
                                    Visibility="{x:Bind FolderName, Converter={StaticResource StringToVisibility}}" />
                     </StackPanel>
 
@@ -739,12 +739,12 @@
 
                         <!-- Quick action suggestions -->
                         <StackPanel Spacing="8" HorizontalAlignment="Center">
-                            <Border Style="{StaticResource BadgeAccentStyle}"
+                            <Border Style="{StaticResource BadgeDefaultStyle}"
                                     HorizontalAlignment="Center"
                                     Visibility="{x:Bind ViewModel.IsChatPrivate, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
                                 <TextBlock x:Uid="Chat_PrivateBadge" Text="100% Private"
                                            Style="{StaticResource CaptionStrongStyle}"
-                                           Foreground="{ThemeResource TextAccentBrush}" />
+                                           Foreground="{ThemeResource TextPrimaryBrush}" />
                             </Border>
 
                             <StackPanel Orientation="Horizontal"
@@ -836,13 +836,13 @@
 
                                             <!-- Branch indicator badge (visible when message has branches) -->
                                             <Border
-                                                Background="{ThemeResource AccentSubtleBrush}"
+                                                Background="{ThemeResource CardElevatedBrush}"
                                                 CornerRadius="{StaticResource RControl}"
                                                 Padding="4,2"
                                                 Margin="4,0,0,0"
                                                 VerticalAlignment="Center"
                                                 Visibility="{x:Bind IsBranchPoint, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
-                                                <TextBlock Style="{StaticResource CaptionStyle}" Text="{x:Bind BranchCountAtPoint, Mode=OneWay}" Foreground="{ThemeResource TextAccentBrush}" />
+                                                <TextBlock Style="{StaticResource CaptionStyle}" Text="{x:Bind BranchCountAtPoint, Mode=OneWay}" Foreground="{ThemeResource TextSecondaryBrush}" />
                                             </Border>
 
                                             <!-- Edit button -->
@@ -915,7 +915,7 @@
                                                 x:Uid="Chat_InspectContextTip" ToolTipService.ToolTip="Inspect the full context used for this response"
                                                 Visibility="{x:Bind HasInlineContextNote, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
                                                 AutomationProperties.LabeledBy="{Binding ElementName=ContextUsedLabel}">
-                                            <Border Background="{ThemeResource AccentSubtleBrush}"
+                                            <Border Background="{ThemeResource CardElevatedBrush}"
                                                     BorderBrush="{ThemeResource BorderSubtleBrush}"
                                                     BorderThickness="1"
                                                     CornerRadius="{StaticResource RControl}"
@@ -923,7 +923,7 @@
                                                 <StackPanel Spacing="4">
                                                     <TextBlock x:Name="ContextUsedLabel" x:Uid="Chat_ContextUsedLabel" Text="Context Used"
                                                                Style="{StaticResource CaptionStyle}"
-                                                               Foreground="{ThemeResource TextAccentBrush}" />
+                                                               Foreground="{ThemeResource TextSecondaryBrush}" />
                                                     <TextBlock Text="{x:Bind InlineContextStoryText, Mode=OneWay}"
                                                                Style="{StaticResource CaptionStyle}"
                                                                TextWrapping="WrapWholeWords" />
@@ -1085,7 +1085,7 @@
                                 <StackPanel Spacing="8">
                                     <TextBlock x:Uid="Chat_ContextStoryTitle" Text="Context Story"
                                                Style="{StaticResource CaptionStyle}"
-                                               Foreground="{ThemeResource TextAccentBrush}" />
+                                               Foreground="{ThemeResource TextSecondaryBrush}" />
                                     <TextBlock Text="{x:Bind ViewModel.ContextStoryText, Mode=OneWay}"
                                                Style="{StaticResource CaptionStyle}"
                                                TextWrapping="WrapWholeWords" />
@@ -1115,7 +1115,7 @@
                                     <StackPanel Spacing="4">
                                         <TextBlock x:Uid="Chat_AssemblyOverviewTitle" Text="Assembly Overview"
                                                    Style="{StaticResource CaptionStyle}"
-                                                   Foreground="{ThemeResource TextAccentBrush}" />
+                                                   Foreground="{ThemeResource TextSecondaryBrush}" />
                                         <TextBlock Style="{StaticResource CaptionStyle}">
                                             <Run x:Uid="Chat_ModeRun" Text="Mode: " /><Run Text="{x:Bind ViewModel.ContextAssemblyMode, Mode=OneWay}" />
                                         </TextBlock>
@@ -1146,7 +1146,7 @@
 
                                             <TextBlock x:Uid="Chat_DurableSummaryTitle" Text="Durable Summary"
                                                        Style="{StaticResource CaptionStyle}"
-                                                       Foreground="{ThemeResource TextAccentBrush}"
+                                                       Foreground="{ThemeResource TextSecondaryBrush}"
                                                        VerticalAlignment="Center" />
 
                                             <Button Grid.Column="1"
@@ -1202,7 +1202,7 @@
                                     <StackPanel Spacing="4">
                                         <TextBlock x:Uid="Chat_DurableRecallTitle" Text="Durable Recall"
                                                    Style="{StaticResource CaptionStyle}"
-                                                   Foreground="{ThemeResource TextAccentBrush}" />
+                                                   Foreground="{ThemeResource TextSecondaryBrush}" />
                                         <TextBlock Text="{x:Bind ViewModel.ContextRecallStatus, Mode=OneWay}"
                                                    Style="{StaticResource CaptionStyle}"
                                                    TextWrapping="WrapWholeWords" />
@@ -1213,7 +1213,7 @@
                                             </ItemsRepeater.Layout>
                                             <ItemsRepeater.ItemTemplate>
                                                 <DataTemplate x:DataType="vm:ChatContextRecallDisplayItem">
-                                                    <Border Background="{ThemeResource AccentSubtleBrush}"
+                                                    <Border Background="{ThemeResource CardElevatedBrush}"
                                                             BorderBrush="{ThemeResource BorderSubtleBrush}"
                                                             BorderThickness="1"
                                                             CornerRadius="{StaticResource RControl}"
@@ -1245,7 +1245,7 @@
                                 <StackPanel Spacing="4">
                                     <TextBlock x:Uid="Chat_WhyThisContextTitle" Text="Why This Context"
                                                Style="{StaticResource CaptionStyle}"
-                                               Foreground="{ThemeResource TextAccentBrush}" />
+                                               Foreground="{ThemeResource TextSecondaryBrush}" />
                                     <TextBlock Text="{x:Bind ViewModel.ContextCompressionExplanation, Mode=OneWay}"
                                                Style="{StaticResource CaptionStyle}"
                                                TextWrapping="WrapWholeWords" />
@@ -1275,7 +1275,7 @@
 
                                         <TextBlock x:Uid="Chat_MemoriesTitle" Text="Memories"
                                                    Style="{StaticResource CaptionStyle}"
-                                                   Foreground="{ThemeResource TextAccentBrush}"
+                                                   Foreground="{ThemeResource TextSecondaryBrush}"
                                                    VerticalAlignment="Center" />
 
                                         <!-- Memory count: a number in an LCD well, like the token count -->
@@ -1377,10 +1377,10 @@
                     <Border Grid.Row="2"
                             Visibility="{x:Bind ViewModel.HasActiveSystemPrompt, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
                             Margin="0,0,0,8">
-                        <Border Style="{StaticResource BadgeAccentStyle}"
+                        <Border Style="{StaticResource BadgeDefaultStyle}"
                                 HorizontalAlignment="Left">
                             <TextBlock Style="{StaticResource CaptionStyle}"
-                                       Foreground="{ThemeResource TextAccentBrush}">
+                                       Foreground="{ThemeResource TextSecondaryBrush}">
                                 <Run x:Uid="Chat_PromptRun" Text="Prompt:" />
                                 <Run Text="{x:Bind ViewModel.ActiveSystemPromptName, Mode=OneWay}" />
                             </TextBlock>

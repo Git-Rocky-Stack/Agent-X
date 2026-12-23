@@ -471,10 +471,10 @@
                                                     </StackPanel>
 
                                                     <Border Grid.Column="1"
-                                                            Style="{StaticResource BadgeAccentStyle}"
+                                                            Style="{StaticResource BadgeDefaultStyle}"
                                                             VerticalAlignment="Center">
                                                         <TextBlock Style="{StaticResource CaptionStyle}"
-                                                                   Foreground="{ThemeResource TextAccentBrush}">
+                                                                   Foreground="{ThemeResource TextSecondaryBrush}">
                                                             <Run Text="{x:Bind WastedStorage}" /><Run x:Uid="QuickAct_Wasted" Text=" wasted" />
                                                         </TextBlock>
                                                     </Border>
@@ -604,11 +604,11 @@
                                                                Style="{StaticResource LabelStyle}"
                                                                VerticalAlignment="Center" />
                                                     <Border Grid.Column="1"
-                                                            Style="{StaticResource BadgeAccentStyle}"
+                                                            Style="{StaticResource BadgeDefaultStyle}"
                                                             HorizontalAlignment="Left">
                                                         <TextBlock Text="{x:Bind SuggestedCollection}"
                                                                    Style="{StaticResource CaptionStrongStyle}"
-                                                                   Foreground="{ThemeResource TextAccentBrush}" />
+                                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
                                                     </Border>
                                                 </Grid>
 

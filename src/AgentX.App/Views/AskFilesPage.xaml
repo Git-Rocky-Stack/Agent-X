@@ -159,11 +159,11 @@
                         </StackPanel>
 
                         <!-- Feature badge -->
-                        <Border Style="{StaticResource BadgeAccentStyle}"
+                        <Border Style="{StaticResource BadgeDefaultStyle}"
                                 HorizontalAlignment="Center">
                             <TextBlock x:Uid="AskFiles_RagBadge" Text="RAG-Powered Answers with Citations"
                                        Style="{StaticResource CaptionStrongStyle}"
-                                       Foreground="{ThemeResource TextAccentBrush}" />
+                                       Foreground="{ThemeResource TextPrimaryBrush}" />
                         </Border>
 
                         <!-- Example question cards -->
@@ -288,10 +288,9 @@
                                                         </ItemsRepeater.Layout>
                                                         <ItemsRepeater.ItemTemplate>
                                                             <DataTemplate x:DataType="vm:CitationItem">
-                                                                <Border Style="{StaticResource BadgeAccentStyle}"
+                                                                <Border Style="{StaticResource BadgeDefaultStyle}"
                                                                         Padding="4,2,4,2">
-                                                                    <TextBlock Style="{StaticResource BadgeStyle}" Text="{x:Bind Label, Converter={StaticResource UpperCase}}"
-                                                                               Foreground="{ThemeResource TextAccentBrush}" />
+                                                                    <TextBlock Style="{StaticResource BadgeStyle}" Text="{x:Bind Label, Converter={StaticResource UpperCase}}" />
                                                                 </Border>
                                                             </DataTemplate>
                                                         </ItemsRepeater.ItemTemplate>
@@ -385,11 +384,11 @@
                                VerticalAlignment="Center" />
 
                     <!-- Citation count badge -->
-                    <Border Style="{StaticResource BadgeAccentStyle}"
+                    <Border Style="{StaticResource BadgeDefaultStyle}"
                             Padding="4,2,4,2"
                             Visibility="{x:Bind ViewModel.HasCitations, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                         <TextBlock Style="{StaticResource CaptionStrongStyle}"
-                                   Foreground="{ThemeResource TextAccentBrush}">
+                                   Foreground="{ThemeResource TextPrimaryBrush}">
                             <Run Text="{x:Bind ViewModel.ActiveCitations.Count, Mode=OneWay}" />
                         </TextBlock>
                     </Border>
@@ -449,11 +448,10 @@
                                             </Grid.ColumnDefinitions>
 
                                             <!-- Citation number badge -->
-                                            <Border Style="{StaticResource BadgeAccentStyle}"
+                                            <Border Style="{StaticResource BadgeDefaultStyle}"
                                                     Padding="4,2,4,2"
                                                     VerticalAlignment="Center">
-                                                <TextBlock Style="{StaticResource TelemetryStyle}"
-                                                           Foreground="{ThemeResource TextAccentBrush}">
+                                                <TextBlock Style="{StaticResource TelemetryStyle}">
                                                     <Run Text="[" /><Run Text="{x:Bind Number}" /><Run Text="]" />
                                                 </TextBlock>
                                             </Border>

@@ -53,7 +53,7 @@
                             HorizontalAlignment="Center" Padding="8">
                     <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
                                   Width="20" Height="20"
-                                  Foreground="{ThemeResource TextAccentBrush}" />
+                                  Foreground="{ThemeResource AccentPrimaryBrush}" />
                     <TextBlock x:Uid="Ana_Loading" Text="Loading analytics data..."
                                Style="{StaticResource BodySecondaryStyle}"
                                VerticalAlignment="Center" />
@@ -298,16 +298,15 @@
                             </Border>
 
                             <Border Grid.Column="3"
-                                    Background="{ThemeResource AccentSubtleBrush}"
-                                    BorderBrush="{ThemeResource BorderAccentGradientBrush}"
+                                    Background="{ThemeResource CardElevatedBrush}"
+                                    BorderBrush="{ThemeResource BorderSubtleBrush}"
                                     BorderThickness="1"
                                     CornerRadius="{StaticResource RControl}"
                                     Padding="16,12,16,12">
                                 <StackPanel Spacing="4">
                                     <TextBlock x:Uid="Ana_ActiveWfOverline" Text="ACTIVE WORKFLOWS (30D)" Style="{StaticResource OverlineStyle}" />
                                     <TextBlock Text="{x:Bind ViewModel.WorkflowActiveRecently, Mode=OneWay}"
-                                               Style="{StaticResource MetricSmallStyle}"
-                                               Foreground="{ThemeResource TextAccentBrush}" />
+                                               Style="{StaticResource MetricSmallStyle}" />
                                     <TextBlock x:Uid="Ana_ActiveWfCaption" Text="Distinct workflows used during the recent 30-day window"
                                                Style="{StaticResource CaptionStyle}" />
                                 </StackPanel>
@@ -548,16 +547,15 @@
                         </Border>
 
                         <Border Grid.Column="3"
-                                Background="{ThemeResource AccentSubtleBrush}"
-                                BorderBrush="{ThemeResource BorderAccentGradientBrush}"
+                                Background="{ThemeResource CardElevatedBrush}"
+                                BorderBrush="{ThemeResource BorderSubtleBrush}"
                                 BorderThickness="1"
                                 CornerRadius="{StaticResource RControl}"
                                 Padding="16,12,16,12">
                             <StackPanel Spacing="4">
                                 <TextBlock x:Uid="Ana_PendingRefreshOverline" Text="PENDING REFRESHES" Style="{StaticResource OverlineStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.PendingSummaryRefreshes, Mode=OneWay}"
-                                           Style="{StaticResource MetricSmallStyle}"
-                                           Foreground="{ThemeResource TextAccentBrush}" />
+                                           Style="{StaticResource MetricSmallStyle}" />
                                 <TextBlock x:Uid="Ana_PendingRefreshCaption" Text="Conversations waiting for first-pass or incremental refresh"
                                            Style="{StaticResource CaptionStyle}" />
                             </StackPanel>
@@ -580,8 +578,7 @@
 
                             <StackPanel Spacing="4">
                                 <TextBlock x:Uid="Ana_FocusedConvTitle" Text="Focused Conversation Summary"
-                                           Style="{StaticResource BodyStrongStyle}"
-                                           Foreground="{ThemeResource AccentPrimaryBrush}" />
+                                           Style="{StaticResource BodyStrongStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.FocusedConversationSourceLabel, Mode=OneWay}"
                                            Style="{StaticResource BodySecondaryStyle}"
                                            TextWrapping="Wrap" />
@@ -663,12 +660,11 @@
                                                    Style="{StaticResource BodyStyle}"
                                                    TextWrapping="WrapWholeWords" />
 
-                                        <Border Style="{StaticResource BadgeAccentStyle}"
+                                        <Border Style="{StaticResource BadgeDefaultStyle}"
                                                 HorizontalAlignment="Left"
                                                 Visibility="{x:Bind HasSourceLabel, Converter={StaticResource BoolToVis}, Mode=OneWay}">
                                             <TextBlock x:Uid="Ana_OpenedFromOpsBadge" Text="OPENED FROM OPERATIONS"
-                                                       Style="{StaticResource BadgeStyle}"
-                                                       Foreground="{ThemeResource TextAccentBrush}" />
+                                                       Style="{StaticResource BadgeStyle}" />
                                         </Border>
 
                                         <TextBlock Text="{x:Bind KeyPointsPreview}"
@@ -729,16 +725,15 @@
                             </Border>
 
                             <Border Grid.Column="2"
-                                    Background="{ThemeResource AccentSubtleBrush}"
-                                    BorderBrush="{ThemeResource BorderAccentGradientBrush}"
+                                    Background="{ThemeResource CardElevatedBrush}"
+                                    BorderBrush="{ThemeResource BorderSubtleBrush}"
                                     BorderThickness="1"
                                     CornerRadius="{StaticResource RControl}"
                                     Padding="16,12,16,12">
                                 <StackPanel Spacing="4">
                                     <TextBlock x:Uid="Ana_RecallReadyOverline" Text="RECALL-READY CONVERSATIONS" Style="{StaticResource OverlineStyle}" />
                                     <TextBlock Text="{x:Bind ViewModel.RecallReadyConversations, Mode=OneWay}"
-                                               Style="{StaticResource MetricSmallStyle}"
-                                               Foreground="{ThemeResource TextAccentBrush}" />
+                                               Style="{StaticResource MetricSmallStyle}" />
                                     <TextBlock Text="{x:Bind ViewModel.LastMessageEmbeddingRefresh, Mode=OneWay}"
                                                Style="{StaticResource CaptionStyle}" />
                                 </StackPanel>
@@ -782,12 +777,11 @@
                                             CornerRadius="{StaticResource RControl}"
                                             Padding="16">
                                         <StackPanel Spacing="8">
-                                            <Border Style="{StaticResource BadgeAccentStyle}"
+                                            <Border Style="{StaticResource BadgeDefaultStyle}"
                                                     HorizontalAlignment="Left"
                                                     Visibility="{Binding HasSourceLabel, Converter={StaticResource BoolToVis}}">
                                                 <TextBlock Text="{Binding SourceLabel, Converter={StaticResource UpperCase}}"
-                                                           Style="{StaticResource BadgeStyle}"
-                                                           Foreground="{ThemeResource TextAccentBrush}" />
+                                                           Style="{StaticResource BadgeStyle}" />
                                             </Border>
 
                                             <Grid ColumnSpacing="12">
@@ -887,16 +881,15 @@
                                 </Border>
 
                                 <Border Grid.Column="3"
-                                        Background="{ThemeResource AccentSubtleBrush}"
-                                        BorderBrush="{ThemeResource BorderAccentGradientBrush}"
+                                        Background="{ThemeResource CardElevatedBrush}"
+                                        BorderBrush="{ThemeResource BorderSubtleBrush}"
                                         BorderThickness="1"
                                         CornerRadius="{StaticResource RControl}"
                                         Padding="16,12,16,12">
                                     <StackPanel Spacing="4">
                                         <TextBlock x:Uid="Ana_LastMaterializedOverline" Text="LAST MATERIALIZED" Style="{StaticResource OverlineStyle}" />
                                         <TextBlock Text="{x:Bind ViewModel.LastThemeMaterialized, Mode=OneWay}"
-                                                   Style="{StaticResource MetricSmallStyle}"
-                                                   Foreground="{ThemeResource TextAccentBrush}" />
+                                                   Style="{StaticResource MetricSmallStyle}" />
                                         <TextBlock x:Uid="Ana_LastMaterializedCaption" Text="Latest durable cluster recomputation"
                                                    Style="{StaticResource CaptionStyle}" />
                                     </StackPanel>
@@ -1030,16 +1023,15 @@
                                     </Border>
 
                                     <Border Grid.Column="3"
-                                            Background="{ThemeResource AccentSubtleBrush}"
-                                            BorderBrush="{ThemeResource BorderAccentGradientBrush}"
+                                            Background="{ThemeResource CardElevatedBrush}"
+                                            BorderBrush="{ThemeResource BorderSubtleBrush}"
                                             BorderThickness="1"
                                             CornerRadius="{StaticResource RControl}"
                                             Padding="16,12,16,12">
                                         <StackPanel Spacing="4">
                                             <TextBlock x:Uid="Ana_LastTrendOverline" Text="LAST TREND REFRESH" Style="{StaticResource OverlineStyle}" />
                                             <TextBlock Text="{x:Bind ViewModel.LastThemeTrendRefresh, Mode=OneWay}"
-                                                       Style="{StaticResource MetricSmallStyle}"
-                                                       Foreground="{ThemeResource TextAccentBrush}" />
+                                                       Style="{StaticResource MetricSmallStyle}" />
                                             <TextBlock x:Uid="Ana_LastTrendCaption" Text="Latest persisted theme-trend materialization"
                                                        Style="{StaticResource CaptionStyle}" />
                                         </StackPanel>
@@ -1109,7 +1101,7 @@
                                                             <DataTemplate x:DataType="vm:AnalyticsConversationThemeTrendBarItem">
                                                                 <Border Width="7"
                                                                         Height="48"
-                                                                        Background="{ThemeResource AccentSubtleBrush}"
+                                                                        Background="{ThemeResource CardElevatedBrush}"
                                                                         CornerRadius="{StaticResource RCard}"
                                                                         VerticalAlignment="Bottom"
                                                                         ToolTipService.ToolTip="{x:Bind Tooltip}">
@@ -1498,16 +1490,15 @@
 
                         <!-- Throughput (accent highlight) -->
                         <Border Grid.Row="0" Grid.Column="3"
-                                Background="{ThemeResource AccentSubtleBrush}"
-                                BorderBrush="{ThemeResource BorderAccentGradientBrush}"
+                                Background="{ThemeResource CardElevatedBrush}"
+                                BorderBrush="{ThemeResource BorderSubtleBrush}"
                                 BorderThickness="1"
                                 CornerRadius="{StaticResource RControl}"
                                 Padding="16,12,16,12">
                             <StackPanel Spacing="4">
                                 <TextBlock x:Uid="Ana_ThroughputOverline" Text="THROUGHPUT" Style="{StaticResource OverlineStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.PerfTokensPerSecond, Mode=OneWay}"
-                                           Style="{StaticResource MetricSmallStyle}"
-                                           Foreground="{ThemeResource TextAccentBrush}" />
+                                           Style="{StaticResource MetricSmallStyle}" />
                                 <TextBlock x:Uid="Ana_ThroughputCaption" Text="Avg tokens per second" Style="{StaticResource CaptionStyle}" />
                             </StackPanel>
                         </Border>

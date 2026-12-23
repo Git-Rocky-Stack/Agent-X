@@ -35,8 +35,7 @@
 
                 <!-- Overline label -->
                 <TextBlock x:Uid="Terms_Legal" Text="LEGAL"
-                           Style="{StaticResource OverlineStyle}"
-                           Foreground="{ThemeResource TextAccentBrush}" />
+                           Style="{StaticResource OverlineStyle}" />
 
                 <!-- Title -->
                 <TextBlock x:Uid="Terms_TermsOfService" Text="Terms of Service"
@@ -494,7 +493,7 @@
                                 <TextBlock x:Uid="Terms_Email" Text="Email"
                                            Style="{StaticResource LabelStyle}" />
                                 <TextBlock Text="support@strategia-x.com"
-                                           Style="{StaticResource AccentBodyStyle}" />
+                                           Style="{StaticResource BodyStrongStyle}" />
                             </StackPanel>
 
                             <Border Style="{StaticResource SeparatorStyle}" />

@@ -23,7 +23,7 @@
                                TextWrapping="WrapWholeWords" />
                     <TextBlock Text="{Binding Status}"
                                Style="{StaticResource CaptionStyle}"
-                               Foreground="{ThemeResource TextAccentBrush}"
+                               Foreground="{ThemeResource TextSecondaryBrush}"
                                TextWrapping="WrapWholeWords" />
                     <TextBlock Text="{Binding Detail}"
                                Style="{StaticResource CaptionStyle}"
@@ -117,7 +117,7 @@
                                         Spacing="8">
                                 <TextBlock Text="{Binding Status}"
                                            Style="{StaticResource CaptionStyle}"
-                                           Foreground="{ThemeResource TextAccentBrush}"
+                                           Foreground="{ThemeResource TextSecondaryBrush}"
                                            TextWrapping="WrapWholeWords"
                                            VerticalAlignment="Center" />
                                 <Border Style="{StaticResource BadgeDefaultStyle}"
@@ -376,7 +376,7 @@
                             HorizontalAlignment="Center" Padding="8">
                     <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
                                   Width="20" Height="20"
-                                  Foreground="{ThemeResource TextAccentBrush}" />
+                                  Foreground="{ThemeResource AccentPrimaryBrush}" />
                     <TextBlock x:Uid="Ops_Loading" Text="Loading operations status..."
                                Style="{StaticResource BodySecondaryStyle}"
                                VerticalAlignment="Center" />

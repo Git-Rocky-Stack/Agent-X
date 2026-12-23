@@ -255,11 +255,10 @@
                                             <Run Text="v" /><Run Text="{x:Bind Version, Mode=OneWay}" />
                                         </TextBlock>
                                     </StackPanel>
-                                    <Border Style="{StaticResource BadgeAccentStyle}"
+                                    <Border Style="{StaticResource BadgeDefaultStyle}"
                                             Visibility="{x:Bind IsFocused, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                                         <TextBlock x:Uid="Plugin_OpenedFromOperations" Text="OPENED FROM OPERATIONS"
-                                                   Style="{StaticResource BadgeStyle}"
-                                                   Foreground="{ThemeResource TextAccentBrush}" />
+                                                   Style="{StaticResource BadgeStyle}" />
                                     </Border>
                                 </StackPanel>
 
@@ -409,7 +408,7 @@
                                     <StackPanel Spacing="3">
                                         <TextBlock x:Uid="Plugin_FocusedConnector" Text="Focused Connector"
                                                    Style="{StaticResource CaptionStrongStyle}"
-                                                   Foreground="{ThemeResource AccentPrimaryBrush}" />
+                                                   Foreground="{ThemeResource TextPrimaryBrush}" />
                                         <TextBlock x:Name="DetailOperationsBadgeText"
                                                    Style="{StaticResource BodySecondaryStyle}"
                                                    TextWrapping="WrapWholeWords" />
@@ -452,10 +451,9 @@
                         </Border>
 
                         <!-- Type badge (accent-tinted) -->
-                        <Border Style="{StaticResource BadgeAccentStyle}">
+                        <Border Style="{StaticResource BadgeDefaultStyle}">
                             <TextBlock x:Name="DetailTypeBadgeText"
-                                       Style="{StaticResource BadgeStyle}"
-                                       Foreground="{ThemeResource TextAccentBrush}" />
+                                       Style="{StaticResource BadgeStyle}" />
                         </Border>
 
                         <!-- Status lamp: GO (steady green) while the plugin is
