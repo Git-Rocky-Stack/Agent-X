@@ -36,13 +36,11 @@
                          AI PROVIDERS
                          ======================================================== -->
                     <StackPanel Spacing="20">
-                        <controls:EngravedLabel x:Uid="Settings_AiProviders" Text="AI Providers"
-                                   Style="{StaticResource SectionTitleStyle}" />
-
-                        <!-- Encryption Status -->
-                        <controls:StatusLamp Status="ready"
-                                             Text="{x:Bind ViewModel.EncryptionStatusDescription, Mode=OneWay}"
-                                             Visibility="{x:Bind ViewModel.AreKeysEncrypted, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
+                        <StackPanel Spacing="8">
+                            <controls:EngravedLabel x:Uid="Settings_AiProviders" Text="AI Providers"
+                                       Style="{StaticResource SectionTitleStyle}" />
+                            <TextBlock x:Uid="Settings_ApiKeysNote" Text="" Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
 
                         <!-- Active Provider Selector -->
                         <StackPanel Spacing="8">
@@ -57,12 +55,18 @@
 
                     <!-- Built-in LLM: GPU layers (BuiltInModelSettingsViewModel). Saved with the
                          page; saving reloads the built-in model with the new value. -->
-                    <StackPanel Spacing="16">
+                    <StackPanel Spacing="20">
                         <controls:EngravedLabel x:Uid="Settings_BuiltInLlm" Text="Built-in model"
                                    Style="{StaticResource SectionTitleStyle}" />
 
-                        <ToggleSwitch x:Uid="Settings_GpuLayersAutomatic" Header="Automatic GPU layers"
-                                      IsOn="{x:Bind ViewModel.BuiltInModel.IsGpuLayersAutomatic, Mode=TwoWay}" />
+                        <StackPanel Spacing="8">
+                            <ToggleSwitch x:Uid="Settings_GpuLayersAutomatic" Header="Automatic GPU layers"
+                                          IsOn="{x:Bind ViewModel.BuiltInModel.IsGpuLayersAutomatic, Mode=TwoWay}" />
+                            <TextBlock x:Uid="Settings_GpuLayersHint"
+                                       Text="Automatic picks 16 to 33 layers from an NVIDIA GPU's video memory (none below 2 GB); 0 keeps the model on the CPU. Layers run on the GPU only when the NVIDIA CUDA 12 Toolkit is installed. Saving reloads the built-in model."
+                                       Style="{StaticResource CaptionStyle}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
 
                         <StackPanel Spacing="8"
                                     Visibility="{x:Bind ViewModel.BuiltInModel.IsGpuLayersAutomatic, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}">
@@ -73,15 +77,10 @@
                                        HorizontalAlignment="Left" MinWidth="160"
                                        AutomationProperties.LabeledBy="{x:Bind GpuLayersLabel}" />
                         </StackPanel>
-
-                        <TextBlock x:Uid="Settings_GpuLayersHint"
-                                   Text="Automatic picks 16 to 33 layers from an NVIDIA GPU's video memory (none below 2 GB); 0 keeps the model on the CPU. Layers run on the GPU only when the NVIDIA CUDA 12 Toolkit is installed. Saving reloads the built-in model."
-                                   Style="{StaticResource CaptionStyle}"
-                                   TextWrapping="Wrap" />
                     </StackPanel>
 
                     <!-- == Ollama (Local) =========================== -->
-                    <StackPanel Spacing="16">
+                    <StackPanel Spacing="20">
                         <controls:EngravedLabel x:Uid="Settings_OllamaLocal" Text="Ollama"
                                    Style="{StaticResource SectionTitleStyle}" />
 
@@ -125,7 +124,7 @@
                     </StackPanel>
 
                     <!-- == OpenAI =================================== -->
-                    <StackPanel Spacing="16">
+                    <StackPanel Spacing="20">
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -176,7 +175,7 @@
                     </StackPanel>
 
                     <!-- == Anthropic Claude ========================== -->
-                    <StackPanel Spacing="16">
+                    <StackPanel Spacing="20">
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -232,7 +231,7 @@
                     <!-- ========================================================
                          APPEARANCE
                          ======================================================== -->
-                    <StackPanel Spacing="16">
+                    <StackPanel Spacing="20">
                         <controls:EngravedLabel x:Uid="Settings_Appearance" Text="Appearance"
                                    Style="{StaticResource SectionTitleStyle}" />
 
@@ -262,12 +261,12 @@
                     </StackPanel>
 
                     <!-- Multi-Model Routing section -->
-                    <StackPanel Spacing="16">
+                    <StackPanel Spacing="20">
                         <StackPanel Spacing="8">
                             <controls:EngravedLabel x:Uid="Settings_MultiModelRouting" Text="Multi-Model Routing"
                                        Style="{StaticResource SectionTitleStyle}" />
 
-                            <TextBlock x:Uid="Settings_AutomaticallyRoutePromptsTo" Text="Automatically route prompts to the best AI model based on task type. Extraction and chat prefer fast local models; analysis and code prefer quality cloud models."
+                            <TextBlock x:Uid="Settings_AutomaticallyRoutePromptsTo" Text="Chooses the provider for each message by what it asks. Extraction and chat go to a model on this computer first; analysis and code go to a cloud provider first, if one is set up."
                                        Style="{StaticResource BodySecondaryStyle}"
                                        TextWrapping="Wrap" />
                         </StackPanel>
@@ -296,7 +295,7 @@
                         </StackPanel>
                     </StackPanel>
 
-                    <StackPanel Spacing="16">
+                    <StackPanel Spacing="20">
                         <StackPanel Spacing="8">
                             <controls:EngravedLabel x:Uid="Settings_CostTracking" Text="Cost Tracking"
                                        Style="{StaticResource SectionTitleStyle}" />
@@ -471,12 +470,12 @@
                     <!-- ========================================================
                          RESEARCH MODE AND SCREEN AWARENESS
                          ======================================================== -->
-                    <StackPanel Spacing="16">
+                    <StackPanel Spacing="20">
                         <StackPanel Spacing="8">
                             <controls:EngravedLabel x:Uid="Settings_ResearchMode" Text="Research Mode"
                                        Style="{StaticResource SectionTitleStyle}" />
 
-                            <TextBlock x:Uid="Settings_AugmentAiAnswersWith" Text="With this on, the Research key in the chat sends your question to the search provider below and adds the results to the answer, with their sources."
+                            <TextBlock x:Uid="Settings_AugmentAiAnswersWith" Text="With this on, the Research key in the chat sends your question to the search provider you choose here and adds the results to the answer, with their sources."
                                        Style="{StaticResource BodySecondaryStyle}"
                                        TextWrapping="Wrap" />
                         </StackPanel>
@@ -537,7 +536,7 @@
                              Research Mode as the other opt-in source of context for answers.
                              ScreenCaptureService reads the window Quick Chat recorded when it was
                              summoned, with the OCR built into Windows. -->
-                        <StackPanel Spacing="4">
+                        <StackPanel Spacing="8">
                             <ToggleSwitch x:Uid="Settings_EnableScreenAwareness" Header="Screen awareness in Quick Chat"
                                           IsOn="{x:Bind ViewModel.EnableScreenAwareness, Mode=TwoWay}" />
                             <TextBlock x:Uid="Settings_ScreenAwarenessDescription"
@@ -550,7 +549,7 @@
                     <!-- ========================================================
                          STORAGE
                          ======================================================== -->
-                    <StackPanel Spacing="16">
+                    <StackPanel Spacing="20">
                         <controls:EngravedLabel x:Uid="Settings_Storage" Text="Storage"
                                    Style="{StaticResource SectionTitleStyle}" />
                         <StackPanel Spacing="4">
@@ -565,7 +564,7 @@
                     <!-- ========================================================
                          DATABASE ENCRYPTION
                          ======================================================== -->
-                    <StackPanel Spacing="16">
+                    <StackPanel Spacing="20">
                         <StackPanel Spacing="8">
                             <controls:EngravedLabel x:Name="EncryptionSectionHeader"
                                        x:Uid="Encryption_SectionHeader"
@@ -593,7 +592,7 @@
                     <!-- ========================================================
                          CONNECTIONS (Local REST API / Browser Extension)
                          ======================================================== -->
-                    <StackPanel Spacing="16">
+                    <StackPanel Spacing="20">
                         <StackPanel Spacing="8">
                             <controls:EngravedLabel x:Uid="Settings_Connections" Text="Connections"
                                        Style="{StaticResource SectionTitleStyle}" />

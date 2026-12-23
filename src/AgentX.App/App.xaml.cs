@@ -427,7 +427,6 @@ public partial class App : Application
         services.AddSingleton<IDatabaseEncryptionManager, DatabaseEncryptionManager>();
         services.AddSingleton<AgentX.Core.Services.Security.IEncryptionStateFile,
                              AgentX.Core.Services.Security.EncryptionStateFile>();
-        services.AddSingleton<ISecurityStatusService, SecurityStatusService>();
 
         // -- OAuth ----------------------------------------------
         services.AddSingleton<IOAuthService>(sp =>

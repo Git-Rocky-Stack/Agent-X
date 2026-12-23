@@ -1633,7 +1633,7 @@
   <data name="Settings_Theme.Text" xml:space="preserve"><value>Tema</value></data>
   <data name="Settings_ChangesApplyImmediatelySystem.Text" xml:space="preserve"><value>Los cambios se aplican de inmediato. 'Predeterminado del sistema' sigue el tema de Windows.</value></data>
   <data name="Settings_MultiModelRouting.Text" xml:space="preserve"><value>Enrutamiento multimodelo</value></data>
-  <data name="Settings_AutomaticallyRoutePromptsTo.Text" xml:space="preserve"><value>Dirija automáticamente los prompts al mejor modelo de IA según el tipo de tarea. La extracción y el chat prefieren modelos locales rápidos; el análisis y el código prefieren modelos de nube de calidad.</value></data>
+  <data name="Settings_AutomaticallyRoutePromptsTo.Text" xml:space="preserve"><value>Elige el proveedor de cada mensaje según lo que pide. La extracción y el chat van primero a un modelo de este equipo; el análisis y el código van primero a un proveedor en la nube, si hay uno configurado.</value></data>
   <data name="Settings_EnableAutoRouting.Header" xml:space="preserve"><value>Enrutamiento automático</value></data>
   <data name="Settings_RoutingProfile.Text" xml:space="preserve"><value>Perfil de enrutamiento</value></data>
   <data name="Settings_CostOptimizedLocalModels.Text" xml:space="preserve"><value>Optimizado en costes: Modelos locales para todas las tareas, nube solo como respaldo</value></data>
@@ -1651,7 +1651,7 @@
   <data name="Settings_TopKResults.Text" xml:space="preserve"><value>Resultados Top-K</value></data>
   <data name="Settings_AutoIndexWatchFolders.Header" xml:space="preserve"><value>Indexar automáticamente carpetas vigiladas</value></data>
   <data name="Settings_ResearchMode.Text" xml:space="preserve"><value>Modo investigación</value></data>
-  <data name="Settings_AugmentAiAnswersWith.Text" xml:space="preserve"><value>Con esta opción activada, la tecla Investigar del chat envía su pregunta al proveedor de búsqueda indicado abajo y añade los resultados a la respuesta, con sus fuentes.</value></data>
+  <data name="Settings_AugmentAiAnswersWith.Text" xml:space="preserve"><value>Con esta opción activada, la tecla Investigar del chat envía su pregunta al proveedor de búsqueda que elija aquí y añade los resultados a la respuesta, con sus fuentes.</value></data>
   <data name="Settings_EnableResearchMode.Header" xml:space="preserve"><value>Búsqueda web en el chat</value></data>
   <data name="Settings_SearchProvider.Text" xml:space="preserve"><value>Proveedor de búsqueda</value></data>
   <data name="Settings_SearchApiKey.Text" xml:space="preserve"><value>Clave de API o URL de la instancia</value></data>
@@ -1703,9 +1703,9 @@
   <data name="EmailSet_EmailSync.Header" xml:space="preserve"><value>Sincronización de correo</value></data>
   <data name="EmailSet_EmailSync.OffContent" xml:space="preserve"><value>Desactivada</value></data>
   <data name="EmailSet_EmailSync.OnContent" xml:space="preserve"><value>Activada</value></data>
-  <data name="EmailSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>Intervalo de sincronización (minutos)</value></data>
-  <data name="EmailSet_MaxMessagesPerSync.Text" xml:space="preserve"><value>Mensajes máx. por sincronización</value></data>
-  <data name="EmailSet_SyncDaysBack.Text" xml:space="preserve"><value>Días hacia atrás a sincronizar</value></data>
+  <data name="EmailSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>Intervalo (minutos)</value></data>
+  <data name="EmailSet_MaxMessagesPerSync.Text" xml:space="preserve"><value>Mensajes por sincronización, máximo</value></data>
+  <data name="EmailSet_SyncDaysBack.Text" xml:space="preserve"><value>Días hacia atrás</value></data>
   <data name="EmailSet_IncludeAttachmentNamesIn.Header" xml:space="preserve"><value>Incluir nombres de adjuntos en el índice de búsqueda</value></data>
   <data name="EmailSet_FoldersToSync.Text" xml:space="preserve"><value>Carpetas que se sincronizan</value></data>
   <data name="EmailSet_FoldersToSyncHint.Text" xml:space="preserve"><value>El correo solo se lee de las carpetas seleccionadas. De forma predeterminada, solo está seleccionada la bandeja de entrada.</value></data>
@@ -1727,9 +1727,9 @@
   <data name="CalSet_CalendarSync.Header" xml:space="preserve"><value>Sincronización de calendario</value></data>
   <data name="CalSet_CalendarSync.OffContent" xml:space="preserve"><value>Desactivada</value></data>
   <data name="CalSet_CalendarSync.OnContent" xml:space="preserve"><value>Activada</value></data>
-  <data name="CalSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>Intervalo de sincronización (minutos)</value></data>
-  <data name="CalSet_SyncRangePastDays.Text" xml:space="preserve"><value>Rango de sincronización: días pasados</value></data>
-  <data name="CalSet_SyncRangeFutureDays.Text" xml:space="preserve"><value>Rango de sincronización: días futuros</value></data>
+  <data name="CalSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>Intervalo (minutos)</value></data>
+  <data name="CalSet_SyncRangePastDays.Text" xml:space="preserve"><value>Días hacia atrás</value></data>
+  <data name="CalSet_SyncRangeFutureDays.Text" xml:space="preserve"><value>Días hacia adelante</value></data>
   <data name="CalSet_IncludeAttendeeDetails.Header" xml:space="preserve"><value>Incluir detalles de asistentes</value></data>
   <data name="CalSet_IncludeEventDescriptions.Header" xml:space="preserve"><value>Incluir descripciones de eventos</value></data>
   <data name="CalSet_SaveSettings.Content" xml:space="preserve"><value>Guardar configuración</value></data>
@@ -3000,4 +3000,6 @@
   <data name="FileType_CalendarEvent" xml:space="preserve"><value>Evento de calendario</value></data>
   <data name="FileType_EmailMessage" xml:space="preserve"><value>Correo</value></data>
   <data name="FileType_WorkflowResult" xml:space="preserve"><value>Resultado de workflow</value></data>
+  <data name="Settings_ApiKeysNote.Text" xml:space="preserve"><value>Las claves de API se guardan cifradas. Solo su cuenta de Windows en este equipo puede leerlas.</value></data>
+  <data name="Workspace_NotSaved.Text" xml:space="preserve"><value>Sin guardar</value></data>
 </root>

@@ -1394,7 +1394,7 @@ options bindings, 32 transient view models and 30 transient pages. Grouped:
 |---|---|
 | Logging | `Serilog.ILogger` -> `Log.Logger` |
 | Data and startup | `AgentXDbContext` (factory with `IEncryptedConnectionFactory`), `IMigrationRunner` -> `MigrationRunner`, `IStartupGate` -> `StartupGate`, `IStartupOrchestrator` -> `StartupOrchestrator` |
-| Security | `IDpapiEncryptionService`, `IDatabaseKeyProvider`, `IEncryptedConnectionFactory`, `IDatabaseKeyService`, `IDatabaseEncryptionMigrator`, `IDatabaseEncryptionManager`, `IEncryptionStateFile`, `ISecurityStatusService` |
+| Security | `IDpapiEncryptionService`, `IDatabaseKeyProvider`, `IEncryptedConnectionFactory`, `IDatabaseKeyService`, `IDatabaseEncryptionMigrator`, `IDatabaseEncryptionManager`, `IEncryptionStateFile` |
 | OAuth | `IOAuthService` (factory: `OAuthService`, then `ApplySettings(settings.OAuth)` and `ApplyProviderSettings(settings.OAuth)`) |
 | Core | `ISettingsService`, `IFeatureFlagService`, `IPrivacyStatusService`, `IAppPathService` |
 | RAG configuration | `RagConfigurationOptions` bound to `Rag`, `IRagConfiguration`, `RagPromptOptions` bound to `RagPrompts`, `IRagPromptCatalog` |

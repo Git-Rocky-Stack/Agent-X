@@ -99,7 +99,7 @@ The services of the Agent-X desktop app: the interfaces and classes in `AgentX.C
     - [ISyncService](#isyncservice)
     - [Database and migrations](#database-and-migrations)
     - [Database encryption](#database-encryption)
-    - [IDpapiEncryptionService and ISecurityStatusService](#idpapiencryptionservice-and-isecuritystatusservice)
+    - [IDpapiEncryptionService](#idpapiencryptionservice)
 19. [Settings and Platform Services](#settings-and-platform-services)
     - [ISettingsService](#isettingsservice)
     - [IPrivacyStatusService](#iprivacystatusservice)
@@ -1717,17 +1717,15 @@ The database can be encrypted at rest with SQLCipher (AES-256) from "Database En
 
 ---
 
-### IDpapiEncryptionService and ISecurityStatusService
+### IDpapiEncryptionService
 
-**Namespace**: `AgentX.Core.Services.Security` | **Implementations**: `DpapiEncryptionService`, `SecurityStatusService`
+**Namespace**: `AgentX.Core.Services.Security` | **Implementation**: `DpapiEncryptionService`
 
 | Member | Description |
 |--------|-------------|
 | `string IDpapiEncryptionService.Encrypt(string plaintext)` | DPAPI (current user) encryption, returned as Base64 with the prefix `DPAPI:`. Used for API keys, the Local API token and OAuth client secrets in `settings.json`, and for OAuth tokens in the database. |
 | `string IDpapiEncryptionService.Decrypt(string ciphertext)` | Reverses `Encrypt`. Throws `InvalidOperationException` without the prefix and `FormatException` for bad Base64. |
 | `bool IDpapiEncryptionService.IsEncrypted(string value)` | Whether the value carries the prefix. |
-| `bool ISecurityStatusService.AreKeysEncrypted` | Whether API keys are encrypted at rest. |
-| `string ISecurityStatusService.GetEncryptionStatusDescription()` | A one-line description for Settings. |
 
 ---
 
@@ -2118,7 +2116,7 @@ Every service registered in `App.xaml.cs`, with the class registered for it and 
 | `ISyncService`, `ISyncTransport`, `ISyncPackageCodec`, `ISyncConflictResolver` | `SyncService`, `SyncTransport`, `SyncPackageCodec`, `SyncConflictResolver` | [ISyncService](#isyncservice) |
 | `AgentXDbContext`, `IMigrationRunner`, `IEncryptedConnectionFactory` | `AgentXDbContext`, `MigrationRunner`, `EncryptedConnectionFactory` | [Database and migrations](#database-and-migrations) |
 | `IDatabaseEncryptionManager`, `IDatabaseEncryptionMigrator`, `IDatabaseKeyService`, `IDatabaseKeyProvider`, `IEncryptionStateFile` | One class each | [Database encryption](#database-encryption) |
-| `IDpapiEncryptionService`, `ISecurityStatusService` | `DpapiEncryptionService`, `SecurityStatusService` | [IDpapiEncryptionService and ISecurityStatusService](#idpapiencryptionservice-and-isecuritystatusservice) |
+| `IDpapiEncryptionService` | `DpapiEncryptionService` | [IDpapiEncryptionService](#idpapiencryptionservice) |
 | `ISettingsService` | `SettingsService` | [ISettingsService](#isettingsservice) |
 | `IPrivacyStatusService` | `PrivacyStatusService` | [IPrivacyStatusService](#iprivacystatusservice) |
 | `ILocalizationService`, `IPluralRuleProvider`, `IResourceLoaderAdapter` | `LocalizationService`, `CldrPluralRuleProvider`, `WinUIResourceLoaderAdapter` | [ILocalizationService](#ilocalizationservice) |

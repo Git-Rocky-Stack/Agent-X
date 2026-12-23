@@ -146,7 +146,7 @@
                 <!-- ==========================================================
                      SYNC SETTINGS
                      ========================================================== -->
-                <StackPanel Spacing="16">
+                <StackPanel Spacing="20">
                     <controls:EngravedLabel x:Uid="EmailSet_SyncSettings" Text="Sync Settings"
                                Style="{StaticResource SectionTitleStyle}"
                                AutomationProperties.HeadingLevel="Level2"/>
@@ -155,31 +155,37 @@
                                   IsOn="{x:Bind ViewModel.IsSyncEnabled, Mode=TwoWay}"
                                   OffContent="Off" OnContent="On"/>
 
-                    <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Name="SyncIntervalMinutesLabel" x:Uid="EmailSet_SyncIntervalMinutes" Text="Sync interval (minutes)"
-                                   Style="{StaticResource PlateLabelStyle}"/>
-                        <ComboBox AutomationProperties.LabeledBy="{x:Bind SyncIntervalMinutesLabel}" ItemsSource="{x:Bind ViewModel.SyncIntervalOptions, Mode=OneWay}"
-                                  SelectedIndex="{x:Bind ViewModel.SyncIntervalIndex, Mode=TwoWay}"
-                                  MinWidth="200"/>
-                    </StackPanel>
+                    <Grid ColumnSpacing="36">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
 
-                    <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Name="MaxMessagesPerSyncLabel" x:Uid="EmailSet_MaxMessagesPerSync" Text="Max messages per sync"
-                                   Style="{StaticResource PlateLabelStyle}"/>
-                        <NumberBox AutomationProperties.LabeledBy="{x:Bind MaxMessagesPerSyncLabel}" Value="{x:Bind ViewModel.MaxMessagesPerSync, Mode=TwoWay}"
-                                   Minimum="1" Maximum="500"
-                                   SpinButtonPlacementMode="Compact"
-                                   MinWidth="200"/>
-                    </StackPanel>
+                        <StackPanel Spacing="8">
+                            <controls:EngravedLabel x:Name="SyncIntervalMinutesLabel" x:Uid="EmailSet_SyncIntervalMinutes" Text="Interval (minutes)"
+                                       Style="{StaticResource PlateLabelStyle}"/>
+                            <ComboBox AutomationProperties.LabeledBy="{x:Bind SyncIntervalMinutesLabel}" ItemsSource="{x:Bind ViewModel.SyncIntervalOptions, Mode=OneWay}"
+                                      SelectedIndex="{x:Bind ViewModel.SyncIntervalIndex, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch" />
+                        </StackPanel>
 
-                    <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Name="SyncDaysBackLabel" x:Uid="EmailSet_SyncDaysBack" Text="Sync days back"
-                                   Style="{StaticResource PlateLabelStyle}"/>
-                        <NumberBox AutomationProperties.LabeledBy="{x:Bind SyncDaysBackLabel}" Value="{x:Bind ViewModel.SyncDaysBack, Mode=TwoWay}"
-                                   Minimum="1" Maximum="365"
-                                   SpinButtonPlacementMode="Compact"
-                                   MinWidth="200"/>
-                    </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="8">
+                            <controls:EngravedLabel x:Name="MaxMessagesPerSyncLabel" x:Uid="EmailSet_MaxMessagesPerSync" Text="Messages per sync, at most"
+                                       Style="{StaticResource PlateLabelStyle}"/>
+                            <NumberBox AutomationProperties.LabeledBy="{x:Bind MaxMessagesPerSyncLabel}" Value="{x:Bind ViewModel.MaxMessagesPerSync, Mode=TwoWay}"
+                                       Minimum="1" Maximum="500"
+                                       SpinButtonPlacementMode="Compact" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Spacing="8">
+                            <controls:EngravedLabel x:Name="SyncDaysBackLabel" x:Uid="EmailSet_SyncDaysBack" Text="Days back"
+                                       Style="{StaticResource PlateLabelStyle}"/>
+                            <NumberBox AutomationProperties.LabeledBy="{x:Bind SyncDaysBackLabel}" Value="{x:Bind ViewModel.SyncDaysBack, Mode=TwoWay}"
+                                       Minimum="1" Maximum="365"
+                                       SpinButtonPlacementMode="Compact" />
+                        </StackPanel>
+                    </Grid>
 
                     <ToggleSwitch x:Uid="EmailSet_IncludeAttachmentNamesIn" Header="Include attachment names in search index"
                                   IsOn="{x:Bind ViewModel.IncludeAttachmentNames, Mode=TwoWay}"

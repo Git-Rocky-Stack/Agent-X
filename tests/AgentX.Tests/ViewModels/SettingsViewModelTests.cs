@@ -140,7 +140,6 @@ public sealed class SettingsViewModelTests
         Mock.Of<IAiService>(),
         Mock.Of<ICostTracker>(),
         Mock.Of<IThemeService>(),
-        Mock.Of<ISecurityStatusService>(status => status.GetEncryptionStatusDescription() == string.Empty),
         _encryption.Object,
         _localApi.Object,
         Mock.Of<IFileWatcherService>(),

@@ -1633,7 +1633,7 @@
   <data name="Settings_Theme.Text" xml:space="preserve"><value>Design</value></data>
   <data name="Settings_ChangesApplyImmediatelySystem.Text" xml:space="preserve"><value>Änderungen gelten sofort. „Systemstandard“ folgt Ihrem Windows-Design.</value></data>
   <data name="Settings_MultiModelRouting.Text" xml:space="preserve"><value>Multi-Modell-Routing</value></data>
-  <data name="Settings_AutomaticallyRoutePromptsTo.Text" xml:space="preserve"><value>Leitet Prompts je nach Aufgabentyp automatisch an das beste KI-Modell weiter. Extraktion und Chat bevorzugen schnelle lokale Modelle; Analyse und Code bevorzugen hochwertige Cloud-Modelle.</value></data>
+  <data name="Settings_AutomaticallyRoutePromptsTo.Text" xml:space="preserve"><value>Wählt den Anbieter für jede Nachricht nach ihrer Aufgabe. Extraktion und Chat gehen zuerst an ein Modell auf diesem Computer; Analyse und Code gehen zuerst an einen Cloud-Anbieter, falls einer eingerichtet ist.</value></data>
   <data name="Settings_EnableAutoRouting.Header" xml:space="preserve"><value>Automatisches Routing</value></data>
   <data name="Settings_RoutingProfile.Text" xml:space="preserve"><value>Routing-Profil</value></data>
   <data name="Settings_CostOptimizedLocalModels.Text" xml:space="preserve"><value>Kostenoptimiert: Lokale Modelle für alle Aufgaben, Cloud nur als Fallback</value></data>
@@ -1651,7 +1651,7 @@
   <data name="Settings_TopKResults.Text" xml:space="preserve"><value>Top-K-Ergebnisse</value></data>
   <data name="Settings_AutoIndexWatchFolders.Header" xml:space="preserve"><value>Überwachte Ordner automatisch indexieren</value></data>
   <data name="Settings_ResearchMode.Text" xml:space="preserve"><value>Recherchemodus</value></data>
-  <data name="Settings_AugmentAiAnswersWith.Text" xml:space="preserve"><value>Ist dies eingeschaltet, sendet die Taste „Recherche“ im Chat Ihre Frage an den unten gewählten Suchanbieter und ergänzt die Antwort um die Ergebnisse mit ihren Quellen.</value></data>
+  <data name="Settings_AugmentAiAnswersWith.Text" xml:space="preserve"><value>Ist dies eingeschaltet, sendet die Taste „Recherche“ im Chat Ihre Frage an den Suchanbieter, den Sie hier wählen, und fügt die Ergebnisse mit ihren Quellen in die Antwort ein.</value></data>
   <data name="Settings_EnableResearchMode.Header" xml:space="preserve"><value>Websuche im Chat</value></data>
   <data name="Settings_SearchProvider.Text" xml:space="preserve"><value>Suchanbieter</value></data>
   <data name="Settings_SearchApiKey.Text" xml:space="preserve"><value>API-Schlüssel oder Instanz-URL</value></data>
@@ -1703,9 +1703,9 @@
   <data name="EmailSet_EmailSync.Header" xml:space="preserve"><value>E-Mail-Synchronisierung</value></data>
   <data name="EmailSet_EmailSync.OffContent" xml:space="preserve"><value>Aus</value></data>
   <data name="EmailSet_EmailSync.OnContent" xml:space="preserve"><value>Ein</value></data>
-  <data name="EmailSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>Sync-Intervall (Minuten)</value></data>
-  <data name="EmailSet_MaxMessagesPerSync.Text" xml:space="preserve"><value>Max. Nachrichten pro Sync</value></data>
-  <data name="EmailSet_SyncDaysBack.Text" xml:space="preserve"><value>Sync-Zeitraum (Tage zurück)</value></data>
+  <data name="EmailSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>Intervall (Minuten)</value></data>
+  <data name="EmailSet_MaxMessagesPerSync.Text" xml:space="preserve"><value>Nachrichten pro Sync, höchstens</value></data>
+  <data name="EmailSet_SyncDaysBack.Text" xml:space="preserve"><value>Tage zurück</value></data>
   <data name="EmailSet_IncludeAttachmentNamesIn.Header" xml:space="preserve"><value>Anhangsnamen in Suchindex aufnehmen</value></data>
   <data name="EmailSet_FoldersToSync.Text" xml:space="preserve"><value>Zu synchronisierende Ordner</value></data>
   <data name="EmailSet_FoldersToSyncHint.Text" xml:space="preserve"><value>E-Mails werden nur aus den ausgewählten Ordnern gelesen. Standardmäßig ist nur der Posteingang ausgewählt.</value></data>
@@ -1727,9 +1727,9 @@
   <data name="CalSet_CalendarSync.Header" xml:space="preserve"><value>Kalendersynchronisierung</value></data>
   <data name="CalSet_CalendarSync.OffContent" xml:space="preserve"><value>Aus</value></data>
   <data name="CalSet_CalendarSync.OnContent" xml:space="preserve"><value>Ein</value></data>
-  <data name="CalSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>Sync-Intervall (Minuten)</value></data>
-  <data name="CalSet_SyncRangePastDays.Text" xml:space="preserve"><value>Sync-Bereich: Tage zurück</value></data>
-  <data name="CalSet_SyncRangeFutureDays.Text" xml:space="preserve"><value>Sync-Bereich: Tage voraus</value></data>
+  <data name="CalSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>Intervall (Minuten)</value></data>
+  <data name="CalSet_SyncRangePastDays.Text" xml:space="preserve"><value>Tage zurück</value></data>
+  <data name="CalSet_SyncRangeFutureDays.Text" xml:space="preserve"><value>Tage voraus</value></data>
   <data name="CalSet_IncludeAttendeeDetails.Header" xml:space="preserve"><value>Teilnehmerdetails einbeziehen</value></data>
   <data name="CalSet_IncludeEventDescriptions.Header" xml:space="preserve"><value>Terminbeschreibungen einbeziehen</value></data>
   <data name="CalSet_SaveSettings.Content" xml:space="preserve"><value>Einstellungen speichern</value></data>
@@ -3000,4 +3000,6 @@
   <data name="FileType_CalendarEvent" xml:space="preserve"><value>Kalendertermin</value></data>
   <data name="FileType_EmailMessage" xml:space="preserve"><value>E-Mail</value></data>
   <data name="FileType_WorkflowResult" xml:space="preserve"><value>Workflow-Ergebnis</value></data>
+  <data name="Settings_ApiKeysNote.Text" xml:space="preserve"><value>API-Schlüssel werden verschlüsselt gespeichert. Nur Ihr Windows-Konto auf diesem Computer kann sie lesen.</value></data>
+  <data name="Workspace_NotSaved.Text" xml:space="preserve"><value>Nicht gespeichert</value></data>
 </root>

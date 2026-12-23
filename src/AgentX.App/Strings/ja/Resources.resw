@@ -1633,7 +1633,7 @@
   <data name="Settings_Theme.Text" xml:space="preserve"><value>テーマ</value></data>
   <data name="Settings_ChangesApplyImmediatelySystem.Text" xml:space="preserve"><value>変更は即座に適用されます。「システム既定」は Windows のテーマに従います。</value></data>
   <data name="Settings_MultiModelRouting.Text" xml:space="preserve"><value>マルチモデル ルーティング</value></data>
-  <data name="Settings_AutomaticallyRoutePromptsTo.Text" xml:space="preserve"><value>タスクの種類に応じて、プロンプトを最適な AI モデルに自動でルーティングします。抽出とチャットは高速なローカル モデル、分析とコードは高品質なクラウド モデルを優先します。</value></data>
+  <data name="Settings_AutomaticallyRoutePromptsTo.Text" xml:space="preserve"><value>メッセージの内容に応じてプロバイダーを選びます。抽出とチャットはまずこのコンピューターのモデルへ、分析とコードは、設定されていればまずクラウド プロバイダーへ送られます。</value></data>
   <data name="Settings_EnableAutoRouting.Header" xml:space="preserve"><value>自動ルーティング</value></data>
   <data name="Settings_RoutingProfile.Text" xml:space="preserve"><value>ルーティング プロファイル</value></data>
   <data name="Settings_CostOptimizedLocalModels.Text" xml:space="preserve"><value>コスト最適化: すべてのタスクをローカル モデルで処理し、クラウドはフォールバックのみ</value></data>
@@ -1651,7 +1651,7 @@
   <data name="Settings_TopKResults.Text" xml:space="preserve"><value>上位 K 件の結果</value></data>
   <data name="Settings_AutoIndexWatchFolders.Header" xml:space="preserve"><value>監視フォルダーを自動インデックス</value></data>
   <data name="Settings_ResearchMode.Text" xml:space="preserve"><value>リサーチ モード</value></data>
-  <data name="Settings_AugmentAiAnswersWith.Text" xml:space="preserve"><value>オンにすると、チャットの [リサーチ] キーで質問が下の検索プロバイダーに送信され、結果が出典付きで回答に加わります。</value></data>
+  <data name="Settings_AugmentAiAnswersWith.Text" xml:space="preserve"><value>オンにすると、チャットの [リサーチ] キーが、ここで選んだ検索プロバイダーに質問を送り、結果を出典とともに回答に加えます。</value></data>
   <data name="Settings_EnableResearchMode.Header" xml:space="preserve"><value>チャットの Web 検索</value></data>
   <data name="Settings_SearchProvider.Text" xml:space="preserve"><value>検索プロバイダー</value></data>
   <data name="Settings_SearchApiKey.Text" xml:space="preserve"><value>API キーまたはインスタンス URL</value></data>
@@ -1703,9 +1703,9 @@
   <data name="EmailSet_EmailSync.Header" xml:space="preserve"><value>メール同期</value></data>
   <data name="EmailSet_EmailSync.OffContent" xml:space="preserve"><value>オフ</value></data>
   <data name="EmailSet_EmailSync.OnContent" xml:space="preserve"><value>オン</value></data>
-  <data name="EmailSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>同期間隔 (分)</value></data>
-  <data name="EmailSet_MaxMessagesPerSync.Text" xml:space="preserve"><value>1 回の同期の最大メッセージ数</value></data>
-  <data name="EmailSet_SyncDaysBack.Text" xml:space="preserve"><value>同期する過去日数</value></data>
+  <data name="EmailSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>間隔 (分)</value></data>
+  <data name="EmailSet_MaxMessagesPerSync.Text" xml:space="preserve"><value>1 回の同期の最大件数</value></data>
+  <data name="EmailSet_SyncDaysBack.Text" xml:space="preserve"><value>さかのぼる日数</value></data>
   <data name="EmailSet_IncludeAttachmentNamesIn.Header" xml:space="preserve"><value>添付ファイル名を検索インデックスに含める</value></data>
   <data name="EmailSet_FoldersToSync.Text" xml:space="preserve"><value>同期するフォルダー</value></data>
   <data name="EmailSet_FoldersToSyncHint.Text" xml:space="preserve"><value>メールは選択したフォルダーからのみ読み込まれます。既定では受信トレイのみが選択されています。</value></data>
@@ -1727,9 +1727,9 @@
   <data name="CalSet_CalendarSync.Header" xml:space="preserve"><value>カレンダー同期</value></data>
   <data name="CalSet_CalendarSync.OffContent" xml:space="preserve"><value>オフ</value></data>
   <data name="CalSet_CalendarSync.OnContent" xml:space="preserve"><value>オン</value></data>
-  <data name="CalSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>同期間隔 (分)</value></data>
-  <data name="CalSet_SyncRangePastDays.Text" xml:space="preserve"><value>同期範囲: 過去日数</value></data>
-  <data name="CalSet_SyncRangeFutureDays.Text" xml:space="preserve"><value>同期範囲: 未来日数</value></data>
+  <data name="CalSet_SyncIntervalMinutes.Text" xml:space="preserve"><value>間隔 (分)</value></data>
+  <data name="CalSet_SyncRangePastDays.Text" xml:space="preserve"><value>さかのぼる日数</value></data>
+  <data name="CalSet_SyncRangeFutureDays.Text" xml:space="preserve"><value>先の日数</value></data>
   <data name="CalSet_IncludeAttendeeDetails.Header" xml:space="preserve"><value>参加者の詳細を含める</value></data>
   <data name="CalSet_IncludeEventDescriptions.Header" xml:space="preserve"><value>予定の説明を含める</value></data>
   <data name="CalSet_SaveSettings.Content" xml:space="preserve"><value>設定を保存</value></data>
@@ -3000,4 +3000,6 @@
   <data name="FileType_CalendarEvent" xml:space="preserve"><value>カレンダーの予定</value></data>
   <data name="FileType_EmailMessage" xml:space="preserve"><value>メール</value></data>
   <data name="FileType_WorkflowResult" xml:space="preserve"><value>ワークフローの結果</value></data>
+  <data name="Settings_ApiKeysNote.Text" xml:space="preserve"><value>API キーは暗号化して保存されます。読み取れるのは、このコンピューターのお使いの Windows アカウントだけです。</value></data>
+  <data name="Workspace_NotSaved.Text" xml:space="preserve"><value>未保存</value></data>
 </root>

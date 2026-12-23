@@ -145,7 +145,7 @@
                 <!-- ==========================================================
                      SYNC SETTINGS
                      ========================================================== -->
-                <StackPanel Spacing="16">
+                <StackPanel Spacing="20">
                     <controls:EngravedLabel x:Uid="CalSet_SyncSettings" Text="Sync Settings"
                                Style="{StaticResource SectionTitleStyle}"
                                AutomationProperties.HeadingLevel="Level2"/>
@@ -154,31 +154,37 @@
                                   IsOn="{x:Bind ViewModel.IsSyncEnabled, Mode=TwoWay}"
                                   OffContent="Off" OnContent="On"/>
 
-                    <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Name="SyncIntervalMinutesLabel" x:Uid="CalSet_SyncIntervalMinutes" Text="Sync interval (minutes)"
-                                   Style="{StaticResource PlateLabelStyle}"/>
-                        <ComboBox AutomationProperties.LabeledBy="{x:Bind SyncIntervalMinutesLabel}" ItemsSource="{x:Bind ViewModel.SyncIntervalOptions, Mode=OneWay}"
-                                  SelectedIndex="{x:Bind ViewModel.SyncIntervalIndex, Mode=TwoWay}"
-                                  MinWidth="200"/>
-                    </StackPanel>
+                    <Grid ColumnSpacing="36">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
 
-                    <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Name="SyncRangePastDaysLabel" x:Uid="CalSet_SyncRangePastDays" Text="Sync range: past days"
-                                   Style="{StaticResource PlateLabelStyle}"/>
-                        <NumberBox AutomationProperties.LabeledBy="{x:Bind SyncRangePastDaysLabel}" Value="{x:Bind ViewModel.DaysPastToSync, Mode=TwoWay}"
-                                   Minimum="1" Maximum="365"
-                                   SpinButtonPlacementMode="Compact"
-                                   MinWidth="200"/>
-                    </StackPanel>
+                        <StackPanel Spacing="8">
+                            <controls:EngravedLabel x:Name="SyncIntervalMinutesLabel" x:Uid="CalSet_SyncIntervalMinutes" Text="Interval (minutes)"
+                                       Style="{StaticResource PlateLabelStyle}"/>
+                            <ComboBox AutomationProperties.LabeledBy="{x:Bind SyncIntervalMinutesLabel}" ItemsSource="{x:Bind ViewModel.SyncIntervalOptions, Mode=OneWay}"
+                                      SelectedIndex="{x:Bind ViewModel.SyncIntervalIndex, Mode=TwoWay}"
+                                      HorizontalAlignment="Stretch" />
+                        </StackPanel>
 
-                    <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Name="SyncRangeFutureDaysLabel" x:Uid="CalSet_SyncRangeFutureDays" Text="Sync range: future days"
-                                   Style="{StaticResource PlateLabelStyle}"/>
-                        <NumberBox AutomationProperties.LabeledBy="{x:Bind SyncRangeFutureDaysLabel}" Value="{x:Bind ViewModel.DaysFutureToSync, Mode=TwoWay}"
-                                   Minimum="1" Maximum="365"
-                                   SpinButtonPlacementMode="Compact"
-                                   MinWidth="200"/>
-                    </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="8">
+                            <controls:EngravedLabel x:Name="SyncRangePastDaysLabel" x:Uid="CalSet_SyncRangePastDays" Text="Days back"
+                                       Style="{StaticResource PlateLabelStyle}"/>
+                            <NumberBox AutomationProperties.LabeledBy="{x:Bind SyncRangePastDaysLabel}" Value="{x:Bind ViewModel.DaysPastToSync, Mode=TwoWay}"
+                                       Minimum="1" Maximum="365"
+                                       SpinButtonPlacementMode="Compact" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Spacing="8">
+                            <controls:EngravedLabel x:Name="SyncRangeFutureDaysLabel" x:Uid="CalSet_SyncRangeFutureDays" Text="Days ahead"
+                                       Style="{StaticResource PlateLabelStyle}"/>
+                            <NumberBox AutomationProperties.LabeledBy="{x:Bind SyncRangeFutureDaysLabel}" Value="{x:Bind ViewModel.DaysFutureToSync, Mode=TwoWay}"
+                                       Minimum="1" Maximum="365"
+                                       SpinButtonPlacementMode="Compact" />
+                        </StackPanel>
+                    </Grid>
 
                     <ToggleSwitch x:Uid="CalSet_IncludeAttendeeDetails" Header="Include attendee details"
                                   IsOn="{x:Bind ViewModel.IncludeAttendeeDetails, Mode=TwoWay}"

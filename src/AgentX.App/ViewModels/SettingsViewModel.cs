@@ -23,7 +23,6 @@ public partial class SettingsViewModel : ObservableObject
     private readonly IAiService _aiService;
     private readonly ICostTracker _costTracker;
     private readonly IThemeService _themeService;
-    private readonly ISecurityStatusService _securityStatusService;
     private readonly IModelRouterService? _modelRouterService;
     private readonly IEncryptionStateFile _encryptionStateFile;
     private readonly IApiHostLifecycleService _apiHostLifecycle;
@@ -84,8 +83,6 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private string _totalTokensDisplay = "0";
 
     // -- Security Status ------------------------------------
-    [ObservableProperty] private bool _areKeysEncrypted;
-    [ObservableProperty] private string _encryptionStatusDescription = string.Empty;
 
     // -- Database Encryption -----------------------------------
     [ObservableProperty] private bool _encryptionEnabled;
@@ -182,7 +179,6 @@ public partial class SettingsViewModel : ObservableObject
         IAiService aiService,
         ICostTracker costTracker,
         IThemeService themeService,
-        ISecurityStatusService securityStatusService,
         IEncryptionStateFile encryptionStateFile,
         IApiHostLifecycleService apiHostLifecycle,
         IFileWatcherService fileWatcherService,
@@ -194,7 +190,6 @@ public partial class SettingsViewModel : ObservableObject
         _aiService = aiService;
         _costTracker = costTracker;
         _themeService = themeService;
-        _securityStatusService = securityStatusService;
         _encryptionStateFile = encryptionStateFile;
         _apiHostLifecycle = apiHostLifecycle;
         _modelRouterService = modelRouterService;
@@ -298,10 +293,6 @@ public partial class SettingsViewModel : ObservableObject
         _loadingLanguage = true;
         LanguageIndex = IndexOfLanguage(settings?.LanguageOverride);
         _loadingLanguage = false;
-
-        // Load security status
-        AreKeysEncrypted = _securityStatusService.AreKeysEncrypted;
-        EncryptionStatusDescription = _securityStatusService.GetEncryptionStatusDescription();
 
         // Watch folders and the saved state of their switch
         await WatchFolders.LoadAsync();
