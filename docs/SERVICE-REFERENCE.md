@@ -1487,11 +1487,8 @@ OAuth 2.0 sign-in for the Calendar and Email connectors (Google and Microsoft). 
 |--------|-------------|
 | `Task<SyncResult> SyncEventsAsync(CancellationToken cancellationToken = default)` | Runs a sync now ("Sync Now"). While a sync is already running it starts none and returns the previous sync's result, or an empty one. |
 | `Task<IReadOnlyList<CalendarInfo>> ListAvailableCalendarsAsync(CancellationToken cancellationToken = default)` | Calendars of every connected provider; a provider that fails is logged and skipped. |
-| `Task<bool> IsConnectedAsync()` | Whether a Google or Microsoft credential is stored. No caller in the app. |
 | `Task<CalendarSyncSettings> GetSyncSettingsAsync()` | The connector's sync settings. |
 | `Task UpdateSyncSettingsAsync(CalendarSyncSettings settings)` | Saves them to the plugin data folder. |
-| `Task<IReadOnlyList<CalEvent>> GetUpcomingEventsAsync(int daysAhead = 7, CancellationToken cancellationToken = default)` | Events of the enabled calendars in the next `daysAhead` days, by start time. No caller in the app. |
-| `Task<CalEvent?> GetEventDetailsAsync(string eventId, string sourceProvider, string calendarId, CancellationToken cancellationToken = default)` | One event, looked up in the synced range; null when not found. No caller in the app. |
 
 #### ICalendarProvider
 
@@ -1528,12 +1525,10 @@ Implemented by `GoogleCalendarProvider` and `OutlookCalendarProvider`.
 
 | Member | Description |
 |--------|-------------|
-| `Task<SyncResult> SyncMessagesAsync(CancellationToken cancellationToken = default)` | Runs a sync now ("Sync Now"). It syncs nothing while email sync is off (no provider is registered then); while a sync is running it returns the previous result. |
+| `Task<SyncResult> SyncMessagesAsync(CancellationToken cancellationToken = default)` | Runs a sync now ("Sync Now"), also while scheduled sync is off; while a sync is running it returns the previous result. |
 | `Task<IReadOnlyList<EmailFolderInfo>> ListAvailableFoldersAsync(CancellationToken cancellationToken = default)` | Folders of every connected account ("Refresh folders"), whether or not sync is on; an account that cannot be reached is logged and left out. |
 | `Task<EmailSyncSettings> GetSyncSettingsAsync()` | The connector's sync settings. |
 | `Task UpdateSyncSettingsAsync(EmailSyncSettings settings)` | Saves them to `email-sync-settings.json` in the plugin data folder. |
-| `Task<bool> IsConnectedAsync()` | Whether the plugin has registered a provider, which it does only while email sync is on (for the accounts connected when sync started), so a connected account reads as not connected while sync is off. No caller in the app. |
-| `Task<IReadOnlyList<EmailMessage>> GetRecentMessagesAsync(int count = 20, CancellationToken cancellationToken = default)` | Recent messages across enabled folders. No caller in the app. |
 
 #### IEmailProvider
 

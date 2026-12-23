@@ -427,14 +427,14 @@ public sealed class CalendarIntegrationTests : IDisposable
     }
 
     [Fact]
-    public async Task CalendarPlugin_FetchOnlyFallback_WorksWhenNoInboxService()
+    public async Task CalendarPlugin_WithoutAnInbox_StartsAndSyncsNothing()
     {
         // Arrange
         var plugin = new CalendarPlugin();
         var context = new Mock<IPluginContext>();
         var services = new ServiceCollection();
         services.AddSingleton(_oauthService.Object);
-        // No IInboxService registered - should trigger fetch-only fallback
+        // No IInboxService registered: there is nowhere to put events.
 
         context.SetupGet(c => c.Services).Returns(services.BuildServiceProvider());
         context.SetupGet(c => c.PluginDataPath).Returns(_tempDir);
@@ -450,6 +450,7 @@ public sealed class CalendarIntegrationTests : IDisposable
         // Act - should not throw
         await plugin.InitializeAsync(context.Object);
         await plugin.ActivateAsync();
+        (await plugin.TriggerSyncAsync())!.ItemsFailed.Should().Be(0);
 
         await plugin.DeactivateAsync();
         plugin.Dispose();

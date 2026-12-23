@@ -337,29 +337,23 @@ public sealed class EmailPlugin : IPlugin
 
     private async Task<SyncResult> ExecuteSyncCycleAsync(CancellationToken cancellationToken = default)
     {
-        if (_isDisposed || _providers.Count == 0)
+        // No sync service means no connected account, or no inbox to put mail into.
+        if (_isDisposed || _syncService is null)
             return CreateEmptyResult();
 
         try
         {
-            if (_syncService is not null)
-            {
-                var result = await _syncService.SyncAsync(
-                    _providers, _settings, cancellationToken).ConfigureAwait(false);
+            var result = await _syncService.SyncAsync(
+                _providers, _settings, cancellationToken).ConfigureAwait(false);
 
-                _log.Information(
-                    "Email sync complete. Added={Added} Skipped={Skipped} Failed={Failed}",
-                    result.ItemsAdded, result.ItemsSkipped, result.ItemsFailed);
+            _log.Information(
+                "Email sync complete. Added={Added} Skipped={Skipped} Failed={Failed}",
+                result.ItemsAdded, result.ItemsSkipped, result.ItemsFailed);
 
-                return result;
-            }
-
-            // Fetch-only fallback when InboxService is not available.
-            return await FetchOnlySyncCycleAsync(cancellationToken).ConfigureAwait(false);
+            return result;
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
-
             _log.Error(ex, "Email sync cycle failed");
             return new SyncResult
             {
@@ -368,44 +362,6 @@ public sealed class EmailPlugin : IPlugin
                 CompletedAt = DateTime.UtcNow,
             };
         }
-    }
-
-    /// <summary>
-    /// Fallback: fetches messages without pushing to the Inbox pipeline.
-    /// Used when IInboxService is not available in the plugin context.
-    /// </summary>
-    private async Task<SyncResult> FetchOnlySyncCycleAsync(CancellationToken cancellationToken)
-    {
-        var startedAt = DateTime.UtcNow;
-        var skipped = 0;
-        var failed = 0;
-
-        foreach (var provider in _providers)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            try
-            {
-                var folders = await provider.ListFoldersAsync(cancellationToken).ConfigureAwait(false);
-                skipped += folders.Count;
-                _log.Debug(
-                    "FetchOnly: {ProviderId} has {FolderCount} folders",
-                    provider.ProviderId, folders.Count);
-            }
-            catch (Exception ex)
-            {
-                failed++;
-                _log.Error(ex, "FetchOnly: failed to list folders for {ProviderId}", provider.ProviderId);
-            }
-        }
-
-        return new SyncResult
-        {
-            ItemsSkipped = skipped,
-            ItemsFailed = failed,
-            StartedAt = startedAt,
-            CompletedAt = DateTime.UtcNow,
-        };
     }
 
     private static SyncResult CreateEmptyResult()

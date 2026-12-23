@@ -22,6 +22,40 @@ public sealed class WebFetchHardeningTests
         Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
     }
 
+    // ---- Time limit of the body ----
+
+    /// <summary>A body whose first byte never comes.</summary>
+    private sealed class StalledStream : MemoryStream
+    {
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            await Task.Delay(Timeout.Infinite, cancellationToken);
+            return 0;
+        }
+    }
+
+    [Fact]
+    public async Task A_body_that_stalls_ends_with_a_timeout()
+    {
+        using var content = new StreamContent(new StalledStream());
+
+        var read = () => WebHttp.ReadBoundedAsync(content, 1024, CancellationToken.None, TimeSpan.FromMilliseconds(50))
+            .WaitAsync(TimeSpan.FromSeconds(10));
+
+        (await read.Should().ThrowAsync<TimeoutException>()).WithMessage("*did not arrive*");
+    }
+
+    [Fact]
+    public async Task A_body_the_caller_cancels_is_a_cancellation_not_a_timeout()
+    {
+        using var content = new StreamContent(new StalledStream());
+        using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(50));
+
+        var read = () => WebHttp.ReadBoundedAsync(content, 1024, cts.Token).WaitAsync(TimeSpan.FromSeconds(10));
+
+        await read.Should().ThrowAsync<OperationCanceledException>();
+    }
+
     // ---- Redirects and the final URL ----
 
     [Fact]

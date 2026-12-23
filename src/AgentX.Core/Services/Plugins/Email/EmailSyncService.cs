@@ -54,7 +54,6 @@ public sealed class EmailSyncService
         var totalSkipped = 0;
         var totalFailed = 0;
         var deltaTokens = await LoadDeltaTokensAsync().ConfigureAwait(false);
-        var updatedDeltaTokens = new Dictionary<string, string>();
 
         _log.Information(
             "Starting email sync across {ProviderCount} provider(s) with {EnabledFolderCount} enabled folder(s)",
@@ -90,76 +89,95 @@ public sealed class EmailSyncService
                     var deltaKey = $"{provider.ProviderId}:{folder.Id}";
                     var existingDeltaToken = deltaTokens.GetValueOrDefault(deltaKey);
 
-                    // "Sync days back" bounds the first (full) read of a folder; incremental
-                    // reads return whatever changed since the stored token.
-                    DateTime? receivedAfterUtc = settings.SyncDaysBack > 0
-                        ? DateTime.UtcNow.AddDays(-settings.SyncDaysBack)
-                        : null;
-
-                    var (messages, newDeltaToken) = await provider.GetMessagesAsync(
-                        folder.Id, settings.MaxMessagesPerSync,
-                        deltaToken: existingDeltaToken,
-                        receivedAfterUtc: receivedAfterUtc,
-                        cancellationToken: cancellationToken)
-                        .ConfigureAwait(false);
-
-                    if (newDeltaToken is not null)
-                        updatedDeltaTokens[deltaKey] = newDeltaToken;
-
-                    foreach (var email in messages)
+                    // One folder failing must not stop the remaining folders from syncing.
+                    try
                     {
-                        cancellationToken.ThrowIfCancellationRequested();
+                        // "Sync days back" bounds the first (full) read of a folder; incremental
+                        // reads return whatever changed since the stored token.
+                        DateTime? receivedAfterUtc = settings.SyncDaysBack > 0
+                            ? DateTime.UtcNow.AddDays(-settings.SyncDaysBack)
+                            : null;
 
-                        try
+                        var (messages, newDeltaToken) = await provider.GetMessagesAsync(
+                            folder.Id, settings.MaxMessagesPerSync,
+                            deltaToken: existingDeltaToken,
+                            receivedAfterUtc: receivedAfterUtc,
+                            cancellationToken: cancellationToken)
+                            .ConfigureAwait(false);
+
+                        var folderFailures = 0;
+
+                        foreach (var email in messages)
                         {
-                            var (fileName, fileType, sourceType, sourceUrl,
-                                 sourcePluginId, sourceCategory, externalId,
-                                 contentPreview, contentText) = _processor.ConvertToInboxParameters(email, settings);
+                            cancellationToken.ThrowIfCancellationRequested();
 
-
-                            var triage = await _inboxService.UpsertExternalAsync(
-                                fileName, fileType, sourceType, sourceUrl,
-                                sourcePluginId, sourceCategory, externalId,
-                                contentPreview, contentText).ConfigureAwait(false);
-
-                            // The inbox reports what it did, so counts never depend on timestamps.
-                            switch (triage.Outcome)
+                            try
                             {
-                                case ExternalTriageOutcome.Created: totalAdded++; break;
-                                case ExternalTriageOutcome.Updated: totalUpdated++; break;
-                                default: totalSkipped++; break;
+                                var (fileName, fileType, sourceType, sourceUrl,
+                                     sourcePluginId, sourceCategory, externalId,
+                                     contentPreview, contentText) = _processor.ConvertToInboxParameters(email, settings);
+
+                                var triage = await _inboxService.UpsertExternalAsync(
+                                    fileName, fileType, sourceType, sourceUrl,
+                                    sourcePluginId, sourceCategory, externalId,
+                                    contentPreview, contentText).ConfigureAwait(false);
+
+                                // The inbox reports what it did, so counts never depend on timestamps.
+                                switch (triage.Outcome)
+                                {
+                                    case ExternalTriageOutcome.Created: totalAdded++; break;
+                                    case ExternalTriageOutcome.Updated: totalUpdated++; break;
+                                    default: totalSkipped++; break;
+                                }
+                            }
+                            catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+                            {
+                                totalFailed++;
+                                folderFailures++;
+                                _log.Error(ex,
+                                    "Failed to process email {EmailId} from {ProviderId}/{FolderId}",
+                                    email.Id, provider.ProviderId, folder.Id);
                             }
                         }
-                        catch (Exception ex) when (ex is not OperationCanceledException)
-                        {
-                            totalFailed++;
-                            _log.Error(ex,
-                                "Failed to process email {EmailId} from {ProviderId}/{FolderId}",
-                                email.Id, provider.ProviderId, folder.Id);
-                        }
-                    }
 
-                    _log.Debug(
-                        "Processed {MessageCount} emails from {ProviderId}/{FolderId}",
-                        messages.Count, provider.ProviderId, folder.Id);
+                        if (folderFailures > 0)
+                        {
+                            // Advancing the token would skip the failed messages for good. Keeping
+                            // it reads them again next cycle (stored ones are no-ops).
+                            _log.Warning(
+                                "{FailureCount} email(s) from {ProviderId}/{FolderId} failed; keeping the previous sync position so they are retried",
+                                folderFailures, provider.ProviderId, folder.Id);
+                        }
+                        else if (!string.Equals(newDeltaToken, existingDeltaToken, StringComparison.Ordinal))
+                        {
+                            // A provider that returns no token rejected the stored one and read
+                            // the folder in full: the rejected token is dropped. Saved per folder,
+                            // so a cycle that is stopped keeps the folders it finished.
+                            if (newDeltaToken is null)
+                                deltaTokens.Remove(deltaKey);
+                            else
+                                deltaTokens[deltaKey] = newDeltaToken;
+                            await SaveDeltaTokensAsync(deltaTokens).ConfigureAwait(false);
+                        }
+
+                        _log.Debug(
+                            "Processed {MessageCount} emails from {ProviderId}/{FolderId}",
+                            messages.Count, provider.ProviderId, folder.Id);
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+                    {
+                        totalFailed++;
+                        _log.Error(ex, "Failed to sync email folder {FolderId} from {ProviderId}", folder.Id, provider.ProviderId);
+                    }
                 }
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
             {
                 totalFailed++;
                 _log.Error(ex,
                     "Failed to sync with email provider {ProviderId}",
                     provider.ProviderId);
             }
-        }
-
-        // Persist updated delta tokens.
-        if (updatedDeltaTokens.Count > 0)
-        {
-            foreach (var kv in updatedDeltaTokens)
-                deltaTokens[kv.Key] = kv.Value;
-
-            await SaveDeltaTokensAsync(deltaTokens).ConfigureAwait(false);
         }
 
         var completedAt = DateTime.UtcNow;

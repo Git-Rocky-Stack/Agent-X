@@ -204,8 +204,6 @@
                                                        Visibility="{x:Bind Family, Mode=OneWay, Converter={StaticResource StringToVis}}" />
                                             <TextBlock Text="{x:Bind ModifiedAt}"
                                                        Style="{StaticResource CaptionStyle}" />
-                                            <TextBlock Text="{x:Bind Digest}"
-                                                       Style="{StaticResource MonoSmallStyle}" />
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>

@@ -159,6 +159,69 @@ public sealed class EmailProviderHttpTests : IDisposable
     }
 
     [Fact]
+    public async Task Gmail_FirstRead_StoppedByTheCap_GoesOnWithTheNextPage()
+    {
+        var handler = new StubHttpMessageHandler(request =>
+        {
+            var path = request.RequestUri!.AbsolutePath;
+            if (path == "/gmail/v1/users/me/profile")
+                return StubHttpMessageHandler.Json("""{ "historyId": "500" }""");
+            if (path == "/gmail/v1/users/me/messages")
+            {
+                return StubHttpMessageHandler.Json(request.RequestUri.Query.Contains("pageToken=p2", StringComparison.Ordinal)
+                    ? """{ "messages": [ { "id": "older" } ] }"""
+                    : """{ "messages": [ { "id": "newer" } ], "nextPageToken": "p2" }""");
+            }
+
+            return StubHttpMessageHandler.Json(GmailMessageJson(path[(path.LastIndexOf('/') + 1)..]));
+        });
+        var provider = new GmailProvider(_oauth.Object, _logger, handler);
+        var after = new DateTime(2026, 3, 16, 0, 0, 0, DateTimeKind.Utc);
+
+        var (first, position) = await provider.GetMessagesAsync("INBOX", 1, deltaToken: null, receivedAfterUtc: after);
+        var (second, end) = await provider.GetMessagesAsync("INBOX", 1, position, receivedAfterUtc: after.AddDays(1));
+
+        first.Should().ContainSingle().Which.Id.Should().Be("newer");
+        second.Should().ContainSingle().Which.Id.Should().Be("older", "mail behind the first page is part of the range too");
+        end.Should().Be("500", "changes are read from where the first read began");
+        handler.Requests.Where(r => r.Uri.AbsolutePath == "/gmail/v1/users/me/messages")
+            .Select(r => r.Query["q"]).Distinct().Should().ContainSingle("a page token belongs to one query");
+    }
+
+    [Fact]
+    public async Task Gmail_AMessageThatCannotBeReadNow_FailsTheRead()
+    {
+        var provider = new GmailProvider(_oauth.Object, _logger, new StubHttpMessageHandler(request =>
+            request.RequestUri!.AbsolutePath switch
+            {
+                "/gmail/v1/users/me/profile" => StubHttpMessageHandler.Json("""{ "historyId": "500" }"""),
+                "/gmail/v1/users/me/messages" => StubHttpMessageHandler.Json("""{ "messages": [ { "id": "m1" } ] }"""),
+                _ => StubHttpMessageHandler.Status(HttpStatusCode.ServiceUnavailable),
+            }));
+
+        await FluentActions.Awaiting(() => provider.GetMessagesAsync("INBOX"))
+            .Should().ThrowAsync<HttpRequestException>("a returned position would skip the message for good");
+    }
+
+    [Fact]
+    public async Task Gmail_AMessageDeletedSinceItWasListed_IsLeftOut()
+    {
+        var provider = new GmailProvider(_oauth.Object, _logger, new StubHttpMessageHandler(request =>
+            request.RequestUri!.AbsolutePath switch
+            {
+                "/gmail/v1/users/me/profile" => StubHttpMessageHandler.Json("""{ "historyId": "500" }"""),
+                "/gmail/v1/users/me/messages" => StubHttpMessageHandler.Json("""{ "messages": [ { "id": "gone" }, { "id": "m1" } ] }"""),
+                "/gmail/v1/users/me/messages/gone" => StubHttpMessageHandler.Status(HttpStatusCode.NotFound),
+                _ => StubHttpMessageHandler.Json(GmailMessageJson("m1")),
+            }));
+
+        var (messages, token) = await provider.GetMessagesAsync("INBOX");
+
+        messages.Should().ContainSingle().Which.Id.Should().Be("m1");
+        token.Should().Be("500");
+    }
+
+    [Fact]
     public async Task Gmail_ExpiredHistory_FallsBackToAFullSync()
     {
         var handler = new StubHttpMessageHandler(request => request.RequestUri!.AbsolutePath switch

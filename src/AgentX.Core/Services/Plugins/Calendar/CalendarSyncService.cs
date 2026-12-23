@@ -91,7 +91,6 @@ public sealed class CalendarSyncService
         var totalRemoved = 0;
         var totalFailed = 0;
         var deltaTokens = await LoadDeltaTokensAsync().ConfigureAwait(false);
-        var deltaTokensChanged = false;
 
         _log.Information(
             "Starting calendar sync across {ProviderCount} provider(s) with {EnabledCalendarCount} enabled calendar(s)",
@@ -179,7 +178,7 @@ public sealed class CalendarSyncService
                                     default: totalSkipped++; break;
                                 }
                             }
-                            catch (Exception ex) when (ex is not OperationCanceledException)
+                            catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
                             {
                                 totalFailed++;
                                 calendarFailures++;
@@ -215,7 +214,7 @@ public sealed class CalendarSyncService
                             if (!string.Equals(newDeltaToken, existingDeltaToken, StringComparison.Ordinal))
                             {
                                 deltaTokens[deltaKey] = newDeltaToken;
-                                deltaTokensChanged = true;
+                                await SaveDeltaTokensAsync(deltaTokens).ConfigureAwait(false);
                             }
                         }
                         else if (existingDeltaToken is not null)
@@ -224,14 +223,14 @@ public sealed class CalendarSyncService
                             // the stored token and read the calendar in full. Resending the
                             // rejected token every cycle would repeat that, so it is dropped.
                             deltaTokens.Remove(deltaKey);
-                            deltaTokensChanged = true;
+                            await SaveDeltaTokensAsync(deltaTokens).ConfigureAwait(false);
                         }
 
                         _log.Debug(
                             "Processed {EventCount} events from {ProviderId}/{CalendarId}",
                             events.Count, provider.ProviderId, calendar.Id);
                     }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
+                    catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
                     {
                         totalFailed++;
                         _log.Error(ex,
@@ -240,7 +239,7 @@ public sealed class CalendarSyncService
                     }
                 }
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
             {
                 totalFailed++;
                 _log.Error(ex,
@@ -248,11 +247,6 @@ public sealed class CalendarSyncService
                     provider.ProviderId);
             }
         }
-
-        // Persist the sync positions that moved (or were dropped) this cycle.
-        if (deltaTokensChanged)
-            await SaveDeltaTokensAsync(deltaTokens).ConfigureAwait(false);
-
 
         var completedAt = DateTime.UtcNow;
 
@@ -369,7 +363,7 @@ public sealed class CalendarSyncService
                         row.ExternalId, providerId, calendarId, result.Outcome);
                 }
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
+            catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
             {
                 failed++;
                 _log.Error(ex,

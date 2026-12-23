@@ -2503,11 +2503,8 @@ Calendar operations over the connected providers, backed by `CalendarPlugin`.
 
 | Method | Return Type | Description |
 |--------|------------|-------------|
-| `GetUpcomingEventsAsync(int daysAhead = 7, CancellationToken cancellationToken = default)` | `Task<IReadOnlyList<CalEvent>>` | Upcoming events of the enabled calendars of all connected providers, sorted by start time. |
 | `SyncEventsAsync(CancellationToken cancellationToken = default)` | `Task<SyncResult>` | Runs a sync of all enabled calendars and pushes new and changed events into the Smart Inbox. |
-| `GetEventDetailsAsync(string eventId, string sourceProvider, string calendarId, CancellationToken cancellationToken = default)` | `Task<CalEvent?>` | One event with full details, or `null`. |
 | `ListAvailableCalendarsAsync(CancellationToken cancellationToken = default)` | `Task<IReadOnlyList<CalendarInfo>>` | Calendars of the connected providers, for the calendar selection list. |
-| `IsConnectedAsync()` | `Task<bool>` | Whether at least one provider has stored OAuth credentials. |
 | `GetSyncSettingsAsync()` | `Task<CalendarSyncSettings>` | The connector's sync settings. |
 | `UpdateSyncSettingsAsync(CalendarSyncSettings settings)` | `Task` | Saves the sync settings to the plugin data folder. |
 
@@ -2671,12 +2668,10 @@ Email operations over the connected providers, backed by `EmailPlugin`.
 
 | Method | Return Type | Description |
 |--------|------------|-------------|
-| `GetRecentMessagesAsync(int count = 20, CancellationToken cancellationToken = default)` | `Task<IReadOnlyList<EmailMessage>>` | Recent messages of the enabled folders of all providers. |
 | `SyncMessagesAsync(CancellationToken cancellationToken = default)` | `Task<SyncResult>` | Runs a sync of all providers and enabled folders and pushes new and changed messages into the Smart Inbox. |
 | `ListAvailableFoldersAsync(CancellationToken cancellationToken = default)` | `Task<IReadOnlyList<EmailFolderInfo>>` | The folders of every connected account, whether or not sync is on (used to choose which folders to sync). A provider that cannot be reached is left out and logged. |
 | `GetSyncSettingsAsync()` | `Task<EmailSyncSettings>` | The sync settings. |
 | `UpdateSyncSettingsAsync(EmailSyncSettings settings)` | `Task` | Saves the sync settings. |
-| `IsConnectedAsync()` | `Task<bool>` | Whether the plugin has at least one provider; it creates one for each account with stored credentials when it is activated. |
 
 ---
 

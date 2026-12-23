@@ -17,6 +17,12 @@ internal static class WebHttp
     public const int MaxRedirects = 5;
 
     /// <summary>
+    /// How long a body may take to arrive. The timeout of the client ends with the response
+    /// headers, so without this a server that stalls would hold the import forever.
+    /// </summary>
+    private static readonly TimeSpan BodyTimeLimit = TimeSpan.FromMinutes(2);
+
+    /// <summary>
     /// How much of a document is scanned for a declared charset (HTML meta tag or XML
     /// declaration) when neither a byte order mark nor the Content-Type header names one.
     /// </summary>
@@ -111,7 +117,25 @@ internal static class WebHttp
     /// and counts decompressed bytes, so a compressed body cannot expand past the cap either.
     /// </summary>
     /// <exception cref="WebImportException">Thrown when the body exceeds <paramref name="maxBytes"/>.</exception>
-    public static async Task<byte[]> ReadBoundedAsync(HttpContent content, int maxBytes, CancellationToken ct)
+    /// <exception cref="TimeoutException">Thrown when the body has not arrived within <paramref name="timeLimit"/> (two minutes by default).</exception>
+    public static async Task<byte[]> ReadBoundedAsync(
+        HttpContent content, int maxBytes, CancellationToken ct, TimeSpan? timeLimit = null)
+    {
+        var limit = timeLimit ?? BodyTimeLimit;
+        using var timed = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timed.CancelAfter(limit);
+
+        try
+        {
+            return await ReadBoundedCoreAsync(content, maxBytes, timed.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException ex) when (!ct.IsCancellationRequested)
+        {
+            throw new TimeoutException($"The response did not arrive within {limit.TotalSeconds:F0} seconds.", ex);
+        }
+    }
+
+    private static async Task<byte[]> ReadBoundedCoreAsync(HttpContent content, int maxBytes, CancellationToken ct)
     {
         await using var source = await content.ReadAsStreamAsync(ct).ConfigureAwait(false);
 

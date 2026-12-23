@@ -83,7 +83,14 @@ public sealed class GmailProvider : IEmailProvider
     {
         var token = await GetAccessTokenAsync().ConfigureAwait(false);
 
-        // If we have a delta token (Gmail historyId), use the History API.
+        // A first read that the per-sync cap cut short goes on with its next page.
+        if (ListPosition.TryParse(deltaToken) is { } unfinished)
+        {
+            return await ListMessagesAsync(token, unfinished, folderId, maxResults, receivedAfterUtc, cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        // Otherwise the token is a Gmail history id: read what changed since.
         if (!string.IsNullOrEmpty(deltaToken))
         {
             return await GetMessagesViaHistoryAsync(token, deltaToken, folderId,
@@ -92,45 +99,89 @@ public sealed class GmailProvider : IEmailProvider
 
         // The history id is taken before listing, so nothing that arrives while the list is
         // read falls between the two; a message seen by both is only upserted twice.
-        var historyId = await GetCurrentHistoryIdAsync(token, cancellationToken).ConfigureAwait(false);
+        var start = new ListPosition(
+            await GetCurrentHistoryIdAsync(token, cancellationToken).ConfigureAwait(false),
+            receivedAfterUtc is { } after
+                ? new DateTimeOffset(DateTime.SpecifyKind(after, DateTimeKind.Utc)).ToUnixTimeSeconds()
+                : null,
+            PageToken: null);
+        return await ListMessagesAsync(token, start, folderId, maxResults, receivedAfterUtc, cancellationToken)
+            .ConfigureAwait(false);
+    }
 
-        // Full sync: list message IDs then get details.
-        var listUrl = $"{ApiBase}/messages" +
-                      $"?labelIds={Uri.EscapeDataString(folderId)}" +
-                      $"&maxResults={Math.Clamp(maxResults, 1, 500)}";
+    /// <summary>
+    /// How far the first read of a folder has come: the mailbox position it started from, the
+    /// moment it reaches back to (fixed at the start, because Gmail's page tokens belong to one
+    /// query) and the next page. Stored in place of a history id until the list is finished.
+    /// </summary>
+    private sealed record ListPosition(string? HistoryId, long? AfterEpochSeconds, string? PageToken)
+    {
+        private const string Prefix = "list";
 
-        if (receivedAfterUtc is { } after)
-        {
-            // Gmail search accepts epoch seconds for after:, which avoids any date-format or
-            // time zone interpretation.
-            var epochSeconds = new DateTimeOffset(DateTime.SpecifyKind(after, DateTimeKind.Utc)).ToUnixTimeSeconds();
-            listUrl += $"&q={Uri.EscapeDataString(string.Create(CultureInfo.InvariantCulture, $"after:{epochSeconds}"))}";
-        }
+        public static ListPosition? TryParse(string? stored) =>
+            stored?.Split('|', 4) is [Prefix, var historyId, var after, var pageToken]
+                ? new ListPosition(
+                    historyId,
+                    long.TryParse(after, NumberStyles.None, CultureInfo.InvariantCulture, out var seconds) ? seconds : null,
+                    pageToken)
+                : null;
 
-        using var listResponse = await SendAsync(listUrl, token, cancellationToken).ConfigureAwait(false);
-        listResponse.EnsureSuccessStatusCode();
+        public override string ToString() =>
+            string.Create(CultureInfo.InvariantCulture, $"{Prefix}|{HistoryId}|{AfterEpochSeconds}|{PageToken}");
+    }
 
-        var listJson = await listResponse.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-        var listResult = JsonSerializer.Deserialize<GmailMessageListResponse>(listJson, JsonOptions);
-
+    private async Task<(IReadOnlyList<EmailMessage> Messages, string? DeltaToken)> ListMessagesAsync(
+        string token, ListPosition position, string folderId, int maxResults,
+        DateTime? receivedAfterUtc, CancellationToken cancellationToken)
+    {
         var messages = new List<EmailMessage>();
-        foreach (var id in (listResult?.Messages ?? []).Take(maxResults).Select(m => m.Id))
+        var read = 0;
+
+        do
         {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            try
+            var url = $"{ApiBase}/messages" +
+                      $"?labelIds={Uri.EscapeDataString(folderId)}" +
+                      $"&maxResults={Math.Clamp(maxResults - read, 1, 500)}";
+            if (position.AfterEpochSeconds is { } after)
             {
-                var msg = await GetSingleMessageAsync(token, id, folderId, cancellationToken).ConfigureAwait(false);
-                if (msg is not null)
-                    messages.Add(msg);
+                // Gmail search accepts epoch seconds for after:, which avoids any date-format or
+                // time zone interpretation.
+                url += $"&q={Uri.EscapeDataString(string.Create(CultureInfo.InvariantCulture, $"after:{after}"))}";
             }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                _log.Error(ex, "Failed to get Gmail message {MessageId}", id);
-            }
-        }
 
-        return (messages, historyId);
+            if (position.PageToken is not null)
+                url += $"&pageToken={Uri.EscapeDataString(position.PageToken)}";
+
+            using var response = await SendAsync(url, token, cancellationToken).ConfigureAwait(false);
+            if (position.PageToken is not null && response.StatusCode == HttpStatusCode.BadRequest)
+            {
+                _log.Warning("Gmail no longer accepts the stored page of folder {FolderId}; reading it from the start", folderId);
+                return await GetMessagesAsync(folderId, maxResults, deltaToken: null, receivedAfterUtc, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+
+            response.EnsureSuccessStatusCode();
+
+            var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+            var result = JsonSerializer.Deserialize<GmailMessageListResponse>(json, JsonOptions);
+
+            foreach (var id in (result?.Messages ?? []).Select(m => m.Id))
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                if (await GetSingleMessageAsync(token, id, folderId, cancellationToken).ConfigureAwait(false) is { } message)
+                    messages.Add(message);
+                read++;
+            }
+
+            position = position with { PageToken = result?.NextPageToken };
+        } while (position.PageToken is not null && read < maxResults);
+
+        // Without a history id there is nothing to go on from: the next sync reads in full again.
+        var next = position.HistoryId is null || position.PageToken is null
+            ? position.HistoryId
+            : position.ToString();
+        return (messages, next);
     }
 
     /// <summary>
@@ -203,17 +254,8 @@ public sealed class GmailProvider : IEmailProvider
                     if (id is null || !seen.Add(id)) continue;
                     cancellationToken.ThrowIfCancellationRequested();
 
-                    try
-                    {
-                        var msg = await GetSingleMessageAsync(token, id, folderId, cancellationToken)
-                            .ConfigureAwait(false);
-                        if (msg is not null)
-                            messages.Add(msg);
-                    }
-                    catch (Exception ex) when (ex is not OperationCanceledException)
-                    {
-                        _log.Error(ex, "Failed to get Gmail message {MessageId} from history", id);
-                    }
+                    if (await GetSingleMessageAsync(token, id, folderId, cancellationToken).ConfigureAwait(false) is { } message)
+                        messages.Add(message);
                 }
 
                 lastRecordId = record.Id ?? lastRecordId;
@@ -234,18 +276,37 @@ public sealed class GmailProvider : IEmailProvider
         return (messages, mailboxHistoryId ?? lastRecordId ?? startHistoryId);
     }
 
+    /// <summary>
+    /// One message, or null when there is nothing to keep: it was deleted after it was listed, or
+    /// it cannot be parsed. Every other failure is thrown, so the sync position never moves past
+    /// a message that was not read.
+    /// </summary>
     private async Task<EmailMessage?> GetSingleMessageAsync(
         string token, string messageId, string folderId, CancellationToken cancellationToken)
     {
         var url = $"{ApiBase}/messages/{Uri.EscapeDataString(messageId)}?format=full";
 
         using var response = await SendAsync(url, token, cancellationToken).ConfigureAwait(false);
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            _log.Debug("Gmail message {MessageId} was deleted before it could be read", messageId);
+            return null;
+        }
+
         response.EnsureSuccessStatusCode();
-
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-        var gmailMsg = JsonSerializer.Deserialize<GmailMessage>(json, JsonOptions);
 
-        return gmailMsg is null ? null : MapMessage(gmailMsg, messageId, folderId, ProviderId);
+        try
+        {
+            var gmailMsg = JsonSerializer.Deserialize<GmailMessage>(json, JsonOptions);
+            return gmailMsg is null ? null : MapMessage(gmailMsg, messageId, folderId, ProviderId);
+        }
+        catch (Exception ex)
+        {
+            // Reading it again would fail the same way, so the message is left out.
+            _log.Error(ex, "Gmail message {MessageId} could not be parsed", messageId);
+            return null;
+        }
     }
 
     /// <summary>

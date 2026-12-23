@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using AgentX.Core.Data.Entities;
+using AgentX.Core.Services.Inbox;
 using AgentX.Core.Services.OAuth;
 using AgentX.Core.Services.Plugins;
 using AgentX.Core.Services.Plugins.Calendar;
@@ -35,9 +37,16 @@ public sealed class CalendarPluginTests : IDisposable
         _tempDataPath = Path.Combine(Path.GetTempPath(), $"agentx-calendar-test-{Guid.NewGuid():N}");
         Directory.CreateDirectory(_tempDataPath);
 
-        // Set up the scoped service provider with IOAuthService.
+        // The services the app hands to the plugin; the inbox accepts every event as new.
+        var inbox = new Mock<IInboxService>();
+        inbox.Setup(i => i.UpsertExternalAsync(
+                It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
+                It.IsAny<string?>(), It.IsAny<string>(), It.IsAny<string?>(),
+                It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string>()))
+            .ReturnsAsync(new ExternalTriageResult(new InboxItemEntity { FilePath = "event.txt" }, ExternalTriageOutcome.Created));
         var services = new ServiceCollection();
         services.AddSingleton(_mockOAuth.Object);
+        services.AddSingleton(inbox.Object);
         _serviceProvider = services.BuildServiceProvider();
 
         // Set up the plugin context.
@@ -468,9 +477,8 @@ public sealed class CalendarPluginTests : IDisposable
 
         // Assert
         result.Should().NotBeNull();
-        // Events are counted as "skipped" until CalendarEventProcessor is implemented
-        result!.ItemsSkipped.Should().Be(1);
-        result.ItemsAdded.Should().Be(0);
+        result!.ItemsAdded.Should().Be(1);
+        result.ItemsFailed.Should().Be(0);
     }
 
     [Fact]
@@ -523,47 +531,6 @@ public sealed class CalendarPluginTests : IDisposable
     }
 
     // -- CalendarService (ICalendarService implementation) --
-
-
-    [Fact]
-    public async Task CalendarService_IsConnectedAsync_WithNoCredentials_ReturnsFalse()
-    {
-        // Arrange
-        await _plugin.InitializeAsync(_mockContext.Object);
-        var service = new CalendarService(_plugin, _logger);
-        _mockOAuth.Setup(o => o.GetCredentialAsync("google"))
-            .ReturnsAsync((OAuthCredential?)null);
-        _mockOAuth.Setup(o => o.GetCredentialAsync("microsoft"))
-            .ReturnsAsync((OAuthCredential?)null);
-
-        // Act
-        var connected = await service.IsConnectedAsync();
-
-        // Assert
-        connected.Should().BeFalse();
-    }
-
-    [Fact]
-    public async Task CalendarService_IsConnectedAsync_WithGoogleCredentials_ReturnsTrue()
-    {
-        // Arrange
-        await _plugin.InitializeAsync(_mockContext.Object);
-        var service = new CalendarService(_plugin, _logger);
-        _mockOAuth.Setup(o => o.GetCredentialAsync("google"))
-            .ReturnsAsync(new OAuthCredential
-            {
-                ProviderId = "google",
-                AccessToken = "test",
-                RefreshToken = "test",
-                TokenExpiry = DateTime.UtcNow.AddHours(1),
-            });
-
-        // Act
-        var connected = await service.IsConnectedAsync();
-
-        // Assert
-        connected.Should().BeTrue();
-    }
 
     [Fact]
     public async Task CalendarService_GetSyncSettingsAsync_ReturnsCurrentSettings()
