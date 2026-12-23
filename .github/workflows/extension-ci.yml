@@ -8,10 +8,12 @@ on:
     branches: [main]
     paths:
       - 'browser-extension/**'
+      - 'src/AgentX.App/Assets/Hardware/**'
       - '.github/workflows/extension-ci.yml'
   pull_request:
     paths:
       - 'browser-extension/**'
+      - 'src/AgentX.App/Assets/Hardware/**'
       - '.github/workflows/extension-ci.yml'
 
 defaults:

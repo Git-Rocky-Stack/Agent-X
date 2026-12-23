@@ -1,195 +1,76 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage
+<controls:PlatePage
     x:Class="AgentX.Mobile.Views.SettingsPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:AgentX.Mobile.Controls"
     xmlns:vm="clr-namespace:AgentX.Mobile.ViewModels"
     x:DataType="vm:SettingsViewModel"
-    Title="Settings"
-    BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceLight}, Dark={StaticResource SurfaceDark}}">
+    Title="Settings">
 
-    <ScrollView>
-        <VerticalStackLayout Spacing="0" Padding="16">
+    <ScrollView Margin="-24,0">
+        <VerticalStackLayout Spacing="32" Padding="24,0,24,24">
 
-            <!-- == Section: Connection =================================== -->
-            <Label
-                Text="CONNECTION"
-                Style="{StaticResource SectionHeader}"
-                Margin="4,16,4,8" />
+            <VerticalStackLayout Spacing="20">
+                <controls:SectionTitle Text="Connection" />
 
-            <Frame Style="{StaticResource Card}" Padding="16">
-                <VerticalStackLayout Spacing="12">
-
-                    <!-- API URL field -->
-                    <Label
-                        Text="Agent-X API URL"
-                        FontSize="14"
-                        FontAttributes="Bold"
-                        TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
-
-                    <Label
-                        Text="The desktop app listens on localhost only. Emulator: use http://10.0.2.2:9846. Physical device: forward the port over USB (adb reverse tcp:9846 tcp:9846), then http://localhost:9846. LAN/remote connections require HTTPS - plaintext to another host is refused. See docs/MOBILE-TRANSPORT.md."
-                        FontSize="12"
-                        LineHeight="1.5"
-                        TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
-
-                    <Entry
-                        Text="{Binding ApiUrl}"
-                        Placeholder="http://localhost:9846"
-                        Keyboard="Url"
-                        ClearButtonVisibility="WhileEditing"
-                        FontSize="14"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceCardLight}, Dark={StaticResource SurfaceDark}}"
-                        TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
-                        PlaceholderColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
-                        MinimumHeightRequest="48" />
-
-                    <!-- API token field -->
-                    <Label
-                        Text="API Token"
-                        FontSize="14"
-                        FontAttributes="Bold"
-                        Margin="0,4,0,0"
-                        TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
-
-                    <Label
-                        Text="Paste the token from AgentX desktop -> Settings -> Connections. The desktop API now requires it on every request."
-                        FontSize="12"
-                        LineHeight="1.5"
-                        TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
-
-                    <Entry
-                        Text="{Binding ApiToken}"
-                        Placeholder="API token"
-                        IsPassword="True"
-                        ClearButtonVisibility="WhileEditing"
-                        FontSize="14"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource SurfaceCardLight}, Dark={StaticResource SurfaceDark}}"
-                        TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
-                        PlaceholderColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
-                        MinimumHeightRequest="48" />
-
-                    <!-- Action buttons -->
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
-                        <Button
-                            Grid.Column="0"
-                            Text="Save"
-                            Style="{StaticResource PrimaryButton}"
-                            Command="{Binding SaveCommand}" />
-                        <Button
-                            Grid.Column="1"
-                            Text="Test Connection"
-                            Style="{StaticResource SecondaryButton}"
-                            Command="{Binding TestConnectionCommand}"
-                            IsEnabled="{Binding IsTesting, Converter={StaticResource InvertedBoolConverter}}" />
-                    </Grid>
-
-                    <!-- Reset to default -->
-                    <Button
-                        Text="Reset to Default"
-                        Style="{StaticResource SecondaryButton}"
-                        Command="{Binding ResetToDefaultCommand}"
-                        HorizontalOptions="Start"
-                        Padding="12,8"
-                        FontSize="13" />
-
-                </VerticalStackLayout>
-            </Frame>
-
-            <!-- == Section: Connection Status =========================== -->
-            <Label
-                Text="STATUS"
-                Style="{StaticResource SectionHeader}"
-                Margin="4,24,4,8"
-                IsVisible="{Binding ConnectionStatus, Converter={StaticResource StringNotEmptyConverter}}" />
-
-            <!-- Testing indicator -->
-            <Frame
-                Style="{StaticResource Card}"
-                IsVisible="{Binding IsTesting}"
-                Padding="16">
-                <HorizontalStackLayout Spacing="12">
-                    <ActivityIndicator
-                        IsRunning="{Binding IsTesting}"
-                        Color="{StaticResource BrandPrimary}"
-                        WidthRequest="20"
-                        HeightRequest="20" />
-                    <Label
-                        Text="Testing connection..."
-                        FontSize="14"
-                        TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}"
-                        VerticalOptions="Center" />
-                </HorizontalStackLayout>
-            </Frame>
-
-            <!-- Success result -->
-            <Frame
-                BackgroundColor="#DCFCE7"
-                BorderColor="#BBF7D0"
-                CornerRadius="12"
-                Padding="16"
-                IsVisible="{Binding TestSucceeded}">
                 <VerticalStackLayout Spacing="8">
-                    <Label
-                        Text="{Binding ConnectionStatus}"
-                        FontSize="14"
-                        TextColor="#166534" />
-                    <Grid
-                        ColumnDefinitions="*,*"
-                        RowDefinitions="Auto,Auto"
-                        RowSpacing="4"
-                        IsVisible="{Binding HealthInfo, Converter={StaticResource IsNotNullConverter}}">
-                        <Label Grid.Row="0" Grid.Column="0" Text="Version" FontSize="12" TextColor="#166534" FontAttributes="Bold" />
-                        <Label Grid.Row="0" Grid.Column="1" Text="{Binding HealthInfo.Version}" FontSize="12" TextColor="#166534" />
-                        <Label Grid.Row="1" Grid.Column="0" Text="Uptime" FontSize="12" TextColor="#166534" FontAttributes="Bold" />
-                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding HealthInfo.Uptime}" FontSize="12" TextColor="#166534" />
+                    <Label Text="API token" Style="{StaticResource FieldName}" />
+                    <Grid HeightRequest="48">
+                        <controls:Glass Tone="Amber" IsLit="{Binding IsFocused, Source={x:Reference TokenField}, x:DataType=Entry}" />
+                        <Entry x:Name="TokenField"
+                               Style="{StaticResource FieldEntry}"
+                               Text="{Binding Token}"
+                               IsPassword="True"
+                               SemanticProperties.Description="API token" />
                     </Grid>
+                    <Label Text="Copy it from Agent-X on the computer: Settings, Connections." Style="{StaticResource Note}" />
                 </VerticalStackLayout>
-            </Frame>
 
-            <!-- Failure result -->
-            <Frame
-                BackgroundColor="#FEE2E2"
-                BorderColor="#FECACA"
-                CornerRadius="12"
-                Padding="16"
-                IsVisible="{Binding TestFailed}">
-                <Label
-                    Text="{Binding ConnectionStatus}"
-                    FontSize="14"
-                    TextColor="#991B1B" />
-            </Frame>
-
-            <!-- == Section: About ======================================== -->
-            <Label
-                Text="ABOUT"
-                Style="{StaticResource SectionHeader}"
-                Margin="4,24,4,8" />
-
-            <Frame Style="{StaticResource Card}" Padding="16">
-                <VerticalStackLayout Spacing="6">
-                    <Label
-                        Text="Agent-X Mobile"
-                        FontSize="17"
-                        FontAttributes="Bold"
-                        TextColor="{AppThemeBinding Light={StaticResource TextPrimaryLight}, Dark={StaticResource TextPrimaryDark}}" />
-                    <Label
-                        Text="{Binding AppVersion, StringFormat='Version {0}'}"
-                        FontSize="13"
-                        TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
-                    <Label
-                        Text="Mobile companion for the Agent-X desktop knowledge management and AI chat application. Connect to your desktop instance via the REST API to browse documents, run semantic search, and review conversations."
-                        FontSize="13"
-                        LineHeight="1.5"
-                        TextColor="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}"
-                        Margin="0,6,0,0" />
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Address" Style="{StaticResource FieldName}" />
+                    <Grid HeightRequest="48">
+                        <controls:Glass Tone="Amber" IsLit="{Binding IsFocused, Source={x:Reference AddressField}, x:DataType=Entry}" />
+                        <Entry x:Name="AddressField"
+                               Style="{StaticResource FieldEntry}"
+                               Text="{Binding Address}"
+                               Keyboard="Url"
+                               SemanticProperties.Description="Address" />
+                    </Grid>
+                    <Label Text="Keep http://localhost:9846 for a phone on a USB cable, and run this on the computer first:" Style="{StaticResource Note}" />
+                    <Label Text="adb reverse tcp:9846 tcp:9846" Style="{StaticResource Note}" FontFamily="monospace" />
+                    <Label Text="In the Android emulator, use http://10.0.2.2:9846." Style="{StaticResource Note}" />
                 </VerticalStackLayout>
-            </Frame>
 
-            <!-- Bottom padding -->
-            <BoxView HeightRequest="40" Color="Transparent" />
+                <Grid ColumnDefinitions="Auto,Auto" ColumnSpacing="8">
+                    <controls:Key Text="Connect" IsLit="True" Command="{Binding ConnectCommand}" />
+                    <controls:Key Grid.Column="1" Text="Default Address"
+                                  Command="{Binding UseDefaultAddressCommand}"
+                                  IsVisible="{Binding HasOwnAddress}" />
+                </Grid>
+
+                <controls:NoticeLine Notice="{Binding Notice}" />
+
+                <Grid IsVisible="{Binding Desktop, Converter={StaticResource HasValue}}">
+                    <controls:Glass />
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" Margin="16,14,16,16">
+                        <Label Text="Agent-X" Style="{StaticResource GlassLabel}" />
+                        <Label Grid.Column="1" Text="{Binding Desktop.Version}" Style="{StaticResource GlassText}" HorizontalTextAlignment="End" />
+                        <Label Grid.Row="1" Text="Documents" Style="{StaticResource GlassLabel}" />
+                        <Label Grid.Row="1" Grid.Column="1" Text="{Binding Desktop.DocumentCount, StringFormat='{0:N0}'}" Style="{StaticResource GlassText}" HorizontalTextAlignment="End" />
+                        <Label Grid.Row="2" Text="Conversations" Style="{StaticResource GlassLabel}" />
+                        <Label Grid.Row="2" Grid.Column="1" Text="{Binding Desktop.ConversationCount, StringFormat='{0:N0}'}" Style="{StaticResource GlassText}" HorizontalTextAlignment="End" />
+                    </Grid>
+                </Grid>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="16">
+                <controls:SectionTitle Text="About" />
+                <Label Text="{Binding Source={x:Static vm:SettingsViewModel.AppVersion}, StringFormat='Agent-X for Android, version {0}'}" x:DataType="x:String" />
+                <Label Text="It shows what Agent-X on your computer holds and changes nothing there." Style="{StaticResource Note}" />
+            </VerticalStackLayout>
 
         </VerticalStackLayout>
     </ScrollView>
 
-</ContentPage>
+</controls:PlatePage>

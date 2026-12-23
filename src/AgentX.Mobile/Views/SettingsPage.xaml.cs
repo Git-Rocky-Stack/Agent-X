@@ -1,25 +1,22 @@
+using AgentX.Mobile.Controls;
 using AgentX.Mobile.ViewModels;
 
 namespace AgentX.Mobile.Views;
 
-/// <summary>
-/// Settings page. Allows the user to configure the AgentX desktop API URL,
-/// test the connection, and view basic app information.
-/// </summary>
-public sealed partial class SettingsPage : ContentPage
+/// <summary>The connection to the desktop app.</summary>
+public sealed partial class SettingsPage : PlatePage
 {
-    public SettingsPage(SettingsViewModel vm)
+    private readonly SettingsViewModel _viewModel;
+
+    public SettingsPage(SettingsViewModel viewModel)
     {
         InitializeComponent();
-        BindingContext = vm;
+        BindingContext = _viewModel = viewModel;
     }
 
     protected override void OnAppearing()
     {
         base.OnAppearing();
-
-        // The bearer token is read from secure storage asynchronously.
-        if (BindingContext is SettingsViewModel vm)
-            _ = vm.LoadAsync();
+        _ = _viewModel.LoadAsync();
     }
 }

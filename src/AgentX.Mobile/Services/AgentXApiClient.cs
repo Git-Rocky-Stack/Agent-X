@@ -7,11 +7,15 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using AgentX.Mobile.Models;
+using Microsoft.Extensions.Logging;
 
 namespace AgentX.Mobile.Services;
 
+/// <summary>An address the client refuses. The message is written for the user.</summary>
+public sealed class ApiAddressException(string message) : Exception(message);
+
 /// <summary>
-/// HTTP client for communicating with the AgentX desktop REST API
+/// HTTP client for communicating with the Agent-X desktop REST API
 /// (Enhancement #16). This is the sole integration layer between the
 /// mobile companion and the desktop process.
 ///
@@ -26,11 +30,16 @@ public sealed class AgentXApiClient : IDisposable
 {
     // -- Constants -------------------------------------------------------------
 
-    private const string DefaultBaseUrl = "http://localhost:9846";
+    /// <summary>The address the app starts with: the phone's own, which a USB connection forwards to the computer.</summary>
+    public const string DefaultBaseUrl = "http://localhost:9846";
+
     private const int DefaultTimeoutSeconds = 15;
 
     /// <summary>The Android emulator's alias for the host machine's loopback interface.</summary>
     private const string EmulatorHostAlias = "10.0.2.2";
+
+    private const string UnreadableAnswer =
+        "Agent-X sent an answer this app cannot read. Check that both are the same version.";
 
     // -- JSON options ----------------------------------------------------------
 
@@ -53,6 +62,7 @@ public sealed class AgentXApiClient : IDisposable
     private bool _tokenSetExplicitly;
     private Task? _persistedTokenLoad;
     private readonly Func<Task<string?>>? _persistedTokenLoader;
+    private readonly ILogger? _logger;
 
     // Optional pairing-established server-certificate pin (SPKI SHA-256, base64). When set,
     // HTTPS connections must present a leaf cert whose public-key SPKI hash matches it; when
@@ -82,12 +92,15 @@ public sealed class AgentXApiClient : IDisposable
     /// it, so a request made while the app is still starting is never sent without the token.
     /// A token passed to the constructor or to <see cref="SetToken"/> takes precedence.
     /// </param>
+    /// <param name="logger">Receives the technical reason of a failure; the user is told what to check.</param>
     public AgentXApiClient(
         string? baseUrl = null,
         string? token = null,
         string? pinnedServerCertSpkiSha256 = null,
-        Func<Task<string?>>? persistedTokenLoader = null)
+        Func<Task<string?>>? persistedTokenLoader = null,
+        ILogger? logger = null)
     {
+        _logger = logger;
         _token = NormalizeToken(token);
         _tokenSetExplicitly = _token is not null;
         _persistedTokenLoader = persistedTokenLoader;
@@ -112,18 +125,26 @@ public sealed class AgentXApiClient : IDisposable
         _baseUrl = normalized;
         _http = BuildHttpClient(_baseUrl, _pinnedSpkiSha256);
         old.Dispose();
+        ConnectionVersion++;
     }
+
+    /// <summary>Counts the changes of address and token, so a page can tell that its list is from another connection.</summary>
+    public int ConnectionVersion { get; private set; }
 
     /// <summary>
     /// Sets (or clears) the bearer token sent with every request. The desktop API requires this
     /// token on all data routes: pair by entering the token shown in
-    /// AgentX > Settings > Connections. Pass null/empty to unpair.
+    /// Agent-X > Settings > Connections. Pass null/empty to unpair.
     /// </summary>
     public void SetToken(string? token)
     {
         lock (_tokenLock)
         {
-            _token = NormalizeToken(token);
+            var normalized = NormalizeToken(token);
+            if (normalized != _token)
+                ConnectionVersion++;
+
+            _token = normalized;
             _tokenSetExplicitly = true;
         }
     }
@@ -241,8 +262,13 @@ public sealed class AgentXApiClient : IDisposable
             token = _token;
 
         using var request = new HttpRequestMessage(method, path) { Content = content };
-        if (!string.IsNullOrEmpty(token))
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        if (string.IsNullOrEmpty(token))
+        {
+            return ApiResult<T>.Failure(ApiStatus.NotPaired,
+                "This phone is not connected to Agent-X yet. Its address and token go in Settings.");
+        }
+
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         ApplyEmulatorHostHeader(request, baseUrl);
 
         HttpResponseMessage response;
@@ -257,13 +283,14 @@ public sealed class AgentXApiClient : IDisposable
         catch (OperationCanceledException)
         {
             return ApiResult<T>.Failure(ApiStatus.Unreachable,
-                $"Agent-X at {baseUrl} did not answer within {DefaultTimeoutSeconds} seconds.");
+                $"Agent-X took longer than {DefaultTimeoutSeconds} seconds to answer. Try again.");
         }
         catch (Exception ex)
         {
             // No HTTP answer at all: refused, unresolvable, blocked by the platform, or TLS failure.
+            _logger?.LogWarning(ex, "No answer from {BaseUrl}", baseUrl);
             return ApiResult<T>.Failure(ApiStatus.Unreachable,
-                $"Cannot reach Agent-X at {baseUrl}. Make sure the desktop app is running with the Local API enabled, and see docs/MOBILE-TRANSPORT.md. ({ex.Message})");
+                "Agent-X did not answer. Check that it is running on the computer, that Local API is on in its Settings, and that the phone is connected.");
         }
 
         using (response)
@@ -271,7 +298,7 @@ public sealed class AgentXApiClient : IDisposable
             if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
             {
                 return ApiResult<T>.Failure(ApiStatus.Unauthorized,
-                    "Not paired: Agent-X rejected the API token (missing, mistyped, or regenerated). Paste the current token from AgentX > Settings > Connections in Settings.");
+                    "Agent-X does not accept the token. Copy the current one from its Settings, under Connections, and paste it in Settings here.");
             }
 
             ApiResponse<T>? envelope = null;
@@ -287,29 +314,26 @@ public sealed class AgentXApiClient : IDisposable
             }
             catch (Exception ex)
             {
+                _logger?.LogWarning(ex, "Unreadable answer to {Path} (HTTP {Status})", path, (int)response.StatusCode);
                 if (response.IsSuccessStatusCode)
-                {
-                    return ApiResult<T>.Failure(ApiStatus.Error,
-                        $"Agent-X sent a response this app cannot read ({ex.Message}).");
-                }
+                    return ApiResult<T>.Failure(ApiStatus.Error, UnreadableAnswer);
 
                 // An error response without a readable body: the status code is reported below.
             }
 
             if (response.StatusCode == HttpStatusCode.NotFound)
-                return ApiResult<T>.Failure(ApiStatus.NotFound, envelope?.Error ?? "Not found.");
+                return ApiResult<T>.Failure(ApiStatus.NotFound, "Agent-X does not have this. It may have been deleted.");
 
             if (!response.IsSuccessStatusCode)
             {
-                var detail = string.IsNullOrWhiteSpace(envelope?.Error) ? string.Empty : $": {envelope!.Error}";
-                return ApiResult<T>.Failure(ApiStatus.Error,
-                    $"Agent-X returned HTTP {(int)response.StatusCode}{detail}");
+                _logger?.LogWarning("HTTP {Status} for {Path}: {Error}", (int)response.StatusCode, path, envelope?.Error);
+                return ApiResult<T>.Failure(ApiStatus.Error, "Agent-X could not answer. Try again; its log has the reason.");
             }
 
             if (envelope is not null && envelope.Data is { } data)
                 return ApiResult<T>.Ok(data);
 
-            return ApiResult<T>.Failure(ApiStatus.Error, "Agent-X returned an empty response.");
+            return ApiResult<T>.Failure(ApiStatus.Error, UnreadableAnswer);
         }
     }
 
@@ -336,7 +360,7 @@ public sealed class AgentXApiClient : IDisposable
         catch (Exception)
         {
             // Secure storage can fail on some devices and emulators; the app is then unpaired
-            // and every call reports Unauthorized, which tells the user to pair again.
+            // and every call reports NotPaired, which tells the user where the token goes.
             persisted = null;
         }
 
@@ -389,23 +413,24 @@ public sealed class AgentXApiClient : IDisposable
     /// neither of which leaves the device. Every other host MUST use HTTPS so the bearer token and
     /// private document/search/conversation payloads are encrypted in transit (AX-QA-005).
     /// </summary>
-    /// <exception cref="ArgumentException">The URL is malformed, uses an unsupported scheme, or is
+    /// <exception cref="ApiAddressException">The URL is malformed, uses an unsupported scheme, or is
     /// plaintext HTTP to a non-loopback host.</exception>
     private static string NormalizeBaseUrl(string url)
     {
         var trimmed = (url ?? string.Empty).Trim().TrimEnd('/');
         if (!Uri.TryCreate(trimmed, UriKind.Absolute, out var uri))
-            throw new ArgumentException($"Invalid API URL: '{url}'.", nameof(url));
+            throw new ApiAddressException($"This is not an address. It looks like {DefaultBaseUrl}.");
 
         var isHttps = string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase);
         var isHttp = string.Equals(uri.Scheme, Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase);
         if (!isHttps && !isHttp)
-            throw new ArgumentException($"API URL must use http or https: '{url}'.", nameof(url));
+            throw new ApiAddressException($"The address must start with http. It looks like {DefaultBaseUrl}.");
 
         if (isHttp && !IsLocalLoopback(uri))
-            throw new ArgumentException(
-                $"Refusing plaintext HTTP to non-loopback host '{uri.Host}'. Use https:// for LAN or remote connections.",
-                nameof(url));
+        {
+            throw new ApiAddressException(
+                "Only localhost and the emulator's 10.0.2.2 may use http, because the token would cross the network in the clear. Use https for any other address.");
+        }
 
         return trimmed;
     }

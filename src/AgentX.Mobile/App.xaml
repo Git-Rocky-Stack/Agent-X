@@ -3,6 +3,7 @@
     x:Class="AgentX.Mobile.App"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:controls="clr-namespace:AgentX.Mobile.Controls"
     xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit">
 
     <Application.Resources>
@@ -12,83 +13,125 @@
                  XAML resources): a StaticResource is resolved while the page's InitializeComponent
                  runs, so keys added from code-behind afterwards crashed every page on load with
                  "StaticResource not found". -->
-            <toolkit:InvertedBoolConverter x:Key="InvertedBoolConverter" />
-            <toolkit:IsStringNotNullOrEmptyConverter x:Key="StringNotEmptyConverter" />
-            <toolkit:IsNotNullConverter x:Key="IsNotNullConverter" />
+            <toolkit:IsStringNotNullOrEmptyConverter x:Key="HasText" />
+            <toolkit:IsNotNullConverter x:Key="HasValue" />
 
-            <!-- == Brand palette ======================================= -->
-            <Color x:Key="BrandPrimary">#6366F1</Color>
-            <Color x:Key="BrandPrimaryDark">#4F46E5</Color>
-            <Color x:Key="BrandAccent">#A5B4FC</Color>
+            <!-- The colors are those of the desktop app's Styles/Colors.xaml. The chassis, glass and
+                 rubber do not change with the phone's light or dark setting; the metal and the
+                 lettering on it do. -->
+            <Color x:Key="ChassisDark">#08090A</Color>
+            <Color x:Key="ChassisLight">#1C1E20</Color>
 
-            <Color x:Key="SurfaceLight">#FFFFFF</Color>
-            <Color x:Key="SurfaceDark">#0F172A</Color>
-            <Color x:Key="SurfaceCardLight">#F8FAFC</Color>
-            <Color x:Key="SurfaceCardDark">#1E293B</Color>
+            <Color x:Key="TextDark">#DFE3E8</Color>
+            <Color x:Key="TextLight">#121417</Color>
+            <Color x:Key="TextSecondaryDark">#C2C8CF</Color>
+            <Color x:Key="TextSecondaryLight">#22262B</Color>
 
-            <Color x:Key="TextPrimaryLight">#0F172A</Color>
-            <Color x:Key="TextSecondaryLight">#64748B</Color>
-            <Color x:Key="TextPrimaryDark">#F1F5F9</Color>
-            <Color x:Key="TextSecondaryDark">#94A3B8</Color>
+            <Color x:Key="Cyan">#8AE8FF</Color>
+            <Color x:Key="CyanDim">#55B3D2</Color>
+            <Color x:Key="Amber">#FFC865</Color>
+            <Color x:Key="AmberDim">#BA8730</Color>
 
-            <Color x:Key="BorderLight">#E2E8F0</Color>
-            <Color x:Key="BorderDark">#334155</Color>
+            <!-- Lettering on the metal -->
+            <Style x:Key="Lettering" TargetType="Label">
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="LineHeight" Value="1.2" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+            </Style>
 
-            <Color x:Key="ErrorColor">#EF4444</Color>
-            <Color x:Key="SuccessColor">#22C55E</Color>
-            <Color x:Key="WarningColor">#F59E0B</Color>
+            <Style TargetType="Label" BasedOn="{StaticResource Lettering}" />
 
-            <!-- == Spacing =============================================== -->
-            <x:Double x:Key="SpacingXS">4</x:Double>
-            <x:Double x:Key="SpacingS">8</x:Double>
-            <x:Double x:Key="SpacingM">16</x:Double>
-            <x:Double x:Key="SpacingL">24</x:Double>
-            <x:Double x:Key="SpacingXL">32</x:Double>
-
-            <!-- == Corner radii ========================================= -->
-            <x:Double x:Key="RadiusS">6</x:Double>
-            <x:Double x:Key="RadiusM">12</x:Double>
-            <x:Double x:Key="RadiusL">16</x:Double>
-
-            <!-- == Shared styles ======================================== -->
-
-            <!-- Primary action button -->
-            <Style x:Key="PrimaryButton" TargetType="Button">
-                <Setter Property="BackgroundColor" Value="{StaticResource BrandPrimary}" />
-                <Setter Property="TextColor" Value="White" />
-                <Setter Property="CornerRadius" Value="10" />
+            <Style x:Key="ItemTitle" TargetType="Label" BasedOn="{StaticResource Lettering}">
                 <Setter Property="FontAttributes" Value="Bold" />
-                <Setter Property="Padding" Value="20,12" />
-                <Setter Property="MinimumHeightRequest" Value="48" />
+                <Setter Property="LineBreakMode" Value="TailTruncation" />
+                <Setter Property="MaxLines" Value="2" />
             </Style>
 
-            <!-- Secondary / outline button -->
-            <Style x:Key="SecondaryButton" TargetType="Button">
-                <Setter Property="BackgroundColor" Value="Transparent" />
-                <Setter Property="BorderColor" Value="{StaticResource BrandPrimary}" />
-                <Setter Property="BorderWidth" Value="1.5" />
-                <Setter Property="TextColor" Value="{StaticResource BrandPrimary}" />
-                <Setter Property="CornerRadius" Value="10" />
-                <Setter Property="Padding" Value="20,12" />
-                <Setter Property="MinimumHeightRequest" Value="48" />
+            <Style x:Key="Note" TargetType="Label" BasedOn="{StaticResource Lettering}">
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
             </Style>
 
-            <!-- Rounded card frame -->
-            <Style x:Key="Card" TargetType="Frame">
-                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource SurfaceCardLight}, Dark={StaticResource SurfaceCardDark}}" />
-                <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource BorderLight}, Dark={StaticResource BorderDark}}" />
-                <Setter Property="CornerRadius" Value="12" />
-                <Setter Property="Padding" Value="16" />
-                <Setter Property="HasShadow" Value="False" />
+            <Style x:Key="FieldName" TargetType="Label" BasedOn="{StaticResource Note}">
+                <Setter Property="FontAttributes" Value="Bold" />
             </Style>
 
-            <!-- Section heading label -->
-            <Style x:Key="SectionHeader" TargetType="Label">
+            <Style x:Key="SectionTitleWords" TargetType="Label">
                 <Setter Property="FontSize" Value="13" />
                 <Setter Property="FontAttributes" Value="Bold" />
-                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextSecondaryLight}, Dark={StaticResource TextSecondaryDark}}" />
-                <Setter Property="CharacterSpacing" Value="0.8" />
+                <Setter Property="CharacterSpacing" Value="0.5" />
                 <Setter Property="TextTransform" Value="Uppercase" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextLight}, Dark={StaticResource TextDark}}" />
+            </Style>
+
+            <Style x:Key="PageTitleWords" TargetType="Label" BasedOn="{StaticResource SectionTitleWords}">
+                <Setter Property="FontSize" Value="20" />
+            </Style>
+
+            <Style x:Key="MilledLow" TargetType="BoxView">
+                <Setter Property="Color" Value="{AppThemeBinding Light=#73000000, Dark=#99000000}" />
+            </Style>
+
+            <Style x:Key="MilledHigh" TargetType="BoxView">
+                <Setter Property="Color" Value="{AppThemeBinding Light=#B3FFFFFF, Dark=#29FFFFFF}" />
+            </Style>
+
+            <!-- Lettering behind glass -->
+            <Style x:Key="GlassText" TargetType="Label">
+                <Setter Property="FontFamily" Value="monospace" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="LineHeight" Value="1.25" />
+                <Setter Property="TextColor" Value="{StaticResource Cyan}" />
+            </Style>
+
+            <Style x:Key="GlassLabel" TargetType="Label" BasedOn="{StaticResource GlassText}">
+                <Setter Property="TextColor" Value="{StaticResource CyanDim}" />
+            </Style>
+
+            <!-- What the user types is amber -->
+            <Style x:Key="FieldEntry" TargetType="Entry">
+                <Setter Property="FontFamily" Value="monospace" />
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="TextColor" Value="{StaticResource Amber}" />
+                <Setter Property="PlaceholderColor" Value="{StaticResource AmberDim}" />
+                <Setter Property="BackgroundColor" Value="Transparent" />
+                <Setter Property="Margin" Value="16,0" />
+                <Setter Property="IsSpellCheckEnabled" Value="False" />
+                <Setter Property="IsTextPredictionEnabled" Value="False" />
+            </Style>
+
+            <!-- A page is one plate on the chassis, with the bank of tab keys on a second one below.
+                 What scrolls takes back the margin of 24 and pads its content by it, so the light
+                 round an LED is not cut and the scroll bar stands at the plate's edge. -->
+            <Style TargetType="controls:PlatePage" ApplyToDerivedTypes="True">
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ChassisLight}, Dark={StaticResource ChassisDark}}" />
+                <Setter Property="Shell.NavBarIsVisible" Value="False" />
+                <Setter Property="Shell.TabBarIsVisible" Value="False" />
+                <Setter Property="ControlTemplate">
+                    <Setter.Value>
+                        <ControlTemplate>
+                            <Grid RowDefinitions="*,Auto" RowSpacing="6" Padding="6">
+
+                                <controls:Plate />
+                                <Grid RowDefinitions="Auto,*" RowSpacing="16" Padding="24,28">
+                                    <Grid ColumnDefinitions="*,Auto" MinimumHeightRequest="48">
+                                        <controls:SectionTitle Text="{TemplateBinding Title}" IsPageTitle="True" VerticalOptions="Center" />
+                                        <controls:Key Grid.Column="1"
+                                                      Margin="16,0,0,0"
+                                                      Text="{TemplateBinding KeyText}"
+                                                      Command="{TemplateBinding KeyCommand}"
+                                                      IsVisible="{TemplateBinding KeyText, Converter={StaticResource HasText}}" />
+                                    </Grid>
+                                    <ContentPresenter Grid.Row="1" />
+                                </Grid>
+
+                                <controls:Plate Grid.Row="1" HasScrews="False" />
+                                <controls:TabKeys Grid.Row="1" Padding="8" Current="{TemplateBinding Title}" />
+
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
 
         </ResourceDictionary>

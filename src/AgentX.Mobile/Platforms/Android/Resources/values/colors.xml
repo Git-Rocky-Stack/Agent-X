@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What Android itself paints: the bars above and below the app, the text cursor and its handles.
+     The chassis is dark in both finishes, so these do not change with the phone's setting. -->
+<resources>
+    <color name="colorPrimary">#08090A</color>
+    <color name="colorPrimaryDark">#08090A</color>
+    <color name="colorAccent">#FFC865</color>
+</resources>

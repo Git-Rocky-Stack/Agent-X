@@ -93,7 +93,7 @@
   "UserGuide_MobileCompanion_Pairing_Title.Text": "デバイスの接続",
   "UserGuide_MobileCompanion_Step1.Text": "Android スマートフォンまたは Android エミュレーターに Agent-X Mobile アプリをインストールします。iOS 版はまだありません。",
   "UserGuide_MobileCompanion_Step2.Text": "デスクトップに接続できるようにします。Android エミュレーターからは http://10.0.2.2:9846 でこのコンピューターに接続できます。スマートフォンの場合は USB で接続し、コンピューターで adb reverse tcp:9846 tcp:9846 を実行してから http://localhost:9846 を使います。デスクトップの 設定 > 接続 で [ローカル API] がオンになっている必要があります。",
-  "UserGuide_MobileCompanion_Step3.Text": "アプリの設定でその URL を入力し、デスクトップの 設定 > 接続 から API トークンを貼り付けて [Save] をタップし、[Test Connection] をタップしてデスクトップが応答することを確認します。QR コードやペアリング コードはなく、トークンそのものがペアリングです。デスクトップでトークンを再生成すると、新しいトークンを貼り付けるまで電話は切断されます。",
+  "UserGuide_MobileCompanion_Step3.Text": "アプリの設定で、デスクトップの 設定 > 接続 から API トークンを貼り付け、エミュレーターを使う場合はアドレスを変更して、[Connect] をタップします。デスクトップが応答するかどうかがすぐに表示されます。QR コードやペアリング コードはなく、トークンそのものがペアリングです。デスクトップでトークンを再生成すると、新しいトークンを貼り付けるまで電話は切断されます。",
   "UserGuide_MobileCompanion_Features_Title.Text": "モバイル機能",
   "UserGuide_MobileCompanion_Feature1_Title.Text": "会話の一覧",
   "UserGuide_MobileCompanion_Feature1_Description.Text": "デスクトップに保存されている会話を、タイトル、モデル、メッセージ数、最終更新日時とともに確認できます。電話ではメッセージの閲覧やチャットはできないため、会話はデスクトップで開いてください。",

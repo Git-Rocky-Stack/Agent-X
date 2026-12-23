@@ -1,32 +1,22 @@
+using AgentX.Mobile.Controls;
 using AgentX.Mobile.ViewModels;
 
 namespace AgentX.Mobile.Views;
 
-/// <summary>
-/// Displays all documents from the AgentX knowledge vault via the REST API.
-/// Refreshes when the page appears and when the user taps the toolbar refresh button.
-/// </summary>
-public sealed partial class DocumentsPage : ContentPage
+/// <summary>The documents in the knowledge vault.</summary>
+public sealed partial class DocumentsPage : PlatePage
 {
-    private readonly DocumentsViewModel _vm;
+    private readonly DocumentsViewModel _viewModel;
 
-    public DocumentsPage(DocumentsViewModel vm)
+    public DocumentsPage(DocumentsViewModel viewModel)
     {
         InitializeComponent();
-        _vm = vm;
-        BindingContext = vm;
+        BindingContext = _viewModel = viewModel;
     }
 
-    /// <inheritdoc/>
-    protected override async void OnAppearing()
+    protected override void OnAppearing()
     {
         base.OnAppearing();
-
-        // Only load on first appearance or when the list is empty to avoid
-        // redundant network calls every time the user switches tabs.
-        if (_vm.Documents.Count == 0)
-        {
-            await _vm.LoadAsync().ConfigureAwait(false);
-        }
+        _ = _viewModel.LoadIfNeededAsync();
     }
 }

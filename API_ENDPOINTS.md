@@ -445,23 +445,24 @@ and the same bearer token.
 
 | Route | Used by |
 |-------|---------|
-| `GET /api/health` | **Settings > Test Connection**, which probes the URL and token on screen with a separate client and shows the version, uptime and counts |
-| `GET /api/documents` | Documents tab |
-| `GET /api/conversations` | Conversations tab |
-| `POST /api/search` | Search tab, with `topK` 20 and `minScore` 0.3 |
+| `GET /api/health` | **Settings > Connect**, which keeps the address and token on screen and shows the version and counts |
+| `GET /api/documents` | Documents page |
+| `GET /api/conversations` | Chats page |
+| `POST /api/search` | Search page, with `topK` 20 and `minScore` 0.3 |
 
 The client also has methods for `GET /api/documents/{id}`, `GET /api/conversations/{id}` and
 `GET /api/collections`, but no page calls them.
 
-- **Pairing:** paste the desktop token into the app's **Settings > API Token** and tap **Save**.
+- **Pairing:** paste the desktop token into the app's **Settings > API token** and tap **Connect**.
   The token is kept in Android secure storage. There is no QR pairing and no sync API.
 - **Reaching the desktop:** the listener is loopback only, so the app connects through the
   emulator alias `http://10.0.2.2:9846` (sending `Host: localhost:9846`) or, on a phone, through
   `adb reverse tcp:9846 tcp:9846` and `http://localhost:9846`. The client refuses plain HTTP to any
   other host and requires HTTPS there, which the desktop does not serve, so LAN connections are not
   supported. See [`docs/MOBILE-TRANSPORT.md`](docs/MOBILE-TRANSPORT.md).
-- Requests time out after 15 seconds. A `401` or `403` is shown as not paired, no answer as
-  "Cannot reach Agent-X", and any other error status with the envelope's `error` text.
+- Requests time out after 15 seconds. Without a token nothing is sent. A `401` or `403` is shown as
+  "Agent-X does not accept the token", no answer as "Agent-X did not answer", and any other error
+  status as a plain sentence; the envelope's `error` text goes to the app's log.
 
 ---
 

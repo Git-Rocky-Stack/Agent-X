@@ -36,7 +36,7 @@ mobile client is hardened. Traffic never leaves the device and the computer it i
 The Local API is on by default. In Agent-X on the desktop, open **Settings**, section
 **Connections**:
 
-- **Enable Local API** turns the listener on or off. The change takes effect when you save settings.
+- **Local API** turns the listener on or off. The change takes effect when you save settings.
 - **API Token** shows the token (masked until you press **Show**). **Copy** copies the real token.
   **Regenerate** replaces it and revokes the old one at once, so a paired phone must be given the
   new token.
@@ -57,19 +57,20 @@ Forward the desktop port over the USB (adb) connection, then connect to localhos
 
 ```
 adb reverse tcp:9846 tcp:9846
-# then, in the app, set the API URL to:
-http://localhost:9846
 ```
+
+The app's **Address** is `http://localhost:9846` from the start, so nothing else needs to change.
 
 The forward lasts while the device stays connected and the adb server runs. Repeat the command after
 reconnecting.
 
 ### In the app
 
-Open the app's **Settings** tab, enter the **Agent-X API URL** and the **API Token**, tap **Test
-Connection** (it checks the values on screen without applying them), then **Save**. **Reset to
-Default** puts `http://localhost:9846` back. The URL is kept in app preferences; the token is kept
-in the platform's secure storage.
+Open **Settings**, paste the **API token**, change the **Address** if you use the emulator alias, and
+tap **Connect**. The app keeps both values, uses them from then on, and says at once whether Agent-X
+answers to them. **Default Address** appears when the address was changed and puts
+`http://localhost:9846` back. The address is kept in app preferences; the token is kept in the
+platform's secure storage, and Android's backup is switched off for the app.
 
 ### Two platform details
 
@@ -90,10 +91,11 @@ empty list:
 
 | Status | Meaning |
 |---|---|
-| Unauthorized ("Not paired") | The desktop answered 401 or 403: no token, a mistyped one, or one that was regenerated. |
-| Unreachable ("Cannot reach Agent-X") | No HTTP answer: the desktop app or its Local API is off, the URL is wrong, `adb reverse` is missing, the platform blocked the request, or it timed out (15 seconds). |
+| NotPaired ("This phone is not connected to Agent-X yet") | No token was entered, so nothing was sent. |
+| Unauthorized ("Agent-X does not accept the token") | The desktop answered 401 or 403: the token is mistyped or was regenerated. |
+| Unreachable ("Agent-X did not answer") | No HTTP answer: the desktop app or its Local API is off, the URL is wrong, `adb reverse` is missing, the platform blocked the request, or it timed out (15 seconds). |
 | NotFound | The desktop answered 404: an unknown document or conversation, or a route this desktop build does not have. |
-| Error | The desktop answered with another error status (the message from its `{success, data, error}` envelope is shown), or sent a response the app cannot read. |
+| Error | The desktop answered with another error status, or sent a response the app cannot read. The status and the `error` of its `{success, data, error}` envelope go to the app's log. |
 
 The token saved at pairing is loaded from secure storage before the client's first request, so a
 page that loads during startup is never sent without it.
@@ -102,8 +104,8 @@ page that loads during startup is never sent without it.
 
 `AgentXApiClient` (`src/AgentX.Mobile/Services/AgentXApiClient.cs`):
 
-- **Rejects plaintext HTTP to any non-loopback host** with an `ArgumentException`. Settings shows
-  the message instead of crashing, and an invalid URL is never saved.
+- **Rejects plaintext HTTP to any non-loopback host** with an `ApiAddressException`. Settings shows
+  the message instead of crashing, and an address the client refuses is never saved.
 - **Never accepts every TLS certificate.** When an SPKI SHA-256 pin is set
   (`SetPinnedServerCertificate`), an HTTPS leaf certificate must match it (constant-time compare);
   otherwise the platform's default chain validation applies. Nothing calls
@@ -125,15 +127,17 @@ Connecting a phone across the LAN would need all of the following, none of which
 
 `.github/workflows/android-build.yml` installs the `maui-android` workload and builds
 `src/AgentX.Mobile` (`net8.0-android`, Release) on pushes to `main` and on pull requests that change
-the mobile project, `Directory.Build.props`, `global.json` or the workflow itself. It is a
-hard gate (no `continue-on-error`). The mobile project is not in `AgentX.sln`, so the desktop build
-never needs the MAUI workloads. The iOS target is conditioned out on Linux (the full `maui` workload
-is not supported there) and is not built in CI; it needs a macOS runner.
+the mobile project, the hardware art it shares with the desktop app (`src/AgentX.App/Assets/Hardware`),
+`Directory.Build.props`, `global.json` or the workflow itself. It is a hard gate (no
+`continue-on-error`). The mobile project is not in `AgentX.sln`, so the desktop build never needs the
+MAUI workloads. It targets Android only: there is no iOS head.
 
 A green build does not prove the pages load. Every page used to crash on first display with
 "StaticResource not found" because its converters were added from code-behind after
 `InitializeComponent` had already resolved the keys; they are now declared in `App.xaml`. The build
-cannot see that class of failure, and there is no device or emulator smoke test yet.
+cannot see that class of failure, and there is no device or emulator smoke test in CI yet. The
+client, the models and the list and search view models are tested in `tests/AgentX.Tests/Mobile`,
+the client against the desktop's real `ApiHostService`.
 
 ### Root cause of the earlier "compile-unverified" status (AX-QA-004)
 

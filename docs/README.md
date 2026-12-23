@@ -649,7 +649,7 @@ Synced events and messages are accepted into the vault automatically as document
 
 ### Android Companion
 
-`src/AgentX.Mobile` is a .NET MAUI app for Android with Documents, Conversations, Search and Settings pages. It only reads. Because the local API answers on the PC's loopback address only, the phone reaches it through the Android emulator (`http://10.0.2.2:9846`) or over USB with `adb reverse tcp:9846 tcp:9846`; there is no connection over the local network. See [MOBILE-TRANSPORT.md](MOBILE-TRANSPORT.md).
+`src/AgentX.Mobile` is a .NET MAUI app for Android with Documents, Search, Chats and Settings pages. It only reads. Paste the API Token from Settings > Connections into its Settings page and tap **Connect**. Because the local API answers on the PC's loopback address only, the phone reaches it through the Android emulator (`http://10.0.2.2:9846`) or over USB with `adb reverse tcp:9846 tcp:9846`; there is no connection over the local network. See [MOBILE-TRANSPORT.md](MOBILE-TRANSPORT.md).
 
 ### Plugins
 

@@ -26,8 +26,8 @@ Every gating workflow runs on pull requests and on pushes to `main`, filtered by
 | Format | `**/*.cs`, `**/*.csproj`, `.editorconfig`, `.gitattributes`, `Directory.Build.props`, `Directory.Packages.props`, `global.json`, the workflow file |
 | LocaleAudit | Pull requests: `src/AgentX.App/**/*.xaml`, `src/**/*.cs`, `src/AgentX.App/Strings/**/*.resw`, `scripts/translations/**`, `tools/LocaleAudit/**`, `tests/LocaleAudit.Tests/**`. Pushes to `main`: every push. |
 | Dependency Audit | `**/*.csproj`, `Directory.Build.props`, `Directory.Packages.props`, `global.json`, the workflow file, and weekly on Monday at 07:00 UTC |
-| Extension CI | `browser-extension/**`, the workflow file |
-| Android Build | `src/AgentX.Mobile/**`, `Directory.Build.props`, `global.json`, the workflow file |
+| Extension CI | `browser-extension/**`, `src/AgentX.App/Assets/Hardware/**`, the workflow file |
+| Android Build | `src/AgentX.Mobile/**`, `src/AgentX.App/Assets/Hardware/**`, `Directory.Build.props`, `global.json`, the workflow file |
 
 ### Build & Test
 
@@ -81,7 +81,7 @@ outside the solution) and scans it the same way. Both upload their reports as ar
 | `npm audit` (extension) | Added | `extension-ci.yml` - `npm audit --audit-level=high` over the full tree. The earlier `--omit=dev` form audited an empty set, because every extension package is a devDependency, and could never fail. |
 | NuGet vulnerability checks | Added | `dependency-audit.yml` - the solution, the sample plugin and `AgentX.Mobile`, with an empty allowlist (see below) |
 | Build Android | Added (blocking) | `android-build.yml` installs the `maui-android` workload and builds `src/AgentX.Mobile` (`net8.0-android`) on every change under it, as a hard gate (no `continue-on-error`), so the mobile code, including the AX-QA-005 transport hardening, can no longer drift compile-unverified (AX-QA-004). The project stays out of `AgentX.sln` so the Windows desktop build is unaffected; transport decision in [`MOBILE-TRANSPORT.md`](MOBILE-TRANSPORT.md). |
-| Build iOS | Deferred (AX-QA-004) | Requires a macOS runner toolchain. On Linux the mobile project targets `net8.0-android` only. |
+| Build iOS | Not applicable | The companion targets `net8.0-android` only; it has no iOS head. |
 | Enforce code coverage | Added | `build-test.yml` collects coverage on the test run and `scripts/check-coverage.ps1` gates it (AX-QA-009). Global floor plus elevated floors for critical namespaces; see [Coverage gate](#coverage-gate-ax-qa-009) below. |
 | `dotnet format --verify-no-changes` | Added | `format.yml`. The mechanical normalization (LF via `.gitattributes eol=lf`, whitespace, using order) landed in the same change as the gate, with no functional edits mixed in (AX-QA-012 resolved). The gate runs at **default severity**: formatting and imports only; info-level analyzer refactors (CA1861, IDE0300) are out of scope. |
 | Publish / install / smoke-test the Windows artifact | Deferred (AX-QA-001 / 007) | Belongs to the signed release pipeline (`scripts/build-installers.ps1`), which the maintainer runs manually. |
@@ -246,8 +246,7 @@ npm run build
 npm audit --audit-level=high
 ```
 
-Android companion (on Windows and macOS the project also targets `net8.0-ios`, which needs the
-iOS workload; CI builds on Linux, where it targets Android only):
+Android companion (needs a JDK 17 and the Android SDK):
 
 ```bash
 dotnet workload install maui-android
