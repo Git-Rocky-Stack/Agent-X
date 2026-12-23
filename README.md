@@ -112,7 +112,7 @@ Requirements: Windows 10 build 19041 or later, or Windows 11, on x64. No account
 
 **Platform**
 - Six UI languages: English, German, Spanish, French, Japanese and Simplified Chinese, chosen in Settings or taken from Windows. Pages, messages and the in-app user guide are translated.
-- The Command Console design system ([`DESIGN.md`](DESIGN.md)): a hardware-instrument look with live status lamps and phosphor readouts, in Night Ops (dark) and Day Shift (light), plus a HighContrast theme that follows Windows.
+- The Solid State design system ([`DESIGN.md`](DESIGN.md)): metal plates, glass displays and live status lamps, in a dark and a light theme, plus a High Contrast theme that follows Windows. No icons: every control is named in words.
 - 29 pages, an in-app user guide and first-run onboarding. A structural test checks that every interactive control has an accessible name.
 - A browser extension that clips pages into the Smart Inbox, and a read-only Android companion (.NET MAUI) that browses and searches your vault over USB (`adb reverse`) or from the Android emulator.
 
@@ -133,7 +133,7 @@ Product, architecture and developer documentation lives under [`docs/`](docs/REA
 | [`docs/user-guide/templates/README.md`](docs/user-guide/templates/README.md) | Built-in prompts, workflow templates and export templates |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | System architecture, startup sequence, data-layer design |
 | [`docs/DEVELOPER-GUIDE.md`](docs/DEVELOPER-GUIDE.md) | Services, dependency injection, migrations, error handling, extension points |
-| [`DESIGN.md`](DESIGN.md) | The Command Console design system: tokens, typography, hardware recipes, status semantics (the source of truth for all UI work) |
+| [`DESIGN.md`](DESIGN.md) | The Solid State design system: materials, color, type, spacing, controls, motion and wording |
 | [`docs/API-REFERENCE.md`](docs/API-REFERENCE.md) | Public API reference |
 | [`API_ENDPOINTS.md`](API_ENDPOINTS.md) | The local REST API, and every outbound connection the app can make |
 | [`docs/PLUGIN-DEVELOPMENT-GUIDE.md`](docs/PLUGIN-DEVELOPMENT-GUIDE.md) | Plugin development |

@@ -101,10 +101,6 @@ browser-extension/src/content/extractors.ts
 # Imported by background.ts:9 and instantiated at background.ts:12 (new AgentXApi()).
 browser-extension/src/api/agentx-api.ts
 
-# --- Third-party text this repo does not author ---
-# Upstream licence for the Iosevka typeface. Editing it would be a licence violation.
-src/AgentX.App/Assets/Fonts/LICENSE-Iosevka.md
-
 # --- Manual QA scripts: instructions to a human, not claims about code ---
 # Steps a tester performs ("Enable the watcher, drop a file in"). The heuristic reads
 # the imperative as a capability claim; the checklist asserts nothing about what ships.

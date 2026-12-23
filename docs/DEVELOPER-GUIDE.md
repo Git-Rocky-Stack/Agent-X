@@ -2078,9 +2078,9 @@ own files next to `ChatViewModel`. Interfaces sit next to their implementations.
 
 ### 13.6 XAML Conventions
 
-- **Read [DESIGN.md](../DESIGN.md) before any UI work.** It defines the Command Console design:
-  colors, type, spacing, depth recipes and lamp semantics. Guard tests enforce parts of it (4-pixel
-  spacing grid, the radius scale, banned hues).
+- **Read [DESIGN.md](../DESIGN.md) before any UI work.** It defines the Solid State design:
+  materials, colors, type, spacing, controls, motion and wording. Guard tests enforce parts of it
+  (spacing grid, corner radii, text styles, page columns, icons, wording).
 - `x:Name` in PascalCase; binding paths match view model property names; resource keys in `Styles/`
   in PascalCase (`TextPrimaryBrush`).
 - Brushes come from `ThemeResource`, so the Default, Light and HighContrast theme dictionaries all

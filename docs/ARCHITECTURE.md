@@ -501,8 +501,12 @@ pages), and item types such as `ChatMessageItem`, `ConversationListItem` and `Sy
 
 | Control | Purpose |
 |---|---|
-| `Faceplate` | The raised panel of the DESIGN.md depth system, with a kicker line (template in `Themes/Generic.xaml`). |
-| `LampTile` | A status lamp with the DESIGN.md LED semantics; raises `Invoked` when clicked. |
+| `Faceplate`, `Tray`, `Display` | The surfaces of [`DESIGN.md`](../DESIGN.md): a screwed metal plate, a recess in it, and a dark glass with a phosphor reading (templates in `Themes/Generic.xaml`). |
+| `Led`, `StatusLamp`, `LampTile` | A lamp; a lamp with its state in words; a lamp of the instrument strip, which raises `Invoked` when clicked. `StripLamps` reads the strip's lamps off the state of the app. |
+| `EngravedLabel`, `Readout`, `DigitReadout` | Engraved lettering; a figure with its label on a display; the seven-segment counts of the strip. |
+| `GraphMark` | The mark of a document (disc), collection (square) or tag (diamond) in the knowledge graph. |
+| `OutcomeNote` | What a key's action came to, beside the key; announced to screen readers. |
+| `CopyButton`, `ModelDownloadPanel`, `FlowPanel` | A copy key that says "Copied" on itself; a model download with progress and Cancel; a panel that wraps its children. |
 | `SegmentMeter` | A segmented meter (green to 60%, amber to 85%, red above). |
 | `MarkdownMessageControl` | Renders chat answers from `MarkdownParser` segments: text with bold and inline code, headings, bulleted and numbered list items, and fenced code blocks with syntax highlighting (`CodeTokenizer`) and a Copy button. |
 | `NotificationOverlay` | Toast notifications from `INotificationService`, top right. |
@@ -513,20 +517,18 @@ Markdig; it covers the patterns AI answers use.
 
 ### 5.5 Value Converters
 
-Eleven `IValueConverter` implementations live in `Converters/`. Pages declare the ones they use in
-their own resources.
+Six `IValueConverter` implementations live in `Converters/`. Pages declare the ones they use in
+their own resources. Anything that needs words, dates or colours is worked out in the view model or
+in a static page function instead.
 
 | Converter | Input | Output | Use |
 |---|---|---|---|
 | `BoolToOpacityConverter` | `bool` | `double` (1.0, or 0.5 by default for false) | Fade disabled content |
 | `BoolToVisibilityConverter` | `bool` | `Visibility` (with `IsInverted`) | Show or hide elements |
 | `CountToVisibilityConverter` | number | `Visibility` | Show only when a list has items |
-| `DoubleToStringConverter` | `double` | `string` | Numbers in templates |
 | `InverseBoolConverter` | `bool` | `bool` | Inverse binding |
-| `NullToVisibilityConverter` | `object?` | `Visibility` | Null checks |
-| `StringEmptyToVisibilityConverter` | `string?` | `Visibility` | Collapse on null or empty |
+| `NullToVisibilityConverter` | `object?` | `Visibility` (with `IsInverted`) | Null checks |
 | `StringToVisibilityConverter` | `string?` | `Visibility` | Collapse on null, empty or whitespace |
-| `TimeAgoConverter` | `DateTime` / `DateTimeOffset` | `string` ("5m ago", "just now", or a date) | Relative times, in the user's language |
 
 ### 5.6 XAML Resource Dictionaries and Theming
 
@@ -534,21 +536,19 @@ their own resources.
 
 | File | Contents |
 |---|---|
-| `Colors.xaml` | Command Console token layer: armed red `#AA2024` accent, LED status vocabulary, well and LCD display tokens, spacing and radius scales, and Fluent lightweight overrides, defined per theme in `ThemeDictionaries` (dark, light, high contrast) |
-| `Typography.xaml` | The bundled typefaces (Public Sans body, Archivo Expanded stencil placards, Departure Mono telemetry, Iosevka Term streams and code) and the heading, body and metric style scales |
-| `Hardware.xaml` | Faceplate, recessed-well, lamp-tile, and machined and armed cap button recipes (the hardware depth system) |
-| `Controls.xaml` | Button, card and input styles |
-| `Navigation.xaml` | NavigationView overrides, item styles, section header placards |
-| `Chat.xaml` | Message styles, role colors, streaming indicator |
-| `Documents.xaml` | Document card layouts, status badges |
+| `Colors.xaml` | Colours, corner radii, page padding and the Fluent overrides, per theme (`ThemeDictionaries`: dark, light, high contrast) |
+| `Hardware.xaml` | The materials: plates, glass, rubber keys, engraving and lamps, per theme |
+| `Typography.xaml` | The two typefaces (Segoe UI on metal, Consolas on displays) and every text style |
+| `Controls.xaml` | Keys, switches, fields, lists, dialogs and the plate styles |
+| `Navigation.xaml` | The rail |
+| `Chat.xaml` | Messages, the input bar, the conversation list |
+| `Documents.xaml` | Document rows and cards, the drop zone |
 | `UserGuideSections.xaml` | User Guide section templates (it merges the `UserGuideSections.*.xaml` parts) |
 
-The visual system is defined in [`DESIGN.md`](../DESIGN.md) at the repository root, the source of
-truth for all tokens, recipes and rules. The application ships three themes: dark (Night Shift, the
-default), light (Day Shift, brushed silver), and high contrast (bound to `SystemColor*` tokens and
-exempt from the hardware skin). Display surfaces (LCD wells, lamp caps and the instrument strip)
-stay dark in both the dark and light themes by design. `IThemeService` applies the theme saved in
-settings at startup.
+The visual system is defined in [`DESIGN.md`](../DESIGN.md) at the repository root. The application
+ships three themes: dark (the default), light, and high contrast, which is bound to `SystemColor*`
+tokens and has none of the metalwork. Displays, fields and lamps look the same in the dark and the
+light theme by design. `IThemeService` applies the theme saved in settings at startup.
 
 ### 5.7 Keyboard Shortcut System
 

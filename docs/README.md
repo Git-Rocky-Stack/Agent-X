@@ -361,7 +361,7 @@ Outside the solution: `src/AgentX.Mobile` (the MAUI Android companion), `browser
 - **Composition root.** `App.xaml.cs` builds the host with `Microsoft.Extensions.Hosting`, registers the services, loads `appsettings.json` and `RagPrompts.json`, and configures Serilog.
 - **Shell.** `MainWindow` hosts the `NavigationView` rail and the page `Frame`, the Command Palette, Jump To (`MainWindow.JumpTo.cs`), keyboard shortcut routing (`ShortcutCatalog`, `ShortcutInputRouter`), the status strip, the notification-area icon and the onboarding flow (`MainWindow.StatusTrayOnboarding.cs`), and the window backdrop (Mica Alt, then Desktop Acrylic, then a solid background, in `ChromeService`).
 - **Views and view models.** Pages in `Views/`, view models in `ViewModels/` built with `CommunityToolkit.Mvvm` (`ObservableObject`, `[ObservableProperty]`, `[RelayCommand]`). Pages keep their instance in the `Frame` cache (`NavigationCacheMode="Enabled"`), except the Knowledge Graph and Onboarding, which are rebuilt on each visit. Some pages create their view model with `PageViewModelFactory.Create<T>()`, which uses `ActivatorUtilities` so the root container does not hold a disposable view model after its page is gone; the others, and code outside constructors, resolve services with `App.GetService<T>()`.
-- **Resources.** UI text comes from `Strings/<locale>/Resources.resw` through `x:Uid`; styles and theme dictionaries follow the Command Console design system in [DESIGN.md](../DESIGN.md).
+- **Resources.** UI text comes from `Strings/<locale>/Resources.resw` through `x:Uid`; styles and theme dictionaries follow the Solid State design system in [DESIGN.md](../DESIGN.md).
 
 ### AgentX.Core
 
@@ -701,7 +701,7 @@ Agent-X/
             Converters/, Helpers/, Models/, Selectors/
             Services/           Shortcuts, localization, theme, tray, status strip, Operations
             Strings/<locale>/   Resources.resw for en-US, de, es, fr, ja, zh-CN
-            Styles/, Themes/    Resource dictionaries (Command Console design system)
+            Styles/, Themes/    Resource dictionaries (Solid State design system)
             ViewModels/         Page and dialog view models
             Views/              Pages, dialogs, Quick Chat window
             appsettings.json    Rag section
@@ -770,7 +770,7 @@ Agent-X/
 | [API-REFERENCE.md](API-REFERENCE.md), [MOBILE-TRANSPORT.md](MOBILE-TRANSPORT.md) | Local REST API and the Android connection |
 | [PLUGIN-DEVELOPMENT-GUIDE.md](PLUGIN-DEVELOPMENT-GUIDE.md) | Writing plugins |
 | [CI.md](CI.md), [RELEASE-SIGNING.md](RELEASE-SIGNING.md) | CI workflows and signing releases |
-| [DESIGN.md](../DESIGN.md) | The Command Console design system |
+| [DESIGN.md](../DESIGN.md) | The Solid State design system |
 
 ---
 
