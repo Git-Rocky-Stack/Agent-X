@@ -6,12 +6,14 @@
     xmlns:vm="using:AgentX.App.ViewModels"
     xmlns:converters="using:AgentX.App.Converters"
     xmlns:controls="using:AgentX.App.Controls"
+    xmlns:local="using:AgentX.App.Views"
     x:Name="DashboardRoot"
     Background="Transparent"
     NavigationCacheMode="Enabled">
 
     <Page.Resources>
         <converters:BoolToVisibilityConverter x:Key="BoolToVis" />
+        <converters:StringToVisibilityConverter x:Key="StringToVis" />
         <converters:BoolToVisibilityConverter x:Key="InverseBoolToVis" IsInverted="True" />
         <converters:DoubleToStringConverter x:Key="DoubleToStringConverter" />
     </Page.Resources>
@@ -26,14 +28,14 @@
                 <!-- ==========================================================
                      ROW 0: PAGE HEADER
                      ========================================================== -->
-                <Grid>
+                <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="Dash_Title" Text="Dashboard"
+                        <controls:EngravedLabel x:Uid="Dash_Title" Text="DASHBOARD"
                                    Style="{StaticResource PageTitleStyle}" />
                         <TextBlock x:Uid="Dash_Subtitle" Text="Your private AI intelligence center. Your documents and conversations stay on this computer unless you choose a cloud AI provider or set up web search."
                                    Style="{StaticResource BodySecondaryStyle}" />
@@ -82,11 +84,19 @@
                                        TextWrapping="Wrap" />
                         </StackPanel>
 
+                        <!-- The one thing to do from here: set the AI up, or use it -->
                         <Button Grid.Column="1"
                                 x:Uid="Dash_SetupAiBtn" Content="Setup AI"
                                 Style="{StaticResource AccentButtonStyle}"
                                 VerticalAlignment="Center"
+                                Visibility="{x:Bind ViewModel.IsOllamaConnected, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}"
                                 Command="{x:Bind ViewModel.SetupAiCommand}" />
+                        <Button Grid.Column="1"
+                                x:Uid="Dash_NewChatLabel" Content="New Chat"
+                                Style="{StaticResource AccentButtonStyle}"
+                                VerticalAlignment="Center"
+                                Visibility="{x:Bind ViewModel.IsOllamaConnected, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                                Command="{x:Bind ViewModel.StartNewChatCommand}" />
                     </Grid>
                 </controls:Tray>
 
@@ -113,17 +123,18 @@
 
                         <controls:Readout Grid.Column="0" x:Uid="Dash_DocsOverline" Label="DOCUMENTS"
                                           Value="{x:Bind ViewModel.TotalDocuments, Mode=OneWay}">
-                            <TextBlock Style="{StaticResource StreamDimStyle}">
-                                <Run x:Uid="Dash_CollectionsRun" Text="Collections: " /><Run Text="{x:Bind ViewModel.TotalCollections, Mode=OneWay}" />
-                            </TextBlock>
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{x:Bind ViewModel.IndexedLabel, Mode=OneWay}"
+                                           Style="{StaticResource StreamDimStyle}"
+                                           Visibility="{x:Bind ViewModel.IndexedLabel, Mode=OneWay, Converter={StaticResource StringToVis}}" />
+                                <TextBlock Style="{StaticResource StreamDimStyle}">
+                                    <Run x:Uid="Dash_CollectionsRun" Text="Collections: " /><Run Text="{x:Bind ViewModel.TotalCollections, Mode=OneWay}" />
+                                </TextBlock>
+                            </StackPanel>
                         </controls:Readout>
 
                         <controls:Readout Grid.Column="1" x:Uid="Dash_StorageOverline" Label="STORAGE"
-                                          Value="{x:Bind ViewModel.TotalStorageSize, Mode=OneWay}">
-                            <TextBlock Style="{StaticResource StreamDimStyle}">
-                                <Run Text="{x:Bind ViewModel.IndexedPercent, Mode=OneWay}" /><Run x:Uid="Dash_IndexedRun" Text="% indexed" />
-                            </TextBlock>
-                        </controls:Readout>
+                                          Value="{x:Bind ViewModel.TotalStorageSize, Mode=OneWay}" />
 
                         <controls:Readout Grid.Column="2" x:Uid="Dash_AiSessionsOverline" Label="AI SESSIONS"
                                           Value="{x:Bind ViewModel.TotalConversations, Mode=OneWay}">
@@ -147,199 +158,108 @@
                     </Grid>
                 </controls:Display>
 
-                <!-- ==========================================================
-                     ROW 4: OPERATIONS OVERVIEW
-                     ========================================================== -->
-                <StackPanel Spacing="16">
-                    <Grid>
+                <!-- What to do next -->
+                <StackPanel Spacing="16"
+                            Visibility="{x:Bind ViewModel.HasRecommendedActions, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <controls:EngravedLabel x:Uid="Dash_NextStepsTitle" Text="Recommended Next Steps"
+                                            Style="{StaticResource SectionTitleStyle}" />
+                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.RecommendedActions, Mode=OneWay}">
+                        <ItemsRepeater.Layout>
+                            <StackLayout Spacing="16" />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="vm:DashboardRecommendedActionItem">
+                                <Grid ColumnSpacing="24">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock Text="{x:Bind Title}"
+                                                   Style="{StaticResource BodyStrongStyle}" />
+                                        <TextBlock Text="{x:Bind Detail}"
+                                                   Style="{StaticResource BodySecondaryStyle}" />
+                                    </StackPanel>
+
+                                    <Button Grid.Column="1"
+                                            Command="{Binding ViewModel.OpenRecommendedActionCommand, ElementName=DashboardRoot}"
+                                            CommandParameter="{Binding}"
+                                            Content="{x:Bind CommandText}"
+                                            Style="{StaticResource SecondaryButtonStyle}"
+                                            VerticalAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+                </StackPanel>
+
+                <!-- One lamp for each operations area; the Operations page has the rest -->
+                <StackPanel Spacing="16"
+                            Visibility="{x:Bind ViewModel.HasOperations, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <Grid ColumnSpacing="16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-
-                        <StackPanel Spacing="8">
-                            <controls:EngravedLabel x:Uid="Dash_OpsOverviewTitle" Text="Operations Overview"
-                                       Style="{StaticResource SectionTitleStyle}" />
-                            <TextBlock x:Uid="Dash_OpsOverviewSubtitle" Text="Conversation intelligence, sync posture, connectors, ingestion backlog, and workflow activity from one surface."
-                                       Style="{StaticResource BodySecondaryStyle}"
-                                       TextWrapping="Wrap" />
-                        </StackPanel>
-
+                        <controls:EngravedLabel x:Uid="Dash_OpsOverviewTitle" Text="Operations Overview"
+                                                Style="{StaticResource SectionTitleStyle}" />
                         <Button Grid.Column="1"
                                 x:Uid="Dash_OpenOperationsBtn" Content="Open Operations"
-                                Style="{StaticResource SecondaryButtonStyle}"
-                                Command="{x:Bind ViewModel.NavigateToOperationsCommand}"
-                                VerticalAlignment="Center" />
+                                Style="{StaticResource ToolbarButtonStyle}"
+                                Command="{x:Bind ViewModel.NavigateToOperationsCommand}" />
                     </Grid>
 
-                    <Grid ColumnSpacing="16" RowSpacing="16">
+                    <Grid ColumnSpacing="16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
 
-                        <controls:Tray Grid.Row="0" Grid.Column="0" MinHeight="196">
-                            <Grid RowSpacing="16">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="2">
+                            <TextBlock x:Uid="Dash_ConvIntelOverline" Text="Conversation Intelligence"
+                                       Style="{StaticResource BodyStrongStyle}" />
+                            <controls:StatusLamp Status="{x:Bind ViewModel.Operations.ConversationIntelligence.StatusToneToken, Mode=OneWay}"
+                                                 Text="{x:Bind ViewModel.Operations.ConversationIntelligence.Status, Mode=OneWay}" />
+                        </StackPanel>
 
-                                <StackPanel Spacing="8">
-                                    <controls:EngravedLabel x:Uid="Dash_ConvIntelOverline" Text="CONVERSATION INTELLIGENCE"
-                                               Style="{StaticResource PlateLabelStyle}" />
-                                    <TextBlock Text="{x:Bind ViewModel.ConversationIntelligenceHeadline, Mode=OneWay}"
-                                               Style="{StaticResource HeadingSmallStyle}" />
-                                    <TextBlock Text="{x:Bind ViewModel.ConversationIntelligenceStatus, Mode=OneWay}"
-                                               Style="{StaticResource BodyStrongStyle}"
-                                               TextWrapping="Wrap" />
-                                    <TextBlock Text="{x:Bind ViewModel.ConversationIntelligenceDetail, Mode=OneWay}"
-                                               Style="{StaticResource CaptionStyle}"
-                                               TextWrapping="Wrap" />
-                                </StackPanel>
+                        <StackPanel Grid.Column="1" Spacing="2">
+                            <TextBlock x:Uid="Dash_SyncHealthOverline" Text="Sync Health"
+                                       Style="{StaticResource BodyStrongStyle}" />
+                            <controls:StatusLamp Status="{x:Bind ViewModel.Operations.SyncHealth.StatusToneToken, Mode=OneWay}"
+                                                 Text="{x:Bind ViewModel.Operations.SyncHealth.Status, Mode=OneWay}" />
+                        </StackPanel>
 
-                                <Button Grid.Row="2"
-                                        x:Uid="Dash_OpenAnalyticsBtn" Content="Open Analytics"
-                                        Style="{StaticResource CompactButtonStyle}"
-                                        HorizontalAlignment="Left"
-                                        Command="{x:Bind ViewModel.NavigateToAnalyticsCommand}" />
-                            </Grid>
-                        </controls:Tray>
+                        <StackPanel Grid.Column="2" Spacing="2">
+                            <TextBlock x:Uid="Dash_IngestionOverline" Text="Ingestion Backlog"
+                                       Style="{StaticResource BodyStrongStyle}" />
+                            <controls:StatusLamp Status="{x:Bind ViewModel.Operations.IngestionBacklog.StatusToneToken, Mode=OneWay}"
+                                                 Text="{x:Bind ViewModel.Operations.IngestionBacklog.Status, Mode=OneWay}" />
+                        </StackPanel>
 
-                        <controls:Tray Grid.Row="0" Grid.Column="1" MinHeight="196">
-                            <Grid RowSpacing="16">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
+                        <StackPanel Grid.Column="3" Spacing="2">
+                            <TextBlock x:Uid="Dash_WorkflowOverline" Text="Workflow Activity"
+                                       Style="{StaticResource BodyStrongStyle}" />
+                            <controls:StatusLamp Status="{x:Bind ViewModel.Operations.WorkflowActivity.StatusToneToken, Mode=OneWay}"
+                                                 Text="{x:Bind ViewModel.Operations.WorkflowActivity.Status, Mode=OneWay}" />
+                        </StackPanel>
 
-                                <StackPanel Spacing="8">
-                                    <controls:EngravedLabel x:Uid="Dash_SyncHealthOverline" Text="SYNC HEALTH"
-                                               Style="{StaticResource PlateLabelStyle}" />
-                                    <TextBlock Text="{x:Bind ViewModel.SyncHealthHeadline, Mode=OneWay}"
-                                               Style="{StaticResource HeadingSmallStyle}" />
-                                    <TextBlock Text="{x:Bind ViewModel.SyncHealthStatus, Mode=OneWay}"
-                                               Style="{StaticResource BodyStrongStyle}"
-                                               TextWrapping="Wrap" />
-                                    <TextBlock Text="{x:Bind ViewModel.SyncHealthDetail, Mode=OneWay}"
-                                               Style="{StaticResource CaptionStyle}"
-                                               TextWrapping="Wrap" />
-                                </StackPanel>
-
-                                <Button Grid.Row="2"
-                                        x:Uid="Dash_OpenSyncBtn" Content="Open Sync"
-                                        Style="{StaticResource CompactButtonStyle}"
-                                        HorizontalAlignment="Left"
-                                        Command="{x:Bind ViewModel.NavigateToSyncSettingsCommand}" />
-                            </Grid>
-                        </controls:Tray>
-
-                        <controls:Tray Grid.Row="0" Grid.Column="2" MinHeight="196">
-                            <Grid RowSpacing="16">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-
-                                <StackPanel Spacing="8">
-                                    <controls:EngravedLabel x:Uid="Dash_ConnectorsOverline" Text="CONNECTORS &amp; PLUGINS"
-                                               Style="{StaticResource PlateLabelStyle}" />
-                                    <TextBlock Text="{x:Bind ViewModel.ConnectorsHeadline, Mode=OneWay}"
-                                               Style="{StaticResource HeadingSmallStyle}" />
-                                    <TextBlock Text="{x:Bind ViewModel.ConnectorsStatus, Mode=OneWay}"
-                                               Style="{StaticResource BodyStrongStyle}"
-                                               TextWrapping="Wrap" />
-                                    <TextBlock Text="{x:Bind ViewModel.ConnectorsDetail, Mode=OneWay}"
-                                               Style="{StaticResource CaptionStyle}"
-                                               TextWrapping="Wrap" />
-                                </StackPanel>
-
-                                <Button Grid.Row="2"
-                                        x:Uid="Dash_OpenPluginsBtn" Content="Open Plugins"
-                                        Style="{StaticResource CompactButtonStyle}"
-                                        HorizontalAlignment="Left"
-                                        Command="{x:Bind ViewModel.NavigateToPluginManagerCommand}" />
-                            </Grid>
-                        </controls:Tray>
-
-                        <controls:Tray Grid.Row="1" Grid.Column="0" MinHeight="196">
-                            <Grid RowSpacing="16">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-
-                                <StackPanel Spacing="8">
-                                    <controls:EngravedLabel x:Uid="Dash_IngestionOverline" Text="INGESTION BACKLOG"
-                                               Style="{StaticResource PlateLabelStyle}" />
-                                    <TextBlock Text="{x:Bind ViewModel.InboxHeadline, Mode=OneWay}"
-                                               Style="{StaticResource HeadingSmallStyle}" />
-                                    <TextBlock Text="{x:Bind ViewModel.InboxStatus, Mode=OneWay}"
-                                               Style="{StaticResource BodyStrongStyle}"
-                                               TextWrapping="Wrap" />
-                                    <TextBlock Text="{x:Bind ViewModel.InboxDetail, Mode=OneWay}"
-                                               Style="{StaticResource CaptionStyle}"
-                                               TextWrapping="Wrap" />
-                                </StackPanel>
-
-                                <Button Grid.Row="2"
-                                        x:Uid="Dash_OpenInboxBtn" Content="Open Inbox"
-                                        Style="{StaticResource CompactButtonStyle}"
-                                        HorizontalAlignment="Left"
-                                        Command="{x:Bind ViewModel.NavigateToInboxCommand}" />
-                            </Grid>
-                        </controls:Tray>
-
-                        <controls:Tray Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" MinHeight="196">
-                            <Grid RowSpacing="16">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto" />
-                                    <RowDefinition Height="*" />
-                                    <RowDefinition Height="Auto" />
-                                </Grid.RowDefinitions>
-
-                                <StackPanel Spacing="8">
-                                    <controls:EngravedLabel x:Uid="Dash_WorkflowOverline" Text="WORKFLOW ACTIVITY"
-                                               Style="{StaticResource PlateLabelStyle}" />
-                                    <TextBlock Text="{x:Bind ViewModel.WorkflowHeadline, Mode=OneWay}"
-                                               Style="{StaticResource HeadingSmallStyle}" />
-                                    <TextBlock Text="{x:Bind ViewModel.WorkflowStatus, Mode=OneWay}"
-                                               Style="{StaticResource BodyStrongStyle}"
-                                               TextWrapping="Wrap" />
-                                    <StackPanel Orientation="Horizontal" Spacing="16">
-                                        <TextBlock VerticalAlignment="Center" Text="{x:Bind ViewModel.WorkflowRecentActivity, Mode=OneWay}"
-                                                   Style="{StaticResource CaptionStyle}" />
-                                        <TextBlock VerticalAlignment="Center" Text="{x:Bind ViewModel.WorkflowAverageDuration, Mode=OneWay}"
-                                                   Style="{StaticResource CaptionStyle}" />
-                                    </StackPanel>
-                                    <TextBlock Text="{x:Bind ViewModel.WorkflowDetail, Mode=OneWay}"
-                                               Style="{StaticResource CaptionStyle}"
-                                               TextWrapping="Wrap" />
-                                </StackPanel>
-
-                                <Button Grid.Row="2"
-                                        x:Uid="Dash_OpenWorkflowsBtn" Content="Open Workflows"
-                                        Style="{StaticResource CompactButtonStyle}"
-                                        HorizontalAlignment="Left"
-                                        Command="{x:Bind ViewModel.NavigateToWorkflowsCommand}" />
-                            </Grid>
-                        </controls:Tray>
+                        <StackPanel Grid.Column="4" Spacing="2">
+                            <TextBlock x:Uid="Dash_ConnectorsOverline" Text="Connectors &amp; Plugins"
+                                       Style="{StaticResource BodyStrongStyle}" />
+                            <controls:StatusLamp Status="{x:Bind ViewModel.Operations.Connectors.StatusToneToken, Mode=OneWay}"
+                                                 Text="{x:Bind ViewModel.Operations.Connectors.Status, Mode=OneWay}" />
+                        </StackPanel>
                     </Grid>
                 </StackPanel>
 
                 <!-- ==========================================================
                      ROW 5: RECENT ACTIVITY (2 columns)
                      ========================================================== -->
-                <Grid ColumnSpacing="16">
+                <Grid ColumnSpacing="36">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="*" />
@@ -347,7 +267,7 @@
 
                     <!-- Recent Documents -->
                     <StackPanel Grid.Column="0" Spacing="16">
-                        <Grid>
+                        <Grid ColumnSpacing="16">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
@@ -374,13 +294,17 @@
 
                         <!-- Document list -->
                         <ItemsRepeater Visibility="{x:Bind ViewModel.HasRecentDocuments, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                                       Margin="-12,-8,-12,0"
                                        ItemsSource="{x:Bind ViewModel.RecentDocuments, Mode=OneWay}">
                             <ItemsRepeater.Layout>
-                                <StackLayout Spacing="4" />
+                                <StackLayout />
                             </ItemsRepeater.Layout>
                             <ItemsRepeater.ItemTemplate>
                                 <DataTemplate x:DataType="vm:DashboardRecentDocumentItem">
-                                    <Border Style="{StaticResource ConversationItemStyle}">
+                                    <Button Style="{StaticResource RowButtonStyle}"
+                                            Command="{Binding ViewModel.OpenRecentDocumentCommand, ElementName=DashboardRoot}"
+                                            CommandParameter="{x:Bind}"
+                                            AutomationProperties.Name="{x:Bind FileName}">
                                         <Grid ColumnSpacing="12">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
@@ -394,7 +318,7 @@
                                                            MaxLines="1"
                                                            TextTrimming="CharacterEllipsis" />
                                                 <TextBlock Style="{StaticResource CaptionStyle}">
-                                                    <Run Text="{x:Bind FileType}" /><Run Text=" | " /><Run Text="{x:Bind FileSize}" />
+                                                    <Run Text="{x:Bind FileType}" /><Run Text=", " /><Run Text="{x:Bind FileSize}" />
                                                 </TextBlock>
                                             </StackPanel>
 
@@ -404,7 +328,7 @@
                                                        Style="{StaticResource CaptionStyle}"
                                                        VerticalAlignment="Center" />
                                         </Grid>
-                                    </Border>
+                                    </Button>
                                 </DataTemplate>
                             </ItemsRepeater.ItemTemplate>
                         </ItemsRepeater>
@@ -412,7 +336,7 @@
 
                     <!-- Recent Conversations -->
                     <StackPanel Grid.Column="1" Spacing="16">
-                        <Grid>
+                        <Grid ColumnSpacing="16">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
@@ -439,15 +363,17 @@
 
                         <!-- Conversation list -->
                         <ItemsRepeater Visibility="{x:Bind ViewModel.HasRecentConversations, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                                       Margin="-12,-8,-12,0"
                                        ItemsSource="{x:Bind ViewModel.RecentConversations, Mode=OneWay}">
                             <ItemsRepeater.Layout>
-                                <StackLayout Spacing="4" />
+                                <StackLayout />
                             </ItemsRepeater.Layout>
                             <ItemsRepeater.ItemTemplate>
                                 <DataTemplate x:DataType="vm:DashboardRecentConversationItem">
-                                    <Border Background="Transparent"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="12,8">
+                                    <Button Style="{StaticResource RowButtonStyle}"
+                                            Command="{Binding ViewModel.OpenRecentConversationCommand, ElementName=DashboardRoot}"
+                                            CommandParameter="{x:Bind}"
+                                            AutomationProperties.Name="{x:Bind Title}">
                                         <Grid ColumnSpacing="12">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
@@ -467,14 +393,12 @@
                                             </StackPanel>
 
                                             <!-- Time ago -->
-                                            <StackPanel Grid.Column="1" VerticalAlignment="Center"
-                                                        HorizontalAlignment="Right" Spacing="2">
-                                                <TextBlock Text="{x:Bind TimeAgo}"
-                                                           Style="{StaticResource CaptionStyle}"
-                                                           HorizontalAlignment="Right" />
-                                            </StackPanel>
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{x:Bind TimeAgo}"
+                                                       Style="{StaticResource CaptionStyle}"
+                                                       VerticalAlignment="Center" />
                                         </Grid>
-                                    </Border>
+                                    </Button>
                                 </DataTemplate>
                             </ItemsRepeater.ItemTemplate>
                         </ItemsRepeater>
@@ -484,7 +408,7 @@
                 <!-- ==========================================================
                      ROW 6: KNOWLEDGE INSIGHTS (2 columns)
                      ========================================================== -->
-                <Grid ColumnSpacing="16">
+                <Grid ColumnSpacing="36">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="*" />
@@ -595,32 +519,33 @@
                 <!-- ==========================================================
                      ROW 7: BELIEF CONFLICTS (Temporal Identity)
                      ========================================================== -->
-                <StackPanel Spacing="12">
-                    <!-- Header -->
-                    <Grid>
+                <StackPanel Spacing="12"
+                            Visibility="{x:Bind ViewModel.HasBeliefConflicts, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <Grid ColumnSpacing="16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <StackPanel Grid.Column="0" Spacing="8">
+                        <StackPanel Spacing="8">
                             <controls:EngravedLabel x:Uid="Dash_BeliefTitle" Text="Your Belief Evolution"
                                        Style="{StaticResource SectionTitleStyle}" />
                             <TextBlock Text="{x:Bind ViewModel.BeliefConflictsDetail, Mode=OneWay}"
-                                       Style="{StaticResource BodySecondaryStyle}"
-                                       TextWrapping="Wrap" />
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                                       Style="{StaticResource BodySecondaryStyle}" />
                             <controls:StatusLamp Status="conflict"
                                                  Text="{x:Bind ViewModel.BeliefConflictsHeadline, Mode=OneWay}"
-                                                 Visibility="{x:Bind ViewModel.HasBeliefConflicts, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
+                                                 HorizontalAlignment="Left" />
                         </StackPanel>
+
+                        <Button Grid.Column="1"
+                                x:Uid="Dash_ExplorePastSelfBtn" Content="Explore Past Self"
+                                Style="{StaticResource ToolbarButtonStyle}"
+                                VerticalAlignment="Top"
+                                Command="{x:Bind ViewModel.NavigateToPastSelfCommand}" />
                     </Grid>
 
                     <!-- Conflicts List -->
-                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.BeliefConflicts, Mode=OneWay}"
-                                   Visibility="{x:Bind ViewModel.HasBeliefConflicts, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.BeliefConflicts, Mode=OneWay}">
                         <ItemsRepeater.Layout>
                             <StackLayout Spacing="12" />
                         </ItemsRepeater.Layout>
@@ -682,232 +607,38 @@
                             </DataTemplate>
                         </ItemsRepeater.ItemTemplate>
                     </ItemsRepeater>
-
-                    <!-- Empty State -->
-                    <StackPanel Spacing="8"
-                                Visibility="{x:Bind ViewModel.HasBeliefConflicts, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}"
-                                Padding="0,8">
-                        <TextBlock x:Uid="Dash_NoBeliefTitle" Text="No belief evolution detected yet."
-                                   Style="{StaticResource BodySecondaryStyle}" />
-                        <TextBlock x:Uid="Dash_NoBeliefHint" Text="As you use the app, it will track when your views on topics evolve over time."
-                                   Style="{StaticResource CaptionStyle}" />
-                    </StackPanel>
-
-                    <!-- Action Button -->
-                    <Button x:Uid="Dash_ExplorePastSelfBtn" Content="Explore Past Self"
-                            Style="{StaticResource SecondaryButtonStyle}"
-                            Command="{x:Bind ViewModel.NavigateToPastSelfCommand}"
-                            HorizontalAlignment="Left" />
                 </StackPanel>
 
-                <!-- ==========================================================
-                     ROW 8: RECOMMENDED NEXT STEPS + QUICK LAUNCH
-                     ========================================================== -->
-                <StackPanel Spacing="16">
-                    <StackPanel Spacing="16">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Spacing="8">
-                                <controls:EngravedLabel x:Uid="Dash_NextStepsTitle" Text="Recommended Next Steps"
-                                           Style="{StaticResource SectionTitleStyle}" />
-                                <TextBlock x:Uid="Dash_NextStepsSubtitle" Text="The highest-leverage actions based on your current AI readiness, intake pressure, sync posture, and workflow momentum."
-                                           Style="{StaticResource BodySecondaryStyle}"
-                                           TextWrapping="Wrap" />
-                            </StackPanel>
-
-                        </Grid>
-
-                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.RecommendedActions, Mode=OneWay}">
-                            <ItemsRepeater.Layout>
-                                <UniformGridLayout MinItemWidth="260"
-                                                   MinItemHeight="0"
-                                                   MinColumnSpacing="12"
-                                                   MinRowSpacing="12"
-                                                   ItemsStretch="Fill" />
-                            </ItemsRepeater.Layout>
-                            <ItemsRepeater.ItemTemplate>
-                                <DataTemplate x:DataType="vm:DashboardRecommendedActionItem">
-                                    <Border Style="{StaticResource CardInsetStyle}"
-                                            Padding="16,12">
-                                        <Grid RowSpacing="12">
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="*" />
-                                                <RowDefinition Height="Auto" />
-                                            </Grid.RowDefinitions>
-
-                                            <Grid>
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-
-                                                <TextBlock Text="{x:Bind Title}"
-                                                           Style="{StaticResource BodyStrongStyle}"
-                                                           VerticalAlignment="Center"
-                                                           TextWrapping="WrapWholeWords" />
-
-                                            </Grid>
-
-                                            <TextBlock Grid.Row="1"
-                                                       Text="{x:Bind Detail}"
-                                                       Style="{StaticResource BodySecondaryStyle}"
-                                                       TextWrapping="WrapWholeWords" />
-
-                                            <Button Grid.Row="2"
-                                                    Command="{Binding ViewModel.OpenRecommendedActionCommand, ElementName=DashboardRoot}"
-                                                    CommandParameter="{Binding}"
-                                                    Content="{x:Bind CommandText}"
-                                                    Style="{StaticResource SecondaryButtonStyle}"
-                                                    HorizontalAlignment="Left" />
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsRepeater.ItemTemplate>
-                        </ItemsRepeater>
-                    </StackPanel>
-
-                    <Grid ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-
-                        <!-- New Chat: starts a conversation, like Ctrl+N -->
-                        <Button x:Uid="Dash_NewChatLabel" Content="New Chat" Grid.Column="0"
-                                Style="{StaticResource SecondaryButtonStyle}"
-                                HorizontalAlignment="Stretch"
-                                Command="{x:Bind ViewModel.StartNewChatCommand}" />
-
-                        <!-- Import Files -->
-                        <Button x:Uid="Dash_ImportFilesLabel" Content="Import Files" Grid.Column="1"
-                                Style="{StaticResource SecondaryButtonStyle}"
-                                HorizontalAlignment="Stretch"
-                                Command="{x:Bind ViewModel.NavigateToVaultCommand}" />
-
-                        <!-- Search -->
-                        <Button x:Uid="Dash_SearchLabel" Content="Search" Grid.Column="2"
-                                Style="{StaticResource SecondaryButtonStyle}"
-                                HorizontalAlignment="Stretch"
-                                Command="{x:Bind ViewModel.NavigateToSearchCommand}" />
-
-                        <!-- Ask Files -->
-                        <Button x:Uid="Dash_AskFilesLabel" Content="Ask Files" Grid.Column="3"
-                                Style="{StaticResource SecondaryButtonStyle}"
-                                HorizontalAlignment="Stretch"
-                                Command="{x:Bind ViewModel.NavigateToAskFilesCommand}" />
-
-                        <!-- Quick Actions -->
-                        <Button x:Uid="Dash_QuickActionsLabel" Content="Quick Actions" Grid.Column="4"
-                                Style="{StaticResource SecondaryButtonStyle}"
-                                HorizontalAlignment="Stretch"
-                                Command="{x:Bind ViewModel.NavigateToQuickActionsCommand}" />
-                    </Grid>
+                <!-- What leaves this computer: green when nothing does, amber and itemized when
+                     a cloud service is switched on -->
+                <StackPanel Spacing="4">
+                    <controls:StatusLamp Status="{x:Bind local:DashboardPage.PrivacyTone(ViewModel.IsFullyPrivate), Mode=OneWay}"
+                                         Text="{x:Bind ViewModel.PrivacyTitle, Mode=OneWay}"
+                                         HorizontalAlignment="Left" />
+                    <TextBlock Text="{x:Bind ViewModel.PrivacySummary, Mode=OneWay}"
+                               Style="{StaticResource BodySecondaryStyle}" />
+                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.PrivacyDisclosures, Mode=OneWay}"
+                                   Margin="0,8,0,0"
+                                   Visibility="{x:Bind ViewModel.IsFullyPrivate, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
+                        <ItemsRepeater.Layout>
+                            <StackLayout Spacing="8" />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="vm:DashboardPrivacyDisclosureItem">
+                                <Grid ColumnSpacing="24">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="200" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Bind Surface}"
+                                               Style="{StaticResource BodyStrongStyle}" />
+                                    <TextBlock Grid.Column="1" Text="{x:Bind Detail}"
+                                               Style="{StaticResource BodySecondaryStyle}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
                 </StackPanel>
-
-                <!-- ==========================================================
-                     ROW 9: SYSTEM INFO (compact horizontal bar)
-                     ========================================================== -->
-                <controls:Tray >
-                    <Grid ColumnSpacing="24">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-
-                        <!-- GPU -->
-                        <StackPanel Grid.Column="0"
-                                    Spacing="2">
-                            <controls:EngravedLabel Text="GPU" Style="{StaticResource PlateLabelStyle}" />
-                            <TextBlock Text="{x:Bind ViewModel.GpuName, Mode=OneWay}"
-                                       Style="{StaticResource BodySmallStyle}"
-                                       MaxLines="1"
-                                       TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
-
-                        <Border Grid.Column="1" Width="1"
-                                Background="{ThemeResource BorderSubtleBrush}" />
-
-                        <!-- RAM -->
-                        <StackPanel Grid.Column="2"
-                                    Spacing="2">
-                            <controls:EngravedLabel x:Uid="Dash_AvailableRamLabel" Text="Available RAM" Style="{StaticResource PlateLabelStyle}" />
-                            <TextBlock Text="{x:Bind ViewModel.AvailableRam, Mode=OneWay}"
-                                       Style="{StaticResource BodySmallStyle}" />
-                        </StackPanel>
-
-                        <Border Grid.Column="3" Width="1"
-                                Background="{ThemeResource BorderSubtleBrush}" />
-
-                        <!-- Vault Storage -->
-                        <StackPanel Grid.Column="4"
-                                    Spacing="2">
-                            <controls:EngravedLabel x:Uid="Dash_VaultStorageLabel" Text="Vault Storage" Style="{StaticResource PlateLabelStyle}" />
-                            <TextBlock Text="{x:Bind ViewModel.TotalStorageSize, Mode=OneWay}"
-                                       Style="{StaticResource BodySmallStyle}" />
-                        </StackPanel>
-                    </Grid>
-                </controls:Tray>
-
-                <!-- ==========================================================
-                     ROW 10: PRIVACY FOOTER
-                     ========================================================== -->
-                <!-- Privacy annunciator: a dark module row in both shifts
-                     (DESIGN.md annunciator alerts) with an LED dot carrying
-                     the posture - green LOCAL, amber when cloud is opted in. -->
-                <controls:Display Padding="20,12">
-                    <Grid>
-                        <!-- Fully local: the strong privacy assurance is accurate. -->
-                        <StackPanel Orientation="Horizontal" Spacing="12"
-                                    Visibility="{x:Bind ViewModel.IsFullyPrivate, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                            <controls:Led State="Go" VerticalAlignment="Top" Margin="0,1,0,0" />
-                            <TextBlock Style="{StaticResource BodySmallStyle}"
-                                       Foreground="{ThemeResource WellTextSecondaryBrush}"
-                                       TextWrapping="Wrap">
-                                <Run FontFamily="{StaticResource FontPrimary}" Text="{x:Bind ViewModel.PrivacyTitle, Mode=OneWay}" FontWeight="SemiBold" Foreground="{ThemeResource WellTextBrush}" /><Run Text=" - " /><Run Text="{x:Bind ViewModel.PrivacySummary, Mode=OneWay}" />
-                            </TextBlock>
-                        </StackPanel>
-
-                        <!-- Cloud services active: accurate, itemized disclosure of what leaves the machine. -->
-                        <StackPanel Spacing="8"
-                                    Visibility="{x:Bind ViewModel.IsFullyPrivate, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <controls:Led State="Hold" VerticalAlignment="Top" Margin="0,1,0,0" />
-                                <TextBlock Style="{StaticResource BodySmallStyle}"
-                                           Foreground="{ThemeResource WellTextSecondaryBrush}"
-                                           TextWrapping="Wrap">
-                                    <Run FontFamily="{StaticResource FontPrimary}" Text="{x:Bind ViewModel.PrivacyTitle, Mode=OneWay}" FontWeight="SemiBold" Foreground="{ThemeResource WellTextBrush}" /><Run Text=" - " /><Run Text="{x:Bind ViewModel.PrivacySummary, Mode=OneWay}" />
-                                </TextBlock>
-                            </StackPanel>
-                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.PrivacyDisclosures, Mode=OneWay}"
-                                           Margin="24,0,0,0">
-                                <ItemsRepeater.Layout>
-                                    <StackLayout Spacing="4" />
-                                </ItemsRepeater.Layout>
-                                <ItemsRepeater.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:DashboardPrivacyDisclosureItem">
-                                        <TextBlock Style="{StaticResource CaptionStyle}"
-                                                   Foreground="{ThemeResource WellTextSecondaryBrush}"
-                                                   TextWrapping="Wrap">
-                                            <Run FontFamily="{StaticResource FontPrimary}" Text="{x:Bind Surface}" FontWeight="SemiBold" Foreground="{ThemeResource WellTextBrush}" /><Run Text=" - " /><Run Text="{x:Bind Detail}" />
-                                        </TextBlock>
-                                    </DataTemplate>
-                                </ItemsRepeater.ItemTemplate>
-                            </ItemsRepeater>
-                        </StackPanel>
-                    </Grid>
-                </controls:Display>
-
             </StackPanel>
         </ScrollViewer>
     </controls:Faceplate>

@@ -176,7 +176,7 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
         string detail;
         if (latestSummary is null)
         {
-            detail = _localization.GetString("Ops_RecallDetailNoSummaries");
+            detail = string.Empty;
         }
         else
         {
@@ -226,15 +226,7 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
             })
             .ToArray();
 
-        return items.Length > 0
-            ? items
-            : [new OperationsConversationPreview
-            {
-                Title = _localization.GetString("Ops_SummariesEmptyTitle"),
-                Status = _localization.GetString("Ops_PlaceholderAnalytics"),
-                StatusKind = OperationsStatusKind.Placeholder,
-                Detail = _localization.GetString("Ops_SummariesEmptyDetail")
-            }];
+        return items;
     }
 
     private OperationsCardSnapshot BuildSyncHealthCard(SyncConfiguration? config, SyncStatus status)
@@ -319,15 +311,7 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
             })
             .ToArray();
 
-        return items.Length > 0
-            ? items
-            : [new OperationsSyncPreview
-            {
-                Title = _localization.GetString("Ops_SyncPassesEmptyTitle"),
-                Status = _localization.GetString("Ops_PlaceholderHistory"),
-                StatusKind = OperationsStatusKind.Placeholder,
-                Detail = _localization.GetString("Ops_SyncPassesEmptyDetail")
-            }];
+        return items;
     }
 
     /// <summary>"Import sync" or "Export sync"; a direction the sync service does not write is named as stored.</summary>
@@ -341,7 +325,7 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
     private OperationsCardSnapshot BuildIngestionBacklogCard(int pendingCount, int enabledConnectorCount)
     {
         var detail = pendingCount > 0
-            ? _localization.GetString("Ops_BacklogDetailPending")
+            ? string.Empty
             : enabledConnectorCount > 0
                 ? _localization.GetString("Ops_BacklogDetailConnectors")
                 : _localization.GetString("Ops_BacklogDetailIdle");
@@ -386,15 +370,7 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
             })
             .ToArray();
 
-        return previews.Length > 0
-            ? previews
-            : [new OperationsInboxPreview
-            {
-                Title = _localization.GetString("Ops_InboxEmptyTitle"),
-                Status = _localization.GetString("Ops_PlaceholderQueue"),
-                StatusKind = OperationsStatusKind.Placeholder,
-                Detail = _localization.GetString("Ops_InboxEmptyDetail")
-            }];
+        return previews;
     }
 
     private async Task<IReadOnlyList<OperationsImportedDocumentPreview>> BuildImportedDocumentPreviewsAsync(
@@ -409,13 +385,7 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
 
         if (candidates.Length == 0)
         {
-            return [new OperationsImportedDocumentPreview
-            {
-                Title = _localization.GetString("Ops_ImportedEmptyTitle"),
-                Status = _localization.GetString("Ops_PlaceholderVault"),
-                StatusKind = OperationsStatusKind.Placeholder,
-                Detail = _localization.GetString("Ops_ImportedEmptyDetail")
-            }];
+            return [];
         }
 
         var previewTasks = candidates.Select(item => BuildImportedDocumentPreviewAsync(item, ct));
@@ -561,8 +531,7 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
         {
             detail = enabledCount switch
             {
-                > 1 => _localization.GetString("Ops_WorkflowsEnabledInBuilderMany", FormatCompactNumber(enabledCount)),
-                1 => _localization.GetString("Ops_WorkflowsEnabledInBuilderOne"),
+                > 0 => string.Empty,
                 _ => _localization.GetString("Ops_WorkflowCreateHint")
             };
         }
@@ -576,7 +545,7 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
             SupportingPrimaryKind = supportingPrimaryKind,
             SupportingSecondary = overview.AverageRunDurationMs > 0
                 ? _localization.GetString("Ops_WorkflowAvgRun", FormatCompactDuration(overview.AverageRunDurationMs))
-                : _localization.GetString("Ops_WorkflowAvgUnavailable"),
+                : string.Empty,
             Detail = detail
         };
     }
@@ -606,15 +575,7 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
             })
             .ToArray();
 
-        return items.Length > 0
-            ? items
-            : [new OperationsWorkflowRunPreview
-            {
-                Title = _localization.GetString("Ops_RunsEmptyTitle"),
-                Status = _localization.GetString("Ops_PlaceholderHistory"),
-                StatusKind = OperationsStatusKind.Placeholder,
-                Detail = _localization.GetString("Ops_RunsEmptyDetail")
-            }];
+        return items;
     }
 
     private OperationsCardSnapshot BuildConnectorCard(
@@ -656,7 +617,7 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
             Detail = connectorNames.Count > 0
                 ? string.Join(", ", connectorNames)
                 : plugins.Count > 0
-                    ? _localization.GetString("Ops_ConnectorsDetailOpenManager")
+                    ? string.Empty
                     : _localization.GetString("Ops_ConnectorsDetailInstall")
         };
     }
@@ -692,15 +653,7 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
             })
             .ToArray();
 
-        return items.Length > 0
-            ? items
-            : [new OperationsConnectorPreview
-            {
-                Title = _localization.GetString("Ops_ConnectorsEmptyTitle"),
-                Status = _localization.GetString("Ops_PlaceholderPlugins"),
-                StatusKind = OperationsStatusKind.Placeholder,
-                Detail = _localization.GetString("Ops_ConnectorsEmptyDetail")
-            }];
+        return items;
     }
 
     private string BuildConnectorDetail(PluginEntity plugin)

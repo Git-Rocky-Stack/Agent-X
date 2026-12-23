@@ -29,7 +29,7 @@
                      ROW 0: PAGE HEADER
                      ========================================================== -->
                 <StackPanel Spacing="8">
-                    <controls:EngravedLabel x:Uid="PastSelf_PastSelf" Text="Past Self"
+                    <controls:EngravedLabel x:Uid="PastSelf_PastSelf" Text="PAST SELF"
                                Style="{StaticResource PageTitleStyle}"
                                AutomationProperties.HeadingLevel="Level1"/>
                     <TextBlock x:Uid="PastSelf_QueryYourBeliefsInsights" Text="Query your beliefs, insights, and evolution across time."
@@ -169,7 +169,7 @@
                             <StackPanel Spacing="12">
                                 <!-- Evolution Badge: the view changed after the chosen time. A
                                      neutral tag: armed red is for live states and commands. -->
-                                <TextBlock x:Name="EvolutionBadge" HorizontalAlignment="Left" Visibility="{x:Bind ViewModel.CurrentResult.ShowsEvolution, Mode=OneWay}" VerticalAlignment="Center" x:Uid="PastSelf_YourViewHasEvolved" Text="YOUR VIEW HAS EVOLVED"
+                                <TextBlock x:Name="EvolutionBadge" HorizontalAlignment="Left" Visibility="{x:Bind ViewModel.CurrentResult.ShowsEvolution, Mode=OneWay}" VerticalAlignment="Center" x:Uid="PastSelf_YourViewHasEvolved" Text="Your view has evolved"
                                            Style="{StaticResource CaptionStyle}"/>
 
                                 <TextBlock x:Name="StanceText"
@@ -335,7 +335,7 @@
                      ========================================================== -->
                 <StackPanel Spacing="16">
                     <!-- Header -->
-                    <Grid ColumnSpacing="12">
+                    <Grid ColumnSpacing="16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
@@ -372,7 +372,7 @@
 
                             <controls:Readout Grid.Column="1" x:Uid="PastSelf_AvgSentenceLength" Label="Avg Sentence Length"
                                               Value="{x:Bind ViewModel.VoiceProfile.AvgSentenceLengthText, Mode=OneWay}">
-                                <TextBlock x:Uid="PastSelf_Words" Text="words"
+                                <TextBlock x:Uid="PastSelf_Words" Text=" words"
                                            Style="{StaticResource StreamDimStyle}" />
                             </controls:Readout>
 
@@ -450,7 +450,7 @@
                             Visibility="{x:Bind ViewModel.DraftContent, Mode=OneWay, Converter={StaticResource StringEmptyToVisibilityConverter}}">
                         <StackPanel Spacing="12">
                             <StackPanel Spacing="8">
-                                <Grid ColumnSpacing="12">
+                                <Grid ColumnSpacing="16">
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>

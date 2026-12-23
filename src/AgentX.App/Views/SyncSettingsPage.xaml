@@ -47,7 +47,7 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <controls:EngravedLabel x:Uid="Sync_Title" Text="Collaborative Sync"
+                        <controls:EngravedLabel x:Uid="Sync_Title" Text="COLLABORATIVE SYNC"
                                    Style="{StaticResource PageTitleStyle}" />
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="16"
                                     Visibility="{x:Bind ViewModel.IsConfigured, Mode=OneWay, Converter={StaticResource BoolToVis}}">
@@ -308,7 +308,7 @@
                 <StackPanel Visibility="{x:Bind ViewModel.IsConfigured, Mode=OneWay, Converter={StaticResource BoolToVis}}" Spacing="16">
 
                     <!-- Section heading with refresh action -->
-                    <Grid>
+                    <Grid ColumnSpacing="16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
@@ -331,11 +331,11 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
-                            <controls:Readout x:Uid="Sync_LastSyncedOverline" Label="Last synced"
+                            <controls:Readout x:Uid="Sync_LastSyncedOverline" Label="LAST SYNCED"
                                               Value="{x:Bind ViewModel.LastSyncAt, Mode=OneWay}" />
-                            <controls:Readout Grid.Column="1" x:Uid="Sync_PendingOverline" Label="Pending changes"
+                            <controls:Readout Grid.Column="1" x:Uid="Sync_PendingOverline" Label="PENDING CHANGES"
                                               Value="{x:Bind ViewModel.PendingChanges, Mode=OneWay}" />
-                            <controls:Readout Grid.Column="2" x:Uid="Sync_DurationOverline" Label="Duration"
+                            <controls:Readout Grid.Column="2" x:Uid="Sync_DurationOverline" Label="DURATION"
                                               Value="{x:Bind ViewModel.LastSyncDuration, Mode=OneWay}" />
                         </Grid>
                     </controls:Display>

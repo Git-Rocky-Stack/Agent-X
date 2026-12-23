@@ -16,20 +16,22 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
     private readonly ILogger _log;
 
     [ObservableProperty] private bool _isLoading;
+
+    /// <summary>
+    /// True once the areas have been read. Until then, and after a failed read, the page shows
+    /// none of them: "sync is off" or "queue clear" would be a guess.
+    /// </summary>
+    [ObservableProperty] private bool _hasSnapshot;
     [ObservableProperty] private bool _hasError;
     [ObservableProperty] private string _errorMessage = string.Empty;
     [ObservableProperty] private bool _isEnablingConnector;
-    [ObservableProperty] private bool _isGeneratingInboxPreviews;
     [ObservableProperty] private bool _isReindexingImportedDocument;
-    [ObservableProperty] private bool _isRefreshingConversationSummaries;
-    [ObservableProperty] private bool _isRunningManualSync;
     [ObservableProperty] private bool _hasActionMessage;
     [ObservableProperty] private string _actionMessage = string.Empty;
     [ObservableProperty] private bool _hasActionError;
     [ObservableProperty] private string _actionErrorMessage = string.Empty;
 
-    // The summary, the status tiles and the cards start with their default texts, which the
-    // constructor sets in the user's language.
+    // The summary starts with its default texts, which the constructor sets in the user's language.
     [ObservableProperty] private string _summaryHeadline = string.Empty;
     [ObservableProperty] private string _summaryDetail = string.Empty;
     [ObservableProperty] private IReadOnlyList<OperationsRecommendedActionItem> _recommendedActions = Array.Empty<OperationsRecommendedActionItem>();
@@ -63,12 +65,6 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
         _log = logger?.ForContext<OperationsViewModel>()
                ?? throw new ArgumentNullException(nameof(logger));
 
-        var defaults = CreateFallbackSnapshot();
-        ConversationIntelligence = defaults.ConversationIntelligence;
-        SyncHealth = defaults.SyncHealth;
-        IngestionBacklog = defaults.IngestionBacklog;
-        WorkflowActivity = defaults.WorkflowActivity;
-        Connectors = defaults.Connectors;
         SummaryHeadline = _localization.GetString("Ops_SummaryReady");
         SummaryDetail = _localization.GetString("Ops_SummaryReadyDetail");
     }
@@ -83,13 +79,15 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
         {
             var snapshot = await _operationsOverviewService.GetSnapshotAsync(ct);
             ApplySnapshot(snapshot);
+            HasSnapshot = true;
         }
         catch (Exception ex)
         {
             _log.Warning(ex, "Operations page failed to load snapshot");
             HasError = true;
             ErrorMessage = _localization.GetString("Ops_LoadFailed");
-            ApplySnapshot(CreateFallbackSnapshot());
+            HasSnapshot = false;
+            RecommendedActions = [];
             SummaryHeadline = _localization.GetString("Ops_SummaryUnavailable");
             SummaryDetail = _localization.GetString("Ops_SummaryUnavailableDetail");
         }
@@ -135,66 +133,29 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private Task RefreshAsync() => LoadAsync();
 
-    private bool CanGenerateInboxPreviews() =>
-        !IsLoading &&
-        !IsGeneratingInboxPreviews &&
-        !IngestionBacklog.Headline.Equals("0", StringComparison.OrdinalIgnoreCase);
-
     private bool CanEnableConnector(OperationsConnectorPreview? preview) =>
         !IsLoading &&
         !IsEnablingConnector &&
         preview is { PluginId: > 0, CanEnableFromOperations: true };
-
-    private bool CanRefreshConversationSummaries() =>
-        !IsLoading && !IsRefreshingConversationSummaries;
 
     private bool CanRetryImportedDocumentIndexing(OperationsImportedDocumentPreview? preview) =>
         !IsLoading &&
         !IsReindexingImportedDocument &&
         preview is { CanRetryIndexingFromOperations: true };
 
-    private bool CanRunManualSync() =>
-        !IsLoading &&
-        !IsRunningManualSync &&
-        SyncHealth.StatusKind != OperationsStatusKind.SyncNotConfigured;
+    private Task RefreshConversationSummariesAsync(CancellationToken ct) =>
+        RunActionAsync(
+            "Refreshing conversation summaries",
+            error => _localization.GetString("Ops_RefreshSummariesError", error),
+            token => _operationsActionService.RefreshConversationSummariesAsync(ct: token),
+            ct);
 
-    [RelayCommand(CanExecute = nameof(CanRefreshConversationSummaries))]
-    private async Task RefreshConversationSummariesAsync(CancellationToken ct = default)
-    {
-        IsRefreshingConversationSummaries = true;
-
-        try
-        {
-            await RunActionAsync(
-                "Refreshing conversation summaries",
-                error => _localization.GetString("Ops_RefreshSummariesError", error),
-                token => _operationsActionService.RefreshConversationSummariesAsync(ct: token),
-                ct);
-        }
-        finally
-        {
-            IsRefreshingConversationSummaries = false;
-        }
-    }
-
-    [RelayCommand(CanExecute = nameof(CanGenerateInboxPreviews))]
-    private async Task GenerateInboxPreviewsAsync(CancellationToken ct = default)
-    {
-        IsGeneratingInboxPreviews = true;
-
-        try
-        {
-            await RunActionAsync(
-                "Generating inbox previews",
-                error => _localization.GetString("Ops_GeneratePreviewsError", error),
-                _operationsActionService.GenerateInboxPreviewsAsync,
-                ct);
-        }
-        finally
-        {
-            IsGeneratingInboxPreviews = false;
-        }
-    }
+    private Task GenerateInboxPreviewsAsync(CancellationToken ct) =>
+        RunActionAsync(
+            "Generating inbox previews",
+            error => _localization.GetString("Ops_GeneratePreviewsError", error),
+            _operationsActionService.GenerateInboxPreviewsAsync,
+            ct);
 
     [RelayCommand(CanExecute = nameof(CanEnableConnector))]
     private async Task EnableConnectorAsync(OperationsConnectorPreview? preview, CancellationToken ct = default)
@@ -244,24 +205,12 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
         }
     }
 
-    [RelayCommand(CanExecute = nameof(CanRunManualSync))]
-    private async Task RunManualSyncAsync(CancellationToken ct = default)
-    {
-        IsRunningManualSync = true;
-
-        try
-        {
-            await RunActionAsync(
-                "Sync",
-                error => _localization.GetString("Ops_ActionSyncFailed", error),
-                _operationsActionService.RunManualSyncAsync,
-                ct);
-        }
-        finally
-        {
-            IsRunningManualSync = false;
-        }
-    }
+    private Task RunManualSyncAsync(CancellationToken ct) =>
+        RunActionAsync(
+            "Sync",
+            error => _localization.GetString("Ops_ActionSyncFailed", error),
+            _operationsActionService.RunManualSyncAsync,
+            ct);
 
     [RelayCommand]
     private void NavigateToAnalytics() => NavigateRequested?.Invoke("Analytics");
@@ -439,38 +388,20 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
     partial void OnIsLoadingChanged(bool value)
     {
         EnableConnectorCommand.NotifyCanExecuteChanged();
-        GenerateInboxPreviewsCommand.NotifyCanExecuteChanged();
         RetryImportedDocumentIndexingCommand.NotifyCanExecuteChanged();
-        RefreshConversationSummariesCommand.NotifyCanExecuteChanged();
-        RunManualSyncCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnIsEnablingConnectorChanged(bool value) =>
         EnableConnectorCommand.NotifyCanExecuteChanged();
 
-    partial void OnIsGeneratingInboxPreviewsChanged(bool value) =>
-        GenerateInboxPreviewsCommand.NotifyCanExecuteChanged();
-
     partial void OnIsReindexingImportedDocumentChanged(bool value) =>
         RetryImportedDocumentIndexingCommand.NotifyCanExecuteChanged();
-
-    partial void OnIsRefreshingConversationSummariesChanged(bool value) =>
-        RefreshConversationSummariesCommand.NotifyCanExecuteChanged();
-
-    partial void OnIsRunningManualSyncChanged(bool value) =>
-        RunManualSyncCommand.NotifyCanExecuteChanged();
-
-    partial void OnIngestionBacklogChanged(OperationsCardSnapshot value) =>
-        GenerateInboxPreviewsCommand.NotifyCanExecuteChanged();
 
     partial void OnConnectorPreviewsChanged(IReadOnlyList<OperationsConnectorPreview> value) =>
         EnableConnectorCommand.NotifyCanExecuteChanged();
 
     partial void OnRecentImportedDocumentsChanged(IReadOnlyList<OperationsImportedDocumentPreview> value) =>
         RetryImportedDocumentIndexingCommand.NotifyCanExecuteChanged();
-
-    partial void OnSyncHealthChanged(OperationsCardSnapshot value) =>
-        RunManualSyncCommand.NotifyCanExecuteChanged();
 
     partial void OnRecommendedActionsChanged(IReadOnlyList<OperationsRecommendedActionItem> value) =>
         OnPropertyChanged(nameof(HasRecommendedActions));
@@ -547,60 +478,6 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
         NavigateRequested?.Invoke(action.Route);
     }
 
-    private OperationsOverviewSnapshot CreateFallbackSnapshot() => new()
-    {
-        ConversationIntelligence = CreateDefaultConversationCard(),
-        SyncHealth = CreateDefaultSyncCard(),
-        IngestionBacklog = CreateDefaultBacklogCard(),
-        WorkflowActivity = CreateDefaultWorkflowCard(),
-        Connectors = CreateDefaultConnectorsCard()
-    };
-
-    // The defaults carry the kinds their text stands for, so the checks below, which read the
-    // kinds, treat them as before.
-    private OperationsCardSnapshot CreateDefaultConversationCard() => new()
-    {
-        Headline = "0",
-        Status = _localization.GetString("Ops_RecallInactive"),
-        StatusKind = OperationsStatusKind.RecallInactive,
-        Detail = _localization.GetString("Ops_DefaultRecallDetail")
-    };
-
-    private OperationsCardSnapshot CreateDefaultSyncCard() => new()
-    {
-        Headline = _localization.GetString("Ops_SyncNotConfigured"),
-        Status = _localization.GetString("Ops_SyncOff"),
-        StatusKind = OperationsStatusKind.SyncNotConfigured,
-        Detail = _localization.GetString("Ops_SyncSetupHint")
-    };
-
-    private OperationsCardSnapshot CreateDefaultBacklogCard() => new()
-    {
-        Headline = "0",
-        Status = _localization.GetString("Ops_BacklogClear"),
-        StatusKind = OperationsStatusKind.BacklogClear,
-        Detail = _localization.GetString("Ops_BacklogDetailIdle")
-    };
-
-    private OperationsCardSnapshot CreateDefaultWorkflowCard() => new()
-    {
-        Headline = "0",
-        Status = _localization.GetString("Ops_WorkflowReady"),
-        StatusKind = OperationsStatusKind.WorkflowReadyToAutomate,
-        SupportingPrimary = _localization.GetString("Ops_WorkflowsNoRecentRuns"),
-        SupportingPrimaryKind = OperationsStatusKind.WorkflowsNoRecentRuns,
-        SupportingSecondary = _localization.GetString("Ops_WorkflowAvgUnavailable"),
-        Detail = _localization.GetString("Ops_WorkflowCreateHint")
-    };
-
-    private OperationsCardSnapshot CreateDefaultConnectorsCard() => new()
-    {
-        Headline = "0",
-        Status = _localization.GetString("Ops_NoPluginsInstalled"),
-        StatusKind = OperationsStatusKind.NoPluginsInstalled,
-        Detail = _localization.GetString("Ops_ConnectorsDetailInstall")
-    };
-
     private IReadOnlyList<OperationsRecommendedActionItem> BuildRecommendedActions(OperationsOverviewSnapshot snapshot)
     {
         var items = new List<OperationsRecommendedActionItem>();
@@ -616,16 +493,11 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
         if (NeedsConversationAttention(snapshot.ConversationIntelligence))
         {
             items.Add(new OperationsRecommendedActionItem(
-                _localization.GetString("Dash_ActionCategoryMemory"),
                 _localization.GetString("Ops_FixRecallTitle"),
                 _localization.GetString("Ops_FixRecallDetail"),
-                snapshot.ConversationIntelligence.Status,
                 _localization.GetString("Ops_FixRefreshSummaries"),
                 "Analytics",
-                OperationsRecommendedActionKind.RefreshConversationSummaries)
-            {
-                StatusToneToken = snapshot.ConversationIntelligence.StatusToneToken
-            });
+                OperationsRecommendedActionKind.RefreshConversationSummaries));
         }
 
         if (NeedsSyncAttention(snapshot.SyncHealth))
@@ -634,144 +506,72 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
 
             items.Add(new OperationsRecommendedActionItem(
                 requiresSetup
-                    ? _localization.GetString("Dash_ActionCategorySetup")
-                    : _localization.GetString("Ops_AreaSync"),
-                requiresSetup
                     ? _localization.GetString("Ops_FixConfigureSyncTitle")
                     : _localization.GetString("Ops_FixRunSyncTitle"),
                 requiresSetup
                     ? _localization.GetString("Ops_FixConfigureSyncDetail")
                     : _localization.GetString("Ops_FixRunSyncDetail"),
-                snapshot.SyncHealth.Status,
                 requiresSetup
                     ? _localization.GetString("Dash_ActionOpenSync")
                     : _localization.GetString("Ops_FixRunSyncNow"),
                 "SyncSettings",
                 requiresSetup
                     ? OperationsRecommendedActionKind.Navigate
-                    : OperationsRecommendedActionKind.RunManualSync)
-            {
-                StatusToneToken = snapshot.SyncHealth.StatusToneToken
-            });
+                    : OperationsRecommendedActionKind.RunManualSync));
         }
 
         if (ParseCompactNumber(snapshot.IngestionBacklog.Headline) > 0)
         {
             items.Add(new OperationsRecommendedActionItem(
-                _localization.GetString("Ops_AreaBacklog"),
                 _localization.GetString("Ops_FixPreviewsTitle"),
                 _localization.GetString("Ops_FixPreviewsDetail"),
-                snapshot.IngestionBacklog.Status,
                 _localization.GetString("Ops_FixGeneratePreviews"),
                 "Inbox",
-                OperationsRecommendedActionKind.GenerateInboxPreviews)
-            {
-                StatusToneToken = snapshot.IngestionBacklog.StatusToneToken
-            });
+                OperationsRecommendedActionKind.GenerateInboxPreviews));
         }
 
         if (documentNeedingAttention is not null)
         {
             items.Add(new OperationsRecommendedActionItem(
-                _localization.GetString("Ops_FixCategoryIndexing"),
                 _localization.GetString("Ops_FixRetryIndexingTitle", documentNeedingAttention.Title),
                 _localization.GetString("Ops_FixRetryIndexingDetail"),
-                documentNeedingAttention.HealthStatus,
                 _localization.GetString("Ops_FixRetryIndex"),
                 "KnowledgeVault",
                 OperationsRecommendedActionKind.RetryImportedDocumentIndexing,
-                documentNeedingAttention.DocumentId)
-            {
-                StatusToneToken = documentNeedingAttention.HealthToneToken
-            });
+                documentNeedingAttention.DocumentId));
         }
 
         if (connectorToEnable is not null)
         {
             items.Add(new OperationsRecommendedActionItem(
-                _localization.GetString("Ops_PluginTypeConnector"),
                 _localization.GetString("Ops_FixEnableConnectorTitle", connectorToEnable.Title),
                 _localization.GetString("Ops_FixEnableConnectorDetail"),
-                connectorToEnable.Status,
                 _localization.GetString("Ops_FixEnableConnector"),
                 "PluginManager",
                 OperationsRecommendedActionKind.EnableConnector,
-                connectorToEnable.PluginId)
-            {
-                StatusToneToken = connectorToEnable.StatusToneToken
-            });
+                connectorToEnable.PluginId));
         }
         else if (snapshot.Connectors.Headline.Equals("0", StringComparison.OrdinalIgnoreCase) ||
                  snapshot.Connectors.StatusKind == OperationsStatusKind.NoPluginsInstalled)
         {
-            var noStatus = string.IsNullOrWhiteSpace(snapshot.Connectors.Status);
             items.Add(new OperationsRecommendedActionItem(
-                _localization.GetString("Dash_ActionCategoryExpansion"),
                 _localization.GetString("Dash_ActionConnectTitle"),
                 _localization.GetString("Ops_FixConnectDetail"),
-                noStatus ? _localization.GetString("QuickAct_StatusNoConnectors") : snapshot.Connectors.Status,
                 _localization.GetString("Dash_ActionOpenPlugins"),
                 "PluginManager",
-                OperationsRecommendedActionKind.Navigate)
-            {
-                // A tone token, not text: the status converter colors it as it always did.
-                StatusToneToken = noStatus ? "No connectors enabled" : snapshot.Connectors.StatusToneToken
-            });
+                OperationsRecommendedActionKind.Navigate));
         }
 
         if (failedWorkflowRun is not null)
         {
             items.Add(new OperationsRecommendedActionItem(
-                _localization.GetString("Ops_FixCategoryWorkflow"),
                 _localization.GetString("Dash_ActionReviewRunTitle", failedWorkflowRun.Title),
                 _localization.GetString("Ops_FixReviewRunDetail"),
-                failedWorkflowRun.Status,
                 _localization.GetString("Dash_ActionOpenWorkflows"),
                 "Workflows",
                 OperationsRecommendedActionKind.Navigate,
                 failedWorkflowRun.WorkflowId,
-                failedWorkflowRun.RunId)
-            {
-                StatusToneToken = failedWorkflowRun.StatusToneToken
-            });
-        }
-
-        if (items.Count == 0)
-        {
-            var review = _localization.GetString("Dash_ActionCategoryReview");
-            items.Add(new OperationsRecommendedActionItem(
-                review,
-                _localization.GetString("Ops_FixInspectRecallTitle"),
-                _localization.GetString("Ops_FixInspectRecallDetail"),
-                snapshot.ConversationIntelligence.Status,
-                _localization.GetString("Dash_ActionOpenAnalytics"),
-                "Analytics",
-                OperationsRecommendedActionKind.Navigate)
-            {
-                StatusToneToken = snapshot.ConversationIntelligence.StatusToneToken
-            });
-            items.Add(new OperationsRecommendedActionItem(
-                review,
-                _localization.GetString("Ops_FixReviewSyncTitle"),
-                _localization.GetString("Ops_FixReviewSyncDetail"),
-                snapshot.SyncHealth.Status,
-                _localization.GetString("Dash_ActionOpenSync"),
-                "SyncSettings",
-                OperationsRecommendedActionKind.Navigate)
-            {
-                StatusToneToken = snapshot.SyncHealth.StatusToneToken
-            });
-            items.Add(new OperationsRecommendedActionItem(
-                review,
-                _localization.GetString("Ops_FixReviewWorkflowsTitle"),
-                _localization.GetString("Ops_FixReviewWorkflowsDetail"),
-                snapshot.WorkflowActivity.Status,
-                _localization.GetString("Dash_ActionOpenWorkflows"),
-                "Workflows",
-                OperationsRecommendedActionKind.Navigate)
-            {
-                StatusToneToken = snapshot.WorkflowActivity.StatusToneToken
-            });
+                failedWorkflowRun.RunId));
         }
 
         return items.Take(4).ToArray();
@@ -953,16 +753,10 @@ public enum OperationsRecommendedActionKind
 }
 
 public sealed record OperationsRecommendedActionItem(
-    string CategoryLabel,
     string Title,
     string Detail,
-    string Status,
     string CommandText,
     string Route,
     OperationsRecommendedActionKind Kind,
     long TargetId = 0,
-    long SecondaryTargetId = 0)
-{
-    /// <summary>The tone token the status is colored with; the status text is translated.</summary>
-    public string StatusToneToken { get; init; } = string.Empty;
-}
+    long SecondaryTargetId = 0);

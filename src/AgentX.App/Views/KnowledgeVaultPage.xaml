@@ -46,14 +46,14 @@
                 <!-- =======================================================
                      ROW 0: PAGE HEADER
                      ======================================================= -->
-                <Grid>
+                <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="Vault_PageTitle" Text="Knowledge Vault"
+                        <controls:EngravedLabel x:Uid="Vault_PageTitle" Text="KNOWLEDGE VAULT"
                                    Style="{StaticResource PageTitleStyle}" />
                         <TextBlock x:Uid="Vault_ImportOrganizeAndIndex" Text="Import, organize, and index your documents for AI-powered search."
                                    Style="{StaticResource BodySecondaryStyle}" />
@@ -584,7 +584,7 @@
                     <StackPanel Spacing="0" Padding="24,20,24,24">
 
                         <!-- == HEADER: Title + Close Button == -->
-                        <Grid Margin="0,0,0,20">
+                        <Grid Margin="0,0,0,20" ColumnSpacing="16">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />

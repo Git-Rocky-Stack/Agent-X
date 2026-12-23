@@ -220,7 +220,7 @@
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="{x:Bind ViewModel.SelectedProfile.Name, Mode=OneWay}"
                                                Style="{StaticResource HeadingLargeStyle}" />
-                                    <TextBlock Margin="12,0,0,0" Grid.Column="1" Visibility="{x:Bind ViewModel.SelectedProfile.IsDefault, Mode=OneWay, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center" Style="{StaticResource CaptionStyle}" x:Uid="Workspace_Default2" Text="DEFAULT" />
+                                    <TextBlock Margin="12,0,0,0" Grid.Column="1" Visibility="{x:Bind ViewModel.SelectedProfile.IsDefault, Mode=OneWay, Converter={StaticResource BoolToVis}}" VerticalAlignment="Center" Style="{StaticResource CaptionStyle}" x:Uid="Workspace_Default2" Text="Default" />
                                 </Grid>
 
                                 <TextBlock Text="{x:Bind ViewModel.SelectedProfile.Description, Mode=OneWay}"

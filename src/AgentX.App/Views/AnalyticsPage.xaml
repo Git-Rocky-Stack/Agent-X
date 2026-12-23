@@ -26,17 +26,20 @@
                 <!-- ================================================================
                      ROW 0: PAGE HEADER
                      ================================================================ -->
-                <Grid>
+                <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="Ana_Title" Text="Analytics"
+                        <controls:EngravedLabel x:Uid="Ana_Title" Text="ANALYTICS"
                                    Style="{StaticResource PageTitleStyle}" />
                         <TextBlock x:Uid="Ana_Subtitle" Text="Usage statistics, performance metrics, and activity trends"
                                    Style="{StaticResource BodySecondaryStyle}" />
+                        <controls:StatusLamp x:Uid="Ana_RefreshingLamp" Status="updating" Text="Updating conversation summaries"
+                                             HorizontalAlignment="Left"
+                                             Visibility="{x:Bind ViewModel.IsRefreshingConversations, Converter={StaticResource BoolToVis}, Mode=OneWay}" />
                     </StackPanel>
 
                     <Button Grid.Column="1"
@@ -94,10 +97,10 @@
                         <!-- Card: Total Tokens -->
                         <controls:Readout Grid.Row="0" Grid.Column="2" x:Uid="Ana_TokensOverline" Label="TOKENS USED"
                                           Value="{x:Bind ViewModel.TotalTokensUsed, Mode=OneWay}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <TextBlock Text="{x:Bind ViewModel.AverageTokensPerMessage, Mode=OneWay}"
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{x:Bind ViewModel.TokensPerMessage, Mode=OneWay}"
                                            Style="{StaticResource StreamDimStyle}" />
-                                <TextBlock x:Uid="Ana_AvgPerMsgLabel" Text="avg / message"
+                                <TextBlock Text="{x:Bind ViewModel.TokensPerConversation, Mode=OneWay}"
                                            Style="{StaticResource StreamDimStyle}" />
                             </StackPanel>
                         </controls:Readout>
@@ -105,14 +108,8 @@
                         <!-- Card: Documents -->
                         <controls:Readout Grid.Row="1" Grid.Column="0" x:Uid="Ana_DocsOverline" Label="DOCUMENTS"
                                           Value="{x:Bind ViewModel.TotalDocuments, Mode=OneWay}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <TextBlock Text="{x:Bind ViewModel.DocumentsIndexed, Mode=OneWay}"
-                                           Style="{StaticResource StreamDimStyle}" />
-                                <TextBlock x:Uid="Ana_IndexedDotLabel" Text="indexed |" Style="{StaticResource StreamDimStyle}" />
-                                <TextBlock Text="{x:Bind ViewModel.DocumentsPending, Mode=OneWay}"
-                                           Style="{StaticResource StreamDimStyle}" />
-                                <TextBlock x:Uid="Ana_PendingLabel" Text="pending" Style="{StaticResource StreamDimStyle}" />
-                            </StackPanel>
+                            <TextBlock Text="{x:Bind ViewModel.DocumentsIndexed, Mode=OneWay}"
+                                       Style="{StaticResource StreamDimStyle}" />
                         </controls:Readout>
 
                         <!-- Card: Searches -->
@@ -130,58 +127,6 @@
                         </controls:Readout>
                     </Grid>
                 </controls:Display>
-
-                <!-- ================================================================
-                     ROW 3: INDEXING PROGRESS + TOKENS / CONV INSIGHT
-                     ================================================================ -->
-                <controls:Tray Visibility="{x:Bind ViewModel.IsLoading, Converter={StaticResource InverseBoolToVis}, Mode=OneWay}">
-                    <Grid ColumnSpacing="24">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-
-                        <!-- Label + % -->
-                        <StackPanel Spacing="2" VerticalAlignment="Center">
-                            <controls:EngravedLabel x:Uid="Ana_IndexingOverline" Text="KNOWLEDGE INDEXING"
-                                       Style="{StaticResource PlateLabelStyle}" />
-                            <TextBlock Text="{x:Bind ViewModel.IndexingCompletionLabel, Mode=OneWay}"
-                                       Style="{StaticResource HeadingSmallStyle}" />
-                        </StackPanel>
-
-                        <!-- Progress bar + legend -->
-                        <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center">
-                            <ProgressBar Value="{x:Bind ViewModel.IndexingCompletionFraction, Mode=OneWay}"
-                                         Minimum="0" Maximum="1"
-                                         Style="{StaticResource AccentProgressBarStyle}" />
-                            <StackPanel Orientation="Horizontal" Spacing="16">
-                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <controls:Led State="Go" VerticalAlignment="Center" />
-                                    <TextBlock Style="{StaticResource CaptionStyle}">
-                                        <Run Text="{x:Bind ViewModel.DocumentsIndexed, Mode=OneWay}" /><Run x:Uid="Ana_IndexedRun" Text=" indexed" />
-                                    </TextBlock>
-                                </StackPanel>
-                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <controls:Led State="Hold" VerticalAlignment="Center" />
-                                    <TextBlock Style="{StaticResource CaptionStyle}">
-                                        <Run Text="{x:Bind ViewModel.DocumentsPending, Mode=OneWay}" /><Run x:Uid="Ana_PendingRun" Text=" pending" />
-                                    </TextBlock>
-                                </StackPanel>
-                            </StackPanel>
-                        </StackPanel>
-
-                        <!-- Tokens / conversation insight -->
-                        <StackPanel Grid.Column="2" Spacing="2"
-                                    VerticalAlignment="Center" HorizontalAlignment="Right">
-                            <controls:EngravedLabel x:Uid="Ana_TokensPerConvOverline" Text="TOKENS / CONV"
-                                       Style="{StaticResource PlateLabelStyle}" />
-                            <TextBlock Text="{x:Bind ViewModel.TokensPerConversation, Mode=OneWay}"
-                                       Style="{StaticResource HeadingSmallStyle}"
-                                       TextAlignment="Right" />
-                        </StackPanel>
-                    </Grid>
-                </controls:Tray>
 
                 <!-- ================================================================
                      ROW 4: WORKFLOW INTELLIGENCE
@@ -514,7 +459,7 @@
                                                    Style="{StaticResource BodyStyle}"
                                                    TextWrapping="WrapWholeWords" />
 
-                                        <TextBlock HorizontalAlignment="Left" Visibility="{x:Bind HasSourceLabel, Converter={StaticResource BoolToVis}, Mode=OneWay}" VerticalAlignment="Center" x:Uid="Ana_OpenedFromOpsBadge" Text="OPENED FROM OPERATIONS"
+                                        <TextBlock HorizontalAlignment="Left" Visibility="{x:Bind HasSourceLabel, Converter={StaticResource BoolToVis}, Mode=OneWay}" VerticalAlignment="Center" x:Uid="Ana_OpenedFromOpsBadge" Text="Opened from Operations"
                                                    Style="{StaticResource CaptionStyle}" />
 
                                         <TextBlock Text="{x:Bind KeyPointsPreview}"

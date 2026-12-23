@@ -52,7 +52,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="Graph_KnowledgeGraph" Text="Knowledge Graph"
+                        <controls:EngravedLabel x:Uid="Graph_KnowledgeGraph" Text="KNOWLEDGE GRAPH"
                                    Style="{StaticResource PageTitleStyle}" />
                         <TextBlock x:Uid="Graph_VisualizeRelationshipsBetweenD" Text="Visualize relationships between documents, collections, and tags."
                                    Style="{StaticResource BodySecondaryStyle}" />
@@ -233,7 +233,7 @@
                 <!-- Sidebar Header -->
                 <Border Grid.Row="0"
                         Style="{StaticResource SidebarHeaderStyle}">
-                    <Grid>
+                    <Grid ColumnSpacing="16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />

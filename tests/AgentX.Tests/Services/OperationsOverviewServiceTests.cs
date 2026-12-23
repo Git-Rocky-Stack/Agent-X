@@ -48,7 +48,7 @@ public sealed class OperationsOverviewServiceTests
 
         snapshot.IngestionBacklog.Headline.Should().Be("4");
         snapshot.IngestionBacklog.Status.Should().Be("4 items awaiting triage");
-        snapshot.IngestionBacklog.Detail.Should().Contain("connector and watch-folder");
+        snapshot.IngestionBacklog.Detail.Should().BeEmpty("the Open Inbox key says it");
         snapshot.PendingInboxItems.Should().ContainSingle();
         snapshot.PendingInboxItems[0].Title.Should().Be("Board update.docx");
         snapshot.PendingInboxItems[0].Status.Should().Be("Email Connector");
@@ -77,7 +77,7 @@ public sealed class OperationsOverviewServiceTests
 
         snapshot.WorkflowActivity.Headline.Should().Be("7");
         snapshot.WorkflowActivity.Status.Should().Be("86% success rate");
-        snapshot.WorkflowActivity.SupportingPrimary.Should().Be("2 active / 30d");
+        snapshot.WorkflowActivity.SupportingPrimary.Should().Be("2 active in 30 days");
         snapshot.WorkflowActivity.SupportingSecondary.Should().Be("42s avg run");
         snapshot.WorkflowActivity.Detail.Should().Contain("Research Briefing");
         snapshot.RecentWorkflowRuns.Should().ContainSingle();
@@ -168,8 +168,15 @@ public sealed class OperationsOverviewServiceTests
         snapshot.WorkflowActivity.SupportingPrimaryKind.Should().Be(OperationsStatusKind.WorkflowsNoRecentRuns);
         snapshot.ConversationIntelligence.StatusKind.Should().Be(OperationsStatusKind.RecallInactive);
         snapshot.IngestionBacklog.StatusKind.Should().Be(OperationsStatusKind.BacklogClear);
-        snapshot.RecentConversationSummaries.Single().StatusKind.Should().Be(OperationsStatusKind.Placeholder);
-        snapshot.RecentWorkflowRuns.Single().Status.Should().Be("History");
+        snapshot.WorkflowActivity.SupportingSecondary.Should().BeEmpty("there is no average before the first run");
+
+        // An empty list used to hold a stand-in row that looked like an entry and opened nothing.
+        snapshot.RecentConversationSummaries.Should().BeEmpty();
+        snapshot.RecentSyncPasses.Should().BeEmpty();
+        snapshot.PendingInboxItems.Should().BeEmpty();
+        snapshot.RecentImportedDocuments.Should().BeEmpty();
+        snapshot.RecentWorkflowRuns.Should().BeEmpty();
+        snapshot.ConnectorPreviews.Should().BeEmpty();
     }
 
     [Fact]
@@ -190,7 +197,6 @@ public sealed class OperationsOverviewServiceTests
         snapshot.SyncHealth.Status.Should().Be("<Ops_SyncChangesPending>");
         snapshot.SyncHealth.Detail.Should().Be("<Ops_SyncScopeFull>");
         snapshot.RecentSyncPasses[0].Title.Should().Be("<Ops_SyncPassImport>");
-        snapshot.IngestionBacklog.Detail.Should().Be("<Ops_BacklogDetailPending>");
         snapshot.RecentImportedDocuments[1].HealthStatus.Should().Be("<Ops_HealthSearchable>");
         snapshot.WorkflowActivity.SupportingPrimary.Should().Be("<Ops_WorkflowsActiveMany>");
         snapshot.WorkflowActivity.SupportingSecondary.Should().Be("<Ops_WorkflowAvgRun>");

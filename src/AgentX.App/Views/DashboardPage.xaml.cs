@@ -18,6 +18,9 @@ public sealed partial class DashboardPage : Page
         Loaded += async (_, _) => await ViewModel.InitializeAsync();
     }
 
+    /// <summary>Green while nothing leaves the computer, amber while a cloud service is on.</summary>
+    public static string PrivacyTone(bool fullyPrivate) => fullyPrivate ? "success" : "pending";
+
     /// <summary>
     /// Submits the dashboard search box on Enter. A search field that only stores text is
     /// a dead end, so this is the control's actual action.

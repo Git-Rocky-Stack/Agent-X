@@ -225,7 +225,7 @@
                                     Visibility="{x:Bind ViewModel.HasAnnotations, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
                             <TextBlock x:Uid="Annot_NoAnnotationsYet" Text="No annotations yet"
                                        Style="{StaticResource BodySecondaryStyle}" />
-                            <TextBlock x:Uid="Annot_HighlightTextInYour" Text="Highlight text in your documents to create annotations."
+                            <TextBlock x:Uid="Annot_HighlightTextInYour" Text="Select text in a document's preview in the Knowledge Vault to create annotations."
                                        Style="{StaticResource CaptionStyle}" />
                         </StackPanel>
 

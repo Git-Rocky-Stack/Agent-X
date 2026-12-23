@@ -28,14 +28,14 @@
                 <!-- =======================================================
                      ROW 0: PAGE HEADER
                      ======================================================= -->
-                <Grid>
+                <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="ModelMgr_PageTitle" Text="Model Manager"
+                        <controls:EngravedLabel x:Uid="ModelMgr_PageTitle" Text="MODEL MANAGER"
                                    Style="{StaticResource PageTitleStyle}" />
                         <TextBlock x:Uid="ModelMgr_ManageYourLocalAi" Text="Manage the AI models that run on this computer: Ollama models and the speech-to-text model."
                                    Style="{StaticResource BodySecondaryStyle}" />

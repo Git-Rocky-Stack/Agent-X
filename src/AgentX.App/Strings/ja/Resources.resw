@@ -92,19 +92,15 @@
   <data name="UserGuide_Dashboard_Description.Text" xml:space="preserve"><value>ダッシュボードは Agent-X の起動時に最初に表示されるページで、Ctrl+D でいつでも戻れます。1 つのスクロール ページに、AI プロバイダー、Knowledge Vault、最近の作業の状態がまとめて表示され、各項目の詳細ページへ移動するボタンもあります。</value></data>
   <data name="UserGuide_Dashboard_Features_Title.Text" xml:space="preserve"><value>ダッシュボードで確認できること:</value></data>
   <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>AI の状態とクイック検索：上部のカードには、有効な AI プロバイダー (既定は内蔵モデル)、接続できるかどうか、現在のモデルが表示されます。プロバイダーに接続できない場合は、そのプロバイダーについて確認すべき点が示されます。[AI をセットアップ] で設定が開きます。その下の検索ボックスに入力して Enter を押すと、そのクエリでセマンティック検索が開きます。</value></data>
-  <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Vault とシステムの数値：4 枚のカードに、ドキュメントとコレクションの数、ドキュメントが使うストレージとインデックス済みの割合、会話数と使用トークン数、GPU、RAM、ビデオ メモリが表示されます。「ファイル タイプの分布」と「上位コレクション」で Vault の内訳を確認でき、下部の帯には空き RAM、Vault のストレージ、PC の外にデータを送るよう設定されたサービスがあるかどうかが表示されます。</value></data>
-  <data name="UserGuide_Dashboard_Feature3.Text" xml:space="preserve"><value>最近の作業と運用状況：「最近のドキュメント」と「最近の会話」に最新のインポートとチャットが表示され、[すべて表示] で Knowledge Vault または AI Chat が開きます。「Operations の概要」には、会話インテリジェンス、同期の状態、コネクタとプラグイン、Smart Inbox の未処理分、ワークフローのアクティビティがまとめられ、それぞれのページへ移動するボタンがあります。</value></data>
-  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>信念の変化と次のステップ：「信念の変化」には、記録された立場が変わったトピックが最大 5 件、以前の立場、現在の立場、変化の大きさとともに表示されます。確認済みにすると以後表示されなくなります。Past Self を開いて詳しく見ることもできます。信念がまだ記録されていない間は「比較できる信念はまだありません」、最後の矛盾を確認済みにした後は「未確認の矛盾はありません」と表示されます。「推奨される次のステップ」は、AI のセットアップの完了、待機中のドキュメントのインデックス作成、Smart Inbox の仕分け、ワークフローの作成など、次に行うことを提案します。</value></data>
-  <data name="UserGuide_Dashboard_QuickActions_Title.Text" xml:space="preserve"><value>クイック アクション ボタン</value></data>
-  <data name="UserGuide_Dashboard_QuickActions_Description.Text" xml:space="preserve"><value>上部の [AI をセットアップ] ボタンと、ダッシュボード下部のタイル ([新しいチャット]、[ファイルをインポート]、[検索]、[ファイルに質問]、[クイックアクション]) で、よく使う操作をすばやく実行できます：</value></data>
+  <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Vault とシステムの数値：1 つの表示部に、ドキュメントとコレクションの数、ドキュメントが使うストレージとインデックス済みの割合、会話数と使用トークン数、GPU、RAM、ビデオ メモリが表示されます。「ファイル タイプの分布」と「上位コレクション」で Vault の内訳を確認できます。ページの最後の行には、PC の外にデータを送るサービスの有無と、そのサービス名が表示されます。</value></data>
+  <data name="UserGuide_Dashboard_Feature3.Text" xml:space="preserve"><value>最近の作業と運用状況：「最近のドキュメント」と「最近の会話」に最新のインポートとチャットが表示されます。項目をクリックすると開き、[すべて表示] をクリックすると Knowledge Vault または AI Chat が開きます。「Operations の概要」には、会話インテリジェンス、同期の状態、Smart Inbox の未処理分、ワークフローのアクティビティ、コネクタとプラグインのランプが 1 つずつあり、[Operations を開く] で詳細を確認できます。</value></data>
+  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>次のステップと信念の変化：「推奨される次のステップ」は、AI のセットアップの完了、待機中のドキュメントのインデックス作成、Smart Inbox の整理、ワークフローの作成など、次に行うことを提案します。「信念の変化」は、記録された立場が変わると表示されます。最大 5 件のトピックについて、以前の立場、現在の立場、変化の大きさを確認できます。確認済みにすると以後表示されなくなります。Past Self を開いて詳しく見ることもできます。</value></data>
+  <data name="UserGuide_Dashboard_QuickActions_Title.Text" xml:space="preserve"><value>点灯しているボタン</value></data>
+  <data name="UserGuide_Dashboard_QuickActions_Description.Text" xml:space="preserve"><value>AI の状態の横で点灯しているボタンが、次に行う操作です。ボタンの名前は次のどちらかです：</value></data>
   <data name="UserGuide_Dashboard_QuickAction1_Title.Text" xml:space="preserve"><value>AI のセットアップ</value></data>
   <data name="UserGuide_Dashboard_QuickAction1_Description.Text" xml:space="preserve"><value>設定を開いて、AI プロバイダー、Ollama、モデルを再構成します。</value></data>
-  <data name="UserGuide_Dashboard_QuickAction2_Title.Text" xml:space="preserve"><value>ファイルをインポート</value></data>
-  <data name="UserGuide_Dashboard_QuickAction2_Description.Text" xml:space="preserve"><value>Knowledge Vault を開きます。そこで [ファイルをインポート] と [フォルダーをインポート] からドキュメントを追加できます。</value></data>
   <data name="UserGuide_Dashboard_QuickAction3_Title.Text" xml:space="preserve"><value>新しいチャット</value></data>
   <data name="UserGuide_Dashboard_QuickAction3_Description.Text" xml:space="preserve"><value>Ctrl+N と同じように、AI Chat で新しい会話を始めます。</value></data>
-  <data name="UserGuide_Dashboard_QuickAction4_Title.Text" xml:space="preserve"><value>検索</value></data>
-  <data name="UserGuide_Dashboard_QuickAction4_Description.Text" xml:space="preserve"><value>セマンティック検索を開き、意味、キーワード、またはその両方でパッセージを探します。</value></data>
   <data name="UserGuide_AiChat_Title.Text" xml:space="preserve"><value>AI Chat</value></data>
   <data name="UserGuide_AiChat_Description.Text" xml:space="preserve"><value>AI Chat はモデルと対話する場所です。設定で選んだプロバイダーが使われます。内蔵のローカル モデル (既定)、Ollama で実行するモデル、または API キーを追加した OpenAI や Anthropic です。応答は生成されるそばから順に表示され、基本的な Markdown (見出し、リスト、太字、インライン コード、構文が強調表示されるコード ブロック) で描画されます。会話はすべてローカル データベースに保存されます。空の会話には、メッセージの送り先が表示されます。内蔵モデルやこの PC 上の Ollama では、メッセージがこのデバイスから出ないことが「100% プライベート」のバッジとともに示されます。OpenAI や Anthropic、別の PC 上の Ollama、クラウドのキーへのモデル ルーティング、リサーチ モードの Web 検索では、送信先が示され、バッジは表示されません。</value></data>
   <data name="UserGuide_AiChat_Using_Title.Text" xml:space="preserve"><value>AI Chat の使い方</value></data>
@@ -144,14 +140,14 @@
   <data name="UserGuide_QuickActions_Action5_Description.Text" xml:space="preserve"><value>[分析して提案] は、どのコレクションにも入っていないドキュメントを最大 20 件調べ、それぞれにコレクション名とタグを、信頼度と理由とともに提案します。提案は表示されるだけなので、同意する場合はコレクションの作成とタグの追加をご自身で行ってください。</value></data>
   <data name="UserGuide_QuickActions_Action6_Title.Text" xml:space="preserve"><value>おすすめのアクション</value></data>
   <data name="UserGuide_QuickActions_Action6_Description.Text" xml:space="preserve"><value>上部の「このコンテキストへのおすすめ」パネルには、選択したドキュメントとアプリの状態に基づいて、インデックスの完了、要約、Smart Inbox の新しいアイテムの確認、ライブ ソースの接続、類似重複のスキャンなど、次の手順が最大 4 つ提案されます。各ボタンはそのアクションを実行するか、対応するページを開きます。</value></data>
-  <data name="UserGuide_QuickActions_Usage.Text" xml:space="preserve"><value>ナビゲーション レールまたはダッシュボードから Quick Actions を開き、一覧でドキュメントを選び、タブを選んでそのボタンをクリックします。[要約] と [要点] にはインデックス済みのドキュメントが必要で、[翻訳] は貼り付けたテキストを対象とし、[重複] と [整理] は Vault 全体を調べます。結果はページに表示されます。エクスポート、注釈としての保存、チャットでの続行はできません。</value></data>
+  <data name="UserGuide_QuickActions_Usage.Text" xml:space="preserve"><value>ナビゲーション レールから Quick Actions を開き、一覧でドキュメントを選び、タブを選んでそのボタンをクリックします。[要約] と [要点] にはインデックス済みのドキュメントが必要で、[翻訳] は貼り付けたテキストを対象とし、[重複] と [整理] は Vault 全体を調べます。結果はページに表示されます。エクスポート、注釈としての保存、チャットでの続行はできません。</value></data>
   <data name="UserGuide_KnowledgeVault_Title.Text" xml:space="preserve"><value>Knowledge Vault</value></data>
   <data name="UserGuide_KnowledgeVault_Description.Text" xml:space="preserve"><value>Knowledge Vault には、インポートしたすべてのドキュメントが一覧表示されます。Agent-X はファイルごとにテキストを抽出してチャンクに分割し、ベクトル インデックス (HNSW) に埋め込み、テキストをキーワード インデックス (FTS5) に追加したうえで、AI モデルに最大 5 個のタグを提案させます。セマンティック検索、「ファイルに質問する」、Quick Actions、ナレッジ グラフ、ワークフローはすべて Vault の内容を使います。Vault に保存されるのは抽出したテキストと元のファイルのパスで、ファイル自体はコピーされず元の場所に残ります。</value></data>
   <data name="UserGuide_KnowledgeVault_Importing_Title.Text" xml:space="preserve"><value>ドキュメントのインポート</value></data>
   <data name="UserGuide_KnowledgeVault_Importing_Description.Text" xml:space="preserve"><value>次の方法で Knowledge Vault にドキュメントを追加できます：</value></data>
   <data name="UserGuide_KnowledgeVault_Import1.Text" xml:space="preserve"><value>ドラッグ アンド ドロップ：Knowledge Vault の一覧が空の間は、ページにドロップ ゾーンが表示されるので、そこにファイルやフォルダーをドラッグします。一覧にドキュメントが表示されるとドロップ ゾーンはなくなるため、[ファイルをインポート] か [フォルダーをインポート] を使います。フォルダーはすべてのサブフォルダーまで検索され、対応しているファイル形式だけが取り込まれます。インポートの前に、Agent-X は各ファイルの内容を Vault と比較します。既存のドキュメントとまったく同じものは重複として表示され、[重複をスキップ] か [すべてインポート] を選べます。</value></data>
   <data name="UserGuide_KnowledgeVault_Import2.Text" xml:space="preserve"><value>ファイルのインポート：[ファイルをインポート] をクリックして 1 つ以上のファイルを選びます。同じ重複チェックが行われます。ピッカーには、画像、音声、有効なプラグインが追加した形式を含め、Agent-X が読み取れるすべての形式が表示されます。Web ページは「Web インポート」ページかブラウザー拡張機能から取り込みます。</value></data>
-  <data name="UserGuide_KnowledgeVault_Import3.Text" xml:space="preserve"><value>フォルダーのインポート - 「フォルダーをインポート」をクリックすると、フォルダーとそのサブフォルダー内のサポートされているすべてのファイルを一度にインポートできます。フォルダーから継続してインポートするには、「設定」&gt;「Knowledge Vault」の「監視フォルダー」に追加します。「監視フォルダーを自動インデックス」がオンの間、Agent-X はフォルダー内の既存のサポートされているファイルをインポートし、実行中は新しいファイルや変更されたファイルもインポートします。</value></data>
+  <data name="UserGuide_KnowledgeVault_Import3.Text" xml:space="preserve"><value>フォルダーのインポート: 「フォルダーをインポート」をクリックすると、フォルダーとそのサブフォルダー内のサポートされているすべてのファイルを一度にインポートできます。フォルダーから継続してインポートするには、「設定」&gt;「Knowledge Vault」の「監視フォルダー」に追加します。「監視フォルダーを自動インデックス」がオンの間、Agent-X はフォルダー内の既存のサポートされているファイルをインポートし、実行中は新しいファイルや変更されたファイルもインポートします。</value></data>
   <data name="UserGuide_KnowledgeVault_Managing_Title.Text" xml:space="preserve"><value>ドキュメントの管理</value></data>
   <data name="UserGuide_KnowledgeVault_Managing_Description.Text" xml:space="preserve"><value>各行には、ファイル名、種類、インデックスの状態、抽出または生成されたタイトル、ページ数、単語数、チャンク数、サイズ、インポート日、タグが表示されます。失敗した行には、インデックス作成に失敗した理由も表示されます (ポインターを合わせると全文が表示されます)。検索ボックスでは、ファイル名またはタグの一部で絞り込めます (大文字と小文字は区別されません)。ドキュメントの内容は検索しません。内容の検索にはセマンティック検索と「ファイルに質問する」を使います。ファイルの種類、状態、タグ、コレクション、インポート日で絞り込み、名前、日付、サイズ、種類で並べ替えることもできます。各ドキュメントでは次の操作ができます：</value></data>
   <data name="UserGuide_KnowledgeVault_Manage1.Text" xml:space="preserve"><value>詳細の表示：行を選択するか [詳細] をクリックすると、「ドキュメント プレビュー」パネルが開き、ファイルの種類とインデックスの状態、インデックス作成に失敗した理由 (「インデックス作成に失敗した理由」の下)、タイトル、ページ数、単語数、チャンク数、サイズ、インポート日、タグが表示されます。[エクスプローラーで開く] で元のファイルを表示し、[ワークフロー] でそのドキュメントを使ってワークフロー ページを開きます。</value></data>
@@ -599,9 +595,9 @@
   <data name="UserGuide_Operations_Title.Text" xml:space="preserve"><value>Operations(運用状況)</value></data>
   <data name="UserGuide_Operations_Description.Text" xml:space="preserve"><value>Operations ページ (Ctrl+Shift+O) には、Agent-X がバックグラウンドで行う作業の状態が 5 つの領域にまとめて表示されます。「会話インテリジェンス」(会話の永続的な要約)、「同期の状態」(Collaborative Sync)、「取り込みバックログ」(Smart Inbox の保留中の項目と最近インポートしたドキュメント)、「ワークフロー アクティビティ」(最近の実行)、「コネクタとプラグイン」です。状態はページを開いたときと [更新] をクリックしたときに読み込まれます。</value></data>
   <data name="UserGuide_Operations_Feature1_Title.Text" xml:space="preserve"><value>ステータススナップショット</value></data>
-  <data name="UserGuide_Operations_Feature1_Description.Text" xml:space="preserve"><value>「現在の運用状況」には、5 つの領域のうち対応が必要な数が示され、領域ごとのタイルが表示されるので、どこを確認すべきかが一目でわかります。</value></data>
+  <data name="UserGuide_Operations_Feature1_Description.Text" xml:space="preserve"><value>「現在の運用状況」には、5 つの領域のうち対応が必要な数とその名前が示されます。その下では、領域ごとにランプが表示されます。緑は正常、黄色は待機中、赤は障害、消灯はオフを表します。</value></data>
   <data name="UserGuide_Operations_Feature2_Title.Text" xml:space="preserve"><value>推奨される修正</value></data>
-  <data name="UserGuide_Operations_Feature2_Description.Text" xml:space="preserve"><value>「推奨される修正」には、現在の状態で必要な対応が、それを実行するボタンとともに一覧表示されます。古くなった会話の要約の更新、手動同期または同期設定の完了、Smart Inbox の保留中の項目の AI プレビュー生成、対応が必要な最近インポートしたドキュメントのインデックス再試行、オフになっているコネクターの有効化 (有効なコネクターがない場合はプラグイン マネージャーを開く)、確認が必要なワークフローの実行の確認です。修正すべきものがない場合は、Analytics を開くことを勧めます。</value></data>
+  <data name="UserGuide_Operations_Feature2_Description.Text" xml:space="preserve"><value>「推奨される修正」には、現在の状態で必要な対応が、それを実行するボタンとともに一覧表示されます。古くなった会話の要約の更新、手動同期または同期設定の完了、Smart Inbox の保留中の項目の AI プレビュー生成、対応が必要な最近インポートしたドキュメントのインデックス再試行、オフになっているコネクターの有効化 (有効なコネクターがない場合はプラグイン マネージャーを開く)、確認が必要なワークフローの実行の確認です。修正すべきものがない場合、一覧は表示されません。</value></data>
   <data name="UserGuide_Operations_Feature3_Title.Text" xml:space="preserve"><value>更新と関連ページ</value></data>
   <data name="UserGuide_Operations_Feature3_Description.Text" xml:space="preserve"><value>ページは自動では更新されません。大量のインポートや再インデックスの実行中などは、[更新] をクリックして状態を読み込み直します。各領域のボタンは対応するページ (Analytics、Collaborative Sync、Smart Inbox、Knowledge Vault、ワークフロー、プラグイン マネージャー) を開きます。ここから開いた項目には、Analytics、Collaborative Sync、Smart Inbox、ワークフローの各ページで「Operations から開きました」と表示されます。</value></data>
   <data name="UserGuide_Sync_Title.Text" xml:space="preserve"><value>Collaborative Sync(コラボ同期)</value></data>
@@ -727,7 +723,6 @@
   <data name="Ops_RecallStaleSummary" xml:space="preserve"><value>1 件の古い要約</value></data>
   <data name="Ops_RecallCurrent" xml:space="preserve"><value>永続リコールは最新です</value></data>
   <data name="Ops_RecallInactive" xml:space="preserve"><value>永続リコールは無効です</value></data>
-  <data name="Ops_RecallDetailNoSummaries" xml:space="preserve"><value>Analytics を開いて、要約のカバー範囲と最近のスナップショットを確認します。</value></data>
   <data name="Ops_RecallDetailSnapshots" xml:space="preserve"><value>保存済みスナップショット: {0} 件、最新 {1}</value></data>
   <data name="Ops_SummaryRefreshError" xml:space="preserve"><value>更新エラー</value></data>
   <data name="Ops_SummaryStale" xml:space="preserve"><value>古い</value></data>
@@ -736,9 +731,6 @@
   <data name="Ops_SummaryUntitled" xml:space="preserve"><value>無題の会話</value></data>
   <data name="Ops_TextWithTime" xml:space="preserve"><value>{0} ({1})</value></data>
   <data name="Ops_SummaryCovered" xml:space="preserve"><value>対象メッセージ: {0} 件、{1}</value></data>
-  <data name="Ops_SummariesEmptyTitle" xml:space="preserve"><value>保存された要約はまだありません</value></data>
-  <data name="Ops_PlaceholderAnalytics" xml:space="preserve"><value>Analytics</value></data>
-  <data name="Ops_SummariesEmptyDetail" xml:space="preserve"><value>会話が更新されると、永続的な要約のプレビューがここに表示されます。</value></data>
   <data name="Ops_SyncNotConfigured" xml:space="preserve"><value>未構成</value></data>
   <data name="Ops_SyncOff" xml:space="preserve"><value>Collaborative Sync はオフです</value></data>
   <data name="Ops_SyncSetupHint" xml:space="preserve"><value>共有フォルダーを設定して、複数のインストールをそろえた状態に保ちます。</value></data>
@@ -759,13 +751,9 @@
   <data name="Ops_SyncPassConflictsMany" xml:space="preserve"><value>{0} 件の競合</value></data>
   <data name="Ops_SyncPassSucceeded" xml:space="preserve"><value>成功</value></data>
   <data name="Ops_SyncPassDetail" xml:space="preserve"><value>変更 {0} 件、{1}、{2}</value></data>
-  <data name="Ops_SyncPassesEmptyTitle" xml:space="preserve"><value>同期の実行はまだありません</value></data>
-  <data name="Ops_PlaceholderHistory" xml:space="preserve"><value>履歴</value></data>
-  <data name="Ops_SyncPassesEmptyDetail" xml:space="preserve"><value>同期が実行されると、最近のインポートとエクスポートのアクティビティがここに表示されます。</value></data>
   <data name="Ops_SyncPassImport" xml:space="preserve"><value>インポート同期</value></data>
   <data name="Ops_SyncPassExport" xml:space="preserve"><value>エクスポート同期</value></data>
   <data name="Ops_SyncPassOther" xml:space="preserve"><value>{0} 同期</value></data>
-  <data name="Ops_BacklogDetailPending" xml:space="preserve"><value>Smart Inbox を開いて、コネクタと監視フォルダーからのインポートを仕分けします。</value></data>
   <data name="Ops_BacklogDetailConnectors" xml:space="preserve"><value>コネクタと監視フォルダーからのインポートがここに表示されます。</value></data>
   <data name="Ops_BacklogDetailIdle" xml:space="preserve"><value>監視フォルダーと有効なコネクタからの新しいアイテムがここに表示されます。</value></data>
   <data name="Ops_BacklogWaitingMany" xml:space="preserve"><value>{0} 件のアイテムが仕分け待ち</value></data>
@@ -774,12 +762,6 @@
   <data name="Ops_InboxUntitled" xml:space="preserve"><value>無題の受信アイテム</value></data>
   <data name="Ops_InboxDetail" xml:space="preserve"><value>{0}、{1}</value></data>
   <data name="Ops_InboxDetailSuggested" xml:space="preserve"><value>{0}、候補: {1}、{2}</value></data>
-  <data name="Ops_InboxEmptyTitle" xml:space="preserve"><value>受信トレイは空です</value></data>
-  <data name="Ops_PlaceholderQueue" xml:space="preserve"><value>キュー</value></data>
-  <data name="Ops_InboxEmptyDetail" xml:space="preserve"><value>監視フォルダーやコネクタが新しいアイテムを取り込むと、保留中のインポートがここに表示されます。</value></data>
-  <data name="Ops_ImportedEmptyTitle" xml:space="preserve"><value>最近インポートされたドキュメントはありません</value></data>
-  <data name="Ops_PlaceholderVault" xml:space="preserve"><value>Vault</value></data>
-  <data name="Ops_ImportedEmptyDetail" xml:space="preserve"><value>コネクタから Knowledge Vault に取り込まれたドキュメントがここに表示されます。</value></data>
   <data name="Ops_ImportedUntitled" xml:space="preserve"><value>インポートされたドキュメント</value></data>
   <data name="Ops_HealthSearchable" xml:space="preserve"><value>検索可能</value></data>
   <data name="Ops_HealthProcessing" xml:space="preserve"><value>処理中</value></data>
@@ -795,20 +777,15 @@
   <data name="Ops_WorkflowRunsRecorded" xml:space="preserve"><value>{0} 回の実行を記録</value></data>
   <data name="Ops_WorkflowRunRecorded" xml:space="preserve"><value>1 回の実行を記録</value></data>
   <data name="Ops_WorkflowReady" xml:space="preserve"><value>自動化の準備完了</value></data>
-  <data name="Ops_WorkflowsActiveMany" xml:space="preserve"><value>30 日間で {0} 件がアクティブ</value></data>
-  <data name="Ops_WorkflowsActiveOne" xml:space="preserve"><value>30 日間で 1 件がアクティブ</value></data>
+  <data name="Ops_WorkflowsActiveMany" xml:space="preserve"><value>30 日間のアクティブ数: {0}</value></data>
+  <data name="Ops_WorkflowsActiveOne" xml:space="preserve"><value>30 日間のアクティブ数: 1</value></data>
   <data name="Ops_WorkflowsEnabledMany" xml:space="preserve"><value>{0} 件が有効</value></data>
   <data name="Ops_WorkflowsEnabledOne" xml:space="preserve"><value>1 件が有効</value></data>
   <data name="Ops_WorkflowsNoRecentRuns" xml:space="preserve"><value>最近の実行はありません</value></data>
   <data name="Ops_WorkflowTop" xml:space="preserve"><value>上位のワークフロー: {0} ({1} 回実行)</value></data>
-  <data name="Ops_WorkflowsEnabledInBuilderMany" xml:space="preserve"><value>ビルダーで {0} 件のワークフローが有効です。</value></data>
-  <data name="Ops_WorkflowsEnabledInBuilderOne" xml:space="preserve"><value>ビルダーで 1 件のワークフローが有効です。</value></data>
   <data name="Ops_WorkflowCreateHint" xml:space="preserve"><value>Vault または検索からワークフローを作成・起動して、複数ステップのタスクの自動化を始めましょう。</value></data>
   <data name="Ops_WorkflowAvgRun" xml:space="preserve"><value>平均実行時間 {0}</value></data>
-  <data name="Ops_WorkflowAvgUnavailable" xml:space="preserve"><value>平均時間は利用できません</value></data>
   <data name="Ops_RunUntitled" xml:space="preserve"><value>ワークフローの実行</value></data>
-  <data name="Ops_RunsEmptyTitle" xml:space="preserve"><value>最近のワークフロー実行はありません</value></data>
-  <data name="Ops_RunsEmptyDetail" xml:space="preserve"><value>ワークフローを実行または再度開くと、保存された実行結果がここに表示されます。</value></data>
   <data name="Ops_ConnectorsEnabledMany" xml:space="preserve"><value>{0} 個のコネクタが有効</value></data>
   <data name="Ops_ConnectorsEnabledOne" xml:space="preserve"><value>1 個のコネクタが有効</value></data>
   <data name="Ops_PluginsEnabledMany" xml:space="preserve"><value>{0} 個のプラグインが有効</value></data>
@@ -816,14 +793,10 @@
   <data name="Ops_PluginsInstalledMany" xml:space="preserve"><value>{0} 個のプラグインをインストール済み</value></data>
   <data name="Ops_PluginsInstalledOne" xml:space="preserve"><value>1 個のプラグインをインストール済み</value></data>
   <data name="Ops_NoPluginsInstalled" xml:space="preserve"><value>プラグインはインストールされていません</value></data>
-  <data name="Ops_ConnectorsDetailOpenManager" xml:space="preserve"><value>プラグイン マネージャーを開いて、コネクタと拡張機能を有効にします。</value></data>
   <data name="Ops_ConnectorsDetailInstall" xml:space="preserve"><value>プラグインをインストールまたは有効にして、外部データとワークフロー拡張機能をアプリに取り込みます。</value></data>
   <data name="Ops_ConnectorEnabled" xml:space="preserve"><value>有効</value></data>
   <data name="Ops_ConnectorDisabled" xml:space="preserve"><value>無効</value></data>
   <data name="Ops_PluginInstalled" xml:space="preserve"><value>インストール済み</value></data>
-  <data name="Ops_ConnectorsEmptyTitle" xml:space="preserve"><value>コネクタはインストールされていません</value></data>
-  <data name="Ops_PlaceholderPlugins" xml:space="preserve"><value>プラグイン</value></data>
-  <data name="Ops_ConnectorsEmptyDetail" xml:space="preserve"><value>プラグインをインストールまたは有効にして、外部ソースと拡張機能をワークスペースに取り込みます。</value></data>
   <data name="Ops_ConnectorDetailDescription" xml:space="preserve"><value>{0}: {1}</value></data>
   <data name="Ops_ConnectorDetailLastActive" xml:space="preserve"><value>{0}、最終アクティブ {1}</value></data>
   <data name="Ops_ConnectorDetailVersion" xml:space="preserve"><value>{0}、v{1}</value></data>
@@ -869,7 +842,7 @@
   <data name="Ops_ActionSyncUnreadable" xml:space="preserve"><value>{0} 件のファイルを読み取れませんでした</value></data>
   <data name="Ops_ActionSyncSkipped" xml:space="preserve"><value>{0} 件の変更をスキップしました</value></data>
   <data name="Ops_ActionSyncProblems" xml:space="preserve"><value>同期は問題が発生して終了しました: {0}。{1}</value></data>
-  <data name="Main_WindowTitle" xml:space="preserve"><value>Agent-X - インテリジェンス ハブ</value></data>
+  <data name="Main_WindowTitle" xml:space="preserve"><value>Agent-X</value></data>
   <data name="Shortcut_CategoryNavigation" xml:space="preserve"><value>ナビゲーション</value></data>
   <data name="Shortcut_CommandPalette" xml:space="preserve"><value>コマンド パレット</value></data>
   <data name="Shortcut_SemanticSearch" xml:space="preserve"><value>セマンティック検索</value></data>
@@ -960,20 +933,15 @@
   <data name="Ops_EnableConnectorBtn.Content" xml:space="preserve"><value>コネクタを有効化</value></data>
   <data name="Ops_OpenPluginBtn.Content" xml:space="preserve"><value>プラグインを開く</value></data>
   <data name="Ops_Title.Text" xml:space="preserve"><value>Operations(運用状況)</value></data>
-  <data name="Ops_Subtitle.Text" xml:space="preserve"><value>会話インテリジェンス、同期状態、取り込みバックログ、ワークフロー アクティビティ、コネクタの状態をまとめて表示します。</value></data>
   <data name="Ops_RefreshBtn.Content" xml:space="preserve"><value>更新</value></data>
   <data name="Ops_Loading.Text" xml:space="preserve"><value>運用状況を読み込んでいます...</value></data>
   <data name="Ops_SuggestedFixesTitle.Text" xml:space="preserve"><value>推奨される修正</value></data>
-  <data name="Ops_SuggestedFixesSubtitle.Text" xml:space="preserve"><value>現在の運用スナップショットに基づく、効果の高い修復手順です。</value></data>
   <data name="Ops_RecentSummariesLabel.Text" xml:space="preserve"><value>最近の要約</value></data>
-  <data name="Ops_RefreshSummariesBtn.Content" xml:space="preserve"><value>要約を更新</value></data>
   <data name="Ops_OpenAnalyticsBtn.Content" xml:space="preserve"><value>Analytics を開く</value></data>
   <data name="Ops_RecentSyncPassesLabel.Text" xml:space="preserve"><value>最近の同期実行</value></data>
-  <data name="Ops_SyncNowBtn.Content" xml:space="preserve"><value>今すぐ同期</value></data>
   <data name="Ops_OpenSyncBtn.Content" xml:space="preserve"><value>同期設定を開く</value></data>
   <data name="Ops_PendingItemsLabel.Text" xml:space="preserve"><value>保留中のアイテム</value></data>
   <data name="Ops_RecentImportedLabel.Text" xml:space="preserve"><value>最近インポートしたドキュメント</value></data>
-  <data name="Ops_GeneratePreviewsBtn.Content" xml:space="preserve"><value>プレビューを生成</value></data>
   <data name="Ops_OpenInboxBtn.Content" xml:space="preserve"><value>受信トレイを開く</value></data>
   <data name="Ops_OpenVaultBtn.Content" xml:space="preserve"><value>Vault を開く</value></data>
   <data name="Ops_RecentRunsLabel.Text" xml:space="preserve"><value>最近の実行</value></data>
@@ -986,15 +954,8 @@
   <data name="Ana_Loading.Text" xml:space="preserve"><value>分析データを読み込んでいます...</value></data>
   <data name="Ana_ConvCaption.Text" xml:space="preserve"><value>開始したセッションの合計</value></data>
   <data name="Ana_MsgCaption.Text" xml:space="preserve"><value>送受信の合計</value></data>
-  <data name="Ana_AvgPerMsgLabel.Text" xml:space="preserve"><value>平均 / メッセージ</value></data>
-  <data name="Ana_IndexedDotLabel.Text" xml:space="preserve"><value>件インデックス済み |</value></data>
-  <data name="Ana_PendingLabel.Text" xml:space="preserve"><value>件待機中</value></data>
   <data name="Ana_SearchesCaption.Text" xml:space="preserve"><value>セマンティック検索とキーワード検索</value></data>
   <data name="Ana_AvgRespCaption.Text" xml:space="preserve"><value>AI 生成のレイテンシ</value></data>
-  <data name="Ana_IndexingOverline.Text" xml:space="preserve"><value>ナレッジのインデックス作成</value></data>
-  <data name="Ana_IndexedRun.Text" xml:space="preserve"><value> 件インデックス済み</value></data>
-  <data name="Ana_PendingRun.Text" xml:space="preserve"><value> 件待機中</value></data>
-  <data name="Ana_TokensPerConvOverline.Text" xml:space="preserve"><value>トークン / 会話</value></data>
   <data name="Ana_WorkflowIntelTitle.Text" xml:space="preserve"><value>ワークフロー インテリジェンス</value></data>
   <data name="Ana_WorkflowIntelSubtitle.Text" xml:space="preserve"><value>保存されたワークフロー実行履歴から導出した、利用状況・信頼性・最近の結果</value></data>
   <data name="Ana_TotalRunsCaption.Text" xml:space="preserve"><value>記録されたすべてのワークフロー実行</value></data>
@@ -1225,8 +1186,8 @@
   <data name="Ops_LoadFailed" xml:space="preserve"><value>Operations の概要を読み込めませんでした。詳細は各画面を開いて確認するか、更新をお試しください。</value></data>
   <data name="Ops_SummaryUnavailable" xml:space="preserve"><value>Operations を利用できません</value></data>
   <data name="Ops_SummaryUnavailableDetail" xml:space="preserve"><value>スナップショットを読み込めませんでしたが、Operations の各画面は引き続き利用できます。</value></data>
-  <data name="Ops_SummaryAttentionMany" xml:space="preserve"><value>{0} 件の運用領域で対応が必要です</value></data>
-  <data name="Ops_SummaryAttentionOne" xml:space="preserve"><value>1 件の運用領域で対応が必要です</value></data>
+  <data name="Ops_SummaryAttentionMany" xml:space="preserve"><value>{0} 件の領域に対応が必要です</value></data>
+  <data name="Ops_SummaryAttentionOne" xml:space="preserve"><value>1 件の領域に対応が必要です</value></data>
   <data name="Ops_SummaryNormal" xml:space="preserve"><value>運用は正常です</value></data>
   <data name="Ops_SummarySeparator" xml:space="preserve"><value>、</value></data>
   <data name="Ops_SummaryMore" xml:space="preserve"><value>他 {0} 件</value></data>
@@ -1237,36 +1198,25 @@
   <data name="Ops_GeneratePreviewsError" xml:space="preserve"><value>受信アイテムのプレビューの生成に失敗しました: {0}</value></data>
   <data name="Ops_EnableConnectorError" xml:space="preserve"><value>コネクタを有効にできませんでした: {0}</value></data>
   <data name="Ops_ReindexDocumentError" xml:space="preserve"><value>ドキュメントの再インデックスに失敗しました: {0}</value></data>
-  <data name="Ops_DefaultRecallDetail" xml:space="preserve"><value>Analytics を開いて、要約のカバー範囲と永続リコールの詳細を確認します。</value></data>
-  <data name="Ops_AreaSync" xml:space="preserve"><value>同期</value></data>
-  <data name="Ops_AreaBacklog" xml:space="preserve"><value>バックログ</value></data>
-  <data name="Ops_FixRecallTitle" xml:space="preserve"><value>永続リコールのカバレッジを更新</value></data>
-  <data name="Ops_FixRecallDetail" xml:space="preserve"><value>会話の要約が古いか不完全です。更新すると、アプリの他の部分でも最新の記憶の状態を参照できます。</value></data>
+  <data name="Ops_FixRecallTitle" xml:space="preserve"><value>会話の要約を更新</value></data>
+  <data name="Ops_FixRecallDetail" xml:space="preserve"><value>一部の要約がないか、古くなっています。</value></data>
   <data name="Ops_FixRefreshSummaries" xml:space="preserve"><value>要約を更新</value></data>
-  <data name="Ops_FixConfigureSyncTitle" xml:space="preserve"><value>Collaborative Sync を構成</value></data>
-  <data name="Ops_FixConfigureSyncDetail" xml:space="preserve"><value>同期の構成がまだ完了していません。セットアップを完了すると、複数の Agent-X のインストールを揃えておけます。</value></data>
-  <data name="Ops_FixRunSyncTitle" xml:space="preserve"><value>手動で同期を実行</value></data>
-  <data name="Ops_FixRunSyncDetail" xml:space="preserve"><value>ワークスペースをクリーンな状態に戻すには、同期を手動で実行する必要があります。</value></data>
+  <data name="Ops_FixConfigureSyncTitle" xml:space="preserve"><value>同期を設定</value></data>
+  <data name="Ops_FixConfigureSyncDetail" xml:space="preserve"><value>共有フォルダーを選ぶと、複数のコンピューターの内容がそろいます。</value></data>
+  <data name="Ops_FixRunSyncTitle" xml:space="preserve"><value>今すぐ同期</value></data>
+  <data name="Ops_FixRunSyncDetail" xml:space="preserve"><value>前回の同期は正常に完了しませんでした。</value></data>
   <data name="Ops_FixRunSyncNow" xml:space="preserve"><value>今すぐ同期</value></data>
-  <data name="Ops_FixPreviewsTitle" xml:space="preserve"><value>取り込み内容の AI プレビューを生成</value></data>
-  <data name="Ops_FixPreviewsDetail" xml:space="preserve"><value>保留中の受信アイテムのプレビューを生成して、現在のバックログをすばやく仕分けできるようにします。</value></data>
+  <data name="Ops_FixPreviewsTitle" xml:space="preserve"><value>受信トレイのプレビューを生成</value></data>
+  <data name="Ops_FixPreviewsDetail" xml:space="preserve"><value>待機中の各項目の内容をプレビューで確認できます。</value></data>
   <data name="Ops_FixGeneratePreviews" xml:space="preserve"><value>プレビューを生成</value></data>
-  <data name="Ops_FixCategoryIndexing" xml:space="preserve"><value>インデックス作成</value></data>
   <data name="Ops_FixRetryIndexingTitle" xml:space="preserve"><value>{0} のインデックス作成を再試行</value></data>
-  <data name="Ops_FixRetryIndexingDetail" xml:space="preserve"><value>最近インポートしたドキュメントは、確実に検索したりアプリの他の場所で再利用したりできるようになる前に、まだ対応が必要です。</value></data>
+  <data name="Ops_FixRetryIndexingDetail" xml:space="preserve"><value>このドキュメントは取り込まれましたが、まだ検索できません。</value></data>
   <data name="Ops_FixRetryIndex" xml:space="preserve"><value>インデックスを再試行</value></data>
   <data name="Ops_FixEnableConnectorTitle" xml:space="preserve"><value>{0} を有効化</value></data>
-  <data name="Ops_FixEnableConnectorDetail" xml:space="preserve"><value>コネクタを稼働させると、新しい外部コンテンツが仕分け、検索、ワークフローに流れ込むようになります。</value></data>
+  <data name="Ops_FixEnableConnectorDetail" xml:space="preserve"><value>インストール済みですがオフのため、何も取り込みません。</value></data>
   <data name="Ops_FixEnableConnector" xml:space="preserve"><value>コネクタを有効化</value></data>
-  <data name="Ops_FixConnectDetail" xml:space="preserve"><value>新しい外部コンテンツを取り込むと、ワークスペースの他の部分で仕分け、検索、自動化できる実データが増えます。</value></data>
-  <data name="Ops_FixCategoryWorkflow" xml:space="preserve"><value>ワークフロー</value></data>
-  <data name="Ops_FixReviewRunDetail" xml:space="preserve"><value>自動化を完全に正常な状態に戻す前に、最近のワークフローの実行を確認する必要があります。</value></data>
-  <data name="Ops_FixInspectRecallTitle" xml:space="preserve"><value>永続リコールのカバレッジを確認</value></data>
-  <data name="Ops_FixInspectRecallDetail" xml:space="preserve"><value>Analytics で、リコールの鮮度、会話のテーマ、ワークフロー インテリジェンスの傾向を確認できます。</value></data>
-  <data name="Ops_FixReviewSyncTitle" xml:space="preserve"><value>同期の状態を確認</value></data>
-  <data name="Ops_FixReviewSyncDetail" xml:space="preserve"><value>Collaborative Sync を開いて、履歴、範囲、同期待ちのローカルの変更を確認します。</value></data>
-  <data name="Ops_FixReviewWorkflowsTitle" xml:space="preserve"><value>ワークフローの勢いを確認</value></data>
-  <data name="Ops_FixReviewWorkflowsDetail" xml:space="preserve"><value>ワークフローを開いて、最近の実行を確認し、テンプレートを調整して、自動化を実際の作業に合わせます。</value></data>
+  <data name="Ops_FixConnectDetail" xml:space="preserve"><value>プラグインを使うと、メールや予定表などの外部コンテンツを取り込めます。</value></data>
+  <data name="Ops_FixReviewRunDetail" xml:space="preserve"><value>この実行は失敗したか、キャンセルされました。</value></data>
   <data name="Ops_DrillInConversation" xml:space="preserve"><value>Operations から会話の要約「{0}」を開きました</value></data>
   <data name="Ops_DrillInInboxItem" xml:space="preserve"><value>Operations から受信アイテム「{0}」を開きました</value></data>
   <data name="Ops_DrillInDocument" xml:space="preserve"><value>Operations からインポートしたドキュメント「{0}」を開きました</value></data>
@@ -1423,18 +1373,7 @@
   <data name="Dash_SetupAiBtn.Content" xml:space="preserve"><value>AI をセットアップ</value></data>
   <data name="Dash_SearchBox.PlaceholderText" xml:space="preserve"><value>Knowledge Vault を検索...</value></data>
   <data name="Dash_OpsOverviewTitle.Text" xml:space="preserve"><value>Operations の概要</value></data>
-  <data name="Dash_OpsOverviewSubtitle.Text" xml:space="preserve"><value>会話インテリジェンス、同期状態、コネクタ、取り込みバックログ、ワークフロー アクティビティを 1 つの画面で確認できます。</value></data>
   <data name="Dash_OpenOperationsBtn.Content" xml:space="preserve"><value>Operations を開く</value></data>
-  <data name="Dash_ConvIntelOverline.Text" xml:space="preserve"><value>会話インテリジェンス</value></data>
-  <data name="Dash_OpenAnalyticsBtn.Content" xml:space="preserve"><value>Analytics を開く</value></data>
-  <data name="Dash_SyncHealthOverline.Text" xml:space="preserve"><value>同期の状態</value></data>
-  <data name="Dash_OpenSyncBtn.Content" xml:space="preserve"><value>同期設定を開く</value></data>
-  <data name="Dash_ConnectorsOverline.Text" xml:space="preserve"><value>コネクタとプラグイン</value></data>
-  <data name="Dash_OpenPluginsBtn.Content" xml:space="preserve"><value>プラグインを開く</value></data>
-  <data name="Dash_IngestionOverline.Text" xml:space="preserve"><value>取り込みバックログ</value></data>
-  <data name="Dash_OpenInboxBtn.Content" xml:space="preserve"><value>受信トレイを開く</value></data>
-  <data name="Dash_WorkflowOverline.Text" xml:space="preserve"><value>ワークフロー アクティビティ</value></data>
-  <data name="Dash_OpenWorkflowsBtn.Content" xml:space="preserve"><value>ワークフローを開く</value></data>
   <data name="Dash_RecentDocsTitle.Text" xml:space="preserve"><value>最近のドキュメント</value></data>
   <data name="Dash_ViewAllDocsBtn.Content" xml:space="preserve"><value>すべて表示</value></data>
   <data name="Dash_NoDocsTitle.Text" xml:space="preserve"><value>インポートされたドキュメントはまだありません</value></data>
@@ -1451,13 +1390,8 @@
   <data name="Dash_MagnitudeRun.Text" xml:space="preserve"><value>変化の大きさ: </value></data>
   <data name="Dash_PreviouslyRun.Text" xml:space="preserve"><value>以前: </value></data>
   <data name="Dash_CurrentlyRun.Text" xml:space="preserve"><value>現在: </value></data>
-  <data name="Dash_NoBeliefTitle.Text" xml:space="preserve"><value>信念の変化はまだ検出されていません。</value></data>
-  <data name="Dash_NoBeliefHint.Text" xml:space="preserve"><value>アプリを使ううちに、トピックに対する見方の変化が時間とともに記録されていきます。</value></data>
   <data name="Dash_ExplorePastSelfBtn.Content" xml:space="preserve"><value>Past Self を見る</value></data>
   <data name="Dash_NextStepsTitle.Text" xml:space="preserve"><value>推奨される次のステップ</value></data>
-  <data name="Dash_NextStepsSubtitle.Text" xml:space="preserve"><value>現在の AI の準備状況、取り込み量、同期状態、ワークフローの勢いに基づく、効果の高いアクションです。</value></data>
-  <data name="Dash_AvailableRamLabel.Text" xml:space="preserve"><value>利用可能な RAM</value></data>
-  <data name="Dash_VaultStorageLabel.Text" xml:space="preserve"><value>Vault ストレージ</value></data>
   <data name="Chat_InspectContextTip.ToolTipService.ToolTip" xml:space="preserve"><value>この応答に使われた完全なコンテキストを確認</value></data>
   <data name="Chat_ContextUsedLabel.Text" xml:space="preserve"><value>使用されたコンテキスト</value></data>
   <data name="Chat_WebSourcesLabel.Text" xml:space="preserve"><value>Web ソース</value></data>
@@ -1509,7 +1443,7 @@
   <data name="Chat_WhyThisContextTitle.Text" xml:space="preserve"><value>このコンテキストの理由</value></data>
   <data name="Chat_CapturedRun.Text" xml:space="preserve"><value>取得: </value></data>
   <data name="Chat_MessageBox.PlaceholderText" xml:space="preserve"><value>Agent-X にメッセージ...</value></data>
-  <data name="Chat_VoiceInputTip.ToolTipService.ToolTip" xml:space="preserve"><value>音声入力 - クリックで録音</value></data>
+  <data name="Chat_VoiceInputTip.ToolTipService.ToolTip" xml:space="preserve"><value>音声入力: クリックで録音</value></data>
   <data name="Chat_StopRecordingTip.ToolTipService.ToolTip" xml:space="preserve"><value>録音を停止して文字起こし</value></data>
   <data name="Chat_InspectAssembledTip.ToolTipService.ToolTip" xml:space="preserve"><value>最新のチャット コンテキストを確認</value></data>
   <data name="Chat_ModeSolo.Text" xml:space="preserve"><value>ソロ</value></data>
@@ -2027,8 +1961,8 @@
   <data name="Digest_GeneratingDigest" xml:space="preserve"><value>週次ダイジェストを生成しています...</value></data>
   <data name="Digest_GenerateDigestFailed" xml:space="preserve"><value>ダイジェストを生成できませんでした</value></data>
   <data name="Digest_GeneratedAtFormat" xml:space="preserve"><value>{0:yyyy年M月d日} {0:H:mm}</value></data>
-  <data name="Digest_PeriodFormat" xml:space="preserve"><value>{0:M月d日} - {1:yyyy年M月d日}</value></data>
-  <data name="Digest_ShortPeriodFormat" xml:space="preserve"><value>{0:M月d日} - {1:M月d日}</value></data>
+  <data name="Digest_PeriodFormat" xml:space="preserve"><value>{0:M月d日} から {1:yyyy年M月d日}</value></data>
+  <data name="Digest_ShortPeriodFormat" xml:space="preserve"><value>{0:M月d日} から {1:M月d日}</value></data>
   <data name="Digest_TrendNew" xml:space="preserve"><value>今期間の新規</value></data>
   <data name="Digest_TrendChange" xml:space="preserve"><value>前期間比 {0}</value></data>
   <data name="Digest_TrendFlat" xml:space="preserve"><value>前期間から変化なし</value></data>
@@ -2065,7 +1999,7 @@
   <data name="WfBuilder_ShowingCancelledResult" xml:space="preserve"><value>キャンセルされた実行の結果を表示しています</value></data>
   <data name="WfBuilder_WorkflowCancelled" xml:space="preserve"><value>ワークフローをキャンセルしました</value></data>
   <data name="WfBuilder_ImportedWorkflow" xml:space="preserve"><value>ワークフロー「{0}」をインポートしました</value></data>
-  <data name="WfBuilder_ImportInvalidJson" xml:space="preserve"><value>インポートに失敗しました - ワークフローの JSON が無効です</value></data>
+  <data name="WfBuilder_ImportInvalidJson" xml:space="preserve"><value>インポートに失敗しました: ワークフローの JSON が無効です</value></data>
   <data name="WfBuilder_LoadRecentRunsFailed" xml:space="preserve"><value>最近のワークフロー実行を読み込めませんでした</value></data>
   <data name="WfBuilder_RequestedRunUnavailable" xml:space="preserve"><value>要求されたワークフロー実行は利用できなくなりました。</value></data>
   <data name="WfBuilder_RequestedRunNotInHistory" xml:space="preserve"><value>要求されたワークフロー実行は最近の履歴に含まれなくなりました。</value></data>
@@ -2322,19 +2256,6 @@
   <data name="Dash_TotalRam" xml:space="preserve"><value>RAM {0}</value></data>
   <data name="Dash_GpuVram" xml:space="preserve"><value>VRAM {0}</value></data>
   <data name="Dash_IntegratedGpu" xml:space="preserve"><value>内蔵 GPU</value></data>
-  <data name="Dash_RecallInactive" xml:space="preserve"><value>永続的なリコールは無効です</value></data>
-  <data name="Dash_RecallNoSummaries" xml:space="preserve"><value>保存された会話の要約はまだありません。</value></data>
-  <data name="Dash_SyncNotConfigured" xml:space="preserve"><value>未構成</value></data>
-  <data name="Dash_SyncOff" xml:space="preserve"><value>Collaborative Sync はオフです</value></data>
-  <data name="Dash_SyncConfigureHint" xml:space="preserve"><value>共有フォルダーを設定すると、複数のインストールを同期できます。</value></data>
-  <data name="Dash_InboxQueueClear" xml:space="preserve"><value>キューは空です</value></data>
-  <data name="Dash_InboxNoItems" xml:space="preserve"><value>仕分け待ちの項目はありません。</value></data>
-  <data name="Dash_NoPluginsInstalled" xml:space="preserve"><value>プラグインはインストールされていません</value></data>
-  <data name="Dash_ConnectorsInstallHint" xml:space="preserve"><value>プラグインをインストールまたは有効にすると、外部データやワークフロー拡張をアプリに取り込めます。</value></data>
-  <data name="Dash_WorkflowReady" xml:space="preserve"><value>自動化の準備ができています</value></data>
-  <data name="Dash_WorkflowNoRecentRuns" xml:space="preserve"><value>最近の実行はありません</value></data>
-  <data name="Dash_WorkflowAvgUnavailable" xml:space="preserve"><value>平均所要時間は不明です</value></data>
-  <data name="Dash_WorkflowNone" xml:space="preserve"><value>利用できるワークフローはまだありません。</value></data>
   <data name="Dash_PrivacyLocalTitle" xml:space="preserve"><value>100% プライベート</value></data>
   <data name="Dash_PrivacyLocalSummary" xml:space="preserve"><value>AI の処理はすべてお使いのハードウェア上でローカルに実行されます。データがこのマシンの外に出ることはありません。</value></data>
   <data name="Dash_PrivacyCloudTitle" xml:space="preserve"><value>クラウド サービスが有効です</value></data>
@@ -2349,63 +2270,47 @@
   <data name="Dash_ConversationMessagesMany" xml:space="preserve"><value>{0} 件のメッセージ</value></data>
   <data name="Dash_CollectionDocsOne" xml:space="preserve"><value>1 件</value></data>
   <data name="Dash_CollectionDocsMany" xml:space="preserve"><value>{0} 件</value></data>
-  <data name="Dash_RecallOpenAnalytics" xml:space="preserve"><value>要約のカバレッジを確認するには Analytics を開いてください。</value></data>
-  <data name="Dash_SyncUnavailableHeadline" xml:space="preserve"><value>取得できません</value></data>
-  <data name="Dash_SyncStatusUnavailable" xml:space="preserve"><value>同期の状態を取得できません</value></data>
-  <data name="Dash_SyncOpenForDetails" xml:space="preserve"><value>詳細は Collaborative Sync を開いて確認してください。</value></data>
-  <data name="Dash_InboxWatchFoldersHint" xml:space="preserve"><value>監視フォルダーと有効なコネクタからの新しい項目がここに表示されます。</value></data>
-  <data name="Dash_ConnectorsOpenPluginManager" xml:space="preserve"><value>コネクタや拡張機能を有効にするには、プラグイン マネージャーを開いてください。</value></data>
-  <data name="Dash_WorkflowOpenHint" xml:space="preserve"><value>自動化を作成または実行するには、ワークフローを開いてください。</value></data>
-  <data name="Dash_ActionCategorySetup" xml:space="preserve"><value>セットアップ</value></data>
-  <data name="Dash_ActionCategoryAttention" xml:space="preserve"><value>要対応</value></data>
-  <data name="Dash_ActionCategoryAutomation" xml:space="preserve"><value>自動化</value></data>
   <data name="Dash_ActionOpenOperations" xml:space="preserve"><value>Operations を開く</value></data>
   <data name="Dash_ActionOpenAnalytics" xml:space="preserve"><value>Analytics を開く</value></data>
   <data name="Dash_ActionAiSetupTitle" xml:space="preserve"><value>ローカル AI のセットアップを完了</value></data>
-  <data name="Dash_ActionAiSetupDetail" xml:space="preserve"><value>ローカル モデルを接続すると、チャット、セマンティック検索、ドキュメント インテリジェンスがより役立つようになります。</value></data>
+  <data name="Dash_ActionAiSetupDetail" xml:space="preserve"><value>チャットと検索の回答にはモデルが必要です。</value></data>
   <data name="Dash_ActionAiSetupCommand" xml:space="preserve"><value>AI をセットアップ</value></data>
-  <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>インデックス作成の滞留を解消</value></data>
-  <data name="Dash_ActionIndexingDetailOne" xml:space="preserve"><value>インポートした 1 件の項目は、インデックス作成の確認または再試行が必要です。</value></data>
-  <data name="Dash_ActionIndexingDetailMany" xml:space="preserve"><value>インポートした {0} 件の項目は、インデックス作成の確認または再試行が必要です。</value></data>
+  <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>インデックス作成を完了</value></data>
+  <data name="Dash_ActionIndexingDetailOne" xml:space="preserve"><value>取り込んだ 1 件のドキュメントがまだ検索できません。</value></data>
+  <data name="Dash_ActionIndexingDetailMany" xml:space="preserve"><value>取り込んだ {0} 件のドキュメントがまだ検索できません。</value></data>
   <data name="Dash_ActionReviewDocument" xml:space="preserve"><value>ドキュメントを確認</value></data>
-  <data name="Dash_ActionTriageTitle" xml:space="preserve"><value>新しい受信コンテンツを仕分け</value></data>
-  <data name="Dash_ActionTriageDetailOne" xml:space="preserve"><value>Smart Inbox の 1 件の項目が、分類、振り分け、またはプレビュー生成を待っています。</value></data>
-  <data name="Dash_ActionTriageDetailMany" xml:space="preserve"><value>Smart Inbox の {0} 件の項目が、分類、振り分け、またはプレビュー生成を待っています。</value></data>
+  <data name="Dash_ActionTriageTitle" xml:space="preserve"><value>Smart Inbox を整理</value></data>
+  <data name="Dash_ActionTriageDetailOne" xml:space="preserve"><value>1 件の項目が判断を待っています。</value></data>
+  <data name="Dash_ActionTriageDetailMany" xml:space="preserve"><value>{0} 件の項目が判断を待っています。</value></data>
   <data name="Dash_ActionOpenInbox" xml:space="preserve"><value>受信トレイを開く</value></data>
   <data name="Dash_ActionOpenItem" xml:space="preserve"><value>項目を開く</value></data>
-  <data name="Dash_ActionSyncTitle" xml:space="preserve"><value>ワークスペースの同期を構成</value></data>
-  <data name="Dash_ActionSyncDetail" xml:space="preserve"><value>Collaborative Sync の準備がまだ完了していません。構成すると、複数の Agent-X のインストールを揃えておけます。</value></data>
+  <data name="Dash_ActionSyncTitle" xml:space="preserve"><value>同期を設定</value></data>
+  <data name="Dash_ActionSyncDetail" xml:space="preserve"><value>共有フォルダーを選ぶと、複数のコンピューターの内容がそろいます。</value></data>
   <data name="Dash_ActionOpenSync" xml:space="preserve"><value>同期設定を開く</value></data>
-  <data name="Dash_ActionCategoryExpansion" xml:space="preserve"><value>拡張</value></data>
   <data name="Dash_ActionConnectTitle" xml:space="preserve"><value>ライブ ソースを接続</value></data>
-  <data name="Dash_ActionConnectDetail" xml:space="preserve"><value>プラグインとコネクタを有効にすると、新しいメール、カレンダー、外部コンテンツがワークスペースに流れ込みます。</value></data>
+  <data name="Dash_ActionConnectDetail" xml:space="preserve"><value>プラグインを使うと、メールや予定表などの外部コンテンツを取り込めます。</value></data>
   <data name="Dash_ActionOpenPlugins" xml:space="preserve"><value>プラグインを開く</value></data>
   <data name="Dash_ActionOpenConnector" xml:space="preserve"><value>コネクタを開く</value></data>
-  <data name="Dash_ActionCategoryMemory" xml:space="preserve"><value>記憶</value></data>
-  <data name="Dash_ActionRecallTitle" xml:space="preserve"><value>永続的なリコールを強化</value></data>
-  <data name="Dash_ActionRecallDetail" xml:space="preserve"><value>会話の要約から得られる長期的な記憶のカバレッジが、まだ十分ではありません。</value></data>
+  <data name="Dash_ActionRecallTitle" xml:space="preserve"><value>会話の要約を更新</value></data>
+  <data name="Dash_ActionRecallDetail" xml:space="preserve"><value>一部の要約がないか、古くなっています。</value></data>
   <data name="Dash_ActionReviewRunTitle" xml:space="preserve"><value>{0} を確認</value></data>
-  <data name="Dash_ActionReviewRunDetail" xml:space="preserve"><value>最近のワークフローの実行が失敗したか、キャンセルされました。この自動化を再び信頼する前に、実行の詳細を確認してください。</value></data>
+  <data name="Dash_ActionReviewRunDetail" xml:space="preserve"><value>この実行は失敗したか、キャンセルされました。</value></data>
   <data name="Dash_ActionReviewRun" xml:space="preserve"><value>実行を確認</value></data>
-  <data name="Dash_ActionWorkflowTitle" xml:space="preserve"><value>繰り返し使えるワークフローを作成</value></data>
-  <data name="Dash_ActionWorkflowDetail" xml:space="preserve"><value>繰り返し行う作業を、結果を Knowledge Vault に戻す自動化にまとめます。</value></data>
+  <data name="Dash_ActionWorkflowTitle" xml:space="preserve"><value>ワークフローを作成</value></data>
+  <data name="Dash_ActionWorkflowDetail" xml:space="preserve"><value>Agent-X が作業を繰り返し、結果をVault に残します。</value></data>
   <data name="Dash_ActionOpenWorkflows" xml:space="preserve"><value>ワークフローを開く</value></data>
-  <data name="Dash_ActionCategoryExplore" xml:space="preserve"><value>探索</value></data>
   <data name="Dash_ActionAskTitle" xml:space="preserve"><value>Knowledge Vault 全体に質問</value></data>
-  <data name="Dash_ActionImportTitle" xml:space="preserve"><value>資料をさらにインポート</value></data>
-  <data name="Dash_ActionAskDetail" xml:space="preserve"><value>「ファイルに質問する」を使うと、インデックス済みの知識から複数のドキュメントにまたがる回答を得られます。</value></data>
-  <data name="Dash_ActionImportDetail" xml:space="preserve"><value>価値の高いファイルを Knowledge Vault に取り込むと、ほかのインテリジェンス機能で扱える材料が増えます。</value></data>
+  <data name="Dash_ActionImportTitle" xml:space="preserve"><value>ドキュメントを取り込む</value></data>
+  <data name="Dash_ActionAskDetail" xml:space="preserve"><value>複数のドキュメントから 1 つの回答を得られます。</value></data>
+  <data name="Dash_ActionImportDetail" xml:space="preserve"><value>チャットと検索はVault の内容をもとに回答します。</value></data>
   <data name="Dash_ActionOpenAskFiles" xml:space="preserve"><value>「ファイルに質問する」を開く</value></data>
   <data name="Dash_ActionOpenVault" xml:space="preserve"><value>Knowledge Vault を開く</value></data>
-  <data name="Dash_ActionCategoryReview" xml:space="preserve"><value>確認</value></data>
   <data name="Dash_ActionHealthTitle" xml:space="preserve"><value>システム全体の状態を確認</value></data>
   <data name="Dash_ActionHealthDetail" xml:space="preserve"><value>Operations を開くと、同期、ワークフロー、コネクタ、受信トレイの負荷、リコールの状態を 1 か所で確認できます。</value></data>
-  <data name="Dash_ActionCategoryInsight" xml:space="preserve"><value>インサイト</value></data>
   <data name="Dash_ActionTrendsTitle" xml:space="preserve"><value>インテリジェンスの傾向を確認</value></data>
   <data name="Dash_ActionTrendsDetail" xml:space="preserve"><value>Analytics で、ワークスペース全体のリコールのカバレッジ、テーマ、ワークフローの勢いを確認できます。</value></data>
   <data name="Dash_DrillInSourceLabel" xml:space="preserve"><value>ダッシュボードのおすすめ「{0}」を開きました</value></data>
   <data name="Dash_UnknownTopic" xml:space="preserve"><value>不明なトピック</value></data>
-  <data name="Dash_IndexedRun.Text" xml:space="preserve"><value>% インデックス済み</value></data>
   <data name="Chat_NoModelSelected" xml:space="preserve"><value>モデルが選択されていません</value></data>
   <data name="Chat_NewConversationTitle" xml:space="preserve"><value>新しい会話</value></data>
   <data name="Chat_ConnectionChecking" xml:space="preserve"><value>確認しています...</value></data>
@@ -2521,8 +2426,8 @@
   <data name="BranchCompare_BranchLabel" xml:space="preserve"><value>ブランチ: {0}</value></data>
   <data name="BranchCompare_Untitled" xml:space="preserve"><value>無題</value></data>
   <data name="BranchCompare_UntitledConversation" xml:space="preserve"><value>無題の会話</value></data>
-  <data name="BranchCompare_HeaderSummaryOne" xml:space="preserve"><value>{0} - サブブランチ {1} 件</value></data>
-  <data name="BranchCompare_HeaderSummaryMany" xml:space="preserve"><value>{0} - サブブランチ {1} 件</value></data>
+  <data name="BranchCompare_HeaderSummaryOne" xml:space="preserve"><value>{0}、サブブランチ {1} 件</value></data>
+  <data name="BranchCompare_HeaderSummaryMany" xml:space="preserve"><value>{0}、サブブランチ {1} 件</value></data>
   <data name="BranchCompare_Label" xml:space="preserve"><value>ラベル: {0}</value></data>
   <data name="BranchCompare_BranchedFrom" xml:space="preserve"><value>メッセージ #{0} から分岐</value></data>
   <data name="BranchCompare_SubBranchesOne" xml:space="preserve"><value>サブブランチ {0} 件</value></data>
@@ -2588,9 +2493,9 @@
   <data name="Settings_AutomaticallyRoutePromptsTo.Text" xml:space="preserve"><value>タスクの種類に応じて、プロンプトを最適な AI モデルに自動でルーティングします。抽出とチャットは高速なローカル モデル、分析とコードは高品質なクラウド モデルを優先します。</value></data>
   <data name="Settings_EnableAutoRouting.Header" xml:space="preserve"><value>自動ルーティングを有効化</value></data>
   <data name="Settings_RoutingProfile.Text" xml:space="preserve"><value>ルーティング プロファイル</value></data>
-  <data name="Settings_CostOptimizedLocalModels.Text" xml:space="preserve"><value>コスト最適化 - すべてのタスクをローカル モデルで処理し、クラウドはフォールバックのみ</value></data>
-  <data name="Settings_QualityOptimizedCloudModels.Text" xml:space="preserve"><value>品質最適化 - 分析、コード、クリエイティブにクラウド モデルを使用</value></data>
-  <data name="Settings_BalancedLocalForSimple.Text" xml:space="preserve"><value>バランス - 単純なタスクはローカル、品質重視のタスクはクラウド</value></data>
+  <data name="Settings_CostOptimizedLocalModels.Text" xml:space="preserve"><value>コスト最適化: すべてのタスクをローカル モデルで処理し、クラウドはフォールバックのみ</value></data>
+  <data name="Settings_QualityOptimizedCloudModels.Text" xml:space="preserve"><value>品質最適化: 分析、コード、クリエイティブにクラウド モデルを使用</value></data>
+  <data name="Settings_BalancedLocalForSimple.Text" xml:space="preserve"><value>バランス: 単純なタスクはローカル、品質重視のタスクはクラウド</value></data>
   <data name="Settings_CostTracking.Text" xml:space="preserve"><value>コスト追跡</value></data>
   <data name="Settings_EstimatedApiCostsFor.Text" xml:space="preserve"><value>クラウド プロバイダーの API コストの概算です。ローカルの Ollama モデルは無料です。</value></data>
   <data name="Settings_Inference.Text" xml:space="preserve"><value>推論</value></data>
@@ -2755,7 +2660,7 @@
   <data name="Privacy_AllDataStoredIn.Text" xml:space="preserve"><value>すべてのデータはデバイス上のローカル SQLite データベースに保存</value></data>
   <data name="Privacy_DocumentEmbeddingsStoredIn.Text" xml:space="preserve"><value>ドキュメントの埋め込みはローカル ベクトル データベース (sqlite-vec) に保存</value></data>
   <data name="Privacy_ApplicationLogsStoredIn.Text" xml:space="preserve"><value>アプリケーション ログの保存先: </value></data>
-  <data name="Privacy_SettingsStoredLocallyNever.Text" xml:space="preserve"><value>設定はローカル保存 - クラウドに同期されません</value></data>
+  <data name="Privacy_SettingsStoredLocallyNever.Text" xml:space="preserve"><value>設定はローカル保存: クラウドに同期されません</value></data>
   <data name="Privacy_YouHaveFullControl.Text" xml:space="preserve"><value>完全な管理が可能: アプリケーション データ フォルダーを削除すれば、すべてのデータを消去できます</value></data>
   <data name="Privacy_ThirdPartyServices.Text" xml:space="preserve"><value>サードパーティ サービス</value></data>
   <data name="Privacy_OllamaLocalAiRuntime.Text" xml:space="preserve"><value>Ollama (ローカル AI ランタイム)</value></data>
@@ -2776,14 +2681,14 @@
   <data name="Privacy_RightToDataPortability.Text" xml:space="preserve"><value>データ ポータビリティの権利</value></data>
   <data name="Privacy_YourDataIsStored.Text" xml:space="preserve"><value>データは標準の SQLite 形式で保存されており、自由にエクスポートや移動ができます。</value></data>
   <data name="Privacy_RightToRestrictProcessing.Text" xml:space="preserve"><value>処理制限の権利</value></data>
-  <data name="Privacy_YouControlAllProcessing.Text" xml:space="preserve"><value>すべての処理はお客様の管理下にあります - アプリケーションを終了するだけで、あらゆるデータ処理が停止します。</value></data>
+  <data name="Privacy_YouControlAllProcessing.Text" xml:space="preserve"><value>すべての処理はお客様の管理下にあります: アプリケーションを終了するだけで、あらゆるデータ処理が停止します。</value></data>
   <data name="Privacy_RightToObject.Text" xml:space="preserve"><value>異議申し立ての権利</value></data>
   <data name="Privacy_YouCanStopUsing.Text" xml:space="preserve"><value>アプリケーションの利用はいつでも中止できます。アンインストールすればすべての処理がなくなります。</value></data>
   <data name="Privacy_SinceAllDataIs.Text" xml:space="preserve"><value>すべてのデータはデバイスにローカル保存されているため、当社に連絡することなく、これらの権利を直接行使できます。データの管理者はお客様ご自身です。</value></data>
   <data name="Privacy_YourRightsUnderCcpa.Text" xml:space="preserve"><value>CCPA に基づく権利</value></data>
   <data name="Privacy_IfYouAreA.Text" xml:space="preserve"><value>カリフォルニア州にお住まいの場合、カリフォルニア州消費者プライバシー法 (CCPA) に基づく特定の権利を有します。</value></data>
   <data name="Privacy_RightToKnow.Text" xml:space="preserve"><value>知る権利</value></data>
-  <data name="Privacy_WhatPersonalInformationIs.Text" xml:space="preserve"><value>収集される個人情報について - 完全な一覧は上記の「収集する情報」をご覧ください。</value></data>
+  <data name="Privacy_WhatPersonalInformationIs.Text" xml:space="preserve"><value>収集される個人情報について: 完全な一覧は上記の「収集する情報」をご覧ください。</value></data>
   <data name="Privacy_RightToDelete.Text" xml:space="preserve"><value>削除権</value></data>
   <data name="Privacy_RemoveAllDataBy.Text" xml:space="preserve"><value>アプリのアンインストールまたはアプリケーション データ ディレクトリの削除により、すべてのデータを消去できます。</value></data>
   <data name="Privacy_RightToOptOut.Text" xml:space="preserve"><value>販売のオプトアウト権</value></data>
@@ -2818,7 +2723,7 @@
   <data name="Privacy_CcpaRequestsCaliforniaResident.Text" xml:space="preserve"><value>CCPA 関連のご請求 (カリフォルニア州民)</value></data>
   <data name="Privacy_CaliforniaResidentsMayContact.Text" xml:space="preserve"><value>カリフォルニア州民の方は、CCPA 関連のご請求について support@strategia-x.com までご連絡ください。</value></data>
   <data name="Privacy_2026RockyElsalaymehFree.Text" xml:space="preserve"><value>(c) 2026 Rocky Elsalaymeh. MIT ライセンスの下で無料かつオープンソース。</value></data>
-  <data name="Privacy_AgentXLocalFirst.Text" xml:space="preserve"><value>Agent-X - ローカルファーストの AI パーソナル インテリジェンス ハブ</value></data>
+  <data name="Privacy_AgentXLocalFirst.Text" xml:space="preserve"><value>Agent-X: ローカルファーストの AI パーソナル インテリジェンス ハブ</value></data>
   <data name="Terms_Legal.Text" xml:space="preserve"><value>法的情報</value></data>
   <data name="Terms_TermsOfService.Text" xml:space="preserve"><value>利用規約</value></data>
   <data name="Terms_EffectiveDateFebruary26.Text" xml:space="preserve"><value>発効日: 2026 年 2 月 26 日</value></data>
@@ -3044,7 +2949,7 @@
   <data name="Chat_CopyAiMsgTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>クリップボードにコピー</value></data>
   <data name="Chat_RegenerateTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>応答を再生成</value></data>
   <data name="Chat_DeleteAiMsgTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>メッセージを削除</value></data>
-  <data name="Chat_VoiceInputTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>音声入力 - クリックで録音</value></data>
+  <data name="Chat_VoiceInputTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>音声入力: クリックで録音</value></data>
   <data name="Chat_StopRecordingTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>録音を停止して文字起こし</value></data>
   <data name="Chat_InspectAssembledTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>最新のチャット コンテキストを確認</value></data>
   <data name="Graph_ZoomOutTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>縮小</value></data>
@@ -3528,11 +3433,6 @@
   <data name="HwAdvisor_PerformanceTier.Label" xml:space="preserve"><value>パフォーマンス ティア</value></data>
   <data name="HwAdvisor_TotalRam.Label" xml:space="preserve"><value>合計 RAM</value></data>
   <data name="HwAdvisor_VideoMemory.Label" xml:space="preserve"><value>ビデオ メモリ</value></data>
-  <data name="Ops_ConnectorsOverline.Label" xml:space="preserve"><value>コネクタとプラグイン</value></data>
-  <data name="Ops_ConvIntelOverline.Label" xml:space="preserve"><value>会話インテリジェンス</value></data>
-  <data name="Ops_IngestionOverline.Label" xml:space="preserve"><value>取り込みバックログ</value></data>
-  <data name="Ops_SyncHealthOverline.Label" xml:space="preserve"><value>同期の状態</value></data>
-  <data name="Ops_WorkflowOverline.Label" xml:space="preserve"><value>ワークフロー アクティビティ</value></data>
   <data name="PastSelf_AvgSentenceLength.Label" xml:space="preserve"><value>平均文長</value></data>
   <data name="PastSelf_Samples.Label" xml:space="preserve"><value>サンプル</value></data>
   <data name="PastSelf_Style.Label" xml:space="preserve"><value>スタイル</value></data>
@@ -3555,10 +3455,6 @@
   <data name="CollMgr_MoveInto.Content" xml:space="preserve"><value>移動先を選択...</value></data>
   <data name="CollMgr_AddDocuments.Content" xml:space="preserve"><value>ドキュメントを追加</value></data>
   <data name="Dash_NewChatLabel.Content" xml:space="preserve"><value>新しいチャット</value></data>
-  <data name="Dash_ImportFilesLabel.Content" xml:space="preserve"><value>ファイルをインポート</value></data>
-  <data name="Dash_SearchLabel.Content" xml:space="preserve"><value>検索</value></data>
-  <data name="Dash_AskFilesLabel.Content" xml:space="preserve"><value>ファイルに質問</value></data>
-  <data name="Dash_QuickActionsLabel.Content" xml:space="preserve"><value>クイックアクション</value></data>
   <data name="HwAdvisor_ReScan.Content" xml:space="preserve"><value>再スキャン</value></data>
   <data name="HwAdvisor_Install.Content" xml:space="preserve"><value>インストール</value></data>
   <data name="Graph_RebuildTheKnowledgeGraphTip.Content" xml:space="preserve"><value>更新</value></data>
@@ -3711,4 +3607,18 @@
   <data name="Dash_TokensUsedRun.Text" xml:space="preserve"><value>使用トークン: </value></data>
   <data name="Digest_Docs.Text" xml:space="preserve"><value>ドキュメント</value></data>
   <data name="Digest_Files.Text" xml:space="preserve"><value>ファイル</value></data>
+  <data name="Ops_ConvIntelOverline.Text" xml:space="preserve"><value>会話インテリジェンス</value></data>
+  <data name="Ops_IngestionOverline.Text" xml:space="preserve"><value>取り込みバックログ</value></data>
+  <data name="Ops_SyncHealthOverline.Text" xml:space="preserve"><value>同期の状態</value></data>
+  <data name="Ops_WorkflowOverline.Text" xml:space="preserve"><value>ワークフロー アクティビティ</value></data>
+  <data name="Ops_ConnectorsOverline.Text" xml:space="preserve"><value>コネクタとプラグイン</value></data>
+  <data name="Dash_ConvIntelOverline.Text" xml:space="preserve"><value>会話インテリジェンス</value></data>
+  <data name="Dash_IngestionOverline.Text" xml:space="preserve"><value>取り込みバックログ</value></data>
+  <data name="Dash_SyncHealthOverline.Text" xml:space="preserve"><value>同期の状態</value></data>
+  <data name="Dash_WorkflowOverline.Text" xml:space="preserve"><value>ワークフロー アクティビティ</value></data>
+  <data name="Dash_ConnectorsOverline.Text" xml:space="preserve"><value>コネクタとプラグイン</value></data>
+  <data name="Docs_IndexedOf" xml:space="preserve"><value>インデックス済み: {0} / {1}</value></data>
+  <data name="Ana_TokensPerMessage" xml:space="preserve"><value>メッセージあたり: {0}</value></data>
+  <data name="Ana_TokensPerConversation" xml:space="preserve"><value>会話あたり: {0}</value></data>
+  <data name="Ana_RefreshingLamp.Text" xml:space="preserve"><value>会話の要約を更新しています</value></data>
 </root>

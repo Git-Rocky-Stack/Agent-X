@@ -26,7 +26,7 @@
                             MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
                     <!-- Header -->
                     <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="Settings_Settings" Text="Settings"
+                        <controls:EngravedLabel x:Uid="Settings_Settings" Text="SETTINGS"
                                    Style="{StaticResource PageTitleStyle}" />
                         <TextBlock x:Uid="Settings_ConfigureYourAiProviders" Text="Configure your AI providers, inference parameters, and knowledge vault settings."
                                    Style="{StaticResource BodySecondaryStyle}" />
@@ -136,7 +136,7 @@
                             </Grid.ColumnDefinitions>
                             <controls:EngravedLabel Text="OpenAI"
                                        Style="{StaticResource SectionTitleStyle}" />
-                            <TextBlock Grid.Column="1" VerticalAlignment="Center" x:Uid="Settings_Cloud" Text="CLOUD"
+                            <TextBlock Grid.Column="1" VerticalAlignment="Center" x:Uid="Settings_Cloud" Text="Cloud"
                                            Style="{StaticResource CaptionStyle}" />
                         </Grid>
 
@@ -190,7 +190,7 @@
                             </Grid.ColumnDefinitions>
                             <controls:EngravedLabel Text="Anthropic Claude"
                                        Style="{StaticResource SectionTitleStyle}" />
-                            <TextBlock Grid.Column="1" VerticalAlignment="Center" x:Uid="Settings_Cloud2" Text="CLOUD"
+                            <TextBlock Grid.Column="1" VerticalAlignment="Center" x:Uid="Settings_Cloud2" Text="Cloud"
                                            Style="{StaticResource CaptionStyle}" />
                         </Grid>
 
@@ -298,11 +298,11 @@
                                       IsEnabled="{x:Bind ViewModel.EnableModelRouting, Mode=OneWay}" />
 
                             <StackPanel Spacing="4">
-                                <TextBlock x:Uid="Settings_CostOptimizedLocalModels" Text="Cost Optimized - Local models for all tasks, cloud only as fallback"
+                                <TextBlock x:Uid="Settings_CostOptimizedLocalModels" Text="Cost Optimized: Local models for all tasks, cloud only as fallback"
                                            Style="{StaticResource CaptionStyle}" />
-                                <TextBlock x:Uid="Settings_QualityOptimizedCloudModels" Text="Quality Optimized - Cloud models for analysis, code, creative"
+                                <TextBlock x:Uid="Settings_QualityOptimizedCloudModels" Text="Quality Optimized: Cloud models for analysis, code, creative"
                                            Style="{StaticResource CaptionStyle}" />
-                                <TextBlock x:Uid="Settings_BalancedLocalForSimple" Text="Balanced - Local for simple tasks, cloud for quality-critical tasks"
+                                <TextBlock x:Uid="Settings_BalancedLocalForSimple" Text="Balanced: Local for simple tasks, cloud for quality-critical tasks"
                                            Style="{StaticResource CaptionStyle}" />
                             </StackPanel>
                         </StackPanel>

@@ -22,7 +22,7 @@
                      ROW 0: PAGE HEADER
                      ========================================================== -->
                 <StackPanel Spacing="8">
-                    <controls:EngravedLabel x:Uid="Privacy_PrivacyPolicy" Text="Privacy Policy"
+                    <controls:EngravedLabel x:Uid="Privacy_PrivacyPolicy" Text="PRIVACY POLICY"
                                Style="{StaticResource PageTitleStyle}"
                                AutomationProperties.HeadingLevel="Level1" />
                     <TextBlock Style="{StaticResource BodySecondaryStyle}">
@@ -67,7 +67,7 @@
                                AutomationProperties.HeadingLevel="Level2" />
 
                     <TextBlock Style="{StaticResource BodyStyle}"
-                               x:Uid="Privacy_AgentXIsDesigned" Text="Agent-X is designed with privacy as a core principle. All your data - documents, conversations, embeddings, and settings - is stored locally on your device. We do not operate cloud servers that process or store your personal data." />
+                               x:Uid="Privacy_AgentXIsDesigned" Text="Agent-X is designed with privacy as a core principle. All your data (documents, conversations, embeddings, and settings) is stored locally on your device. We do not operate cloud servers that process or store your personal data." />
 
                     <TextBlock Style="{StaticResource BodySecondaryStyle}"
                                x:Uid="Privacy_OurLocalFirstArchitecture" Text="Our local-first architecture means you retain full ownership and control of every piece of information you create or import into Agent-X. There are no accounts to create, no data syncing, and no telemetry being transmitted." />
@@ -197,7 +197,7 @@
                             </TextBlock>
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock x:Uid="Privacy_SettingsStoredLocallyNever" Text="Settings stored locally - never synced to cloud"
+                            <TextBlock x:Uid="Privacy_SettingsStoredLocallyNever" Text="Settings stored locally: never synced to cloud"
                                        Style="{StaticResource BodyStyle}" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
@@ -567,9 +567,9 @@
                 <StackPanel HorizontalAlignment="Left"
                             Spacing="4">
                     <TextBlock Style="{StaticResource CaptionStyle}">
-                        <Run x:Uid="Privacy_2026RockyElsalaymehFree" Text="&#x00A9; 2026 Rocky Elsalaymeh. Free and open-source under the MIT License." />
+                        <Run x:Uid="Privacy_2026RockyElsalaymehFree" Text="(c) 2026 Rocky Elsalaymeh. Free and open-source under the MIT License." />
                     </TextBlock>
-                    <TextBlock x:Uid="Privacy_AgentXLocalFirst" Text="Agent-X - Local-First AI Personal Intelligence Hub"
+                    <TextBlock x:Uid="Privacy_AgentXLocalFirst" Text="Agent-X: Local-First AI Personal Intelligence Hub"
                                Style="{StaticResource CaptionStyle}" />
                 </StackPanel>
 

@@ -90,9 +90,9 @@
                     <!-- What to look for, and where -->
                     <StackPanel Spacing="24">
                         <StackPanel Spacing="8">
-                            <controls:EngravedLabel x:Uid="Search_Title" Text="Search"
+                            <controls:EngravedLabel x:Uid="Search_Title" Text="SEARCH"
                                        Style="{StaticResource PageTitleStyle}" />
-                            <TextBlock x:Uid="Search_Subtitle" Text="Search across your entire document library using semantic AI, keywords, or both."
+                            <TextBlock x:Uid="Search_Subtitle" Text="Search every document in your library."
                                        Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
 

@@ -29,6 +29,7 @@ public static class StatusToneResolver
     [
         "stale",
         "pending",
+        "awaiting",
         "loading",
         "processing",
         "syncing",

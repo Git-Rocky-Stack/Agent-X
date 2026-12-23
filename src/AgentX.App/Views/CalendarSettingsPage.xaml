@@ -35,7 +35,7 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="CalSet_CalendarConnector" Text="Calendar Connector"
+                        <controls:EngravedLabel x:Uid="CalSet_CalendarConnector" Text="CALENDAR CONNECTOR"
                                    Style="{StaticResource PageTitleStyle}"
                                    AutomationProperties.HeadingLevel="Level1"/>
                         <TextBlock x:Uid="CalSet_SyncGoogleCalendarAnd" Text="Sync Google Calendar and Microsoft Outlook events into your knowledge vault for AI-powered search."

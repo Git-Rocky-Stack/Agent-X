@@ -92,19 +92,15 @@
   <data name="UserGuide_Dashboard_Description.Text" xml:space="preserve"><value>仪表板是 Agent-X 启动时打开的页面，按 Ctrl+D 可随时返回。它在一个可滚动的页面上显示 AI 提供商、Knowledge Vault 以及近期工作的状态，并提供按钮跳转到各项数据对应的页面。</value></data>
   <data name="UserGuide_Dashboard_Features_Title.Text" xml:space="preserve"><value>您将在仪表板上看到：</value></data>
   <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>AI 状态与快速搜索：顶部卡片显示当前的 AI 提供商（默认为内置模型）、是否可以连接以及当前模型；无法连接提供商时，卡片会说明针对该提供商需要检查什么。“设置 AI”会打开设置。在其下方的搜索框中输入内容并按 Enter，即可用该查询打开语义搜索。</value></data>
-  <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Vault 与系统数据：四张卡片分别显示文档和合集的数量、文档占用的存储空间及已索引的比例、对话数和已用 Token 数，以及 GPU、内存和显存。“文件类型分布”和“热门合集”进一步细分 Vault，底部状态条显示可用内存、Vault 存储空间，以及是否有服务设置为将数据发送到您的电脑之外。</value></data>
-  <data name="UserGuide_Dashboard_Feature3.Text" xml:space="preserve"><value>近期工作与运行状况：“最近的文档”和“最近的会话”列出您最新的导入和聊天；“查看全部”会打开 Knowledge Vault 或 AI Chat。“运行状况概览”汇总了对话智能、同步健康状况、连接器和插件、Smart Inbox 积压以及工作流活动，每项都有按钮可跳转到对应页面。</value></data>
-  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>观点演变与后续步骤：“您的观点演变”列出最多五个记录的立场发生变化的主题，并显示之前和当前的立场以及变化幅度；确认某一项即可将其永久隐藏，也可以打开“过往的自己”。在尚未记录任何观点时，卡片显示“尚无可比较的观点”；确认最后一个冲突后，显示“没有未处理的冲突”。“建议的后续步骤”会提示接下来要做的事，例如完成 AI 设置、为等待中的文档建立索引、分拣 Smart Inbox 或创建工作流。</value></data>
-  <data name="UserGuide_Dashboard_QuickActions_Title.Text" xml:space="preserve"><value>快捷操作按钮</value></data>
-  <data name="UserGuide_Dashboard_QuickActions_Description.Text" xml:space="preserve"><value>仪表板顶部的“设置 AI”按钮和底部的一排磁贴（“新建聊天”“导入文件”“搜索”“文件问答”“快捷操作”）涵盖了最常用的任务：</value></data>
+  <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Vault 与系统数据：一个显示屏列出文档和合集的数量、文档占用的存储空间及已索引的比例、对话数和已用 Token 数，以及 GPU、内存和显存。“文件类型分布”和“热门合集”进一步细分 Vault。页面最后几行说明是否有服务会将数据发送到您的电脑之外，以及是哪些服务。</value></data>
+  <data name="UserGuide_Dashboard_Feature3.Text" xml:space="preserve"><value>近期工作与运行状况：“最近的文档”和“最近的会话”列出您最新的导入和聊天；单击某一项即可打开，单击“查看全部”会打开 Knowledge Vault 或 AI Chat。“运行状况概览”为对话智能、同步健康状况、Smart Inbox 积压、工作流活动以及连接器与插件各设一个指示灯；“打开 Operations”会显示详细信息。</value></data>
+  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>后续步骤与观点演变：“建议的后续步骤”会提示接下来要做的事，例如完成 AI 设置、为等待中的文档建立索引、整理 Smart Inbox 或创建工作流。当记录的立场发生变化时，会出现“您的观点演变”。它列出最多五个主题，并显示之前和当前的立场以及变化幅度；确认某一项即可将其永久隐藏，也可以打开“过往的自己”。</value></data>
+  <data name="UserGuide_Dashboard_QuickActions_Title.Text" xml:space="preserve"><value>亮起的按钮</value></data>
+  <data name="UserGuide_Dashboard_QuickActions_Description.Text" xml:space="preserve"><value>AI 状态旁边亮起的按钮就是接下来要做的事。它的名称是以下两者之一：</value></data>
   <data name="UserGuide_Dashboard_QuickAction1_Title.Text" xml:space="preserve"><value>设置 AI</value></data>
   <data name="UserGuide_Dashboard_QuickAction1_Description.Text" xml:space="preserve"><value>打开设置，以重新配置 AI 提供商、Ollama 和模型。</value></data>
-  <data name="UserGuide_Dashboard_QuickAction2_Title.Text" xml:space="preserve"><value>导入文件</value></data>
-  <data name="UserGuide_Dashboard_QuickAction2_Description.Text" xml:space="preserve"><value>打开 Knowledge Vault，在其中使用“导入文件”和“导入文件夹”添加文档。</value></data>
   <data name="UserGuide_Dashboard_QuickAction3_Title.Text" xml:space="preserve"><value>新建聊天</value></data>
   <data name="UserGuide_Dashboard_QuickAction3_Description.Text" xml:space="preserve"><value>在 AI Chat 中开始新对话，与按 Ctrl+N 相同。</value></data>
-  <data name="UserGuide_Dashboard_QuickAction4_Title.Text" xml:space="preserve"><value>搜索</value></data>
-  <data name="UserGuide_Dashboard_QuickAction4_Description.Text" xml:space="preserve"><value>打开语义搜索，按含义、关键词或两者结合查找段落。</value></data>
   <data name="UserGuide_AiChat_Title.Text" xml:space="preserve"><value>AI Chat</value></data>
   <data name="UserGuide_AiChat_Description.Text" xml:space="preserve"><value>AI Chat 是您与模型对话的地方。它使用在“设置”中选择的提供商：内置本地模型（默认）、您在 Ollama 中运行的模型，或添加 API 密钥后的 OpenAI 或 Anthropic。回复会在生成的同时逐步显示，并以基本 Markdown 呈现（标题、列表、粗体、行内代码以及带语法高亮的代码块），每个对话都保存在本地数据库中。空对话会说明您的消息发往何处：使用内置模型或本机上的 Ollama 时，会说明消息留在本设备上，并显示“100% 私密”标志；使用 OpenAI 或 Anthropic、其他电脑上的 Ollama、路由到云端密钥的模型路由或研究模式的网页搜索时，会说明消息发送到哪里，且不显示该标志。</value></data>
   <data name="UserGuide_AiChat_Using_Title.Text" xml:space="preserve"><value>使用 AI Chat</value></data>
@@ -144,14 +140,14 @@
   <data name="UserGuide_QuickActions_Action5_Description.Text" xml:space="preserve"><value>“分析并推荐”会检查最多 20 个未加入任何合集的文档，并为每个文档推荐一个合集名称和标签，同时给出置信度和理由。建议仅作显示；如果您认可，请自行创建合集并添加标签。</value></data>
   <data name="UserGuide_QuickActions_Action6_Title.Text" xml:space="preserve"><value>推荐操作</value></data>
   <data name="UserGuide_QuickActions_Action6_Description.Text" xml:space="preserve"><value>顶部的“针对当前上下文的推荐”面板会根据所选文档和应用状态，推荐最多四个后续步骤，例如完成索引、生成摘要、处理 Smart Inbox 中的新条目、连接实时来源或扫描近似重复项。每个按钮都会执行相应操作或打开负责该操作的页面。</value></data>
-  <data name="UserGuide_QuickActions_Usage.Text" xml:space="preserve"><value>从导航栏或仪表板打开 Quick Actions，在列表中选择一个文档，选择一个选项卡并单击其按钮。“总结”和“要点”需要已编入索引的文档，“翻译”处理粘贴的文本，“重复项”和“整理”则检查整个 Vault。结果显示在页面上；不支持导出、另存为注释或在聊天中继续。</value></data>
+  <data name="UserGuide_QuickActions_Usage.Text" xml:space="preserve"><value>从导航栏打开 Quick Actions，在列表中选择一个文档，选择一个选项卡并单击其按钮。“总结”和“要点”需要已编入索引的文档，“翻译”处理粘贴的文本，“重复项”和“整理”则检查整个 Vault。结果显示在页面上；不支持导出、另存为注释或在聊天中继续。</value></data>
   <data name="UserGuide_KnowledgeVault_Title.Text" xml:space="preserve"><value>Knowledge Vault</value></data>
   <data name="UserGuide_KnowledgeVault_Description.Text" xml:space="preserve"><value>Knowledge Vault 列出您导入的所有文档。对于每个文件，Agent-X 会提取文本、将其拆分为分块、嵌入到向量索引（HNSW）中、将文本加入关键词索引（FTS5），然后让 AI 模型生成最多五个标签。语义搜索、“向您的文件提问”、Quick Actions、知识图谱和工作流都从 Vault 读取内容。Vault 保存的是提取的文本和原始文件的路径；文件本身不会被复制，仍保留在原处。</value></data>
   <data name="UserGuide_KnowledgeVault_Importing_Title.Text" xml:space="preserve"><value>导入文档</value></data>
   <data name="UserGuide_KnowledgeVault_Importing_Description.Text" xml:space="preserve"><value>您可以通过以下方式向 Knowledge Vault 添加文档：</value></data>
   <data name="UserGuide_KnowledgeVault_Import1.Text" xml:space="preserve"><value>拖放：当 Knowledge Vault 列表为空时，页面上会显示一个拖放区，可将文件或文件夹拖到其中。列表中出现文档后就不再有拖放区，请改用“导入文件”或“导入文件夹”。系统会搜索文件夹及其所有子文件夹，只导入受支持的文件类型。导入前，Agent-X 会将每个文件的内容与 Vault 进行比较：与已有文档完全相同的文件会被列为重复项，您可以选择“跳过重复项”或“全部导入”。</value></data>
   <data name="UserGuide_KnowledgeVault_Import2.Text" xml:space="preserve"><value>导入文件：点击“导入文件”并选择一个或多个文件，同样会进行重复检查。选择器提供 Agent-X 能读取的所有格式，包括图片、音频以及已启用插件添加的格式。网页则通过“网页导入”页面或浏览器扩展导入。</value></data>
-  <data name="UserGuide_KnowledgeVault_Import3.Text" xml:space="preserve"><value>文件夹导入 - 单击“导入文件夹”，一次性导入文件夹及其子文件夹中所有受支持的文件。若要持续从某个文件夹导入，请在“设置”&gt;“Knowledge Vault”的“监视文件夹”中添加它：“自动索引监视文件夹”打开时，Agent-X 会导入其中已有的受支持文件，并在运行期间导入新增和更改的文件。</value></data>
+  <data name="UserGuide_KnowledgeVault_Import3.Text" xml:space="preserve"><value>文件夹导入: 单击“导入文件夹”，一次性导入文件夹及其子文件夹中所有受支持的文件。若要持续从某个文件夹导入，请在“设置”&gt;“Knowledge Vault”的“监视文件夹”中添加它：“自动索引监视文件夹”打开时，Agent-X 会导入其中已有的受支持文件，并在运行期间导入新增和更改的文件。</value></data>
   <data name="UserGuide_KnowledgeVault_Managing_Title.Text" xml:space="preserve"><value>管理文档</value></data>
   <data name="UserGuide_KnowledgeVault_Managing_Description.Text" xml:space="preserve"><value>每一行显示文件名、类型、索引状态、提取或生成的标题、页数、字数和分块数、大小、导入日期以及标签；失败的行还会显示索引失败的原因（将指针悬停其上可查看全文）。搜索框按文件名或标签的一部分筛选，不区分大小写；它不搜索文档内容，内容搜索由语义搜索和“向您的文件提问”完成。您还可以按文件类型、状态、标签、合集或导入日期筛选，并按名称、日期、大小或类型排序。对每个文档，您可以：</value></data>
   <data name="UserGuide_KnowledgeVault_Manage1.Text" xml:space="preserve"><value>查看详情：选择一行或点击“详情”，即可打开“文档预览”面板，其中显示文件类型和索引状态、索引失败的原因（在“索引失败原因”下）、标题、页数、字数和分块数、大小、导入日期以及标签。“在文件资源管理器中打开”会显示原始文件，“工作流”会带着该文档打开工作流页面。</value></data>
@@ -599,9 +595,9 @@
   <data name="UserGuide_Operations_Title.Text" xml:space="preserve"><value>Operations(运行状况)</value></data>
   <data name="UserGuide_Operations_Description.Text" xml:space="preserve"><value>Operations 页面（Ctrl+Shift+O）汇总 Agent-X 在后台所做工作的状态，分为五个区域：“会话智能”（对话的持久摘要）、“同步健康状况”（Collaborative Sync）、“摄取积压”（Smart Inbox 中的待处理项和最近导入的文档）、“工作流活动”（最近的运行）以及“连接器与插件”。页面在打开时和点击“刷新”时读取状态。</value></data>
   <data name="UserGuide_Operations_Feature1_Title.Text" xml:space="preserve"><value>状态快照</value></data>
-  <data name="UserGuide_Operations_Feature1_Description.Text" xml:space="preserve"><value>“当前运行状况”会显示五个区域中有几个需要处理，并为每个区域显示一个磁贴，让您一眼看出该查看哪里。</value></data>
+  <data name="UserGuide_Operations_Feature1_Description.Text" xml:space="preserve"><value>“当前运行状况”会说明五个方面中有几个需要处理，以及是哪几个。下方每个方面都有一个指示灯：绿色表示正常，黄色表示等待中，红色表示故障，熄灭表示已关闭。</value></data>
   <data name="UserGuide_Operations_Feature2_Title.Text" xml:space="preserve"><value>建议修复</value></data>
-  <data name="UserGuide_Operations_Feature2_Description.Text" xml:space="preserve"><value>“建议修复”会列出当前状态需要处理的事项，每项都附有执行它的按钮：刷新过时的对话摘要、手动同步或完成同步设置、为 Smart Inbox 中的待处理项生成 AI 预览、重试需要处理的最近导入文档的索引、启用已关闭的连接器（若没有已启用的连接器，则打开插件管理器），以及查看需要检查的工作流运行。如果没有需要修复的内容，它会建议打开 Analytics。</value></data>
+  <data name="UserGuide_Operations_Feature2_Description.Text" xml:space="preserve"><value>“建议修复”会列出当前状态需要处理的事项，每项都附有执行它的按钮：刷新过时的对话摘要、手动同步或完成同步设置、为 Smart Inbox 中的待处理项生成 AI 预览、重试需要处理的最近导入文档的索引、启用已关闭的连接器（若没有已启用的连接器，则打开插件管理器），以及查看需要检查的工作流运行。如果没有需要修复的内容，则不显示该列表。</value></data>
   <data name="UserGuide_Operations_Feature3_Title.Text" xml:space="preserve"><value>刷新与相关页面</value></data>
   <data name="UserGuide_Operations_Feature3_Description.Text" xml:space="preserve"><value>页面不会自动更新：点击“刷新”可重新读取状态，例如在大量导入或重新索引进行期间。每个区域的按钮会打开对应的页面（Analytics、Collaborative Sync、Smart Inbox、Knowledge Vault、工作流或插件管理器），从这里打开的项在 Analytics、Collaborative Sync、Smart Inbox 和工作流页面上会标记为“从 Operations 打开”。</value></data>
   <data name="UserGuide_Sync_Title.Text" xml:space="preserve"><value>Collaborative Sync(协作同步)</value></data>
@@ -727,7 +723,6 @@
   <data name="Ops_RecallStaleSummary" xml:space="preserve"><value>1 条过期摘要</value></data>
   <data name="Ops_RecallCurrent" xml:space="preserve"><value>持久回忆已是最新</value></data>
   <data name="Ops_RecallInactive" xml:space="preserve"><value>持久回忆未启用</value></data>
-  <data name="Ops_RecallDetailNoSummaries" xml:space="preserve"><value>打开 Analytics 查看摘要覆盖范围和最近的快照。</value></data>
   <data name="Ops_RecallDetailSnapshots" xml:space="preserve"><value>已存快照：{0} 个，最新 {1}</value></data>
   <data name="Ops_SummaryRefreshError" xml:space="preserve"><value>刷新出错</value></data>
   <data name="Ops_SummaryStale" xml:space="preserve"><value>已过期</value></data>
@@ -736,9 +731,6 @@
   <data name="Ops_SummaryUntitled" xml:space="preserve"><value>未命名会话</value></data>
   <data name="Ops_TextWithTime" xml:space="preserve"><value>{0}（{1}）</value></data>
   <data name="Ops_SummaryCovered" xml:space="preserve"><value>已覆盖消息：{0} 条，{1}</value></data>
-  <data name="Ops_SummariesEmptyTitle" xml:space="preserve"><value>尚无已存摘要</value></data>
-  <data name="Ops_PlaceholderAnalytics" xml:space="preserve"><value>Analytics</value></data>
-  <data name="Ops_SummariesEmptyDetail" xml:space="preserve"><value>会话刷新后，持久摘要预览将显示在此处。</value></data>
   <data name="Ops_SyncNotConfigured" xml:space="preserve"><value>未配置</value></data>
   <data name="Ops_SyncOff" xml:space="preserve"><value>Collaborative Sync 已关闭</value></data>
   <data name="Ops_SyncSetupHint" xml:space="preserve"><value>配置共享文件夹，使多个安装保持一致。</value></data>
@@ -759,13 +751,9 @@
   <data name="Ops_SyncPassConflictsMany" xml:space="preserve"><value>{0} 项冲突</value></data>
   <data name="Ops_SyncPassSucceeded" xml:space="preserve"><value>成功</value></data>
   <data name="Ops_SyncPassDetail" xml:space="preserve"><value>更改 {0} 项，{1}，{2}</value></data>
-  <data name="Ops_SyncPassesEmptyTitle" xml:space="preserve"><value>尚无同步记录</value></data>
-  <data name="Ops_PlaceholderHistory" xml:space="preserve"><value>历史记录</value></data>
-  <data name="Ops_SyncPassesEmptyDetail" xml:space="preserve"><value>同步运行后，最近的导入和导出活动将显示在此处。</value></data>
   <data name="Ops_SyncPassImport" xml:space="preserve"><value>导入同步</value></data>
   <data name="Ops_SyncPassExport" xml:space="preserve"><value>导出同步</value></data>
   <data name="Ops_SyncPassOther" xml:space="preserve"><value>{0} 同步</value></data>
-  <data name="Ops_BacklogDetailPending" xml:space="preserve"><value>打开 Smart Inbox 分拣来自连接器和监视文件夹的导入。</value></data>
   <data name="Ops_BacklogDetailConnectors" xml:space="preserve"><value>来自连接器和监视文件夹的导入将显示在此处。</value></data>
   <data name="Ops_BacklogDetailIdle" xml:space="preserve"><value>来自监视文件夹和已启用连接器的新项目将显示在此处。</value></data>
   <data name="Ops_BacklogWaitingMany" xml:space="preserve"><value>{0} 项待分拣</value></data>
@@ -774,12 +762,6 @@
   <data name="Ops_InboxUntitled" xml:space="preserve"><value>未命名收件项</value></data>
   <data name="Ops_InboxDetail" xml:space="preserve"><value>{0}，{1}</value></data>
   <data name="Ops_InboxDetailSuggested" xml:space="preserve"><value>{0}，建议：{1}，{2}</value></data>
-  <data name="Ops_InboxEmptyTitle" xml:space="preserve"><value>收件箱已清空</value></data>
-  <data name="Ops_PlaceholderQueue" xml:space="preserve"><value>队列</value></data>
-  <data name="Ops_InboxEmptyDetail" xml:space="preserve"><value>监视文件夹和连接器带来新项目后，待处理的导入将显示在此处。</value></data>
-  <data name="Ops_ImportedEmptyTitle" xml:space="preserve"><value>没有最近导入的文档</value></data>
-  <data name="Ops_PlaceholderVault" xml:space="preserve"><value>Vault</value></data>
-  <data name="Ops_ImportedEmptyDetail" xml:space="preserve"><value>从连接器进入 Knowledge Vault 的文档将显示在此处。</value></data>
   <data name="Ops_ImportedUntitled" xml:space="preserve"><value>已导入的文档</value></data>
   <data name="Ops_HealthSearchable" xml:space="preserve"><value>可搜索</value></data>
   <data name="Ops_HealthProcessing" xml:space="preserve"><value>处理中</value></data>
@@ -795,20 +777,15 @@
   <data name="Ops_WorkflowRunsRecorded" xml:space="preserve"><value>已记录 {0} 次运行</value></data>
   <data name="Ops_WorkflowRunRecorded" xml:space="preserve"><value>已记录 1 次运行</value></data>
   <data name="Ops_WorkflowReady" xml:space="preserve"><value>可以开始自动化</value></data>
-  <data name="Ops_WorkflowsActiveMany" xml:space="preserve"><value>30 天内 {0} 个活跃</value></data>
-  <data name="Ops_WorkflowsActiveOne" xml:space="preserve"><value>30 天内 1 个活跃</value></data>
+  <data name="Ops_WorkflowsActiveMany" xml:space="preserve"><value>30 天内活跃: {0}</value></data>
+  <data name="Ops_WorkflowsActiveOne" xml:space="preserve"><value>30 天内活跃: 1</value></data>
   <data name="Ops_WorkflowsEnabledMany" xml:space="preserve"><value>已启用 {0} 个</value></data>
   <data name="Ops_WorkflowsEnabledOne" xml:space="preserve"><value>已启用 1 个</value></data>
   <data name="Ops_WorkflowsNoRecentRuns" xml:space="preserve"><value>最近没有运行</value></data>
   <data name="Ops_WorkflowTop" xml:space="preserve"><value>最常用工作流：{0}，运行 {1} 次</value></data>
-  <data name="Ops_WorkflowsEnabledInBuilderMany" xml:space="preserve"><value>已在构建器中启用 {0} 个工作流。</value></data>
-  <data name="Ops_WorkflowsEnabledInBuilderOne" xml:space="preserve"><value>已在构建器中启用 1 个工作流。</value></data>
   <data name="Ops_WorkflowCreateHint" xml:space="preserve"><value>从 Vault 或搜索创建或启动工作流，开始自动化多步骤任务。</value></data>
   <data name="Ops_WorkflowAvgRun" xml:space="preserve"><value>平均运行 {0}</value></data>
-  <data name="Ops_WorkflowAvgUnavailable" xml:space="preserve"><value>平均时长不可用</value></data>
   <data name="Ops_RunUntitled" xml:space="preserve"><value>工作流运行</value></data>
-  <data name="Ops_RunsEmptyTitle" xml:space="preserve"><value>最近没有工作流运行</value></data>
-  <data name="Ops_RunsEmptyDetail" xml:space="preserve"><value>执行或重新打开工作流后，已存储的运行结果将显示在此处。</value></data>
   <data name="Ops_ConnectorsEnabledMany" xml:space="preserve"><value>已启用 {0} 个连接器</value></data>
   <data name="Ops_ConnectorsEnabledOne" xml:space="preserve"><value>已启用 1 个连接器</value></data>
   <data name="Ops_PluginsEnabledMany" xml:space="preserve"><value>已启用 {0} 个插件</value></data>
@@ -816,14 +793,10 @@
   <data name="Ops_PluginsInstalledMany" xml:space="preserve"><value>已安装 {0} 个插件</value></data>
   <data name="Ops_PluginsInstalledOne" xml:space="preserve"><value>已安装 1 个插件</value></data>
   <data name="Ops_NoPluginsInstalled" xml:space="preserve"><value>未安装插件</value></data>
-  <data name="Ops_ConnectorsDetailOpenManager" xml:space="preserve"><value>打开插件管理器以启用连接器和扩展。</value></data>
   <data name="Ops_ConnectorsDetailInstall" xml:space="preserve"><value>安装或启用插件，将外部数据和工作流扩展引入应用。</value></data>
   <data name="Ops_ConnectorEnabled" xml:space="preserve"><value>已启用</value></data>
   <data name="Ops_ConnectorDisabled" xml:space="preserve"><value>已禁用</value></data>
   <data name="Ops_PluginInstalled" xml:space="preserve"><value>已安装</value></data>
-  <data name="Ops_ConnectorsEmptyTitle" xml:space="preserve"><value>未安装连接器</value></data>
-  <data name="Ops_PlaceholderPlugins" xml:space="preserve"><value>插件</value></data>
-  <data name="Ops_ConnectorsEmptyDetail" xml:space="preserve"><value>安装或启用插件，将外部来源和扩展引入工作区。</value></data>
   <data name="Ops_ConnectorDetailDescription" xml:space="preserve"><value>{0}：{1}</value></data>
   <data name="Ops_ConnectorDetailLastActive" xml:space="preserve"><value>{0}，上次活动 {1}</value></data>
   <data name="Ops_ConnectorDetailVersion" xml:space="preserve"><value>{0}，v{1}</value></data>
@@ -869,7 +842,7 @@
   <data name="Ops_ActionSyncUnreadable" xml:space="preserve"><value>{0} 个文件无法读取</value></data>
   <data name="Ops_ActionSyncSkipped" xml:space="preserve"><value>已跳过 {0} 项更改</value></data>
   <data name="Ops_ActionSyncProblems" xml:space="preserve"><value>同步已完成，但存在问题：{0}。{1}</value></data>
-  <data name="Main_WindowTitle" xml:space="preserve"><value>Agent-X - 智能中心</value></data>
+  <data name="Main_WindowTitle" xml:space="preserve"><value>Agent-X</value></data>
   <data name="Shortcut_CategoryNavigation" xml:space="preserve"><value>导航</value></data>
   <data name="Shortcut_CommandPalette" xml:space="preserve"><value>命令面板</value></data>
   <data name="Shortcut_SemanticSearch" xml:space="preserve"><value>语义搜索</value></data>
@@ -960,20 +933,15 @@
   <data name="Ops_EnableConnectorBtn.Content" xml:space="preserve"><value>启用连接器</value></data>
   <data name="Ops_OpenPluginBtn.Content" xml:space="preserve"><value>打开插件</value></data>
   <data name="Ops_Title.Text" xml:space="preserve"><value>Operations(运行状况)</value></data>
-  <data name="Ops_Subtitle.Text" xml:space="preserve"><value>统一显示会话智能、同步状态、摄取积压、工作流活动与连接器的状况。</value></data>
   <data name="Ops_RefreshBtn.Content" xml:space="preserve"><value>刷新</value></data>
   <data name="Ops_Loading.Text" xml:space="preserve"><value>正在加载运行状况...</value></data>
   <data name="Ops_SuggestedFixesTitle.Text" xml:space="preserve"><value>建议修复</value></data>
-  <data name="Ops_SuggestedFixesSubtitle.Text" xml:space="preserve"><value>基于当前运行快照、影响最大的修复步骤。</value></data>
   <data name="Ops_RecentSummariesLabel.Text" xml:space="preserve"><value>最近的摘要</value></data>
-  <data name="Ops_RefreshSummariesBtn.Content" xml:space="preserve"><value>刷新摘要</value></data>
   <data name="Ops_OpenAnalyticsBtn.Content" xml:space="preserve"><value>打开 Analytics</value></data>
   <data name="Ops_RecentSyncPassesLabel.Text" xml:space="preserve"><value>最近的同步运行</value></data>
-  <data name="Ops_SyncNowBtn.Content" xml:space="preserve"><value>立即同步</value></data>
   <data name="Ops_OpenSyncBtn.Content" xml:space="preserve"><value>打开同步</value></data>
   <data name="Ops_PendingItemsLabel.Text" xml:space="preserve"><value>待处理项</value></data>
   <data name="Ops_RecentImportedLabel.Text" xml:space="preserve"><value>最近导入的文档</value></data>
-  <data name="Ops_GeneratePreviewsBtn.Content" xml:space="preserve"><value>生成预览</value></data>
   <data name="Ops_OpenInboxBtn.Content" xml:space="preserve"><value>打开收件箱</value></data>
   <data name="Ops_OpenVaultBtn.Content" xml:space="preserve"><value>打开 Vault</value></data>
   <data name="Ops_RecentRunsLabel.Text" xml:space="preserve"><value>最近的运行</value></data>
@@ -986,15 +954,8 @@
   <data name="Ana_Loading.Text" xml:space="preserve"><value>正在加载分析数据...</value></data>
   <data name="Ana_ConvCaption.Text" xml:space="preserve"><value>启动的会话总数</value></data>
   <data name="Ana_MsgCaption.Text" xml:space="preserve"><value>发送与接收</value></data>
-  <data name="Ana_AvgPerMsgLabel.Text" xml:space="preserve"><value>平均 / 条消息</value></data>
-  <data name="Ana_IndexedDotLabel.Text" xml:space="preserve"><value>已索引 |</value></data>
-  <data name="Ana_PendingLabel.Text" xml:space="preserve"><value>待处理</value></data>
   <data name="Ana_SearchesCaption.Text" xml:space="preserve"><value>语义与关键词查询</value></data>
   <data name="Ana_AvgRespCaption.Text" xml:space="preserve"><value>AI 生成延迟</value></data>
-  <data name="Ana_IndexingOverline.Text" xml:space="preserve"><value>知识索引</value></data>
-  <data name="Ana_IndexedRun.Text" xml:space="preserve"><value> 已索引</value></data>
-  <data name="Ana_PendingRun.Text" xml:space="preserve"><value> 待处理</value></data>
-  <data name="Ana_TokensPerConvOverline.Text" xml:space="preserve"><value>token / 会话</value></data>
   <data name="Ana_WorkflowIntelTitle.Text" xml:space="preserve"><value>工作流智能</value></data>
   <data name="Ana_WorkflowIntelSubtitle.Text" xml:space="preserve"><value>基于已存储的工作流运行历史,呈现采用度、可靠性与最近结果</value></data>
   <data name="Ana_TotalRunsCaption.Text" xml:space="preserve"><value>所有已记录的工作流执行</value></data>
@@ -1225,8 +1186,8 @@
   <data name="Ops_LoadFailed" xml:space="preserve"><value>无法加载 Operations 概览。请打开各个页面查看详情，或尝试刷新。</value></data>
   <data name="Ops_SummaryUnavailable" xml:space="preserve"><value>Operations 不可用</value></data>
   <data name="Ops_SummaryUnavailableDetail" xml:space="preserve"><value>快照加载失败，但 Operations 的各个页面仍然可用。</value></data>
-  <data name="Ops_SummaryAttentionMany" xml:space="preserve"><value>{0} 个运行领域需要关注</value></data>
-  <data name="Ops_SummaryAttentionOne" xml:space="preserve"><value>1 个运行领域需要关注</value></data>
+  <data name="Ops_SummaryAttentionMany" xml:space="preserve"><value>{0} 个方面需要处理</value></data>
+  <data name="Ops_SummaryAttentionOne" xml:space="preserve"><value>1 个方面需要处理</value></data>
   <data name="Ops_SummaryNormal" xml:space="preserve"><value>运行正常</value></data>
   <data name="Ops_SummarySeparator" xml:space="preserve"><value>，</value></data>
   <data name="Ops_SummaryMore" xml:space="preserve"><value>另有 {0} 项</value></data>
@@ -1237,36 +1198,25 @@
   <data name="Ops_GeneratePreviewsError" xml:space="preserve"><value>生成收件箱预览失败：{0}</value></data>
   <data name="Ops_EnableConnectorError" xml:space="preserve"><value>启用连接器失败：{0}</value></data>
   <data name="Ops_ReindexDocumentError" xml:space="preserve"><value>重新索引文档失败：{0}</value></data>
-  <data name="Ops_DefaultRecallDetail" xml:space="preserve"><value>打开 Analytics 查看摘要覆盖范围和持久回忆详情。</value></data>
-  <data name="Ops_AreaSync" xml:space="preserve"><value>同步</value></data>
-  <data name="Ops_AreaBacklog" xml:space="preserve"><value>积压</value></data>
-  <data name="Ops_FixRecallTitle" xml:space="preserve"><value>刷新持久回忆覆盖范围</value></data>
-  <data name="Ops_FixRecallDetail" xml:space="preserve"><value>会话摘要已过时或不完整。请刷新摘要，让应用的其他部分看到最新的记忆状态。</value></data>
+  <data name="Ops_FixRecallTitle" xml:space="preserve"><value>刷新对话摘要</value></data>
+  <data name="Ops_FixRecallDetail" xml:space="preserve"><value>部分摘要缺失或已过期。</value></data>
   <data name="Ops_FixRefreshSummaries" xml:space="preserve"><value>刷新摘要</value></data>
-  <data name="Ops_FixConfigureSyncTitle" xml:space="preserve"><value>配置 Collaborative Sync</value></data>
-  <data name="Ops_FixConfigureSyncDetail" xml:space="preserve"><value>同步尚未完全配置。请完成设置，让多个 Agent-X 安装保持一致。</value></data>
-  <data name="Ops_FixRunSyncTitle" xml:space="preserve"><value>手动运行一次同步</value></data>
-  <data name="Ops_FixRunSyncDetail" xml:space="preserve"><value>需要手动触发同步，才能让工作区恢复到干净的状态。</value></data>
+  <data name="Ops_FixConfigureSyncTitle" xml:space="preserve"><value>设置同步</value></data>
+  <data name="Ops_FixConfigureSyncDetail" xml:space="preserve"><value>选择一个共享文件夹，让您的多台电脑保持一致。</value></data>
+  <data name="Ops_FixRunSyncTitle" xml:space="preserve"><value>立即同步</value></data>
+  <data name="Ops_FixRunSyncDetail" xml:space="preserve"><value>上次同步未正常完成。</value></data>
   <data name="Ops_FixRunSyncNow" xml:space="preserve"><value>立即同步</value></data>
-  <data name="Ops_FixPreviewsTitle" xml:space="preserve"><value>为传入内容生成 AI 预览</value></data>
-  <data name="Ops_FixPreviewsDetail" xml:space="preserve"><value>为待处理的收件项生成预览，更快地分拣当前积压。</value></data>
+  <data name="Ops_FixPreviewsTitle" xml:space="preserve"><value>生成收件箱预览</value></data>
+  <data name="Ops_FixPreviewsDetail" xml:space="preserve"><value>预览会显示每个待处理项的内容。</value></data>
   <data name="Ops_FixGeneratePreviews" xml:space="preserve"><value>生成预览</value></data>
-  <data name="Ops_FixCategoryIndexing" xml:space="preserve"><value>索引</value></data>
   <data name="Ops_FixRetryIndexingTitle" xml:space="preserve"><value>重试为 {0} 编制索引</value></data>
-  <data name="Ops_FixRetryIndexingDetail" xml:space="preserve"><value>最近导入的一个文档仍需处理，之后才能被可靠地搜索并在应用的其他地方重复使用。</value></data>
+  <data name="Ops_FixRetryIndexingDetail" xml:space="preserve"><value>此文档已导入，但尚无法搜索。</value></data>
   <data name="Ops_FixRetryIndex" xml:space="preserve"><value>重试索引</value></data>
   <data name="Ops_FixEnableConnectorTitle" xml:space="preserve"><value>启用 {0}</value></data>
-  <data name="Ops_FixEnableConnectorDetail" xml:space="preserve"><value>启用该连接器，让新的外部内容开始流入分拣、搜索和工作流。</value></data>
+  <data name="Ops_FixEnableConnectorDetail" xml:space="preserve"><value>它已安装但处于关闭状态，因此不会导入任何内容。</value></data>
   <data name="Ops_FixEnableConnector" xml:space="preserve"><value>启用连接器</value></data>
-  <data name="Ops_FixConnectDetail" xml:space="preserve"><value>引入新的外部内容，让工作区的其他部分有更多真实内容可供分拣、搜索和自动化。</value></data>
-  <data name="Ops_FixCategoryWorkflow" xml:space="preserve"><value>工作流</value></data>
-  <data name="Ops_FixReviewRunDetail" xml:space="preserve"><value>最近一次工作流运行需要查看，之后自动化层才能完全恢复正常。</value></data>
-  <data name="Ops_FixInspectRecallTitle" xml:space="preserve"><value>查看持久回忆覆盖范围</value></data>
-  <data name="Ops_FixInspectRecallDetail" xml:space="preserve"><value>使用 Analytics 关注回忆的新鲜度、会话主题和工作流智能趋势。</value></data>
-  <data name="Ops_FixReviewSyncTitle" xml:space="preserve"><value>查看同步状态</value></data>
-  <data name="Ops_FixReviewSyncDetail" xml:space="preserve"><value>打开 Collaborative Sync，核对历史记录、范围以及待同步的本地更改。</value></data>
-  <data name="Ops_FixReviewWorkflowsTitle" xml:space="preserve"><value>查看工作流势头</value></data>
-  <data name="Ops_FixReviewWorkflowsDetail" xml:space="preserve"><value>打开工作流，查看最近的运行、调整模板，让自动化贴近实际工作。</value></data>
+  <data name="Ops_FixConnectDetail" xml:space="preserve"><value>插件可以导入邮件、日历和其他外部内容。</value></data>
+  <data name="Ops_FixReviewRunDetail" xml:space="preserve"><value>此次运行失败或已取消。</value></data>
   <data name="Ops_DrillInConversation" xml:space="preserve"><value>已从 Operations 打开会话摘要“{0}”</value></data>
   <data name="Ops_DrillInInboxItem" xml:space="preserve"><value>已从 Operations 打开收件项“{0}”</value></data>
   <data name="Ops_DrillInDocument" xml:space="preserve"><value>已从 Operations 打开导入的文档“{0}”</value></data>
@@ -1423,18 +1373,7 @@
   <data name="Dash_SetupAiBtn.Content" xml:space="preserve"><value>设置 AI</value></data>
   <data name="Dash_SearchBox.PlaceholderText" xml:space="preserve"><value>搜索 Knowledge Vault...</value></data>
   <data name="Dash_OpsOverviewTitle.Text" xml:space="preserve"><value>运行状况概览</value></data>
-  <data name="Dash_OpsOverviewSubtitle.Text" xml:space="preserve"><value>在一个界面上查看会话智能、同步状态、连接器、摄取积压与工作流活动。</value></data>
   <data name="Dash_OpenOperationsBtn.Content" xml:space="preserve"><value>打开 Operations</value></data>
-  <data name="Dash_ConvIntelOverline.Text" xml:space="preserve"><value>会话智能</value></data>
-  <data name="Dash_OpenAnalyticsBtn.Content" xml:space="preserve"><value>打开 Analytics</value></data>
-  <data name="Dash_SyncHealthOverline.Text" xml:space="preserve"><value>同步健康状况</value></data>
-  <data name="Dash_OpenSyncBtn.Content" xml:space="preserve"><value>打开同步</value></data>
-  <data name="Dash_ConnectorsOverline.Text" xml:space="preserve"><value>连接器与插件</value></data>
-  <data name="Dash_OpenPluginsBtn.Content" xml:space="preserve"><value>打开插件</value></data>
-  <data name="Dash_IngestionOverline.Text" xml:space="preserve"><value>摄取积压</value></data>
-  <data name="Dash_OpenInboxBtn.Content" xml:space="preserve"><value>打开收件箱</value></data>
-  <data name="Dash_WorkflowOverline.Text" xml:space="preserve"><value>工作流活动</value></data>
-  <data name="Dash_OpenWorkflowsBtn.Content" xml:space="preserve"><value>打开工作流</value></data>
   <data name="Dash_RecentDocsTitle.Text" xml:space="preserve"><value>最近的文档</value></data>
   <data name="Dash_ViewAllDocsBtn.Content" xml:space="preserve"><value>查看全部</value></data>
   <data name="Dash_NoDocsTitle.Text" xml:space="preserve"><value>尚未导入文档</value></data>
@@ -1451,13 +1390,8 @@
   <data name="Dash_MagnitudeRun.Text" xml:space="preserve"><value>变化幅度: </value></data>
   <data name="Dash_PreviouslyRun.Text" xml:space="preserve"><value>以前: </value></data>
   <data name="Dash_CurrentlyRun.Text" xml:space="preserve"><value>现在: </value></data>
-  <data name="Dash_NoBeliefTitle.Text" xml:space="preserve"><value>尚未检测到观点演变。</value></data>
-  <data name="Dash_NoBeliefHint.Text" xml:space="preserve"><value>随着您使用应用,它会跟踪您对各主题看法随时间的演变。</value></data>
   <data name="Dash_ExplorePastSelfBtn.Content" xml:space="preserve"><value>探索过往的自己</value></data>
   <data name="Dash_NextStepsTitle.Text" xml:space="preserve"><value>建议的后续步骤</value></data>
-  <data name="Dash_NextStepsSubtitle.Text" xml:space="preserve"><value>基于当前 AI 就绪度、摄取压力、同步状态与工作流势头的最高杠杆行动。</value></data>
-  <data name="Dash_AvailableRamLabel.Text" xml:space="preserve"><value>可用内存</value></data>
-  <data name="Dash_VaultStorageLabel.Text" xml:space="preserve"><value>Vault 存储</value></data>
   <data name="Chat_InspectContextTip.ToolTipService.ToolTip" xml:space="preserve"><value>查看此回复所用的完整上下文</value></data>
   <data name="Chat_ContextUsedLabel.Text" xml:space="preserve"><value>已用上下文</value></data>
   <data name="Chat_WebSourcesLabel.Text" xml:space="preserve"><value>网页来源</value></data>
@@ -1509,7 +1443,7 @@
   <data name="Chat_WhyThisContextTitle.Text" xml:space="preserve"><value>为何选用此上下文</value></data>
   <data name="Chat_CapturedRun.Text" xml:space="preserve"><value>捕获于 </value></data>
   <data name="Chat_MessageBox.PlaceholderText" xml:space="preserve"><value>给 Agent-X 发消息...</value></data>
-  <data name="Chat_VoiceInputTip.ToolTipService.ToolTip" xml:space="preserve"><value>语音输入 - 点击开始录音</value></data>
+  <data name="Chat_VoiceInputTip.ToolTipService.ToolTip" xml:space="preserve"><value>语音输入: 点击开始录音</value></data>
   <data name="Chat_StopRecordingTip.ToolTipService.ToolTip" xml:space="preserve"><value>停止录音并转写</value></data>
   <data name="Chat_InspectAssembledTip.ToolTipService.ToolTip" xml:space="preserve"><value>查看最近组装的聊天上下文</value></data>
   <data name="Chat_ModeSolo.Text" xml:space="preserve"><value>单模型</value></data>
@@ -2027,8 +1961,8 @@
   <data name="Digest_GeneratingDigest" xml:space="preserve"><value>正在生成每周摘要...</value></data>
   <data name="Digest_GenerateDigestFailed" xml:space="preserve"><value>无法生成摘要</value></data>
   <data name="Digest_GeneratedAtFormat" xml:space="preserve"><value>{0:yyyy年M月d日} {0:HH:mm}</value></data>
-  <data name="Digest_PeriodFormat" xml:space="preserve"><value>{0:M月d日} - {1:yyyy年M月d日}</value></data>
-  <data name="Digest_ShortPeriodFormat" xml:space="preserve"><value>{0:M月d日} - {1:M月d日}</value></data>
+  <data name="Digest_PeriodFormat" xml:space="preserve"><value>{0:M月d日} 至 {1:yyyy年M月d日}</value></data>
+  <data name="Digest_ShortPeriodFormat" xml:space="preserve"><value>{0:M月d日} 至 {1:M月d日}</value></data>
   <data name="Digest_TrendNew" xml:space="preserve"><value>本时段新增</value></data>
   <data name="Digest_TrendChange" xml:space="preserve"><value>较上一时段 {0}</value></data>
   <data name="Digest_TrendFlat" xml:space="preserve"><value>与上一时段持平</value></data>
@@ -2065,7 +1999,7 @@
   <data name="WfBuilder_ShowingCancelledResult" xml:space="preserve"><value>正在显示已取消的运行结果</value></data>
   <data name="WfBuilder_WorkflowCancelled" xml:space="preserve"><value>工作流已取消</value></data>
   <data name="WfBuilder_ImportedWorkflow" xml:space="preserve"><value>已导入工作流“{0}”</value></data>
-  <data name="WfBuilder_ImportInvalidJson" xml:space="preserve"><value>导入失败 - 工作流 JSON 无效</value></data>
+  <data name="WfBuilder_ImportInvalidJson" xml:space="preserve"><value>导入失败: 工作流 JSON 无效</value></data>
   <data name="WfBuilder_LoadRecentRunsFailed" xml:space="preserve"><value>无法加载最近的工作流运行</value></data>
   <data name="WfBuilder_RequestedRunUnavailable" xml:space="preserve"><value>请求的工作流运行已不可用。</value></data>
   <data name="WfBuilder_RequestedRunNotInHistory" xml:space="preserve"><value>请求的工作流运行已不在最近的历史记录中。</value></data>
@@ -2322,19 +2256,6 @@
   <data name="Dash_TotalRam" xml:space="preserve"><value>{0} 内存</value></data>
   <data name="Dash_GpuVram" xml:space="preserve"><value>显存 {0}</value></data>
   <data name="Dash_IntegratedGpu" xml:space="preserve"><value>集成显卡</value></data>
-  <data name="Dash_RecallInactive" xml:space="preserve"><value>持久回忆未启用</value></data>
-  <data name="Dash_RecallNoSummaries" xml:space="preserve"><value>尚无已保存的会话摘要。</value></data>
-  <data name="Dash_SyncNotConfigured" xml:space="preserve"><value>未配置</value></data>
-  <data name="Dash_SyncOff" xml:space="preserve"><value>Collaborative Sync 已关闭</value></data>
-  <data name="Dash_SyncConfigureHint" xml:space="preserve"><value>配置共享文件夹以同步多个安装。</value></data>
-  <data name="Dash_InboxQueueClear" xml:space="preserve"><value>队列已清空</value></data>
-  <data name="Dash_InboxNoItems" xml:space="preserve"><value>没有待分拣的项目。</value></data>
-  <data name="Dash_NoPluginsInstalled" xml:space="preserve"><value>未安装插件</value></data>
-  <data name="Dash_ConnectorsInstallHint" xml:space="preserve"><value>安装或启用插件，将外部数据和工作流扩展引入应用。</value></data>
-  <data name="Dash_WorkflowReady" xml:space="preserve"><value>可以开始自动化</value></data>
-  <data name="Dash_WorkflowNoRecentRuns" xml:space="preserve"><value>最近没有运行</value></data>
-  <data name="Dash_WorkflowAvgUnavailable" xml:space="preserve"><value>平均时长不可用</value></data>
-  <data name="Dash_WorkflowNone" xml:space="preserve"><value>暂无可用的工作流。</value></data>
   <data name="Dash_PrivacyLocalTitle" xml:space="preserve"><value>100% 私密</value></data>
   <data name="Dash_PrivacyLocalSummary" xml:space="preserve"><value>所有 AI 处理都在您的硬件上本地运行。您的数据永远不会离开这台电脑。</value></data>
   <data name="Dash_PrivacyCloudTitle" xml:space="preserve"><value>云服务已启用</value></data>
@@ -2349,63 +2270,47 @@
   <data name="Dash_ConversationMessagesMany" xml:space="preserve"><value>{0} 条消息</value></data>
   <data name="Dash_CollectionDocsOne" xml:space="preserve"><value>1 个文档</value></data>
   <data name="Dash_CollectionDocsMany" xml:space="preserve"><value>{0} 个文档</value></data>
-  <data name="Dash_RecallOpenAnalytics" xml:space="preserve"><value>打开 Analytics 查看摘要覆盖情况。</value></data>
-  <data name="Dash_SyncUnavailableHeadline" xml:space="preserve"><value>不可用</value></data>
-  <data name="Dash_SyncStatusUnavailable" xml:space="preserve"><value>同步状态不可用</value></data>
-  <data name="Dash_SyncOpenForDetails" xml:space="preserve"><value>打开 Collaborative Sync 查看详细信息。</value></data>
-  <data name="Dash_InboxWatchFoldersHint" xml:space="preserve"><value>监视文件夹和已启用的连接器带来的新项目将显示在此处。</value></data>
-  <data name="Dash_ConnectorsOpenPluginManager" xml:space="preserve"><value>打开插件管理器以启用连接器和扩展。</value></data>
-  <data name="Dash_WorkflowOpenHint" xml:space="preserve"><value>打开工作流以创建或运行自动化。</value></data>
-  <data name="Dash_ActionCategorySetup" xml:space="preserve"><value>设置</value></data>
-  <data name="Dash_ActionCategoryAttention" xml:space="preserve"><value>需关注</value></data>
-  <data name="Dash_ActionCategoryAutomation" xml:space="preserve"><value>自动化</value></data>
   <data name="Dash_ActionOpenOperations" xml:space="preserve"><value>打开 Operations</value></data>
   <data name="Dash_ActionOpenAnalytics" xml:space="preserve"><value>打开 Analytics</value></data>
   <data name="Dash_ActionAiSetupTitle" xml:space="preserve"><value>完成本地 AI 设置</value></data>
-  <data name="Dash_ActionAiSetupDetail" xml:space="preserve"><value>连接本地模型后，聊天、语义搜索和文档智能将发挥更大价值。</value></data>
+  <data name="Dash_ActionAiSetupDetail" xml:space="preserve"><value>聊天和搜索回答需要模型才能运行。</value></data>
   <data name="Dash_ActionAiSetupCommand" xml:space="preserve"><value>设置 AI</value></data>
-  <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>清理索引积压</value></data>
-  <data name="Dash_ActionIndexingDetailOne" xml:space="preserve"><value>1 个已导入项目仍需检查索引或重试。</value></data>
-  <data name="Dash_ActionIndexingDetailMany" xml:space="preserve"><value>{0} 个已导入项目仍需检查索引或重试。</value></data>
+  <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>完成索引</value></data>
+  <data name="Dash_ActionIndexingDetailOne" xml:space="preserve"><value>1 个已导入的文档尚无法搜索。</value></data>
+  <data name="Dash_ActionIndexingDetailMany" xml:space="preserve"><value>{0} 个已导入的文档尚无法搜索。</value></data>
   <data name="Dash_ActionReviewDocument" xml:space="preserve"><value>查看文档</value></data>
-  <data name="Dash_ActionTriageTitle" xml:space="preserve"><value>分拣新的传入内容</value></data>
-  <data name="Dash_ActionTriageDetailOne" xml:space="preserve"><value>Smart Inbox 中有 1 个项目正在等待分类、分派或生成预览。</value></data>
-  <data name="Dash_ActionTriageDetailMany" xml:space="preserve"><value>Smart Inbox 中有 {0} 个项目正在等待分类、分派或生成预览。</value></data>
+  <data name="Dash_ActionTriageTitle" xml:space="preserve"><value>整理 Smart Inbox</value></data>
+  <data name="Dash_ActionTriageDetailOne" xml:space="preserve"><value>1 个项目等待处理。</value></data>
+  <data name="Dash_ActionTriageDetailMany" xml:space="preserve"><value>{0} 个项目等待处理。</value></data>
   <data name="Dash_ActionOpenInbox" xml:space="preserve"><value>打开收件箱</value></data>
   <data name="Dash_ActionOpenItem" xml:space="preserve"><value>打开项目</value></data>
-  <data name="Dash_ActionSyncTitle" xml:space="preserve"><value>配置工作区同步</value></data>
-  <data name="Dash_ActionSyncDetail" xml:space="preserve"><value>Collaborative Sync 尚未完全就绪。配置后可让多个 Agent-X 安装保持一致。</value></data>
+  <data name="Dash_ActionSyncTitle" xml:space="preserve"><value>设置同步</value></data>
+  <data name="Dash_ActionSyncDetail" xml:space="preserve"><value>选择一个共享文件夹，让您的多台电脑保持一致。</value></data>
   <data name="Dash_ActionOpenSync" xml:space="preserve"><value>打开同步</value></data>
-  <data name="Dash_ActionCategoryExpansion" xml:space="preserve"><value>扩展</value></data>
   <data name="Dash_ActionConnectTitle" xml:space="preserve"><value>连接实时来源</value></data>
-  <data name="Dash_ActionConnectDetail" xml:space="preserve"><value>启用插件和连接器，让新的电子邮件、日历或外部内容流入工作区。</value></data>
+  <data name="Dash_ActionConnectDetail" xml:space="preserve"><value>插件可以导入邮件、日历和其他外部内容。</value></data>
   <data name="Dash_ActionOpenPlugins" xml:space="preserve"><value>打开插件</value></data>
   <data name="Dash_ActionOpenConnector" xml:space="preserve"><value>打开连接器</value></data>
-  <data name="Dash_ActionCategoryMemory" xml:space="preserve"><value>记忆</value></data>
-  <data name="Dash_ActionRecallTitle" xml:space="preserve"><value>加强持久回忆</value></data>
-  <data name="Dash_ActionRecallDetail" xml:space="preserve"><value>会话摘要尚未为应用提供足够的长期记忆覆盖。</value></data>
+  <data name="Dash_ActionRecallTitle" xml:space="preserve"><value>刷新对话摘要</value></data>
+  <data name="Dash_ActionRecallDetail" xml:space="preserve"><value>部分摘要缺失或已过期。</value></data>
   <data name="Dash_ActionReviewRunTitle" xml:space="preserve"><value>查看 {0}</value></data>
-  <data name="Dash_ActionReviewRunDetail" xml:space="preserve"><value>最近一次工作流运行失败或被取消。请先查看运行详情，再继续信任该自动化。</value></data>
+  <data name="Dash_ActionReviewRunDetail" xml:space="preserve"><value>此次运行失败或已取消。</value></data>
   <data name="Dash_ActionReviewRun" xml:space="preserve"><value>查看运行</value></data>
-  <data name="Dash_ActionWorkflowTitle" xml:space="preserve"><value>创建可重复使用的工作流</value></data>
-  <data name="Dash_ActionWorkflowDetail" xml:space="preserve"><value>将重复任务打包成自动化，并把结果写回 Knowledge Vault。</value></data>
+  <data name="Dash_ActionWorkflowTitle" xml:space="preserve"><value>创建工作流</value></data>
+  <data name="Dash_ActionWorkflowDetail" xml:space="preserve"><value>让 Agent-X 重复执行任务，并将结果保存到 Vault 。</value></data>
   <data name="Dash_ActionOpenWorkflows" xml:space="preserve"><value>打开工作流</value></data>
-  <data name="Dash_ActionCategoryExplore" xml:space="preserve"><value>探索</value></data>
   <data name="Dash_ActionAskTitle" xml:space="preserve"><value>向整个 Knowledge Vault 提问</value></data>
-  <data name="Dash_ActionImportTitle" xml:space="preserve"><value>导入更多源资料</value></data>
-  <data name="Dash_ActionAskDetail" xml:space="preserve"><value>使用“向您的文件提问”，将已索引的知识转化为跨文档的答案。</value></data>
-  <data name="Dash_ActionImportDetail" xml:space="preserve"><value>将高价值文件导入 Knowledge Vault，让其他智能功能有更多可用材料。</value></data>
+  <data name="Dash_ActionImportTitle" xml:space="preserve"><value>导入文档</value></data>
+  <data name="Dash_ActionAskDetail" xml:space="preserve"><value>从多个文档中获得一个答案。</value></data>
+  <data name="Dash_ActionImportDetail" xml:space="preserve"><value>聊天和搜索根据 Vault 中的内容回答。</value></data>
   <data name="Dash_ActionOpenAskFiles" xml:space="preserve"><value>打开“向您的文件提问”</value></data>
   <data name="Dash_ActionOpenVault" xml:space="preserve"><value>打开 Knowledge Vault</value></data>
-  <data name="Dash_ActionCategoryReview" xml:space="preserve"><value>审查</value></data>
   <data name="Dash_ActionHealthTitle" xml:space="preserve"><value>查看全系统运行状况</value></data>
   <data name="Dash_ActionHealthDetail" xml:space="preserve"><value>打开 Operations，在一个地方查看同步、工作流、连接器、收件箱压力和回忆状态。</value></data>
-  <data name="Dash_ActionCategoryInsight" xml:space="preserve"><value>洞察</value></data>
   <data name="Dash_ActionTrendsTitle" xml:space="preserve"><value>查看智能趋势</value></data>
   <data name="Dash_ActionTrendsDetail" xml:space="preserve"><value>使用 Analytics 查看整个工作区的回忆覆盖、主题和工作流势头。</value></data>
   <data name="Dash_DrillInSourceLabel" xml:space="preserve"><value>已打开仪表板推荐“{0}”</value></data>
   <data name="Dash_UnknownTopic" xml:space="preserve"><value>未知主题</value></data>
-  <data name="Dash_IndexedRun.Text" xml:space="preserve"><value>% 已索引</value></data>
   <data name="Chat_NoModelSelected" xml:space="preserve"><value>未选择模型</value></data>
   <data name="Chat_NewConversationTitle" xml:space="preserve"><value>新对话</value></data>
   <data name="Chat_ConnectionChecking" xml:space="preserve"><value>正在检查...</value></data>
@@ -2521,8 +2426,8 @@
   <data name="BranchCompare_BranchLabel" xml:space="preserve"><value>分支：{0}</value></data>
   <data name="BranchCompare_Untitled" xml:space="preserve"><value>未命名</value></data>
   <data name="BranchCompare_UntitledConversation" xml:space="preserve"><value>未命名对话</value></data>
-  <data name="BranchCompare_HeaderSummaryOne" xml:space="preserve"><value>{0} - {1} 个子分支</value></data>
-  <data name="BranchCompare_HeaderSummaryMany" xml:space="preserve"><value>{0} - {1} 个子分支</value></data>
+  <data name="BranchCompare_HeaderSummaryOne" xml:space="preserve"><value>{0}，{1} 个子分支</value></data>
+  <data name="BranchCompare_HeaderSummaryMany" xml:space="preserve"><value>{0}，{1} 个子分支</value></data>
   <data name="BranchCompare_Label" xml:space="preserve"><value>标签：{0}</value></data>
   <data name="BranchCompare_BranchedFrom" xml:space="preserve"><value>从消息 #{0} 分支</value></data>
   <data name="BranchCompare_SubBranchesOne" xml:space="preserve"><value>{0} 个子分支</value></data>
@@ -2588,9 +2493,9 @@
   <data name="Settings_AutomaticallyRoutePromptsTo.Text" xml:space="preserve"><value>根据任务类型自动将提示词路由到最合适的 AI 模型。提取和聊天优先使用快速本地模型;分析和代码优先使用高质量云端模型。</value></data>
   <data name="Settings_EnableAutoRouting.Header" xml:space="preserve"><value>启用自动路由</value></data>
   <data name="Settings_RoutingProfile.Text" xml:space="preserve"><value>路由配置</value></data>
-  <data name="Settings_CostOptimizedLocalModels.Text" xml:space="preserve"><value>成本优先 - 所有任务使用本地模型,云端仅作后备</value></data>
-  <data name="Settings_QualityOptimizedCloudModels.Text" xml:space="preserve"><value>质量优先 - 分析、代码、创意任务使用云端模型</value></data>
-  <data name="Settings_BalancedLocalForSimple.Text" xml:space="preserve"><value>均衡 - 简单任务用本地,质量关键任务用云端</value></data>
+  <data name="Settings_CostOptimizedLocalModels.Text" xml:space="preserve"><value>成本优先: 所有任务使用本地模型,云端仅作后备</value></data>
+  <data name="Settings_QualityOptimizedCloudModels.Text" xml:space="preserve"><value>质量优先: 分析、代码、创意任务使用云端模型</value></data>
+  <data name="Settings_BalancedLocalForSimple.Text" xml:space="preserve"><value>均衡: 简单任务用本地,质量关键任务用云端</value></data>
   <data name="Settings_CostTracking.Text" xml:space="preserve"><value>成本跟踪</value></data>
   <data name="Settings_EstimatedApiCostsFor.Text" xml:space="preserve"><value>云端提供商的预估 API 费用。本地 Ollama 模型免费。</value></data>
   <data name="Settings_Inference.Text" xml:space="preserve"><value>推理</value></data>
@@ -2731,7 +2636,7 @@
   <data name="PastSelf_ViewSince" xml:space="preserve"><value>自 {0} 起您的观点</value></data>
   <data name="PastSelf_TopicRecorded" xml:space="preserve"><value>记录于：{0}</value></data>
   <data name="PastSelf_TopicRecordedSpan" xml:space="preserve"><value>首次记录：{0}；最近记录：{1}</value></data>
-  <data name="Privacy_AgentXIsDesigned.Text" xml:space="preserve"><value>Agent-X 以隐私为核心原则设计。您的所有数据 - 文档、会话、嵌入和设置 - 均存储在您的本地设备上。我们不运营任何处理或存储您个人数据的云服务器。</value></data>
+  <data name="Privacy_AgentXIsDesigned.Text" xml:space="preserve"><value>Agent-X 以隐私为核心原则设计。您的所有数据 (文档、会话、嵌入和设置) 均存储在您的本地设备上。我们不运营任何处理或存储您个人数据的云服务器。</value></data>
   <data name="Privacy_OurLocalFirstArchitecture.Text" xml:space="preserve"><value>我们的本地优先架构意味着,您对在 Agent-X 中创建或导入的每一条信息都保有完全的所有权和控制权。无需创建账户,没有数据同步,也不传输任何遥测数据。</value></data>
   <data name="Privacy_InformationWeCollect.Text" xml:space="preserve"><value>我们收集的信息</value></data>
   <data name="Privacy_InformationYouProvide.Text" xml:space="preserve"><value>您提供的信息</value></data>
@@ -2755,7 +2660,7 @@
   <data name="Privacy_AllDataStoredIn.Text" xml:space="preserve"><value>所有数据存储在设备上的本地 SQLite 数据库中</value></data>
   <data name="Privacy_DocumentEmbeddingsStoredIn.Text" xml:space="preserve"><value>文档嵌入存储在本地向量数据库(sqlite-vec)中</value></data>
   <data name="Privacy_ApplicationLogsStoredIn.Text" xml:space="preserve"><value>应用程序日志存储于 </value></data>
-  <data name="Privacy_SettingsStoredLocallyNever.Text" xml:space="preserve"><value>设置本地存储 - 绝不同步到云端</value></data>
+  <data name="Privacy_SettingsStoredLocallyNever.Text" xml:space="preserve"><value>设置本地存储: 绝不同步到云端</value></data>
   <data name="Privacy_YouHaveFullControl.Text" xml:space="preserve"><value>您拥有完全控制权:删除应用程序数据文件夹即可删除所有数据</value></data>
   <data name="Privacy_ThirdPartyServices.Text" xml:space="preserve"><value>第三方服务</value></data>
   <data name="Privacy_OllamaLocalAiRuntime.Text" xml:space="preserve"><value>Ollama(本地 AI 运行时)</value></data>
@@ -2776,14 +2681,14 @@
   <data name="Privacy_RightToDataPortability.Text" xml:space="preserve"><value>数据可携权</value></data>
   <data name="Privacy_YourDataIsStored.Text" xml:space="preserve"><value>您的数据以标准 SQLite 格式存储,可自由导出或迁移。</value></data>
   <data name="Privacy_RightToRestrictProcessing.Text" xml:space="preserve"><value>限制处理权</value></data>
-  <data name="Privacy_YouControlAllProcessing.Text" xml:space="preserve"><value>所有处理均由您掌控 - 只需关闭应用即可停止全部数据处理。</value></data>
+  <data name="Privacy_YouControlAllProcessing.Text" xml:space="preserve"><value>所有处理均由您掌控: 只需关闭应用即可停止全部数据处理。</value></data>
   <data name="Privacy_RightToObject.Text" xml:space="preserve"><value>反对权</value></data>
   <data name="Privacy_YouCanStopUsing.Text" xml:space="preserve"><value>您可以随时停止使用应用。卸载后即不再有任何处理。</value></data>
   <data name="Privacy_SinceAllDataIs.Text" xml:space="preserve"><value>由于所有数据均本地存储在您的设备上,您可直接行使这些权利,无需联系我们。您是自己数据的唯一控制者。</value></data>
   <data name="Privacy_YourRightsUnderCcpa.Text" xml:space="preserve"><value>您在 CCPA 下的权利</value></data>
   <data name="Privacy_IfYouAreA.Text" xml:space="preserve"><value>如果您是加利福尼亚州居民,您根据《加州消费者隐私法》(CCPA)享有特定权利。</value></data>
   <data name="Privacy_RightToKnow.Text" xml:space="preserve"><value>知情权</value></data>
-  <data name="Privacy_WhatPersonalInformationIs.Text" xml:space="preserve"><value>收集了哪些个人信息 - 完整列表请参见上文“我们收集的信息”。</value></data>
+  <data name="Privacy_WhatPersonalInformationIs.Text" xml:space="preserve"><value>收集了哪些个人信息: 完整列表请参见上文“我们收集的信息”。</value></data>
   <data name="Privacy_RightToDelete.Text" xml:space="preserve"><value>删除权</value></data>
   <data name="Privacy_RemoveAllDataBy.Text" xml:space="preserve"><value>卸载应用或删除应用程序数据目录即可移除所有数据。</value></data>
   <data name="Privacy_RightToOptOut.Text" xml:space="preserve"><value>拒绝出售权</value></data>
@@ -2818,7 +2723,7 @@
   <data name="Privacy_CcpaRequestsCaliforniaResident.Text" xml:space="preserve"><value>CCPA 请求(加州居民)</value></data>
   <data name="Privacy_CaliforniaResidentsMayContact.Text" xml:space="preserve"><value>加州居民可通过 support@strategia-x.com 与我们联系,提出任何 CCPA 相关请求。</value></data>
   <data name="Privacy_2026RockyElsalaymehFree.Text" xml:space="preserve"><value>(c) 2026 Rocky Elsalaymeh。基于 MIT 许可证,免费且开源。</value></data>
-  <data name="Privacy_AgentXLocalFirst.Text" xml:space="preserve"><value>Agent-X - 本地优先的 AI 个人智能中枢</value></data>
+  <data name="Privacy_AgentXLocalFirst.Text" xml:space="preserve"><value>Agent-X: 本地优先的 AI 个人智能中枢</value></data>
   <data name="Terms_Legal.Text" xml:space="preserve"><value>法律条款</value></data>
   <data name="Terms_TermsOfService.Text" xml:space="preserve"><value>服务条款</value></data>
   <data name="Terms_EffectiveDateFebruary26.Text" xml:space="preserve"><value>生效日期:2026 年 2 月 26 日</value></data>
@@ -2836,7 +2741,7 @@
   <data name="Terms_AllProcessingOccursLocally.Text" xml:space="preserve"><value>所有处理均在您的设备本地进行。Agent-X 不会将您的数据传输到外部服务器进行 AI 推理。</value></data>
   <data name="Terms_3LicenseGrant.Text" xml:space="preserve"><value>3. 许可授予</value></data>
   <data name="Terms_UnderTheMitLicense.Text" xml:space="preserve"><value>根据 MIT 许可证,您可以自由地:</value></data>
-  <data name="Terms_UseAgentXFor.Text" xml:space="preserve"><value>将 Agent-X 用于任何目的 - 个人、商业或其他</value></data>
+  <data name="Terms_UseAgentXFor.Text" xml:space="preserve"><value>将 Agent-X 用于任何目的: 个人、商业或其他</value></data>
   <data name="Terms_StudyModifyAndBuild.Text" xml:space="preserve"><value>研究、修改源代码并在其基础上构建</value></data>
   <data name="Terms_DistributeAndSublicenseCopies.Text" xml:space="preserve"><value>分发副本并再许可,无论是否经过修改</value></data>
   <data name="Terms_IncludeAgentXIn.Text" xml:space="preserve"><value>免费将 Agent-X 纳入您自己的项目</value></data>
@@ -3044,7 +2949,7 @@
   <data name="Chat_CopyAiMsgTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>复制到剪贴板</value></data>
   <data name="Chat_RegenerateTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>重新生成回复</value></data>
   <data name="Chat_DeleteAiMsgTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>删除消息</value></data>
-  <data name="Chat_VoiceInputTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>语音输入 - 点击开始录音</value></data>
+  <data name="Chat_VoiceInputTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>语音输入: 点击开始录音</value></data>
   <data name="Chat_StopRecordingTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>停止录音并转写</value></data>
   <data name="Chat_InspectAssembledTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>查看最近组装的聊天上下文</value></data>
   <data name="Graph_ZoomOutTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>缩小</value></data>
@@ -3528,11 +3433,6 @@
   <data name="HwAdvisor_PerformanceTier.Label" xml:space="preserve"><value>性能等级</value></data>
   <data name="HwAdvisor_TotalRam.Label" xml:space="preserve"><value>总内存</value></data>
   <data name="HwAdvisor_VideoMemory.Label" xml:space="preserve"><value>显存</value></data>
-  <data name="Ops_ConnectorsOverline.Label" xml:space="preserve"><value>连接器与插件</value></data>
-  <data name="Ops_ConvIntelOverline.Label" xml:space="preserve"><value>会话智能</value></data>
-  <data name="Ops_IngestionOverline.Label" xml:space="preserve"><value>摄取积压</value></data>
-  <data name="Ops_SyncHealthOverline.Label" xml:space="preserve"><value>同步健康状况</value></data>
-  <data name="Ops_WorkflowOverline.Label" xml:space="preserve"><value>工作流活动</value></data>
   <data name="PastSelf_AvgSentenceLength.Label" xml:space="preserve"><value>平均句长</value></data>
   <data name="PastSelf_Samples.Label" xml:space="preserve"><value>样本</value></data>
   <data name="PastSelf_Style.Label" xml:space="preserve"><value>风格</value></data>
@@ -3555,10 +3455,6 @@
   <data name="CollMgr_MoveInto.Content" xml:space="preserve"><value>移动到...</value></data>
   <data name="CollMgr_AddDocuments.Content" xml:space="preserve"><value>添加文档</value></data>
   <data name="Dash_NewChatLabel.Content" xml:space="preserve"><value>新建聊天</value></data>
-  <data name="Dash_ImportFilesLabel.Content" xml:space="preserve"><value>导入文件</value></data>
-  <data name="Dash_SearchLabel.Content" xml:space="preserve"><value>搜索</value></data>
-  <data name="Dash_AskFilesLabel.Content" xml:space="preserve"><value>文件问答</value></data>
-  <data name="Dash_QuickActionsLabel.Content" xml:space="preserve"><value>快捷操作</value></data>
   <data name="HwAdvisor_ReScan.Content" xml:space="preserve"><value>重新扫描</value></data>
   <data name="HwAdvisor_Install.Content" xml:space="preserve"><value>安装</value></data>
   <data name="Graph_RebuildTheKnowledgeGraphTip.Content" xml:space="preserve"><value>刷新</value></data>
@@ -3711,4 +3607,18 @@
   <data name="Dash_TokensUsedRun.Text" xml:space="preserve"><value>已用令牌：</value></data>
   <data name="Digest_Docs.Text" xml:space="preserve"><value>文档</value></data>
   <data name="Digest_Files.Text" xml:space="preserve"><value>文件</value></data>
+  <data name="Ops_ConvIntelOverline.Text" xml:space="preserve"><value>会话智能</value></data>
+  <data name="Ops_IngestionOverline.Text" xml:space="preserve"><value>摄取积压</value></data>
+  <data name="Ops_SyncHealthOverline.Text" xml:space="preserve"><value>同步健康状况</value></data>
+  <data name="Ops_WorkflowOverline.Text" xml:space="preserve"><value>工作流活动</value></data>
+  <data name="Ops_ConnectorsOverline.Text" xml:space="preserve"><value>连接器与插件</value></data>
+  <data name="Dash_ConvIntelOverline.Text" xml:space="preserve"><value>会话智能</value></data>
+  <data name="Dash_IngestionOverline.Text" xml:space="preserve"><value>摄取积压</value></data>
+  <data name="Dash_SyncHealthOverline.Text" xml:space="preserve"><value>同步健康状况</value></data>
+  <data name="Dash_WorkflowOverline.Text" xml:space="preserve"><value>工作流活动</value></data>
+  <data name="Dash_ConnectorsOverline.Text" xml:space="preserve"><value>连接器与插件</value></data>
+  <data name="Docs_IndexedOf" xml:space="preserve"><value>已索引: {0} / {1}</value></data>
+  <data name="Ana_TokensPerMessage" xml:space="preserve"><value>每条消息: {0}</value></data>
+  <data name="Ana_TokensPerConversation" xml:space="preserve"><value>每次会话: {0}</value></data>
+  <data name="Ana_RefreshingLamp.Text" xml:space="preserve"><value>正在更新对话摘要</value></data>
 </root>

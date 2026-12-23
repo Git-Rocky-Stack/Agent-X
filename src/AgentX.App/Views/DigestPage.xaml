@@ -39,14 +39,14 @@
                     <!-- =======================================================
                          ROW 0: PAGE HEADER
                          ======================================================= -->
-                    <Grid>
+                    <Grid ColumnSpacing="16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Spacing="8">
-                            <controls:EngravedLabel x:Uid="Digest_WeeklyDigest" Text="Weekly Digest"
+                            <controls:EngravedLabel x:Uid="Digest_WeeklyDigest" Text="WEEKLY DIGEST"
                                        Style="{StaticResource PageTitleStyle}" />
                             <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
                                        Style="{StaticResource BodySecondaryStyle}" />

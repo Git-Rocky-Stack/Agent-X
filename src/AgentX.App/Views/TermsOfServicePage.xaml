@@ -39,7 +39,7 @@
                                Style="{StaticResource PlateLabelStyle}" />
 
                     <!-- Title -->
-                    <controls:EngravedLabel x:Uid="Terms_TermsOfService" Text="Terms of Service"
+                    <controls:EngravedLabel x:Uid="Terms_TermsOfService" Text="TERMS OF SERVICE"
                                Style="{StaticResource PageTitleStyle}"
                                AutomationProperties.HeadingLevel="Level1" />
 
@@ -127,7 +127,7 @@
                     <StackPanel Spacing="8" Margin="8,0,0,0">
                         <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="Terms_UseAgentXFor" Text="Use Agent-X for any purpose - personal, commercial, or otherwise" />
+                                       x:Uid="Terms_UseAgentXFor" Text="Use Agent-X for any purpose: personal, commercial, or otherwise" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"

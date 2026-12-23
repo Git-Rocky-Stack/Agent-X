@@ -25,7 +25,15 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
 
     // -- Loading State --------------------------------------------------------
 
-    [ObservableProperty] private bool _isLoading;
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RefreshCommand))]
+    private bool _isLoading;
+
+    /// <summary>True while a model brings the conversation sections up to date.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RefreshCommand))]
+    private bool _isRefreshingConversations;
+
     [ObservableProperty] private bool _hasError;
     [ObservableProperty] private string _errorMessage = string.Empty;
 
@@ -38,15 +46,9 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string _totalSearches = "0";
     [ObservableProperty] private string _totalWorkflowRuns = "0";
     [ObservableProperty] private string _averageResponseTime;
-    [ObservableProperty] private string _averageTokensPerMessage = "0";
-    [ObservableProperty] private string _documentsIndexed = "0";
-    [ObservableProperty] private string _documentsPending = "0";
-
-    // -- Indexing Progress ----------------------------------------------------
-
-    /// <summary>Fraction of documents that are indexed (0.0-1.0) for the progress indicator.</summary>
-    [ObservableProperty] private double _indexingCompletionFraction;
-    [ObservableProperty] private string _indexingCompletionLabel = "0%";
+    [ObservableProperty] private string _tokensPerMessage = string.Empty;
+    [ObservableProperty] private string _tokensPerConversation = string.Empty;
+    [ObservableProperty] private string _documentsIndexed = string.Empty;
 
     // -- Daily Activity Trends ------------------------------------------------
 
@@ -143,8 +145,6 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
 
     // -- Computed Insights ----------------------------------------------------
 
-    /// <summary>Formatted tokens per conversation (TotalTokens / TotalConversations).</summary>
-    [ObservableProperty] private string _tokensPerConversation = "0";
 
     public AnalyticsViewModel(
         IAnalyticsService analyticsService,
@@ -192,11 +192,6 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
         {
             _log.Information("Analytics: loading all metrics");
 
-            await RefreshConversationSummariesAsync(ct);
-            await RefreshConversationRecallCoverageAsync(ct);
-            await RefreshConversationThemesAsync(ct);
-            await RefreshConversationThemeTrendsAsync(ct);
-
             await Task.WhenAll(
                 LoadSummaryAsync(ct),
                 LoadDailyTrendsAsync(ct),
@@ -204,10 +199,7 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
                 LoadFileTypeDistributionAsync(ct),
                 LoadPerformanceAsync(ct),
                 LoadWorkflowIntelligenceAsync(ct),
-                LoadConversationIntelligenceAsync(ct),
-                LoadConversationRecallAsync(ct),
-                LoadConversationThemesAsync(ct),
-                LoadConversationThemeTrendsAsync(ct));
+                LoadConversationSectionsAsync(ct));
 
             _log.Information("Analytics: all metrics loaded");
         }
@@ -220,6 +212,37 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
         finally
         {
             IsLoading = false;
+        }
+
+        await RefreshConversationSectionsAsync(ct);
+    }
+
+    private Task LoadConversationSectionsAsync(CancellationToken ct) =>
+        Task.WhenAll(
+            LoadConversationIntelligenceAsync(ct),
+            LoadConversationRecallAsync(ct),
+            LoadConversationThemesAsync(ct),
+            LoadConversationThemeTrendsAsync(ct));
+
+    /// <summary>
+    /// Brings the summaries, embeddings and themes up to date and shows them again. A model does
+    /// this work and it can take many seconds, so it runs after the stored figures are on screen.
+    /// </summary>
+    private async Task RefreshConversationSectionsAsync(CancellationToken ct)
+    {
+        IsRefreshingConversations = true;
+
+        try
+        {
+            await RefreshConversationSummariesAsync(ct);
+            await RefreshConversationRecallCoverageAsync(ct);
+            await RefreshConversationThemesAsync(ct);
+            await RefreshConversationThemeTrendsAsync(ct);
+            await LoadConversationSectionsAsync(ct);
+        }
+        finally
+        {
+            IsRefreshingConversations = false;
         }
     }
 
@@ -238,36 +261,15 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
             AverageResponseTime = summary.AverageResponseTimeMs > 0
                 ? _localization.GetString("Ana_DurationMilliseconds", summary.AverageResponseTimeMs.ToString("F0"))
                 : _localization.GetString("Ana_NotAvailable");
-            AverageTokensPerMessage = summary.AverageTokensPerMessage > 0
-                ? $"{summary.AverageTokensPerMessage:F0}"
-                : "0";
-            DocumentsIndexed = FormatNumber(summary.DocumentsIndexedCount);
-            DocumentsPending = FormatNumber(summary.DocumentsPendingCount);
-
-            // Indexing completion fraction
-            var totalDocs = summary.DocumentsIndexedCount + summary.DocumentsPendingCount;
-            if (totalDocs > 0)
-            {
-                IndexingCompletionFraction = (double)summary.DocumentsIndexedCount / totalDocs;
-                var pct = (int)Math.Round(IndexingCompletionFraction * 100.0);
-                IndexingCompletionLabel = $"{pct}%";
-            }
-            else
-            {
-                IndexingCompletionFraction = 1.0;
-                IndexingCompletionLabel = "100%";
-            }
-
-            // Tokens per conversation insight
-            if (summary.TotalConversations > 0 && summary.TotalTokensUsed > 0)
-            {
-                var tpc = summary.TotalTokensUsed / (double)summary.TotalConversations;
-                TokensPerConversation = FormatTokens((long)Math.Round(tpc));
-            }
-            else
-            {
-                TokensPerConversation = "0";
-            }
+            TokensPerMessage = _localization.GetString(
+                "Ana_TokensPerMessage", FormatNumber((int)Math.Round(summary.AverageTokensPerMessage)));
+            TokensPerConversation = _localization.GetString(
+                "Ana_TokensPerConversation",
+                FormatTokens(summary.TotalConversations > 0
+                    ? (long)Math.Round(summary.TotalTokensUsed / (double)summary.TotalConversations)
+                    : 0));
+            DocumentsIndexed = _localization.GetString(
+                "Docs_IndexedOf", FormatNumber(summary.DocumentsIndexedCount), FormatNumber(summary.TotalDocuments));
         }
         catch (Exception ex)
         {
@@ -795,7 +797,9 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
         RefreshFocusedConversationSummaryCommand.NotifyCanExecuteChanged();
     }
 
-    [RelayCommand]
+    private bool CanRefresh() => !IsLoading && !IsRefreshingConversations;
+
+    [RelayCommand(CanExecute = nameof(CanRefresh))]
     private async Task RefreshAsync()
     {
         _log.Debug("Analytics: manual refresh requested");

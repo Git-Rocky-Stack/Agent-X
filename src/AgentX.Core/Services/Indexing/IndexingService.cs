@@ -341,11 +341,12 @@ public sealed class IndexingService : IIndexingService
     public Task<int> GetQueueLengthAsync() => Task.FromResult(QueueLength);
 
     /// <inheritdoc />
-    public async Task<int> GetProcessedCountAsync()
-    {
-        return await _db.IndexingJobs
-            .CountAsync(j => j.Status == "completed");
-    }
+    /// <remarks>
+    /// Counts documents, not indexing_jobs: the job log keeps one row for every run, so a
+    /// document indexed twice counted twice and a failed one was never missed.
+    /// </remarks>
+    public async Task<int> GetIndexedDocumentCountAsync() =>
+        await _db.Documents.AsNoTracking().CountAsync(d => d.IndexingStatus == "completed");
 
     /// <inheritdoc />
     public void Dispose()

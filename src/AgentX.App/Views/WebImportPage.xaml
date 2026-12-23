@@ -25,7 +25,7 @@
                         MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 880), Mode=OneWay}">
                 <!-- === PAGE HEADER === -->
                 <StackPanel Spacing="8">
-                    <controls:EngravedLabel x:Uid="WebImport_WebImport" Text="Web Import"
+                    <controls:EngravedLabel x:Uid="WebImport_WebImport" Text="WEB IMPORT"
                                Style="{StaticResource PageTitleStyle}" />
                     <TextBlock x:Uid="WebImport_PasteUrlsToExtract" Text="Paste URLs to extract and ingest web articles into your Knowledge Vault."
                                Style="{StaticResource BodySecondaryStyle}" />
@@ -224,7 +224,7 @@
                     <StackPanel Spacing="8">
                         <controls:EngravedLabel x:Uid="WebImport_RssAtomFeed" Text="RSS / Atom Feed"
                                    Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock x:Uid="WebImport_SubscribeToAFeed" Text="Subscribe to a feed and import all items into your Knowledge Vault."
+                        <TextBlock x:Uid="WebImport_SubscribeToAFeed" Text="Import every item a feed lists right now into your Knowledge Vault. The feed is read once; new items are not fetched later."
                                    Style="{StaticResource CaptionStyle}" />
                     </StackPanel>
 
@@ -234,7 +234,7 @@
                              Style="{StaticResource InputTextBoxStyle}" />
 
                     <StackPanel Orientation="Horizontal" Spacing="12">
-                        <Button x:Uid="WebImport_SubscribeImport" Content="Subscribe &amp; Import"
+                        <Button x:Uid="WebImport_SubscribeImport" Content="Import Feed"
                                 Command="{x:Bind ViewModel.SubscribeToFeedCommand}"
                                 IsEnabled="{x:Bind ViewModel.IsSubscribingFeed, Mode=OneWay, Converter={StaticResource InverseBool}}"
                                 Style="{StaticResource SecondaryButtonStyle}" />

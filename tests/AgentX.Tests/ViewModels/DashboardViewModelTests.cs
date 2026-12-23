@@ -70,9 +70,7 @@ public sealed class DashboardViewModelTests
         _collectionService.Setup(service => service.GetAllCollectionsAsync())
             .ReturnsAsync(Array.Empty<CollectionEntity>());
 
-        _indexingService.Setup(service => service.GetQueueLengthAsync()).ReturnsAsync(2);
-        _indexingService.Setup(service => service.GetProcessedCountAsync()).ReturnsAsync(8);
-        _indexingService.SetupGet(service => service.IsProcessing).Returns(false);
+        _indexingService.Setup(service => service.GetIndexedDocumentCountAsync()).ReturnsAsync(10);
 
         _ragPipeline.Setup(pipeline => pipeline.GetIndexedChunkCountAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(120L);
@@ -130,27 +128,27 @@ public sealed class DashboardViewModelTests
         _documentService.Verify(service => service.GetRecentDocumentsAsync(5, It.IsAny<CancellationToken>()), Times.Once);
         _conversationService.Verify(service => service.GetRecentConversationsAsync(5, false, It.IsAny<CancellationToken>()), Times.Once);
 
-        viewModel.ConversationIntelligenceHeadline.Should().Be("5");
-        viewModel.ConversationIntelligenceStatus.Should().Be("Durable recall current");
-        viewModel.ConversationIntelligenceDetail.Should().Contain("stored snapshots");
+        viewModel.Operations!.ConversationIntelligence.Headline.Should().Be("5");
+        viewModel.Operations!.ConversationIntelligence.Status.Should().Be("Durable recall current");
+        viewModel.Operations!.ConversationIntelligence.Detail.Should().Contain("stored snapshots");
 
-        viewModel.SyncHealthHeadline.Should().Be("Configured");
-        viewModel.SyncHealthStatus.Should().Be("2 local changes pending");
-        viewModel.SyncHealthDetail.Should().Be("Syncing the full workspace.");
+        viewModel.Operations!.SyncHealth.Headline.Should().Be("Configured");
+        viewModel.Operations!.SyncHealth.Status.Should().Be("2 local changes pending");
+        viewModel.Operations!.SyncHealth.Detail.Should().Be("Syncing the full workspace.");
 
-        viewModel.InboxHeadline.Should().Be("4");
-        viewModel.InboxStatus.Should().Be("4 items awaiting triage");
-        viewModel.InboxDetail.Should().Contain("connector and watch-folder");
+        viewModel.Operations!.IngestionBacklog.Headline.Should().Be("4");
+        viewModel.Operations!.IngestionBacklog.Status.Should().Be("4 items awaiting triage");
+        viewModel.Operations!.IngestionBacklog.Detail.Should().Contain("connector and watch-folder");
 
-        viewModel.ConnectorsHeadline.Should().Be("2");
-        viewModel.ConnectorsStatus.Should().Be("2 connectors enabled");
-        viewModel.ConnectorsDetail.Should().Contain("Email Connector");
+        viewModel.Operations!.Connectors.Headline.Should().Be("2");
+        viewModel.Operations!.Connectors.Status.Should().Be("2 connectors enabled");
+        viewModel.Operations!.Connectors.Detail.Should().Contain("Email Connector");
 
-        viewModel.WorkflowHeadline.Should().Be("7");
-        viewModel.WorkflowStatus.Should().Be("86% success rate");
-        viewModel.WorkflowRecentActivity.Should().Be("2 active / 30d");
-        viewModel.WorkflowAverageDuration.Should().Be("42s avg run");
-        viewModel.WorkflowDetail.Should().Contain("Research Briefing");
+        viewModel.Operations!.WorkflowActivity.Headline.Should().Be("7");
+        viewModel.Operations!.WorkflowActivity.Status.Should().Be("86% success rate");
+        viewModel.Operations!.WorkflowActivity.SupportingPrimary.Should().Be("2 active / 30d");
+        viewModel.Operations!.WorkflowActivity.SupportingSecondary.Should().Be("42s avg run");
+        viewModel.Operations!.WorkflowActivity.Detail.Should().Contain("Research Briefing");
         viewModel.RecommendedActions.Select(action => action.Route)
             .Should().Equal("Operations", "Inbox", "AskFiles");
     }
@@ -205,21 +203,19 @@ public sealed class DashboardViewModelTests
 
         await viewModel.InitializeAsync();
 
-        viewModel.ConnectorsStatus.Should().Be("No plugins installed");
-        viewModel.InboxStatus.Should().Be("Queue clear");
-        viewModel.WorkflowStatus.Should().Be("Ready to automate");
-        viewModel.WorkflowRecentActivity.Should().Be("No recent runs");
-        viewModel.WorkflowAverageDuration.Should().Be("Avg duration unavailable");
-        viewModel.WorkflowDetail.Should().Contain("Vault or Search");
+        viewModel.Operations!.Connectors.Status.Should().Be("No plugins installed");
+        viewModel.Operations!.IngestionBacklog.Status.Should().Be("Queue clear");
+        viewModel.Operations!.WorkflowActivity.Status.Should().Be("Ready to automate");
+        viewModel.Operations!.WorkflowActivity.SupportingPrimary.Should().Be("No recent runs");
+        viewModel.Operations!.WorkflowActivity.SupportingSecondary.Should().Be("Avg duration unavailable");
+        viewModel.Operations!.WorkflowActivity.Detail.Should().Contain("Vault or Search");
         viewModel.RecommendedActions.Select(action => action.Route)
             .Should().Equal("Operations", "SyncSettings", "PluginManager");
     }
 
     [Fact]
-    public async Task InitializeAsync_when_the_overview_fails_recommends_setup_in_any_language()
+    public async Task InitializeAsync_when_the_overview_fails_recommends_nothing_it_did_not_read()
     {
-        // The fallback cards are worded in the UI language. The recommendations read their typed
-        // status, so a German UI gets the same setup actions the English one does.
         _operationsOverviewService.Setup(service => service.GetSnapshotAsync(It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("overview unavailable"));
         var viewModel = CreateViewModel(localization: ReswLocalization.For("de"));
@@ -227,7 +223,7 @@ public sealed class DashboardViewModelTests
         await viewModel.InitializeAsync();
 
         viewModel.RecommendedActions.Select(action => action.Route)
-            .Should().Contain(new[] { "SyncSettings", "PluginManager" });
+            .Should().NotContain(new[] { "SyncSettings", "PluginManager", "Workflows" });
     }
 
     [Fact]
@@ -280,8 +276,7 @@ public sealed class DashboardViewModelTests
                 }
             });
 
-        _indexingService.Setup(service => service.GetQueueLengthAsync()).ReturnsAsync(0);
-        _indexingService.Setup(service => service.GetProcessedCountAsync()).ReturnsAsync(0);
+        _indexingService.Setup(service => service.GetIndexedDocumentCountAsync()).ReturnsAsync(12);
 
         var viewModel = CreateViewModel();
 
@@ -698,20 +693,28 @@ public sealed class DashboardViewModelTests
     }
 
     [Fact]
-    public void Operations_navigation_commands_route_to_expected_pages()
+    public void NavigateToOperationsCommand_opens_operations()
     {
         var viewModel = CreateViewModel();
         var navigations = new List<string>();
         viewModel.NavigateRequested = (page, _) => navigations.Add(page);
 
-        viewModel.NavigateToAnalyticsCommand.Execute(null);
         viewModel.NavigateToOperationsCommand.Execute(null);
-        viewModel.NavigateToInboxCommand.Execute(null);
-        viewModel.NavigateToSyncSettingsCommand.Execute(null);
-        viewModel.NavigateToWorkflowsCommand.Execute(null);
-        viewModel.NavigateToPluginManagerCommand.Execute(null);
 
-        navigations.Should().Equal("Analytics", "Operations", "Inbox", "SyncSettings", "Workflows", "PluginManager");
+        navigations.Should().Equal("Operations");
+    }
+
+    [Fact]
+    public void Recent_rows_open_the_item_they_name()
+    {
+        var viewModel = CreateViewModel();
+        var navigations = new List<(string Page, object? Parameter)>();
+        viewModel.NavigateRequested = (page, parameter) => navigations.Add((page, parameter));
+
+        viewModel.OpenRecentDocumentCommand.Execute(new DashboardRecentDocumentItem { Id = 7, FileName = "a.pdf" });
+        viewModel.OpenRecentConversationCommand.Execute(new DashboardRecentConversationItem { Id = 9, Title = "Budget" });
+
+        navigations.Should().Equal(("KnowledgeVault", 7L), ("Chat", 9L));
     }
 
     // -- Indexing status ------------------------------------------------------
@@ -721,15 +724,26 @@ public sealed class DashboardViewModelTests
     [Fact]
     public async Task InitializeAsync_WhenTheIndexingQueryFails_ReportsUnknownRatherThanAllIndexed()
     {
-        _indexingService.Setup(service => service.GetQueueLengthAsync())
+        _indexingService.Setup(service => service.GetIndexedDocumentCountAsync())
             .ThrowsAsync(new InvalidOperationException("index unavailable"));
 
         var viewModel = CreateViewModel();
 
         await viewModel.InitializeAsync();
 
-        viewModel.IndexingStatus.Should().Be("Status unavailable");
-        viewModel.IndexedPercent.Should().Be(0);
+        viewModel.IndexedDocuments.Should().BeNull();
+        viewModel.IndexedLabel.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task InitializeAsync_says_how_many_documents_can_be_searched()
+    {
+        // The figure used to come from the job log, which read 100% beside failed documents.
+        var viewModel = CreateViewModel();
+
+        await viewModel.InitializeAsync();
+
+        viewModel.IndexedLabel.Should().Be("Indexed: 10 of 12");
     }
 
     // -- Quick search ---------------------------------------------------------
@@ -928,7 +942,7 @@ public sealed class DashboardViewModelTests
         viewModel.ConnectionStatus.Should().Be("接続を確認しています...");
         viewModel.GpuName.Should().Be("検出しています...");
         viewModel.PrivacyTitle.Should().Be("100% プライベート");
-        viewModel.SyncHealthHeadline.Should().Be("未構成");
+        viewModel.HasOperations.Should().BeFalse("nothing has been read yet");
     }
 
     [Fact]
@@ -940,27 +954,25 @@ public sealed class DashboardViewModelTests
 
         var backlog = viewModel.RecommendedActions[0];
         backlog.Route.Should().Be("Operations");
-        backlog.CategoryLabel.Should().Be("Attention");
-        backlog.Title.Should().Be("Résorbez le retard d'indexation");
-        backlog.Detail.Should().Be("2 éléments importés doivent encore être vérifiés ou réindexés.");
+        backlog.Title.Should().Be("Terminer l'indexation");
+        backlog.Detail.Should().Be("2 documents importés ne peuvent pas encore être recherchés.");
         backlog.CommandText.Should().Be("Ouvrir Operations");
         viewModel.RecommendedActions[1].Detail.Should()
-            .Be("4 éléments de la Smart Inbox attendent une classification, une orientation ou la génération d'un aperçu.");
+            .Be("4 éléments attendent une décision.");
     }
 
     [Fact]
-    public async Task InitializeAsync_WhenTheOperationsOverviewFails_ShowsItsFallbackInTheUsersLanguage()
+    public async Task InitializeAsync_WhenTheOperationsOverviewFails_ClaimsNothingAboutTheAreas()
     {
         _operationsOverviewService.Setup(service => service.GetSnapshotAsync(It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("overview unavailable"));
-        var viewModel = CreateViewModel(localization: ReswLocalization.For("zh-CN"));
+        var viewModel = CreateViewModel();
 
         await viewModel.InitializeAsync();
 
-        viewModel.SyncHealthHeadline.Should().Be("不可用");
-        viewModel.SyncHealthStatus.Should().Be("同步状态不可用");
-        viewModel.ConnectorsStatus.Should().Be("未安装插件");
-        viewModel.WorkflowDetail.Should().Be("打开工作流以创建或运行自动化。");
+        // It used to say "Queue clear" and "No plugins installed" about areas it had not read.
+        viewModel.Operations.Should().BeNull();
+        viewModel.HasOperations.Should().BeFalse();
     }
 
     [Fact]

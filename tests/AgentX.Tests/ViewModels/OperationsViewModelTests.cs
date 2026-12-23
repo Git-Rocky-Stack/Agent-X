@@ -139,12 +139,8 @@ public sealed class OperationsViewModelTests
         viewModel.RecentWorkflowRuns.Should().ContainSingle();
         viewModel.Connectors.Status.Should().Be("2 connectors enabled");
         viewModel.ConnectorPreviews.Should().ContainSingle();
-        viewModel.RecommendedActions.Should().HaveCount(3);
-        viewModel.RecommendedActions.Select(action => action.Kind)
-            .Should().Equal(
-                OperationsRecommendedActionKind.Navigate,
-                OperationsRecommendedActionKind.Navigate,
-                OperationsRecommendedActionKind.Navigate);
+        viewModel.RecommendedActions.Should().BeEmpty("nothing needs a fix");
+        viewModel.HasSnapshot.Should().BeTrue();
         viewModel.HasError.Should().BeFalse();
     }
 
@@ -197,7 +193,7 @@ public sealed class OperationsViewModelTests
 
         await viewModel.LoadAsync();
 
-        viewModel.SummaryHeadline.Should().Be("3 operational areas need attention");
+        viewModel.SummaryHeadline.Should().Be("3 areas need attention");
         viewModel.SummaryDetail.Should().Contain("refresh pending");
         viewModel.SummaryDetail.Should().Contain("Collaborative sync is off");
         viewModel.SummaryDetail.Should().Contain("items awaiting triage");
@@ -263,14 +259,12 @@ public sealed class OperationsViewModelTests
 
         await viewModel.LoadAsync();
 
-        viewModel.SummaryHeadline.Should().Be("4 operational areas need attention");
-        viewModel.RunManualSyncCommand.CanExecute(null).Should().BeFalse();
+        viewModel.SummaryHeadline.Should().Be("4 areas need attention");
         viewModel.RecommendedActions.Select(action => action.Kind).Should().Equal(
             OperationsRecommendedActionKind.RefreshConversationSummaries,
             OperationsRecommendedActionKind.Navigate,
             OperationsRecommendedActionKind.RetryImportedDocumentIndexing,
             OperationsRecommendedActionKind.Navigate);
-        viewModel.RecommendedActions[2].StatusToneToken.Should().Be("failed");
         viewModel.ConversationIntelligence.StatusToneToken.Should().Be("pending");
         viewModel.SyncHealth.StatusToneToken.Should().Be("idle");
     }
@@ -433,7 +427,7 @@ public sealed class OperationsViewModelTests
 
         await viewModel.LoadAsync();
 
-        viewModel.SummaryHeadline.Should().Be("2 operational areas need attention");
+        viewModel.SummaryHeadline.Should().Be("2 areas need attention");
         viewModel.SummaryDetail.Should().Contain("Imported documents need indexing");
         viewModel.SummaryDetail.Should().Contain("Connectors can be enabled");
     }
@@ -499,7 +493,7 @@ public sealed class OperationsViewModelTests
 
         await viewModel.LoadAsync();
 
-        viewModel.SummaryHeadline.Should().Be("1 operational area needs attention");
+        viewModel.SummaryHeadline.Should().Be("1 area needs attention");
         viewModel.SummaryDetail.Should().Contain("Workflow runs need review");
     }
 
@@ -587,7 +581,7 @@ public sealed class OperationsViewModelTests
 
         await viewModel.LoadAsync();
 
-        viewModel.SummaryHeadline.Should().Be("6 operational areas need attention");
+        viewModel.SummaryHeadline.Should().Be("6 areas need attention");
         viewModel.SummaryDetail.Should().Contain("1 refresh pending");
         viewModel.SummaryDetail.Should().Contain("Collaborative sync is off");
         viewModel.SummaryDetail.Should().Contain("3 items awaiting triage");
@@ -605,8 +599,7 @@ public sealed class OperationsViewModelTests
 
         viewModel.SummaryHeadline.Should().Be("Operations ready");
         viewModel.SummaryDetail.Should().StartWith("Unified status for conversation intelligence");
-        viewModel.SyncHealth.Headline.Should().Be("Not configured");
-        viewModel.WorkflowActivity.SupportingSecondary.Should().Be("Avg duration unavailable");
+        viewModel.HasSnapshot.Should().BeFalse();
         viewModel.RecommendedActions.Should().BeEmpty();
     }
 
@@ -620,12 +613,12 @@ public sealed class OperationsViewModelTests
 
         viewModel.ErrorMessage.Should().StartWith("Die Operations-Übersicht konnte nicht geladen werden.");
         viewModel.SummaryHeadline.Should().Be("Operations nicht verfügbar");
-        viewModel.SyncHealth.Status.Should().Be("Collaborative Sync ist aus");
-        viewModel.RecommendedActions.Select(action => action.CommandText).Should().Contain("Sync öffnen");
+        viewModel.HasSnapshot.Should().BeFalse("the areas were not read, so the page shows none of them");
+        viewModel.RecommendedActions.Should().BeEmpty();
     }
 
     [Fact]
-    public async Task LoadAsync_uses_fallback_snapshot_when_service_fails()
+    public async Task LoadAsync_shows_no_areas_when_service_fails()
     {
         _operationsOverviewService.Setup(service => service.GetSnapshotAsync(It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("boom"));
@@ -636,8 +629,7 @@ public sealed class OperationsViewModelTests
 
         viewModel.HasError.Should().BeTrue();
         viewModel.SummaryHeadline.Should().Be("Operations unavailable");
-        viewModel.ConversationIntelligence.Status.Should().Be("Durable recall inactive");
-        viewModel.SyncHealth.Status.Should().Be("Collaborative sync is off");
+        viewModel.HasSnapshot.Should().BeFalse();
         viewModel.RecentConversationSummaries.Should().BeEmpty();
         viewModel.RecentWorkflowRuns.Should().BeEmpty();
     }
@@ -765,7 +757,8 @@ public sealed class OperationsViewModelTests
         var viewModel = CreateViewModel();
         await viewModel.LoadAsync();
 
-        await viewModel.RefreshConversationSummariesCommand.ExecuteAsync(null);
+        await viewModel.ExecuteRecommendedActionCommand.ExecuteAsync(
+            ActionOf(OperationsRecommendedActionKind.RefreshConversationSummaries));
 
         viewModel.ConversationIntelligence.Status.Should().Be("Durable recall current");
         viewModel.HasActionMessage.Should().BeTrue();
@@ -773,7 +766,7 @@ public sealed class OperationsViewModelTests
     }
 
     [Fact]
-    public async Task RunManualSyncCommand_is_disabled_when_sync_is_not_configured()
+    public async Task A_sync_that_is_not_configured_is_set_up_not_run()
     {
         _operationsOverviewService.Setup(service => service.GetSnapshotAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new OperationsOverviewSnapshot
@@ -794,7 +787,8 @@ public sealed class OperationsViewModelTests
         var viewModel = CreateViewModel();
         await viewModel.LoadAsync();
 
-        viewModel.RunManualSyncCommand.CanExecute(null).Should().BeFalse();
+        viewModel.RecommendedActions.Should().NotContain(
+            action => action.Kind == OperationsRecommendedActionKind.RunManualSync);
     }
 
     [Fact]
@@ -847,7 +841,8 @@ public sealed class OperationsViewModelTests
         var viewModel = CreateViewModel();
         await viewModel.LoadAsync();
 
-        await viewModel.GenerateInboxPreviewsCommand.ExecuteAsync(null);
+        await viewModel.ExecuteRecommendedActionCommand.ExecuteAsync(
+            ActionOf(OperationsRecommendedActionKind.GenerateInboxPreviews));
 
         viewModel.IngestionBacklog.Headline.Should().Be("1");
         viewModel.HasActionMessage.Should().BeTrue();
@@ -1240,11 +1235,12 @@ public sealed class OperationsViewModelTests
         var viewModel = CreateViewModel();
         await viewModel.LoadAsync();
 
-        await viewModel.RunManualSyncCommand.ExecuteAsync(null);
+        await viewModel.ExecuteRecommendedActionCommand.ExecuteAsync(
+            ActionOf(OperationsRecommendedActionKind.RunManualSync));
 
         viewModel.HasActionError.Should().BeTrue();
         viewModel.ActionErrorMessage.Should().Be("Sync failed: Sync folder is offline");
-        viewModel.IsRunningManualSync.Should().BeFalse();
+        viewModel.ExecuteRecommendedActionCommand.IsRunning.Should().BeFalse();
     }
 
     [Fact]
@@ -1259,12 +1255,16 @@ public sealed class OperationsViewModelTests
         var viewModel = CreateViewModel();
         await viewModel.LoadAsync();
 
-        await viewModel.RefreshConversationSummariesCommand.ExecuteAsync(null);
+        await viewModel.ExecuteRecommendedActionCommand.ExecuteAsync(
+            ActionOf(OperationsRecommendedActionKind.RefreshConversationSummaries));
 
         viewModel.HasActionError.Should().BeTrue();
         viewModel.ActionErrorMessage.Should().Be(
             "Refreshing conversation summaries failed: Summary store is locked");
     }
+
+    private static OperationsRecommendedActionItem ActionOf(OperationsRecommendedActionKind kind) =>
+        new("Title", "Detail", "Command", "Operations", kind);
 
     private OperationsViewModel CreateViewModel(ILocalizationService? localization = null) =>
         new(

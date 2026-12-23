@@ -53,9 +53,9 @@ public sealed class DigestViewModelTests
         var shown = viewModel.CurrentReport!;
         shown.GeneratedAtFormatted.Should().Be(generatedAt.ToLocalTime().ToString("MMM d, yyyy 'at' h:mm tt"));
         shown.PeriodFormatted.Should().Be(
-            $"{report.PeriodStart.ToLocalTime():MMM d} - {report.PeriodEnd.ToLocalTime():MMM d, yyyy}");
+            $"{report.PeriodStart.ToLocalTime():MMM d} to {report.PeriodEnd.ToLocalTime():MMM d, yyyy}");
         shown.ShortPeriodFormatted.Should().Be(
-            $"{report.PeriodStart.ToLocalTime():MMM d} - {report.PeriodEnd.ToLocalTime():MMM d}");
+            $"{report.PeriodStart.ToLocalTime():MMM d} to {report.PeriodEnd.ToLocalTime():MMM d}");
         viewModel.StatusMessage.Should().Be($"Generated {shown.GeneratedAtFormatted}");
         shown.TopSearches.Select(item => item.TrendLabel).Should().Equal("+3 vs prior period", "-2 vs prior period");
         shown.TopCollections.Single().TrendLabel.Should().Be("new this period");

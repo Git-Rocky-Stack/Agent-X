@@ -334,7 +334,7 @@
         <tb:TaskbarIcon
             x:Name="TrayIcon"
             Grid.RowSpan="3"
-            ToolTipText="Agent-X - Intelligence Hub"
+            ToolTipText="Agent-X"
             MenuActivation="RightClick"
             ContextMenuMode="SecondWindow">
             <tb:TaskbarIcon.IconSource>

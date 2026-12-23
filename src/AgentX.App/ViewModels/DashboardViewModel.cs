@@ -39,9 +39,6 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
     private readonly IStartupGate _startupGate;
     private readonly IPrivacyStatusService _privacyStatusService;
     private readonly ILocalizationService? _localization;
-    private OperationsOverviewSnapshot _operationsSnapshot = new();
-    // The recommended actions read the typed status of the cards, never their (translated) text.
-    private bool _operationsSnapshotUnavailable;
 
     // -- AI Status -------------------------------------------
     // IsOllamaConnected is true while the active provider answers, whichever provider it is. It
@@ -61,11 +58,13 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
     public bool HasProviderAttentionHint => !string.IsNullOrEmpty(ProviderAttentionHint);
 
     // -- Knowledge Vault Stats -------------------------------
-    [ObservableProperty] private int _totalDocuments;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IndexedLabel))]
+    private int _totalDocuments;
+
     [ObservableProperty] private int _totalChunks;
     [ObservableProperty] private int _totalCollections;
     [ObservableProperty] private string _totalStorageSize = "0 MB";
-    [ObservableProperty] private string _indexingStatus = "Idle";
 
     // -- Chat Stats ------------------------------------------
     [ObservableProperty] private int _totalConversations;
@@ -80,27 +79,34 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
     [ObservableProperty] private string _gpuVramInfo = string.Empty;
 
     // -- Operations Overview -----------------------------------
-    [ObservableProperty] private string _conversationIntelligenceHeadline = "0";
-    [ObservableProperty] private string _conversationIntelligenceStatus = string.Empty;
-    [ObservableProperty] private string _conversationIntelligenceDetail = string.Empty;
-    [ObservableProperty] private string _syncHealthHeadline = string.Empty;
-    [ObservableProperty] private string _syncHealthStatus = string.Empty;
-    [ObservableProperty] private string _syncHealthDetail = string.Empty;
-    [ObservableProperty] private string _inboxHeadline = "0";
-    [ObservableProperty] private string _inboxStatus = string.Empty;
-    [ObservableProperty] private string _inboxDetail = string.Empty;
-    [ObservableProperty] private string _connectorsHeadline = "0";
-    [ObservableProperty] private string _connectorsStatus = string.Empty;
-    [ObservableProperty] private string _connectorsDetail = string.Empty;
-    [ObservableProperty] private string _workflowHeadline = "0";
-    [ObservableProperty] private string _workflowStatus = string.Empty;
-    [ObservableProperty] private string _workflowRecentActivity = string.Empty;
-    [ObservableProperty] private string _workflowAverageDuration = string.Empty;
-    [ObservableProperty] private string _workflowDetail = string.Empty;
+    /// <summary>
+    /// The operations areas as last read, or null before the first read and after a failed one:
+    /// the lamps show only what has been observed.
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasOperations))]
+    private OperationsOverviewSnapshot? _operations;
+
+    public bool HasOperations => Operations is not null;
 
     // -- Indexing ---------------------------------------------
-    [ObservableProperty] private int _indexedPercent;
-    [ObservableProperty] private int _pendingIndexCount;
+    /// <summary>
+    /// How many documents can be searched, or null while that is not known: a figure nobody
+    /// has read is not shown as "all indexed".
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IndexedLabel))]
+    private int? _indexedDocuments;
+
+    /// <summary>"Indexed: 9 of 12", or empty while the count is not known.</summary>
+    public string IndexedLabel => IndexedDocuments is { } indexed
+        ? ProviderStatusText.Resolve(
+            _localization?.GetString("Docs_IndexedOf", indexed, TotalDocuments),
+            "Docs_IndexedOf", "Indexed: {0} of {1}", indexed, TotalDocuments)
+        : string.Empty;
+
+    /// <summary>Documents that are in the vault but not searchable: waiting or failed.</summary>
+    private int UnindexedDocuments => IndexedDocuments is { } indexed ? Math.Max(0, TotalDocuments - indexed) : 0;
 
     // -- Quick Actions ---------------------------------------
     [ObservableProperty] private string _quickSearchQuery = string.Empty;
@@ -190,37 +196,6 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
             _localization?.GetString("Dash_TotalRam", "-- GB"), "Dash_TotalRam", "{0} RAM", "-- GB");
         GpuVramInfo = ProviderStatusText.Resolve(
             _localization?.GetString("Dash_GpuVram", "--"), "Dash_GpuVram", "{0} VRAM", "--");
-
-        ConversationIntelligenceStatus = ProviderStatusText.Resolve(
-            _localization?.GetString("Dash_RecallInactive"), "Dash_RecallInactive", "Durable recall inactive");
-        ConversationIntelligenceDetail = ProviderStatusText.Resolve(
-            _localization?.GetString("Dash_RecallNoSummaries"), "Dash_RecallNoSummaries", "No stored conversation summaries yet.");
-        SyncHealthHeadline = ProviderStatusText.Resolve(
-            _localization?.GetString("Dash_SyncNotConfigured"), "Dash_SyncNotConfigured", "Not configured");
-        SyncHealthStatus = ProviderStatusText.Resolve(
-            _localization?.GetString("Dash_SyncOff"), "Dash_SyncOff", "Collaborative sync is off");
-        SyncHealthDetail = ProviderStatusText.Resolve(
-            _localization?.GetString("Dash_SyncConfigureHint"),
-            "Dash_SyncConfigureHint",
-            "Configure a shared folder to synchronize multiple installations.");
-        InboxStatus = ProviderStatusText.Resolve(
-            _localization?.GetString("Dash_InboxQueueClear"), "Dash_InboxQueueClear", "Queue clear");
-        InboxDetail = ProviderStatusText.Resolve(
-            _localization?.GetString("Dash_InboxNoItems"), "Dash_InboxNoItems", "No items awaiting triage.");
-        ConnectorsStatus = ProviderStatusText.Resolve(
-            _localization?.GetString("Dash_NoPluginsInstalled"), "Dash_NoPluginsInstalled", "No plugins installed");
-        ConnectorsDetail = ProviderStatusText.Resolve(
-            _localization?.GetString("Dash_ConnectorsInstallHint"),
-            "Dash_ConnectorsInstallHint",
-            "Install or enable plugins to bring external data and workflow extensions into the app.");
-        WorkflowStatus = ProviderStatusText.Resolve(
-            _localization?.GetString("Dash_WorkflowReady"), "Dash_WorkflowReady", "Ready to automate");
-        WorkflowRecentActivity = ProviderStatusText.Resolve(
-            _localization?.GetString("Dash_WorkflowNoRecentRuns"), "Dash_WorkflowNoRecentRuns", "No recent runs");
-        WorkflowAverageDuration = ProviderStatusText.Resolve(
-            _localization?.GetString("Dash_WorkflowAvgUnavailable"), "Dash_WorkflowAvgUnavailable", "Avg duration unavailable");
-        WorkflowDetail = ProviderStatusText.Resolve(
-            _localization?.GetString("Dash_WorkflowNone"), "Dash_WorkflowNone", "No workflows available yet.");
 
         ShowFullyLocalPrivacy();
     }
@@ -591,28 +566,12 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
     {
         try
         {
-            var queueLength = await _indexingService.GetQueueLengthAsync();
-            var processedCount = await _indexingService.GetProcessedCountAsync();
-            PendingIndexCount = queueLength;
-
-            var total = processedCount + queueLength;
-            IndexedPercent = total > 0 ? (int)Math.Round(processedCount * 100.0 / total) : 100;
-
-            IndexingStatus = _indexingService.IsProcessing
-                ? $"Processing ({queueLength} queued)"
-                : queueLength > 0
-                    ? $"{queueLength} pending"
-                    : "All indexed";
+            IndexedDocuments = await _indexingService.GetIndexedDocumentCountAsync();
         }
         catch (Exception ex)
         {
-            // Report that the state is unknown rather than claiming everything is indexed.
-            // Showing "Idle" at 100% here is a green light for a state we never observed,
-            // and it hides a genuinely stalled or failing index behind a healthy reading.
             Log.Warning(ex, "Failed to load indexing status for dashboard");
-            PendingIndexCount = 0;
-            IndexedPercent = 0;
-            IndexingStatus = "Status unavailable";
+            IndexedDocuments = null;
         }
     }
 
@@ -620,127 +579,27 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
     {
         try
         {
-            ApplyOperationsSnapshot(await _operationsOverviewService.GetSnapshotAsync());
-            _operationsSnapshotUnavailable = false;
+            Operations = await _operationsOverviewService.GetSnapshotAsync();
         }
         catch (Exception ex)
         {
             Log.Warning(ex, "Failed to load dashboard operations overview");
-            ApplyOperationsSnapshot(BuildUnavailableOperationsSnapshot());
-            _operationsSnapshotUnavailable = true;
+            Operations = null;
         }
-    }
-
-    private void ApplyOperationsSnapshot(OperationsOverviewSnapshot snapshot)
-    {
-        _operationsSnapshot = snapshot;
-
-        ConversationIntelligenceHeadline = snapshot.ConversationIntelligence.Headline;
-        ConversationIntelligenceStatus = snapshot.ConversationIntelligence.Status;
-        ConversationIntelligenceDetail = snapshot.ConversationIntelligence.Detail;
-
-        SyncHealthHeadline = snapshot.SyncHealth.Headline;
-        SyncHealthStatus = snapshot.SyncHealth.Status;
-        SyncHealthDetail = snapshot.SyncHealth.Detail;
-
-        InboxHeadline = snapshot.IngestionBacklog.Headline;
-        InboxStatus = snapshot.IngestionBacklog.Status;
-        InboxDetail = snapshot.IngestionBacklog.Detail;
-
-        ConnectorsHeadline = snapshot.Connectors.Headline;
-        ConnectorsStatus = snapshot.Connectors.Status;
-        ConnectorsDetail = snapshot.Connectors.Detail;
-
-        WorkflowHeadline = snapshot.WorkflowActivity.Headline;
-        WorkflowStatus = snapshot.WorkflowActivity.Status;
-        WorkflowRecentActivity = snapshot.WorkflowActivity.SupportingPrimary;
-        WorkflowAverageDuration = snapshot.WorkflowActivity.SupportingSecondary;
-        WorkflowDetail = snapshot.WorkflowActivity.Detail;
-    }
-
-    /// <summary>What the operations cards say when the overview could not be read.</summary>
-    private OperationsOverviewSnapshot BuildUnavailableOperationsSnapshot()
-    {
-        var queueClear = ProviderStatusText.Resolve(
-            _localization?.GetString("Dash_InboxQueueClear"), "Dash_InboxQueueClear", "Queue clear");
-        var noPlugins = ProviderStatusText.Resolve(
-            _localization?.GetString("Dash_NoPluginsInstalled"), "Dash_NoPluginsInstalled", "No plugins installed");
-
-        return new OperationsOverviewSnapshot
-        {
-            ConversationIntelligence = new OperationsCardSnapshot
-            {
-                Headline = "0",
-                StatusKind = OperationsStatusKind.RecallInactive,
-                Status = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_RecallInactive"), "Dash_RecallInactive", "Durable recall inactive"),
-                Detail = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_RecallOpenAnalytics"),
-                    "Dash_RecallOpenAnalytics",
-                    "Open Analytics to inspect summary coverage.")
-            },
-            SyncHealth = new OperationsCardSnapshot
-            {
-                Headline = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_SyncUnavailableHeadline"), "Dash_SyncUnavailableHeadline", "Unavailable"),
-                Status = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_SyncStatusUnavailable"), "Dash_SyncStatusUnavailable", "Sync status unavailable"),
-                Detail = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_SyncOpenForDetails"),
-                    "Dash_SyncOpenForDetails",
-                    "Open Collaborative Sync for details.")
-            },
-            IngestionBacklog = new OperationsCardSnapshot
-            {
-                Headline = "0",
-                StatusKind = OperationsStatusKind.BacklogClear,
-                Status = queueClear,
-                Detail = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_InboxWatchFoldersHint"),
-                    "Dash_InboxWatchFoldersHint",
-                    "Watch folders and enabled connectors will surface new items here.")
-            },
-            Connectors = new OperationsCardSnapshot
-            {
-                Headline = "0",
-                StatusKind = OperationsStatusKind.NoPluginsInstalled,
-                Status = noPlugins,
-                Detail = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_ConnectorsOpenPluginManager"),
-                    "Dash_ConnectorsOpenPluginManager",
-                    "Open Plugin Manager to enable connectors and extensions.")
-            },
-            WorkflowActivity = new OperationsCardSnapshot
-            {
-                Headline = "0",
-                StatusKind = OperationsStatusKind.WorkflowReadyToAutomate,
-                SupportingPrimaryKind = OperationsStatusKind.WorkflowsNoRecentRuns,
-                Status = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_WorkflowReady"), "Dash_WorkflowReady", "Ready to automate"),
-                SupportingPrimary = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_WorkflowNoRecentRuns"), "Dash_WorkflowNoRecentRuns", "No recent runs"),
-                SupportingSecondary = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_WorkflowAvgUnavailable"), "Dash_WorkflowAvgUnavailable", "Avg duration unavailable"),
-                Detail = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_WorkflowOpenHint"),
-                    "Dash_WorkflowOpenHint",
-                    "Open Workflows to create or run automations.")
-            }
-        };
     }
 
     private void BuildRecommendedActions()
     {
         var items = new List<DashboardRecommendedActionItem>();
         var routes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var targetInboxItem = _operationsSnapshot.PendingInboxItems.FirstOrDefault(item => item.ItemId > 0);
-        var targetImportedDocument = _operationsSnapshot.RecentImportedDocuments.FirstOrDefault(preview =>
+        var targetInboxItem = Operations?.PendingInboxItems.FirstOrDefault(item => item.ItemId > 0);
+        var targetImportedDocument = Operations?.RecentImportedDocuments.FirstOrDefault(preview =>
             preview.DocumentId > 0 &&
             preview.Health == OperationsDocumentHealth.NeedsAttention);
-        var targetConnector = _operationsSnapshot.ConnectorPreviews.FirstOrDefault(preview =>
+        var targetConnector = Operations?.ConnectorPreviews.FirstOrDefault(preview =>
             preview.PluginId > 0 &&
             preview.CanEnableFromOperations);
-        var targetWorkflowRun = _operationsSnapshot.RecentWorkflowRuns.FirstOrDefault(preview =>
+        var targetWorkflowRun = Operations?.RecentWorkflowRuns.FirstOrDefault(preview =>
             preview.WorkflowId > 0 &&
             preview.RunId > 0 &&
             preview.NeedsReview);
@@ -755,12 +614,6 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
             items.Add(item);
         }
 
-        var categorySetup = ProviderStatusText.Resolve(
-            _localization?.GetString("Dash_ActionCategorySetup"), "Dash_ActionCategorySetup", "Setup");
-        var categoryAttention = ProviderStatusText.Resolve(
-            _localization?.GetString("Dash_ActionCategoryAttention"), "Dash_ActionCategoryAttention", "Attention");
-        var categoryAutomation = ProviderStatusText.Resolve(
-            _localization?.GetString("Dash_ActionCategoryAutomation"), "Dash_ActionCategoryAutomation", "Automation");
         var openOperations = ProviderStatusText.Resolve(
             _localization?.GetString("Dash_ActionOpenOperations"), "Dash_ActionOpenOperations", "Open Operations");
         var openAnalytics = ProviderStatusText.Resolve(
@@ -770,36 +623,34 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
         {
             AddAction(new DashboardRecommendedActionItem
             {
-                CategoryLabel = categorySetup,
                 Title = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionAiSetupTitle"), "Dash_ActionAiSetupTitle", "Finish local AI setup"),
                 Detail = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionAiSetupDetail"),
                     "Dash_ActionAiSetupDetail",
-                    "Chat, semantic search, and document intelligence will create more value once a local model is connected."),
+                    "Chat and search answers need a model to run."),
                 CommandText = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionAiSetupCommand"), "Dash_ActionAiSetupCommand", "Setup AI"),
                 Route = "Settings"
             });
         }
 
-        if (PendingIndexCount > 0)
+        if (UnindexedDocuments > 0)
         {
             AddAction(new DashboardRecommendedActionItem
             {
-                CategoryLabel = categoryAttention,
                 Title = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_ActionIndexingTitle"), "Dash_ActionIndexingTitle", "Clear the indexing backlog"),
-                Detail = PendingIndexCount == 1
+                    _localization?.GetString("Dash_ActionIndexingTitle"), "Dash_ActionIndexingTitle", "Finish indexing"),
+                Detail = UnindexedDocuments == 1
                     ? ProviderStatusText.Resolve(
                         _localization?.GetString("Dash_ActionIndexingDetailOne"),
                         "Dash_ActionIndexingDetailOne",
-                        "1 imported item still needs indexing review or retry handling.")
+                        "1 imported document cannot be searched yet.")
                     : ProviderStatusText.Resolve(
-                        _localization?.GetString("Dash_ActionIndexingDetailMany", PendingIndexCount),
+                        _localization?.GetString("Dash_ActionIndexingDetailMany", UnindexedDocuments),
                         "Dash_ActionIndexingDetailMany",
-                        "{0} imported items still need indexing review or retry handling.",
-                        PendingIndexCount),
+                        "{0} imported documents cannot be searched yet.",
+                        UnindexedDocuments),
                 CommandText = targetImportedDocument is null
                     ? openOperations
                     : ProviderStatusText.Resolve(
@@ -809,22 +660,21 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
             });
         }
 
-        if (TryParsePositiveCount(InboxHeadline, out var inboxCount))
+        if (TryParsePositiveCount(Operations?.IngestionBacklog.Headline, out var inboxCount))
         {
             AddAction(new DashboardRecommendedActionItem
             {
-                CategoryLabel = categoryAttention,
                 Title = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_ActionTriageTitle"), "Dash_ActionTriageTitle", "Triage new incoming content"),
+                    _localization?.GetString("Dash_ActionTriageTitle"), "Dash_ActionTriageTitle", "Sort the Smart Inbox"),
                 Detail = inboxCount == 1
                     ? ProviderStatusText.Resolve(
                         _localization?.GetString("Dash_ActionTriageDetailOne"),
                         "Dash_ActionTriageDetailOne",
-                        "1 Smart Inbox item is waiting for classification, routing, or preview generation.")
+                        "1 item is waiting for a decision.")
                     : ProviderStatusText.Resolve(
                         _localization?.GetString("Dash_ActionTriageDetailMany", inboxCount),
                         "Dash_ActionTriageDetailMany",
-                        "{0} Smart Inbox items are waiting for classification, routing, or preview generation.",
+                        "{0} items are waiting for a decision.",
                         inboxCount),
                 CommandText = targetInboxItem is null
                     ? ProviderStatusText.Resolve(
@@ -840,13 +690,12 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
         {
             AddAction(new DashboardRecommendedActionItem
             {
-                CategoryLabel = categorySetup,
                 Title = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_ActionSyncTitle"), "Dash_ActionSyncTitle", "Configure workspace sync"),
+                    _localization?.GetString("Dash_ActionSyncTitle"), "Dash_ActionSyncTitle", "Set up sync"),
                 Detail = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionSyncDetail"),
                     "Dash_ActionSyncDetail",
-                    "Collaborative sync is not fully ready. Configure it to keep multiple Agent-X installations aligned."),
+                    "Choose a shared folder to keep your computers in step."),
                 CommandText = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionOpenSync"), "Dash_ActionOpenSync", "Open Sync"),
                 Route = "SyncSettings"
@@ -857,14 +706,12 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
         {
             AddAction(new DashboardRecommendedActionItem
             {
-                CategoryLabel = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_ActionCategoryExpansion"), "Dash_ActionCategoryExpansion", "Expansion"),
                 Title = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionConnectTitle"), "Dash_ActionConnectTitle", "Connect a live source"),
                 Detail = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionConnectDetail"),
                     "Dash_ActionConnectDetail",
-                    "Enable plugins and connectors so fresh email, calendar, or external content can flow into the workspace."),
+                    "A plugin can bring in mail, calendars and other outside content."),
                 CommandText = targetConnector is null
                     ? ProviderStatusText.Resolve(
                         _localization?.GetString("Dash_ActionOpenPlugins"), "Dash_ActionOpenPlugins", "Open Plugins")
@@ -879,14 +726,12 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
         {
             AddAction(new DashboardRecommendedActionItem
             {
-                CategoryLabel = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_ActionCategoryMemory"), "Dash_ActionCategoryMemory", "Memory"),
                 Title = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_ActionRecallTitle"), "Dash_ActionRecallTitle", "Strengthen durable recall"),
+                    _localization?.GetString("Dash_ActionRecallTitle"), "Dash_ActionRecallTitle", "Refresh conversation summaries"),
                 Detail = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionRecallDetail"),
                     "Dash_ActionRecallDetail",
-                    "Conversation summaries are not yet giving the app enough long-lived memory coverage."),
+                    "Some summaries are missing or out of date."),
                 CommandText = openAnalytics,
                 Route = "Analytics"
             });
@@ -896,7 +741,6 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
         {
             AddAction(new DashboardRecommendedActionItem
             {
-                CategoryLabel = categoryAutomation,
                 Title = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionReviewRunTitle", targetWorkflowRun.Title),
                     "Dash_ActionReviewRunTitle",
@@ -905,7 +749,7 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
                 Detail = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionReviewRunDetail"),
                     "Dash_ActionReviewRunDetail",
-                    "A recent workflow run failed or was cancelled. Review the run details before trusting that automation again."),
+                    "This run failed or was cancelled."),
                 CommandText = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionReviewRun"), "Dash_ActionReviewRun", "Review Run"),
                 Route = "Workflows",
@@ -917,13 +761,12 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
         {
             AddAction(new DashboardRecommendedActionItem
             {
-                CategoryLabel = categoryAutomation,
                 Title = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_ActionWorkflowTitle"), "Dash_ActionWorkflowTitle", "Create a repeatable workflow"),
+                    _localization?.GetString("Dash_ActionWorkflowTitle"), "Dash_ActionWorkflowTitle", "Create a workflow"),
                 Detail = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionWorkflowDetail"),
                     "Dash_ActionWorkflowDetail",
-                    "Package a recurring task into an automation that can feed results back into the vault."),
+                    "Let Agent-X repeat a task and keep the result in the vault."),
                 CommandText = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionOpenWorkflows"), "Dash_ActionOpenWorkflows", "Open Workflows"),
                 Route = "Workflows"
@@ -934,22 +777,20 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
         {
             AddAction(new DashboardRecommendedActionItem
             {
-                CategoryLabel = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_ActionCategoryExplore"), "Dash_ActionCategoryExplore", "Explore"),
                 Title = IsOllamaConnected
                     ? ProviderStatusText.Resolve(
                         _localization?.GetString("Dash_ActionAskTitle"), "Dash_ActionAskTitle", "Ask across your vault")
                     : ProviderStatusText.Resolve(
-                        _localization?.GetString("Dash_ActionImportTitle"), "Dash_ActionImportTitle", "Import more source material"),
+                        _localization?.GetString("Dash_ActionImportTitle"), "Dash_ActionImportTitle", "Import documents"),
                 Detail = IsOllamaConnected
                     ? ProviderStatusText.Resolve(
                         _localization?.GetString("Dash_ActionAskDetail"),
                         "Dash_ActionAskDetail",
-                        "Use Ask Your Files to turn indexed knowledge into cross-document answers.")
+                        "Get one answer drawn from many documents.")
                     : ProviderStatusText.Resolve(
                         _localization?.GetString("Dash_ActionImportDetail"),
                         "Dash_ActionImportDetail",
-                        "Bring high-value files into the vault so the rest of the intelligence surfaces have more to work with."),
+                        "Chat and search answer from what is in the vault."),
                 CommandText = IsOllamaConnected
                     ? ProviderStatusText.Resolve(
                         _localization?.GetString("Dash_ActionOpenAskFiles"), "Dash_ActionOpenAskFiles", "Open Ask Your Files")
@@ -960,8 +801,6 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
 
             AddAction(new DashboardRecommendedActionItem
             {
-                CategoryLabel = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_ActionCategoryReview"), "Dash_ActionCategoryReview", "Review"),
                 Title = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionHealthTitle"), "Dash_ActionHealthTitle", "Review system-wide health"),
                 Detail = ProviderStatusText.Resolve(
@@ -974,8 +813,6 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
 
             AddAction(new DashboardRecommendedActionItem
             {
-                CategoryLabel = ProviderStatusText.Resolve(
-                    _localization?.GetString("Dash_ActionCategoryInsight"), "Dash_ActionCategoryInsight", "Insight"),
                 Title = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionTrendsTitle"), "Dash_ActionTrendsTitle", "Review intelligence trends"),
                 Detail = ProviderStatusText.Resolve(
@@ -992,27 +829,28 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
     }
 
     // Typed status, not the card text: the text follows the UI language. Headlines are counts,
-    // so "0" reads the same in every language.
+    // so "0" reads the same in every language. Nothing is recommended from an overview that
+    // could not be read.
     private bool SyncNeedsSetup() =>
-        _operationsSnapshotUnavailable ||
-        _operationsSnapshot.SyncHealth.StatusKind is OperationsStatusKind.SyncNotConfigured
+        Operations?.SyncHealth.StatusKind is OperationsStatusKind.SyncNotConfigured
             or OperationsStatusKind.SyncConflict
             or OperationsStatusKind.SyncError;
 
     private bool ConnectorsNeedSetup() =>
-        _operationsSnapshot.Connectors.Headline.Equals("0", StringComparison.OrdinalIgnoreCase) ||
-        _operationsSnapshot.Connectors.StatusKind is OperationsStatusKind.NoPluginsInstalled
-            or OperationsStatusKind.PluginsInstalled;
+        Operations?.Connectors is { } connectors &&
+        (connectors.Headline == "0" ||
+         connectors.StatusKind is OperationsStatusKind.NoPluginsInstalled or OperationsStatusKind.PluginsInstalled);
 
     private bool ConversationIntelligenceNeedsAttention() =>
-        _operationsSnapshot.ConversationIntelligence.Headline.Equals("0", StringComparison.OrdinalIgnoreCase) ||
-        _operationsSnapshot.ConversationIntelligence.StatusKind is OperationsStatusKind.RecallInactive
-            or OperationsStatusKind.RecallStaleSummaries;
+        Operations?.ConversationIntelligence is { } recall &&
+        (recall.Headline == "0" ||
+         recall.StatusKind is OperationsStatusKind.RecallInactive or OperationsStatusKind.RecallStaleSummaries);
 
     private bool WorkflowNeedsSetup() =>
-        _operationsSnapshot.WorkflowActivity.Headline.Equals("0", StringComparison.OrdinalIgnoreCase) ||
-        _operationsSnapshot.WorkflowActivity.SupportingPrimaryKind == OperationsStatusKind.WorkflowsNoRecentRuns ||
-        _operationsSnapshot.WorkflowActivity.StatusKind == OperationsStatusKind.WorkflowReadyToAutomate;
+        Operations?.WorkflowActivity is { } workflows &&
+        (workflows.Headline == "0" ||
+         workflows.SupportingPrimaryKind == OperationsStatusKind.WorkflowsNoRecentRuns ||
+         workflows.StatusKind == OperationsStatusKind.WorkflowReadyToAutomate);
 
     // -- Commands ---------------------------------------------
 
@@ -1056,66 +894,10 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    private void NavigateToAskFiles()
-    {
-        Log.Debug("Navigate to Ask Files requested from Dashboard");
-        NavigateRequested?.Invoke("AskFiles");
-    }
-
-    [RelayCommand]
-    private void NavigateToSearch()
-    {
-        Log.Debug("Navigate to Search requested from Dashboard");
-        NavigateRequested?.Invoke("Search");
-    }
-
-    [RelayCommand]
-    private void NavigateToQuickActions()
-    {
-        Log.Debug("Navigate to Quick Actions requested from Dashboard");
-        NavigateRequested?.Invoke("QuickActions");
-    }
-
-    [RelayCommand]
-    private void NavigateToAnalytics()
-    {
-        Log.Debug("Navigate to Analytics requested from Dashboard");
-        NavigateRequested?.Invoke("Analytics");
-    }
-
-    [RelayCommand]
     private void NavigateToOperations()
     {
         Log.Debug("Navigate to Operations requested from Dashboard");
         NavigateRequested?.Invoke("Operations");
-    }
-
-    [RelayCommand]
-    private void NavigateToPluginManager()
-    {
-        Log.Debug("Navigate to Plugin Manager requested from Dashboard");
-        NavigateRequested?.Invoke("PluginManager");
-    }
-
-    [RelayCommand]
-    private void NavigateToInbox()
-    {
-        Log.Debug("Navigate to Smart Inbox requested from Dashboard");
-        NavigateRequested?.Invoke("Inbox");
-    }
-
-    [RelayCommand]
-    private void NavigateToWorkflows()
-    {
-        Log.Debug("Navigate to Workflows requested from Dashboard");
-        NavigateRequested?.Invoke("Workflows");
-    }
-
-    [RelayCommand]
-    private void NavigateToSyncSettings()
-    {
-        Log.Debug("Navigate to Collaborative Sync requested from Dashboard");
-        NavigateRequested?.Invoke("SyncSettings");
     }
 
     [RelayCommand]
@@ -1150,7 +932,7 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
 
     private static string FormatCompactNumber(int value) => FormatCompactNumber((long)value);
 
-    private static bool TryParsePositiveCount(string value, out int count)
+    private static bool TryParsePositiveCount(string? value, out int count)
     {
         if (int.TryParse(value, out count) && count > 0)
         {
@@ -1343,6 +1125,26 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>Opens the vault on the document of a recent row.</summary>
+    [RelayCommand]
+    private void OpenRecentDocument(DashboardRecentDocumentItem? document)
+    {
+        if (document is not null)
+        {
+            NavigateRequested?.Invoke("KnowledgeVault", document.Id);
+        }
+    }
+
+    /// <summary>Opens the chat on the conversation of a recent row.</summary>
+    [RelayCommand]
+    private void OpenRecentConversation(DashboardRecentConversationItem? conversation)
+    {
+        if (conversation is not null)
+        {
+            NavigateRequested?.Invoke("Chat", conversation.Id);
+        }
+    }
+
     [RelayCommand]
     private void NavigateToPastSelf()
     {
@@ -1398,6 +1200,9 @@ public class DashboardRecentDocumentItem
     public string FileType { get; init; } = string.Empty;
     public string ImportedAgo { get; init; } = string.Empty;
     public string FileSize { get; init; } = string.Empty;
+
+    /// <summary>What a screen reader calls the row.</summary>
+    public override string ToString() => FileName;
 }
 
 /// <summary>
@@ -1410,6 +1215,9 @@ public class DashboardRecentConversationItem
     public string Preview { get; init; } = string.Empty;
     public string TimeAgo { get; init; } = string.Empty;
     public int MessageCount { get; init; }
+
+    /// <summary>What a screen reader calls the row.</summary>
+    public override string ToString() => Title;
 }
 
 /// <summary>
@@ -1443,7 +1251,6 @@ public class DashboardTopCollectionItem
 /// </summary>
 public class DashboardRecommendedActionItem
 {
-    public string CategoryLabel { get; init; } = string.Empty;
     public string Title { get; init; } = string.Empty;
     public string Detail { get; init; } = string.Empty;
     public string CommandText { get; init; } = string.Empty;

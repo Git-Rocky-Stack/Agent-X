@@ -324,6 +324,34 @@ public sealed class AnalyticsViewModelTests
     }
 
     [Fact]
+    public async Task LoadDataAsync_shows_the_stored_figures_before_the_summaries_are_refreshed()
+    {
+        SetupDefaultLoadDataDependencies();
+        _analyticsService.Setup(service => service.GetSummaryAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new AnalyticsSummary { TotalConversations = 4, TotalDocuments = 12, DocumentsIndexedCount = 9 });
+        var refresh = new TaskCompletionSource<int>();
+        _conversationSummaryService
+            .Setup(service => service.RefreshStaleSummariesAsync(4, It.IsAny<CancellationToken>()))
+            .Returns(refresh.Task);
+        var viewModel = CreateViewModel();
+
+        var loading = viewModel.LoadDataAsync();
+
+        // The model is still at work, and the page already has its figures.
+        viewModel.IsLoading.Should().BeFalse();
+        viewModel.IsRefreshingConversations.Should().BeTrue();
+        viewModel.TotalConversations.Should().Be("4");
+        viewModel.DocumentsIndexed.Should().Be("Indexed: 9 of 12");
+        viewModel.RefreshCommand.CanExecute(null).Should().BeFalse();
+
+        refresh.SetResult(0);
+        await loading;
+
+        viewModel.IsRefreshingConversations.Should().BeFalse();
+        viewModel.RefreshCommand.CanExecute(null).Should().BeTrue();
+    }
+
+    [Fact]
     public async Task LoadDataAsync_maps_workflow_intelligence_section()
     {
         SetupDefaultLoadDataDependencies();
@@ -554,67 +582,72 @@ public sealed class AnalyticsViewModelTests
             .SetupSequence(service => service.ConsumePendingConversationRequest())
             .Returns(new OperationsConversationDrillInRequest(9, "Opened conversation summary \"Analytics roadmap\" from Operations"))
             .Returns((OperationsConversationDrillInRequest?)null);
+        var staleOverview = new ConversationIntelligenceOverview
+        {
+            SummarizedConversations = 2,
+            CurrentSnapshots = 2,
+            StaleConversations = 1,
+            PendingRefreshes = 1,
+            RecentSummaries =
+            [
+                new ConversationSummaryMetric
+                {
+                    ConversationId = 4,
+                    Title = "Persistent memory rollout",
+                    PreviewText = "Durable summaries are now visible in chat and analytics.",
+                    KeyPoints = ["Persistent memory", "Analytics surface"],
+                    GeneratedAt = DateTime.UtcNow.AddMinutes(-30),
+                    CoveredMessageCount = 5
+                },
+                new ConversationSummaryMetric
+                {
+                    ConversationId = 9,
+                    Title = "Analytics roadmap",
+                    PreviewText = "Operations should deep-link the relevant summary card.",
+                    KeyPoints = ["Operations drill-in", "Focused summary"],
+                    GeneratedAt = DateTime.UtcNow.AddMinutes(-10),
+                    CoveredMessageCount = 6,
+                    PendingMessageCount = 2,
+                    IsStale = true
+                }
+            ]
+        };
+        var refreshedOverview = new ConversationIntelligenceOverview
+        {
+            SummarizedConversations = 2,
+            CurrentSnapshots = 3,
+            RecentSummaries =
+            [
+                new ConversationSummaryMetric
+                {
+                    ConversationId = 4,
+                    Title = "Persistent memory rollout",
+                    PreviewText = "Durable summaries are now visible in chat and analytics.",
+                    KeyPoints = ["Persistent memory", "Analytics surface"],
+                    GeneratedAt = DateTime.UtcNow.AddMinutes(-30),
+                    CoveredMessageCount = 5
+                },
+                new ConversationSummaryMetric
+                {
+                    ConversationId = 9,
+                    Title = "Analytics roadmap",
+                    PreviewText = "The durable summary was refreshed from the latest thread tail.",
+                    KeyPoints = ["Operations drill-in", "Refreshed summary"],
+                    GeneratedAt = DateTime.UtcNow.AddMinutes(-1),
+                    CoveredMessageCount = 8
+                }
+            ]
+        };
+
+        // The page reads this more than once, so the answer follows the refresh, not a count.
+        var isRefreshed = false;
         _conversationSummaryService
             .Setup(service => service.RefreshConversationSummaryAsync(9, It.IsAny<CancellationToken>()))
+            .Callback(() => isRefreshed = true)
             .ReturnsAsync(true);
         _analyticsService
-            .SetupSequence(service => service.GetConversationIntelligenceAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new ConversationIntelligenceOverview
-            {
-                SummarizedConversations = 2,
-                CurrentSnapshots = 2,
-                StaleConversations = 1,
-                PendingRefreshes = 1,
-                RecentSummaries =
-                [
-                    new ConversationSummaryMetric
-                    {
-                        ConversationId = 4,
-                        Title = "Persistent memory rollout",
-                        PreviewText = "Durable summaries are now visible in chat and analytics.",
-                        KeyPoints = ["Persistent memory", "Analytics surface"],
-                        GeneratedAt = DateTime.UtcNow.AddMinutes(-30),
-                        CoveredMessageCount = 5
-                    },
-                    new ConversationSummaryMetric
-                    {
-                        ConversationId = 9,
-                        Title = "Analytics roadmap",
-                        PreviewText = "Operations should deep-link the relevant summary card.",
-                        KeyPoints = ["Operations drill-in", "Focused summary"],
-                        GeneratedAt = DateTime.UtcNow.AddMinutes(-10),
-                        CoveredMessageCount = 6,
-                        PendingMessageCount = 2,
-                        IsStale = true
-                    }
-                ]
-            })
-            .ReturnsAsync(new ConversationIntelligenceOverview
-            {
-                SummarizedConversations = 2,
-                CurrentSnapshots = 3,
-                RecentSummaries =
-                [
-                    new ConversationSummaryMetric
-                    {
-                        ConversationId = 4,
-                        Title = "Persistent memory rollout",
-                        PreviewText = "Durable summaries are now visible in chat and analytics.",
-                        KeyPoints = ["Persistent memory", "Analytics surface"],
-                        GeneratedAt = DateTime.UtcNow.AddMinutes(-30),
-                        CoveredMessageCount = 5
-                    },
-                    new ConversationSummaryMetric
-                    {
-                        ConversationId = 9,
-                        Title = "Analytics roadmap",
-                        PreviewText = "The durable summary was refreshed from the latest thread tail.",
-                        KeyPoints = ["Operations drill-in", "Refreshed summary"],
-                        GeneratedAt = DateTime.UtcNow.AddMinutes(-1),
-                        CoveredMessageCount = 8
-                    }
-                ]
-            });
+            .Setup(service => service.GetConversationIntelligenceAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => isRefreshed ? refreshedOverview : staleOverview);
 
         var viewModel = CreateViewModel();
 

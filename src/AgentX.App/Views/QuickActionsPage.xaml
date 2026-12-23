@@ -34,7 +34,7 @@
                          ROW 0: PAGE HEADER
                          ========================================================== -->
                     <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="QuickAct_QuickActions" Text="Quick Actions"
+                        <controls:EngravedLabel x:Uid="QuickAct_QuickActions" Text="QUICK ACTIONS"
                                    Style="{StaticResource PageTitleStyle}" />
                         <TextBlock x:Uid="QuickAct_AiPoweredDocumentIntelligence" Text="AI-powered document intelligence tools. Summarize, translate, detect duplicates, and organize."
                                    Style="{StaticResource BodySecondaryStyle}" />

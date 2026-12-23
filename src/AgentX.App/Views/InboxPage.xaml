@@ -227,7 +227,7 @@
                                             <!-- What the machine makes of it -->
                                             <controls:Display Padding="16,12"
                                                               Visibility="{x:Bind HasPreview, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                                                <controls:Readout x:Uid="Inbox_AiPreviewReadout" Label="AI preview">
+                                                <controls:Readout x:Uid="Inbox_AiPreviewReadout" Label="AI Preview">
                                                     <StackPanel Spacing="8">
                                                         <TextBlock Text="{x:Bind Preview, Mode=OneWay}"
                                                                    Style="{StaticResource StreamStyle}"

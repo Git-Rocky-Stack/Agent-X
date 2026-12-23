@@ -316,6 +316,24 @@ public sealed class IndexingServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task GetIndexedDocumentCountAsync_CountsDocumentsNotJobs()
+    {
+        // It used to count finished jobs: a document indexed twice counted twice.
+        var id = SeedDocument("twice.txt", WriteFile("twice.txt", "a"), status: "completed");
+        SeedDocument("failed.txt", WriteFile("failed.txt", "b"), status: "failed");
+        SeedDocument("waiting.txt", WriteFile("waiting.txt", "c"), status: "pending");
+        using (var db = NewContext())
+        {
+            db.IndexingJobs.AddRange(
+                new IndexingJobEntity { DocumentId = id, Status = "completed", QueuedAt = DateTime.UtcNow },
+                new IndexingJobEntity { DocumentId = id, Status = "completed", QueuedAt = DateTime.UtcNow });
+            await db.SaveChangesAsync();
+        }
+
+        (await NewService().GetIndexedDocumentCountAsync()).Should().Be(1);
+    }
+
+    [Fact]
     public async Task GetQueueLengthAsync_CountsTheInMemoryBacklog()
     {
         // It used to count indexing_jobs rows, which reads 0 or 1 whatever the backlog.

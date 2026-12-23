@@ -67,14 +67,14 @@
                 <!-- =======================================================
                      ROW 0: PAGE HEADER
                      ======================================================= -->
-                <Grid>
+                <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Spacing="8">
-                        <controls:EngravedLabel x:Uid="HwAdvisor_PageTitle" Text="Hardware Advisor"
+                        <controls:EngravedLabel x:Uid="HwAdvisor_PageTitle" Text="HARDWARE ADVISOR"
                                    Style="{StaticResource PageTitleStyle}" />
                         <TextBlock x:Uid="HwAdvisor_AnalyzeYourSystemTo" Text="Analyze your system to find the best AI models for your hardware."
                                    Style="{StaticResource BodySecondaryStyle}" />

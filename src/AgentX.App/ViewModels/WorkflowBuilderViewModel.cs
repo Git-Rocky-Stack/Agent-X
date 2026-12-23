@@ -1021,7 +1021,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
             StatusMessage = WorkflowBuilderText.Resolve(
                 _localization?.GetString("WfBuilder_ImportInvalidJson"),
                 "WfBuilder_ImportInvalidJson",
-                "Import failed - invalid workflow JSON");
+                "Import failed: invalid workflow JSON");
         }
     }
 

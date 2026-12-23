@@ -47,7 +47,7 @@
 
                 <TextBox x:Name="SearchInput"
                          x:Uid="Palette_SearchInput"
-                         PlaceholderText="Type a command or search..."
+                         PlaceholderText="Type a page or action..."
                          Style="{StaticResource SearchInputStyle}"
                          TextChanged="SearchInput_TextChanged"
                          KeyDown="SearchInput_KeyDown" />

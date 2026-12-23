@@ -162,41 +162,23 @@
             <TextBlock Style="{StaticResource BodyStyle}"
                        x:Uid="UserGuide_Dashboard_QuickActions_Description" />
 
-            <Grid ColumnSpacing="12" RowSpacing="12">
+            <Grid ColumnSpacing="12">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
 
-                <StackPanel Grid.Column="0" Grid.Row="0" Spacing="4">
+                <StackPanel Spacing="4">
                     <TextBlock x:Uid="UserGuide_Dashboard_QuickAction1_Title"
                                Style="{StaticResource BodyStrongStyle}" />
                     <TextBlock x:Uid="UserGuide_Dashboard_QuickAction1_Description"
                                Style="{StaticResource BodySmallStyle}" />
                 </StackPanel>
 
-                <StackPanel Grid.Column="1" Grid.Row="0" Spacing="4">
-                    <TextBlock x:Uid="UserGuide_Dashboard_QuickAction2_Title"
-                               Style="{StaticResource BodyStrongStyle}" />
-                    <TextBlock x:Uid="UserGuide_Dashboard_QuickAction2_Description"
-                               Style="{StaticResource BodySmallStyle}" />
-                </StackPanel>
-
-                <StackPanel Grid.Column="0" Grid.Row="1" Spacing="4">
+                <StackPanel Grid.Column="1" Spacing="4">
                     <TextBlock x:Uid="UserGuide_Dashboard_QuickAction3_Title"
                                Style="{StaticResource BodyStrongStyle}" />
                     <TextBlock x:Uid="UserGuide_Dashboard_QuickAction3_Description"
-                               Style="{StaticResource BodySmallStyle}" />
-                </StackPanel>
-
-                <StackPanel Grid.Column="1" Grid.Row="1" Spacing="4">
-                    <TextBlock x:Uid="UserGuide_Dashboard_QuickAction4_Title"
-                               Style="{StaticResource BodyStrongStyle}" />
-                    <TextBlock x:Uid="UserGuide_Dashboard_QuickAction4_Description"
                                Style="{StaticResource BodySmallStyle}" />
                 </StackPanel>
             </Grid>

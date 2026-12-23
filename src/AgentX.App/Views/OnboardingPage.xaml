@@ -111,7 +111,7 @@
                                 <StackPanel VerticalAlignment="Center" Spacing="4">
                                     <TextBlock x:Uid="Onb_PrivateTitle" Text="Private &amp; Secure"
                                                Style="{StaticResource HeadingSmallStyle}" />
-                                    <TextBlock x:Uid="Onb_PrivateDesc" Text="Everything runs locally on your machine. Your data never leaves your device."
+                                    <TextBlock x:Uid="Onb_PrivateDesc" Text="With the built-in model, or Ollama on this computer, your documents and conversations are processed here. Cloud providers, Research Mode web search and the email and calendar connectors send data only when you set them up."
                                                Style="{StaticResource BodySecondaryStyle}" />
                                 </StackPanel>
                             </controls:Tray>
@@ -119,9 +119,9 @@
                             <!-- Unlimited & Free -->
                             <controls:Tray >
                                 <StackPanel VerticalAlignment="Center" Spacing="4">
-                                    <TextBlock x:Uid="Onb_FreeTitle" Text="Unlimited &amp; Free"
+                                    <TextBlock x:Uid="Onb_FreeTitle" Text="Free Local Models"
                                                Style="{StaticResource HeadingSmallStyle}" />
-                                    <TextBlock x:Uid="Onb_FreeDesc" Text="Powered by local open-source AI models via Ollama. Optionally connect to OpenAI or Anthropic Claude for cloud-based models."
+                                    <TextBlock x:Uid="Onb_FreeDesc" Text="Local models, the built-in one or those you run in Ollama, cost nothing to use. OpenAI and Anthropic Claude are optional, and those providers bill you for what you use."
                                                Style="{StaticResource BodySecondaryStyle}" />
                                 </StackPanel>
                             </controls:Tray>
@@ -149,7 +149,7 @@
                         <StackPanel Spacing="8" HorizontalAlignment="Left">
                             <controls:EngravedLabel x:Uid="Onb_OllamaTitle" Text="CONNECT TO OLLAMA"
                                        Style="{StaticResource PageTitleStyle}" />
-                            <TextBlock x:Uid="Onb_OllamaDesc" Text="Agent-X uses Ollama to run AI models locally on your machine. Ollama is a free, open-source tool that manages and serves AI models. You can also configure OpenAI or Anthropic providers later in Settings."
+                            <TextBlock x:Uid="Onb_OllamaDesc" Text="Ollama is a free tool that runs open-source models on your computer. It is optional: Agent-X also has a built-in model, offered a few steps later, so skip this step if you do not use Ollama. OpenAI and Anthropic keys can be added on that later step or in Settings."
                                        Style="{StaticResource BodySecondaryStyle}"
                                        MaxWidth="560" />
                         </StackPanel>
@@ -203,7 +203,7 @@
                                 <Run x:Uid="Onb_OllamaHelpRun2" Text="to install it." />
                             </TextBlock>
 
-                            <Button x:Uid="Onb_SkipBtn" Content="Skip for now - I'll set it up later"
+                            <Button x:Uid="Onb_SkipBtn" Content="Skip for now, I'll set it up later"
                                     Style="{StaticResource GhostButtonStyle}"
                                     HorizontalAlignment="Center"
                                     Command="{x:Bind ViewModel.SkipOllamaSetupCommand}" />

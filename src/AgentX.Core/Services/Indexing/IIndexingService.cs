@@ -33,9 +33,9 @@ public interface IIndexingService : IDisposable
     Task<int> GetQueueLengthAsync();
 
     /// <summary>
-    /// Returns the total number of documents that have been successfully indexed.
+    /// Returns how many documents are indexed now, that is, can be searched.
     /// </summary>
-    Task<int> GetProcessedCountAsync();
+    Task<int> GetIndexedDocumentCountAsync();
 
     /// <summary>
     /// Indicates whether the indexing service is currently processing a document.

@@ -51,7 +51,7 @@ public sealed class SystemTrayService : IDisposable
     /// <summary>
     /// Gets or sets the tooltip text displayed when hovering over the tray icon.
     /// </summary>
-    public string TooltipText { get; set; } = "Agent-X - Intelligence Hub";
+    public string TooltipText { get; set; } = "Agent-X";
 
     /// <summary>
     /// Raised when the user double-clicks the tray icon.
