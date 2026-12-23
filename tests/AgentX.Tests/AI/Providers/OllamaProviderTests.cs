@@ -118,6 +118,43 @@ public sealed class OllamaProviderTests
         tracker.Verify(t => t.RecordUsage("llama3.2", "ollama", 12, 3), Moq.Times.Once);
     }
 
+    private const string ManifestLine = "{\"status\":\"pulling manifest\"}";
+    private const string LayerLine = "{\"status\":\"pulling 6a0746a1ec1a\",\"digest\":\"sha256:6a07\",\"total\":100,\"completed\":40}";
+
+    [Fact]
+    public async Task A_download_is_done_when_Ollama_says_so()
+    {
+        using var provider = StreamingProvider(ManifestLine, LayerLine, "{\"status\":\"success\"}");
+
+        await FluentActions.Awaiting(() => provider.PullModelAsync("llama3.2")).Should().NotThrowAsync();
+    }
+
+    [Theory]
+    [InlineData("{\"error\":\"pull model manifest: file does not exist\"}")]
+    [InlineData(LayerLine)]
+    public async Task A_download_that_ends_without_success_has_failed(string lastLine)
+    {
+        using var provider = StreamingProvider(ManifestLine, lastLine);
+
+        await FluentActions.Awaiting(() => provider.PullModelAsync("no-such-model"))
+            .Should().ThrowAsync<HttpRequestException>();
+    }
+
+    [Fact]
+    public async Task A_cancelled_download_is_reported_as_cancelled()
+    {
+        using var provider = StreamingProvider(ManifestLine, LayerLine, LayerLine, LayerLine);
+        using var stop = new CancellationTokenSource();
+
+        await FluentActions.Awaiting(() => provider.PullModelAsync("llama3.2", new StopAtTheFirstReport(stop), stop.Token))
+            .Should().ThrowAsync<OperationCanceledException>();
+    }
+
+    private sealed class StopAtTheFirstReport(CancellationTokenSource stop) : IProgress<AgentX.Core.AI.Models.ModelDownloadProgress>
+    {
+        public void Report(AgentX.Core.AI.Models.ModelDownloadProgress value) => stop.Cancel();
+    }
+
     [Fact]
     public async Task Disposed_provider_rejects_new_calls()
     {

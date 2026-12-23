@@ -146,11 +146,13 @@ public sealed class OllamaProvider : IAiProvider
 
             _logger.Information("Pulling Ollama model: {ModelName}", modelName);
 
+            string? lastStatus = null;
             await foreach (var status in _client.PullModelAsync(modelName, ct).OnThreadPoolAsync(ct).ConfigureAwait(false))
             {
                 if (status is null)
                     continue;
 
+                lastStatus = status.Status;
                 progress?.Report(new ModelDownloadProgress
                 {
                     ModelId = modelName,
@@ -158,6 +160,17 @@ public sealed class OllamaProvider : IAiProvider
                     CompletedBytes = status.Completed,
                     TotalBytes = status.Total
                 });
+            }
+
+            // OllamaSharp ends the stream without a word when it is cancelled, and it skips the
+            // line that reports an error, such as a name the library does not know. Only the
+            // closing "success" means that the model is there.
+            if (!string.Equals(lastStatus, "success", StringComparison.OrdinalIgnoreCase))
+            {
+                ct.ThrowIfCancellationRequested();
+                throw new HttpRequestException(
+                    $"Ollama ended the download of '{modelName}' before it was complete. " +
+                    "Check the name of the model and the Ollama log.");
             }
 
             _logger.Information("Successfully pulled model: {ModelName}", modelName);
