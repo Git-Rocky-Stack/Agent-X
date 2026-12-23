@@ -110,6 +110,7 @@ public partial class App : Application
         // need MainWindow.Content.XamlRoot - so _mainWindow must be assigned before init runs.
         // (Pages are loaded lazily on navigation, so the shell carries no data-backed state yet; the
         // migration gate inside InitializeCoreServicesAsync still precedes every data-backed feature.)
+        FocusReturn.Attach();
         _mainWindow = new MainWindow();
         if (_mainWindow is MainWindow mainWindow)
         {

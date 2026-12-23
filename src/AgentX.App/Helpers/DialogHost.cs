@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Serilog;
 
@@ -27,6 +28,14 @@ public static class DialogHost
         // shift on, so it takes the theme of the window's root. High contrast still selects the
         // system theme dictionary whatever is requested.
         dialog.RequestedTheme = (xamlRoot.Content as FrameworkElement)?.ActualTheme ?? ElementTheme.Default;
-        return await dialog.ShowAsync();
+        var opener = FocusManager.GetFocusedElement(xamlRoot) as Control;
+        var result = await dialog.ShowAsync();
+        if (opener is { IsEnabled: false, IsLoaded: true })
+        {
+            // Its command is still running, so the dialog could not give focus back to it
+            FocusReturn.WhenEnabledAgain(opener, FocusManager.GetFocusedElement(xamlRoot) as DependencyObject);
+        }
+
+        return result;
     }
 }
