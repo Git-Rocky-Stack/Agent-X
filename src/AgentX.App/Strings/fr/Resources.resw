@@ -248,7 +248,7 @@
   <data name="UserGuide_CommandPalette_Step1.Text" xml:space="preserve"><value>Appuyez sur Ctrl+K (ou Ctrl+Maj+P) n'importe où dans l'application pour ouvrir la palette par-dessus la page ouverte ; vous pouvez commencer à taper aussitôt.</value></data>
   <data name="UserGuide_CommandPalette_Step2.Text" xml:space="preserve"><value>Tapez pour une recherche approximative. Les lettres saisies doivent apparaître dans le nom de la commande dans cet ordre, sans être forcément contiguës : "cfc" trouve Coffre-fort de Connaissances et "cht" trouve Changer de thème. Les résultats conservent les groupes de la barre de navigation (Intelligence, Connaissances, Tri, Système, Assistance), suivis d'Actions et, lorsque la page ouverte enregistre des raccourcis, de Sur cette page.</value></data>
   <data name="UserGuide_CommandPalette_Step3.Text" xml:space="preserve"><value>Utilisez les flèches haut et bas (ou Tab et Maj+Tab) pour parcourir les résultats, Entrée pour exécuter la commande sélectionnée, et Échap ou un clic en dehors de la palette pour la fermer.</value></data>
-  <data name="UserGuide_CommandPalette_Coverage.Text" xml:space="preserve"><value>La palette répertorie chaque page de la barre de navigation sous les mêmes noms, icônes et plaques de groupe, avec le raccourci clavier à côté de chaque page qui en possède un. Elle ajoute trois actions (Nouvelle conversation, Importer des fichiers, Changer de thème) et les raccourcis enregistrés par la page ouverte. Une page ajoutée à la barre apparaît automatiquement dans la palette. Les documents et les conversations s'ouvrent via Aller à (Ctrl+P), pas via la palette.</value></data>
+  <data name="UserGuide_CommandPalette_Coverage.Text" xml:space="preserve"><value>La palette répertorie chaque page de la barre de navigation sous les mêmes noms et plaques de groupe, avec le raccourci clavier à côté de chaque page qui en possède un. Elle ajoute trois actions (Nouvelle conversation, Importer des fichiers, Changer de thème) et les raccourcis enregistrés par la page ouverte. Une page ajoutée à la barre apparaît automatiquement dans la palette. Les documents et les conversations s'ouvrent via Aller à (Ctrl+P), pas via la palette.</value></data>
   <data name="UserGuide_FileFormats_Title.Text" xml:space="preserve"><value>Formats de fichiers pris en charge</value></data>
   <data name="UserGuide_FileFormats_Description.Text" xml:space="preserve"><value>Agent-X ne conserve que le texte des formats ci-dessous ; la mise en page, la mise en forme et les images des documents sont ignorées. Chaque fichier est découpé en fragments de la même façon (par paragraphes, puis par phrases, puis par mots, jusqu'à la taille de fragment définie dans les Paramètres) ; les PDF sont découpés page par page, le code en fragments un peu plus petits et les tableaux en fragments plus grands. Les fichiers audio sont transcrits (voir Transcription audio), et les raccourcis .url et .webloc importent la page vers laquelle ils pointent. Il n'y a pas de réglages d'analyseur ni d'OCR.</value></data>
   <data name="UserGuide_FileFormats_Table_Format.Text" xml:space="preserve"><value>FORMAT</value></data>
@@ -534,9 +534,9 @@
   <data name="UserGuide_Plugins_Title.Text" xml:space="preserve"><value>Plugins et extensibilité</value></data>
   <data name="UserGuide_Plugins_Description.Text" xml:space="preserve"><value>Les plugins ajoutent des fonctionnalités à Agent-X. Un plugin est un paquet .agentx-plugin (une archive ZIP avec un manifest.json à la racine ; un simple .zip fonctionne aussi) que vous installez et gérez dans la page Gestionnaire de plugins. Aujourd'hui, l'application intègre deux types : les processeurs de documents, qui apprennent de nouveaux formats de fichier au Coffre-fort de Connaissances, et les connecteurs de données, qui envoient des éléments dans la Smart Inbox. Les plugins s'exécutent dans Agent-X avec les droits de votre compte Windows et ne sont pas isolés dans un bac à sable : n'installez que des plugins de confiance. Les connecteurs intégrés Calendrier et E-mail ont leurs propres pages et ne se gèrent pas ici.</value></data>
   <data name="UserGuide_Plugins_Manager_Title.Text" xml:space="preserve"><value>Gestionnaire de plugins</value></data>
-  <data name="UserGuide_Plugins_Manager1.Text" xml:space="preserve"><value>Installer - Cliquez sur Installer le plugin (ou sur le bouton +) et choisissez un fichier .agentx-plugin ou .zip. Agent-X vérifie le manifeste, refuse un plugin qui exige une version plus récente de l'application (minAppVersion) ou une dépendance non installée, extrait le paquet dans %LOCALAPPDATA%\AgentX\Plugins\&lt;id du plugin&gt; et enregistre le plugin comme désactivé ; rien n'est encore chargé. Les autorisations listées dans le manifeste sont purement informatives : rien ne vous demande de les approuver et rien ne les fait respecter.</value></data>
+  <data name="UserGuide_Plugins_Manager1.Text" xml:space="preserve"><value>Installer - Cliquez sur Installer le plugin (ou sur Installer, au-dessus de la liste) et choisissez un fichier .agentx-plugin ou .zip. Agent-X vérifie le manifeste, refuse un plugin qui exige une version plus récente de l'application (minAppVersion) ou une dépendance non installée, extrait le paquet dans %LOCALAPPDATA%\AgentX\Plugins\&lt;id du plugin&gt; et enregistre le plugin comme désactivé ; rien n'est encore chargé. Les autorisations listées dans le manifeste sont purement informatives : rien ne vous demande de les approuver et rien ne les fait respecter.</value></data>
   <data name="UserGuide_Plugins_Manager2.Text" xml:space="preserve"><value>Activer - Activez un plugin avec son interrupteur. Agent-X le charge dans son propre contexte d'assemblys isolé avec les dépendances privées de son dossier, puis exécute son initialisation et son activation, avec 30 secondes pour chacune ; un plugin dont les dépendances déclarées ne sont pas activées est refusé. Les plugins activés redémarrent avec Agent-X, dépendances d'abord, et celui qui ne démarre pas est désactivé au lieu d'être affiché comme en cours d'exécution. Le panneau de détails montre la description, le chemin d'installation, les dates et le README du plugin ; il n'existe pas de panneau de réglages propre à chaque plugin.</value></data>
-  <data name="UserGuide_Plugins_Manager3.Text" xml:space="preserve"><value>Désactiver et désinstaller - Désactiver un plugin l'arrête et le décharge ; ses fichiers restent installés. La désinstallation (le bouton corbeille, ou Désinstaller le plugin dans Zone de danger) demande d'abord confirmation en nommant le plugin, puis supprime son dossier, y compris les données qu'il y conservait, ainsi que son enregistrement ; la désinstallation de plusieurs plugins sélectionnés demande la même confirmation, avec leur nombre. Annuler est le choix par défaut. Si Windows retient encore certains de ses fichiers, le Gestionnaire de plugins indique le dossier à supprimer après le redémarrage d'Agent-X.</value></data>
+  <data name="UserGuide_Plugins_Manager3.Text" xml:space="preserve"><value>Désactiver et désinstaller - Désactiver un plugin l'arrête et le décharge ; ses fichiers restent installés. La désinstallation (sur le plugin, ou Désinstaller le plugin dans Zone de danger) demande d'abord confirmation en nommant le plugin, puis supprime son dossier, y compris les données qu'il y conservait, ainsi que son enregistrement ; la désinstallation de plusieurs plugins sélectionnés demande la même confirmation, avec leur nombre. Annuler est le choix par défaut. Si Windows retient encore certains de ses fichiers, le Gestionnaire de plugins indique le dossier à supprimer après le redémarrage d'Agent-X.</value></data>
   <data name="UserGuide_Plugins_Capabilities_Title.Text" xml:space="preserve"><value>Ce que les plugins peuvent faire</value></data>
   <data name="UserGuide_Plugins_Capability1.Text" xml:space="preserve"><value>Processeurs de documents - Un plugin peut lire des formats de fichier qu'aucun processeur intégré ne prend en charge. Tant qu'il est activé, le Coffre-fort de Connaissances lui propose chaque fichier que les processeurs intégrés ne prennent pas : un plugin peut donc ajouter des formats, mais pas changer la façon dont sont lus les fichiers PDF, Word, texte, Markdown, code, image, audio ou web. Les fichiers au nouveau format sont pris en compte par Importer un dossier, par les dossiers surveillés et par la zone de dépôt d'un coffre-fort vide ; le sélecteur d'Importer des fichiers ne les propose pas.</value></data>
   <data name="UserGuide_Plugins_Capability2.Text" xml:space="preserve"><value>Connecteurs de données - Un plugin peut envoyer des éléments externes, comme des messages ou des entrées de flux, dans la Smart Inbox grâce au service de boîte de réception qu'Agent-X lui fournit ; chaque nouvel élément est aussi importé dans le Coffre-fort de Connaissances comme document consultable. Ce service de boîte de réception est le seul service de l'application qu'un plugin reçoit : l'application ne transmet pas aux plugins vos jetons de connexion Google ou Microsoft enregistrés.</value></data>
@@ -1807,11 +1807,11 @@
   <data name="Vault_ExtractedTitle.Text" xml:space="preserve"><value>TITRE EXTRAIT</value></data>
   <data name="Vault_AiSummary.Text" xml:space="preserve"><value>RÉSUMÉ IA</value></data>
   <data name="Vault_Details.Text" xml:space="preserve"><value>DÉTAILS</value></data>
-  <data name="Vault_Pages2.Text" xml:space="preserve"><value> Pages</value></data>
-  <data name="Vault_Words2.Text" xml:space="preserve"><value> Mots</value></data>
-  <data name="Vault_Chunks2.Text" xml:space="preserve"><value> Fragments</value></data>
-  <data name="Vault_Size2.Text" xml:space="preserve"><value> Taille</value></data>
-  <data name="Vault_DateImported.Text" xml:space="preserve"><value> Date d'importation</value></data>
+  <data name="Vault_Pages2.Text" xml:space="preserve"><value>Pages</value></data>
+  <data name="Vault_Words2.Text" xml:space="preserve"><value>Mots</value></data>
+  <data name="Vault_Chunks2.Text" xml:space="preserve"><value>Fragments</value></data>
+  <data name="Vault_Size2.Text" xml:space="preserve"><value>Taille</value></data>
+  <data name="Vault_DateImported.Text" xml:space="preserve"><value>Date d'importation</value></data>
   <data name="Vault_Tags2.Text" xml:space="preserve"><value>TAGS</value></data>
   <data name="Vault_GenerateAnAiPoweredTip.ToolTipService.ToolTip" xml:space="preserve"><value>Générer un titre par IA pour ce document</value></data>
   <data name="Vault_GenerateTitle.Text" xml:space="preserve"><value>Générer le titre</value></data>
@@ -3718,4 +3718,80 @@
   <data name="Annot_ColorRed" xml:space="preserve"><value>Rouge</value></data>
   <data name="Annot_ColorPurple" xml:space="preserve"><value>Violet</value></data>
   <data name="WebImport_RowAlreadyInVault" xml:space="preserve"><value>Déjà dans le coffre-fort de connaissances sous le nom « {0} »</value></data>
+  <data name="Notification_Dismiss.Content" xml:space="preserve"><value>Ignorer</value></data>
+  <data name="AskFiles_SendBtn.Content" xml:space="preserve"><value>Envoyer</value></data>
+  <data name="AskFiles_OpenSourceBtn.Content" xml:space="preserve"><value>Ouvrir</value></data>
+  <data name="Chat_MergeToMainTip.Content" xml:space="preserve"><value>Fusionner</value></data>
+  <data name="Chat_DeleteBranchTip.Content" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Chat_ExportAllTip.Content" xml:space="preserve"><value>Tout exporter</value></data>
+  <data name="Chat_ToggleSidebarBtn.Content" xml:space="preserve"><value>Conversations</value></data>
+  <data name="Chat_CompareBranchesBtn.Content" xml:space="preserve"><value>Comparer</value></data>
+  <data name="Chat_RefreshConnBtn.Content" xml:space="preserve"><value>Reconnecter</value></data>
+  <data name="Chat_ExportConvBtn.Content" xml:space="preserve"><value>Exporter</value></data>
+  <data name="Chat_EditMessageTip.Content" xml:space="preserve"><value>Modifier</value></data>
+  <data name="Chat_CopyUserMsgTip.Content" xml:space="preserve"><value>Copier</value></data>
+  <data name="Chat_BranchFromHereTip.Content" xml:space="preserve"><value>Bifurquer</value></data>
+  <data name="Chat_DeleteUserMsgTip.Content" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Chat_GoodResponseTip.Content" xml:space="preserve"><value>Bonne</value></data>
+  <data name="Chat_PoorResponseTip.Content" xml:space="preserve"><value>Mauvaise</value></data>
+  <data name="Chat_CopyAiMsgTip.Content" xml:space="preserve"><value>Copier</value></data>
+  <data name="Chat_RegenerateTip.Content" xml:space="preserve"><value>Régénérer</value></data>
+  <data name="Chat_DeleteAiMsgTip.Content" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Chat_DeleteMemoryTip.Content" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Chat_VoiceInputTip.Content" xml:space="preserve"><value>Voix</value></data>
+  <data name="Chat_ResearchModeToggle.Content" xml:space="preserve"><value>Recherche</value></data>
+  <data name="Chat_InspectAssembledTip.Content" xml:space="preserve"><value>Contexte</value></data>
+  <data name="Chat_SendBtn.Content" xml:space="preserve"><value>Envoyer</value></data>
+  <data name="Chat_StopGenBtn.Content" xml:space="preserve"><value>Arrêter</value></data>
+  <data name="CollMgr_MultiSelectTip.Content" xml:space="preserve"><value>Sélectionner</value></data>
+  <data name="CollMgr_RefreshCollectionsTip.Content" xml:space="preserve"><value>Actualiser</value></data>
+  <data name="CollMgr_RenameCollectionTip.Content" xml:space="preserve"><value>Renommer</value></data>
+  <data name="CollMgr_ExportCollectionTip.Content" xml:space="preserve"><value>Exporter</value></data>
+  <data name="CollMgr_DeleteCollectionTip.Content" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="CollMgr_DeleteCollectionTip2.Content" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="CollMgr_RemoveFromCollectionTip.Content" xml:space="preserve"><value>Retirer</value></data>
+  <data name="Graph_ZoomOutTip.Content" xml:space="preserve"><value>Dézoomer</value></data>
+  <data name="Graph_ZoomInTip.Content" xml:space="preserve"><value>Zoomer</value></data>
+  <data name="Graph_ResetZoomTip.Content" xml:space="preserve"><value>Réinitialiser</value></data>
+  <data name="Graph_ClearClusterHighlightTip.Content" xml:space="preserve"><value>Effacer</value></data>
+  <data name="Graph_CloseDetailsPanelTip.Content" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Vault_RefreshDocumentsTip.Content" xml:space="preserve"><value>Actualiser</value></data>
+  <data name="Vault_DismissDuplicateWarning.Content" xml:space="preserve"><value>Ignorer</value></data>
+  <data name="Vault_ReIndexDocumentTip.Content" xml:space="preserve"><value>Réindexer</value></data>
+  <data name="Vault_OpenFileLocationTip.Content" xml:space="preserve"><value>Afficher dans le dossier</value></data>
+  <data name="Vault_DeleteDocumentTip.Content" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Vault_ClosePreviewTip.Content" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Vault_PreviousPassageTip.Content" xml:space="preserve"><value>Précédent</value></data>
+  <data name="Vault_NextPassageTip.Content" xml:space="preserve"><value>Suivant</value></data>
+  <data name="Vault_DeleteAnnotationTip.Content" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="ModelMgr_CopyModelNameTip.Content" xml:space="preserve"><value>Copier</value></data>
+  <data name="ModelMgr_DeleteModelTip.Content" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Plugin_Install.Content" xml:space="preserve"><value>Installer</value></data>
+  <data name="Plugin_MultiSelectTip.Content" xml:space="preserve"><value>Sélectionner</value></data>
+  <data name="Plugin_Refresh.Content" xml:space="preserve"><value>Actualiser</value></data>
+  <data name="Plugin_Uninstall.Content" xml:space="preserve"><value>Désinstaller</value></data>
+  <data name="Search_ClearBtn.Content" xml:space="preserve"><value>Effacer</value></data>
+  <data name="Search_ApplyFilterBtn.Content" xml:space="preserve"><value>Appliquer</value></data>
+  <data name="Search_RemoveFilterBtn.Content" xml:space="preserve"><value>Retirer</value></data>
+  <data name="Sync_RefreshStatusBtn.Content" xml:space="preserve"><value>Actualiser</value></data>
+  <data name="Workspace_RefreshProfilesTip.Content" xml:space="preserve"><value>Actualiser</value></data>
+  <data name="Chat_PinnedTag.Text" xml:space="preserve"><value>ÉPINGLÉE</value></data>
+  <data name="Chat_FavoriteTag.Text" xml:space="preserve"><value>FAVORI</value></data>
+  <data name="WebImport_RowImportedTag.Text" xml:space="preserve"><value>IMPORTÉ</value></data>
+  <data name="WebImport_RowFailedTag.Text" xml:space="preserve"><value>ÉCHEC</value></data>
+  <data name="Main_RailToggle.ToolTipService.ToolTip" xml:space="preserve"><value>Afficher ou masquer la barre de navigation</value></data>
+  <data name="Main_RailToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Afficher ou masquer la barre de navigation</value></data>
+  <data name="Annot_EditAnnotationTip.Content" xml:space="preserve"><value>Modifier</value></data>
+  <data name="Annot_DeleteAnnotationTip.Content" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Backup_RecalculateTip.Content" xml:space="preserve"><value>Recalculer</value></data>
+  <data name="Backup_RestoreThisBackupTip.Content" xml:space="preserve"><value>Restaurer</value></data>
+  <data name="Backup_DeleteBackupTip.Content" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Dash_AcknowledgeConflictTip.Content" xml:space="preserve"><value>Accuser réception</value></data>
+  <data name="Inbox_AcceptBtn.Content" xml:space="preserve"><value>Accepter</value></data>
+  <data name="Inbox_DeferBtn.Content" xml:space="preserve"><value>Reporter</value></data>
+  <data name="Inbox_RejectBtn.Content" xml:space="preserve"><value>Rejeter</value></data>
+  <data name="Settings_RemoveWatchFolder.Content" xml:space="preserve"><value>Retirer</value></data>
+  <data name="WfBuilder_MoveUpTip.Content" xml:space="preserve"><value>Monter</value></data>
+  <data name="WfBuilder_MoveDownTip.Content" xml:space="preserve"><value>Descendre</value></data>
+  <data name="WfBuilder_RemoveStepTip.Content" xml:space="preserve"><value>Supprimer</value></data>
 </root>

@@ -95,12 +95,9 @@
                     </StackPanel>
 
                     <Button Grid.Column="1"
-                            Style="{StaticResource IconButtonStyle}"
+                            Style="{StaticResource ToolbarButtonStyle}"
                             Command="{x:Bind ViewModel.LoadProfilesCommand}"
-                            x:Uid="Workspace_RefreshProfilesTip" ToolTipService.ToolTip="Refresh profiles">
-                        <FontIcon Glyph="&#xE72C;" FontSize="14"
-                                  Foreground="{ThemeResource TextSecondaryBrush}" />
-                    </Button>
+                            x:Uid="Workspace_RefreshProfilesTip" Content="Refresh" ToolTipService.ToolTip="Refresh profiles" />
                 </Grid>
             </Border>
 
@@ -120,10 +117,7 @@
                             HorizontalAlignment="Stretch"
                             Command="{x:Bind ViewModel.CreateProfileCommand}"
                             AutomationProperties.LabeledBy="{x:Bind CreateProfileLabel}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <FontIcon Glyph="&#xE710;" FontSize="12" />
-                            <TextBlock x:Name="CreateProfileLabel" x:Uid="Workspace_CreateProfile" Text="Create Profile" FontSize="12" FontWeight="SemiBold" />
-                        </StackPanel>
+                        <TextBlock x:Name="CreateProfileLabel" x:Uid="Workspace_CreateProfile" Text="Create Profile" FontSize="12" FontWeight="SemiBold" />
                     </Button>
                 </StackPanel>
             </Border>
@@ -166,25 +160,12 @@
                                 Tag="{x:Bind}">
                             <Grid ColumnSpacing="8">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
 
-                                <!-- Profile icon -->
-                                <Border Background="{ThemeResource AccentSubtleBrush}"
-                                        CornerRadius="{StaticResource RControl}"
-                                        Width="32" Height="32"
-                                        VerticalAlignment="Center">
-                                    <FontIcon Glyph="&#xE77B;"
-                                              FontSize="14"
-                                              Foreground="{ThemeResource TextAccentBrush}"
-                                              HorizontalAlignment="Center"
-                                              VerticalAlignment="Center" />
-                                </Border>
-
                                 <!-- Name + subtitle -->
-                                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                <StackPanel Spacing="2" VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal" Spacing="8">
                                         <TextBlock Text="{x:Bind Name, Mode=OneWay}"
                                                    Style="{StaticResource BodyStyle}"
@@ -211,7 +192,7 @@
                                 </StackPanel>
 
                                 <!-- Timestamp -->
-                                <TextBlock Grid.Column="2"
+                                <TextBlock Grid.Column="1"
                                            Text="{x:Bind CreatedAtFormatted, Mode=OneWay}"
                                            Style="{StaticResource CaptionStyle}"
                                            VerticalAlignment="Center" />
@@ -228,9 +209,6 @@
                         VerticalAlignment="Center"
                         Margin="16"
                         Visibility="{x:Bind HasNoProfiles(ViewModel.Profiles.Count, ViewModel.IsLoading), Mode=OneWay}">
-                <FontIcon Glyph="&#xE77B;" FontSize="32"
-                          Foreground="{ThemeResource TextTertiaryBrush}"
-                          HorizontalAlignment="Center" />
                 <TextBlock x:Uid="Workspace_NoProfilesYet" Text="No profiles yet"
                            Style="{StaticResource BodySecondaryStyle}"
                            HorizontalAlignment="Center" />
@@ -246,14 +224,10 @@
                     Padding="16,8,16,8"
                     BorderBrush="{ThemeResource BorderSubtleBrush}"
                     BorderThickness="0,1,0,0">
-                <StackPanel Orientation="Horizontal" Spacing="4">
-                    <FontIcon Glyph="&#xE77B;" FontSize="11"
-                              Foreground="{ThemeResource TextTertiaryBrush}" />
-                    <TextBlock Style="{StaticResource CaptionStyle}">
-                        <Run Text="{x:Bind ViewModel.Profiles.Count, Mode=OneWay}" />
-                        <Run x:Uid="Workspace_Profiles2" Text="profiles" />
-                    </TextBlock>
-                </StackPanel>
+                <TextBlock Style="{StaticResource CaptionStyle}">
+                    <Run Text="{x:Bind ViewModel.Profiles.Count, Mode=OneWay}" />
+                    <Run x:Uid="Workspace_Profiles2" Text="profiles" />
+                </TextBlock>
             </Border>
         </Grid>
 
@@ -265,29 +239,16 @@
             <!-- Empty state: No profile selected -->
             <Border Visibility="{x:Bind ViewModel.SelectedProfile, Mode=OneWay, Converter={StaticResource InverseNullToVis}}"
                     Style="{StaticResource WelcomeCardStyle}">
-                <StackPanel Spacing="20" HorizontalAlignment="Center">
-                    <!-- Icon -->
-                    <Border Background="{ThemeResource AccentSubtleBrush}"
-                            CornerRadius="{StaticResource RPill}"
-                            Width="72" Height="72"
-                            HorizontalAlignment="Center">
-                        <FontIcon Glyph="&#xE77B;"
-                                  FontSize="32"
-                                  Foreground="{ThemeResource TextAccentBrush}"
-                                  HorizontalAlignment="Center"
-                                  VerticalAlignment="Center" />
-                    </Border>
-
-                    <StackPanel Spacing="8" HorizontalAlignment="Center">
-                        <TextBlock x:Uid="Workspace_SelectAProfile" Text="Select a Profile"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   HorizontalAlignment="Center" />
-                        <TextBlock x:Uid="Workspace_ChooseAWorkspaceProfile" Text="Choose a workspace profile from the left panel to view and edit its configuration. Profiles let you save model, collection, and settings presets."
-                                   Style="{StaticResource BodySecondaryStyle}"
-                                   TextWrapping="Wrap"
-                                   TextAlignment="Center"
-                                   MaxWidth="380" />
-                    </StackPanel>
+                <StackPanel HorizontalAlignment="Center"
+                            Spacing="8">
+                    <TextBlock x:Uid="Workspace_SelectAProfile" Text="Select a Profile"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               HorizontalAlignment="Center" />
+                    <TextBlock x:Uid="Workspace_ChooseAWorkspaceProfile" Text="Choose a workspace profile from the left panel to view and edit its configuration. Profiles let you save model, collection, and settings presets."
+                               Style="{StaticResource BodySecondaryStyle}"
+                               TextWrapping="Wrap"
+                               TextAlignment="Center"
+                               MaxWidth="380" />
                 </StackPanel>
             </Border>
 
@@ -316,9 +277,6 @@
 
                         <StackPanel Spacing="4">
                             <StackPanel Orientation="Horizontal" Spacing="12">
-                                <FontIcon Glyph="&#xE77B;" FontSize="24"
-                                          Foreground="{ThemeResource TextAccentBrush}"
-                                          VerticalAlignment="Center" />
                                 <TextBlock Text="{x:Bind ViewModel.SelectedProfile.Name, Mode=OneWay}"
                                            Style="{StaticResource DisplaySmallStyle}"
                                            VerticalAlignment="Center" />
@@ -347,10 +305,7 @@
                                 Command="{x:Bind ViewModel.DuplicateProfileCommand}"
                                 VerticalAlignment="Top"
                                 AutomationProperties.LabeledBy="{x:Bind DuplicateLabel}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE8C8;" FontSize="14" />
-                                <TextBlock x:Name="DuplicateLabel" x:Uid="Workspace_Duplicate" Text="Duplicate" />
-                            </StackPanel>
+                            <TextBlock x:Name="DuplicateLabel" x:Uid="Workspace_Duplicate" Text="Duplicate" />
                         </Button>
                     </Grid>
 
@@ -365,15 +320,10 @@
                                 BorderThickness="1"
                                 CornerRadius="{StaticResource RControl}"
                                 Padding="16,12">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <FontIcon Glyph="&#xE73E;" FontSize="16"
-                                          Foreground="{ThemeResource SuccessBrush}"
-                                          VerticalAlignment="Center" />
-                                <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                                           Style="{StaticResource BodySmallStyle}"
-                                           Foreground="{ThemeResource SuccessBrush}"
-                                           VerticalAlignment="Center" />
-                            </StackPanel>
+                            <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                                       Style="{StaticResource BodySmallStyle}"
+                                       Foreground="{ThemeResource SuccessBrush}"
+                                       VerticalAlignment="Center" />
                         </Border>
 
                         <!-- Error message -->
@@ -383,15 +333,10 @@
                                 BorderThickness="1"
                                 CornerRadius="{StaticResource RControl}"
                                 Padding="16,12">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <FontIcon Glyph="&#xE7BA;" FontSize="16"
-                                          Foreground="{ThemeResource ErrorBrush}"
-                                          VerticalAlignment="Center" />
-                                <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
-                                           Style="{StaticResource BodySmallStyle}"
-                                           Foreground="{ThemeResource ErrorBrush}"
-                                           VerticalAlignment="Center" />
-                            </StackPanel>
+                            <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                                       Style="{StaticResource BodySmallStyle}"
+                                       Foreground="{ThemeResource ErrorBrush}"
+                                       VerticalAlignment="Center" />
                         </Border>
                     </StackPanel>
 
@@ -401,38 +346,26 @@
                     <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="12">
                         <!-- Created date badge -->
                         <Border Style="{StaticResource BadgeDefaultStyle}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <FontIcon Glyph="&#xE787;" FontSize="11"
-                                          Foreground="{ThemeResource TextTertiaryBrush}" />
-                                <TextBlock Style="{StaticResource BadgeStyle}">
-                                    <Run x:Uid="Workspace_Created" Text="Created " />
-                                    <Run Text="{x:Bind ViewModel.SelectedProfile.CreatedAtFormatted, Mode=OneWay}" />
-                                </TextBlock>
-                            </StackPanel>
+                            <TextBlock Style="{StaticResource BadgeStyle}">
+                                <Run x:Uid="Workspace_Created" Text="Created " />
+                                <Run Text="{x:Bind ViewModel.SelectedProfile.CreatedAtFormatted, Mode=OneWay}" />
+                            </TextBlock>
                         </Border>
 
                         <!-- Updated date badge -->
                         <Border Style="{StaticResource BadgeDefaultStyle}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <FontIcon Glyph="&#xE72C;" FontSize="11"
-                                          Foreground="{ThemeResource TextTertiaryBrush}" />
-                                <TextBlock Style="{StaticResource BadgeStyle}">
-                                    <Run x:Uid="Workspace_Updated" Text="Updated " />
-                                    <Run Text="{x:Bind ViewModel.SelectedProfile.UpdatedAtFormatted, Mode=OneWay}" />
-                                </TextBlock>
-                            </StackPanel>
+                            <TextBlock Style="{StaticResource BadgeStyle}">
+                                <Run x:Uid="Workspace_Updated" Text="Updated " />
+                                <Run Text="{x:Bind ViewModel.SelectedProfile.UpdatedAtFormatted, Mode=OneWay}" />
+                            </TextBlock>
                         </Border>
 
                         <!-- Model badge (if configured) -->
                         <Border Style="{StaticResource BadgeAccentStyle}"
                                 Visibility="{x:Bind ViewModel.SelectedProfile.ActiveModelId, Mode=OneWay, Converter={StaticResource NullToVis}}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <FontIcon Glyph="&#xE964;" FontSize="11"
-                                          Foreground="{ThemeResource TextAccentBrush}" />
-                                <TextBlock Text="{x:Bind ViewModel.SelectedProfile.ActiveModelId, Mode=OneWay}"
-                                           Style="{StaticResource BadgeStyle}"
-                                           Foreground="{ThemeResource TextAccentBrush}" />
-                            </StackPanel>
+                            <TextBlock Text="{x:Bind ViewModel.SelectedProfile.ActiveModelId, Mode=OneWay}"
+                                       Style="{StaticResource BadgeStyle}"
+                                       Foreground="{ThemeResource TextAccentBrush}" />
                         </Border>
                     </StackPanel>
 
@@ -448,12 +381,8 @@
                         <StackPanel Spacing="24">
                             <!-- Section heading -->
                             <StackPanel Spacing="4">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <FontIcon Glyph="&#xE70F;" FontSize="18"
-                                              Foreground="{ThemeResource TextAccentBrush}" />
-                                    <TextBlock x:Uid="Workspace_ProfileConfiguration" Text="Profile Configuration"
-                                               Style="{StaticResource HeadingMediumStyle}" />
-                                </StackPanel>
+                                <TextBlock x:Uid="Workspace_ProfileConfiguration" Text="Profile Configuration"
+                                           Style="{StaticResource HeadingMediumStyle}" />
                                 <TextBlock x:Uid="Workspace_EditThisProfileS" Text="Edit this profile's workspace settings. Changes are saved when you click Save."
                                            Style="{StaticResource BodySecondaryStyle}"
                                            Margin="28,0,0,0" />
@@ -565,10 +494,7 @@
                                 Style="{StaticResource AccentButtonStyle}"
                                 Command="{x:Bind ViewModel.SaveProfileCommand}"
                                 AutomationProperties.LabeledBy="{x:Bind SaveProfileLabel}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE74E;" FontSize="14" />
-                                <TextBlock x:Name="SaveProfileLabel" x:Uid="Workspace_SaveProfile" Text="Save Profile" />
-                            </StackPanel>
+                            <TextBlock x:Name="SaveProfileLabel" x:Uid="Workspace_SaveProfile" Text="Save Profile" />
                         </Button>
 
                         <!-- Set as Default button -->
@@ -577,10 +503,7 @@
                                 Command="{x:Bind ViewModel.SetDefaultCommand}"
                                 IsEnabled="{x:Bind ViewModel.EditIsDefault, Mode=OneWay, Converter={StaticResource InverseBool}}"
                                 AutomationProperties.LabeledBy="{x:Bind SetAsDefaultLabel}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE735;" FontSize="14" />
-                                <TextBlock x:Name="SetAsDefaultLabel" x:Uid="Workspace_SetAsDefault" Text="Set as Default" />
-                            </StackPanel>
+                            <TextBlock x:Name="SetAsDefaultLabel" x:Uid="Workspace_SetAsDefault" Text="Set as Default" />
                         </Button>
 
                         <!-- Delete button (right-aligned) -->
@@ -588,12 +511,8 @@
                                 Style="{StaticResource GhostButtonStyle}"
                                 Command="{x:Bind ViewModel.DeleteProfileCommand}"
                                 AutomationProperties.LabeledBy="{x:Bind DeleteProfileLabel}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE74D;" FontSize="14"
-                                          Foreground="{ThemeResource ErrorBrush}" />
-                                <TextBlock x:Name="DeleteProfileLabel" x:Uid="Workspace_DeleteProfile" Text="Delete Profile"
-                                           Foreground="{ThemeResource ErrorBrush}" />
-                            </StackPanel>
+                            <TextBlock x:Name="DeleteProfileLabel" x:Uid="Workspace_DeleteProfile" Text="Delete Profile"
+                                       Foreground="{ThemeResource ErrorBrush}" />
                         </Button>
                     </Grid>
 

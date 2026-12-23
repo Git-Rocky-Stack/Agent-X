@@ -148,14 +148,12 @@ public sealed partial class PluginManagerPage : Page
     private void PopulateDetailPanel(PluginDisplayItem plugin)
     {
         // Header
-        DetailIconGlyph.Glyph = plugin.TypeGlyph;
         DetailName.Text = plugin.Name;
         DetailAuthor.Text = plugin.Author;
         UpdateOperationsBadge(plugin);
 
         // Badges
         DetailVersionBadge.Text = $"v{plugin.Version}";
-        DetailTypeBadgeIcon.Glyph = plugin.TypeGlyph;
         DetailTypeBadgeText.Text = plugin.TypeLabel;
         DetailPluginId.Text = plugin.PluginId;
 

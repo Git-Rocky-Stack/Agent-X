@@ -105,31 +105,22 @@
 
                     <!-- Install button -->
                     <Button Grid.Column="1"
-                            x:Uid="Plugin_Install"
-                            Style="{StaticResource IconButtonStyle}"
-                            Command="{x:Bind ViewModel.InstallPluginCommand}">
-                        <FontIcon Glyph="&#xE710;" FontSize="14"
-                                  Foreground="{ThemeResource TextAccentBrush}" />
-                    </Button>
+                            x:Uid="Plugin_Install" Content="Install"
+                            Style="{StaticResource ToolbarButtonStyle}"
+                            Command="{x:Bind ViewModel.InstallPluginCommand}" />
 
                     <!-- Multi-select button -->
                     <Button Grid.Column="2"
-                            Style="{StaticResource IconButtonStyle}"
+                            Style="{StaticResource ToolbarButtonStyle}"
                             Command="{x:Bind ViewModel.ToggleMultiSelectCommand}"
-                            x:Uid="Plugin_MultiSelectTip" ToolTipService.ToolTip="Select multiple plugins"
-                            AutomationProperties.Name="Select multiple plugins">
-                        <FontIcon Glyph="&#xE762;" FontSize="14"
-                                  Foreground="{ThemeResource TextSecondaryBrush}" />
-                    </Button>
+                            x:Uid="Plugin_MultiSelectTip" Content="Select" ToolTipService.ToolTip="Select multiple plugins"
+                            AutomationProperties.Name="Select multiple plugins" />
 
                     <!-- Refresh button -->
                     <Button Grid.Column="3"
-                            x:Uid="Plugin_Refresh"
-                            Style="{StaticResource IconButtonStyle}"
-                            Command="{x:Bind ViewModel.RefreshPluginsCommand}">
-                        <FontIcon Glyph="&#xE72C;" FontSize="14"
-                                  Foreground="{ThemeResource TextSecondaryBrush}" />
-                    </Button>
+                            x:Uid="Plugin_Refresh" Content="Refresh"
+                            Style="{StaticResource ToolbarButtonStyle}"
+                            Command="{x:Bind ViewModel.RefreshPluginsCommand}" />
                 </Grid>
             </Border>
 
@@ -142,17 +133,12 @@
                     BorderBrush="{ThemeResource ErrorBrush}"
                     BorderThickness="0,0,0,1"
                     Padding="16,8">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <FontIcon Glyph="&#xE7BA;" FontSize="12"
-                              Foreground="{ThemeResource ErrorBrush}"
-                              VerticalAlignment="Center" />
-                    <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
-                               Style="{StaticResource CaptionStyle}"
-                               Foreground="{ThemeResource ErrorBrush}"
-                               VerticalAlignment="Center"
-                               MaxLines="2"
-                               TextTrimming="CharacterEllipsis" />
-                </StackPanel>
+                <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                           Style="{StaticResource CaptionStyle}"
+                           Foreground="{ThemeResource ErrorBrush}"
+                           VerticalAlignment="Center"
+                           MaxLines="2"
+                           TextTrimming="CharacterEllipsis" />
             </Border>
 
             <!-- Bulk action bar: only present while multi-select is active. -->
@@ -236,7 +222,6 @@
                             <Grid ColumnSpacing="8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
@@ -253,21 +238,8 @@
                                           AutomationProperties.Name="Select plugin"
                                           Visibility="{Binding ViewModel.IsMultiSelectMode, ElementName=PluginsRoot, Converter={StaticResource BoolToVis}}" />
 
-                                <!-- Plugin type icon in accent container -->
-                                <Border Grid.Column="1"
-                                        Background="{ThemeResource AccentSubtleBrush}"
-                                        CornerRadius="{StaticResource RControl}"
-                                        Width="36" Height="36"
-                                        VerticalAlignment="Center">
-                                    <FontIcon Glyph="{x:Bind TypeGlyph}"
-                                              FontSize="16"
-                                              Foreground="{ThemeResource TextAccentBrush}"
-                                              HorizontalAlignment="Center"
-                                              VerticalAlignment="Center" />
-                                </Border>
-
                                 <!-- Name + Author + Version stacked -->
-                                <StackPanel Grid.Column="2" Spacing="2"
+                                <StackPanel Grid.Column="1" Spacing="2"
                                             VerticalAlignment="Center">
                                     <TextBlock Text="{x:Bind Name, Mode=OneWay}"
                                                Style="{StaticResource BodyStyle}"
@@ -296,7 +268,7 @@
                                 </StackPanel>
 
                                 <!-- Status dot: green = active, grey = disabled -->
-                                <Grid Grid.Column="3" VerticalAlignment="Center">
+                                <Grid Grid.Column="2" VerticalAlignment="Center">
                                     <Ellipse Width="8" Height="8"
                                              Fill="{ThemeResource SuccessBrush}"
                                              Visibility="{x:Bind IsEnabled, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
@@ -320,9 +292,6 @@
                     VerticalAlignment="Center"
                     HorizontalAlignment="Center">
                 <StackPanel Spacing="12" HorizontalAlignment="Center">
-                    <FontIcon Glyph="&#xE74C;" FontSize="28"
-                              Foreground="{ThemeResource TextTertiaryBrush}"
-                              HorizontalAlignment="Center" />
                     <TextBlock x:Uid="Plugin_NoPlugins"
                                Style="{StaticResource BodySmallStyle}"
                                HorizontalAlignment="Center" />
@@ -337,10 +306,7 @@
                             MinHeight="34"
                             Command="{x:Bind ViewModel.InstallPluginCommand}"
                             AutomationProperties.LabeledBy="{x:Bind InstallButtonLabel}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <FontIcon Glyph="&#xE710;" FontSize="12" />
-                            <TextBlock x:Name="InstallButtonLabel" x:Uid="Plugin_InstallButton" FontSize="12" FontWeight="SemiBold" />
-                        </StackPanel>
+                        <TextBlock x:Name="InstallButtonLabel" x:Uid="Plugin_InstallButton" FontSize="12" FontWeight="SemiBold" />
                     </Button>
                 </StackPanel>
             </Border>
@@ -366,15 +332,11 @@
                                   Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
 
                     <!-- Status text (fallback icon when not loading) -->
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
-                        <FontIcon Glyph="&#xE74C;" FontSize="11"
-                                  Foreground="{ThemeResource TextTertiaryBrush}"
-                                  Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
-                        <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                                   Style="{StaticResource CaptionStyle}"
-                                   MaxLines="1"
-                                   TextTrimming="CharacterEllipsis" />
-                    </StackPanel>
+                    <TextBlock Grid.Column="1"
+                               Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                               Style="{StaticResource CaptionStyle}"
+                               MaxLines="1"
+                               TextTrimming="CharacterEllipsis" />
                 </Grid>
             </Border>
         </Grid>
@@ -392,29 +354,16 @@
             <Border x:Name="EmptyStatePanel"
                     Style="{StaticResource WelcomeCardStyle}"
                     Visibility="Visible">
-                <StackPanel Spacing="20" HorizontalAlignment="Center">
-                    <!-- Accent circle with puzzle icon -->
-                    <Border Background="{ThemeResource AccentSubtleBrush}"
-                            CornerRadius="{StaticResource RPill}"
-                            Width="72" Height="72"
-                            HorizontalAlignment="Center">
-                        <FontIcon Glyph="&#xE74C;"
-                                  FontSize="32"
-                                  Foreground="{ThemeResource TextAccentBrush}"
-                                  HorizontalAlignment="Center"
-                                  VerticalAlignment="Center" />
-                    </Border>
-
-                    <StackPanel Spacing="8" HorizontalAlignment="Center">
-                        <TextBlock x:Uid="Plugin_SelectPlugin"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   HorizontalAlignment="Center" />
-                        <TextBlock x:Uid="Plugin_SelectPluginHint"
-                                   Style="{StaticResource BodySecondaryStyle}"
-                                   TextWrapping="Wrap"
-                                   TextAlignment="Center"
-                                   MaxWidth="380" />
-                    </StackPanel>
+                <StackPanel HorizontalAlignment="Center"
+                            Spacing="8">
+                    <TextBlock x:Uid="Plugin_SelectPlugin"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               HorizontalAlignment="Center" />
+                    <TextBlock x:Uid="Plugin_SelectPluginHint"
+                               Style="{StaticResource BodySecondaryStyle}"
+                               TextWrapping="Wrap"
+                               TextAlignment="Center"
+                               MaxWidth="380" />
                 </StackPanel>
             </Border>
 
@@ -442,27 +391,12 @@
                          ======================================================= -->
                     <Grid Grid.Row="0">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <!-- Large plugin type icon -->
-                        <Border x:Name="DetailIcon"
-                                Background="{ThemeResource AccentSubtleBrush}"
-                                CornerRadius="{StaticResource ROverlay}"
-                                Width="56" Height="56"
-                                VerticalAlignment="Top"
-                                Margin="0,0,16,0">
-                            <FontIcon x:Name="DetailIconGlyph"
-                                      FontSize="24"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      HorizontalAlignment="Center"
-                                      VerticalAlignment="Center" />
-                        </Border>
-
                         <!-- Name + Author -->
-                        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                        <StackPanel Spacing="4" VerticalAlignment="Center">
                             <TextBlock x:Name="DetailName"
                                        Style="{StaticResource HeadingLargeStyle}" />
                             <StackPanel Orientation="Horizontal" Spacing="4">
@@ -486,20 +420,14 @@
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
 
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon Glyph="&#xE8A5;"
-                                                  FontSize="14"
-                                                  Foreground="{ThemeResource AccentPrimaryBrush}"
-                                                  VerticalAlignment="Top" />
-                                        <StackPanel Spacing="3">
-                                            <TextBlock x:Uid="Plugin_FocusedConnector" Text="Focused Connector"
-                                                       Style="{StaticResource CaptionStyle}"
-                                                       FontWeight="SemiBold"
-                                                       Foreground="{ThemeResource AccentPrimaryBrush}" />
-                                            <TextBlock x:Name="DetailOperationsBadgeText"
-                                                       Style="{StaticResource BodySecondaryStyle}"
-                                                       TextWrapping="WrapWholeWords" />
-                                        </StackPanel>
+                                    <StackPanel Spacing="3">
+                                        <TextBlock x:Uid="Plugin_FocusedConnector" Text="Focused Connector"
+                                                   Style="{StaticResource CaptionStyle}"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{ThemeResource AccentPrimaryBrush}" />
+                                        <TextBlock x:Name="DetailOperationsBadgeText"
+                                                   Style="{StaticResource BodySecondaryStyle}"
+                                                   TextWrapping="WrapWholeWords" />
                                     </StackPanel>
 
                                     <Button Grid.Column="1"
@@ -512,7 +440,7 @@
                         </StackPanel>
 
                         <!-- Enable/Disable toggle + Uninstall icon button -->
-                        <StackPanel Grid.Column="2"
+                        <StackPanel Grid.Column="1"
                                     Orientation="Horizontal" Spacing="8"
                                     VerticalAlignment="Top">
                             <ToggleSwitch x:Name="DetailToggle"
@@ -520,13 +448,10 @@
                                           Toggled="OnPluginToggled"
                                           VerticalAlignment="Center" />
                             <Button x:Name="DetailUninstallSmall"
-                                    x:Uid="Plugin_Uninstall"
+                                    x:Uid="Plugin_Uninstall" Content="Uninstall"
                                     Style="{StaticResource GhostButtonStyle}"
                                     Padding="12,8,12,8" MinHeight="34"
-                                    Click="OnUninstallPluginClick">
-                                <FontIcon Glyph="&#xE74D;" FontSize="14"
-                                          Foreground="{ThemeResource ErrorBrush}" />
-                            </Button>
+                                    Click="OnUninstallPluginClick" />
                         </StackPanel>
                     </Grid>
 
@@ -537,24 +462,15 @@
                     <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="8">
                         <!-- Version badge -->
                         <Border Style="{StaticResource BadgeDefaultStyle}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <FontIcon Glyph="&#xE7C3;" FontSize="10"
-                                          Foreground="{ThemeResource TextTertiaryBrush}" />
-                                <TextBlock x:Name="DetailVersionBadge"
-                                           Style="{StaticResource BadgeStyle}" />
-                            </StackPanel>
+                            <TextBlock x:Name="DetailVersionBadge"
+                                       Style="{StaticResource BadgeStyle}" />
                         </Border>
 
                         <!-- Type badge (accent-tinted) -->
                         <Border Style="{StaticResource BadgeAccentStyle}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <FontIcon x:Name="DetailTypeBadgeIcon"
-                                          FontSize="10"
-                                          Foreground="{ThemeResource TextAccentBrush}" />
-                                <TextBlock x:Name="DetailTypeBadgeText"
-                                           Style="{StaticResource BadgeStyle}"
-                                           Foreground="{ThemeResource TextAccentBrush}" />
-                            </StackPanel>
+                            <TextBlock x:Name="DetailTypeBadgeText"
+                                       Style="{StaticResource BadgeStyle}"
+                                       Foreground="{ThemeResource TextAccentBrush}" />
                         </Border>
 
                         <!-- Status lamp: GO (steady green) while the plugin is
@@ -582,12 +498,8 @@
                          ======================================================= -->
                     <controls:Faceplate Grid.Row="2" Kicker="MOD - PLUG - 01">
                         <StackPanel Spacing="12">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE946;" FontSize="16"
-                                          Foreground="{ThemeResource TextAccentBrush}" />
-                                <TextBlock x:Uid="Plugin_Description"
-                                           Style="{StaticResource HeadingSmallStyle}" />
-                            </StackPanel>
+                            <TextBlock x:Uid="Plugin_Description"
+                                       Style="{StaticResource HeadingSmallStyle}" />
 
                             <TextBlock x:Name="DetailDescription"
                                        Style="{StaticResource BodyStyle}"
@@ -604,12 +516,8 @@
                     <controls:Faceplate Grid.Row="3" Kicker="MOD - PLUG - 02">
                         <StackPanel Spacing="16">
                             <!-- Section header -->
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE946;" FontSize="16"
-                                          Foreground="{ThemeResource TextAccentBrush}" />
-                                <TextBlock x:Uid="Plugin_Details"
-                                           Style="{StaticResource HeadingSmallStyle}" />
-                            </StackPanel>
+                            <TextBlock x:Uid="Plugin_Details"
+                                       Style="{StaticResource HeadingSmallStyle}" />
 
                             <!-- Install Path -->
                             <Grid ColumnSpacing="12">
@@ -648,14 +556,10 @@
                                 <TextBlock x:Uid="Plugin_Installed"
                                            Style="{StaticResource LabelStyle}"
                                            VerticalAlignment="Center" />
-                                <StackPanel Grid.Column="1"
-                                            Orientation="Horizontal" Spacing="8"
-                                            VerticalAlignment="Center">
-                                    <FontIcon Glyph="&#xE787;" FontSize="12"
-                                              Foreground="{ThemeResource TextTertiaryBrush}" />
-                                    <TextBlock x:Name="DetailInstalledAt"
-                                               Style="{StaticResource BodySmallStyle}" />
-                                </StackPanel>
+                                <TextBlock VerticalAlignment="Center"
+                                           Grid.Column="1"
+                                           x:Name="DetailInstalledAt"
+                                           Style="{StaticResource BodySmallStyle}" />
                             </Grid>
 
                             <!-- Last Activated date -->
@@ -668,14 +572,10 @@
                                 <TextBlock x:Uid="Plugin_LastActivated"
                                            Style="{StaticResource LabelStyle}"
                                            VerticalAlignment="Center" />
-                                <StackPanel Grid.Column="1"
-                                            Orientation="Horizontal" Spacing="8"
-                                            VerticalAlignment="Center">
-                                    <FontIcon Glyph="&#xE823;" FontSize="12"
-                                              Foreground="{ThemeResource TextTertiaryBrush}" />
-                                    <TextBlock x:Name="DetailLastActivated"
-                                               Style="{StaticResource BodySmallStyle}" />
-                                </StackPanel>
+                                <TextBlock VerticalAlignment="Center"
+                                           Grid.Column="1"
+                                           x:Name="DetailLastActivated"
+                                           Style="{StaticResource BodySmallStyle}" />
                             </Grid>
                         </StackPanel>
                     </controls:Faceplate>
@@ -686,12 +586,8 @@
                          ======================================================= -->
                     <controls:Faceplate Grid.Row="4" x:Name="DetailSettingsCard" Visibility="Collapsed" Kicker="MOD - PLUG - 03">
                         <StackPanel Spacing="12">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE713;" FontSize="16"
-                                          Foreground="{ThemeResource TextAccentBrush}" />
-                                <TextBlock x:Uid="Plugin_Configuration"
-                                           Style="{StaticResource HeadingSmallStyle}" />
-                            </StackPanel>
+                            <TextBlock x:Uid="Plugin_Configuration"
+                                       Style="{StaticResource HeadingSmallStyle}" />
 
                             <Border Background="{ThemeResource WellBrush}"
                                     CornerRadius="{StaticResource RControl}"
@@ -715,12 +611,8 @@
                          ======================================================= -->
                     <controls:Faceplate Grid.Row="5" x:Name="DetailDocumentationCard" Visibility="Collapsed" Kicker="MOD - PLUG - 04">
                         <StackPanel Spacing="16">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE736;" FontSize="16"
-                                          Foreground="{ThemeResource AccentPrimaryBrush}" />
-                                <TextBlock x:Uid="Plugin_Documentation"
-                                           Style="{StaticResource LabelStyle}" />
-                            </StackPanel>
+                            <TextBlock x:Uid="Plugin_Documentation"
+                                       Style="{StaticResource LabelStyle}" />
                             <controls:MarkdownMessageControl x:Name="DetailReadmeContent" />
                         </StackPanel>
                     </controls:Faceplate>
@@ -757,14 +649,10 @@
                                     Click="OnUninstallPluginClick"
                                     VerticalAlignment="Center"
                                     AutomationProperties.LabeledBy="{x:Bind DetailUninstallButtonLabel}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <FontIcon Glyph="&#xE74D;" FontSize="14"
-                                              Foreground="{ThemeResource ErrorBrush}" />
-                                    <TextBlock x:Name="DetailUninstallButtonLabel" x:Uid="Plugin_UninstallButton"
-                                               Foreground="{ThemeResource ErrorBrush}"
-                                               FontWeight="SemiBold"
-                                               FontSize="13" />
-                                </StackPanel>
+                                <TextBlock x:Name="DetailUninstallButtonLabel" x:Uid="Plugin_UninstallButton"
+                                           Foreground="{ThemeResource ErrorBrush}"
+                                           FontWeight="SemiBold"
+                                           FontSize="13" />
                             </Button>
                         </Grid>
                     </Border>

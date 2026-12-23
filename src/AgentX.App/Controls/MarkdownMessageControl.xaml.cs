@@ -125,36 +125,25 @@ public sealed partial class MarkdownMessageControl : UserControl
         Grid.SetColumn(languageLabel, 0);
         headerGrid.Children.Add(languageLabel);
 
-        // Copy button with icon and label, in the user's language
+        // Copy button, in the user's language
         var (copyText, copiedText) = CopyButtonTexts();
-        var copyButtonContent = new StackPanel
-        {
-            Orientation = Orientation.Horizontal,
-            Spacing = 4
-        };
-        copyButtonContent.Children.Add(new FontIcon
-        {
-            Glyph = "\uE8C8",
-            FontSize = 12,
-            Foreground = ThemeResources.Brush("WellTextSecondaryBrush")
-        });
-        copyButtonContent.Children.Add(new TextBlock
+        var copyButtonLabel = new TextBlock
         {
             Text = copyText,
             FontSize = 11,
             Foreground = ThemeResources.Brush("WellTextSecondaryBrush")
-        });
+        };
 
         var copyButton = new Button
         {
-            Content = copyButtonContent,
+            Content = copyButtonLabel,
             Background = new SolidColorBrush(Colors.Transparent),
             BorderThickness = new Thickness(0),
             Padding = new Thickness(8, 4, 8, 4),
             VerticalAlignment = VerticalAlignment.Center
         };
 
-        // The content is a panel, so the button has no name for a screen reader unless given one.
+        // Named explicitly so the name stays "Copy" while the label briefly reads "Copied".
         AutomationProperties.SetName(copyButton, copyText);
 
         // Capture content for the closure to avoid capturing the segment reference
@@ -168,15 +157,11 @@ public sealed partial class MarkdownMessageControl : UserControl
                 Windows.ApplicationModel.DataTransfer.Clipboard.SetContent(dataPackage);
 
                 // Provide visual feedback: briefly change the button text to say it was copied
-                if (s is Button btn && btn.Content is StackPanel sp && sp.Children.Count >= 2)
+                if (s is Button { Content: TextBlock label })
                 {
-                    if (sp.Children[1] is TextBlock tb)
-                    {
-                        var originalText = tb.Text;
-                        tb.Text = copiedText;
-                        await System.Threading.Tasks.Task.Delay(1500);
-                        tb.Text = originalText;
-                    }
+                    label.Text = copiedText;
+                    await System.Threading.Tasks.Task.Delay(1500);
+                    label.Text = copyText;
                 }
             }
             catch
@@ -290,26 +275,33 @@ public sealed partial class MarkdownMessageControl : UserControl
 
     private static UIElement CreateListItem(MarkdownSegment segment)
     {
-        var panel = new StackPanel
+        // A grid, not a horizontal panel: the panel measured the text with unlimited width,
+        // so a long list item ran off the edge of the message instead of wrapping.
+        var row = new Grid
         {
-            Orientation = Orientation.Horizontal,
-            Spacing = 8,
-            Margin = new Thickness(8, 2, 0, 2)
+            ColumnSpacing = 8,
+            Margin = new Thickness(8, 4, 0, 4),
+            ColumnDefinitions =
+            {
+                new ColumnDefinition { Width = GridLength.Auto },
+                new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) },
+            },
         };
 
-        // Bullet character with accent color
-        panel.Children.Add(new TextBlock
+        // A plain hyphen, as the markdown source writes it
+        row.Children.Add(new TextBlock
         {
-            Text = "\u2022",
-            Foreground = ThemeResources.Brush("TextAccentBrush"),
+            Text = "-",
+            Foreground = ThemeResources.Brush("TextTertiaryBrush"),
             FontSize = 14,
             VerticalAlignment = VerticalAlignment.Top,
-            Margin = new Thickness(0, 1, 0, 0)
         });
 
         // List item content with inline formatting support
-        panel.Children.Add(CreateInlineFormattedText(segment.Content));
-        return panel;
+        var content = CreateInlineFormattedText(segment.Content);
+        Grid.SetColumn((FrameworkElement)content, 1);
+        row.Children.Add(content);
+        return row;
     }
 
     // ===================================================================

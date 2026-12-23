@@ -34,19 +34,11 @@
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Spacing="4" VerticalAlignment="Center">
-                        <!-- Title row with optional pin icon -->
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <FontIcon Glyph="&#xE840;"
-                                      FontSize="10"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      Visibility="{x:Bind IsPinned, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
-                                      VerticalAlignment="Center" />
-                            <TextBlock Text="{x:Bind Title}"
-                                       Style="{StaticResource BodyStyle}"
-                                       FontWeight="SemiBold"
-                                       MaxLines="1"
-                                       TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
+                        <TextBlock Text="{x:Bind Title}"
+                                   Style="{StaticResource BodyStyle}"
+                                   FontWeight="SemiBold"
+                                   MaxLines="1"
+                                   TextTrimming="CharacterEllipsis" />
 
                         <!-- Last message preview -->
                         <TextBlock Text="{x:Bind LastMessage}"
@@ -67,6 +59,10 @@
                                 Spacing="4"
                                 VerticalAlignment="Center"
                                 HorizontalAlignment="Right">
+                        <TextBlock x:Uid="Chat_PinnedTag" Text="PINNED"
+                                   Style="{StaticResource PlacardStyle}"
+                                   HorizontalAlignment="Right"
+                                   Visibility="{x:Bind IsPinned, Mode=OneWay, Converter={StaticResource BoolToVisibility}}" />
                         <TextBlock Text="{x:Bind FormattedTime}"
                                    Style="{StaticResource CaptionStyle}"
                                    HorizontalAlignment="Right" />
@@ -94,28 +90,16 @@
             <MenuFlyoutItem x:Uid="Chat_PinConversationItem"
                             Text="Pin conversation"
                             Tag="Pin"
-                            Click="OnTogglePinConversationClick">
-                <MenuFlyoutItem.Icon>
-                    <FontIcon Glyph="&#xE718;" />
-                </MenuFlyoutItem.Icon>
-            </MenuFlyoutItem>
+                            Click="OnTogglePinConversationClick" />
             <MenuFlyoutItem x:Uid="Chat_UnpinConversationItem"
                             Text="Unpin conversation"
                             Tag="Unpin"
-                            Click="OnTogglePinConversationClick">
-                <MenuFlyoutItem.Icon>
-                    <FontIcon Glyph="&#xE77A;" />
-                </MenuFlyoutItem.Icon>
-            </MenuFlyoutItem>
+                            Click="OnTogglePinConversationClick" />
             <MenuFlyoutSeparator />
             <MenuFlyoutItem x:Uid="Chat_DeleteConversationItem"
                             Text="Delete conversation"
                             Tag="Delete"
-                            Click="OnDeleteConversationClick">
-                <MenuFlyoutItem.Icon>
-                    <FontIcon Glyph="&#xE74D;" />
-                </MenuFlyoutItem.Icon>
-            </MenuFlyoutItem>
+                            Click="OnDeleteConversationClick" />
         </MenuFlyout>
 
         <!-- ===========================================================
@@ -126,17 +110,11 @@
             <Border Style="{StaticResource PromptPickerItemStyle}">
                 <Grid ColumnSpacing="8">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <FontIcon Glyph="{x:Bind CategoryIcon}"
-                              FontSize="14"
-                              Foreground="{ThemeResource TextTertiaryBrush}"
-                              VerticalAlignment="Center" />
-
-                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                    <StackPanel Spacing="2" VerticalAlignment="Center">
                         <TextBlock Text="{x:Bind Name}"
                                    Style="{StaticResource BodyStyle}"
                                    FontWeight="SemiBold" />
@@ -144,12 +122,11 @@
                                    Style="{StaticResource CaptionStyle}" />
                     </StackPanel>
 
-                    <FontIcon Grid.Column="2"
-                              Glyph="&#xE735;"
-                              FontSize="12"
-                              Foreground="{ThemeResource TextAccentBrush}"
-                              Visibility="{x:Bind IsFavorite, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
-                              VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1"
+                               x:Uid="Chat_FavoriteTag" Text="FAVORITE"
+                               Style="{StaticResource PlacardStyle}"
+                               Visibility="{x:Bind IsFavorite, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
+                               VerticalAlignment="Center" />
                 </Grid>
             </Border>
         </DataTemplate>
@@ -274,10 +251,7 @@
                             Command="{x:Bind ViewModel.NewConversationCommand}"
                             x:Uid="Chat_NewConversationTip" ToolTipService.ToolTip="New conversation"
                             AutomationProperties.LabeledBy="{x:Bind NewLabel}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <FontIcon Glyph="&#xE710;" FontSize="12" />
-                            <TextBlock x:Name="NewLabel" x:Uid="Chat_NewLabel" Text="New" FontSize="12" FontWeight="SemiBold" />
-                        </StackPanel>
+                        <TextBlock x:Name="NewLabel" x:Uid="Chat_NewLabel" Text="New" FontSize="12" FontWeight="SemiBold" />
                     </Button>
                 </Grid>
             </Border>
@@ -362,34 +336,27 @@
                         <DataTemplate>
                             <Grid Padding="4" ColumnSpacing="8">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <FontIcon Glyph="&#xE735;" FontSize="12" Foreground="{ThemeResource TextAccentBrush}" />
-                                <TextBlock Grid.Column="1"
-                                           Text="{Binding BranchLabel}"
+                                <TextBlock Text="{Binding BranchLabel}"
                                            VerticalAlignment="Center"
                                            Style="{StaticResource CaptionStyle}" />
-                                <Button Grid.Column="2"
-                                        x:Uid="Chat_MergeToMainTip" ToolTipService.ToolTip="Merge to main"
+                                <Button Grid.Column="1"
+                                        x:Uid="Chat_MergeToMainTip" Content="Merge" ToolTipService.ToolTip="Merge to main"
                                         Click="MergeBranch_Click"
                                         Tag="{Binding Conversation.Id}"
                                         Padding="4,2,4,2"
                                         MinHeight="24"
-                                        MinWidth="24">
-                                    <FontIcon Glyph="&#xE8A5;" FontSize="10" Foreground="{ThemeResource TextSecondaryBrush}" />
-                                </Button>
-                                <Button Grid.Column="3"
-                                        x:Uid="Chat_DeleteBranchTip" ToolTipService.ToolTip="Delete branch"
+                                        MinWidth="24" />
+                                <Button Grid.Column="2"
+                                        x:Uid="Chat_DeleteBranchTip" Content="Delete" ToolTipService.ToolTip="Delete branch"
                                         Click="DeleteBranch_Click"
                                         Tag="{Binding Conversation.Id}"
                                         Padding="4,2,4,2"
                                         MinHeight="24"
-                                        MinWidth="24">
-                                    <FontIcon Glyph="&#xE74D;" FontSize="10" Foreground="{ThemeResource ErrorBrush}" />
-                                </Button>
+                                        MinWidth="24" />
                             </Grid>
                         </DataTemplate>
                     </TreeView.ItemTemplate>
@@ -407,14 +374,11 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                        <FontIcon Glyph="&#xE8BD;" FontSize="11"
-                                  Foreground="{ThemeResource TextTertiaryBrush}" />
-                        <TextBlock Style="{StaticResource CaptionStyle}">
-                            <Run Text="{x:Bind ViewModel.Conversations.Count, Mode=OneWay}" />
-                            <Run x:Uid="Chat_ConversationsCountRun" Text="conversations" />
-                        </TextBlock>
-                    </StackPanel>
+                    <TextBlock VerticalAlignment="Center"
+                               Style="{StaticResource CaptionStyle}">
+                        <Run Text="{x:Bind ViewModel.Conversations.Count, Mode=OneWay}" />
+                        <Run x:Uid="Chat_ConversationsCountRun" Text="conversations" />
+                    </TextBlock>
 
                     <!-- Exports every listed conversation in one pass; the per-conversation
                          export dialog only ever covers the open thread. -->
@@ -422,11 +386,8 @@
                             Style="{StaticResource GhostButtonStyle}"
                             Padding="4" MinWidth="0" MinHeight="0"
                             Click="OnExportAllConversationsClick"
-                            x:Uid="Chat_ExportAllTip" ToolTipService.ToolTip="Export all conversations"
-                            AutomationProperties.Name="Export all conversations">
-                        <FontIcon Glyph="&#xEDE1;" FontSize="11"
-                                  Foreground="{ThemeResource TextTertiaryBrush}" />
-                    </Button>
+                            x:Uid="Chat_ExportAllTip" Content="Export all" ToolTipService.ToolTip="Export all conversations"
+                            AutomationProperties.Name="Export all conversations" />
                 </Grid>
             </Border>
         </Grid>
@@ -468,14 +429,11 @@
 
                     <!-- Toggle sidebar button -->
                     <Button Grid.Column="0"
-                            Style="{StaticResource IconButtonStyle}"
+                            Style="{StaticResource ToolbarButtonStyle}"
                             Command="{x:Bind ViewModel.ToggleConversationPaneCommand}"
-                            x:Uid="Chat_ToggleSidebarBtn" ToolTipService.ToolTip="Toggle sidebar"
+                            x:Uid="Chat_ToggleSidebarBtn" Content="Conversations" ToolTipService.ToolTip="Toggle sidebar"
                             AutomationProperties.Name="Toggle sidebar"
-                            Margin="0,0,8,0">
-                        <FontIcon Glyph="&#xE700;" FontSize="16"
-                                  Foreground="{ThemeResource TextSecondaryBrush}" />
-                    </Button>
+                            Margin="0,0,8,0" />
 
                     <!-- Model selector -->
                     <ComboBox Grid.Column="1"
@@ -524,16 +482,12 @@
                             Margin="0,0,4,0"
                             x:Uid="Chat_SystemPromptTip" ToolTipService.ToolTip="System prompt"
                             AutomationProperties.LabeledBy="{x:Bind SystemPromptLabel}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <FontIcon Glyph="&#xE771;" FontSize="14"
-                                      Foreground="{ThemeResource TextSecondaryBrush}" />
-                            <TextBlock x:Name="SystemPromptLabel"
-                                       Text="{x:Bind ViewModel.ActiveSystemPromptName, Mode=OneWay, TargetNullValue='Prompt'}"
-                                       Style="{StaticResource CaptionStyle}"
-                                       Foreground="{ThemeResource TextSecondaryBrush}"
-                                       MaxWidth="100"
-                                       TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
+                        <TextBlock x:Name="SystemPromptLabel"
+                                   Text="{x:Bind ViewModel.ActiveSystemPromptName, Mode=OneWay, TargetNullValue='Prompt'}"
+                                   Style="{StaticResource CaptionStyle}"
+                                   Foreground="{ThemeResource TextSecondaryBrush}"
+                                   MaxWidth="100"
+                                   TextTrimming="CharacterEllipsis" />
 
                         <Button.Flyout>
                             <Flyout x:Name="SystemPromptFlyout" Placement="Bottom">
@@ -553,12 +507,8 @@
                                             Padding="8,4,8,4"
                                             MinHeight="32"
                                             AutomationProperties.LabeledBy="{x:Bind NoSystemPromptLabel}">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
-                                            <FontIcon Glyph="&#xE711;" FontSize="12"
-                                                      Foreground="{ThemeResource TextTertiaryBrush}" />
-                                            <TextBlock x:Name="NoSystemPromptLabel" x:Uid="Chat_NoSystemPrompt" Text="No system prompt"
-                                                       Style="{StaticResource BodySmallStyle}" />
-                                        </StackPanel>
+                                        <TextBlock x:Name="NoSystemPromptLabel" x:Uid="Chat_NoSystemPrompt" Text="No system prompt"
+                                                   Style="{StaticResource BodySmallStyle}" />
                                     </Button>
 
                                     <Border Style="{StaticResource SeparatorStyle}" Margin="0,2,0,2" />
@@ -594,16 +544,12 @@
                             Margin="0,0,4,0"
                             x:Uid="Chat_AssignFolderTip" ToolTipService.ToolTip="Assign folder"
                             AutomationProperties.LabeledBy="{x:Bind FolderLabel}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <FontIcon Glyph="&#xE8B7;" FontSize="14"
-                                      Foreground="{ThemeResource TextSecondaryBrush}" />
-                            <TextBlock x:Name="FolderLabel"
-                                       Text="{x:Bind ViewModel.ActiveFolderFilter, Mode=OneWay, TargetNullValue='Folder'}"
-                                       Style="{StaticResource CaptionStyle}"
-                                       Foreground="{ThemeResource TextSecondaryBrush}"
-                                       MaxWidth="80"
-                                       TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
+                        <TextBlock x:Name="FolderLabel"
+                                   Text="{x:Bind ViewModel.ActiveFolderFilter, Mode=OneWay, TargetNullValue='Folder'}"
+                                   Style="{StaticResource CaptionStyle}"
+                                   Foreground="{ThemeResource TextSecondaryBrush}"
+                                   MaxWidth="80"
+                                   TextTrimming="CharacterEllipsis" />
 
                         <Button.Flyout>
                             <Flyout Placement="Bottom">
@@ -671,36 +617,27 @@
 
                     <!-- Compare branches button -->
                     <Button Grid.Column="7"
-                            Style="{StaticResource IconButtonStyle}"
+                            Style="{StaticResource ToolbarButtonStyle}"
                             Command="{x:Bind ViewModel.CompareBranchesCommand}"
-                            x:Uid="Chat_CompareBranchesBtn" ToolTipService.ToolTip="Compare branches"
+                            x:Uid="Chat_CompareBranchesBtn" Content="Compare" ToolTipService.ToolTip="Compare branches"
                             AutomationProperties.Name="Compare branches"
                             Margin="0,0,4,0"
-                            Visibility="{x:Bind ViewModel.HasBranches, Mode=OneWay}">
-                        <FontIcon Glyph="&#xE735;" FontSize="14"
-                                  Foreground="{ThemeResource TextAccentBrush}" />
-                    </Button>
+                            Visibility="{x:Bind ViewModel.HasBranches, Mode=OneWay}" />
 
                     <!-- Refresh connection button -->
                     <Button Grid.Column="8"
-                            Style="{StaticResource IconButtonStyle}"
+                            Style="{StaticResource ToolbarButtonStyle}"
                             Command="{x:Bind ViewModel.RefreshConnectionCommand}"
-                            x:Uid="Chat_RefreshConnBtn" ToolTipService.ToolTip="Refresh connection"
-                            AutomationProperties.Name="Refresh connection">
-                        <FontIcon Glyph="&#xE72C;" FontSize="14"
-                                  Foreground="{ThemeResource TextSecondaryBrush}" />
-                    </Button>
+                            x:Uid="Chat_RefreshConnBtn" Content="Reconnect" ToolTipService.ToolTip="Refresh connection"
+                            AutomationProperties.Name="Refresh connection" />
 
                     <!-- Export conversation button -->
                     <Button Grid.Column="9"
-                            Style="{StaticResource IconButtonStyle}"
-                            x:Uid="Chat_ExportConvBtn" ToolTipService.ToolTip="Export conversation"
+                            Style="{StaticResource ToolbarButtonStyle}"
+                            x:Uid="Chat_ExportConvBtn" Content="Export" ToolTipService.ToolTip="Export conversation"
                             AutomationProperties.Name="Export conversation"
                             Click="ExportButton_Click"
-                            Margin="4,0,0,0">
-                        <FontIcon Glyph="&#xEDE1;" FontSize="14"
-                                  Foreground="{ThemeResource TextSecondaryBrush}" />
-                    </Button>
+                            Margin="4,0,0,0" />
                 </Grid>
             </Border>
 
@@ -786,13 +723,9 @@
                                 MinHeight="32"
                                 x:Uid="Chat_RefreshSummaryTip" ToolTipService.ToolTip="Refresh the durable summary for this conversation"
                                 AutomationProperties.LabeledBy="{x:Bind SummaryRefreshLabel}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <FontIcon Glyph="&#xE72C;" FontSize="12"
-                                          Foreground="{ThemeResource TextSecondaryBrush}" />
-                                <TextBlock x:Name="SummaryRefreshLabel" Text="{x:Bind ViewModel.ConversationSummaryRefreshActionText, Mode=OneWay}"
-                                           Style="{StaticResource CaptionStyle}"
-                                           Foreground="{ThemeResource TextSecondaryBrush}" />
-                            </StackPanel>
+                            <TextBlock x:Name="SummaryRefreshLabel" Text="{x:Bind ViewModel.ConversationSummaryRefreshActionText, Mode=OneWay}"
+                                       Style="{StaticResource CaptionStyle}"
+                                       Foreground="{ThemeResource TextSecondaryBrush}" />
                         </Button>
 
                         <Button Style="{StaticResource GhostButtonStyle}"
@@ -801,13 +734,9 @@
                                 MinHeight="32"
                                 x:Uid="Chat_OpenInspectorTip" ToolTipService.ToolTip="Open the full context inspector"
                                 AutomationProperties.LabeledBy="{x:Bind InspectContextLabel}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <FontIcon Glyph="&#xE8F1;" FontSize="12"
-                                          Foreground="{ThemeResource TextSecondaryBrush}" />
-                                <TextBlock x:Name="InspectContextLabel" x:Uid="Chat_InspectContextLabel" Text="Inspect Context"
-                                           Style="{StaticResource CaptionStyle}"
-                                           Foreground="{ThemeResource TextSecondaryBrush}" />
-                            </StackPanel>
+                            <TextBlock x:Name="InspectContextLabel" x:Uid="Chat_InspectContextLabel" Text="Inspect Context"
+                                       Style="{StaticResource CaptionStyle}"
+                                       Foreground="{ThemeResource TextSecondaryBrush}" />
                         </Button>
                     </StackPanel>
                 </Grid>
@@ -823,18 +752,6 @@
                 <Border Style="{StaticResource WelcomeCardStyle}"
                         Visibility="{x:Bind ViewModel.HasNoMessages, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
                     <StackPanel Spacing="20" HorizontalAlignment="Center">
-
-                        <!-- Icon -->
-                        <Border Background="{ThemeResource AccentSubtleBrush}"
-                                CornerRadius="{StaticResource RPill}"
-                                Width="72" Height="72"
-                                HorizontalAlignment="Center">
-                            <FontIcon Glyph="&#xE8BD;"
-                                      FontSize="32"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      HorizontalAlignment="Center"
-                                      VerticalAlignment="Center" />
-                        </Border>
 
                         <StackPanel Spacing="8" HorizontalAlignment="Center">
                             <TextBlock x:Uid="Chat_EmptyTitle" Text="Start a Conversation"
@@ -864,20 +781,12 @@
                                         Spacing="8"
                                         HorizontalAlignment="Center">
                                 <Border Style="{StaticResource BadgeDefaultStyle}">
-                                    <StackPanel Orientation="Horizontal" Spacing="4">
-                                        <FontIcon Glyph="&#xE765;" FontSize="10"
-                                                  Foreground="{ThemeResource TextTertiaryBrush}" />
-                                        <TextBlock x:Uid="Chat_EnterToSend" Text="Enter to send"
-                                                   Style="{StaticResource CaptionStyle}" />
-                                    </StackPanel>
+                                    <TextBlock x:Uid="Chat_EnterToSend" Text="Enter to send"
+                                               Style="{StaticResource CaptionStyle}" />
                                 </Border>
                                 <Border Style="{StaticResource BadgeDefaultStyle}">
-                                    <StackPanel Orientation="Horizontal" Spacing="4">
-                                        <FontIcon Glyph="&#xE765;" FontSize="10"
-                                                  Foreground="{ThemeResource TextTertiaryBrush}" />
-                                        <TextBlock x:Uid="Chat_ShiftEnterNewLine" Text="Shift+Enter for new line"
-                                                   Style="{StaticResource CaptionStyle}" />
-                                    </StackPanel>
+                                    <TextBlock x:Uid="Chat_ShiftEnterNewLine" Text="Shift+Enter for new line"
+                                               Style="{StaticResource CaptionStyle}" />
                                 </Border>
                             </StackPanel>
                         </StackPanel>
@@ -963,43 +872,32 @@
                                                 Margin="4,0,0,0"
                                                 VerticalAlignment="Center"
                                                 Visibility="{x:Bind IsBranchPoint, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
-                                                <StackPanel Orientation="Horizontal" Spacing="2">
-                                                    <FontIcon Glyph="&#xE735;" FontSize="10" Foreground="{ThemeResource TextAccentBrush}" />
-                                                    <TextBlock Text="{x:Bind BranchCountAtPoint, Mode=OneWay}" FontSize="10" Foreground="{ThemeResource TextAccentBrush}" />
-                                                </StackPanel>
+                                                <TextBlock Text="{x:Bind BranchCountAtPoint, Mode=OneWay}" FontSize="10" Foreground="{ThemeResource TextAccentBrush}" />
                                             </Border>
 
                                             <!-- Edit button -->
                                             <Button Style="{StaticResource MessageActionButtonStyle}"
                                                     Click="OnEditMessageClick"
                                                     Tag="{x:Bind}"
-                                                    x:Uid="Chat_EditMessageTip" ToolTipService.ToolTip="Edit message">
-                                                <FontIcon Glyph="&#xE70F;" FontSize="12" />
-                                            </Button>
+                                                    x:Uid="Chat_EditMessageTip" Content="Edit" ToolTipService.ToolTip="Edit message" />
 
                                             <!-- Copy button -->
                                             <Button Style="{StaticResource MessageActionButtonStyle}"
                                                     Click="OnCopyMessageClick"
                                                     Tag="{x:Bind}"
-                                                    x:Uid="Chat_CopyUserMsgTip" ToolTipService.ToolTip="Copy to clipboard">
-                                                <FontIcon Glyph="&#xE8C8;" FontSize="12" />
-                                            </Button>
+                                                    x:Uid="Chat_CopyUserMsgTip" Content="Copy" ToolTipService.ToolTip="Copy to clipboard" />
 
                                             <!-- Branch from here button -->
                                             <Button Style="{StaticResource MessageActionButtonStyle}"
                                                     Click="BranchFromMessage_Click"
                                                     Tag="{x:Bind}"
-                                                    x:Uid="Chat_BranchFromHereTip" ToolTipService.ToolTip="Branch from here">
-                                                <FontIcon Glyph="&#xE735;" FontSize="12" />
-                                            </Button>
+                                                    x:Uid="Chat_BranchFromHereTip" Content="Branch" ToolTipService.ToolTip="Branch from here" />
 
                                             <!-- Delete button -->
                                             <Button Style="{StaticResource MessageActionButtonStyle}"
                                                     Click="OnDeleteMessageClick"
                                                     Tag="{x:Bind}"
-                                                    x:Uid="Chat_DeleteUserMsgTip" ToolTipService.ToolTip="Delete message">
-                                                <FontIcon Glyph="&#xE74D;" FontSize="12" />
-                                            </Button>
+                                                    x:Uid="Chat_DeleteUserMsgTip" Content="Delete" ToolTipService.ToolTip="Delete message" />
                                         </StackPanel>
                                     </StackPanel>
 
@@ -1143,42 +1041,32 @@
                                                         Click="OnThumbsUpClick"
                                                         Tag="{x:Bind}"
                                                         Opacity="{x:Bind IsThumbsUp, Mode=OneWay, Converter={StaticResource BoolToOpacityConverter}}"
-                                                        x:Uid="Chat_GoodResponseTip" ToolTipService.ToolTip="Good response">
-                                                    <FontIcon Glyph="&#xE8E1;" FontSize="12" />
-                                                </Button>
+                                                        x:Uid="Chat_GoodResponseTip" Content="Good" ToolTipService.ToolTip="Good response" />
 
                                                 <!-- Thumbs down -->
                                                 <Button Style="{StaticResource MessageActionButtonStyle}"
                                                         Click="OnThumbsDownClick"
                                                         Tag="{x:Bind}"
                                                         Opacity="{x:Bind IsThumbsDown, Mode=OneWay, Converter={StaticResource BoolToOpacityConverter}}"
-                                                        x:Uid="Chat_PoorResponseTip" ToolTipService.ToolTip="Poor response">
-                                                    <FontIcon Glyph="&#xE8E0;" FontSize="12" />
-                                                </Button>
+                                                        x:Uid="Chat_PoorResponseTip" Content="Poor" ToolTipService.ToolTip="Poor response" />
 
                                                 <!-- Copy -->
                                                 <Button Style="{StaticResource MessageActionButtonStyle}"
                                                         Click="OnCopyMessageClick"
                                                         Tag="{x:Bind}"
-                                                        x:Uid="Chat_CopyAiMsgTip" ToolTipService.ToolTip="Copy to clipboard">
-                                                    <FontIcon Glyph="&#xE8C8;" FontSize="12" />
-                                                </Button>
+                                                        x:Uid="Chat_CopyAiMsgTip" Content="Copy" ToolTipService.ToolTip="Copy to clipboard" />
 
                                                 <!-- Regenerate -->
                                                 <Button Style="{StaticResource MessageActionButtonStyle}"
                                                         Click="OnRegenerateMessageClick"
                                                         Tag="{x:Bind}"
-                                                        x:Uid="Chat_RegenerateTip" ToolTipService.ToolTip="Regenerate response">
-                                                    <FontIcon Glyph="&#xE72C;" FontSize="12" />
-                                                </Button>
+                                                        x:Uid="Chat_RegenerateTip" Content="Regenerate" ToolTipService.ToolTip="Regenerate response" />
 
                                                 <!-- Delete -->
                                                 <Button Style="{StaticResource MessageActionButtonStyle}"
                                                         Click="OnDeleteMessageClick"
                                                         Tag="{x:Bind}"
-                                                        x:Uid="Chat_DeleteAiMsgTip" ToolTipService.ToolTip="Delete message">
-                                                    <FontIcon Glyph="&#xE74D;" FontSize="12" />
-                                                </Button>
+                                                        x:Uid="Chat_DeleteAiMsgTip" Content="Delete" ToolTipService.ToolTip="Delete message" />
                                             </StackPanel>
                                         </Grid>
                                     </StackPanel>
@@ -1308,13 +1196,9 @@
                                                     MinHeight="28"
                                                     x:Uid="Chat_RefreshSummaryTip2" ToolTipService.ToolTip="Refresh the durable summary for this conversation"
                                                     AutomationProperties.LabeledBy="{x:Bind SummaryRefreshStripLabel}">
-                                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                                    <FontIcon Glyph="&#xE72C;" FontSize="11"
-                                                              Foreground="{ThemeResource TextSecondaryBrush}" />
-                                                    <TextBlock x:Name="SummaryRefreshStripLabel" Text="{x:Bind ViewModel.ConversationSummaryRefreshActionText, Mode=OneWay}"
-                                                               Style="{StaticResource CaptionStyle}"
-                                                               Foreground="{ThemeResource TextSecondaryBrush}" />
-                                                </StackPanel>
+                                                <TextBlock x:Name="SummaryRefreshStripLabel" Text="{x:Bind ViewModel.ConversationSummaryRefreshActionText, Mode=OneWay}"
+                                                           Style="{StaticResource CaptionStyle}"
+                                                           Foreground="{ThemeResource TextSecondaryBrush}" />
                                             </Button>
                                         </Grid>
 
@@ -1502,10 +1386,8 @@
                                                                 Style="{StaticResource MessageActionButtonStyle}"
                                                                 Click="OnDeleteMemoryClick"
                                                                 Tag="{x:Bind}"
-                                                                x:Uid="Chat_DeleteMemoryTip" ToolTipService.ToolTip="Delete memory"
-                                                                VerticalAlignment="Center">
-                                                            <FontIcon Glyph="&#xE74D;" FontSize="12" />
-                                                        </Button>
+                                                                x:Uid="Chat_DeleteMemoryTip" Content="Delete" ToolTipService.ToolTip="Delete memory"
+                                                                VerticalAlignment="Center" />
                                                     </Grid>
                                                 </DataTemplate>
                                             </ItemsRepeater.ItemTemplate>
@@ -1547,15 +1429,11 @@
                             Margin="0,0,0,8">
                         <Border Style="{StaticResource BadgeAccentStyle}"
                                 HorizontalAlignment="Left">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <FontIcon Glyph="&#xE771;" FontSize="10"
-                                          Foreground="{ThemeResource TextAccentBrush}" />
-                                <TextBlock Style="{StaticResource CaptionStyle}"
-                                           Foreground="{ThemeResource TextAccentBrush}">
-                                    <Run x:Uid="Chat_PromptRun" Text="Prompt:" />
-                                    <Run Text="{x:Bind ViewModel.ActiveSystemPromptName, Mode=OneWay}" />
-                                </TextBlock>
-                            </StackPanel>
+                            <TextBlock Style="{StaticResource CaptionStyle}"
+                                       Foreground="{ThemeResource TextAccentBrush}">
+                                <Run x:Uid="Chat_PromptRun" Text="Prompt:" />
+                                <Run Text="{x:Bind ViewModel.ActiveSystemPromptName, Mode=OneWay}" />
+                            </TextBlock>
                         </Border>
                     </Border>
 
@@ -1586,17 +1464,14 @@
                                     Margin="0,0,0,2">
 
                             <!-- Idle: Microphone button (click to start recording, right-click to pick file) -->
-                            <Button Style="{StaticResource IconButtonStyle}"
+                            <Button Style="{StaticResource ToolbarButtonStyle}"
                                     Padding="12,8,12,8"
                                     MinHeight="44"
                                     MinWidth="44"
                                     Command="{x:Bind ViewModel.ToggleVoiceRecordingCommand}"
                                     Visibility="{x:Bind ViewModel.IsVoiceActive, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}"
-                                    x:Uid="Chat_VoiceInputTip" ToolTipService.ToolTip="Voice input - click to record"
-                                    RightTapped="OnMicRightTapped">
-                                <FontIcon Glyph="&#xE720;" FontSize="16"
-                                          Foreground="{ThemeResource TextSecondaryBrush}" />
-                            </Button>
+                                    x:Uid="Chat_VoiceInputTip" Content="Voice" ToolTipService.ToolTip="Voice input - click to record"
+                                    RightTapped="OnMicRightTapped" />
 
                             <!-- Recording: Stop button with red indicator -->
                             <Button Style="{StaticResource SecondaryButtonStyle}"
@@ -1607,16 +1482,12 @@
                                     Command="{x:Bind ViewModel.ToggleVoiceRecordingCommand}"
                                     Visibility="{x:Bind ViewModel.IsRecording, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
                                     x:Uid="Chat_StopRecordingTip" ToolTipService.ToolTip="Stop recording and transcribe">
-                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <Ellipse Width="8" Height="8"
-                                             Fill="{ThemeResource ErrorBrush}" />
-                                    <FontIcon Glyph="&#xE72A;" FontSize="14"
-                                              Foreground="{ThemeResource ErrorBrush}" />
-                                </StackPanel>
+                                <Ellipse Width="8" Height="8"
+                                         Fill="{ThemeResource ErrorBrush}" />
                             </Button>
 
                             <!-- Processing: Transcribing spinner -->
-                            <Button Style="{StaticResource IconButtonStyle}"
+                            <Button Style="{StaticResource ToolbarButtonStyle}"
                                     Padding="12,8,12,8"
                                     MinHeight="44"
                                     MinWidth="44"
@@ -1635,12 +1506,9 @@
                                       MinHeight="44"
                                       MinWidth="44"
                                       IsChecked="{x:Bind ViewModel.IsResearchMode, Mode=TwoWay}"
-                                      x:Uid="Chat_ResearchModeToggle"
+                                      x:Uid="Chat_ResearchModeToggle" Content="Research"
                                       AutomationProperties.Name="Research mode"
-                                      ToolTipService.ToolTip="{x:Bind ViewModel.ResearchModeTooltip, Mode=OneWay}">
-                            <FontIcon Glyph="&#xE774;" FontSize="16"
-                                      Foreground="{ThemeResource TextSecondaryBrush}" />
-                        </ToggleButton>
+                                      ToolTipService.ToolTip="{x:Bind ViewModel.ResearchModeTooltip, Mode=OneWay}" />
 
                         <ToggleButton Grid.Column="3"
                                       Style="{StaticResource GhostToggleButtonStyle}"
@@ -1648,10 +1516,7 @@
                                       MinHeight="44"
                                       MinWidth="44"
                                       IsChecked="{x:Bind ViewModel.IsContextInspectorOpen, Mode=TwoWay}"
-                                      x:Uid="Chat_InspectAssembledTip" ToolTipService.ToolTip="Inspect the latest assembled chat context">
-                            <FontIcon Glyph="&#xE8F1;" FontSize="16"
-                                      Foreground="{ThemeResource TextSecondaryBrush}" />
-                        </ToggleButton>
+                                      x:Uid="Chat_InspectAssembledTip" Content="Context" ToolTipService.ToolTip="Inspect the latest assembled chat context" />
 
                         <ComboBox Grid.Column="4"
                                   MinHeight="44"
@@ -1661,25 +1526,13 @@
                                   ToolTipService.ToolTip="{x:Bind ViewModel.OrchestrationModeTooltip, Mode=OneWay}"
                                   VerticalAlignment="Bottom">
                             <ComboBoxItem>
-                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <FontIcon Glyph="&#xE77B;" FontSize="12"
-                                              Foreground="{ThemeResource TextSecondaryBrush}" />
-                                    <TextBlock x:Uid="Chat_ModeSolo" Text="Solo" Style="{StaticResource CaptionStyle}" />
-                                </StackPanel>
+                                <TextBlock x:Uid="Chat_ModeSolo" Text="Solo" Style="{StaticResource CaptionStyle}" />
                             </ComboBoxItem>
                             <ComboBoxItem>
-                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <FontIcon Glyph="&#xE8FD;" FontSize="12"
-                                              Foreground="{ThemeResource TextSecondaryBrush}" />
-                                    <TextBlock x:Uid="Chat_ModeMulti" Text="Multi" Style="{StaticResource CaptionStyle}" />
-                                </StackPanel>
+                                <TextBlock x:Uid="Chat_ModeMulti" Text="Multi" Style="{StaticResource CaptionStyle}" />
                             </ComboBoxItem>
                             <ComboBoxItem>
-                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <FontIcon Glyph="&#xE8F2;" FontSize="12"
-                                              Foreground="{ThemeResource TextSecondaryBrush}" />
-                                    <TextBlock x:Uid="Chat_ModeDebate" Text="Debate" Style="{StaticResource CaptionStyle}" />
-                                </StackPanel>
+                                <TextBlock x:Uid="Chat_ModeDebate" Text="Debate" Style="{StaticResource CaptionStyle}" />
                             </ComboBoxItem>
                         </ComboBox>
 
@@ -1696,10 +1549,8 @@
                                     MinWidth="44"
                                     Command="{x:Bind ViewModel.SendMessageCommand}"
                                     Visibility="{x:Bind ViewModel.IsGenerating, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}"
-                                    x:Uid="Chat_SendBtn" ToolTipService.ToolTip="Send message (Enter)"
-                                    AutomationProperties.Name="Send message">
-                                <FontIcon Glyph="&#xE724;" FontSize="16" />
-                            </Button>
+                                    x:Uid="Chat_SendBtn" Content="Send" ToolTipService.ToolTip="Send message (Enter)"
+                                    AutomationProperties.Name="Send message" />
 
                             <!-- Stop button (visible when generating) -->
                             <Button Style="{StaticResource SecondaryButtonStyle}"
@@ -1709,11 +1560,8 @@
                                     BorderBrush="{ThemeResource ErrorBrush}"
                                     Command="{x:Bind ViewModel.StopGenerationCommand}"
                                     Visibility="{x:Bind ViewModel.IsGenerating, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
-                                    x:Uid="Chat_StopGenBtn" ToolTipService.ToolTip="Stop generation"
-                                    AutomationProperties.Name="Stop generation">
-                                <FontIcon Glyph="&#xE71A;" FontSize="16"
-                                          Foreground="{ThemeResource ErrorBrush}" />
-                            </Button>
+                                    x:Uid="Chat_StopGenBtn" Content="Stop" ToolTipService.ToolTip="Stop generation"
+                                    AutomationProperties.Name="Stop generation" />
                         </StackPanel>
                     </Grid>
                 </Grid>

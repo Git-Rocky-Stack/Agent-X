@@ -51,7 +51,7 @@ public sealed class SystemTrayService : IDisposable
     /// <summary>
     /// Gets or sets the tooltip text displayed when hovering over the tray icon.
     /// </summary>
-    public string TooltipText { get; set; } = "Agent-X \u2014 Intelligence Hub";
+    public string TooltipText { get; set; } = "Agent-X - Intelligence Hub";
 
     /// <summary>
     /// Raised when the user double-clicks the tray icon.
@@ -108,7 +108,7 @@ public sealed class SystemTrayService : IDisposable
             }
             else
             {
-                Log.Warning("Failed to register global hotkey Win+Shift+A \u2014 may already be in use");
+                Log.Warning("Failed to register global hotkey Win+Shift+A: it may already be in use");
             }
         }
         catch (Exception ex)

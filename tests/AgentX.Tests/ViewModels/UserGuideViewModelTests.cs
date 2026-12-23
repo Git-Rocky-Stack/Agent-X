@@ -111,17 +111,6 @@ public class UserGuideViewModelTests
     }
 
     [Fact]
-    public void Each_section_has_icon_glyph()
-    {
-        var sut = new UserGuideViewModel();
-
-        foreach (var section in sut.Sections)
-        {
-            section.IconGlyph.Should().NotBeNullOrEmpty();
-        }
-    }
-
-    [Fact]
     public void Welcome_section_is_first()
     {
         var sut = new UserGuideViewModel();

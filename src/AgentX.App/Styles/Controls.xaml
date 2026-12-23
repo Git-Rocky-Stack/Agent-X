@@ -82,21 +82,21 @@
     </Style>
 
     <!-- ===============================================================
-         ICON BUTTON (Circular, for toolbar actions)
+         TOOLBAR BUTTON (compact text button for page and panel toolbars)
+         Sized by its label. It replaced a 36px circular icon button: the
+         console names its controls in words, never in icons.
          =============================================================== -->
 
-    <Style x:Key="IconButtonStyle" TargetType="Button">
+    <Style x:Key="ToolbarButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="Foreground" Value="{ThemeResource TextSecondaryBrush}" />
         <Setter Property="BorderThickness" Value="0" />
-        <!-- W=H=36, so RPill keeps this a perfect circle (the only
-             permitted "round" shape - pills are forbidden). -->
-        <Setter Property="CornerRadius" Value="{StaticResource RPill}" />
-        <Setter Property="Padding" Value="8" />
-        <Setter Property="Width" Value="36" />
-        <Setter Property="Height" Value="36" />
-        <Setter Property="MinWidth" Value="36" />
-        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="CornerRadius" Value="{StaticResource RControl}" />
+        <Setter Property="Padding" Value="8,4,8,4" />
+        <Setter Property="FontFamily" Value="{StaticResource FontPrimary}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="MinHeight" Value="32" />
     </Style>
 
     <!-- ===============================================================
@@ -242,6 +242,14 @@
         <Setter Property="Height" Value="1" />
         <Setter Property="HorizontalAlignment" Value="Stretch" />
         <Setter Property="Margin" Value="0,8,0,8" />
+    </Style>
+
+    <!-- Ruled row: one line of a specification list. The hairline under each
+         row does the separating, so lists carry no bullet or check mark. -->
+    <Style x:Key="SpecRowStyle" TargetType="Border">
+        <Setter Property="BorderBrush" Value="{ThemeResource BorderSubtleBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Padding" Value="0,0,0,8" />
     </Style>
 
     <!-- ===============================================================

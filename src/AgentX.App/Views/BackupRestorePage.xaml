@@ -94,12 +94,9 @@
 
                             <!-- The estimate is taken once on load and goes stale as
                                  documents are added, so it needs a way to be refreshed. -->
-                            <Button Content="&#xE72C;"
+                            <Button Content="Recalculate"
                                     Command="{x:Bind ViewModel.EstimateBackupSizeCommand}"
-                                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
-                                    FontSize="12"
-                                    Style="{StaticResource GhostButtonStyle}"
-                                    Padding="4" MinWidth="0" MinHeight="0"
+                                    Style="{StaticResource ToolbarButtonStyle}"
                                     VerticalAlignment="Center"
                                     x:Uid="Backup_RecalculateTip" ToolTipService.ToolTip="Recalculate estimate"
                                     AutomationProperties.Name="Recalculate estimate" />
@@ -350,21 +347,13 @@
                                         Padding="16">
                                     <Grid ColumnSpacing="16">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
 
-                                        <!-- Icon -->
-                                        <FontIcon Grid.Column="0"
-                                                  Glyph="&#xE8F1;"
-                                                  FontSize="20"
-                                                  Foreground="{ThemeResource AccentPrimaryBrush}"
-                                                  VerticalAlignment="Center" />
-
                                         <!-- Details -->
-                                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                        <StackPanel Spacing="2" VerticalAlignment="Center">
                                             <TextBlock Text="{x:Bind FileName}"
                                                        Style="{StaticResource BodyStyle}"
                                                        FontWeight="SemiBold"
@@ -380,7 +369,7 @@
 
                                         <!-- Integrity Badge - label + color bound to real IsValid
                                              state instead of a constant green "Valid". -->
-                                        <Border Grid.Column="2"
+                                        <Border Grid.Column="1"
                                                 CornerRadius="{StaticResource RControl}"
                                                 Background="{ThemeResource AccentSubtleBrush}"
                                                 Padding="8,2"
@@ -391,25 +380,20 @@
                                         </Border>
 
                                         <!-- Actions -->
-                                        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4"
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4"
                                                     VerticalAlignment="Center">
-                                            <Button Content="&#xE72C;"
-                                                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
+                                            <Button Content="Restore"
                                                     x:Uid="Backup_RestoreThisBackupTip" ToolTipService.ToolTip="Restore this backup"
                                                     AutomationProperties.Name="Restore this backup"
-                                                    Style="{StaticResource GhostButtonStyle}"
+                                                    Style="{StaticResource ToolbarButtonStyle}"
                                                     Tag="{x:Bind FilePath}"
-                                                    Click="OnRestoreFromHistoryClick"
-                                                    Padding="8" MinWidth="0" MinHeight="0" />
-                                            <Button Content="&#xE74D;"
-                                                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
+                                                    Click="OnRestoreFromHistoryClick" />
+                                            <Button Content="Delete"
                                                     x:Uid="Backup_DeleteBackupTip" ToolTipService.ToolTip="Delete backup"
                                                     AutomationProperties.Name="Delete backup"
-                                                    Foreground="{ThemeResource ErrorBrush}"
-                                                    Style="{StaticResource GhostButtonStyle}"
+                                                    Style="{StaticResource ToolbarButtonStyle}"
                                                     Tag="{x:Bind Id}"
-                                                    Click="OnDeleteBackupClick"
-                                                    Padding="8" MinWidth="0" MinHeight="0" />
+                                                    Click="OnDeleteBackupClick" />
                                         </StackPanel>
                                     </Grid>
                                 </Border>

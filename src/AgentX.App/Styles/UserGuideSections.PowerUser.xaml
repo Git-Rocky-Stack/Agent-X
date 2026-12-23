@@ -17,20 +17,9 @@
         <Border Style="{StaticResource CardStyle}">
             <StackPanel Spacing="16">
                 <!-- Section Header -->
-                <Grid ColumnSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <FontIcon Glyph="&#xE8C8;"
-                              FontFamily="Segoe MDL2 Assets"
-                              FontSize="20"
-                              Foreground="{ThemeResource TextAccentBrush}" />
-                    <TextBlock Grid.Column="1"
-                               x:Uid="UserGuide_AdvancedQueries_Title"
-                               Style="{StaticResource HeadingMediumStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
-                </Grid>
+                <TextBlock x:Uid="UserGuide_AdvancedQueries_Title"
+                           Style="{StaticResource HeadingMediumStyle}"
+                           AutomationProperties.HeadingLevel="Level2" />
 
                 <TextBlock Style="{StaticResource BodyStyle}"
                            x:Uid="UserGuide_AdvancedQueries_Description" />
@@ -41,71 +30,39 @@
 
                 <StackPanel Spacing="8">
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="16"
-                                      Foreground="{ThemeResource TextAccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock Text="Collection Scoping"
-                                           Style="{StaticResource AccentBodyStyle}" />
-                                <TextBlock x:Uid="UserGuide_AdvancedQueries_Technique1"
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Collection Scoping"
+                                       Style="{StaticResource AccentBodyStyle}" />
+                            <TextBlock x:Uid="UserGuide_AdvancedQueries_Technique1"
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE916;" FontFamily="Segoe MDL2 Assets" FontSize="16"
-                                      Foreground="{ThemeResource TextAccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock Text="Time-Bounding"
-                                           Style="{StaticResource AccentBodyStyle}" />
-                                <TextBlock x:Uid="UserGuide_AdvancedQueries_Technique2"
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Time-Bounding"
+                                       Style="{StaticResource AccentBodyStyle}" />
+                            <TextBlock x:Uid="UserGuide_AdvancedQueries_Technique2"
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE8F1;" FontFamily="Segoe MDL2 Assets" FontSize="16"
-                                      Foreground="{ThemeResource TextAccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock Text="Comparative Queries"
-                                           Style="{StaticResource AccentBodyStyle}" />
-                                <TextBlock x:Uid="UserGuide_AdvancedQueries_Technique3"
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Comparative Queries"
+                                       Style="{StaticResource AccentBodyStyle}" />
+                            <TextBlock x:Uid="UserGuide_AdvancedQueries_Technique3"
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE8F1;" FontFamily="Segoe MDL2 Assets" FontSize="16"
-                                      Foreground="{ThemeResource TextAccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock Text="Structured Output"
-                                           Style="{StaticResource AccentBodyStyle}" />
-                                <TextBlock x:Uid="UserGuide_AdvancedQueries_Technique4"
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock Text="Structured Output"
+                                       Style="{StaticResource AccentBodyStyle}" />
+                            <TextBlock x:Uid="UserGuide_AdvancedQueries_Technique4"
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
                     </Border>
                 </StackPanel>
             </StackPanel>
@@ -119,20 +76,9 @@
         <Border Style="{StaticResource CardStyle}">
             <StackPanel Spacing="16">
                 <!-- Section Header -->
-                <Grid ColumnSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <FontIcon Glyph="&#xE9C9;"
-                              FontFamily="Segoe MDL2 Assets"
-                              FontSize="20"
-                              Foreground="{ThemeResource TextAccentBrush}" />
-                    <TextBlock Grid.Column="1"
-                               x:Uid="UserGuide_PerformanceTuning_Title"
-                               Style="{StaticResource HeadingMediumStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
-                </Grid>
+                <TextBlock x:Uid="UserGuide_PerformanceTuning_Title"
+                           Style="{StaticResource HeadingMediumStyle}"
+                           AutomationProperties.HeadingLevel="Level2" />
 
                 <TextBlock Style="{StaticResource BodyStyle}"
                            x:Uid="UserGuide_PerformanceTuning_Description" />
@@ -172,20 +118,9 @@
         <Border Style="{StaticResource CardStyle}">
             <StackPanel Spacing="16">
                 <!-- Section Header -->
-                <Grid ColumnSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <FontIcon Glyph="&#xE89C;"
-                              FontFamily="Segoe MDL2 Assets"
-                              FontSize="20"
-                              Foreground="{ThemeResource TextAccentBrush}" />
-                    <TextBlock Grid.Column="1"
-                               x:Uid="UserGuide_Export_Title"
-                               Style="{StaticResource HeadingMediumStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
-                </Grid>
+                <TextBlock x:Uid="UserGuide_Export_Title"
+                           Style="{StaticResource HeadingMediumStyle}"
+                           AutomationProperties.HeadingLevel="Level2" />
 
                 <TextBlock Style="{StaticResource BodyStyle}"
                            x:Uid="UserGuide_Export_Description" />

@@ -66,18 +66,6 @@
     </Style>
 
     <!-- ===============================================================
-         FILE TYPE ICON CONTAINER
-         Large icon area on the left side of a document card.
-         =============================================================== -->
-
-    <Style x:Key="FileTypeIconContainerStyle" TargetType="Border">
-        <Setter Property="Background" Value="{ThemeResource AccentSubtleBrush}" />
-        <Setter Property="CornerRadius" Value="{StaticResource RControl}" />
-        <Setter Property="Width" Value="48" />
-        <Setter Property="Height" Value="48" />
-    </Style>
-
-    <!-- ===============================================================
          COLLECTION TREE ITEM STYLE
          Tree view item for the collection sidebar list.
          =============================================================== -->

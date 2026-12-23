@@ -65,28 +65,23 @@
                     <!-- Google Calendar -->
                     <Grid ColumnSpacing="16">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <FontIcon Grid.Column="0"
-                                  Glyph="&#xE716;"
-                                  FontSize="24"
-                                  Foreground="{ThemeResource TextSecondaryBrush}"/>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock x:Uid="CalSet_GoogleCalendar" Text="Google Calendar"
                                        Style="{StaticResource BodyStrongStyle}"/>
                             <TextBlock Text="{x:Bind ViewModel.GoogleStatusText, Mode=OneWay}"
                                        Style="{StaticResource BodySecondaryStyle}"/>
                         </StackPanel>
-                        <Button Grid.Column="2"
+                        <Button Grid.Column="1"
                                 x:Uid="CalSet_Connect" Content="Connect"
                                 Command="{x:Bind ViewModel.ConnectGoogleCommand, Mode=OneWay}"
                                 Visibility="{x:Bind ViewModel.IsGoogleConnected, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}"
                                 Style="{StaticResource AccentButtonStyle}"
                                 MinWidth="120"/>
-                        <Button Grid.Column="2"
+                        <Button Grid.Column="1"
                                 x:Uid="CalSet_Disconnect" Content="Disconnect"
                                 Click="OnDisconnectGoogleClick"
                                 Visibility="{x:Bind ViewModel.IsGoogleConnected, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"
@@ -97,28 +92,23 @@
                     <!-- Outlook Calendar -->
                     <Grid ColumnSpacing="16">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <FontIcon Grid.Column="0"
-                                  Glyph="&#xE77B;"
-                                  FontSize="24"
-                                  Foreground="{ThemeResource TextSecondaryBrush}"/>
-                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
                             <TextBlock x:Uid="CalSet_OutlookCalendar" Text="Outlook Calendar"
                                        Style="{StaticResource BodyStrongStyle}"/>
                             <TextBlock Text="{x:Bind ViewModel.MicrosoftStatusText, Mode=OneWay}"
                                        Style="{StaticResource BodySecondaryStyle}"/>
                         </StackPanel>
-                        <Button Grid.Column="2"
+                        <Button Grid.Column="1"
                                 x:Uid="CalSet_Connect2" Content="Connect"
                                 Command="{x:Bind ViewModel.ConnectMicrosoftCommand, Mode=OneWay}"
                                 Visibility="{x:Bind ViewModel.IsMicrosoftConnected, Mode=OneWay, Converter={StaticResource InverseBoolToVisibility}}"
                                 Style="{StaticResource AccentButtonStyle}"
                                 MinWidth="120"/>
-                        <Button Grid.Column="2"
+                        <Button Grid.Column="1"
                                 x:Uid="CalSet_Disconnect2" Content="Disconnect"
                                 Click="OnDisconnectMicrosoftClick"
                                 Visibility="{x:Bind ViewModel.IsMicrosoftConnected, Mode=OneWay, Converter={StaticResource BoolToVisibility}}"

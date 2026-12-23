@@ -77,6 +77,15 @@ Temporal Identity entry under Fixed).
 - CI now compiles the WinUI app, audits the mobile app and the sample plugin for vulnerable
   NuGet packages, and audits the full browser extension dependency tree.
 
+### Changed
+
+- **The interface is words only.** More than 650 icons are gone from the navigation rail, buttons,
+  lists, headings and empty states, along with every bullet and em dash. Buttons that showed only
+  an icon now carry their label, and states that were only an icon are written out (Pinned,
+  Favorite, Imported, Failed), in all six languages.
+- **The navigation rail hides and shows** with the new Menu button at the left of the status strip,
+  in place of the narrow icon-only rail.
+
 ### Fixed
 
 **Indexing, search and RAG**

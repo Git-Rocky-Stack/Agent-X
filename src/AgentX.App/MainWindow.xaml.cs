@@ -183,7 +183,7 @@ public sealed partial class MainWindow : Window
 
     /// <summary>
     /// Registers the palette's pages from the navigation rail itself: the same tags,
-    /// localized labels, icon glyphs and group placards, in rail order. The palette
+    /// localized labels and group placards, in rail order. The palette
     /// used to carry its own hardcoded English list of nine pages; the rail has
     /// twenty-nine. Deriving one from the other is what keeps them in parity.
     /// </summary>
@@ -204,7 +204,6 @@ public sealed partial class MainWindow : Window
                 item.Content?.ToString() ?? tag,
                 groupLabel,
                 order,
-                (item.Icon as FontIcon)?.Glyph ?? string.Empty,
                 catalog.PageChordDisplay(tag)));
         }
 

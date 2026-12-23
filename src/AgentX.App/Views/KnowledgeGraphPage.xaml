@@ -78,10 +78,6 @@
                                  Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                  Padding="36,8,12,8"
                                  CornerRadius="{StaticResource RControl}" />
-                        <FontIcon Glyph="&#xE721;" FontSize="14"
-                                  Foreground="{ThemeResource TextTertiaryBrush}"
-                                  HorizontalAlignment="Left" VerticalAlignment="Center"
-                                  Margin="12,0,0,0" IsHitTestVisible="False" />
                         <!-- Search match count badge -->
                         <Border Background="{ThemeResource AccentSubtleBrush}"
                                 CornerRadius="{StaticResource RControl}"
@@ -153,10 +149,7 @@
                                 Command="{x:Bind ViewModel.RefreshGraphCommand}"
                                 x:Uid="Graph_RebuildTheKnowledgeGraphTip" ToolTipService.ToolTip="Rebuild the knowledge graph"
                                 AutomationProperties.LabeledBy="{x:Bind RefreshLabel}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <FontIcon Glyph="&#xE72C;" FontSize="14" />
-                                <TextBlock x:Name="RefreshLabel" x:Uid="Graph_Refresh" Text="Refresh" FontWeight="SemiBold" FontSize="12" />
-                            </StackPanel>
+                            <TextBlock x:Name="RefreshLabel" x:Uid="Graph_Refresh" Text="Refresh" FontWeight="SemiBold" FontSize="12" />
                         </Button>
                     </StackPanel>
                 </Grid>
@@ -211,9 +204,7 @@
                         <Button Style="{StaticResource GhostButtonStyle}"
                                 Padding="8,4,8,4" MinHeight="32" MinWidth="32"
                                 Command="{x:Bind ViewModel.ZoomOutCommand}"
-                                x:Uid="Graph_ZoomOutTip" ToolTipService.ToolTip="Zoom Out">
-                            <FontIcon Glyph="&#xE738;" FontSize="14" />
-                        </Button>
+                                x:Uid="Graph_ZoomOutTip" Content="Zoom out" ToolTipService.ToolTip="Zoom Out" />
 
                         <TextBlock Style="{StaticResource MonoSmallStyle}"
                                    VerticalAlignment="Center"
@@ -224,18 +215,14 @@
                         <Button Style="{StaticResource GhostButtonStyle}"
                                 Padding="8,4,8,4" MinHeight="32" MinWidth="32"
                                 Command="{x:Bind ViewModel.ZoomInCommand}"
-                                x:Uid="Graph_ZoomInTip" ToolTipService.ToolTip="Zoom In">
-                            <FontIcon Glyph="&#xE710;" FontSize="14" />
-                        </Button>
+                                x:Uid="Graph_ZoomInTip" Content="Zoom in" ToolTipService.ToolTip="Zoom In" />
 
                         <Border Width="1" Background="{ThemeResource BorderSubtleBrush}" Margin="2,4,2,4" />
 
                         <Button Style="{StaticResource GhostButtonStyle}"
                                 Padding="8,4,8,4" MinHeight="32" MinWidth="32"
                                 Command="{x:Bind ViewModel.ResetZoomCommand}"
-                                x:Uid="Graph_ResetZoomTip" ToolTipService.ToolTip="Reset Zoom">
-                            <FontIcon Glyph="&#xE9A6;" FontSize="14" />
-                        </Button>
+                                x:Uid="Graph_ResetZoomTip" Content="Reset" ToolTipService.ToolTip="Reset Zoom" />
                     </StackPanel>
                 </Border>
 
@@ -271,27 +258,16 @@
                 <Border Visibility="{x:Bind ShowEmptyState(ViewModel.IsLoading, ViewModel.GraphData), Mode=OneWay}"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center">
-                    <StackPanel Spacing="16" HorizontalAlignment="Center">
-                        <Border Background="{ThemeResource AccentSubtleBrush}"
-                                CornerRadius="{StaticResource RPill}"
-                                Width="72" Height="72"
-                                HorizontalAlignment="Center">
-                            <FontIcon Glyph="&#xE9D9;"
-                                      FontSize="32"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      HorizontalAlignment="Center"
-                                      VerticalAlignment="Center" />
-                        </Border>
-                        <StackPanel Spacing="8" HorizontalAlignment="Center">
-                            <TextBlock x:Uid="Graph_NoGraphData" Text="No Graph Data"
-                                       Style="{StaticResource HeadingMediumStyle}"
-                                       HorizontalAlignment="Center" />
-                            <TextBlock x:Uid="Graph_ImportDocumentsAndOrganize" Text="Import documents and organize them into collections to see relationships visualized here."
-                                       Style="{StaticResource BodySecondaryStyle}"
-                                       TextWrapping="Wrap"
-                                       TextAlignment="Center"
-                                       MaxWidth="380" />
-                        </StackPanel>
+                    <StackPanel HorizontalAlignment="Center"
+                                Spacing="8">
+                        <TextBlock x:Uid="Graph_NoGraphData" Text="No Graph Data"
+                                   Style="{StaticResource HeadingMediumStyle}"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock x:Uid="Graph_ImportDocumentsAndOrganize" Text="Import documents and organize them into collections to see relationships visualized here."
+                                   Style="{StaticResource BodySecondaryStyle}"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   MaxWidth="380" />
                     </StackPanel>
                 </Border>
             </Grid>
@@ -367,10 +343,7 @@
                                 <Button Style="{StaticResource GhostButtonStyle}"
                                         Padding="4,2,4,2" MinHeight="20" MinWidth="20"
                                         Command="{x:Bind ViewModel.ClearClusterHighlightCommand}"
-                                        x:Uid="Graph_ClearClusterHighlightTip" ToolTipService.ToolTip="Clear cluster highlight">
-                                    <FontIcon Glyph="&#xE711;" FontSize="10"
-                                              Foreground="{ThemeResource TextAccentBrush}" />
-                                </Button>
+                                        x:Uid="Graph_ClearClusterHighlightTip" Content="Clear" ToolTipService.ToolTip="Clear cluster highlight" />
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -443,23 +416,15 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE946;" FontSize="14"
-                                  Foreground="{ThemeResource TextTertiaryBrush}"
-                                  VerticalAlignment="Center" />
-                        <TextBlock x:Uid="Graph_NodeDetails" Text="Node Details"
-                                   Style="{StaticResource HeadingSmallStyle}"
-                                   VerticalAlignment="Center" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Graph_NodeDetails" Text="Node Details"
+                               Style="{StaticResource HeadingSmallStyle}"
+                               VerticalAlignment="Center" />
 
                     <Button Grid.Column="1"
                             Style="{StaticResource GhostButtonStyle}"
                             Padding="8,4,8,4" MinHeight="28"
                             Command="{x:Bind ViewModel.ClearSelectionCommand}"
-                            x:Uid="Graph_CloseDetailsPanelTip" ToolTipService.ToolTip="Close details panel">
-                        <FontIcon Glyph="&#xE711;" FontSize="12"
-                                  Foreground="{ThemeResource TextSecondaryBrush}" />
-                    </Button>
+                            x:Uid="Graph_CloseDetailsPanelTip" Content="Close" ToolTipService.ToolTip="Close details panel" />
                 </Grid>
             </Border>
 

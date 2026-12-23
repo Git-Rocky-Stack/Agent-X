@@ -22,15 +22,7 @@ public sealed record JumpToItem(
     string Label,
     string? Subtitle,
     JumpToItemKind Kind,
-    Func<CancellationToken, Task> OpenAction)
-{
-    public string IconGlyph => Kind switch
-    {
-        JumpToItemKind.Conversation => "\uE90A",
-        JumpToItemKind.Document => "\uE8A5",
-        _ => "\uE8A5",
-    };
-}
+    Func<CancellationToken, Task> OpenAction);
 
 public partial class JumpToViewModel : ObservableObject
 {

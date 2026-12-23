@@ -192,7 +192,6 @@ public partial class QuickActionsViewModel : ObservableObject, IDisposable
             AddAction(new QuickActionRecommendedItem
             {
                 CategoryLabel = _localization.GetString("QuickAct_CategorySetup"),
-                IconGlyph = "\uE8B5",
                 Title = _localization.GetString("QuickAct_ActionImportTitle"),
                 Detail = _localization.GetString("QuickAct_ActionImportDetail"),
                 StatusLabel = _localization.GetString("QuickAct_StatusNoDocument"),
@@ -206,7 +205,6 @@ public partial class QuickActionsViewModel : ObservableObject, IDisposable
             AddAction(new QuickActionRecommendedItem
             {
                 CategoryLabel = _localization.GetString("QuickAct_CategoryReadiness"),
-                IconGlyph = "\uE8B1",
                 Title = _localization.GetString("QuickAct_ActionFinishIndexingTitle", selected.FileName),
                 Detail = _localization.GetString("QuickAct_ActionFinishIndexingDetail"),
                 StatusLabel = NormalizeStatusLabel(selected.IndexingStatus),
@@ -221,7 +219,6 @@ public partial class QuickActionsViewModel : ObservableObject, IDisposable
             AddAction(new QuickActionRecommendedItem
             {
                 CategoryLabel = _localization.GetString("QuickAct_CategoryDocument"),
-                IconGlyph = "\uE8C8",
                 Title = _localization.GetString("QuickAct_ActionSummarizeTitle", selected.FileName),
                 Detail = _localization.GetString("QuickAct_ActionSummarizeDetail"),
                 StatusLabel = _localization.GetString("QuickAct_StatusSearchable"),
@@ -236,7 +233,6 @@ public partial class QuickActionsViewModel : ObservableObject, IDisposable
             AddAction(new QuickActionRecommendedItem
             {
                 CategoryLabel = _localization.GetString("QuickAct_CategoryInbox"),
-                IconGlyph = "\uE8B7",
                 Title = _localization.GetString("QuickAct_ActionTriageTitle"),
                 Detail = _localization.GetString("QuickAct_ActionTriageDetail"),
                 StatusLabel = _operationsSnapshot.IngestionBacklog.Status,
@@ -254,7 +250,6 @@ public partial class QuickActionsViewModel : ObservableObject, IDisposable
             AddAction(new QuickActionRecommendedItem
             {
                 CategoryLabel = _localization.GetString("QuickAct_CategoryDocument"),
-                IconGlyph = "\uE8FD",
                 Title = _localization.GetString("QuickAct_ActionExtractTitle", selected!.FileName),
                 Detail = _localization.GetString("QuickAct_ActionExtractDetail"),
                 StatusLabel = _localization.GetString("QuickAct_StatusSearchable"),
@@ -269,7 +264,6 @@ public partial class QuickActionsViewModel : ObservableObject, IDisposable
             AddAction(new QuickActionRecommendedItem
             {
                 CategoryLabel = _localization.GetString("QuickAct_CategoryExpansion"),
-                IconGlyph = "\uE943",
                 Title = _localization.GetString("QuickAct_ActionConnectTitle"),
                 Detail = _localization.GetString("QuickAct_ActionConnectDetail"),
                 StatusLabel = string.IsNullOrWhiteSpace(_operationsSnapshot.Connectors.Status)
@@ -289,7 +283,6 @@ public partial class QuickActionsViewModel : ObservableObject, IDisposable
             AddAction(new QuickActionRecommendedItem
             {
                 CategoryLabel = _localization.GetString("QuickAct_CategoryReview"),
-                IconGlyph = "\uE8C6",
                 Title = _localization.GetString("QuickAct_ActionScanTitle"),
                 Detail = _localization.GetString("QuickAct_ActionScanDetail"),
                 StatusLabel = DocumentsAvailableText(AvailableDocuments.Count),
@@ -303,7 +296,6 @@ public partial class QuickActionsViewModel : ObservableObject, IDisposable
             AddAction(new QuickActionRecommendedItem
             {
                 CategoryLabel = _localization.GetString("QuickAct_CategoryOrganize"),
-                IconGlyph = "\uE8B7",
                 Title = _localization.GetString("QuickAct_ActionOrganizeTitle"),
                 Detail = _localization.GetString("QuickAct_ActionOrganizeDetail"),
                 StatusLabel = DocumentsAvailableText(AvailableDocuments.Count),
@@ -317,7 +309,6 @@ public partial class QuickActionsViewModel : ObservableObject, IDisposable
             AddAction(new QuickActionRecommendedItem
             {
                 CategoryLabel = _localization.GetString("QuickAct_CategoryExplore"),
-                IconGlyph = "\uE8C1",
                 Title = _localization.GetString("QuickAct_ActionTranslateTitle"),
                 Detail = _localization.GetString("QuickAct_ActionTranslateDetail"),
                 StatusLabel = _localization.GetString("QuickAct_StatusReady"),
@@ -850,7 +841,6 @@ public enum QuickActionRecommendedActionKind
 public class QuickActionRecommendedItem
 {
     public string CategoryLabel { get; init; } = string.Empty;
-    public string IconGlyph { get; init; } = string.Empty;
     public string Title { get; init; } = string.Empty;
     public string Detail { get; init; } = string.Empty;
     public string StatusLabel { get; init; } = string.Empty;

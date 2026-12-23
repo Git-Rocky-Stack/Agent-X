@@ -30,18 +30,8 @@
             SelectionMode="Single">
             <ListView.ItemTemplate>
                 <DataTemplate x:DataType="vm:JumpToItem">
-                    <Grid Padding="8" ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="32" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-
-                        <FontIcon
-                            Glyph="{x:Bind IconGlyph}"
-                            FontSize="16"
-                            VerticalAlignment="Center" />
-
-                        <StackPanel Grid.Column="1" Spacing="2">
+                    <Grid Padding="8">
+                        <StackPanel Spacing="2">
                             <TextBlock
                                 Text="{x:Bind Label}"
                                 TextTrimming="CharacterEllipsis" />

@@ -301,31 +301,17 @@
 
                     <Grid>
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <Border Width="36"
-                                Height="36"
-                                CornerRadius="{StaticResource RControl}"
-                                Background="{ThemeResource AccentSubtleBrush}">
-                            <FontIcon Glyph="{Binding IconGlyph}"
-                                      FontSize="15"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      HorizontalAlignment="Center"
-                                      VerticalAlignment="Center" />
-                        </Border>
-
-                        <TextBlock Grid.Column="1"
-                                   Text="{Binding Title}"
-                                   Margin="12,0,0,0"
+                        <TextBlock Text="{Binding Title}"
                                    Style="{StaticResource BodyStyle}"
                                    FontWeight="SemiBold"
                                    TextWrapping="WrapWholeWords"
                                    VerticalAlignment="Center" />
 
-                        <Border Grid.Column="2"
+                        <Border Grid.Column="1"
                                 Style="{StaticResource BadgeDefaultStyle}"
                                 VerticalAlignment="Center">
                             <TextBlock Text="{Binding CategoryLabel}"
@@ -533,12 +519,8 @@
                         </Grid.RowDefinitions>
 
                         <StackPanel Spacing="8">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE9D2;" FontSize="14"
-                                          Foreground="{ThemeResource TextAccentBrush}" />
-                                <TextBlock x:Uid="Ops_ConvIntelOverline" Text="CONVERSATION INTELLIGENCE"
-                                           Style="{StaticResource OverlineStyle}" />
-                            </StackPanel>
+                            <TextBlock x:Uid="Ops_ConvIntelOverline" Text="CONVERSATION INTELLIGENCE"
+                                       Style="{StaticResource OverlineStyle}" />
                             <TextBlock Text="{x:Bind ViewModel.ConversationIntelligence.Headline, Mode=OneWay}"
                                        Style="{StaticResource MetricMediumStyle}" />
                             <TextBlock Text="{x:Bind ViewModel.ConversationIntelligence.Status, Mode=OneWay}"
@@ -577,12 +559,8 @@
                         </Grid.RowDefinitions>
 
                         <StackPanel Spacing="8">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE895;" FontSize="14"
-                                          Foreground="{ThemeResource InfoBrush}" />
-                                <TextBlock x:Uid="Ops_SyncHealthOverline" Text="SYNC HEALTH"
-                                           Style="{StaticResource OverlineStyle}" />
-                            </StackPanel>
+                            <TextBlock x:Uid="Ops_SyncHealthOverline" Text="SYNC HEALTH"
+                                       Style="{StaticResource OverlineStyle}" />
                             <TextBlock Text="{x:Bind ViewModel.SyncHealth.Headline, Mode=OneWay}"
                                        Style="{StaticResource MetricMediumStyle}" />
                             <TextBlock Text="{x:Bind ViewModel.SyncHealth.Status, Mode=OneWay}"
@@ -621,12 +599,8 @@
                         </Grid.RowDefinitions>
 
                         <StackPanel Spacing="8">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE8B7;" FontSize="14"
-                                          Foreground="{ThemeResource WarningBrush}" />
-                                <TextBlock x:Uid="Ops_IngestionOverline" Text="INGESTION BACKLOG"
-                                           Style="{StaticResource OverlineStyle}" />
-                            </StackPanel>
+                            <TextBlock x:Uid="Ops_IngestionOverline" Text="INGESTION BACKLOG"
+                                       Style="{StaticResource OverlineStyle}" />
                             <TextBlock Text="{x:Bind ViewModel.IngestionBacklog.Headline, Mode=OneWay}"
                                        Style="{StaticResource MetricMediumStyle}" />
                             <TextBlock Text="{x:Bind ViewModel.IngestionBacklog.Status, Mode=OneWay}"
@@ -674,12 +648,8 @@
                         </Grid.RowDefinitions>
 
                         <StackPanel Spacing="8">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE8C7;" FontSize="14"
-                                          Foreground="{ThemeResource SuccessBrush}" />
-                                <TextBlock x:Uid="Ops_WorkflowOverline" Text="WORKFLOW ACTIVITY"
-                                           Style="{StaticResource OverlineStyle}" />
-                            </StackPanel>
+                            <TextBlock x:Uid="Ops_WorkflowOverline" Text="WORKFLOW ACTIVITY"
+                                       Style="{StaticResource OverlineStyle}" />
                             <TextBlock Text="{x:Bind ViewModel.WorkflowActivity.Headline, Mode=OneWay}"
                                        Style="{StaticResource MetricMediumStyle}" />
                             <TextBlock Text="{x:Bind ViewModel.WorkflowActivity.Status, Mode=OneWay}"
@@ -725,12 +695,8 @@
                         </Grid.RowDefinitions>
 
                         <StackPanel Spacing="8">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE943;" FontSize="14"
-                                          Foreground="{ThemeResource SuccessBrush}" />
-                                <TextBlock x:Uid="Ops_ConnectorsOverline" Text="CONNECTORS &amp; PLUGINS"
-                                           Style="{StaticResource OverlineStyle}" />
-                            </StackPanel>
+                            <TextBlock x:Uid="Ops_ConnectorsOverline" Text="CONNECTORS &amp; PLUGINS"
+                                       Style="{StaticResource OverlineStyle}" />
                             <TextBlock Text="{x:Bind ViewModel.Connectors.Headline, Mode=OneWay}"
                                        Style="{StaticResource MetricMediumStyle}" />
                             <TextBlock Text="{x:Bind ViewModel.Connectors.Status, Mode=OneWay}"

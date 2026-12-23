@@ -18,20 +18,9 @@
         <Border Style="{StaticResource CardStyle}">
             <StackPanel Spacing="16">
                 <!-- Section Header -->
-                <Grid ColumnSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <FontIcon Glyph="&#xE9C9;"
-                              FontFamily="Segoe MDL2 Assets"
-                              FontSize="20"
-                              Foreground="{ThemeResource TextAccentBrush}" />
-                    <TextBlock Grid.Column="1"
-                               x:Uid="UserGuide_Workflows_Title"
-                               Style="{StaticResource HeadingMediumStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
-                </Grid>
+                <TextBlock x:Uid="UserGuide_Workflows_Title"
+                           Style="{StaticResource HeadingMediumStyle}"
+                           AutomationProperties.HeadingLevel="Level2" />
 
                 <TextBlock Style="{StaticResource BodyStyle}"
                            x:Uid="UserGuide_Workflows_Description" />
@@ -122,54 +111,30 @@
 
                 <StackPanel Spacing="8">
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="16"
-                                      Foreground="{ThemeResource TextAccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="UserGuide_Workflows_Trigger1_Title"
-                                           Style="{StaticResource AccentBodyStyle}" />
-                                <TextBlock x:Uid="UserGuide_Workflows_Trigger1_Description"
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="UserGuide_Workflows_Trigger1_Title"
+                                       Style="{StaticResource AccentBodyStyle}" />
+                            <TextBlock x:Uid="UserGuide_Workflows_Trigger1_Description"
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE8FD;" FontFamily="Segoe MDL2 Assets" FontSize="16"
-                                      Foreground="{ThemeResource TextAccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="UserGuide_Workflows_Trigger2_Title"
-                                           Style="{StaticResource AccentBodyStyle}" />
-                                <TextBlock x:Uid="UserGuide_Workflows_Trigger2_Description"
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="UserGuide_Workflows_Trigger2_Title"
+                                       Style="{StaticResource AccentBodyStyle}" />
+                            <TextBlock x:Uid="UserGuide_Workflows_Trigger2_Description"
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE81C;" FontFamily="Segoe MDL2 Assets" FontSize="16"
-                                      Foreground="{ThemeResource TextAccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="UserGuide_Workflows_Trigger3_Title"
-                                           Style="{StaticResource AccentBodyStyle}" />
-                                <TextBlock x:Uid="UserGuide_Workflows_Trigger3_Description"
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="UserGuide_Workflows_Trigger3_Title"
+                                       Style="{StaticResource AccentBodyStyle}" />
+                            <TextBlock x:Uid="UserGuide_Workflows_Trigger3_Description"
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
                     </Border>
                 </StackPanel>
 
@@ -180,38 +145,20 @@
                            Style="{StaticResource HeadingSmallStyle}" />
 
                 <StackPanel Spacing="8">
-                    <Grid ColumnSpacing="8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE8F1;" FontFamily="Segoe MDL2 Assets" FontSize="14"
-                                  Foreground="{ThemeResource TextAccentBrush}" VerticalAlignment="Top" Margin="0,3,0,0" />
-                        <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}"
+                    <Border Style="{StaticResource SpecRowStyle}">
+                        <TextBlock Style="{StaticResource BodyStyle}"
                                    x:Uid="UserGuide_Workflows_Example1" />
-                    </Grid>
+                    </Border>
 
-                    <Grid ColumnSpacing="8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE8F1;" FontFamily="Segoe MDL2 Assets" FontSize="14"
-                                  Foreground="{ThemeResource TextAccentBrush}" VerticalAlignment="Top" Margin="0,3,0,0" />
-                        <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}"
+                    <Border Style="{StaticResource SpecRowStyle}">
+                        <TextBlock Style="{StaticResource BodyStyle}"
                                    x:Uid="UserGuide_Workflows_Example2" />
-                    </Grid>
+                    </Border>
 
-                    <Grid ColumnSpacing="8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE8F1;" FontFamily="Segoe MDL2 Assets" FontSize="14"
-                                  Foreground="{ThemeResource TextAccentBrush}" VerticalAlignment="Top" Margin="0,3,0,0" />
-                        <TextBlock Grid.Column="1" Style="{StaticResource BodyStyle}"
+                    <Border Style="{StaticResource SpecRowStyle}">
+                        <TextBlock Style="{StaticResource BodyStyle}"
                                    x:Uid="UserGuide_Workflows_Example3" />
-                    </Grid>
+                    </Border>
                 </StackPanel>
             </StackPanel>
         </Border>

@@ -866,22 +866,6 @@ public partial class SearchResultItem : ObservableObject
     public int RelevancePercent { get; init; }
     public int? PageNumber { get; init; }
     public List<string> CollectionNames { get; init; } = new();
-
-    /// <summary>
-    /// Returns a Segoe MDL2 glyph appropriate for the file type.
-    /// </summary>
-    public string FileTypeIcon => FileType.ToLowerInvariant() switch
-    {
-        "pdf" => "\uEA90",
-        "docx" or "doc" => "\uE8A5",
-        "txt" => "\uE8A4",
-        "md" => "\uE943",
-        "cs" or "py" or "js" or "ts" => "\uE943",
-        "calendarevent" => "\uE787",
-        "emailmessage" => "\uE715",
-        _ => "\uE7C3"
-    };
-
 }
 
 // =============================================================================

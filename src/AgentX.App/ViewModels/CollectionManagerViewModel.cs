@@ -170,7 +170,6 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
             Id = entity.Id,
             Name = entity.Name,
             Description = entity.Description,
-            IconGlyph = entity.IconGlyph ?? "\uF168",
             ColorHex = entity.ColorHex ?? "#AA2024",
             ParentCollectionId = entity.ParentCollectionId,
             // The stored count, which the collection service keeps correct on every read.
@@ -814,7 +813,6 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
                     WordCount = doc.WordCount,
                     PageCount = doc.PageCount,
                     IndexingStatus = doc.IndexingStatus,
-                    FileTypeIcon = GetFileTypeIcon(doc.FileType),
                     StatusColor = GetStatusColor(doc.IndexingStatus),
                     Tags = new ObservableCollection<string>()
                 });
@@ -850,15 +848,6 @@ public partial class CollectionManagerViewModel : ObservableObject, IDisposable
             return date.ToString(EnglishPattern, CultureInfo.CurrentCulture);
         }
     }
-
-    private static string GetFileTypeIcon(string fileType) => fileType.ToLowerInvariant() switch
-    {
-        "pdf" => "\uEA90",
-        "docx" or "doc" => "\uE8E5",
-        "txt" => "\uE8D2",
-        "md" => "\uE8A5",
-        _ => "\uE8F1"
-    };
 
     private static string GetStatusColor(string status) => status switch
     {
@@ -1017,7 +1006,6 @@ public class CollectionDisplayItem : ObservableObject
         set => SetProperty(ref _description, value);
     }
 
-    public string? IconGlyph { get; set; }
     public string? ColorHex { get; set; }
     public long? ParentCollectionId { get; set; }
 

@@ -91,11 +91,7 @@
                 <controls:Faceplate Grid.Row="0" Grid.Column="0" Kicker="MOD - ANLY - 02">
                     <Grid>
                         <StackPanel Spacing="8">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE8BD;" FontSize="13"
-                                          Foreground="{ThemeResource TextAccentBrush}" />
-                                <TextBlock x:Uid="Ana_ConvOverline" Text="CONVERSATIONS" Style="{StaticResource OverlineStyle}" />
-                            </StackPanel>
+                            <TextBlock x:Uid="Ana_ConvOverline" Text="CONVERSATIONS" Style="{StaticResource OverlineStyle}" />
                             <TextBlock Text="{x:Bind ViewModel.TotalConversations, Mode=OneWay}"
                                        Style="{StaticResource MetricMediumStyle}" />
                             <TextBlock x:Uid="Ana_ConvCaption" Text="Total sessions started"
@@ -108,11 +104,7 @@
                 <controls:Faceplate Grid.Row="0" Grid.Column="1" Kicker="MOD - ANLY - 03">
                     <Grid>
                         <StackPanel Spacing="8">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE8F2;" FontSize="13"
-                                          Foreground="{ThemeResource InfoBrush}" />
-                                <TextBlock x:Uid="Ana_MsgOverline" Text="MESSAGES" Style="{StaticResource OverlineStyle}" />
-                            </StackPanel>
+                            <TextBlock x:Uid="Ana_MsgOverline" Text="MESSAGES" Style="{StaticResource OverlineStyle}" />
                             <TextBlock Text="{x:Bind ViewModel.TotalMessages, Mode=OneWay}"
                                        Style="{StaticResource MetricMediumStyle}" />
                             <TextBlock x:Uid="Ana_MsgCaption" Text="Sent and received"
@@ -125,11 +117,7 @@
                 <controls:Faceplate Grid.Row="0" Grid.Column="2" Kicker="MOD - ANLY - 04">
                     <Grid>
                         <StackPanel Spacing="8">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE9D9;" FontSize="13"
-                                          Foreground="{ThemeResource WarningBrush}" />
-                                <TextBlock x:Uid="Ana_TokensOverline" Text="TOKENS USED" Style="{StaticResource OverlineStyle}" />
-                            </StackPanel>
+                            <TextBlock x:Uid="Ana_TokensOverline" Text="TOKENS USED" Style="{StaticResource OverlineStyle}" />
                             <TextBlock Text="{x:Bind ViewModel.TotalTokensUsed, Mode=OneWay}"
                                        Style="{StaticResource MetricMediumStyle}" />
                             <StackPanel Orientation="Horizontal" Spacing="4">
@@ -146,11 +134,7 @@
                 <controls:Faceplate Grid.Row="1" Grid.Column="0" Kicker="MOD - ANLY - 05">
                     <Grid>
                         <StackPanel Spacing="8">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE8F1;" FontSize="13"
-                                          Foreground="{ThemeResource SuccessBrush}" />
-                                <TextBlock x:Uid="Ana_DocsOverline" Text="DOCUMENTS" Style="{StaticResource OverlineStyle}" />
-                            </StackPanel>
+                            <TextBlock x:Uid="Ana_DocsOverline" Text="DOCUMENTS" Style="{StaticResource OverlineStyle}" />
                             <TextBlock Text="{x:Bind ViewModel.TotalDocuments, Mode=OneWay}"
                                        Style="{StaticResource MetricMediumStyle}" />
                             <StackPanel Orientation="Horizontal" Spacing="4">
@@ -171,11 +155,7 @@
                 <controls:Faceplate Grid.Row="1" Grid.Column="1" Kicker="MOD - ANLY - 06">
                     <Grid>
                         <StackPanel Spacing="8">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE721;" FontSize="13"
-                                          Foreground="{ThemeResource AccentHoverBrush}" />
-                                <TextBlock x:Uid="Ana_SearchesOverline" Text="SEARCHES" Style="{StaticResource OverlineStyle}" />
-                            </StackPanel>
+                            <TextBlock x:Uid="Ana_SearchesOverline" Text="SEARCHES" Style="{StaticResource OverlineStyle}" />
                             <TextBlock Text="{x:Bind ViewModel.TotalSearches, Mode=OneWay}"
                                        Style="{StaticResource MetricMediumStyle}" />
                             <TextBlock x:Uid="Ana_SearchesCaption" Text="Semantic and keyword queries"
@@ -188,11 +168,7 @@
                 <controls:Faceplate Grid.Row="1" Grid.Column="2" Kicker="MOD - ANLY - 07">
                     <Grid>
                         <StackPanel Spacing="8">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE916;" FontSize="13"
-                                          Foreground="{ThemeResource InfoBrush}" />
-                                <TextBlock x:Uid="Ana_AvgRespOverline" Text="AVG RESPONSE" Style="{StaticResource OverlineStyle}" />
-                            </StackPanel>
+                            <TextBlock x:Uid="Ana_AvgRespOverline" Text="AVG RESPONSE" Style="{StaticResource OverlineStyle}" />
                             <TextBlock Text="{x:Bind ViewModel.AverageResponseTime, Mode=OneWay}"
                                        Style="{StaticResource MetricMediumStyle}" />
                             <TextBlock x:Uid="Ana_AvgRespCaption" Text="AI generation latency"
@@ -269,12 +245,8 @@
                 <StackPanel Spacing="20">
 
                     <StackPanel Spacing="4">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE8AF;" FontSize="14"
-                                      Foreground="{ThemeResource TextAccentBrush}" />
-                            <TextBlock x:Uid="Ana_WorkflowIntelTitle" Text="Workflow Intelligence"
-                                       Style="{StaticResource HeadingSmallStyle}" />
-                        </StackPanel>
+                        <TextBlock x:Uid="Ana_WorkflowIntelTitle" Text="Workflow Intelligence"
+                                   Style="{StaticResource HeadingSmallStyle}" />
                         <TextBlock x:Uid="Ana_WorkflowIntelSubtitle" Text="Workflow adoption, reliability, and recent results derived from stored workflow-run history"
                                    Style="{StaticResource BodySecondaryStyle}" />
                     </StackPanel>
@@ -530,12 +502,8 @@
                 <StackPanel Spacing="20">
 
                     <StackPanel Spacing="4">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE8BD;" FontSize="14"
-                                      Foreground="{ThemeResource TextAccentBrush}" />
-                            <TextBlock x:Uid="Ana_ConvIntelTitle" Text="Conversation Intelligence"
-                                       Style="{StaticResource HeadingSmallStyle}" />
-                        </StackPanel>
+                        <TextBlock x:Uid="Ana_ConvIntelTitle" Text="Conversation Intelligence"
+                                   Style="{StaticResource HeadingSmallStyle}" />
                         <TextBlock x:Uid="Ana_ConvIntelSubtitle" Text="Durable summaries for long-running conversations, with freshness and coverage visible in one place"
                                    Style="{StaticResource BodySecondaryStyle}" />
                     </StackPanel>
@@ -1189,12 +1157,8 @@
 
                     <!-- Section header -->
                     <StackPanel Spacing="4">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE9D9;" FontSize="14"
-                                      Foreground="{ThemeResource TextAccentBrush}" />
-                            <TextBlock x:Uid="Ana_ActivityTitle" Text="Activity Trends"
-                                       Style="{StaticResource HeadingSmallStyle}" />
-                        </StackPanel>
+                        <TextBlock x:Uid="Ana_ActivityTitle" Text="Activity Trends"
+                                   Style="{StaticResource HeadingSmallStyle}" />
                         <TextBlock x:Uid="Ana_ActivitySubtitle" Text="Daily activity over the last 30 days"
                                    Style="{StaticResource BodySecondaryStyle}" />
                     </StackPanel>
@@ -1321,11 +1285,7 @@
                 <StackPanel Spacing="20">
 
                     <StackPanel Spacing="4">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE950;" FontSize="14"
-                                      Foreground="{ThemeResource TextAccentBrush}" />
-                            <TextBlock x:Uid="Ana_ModelUsageTitle" Text="Model Usage" Style="{StaticResource HeadingSmallStyle}" />
-                        </StackPanel>
+                        <TextBlock x:Uid="Ana_ModelUsageTitle" Text="Model Usage" Style="{StaticResource HeadingSmallStyle}" />
                         <TextBlock x:Uid="Ana_ModelUsageSubtitle" Text="AI model distribution by conversation count"
                                    Style="{StaticResource BodySecondaryStyle}" />
                     </StackPanel>
@@ -1399,11 +1359,7 @@
                 <StackPanel Spacing="20">
 
                     <StackPanel Spacing="4">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE8F1;" FontSize="14"
-                                      Foreground="{ThemeResource TextAccentBrush}" />
-                            <TextBlock x:Uid="Ana_DocTypesTitle" Text="Document Types" Style="{StaticResource HeadingSmallStyle}" />
-                        </StackPanel>
+                        <TextBlock x:Uid="Ana_DocTypesTitle" Text="Document Types" Style="{StaticResource HeadingSmallStyle}" />
                         <TextBlock x:Uid="Ana_DocTypesSubtitle" Text="File type breakdown across your knowledge vault"
                                    Style="{StaticResource BodySecondaryStyle}" />
                     </StackPanel>
@@ -1486,11 +1442,7 @@
                 <StackPanel Spacing="20">
 
                     <StackPanel Spacing="4">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE916;" FontSize="14"
-                                      Foreground="{ThemeResource TextAccentBrush}" />
-                            <TextBlock x:Uid="Ana_PerfTitle" Text="Performance Metrics" Style="{StaticResource HeadingSmallStyle}" />
-                        </StackPanel>
+                        <TextBlock x:Uid="Ana_PerfTitle" Text="Performance Metrics" Style="{StaticResource HeadingSmallStyle}" />
                         <TextBlock x:Uid="Ana_PerfSubtitle" Text="AI inference timing statistics across all assistant responses"
                                    Style="{StaticResource BodySecondaryStyle}" />
                     </StackPanel>
@@ -1583,11 +1535,7 @@
                                 CornerRadius="{StaticResource RControl}"
                                 Padding="16,12,16,12">
                             <StackPanel Spacing="4">
-                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <FontIcon Glyph="&#xE72A;" FontSize="11"
-                                              Foreground="{ThemeResource SuccessBrush}" />
-                                    <TextBlock x:Uid="Ana_FastestOverline" Text="FASTEST" Style="{StaticResource OverlineStyle}" />
-                                </StackPanel>
+                                <TextBlock x:Uid="Ana_FastestOverline" Text="FASTEST" Style="{StaticResource OverlineStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.PerfFastest, Mode=OneWay}"
                                            Style="{StaticResource MetricSmallStyle}"
                                            Foreground="{ThemeResource SuccessBrush}" />
@@ -1603,11 +1551,7 @@
                                 CornerRadius="{StaticResource RControl}"
                                 Padding="16,12,16,12">
                             <StackPanel Spacing="4">
-                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <FontIcon Glyph="&#xE72B;" FontSize="11"
-                                              Foreground="{ThemeResource WarningBrush}" />
-                                    <TextBlock x:Uid="Ana_SlowestOverline" Text="SLOWEST" Style="{StaticResource OverlineStyle}" />
-                                </StackPanel>
+                                <TextBlock x:Uid="Ana_SlowestOverline" Text="SLOWEST" Style="{StaticResource OverlineStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.PerfSlowest, Mode=OneWay}"
                                            Style="{StaticResource MetricSmallStyle}"
                                            Foreground="{ThemeResource WarningBrush}" />

@@ -206,23 +206,16 @@
                                             <StackPanel Grid.Column="2"
                                                         Orientation="Horizontal"
                                                         Spacing="4">
-                                                <Button Content="&#xE70F;"
+                                                <Button Content="Edit"
                                                         Command="{Binding ViewModel.EditAnnotationCommand, ElementName=AnnotationsRoot}"
                                                         CommandParameter="{x:Bind}"
-                                                        FontFamily="{ThemeResource SymbolThemeFontFamily}"
-                                                        FontSize="12"
-                                                        Style="{StaticResource GhostButtonStyle}"
-                                                        Padding="4" MinWidth="0" MinHeight="0"
+                                                        Style="{StaticResource ToolbarButtonStyle}"
                                                         x:Uid="Annot_EditAnnotationTip" ToolTipService.ToolTip="Edit annotation"
                                                         AutomationProperties.Name="Edit annotation" />
-                                                <Button Content="&#xE74D;"
+                                                <Button Content="Delete"
                                                         Command="{Binding ViewModel.DeleteAnnotationCommand, ElementName=AnnotationsRoot}"
                                                         CommandParameter="{x:Bind Id}"
-                                                        FontFamily="{ThemeResource SymbolThemeFontFamily}"
-                                                        FontSize="12"
-                                                        Foreground="{ThemeResource ErrorBrush}"
-                                                        Style="{StaticResource GhostButtonStyle}"
-                                                        Padding="4" MinWidth="0" MinHeight="0"
+                                                        Style="{StaticResource ToolbarButtonStyle}"
                                                         x:Uid="Annot_DeleteAnnotationTip" ToolTipService.ToolTip="Delete annotation"
                                                         AutomationProperties.Name="Delete annotation" />
                                             </StackPanel>
@@ -259,10 +252,6 @@
                                 Spacing="12"
                                 Margin="0,40,0,0"
                                 Visibility="{x:Bind ViewModel.HasAnnotations, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
-                        <FontIcon Glyph="&#xE7BC;"
-                                  FontSize="48"
-                                  Foreground="{ThemeResource TextTertiaryBrush}"
-                                  HorizontalAlignment="Center" />
                         <TextBlock x:Uid="Annot_NoAnnotationsYet" Text="No annotations yet"
                                    Style="{StaticResource BodySecondaryStyle}"
                                    HorizontalAlignment="Center" />

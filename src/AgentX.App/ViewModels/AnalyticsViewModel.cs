@@ -167,7 +167,7 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
         _localization = localization ?? throw new ArgumentNullException(nameof(localization));
 
         _averageResponseTime = FormatMs(0);
-        var noTiming = _localization.GetString("Ana_DurationMilliseconds", "\u2014");
+        var noTiming = _localization.GetString("Ana_DurationMilliseconds", "--");
         _perfAverage = noTiming;
         _perfMedian = noTiming;
         _perfP95 = noTiming;

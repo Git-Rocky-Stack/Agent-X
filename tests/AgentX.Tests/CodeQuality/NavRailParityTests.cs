@@ -9,8 +9,8 @@ namespace AgentX.Tests.CodeQuality;
 /// Guards parity across the navigation rail and the surfaces that mirror it.
 /// <para>
 /// The rail is the app's table of contents, and three things had quietly drifted from
-/// it: two pairs of items shared an icon glyph (Weekly Digest and Analytics both wore the
-/// area chart, Backup and Restore wore the Knowledge Vault's library), one item sat
+/// it: two pairs of items shared an icon (the rail has none now, which
+/// <see cref="NoIconsAnywhereTests"/> guards for the whole app), one item sat
 /// between two separators with no group placard above it, and the Ctrl+K palette carried
 /// its own hardcoded list of nine pages while the rail had twenty-nine. Each of these is a
 /// fact about MainWindow.xaml that can be checked without launching the app.
@@ -31,24 +31,6 @@ public sealed class NavRailParityTests
     private static readonly Regex NavItemMapEntry = new(
         @"\[""(?<tag>[A-Za-z]+)""\]\s*=\s*Nav[A-Za-z]+",
         RegexOptions.Compiled);
-
-    [Fact]
-    public void NoTwoRailItems_ShareAnIconGlyph()
-    {
-        var items = RailItems().ToList();
-        items.Should().HaveCountGreaterThan(20, "the scan must find the rail, otherwise this guard passes forever");
-
-        var shared = items
-            .Where(item => item.Glyph is not null)
-            .GroupBy(item => item.Glyph)
-            .Where(group => group.Count() > 1)
-            .Select(group => $"U+{(int)group.Key![0]:X4} shared by {string.Join(", ", group.Select(i => i.Name))}")
-            .ToList();
-
-        shared.Should().BeEmpty(
-            "icons survive on the rail for navigation only, and an icon that points at two " +
-            "destinations no longer navigates. Shared glyphs:\n  " + string.Join("\n  ", shared));
-    }
 
     [Fact]
     public void EveryRailItem_SitsUnderAGroupPlacard()
@@ -196,7 +178,7 @@ public sealed class NavRailParityTests
             "decide there what a placard means for a sub-item.");
     }
 
-    private sealed record RailItem(string Name, string? Tag, string? Uid, string? Glyph);
+    private sealed record RailItem(string Name, string? Tag, string? Uid);
 
     private static IEnumerable<RailItem> RailItems()
     {
@@ -208,8 +190,7 @@ public sealed class NavRailParityTests
             .Select(item => new RailItem(
                 item.Attribute(Xaml + "Name")?.Value ?? "(unnamed)",
                 item.Attribute("Tag")?.Value,
-                item.Attribute(Xaml + "Uid")?.Value,
-                item.Descendants(Presentation + "FontIcon").FirstOrDefault()?.Attribute("Glyph")?.Value));
+                item.Attribute(Xaml + "Uid")?.Value));
     }
 
     private static XElement MenuItemsElement() =>

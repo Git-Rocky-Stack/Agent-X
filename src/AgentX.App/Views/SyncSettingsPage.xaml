@@ -94,10 +94,7 @@
                         VerticalAlignment="Center"
                         Visibility="{x:Bind ViewModel.IsConfigured, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                         AutomationProperties.LabeledBy="{x:Bind SyncNowLabel}">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE895;" FontSize="14" />
-                        <TextBlock x:Name="SyncNowLabel" x:Uid="Sync_SyncNowLabel" Text="Sync Now" />
-                    </StackPanel>
+                    <TextBlock x:Name="SyncNowLabel" x:Uid="Sync_SyncNowLabel" Text="Sync Now" />
                 </Button>
             </Grid>
 
@@ -115,16 +112,11 @@
                     BorderThickness="1"
                     CornerRadius="{StaticResource RControl}"
                     Padding="16,12">
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                    <FontIcon Glyph="&#xE7BA;" FontSize="16"
-                              Foreground="{ThemeResource ErrorBrush}"
-                              VerticalAlignment="Center" />
-                    <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
-                               Style="{StaticResource BodySmallStyle}"
-                               Foreground="{ThemeResource ErrorBrush}"
-                               VerticalAlignment="Center"
-                               TextWrapping="Wrap" />
-                </StackPanel>
+                <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                           Style="{StaticResource BodySmallStyle}"
+                           Foreground="{ThemeResource ErrorBrush}"
+                           VerticalAlignment="Center"
+                           TextWrapping="Wrap" />
             </Border>
 
 
@@ -141,16 +133,11 @@
                     BorderThickness="1"
                     CornerRadius="{StaticResource RControl}"
                     Padding="16,12">
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                    <FontIcon Glyph="&#xE73E;" FontSize="16"
-                              Foreground="{ThemeResource SuccessBrush}"
-                              VerticalAlignment="Center" />
-                    <TextBlock Text="{x:Bind ViewModel.SuccessMessage, Mode=OneWay}"
-                               Style="{StaticResource BodySmallStyle}"
-                               Foreground="{ThemeResource SuccessBrush}"
-                               VerticalAlignment="Center"
-                               TextWrapping="Wrap" />
-                </StackPanel>
+                <TextBlock Text="{x:Bind ViewModel.SuccessMessage, Mode=OneWay}"
+                           Style="{StaticResource BodySmallStyle}"
+                           Foreground="{ThemeResource SuccessBrush}"
+                           VerticalAlignment="Center"
+                           TextWrapping="Wrap" />
             </Border>
 
 
@@ -172,10 +159,6 @@
                                   Width="16" Height="16"
                                   Foreground="{ThemeResource InfoBrush}"
                                   Visibility="{x:Bind ViewModel.IsSyncing, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
-                    <FontIcon Glyph="&#xE946;" FontSize="16"
-                              Foreground="{ThemeResource InfoBrush}"
-                              VerticalAlignment="Center"
-                              Visibility="{x:Bind ViewModel.IsSyncing, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
                     <TextBlock Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
                                Style="{StaticResource BodySmallStyle}"
                                Foreground="{ThemeResource InfoBrush}"
@@ -217,9 +200,6 @@
                     Padding="40,48"
                     Visibility="{x:Bind IsUnconfiguredAndNotLoading(ViewModel.IsConfigured, ViewModel.IsLoading), Mode=OneWay}">
                 <StackPanel Spacing="16" HorizontalAlignment="Center">
-                    <FontIcon Glyph="&#xE895;" FontSize="48"
-                              Foreground="{ThemeResource TextTertiaryBrush}"
-                              HorizontalAlignment="Center" />
                     <TextBlock x:Uid="Sync_NotConfiguredTitle" Text="Sync not configured"
                                Style="{StaticResource HeadingSmallStyle}"
                                HorizontalAlignment="Center"
@@ -229,15 +209,11 @@
                                TextAlignment="Center"
                                MaxWidth="460"
                                HorizontalAlignment="Center" />
-                    <StackPanel Orientation="Horizontal" Spacing="8"
-                                HorizontalAlignment="Center" Margin="0,8,0,0">
-                        <FontIcon Glyph="&#xE72E;" FontSize="14"
-                                  Foreground="{ThemeResource TextAccentBrush}"
-                                  VerticalAlignment="Center" />
-                        <TextBlock x:Uid="Sync_E2ENote" Text="All sync data is encrypted end-to-end with your key."
-                                   Style="{StaticResource BodySmallStyle}"
-                                   Foreground="{ThemeResource TextAccentBrush}" />
-                    </StackPanel>
+                    <TextBlock Margin="0,8,0,0"
+                               HorizontalAlignment="Center"
+                               x:Uid="Sync_E2ENote" Text="All sync data is encrypted end-to-end with your key."
+                               Style="{StaticResource BodySmallStyle}"
+                               Foreground="{ThemeResource TextAccentBrush}" />
                 </StackPanel>
             </Border>
 
@@ -258,12 +234,8 @@
 
                     <!-- Section heading with icon -->
                     <StackPanel Spacing="4">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE713;" FontSize="18"
-                                      Foreground="{ThemeResource TextAccentBrush}" />
-                            <TextBlock x:Uid="Sync_ConfigTitle" Text="Configuration"
-                                       Style="{StaticResource HeadingMediumStyle}" />
-                        </StackPanel>
+                        <TextBlock x:Uid="Sync_ConfigTitle" Text="Configuration"
+                                   Style="{StaticResource HeadingMediumStyle}" />
                         <TextBlock x:Uid="Sync_ConfigSubtitle" Text="Set the shared folder path and encryption key used to sync data between devices."
                                    Style="{StaticResource BodySecondaryStyle}"
                                    Margin="28,0,0,0" />
@@ -291,10 +263,7 @@
                                     Click="BrowseSyncFolder_Click"
                                     IsEnabled="{x:Bind ViewModel.IsSyncing, Mode=OneWay, Converter={StaticResource InverseBool}}"
                                     AutomationProperties.LabeledBy="{x:Bind BrowseLabel}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <FontIcon Glyph="&#xED25;" FontSize="14" />
-                                    <TextBlock x:Name="BrowseLabel" x:Uid="Sync_BrowseLabel" Text="Browse" />
-                                </StackPanel>
+                                <TextBlock x:Name="BrowseLabel" x:Uid="Sync_BrowseLabel" Text="Browse" />
                             </Button>
                         </Grid>
                         <TextBlock x:Uid="Sync_FolderHint" Text="Choose a network share, cloud-synced folder (OneDrive, Dropbox), or any shared location."
@@ -316,13 +285,9 @@
                                      Padding="12,8,12,8"
                                      MinHeight="40"
                                      IsEnabled="{x:Bind ViewModel.IsSyncing, Mode=OneWay, Converter={StaticResource InverseBool}}" />
-                        <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,2,0,0">
-                            <FontIcon Glyph="&#xE72E;" FontSize="10"
-                                      Foreground="{ThemeResource TextTertiaryBrush}"
-                                      VerticalAlignment="Center" />
-                            <TextBlock x:Uid="Sync_KeyHint" Text="Must be identical on all installations. Use a strong passphrase you will remember."
-                                       Style="{StaticResource CaptionStyle}" />
-                        </StackPanel>
+                        <TextBlock Margin="0,2,0,0"
+                                   x:Uid="Sync_KeyHint" Text="Must be identical on all installations. Use a strong passphrase you will remember."
+                                   Style="{StaticResource CaptionStyle}" />
                     </StackPanel>
 
                     <Border Style="{StaticResource SeparatorStyle}" />
@@ -448,10 +413,7 @@
                 <Button Style="{StaticResource AccentButtonStyle}"
                         Command="{x:Bind ViewModel.SaveConfigurationCommand}"
                         AutomationProperties.LabeledBy="{x:Bind SaveConfigurationLabel}">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE74E;" FontSize="14" />
-                        <TextBlock x:Name="SaveConfigurationLabel" x:Uid="Sync_SaveLabel" Text="Save Configuration" />
-                    </StackPanel>
+                    <TextBlock x:Name="SaveConfigurationLabel" x:Uid="Sync_SaveLabel" Text="Save Configuration" />
                 </Button>
 
                 <!-- Saving indicator -->
@@ -487,20 +449,13 @@
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
 
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE895;" FontSize="18"
-                                      Foreground="{ThemeResource TextAccentBrush}" />
-                            <TextBlock x:Uid="Sync_StatusTitle" Text="Sync Status"
-                                       Style="{StaticResource HeadingMediumStyle}" />
-                        </StackPanel>
+                        <TextBlock x:Uid="Sync_StatusTitle" Text="Sync Status"
+                                   Style="{StaticResource HeadingMediumStyle}" />
 
                         <Button Grid.Column="1"
-                                Style="{StaticResource IconButtonStyle}"
+                                Style="{StaticResource ToolbarButtonStyle}"
                                 Command="{x:Bind ViewModel.RefreshCommand}"
-                                x:Uid="Sync_RefreshStatusBtn" ToolTipService.ToolTip="Refresh sync status">
-                            <FontIcon Glyph="&#xE72C;" FontSize="14"
-                                      Foreground="{ThemeResource TextSecondaryBrush}" />
-                        </Button>
+                                x:Uid="Sync_RefreshStatusBtn" Content="Refresh" ToolTipService.ToolTip="Refresh sync status" />
                     </Grid>
 
                     <!-- Status metrics row -->
@@ -580,14 +535,10 @@
                     <Border Style="{StaticResource BadgeDefaultStyle}"
                             HorizontalAlignment="Left"
                             Visibility="{x:Bind ViewModel.AutoSyncEnabled, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <FontIcon Glyph="&#xE787;" FontSize="10"
-                                      Foreground="{ThemeResource TextAccentBrush}" />
-                            <TextBlock Style="{StaticResource BadgeStyle}"
-                                       Foreground="{ThemeResource TextAccentBrush}">
-                                <Run x:Uid="Sync_AutoBadgeRun" Text="AUTO-SYNC ENABLED" />
-                            </TextBlock>
-                        </StackPanel>
+                        <TextBlock Style="{StaticResource BadgeStyle}"
+                                   Foreground="{ThemeResource TextAccentBrush}">
+                            <Run x:Uid="Sync_AutoBadgeRun" Text="AUTO-SYNC ENABLED" />
+                        </TextBlock>
                     </Border>
                 </StackPanel>
             </controls:Faceplate>
@@ -628,26 +579,18 @@
                         <Button Style="{StaticResource GhostButtonStyle}"
                                 Command="{x:Bind ViewModel.LoadHistoryCommand}"
                                 AutomationProperties.LabeledBy="{x:Bind ReloadHistoryLabel}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <FontIcon Glyph="&#xE72C;" FontSize="12"
-                                          Foreground="{ThemeResource TextTertiaryBrush}" />
-                                <TextBlock x:Name="ReloadHistoryLabel" x:Uid="Sync_ReloadHistoryLabel" Text="Reload"
-                                           FontSize="12"
-                                           Foreground="{ThemeResource TextSecondaryBrush}" />
-                            </StackPanel>
+                            <TextBlock x:Name="ReloadHistoryLabel" x:Uid="Sync_ReloadHistoryLabel" Text="Reload"
+                                       FontSize="12"
+                                       Foreground="{ThemeResource TextSecondaryBrush}" />
                         </Button>
 
                         <Button Style="{StaticResource GhostButtonStyle}"
                                 Command="{x:Bind ViewModel.ClearSyncHistoryCommand}"
                                 AutomationProperties.LabeledBy="{x:Bind ClearHistoryLabel}"
                                 Visibility="{x:Bind ViewModel.HasSyncHistory, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <FontIcon Glyph="&#xE74D;" FontSize="12"
-                                          Foreground="{ThemeResource TextTertiaryBrush}" />
-                                <TextBlock x:Name="ClearHistoryLabel" x:Uid="Sync_ClearHistoryLabel" Text="Clear History"
-                                           FontSize="12"
-                                           Foreground="{ThemeResource TextSecondaryBrush}" />
-                            </StackPanel>
+                            <TextBlock x:Name="ClearHistoryLabel" x:Uid="Sync_ClearHistoryLabel" Text="Clear History"
+                                       FontSize="12"
+                                       Foreground="{ThemeResource TextSecondaryBrush}" />
                         </Button>
                     </StackPanel>
                 </Grid>
@@ -719,39 +662,13 @@
                                         <RowDefinition Height="Auto" />
                                     </Grid.RowDefinitions>
 
-                                    <!-- Row 0, Col 0: Status icon circle -->
-                                    <Border Grid.Row="0" Grid.Column="0"
-                                            Grid.RowSpan="2"
-                                            Width="36" Height="36"
-                                            CornerRadius="{StaticResource RPill}"
-                                            VerticalAlignment="Top"
-                                            Margin="0,2,0,0">
-                                        <Border.Background>
-                                            <SolidColorBrush Color="{x:Bind StatusColor, Mode=OneWay}"
-                                                             Opacity="0.12" />
-                                        </Border.Background>
-                                        <FontIcon Glyph="{x:Bind StatusIcon, Mode=OneWay}"
-                                                  FontSize="14"
-                                                  HorizontalAlignment="Center"
-                                                  VerticalAlignment="Center">
-                                            <FontIcon.Foreground>
-                                                <SolidColorBrush Color="{x:Bind StatusColor, Mode=OneWay}" />
-                                            </FontIcon.Foreground>
-                                        </FontIcon>
-                                    </Border>
-
                                     <!-- Row 0, Col 1: Direction badge + status text -->
                                     <StackPanel Grid.Row="0" Grid.Column="1"
                                                 Orientation="Horizontal" Spacing="8">
                                         <!-- Direction badge with glyph -->
                                         <Border Style="{StaticResource BadgeDefaultStyle}">
-                                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                                <FontIcon Glyph="{x:Bind DirectionIcon, Mode=OneWay}"
-                                                          FontSize="10"
-                                                          Foreground="{ThemeResource TextAccentBrush}" />
-                                                <TextBlock Text="{x:Bind DirectionDisplay, Mode=OneWay}"
-                                                           Style="{StaticResource BadgeStyle}" />
-                                            </StackPanel>
+                                            <TextBlock Text="{x:Bind DirectionDisplay, Mode=OneWay}"
+                                                       Style="{StaticResource BadgeStyle}" />
                                         </Border>
 
                                         <!-- Success/Fail status text -->
@@ -786,38 +703,26 @@
 
                                         <!-- Changes applied badge -->
                                         <Border Style="{StaticResource BadgeDefaultStyle}">
-                                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                                <FontIcon Glyph="&#xE8F1;" FontSize="10"
-                                                          Foreground="{ThemeResource TextTertiaryBrush}" />
-                                                <TextBlock Style="{StaticResource BadgeStyle}">
-                                                    <Run Text="{x:Bind ChangesApplied, Mode=OneWay}" />
-                                                    <Run x:Uid="Sync_ChangesRun" Text=" changes" />
-                                                </TextBlock>
-                                            </StackPanel>
+                                            <TextBlock Style="{StaticResource BadgeStyle}">
+                                                <Run Text="{x:Bind ChangesApplied, Mode=OneWay}" />
+                                                <Run x:Uid="Sync_ChangesRun" Text=" changes" />
+                                            </TextBlock>
                                         </Border>
 
                                         <!-- Duration badge -->
                                         <Border Style="{StaticResource BadgeDefaultStyle}">
-                                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                                <FontIcon Glyph="&#xE787;" FontSize="10"
-                                                          Foreground="{ThemeResource TextTertiaryBrush}" />
-                                                <TextBlock Text="{x:Bind DurationFormatted, Mode=OneWay}"
-                                                           Style="{StaticResource BadgeStyle}" />
-                                            </StackPanel>
+                                            <TextBlock Text="{x:Bind DurationFormatted, Mode=OneWay}"
+                                                       Style="{StaticResource BadgeStyle}" />
                                         </Border>
 
                                         <!-- Conflicts badge (only visible when conflicts > 0) -->
                                         <Border Style="{StaticResource BadgeDefaultStyle}"
                                                 Visibility="{x:Bind HasConflicts, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                                <FontIcon Glyph="&#xE7BA;" FontSize="10"
-                                                          Foreground="{ThemeResource WarningBrush}" />
-                                                <TextBlock Style="{StaticResource BadgeStyle}"
-                                                           Foreground="{ThemeResource WarningBrush}">
-                                                    <Run Text="{x:Bind ConflictsDetected, Mode=OneWay}" />
-                                                    <Run x:Uid="Sync_ConflictsRun" Text=" conflicts" />
-                                                </TextBlock>
-                                            </StackPanel>
+                                            <TextBlock Style="{StaticResource BadgeStyle}"
+                                                       Foreground="{ThemeResource WarningBrush}">
+                                                <Run Text="{x:Bind ConflictsDetected, Mode=OneWay}" />
+                                                <Run x:Uid="Sync_ConflictsRun" Text=" conflicts" />
+                                            </TextBlock>
                                         </Border>
 
                                         <!-- Full timestamp -->
@@ -828,18 +733,15 @@
                                     </StackPanel>
 
                                     <!-- Row 2: Error message (only when error exists) -->
-                                    <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3"
-                                                Orientation="Horizontal" Spacing="8"
-                                                Visibility="{x:Bind HasErrorMessage, Mode=OneWay, Converter={StaticResource BoolToVis}}"
-                                                Margin="0,4,0,0">
-                                        <FontIcon Glyph="&#xE783;" FontSize="12"
-                                                  Foreground="{ThemeResource ErrorBrush}"
-                                                  VerticalAlignment="Center" />
-                                        <TextBlock Text="{x:Bind ErrorMessage, Mode=OneWay}"
-                                                   Style="{StaticResource CaptionStyle}"
-                                                   Foreground="{ThemeResource ErrorBrush}"
-                                                   TextWrapping="Wrap" />
-                                    </StackPanel>
+                                    <TextBlock Margin="0,4,0,0"
+                                               Visibility="{x:Bind HasErrorMessage, Mode=OneWay, Converter={StaticResource BoolToVis}}"
+                                               Grid.Row="2"
+                                               Grid.Column="0"
+                                               Grid.ColumnSpan="3"
+                                               Text="{x:Bind ErrorMessage, Mode=OneWay}"
+                                               Style="{StaticResource CaptionStyle}"
+                                               Foreground="{ThemeResource ErrorBrush}"
+                                               TextWrapping="Wrap" />
                                 </Grid>
                             </Border>
                         </DataTemplate>
@@ -851,9 +753,6 @@
                         Padding="32,40"
                         Visibility="{x:Bind IsHistoryEmpty(ViewModel.HasSyncHistory, ViewModel.IsLoading), Mode=OneWay}">
                     <StackPanel Spacing="12" HorizontalAlignment="Center">
-                        <FontIcon Glyph="&#xE81C;" FontSize="32"
-                                  Foreground="{ThemeResource TextTertiaryBrush}"
-                                  HorizontalAlignment="Center" />
                         <TextBlock x:Uid="Sync_EmptyHistoryTitle" Text="No sync history yet"
                                    Style="{StaticResource HeadingSmallStyle}"
                                    HorizontalAlignment="Center"

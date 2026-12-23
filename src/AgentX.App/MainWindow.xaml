@@ -36,7 +36,7 @@
                         IsSettingsVisible="False"
                         PaneDisplayMode="Left"
                         OpenPaneLength="260"
-                        CompactPaneLength="48"
+                        IsPaneToggleButtonVisible="False"
                         IsPaneOpen="True"
                         Background="Transparent"
                         IsTabStop="False">
@@ -72,9 +72,7 @@
                                        CharacterSpacing="-10" />
                             <TextBlock Text="INTELLIGENCE HUB"
                                        Style="{StaticResource OverlineStyle}"
-                                       FontSize="9"
-                                       Opacity="0.5"
-                                       Margin="0,-1,0,0" />
+                                       FontSize="10.5" />
                         </StackPanel>
                     </StackPanel>
                 </Grid>
@@ -93,83 +91,47 @@
                                     x:Uid="Main_Dashboard" Content="Dashboard"
                                     Tag="Dashboard"
                                     Style="{StaticResource AgentXNavItemStyle}"
-                                    IsSelected="True">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE80F;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    IsSelected="True" />
 
                 <NavigationViewItem x:Name="NavOperations"
                                     x:Uid="Main_Operations" Content="Operations"
                                     Tag="Operations"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE7BA;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItem x:Name="NavDigest"
                                     x:Uid="Main_WeeklyDigest" Content="Weekly Digest"
                                     Tag="Digest"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE8C0;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItem x:Name="NavAnalytics"
                                     x:Uid="Main_Analytics" Content="Analytics"
                                     Tag="Analytics"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE9D2;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItem x:Name="NavPastSelf"
                                     x:Uid="Main_PastSelf" Content="Past Self"
                                     Tag="PastSelf"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE917;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItem x:Name="NavChat"
                                     x:Uid="Main_AiChat" Content="AI Chat"
                                     Tag="Chat"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE8BD;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItem x:Name="NavAskFiles"
                                     x:Uid="Main_AskYourFiles" Content="Ask Your Files"
                                     Tag="AskFiles"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE721;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItem x:Name="NavQuickActions"
                                     x:Uid="Main_QuickActions" Content="Quick Actions"
                                     Tag="QuickActions"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE945;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItem x:Name="NavWorkflows"
                                     x:Uid="Main_Workflows" Content="Workflows"
                                     Tag="Workflows"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE8C7;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItemSeparator Margin="12,4" />
 
@@ -180,56 +142,32 @@
                 <NavigationViewItem x:Name="NavVault"
                                     x:Uid="Main_KnowledgeVault" Content="Knowledge Vault"
                                     Tag="KnowledgeVault"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE8F1;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItem x:Name="NavWebImport"
                                     x:Uid="Main_WebImport" Content="Web Import"
                                     Tag="WebImport"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE774;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItem x:Name="NavCollections"
                                     x:Uid="Main_Collections" Content="Collections"
                                     Tag="Collections"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xF168;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItem x:Name="NavSearch"
                                     x:Uid="Main_SemanticSearch" Content="Semantic Search"
                                     Tag="Search"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE773;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItem x:Name="NavKnowledgeGraph"
                                     x:Uid="Main_KnowledgeGraph" Content="Knowledge Graph"
                                     Tag="KnowledgeGraph"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE9D9;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItem x:Name="NavComparison"
                                     x:Uid="Main_CompareDocuments" Content="Compare Documents"
                                     Tag="Comparison"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE8F4;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
                 <!-- Annotations are highlights on vault documents: knowledge, not a
                      group of their own. A headerless item between two separators
@@ -237,11 +175,7 @@
                 <NavigationViewItem x:Name="NavAnnotations"
                                     x:Uid="Main_Annotations" Content="Annotations"
                                     Tag="Annotations"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE7BC;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItemSeparator Margin="12,4" />
 
@@ -252,11 +186,7 @@
                 <NavigationViewItem x:Name="NavInbox"
                                     x:Uid="Main_SmartInbox" Content="Smart Inbox"
                                     Tag="Inbox"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE8B7;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItemSeparator Margin="12,4" />
 
@@ -268,74 +198,42 @@
                 <NavigationViewItem x:Name="NavModels"
                                     x:Uid="Main_ModelManager" Content="Model Manager"
                                     Tag="ModelManager"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE964;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItem x:Name="NavHardware"
                                     x:Uid="Main_HardwareAdvisor" Content="Hardware Advisor"
                                     Tag="HardwareAdvisor"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE950;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItem x:Name="NavBackupRestore"
                                     x:Uid="Main_BackupRestore" Content="Backup &amp; Restore"
                                     Tag="BackupRestore"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE78C;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItem x:Name="NavWorkspaceProfiles"
                                     x:Uid="Main_WorkspaceProfiles" Content="Workspace Profiles"
                                     Tag="WorkspaceProfiles"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE77B;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItem x:Name="NavPluginManager"
                                     x:Uid="Main_PluginManager" Content="Plugin Manager"
                                     Tag="PluginManager"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xEA86;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItem x:Name="NavSyncSettings"
                                     x:Uid="Main_CollaborativeSync" Content="Collaborative Sync"
                                     Tag="SyncSettings"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE895;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItem x:Name="NavCalendarSettings"
                                     x:Uid="Main_Calendar" Content="Calendar"
                                     Tag="CalendarSettings"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE787;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItem x:Name="NavEmailSettings"
                                     x:Uid="Main_Email" Content="Email"
                                     Tag="EmailSettings"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE715;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItemSeparator Margin="12,4" />
 
@@ -346,29 +244,17 @@
                 <NavigationViewItem x:Name="NavUserGuide"
                                     x:Uid="Main_UserGuide" Content="User Guide"
                                     Tag="UserGuide"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE7BE;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItem x:Name="NavPrivacyPolicy"
                                     x:Uid="Main_PrivacyPolicy" Content="Privacy Policy"
                                     Tag="PrivacyPolicy"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE72E;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
                 <NavigationViewItem x:Name="NavTermsOfService"
                                     x:Uid="Main_TermsOfService" Content="Terms of Service"
                                     Tag="TermsOfService"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE8A5;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
 
             </NavigationView.MenuItems>
 
@@ -379,11 +265,7 @@
                 <NavigationViewItem x:Name="NavSettings"
                                     x:Uid="Main_Settings" Content="Settings"
                                     Tag="Settings"
-                                    Style="{StaticResource AgentXNavItemStyle}">
-                    <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE713;" FontSize="16" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
+                                    Style="{StaticResource AgentXNavItemStyle}" />
             </NavigationView.FooterMenuItems>
 
             <!-- ===================================================
@@ -446,6 +328,21 @@
                 <StackPanel Orientation="Horizontal"
                             VerticalAlignment="Center"
                             Spacing="8">
+                    <!-- Rail toggle, in words. It lives on the strip rather than in
+                         the rail so it stays reachable once the rail is hidden. -->
+                    <Button x:Name="RailToggle"
+                            x:Uid="Main_RailToggle" ToolTipService.ToolTip="Show or hide the navigation rail"
+                            AutomationProperties.Name="Show or hide the navigation rail"
+                            Content="MENU"
+                            Click="OnRailToggleClick"
+                            Style="{StaticResource ToolbarButtonStyle}"
+                            FontFamily="{StaticResource FontDisplayBold}"
+                            FontSize="11"
+                            CharacterSpacing="100"
+                            Foreground="{ThemeResource WellTextSecondaryBrush}"
+                            MinHeight="24"
+                            Padding="8,0,8,0"
+                            VerticalAlignment="Center" />
                     <controls:LampTile x:Name="MdlLamp"
                                        Code="MDL"
                                        State="Hold"
@@ -479,8 +376,7 @@
                             BorderThickness="1">
                         <TextBlock Text="Ctrl+K"
                                    Style="{StaticResource TelemetrySmallStyle}"
-                                   Foreground="{ThemeResource WellTextBrush}"
-                                   Opacity="0.45"
+                                   Foreground="{ThemeResource WellTextSecondaryBrush}"
                                    VerticalAlignment="Center" />
                     </Border>
                 </StackPanel>
@@ -493,8 +389,7 @@
                             Margin="0,0,24,0">
                     <TextBlock Text="IDX"
                                Style="{StaticResource PlacardStyle}"
-                               FontSize="9"
-                               Foreground="{ThemeResource TextDisabledBrush}"
+                               Foreground="{ThemeResource WellTextSecondaryBrush}"
                                VerticalAlignment="Center" />
                     <Border Background="{ThemeResource VoidBrush}"
                             BorderBrush="{ThemeResource HairlineBrush}"
@@ -523,8 +418,7 @@
                             VerticalAlignment="Center">
                     <TextBlock Text="VAULT"
                                Style="{StaticResource PlacardStyle}"
-                               FontSize="9"
-                               Foreground="{ThemeResource TextDisabledBrush}"
+                               Foreground="{ThemeResource WellTextSecondaryBrush}"
                                VerticalAlignment="Center" />
                     <Border Background="{ThemeResource VoidBrush}"
                             BorderBrush="{ThemeResource HairlineBrush}"
@@ -578,8 +472,7 @@
                     <TextBlock x:Name="AppVersionText"
                                Text="Agent-X"
                                Style="{StaticResource TelemetrySmallStyle}"
-                               Foreground="{ThemeResource WellTextBrush}"
-                               Opacity="0.45"
+                               Foreground="{ThemeResource WellTextSecondaryBrush}"
                                Margin="8,0,0,0"
                                VerticalAlignment="Center" />
                 </StackPanel>
@@ -618,27 +511,11 @@
             </tb:TaskbarIcon.IconSource>
             <tb:TaskbarIcon.ContextFlyout>
                 <MenuFlyout>
-                    <MenuFlyoutItem x:Uid="Main_OpenAgentX" Text="Open Agent-X" Click="TrayMenu_OpenAgentX">
-                        <MenuFlyoutItem.Icon>
-                            <FontIcon Glyph="&#xE80F;" />
-                        </MenuFlyoutItem.Icon>
-                    </MenuFlyoutItem>
-                    <MenuFlyoutItem x:Uid="Main_QuickChat" Text="Quick Chat" Click="TrayMenu_QuickChat">
-                        <MenuFlyoutItem.Icon>
-                            <FontIcon Glyph="&#xE8BD;" />
-                        </MenuFlyoutItem.Icon>
-                    </MenuFlyoutItem>
-                    <MenuFlyoutItem x:Uid="Main_Settings2" Text="Settings" Click="TrayMenu_Settings">
-                        <MenuFlyoutItem.Icon>
-                            <FontIcon Glyph="&#xE713;" />
-                        </MenuFlyoutItem.Icon>
-                    </MenuFlyoutItem>
+                    <MenuFlyoutItem x:Uid="Main_OpenAgentX" Text="Open Agent-X" Click="TrayMenu_OpenAgentX" />
+                    <MenuFlyoutItem x:Uid="Main_QuickChat" Text="Quick Chat" Click="TrayMenu_QuickChat" />
+                    <MenuFlyoutItem x:Uid="Main_Settings2" Text="Settings" Click="TrayMenu_Settings" />
                     <MenuFlyoutSeparator />
-                    <MenuFlyoutItem x:Uid="Main_Exit" Text="Exit" Click="TrayMenu_Exit">
-                        <MenuFlyoutItem.Icon>
-                            <FontIcon Glyph="&#xE8BB;" />
-                        </MenuFlyoutItem.Icon>
-                    </MenuFlyoutItem>
+                    <MenuFlyoutItem x:Uid="Main_Exit" Text="Exit" Click="TrayMenu_Exit" />
                 </MenuFlyout>
             </tb:TaskbarIcon.ContextFlyout>
         </tb:TaskbarIcon>

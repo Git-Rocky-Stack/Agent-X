@@ -147,7 +147,6 @@ public static class WorkflowTemplate
         {
             Name = "Summarize & Act",
             Description = "Summarize the input, extract key points, and generate action items.",
-            Icon = "\uE8A1", // Document glyph
             Category = "Analysis",
             IsBuiltIn = true,
             IsEnabled = true,
@@ -193,7 +192,6 @@ public static class WorkflowTemplate
         {
             Name = "Research Brief",
             Description = "Analyze a topic, identify key arguments, and generate a structured research brief.",
-            Icon = "\uE82D", // Research glyph
             Category = "Research",
             IsBuiltIn = true,
             IsEnabled = true,
@@ -239,7 +237,6 @@ public static class WorkflowTemplate
         {
             Name = "Document Review",
             Description = "Summarize a document, identify strengths and weaknesses, and suggest improvements.",
-            Icon = "\uE8FD", // Review glyph
             Category = "Writing",
             IsBuiltIn = true,
             IsEnabled = true,
@@ -285,7 +282,6 @@ public static class WorkflowTemplate
         {
             Name = "Content Repurpose",
             Description = "Take content and rewrite it for different formats: tweet thread, email, and blog post.",
-            Icon = "\uE8F2", // Sync glyph
             Category = "Writing",
             IsBuiltIn = true,
             IsEnabled = true,

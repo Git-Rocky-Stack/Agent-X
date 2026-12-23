@@ -750,14 +750,10 @@ services.AddTransient<Views.ReadingListPage>();
 <NavigationViewItem x:Name="NavReadingList"
                     x:Uid="Main_ReadingList" Content="Reading List"
                     Tag="ReadingList"
-                    Style="{StaticResource AgentXNavItemStyle}">
-    <NavigationViewItem.Icon>
-        <FontIcon Glyph="&#xE7C3;" FontSize="16" />
-    </NavigationViewItem.Icon>
-</NavigationViewItem>
+                    Style="{StaticResource AgentXNavItemStyle}" />
 ```
 
-Pick a glyph no other rail item uses.
+The rail is words only: do not add an icon (`NoIconsAnywhereTests` fails on one).
 
 **Step 6: Add the tag to `BuildNavItemMap()`** in `MainWindow.xaml.cs`:
 
@@ -770,8 +766,8 @@ all six `Strings/<locale>/Resources.resw` files (see [13.9](#139-localized-strin
 
 **The command palette needs nothing.** `MainWindow.ConfigureCommandPalette()` walks
 `NavView.MenuItems` and `FooterMenuItems` and registers every rail item with the palette under the
-rail's localized label, glyph and group. `NavRailParityTests` checks that every rail item has an
-`x:Uid`, a `Tag` with `PageMap` and `BuildNavItemMap` entries, a unique glyph and a group header,
+rail's localized label and group. `NavRailParityTests` checks that every rail item has an
+`x:Uid`, a `Tag` with `PageMap` and `BuildNavItemMap` entries and a group header,
 and that the palette still derives its pages from the rail. To give the page a keyboard shortcut,
 see [5.5](#55-adding-a-keyboard-shortcut).
 
@@ -2092,7 +2088,8 @@ own files next to `ChatViewModel`. Interfaces sit next to their implementations.
   `Application.Current.Resources[key]`, which ignores the theme applied to the window root.
 - Every user-visible text has an `x:Uid`; every interactive control has an accessible name and a
   handler or command.
-- Font icons use escapes: `&#xE8BD;` in XAML, `"\uE8BD"` in C#.
+- No icons, glyphs or em dashes on any surface, literal or escaped (`NoIconsAnywhereTests`): name the
+  control, or say the state in words.
 
 ### 13.7 Interface Design
 

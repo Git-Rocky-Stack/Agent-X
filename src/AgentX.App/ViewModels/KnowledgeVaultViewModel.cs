@@ -1684,24 +1684,10 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
             IndexingError = doc.IndexingError,
             Summary = doc.Summary,
             ExtractedTitle = doc.ExtractedTitle,
-            FileTypeIcon = GetFileTypeIcon(doc.FileType),
             StatusColor = GetStatusColor(doc.IndexingStatus),
             Tags = new System.Collections.ObjectModel.ObservableCollection<string>()
         };
     }
-
-    private static string GetFileTypeIcon(string fileType) => fileType.ToLowerInvariant() switch
-    {
-        "pdf" => "\uEA90",
-        "docx" or "doc" => "\uE8E5",
-        "txt" => "\uE8D2",
-        "md" => "\uE8A5",
-        "csv" => "\uE9D9",
-        "json" or "xml" => "\uE943",
-        "html" or "htm" => "\uEB41",
-        "py" or "cs" or "js" or "ts" or "java" or "cpp" or "c" or "h" => "\uE943",
-        _ => "\uE8F1"
-    };
 
     private static string GetStatusColor(string status) => status switch
     {
@@ -1934,11 +1920,6 @@ public class DocumentDisplayItem : ObservableObject
         get => _extractedTitle;
         set => SetProperty(ref _extractedTitle, value);
     }
-
-    /// <summary>
-    /// Segoe Fluent Icons glyph for the file type.
-    /// </summary>
-    public string FileTypeIcon { get; set; } = "\uE8F1";
 
     /// <summary>
     /// Hex color string for the indexing status indicator.

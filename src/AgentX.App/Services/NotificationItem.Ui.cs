@@ -12,7 +12,7 @@ namespace AgentX.App.Services;
 public partial class NotificationItem
 {
     /// <summary>
-    /// Resolved semantic brush for the severity icon, looked up from the app
+    /// Resolved semantic brush for the severity lamp, looked up from the app
     /// resource dictionary via <see cref="SeverityColorKey"/>. Falls back to white
     /// if the keyed resource is unavailable (e.g. design-time).
     /// </summary>

@@ -450,7 +450,6 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
                     Description = wf.Description ?? string.Empty,
                     Category = wf.Category,
                     CategoryLabel = CategoryName(_localization, wf.Category),
-                    Icon = wf.Icon ?? "\uE945",
                     IsBuiltIn = wf.IsBuiltIn,
                     StepCount = wf.Steps.Count,
                     RunCount = wf.RunCount
@@ -1701,7 +1700,6 @@ public partial class WorkflowListItem : ObservableObject
     /// </summary>
     public string CategoryLabel { get; init; } = string.Empty;
 
-    [ObservableProperty] private string _icon = "\uE945";
     [ObservableProperty] private bool _isBuiltIn;
     [ObservableProperty] private int _stepCount;
     [ObservableProperty] private int _runCount;

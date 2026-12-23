@@ -18,74 +18,39 @@
     <DataTemplate x:Key="ComparisonTemplate">
         <Border Style="{StaticResource CardStyle}">
             <StackPanel Spacing="16">
-                <Grid ColumnSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <FontIcon Glyph="&#xE8F4;"
-                              FontFamily="Segoe MDL2 Assets"
-                              FontSize="20"
-                              Foreground="{ThemeResource TextAccentBrush}" />
-                    <TextBlock Grid.Column="1"
-                               x:Uid="UserGuide_Comparison_Title"
-                               Style="{StaticResource HeadingMediumStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
-                </Grid>
+                <TextBlock x:Uid="UserGuide_Comparison_Title"
+                           Style="{StaticResource HeadingMediumStyle}"
+                           AutomationProperties.HeadingLevel="Level2" />
 
                 <TextBlock Style="{StaticResource BodyStyle}"
                            x:Uid="UserGuide_Comparison_Description" />
 
                 <StackPanel Spacing="8">
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE9F5;" FontFamily="Segoe MDL2 Assets" FontSize="16"
-                                      Foreground="{ThemeResource TextAccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="UserGuide_Comparison_Feature1_Title"
-                                           Style="{StaticResource AccentBodyStyle}" />
-                                <TextBlock x:Uid="UserGuide_Comparison_Feature1_Description"
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="UserGuide_Comparison_Feature1_Title"
+                                       Style="{StaticResource AccentBodyStyle}" />
+                            <TextBlock x:Uid="UserGuide_Comparison_Feature1_Description"
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE773;" FontFamily="Segoe MDL2 Assets" FontSize="16"
-                                      Foreground="{ThemeResource TextAccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="UserGuide_Comparison_Feature2_Title"
-                                           Style="{StaticResource AccentBodyStyle}" />
-                                <TextBlock x:Uid="UserGuide_Comparison_Feature2_Description"
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="UserGuide_Comparison_Feature2_Title"
+                                       Style="{StaticResource AccentBodyStyle}" />
+                            <TextBlock x:Uid="UserGuide_Comparison_Feature2_Description"
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE74E;" FontFamily="Segoe MDL2 Assets" FontSize="16"
-                                      Foreground="{ThemeResource TextAccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="UserGuide_Comparison_Feature3_Title"
-                                           Style="{StaticResource AccentBodyStyle}" />
-                                <TextBlock x:Uid="UserGuide_Comparison_Feature3_Description"
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="UserGuide_Comparison_Feature3_Title"
+                                       Style="{StaticResource AccentBodyStyle}" />
+                            <TextBlock x:Uid="UserGuide_Comparison_Feature3_Description"
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
                     </Border>
                 </StackPanel>
             </StackPanel>
@@ -98,74 +63,39 @@
     <DataTemplate x:Key="InboxTemplate">
         <Border Style="{StaticResource CardStyle}">
             <StackPanel Spacing="16">
-                <Grid ColumnSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <FontIcon Glyph="&#xE8B7;"
-                              FontFamily="Segoe MDL2 Assets"
-                              FontSize="20"
-                              Foreground="{ThemeResource TextAccentBrush}" />
-                    <TextBlock Grid.Column="1"
-                               x:Uid="UserGuide_Inbox_Title"
-                               Style="{StaticResource HeadingMediumStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
-                </Grid>
+                <TextBlock x:Uid="UserGuide_Inbox_Title"
+                           Style="{StaticResource HeadingMediumStyle}"
+                           AutomationProperties.HeadingLevel="Level2" />
 
                 <TextBlock Style="{StaticResource BodyStyle}"
                            x:Uid="UserGuide_Inbox_Description" />
 
                 <StackPanel Spacing="8">
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE945;" FontFamily="Segoe MDL2 Assets" FontSize="16"
-                                      Foreground="{ThemeResource TextAccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="UserGuide_Inbox_Feature1_Title"
-                                           Style="{StaticResource AccentBodyStyle}" />
-                                <TextBlock x:Uid="UserGuide_Inbox_Feature1_Description"
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="UserGuide_Inbox_Feature1_Title"
+                                       Style="{StaticResource AccentBodyStyle}" />
+                            <TextBlock x:Uid="UserGuide_Inbox_Feature1_Description"
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="16"
-                                      Foreground="{ThemeResource TextAccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="UserGuide_Inbox_Feature2_Title"
-                                           Style="{StaticResource AccentBodyStyle}" />
-                                <TextBlock x:Uid="UserGuide_Inbox_Feature2_Description"
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="UserGuide_Inbox_Feature2_Title"
+                                       Style="{StaticResource AccentBodyStyle}" />
+                            <TextBlock x:Uid="UserGuide_Inbox_Feature2_Description"
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE774;" FontFamily="Segoe MDL2 Assets" FontSize="16"
-                                      Foreground="{ThemeResource TextAccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="UserGuide_Inbox_Feature3_Title"
-                                           Style="{StaticResource AccentBodyStyle}" />
-                                <TextBlock x:Uid="UserGuide_Inbox_Feature3_Description"
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="UserGuide_Inbox_Feature3_Title"
+                                       Style="{StaticResource AccentBodyStyle}" />
+                            <TextBlock x:Uid="UserGuide_Inbox_Feature3_Description"
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
                     </Border>
                 </StackPanel>
             </StackPanel>
@@ -178,74 +108,39 @@
     <DataTemplate x:Key="AnalyticsTemplate">
         <Border Style="{StaticResource CardStyle}">
             <StackPanel Spacing="16">
-                <Grid ColumnSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <FontIcon Glyph="&#xE9D2;"
-                              FontFamily="Segoe MDL2 Assets"
-                              FontSize="20"
-                              Foreground="{ThemeResource TextAccentBrush}" />
-                    <TextBlock Grid.Column="1"
-                               x:Uid="UserGuide_Analytics_Title"
-                               Style="{StaticResource HeadingMediumStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
-                </Grid>
+                <TextBlock x:Uid="UserGuide_Analytics_Title"
+                           Style="{StaticResource HeadingMediumStyle}"
+                           AutomationProperties.HeadingLevel="Level2" />
 
                 <TextBlock Style="{StaticResource BodyStyle}"
                            x:Uid="UserGuide_Analytics_Description" />
 
                 <StackPanel Spacing="8">
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE9D9;" FontFamily="Segoe MDL2 Assets" FontSize="16"
-                                      Foreground="{ThemeResource TextAccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="UserGuide_Analytics_Feature1_Title"
-                                           Style="{StaticResource AccentBodyStyle}" />
-                                <TextBlock x:Uid="UserGuide_Analytics_Feature1_Description"
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="UserGuide_Analytics_Feature1_Title"
+                                       Style="{StaticResource AccentBodyStyle}" />
+                            <TextBlock x:Uid="UserGuide_Analytics_Feature1_Description"
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE81E;" FontFamily="Segoe MDL2 Assets" FontSize="16"
-                                      Foreground="{ThemeResource TextAccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="UserGuide_Analytics_Feature2_Title"
-                                           Style="{StaticResource AccentBodyStyle}" />
-                                <TextBlock x:Uid="UserGuide_Analytics_Feature2_Description"
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="UserGuide_Analytics_Feature2_Title"
+                                       Style="{StaticResource AccentBodyStyle}" />
+                            <TextBlock x:Uid="UserGuide_Analytics_Feature2_Description"
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE7C1;" FontFamily="Segoe MDL2 Assets" FontSize="16"
-                                      Foreground="{ThemeResource TextAccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="UserGuide_Analytics_Feature3_Title"
-                                           Style="{StaticResource AccentBodyStyle}" />
-                                <TextBlock x:Uid="UserGuide_Analytics_Feature3_Description"
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="UserGuide_Analytics_Feature3_Title"
+                                       Style="{StaticResource AccentBodyStyle}" />
+                            <TextBlock x:Uid="UserGuide_Analytics_Feature3_Description"
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
                     </Border>
                 </StackPanel>
             </StackPanel>
@@ -258,74 +153,39 @@
     <DataTemplate x:Key="OperationsTemplate">
         <Border Style="{StaticResource CardStyle}">
             <StackPanel Spacing="16">
-                <Grid ColumnSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <FontIcon Glyph="&#xE7BA;"
-                              FontFamily="Segoe MDL2 Assets"
-                              FontSize="20"
-                              Foreground="{ThemeResource TextAccentBrush}" />
-                    <TextBlock Grid.Column="1"
-                               x:Uid="UserGuide_Operations_Title"
-                               Style="{StaticResource HeadingMediumStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
-                </Grid>
+                <TextBlock x:Uid="UserGuide_Operations_Title"
+                           Style="{StaticResource HeadingMediumStyle}"
+                           AutomationProperties.HeadingLevel="Level2" />
 
                 <TextBlock Style="{StaticResource BodyStyle}"
                            x:Uid="UserGuide_Operations_Description" />
 
                 <StackPanel Spacing="8">
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE9D9;" FontFamily="Segoe MDL2 Assets" FontSize="16"
-                                      Foreground="{ThemeResource TextAccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="UserGuide_Operations_Feature1_Title"
-                                           Style="{StaticResource AccentBodyStyle}" />
-                                <TextBlock x:Uid="UserGuide_Operations_Feature1_Description"
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="UserGuide_Operations_Feature1_Title"
+                                       Style="{StaticResource AccentBodyStyle}" />
+                            <TextBlock x:Uid="UserGuide_Operations_Feature1_Description"
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE90F;" FontFamily="Segoe MDL2 Assets" FontSize="16"
-                                      Foreground="{ThemeResource TextAccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="UserGuide_Operations_Feature2_Title"
-                                           Style="{StaticResource AccentBodyStyle}" />
-                                <TextBlock x:Uid="UserGuide_Operations_Feature2_Description"
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="UserGuide_Operations_Feature2_Title"
+                                       Style="{StaticResource AccentBodyStyle}" />
+                            <TextBlock x:Uid="UserGuide_Operations_Feature2_Description"
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="16"
-                                      Foreground="{ThemeResource TextAccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="UserGuide_Operations_Feature3_Title"
-                                           Style="{StaticResource AccentBodyStyle}" />
-                                <TextBlock x:Uid="UserGuide_Operations_Feature3_Description"
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="UserGuide_Operations_Feature3_Title"
+                                       Style="{StaticResource AccentBodyStyle}" />
+                            <TextBlock x:Uid="UserGuide_Operations_Feature3_Description"
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
                     </Border>
                 </StackPanel>
             </StackPanel>
@@ -338,74 +198,39 @@
     <DataTemplate x:Key="SyncTemplate">
         <Border Style="{StaticResource CardStyle}">
             <StackPanel Spacing="16">
-                <Grid ColumnSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <FontIcon Glyph="&#xE895;"
-                              FontFamily="Segoe MDL2 Assets"
-                              FontSize="20"
-                              Foreground="{ThemeResource TextAccentBrush}" />
-                    <TextBlock Grid.Column="1"
-                               x:Uid="UserGuide_Sync_Title"
-                               Style="{StaticResource HeadingMediumStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
-                </Grid>
+                <TextBlock x:Uid="UserGuide_Sync_Title"
+                           Style="{StaticResource HeadingMediumStyle}"
+                           AutomationProperties.HeadingLevel="Level2" />
 
                 <TextBlock Style="{StaticResource BodyStyle}"
                            x:Uid="UserGuide_Sync_Description" />
 
                 <StackPanel Spacing="8">
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE8B7;" FontFamily="Segoe MDL2 Assets" FontSize="16"
-                                      Foreground="{ThemeResource TextAccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="UserGuide_Sync_Feature1_Title"
-                                           Style="{StaticResource AccentBodyStyle}" />
-                                <TextBlock x:Uid="UserGuide_Sync_Feature1_Description"
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="UserGuide_Sync_Feature1_Title"
+                                       Style="{StaticResource AccentBodyStyle}" />
+                            <TextBlock x:Uid="UserGuide_Sync_Feature1_Description"
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE72E;" FontFamily="Segoe MDL2 Assets" FontSize="16"
-                                      Foreground="{ThemeResource TextAccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="UserGuide_Sync_Feature2_Title"
-                                           Style="{StaticResource AccentBodyStyle}" />
-                                <TextBlock x:Uid="UserGuide_Sync_Feature2_Description"
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="UserGuide_Sync_Feature2_Title"
+                                       Style="{StaticResource AccentBodyStyle}" />
+                            <TextBlock x:Uid="UserGuide_Sync_Feature2_Description"
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
                     </Border>
 
                     <Border Style="{StaticResource CardInsetStyle}" Padding="12,12">
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE823;" FontFamily="Segoe MDL2 Assets" FontSize="16"
-                                      Foreground="{ThemeResource TextAccentBrush}" VerticalAlignment="Top" Margin="0,2,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="UserGuide_Sync_Feature3_Title"
-                                           Style="{StaticResource AccentBodyStyle}" />
-                                <TextBlock x:Uid="UserGuide_Sync_Feature3_Description"
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="UserGuide_Sync_Feature3_Title"
+                                       Style="{StaticResource AccentBodyStyle}" />
+                            <TextBlock x:Uid="UserGuide_Sync_Feature3_Description"
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
                     </Border>
                 </StackPanel>
             </StackPanel>

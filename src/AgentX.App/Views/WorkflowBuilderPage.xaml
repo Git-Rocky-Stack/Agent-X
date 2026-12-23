@@ -108,25 +108,12 @@
                         <DataTemplate x:DataType="vm:WorkflowListItem">
                             <Grid Padding="12,8" ColumnSpacing="12">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
 
-                                <!-- Icon -->
-                                <Border Grid.Column="0"
-                                        Width="36" Height="36"
-                                        CornerRadius="{StaticResource RControl}"
-                                        Background="{ThemeResource AccentSubtleBrush}">
-                                    <FontIcon Glyph="{x:Bind Icon}"
-                                              FontSize="16"
-                                              Foreground="{ThemeResource AccentPrimaryBrush}"
-                                              HorizontalAlignment="Center"
-                                              VerticalAlignment="Center" />
-                                </Border>
-
                                 <!-- Name + Category -->
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+                                <StackPanel VerticalAlignment="Center" Spacing="4">
                                     <TextBlock Text="{x:Bind Name}"
                                                Style="{StaticResource BodyStyle}"
                                                FontWeight="SemiBold"
@@ -160,7 +147,7 @@
                                 </StackPanel>
 
                                 <!-- Actions -->
-                                <StackPanel Grid.Column="2"
+                                <StackPanel Grid.Column="1"
                                             VerticalAlignment="Center"
                                             Spacing="4">
                                     <Button x:Uid="WfBuilder_UseTemplate" Content="Use Template"
@@ -303,34 +290,21 @@
                                                     <StackPanel Grid.Column="2"
                                                                 Orientation="Horizontal"
                                                                 Spacing="4">
-                                                        <Button Content="&#xE70E;"
+                                                        <Button Content="Move up"
                                                                 Command="{Binding ViewModel.MoveStepUpCommand, ElementName=WorkflowPage}"
                                                                 CommandParameter="{x:Bind}"
-                                                                FontFamily="{ThemeResource SymbolThemeFontFamily}"
-                                                                FontSize="12"
-                                                                Padding="4"
-                                                                MinWidth="0" MinHeight="0"
                                                                 x:Uid="WfBuilder_MoveUpTip" ToolTipService.ToolTip="Move Up"
-                                                                Style="{StaticResource GhostButtonStyle}" />
-                                                        <Button Content="&#xE70D;"
+                                                                Style="{StaticResource ToolbarButtonStyle}" />
+                                                        <Button Content="Move down"
                                                                 Command="{Binding ViewModel.MoveStepDownCommand, ElementName=WorkflowPage}"
                                                                 CommandParameter="{x:Bind}"
-                                                                FontFamily="{ThemeResource SymbolThemeFontFamily}"
-                                                                FontSize="12"
-                                                                Padding="4"
-                                                                MinWidth="0" MinHeight="0"
                                                                 x:Uid="WfBuilder_MoveDownTip" ToolTipService.ToolTip="Move Down"
-                                                                Style="{StaticResource GhostButtonStyle}" />
-                                                        <Button Content="&#xE74D;"
+                                                                Style="{StaticResource ToolbarButtonStyle}" />
+                                                        <Button Content="Delete"
                                                                 Command="{Binding ViewModel.RemoveStepCommand, ElementName=WorkflowPage}"
                                                                 CommandParameter="{x:Bind}"
-                                                                FontFamily="{ThemeResource SymbolThemeFontFamily}"
-                                                                FontSize="12"
-                                                                Padding="4"
-                                                                MinWidth="0" MinHeight="0"
-                                                                Foreground="{ThemeResource ErrorBrush}"
                                                                 x:Uid="WfBuilder_RemoveStepTip" ToolTipService.ToolTip="Remove Step"
-                                                                Style="{StaticResource GhostButtonStyle}" />
+                                                                Style="{StaticResource ToolbarButtonStyle}" />
                                                     </StackPanel>
                                                 </Grid>
 
@@ -504,21 +478,11 @@
                                             </ItemsRepeater.Layout>
                                             <ItemsRepeater.ItemTemplate>
                                                 <DataTemplate x:DataType="vm:WorkflowTemplateGuideExampleItem">
-                                                    <Grid ColumnSpacing="8">
-                                                        <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="Auto" />
-                                                            <ColumnDefinition Width="*" />
-                                                        </Grid.ColumnDefinitions>
-                                                        <FontIcon Glyph="&#xE8FD;"
-                                                                  FontSize="12"
-                                                                  Foreground="{ThemeResource AccentPrimaryBrush}"
-                                                                  VerticalAlignment="Top"
-                                                                  Margin="0,3,0,0" />
-                                                        <TextBlock Grid.Column="1"
-                                                                   Text="{x:Bind Text}"
+                                                    <Border Style="{StaticResource SpecRowStyle}">
+                                                        <TextBlock Text="{x:Bind Text}"
                                                                    Style="{StaticResource BodyStyle}"
                                                                    TextWrapping="Wrap" />
-                                                    </Grid>
+                                                    </Border>
                                                 </DataTemplate>
                                             </ItemsRepeater.ItemTemplate>
                                         </ItemsRepeater>
@@ -798,9 +762,6 @@
                     <controls:Faceplate Grid.Row="2" Padding="28" Visibility="{x:Bind ViewModel.ShowWorkflowStarterEmptyState, Mode=OneWay, Converter={StaticResource BoolToVis}}" Kicker="MOD - WFLW - 06">
                         <StackPanel Spacing="20">
                             <StackPanel Spacing="8">
-                                <FontIcon Glyph="&#xE945;"
-                                          FontSize="42"
-                                          Foreground="{ThemeResource AccentPrimaryBrush}" />
                                 <TextBlock x:Uid="WfBuilder_StartWithATemplate" Text="Start with a template"
                                            Style="{StaticResource DisplaySmallStyle}" />
                                 <TextBlock x:Uid="WfBuilder_WorkflowsHelpYouTurn" Text="Workflows help you turn one block of input into a repeatable multi-step result. Pick a starter template below, then run it as-is or customize it later."

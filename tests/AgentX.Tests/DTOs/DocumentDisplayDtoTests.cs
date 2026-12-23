@@ -5,81 +5,10 @@ using Xunit;
 namespace AgentX.Tests.DTOs;
 
 /// <summary>
-/// Covers the display projection every document list binds to. The icon selector is a
-/// wide switch over file extensions, so a typo in one arm shows the wrong glyph for a
-/// whole file class and nothing else in the suite notices.
+/// Covers the display projection every document list binds to.
 /// </summary>
 public sealed class DocumentDisplayDtoTests
 {
-    private const string DocumentGlyph = "\uE8A5";
-    private const string TextGlyph = "\uE8A4";
-    private const string PdfGlyph = "\uEA90";
-    private const string CodeGlyph = "\uE943";
-    private const string ImageGlyph = "\uEB9F";
-    private const string AudioGlyph = "\uE8D6";
-
-    [Theory]
-    [InlineData(".pdf", PdfGlyph)]
-    [InlineData(".docx", DocumentGlyph)]
-    [InlineData(".doc", DocumentGlyph)]
-    [InlineData(".txt", TextGlyph)]
-    [InlineData(".md", CodeGlyph)]
-    [InlineData(".markdown", CodeGlyph)]
-    [InlineData(".cs", CodeGlyph)]
-    [InlineData(".js", CodeGlyph)]
-    [InlineData(".ts", CodeGlyph)]
-    [InlineData(".py", CodeGlyph)]
-    [InlineData(".java", CodeGlyph)]
-    [InlineData(".cpp", CodeGlyph)]
-    [InlineData(".c", CodeGlyph)]
-    [InlineData(".go", CodeGlyph)]
-    [InlineData(".rs", CodeGlyph)]
-    [InlineData(".png", ImageGlyph)]
-    [InlineData(".jpg", ImageGlyph)]
-    [InlineData(".jpeg", ImageGlyph)]
-    [InlineData(".gif", ImageGlyph)]
-    [InlineData(".bmp", ImageGlyph)]
-    [InlineData(".webp", ImageGlyph)]
-    [InlineData(".mp3", AudioGlyph)]
-    [InlineData(".wav", AudioGlyph)]
-    [InlineData(".flac", AudioGlyph)]
-    [InlineData(".ogg", AudioGlyph)]
-    public void GetFileTypeIcon_MapsEveryKnownExtension(string extension, string expected)
-    {
-        DocumentDisplayDto.GetFileTypeIcon(extension).Should().Be(expected);
-    }
-
-    [Theory]
-    [InlineData(".PDF", PdfGlyph)]
-    [InlineData(".DocX", DocumentGlyph)]
-    [InlineData(".JPEG", ImageGlyph)]
-    public void GetFileTypeIcon_IsCaseInsensitive(string extension, string expected)
-    {
-        DocumentDisplayDto.GetFileTypeIcon(extension).Should().Be(expected);
-    }
-
-    [Theory]
-    [InlineData(".xyz")]
-    [InlineData("")]
-    [InlineData("pdf")]          // no leading dot, so not a match
-    [InlineData(".pdf.bak")]
-    public void GetFileTypeIcon_FallsBackToTheTextGlyph(string extension)
-    {
-        DocumentDisplayDto.GetFileTypeIcon(extension).Should().Be(TextGlyph);
-    }
-
-    [Fact]
-    public void GetFileTypeIcon_NullExtension_FallsBackInsteadOfThrowing()
-    {
-        DocumentDisplayDto.GetFileTypeIcon(null!).Should().Be(TextGlyph);
-    }
-
-    [Fact]
-    public void FileTypeIcon_ProjectsTheFileTypeProperty()
-    {
-        Dto(fileType: ".png").FileTypeIcon.Should().Be(ImageGlyph);
-    }
-
     [Fact]
     public void FileSizeFormatted_RendersHumanReadableBytes()
     {

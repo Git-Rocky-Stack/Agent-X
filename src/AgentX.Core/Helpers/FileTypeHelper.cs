@@ -47,36 +47,6 @@ public static class FileTypeHelper
     }
 
     /// <summary>
-    /// Returns a Segoe Fluent Icons glyph string suitable for representing the file type in the UI.
-    /// </summary>
-    /// <param name="extension">The file extension including the leading dot (e.g., ".pdf").</param>
-    /// <returns>A single-character string containing a Segoe Fluent Icons glyph code point.</returns>
-    public static string GetIconGlyph(string extension)
-    {
-        if (string.IsNullOrWhiteSpace(extension))
-            return "\uE8A5"; // Page (generic document)
-
-        var ext = NormalizeExtension(extension);
-
-        // Check specific extension glyphs first
-        if (IconGlyphs.TryGetValue(ext, out var glyph))
-            return glyph;
-
-        // Fall back to category-level glyphs
-        var category = GetFileCategory(ext);
-        return category switch
-        {
-            "PDF" => "\uEA90",       // PDF
-            "Document" => "\uE8A5",  // Page
-            "Text" => "\uE8A5",      // Page
-            "Markdown" => "\uE70B",  // Edit
-            "Image" => "\uEB9F",     // Photo
-            "Code" => "\uE943",      // Code
-            _ => "\uE8A5"            // Page (generic)
-        };
-    }
-
-    /// <summary>
     /// Checks whether the given file extension is in the set of supported file types
     /// defined by <see cref="SupportedFileTypes.All"/>.
     /// </summary>
@@ -173,63 +143,6 @@ public static class FileTypeHelper
         [".ini"] = "text/plain",
         [".cfg"] = "text/plain",
         [".xaml"] = "application/xaml+xml",
-    };
-
-    // -- Icon Glyph Mappings (Segoe Fluent Icons) ---------------------------
-
-    private static readonly Dictionary<string, string> IconGlyphs = new(StringComparer.OrdinalIgnoreCase)
-    {
-        // PDF
-        [".pdf"] = "\uEA90",        // PDF
-
-        // Office / Documents
-        [".docx"] = "\uE8A5",       // Page
-        [".doc"] = "\uE8A5",        // Page
-
-        // Text
-        [".txt"] = "\uE8A5",        // Page
-        [".csv"] = "\uE80A",        // BulletedList
-        [".log"] = "\uE7BA",        // List
-        [".xml"] = "\uE943",        // Code
-        [".json"] = "\uE943",       // Code
-
-        // Markdown
-        [".md"] = "\uE70B",         // Edit
-        [".markdown"] = "\uE70B",   // Edit
-
-        // Images
-        [".png"] = "\uEB9F",        // Photo
-        [".jpg"] = "\uEB9F",        // Photo
-        [".jpeg"] = "\uEB9F",       // Photo
-        [".bmp"] = "\uEB9F",        // Photo
-        [".tiff"] = "\uEB9F",       // Photo
-
-        // Code - all get the Code glyph
-        [".cs"] = "\uE943",
-        [".js"] = "\uE943",
-        [".ts"] = "\uE943",
-        [".py"] = "\uE943",
-        [".java"] = "\uE943",
-        [".cpp"] = "\uE943",
-        [".c"] = "\uE943",
-        [".h"] = "\uE943",
-        [".go"] = "\uE943",
-        [".rs"] = "\uE943",
-        [".swift"] = "\uE943",
-        [".kt"] = "\uE943",
-        [".rb"] = "\uE943",
-        [".php"] = "\uE943",
-        [".html"] = "\uF6FA",       // Website
-        [".css"] = "\uE943",
-        [".scss"] = "\uE943",
-        [".sql"] = "\uEE94",        // Database
-        [".sh"] = "\uE756",         // CommandPrompt
-        [".yaml"] = "\uE943",
-        [".yml"] = "\uE943",
-        [".toml"] = "\uE943",
-        [".ini"] = "\uE713",        // Settings
-        [".cfg"] = "\uE713",        // Settings
-        [".xaml"] = "\uE943",
     };
 
     // -- Display Name Mappings ----------------------------------------------

@@ -53,27 +53,12 @@
             <controls:Faceplate Grid.Row="1" Kicker="MOD - PRIV - 01">
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <!-- Shield Icon -->
-                    <Border Grid.Column="0"
-                            Background="{ThemeResource AccentSubtleBrush}"
-                            CornerRadius="{StaticResource RControl}"
-                            Width="44" Height="44"
-                            VerticalAlignment="Center">
-                        <FontIcon Glyph="&#xEA18;"
-                                  FontFamily="Segoe MDL2 Assets"
-                                  FontSize="20"
-                                  Foreground="{ThemeResource TextAccentBrush}"
-                                  HorizontalAlignment="Center"
-                                  VerticalAlignment="Center" />
-                    </Border>
-
                     <!-- Banner Text -->
-                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                    <StackPanel Spacing="2" VerticalAlignment="Center">
                         <TextBlock x:Uid="Privacy_LocalFirstPrivacy" Text="Local-First Privacy"
                                    Style="{StaticResource HeadingSmallStyle}"
                                    Foreground="{ThemeResource TextAccentBrush}" />
@@ -82,18 +67,12 @@
                     </StackPanel>
 
                     <!-- Badge -->
-                    <Border Grid.Column="2"
+                    <Border Grid.Column="1"
                             Style="{StaticResource BadgeAccentStyle}"
                             VerticalAlignment="Center">
-                        <StackPanel Orientation="Horizontal" Spacing="4">
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="10"
-                                      Foreground="{ThemeResource TextAccentBrush}" />
-                            <TextBlock x:Uid="Privacy_Verified" Text="VERIFIED"
-                                       Style="{StaticResource BadgeStyle}"
-                                       Foreground="{ThemeResource TextAccentBrush}" />
-                        </StackPanel>
+                        <TextBlock x:Uid="Privacy_Verified" Text="VERIFIED"
+                                   Style="{StaticResource BadgeStyle}"
+                                   Foreground="{ThemeResource TextAccentBrush}" />
                     </Border>
                 </Grid>
             </controls:Faceplate>
@@ -106,25 +85,13 @@
                 <StackPanel Spacing="16">
 
                     <!-- Section Header -->
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <Border Background="{ThemeResource AccentSubtleBrush}"
-                                CornerRadius="{StaticResource RControl}"
-                                Width="32" Height="32">
-                            <FontIcon Glyph="&#xE72E;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="14"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      HorizontalAlignment="Center"
-                                      VerticalAlignment="Center" />
-                        </Border>
-                        <TextBlock x:Uid="Privacy_OurCommitmentToPrivacy" Text="Our Commitment to Privacy"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   VerticalAlignment="Center"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Privacy_OurCommitmentToPrivacy" Text="Our Commitment to Privacy"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               VerticalAlignment="Center"
+                               AutomationProperties.HeadingLevel="Level2" />
 
                     <TextBlock Style="{StaticResource BodyStyle}"
-                               x:Uid="Privacy_AgentXIsDesigned" Text="Agent-X is designed with privacy as a core principle. All your data &#x2014; documents, conversations, embeddings, and settings &#x2014; is stored locally on your device. We do not operate cloud servers that process or store your personal data." />
+                               x:Uid="Privacy_AgentXIsDesigned" Text="Agent-X is designed with privacy as a core principle. All your data - documents, conversations, embeddings, and settings - is stored locally on your device. We do not operate cloud servers that process or store your personal data." />
 
                     <TextBlock Style="{StaticResource BodySecondaryStyle}"
                                x:Uid="Privacy_OurLocalFirstArchitecture" Text="Our local-first architecture means you retain full ownership and control of every piece of information you create or import into Agent-X. There are no accounts to create, no data syncing, and no telemetry being transmitted." />
@@ -139,22 +106,10 @@
                 <StackPanel Spacing="20">
 
                     <!-- Section Header -->
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <Border Background="{ThemeResource AccentSubtleBrush}"
-                                CornerRadius="{StaticResource RControl}"
-                                Width="32" Height="32">
-                            <FontIcon Glyph="&#xE9D5;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="14"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      HorizontalAlignment="Center"
-                                      VerticalAlignment="Center" />
-                        </Border>
-                        <TextBlock x:Uid="Privacy_InformationWeCollect" Text="Information We Collect"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   VerticalAlignment="Center"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Privacy_InformationWeCollect" Text="Information We Collect"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               VerticalAlignment="Center"
+                               AutomationProperties.HeadingLevel="Level2" />
 
                     <!-- Sub-section: Information You Provide -->
                     <StackPanel Spacing="8">
@@ -163,38 +118,22 @@
                         <TextBlock x:Uid="Privacy_WhenYouUseAgent" Text="When you use Agent-X, the following information is created and stored locally on your device:"
                                    Style="{StaticResource BodySecondaryStyle}" />
                         <StackPanel Spacing="8" Margin="8,0,0,0">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Text="&#x2022;"
-                                           Style="{StaticResource BodyStyle}"
-                                           Foreground="{ThemeResource TextAccentBrush}"
-                                           VerticalAlignment="Top" />
+                            <Border Style="{StaticResource SpecRowStyle}">
                                 <TextBlock x:Uid="Privacy_DocumentsYouImportInto" Text="Documents you import into the Knowledge Vault"
                                            Style="{StaticResource BodyStyle}" />
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Text="&#x2022;"
-                                           Style="{StaticResource BodyStyle}"
-                                           Foreground="{ThemeResource TextAccentBrush}"
-                                           VerticalAlignment="Top" />
+                            </Border>
+                            <Border Style="{StaticResource SpecRowStyle}">
                                 <TextBlock x:Uid="Privacy_ConversationsWithAiModels" Text="Conversations with AI models"
                                            Style="{StaticResource BodyStyle}" />
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Text="&#x2022;"
-                                           Style="{StaticResource BodyStyle}"
-                                           Foreground="{ThemeResource TextAccentBrush}"
-                                           VerticalAlignment="Top" />
+                            </Border>
+                            <Border Style="{StaticResource SpecRowStyle}">
                                 <TextBlock x:Uid="Privacy_SettingsAndPreferencesYou" Text="Settings and preferences you configure"
                                            Style="{StaticResource BodyStyle}" />
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Text="&#x2022;"
-                                           Style="{StaticResource BodyStyle}"
-                                           Foreground="{ThemeResource TextAccentBrush}"
-                                           VerticalAlignment="Top" />
+                            </Border>
+                            <Border Style="{StaticResource SpecRowStyle}">
                                 <TextBlock x:Uid="Privacy_CollectionNamesAndOrganization" Text="Collection names and organizational tags"
                                            Style="{StaticResource BodyStyle}" />
-                            </StackPanel>
+                            </Border>
                         </StackPanel>
                     </StackPanel>
 
@@ -208,30 +147,18 @@
                         <TextBlock x:Uid="Privacy_AgentXMayAutomatically" Text="Agent-X may automatically gather the following, all of which remains stored locally and is never transmitted:"
                                    Style="{StaticResource BodySecondaryStyle}" />
                         <StackPanel Spacing="8" Margin="8,0,0,0">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Text="&#x2022;"
-                                           Style="{StaticResource BodyStyle}"
-                                           Foreground="{ThemeResource TextAccentBrush}"
-                                           VerticalAlignment="Top" />
+                            <Border Style="{StaticResource SpecRowStyle}">
                                 <TextBlock x:Uid="Privacy_ApplicationLogsStoredLocally" Text="Application logs (stored locally only)"
                                            Style="{StaticResource BodyStyle}" />
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Text="&#x2022;"
-                                           Style="{StaticResource BodyStyle}"
-                                           Foreground="{ThemeResource TextAccentBrush}"
-                                           VerticalAlignment="Top" />
+                            </Border>
+                            <Border Style="{StaticResource SpecRowStyle}">
                                 <TextBlock x:Uid="Privacy_HardwareCapabilityInformationF" Text="Hardware capability information (for model recommendations)"
                                            Style="{StaticResource BodyStyle}" />
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Text="&#x2022;"
-                                           Style="{StaticResource BodyStyle}"
-                                           Foreground="{ThemeResource TextAccentBrush}"
-                                           VerticalAlignment="Top" />
+                            </Border>
+                            <Border Style="{StaticResource SpecRowStyle}">
                                 <TextBlock x:Uid="Privacy_UsageStatisticsStoredLocally" Text="Usage statistics (stored locally, never transmitted)"
                                            Style="{StaticResource BodyStyle}" />
-                            </StackPanel>
+                            </Border>
                         </StackPanel>
                     </StackPanel>
 
@@ -243,46 +170,22 @@
                         <TextBlock x:Uid="Privacy_InformationWeDoNot" Text="Information We Do NOT Collect"
                                    Style="{StaticResource HeadingSmallStyle}" />
                         <StackPanel Spacing="8" Margin="8,0,0,0">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE711;"
-                                          FontFamily="Segoe MDL2 Assets"
-                                          FontSize="10"
-                                          Foreground="{ThemeResource ErrorBrush}"
-                                          VerticalAlignment="Top"
-                                          Margin="0,4,0,0" />
+                            <Border Style="{StaticResource SpecRowStyle}">
                                 <TextBlock x:Uid="Privacy_WeDoNotCollect" Text="We do not collect personal identification information"
                                            Style="{StaticResource BodyStyle}" />
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE711;"
-                                          FontFamily="Segoe MDL2 Assets"
-                                          FontSize="10"
-                                          Foreground="{ThemeResource ErrorBrush}"
-                                          VerticalAlignment="Top"
-                                          Margin="0,4,0,0" />
+                            </Border>
+                            <Border Style="{StaticResource SpecRowStyle}">
                                 <TextBlock x:Uid="Privacy_WeDoNotTransmit" Text="We do not transmit data to external servers"
                                            Style="{StaticResource BodyStyle}" />
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE711;"
-                                          FontFamily="Segoe MDL2 Assets"
-                                          FontSize="10"
-                                          Foreground="{ThemeResource ErrorBrush}"
-                                          VerticalAlignment="Top"
-                                          Margin="0,4,0,0" />
+                            </Border>
+                            <Border Style="{StaticResource SpecRowStyle}">
                                 <TextBlock x:Uid="Privacy_WeDoNotUse" Text="We do not use cookies or tracking technologies"
                                            Style="{StaticResource BodyStyle}" />
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE711;"
-                                          FontFamily="Segoe MDL2 Assets"
-                                          FontSize="10"
-                                          Foreground="{ThemeResource ErrorBrush}"
-                                          VerticalAlignment="Top"
-                                          Margin="0,4,0,0" />
+                            </Border>
+                            <Border Style="{StaticResource SpecRowStyle}">
                                 <TextBlock x:Uid="Privacy_WeDoNotCollect2" Text="We do not collect payment information through the app"
                                            Style="{StaticResource BodyStyle}" />
-                            </StackPanel>
+                            </Border>
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>
@@ -296,50 +199,26 @@
                 <StackPanel Spacing="16">
 
                     <!-- Section Header -->
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <Border Background="{ThemeResource AccentSubtleBrush}"
-                                CornerRadius="{StaticResource RControl}"
-                                Width="32" Height="32">
-                            <FontIcon Glyph="&#xEDA2;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="14"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      HorizontalAlignment="Center"
-                                      VerticalAlignment="Center" />
-                        </Border>
-                        <TextBlock x:Uid="Privacy_HowYourDataIs" Text="How Your Data Is Stored"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   VerticalAlignment="Center"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Privacy_HowYourDataIs" Text="How Your Data Is Stored"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               VerticalAlignment="Center"
+                               AutomationProperties.HeadingLevel="Level2" />
 
                     <TextBlock Style="{StaticResource BodySecondaryStyle}"
                                x:Uid="Privacy_AllDataGeneratedAnd" Text="All data generated and managed by Agent-X is stored locally on your device. There is no cloud component." />
 
                     <StackPanel Spacing="8" Margin="8,0,0,0">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Text="&#x2022;"
-                                       Style="{StaticResource BodyStyle}"
-                                       Foreground="{ThemeResource TextAccentBrush}"
-                                       VerticalAlignment="Top" />
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}">
                                 <Run x:Uid="Privacy_AllDataStoredIn" Text="All data stored in local SQLite databases on your device" />
                             </TextBlock>
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Text="&#x2022;"
-                                       Style="{StaticResource BodyStyle}"
-                                       Foreground="{ThemeResource TextAccentBrush}"
-                                       VerticalAlignment="Top" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}">
                                 <Run x:Uid="Privacy_DocumentEmbeddingsStoredIn" Text="Document embeddings stored in local vector database (sqlite-vec)" />
                             </TextBlock>
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Text="&#x2022;"
-                                       Style="{StaticResource BodyStyle}"
-                                       Foreground="{ThemeResource TextAccentBrush}"
-                                       VerticalAlignment="Top" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}">
                                 <Run x:Uid="Privacy_ApplicationLogsStoredIn" Text="Application logs stored in " />
                                 <Run Text="%LOCALAPPDATA%\AgentX\Logs\"
@@ -347,23 +226,15 @@
                                      Foreground="{ThemeResource TextSecondaryBrush}"
                                      FontSize="12" />
                             </TextBlock>
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Text="&#x2022;"
-                                       Style="{StaticResource BodyStyle}"
-                                       Foreground="{ThemeResource TextAccentBrush}"
-                                       VerticalAlignment="Top" />
-                            <TextBlock x:Uid="Privacy_SettingsStoredLocallyNever" Text="Settings stored locally &#x2014; never synced to cloud"
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
+                            <TextBlock x:Uid="Privacy_SettingsStoredLocallyNever" Text="Settings stored locally - never synced to cloud"
                                        Style="{StaticResource BodyStyle}" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <TextBlock Text="&#x2022;"
-                                       Style="{StaticResource BodyStyle}"
-                                       Foreground="{ThemeResource TextAccentBrush}"
-                                       VerticalAlignment="Top" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock x:Uid="Privacy_YouHaveFullControl" Text="You have full control: all data can be deleted by removing the application data folder"
                                        Style="{StaticResource BodyStyle}" />
-                        </StackPanel>
+                        </Border>
                     </StackPanel>
                 </StackPanel>
             </controls:Faceplate>
@@ -376,22 +247,10 @@
                 <StackPanel Spacing="16">
 
                     <!-- Section Header -->
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <Border Background="{ThemeResource AccentSubtleBrush}"
-                                CornerRadius="{StaticResource RControl}"
-                                Width="32" Height="32">
-                            <FontIcon Glyph="&#xE71B;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="14"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      HorizontalAlignment="Center"
-                                      VerticalAlignment="Center" />
-                        </Border>
-                        <TextBlock x:Uid="Privacy_ThirdPartyServices" Text="Third-Party Services"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   VerticalAlignment="Center"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Privacy_ThirdPartyServices" Text="Third-Party Services"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               VerticalAlignment="Center"
+                               AutomationProperties.HeadingLevel="Level2" />
 
                     <!-- Ollama Sub-section -->
                     <Border Style="{StaticResource CardInsetStyle}">
@@ -407,16 +266,9 @@
 
                     <!-- No Analytics -->
                     <StackPanel Spacing="4">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="12"
-                                      Foreground="{ThemeResource SuccessBrush}"
-                                      VerticalAlignment="Center" />
-                            <TextBlock x:Uid="Privacy_NoAnalyticsServices" Text="No Analytics Services"
-                                       Style="{StaticResource AccentBodyStyle}"
-                                       Foreground="{ThemeResource SuccessBrush}" />
-                        </StackPanel>
+                        <TextBlock x:Uid="Privacy_NoAnalyticsServices" Text="No Analytics Services"
+                                   Style="{StaticResource AccentBodyStyle}"
+                                   Foreground="{ThemeResource SuccessBrush}" />
                         <TextBlock x:Uid="Privacy_WeDoNotUse2" Text="We do not use Google Analytics, Mixpanel, or any third-party analytics services. No usage data is collected or transmitted."
                                    Style="{StaticResource BodySecondaryStyle}"
                                    Margin="20,0,0,0" />
@@ -424,16 +276,9 @@
 
                     <!-- No Advertising -->
                     <StackPanel Spacing="4">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="12"
-                                      Foreground="{ThemeResource SuccessBrush}"
-                                      VerticalAlignment="Center" />
-                            <TextBlock x:Uid="Privacy_NoAdvertising" Text="No Advertising"
-                                       Style="{StaticResource AccentBodyStyle}"
-                                       Foreground="{ThemeResource SuccessBrush}" />
-                        </StackPanel>
+                        <TextBlock x:Uid="Privacy_NoAdvertising" Text="No Advertising"
+                                   Style="{StaticResource AccentBodyStyle}"
+                                   Foreground="{ThemeResource SuccessBrush}" />
                         <TextBlock x:Uid="Privacy_WeDoNotDisplay" Text="We do not display ads or share data with advertisers. Agent-X is a paid product; our users are our customers, not our product."
                                    Style="{StaticResource BodySecondaryStyle}"
                                    Margin="20,0,0,0" />
@@ -449,22 +294,10 @@
                 <StackPanel Spacing="16">
 
                     <!-- Section Header -->
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <Border Background="{ThemeResource AccentSubtleBrush}"
-                                CornerRadius="{StaticResource RControl}"
-                                Width="32" Height="32">
-                            <FontIcon Glyph="&#xE909;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="14"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      HorizontalAlignment="Center"
-                                      VerticalAlignment="Center" />
-                        </Border>
-                        <TextBlock x:Uid="Privacy_YourRightsUnderGdpr" Text="Your Rights Under GDPR"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   VerticalAlignment="Center"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Privacy_YourRightsUnderGdpr" Text="Your Rights Under GDPR"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               VerticalAlignment="Center"
+                               AutomationProperties.HeadingLevel="Level2" />
 
                     <TextBlock Style="{StaticResource BodySecondaryStyle}"
                                x:Uid="Privacy_IfYouAreLocated" Text="If you are located in the European Economic Area (EEA), you have certain data protection rights under the General Data Protection Regulation (GDPR)." />
@@ -473,130 +306,58 @@
                     <StackPanel Spacing="12">
 
                         <!-- Right to Access -->
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      VerticalAlignment="Top"
-                                      Margin="0,4,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="Privacy_RightToAccess" Text="Right to Access"
-                                           Style="{StaticResource LabelStyle}"
-                                           Foreground="{ThemeResource TextPrimaryBrush}" />
-                                <TextBlock x:Uid="Privacy_YouCanAccessAll" Text="You can access all your data directly on your device. No request to us is needed."
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="Privacy_RightToAccess" Text="Right to Access"
+                                       Style="{StaticResource LabelStyle}"
+                                       Foreground="{ThemeResource TextPrimaryBrush}" />
+                            <TextBlock x:Uid="Privacy_YouCanAccessAll" Text="You can access all your data directly on your device. No request to us is needed."
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
 
                         <!-- Right to Rectification -->
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      VerticalAlignment="Top"
-                                      Margin="0,4,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="Privacy_RightToRectification" Text="Right to Rectification"
-                                           Style="{StaticResource LabelStyle}"
-                                           Foreground="{ThemeResource TextPrimaryBrush}" />
-                                <TextBlock x:Uid="Privacy_YouCanModifyYour" Text="You can modify your data at any time through the application interface."
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="Privacy_RightToRectification" Text="Right to Rectification"
+                                       Style="{StaticResource LabelStyle}"
+                                       Foreground="{ThemeResource TextPrimaryBrush}" />
+                            <TextBlock x:Uid="Privacy_YouCanModifyYour" Text="You can modify your data at any time through the application interface."
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
 
                         <!-- Right to Erasure -->
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      VerticalAlignment="Top"
-                                      Margin="0,4,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="Privacy_RightToErasureRight" Text="Right to Erasure ('Right to be Forgotten')"
-                                           Style="{StaticResource LabelStyle}"
-                                           Foreground="{ThemeResource TextPrimaryBrush}" />
-                                <TextBlock x:Uid="Privacy_DeleteDocumentsConversationsAn" Text="Delete documents, conversations, and all data through the app or by removing the application data folder."
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="Privacy_RightToErasureRight" Text="Right to Erasure ('Right to be Forgotten')"
+                                       Style="{StaticResource LabelStyle}"
+                                       Foreground="{ThemeResource TextPrimaryBrush}" />
+                            <TextBlock x:Uid="Privacy_DeleteDocumentsConversationsAn" Text="Delete documents, conversations, and all data through the app or by removing the application data folder."
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
 
                         <!-- Right to Data Portability -->
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      VerticalAlignment="Top"
-                                      Margin="0,4,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="Privacy_RightToDataPortability" Text="Right to Data Portability"
-                                           Style="{StaticResource LabelStyle}"
-                                           Foreground="{ThemeResource TextPrimaryBrush}" />
-                                <TextBlock x:Uid="Privacy_YourDataIsStored" Text="Your data is stored in standard SQLite format and can be exported or moved freely."
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="Privacy_RightToDataPortability" Text="Right to Data Portability"
+                                       Style="{StaticResource LabelStyle}"
+                                       Foreground="{ThemeResource TextPrimaryBrush}" />
+                            <TextBlock x:Uid="Privacy_YourDataIsStored" Text="Your data is stored in standard SQLite format and can be exported or moved freely."
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
 
                         <!-- Right to Restrict Processing -->
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      VerticalAlignment="Top"
-                                      Margin="0,4,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="Privacy_RightToRestrictProcessing" Text="Right to Restrict Processing"
-                                           Style="{StaticResource LabelStyle}"
-                                           Foreground="{ThemeResource TextPrimaryBrush}" />
-                                <TextBlock x:Uid="Privacy_YouControlAllProcessing" Text="You control all processing &#x2014; simply close the application to stop all data processing."
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="Privacy_RightToRestrictProcessing" Text="Right to Restrict Processing"
+                                       Style="{StaticResource LabelStyle}"
+                                       Foreground="{ThemeResource TextPrimaryBrush}" />
+                            <TextBlock x:Uid="Privacy_YouControlAllProcessing" Text="You control all processing: simply close the application to stop all data processing."
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
 
                         <!-- Right to Object -->
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      VerticalAlignment="Top"
-                                      Margin="0,4,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="Privacy_RightToObject" Text="Right to Object"
-                                           Style="{StaticResource LabelStyle}"
-                                           Foreground="{ThemeResource TextPrimaryBrush}" />
-                                <TextBlock x:Uid="Privacy_YouCanStopUsing" Text="You can stop using the application at any time. Uninstalling removes all processing."
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="Privacy_RightToObject" Text="Right to Object"
+                                       Style="{StaticResource LabelStyle}"
+                                       Foreground="{ThemeResource TextPrimaryBrush}" />
+                            <TextBlock x:Uid="Privacy_YouCanStopUsing" Text="You can stop using the application at any time. Uninstalling removes all processing."
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
                     </StackPanel>
 
                     <!-- Separator -->
@@ -604,16 +365,8 @@
 
                     <!-- Summary Note -->
                     <Border Style="{StaticResource CardInsetStyle}">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE946;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="14"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      VerticalAlignment="Top"
-                                      Margin="0,2,0,0" />
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="Privacy_SinceAllDataIs" Text="Since all data is stored locally on your device, you exercise these rights directly without needing to contact us. You are the sole controller of your data." />
-                        </StackPanel>
+                        <TextBlock Style="{StaticResource BodyStyle}"
+                                   x:Uid="Privacy_SinceAllDataIs" Text="Since all data is stored locally on your device, you exercise these rights directly without needing to contact us. You are the sole controller of your data." />
                     </Border>
                 </StackPanel>
             </controls:Faceplate>
@@ -626,22 +379,10 @@
                 <StackPanel Spacing="16">
 
                     <!-- Section Header -->
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <Border Background="{ThemeResource AccentSubtleBrush}"
-                                CornerRadius="{StaticResource RControl}"
-                                Width="32" Height="32">
-                            <FontIcon Glyph="&#xE8A3;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="14"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      HorizontalAlignment="Center"
-                                      VerticalAlignment="Center" />
-                        </Border>
-                        <TextBlock x:Uid="Privacy_YourRightsUnderCcpa" Text="Your Rights Under CCPA"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   VerticalAlignment="Center"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Privacy_YourRightsUnderCcpa" Text="Your Rights Under CCPA"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               VerticalAlignment="Center"
+                               AutomationProperties.HeadingLevel="Level2" />
 
                     <TextBlock Style="{StaticResource BodySecondaryStyle}"
                                x:Uid="Privacy_IfYouAreA" Text="If you are a California resident, you have specific rights under the California Consumer Privacy Act (CCPA)." />
@@ -650,88 +391,40 @@
                     <StackPanel Spacing="12">
 
                         <!-- Right to Know -->
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      VerticalAlignment="Top"
-                                      Margin="0,4,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="Privacy_RightToKnow" Text="Right to Know"
-                                           Style="{StaticResource LabelStyle}"
-                                           Foreground="{ThemeResource TextPrimaryBrush}" />
-                                <TextBlock x:Uid="Privacy_WhatPersonalInformationIs" Text="What personal information is collected &#x2014; see 'Information We Collect' above for a complete enumeration."
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="Privacy_RightToKnow" Text="Right to Know"
+                                       Style="{StaticResource LabelStyle}"
+                                       Foreground="{ThemeResource TextPrimaryBrush}" />
+                            <TextBlock x:Uid="Privacy_WhatPersonalInformationIs" Text="What personal information is collected: see 'Information We Collect' above for a complete enumeration."
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
 
                         <!-- Right to Delete -->
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      VerticalAlignment="Top"
-                                      Margin="0,4,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="Privacy_RightToDelete" Text="Right to Delete"
-                                           Style="{StaticResource LabelStyle}"
-                                           Foreground="{ThemeResource TextPrimaryBrush}" />
-                                <TextBlock x:Uid="Privacy_RemoveAllDataBy" Text="Remove all data by uninstalling the app or deleting the application data directory."
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="Privacy_RightToDelete" Text="Right to Delete"
+                                       Style="{StaticResource LabelStyle}"
+                                       Foreground="{ThemeResource TextPrimaryBrush}" />
+                            <TextBlock x:Uid="Privacy_RemoveAllDataBy" Text="Remove all data by uninstalling the app or deleting the application data directory."
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
 
                         <!-- Right to Opt-Out of Sale -->
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      VerticalAlignment="Top"
-                                      Margin="0,4,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="Privacy_RightToOptOut" Text="Right to Opt-Out of Sale"
-                                           Style="{StaticResource LabelStyle}"
-                                           Foreground="{ThemeResource TextPrimaryBrush}" />
-                                <TextBlock Style="{StaticResource BodySecondaryStyle}"
-                                           x:Uid="Privacy_WeDoNotSell" Text="We do not sell your personal information. We never have and never will." />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="Privacy_RightToOptOut" Text="Right to Opt-Out of Sale"
+                                       Style="{StaticResource LabelStyle}"
+                                       Foreground="{ThemeResource TextPrimaryBrush}" />
+                            <TextBlock Style="{StaticResource BodySecondaryStyle}"
+                                       x:Uid="Privacy_WeDoNotSell" Text="We do not sell your personal information. We never have and never will." />
+                        </StackPanel>
 
                         <!-- Right to Non-Discrimination -->
-                        <Grid ColumnSpacing="12">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      VerticalAlignment="Top"
-                                      Margin="0,4,0,0" />
-                            <StackPanel Grid.Column="1" Spacing="2">
-                                <TextBlock x:Uid="Privacy_RightToNonDiscrimination" Text="Right to Non-Discrimination"
-                                           Style="{StaticResource LabelStyle}"
-                                           Foreground="{ThemeResource TextPrimaryBrush}" />
-                                <TextBlock x:Uid="Privacy_WeDoNotDiscriminate" Text="We do not discriminate against users who exercise their privacy rights."
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
-                        </Grid>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="Privacy_RightToNonDiscrimination" Text="Right to Non-Discrimination"
+                                       Style="{StaticResource LabelStyle}"
+                                       Foreground="{ThemeResource TextPrimaryBrush}" />
+                            <TextBlock x:Uid="Privacy_WeDoNotDiscriminate" Text="We do not discriminate against users who exercise their privacy rights."
+                                       Style="{StaticResource BodySecondaryStyle}" />
+                        </StackPanel>
                     </StackPanel>
 
                     <!-- Separator -->
@@ -742,30 +435,18 @@
                         <TextBlock x:Uid="Privacy_CategoriesOfPersonalInformatio" Text="Categories of Personal Information"
                                    Style="{StaticResource HeadingSmallStyle}" />
                         <StackPanel Spacing="8" Margin="8,0,0,0">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Text="&#x2022;"
-                                           Style="{StaticResource BodyStyle}"
-                                           Foreground="{ThemeResource TextAccentBrush}"
-                                           VerticalAlignment="Top" />
+                            <Border Style="{StaticResource SpecRowStyle}">
                                 <TextBlock x:Uid="Privacy_DocumentsAndFilesYou" Text="Documents and files you import"
                                            Style="{StaticResource BodyStyle}" />
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Text="&#x2022;"
-                                           Style="{StaticResource BodyStyle}"
-                                           Foreground="{ThemeResource TextAccentBrush}"
-                                           VerticalAlignment="Top" />
+                            </Border>
+                            <Border Style="{StaticResource SpecRowStyle}">
                                 <TextBlock x:Uid="Privacy_AiConversationHistory" Text="AI conversation history"
                                            Style="{StaticResource BodyStyle}" />
-                            </StackPanel>
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <TextBlock Text="&#x2022;"
-                                           Style="{StaticResource BodyStyle}"
-                                           Foreground="{ThemeResource TextAccentBrush}"
-                                           VerticalAlignment="Top" />
+                            </Border>
+                            <Border Style="{StaticResource SpecRowStyle}">
                                 <TextBlock x:Uid="Privacy_ApplicationPreferences" Text="Application preferences"
                                            Style="{StaticResource BodyStyle}" />
-                            </StackPanel>
+                            </Border>
                         </StackPanel>
                     </StackPanel>
 
@@ -774,20 +455,12 @@
 
                     <!-- No Sale of Data Callout -->
                     <Border Style="{StaticResource CardInsetStyle}">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE72E;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="14"
-                                      Foreground="{ThemeResource SuccessBrush}"
-                                      VerticalAlignment="Top"
-                                      Margin="0,2,0,0" />
-                            <StackPanel Spacing="2">
-                                <TextBlock x:Uid="Privacy_NoSaleOfData" Text="No Sale of Data"
-                                           Style="{StaticResource LabelStyle}"
-                                           Foreground="{ThemeResource TextPrimaryBrush}" />
-                                <TextBlock x:Uid="Privacy_StrategiaXDoesNot" Text="Strategia-X does not sell, rent, or trade any user data. Your information is yours alone."
-                                           Style="{StaticResource BodySecondaryStyle}" />
-                            </StackPanel>
+                        <StackPanel Spacing="2">
+                            <TextBlock x:Uid="Privacy_NoSaleOfData" Text="No Sale of Data"
+                                       Style="{StaticResource LabelStyle}"
+                                       Foreground="{ThemeResource TextPrimaryBrush}" />
+                            <TextBlock x:Uid="Privacy_StrategiaXDoesNot" Text="Strategia-X does not sell, rent, or trade any user data. Your information is yours alone."
+                                       Style="{StaticResource BodySecondaryStyle}" />
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -801,22 +474,10 @@
                 <StackPanel Spacing="16">
 
                     <!-- Section Header -->
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <Border Background="{ThemeResource AccentSubtleBrush}"
-                                CornerRadius="{StaticResource RControl}"
-                                Width="32" Height="32">
-                            <FontIcon Glyph="&#xE72E;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="14"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      HorizontalAlignment="Center"
-                                      VerticalAlignment="Center" />
-                        </Border>
-                        <TextBlock x:Uid="Privacy_DataSecurity" Text="Data Security"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   VerticalAlignment="Center"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Privacy_DataSecurity" Text="Data Security"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               VerticalAlignment="Center"
+                               AutomationProperties.HeadingLevel="Level2" />
 
                     <TextBlock Style="{StaticResource BodyStyle}"
                                x:Uid="Privacy_YourDataSecurityDepends" Text="Your data security depends on your device's security. Since all data remains local, you benefit from your operating system's built-in protections." />
@@ -825,36 +486,18 @@
                                x:Uid="Privacy_WeRecommendTheFollowing" Text="We recommend the following practices to keep your data secure:" />
 
                     <StackPanel Spacing="8" Margin="8,0,0,0">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource SuccessBrush}"
-                                      VerticalAlignment="Top"
-                                      Margin="0,4,0,0" />
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock x:Uid="Privacy_KeepYourOperatingSystem" Text="Keep your operating system and software updated"
                                        Style="{StaticResource BodyStyle}" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource SuccessBrush}"
-                                      VerticalAlignment="Top"
-                                      Margin="0,4,0,0" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock x:Uid="Privacy_UseStrongDevicePasswords" Text="Use strong device passwords and biometric locks where available"
                                        Style="{StaticResource BodyStyle}" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource SuccessBrush}"
-                                      VerticalAlignment="Top"
-                                      Margin="0,4,0,0" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock x:Uid="Privacy_EncryptYourHardDrive" Text="Encrypt your hard drive (e.g., BitLocker on Windows)"
                                        Style="{StaticResource BodyStyle}" />
-                        </StackPanel>
+                        </Border>
                     </StackPanel>
 
                     <!-- Separator -->
@@ -863,15 +506,9 @@
                     <StackPanel Spacing="4">
                         <TextBlock x:Uid="Privacy_AgentXDoesNot" Text="Agent-X does not implement additional encryption beyond what your operating system provides."
                                    Style="{StaticResource BodySecondaryStyle}" />
-                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
-                            <FontIcon Glyph="&#xE946;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="12"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      VerticalAlignment="Center" />
-                            <TextBlock Style="{StaticResource AccentBodyStyle}"
-                                       x:Uid="Privacy_NetworkSecurityByDefault" Text="Network security: by default, all AI processing is local. No data leaves your network." />
-                        </StackPanel>
+                        <TextBlock Margin="0,4,0,0"
+                                   Style="{StaticResource AccentBodyStyle}"
+                                   x:Uid="Privacy_NetworkSecurityByDefault" Text="Network security: by default, all AI processing is local. No data leaves your network." />
                     </StackPanel>
                 </StackPanel>
             </controls:Faceplate>
@@ -884,22 +521,10 @@
                 <StackPanel Spacing="12">
 
                     <!-- Section Header -->
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <Border Background="{ThemeResource AccentSubtleBrush}"
-                                CornerRadius="{StaticResource RControl}"
-                                Width="32" Height="32">
-                            <FontIcon Glyph="&#xE7EF;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="14"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      HorizontalAlignment="Center"
-                                      VerticalAlignment="Center" />
-                        </Border>
-                        <TextBlock x:Uid="Privacy_ChildrenSPrivacy" Text="Children's Privacy"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   VerticalAlignment="Center"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Privacy_ChildrenSPrivacy" Text="Children's Privacy"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               VerticalAlignment="Center"
+                               AutomationProperties.HeadingLevel="Level2" />
 
                     <TextBlock Style="{StaticResource BodyStyle}"
                                x:Uid="Privacy_AgentXIsNot" Text="Agent-X is not directed at children under the age of 13. We do not knowingly collect personal information from children under 13. If you are a parent or guardian and believe your child has provided information through the application, please contact us so we can assist." />
@@ -914,22 +539,10 @@
                 <StackPanel Spacing="12">
 
                     <!-- Section Header -->
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <Border Background="{ThemeResource AccentSubtleBrush}"
-                                CornerRadius="{StaticResource RControl}"
-                                Width="32" Height="32">
-                            <FontIcon Glyph="&#xE70F;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="14"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      HorizontalAlignment="Center"
-                                      VerticalAlignment="Center" />
-                        </Border>
-                        <TextBlock x:Uid="Privacy_ChangesToThisPrivacy" Text="Changes to This Privacy Policy"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   VerticalAlignment="Center"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Privacy_ChangesToThisPrivacy" Text="Changes to This Privacy Policy"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               VerticalAlignment="Center"
+                               AutomationProperties.HeadingLevel="Level2" />
 
                     <TextBlock Style="{StaticResource BodyStyle}"
                                x:Uid="Privacy_WeMayUpdateThis" Text="We may update this Privacy Policy from time to time. When we make changes, we will revise the effective date at the top of this page. Changes will be reflected in the application with an updated effective date." />
@@ -947,22 +560,10 @@
                 <StackPanel Spacing="16">
 
                     <!-- Section Header -->
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <Border Background="{ThemeResource AccentSubtleBrush}"
-                                CornerRadius="{StaticResource RControl}"
-                                Width="32" Height="32">
-                            <FontIcon Glyph="&#xE715;"
-                                      FontFamily="Segoe MDL2 Assets"
-                                      FontSize="14"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      HorizontalAlignment="Center"
-                                      VerticalAlignment="Center" />
-                        </Border>
-                        <TextBlock x:Uid="Privacy_ContactUs" Text="Contact Us"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   VerticalAlignment="Center"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Privacy_ContactUs" Text="Contact Us"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               VerticalAlignment="Center"
+                               AutomationProperties.HeadingLevel="Level2" />
 
                     <TextBlock Style="{StaticResource BodyStyle}"
                                x:Uid="Privacy_IfYouHaveAny" Text="If you have any questions, concerns, or requests regarding this Privacy Policy or our data practices, please reach out to us." />
@@ -972,90 +573,46 @@
                         <StackPanel Spacing="12">
 
                             <!-- Company -->
-                            <Grid ColumnSpacing="12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <FontIcon Glyph="&#xE731;"
-                                          FontFamily="Segoe MDL2 Assets"
-                                          FontSize="14"
-                                          Foreground="{ThemeResource TextAccentBrush}"
-                                          VerticalAlignment="Center" />
-                                <StackPanel Grid.Column="1" Spacing="2">
-                                    <TextBlock x:Uid="Privacy_Company" Text="Company"
-                                               Style="{StaticResource LabelStyle}" />
-                                    <TextBlock Text="Strategia-X"
-                                               Style="{StaticResource BodyStyle}" />
-                                </StackPanel>
-                            </Grid>
+                            <StackPanel Spacing="2">
+                                <TextBlock x:Uid="Privacy_Company" Text="Company"
+                                           Style="{StaticResource LabelStyle}" />
+                                <TextBlock Text="Strategia-X"
+                                           Style="{StaticResource BodyStyle}" />
+                            </StackPanel>
 
                             <!-- Separator -->
                             <Border Style="{StaticResource SeparatorStyle}" Margin="0" />
 
                             <!-- Email -->
-                            <Grid ColumnSpacing="12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <FontIcon Glyph="&#xE715;"
-                                          FontFamily="Segoe MDL2 Assets"
-                                          FontSize="14"
-                                          Foreground="{ThemeResource TextAccentBrush}"
-                                          VerticalAlignment="Center" />
-                                <StackPanel Grid.Column="1" Spacing="2">
-                                    <TextBlock x:Uid="Privacy_PrivacyQuestions" Text="Privacy Questions"
-                                               Style="{StaticResource LabelStyle}" />
-                                    <TextBlock Text="support@strategia-x.com"
-                                               Style="{StaticResource BodyStyle}"
-                                               Foreground="{ThemeResource TextLinkBrush}" />
-                                </StackPanel>
-                            </Grid>
+                            <StackPanel Spacing="2">
+                                <TextBlock x:Uid="Privacy_PrivacyQuestions" Text="Privacy Questions"
+                                           Style="{StaticResource LabelStyle}" />
+                                <TextBlock Text="support@strategia-x.com"
+                                           Style="{StaticResource BodyStyle}"
+                                           Foreground="{ThemeResource TextLinkBrush}" />
+                            </StackPanel>
 
                             <!-- Separator -->
                             <Border Style="{StaticResource SeparatorStyle}" Margin="0" />
 
                             <!-- GDPR Contact -->
-                            <Grid ColumnSpacing="12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <FontIcon Glyph="&#xE909;"
-                                          FontFamily="Segoe MDL2 Assets"
-                                          FontSize="14"
-                                          Foreground="{ThemeResource TextAccentBrush}"
-                                          VerticalAlignment="Center" />
-                                <StackPanel Grid.Column="1" Spacing="2">
-                                    <TextBlock x:Uid="Privacy_GdprDataProtectionContact" Text="GDPR Data Protection Contact"
-                                               Style="{StaticResource LabelStyle}" />
-                                    <TextBlock x:Uid="Privacy_ForGdprInquiriesOur" Text="For GDPR inquiries, our Data Protection contact can be reached at support@strategia-x.com"
-                                               Style="{StaticResource BodySecondaryStyle}" />
-                                </StackPanel>
-                            </Grid>
+                            <StackPanel Spacing="2">
+                                <TextBlock x:Uid="Privacy_GdprDataProtectionContact" Text="GDPR Data Protection Contact"
+                                           Style="{StaticResource LabelStyle}" />
+                                <TextBlock x:Uid="Privacy_ForGdprInquiriesOur" Text="For GDPR inquiries, our Data Protection contact can be reached at support@strategia-x.com"
+                                           Style="{StaticResource BodySecondaryStyle}" />
+                            </StackPanel>
 
                             <!-- Separator -->
                             <Border Style="{StaticResource SeparatorStyle}" Margin="0" />
 
                             <!-- CCPA Contact -->
-                            <Grid ColumnSpacing="12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <FontIcon Glyph="&#xE8A3;"
-                                          FontFamily="Segoe MDL2 Assets"
-                                          FontSize="14"
-                                          Foreground="{ThemeResource TextAccentBrush}"
-                                          VerticalAlignment="Center" />
-                                <StackPanel Grid.Column="1" Spacing="2">
-                                    <TextBlock x:Uid="Privacy_CcpaRequestsCaliforniaResident" Text="CCPA Requests (California Residents)"
-                                               Style="{StaticResource LabelStyle}" />
-                                    <TextBlock x:Uid="Privacy_CaliforniaResidentsMayContact" Text="California residents may contact us at support@strategia-x.com for any CCPA-related requests."
-                                               Style="{StaticResource BodySecondaryStyle}" />
-                                </StackPanel>
-                            </Grid>
+                            <StackPanel Spacing="2">
+                                <TextBlock x:Uid="Privacy_CcpaRequestsCaliforniaResident" Text="CCPA Requests (California Residents)"
+                                           Style="{StaticResource LabelStyle}" />
+                                <TextBlock x:Uid="Privacy_CaliforniaResidentsMayContact" Text="California residents may contact us at support@strategia-x.com for any CCPA-related requests."
+                                           Style="{StaticResource BodySecondaryStyle}" />
+                            </StackPanel>
                         </StackPanel>
                     </Border>
                 </StackPanel>
@@ -1073,7 +630,7 @@
                            HorizontalAlignment="Center">
                     <Run x:Uid="Privacy_2026RockyElsalaymehFree" Text="&#x00A9; 2026 Rocky Elsalaymeh. Free and open-source under the MIT License." />
                 </TextBlock>
-                <TextBlock x:Uid="Privacy_AgentXLocalFirst" Text="Agent-X &#x2014; Local-First AI Personal Intelligence Hub"
+                <TextBlock x:Uid="Privacy_AgentXLocalFirst" Text="Agent-X - Local-First AI Personal Intelligence Hub"
                            Style="{StaticResource CaptionStyle}"
                            HorizontalAlignment="Center" />
             </StackPanel>

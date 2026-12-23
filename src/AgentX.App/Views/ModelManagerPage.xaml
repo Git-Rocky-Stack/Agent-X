@@ -80,24 +80,16 @@
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <!-- Model count badge -->
                             <Border Style="{StaticResource BadgeDefaultStyle}">
-                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <FontIcon Glyph="&#xE964;" FontSize="12"
-                                              Foreground="{ThemeResource TextAccentBrush}" />
-                                    <TextBlock Style="{StaticResource BadgeStyle}">
-                                        <Run Text="{x:Bind ViewModel.TotalModels, Mode=OneWay}" />
-                                        <Run x:Uid="ModelMgr_Models" Text=" Models" />
-                                    </TextBlock>
-                                </StackPanel>
+                                <TextBlock Style="{StaticResource BadgeStyle}">
+                                    <Run Text="{x:Bind ViewModel.TotalModels, Mode=OneWay}" />
+                                    <Run x:Uid="ModelMgr_Models" Text=" Models" />
+                                </TextBlock>
                             </Border>
 
                             <!-- Total size badge -->
                             <Border Style="{StaticResource BadgeDefaultStyle}">
-                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <FontIcon Glyph="&#xEDA2;" FontSize="12"
-                                              Foreground="{ThemeResource InfoBrush}" />
-                                    <TextBlock Text="{x:Bind ViewModel.TotalModelSize, Mode=OneWay}"
-                                               Style="{StaticResource BadgeStyle}" />
-                                </StackPanel>
+                                <TextBlock Text="{x:Bind ViewModel.TotalModelSize, Mode=OneWay}"
+                                           Style="{StaticResource BadgeStyle}" />
                             </Border>
                         </StackPanel>
                     </StackPanel>
@@ -108,10 +100,7 @@
                             VerticalAlignment="Center"
                             Command="{x:Bind ViewModel.OpenOllamaLibraryCommand}"
                             AutomationProperties.LabeledBy="{x:Bind BrowseModelsLabel}">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE774;" FontSize="14" />
-                            <TextBlock x:Name="BrowseModelsLabel" x:Uid="ModelMgr_BrowseModels" Text="Browse Models" />
-                        </StackPanel>
+                        <TextBlock x:Name="BrowseModelsLabel" x:Uid="ModelMgr_BrowseModels" Text="Browse Models" />
                     </Button>
                 </Grid>
             </controls:Faceplate>
@@ -123,12 +112,8 @@
                 <StackPanel Spacing="20">
                     <!-- Section heading -->
                     <StackPanel Spacing="4">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE896;" FontSize="18"
-                                      Foreground="{ThemeResource TextAccentBrush}" />
-                            <TextBlock x:Uid="ModelMgr_PullNewModel" Text="Pull New Model"
-                                       Style="{StaticResource HeadingMediumStyle}" />
-                        </StackPanel>
+                        <TextBlock x:Uid="ModelMgr_PullNewModel" Text="Pull New Model"
+                                   Style="{StaticResource HeadingMediumStyle}" />
                         <TextBlock x:Uid="ModelMgr_EnterAModelName" Text="Enter a model name from the Ollama library to download it to your machine."
                                    Style="{StaticResource BodySecondaryStyle}"
                                    Margin="28,0,0,0" />
@@ -151,10 +136,7 @@
                                 Style="{StaticResource AccentButtonStyle}"
                                 Command="{x:Bind ViewModel.PullModelCommand}"
                                 AutomationProperties.LabeledBy="{x:Bind PullModelLabel}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE896;" FontSize="14" />
-                                <TextBlock x:Name="PullModelLabel" x:Uid="ModelMgr_PullModel" Text="Pull Model" />
-                            </StackPanel>
+                            <TextBlock x:Name="PullModelLabel" x:Uid="ModelMgr_PullModel" Text="Pull Model" />
                         </Button>
 
                         <!-- Cancel button (visible during download) -->
@@ -264,15 +246,10 @@
                     BorderThickness="1"
                     CornerRadius="{StaticResource RControl}"
                     Padding="16,12">
-                <StackPanel Orientation="Horizontal" Spacing="12">
-                    <FontIcon Glyph="&#xE7BA;" FontSize="16"
-                              Foreground="{ThemeResource ErrorBrush}"
-                              VerticalAlignment="Center" />
-                    <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
-                               Style="{StaticResource BodySmallStyle}"
-                               Foreground="{ThemeResource ErrorBrush}"
-                               VerticalAlignment="Center" />
-                </StackPanel>
+                <TextBlock Text="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                           Style="{StaticResource BodySmallStyle}"
+                           Foreground="{ThemeResource ErrorBrush}"
+                           VerticalAlignment="Center" />
             </Border>
 
             <!-- =======================================================
@@ -360,21 +337,15 @@
                                         <Button Style="{StaticResource GhostButtonStyle}"
                                                 Padding="12,8,12,8" MinHeight="34"
                                                 Tag="{x:Bind Name, Mode=OneWay}"
-                                                x:Uid="ModelMgr_CopyModelNameTip" ToolTipService.ToolTip="Copy model name"
+                                                x:Uid="ModelMgr_CopyModelNameTip" Content="Copy" ToolTipService.ToolTip="Copy model name"
                                                 AutomationProperties.Name="Copy model name"
-                                                Click="OnCopyModelNameClick">
-                                            <FontIcon Glyph="&#xE8C8;" FontSize="14"
-                                                      Foreground="{ThemeResource TextSecondaryBrush}" />
-                                        </Button>
+                                                Click="OnCopyModelNameClick" />
                                         <Button Style="{StaticResource GhostButtonStyle}"
                                                 Padding="12,8,12,8" MinHeight="34"
                                                 Tag="{x:Bind Id, Mode=OneWay}"
-                                                x:Uid="ModelMgr_DeleteModelTip" ToolTipService.ToolTip="Delete model"
+                                                x:Uid="ModelMgr_DeleteModelTip" Content="Delete" ToolTipService.ToolTip="Delete model"
                                                 AutomationProperties.Name="Delete model"
-                                                Click="OnDeleteModelClick">
-                                            <FontIcon Glyph="&#xE74D;" FontSize="14"
-                                                      Foreground="{ThemeResource ErrorBrush}" />
-                                        </Button>
+                                                Click="OnDeleteModelClick" />
                                     </StackPanel>
 
                                     <!-- Row 1: Metadata badges -->
@@ -390,12 +361,8 @@
 
                                         <!-- Size badge -->
                                         <Border Style="{StaticResource BadgeDefaultStyle}">
-                                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                                <FontIcon Glyph="&#xEDA2;" FontSize="10"
-                                                          Foreground="{ThemeResource TextTertiaryBrush}" />
-                                                <TextBlock Text="{x:Bind SizeFormatted, Mode=OneWay}"
-                                                           Style="{StaticResource BadgeStyle}" />
-                                            </StackPanel>
+                                            <TextBlock Text="{x:Bind SizeFormatted, Mode=OneWay}"
+                                                       Style="{StaticResource BadgeStyle}" />
                                         </Border>
 
                                         <!-- Quantization badge -->
@@ -438,12 +405,8 @@
                                             <TextBlock Text="{x:Bind DigestShort, Mode=OneWay}"
                                                        Style="{StaticResource MonoSmallStyle}" />
                                         </StackPanel>
-                                        <StackPanel Orientation="Horizontal" Spacing="4">
-                                            <FontIcon Glyph="&#xE787;" FontSize="10"
-                                                      Foreground="{ThemeResource TextTertiaryBrush}" />
-                                            <TextBlock Text="{x:Bind ModifiedAtFormatted, Mode=OneWay}"
-                                                       Style="{StaticResource CaptionStyle}" />
-                                        </StackPanel>
+                                        <TextBlock Text="{x:Bind ModifiedAtFormatted, Mode=OneWay}"
+                                                   Style="{StaticResource CaptionStyle}" />
                                     </StackPanel>
                                 </Grid>
                             </Border>
@@ -457,9 +420,6 @@
                         Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}">
                     <StackPanel Spacing="16" HorizontalAlignment="Center"
                                 Visibility="{x:Bind HasNoModels(ViewModel.TotalModels), Mode=OneWay}">
-                        <FontIcon Glyph="&#xE964;" FontSize="40"
-                                  Foreground="{ThemeResource TextTertiaryBrush}"
-                                  HorizontalAlignment="Center" />
                         <TextBlock x:Uid="ModelMgr_NoModelsInstalled" Text="No models installed"
                                    Style="{StaticResource HeadingSmallStyle}"
                                    HorizontalAlignment="Center"
@@ -491,8 +451,6 @@
 
                         <StackPanel Spacing="4">
                             <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE720;" FontSize="18"
-                                          Foreground="{ThemeResource TextAccentBrush}" />
                                 <TextBlock x:Uid="ModelMgr_SttTitle" Text="Speech-to-Text Model"
                                            Style="{StaticResource HeadingMediumStyle}" />
                                 <Border Style="{StaticResource BadgeDefaultStyle}"

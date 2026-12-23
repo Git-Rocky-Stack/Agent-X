@@ -716,22 +716,6 @@ public partial class PluginDisplayItem : ObservableObject
     [ObservableProperty] private bool _isSelected;
 
     /// <summary>
-    /// Returns a Segoe Fluent Icons glyph string based on the plugin type.
-    /// </summary>
-    public string TypeGlyph => PluginType?.ToLowerInvariant() switch
-    {
-        "ai" or "model" => "\uE945",        // Brain / neural
-        "tool" or "utility" => "\uE90F",     // Repair / wrench
-        "connector" or "integration" => "\uE71B", // Link
-        "theme" or "visual" => "\uE771",     // Color
-        "data" or "storage" => "\uEDA2",     // Database
-        "search" => "\uE721",               // Search
-        "chat" or "conversation" => "\uE8BD", // Chat
-        "workflow" or "automation" => "\uE9D5", // Flow
-        _ => "\uE74C"                         // Puzzle piece / extension
-    };
-
-    /// <summary>
     /// Human-readable label for the plugin type (title-cased), set by the view model, which
     /// words a plugin that declares no type in the user's language.
     /// </summary>

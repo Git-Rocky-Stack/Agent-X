@@ -496,7 +496,7 @@ pages), and item types such as `ChatMessageItem`, `ConversationListItem` and `Sy
 
 | Control | Purpose |
 |---|---|
-| `CommandPalette` | Overlay listing every rail page (same tags, localized labels, glyphs and group placards as the rail, with each page's chord) and three actions: New Conversation, Import Files, Toggle Theme. Opened with Ctrl+K or Ctrl+Shift+P; Escape closes it. |
+| `CommandPalette` | Overlay listing every rail page (same tags, localized labels and group placards as the rail, with each page's chord) and three actions: New Conversation, Import Files, Toggle Theme. Opened with Ctrl+K or Ctrl+Shift+P; Escape closes it. |
 | `Faceplate` | The raised panel of the DESIGN.md depth system, with a kicker line (template in `Themes/Generic.xaml`). |
 | `LampTile` | A status lamp with the DESIGN.md LED semantics; raises `Invoked` when clicked. |
 | `SegmentMeter` | A segmented meter (green to 60%, amber to 85%, red above). |
@@ -538,7 +538,7 @@ their own resources.
 | `Controls.xaml` | Button, card and input styles |
 | `Navigation.xaml` | NavigationView overrides, item styles, section header placards |
 | `Chat.xaml` | Message styles, role colors, streaming indicator |
-| `Documents.xaml` | Document card layouts, status badges, file type icons |
+| `Documents.xaml` | Document card layouts, status badges |
 | `UserGuideSections.xaml` | User Guide section templates (it merges the `UserGuideSections.*.xaml` parts) |
 
 The visual system is defined in [`DESIGN.md`](../DESIGN.md) at the repository root, the source of

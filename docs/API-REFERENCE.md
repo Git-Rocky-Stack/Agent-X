@@ -2154,7 +2154,7 @@ A collection of documents; collections can be nested.
 | `Id` | `long` | *(auto)* | Primary key. |
 | `Name` | `string` | `""` | Name. |
 | `Description` | `string?` | `null` | Description. |
-| `IconGlyph` | `string?` | `null` | Segoe Fluent Icons glyph. |
+| `IconGlyph` | `string?` | `null` | Reserved. Kept so existing databases need no migration; the app shows no icons. |
 | `ColorHex` | `string?` | `null` | Color, for example `"#3B82F6"`. |
 | `ParentCollectionId` | `long?` | `null` | Parent collection; `null` at the top level. |
 | `CreatedAt` | `DateTime` | *(set on create)* | Creation time. |

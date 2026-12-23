@@ -21,14 +21,4 @@ public class SystemPromptItem : ObservableObject
     }
 
     public bool IsBuiltIn { get; set; }
-
-    public string CategoryIcon => Category switch
-    {
-        "General" => "\uE8BD",
-        "Code" => "\uE943",
-        "Writing" => "\uE70F",
-        "Analysis" => "\uE9D9",
-        "Creative" => "\uE790",
-        _ => "\uE8BD"
-    };
 }

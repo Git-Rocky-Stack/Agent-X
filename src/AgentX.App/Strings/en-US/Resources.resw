@@ -278,7 +278,7 @@
   <data name="Plugin_NoPluginsHint.Text" xml:space="preserve"><value>Install .agentx-plugin or .zip packages to extend Agent-X.</value></data>
   <data name="Plugin_InstallButton.Text" xml:space="preserve"><value>Install Plugin</value></data>
   <data name="Plugin_SelectPlugin.Text" xml:space="preserve"><value>Select a Plugin</value></data>
-  <data name="Plugin_SelectPluginHint.Text" xml:space="preserve"><value>Choose a plugin from the left panel to view its details, configuration, and manage its state. Install new plugins using the + button above.</value></data>
+  <data name="Plugin_SelectPluginHint.Text" xml:space="preserve"><value>Choose a plugin from the left panel to view its details, configuration, and manage its state. Install new plugins with Install at the top of that panel.</value></data>
   <data name="Plugin_Active.OnContent" xml:space="preserve"><value>Active</value></data>
   <data name="Plugin_Active.OffContent" xml:space="preserve"><value>Disabled</value></data>
   <data name="Plugin_Uninstall.ToolTipService.ToolTip" xml:space="preserve"><value>Uninstall this plugin</value></data>
@@ -521,7 +521,7 @@
   <data name="UserGuide_CommandPalette_Step1.Text" xml:space="preserve"><value>Press Ctrl+K (or Ctrl+Shift+P) anywhere in the app to open the palette over the current page; you can start typing right away.</value></data>
   <data name="UserGuide_CommandPalette_Step2.Text" xml:space="preserve"><value>Type to fuzzy-match. The letters you type must appear in a command's name in that order but need not be adjacent, so "knv" finds Knowledge Vault and "tgt" finds Toggle Theme. Results keep the navigation rail's groups (Intelligence, Knowledge, Triage, System, Support), followed by Actions and, when the current page registers shortcuts, On This Page.</value></data>
   <data name="UserGuide_CommandPalette_Step3.Text" xml:space="preserve"><value>Use Up and Down (or Tab and Shift+Tab) to move through results, Enter to run the selected command, and Esc or a click outside the palette to dismiss it.</value></data>
-  <data name="UserGuide_CommandPalette_Coverage.Text" xml:space="preserve"><value>The palette lists every page on the navigation rail under the same names, icons and group placards, with the key chord beside any page that has one. It adds three actions (New Conversation, Import Files, Toggle Theme) and the shortcuts registered by the page you are on. A page added to the rail appears in the palette automatically. Documents and conversations are opened through Jump To (Ctrl+P), not the palette.</value></data>
+  <data name="UserGuide_CommandPalette_Coverage.Text" xml:space="preserve"><value>The palette lists every page on the navigation rail under the same names and group placards, with the key chord beside any page that has one. It adds three actions (New Conversation, Import Files, Toggle Theme) and the shortcuts registered by the page you are on. A page added to the rail appears in the palette automatically. Documents and conversations are opened through Jump To (Ctrl+P), not the palette.</value></data>
 
   <!-- UserGuide: Supported File Formats (Row 17) -->
   <data name="UserGuide_FileFormats_Title.Text" xml:space="preserve"><value>Supported File Formats</value></data>
@@ -862,9 +862,9 @@
   <data name="UserGuide_Plugins_Title.Text" xml:space="preserve"><value>Plugins &amp; Extensibility</value></data>
   <data name="UserGuide_Plugins_Description.Text" xml:space="preserve"><value>Plugins add capabilities to Agent-X. A plugin is a .agentx-plugin package (a ZIP archive with a manifest.json at its root; a plain .zip works too) that you install and manage on the Plugin Manager page. Today the app integrates two kinds: document processors, which teach the Knowledge Vault new file formats, and data connectors, which push items into the Smart Inbox. Plugins run inside Agent-X with your Windows account's rights and are not sandboxed, so install only plugins you trust. The built-in Calendar and Email connectors have their own pages and are not managed here.</value></data>
   <data name="UserGuide_Plugins_Manager_Title.Text" xml:space="preserve"><value>Plugin Manager</value></data>
-  <data name="UserGuide_Plugins_Manager1.Text" xml:space="preserve"><value>Install - Click Install Plugin (or the + button) and choose a .agentx-plugin or .zip file. Agent-X checks the manifest, refuses a plugin that needs a newer version of the app (minAppVersion) or a dependency that is not installed, extracts the package to %LOCALAPPDATA%\AgentX\Plugins\&lt;plugin id&gt;, and records the plugin as disabled; nothing is loaded yet. Permissions listed in the manifest are informational only: nothing asks you to approve them and nothing enforces them.</value></data>
+  <data name="UserGuide_Plugins_Manager1.Text" xml:space="preserve"><value>Install - Click Install Plugin (or Install above the list) and choose a .agentx-plugin or .zip file. Agent-X checks the manifest, refuses a plugin that needs a newer version of the app (minAppVersion) or a dependency that is not installed, extracts the package to %LOCALAPPDATA%\AgentX\Plugins\&lt;plugin id&gt;, and records the plugin as disabled; nothing is loaded yet. Permissions listed in the manifest are informational only: nothing asks you to approve them and nothing enforces them.</value></data>
   <data name="UserGuide_Plugins_Manager2.Text" xml:space="preserve"><value>Enable - Turn a plugin on with its switch. Agent-X loads it into its own isolated assembly context together with the private dependencies in its folder, then runs its initialization and activation, allowing 30 seconds for each; a plugin whose declared dependencies are not enabled is refused. Enabled plugins start again with Agent-X, dependencies first, and one that fails to start is switched off rather than shown as running. The details panel shows the plugin's description, install path, dates and README; there is no per-plugin settings panel.</value></data>
-  <data name="UserGuide_Plugins_Manager3.Text" xml:space="preserve"><value>Disable and uninstall - Switching a plugin off deactivates and unloads it; its files stay installed. Uninstall (the trash button, or Uninstall Plugin under Danger Zone) asks first and names the plugin, then deletes its folder, including any data it kept there, and its record; uninstalling several selected plugins asks the same with their count. Cancel is the default. If Windows still holds some of its files, Plugin Manager names the folder to delete after restarting Agent-X.</value></data>
+  <data name="UserGuide_Plugins_Manager3.Text" xml:space="preserve"><value>Disable and uninstall - Switching a plugin off deactivates and unloads it; its files stay installed. Uninstall (on the plugin, or Uninstall Plugin under Danger Zone) asks first and names the plugin, then deletes its folder, including any data it kept there, and its record; uninstalling several selected plugins asks the same with their count. Cancel is the default. If Windows still holds some of its files, Plugin Manager names the folder to delete after restarting Agent-X.</value></data>
   <data name="UserGuide_Plugins_Capabilities_Title.Text" xml:space="preserve"><value>What Plugins Can Do</value></data>
   <data name="UserGuide_Plugins_Capability1.Text" xml:space="preserve"><value>Document processors - A plugin can read file formats that no built-in processor handles. While it is enabled, the Knowledge Vault offers it every file the built-in processors do not claim, so a plugin can add formats but cannot change how PDF, Word, text, Markdown, code, image, audio or web files are read. Files in the new format are picked up by Import Folder, watch folders and the drop zone of an empty vault; the Import Files picker does not list them.</value></data>
   <data name="UserGuide_Plugins_Capability2.Text" xml:space="preserve"><value>Data connectors - A plugin can push external items, such as messages or feed entries, into the Smart Inbox through the inbox service Agent-X hands it; each new item is also imported into the Knowledge Vault as a searchable document. That inbox service is the only app service a plugin is given: the app does not hand plugins your stored Google or Microsoft sign-in tokens.</value></data>
@@ -2143,11 +2143,11 @@
   <data name="Vault_ExtractedTitle.Text" xml:space="preserve"><value>EXTRACTED TITLE</value></data>
   <data name="Vault_AiSummary.Text" xml:space="preserve"><value>AI SUMMARY</value></data>
   <data name="Vault_Details.Text" xml:space="preserve"><value>DETAILS</value></data>
-  <data name="Vault_Pages2.Text" xml:space="preserve"><value> Pages</value></data>
-  <data name="Vault_Words2.Text" xml:space="preserve"><value> Words</value></data>
-  <data name="Vault_Chunks2.Text" xml:space="preserve"><value> Chunks</value></data>
-  <data name="Vault_Size2.Text" xml:space="preserve"><value> Size</value></data>
-  <data name="Vault_DateImported.Text" xml:space="preserve"><value> Date Imported</value></data>
+  <data name="Vault_Pages2.Text" xml:space="preserve"><value>Pages</value></data>
+  <data name="Vault_Words2.Text" xml:space="preserve"><value>Words</value></data>
+  <data name="Vault_Chunks2.Text" xml:space="preserve"><value>Chunks</value></data>
+  <data name="Vault_Size2.Text" xml:space="preserve"><value>Size</value></data>
+  <data name="Vault_DateImported.Text" xml:space="preserve"><value>Date Imported</value></data>
   <data name="Vault_Tags2.Text" xml:space="preserve"><value>TAGS</value></data>
   <data name="Vault_GenerateAnAiPoweredTip.ToolTipService.ToolTip" xml:space="preserve"><value>Generate an AI-powered title for this document</value></data>
   <data name="Vault_GenerateTitle.Text" xml:space="preserve"><value>Generate Title</value></data>
@@ -3828,4 +3828,80 @@
   <data name="Annot_ColorRed" xml:space="preserve"><value>Red</value></data>
   <data name="Annot_ColorPurple" xml:space="preserve"><value>Purple</value></data>
   <data name="WebImport_RowAlreadyInVault" xml:space="preserve"><value>Already in the Knowledge Vault as "{0}"</value></data>
+  <data name="Notification_Dismiss.Content" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="AskFiles_SendBtn.Content" xml:space="preserve"><value>Send</value></data>
+  <data name="AskFiles_OpenSourceBtn.Content" xml:space="preserve"><value>Open</value></data>
+  <data name="Chat_MergeToMainTip.Content" xml:space="preserve"><value>Merge</value></data>
+  <data name="Chat_DeleteBranchTip.Content" xml:space="preserve"><value>Delete</value></data>
+  <data name="Chat_ExportAllTip.Content" xml:space="preserve"><value>Export all</value></data>
+  <data name="Chat_ToggleSidebarBtn.Content" xml:space="preserve"><value>Conversations</value></data>
+  <data name="Chat_CompareBranchesBtn.Content" xml:space="preserve"><value>Compare</value></data>
+  <data name="Chat_RefreshConnBtn.Content" xml:space="preserve"><value>Reconnect</value></data>
+  <data name="Chat_ExportConvBtn.Content" xml:space="preserve"><value>Export</value></data>
+  <data name="Chat_EditMessageTip.Content" xml:space="preserve"><value>Edit</value></data>
+  <data name="Chat_CopyUserMsgTip.Content" xml:space="preserve"><value>Copy</value></data>
+  <data name="Chat_BranchFromHereTip.Content" xml:space="preserve"><value>Branch</value></data>
+  <data name="Chat_DeleteUserMsgTip.Content" xml:space="preserve"><value>Delete</value></data>
+  <data name="Chat_GoodResponseTip.Content" xml:space="preserve"><value>Good</value></data>
+  <data name="Chat_PoorResponseTip.Content" xml:space="preserve"><value>Poor</value></data>
+  <data name="Chat_CopyAiMsgTip.Content" xml:space="preserve"><value>Copy</value></data>
+  <data name="Chat_RegenerateTip.Content" xml:space="preserve"><value>Regenerate</value></data>
+  <data name="Chat_DeleteAiMsgTip.Content" xml:space="preserve"><value>Delete</value></data>
+  <data name="Chat_DeleteMemoryTip.Content" xml:space="preserve"><value>Delete</value></data>
+  <data name="Chat_VoiceInputTip.Content" xml:space="preserve"><value>Voice</value></data>
+  <data name="Chat_ResearchModeToggle.Content" xml:space="preserve"><value>Research</value></data>
+  <data name="Chat_InspectAssembledTip.Content" xml:space="preserve"><value>Context</value></data>
+  <data name="Chat_SendBtn.Content" xml:space="preserve"><value>Send</value></data>
+  <data name="Chat_StopGenBtn.Content" xml:space="preserve"><value>Stop</value></data>
+  <data name="CollMgr_MultiSelectTip.Content" xml:space="preserve"><value>Select</value></data>
+  <data name="CollMgr_RefreshCollectionsTip.Content" xml:space="preserve"><value>Refresh</value></data>
+  <data name="CollMgr_RenameCollectionTip.Content" xml:space="preserve"><value>Rename</value></data>
+  <data name="CollMgr_ExportCollectionTip.Content" xml:space="preserve"><value>Export</value></data>
+  <data name="CollMgr_DeleteCollectionTip.Content" xml:space="preserve"><value>Delete</value></data>
+  <data name="CollMgr_DeleteCollectionTip2.Content" xml:space="preserve"><value>Delete</value></data>
+  <data name="CollMgr_RemoveFromCollectionTip.Content" xml:space="preserve"><value>Remove</value></data>
+  <data name="Graph_ZoomOutTip.Content" xml:space="preserve"><value>Zoom out</value></data>
+  <data name="Graph_ZoomInTip.Content" xml:space="preserve"><value>Zoom in</value></data>
+  <data name="Graph_ResetZoomTip.Content" xml:space="preserve"><value>Reset</value></data>
+  <data name="Graph_ClearClusterHighlightTip.Content" xml:space="preserve"><value>Clear</value></data>
+  <data name="Graph_CloseDetailsPanelTip.Content" xml:space="preserve"><value>Close</value></data>
+  <data name="Vault_RefreshDocumentsTip.Content" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Vault_DismissDuplicateWarning.Content" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="Vault_ReIndexDocumentTip.Content" xml:space="preserve"><value>Re-index</value></data>
+  <data name="Vault_OpenFileLocationTip.Content" xml:space="preserve"><value>Show in folder</value></data>
+  <data name="Vault_DeleteDocumentTip.Content" xml:space="preserve"><value>Delete</value></data>
+  <data name="Vault_ClosePreviewTip.Content" xml:space="preserve"><value>Close</value></data>
+  <data name="Vault_PreviousPassageTip.Content" xml:space="preserve"><value>Previous</value></data>
+  <data name="Vault_NextPassageTip.Content" xml:space="preserve"><value>Next</value></data>
+  <data name="Vault_DeleteAnnotationTip.Content" xml:space="preserve"><value>Delete</value></data>
+  <data name="ModelMgr_CopyModelNameTip.Content" xml:space="preserve"><value>Copy</value></data>
+  <data name="ModelMgr_DeleteModelTip.Content" xml:space="preserve"><value>Delete</value></data>
+  <data name="Plugin_Install.Content" xml:space="preserve"><value>Install</value></data>
+  <data name="Plugin_MultiSelectTip.Content" xml:space="preserve"><value>Select</value></data>
+  <data name="Plugin_Refresh.Content" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Plugin_Uninstall.Content" xml:space="preserve"><value>Uninstall</value></data>
+  <data name="Search_ClearBtn.Content" xml:space="preserve"><value>Clear</value></data>
+  <data name="Search_ApplyFilterBtn.Content" xml:space="preserve"><value>Apply</value></data>
+  <data name="Search_RemoveFilterBtn.Content" xml:space="preserve"><value>Remove</value></data>
+  <data name="Sync_RefreshStatusBtn.Content" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Workspace_RefreshProfilesTip.Content" xml:space="preserve"><value>Refresh</value></data>
+  <data name="Chat_PinnedTag.Text" xml:space="preserve"><value>PINNED</value></data>
+  <data name="Chat_FavoriteTag.Text" xml:space="preserve"><value>FAVORITE</value></data>
+  <data name="WebImport_RowImportedTag.Text" xml:space="preserve"><value>IMPORTED</value></data>
+  <data name="WebImport_RowFailedTag.Text" xml:space="preserve"><value>FAILED</value></data>
+  <data name="Main_RailToggle.ToolTipService.ToolTip" xml:space="preserve"><value>Show or hide the navigation rail</value></data>
+  <data name="Main_RailToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Show or hide the navigation rail</value></data>
+  <data name="Annot_EditAnnotationTip.Content" xml:space="preserve"><value>Edit</value></data>
+  <data name="Annot_DeleteAnnotationTip.Content" xml:space="preserve"><value>Delete</value></data>
+  <data name="Backup_RecalculateTip.Content" xml:space="preserve"><value>Recalculate</value></data>
+  <data name="Backup_RestoreThisBackupTip.Content" xml:space="preserve"><value>Restore</value></data>
+  <data name="Backup_DeleteBackupTip.Content" xml:space="preserve"><value>Delete</value></data>
+  <data name="Dash_AcknowledgeConflictTip.Content" xml:space="preserve"><value>Acknowledge</value></data>
+  <data name="Inbox_AcceptBtn.Content" xml:space="preserve"><value>Accept</value></data>
+  <data name="Inbox_DeferBtn.Content" xml:space="preserve"><value>Defer</value></data>
+  <data name="Inbox_RejectBtn.Content" xml:space="preserve"><value>Reject</value></data>
+  <data name="Settings_RemoveWatchFolder.Content" xml:space="preserve"><value>Remove</value></data>
+  <data name="WfBuilder_MoveUpTip.Content" xml:space="preserve"><value>Move up</value></data>
+  <data name="WfBuilder_MoveDownTip.Content" xml:space="preserve"><value>Move down</value></data>
+  <data name="WfBuilder_RemoveStepTip.Content" xml:space="preserve"><value>Delete</value></data>
 </root>

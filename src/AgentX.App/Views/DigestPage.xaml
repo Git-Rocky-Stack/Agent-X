@@ -64,12 +64,8 @@
                         <Border Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                                 Style="{StaticResource BadgeDefaultStyle}"
                                 Padding="12,4">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <FontIcon Glyph="&#xE787;" FontSize="12"
-                                          Foreground="{ThemeResource TextSecondaryBrush}" />
-                                <TextBlock Text="{x:Bind ViewModel.CurrentReport.PeriodFormatted, Mode=OneWay}"
-                                           Style="{StaticResource CaptionStyle}" />
-                            </StackPanel>
+                            <TextBlock Text="{x:Bind ViewModel.CurrentReport.PeriodFormatted, Mode=OneWay}"
+                                       Style="{StaticResource CaptionStyle}" />
                         </Border>
 
                         <!-- Generate button -->
@@ -81,8 +77,6 @@
                                 <ProgressRing IsActive="{x:Bind ViewModel.IsGenerating, Mode=OneWay}"
                                               Width="14" Height="14"
                                               Visibility="{x:Bind ViewModel.IsGenerating, Mode=OneWay, Converter={StaticResource BoolToVis}}" />
-                                <FontIcon Glyph="&#xE9D2;" FontSize="14"
-                                          Visibility="{x:Bind ViewModel.IsGenerating, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" />
                                 <TextBlock x:Name="GenerateNewDigestLabel" x:Uid="Digest_GenerateNewDigest" Text="Generate New Digest" />
                             </StackPanel>
                         </Button>
@@ -98,104 +92,54 @@
 
                         <!-- New Documents -->
                         <Border Style="{StaticResource StatBadgeStyle}">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <Border Background="{ThemeResource AccentSubtleBrush}"
-                                        CornerRadius="{StaticResource RControl}"
-                                        Width="40" Height="40">
-                                    <FontIcon Glyph="&#xE8F1;" FontSize="18"
-                                              Foreground="{ThemeResource TextAccentBrush}"
-                                              HorizontalAlignment="Center"
-                                              VerticalAlignment="Center" />
-                                </Border>
-                                <StackPanel Spacing="2" VerticalAlignment="Center">
-                                    <TextBlock Style="{StaticResource MetricSmallStyle}">
-                                        <Run Text="{x:Bind ViewModel.CurrentReport.NewDocumentsCount, Mode=OneWay}" />
-                                    </TextBlock>
-                                    <TextBlock x:Uid="Digest_NewDocuments" Text="New Documents"
-                                               Style="{StaticResource CaptionStyle}" />
-                                </StackPanel>
+                            <StackPanel Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource MetricSmallStyle}">
+                                    <Run Text="{x:Bind ViewModel.CurrentReport.NewDocumentsCount, Mode=OneWay}" />
+                                </TextBlock>
+                                <TextBlock x:Uid="Digest_NewDocuments" Text="New Documents"
+                                           Style="{StaticResource CaptionStyle}" />
                             </StackPanel>
                         </Border>
 
                         <!-- New Conversations -->
                         <Border Style="{StaticResource StatBadgeStyle}">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <Border Background="{ThemeResource InfoSubtleBrush}"
-                                        CornerRadius="{StaticResource RControl}"
-                                        Width="40" Height="40">
-                                    <FontIcon Glyph="&#xE8BD;" FontSize="18"
-                                              Foreground="{ThemeResource InfoBrush}"
-                                              HorizontalAlignment="Center"
-                                              VerticalAlignment="Center" />
-                                </Border>
-                                <StackPanel Spacing="2" VerticalAlignment="Center">
-                                    <TextBlock Style="{StaticResource MetricSmallStyle}">
-                                        <Run Text="{x:Bind ViewModel.CurrentReport.NewConversationsCount, Mode=OneWay}" />
-                                    </TextBlock>
-                                    <TextBlock x:Uid="Digest_Conversations" Text="Conversations"
-                                               Style="{StaticResource CaptionStyle}" />
-                                </StackPanel>
+                            <StackPanel Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource MetricSmallStyle}">
+                                    <Run Text="{x:Bind ViewModel.CurrentReport.NewConversationsCount, Mode=OneWay}" />
+                                </TextBlock>
+                                <TextBlock x:Uid="Digest_Conversations" Text="Conversations"
+                                           Style="{StaticResource CaptionStyle}" />
                             </StackPanel>
                         </Border>
 
                         <!-- Searches -->
                         <Border Style="{StaticResource StatBadgeStyle}">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <Border Background="{ThemeResource WarningSubtleBrush}"
-                                        CornerRadius="{StaticResource RControl}"
-                                        Width="40" Height="40">
-                                    <FontIcon Glyph="&#xE721;" FontSize="18"
-                                              Foreground="{ThemeResource WarningBrush}"
-                                              HorizontalAlignment="Center"
-                                              VerticalAlignment="Center" />
-                                </Border>
-                                <StackPanel Spacing="2" VerticalAlignment="Center">
-                                    <TextBlock Style="{StaticResource MetricSmallStyle}">
-                                        <Run Text="{x:Bind ViewModel.CurrentReport.TotalSearches, Mode=OneWay}" />
-                                    </TextBlock>
-                                    <TextBlock x:Uid="Digest_Searches" Text="Searches"
-                                               Style="{StaticResource CaptionStyle}" />
-                                </StackPanel>
+                            <StackPanel Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource MetricSmallStyle}">
+                                    <Run Text="{x:Bind ViewModel.CurrentReport.TotalSearches, Mode=OneWay}" />
+                                </TextBlock>
+                                <TextBlock x:Uid="Digest_Searches" Text="Searches"
+                                           Style="{StaticResource CaptionStyle}" />
                             </StackPanel>
                         </Border>
 
                         <!-- Tokens Used -->
                         <Border Style="{StaticResource StatBadgeStyle}">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <Border Background="{ThemeResource SuccessSubtleBrush}"
-                                        CornerRadius="{StaticResource RControl}"
-                                        Width="40" Height="40">
-                                    <FontIcon Glyph="&#xE945;" FontSize="18"
-                                              Foreground="{ThemeResource SuccessBrush}"
-                                              HorizontalAlignment="Center"
-                                              VerticalAlignment="Center" />
-                                </Border>
-                                <StackPanel Spacing="2" VerticalAlignment="Center">
-                                    <TextBlock Text="{x:Bind ViewModel.CurrentReport.TokensFormatted, Mode=OneWay}"
-                                               Style="{StaticResource MetricSmallStyle}" />
-                                    <TextBlock x:Uid="Digest_TokensUsed" Text="Tokens Used"
-                                               Style="{StaticResource CaptionStyle}" />
-                                </StackPanel>
+                            <StackPanel Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind ViewModel.CurrentReport.TokensFormatted, Mode=OneWay}"
+                                           Style="{StaticResource MetricSmallStyle}" />
+                                <TextBlock x:Uid="Digest_TokensUsed" Text="Tokens Used"
+                                           Style="{StaticResource CaptionStyle}" />
                             </StackPanel>
                         </Border>
 
                         <!-- Storage Delta -->
                         <Border Style="{StaticResource StatBadgeStyle}">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
-                                <Border Background="{ThemeResource GraphTagSubtleBrush}"
-                                        CornerRadius="{StaticResource RControl}"
-                                        Width="40" Height="40">
-                                    <FontIcon Glyph="&#xEDA2;" FontSize="18"
-                                              Foreground="{ThemeResource GraphTagBrush}"
-                                              HorizontalAlignment="Center"
-                                              VerticalAlignment="Center" />
-                                </Border>
-                                <StackPanel Spacing="2" VerticalAlignment="Center">
-                                    <TextBlock Text="{x:Bind ViewModel.CurrentReport.StorageDelta, Mode=OneWay}"
-                                               Style="{StaticResource MetricSmallStyle}" />
-                                    <TextBlock x:Uid="Digest_StorageDelta" Text="Storage Delta"
-                                               Style="{StaticResource CaptionStyle}" />
-                                </StackPanel>
+                            <StackPanel Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Text="{x:Bind ViewModel.CurrentReport.StorageDelta, Mode=OneWay}"
+                                           Style="{StaticResource MetricSmallStyle}" />
+                                <TextBlock x:Uid="Digest_StorageDelta" Text="Storage Delta"
+                                           Style="{StaticResource CaptionStyle}" />
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -221,15 +165,6 @@
                     <!-- Empty state (no reports) -->
                     <controls:Faceplate Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" Padding="48,64" Margin="0,0,0,24" Kicker="MOD - DIG - 01">
                         <StackPanel HorizontalAlignment="Center" Spacing="16">
-                            <Border Background="{ThemeResource AccentSubtleBrush}"
-                                    CornerRadius="{StaticResource RPill}"
-                                    Width="72" Height="72"
-                                    HorizontalAlignment="Center">
-                                <FontIcon Glyph="&#xE9D2;" FontSize="32"
-                                          Foreground="{ThemeResource TextAccentBrush}"
-                                          HorizontalAlignment="Center"
-                                          VerticalAlignment="Center" />
-                            </Border>
                             <TextBlock x:Uid="Digest_NoDigestReportsYet" Text="No Digest Reports Yet"
                                        Style="{StaticResource HeadingMediumStyle}"
                                        HorizontalAlignment="Center" />
@@ -243,10 +178,7 @@
                                     HorizontalAlignment="Center"
                                     Margin="0,8,0,0"
                                     AutomationProperties.LabeledBy="{x:Bind GenerateFirstDigestLabel}">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <FontIcon Glyph="&#xE9D2;" FontSize="14" />
-                                    <TextBlock x:Name="GenerateFirstDigestLabel" x:Uid="Digest_GenerateFirstDigest" Text="Generate First Digest" />
-                                </StackPanel>
+                                <TextBlock x:Name="GenerateFirstDigestLabel" x:Uid="Digest_GenerateFirstDigest" Text="Generate First Digest" />
                             </Button>
                         </StackPanel>
                     </controls:Faceplate>
@@ -265,19 +197,9 @@
                             <!-- Top Searches Section -->
                             <controls:Faceplate Grid.Column="0" Kicker="MOD - DIG - 02">
                                 <StackPanel Spacing="16">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <Border Background="{ThemeResource WarningSubtleBrush}"
-                                                CornerRadius="{StaticResource RControl}"
-                                                Width="32" Height="32">
-                                            <FontIcon Glyph="&#xE721;" FontSize="14"
-                                                      Foreground="{ThemeResource WarningBrush}"
-                                                      HorizontalAlignment="Center"
-                                                      VerticalAlignment="Center" />
-                                        </Border>
-                                        <TextBlock x:Uid="Digest_TopSearches" Text="Top Searches"
-                                                   Style="{StaticResource HeadingSmallStyle}"
-                                                   VerticalAlignment="Center" />
-                                    </StackPanel>
+                                    <TextBlock x:Uid="Digest_TopSearches" Text="Top Searches"
+                                               Style="{StaticResource HeadingSmallStyle}"
+                                               VerticalAlignment="Center" />
 
                                     <Border Style="{StaticResource SeparatorStyle}" Margin="0" />
 
@@ -323,19 +245,9 @@
                             <!-- Top Collections Section -->
                             <controls:Faceplate Grid.Column="1" Kicker="MOD - DIG - 03">
                                 <StackPanel Spacing="16">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <Border Background="{ThemeResource InfoSubtleBrush}"
-                                                CornerRadius="{StaticResource RControl}"
-                                                Width="32" Height="32">
-                                            <FontIcon Glyph="&#xF168;" FontSize="14"
-                                                      Foreground="{ThemeResource InfoBrush}"
-                                                      HorizontalAlignment="Center"
-                                                      VerticalAlignment="Center" />
-                                        </Border>
-                                        <TextBlock x:Uid="Digest_TopCollections" Text="Top Collections"
-                                                   Style="{StaticResource HeadingSmallStyle}"
-                                                   VerticalAlignment="Center" />
-                                    </StackPanel>
+                                    <TextBlock x:Uid="Digest_TopCollections" Text="Top Collections"
+                                               Style="{StaticResource HeadingSmallStyle}"
+                                               VerticalAlignment="Center" />
 
                                     <Border Style="{StaticResource SeparatorStyle}" Margin="0" />
 
@@ -386,19 +298,9 @@
                             <!-- File Type Breakdown -->
                             <controls:Faceplate Grid.Column="0" Kicker="MOD - DIG - 04">
                                 <StackPanel Spacing="16">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <Border Background="{ThemeResource GraphTagSubtleBrush}"
-                                                CornerRadius="{StaticResource RControl}"
-                                                Width="32" Height="32">
-                                            <FontIcon Glyph="&#xE8F1;" FontSize="14"
-                                                      Foreground="{ThemeResource GraphTagBrush}"
-                                                      HorizontalAlignment="Center"
-                                                      VerticalAlignment="Center" />
-                                        </Border>
-                                        <TextBlock x:Uid="Digest_FileTypesImported" Text="File Types Imported"
-                                                   Style="{StaticResource HeadingSmallStyle}"
-                                                   VerticalAlignment="Center" />
-                                    </StackPanel>
+                                    <TextBlock x:Uid="Digest_FileTypesImported" Text="File Types Imported"
+                                               Style="{StaticResource HeadingSmallStyle}"
+                                               VerticalAlignment="Center" />
 
                                     <Border Style="{StaticResource SeparatorStyle}" Margin="0" />
 
@@ -449,19 +351,9 @@
                             <!-- Conversation Highlights -->
                             <controls:Faceplate Grid.Column="1" Kicker="MOD - DIG - 05">
                                 <StackPanel Spacing="16">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <Border Background="{ThemeResource SuccessSubtleBrush}"
-                                                CornerRadius="{StaticResource RControl}"
-                                                Width="32" Height="32">
-                                            <FontIcon Glyph="&#xE8BD;" FontSize="14"
-                                                      Foreground="{ThemeResource SuccessBrush}"
-                                                      HorizontalAlignment="Center"
-                                                      VerticalAlignment="Center" />
-                                        </Border>
-                                        <TextBlock x:Uid="Digest_ConversationHighlights" Text="Conversation Highlights"
-                                                   Style="{StaticResource HeadingSmallStyle}"
-                                                   VerticalAlignment="Center" />
-                                    </StackPanel>
+                                    <TextBlock x:Uid="Digest_ConversationHighlights" Text="Conversation Highlights"
+                                               Style="{StaticResource HeadingSmallStyle}"
+                                               VerticalAlignment="Center" />
 
                                     <Border Style="{StaticResource SeparatorStyle}" Margin="0" />
 
@@ -480,22 +372,14 @@
                                                                    TextTrimming="CharacterEllipsis"
                                                                    MaxLines="1" />
                                                         <StackPanel Orientation="Horizontal" Spacing="16">
-                                                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                                                <FontIcon Glyph="&#xE8BD;" FontSize="10"
-                                                                          Foreground="{ThemeResource TextSecondaryBrush}" />
-                                                                <TextBlock Style="{StaticResource CaptionStyle}">
-                                                                    <Run Text="{x:Bind MessageCount}" />
-                                                                    <Run x:Uid="Digest_Messages" Text=" messages" />
-                                                                </TextBlock>
-                                                            </StackPanel>
-                                                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                                                <FontIcon Glyph="&#xE945;" FontSize="10"
-                                                                          Foreground="{ThemeResource TextSecondaryBrush}" />
-                                                                <TextBlock Style="{StaticResource CaptionStyle}">
-                                                                    <Run Text="{x:Bind TokensUsed}" />
-                                                                    <Run x:Uid="Digest_Tokens" Text=" tokens" />
-                                                                </TextBlock>
-                                                            </StackPanel>
+                                                            <TextBlock Style="{StaticResource CaptionStyle}">
+                                                                <Run Text="{x:Bind MessageCount}" />
+                                                                <Run x:Uid="Digest_Messages" Text=" messages" />
+                                                            </TextBlock>
+                                                            <TextBlock Style="{StaticResource CaptionStyle}">
+                                                                <Run Text="{x:Bind TokensUsed}" />
+                                                                <Run x:Uid="Digest_Tokens" Text=" tokens" />
+                                                            </TextBlock>
                                                         </StackPanel>
                                                     </StackPanel>
                                                 </Border>

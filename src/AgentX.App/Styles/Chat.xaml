@@ -106,7 +106,7 @@
 
     <!-- ===============================================================
          MESSAGE ACTION BUTTONS (copy, regenerate, etc.)
-         Small ghost-style buttons that appear on hover
+         Small ghost-style text buttons under each message
          =============================================================== -->
 
     <Style x:Key="MessageActionButtonStyle" TargetType="Button">
@@ -117,9 +117,8 @@
         <Setter Property="Padding" Value="8,4,8,4" />
         <Setter Property="MinWidth" Value="28" />
         <Setter Property="MinHeight" Value="28" />
-        <Setter Property="Width" Value="28" />
-        <Setter Property="Height" Value="28" />
-        <Setter Property="Opacity" Value="0.5" />
+        <Setter Property="FontFamily" Value="{StaticResource FontPrimary}" />
+        <Setter Property="FontSize" Value="12" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">

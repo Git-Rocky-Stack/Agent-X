@@ -509,14 +509,12 @@
                                                            Style="{StaticResource CaptionStyle}" />
                                             </StackPanel>
                                             <Button Grid.Column="1"
-                                                    Content="&#xE74D;"
-                                                    FontFamily="{ThemeResource SymbolThemeFontFamily}"
+                                                    Content="Remove"
                                                     x:Uid="Settings_RemoveWatchFolder" ToolTipService.ToolTip="Remove watch folder"
                                                     AutomationProperties.Name="Remove watch folder"
-                                                    Style="{StaticResource GhostButtonStyle}"
+                                                    Style="{StaticResource ToolbarButtonStyle}"
                                                     Tag="{x:Bind Id}"
-                                                    Click="OnRemoveWatchFolderClick"
-                                                    Padding="8" MinWidth="0" MinHeight="0" />
+                                                    Click="OnRemoveWatchFolderClick" />
                                         </Grid>
                                     </Border>
                                 </DataTemplate>

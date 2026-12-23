@@ -116,7 +116,6 @@
 
             <!-- Accent Brushes (ARMED RED - steady means LIVE) -->
             <SolidColorBrush x:Key="AccentPrimaryBrush" Color="#FFAA2024" />
-            <SolidColorBrush x:Key="AccentHoverBrush" Color="#FFC8333A" />
             <SolidColorBrush x:Key="AccentSubtleBrush" Color="#1FAA2024" />
             <SolidColorBrush x:Key="AccentGlowBrush" Color="#38E0252B" />
             <SolidColorBrush x:Key="AccentLitBrush" Color="#FFE0252B" />
@@ -168,7 +167,6 @@
 
             <!-- Data-Visualization Brushes -->
             <SolidColorBrush x:Key="GraphTagBrush" Color="#FFB3B3B3" />
-            <SolidColorBrush x:Key="GraphTagSubtleBrush" Color="#26B3B3B3" />
             <SolidColorBrush x:Key="ChartSeriesBrush" Color="#FFAA2024" />
 
             <!-- Input Field Brushes (console plate forms: recessed wells) -->
@@ -305,7 +303,6 @@
 
             <!-- Accent Brushes (armed red; hover darkens on silver) -->
             <SolidColorBrush x:Key="AccentPrimaryBrush" Color="#FFAA2024" />
-            <SolidColorBrush x:Key="AccentHoverBrush" Color="#FF941B1F" />
             <SolidColorBrush x:Key="AccentSubtleBrush" Color="#1FAA2024" />
             <SolidColorBrush x:Key="AccentGlowBrush" Color="#26AA2024" />
             <SolidColorBrush x:Key="AccentLitBrush" Color="#FFC8333A" />
@@ -355,7 +352,6 @@
 
             <!-- Data-Visualization Brushes -->
             <SolidColorBrush x:Key="GraphTagBrush" Color="#FF44443F" />
-            <SolidColorBrush x:Key="GraphTagSubtleBrush" Color="#1A44443F" />
             <SolidColorBrush x:Key="ChartSeriesBrush" Color="#FFAA2024" />
 
             <!-- Input Field Brushes (Tier 2 sweep: inputs are recessed
@@ -472,7 +468,6 @@
 
             <!-- Accent Brushes (system highlight - what the OS calls "accent") -->
             <SolidColorBrush x:Key="AccentPrimaryBrush" Color="{ThemeResource SystemColorHighlightColor}" />
-            <SolidColorBrush x:Key="AccentHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="AccentSubtleBrush" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="AccentGlowBrush" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="AccentLitBrush" Color="{ThemeResource SystemColorHighlightColor}" />
@@ -522,7 +517,6 @@
 
             <!-- Data-Visualization Brushes -->
             <SolidColorBrush x:Key="GraphTagBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <SolidColorBrush x:Key="GraphTagSubtleBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="ChartSeriesBrush" Color="{ThemeResource SystemColorHighlightColor}" />
 
             <!-- Input Field Brushes -->

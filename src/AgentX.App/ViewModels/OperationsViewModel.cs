@@ -668,7 +668,6 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
         {
             items.Add(new OperationsRecommendedActionItem(
                 _localization.GetString("Dash_ActionCategoryMemory"),
-                "\uE9D2",
                 _localization.GetString("Ops_FixRecallTitle"),
                 _localization.GetString("Ops_FixRecallDetail"),
                 snapshot.ConversationIntelligence.Status,
@@ -688,7 +687,6 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
                 requiresSetup
                     ? _localization.GetString("Dash_ActionCategorySetup")
                     : _localization.GetString("Ops_AreaSync"),
-                "\uE895",
                 requiresSetup
                     ? _localization.GetString("Ops_FixConfigureSyncTitle")
                     : _localization.GetString("Ops_FixRunSyncTitle"),
@@ -712,7 +710,6 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
         {
             items.Add(new OperationsRecommendedActionItem(
                 _localization.GetString("Ops_AreaBacklog"),
-                "\uE8B7",
                 _localization.GetString("Ops_FixPreviewsTitle"),
                 _localization.GetString("Ops_FixPreviewsDetail"),
                 snapshot.IngestionBacklog.Status,
@@ -728,7 +725,6 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
         {
             items.Add(new OperationsRecommendedActionItem(
                 _localization.GetString("Ops_FixCategoryIndexing"),
-                "\uE8B1",
                 _localization.GetString("Ops_FixRetryIndexingTitle", documentNeedingAttention.Title),
                 _localization.GetString("Ops_FixRetryIndexingDetail"),
                 documentNeedingAttention.HealthStatus,
@@ -745,7 +741,6 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
         {
             items.Add(new OperationsRecommendedActionItem(
                 _localization.GetString("Ops_PluginTypeConnector"),
-                "\uE943",
                 _localization.GetString("Ops_FixEnableConnectorTitle", connectorToEnable.Title),
                 _localization.GetString("Ops_FixEnableConnectorDetail"),
                 connectorToEnable.Status,
@@ -763,7 +758,6 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
             var noStatus = string.IsNullOrWhiteSpace(snapshot.Connectors.Status);
             items.Add(new OperationsRecommendedActionItem(
                 _localization.GetString("Dash_ActionCategoryExpansion"),
-                "\uE943",
                 _localization.GetString("Dash_ActionConnectTitle"),
                 _localization.GetString("Ops_FixConnectDetail"),
                 noStatus ? _localization.GetString("QuickAct_StatusNoConnectors") : snapshot.Connectors.Status,
@@ -780,7 +774,6 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
         {
             items.Add(new OperationsRecommendedActionItem(
                 _localization.GetString("Ops_FixCategoryWorkflow"),
-                "\uE8C7",
                 _localization.GetString("Dash_ActionReviewRunTitle", failedWorkflowRun.Title),
                 _localization.GetString("Ops_FixReviewRunDetail"),
                 failedWorkflowRun.Status,
@@ -799,7 +792,6 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
             var review = _localization.GetString("Dash_ActionCategoryReview");
             items.Add(new OperationsRecommendedActionItem(
                 review,
-                "\uE9D2",
                 _localization.GetString("Ops_FixInspectRecallTitle"),
                 _localization.GetString("Ops_FixInspectRecallDetail"),
                 snapshot.ConversationIntelligence.Status,
@@ -811,7 +803,6 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
             });
             items.Add(new OperationsRecommendedActionItem(
                 review,
-                "\uE895",
                 _localization.GetString("Ops_FixReviewSyncTitle"),
                 _localization.GetString("Ops_FixReviewSyncDetail"),
                 snapshot.SyncHealth.Status,
@@ -823,7 +814,6 @@ public partial class OperationsViewModel : ObservableObject, IDisposable
             });
             items.Add(new OperationsRecommendedActionItem(
                 review,
-                "\uE8C7",
                 _localization.GetString("Ops_FixReviewWorkflowsTitle"),
                 _localization.GetString("Ops_FixReviewWorkflowsDetail"),
                 snapshot.WorkflowActivity.Status,
@@ -1026,7 +1016,6 @@ public enum OperationsRecommendedActionKind
 
 public sealed record OperationsRecommendedActionItem(
     string CategoryLabel,
-    string IconGlyph,
     string Title,
     string Detail,
     string Status,

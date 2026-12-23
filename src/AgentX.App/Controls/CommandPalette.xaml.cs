@@ -15,16 +15,15 @@ using Serilog;
 namespace AgentX.App.Controls;
 
 /// <summary>
-/// One page as the navigation rail registered it: the same tag, localized label,
-/// group placard and icon glyph the rail shows, plus the display chord of its
-/// keyboard shortcut when it has one.
+/// One page as the navigation rail registered it: the same tag, localized label and
+/// group placard the rail shows, plus the display chord of its keyboard shortcut
+/// when it has one.
 /// </summary>
 public sealed record CommandPalettePage(
     string Tag,
     string Label,
     string Group,
     int GroupOrder,
-    string Glyph,
     string? ShortcutHint);
 
 /// <summary>
@@ -32,7 +31,7 @@ public sealed record CommandPalettePage(
 /// <para>
 /// Pages are not listed here. The shell registers them from the navigation rail
 /// through <see cref="Configure"/>, so the palette shows exactly the rail's pages,
-/// under the rail's localized names, icons and group placards, and a page added to
+/// under the rail's localized names and group placards, and a page added to
 /// the rail appears here without anyone remembering to add it. Three actions and the
 /// shortcuts scoped to the current page (via <see cref="CommandPaletteViewModel"/>)
 /// follow the pages.
@@ -46,8 +45,6 @@ public sealed partial class CommandPalette : UserControl
     /// <summary>Rail groups sort by their rail order; these two follow them.</summary>
     private const int ActionsGroupOrder = 900;
     private const int OnThisPageGroupOrder = 950;
-
-    private const string KeyboardGlyph = "\uE765";
 
     // -- State ---------------------------------------------------------
     private bool _isOpen;
@@ -131,15 +128,15 @@ public sealed partial class CommandPalette : UserControl
         foreach (var page in _pages)
         {
             items.Add(new CommandItem(
-                page.Label, page.Group, page.GroupOrder, page.Glyph, page.Tag,
+                page.Label, page.Group, page.GroupOrder, page.Tag,
                 CommandItemKind.Page, page.ShortcutHint, null));
         }
 
         // Keys are literal at the call site so the LocaleAudit extractor sees them.
         var actions = Localization.GetString("Palette_Actions");
-        items.Add(Action(actions, "NewConversation", Localization.GetString("Palette_NewConversation"), "\uE8E5"));
-        items.Add(Action(actions, "ImportFiles", Localization.GetString("Palette_ImportFiles"), "\uE8B5"));
-        items.Add(Action(actions, "ToggleTheme", Localization.GetString("Palette_ToggleTheme"), "\uE793"));
+        items.Add(Action(actions, "NewConversation", Localization.GetString("Palette_NewConversation")));
+        items.Add(Action(actions, "ImportFiles", Localization.GetString("Palette_ImportFiles")));
+        items.Add(Action(actions, "ToggleTheme", Localization.GetString("Palette_ToggleTheme")));
 
         var scope = _activeScopeName();
         if (!string.IsNullOrEmpty(scope))
@@ -152,7 +149,7 @@ public sealed partial class CommandPalette : UserControl
             foreach (var descriptor in scoped.Results.Where(d => !d.Scope.IsGlobal))
             {
                 items.Add(new CommandItem(
-                    descriptor.Label, header, OnThisPageGroupOrder, KeyboardGlyph, descriptor.Id,
+                    descriptor.Label, header, OnThisPageGroupOrder, descriptor.Id,
                     CommandItemKind.ScopedShortcut, descriptor.DisplayChord, descriptor));
             }
         }
@@ -160,8 +157,8 @@ public sealed partial class CommandPalette : UserControl
         _allItems = items;
     }
 
-    private CommandItem Action(string group, string id, string label, string glyph) =>
-        new(label, group, ActionsGroupOrder, glyph, id,
+    private CommandItem Action(string group, string id, string label) =>
+        new(label, group, ActionsGroupOrder, id,
             CommandItemKind.Action, _actionShortcutHint(id), null);
 
     // ===================================================================
@@ -380,13 +377,6 @@ public sealed partial class CommandPalette : UserControl
             Spacing = 8,
         };
 
-        emptyPanel.Children.Add(new FontIcon
-        {
-            Glyph = "\uE773",
-            FontSize = 28,
-            Foreground = ThemeResources.Brush("TextTertiaryBrush"),
-        });
-
         emptyPanel.Children.Add(new TextBlock
         {
             Text = Localization.GetString("Palette_NoMatches"),
@@ -423,13 +413,12 @@ public sealed partial class CommandPalette : UserControl
             Tag = index,
         };
 
-        // Content grid: [AccentBar] [Icon] [Name] [Shortcut]
+        // Content grid: [AccentBar] [Name] [Shortcut]
         var grid = new Grid
         {
             ColumnDefinitions =
             {
                 new ColumnDefinition { Width = new GridLength(3, GridUnitType.Pixel) },
-                new ColumnDefinition { Width = new GridLength(36, GridUnitType.Pixel) },
                 new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) },
                 new ColumnDefinition { Width = GridLength.Auto },
             },
@@ -448,18 +437,6 @@ public sealed partial class CommandPalette : UserControl
         Grid.SetColumn(accentBar, 0);
         grid.Children.Add(accentBar);
 
-        // Icon: the same glyph the rail shows for the page
-        var icon = new FontIcon
-        {
-            Glyph = item.IconGlyph,
-            FontSize = 16,
-            Foreground = ThemeResources.Brush("TextSecondaryBrush"),
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-        };
-        Grid.SetColumn(icon, 1);
-        grid.Children.Add(icon);
-
         var name = new TextBlock
         {
             Text = item.Name,
@@ -469,9 +446,9 @@ public sealed partial class CommandPalette : UserControl
             Foreground = ThemeResources.Brush("TextPrimaryBrush"),
             TextTrimming = TextTrimming.CharacterEllipsis,
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(8, 0, 0, 0),
+            Margin = new Thickness(12, 0, 0, 0),
         };
-        Grid.SetColumn(name, 2);
+        Grid.SetColumn(name, 1);
         grid.Children.Add(name);
 
         // Keyboard chord hint: a well, void-black in both shifts, like the sibling
@@ -494,11 +471,10 @@ public sealed partial class CommandPalette : UserControl
                 Text = item.ShortcutHint,
                 FontFamily = (FontFamily)Application.Current.Resources["FontTelemetry"],
                 FontSize = 10,
-                Foreground = ThemeResources.Brush("WellTextBrush"),
-                Opacity = 0.5,
+                Foreground = ThemeResources.Brush("WellTextSecondaryBrush"),
             };
 
-            Grid.SetColumn(shortcutBorder, 3);
+            Grid.SetColumn(shortcutBorder, 2);
             grid.Children.Add(shortcutBorder);
         }
 
@@ -685,7 +661,6 @@ public sealed record CommandItem(
     string Name,
     string Category,
     int GroupOrder,
-    string IconGlyph,
     string Target,
     CommandItemKind Kind,
     string? ShortcutHint,

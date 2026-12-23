@@ -20,5 +20,4 @@ public sealed record SearchResultDto
     // Pre-computed display values
     public double RelevancePercent => Score * 100;
     public string RelevanceFormatted => FormatHelper.FormatPercent(Score * 100);
-    public string FileTypeIcon => DocumentDisplayDto.GetFileTypeIcon(FileType);
 }

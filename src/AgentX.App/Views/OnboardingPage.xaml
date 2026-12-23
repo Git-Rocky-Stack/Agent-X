@@ -156,77 +156,32 @@
 
                             <!-- Private & Secure -->
                             <controls:Faceplate Padding="20" Kicker="MOD - ONBD - 01">
-                                <Grid ColumnSpacing="16">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <Border Width="44" Height="44"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Background="{ThemeResource AccentSubtleBrush}">
-                                        <FontIcon Glyph="&#xE72E;"
-                                                  FontSize="20"
-                                                  Foreground="{ThemeResource AccentPrimaryBrush}"
-                                                  HorizontalAlignment="Center"
-                                                  VerticalAlignment="Center" />
-                                    </Border>
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
-                                        <TextBlock x:Uid="Onb_PrivateTitle" Text="Private &amp; Secure"
-                                                   Style="{StaticResource HeadingSmallStyle}" />
-                                        <TextBlock x:Uid="Onb_PrivateDesc" Text="Everything runs locally on your machine. Your data never leaves your device."
-                                                   Style="{StaticResource BodySecondaryStyle}" />
-                                    </StackPanel>
-                                </Grid>
+                                <StackPanel VerticalAlignment="Center" Spacing="4">
+                                    <TextBlock x:Uid="Onb_PrivateTitle" Text="Private &amp; Secure"
+                                               Style="{StaticResource HeadingSmallStyle}" />
+                                    <TextBlock x:Uid="Onb_PrivateDesc" Text="Everything runs locally on your machine. Your data never leaves your device."
+                                               Style="{StaticResource BodySecondaryStyle}" />
+                                </StackPanel>
                             </controls:Faceplate>
 
                             <!-- Unlimited & Free -->
                             <controls:Faceplate Padding="20" Kicker="MOD - ONBD - 02">
-                                <Grid ColumnSpacing="16">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <Border Width="44" Height="44"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Background="{ThemeResource AccentSubtleBrush}">
-                                        <FontIcon Glyph="&#xE734;"
-                                                  FontSize="20"
-                                                  Foreground="{ThemeResource AccentPrimaryBrush}"
-                                                  HorizontalAlignment="Center"
-                                                  VerticalAlignment="Center" />
-                                    </Border>
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
-                                        <TextBlock x:Uid="Onb_FreeTitle" Text="Unlimited &amp; Free"
-                                                   Style="{StaticResource HeadingSmallStyle}" />
-                                        <TextBlock x:Uid="Onb_FreeDesc" Text="Powered by local open-source AI models via Ollama. Optionally connect to OpenAI or Anthropic Claude for cloud-based models."
-                                                   Style="{StaticResource BodySecondaryStyle}" />
-                                    </StackPanel>
-                                </Grid>
+                                <StackPanel VerticalAlignment="Center" Spacing="4">
+                                    <TextBlock x:Uid="Onb_FreeTitle" Text="Unlimited &amp; Free"
+                                               Style="{StaticResource HeadingSmallStyle}" />
+                                    <TextBlock x:Uid="Onb_FreeDesc" Text="Powered by local open-source AI models via Ollama. Optionally connect to OpenAI or Anthropic Claude for cloud-based models."
+                                               Style="{StaticResource BodySecondaryStyle}" />
+                                </StackPanel>
                             </controls:Faceplate>
 
                             <!-- Your Data, Your Rules -->
                             <controls:Faceplate Padding="20" Kicker="MOD - ONBD - 03">
-                                <Grid ColumnSpacing="16">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <Border Width="44" Height="44"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Background="{ThemeResource AccentSubtleBrush}">
-                                        <FontIcon Glyph="&#xE8F1;"
-                                                  FontSize="20"
-                                                  Foreground="{ThemeResource AccentPrimaryBrush}"
-                                                  HorizontalAlignment="Center"
-                                                  VerticalAlignment="Center" />
-                                    </Border>
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
-                                        <TextBlock x:Uid="Onb_DataTitle" Text="Your Data, Your Rules"
-                                                   Style="{StaticResource HeadingSmallStyle}" />
-                                        <TextBlock x:Uid="Onb_DataDesc" Text="Index your documents, search semantically, and chat with your files. Use local AI for full privacy, or optional cloud providers for additional model choices."
-                                                   Style="{StaticResource BodySecondaryStyle}" />
-                                    </StackPanel>
-                                </Grid>
+                                <StackPanel VerticalAlignment="Center" Spacing="4">
+                                    <TextBlock x:Uid="Onb_DataTitle" Text="Your Data, Your Rules"
+                                               Style="{StaticResource HeadingSmallStyle}" />
+                                    <TextBlock x:Uid="Onb_DataDesc" Text="Index your documents, search semantically, and chat with your files. Use local AI for full privacy, or optional cloud providers for additional model choices."
+                                               Style="{StaticResource BodySecondaryStyle}" />
+                                </StackPanel>
                             </controls:Faceplate>
                         </StackPanel>
                     </StackPanel>
@@ -340,12 +295,8 @@
                         <Border Style="{StaticResource BadgeDefaultStyle}"
                                 HorizontalAlignment="Center"
                                 Visibility="{x:Bind ViewModel.HardwareInfo, Mode=OneWay, Converter={StaticResource StringToVis}}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE950;" FontSize="12"
-                                          Foreground="{ThemeResource TextTertiaryBrush}" />
-                                <TextBlock Text="{x:Bind ViewModel.HardwareInfo, Mode=OneWay}"
-                                           Style="{StaticResource CaptionStyle}" />
-                            </StackPanel>
+                            <TextBlock Text="{x:Bind ViewModel.HardwareInfo, Mode=OneWay}"
+                                       Style="{StaticResource CaptionStyle}" />
                         </Border>
 
                         <!-- Loading Indicator -->
@@ -367,12 +318,8 @@
                             <!-- Chat Model Selection -->
                             <controls:Faceplate Kicker="MOD - ONBD - 05">
                                 <StackPanel Spacing="12">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon Glyph="&#xE8BD;" FontSize="16"
-                                                  Foreground="{ThemeResource AccentPrimaryBrush}" />
-                                        <TextBlock x:Uid="Onb_ChatModelOverline" Text="CHAT MODEL"
-                                                   Style="{StaticResource OverlineStyle}" />
-                                    </StackPanel>
+                                    <TextBlock x:Uid="Onb_ChatModelOverline" Text="CHAT MODEL"
+                                               Style="{StaticResource OverlineStyle}" />
                                     <TextBlock x:Uid="Onb_ChatModelDesc" Text="Select the model used for AI conversations and text generation."
                                                Style="{StaticResource BodySecondaryStyle}" />
                                     <ComboBox ItemsSource="{x:Bind ViewModel.AvailableModels, Mode=OneWay}"
@@ -387,12 +334,8 @@
                             <!-- Embedding Model Selection -->
                             <controls:Faceplate Kicker="MOD - ONBD - 06">
                                 <StackPanel Spacing="12">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <FontIcon Glyph="&#xE773;" FontSize="16"
-                                                  Foreground="{ThemeResource AccentPrimaryBrush}" />
-                                        <TextBlock x:Uid="Onb_EmbModelOverline" Text="EMBEDDING MODEL"
-                                                   Style="{StaticResource OverlineStyle}" />
-                                    </StackPanel>
+                                    <TextBlock x:Uid="Onb_EmbModelOverline" Text="EMBEDDING MODEL"
+                                               Style="{StaticResource OverlineStyle}" />
                                     <TextBlock x:Uid="Onb_EmbModelDesc" Text="Select the model used for semantic search and document indexing."
                                                Style="{StaticResource BodySecondaryStyle}" />
                                     <ComboBox ItemsSource="{x:Bind ViewModel.AvailableModels, Mode=OneWay}"
@@ -408,9 +351,6 @@
                         <!-- No Models / Not Connected State -->
                         <controls:Faceplate Visibility="{x:Bind ViewModel.HasModels, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}" Margin="0,8,0,0" Kicker="MOD - ONBD - 07">
                             <StackPanel Spacing="12" HorizontalAlignment="Center" Padding="20">
-                                <FontIcon Glyph="&#xE946;" FontSize="36"
-                                          Foreground="{ThemeResource TextTertiaryBrush}"
-                                          HorizontalAlignment="Center" />
                                 <TextBlock x:Uid="Onb_NoModelsTitle" Text="No models available"
                                            Style="{StaticResource HeadingSmallStyle}"
                                            HorizontalAlignment="Center" />
@@ -460,20 +400,10 @@
                                 <!-- Model Name & Status -->
                                 <Grid ColumnSpacing="12">
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                         <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
-                                    <Border Width="40" Height="40"
-                                            CornerRadius="{StaticResource RPill}"
-                                            Background="{ThemeResource AccentSubtleBrush}">
-                                        <FontIcon Glyph="&#xE99A;"
-                                                  FontSize="18"
-                                                  Foreground="{ThemeResource AccentPrimaryBrush}"
-                                                  HorizontalAlignment="Center"
-                                                  VerticalAlignment="Center" />
-                                    </Border>
-                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                    <StackPanel Spacing="2" VerticalAlignment="Center">
                                         <TextBlock Text="{x:Bind ViewModel.LocalModelName, Mode=OneWay}"
                                                    Style="{StaticResource BodyStyle}"
                                                    FontWeight="SemiBold" />
@@ -481,7 +411,7 @@
                                                    Style="{StaticResource CaptionStyle}"
                                                    Foreground="{ThemeResource TextTertiaryBrush}" />
                                     </StackPanel>
-                                    <Border Grid.Column="2"
+                                    <Border Grid.Column="1"
                                             CornerRadius="{StaticResource RControl}"
                                             Padding="12,4"
                                             Background="{ThemeResource SuccessSubtleBrush}"
@@ -519,20 +449,9 @@
                                 <Border Style="{StaticResource SeparatorStyle}" />
 
                                 <!-- GPU Acceleration Info -->
-                                <Grid ColumnSpacing="12">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <FontIcon Glyph="&#xE7F4;"
-                                              FontSize="16"
-                                              Foreground="{ThemeResource TextSecondaryBrush}"
-                                              VerticalAlignment="Center" />
-                                    <TextBlock Grid.Column="1"
-                                               Text="{x:Bind ViewModel.GpuAccelerationInfo, Mode=OneWay}"
-                                               Style="{StaticResource BodySecondaryStyle}"
-                                               VerticalAlignment="Center" />
-                                </Grid>
+                                <TextBlock Text="{x:Bind ViewModel.GpuAccelerationInfo, Mode=OneWay}"
+                                           Style="{StaticResource BodySecondaryStyle}"
+                                           VerticalAlignment="Center" />
                             </StackPanel>
                         </controls:Faceplate>
 
@@ -611,20 +530,6 @@
                     <StackPanel Visibility="{x:Bind ViewModel.IsStep4Visible, Mode=OneWay, Converter={StaticResource BoolToVis}}"
                                 Spacing="32"
                                 HorizontalAlignment="Center">
-
-                        <!-- Success Icon -->
-                        <Grid Width="80" Height="80"
-                              HorizontalAlignment="Center"
-                              Margin="0,16,0,0">
-                            <Border CornerRadius="{StaticResource RControl}"
-                                    Background="{ThemeResource AccentSubtleBrush}">
-                                <FontIcon Glyph="&#xE73E;"
-                                          FontSize="36"
-                                          Foreground="{ThemeResource SuccessBrush}"
-                                          HorizontalAlignment="Center"
-                                          VerticalAlignment="Center" />
-                            </Border>
-                        </Grid>
 
                         <!-- Hero Text -->
                         <StackPanel Spacing="12" HorizontalAlignment="Center">

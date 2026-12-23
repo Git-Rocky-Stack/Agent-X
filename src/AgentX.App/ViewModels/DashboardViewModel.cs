@@ -771,7 +771,6 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
             AddAction(new DashboardRecommendedActionItem
             {
                 CategoryLabel = categorySetup,
-                IconGlyph = "\uE8BD",
                 Title = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionAiSetupTitle"), "Dash_ActionAiSetupTitle", "Finish local AI setup"),
                 Detail = ProviderStatusText.Resolve(
@@ -789,7 +788,6 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
             AddAction(new DashboardRecommendedActionItem
             {
                 CategoryLabel = categoryAttention,
-                IconGlyph = "\uE721",
                 Title = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionIndexingTitle"), "Dash_ActionIndexingTitle", "Clear the indexing backlog"),
                 Detail = PendingIndexCount == 1
@@ -816,7 +814,6 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
             AddAction(new DashboardRecommendedActionItem
             {
                 CategoryLabel = categoryAttention,
-                IconGlyph = "\uE8B7",
                 Title = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionTriageTitle"), "Dash_ActionTriageTitle", "Triage new incoming content"),
                 Detail = inboxCount == 1
@@ -844,7 +841,6 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
             AddAction(new DashboardRecommendedActionItem
             {
                 CategoryLabel = categorySetup,
-                IconGlyph = "\uE895",
                 Title = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionSyncTitle"), "Dash_ActionSyncTitle", "Configure workspace sync"),
                 Detail = ProviderStatusText.Resolve(
@@ -863,7 +859,6 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
             {
                 CategoryLabel = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionCategoryExpansion"), "Dash_ActionCategoryExpansion", "Expansion"),
-                IconGlyph = "\uE943",
                 Title = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionConnectTitle"), "Dash_ActionConnectTitle", "Connect a live source"),
                 Detail = ProviderStatusText.Resolve(
@@ -886,7 +881,6 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
             {
                 CategoryLabel = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionCategoryMemory"), "Dash_ActionCategoryMemory", "Memory"),
-                IconGlyph = "\uE9D2",
                 Title = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionRecallTitle"), "Dash_ActionRecallTitle", "Strengthen durable recall"),
                 Detail = ProviderStatusText.Resolve(
@@ -903,7 +897,6 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
             AddAction(new DashboardRecommendedActionItem
             {
                 CategoryLabel = categoryAutomation,
-                IconGlyph = "\uE8C7",
                 Title = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionReviewRunTitle", targetWorkflowRun.Title),
                     "Dash_ActionReviewRunTitle",
@@ -925,7 +918,6 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
             AddAction(new DashboardRecommendedActionItem
             {
                 CategoryLabel = categoryAutomation,
-                IconGlyph = "\uE8C7",
                 Title = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionWorkflowTitle"), "Dash_ActionWorkflowTitle", "Create a repeatable workflow"),
                 Detail = ProviderStatusText.Resolve(
@@ -944,7 +936,6 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
             {
                 CategoryLabel = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionCategoryExplore"), "Dash_ActionCategoryExplore", "Explore"),
-                IconGlyph = IsOllamaConnected ? "\uE9D9" : "\uE8B5",
                 Title = IsOllamaConnected
                     ? ProviderStatusText.Resolve(
                         _localization?.GetString("Dash_ActionAskTitle"), "Dash_ActionAskTitle", "Ask across your vault")
@@ -971,7 +962,6 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
             {
                 CategoryLabel = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionCategoryReview"), "Dash_ActionCategoryReview", "Review"),
-                IconGlyph = "\uE946",
                 Title = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionHealthTitle"), "Dash_ActionHealthTitle", "Review system-wide health"),
                 Detail = ProviderStatusText.Resolve(
@@ -986,7 +976,6 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
             {
                 CategoryLabel = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionCategoryInsight"), "Dash_ActionCategoryInsight", "Insight"),
-                IconGlyph = "\uE9D2",
                 Title = ProviderStatusText.Resolve(
                     _localization?.GetString("Dash_ActionTrendsTitle"), "Dash_ActionTrendsTitle", "Review intelligence trends"),
                 Detail = ProviderStatusText.Resolve(
@@ -1409,17 +1398,6 @@ public class DashboardRecentDocumentItem
     public string FileType { get; init; } = string.Empty;
     public string ImportedAgo { get; init; } = string.Empty;
     public string FileSize { get; init; } = string.Empty;
-
-    public string FileTypeIcon => FileType.ToLowerInvariant() switch
-    {
-        "pdf" => "\uEA90",
-        "docx" or "doc" => "\uE8A5",
-        "txt" => "\uE8A4",
-        "md" => "\uE943",
-        "cs" or "py" or "js" or "ts" => "\uE943",
-        "png" or "jpg" or "jpeg" or "gif" => "\uEB9F",
-        _ => "\uE7C3"
-    };
 }
 
 /// <summary>
@@ -1466,7 +1444,6 @@ public class DashboardTopCollectionItem
 public class DashboardRecommendedActionItem
 {
     public string CategoryLabel { get; init; } = string.Empty;
-    public string IconGlyph { get; init; } = string.Empty;
     public string Title { get; init; } = string.Empty;
     public string Detail { get; init; } = string.Empty;
     public string CommandText { get; init; } = string.Empty;

@@ -36,7 +36,7 @@
 
 **Three deliberate departures from category norms:**
 1. **Red = LIVE, not error.** Steady `#AA2024` means the machine is working for you: model generating, ingestion running hot. Faults are distinguished by form, not hue: warnings BLINK at 1Hz until acknowledged; live states burn steady; terminal faults hold steady on the dedicated NO-GO tone.
-2. **Stencil words, not icons, for status.** All state renders as 2-5 letter codes in Archivo caps on lamp tiles: `GO` `HOLD` `NO-GO` `STBY` `GEN` `LOCAL`. Icons survive for navigation only. Every screenshot markets itself.
+2. **Stencil words, not icons, for status.** All state renders as 2-5 letter codes in Archivo caps on lamp tiles: `GO` `HOLD` `NO-GO` `STBY` `GEN` `LOCAL`. No icons anywhere: the rail, buttons, lists and empty states are all words. Every screenshot markets itself.
 3. **Functional hardware density.** LCD wells and segment meters wherever Agent-X has live data - tokens/sec, VRAM, embedding queue depth, vault counts - all data-bound. The category does minimal-with-one-accent; Agent-X does instrument-grade density where every element works.
 
 **Signature element - the Instrument Strip + Annunciator Cluster:**
@@ -195,10 +195,10 @@ NEVER uniform radius across surface types - the varied hierarchy is itself anti-
 The first viewport is a poster, and the poster is your archive operating. No welcome copy.
 
 - **Title bar (top, edge-to-edge):** wordmark + active context, Annunciator Cluster (right), Ctrl+K command palette hint. Maps to the existing `AppTitleBar`.
-- **Left nav rail:** the existing `NavigationView` pane restyled: group headers (`INTELLIGENCE` `KNOWLEDGE` `TRIAGE` `SYSTEM`) become Archivo stencil placards; active item = armed-red bordered tile; icons survive here (navigation only).
+- **Left nav rail:** the existing `NavigationView` pane restyled: group headers (`INTELLIGENCE` `KNOWLEDGE` `TRIAGE` `SYSTEM`) become Archivo stencil placards; active item = armed-red bordered tile; items are words only. The `MENU` cap at the left of the instrument strip hides and shows the rail.
 - **Center stage:** the selected page. Dashboard is the poster view: vault, index, model, and activity as faceplates with live wells.
 - **Instrument Strip (bottom status bar):** recessed LCD wells - `MDL`, `TOK/S`, `VRAM`, `VAULT`, `IDX` - plus the `LOCAL`/`NET` privacy lamp. Fed by `StatusBarService` and `IPrivacyStatusService`.
-- **Command palette (Ctrl+K):** an overlay faceplate (`ROverlay`), search input as a recessed well. Its pages are registered from the nav rail at startup (same tags, localized labels, glyphs and group placards, in rail order), followed by three actions and the shortcuts scoped to the current page; a page on the rail is in the palette.
+- **Command palette (Ctrl+K):** an overlay faceplate (`ROverlay`), search input as a recessed well. Its pages are registered from the nav rail at startup (same tags, localized labels and group placards, in rail order), followed by three actions and the shortcuts scoped to the current page; a page on the rail is in the palette.
 
 **Faceplate composition (every major section):** raised faceplate, 4 corner hex bolts, brushed stripe header with Departure Mono kicker `MOD - NAME - NN` and optional lamp, body, recessed wells for data, raised controls on wells.
 
@@ -216,7 +216,7 @@ The first viewport is a poster, and the poster is your archive operating. No wel
 | **Annunciator cluster** | Lamp strip in the title bar; strike ignition; 1Hz blink until click-to-ack; lit lamps teleport to source page. | parts of `NotificationOverlay` |
 | **Segment meter** | Segment cascade (green to amber to red zones), horizontal or vertical, **data-bound only** (TOK/S, VRAM, IDX queue), flickering tip on the boundary segment, IEC-style ballistics. Unlit segments stay dark in both shifts. | `AccentProgressBarStyle` (where the value is live) |
 | **LCD well** | Recessed void-black window + Departure Mono phosphor text with glow. Green default; amber/red variants for caution/hot values. | metric readouts in status bar and dashboards |
-| **Machined caps (buttons)** | Raised control + specular top highlight. Armed-red cap = consequential commands only (Generate, Import, Delete-with-consequence). Chrome cap = the single polished CTA per view at most (shipped on the onboarding Launch button). Press: 1px cap travel plus a 14% shade over the cap fill, 80ms; on the armed cap the shade is the `ArmedDeep` pressed state. | `AccentButtonStyle`, `SecondaryButtonStyle`, `GhostButtonStyle`, `IconButtonStyle` |
+| **Machined caps (buttons)** | Raised control + specular top highlight. Armed-red cap = consequential commands only (Generate, Import, Delete-with-consequence). Chrome cap = the single polished CTA per view at most (shipped on the onboarding Launch button). Press: 1px cap travel plus a 14% shade over the cap fill, 80ms; on the armed cap the shade is the `ArmedDeep` pressed state. | `AccentButtonStyle`, `SecondaryButtonStyle`, `GhostButtonStyle`, `ToolbarButtonStyle` (compact text button for card and row actions) |
 | **Console plate forms** | Labels in Departure Mono UC; inputs/selects as recessed dark wells (light text, both shifts); error = `LedWarn` border + NO-GO hint text. | `InputTextBoxStyle`, `ChatInputStyle`, `SearchInputStyle` |
 | **Annunciator alerts** | Dark module rows (both shifts) with LED dot + Archivo title + Public Sans body; GO/HOLD/WARN(blink)/SCOPE variants. | `InlineErrorBarStyle` (the success and info variants retired 2026-09-06 with no consumers) |
 | **Document card** | Raised control: Archivo title + lamp + type/tags + Departure Mono metadata (size, date, chunk count). | `CardStyle`, `CardElevatedStyle`, `CardInteractiveStyle` |
@@ -264,7 +264,8 @@ Inherited family rules + Agent-X specifics. On every UI change, re-validate:
 - NO 3-column icon-circle feature grids; NO centered-everything-uniform-spacing
 - NO uniform border radius; NO flat drop-shadow elevation (declare a depth layer)
 - NO fractal-noise/grain textures - brushed grain is directional or absent
-- NO icons for status - status is a stencil word in a lamp tile
+- NO icons, glyphs or emoji on any surface - a control is named by its label, status is a stencil word in a lamp tile, a list is separated by hairlines (`SpecRowStyle`), never bullets. Marks Fluent draws inside a control (check tick, combo chevron) and the brand mark are not icons in this sense
+- NO em dashes in any copy - use a comma, a colon, parentheses or a plain hyphen
 - NO steady red for errors / NO blinking red for live states (the dual-form rule)
 - NO purely decorative LEDs, meters, or lamps - every element is data-bound
 - NO auto-inverted light theme - Day Shift uses the designed silver recipes; displays stay dark
@@ -308,6 +309,7 @@ Checkpoint after each tier: x64 build green, UIA AutomationId smoke pass, screen
 | 2026-09-06 | The Ctrl+K palette derives its pages from the nav rail | The palette carried a hardcoded English list of nine pages while the rail had twenty-nine, so most pages could not be reached by keyboard search and the rail and palette had drifted. The shell now registers every rail item with the palette (same label, glyph, placard, rail order) and `NavRailParityTests` fails on any literal page list, duplicate rail glyph, headerless rail group, or rail item missing from the page maps. |
 | 2026-09-06 | Width-capped content columns declare their alignment | Weekly Digest and Model Manager rendered up to 540px right of center: their 1200px MaxWidth grids had no HorizontalAlignment while Dashboard's declared Center. Sixteen such columns across twelve pages now declare Center, guarded by `WidthCappedColumnsDeclareAlignmentTests`. Center sizes a column to its content, so the three widest pages (Weekly Digest, Knowledge Vault, Model Manager) additionally bind MinWidth to `ContentColumn.Fill(viewport, cap)` (`Helpers/ContentColumn.cs`), which keeps the full column width while staying centered. A page-level content column is centered in the content frame; master-detail panes keep their own alignment. |
 | 2026-09-06 | Plugin status is a lamp | The Plugin Manager's ACTIVE/DISABLED pill was hand-rolled with Tailwind green and red in code-behind and hardcoded English. It is now a `LampTile`: GO while enabled, STBY unlit while parked. |
+| 2026-12-23 | Icons retired everywhere, navigation included | Rocky's call: zero icons, zero glyphs, zero em dashes. The navigation exception had grown to more than 650 font icons across 38 files, most of them repeating the label beside them, and 57 buttons had no words at all. Every icon-only button now carries its label, state that lived in an icon is a word (`PINNED`, `FAVORITE`, `IMPORTED`, `FAILED`), bulleted lists are hairline-ruled rows, and the collapsed icon rail is replaced by a `MENU` cap that hides the rail. Persisted icon columns stay in the database, unread, so no migration is needed. `NoIconsAnywhereTests` reads XAML, C# and all six languages, escapes included. |
 
 ---
 

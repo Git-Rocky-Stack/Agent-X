@@ -10,8 +10,8 @@
     The nav rail is the cockpit floor: carbon at Night, silver chassis
     in Day Shift, system surfaces in HighContrast. Group headers are
     Archivo stencil placards; the active item reads as an armed-red
-    tile (armed selection indicator + armed tint + lit icon). Icons
-    survive here - navigation is the one place icons are allowed.
+    tile (armed selection indicator + armed tint). Items carry words
+    only: the rail has no icons, and neither does the rest of the app.
     ====================================================================
     -->
 
@@ -41,11 +41,6 @@
             <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="#29AA2024" />
             <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPressed" Color="#29AA2024" />
 
-            <!-- Icons: silver, ignited when selected -->
-            <SolidColorBrush x:Key="NavigationViewItemIconForeground" Color="#FF888888" />
-            <SolidColorBrush x:Key="NavigationViewItemIconForegroundSelected" Color="#FFE0252B" />
-            <SolidColorBrush x:Key="NavigationViewItemIconForegroundPointerOver" Color="#FFB3B3B3" />
-
             <SolidColorBrush x:Key="NavigationViewItemSeparatorForeground" Color="#14FFFFFF" />
             <SolidColorBrush x:Key="NavigationViewHeaderForeground" Color="#FFF5F5F5" />
             <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
@@ -71,10 +66,6 @@
             <SolidColorBrush x:Key="NavigationViewItemBackgroundPressed" Color="#1F000000" />
             <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="#29AA2024" />
             <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPressed" Color="#29AA2024" />
-
-            <SolidColorBrush x:Key="NavigationViewItemIconForeground" Color="#FF62625E" />
-            <SolidColorBrush x:Key="NavigationViewItemIconForegroundSelected" Color="#FFAA2024" />
-            <SolidColorBrush x:Key="NavigationViewItemIconForegroundPointerOver" Color="#FF44443F" />
 
             <SolidColorBrush x:Key="NavigationViewItemSeparatorForeground" Color="#1A000000" />
             <SolidColorBrush x:Key="NavigationViewHeaderForeground" Color="#FF1A1A1A" />
@@ -102,10 +93,6 @@
             <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPointerOver" Color="{ThemeResource SystemColorHighlightColor}" />
             <SolidColorBrush x:Key="NavigationViewItemBackgroundSelectedPressed" Color="{ThemeResource SystemColorHighlightColor}" />
 
-            <SolidColorBrush x:Key="NavigationViewItemIconForeground" Color="{ThemeResource SystemColorWindowTextColor}" />
-            <SolidColorBrush x:Key="NavigationViewItemIconForegroundSelected" Color="{ThemeResource SystemColorHighlightTextColor}" />
-            <SolidColorBrush x:Key="NavigationViewItemIconForegroundPointerOver" Color="{ThemeResource SystemColorHighlightTextColor}" />
-
             <SolidColorBrush x:Key="NavigationViewItemSeparatorForeground" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="NavigationViewHeaderForeground" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="NavigationViewContentGridBorderBrush" Color="Transparent" />
@@ -128,16 +115,20 @@
     <!-- Group header: Archivo stencil placard (content arrives uppercase
          from the resource strings - stencil vocabulary) -->
     <Style x:Key="NavHeaderStyle" TargetType="NavigationViewItemHeader">
-        <Setter Property="ContentTemplate">
+        <Setter Property="Template">
             <Setter.Value>
-                <DataTemplate>
-                    <TextBlock Text="{Binding}"
-                               FontFamily="{StaticResource FontDisplayBold}"
-                               FontSize="10"
-                               FontWeight="Bold"
-                               CharacterSpacing="100"
-                               Foreground="{ThemeResource TextTertiaryBrush}" />
-                </DataTemplate>
+                <ControlTemplate TargetType="NavigationViewItemHeader">
+                    <!-- The stock template draws its own TextBlock and ignores
+                         ContentTemplate, so the placard has to be the template. -->
+                    <Grid x:Name="NavigationViewItemHeaderRootGrid" Padding="16,16,16,4">
+                        <TextBlock Text="{TemplateBinding Content}"
+                                   FontFamily="{StaticResource FontDisplayBold}"
+                                   FontSize="11"
+                                   FontWeight="Bold"
+                                   CharacterSpacing="100"
+                                   Foreground="{ThemeResource TextTertiaryBrush}" />
+                    </Grid>
+                </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>

@@ -73,14 +73,9 @@
             <StackPanel Grid.Row="0" Spacing="12" Margin="0,0,0,8">
 
                 <!-- Overline label -->
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <FontIcon Glyph="&#xE7BA;"
-                              FontSize="14"
-                              Foreground="{ThemeResource TextAccentBrush}" />
-                    <TextBlock x:Uid="Terms_Legal" Text="LEGAL"
-                               Style="{StaticResource OverlineStyle}"
-                               Foreground="{ThemeResource TextAccentBrush}" />
-                </StackPanel>
+                <TextBlock x:Uid="Terms_Legal" Text="LEGAL"
+                           Style="{StaticResource OverlineStyle}"
+                           Foreground="{ThemeResource TextAccentBrush}" />
 
                 <!-- Title -->
                 <TextBlock x:Uid="Terms_TermsOfService" Text="Terms of Service"
@@ -88,13 +83,8 @@
                            AutomationProperties.HeadingLevel="Level1" />
 
                 <!-- Effective date -->
-                <StackPanel Orientation="Horizontal" Spacing="4">
-                    <FontIcon Glyph="&#xE787;"
-                              FontSize="12"
-                              Foreground="{ThemeResource TextTertiaryBrush}" />
-                    <TextBlock x:Uid="Terms_EffectiveDateFebruary26" Text="Effective Date: February 26, 2026"
-                               Style="{StaticResource CaptionStyle}" />
-                </StackPanel>
+                <TextBlock x:Uid="Terms_EffectiveDateFebruary26" Text="Effective Date: February 26, 2026"
+                           Style="{StaticResource CaptionStyle}" />
 
                 <!-- Intro paragraph -->
                 <TextBlock Style="{StaticResource BodySecondaryStyle}"
@@ -108,14 +98,9 @@
                  ========================================================== -->
             <controls:Faceplate Grid.Row="1" Kicker="MOD - TOS - 01">
                 <StackPanel Spacing="12">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE8FB;"
-                                  FontSize="18"
-                                  Foreground="{ThemeResource TextAccentBrush}" />
-                        <TextBlock x:Uid="Terms_1AcceptanceOfTerms" Text="1. Acceptance of Terms"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Terms_1AcceptanceOfTerms" Text="1. Acceptance of Terms"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
                     <TextBlock Style="{StaticResource BodyStyle}"
                                x:Uid="Terms_ByDownloadingInstallingOr" Text="By downloading, installing, or using Agent-X, you acknowledge that you have read, understood, and agree to be bound by these Terms. If you do not agree to these Terms, you must not use Agent-X. Your continued use of the application constitutes your ongoing acceptance of any updated Terms." />
                 </StackPanel>
@@ -127,67 +112,38 @@
                  ========================================================== -->
             <controls:Faceplate Grid.Row="2" Kicker="MOD - TOS - 02">
                 <StackPanel Spacing="12">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE946;"
-                                  FontSize="18"
-                                  Foreground="{ThemeResource TextAccentBrush}" />
-                        <TextBlock x:Uid="Terms_2DescriptionOfService" Text="2. Description of Service"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Terms_2DescriptionOfService" Text="2. Description of Service"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
                     <TextBlock Style="{StaticResource BodyStyle}"
                                x:Uid="Terms_AgentXIsA" Text="Agent-X is a local-first AI personal intelligence hub for Windows. It provides the following capabilities:" />
 
                     <!-- Feature list -->
                     <StackPanel Spacing="8" Margin="8,0,0,0">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontSize="12"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      VerticalAlignment="Center" />
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_LocalAiChatVia" Text="Local AI chat via Ollama integration" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontSize="12"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      VerticalAlignment="Center" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_DocumentManagementAndIndexing" Text="Document management and indexing" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontSize="12"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      VerticalAlignment="Center" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_RetrievalAugmentedGenerationRa" Text="Retrieval-augmented generation (RAG)" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontSize="12"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      VerticalAlignment="Center" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_SemanticSearchAcrossYour" Text="Semantic search across your documents" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontSize="12"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      VerticalAlignment="Center" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_ModelManagement" Text="Model management" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontSize="12"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      VerticalAlignment="Center" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_HardwareCapabilityAnalysis" Text="Hardware capability analysis" />
-                        </StackPanel>
+                        </Border>
                     </StackPanel>
 
                     <TextBlock Style="{StaticResource BodySecondaryStyle}"
@@ -202,14 +158,9 @@
                  ========================================================== -->
             <controls:Faceplate Grid.Row="3" Kicker="MOD - TOS - 03">
                 <StackPanel Spacing="12">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE8D7;"
-                                  FontSize="18"
-                                  Foreground="{ThemeResource TextAccentBrush}" />
-                        <TextBlock x:Uid="Terms_3LicenseGrant" Text="3. License Grant"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Terms_3LicenseGrant" Text="3. License Grant"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
                     <TextBlock Style="{StaticResource BodyStyle}"
                                Text="Agent-X is free and open-source software released under the MIT License. You are granted a perpetual, worldwide, royalty-free right to use, copy, modify, merge, publish, distribute, sublicense, and even sell copies of the software, subject only to the terms of the MIT License. The complete source code and MIT License are available at https://github.com/Git-Rocky-Stack/Agent-X." />
 
@@ -218,38 +169,22 @@
                                Margin="0,4,0,0" />
 
                     <StackPanel Spacing="8" Margin="8,0,0,0">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      VerticalAlignment="Center" />
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_UseAgentXFor" Text="Use Agent-X for any purpose - personal, commercial, or otherwise" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      VerticalAlignment="Center" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_StudyModifyAndBuild" Text="Study, modify, and build upon the source code" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      VerticalAlignment="Center" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_DistributeAndSublicenseCopies" Text="Distribute and sublicense copies, with or without modification" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE73E;"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      VerticalAlignment="Center" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_IncludeAgentXIn" Text="Include Agent-X in your own projects, free of charge" />
-                        </StackPanel>
+                        </Border>
                     </StackPanel>
 
                     <TextBlock Style="{StaticResource BodySecondaryStyle}"
@@ -264,66 +199,37 @@
                  ========================================================== -->
             <controls:Faceplate Grid.Row="4" Kicker="MOD - TOS - 04">
                 <StackPanel Spacing="12">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE77B;"
-                                  FontSize="18"
-                                  Foreground="{ThemeResource TextAccentBrush}" />
-                        <TextBlock x:Uid="Terms_4UserResponsibilities" Text="4. User Responsibilities"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Terms_4UserResponsibilities" Text="4. User Responsibilities"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
                     <TextBlock Style="{StaticResource BodyStyle}"
                                x:Uid="Terms_YouAreResponsibleFor" Text="You are responsible for:" />
 
                     <StackPanel Spacing="8" Margin="8,0,0,0">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xEA3C;"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextSecondaryBrush}"
-                                      VerticalAlignment="Center" />
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_EnsuringYourSystemMeets" Text="Ensuring your system meets the minimum hardware and software requirements for Agent-X" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xEA3C;"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextSecondaryBrush}"
-                                      VerticalAlignment="Center" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_InstallingAndMaintainingOllama" Text="Installing and maintaining Ollama separately, as it is not bundled with Agent-X" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xEA3C;"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextSecondaryBrush}"
-                                      VerticalAlignment="Center" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_TheContentOfAny" Text="The content of any documents you import into or process through Agent-X" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xEA3C;"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextSecondaryBrush}"
-                                      VerticalAlignment="Center" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_ComplianceWithAllApplicable" Text="Compliance with all applicable laws and regulations regarding your use of the application" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xEA3C;"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextSecondaryBrush}"
-                                      VerticalAlignment="Center" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_MaintainingTheSecurityOf" Text="Maintaining the security of your device and any credentials stored locally" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xEA3C;"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextSecondaryBrush}"
-                                      VerticalAlignment="Center" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_BackingUpYourData" Text="Backing up your data regularly, as Strategia-X is not responsible for data loss" />
-                        </StackPanel>
+                        </Border>
                     </StackPanel>
                 </StackPanel>
             </controls:Faceplate>
@@ -334,14 +240,9 @@
                  ========================================================== -->
             <controls:Faceplate Grid.Row="5" Kicker="MOD - TOS - 05">
                 <StackPanel Spacing="12">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE82D;"
-                                  FontSize="18"
-                                  Foreground="{ThemeResource TextAccentBrush}" />
-                        <TextBlock x:Uid="Terms_5IntellectualProperty" Text="5. Intellectual Property"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Terms_5IntellectualProperty" Text="5. Intellectual Property"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
                     <TextBlock Style="{StaticResource BodyStyle}"
                                x:Uid="Terms_AgentXIsOpen" Text="Agent-X is open-source software. The source code, documentation, and other materials are made available under the MIT License, and copyright is retained by the original authors and contributors as noted in that license. You are free to use and build upon these materials in accordance with the MIT License terms." />
                     <TextBlock Style="{StaticResource BodyStyle}"
@@ -355,14 +256,9 @@
                  ========================================================== -->
             <controls:Faceplate Grid.Row="6" Kicker="MOD - TOS - 06">
                 <StackPanel Spacing="12">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE71B;"
-                                  FontSize="18"
-                                  Foreground="{ThemeResource TextAccentBrush}" />
-                        <TextBlock x:Uid="Terms_6ThirdPartySoftware" Text="6. Third-Party Software"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Terms_6ThirdPartySoftware" Text="6. Third-Party Software"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
                     <TextBlock Style="{StaticResource BodyStyle}"
                                x:Uid="Terms_AgentXIntegratesWith" Text="Agent-X integrates with Ollama, an open-source project developed by Ollama, Inc. Ollama is subject to its own license terms and conditions, which are separate from these Terms. You are responsible for reviewing and complying with Ollama's terms of service." />
                     <TextBlock Style="{StaticResource BodyStyle}"
@@ -376,14 +272,9 @@
                  ========================================================== -->
             <controls:Faceplate Grid.Row="7" Kicker="MOD - TOS - 07">
                 <StackPanel Spacing="12">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE72E;"
-                                  FontSize="18"
-                                  Foreground="{ThemeResource TextAccentBrush}" />
-                        <TextBlock x:Uid="Terms_7Privacy" Text="7. Privacy"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Terms_7Privacy" Text="7. Privacy"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
                     <TextBlock Style="{StaticResource BodyStyle}"
                                x:Uid="Terms_YourUseOfAgent" Text="Your use of Agent-X is also governed by our Privacy Policy, which is accessible within the application. The Privacy Policy describes how we handle data, what information (if any) is collected, and your rights regarding your personal data." />
                     <TextBlock Style="{StaticResource BodyStyle}"
@@ -403,14 +294,9 @@
                     BorderBrush="{ThemeResource WarningBrush}">
 
                 <StackPanel Spacing="12">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE7BA;"
-                                  FontSize="18"
-                                  Foreground="{ThemeResource WarningBrush}" />
-                        <TextBlock x:Uid="Terms_8DisclaimerOfWarranties" Text="8. Disclaimer of Warranties"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Terms_8DisclaimerOfWarranties" Text="8. Disclaimer of Warranties"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
 
                     <!-- Uppercase legal disclaimer block -->
                     <Border Background="{ThemeResource CardBrush}"
@@ -428,38 +314,22 @@
                                x:Uid="Terms_WeDoNotWarrant" Text="We do not warrant that:" />
 
                     <StackPanel Spacing="8" Margin="8,0,0,0">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE711;"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource WarningBrush}"
-                                      VerticalAlignment="Center" />
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_TheApplicationWillBe" Text="The application will be error-free or uninterrupted" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE711;"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource WarningBrush}"
-                                      VerticalAlignment="Center" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_AiGeneratedResponsesWill" Text="AI-generated responses will be accurate, complete, or reliable" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE711;"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource WarningBrush}"
-                                      VerticalAlignment="Center" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_TheApplicationWillMeet" Text="The application will meet your specific requirements" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE711;"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource WarningBrush}"
-                                      VerticalAlignment="Center" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_DefectsInTheApplication" Text="Defects in the application will be corrected in a timely manner" />
-                        </StackPanel>
+                        </Border>
                     </StackPanel>
                 </StackPanel>
             </Border>
@@ -476,14 +346,9 @@
                     BorderBrush="{ThemeResource WarningBrush}">
 
                 <StackPanel Spacing="12">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE7BA;"
-                                  FontSize="18"
-                                  Foreground="{ThemeResource WarningBrush}" />
-                        <TextBlock x:Uid="Terms_9LimitationOfLiability" Text="9. Limitation of Liability"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Terms_9LimitationOfLiability" Text="9. Limitation of Liability"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
 
                     <!-- Uppercase legal disclaimer block -->
                     <Border Background="{ThemeResource CardBrush}"
@@ -512,50 +377,29 @@
                  ========================================================== -->
             <controls:Faceplate Grid.Row="10" Kicker="MOD - TOS - 08">
                 <StackPanel Spacing="12">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE99A;"
-                                  FontSize="18"
-                                  Foreground="{ThemeResource TextAccentBrush}" />
-                        <TextBlock x:Uid="Terms_10AiGeneratedContent" Text="10. AI-Generated Content Disclaimer"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Terms_10AiGeneratedContent" Text="10. AI-Generated Content Disclaimer"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
                     <TextBlock Style="{StaticResource BodyStyle}"
                                x:Uid="Terms_AgentXUsesLocally" Text="Agent-X uses locally-running AI models to generate responses and perform analysis. It is important that you understand the following:" />
 
                     <StackPanel Spacing="8" Margin="8,0,0,0">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE946;"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      VerticalAlignment="Center" />
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_AiOutputMayContain" Text="AI output may contain inaccuracies, errors, or biases inherent in the underlying models" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE946;"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      VerticalAlignment="Center" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_YouShouldIndependentlyVerify" Text="You should independently verify any important information generated by AI before relying on it" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE946;"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      VerticalAlignment="Center" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_StrategiaXIsNot" Text="Strategia-X is not responsible for any decisions made based on AI-generated content" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE946;"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextAccentBrush}"
-                                      VerticalAlignment="Center" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_AiResponsesDoNot" Text="AI responses do not constitute professional advice of any kind, including but not limited to legal, medical, financial, or engineering advice" />
-                        </StackPanel>
+                        </Border>
                     </StackPanel>
                 </StackPanel>
             </controls:Faceplate>
@@ -566,50 +410,29 @@
                  ========================================================== -->
             <controls:Faceplate Grid.Row="11" Kicker="MOD - TOS - 09">
                 <StackPanel Spacing="12">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE83D;"
-                                  FontSize="18"
-                                  Foreground="{ThemeResource TextAccentBrush}" />
-                        <TextBlock x:Uid="Terms_11Indemnification" Text="11. Indemnification"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Terms_11Indemnification" Text="11. Indemnification"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
                     <TextBlock Style="{StaticResource BodyStyle}"
                                x:Uid="Terms_YouAgreeToIndemnify" Text="You agree to indemnify, defend, and hold harmless Strategia-X, its officers, directors, employees, agents, and affiliates from and against any and all claims, damages, obligations, losses, liabilities, costs, or expenses (including reasonable attorneys' fees) arising from:" />
 
                     <StackPanel Spacing="8" Margin="8,0,0,0">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xEA3C;"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextSecondaryBrush}"
-                                      VerticalAlignment="Center" />
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_YourUseOrMisuse" Text="Your use or misuse of the application" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xEA3C;"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextSecondaryBrush}"
-                                      VerticalAlignment="Center" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_YourViolationOfThese" Text="Your violation of these Terms" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xEA3C;"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextSecondaryBrush}"
-                                      VerticalAlignment="Center" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_YourViolationOfAny" Text="Your violation of any third-party rights, including intellectual property rights" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xEA3C;"
-                                      FontSize="11"
-                                      Foreground="{ThemeResource TextSecondaryBrush}"
-                                      VerticalAlignment="Center" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
                             <TextBlock Style="{StaticResource BodyStyle}"
                                        x:Uid="Terms_ContentYouProcessImport" Text="Content you process, import, or generate through the application" />
-                        </StackPanel>
+                        </Border>
                     </StackPanel>
                 </StackPanel>
             </controls:Faceplate>
@@ -620,14 +443,9 @@
                  ========================================================== -->
             <controls:Faceplate Grid.Row="12" Kicker="MOD - TOS - 10">
                 <StackPanel Spacing="12">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE7E8;"
-                                  FontSize="18"
-                                  Foreground="{ThemeResource TextAccentBrush}" />
-                        <TextBlock x:Uid="Terms_12Termination" Text="12. Termination"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Terms_12Termination" Text="12. Termination"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
                     <TextBlock Style="{StaticResource BodyStyle}"
                                x:Uid="Terms_TheRightsGrantedTo" Text="The rights granted to you under the MIT License are perpetual and irrevocable, and are not affected by these Terms. The MIT License governs your use of the Agent-X source code and software regardless of any other provision here." />
                     <TextBlock Style="{StaticResource BodyStyle}"
@@ -643,14 +461,9 @@
                  ========================================================== -->
             <controls:Faceplate Grid.Row="13" Kicker="MOD - TOS - 11">
                 <StackPanel Spacing="12">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE70F;"
-                                  FontSize="18"
-                                  Foreground="{ThemeResource TextAccentBrush}" />
-                        <TextBlock x:Uid="Terms_13ModificationsToTerms" Text="13. Modifications to Terms"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Terms_13ModificationsToTerms" Text="13. Modifications to Terms"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
                     <TextBlock Style="{StaticResource BodyStyle}"
                                x:Uid="Terms_WeReserveTheRight" Text="We reserve the right to modify these Terms at any time at our sole discretion. When we make material changes, we will notify you through the application or by other appropriate means." />
                     <TextBlock Style="{StaticResource BodyStyle}"
@@ -664,14 +477,9 @@
                  ========================================================== -->
             <controls:Faceplate Grid.Row="14" Kicker="MOD - TOS - 12">
                 <StackPanel Spacing="12">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE909;"
-                                  FontSize="18"
-                                  Foreground="{ThemeResource TextAccentBrush}" />
-                        <TextBlock x:Uid="Terms_14GoverningLaw" Text="14. Governing Law"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Terms_14GoverningLaw" Text="14. Governing Law"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
                     <TextBlock Style="{StaticResource BodyStyle}"
                                x:Uid="Terms_TheseTermsShallBe" Text="These Terms shall be governed by and construed in accordance with the laws of the State of California, United States, without regard to its conflict of law provisions." />
                     <TextBlock Style="{StaticResource BodyStyle}"
@@ -685,14 +493,9 @@
                  ========================================================== -->
             <controls:Faceplate Grid.Row="15" Kicker="MOD - TOS - 13">
                 <StackPanel Spacing="12">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE8C8;"
-                                  FontSize="18"
-                                  Foreground="{ThemeResource TextAccentBrush}" />
-                        <TextBlock x:Uid="Terms_15Severability" Text="15. Severability"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Terms_15Severability" Text="15. Severability"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
                     <TextBlock Style="{StaticResource BodyStyle}"
                                x:Uid="Terms_IfAnyProvisionOf" Text="If any provision of these Terms is found to be invalid, illegal, or unenforceable by a court of competent jurisdiction, the remaining provisions of these Terms shall remain in full force and effect. The invalid provision shall be modified to the minimum extent necessary to make it valid and enforceable while preserving the original intent." />
                 </StackPanel>
@@ -704,14 +507,9 @@
                  ========================================================== -->
             <controls:Faceplate Grid.Row="16" Kicker="MOD - TOS - 14">
                 <StackPanel Spacing="12">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE8A5;"
-                                  FontSize="18"
-                                  Foreground="{ThemeResource TextAccentBrush}" />
-                        <TextBlock x:Uid="Terms_16EntireAgreement" Text="16. Entire Agreement"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Terms_16EntireAgreement" Text="16. Entire Agreement"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
                     <TextBlock Style="{StaticResource BodyStyle}"
                                x:Uid="Terms_TheseTermsTogetherWith" Text="These Terms, together with the Privacy Policy and any additional terms referenced herein, constitute the entire agreement between you and Strategia-X regarding your use of Agent-X. These Terms supersede all prior agreements, understandings, representations, and warranties, both written and oral, regarding the subject matter." />
                 </StackPanel>
@@ -723,14 +521,9 @@
                  ========================================================== -->
             <controls:Faceplate Grid.Row="17" Kicker="MOD - TOS - 15">
                 <StackPanel Spacing="16">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <FontIcon Glyph="&#xE715;"
-                                  FontSize="18"
-                                  Foreground="{ThemeResource TextAccentBrush}" />
-                        <TextBlock x:Uid="Terms_17ContactInformation" Text="17. Contact Information"
-                                   Style="{StaticResource HeadingMediumStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" />
-                    </StackPanel>
+                    <TextBlock x:Uid="Terms_17ContactInformation" Text="17. Contact Information"
+                               Style="{StaticResource HeadingMediumStyle}"
+                               AutomationProperties.HeadingLevel="Level2" />
                     <TextBlock Style="{StaticResource BodyStyle}"
                                x:Uid="Terms_IfYouHaveAny" Text="If you have any questions, concerns, or requests regarding these Terms of Service, please contact us:" />
 
@@ -741,32 +534,20 @@
                             BorderBrush="{ThemeResource BorderSubtleBrush}"
                             BorderThickness="1">
                         <StackPanel Spacing="12">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE731;"
-                                          FontSize="14"
-                                          Foreground="{ThemeResource TextAccentBrush}"
-                                          VerticalAlignment="Center" />
-                                <StackPanel Spacing="2">
-                                    <TextBlock x:Uid="Terms_Email" Text="Email"
-                                               Style="{StaticResource LabelStyle}" />
-                                    <TextBlock Text="support@strategia-x.com"
-                                               Style="{StaticResource AccentBodyStyle}" />
-                                </StackPanel>
+                            <StackPanel Spacing="2">
+                                <TextBlock x:Uid="Terms_Email" Text="Email"
+                                           Style="{StaticResource LabelStyle}" />
+                                <TextBlock Text="support@strategia-x.com"
+                                           Style="{StaticResource AccentBodyStyle}" />
                             </StackPanel>
 
                             <Border Style="{StaticResource SeparatorStyle}" />
 
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE7EE;"
-                                          FontSize="14"
-                                          Foreground="{ThemeResource TextAccentBrush}"
-                                          VerticalAlignment="Center" />
-                                <StackPanel Spacing="2">
-                                    <TextBlock x:Uid="Terms_Company" Text="Company"
-                                               Style="{StaticResource LabelStyle}" />
-                                    <TextBlock Text="Strategia-X"
-                                               Style="{StaticResource BodyStyle}" />
-                                </StackPanel>
+                            <StackPanel Spacing="2">
+                                <TextBlock x:Uid="Terms_Company" Text="Company"
+                                           Style="{StaticResource LabelStyle}" />
+                                <TextBlock Text="Strategia-X"
+                                           Style="{StaticResource BodyStyle}" />
                             </StackPanel>
                         </StackPanel>
                     </Border>

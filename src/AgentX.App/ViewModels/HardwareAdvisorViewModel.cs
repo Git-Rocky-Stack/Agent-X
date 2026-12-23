@@ -568,15 +568,4 @@ public partial class RecommendedModel : ObservableObject
     [ObservableProperty] private string _size = string.Empty;
     [ObservableProperty] private string _category = "Chat"; // Chat, Code, Embedding
     [ObservableProperty] private bool _isInstalled;
-
-    /// <summary>
-    /// Icon glyph based on category.
-    /// </summary>
-    public string CategoryIcon => Category switch
-    {
-        "Chat" => "\uE8BD",     // Chat bubble
-        "Code" => "\uE943",     // Code
-        "Embedding" => "\uF168", // Database/collection
-        _ => "\uE946"           // Generic
-    };
 }

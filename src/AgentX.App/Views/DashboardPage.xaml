@@ -112,25 +112,12 @@
                  no shortcut of its own (Ctrl+K opens the Command Palette, which the instrument
                  strip hints at). -->
             <Border Grid.Row="2" Style="{StaticResource WellStyle}" Padding="16,4">
-                <Grid ColumnSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-
-                    <FontIcon Glyph="&#xE721;"
-                              FontSize="18"
-                              Foreground="{ThemeResource InputPlaceholderBrush}"
-                              VerticalAlignment="Center" />
-
-                    <TextBox Grid.Column="1"
-                             x:Uid="Dash_SearchBox" PlaceholderText="Search your knowledge vault..."
-                             Style="{StaticResource SearchInputStyle}"
-                             Text="{x:Bind ViewModel.QuickSearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                             KeyDown="OnQuickSearchKeyDown"
-                             BorderThickness="0"
-                             Background="Transparent" />
-                </Grid>
+                <TextBox x:Uid="Dash_SearchBox" PlaceholderText="Search your knowledge vault..."
+                         Style="{StaticResource SearchInputStyle}"
+                         Text="{x:Bind ViewModel.QuickSearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         KeyDown="OnQuickSearchKeyDown"
+                         BorderThickness="0"
+                         Background="Transparent" />
             </Border>
 
             <!-- ==========================================================
@@ -147,12 +134,8 @@
                 <!-- Card 1: Documents -->
                 <controls:Faceplate Grid.Column="0" Kicker="MOD - DOCS - 02">
                     <Grid>                        <StackPanel Spacing="8">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE8F1;" FontSize="14"
-                                          Foreground="{ThemeResource TextAccentBrush}" />
-                                <TextBlock x:Uid="Dash_DocsOverline" Text="DOCUMENTS"
-                                           Style="{StaticResource OverlineStyle}" />
-                            </StackPanel>
+                            <TextBlock x:Uid="Dash_DocsOverline" Text="DOCUMENTS"
+                                       Style="{StaticResource OverlineStyle}" />
                             <Border Style="{StaticResource WellStyle}" Padding="12,2" HorizontalAlignment="Left">
                                 <TextBlock Text="{x:Bind ViewModel.TotalDocuments, Mode=OneWay}"
                                            Style="{StaticResource MetricMediumStyle}"
@@ -172,12 +155,8 @@
                 <!-- Card 2: Storage -->
                 <controls:Faceplate Grid.Column="1" Kicker="MOD - STOR - 03">
                     <Grid>                        <StackPanel Spacing="8">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xEDA2;" FontSize="14"
-                                          Foreground="{ThemeResource InfoBrush}" />
-                                <TextBlock x:Uid="Dash_StorageOverline" Text="STORAGE"
-                                           Style="{StaticResource OverlineStyle}" />
-                            </StackPanel>
+                            <TextBlock x:Uid="Dash_StorageOverline" Text="STORAGE"
+                                       Style="{StaticResource OverlineStyle}" />
                             <Border Style="{StaticResource WellStyle}" Padding="12,2" HorizontalAlignment="Left">
                                 <TextBlock Text="{x:Bind ViewModel.TotalStorageSize, Mode=OneWay}"
                                            Style="{StaticResource MetricMediumStyle}"
@@ -202,12 +181,8 @@
                 <!-- Card 3: AI Sessions -->
                 <controls:Faceplate Grid.Column="2" Kicker="MOD - SESS - 04">
                     <Grid>                        <StackPanel Spacing="8">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE8BD;" FontSize="14"
-                                          Foreground="{ThemeResource WarningBrush}" />
-                                <TextBlock x:Uid="Dash_AiSessionsOverline" Text="AI SESSIONS"
-                                           Style="{StaticResource OverlineStyle}" />
-                            </StackPanel>
+                            <TextBlock x:Uid="Dash_AiSessionsOverline" Text="AI SESSIONS"
+                                       Style="{StaticResource OverlineStyle}" />
                             <Border Style="{StaticResource WellStyle}" Padding="12,2" HorizontalAlignment="Left">
                                 <TextBlock Text="{x:Bind ViewModel.TotalConversations, Mode=OneWay}"
                                            Style="{StaticResource MetricMediumStyle}"
@@ -226,12 +201,8 @@
                 <!-- Card 4: System -->
                 <controls:Faceplate Grid.Column="3" Kicker="MOD - SYS - 05">
                     <Grid>                        <StackPanel Spacing="8">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE964;" FontSize="14"
-                                          Foreground="{ThemeResource SuccessBrush}" />
-                                <TextBlock x:Uid="Dash_SystemOverline" Text="SYSTEM"
-                                           Style="{StaticResource OverlineStyle}" />
-                            </StackPanel>
+                            <TextBlock x:Uid="Dash_SystemOverline" Text="SYSTEM"
+                                       Style="{StaticResource OverlineStyle}" />
                             <TextBlock Text="{x:Bind ViewModel.GpuName, Mode=OneWay}"
                                        Style="{StaticResource HeadingSmallStyle}"
                                        MaxLines="1"
@@ -292,12 +263,8 @@
                             </Grid.RowDefinitions>
 
                             <StackPanel Spacing="8">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <FontIcon Glyph="&#xE9D2;" FontSize="14"
-                                              Foreground="{ThemeResource TextAccentBrush}" />
-                                    <TextBlock x:Uid="Dash_ConvIntelOverline" Text="CONVERSATION INTELLIGENCE"
-                                               Style="{StaticResource OverlineStyle}" />
-                                </StackPanel>
+                                <TextBlock x:Uid="Dash_ConvIntelOverline" Text="CONVERSATION INTELLIGENCE"
+                                           Style="{StaticResource OverlineStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.ConversationIntelligenceHeadline, Mode=OneWay}"
                                            Style="{StaticResource HeadingSmallStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.ConversationIntelligenceStatus, Mode=OneWay}"
@@ -328,12 +295,8 @@
                             </Grid.RowDefinitions>
 
                             <StackPanel Spacing="8">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <FontIcon Glyph="&#xE895;" FontSize="14"
-                                              Foreground="{ThemeResource InfoBrush}" />
-                                    <TextBlock x:Uid="Dash_SyncHealthOverline" Text="SYNC HEALTH"
-                                               Style="{StaticResource OverlineStyle}" />
-                                </StackPanel>
+                                <TextBlock x:Uid="Dash_SyncHealthOverline" Text="SYNC HEALTH"
+                                           Style="{StaticResource OverlineStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.SyncHealthHeadline, Mode=OneWay}"
                                            Style="{StaticResource HeadingSmallStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.SyncHealthStatus, Mode=OneWay}"
@@ -364,12 +327,8 @@
                             </Grid.RowDefinitions>
 
                             <StackPanel Spacing="8">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <FontIcon Glyph="&#xE943;" FontSize="14"
-                                              Foreground="{ThemeResource SuccessBrush}" />
-                                    <TextBlock x:Uid="Dash_ConnectorsOverline" Text="CONNECTORS &amp; PLUGINS"
-                                               Style="{StaticResource OverlineStyle}" />
-                                </StackPanel>
+                                <TextBlock x:Uid="Dash_ConnectorsOverline" Text="CONNECTORS &amp; PLUGINS"
+                                           Style="{StaticResource OverlineStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.ConnectorsHeadline, Mode=OneWay}"
                                            Style="{StaticResource HeadingSmallStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.ConnectorsStatus, Mode=OneWay}"
@@ -400,12 +359,8 @@
                             </Grid.RowDefinitions>
 
                             <StackPanel Spacing="8">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <FontIcon Glyph="&#xE8B7;" FontSize="14"
-                                              Foreground="{ThemeResource WarningBrush}" />
-                                    <TextBlock x:Uid="Dash_IngestionOverline" Text="INGESTION BACKLOG"
-                                               Style="{StaticResource OverlineStyle}" />
-                                </StackPanel>
+                                <TextBlock x:Uid="Dash_IngestionOverline" Text="INGESTION BACKLOG"
+                                           Style="{StaticResource OverlineStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.InboxHeadline, Mode=OneWay}"
                                            Style="{StaticResource HeadingSmallStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.InboxStatus, Mode=OneWay}"
@@ -436,12 +391,8 @@
                             </Grid.RowDefinitions>
 
                             <StackPanel Spacing="8">
-                                <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <FontIcon Glyph="&#xE8C7;" FontSize="14"
-                                              Foreground="{ThemeResource SuccessBrush}" />
-                                    <TextBlock x:Uid="Dash_WorkflowOverline" Text="WORKFLOW ACTIVITY"
-                                               Style="{StaticResource OverlineStyle}" />
-                                </StackPanel>
+                                <TextBlock x:Uid="Dash_WorkflowOverline" Text="WORKFLOW ACTIVITY"
+                                           Style="{StaticResource OverlineStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.WorkflowHeadline, Mode=OneWay}"
                                            Style="{StaticResource HeadingSmallStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.WorkflowStatus, Mode=OneWay}"
@@ -495,12 +446,8 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE8F1;" FontSize="16"
-                                          Foreground="{ThemeResource TextAccentBrush}" />
-                                <TextBlock x:Uid="Dash_RecentDocsTitle" Text="Recent Documents"
-                                           Style="{StaticResource HeadingSmallStyle}" />
-                            </StackPanel>
+                            <TextBlock x:Uid="Dash_RecentDocsTitle" Text="Recent Documents"
+                                       Style="{StaticResource HeadingSmallStyle}" />
 
                             <Button Grid.Column="1"
                                     x:Uid="Dash_ViewAllDocsBtn" Content="View All"
@@ -515,10 +462,6 @@
                                     Spacing="8"
                                     HorizontalAlignment="Center"
                                     Padding="0,16">
-                            <FontIcon Glyph="&#xE8F1;" FontSize="32"
-                                      Foreground="{ThemeResource TextTertiaryBrush}"
-                                      HorizontalAlignment="Center"
-                                      Opacity="0.4" />
                             <TextBlock x:Uid="Dash_NoDocsTitle" Text="No documents imported yet"
                                        Style="{StaticResource BodySecondaryStyle}"
                                        HorizontalAlignment="Center" />
@@ -538,24 +481,12 @@
                                     <Border Style="{StaticResource ConversationItemStyle}">
                                         <Grid ColumnSpacing="12">
                                             <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
 
-                                            <!-- File type icon -->
-                                            <Border Width="32" Height="32"
-                                                    CornerRadius="{StaticResource RControl}"
-                                                    Background="{ThemeResource AccentSubtleBrush}">
-                                                <FontIcon Glyph="{x:Bind FileTypeIcon}"
-                                                          FontSize="14"
-                                                          Foreground="{ThemeResource TextAccentBrush}"
-                                                          HorizontalAlignment="Center"
-                                                          VerticalAlignment="Center" />
-                                            </Border>
-
                                             <!-- File name and metadata -->
-                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                            <StackPanel VerticalAlignment="Center" Spacing="2">
                                                 <TextBlock Text="{x:Bind FileName}"
                                                            Style="{StaticResource BodyStyle}"
                                                            MaxLines="1"
@@ -568,7 +499,7 @@
                                             </StackPanel>
 
                                             <!-- Time ago -->
-                                            <TextBlock Grid.Column="2"
+                                            <TextBlock Grid.Column="1"
                                                        Text="{x:Bind ImportedAgo}"
                                                        Style="{StaticResource CaptionStyle}"
                                                        VerticalAlignment="Center" />
@@ -589,12 +520,8 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
 
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE8BD;" FontSize="16"
-                                          Foreground="{ThemeResource WarningBrush}" />
-                                <TextBlock x:Uid="Dash_RecentConvTitle" Text="Recent Conversations"
-                                           Style="{StaticResource HeadingSmallStyle}" />
-                            </StackPanel>
+                            <TextBlock x:Uid="Dash_RecentConvTitle" Text="Recent Conversations"
+                                       Style="{StaticResource HeadingSmallStyle}" />
 
                             <Button Grid.Column="1"
                                     x:Uid="Dash_ViewAllConvBtn" Content="View All"
@@ -609,10 +536,6 @@
                                     Spacing="8"
                                     HorizontalAlignment="Center"
                                     Padding="0,16">
-                            <FontIcon Glyph="&#xE8BD;" FontSize="32"
-                                      Foreground="{ThemeResource TextTertiaryBrush}"
-                                      HorizontalAlignment="Center"
-                                      Opacity="0.4" />
                             <TextBlock x:Uid="Dash_NoConvTitle" Text="No conversations yet"
                                        Style="{StaticResource BodySecondaryStyle}"
                                        HorizontalAlignment="Center" />
@@ -634,24 +557,12 @@
                                             Padding="12,8">
                                         <Grid ColumnSpacing="12">
                                             <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
                                                 <ColumnDefinition Width="*" />
                                                 <ColumnDefinition Width="Auto" />
                                             </Grid.ColumnDefinitions>
 
-                                            <!-- Chat icon -->
-                                            <Border Width="32" Height="32"
-                                                    CornerRadius="{StaticResource RControl}"
-                                                    Background="{ThemeResource AccentSubtleBrush}">
-                                                <FontIcon Glyph="&#xE8BD;"
-                                                          FontSize="14"
-                                                          Foreground="{ThemeResource WarningBrush}"
-                                                          HorizontalAlignment="Center"
-                                                          VerticalAlignment="Center" />
-                                            </Border>
-
                                             <!-- Title and preview -->
-                                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                            <StackPanel VerticalAlignment="Center" Spacing="2">
                                                 <TextBlock Text="{x:Bind Title}"
                                                            Style="{StaticResource BodyStyle}"
                                                            MaxLines="1"
@@ -663,7 +574,7 @@
                                             </StackPanel>
 
                                             <!-- Time ago and message count -->
-                                            <StackPanel Grid.Column="2" VerticalAlignment="Center"
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center"
                                                         HorizontalAlignment="Right" Spacing="2">
                                                 <TextBlock Text="{x:Bind TimeAgo}"
                                                            Style="{StaticResource CaptionStyle}"
@@ -698,22 +609,14 @@
                 <!-- File Type Distribution -->
                 <controls:Faceplate Grid.Column="0" Kicker="MOD - TYPE - 13">
                     <StackPanel Spacing="16">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xE9D9;" FontSize="16"
-                                      Foreground="{ThemeResource InfoBrush}" />
-                            <TextBlock x:Uid="Dash_FileTypesTitle" Text="File Type Distribution"
-                                       Style="{StaticResource HeadingSmallStyle}" />
-                        </StackPanel>
+                        <TextBlock x:Uid="Dash_FileTypesTitle" Text="File Type Distribution"
+                                   Style="{StaticResource HeadingSmallStyle}" />
 
                         <!-- Empty state -->
                         <StackPanel Visibility="{x:Bind ViewModel.HasFileTypeData, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}"
                                     Spacing="8"
                                     HorizontalAlignment="Center"
                                     Padding="0,16">
-                            <FontIcon Glyph="&#xE9D9;" FontSize="28"
-                                      Foreground="{ThemeResource TextTertiaryBrush}"
-                                      HorizontalAlignment="Center"
-                                      Opacity="0.4" />
                             <TextBlock x:Uid="Dash_NoDataYet" Text="No data yet"
                                        Style="{StaticResource BodySecondaryStyle}"
                                        HorizontalAlignment="Center" />
@@ -771,22 +674,14 @@
                 <!-- Top Collections -->
                 <controls:Faceplate Grid.Column="1" Kicker="MOD - COLL - 14">
                     <StackPanel Spacing="16">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <FontIcon Glyph="&#xF168;" FontSize="16"
-                                      Foreground="{ThemeResource SuccessBrush}" />
-                            <TextBlock x:Uid="Dash_TopCollectionsTitle" Text="Top Collections"
-                                       Style="{StaticResource HeadingSmallStyle}" />
-                        </StackPanel>
+                        <TextBlock x:Uid="Dash_TopCollectionsTitle" Text="Top Collections"
+                                   Style="{StaticResource HeadingSmallStyle}" />
 
                         <!-- Empty state -->
                         <StackPanel Visibility="{x:Bind ViewModel.HasCollectionData, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}"
                                     Spacing="8"
                                     HorizontalAlignment="Center"
                                     Padding="0,16">
-                            <FontIcon Glyph="&#xF168;" FontSize="28"
-                                      Foreground="{ThemeResource TextTertiaryBrush}"
-                                      HorizontalAlignment="Center"
-                                      Opacity="0.4" />
                             <TextBlock x:Uid="Dash_NoCollectionsYet" Text="No collections yet"
                                        Style="{StaticResource BodySecondaryStyle}"
                                        HorizontalAlignment="Center" />
@@ -839,142 +734,119 @@
                  ROW 7: BELIEF CONFLICTS (Temporal Identity)
                  ========================================================== -->
             <controls:Faceplate Grid.Row="7" Kicker="MOD - TID - 15">
-                <Grid ColumnSpacing="16">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
+                <StackPanel Spacing="12">
+                    <!-- Header -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
 
-                    <!-- Icon with subtle glow -->
-                    <Grid Width="48" Height="48" VerticalAlignment="Top">
-                        <Border CornerRadius="{StaticResource RControl}"
-                                Background="{ThemeResource WarningSubtleBrush}"
-                                Width="48" Height="48">
-                            <FontIcon Glyph="&#xE946;"
-                                      FontSize="20"
-                                      Foreground="{ThemeResource WarningBrush}"
-                                      HorizontalAlignment="Center"
-                                      VerticalAlignment="Center" />
-                        </Border>
-                    </Grid>
-
-                    <StackPanel Grid.Column="1" Spacing="12">
-                        <!-- Header -->
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Grid.Column="0" Spacing="4">
-                                <TextBlock x:Uid="Dash_BeliefTitle" Text="Your Belief Evolution"
-                                           Style="{StaticResource HeadingMediumStyle}" />
-                                <TextBlock Text="{x:Bind ViewModel.BeliefConflictsDetail, Mode=OneWay}"
-                                           Style="{StaticResource BodySecondaryStyle}"
-                                           TextWrapping="Wrap" />
-                            </StackPanel>
-
-                            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
-                                <Border Style="{StaticResource BadgeWarningStyle}"
-                                        Visibility="{x:Bind ViewModel.HasBeliefConflicts, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="{x:Bind ViewModel.BeliefConflictsHeadline, Mode=OneWay}"
-                                               Style="{StaticResource BadgeStyle}" />
-                                </Border>
-                            </StackPanel>
-                        </Grid>
-
-                        <!-- Conflicts List -->
-                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.BeliefConflicts, Mode=OneWay}"
-                                       Visibility="{x:Bind ViewModel.HasBeliefConflicts, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                            <ItemsRepeater.Layout>
-                                <StackLayout Spacing="12" />
-                            </ItemsRepeater.Layout>
-                            <ItemsRepeater.ItemTemplate>
-                                <DataTemplate x:DataType="vm:BeliefConflictDisplayItem">
-                                    <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
-                                            CornerRadius="{StaticResource RControl}"
-                                            Padding="16">
-                                        <Grid RowSpacing="8">
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
-                                            </Grid.RowDefinitions>
-
-                                            <Grid Row="0">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="Auto" />
-                                                </Grid.ColumnDefinitions>
-
-                                                <TextBlock Grid.Column="0"
-                                                           Text="{x:Bind Topic}"
-                                                           Style="{StaticResource BodyStrongStyle}" />
-
-                                                <StackPanel Grid.Column="1"
-                                                            Orientation="Horizontal"
-                                                            Spacing="8"
-                                                            VerticalAlignment="Center">
-                                                    <TextBlock Style="{StaticResource CaptionStyle}"
-                                                               VerticalAlignment="Center"
-                                                               Foreground="{ThemeResource WarningBrush}">
-                                                        <Run x:Uid="Dash_MagnitudeRun" Text="Magnitude: " />
-                                                        <Run Text="{x:Bind ConflictMagnitude, Mode=OneWay, Converter={StaticResource DoubleToStringConverter}}" />
-                                                    </TextBlock>
-
-                                                    <Button Content="&#xE711;"
-                                                            Command="{Binding ViewModel.AcknowledgeConflictCommand, ElementName=DashboardRoot}"
-                                                            CommandParameter="{Binding}"
-                                                            FontFamily="{ThemeResource SymbolThemeFontFamily}"
-                                                            FontSize="12"
-                                                            Style="{StaticResource GhostButtonStyle}"
-                                                            Padding="4" MinWidth="0" MinHeight="0"
-                                                            x:Uid="Dash_AcknowledgeConflictTip" ToolTipService.ToolTip="Acknowledge conflict"
-                                                            AutomationProperties.Name="Acknowledge conflict" />
-                                                </StackPanel>
-                                            </Grid>
-
-                                            <TextBlock Grid.Row="1"
-                                                       Style="{StaticResource BodySecondaryStyle}"
-                                                       TextWrapping="Wrap">
-                                                <Run x:Uid="Dash_PreviouslyRun" Text="Previously: " />
-                                                <Run Text="{x:Bind PreviousStance, Mode=OneWay}"
-                                                     Foreground="{ThemeResource TextSecondaryBrush}"
-                                                     FontSize="11" />
-                                            </TextBlock>
-
-                                            <TextBlock Grid.Row="2"
-                                                       Style="{StaticResource BodySecondaryStyle}"
-                                                       TextWrapping="Wrap">
-                                                <Run x:Uid="Dash_CurrentlyRun" Text="Currently: " />
-                                                <Run Text="{x:Bind CurrentStance, Mode=OneWay}"
-                                                     Foreground="{ThemeResource TextPrimaryBrush}"
-                                                     FontWeight="SemiBold" />
-                                            </TextBlock>
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsRepeater.ItemTemplate>
-                        </ItemsRepeater>
-
-                        <!-- Empty State -->
-                        <StackPanel Spacing="8"
-                                    Visibility="{x:Bind ViewModel.HasBeliefConflicts, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}"
-                                    Padding="0,8">
-                            <TextBlock x:Uid="Dash_NoBeliefTitle" Text="No belief evolution detected yet."
-                                       Style="{StaticResource BodySecondaryStyle}" />
-                            <TextBlock x:Uid="Dash_NoBeliefHint" Text="As you use the app, it will track when your views on topics evolve over time."
-                                       Style="{StaticResource CaptionStyle}"
-                                       Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                        <StackPanel Grid.Column="0" Spacing="4">
+                            <TextBlock x:Uid="Dash_BeliefTitle" Text="Your Belief Evolution"
+                                       Style="{StaticResource HeadingMediumStyle}" />
+                            <TextBlock Text="{x:Bind ViewModel.BeliefConflictsDetail, Mode=OneWay}"
+                                       Style="{StaticResource BodySecondaryStyle}"
+                                       TextWrapping="Wrap" />
                         </StackPanel>
 
-                        <!-- Action Button -->
-                        <Button x:Uid="Dash_ExplorePastSelfBtn" Content="Explore Past Self"
-                                Style="{StaticResource SecondaryButtonStyle}"
-                                Command="{x:Bind ViewModel.NavigateToPastSelfCommand}"
-                                HorizontalAlignment="Left" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                            <Border Style="{StaticResource BadgeWarningStyle}"
+                                    Visibility="{x:Bind ViewModel.HasBeliefConflicts, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{x:Bind ViewModel.BeliefConflictsHeadline, Mode=OneWay}"
+                                           Style="{StaticResource BadgeStyle}" />
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Conflicts List -->
+                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.BeliefConflicts, Mode=OneWay}"
+                                   Visibility="{x:Bind ViewModel.HasBeliefConflicts, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                        <ItemsRepeater.Layout>
+                            <StackLayout Spacing="12" />
+                        </ItemsRepeater.Layout>
+                        <ItemsRepeater.ItemTemplate>
+                            <DataTemplate x:DataType="vm:BeliefConflictDisplayItem">
+                                <Border Background="{ThemeResource LayerFillColorDefaultBrush}"
+                                        CornerRadius="{StaticResource RControl}"
+                                        Padding="16">
+                                    <Grid RowSpacing="8">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+
+                                        <Grid Row="0">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{x:Bind Topic}"
+                                                       Style="{StaticResource BodyStrongStyle}" />
+
+                                            <StackPanel Grid.Column="1"
+                                                        Orientation="Horizontal"
+                                                        Spacing="8"
+                                                        VerticalAlignment="Center">
+                                                <TextBlock Style="{StaticResource CaptionStyle}"
+                                                           VerticalAlignment="Center"
+                                                           Foreground="{ThemeResource WarningBrush}">
+                                                    <Run x:Uid="Dash_MagnitudeRun" Text="Magnitude: " />
+                                                    <Run Text="{x:Bind ConflictMagnitude, Mode=OneWay, Converter={StaticResource DoubleToStringConverter}}" />
+                                                </TextBlock>
+
+                                                <Button Content="Acknowledge"
+                                                        Command="{Binding ViewModel.AcknowledgeConflictCommand, ElementName=DashboardRoot}"
+                                                        CommandParameter="{Binding}"
+                                                        Style="{StaticResource ToolbarButtonStyle}"
+                                                        x:Uid="Dash_AcknowledgeConflictTip" ToolTipService.ToolTip="Acknowledge conflict"
+                                                        AutomationProperties.Name="Acknowledge conflict" />
+                                            </StackPanel>
+                                        </Grid>
+
+                                        <TextBlock Grid.Row="1"
+                                                   Style="{StaticResource BodySecondaryStyle}"
+                                                   TextWrapping="Wrap">
+                                            <Run x:Uid="Dash_PreviouslyRun" Text="Previously: " />
+                                            <Run Text="{x:Bind PreviousStance, Mode=OneWay}"
+                                                 Foreground="{ThemeResource TextSecondaryBrush}"
+                                                 FontSize="11" />
+                                        </TextBlock>
+
+                                        <TextBlock Grid.Row="2"
+                                                   Style="{StaticResource BodySecondaryStyle}"
+                                                   TextWrapping="Wrap">
+                                            <Run x:Uid="Dash_CurrentlyRun" Text="Currently: " />
+                                            <Run Text="{x:Bind CurrentStance, Mode=OneWay}"
+                                                 Foreground="{ThemeResource TextPrimaryBrush}"
+                                                 FontWeight="SemiBold" />
+                                        </TextBlock>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsRepeater.ItemTemplate>
+                    </ItemsRepeater>
+
+                    <!-- Empty State -->
+                    <StackPanel Spacing="8"
+                                Visibility="{x:Bind ViewModel.HasBeliefConflicts, Mode=OneWay, Converter={StaticResource InverseBoolToVis}}"
+                                Padding="0,8">
+                        <TextBlock x:Uid="Dash_NoBeliefTitle" Text="No belief evolution detected yet."
+                                   Style="{StaticResource BodySecondaryStyle}" />
+                        <TextBlock x:Uid="Dash_NoBeliefHint" Text="As you use the app, it will track when your views on topics evolve over time."
+                                   Style="{StaticResource CaptionStyle}"
+                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                     </StackPanel>
-                </Grid>
+
+                    <!-- Action Button -->
+                    <Button x:Uid="Dash_ExplorePastSelfBtn" Content="Explore Past Self"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Command="{x:Bind ViewModel.NavigateToPastSelfCommand}"
+                            HorizontalAlignment="Left" />
+                </StackPanel>
             </controls:Faceplate>
 
             <!-- ==========================================================
@@ -1027,31 +899,17 @@
 
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
 
-                                                <Border Width="36"
-                                                        Height="36"
-                                                        CornerRadius="{StaticResource RControl}"
-                                                        Background="{ThemeResource AccentSubtleBrush}">
-                                                    <FontIcon Glyph="{x:Bind IconGlyph}"
-                                                              FontSize="15"
-                                                              Foreground="{ThemeResource TextAccentBrush}"
-                                                              HorizontalAlignment="Center"
-                                                              VerticalAlignment="Center" />
-                                                </Border>
-
-                                                <TextBlock Grid.Column="1"
-                                                           Text="{x:Bind Title}"
+                                                <TextBlock Text="{x:Bind Title}"
                                                            Style="{StaticResource BodyStyle}"
                                                            FontWeight="SemiBold"
-                                                           Margin="12,0,0,0"
                                                            VerticalAlignment="Center"
                                                            TextWrapping="WrapWholeWords" />
 
-                                                <Border Grid.Column="2"
+                                                <Border Grid.Column="1"
                                                         Style="{StaticResource BadgeDefaultStyle}"
                                                         VerticalAlignment="Center">
                                                     <TextBlock Text="{x:Bind CategoryLabel}"
@@ -1096,15 +954,11 @@
                             Padding="16,12"
                             Command="{x:Bind ViewModel.StartNewChatCommand}"
                             AutomationProperties.LabeledBy="{x:Bind NewChatTileLabel}">
-                        <StackPanel Orientation="Horizontal" Spacing="8"
-                                    HorizontalAlignment="Center">
-                            <FontIcon Glyph="&#xE8BD;" FontSize="16"
-                                      Foreground="{ThemeResource TextAccentBrush}" />
-                            <TextBlock x:Name="NewChatTileLabel" x:Uid="Dash_NewChatLabel" Text="New Chat"
-                                       Style="{StaticResource BodyStyle}"
-                                       FontWeight="SemiBold"
-                                       VerticalAlignment="Center" />
-                        </StackPanel>
+                        <TextBlock HorizontalAlignment="Center"
+                                   x:Name="NewChatTileLabel" x:Uid="Dash_NewChatLabel" Text="New Chat"
+                                   Style="{StaticResource BodyStyle}"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center" />
                     </Button>
 
                     <!-- Import Files -->
@@ -1114,15 +968,11 @@
                             Padding="16,12"
                             Command="{x:Bind ViewModel.NavigateToVaultCommand}"
                             AutomationProperties.LabeledBy="{x:Bind ImportFilesTileLabel}">
-                        <StackPanel Orientation="Horizontal" Spacing="8"
-                                    HorizontalAlignment="Center">
-                            <FontIcon Glyph="&#xE8B5;" FontSize="16"
-                                      Foreground="{ThemeResource InfoBrush}" />
-                            <TextBlock x:Name="ImportFilesTileLabel" x:Uid="Dash_ImportFilesLabel" Text="Import Files"
-                                       Style="{StaticResource BodyStyle}"
-                                       FontWeight="SemiBold"
-                                       VerticalAlignment="Center" />
-                        </StackPanel>
+                        <TextBlock HorizontalAlignment="Center"
+                                   x:Name="ImportFilesTileLabel" x:Uid="Dash_ImportFilesLabel" Text="Import Files"
+                                   Style="{StaticResource BodyStyle}"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center" />
                     </Button>
 
                     <!-- Search -->
@@ -1132,15 +982,11 @@
                             Padding="16,12"
                             Command="{x:Bind ViewModel.NavigateToSearchCommand}"
                             AutomationProperties.LabeledBy="{x:Bind SearchTileLabel}">
-                        <StackPanel Orientation="Horizontal" Spacing="8"
-                                    HorizontalAlignment="Center">
-                            <FontIcon Glyph="&#xE721;" FontSize="16"
-                                      Foreground="{ThemeResource SuccessBrush}" />
-                            <TextBlock x:Name="SearchTileLabel" x:Uid="Dash_SearchLabel" Text="Search"
-                                       Style="{StaticResource BodyStyle}"
-                                       FontWeight="SemiBold"
-                                       VerticalAlignment="Center" />
-                        </StackPanel>
+                        <TextBlock HorizontalAlignment="Center"
+                                   x:Name="SearchTileLabel" x:Uid="Dash_SearchLabel" Text="Search"
+                                   Style="{StaticResource BodyStyle}"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center" />
                     </Button>
 
                     <!-- Ask Files -->
@@ -1150,15 +996,11 @@
                             Padding="16,12"
                             Command="{x:Bind ViewModel.NavigateToAskFilesCommand}"
                             AutomationProperties.LabeledBy="{x:Bind AskFilesTileLabel}">
-                        <StackPanel Orientation="Horizontal" Spacing="8"
-                                    HorizontalAlignment="Center">
-                            <FontIcon Glyph="&#xE9D9;" FontSize="16"
-                                      Foreground="{ThemeResource WarningBrush}" />
-                            <TextBlock x:Name="AskFilesTileLabel" x:Uid="Dash_AskFilesLabel" Text="Ask Files"
-                                       Style="{StaticResource BodyStyle}"
-                                       FontWeight="SemiBold"
-                                       VerticalAlignment="Center" />
-                        </StackPanel>
+                        <TextBlock HorizontalAlignment="Center"
+                                   x:Name="AskFilesTileLabel" x:Uid="Dash_AskFilesLabel" Text="Ask Files"
+                                   Style="{StaticResource BodyStyle}"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center" />
                     </Button>
 
                     <!-- Quick Actions -->
@@ -1168,15 +1010,11 @@
                             Padding="16,12"
                             Command="{x:Bind ViewModel.NavigateToQuickActionsCommand}"
                             AutomationProperties.LabeledBy="{x:Bind QuickActionsTileLabel}">
-                        <StackPanel Orientation="Horizontal" Spacing="8"
-                                    HorizontalAlignment="Center">
-                            <FontIcon Glyph="&#xE945;" FontSize="16"
-                                      Foreground="{ThemeResource TextAccentBrush}" />
-                            <TextBlock x:Name="QuickActionsTileLabel" x:Uid="Dash_QuickActionsLabel" Text="Quick Actions"
-                                       Style="{StaticResource BodyStyle}"
-                                       FontWeight="SemiBold"
-                                       VerticalAlignment="Center" />
-                        </StackPanel>
+                        <TextBlock HorizontalAlignment="Center"
+                                   x:Name="QuickActionsTileLabel" x:Uid="Dash_QuickActionsLabel" Text="Quick Actions"
+                                   Style="{StaticResource BodyStyle}"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center" />
                     </Button>
                 </Grid>
             </StackPanel>
@@ -1195,60 +1033,36 @@
                     </Grid.ColumnDefinitions>
 
                     <!-- GPU -->
-                    <Grid Grid.Column="0" ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE964;" FontSize="14"
-                                  Foreground="{ThemeResource TextTertiaryBrush}"
-                                  VerticalAlignment="Center" />
-                        <StackPanel Grid.Column="1" Spacing="2">
-                            <TextBlock Text="GPU" Style="{StaticResource LabelStyle}" />
-                            <TextBlock Text="{x:Bind ViewModel.GpuName, Mode=OneWay}"
-                                       Style="{StaticResource BodySmallStyle}"
-                                       MaxLines="1"
-                                       TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
-                    </Grid>
+                    <StackPanel Grid.Column="0"
+                                Spacing="2">
+                        <TextBlock Text="GPU" Style="{StaticResource LabelStyle}" />
+                        <TextBlock Text="{x:Bind ViewModel.GpuName, Mode=OneWay}"
+                                   Style="{StaticResource BodySmallStyle}"
+                                   MaxLines="1"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
 
                     <Border Grid.Column="1" Width="1"
                             Background="{ThemeResource BorderSubtleBrush}" />
 
                     <!-- RAM -->
-                    <Grid Grid.Column="2" ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xE950;" FontSize="14"
-                                  Foreground="{ThemeResource TextTertiaryBrush}"
-                                  VerticalAlignment="Center" />
-                        <StackPanel Grid.Column="1" Spacing="2">
-                            <TextBlock x:Uid="Dash_AvailableRamLabel" Text="Available RAM" Style="{StaticResource LabelStyle}" />
-                            <TextBlock Text="{x:Bind ViewModel.AvailableRam, Mode=OneWay}"
-                                       Style="{StaticResource BodySmallStyle}" />
-                        </StackPanel>
-                    </Grid>
+                    <StackPanel Grid.Column="2"
+                                Spacing="2">
+                        <TextBlock x:Uid="Dash_AvailableRamLabel" Text="Available RAM" Style="{StaticResource LabelStyle}" />
+                        <TextBlock Text="{x:Bind ViewModel.AvailableRam, Mode=OneWay}"
+                                   Style="{StaticResource BodySmallStyle}" />
+                    </StackPanel>
 
                     <Border Grid.Column="3" Width="1"
                             Background="{ThemeResource BorderSubtleBrush}" />
 
                     <!-- Vault Storage -->
-                    <Grid Grid.Column="4" ColumnSpacing="12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <FontIcon Glyph="&#xEDA2;" FontSize="14"
-                                  Foreground="{ThemeResource TextTertiaryBrush}"
-                                  VerticalAlignment="Center" />
-                        <StackPanel Grid.Column="1" Spacing="2">
-                            <TextBlock x:Uid="Dash_VaultStorageLabel" Text="Vault Storage" Style="{StaticResource LabelStyle}" />
-                            <TextBlock Text="{x:Bind ViewModel.TotalStorageSize, Mode=OneWay}"
-                                       Style="{StaticResource BodySmallStyle}" />
-                        </StackPanel>
-                    </Grid>
+                    <StackPanel Grid.Column="4"
+                                Spacing="2">
+                        <TextBlock x:Uid="Dash_VaultStorageLabel" Text="Vault Storage" Style="{StaticResource LabelStyle}" />
+                        <TextBlock Text="{x:Bind ViewModel.TotalStorageSize, Mode=OneWay}"
+                                   Style="{StaticResource BodySmallStyle}" />
+                    </StackPanel>
                 </Grid>
             </controls:Faceplate>
 

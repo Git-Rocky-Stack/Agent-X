@@ -248,7 +248,7 @@
   <data name="UserGuide_CommandPalette_Step1.Text" xml:space="preserve"><value>アプリのどこでも Ctrl+K (または Ctrl+Shift+P) を押すと、現在のページの上にパレットが開き、すぐに入力を始められます。</value></data>
   <data name="UserGuide_CommandPalette_Step2.Text" xml:space="preserve"><value>入力するとあいまい一致で絞り込まれます。入力した文字はコマンド名にその順序で含まれていれば、連続していなくても一致します。たとえば "knv" で Knowledge Vault、"テマ" で テーマを切り替え が見つかります。結果はナビゲーションレールと同じグループ（インテリジェンス、ナレッジ、仕分け、システム、サポート）に分かれ、その後に アクション、そして現在のページがショートカットを登録している場合は このページ が続きます。</value></data>
   <data name="UserGuide_CommandPalette_Step3.Text" xml:space="preserve"><value>上下キー（または Tab と Shift+Tab）で結果を移動し、Enter で選択したコマンドを実行、Esc またはパレットの外をクリックすると閉じます。</value></data>
-  <data name="UserGuide_CommandPalette_Coverage.Text" xml:space="preserve"><value>パレットには、ナビゲーションレールのすべてのページが同じ名前、アイコン、グループ表示で並び、ショートカットを持つページにはそのキーが横に表示されます。さらに 3 つの操作（新しい会話、ファイルをインポート、テーマを切り替え）と、現在開いているページが登録したショートカットが加わります。レールに追加したページは自動的にパレットにも表示されます。ドキュメントと会話は、パレットではなく ジャンプ（Ctrl+P）から開きます。</value></data>
+  <data name="UserGuide_CommandPalette_Coverage.Text" xml:space="preserve"><value>パレットには、ナビゲーションレールのすべてのページが同じ名前とグループ表示で並び、ショートカットを持つページにはそのキーが横に表示されます。さらに 3 つの操作（新しい会話、ファイルをインポート、テーマを切り替え）と、現在開いているページが登録したショートカットが加わります。レールに追加したページは自動的にパレットにも表示されます。ドキュメントと会話は、パレットではなく ジャンプ（Ctrl+P）から開きます。</value></data>
   <data name="UserGuide_FileFormats_Title.Text" xml:space="preserve"><value>対応ファイル形式</value></data>
   <data name="UserGuide_FileFormats_Description.Text" xml:space="preserve"><value>Agent-X が取り込むのは以下の形式のテキストだけで、レイアウト、書式、ドキュメント内の画像は取り除かれます。どのファイルも同じ方法でチャンクに分割され (段落、次に文、次に単語の順で、設定のチャンク サイズまで)、PDF はページごとに、コードはやや小さめ、表はやや大きめのチャンクになります。音声ファイルは文字起こしされ (「音声文字起こし」を参照)、.url と .webloc のショートカットはリンク先のページをインポートします。パーサーや OCR の設定はありません。</value></data>
   <data name="UserGuide_FileFormats_Table_Format.Text" xml:space="preserve"><value>形式</value></data>
@@ -534,9 +534,9 @@
   <data name="UserGuide_Plugins_Title.Text" xml:space="preserve"><value>プラグインと拡張性</value></data>
   <data name="UserGuide_Plugins_Description.Text" xml:space="preserve"><value>プラグインは Agent-X に機能を追加します。プラグインは .agentx-plugin パッケージ (ルートに manifest.json を含む ZIP アーカイブ。通常の .zip でもかまいません) で、プラグイン マネージャー ページでインストールと管理を行います。現在アプリが組み込んでいるのは 2 種類です。Knowledge Vault に新しいファイル形式を読み込ませるドキュメント プロセッサーと、Smart Inbox に項目を送るデータ コネクターです。プラグインは Agent-X の内部で Windows アカウントの権限で動作し、サンドボックス化されていないため、信頼できるプラグインだけをインストールしてください。組み込みのカレンダーとメールのコネクターには専用のページがあり、ここでは管理しません。</value></data>
   <data name="UserGuide_Plugins_Manager_Title.Text" xml:space="preserve"><value>プラグイン マネージャー</value></data>
-  <data name="UserGuide_Plugins_Manager1.Text" xml:space="preserve"><value>インストール：[プラグインをインストール] (または + ボタン) をクリックし、.agentx-plugin または .zip ファイルを選びます。Agent-X はマニフェストを確認し、より新しいバージョンのアプリ (minAppVersion) や、インストールされていない依存関係を必要とするプラグインを拒否します。問題がなければパッケージを %LOCALAPPDATA%\AgentX\Plugins\&lt;プラグイン ID&gt; に展開し、プラグインを無効の状態で登録します。この時点では何も読み込まれません。マニフェストに記載された権限は情報提供のためだけのもので、承認を求められることも、強制されることもありません。</value></data>
+  <data name="UserGuide_Plugins_Manager1.Text" xml:space="preserve"><value>インストール：[プラグインをインストール] (または一覧の上の [インストール]) をクリックし、.agentx-plugin または .zip ファイルを選びます。Agent-X はマニフェストを確認し、より新しいバージョンのアプリ (minAppVersion) や、インストールされていない依存関係を必要とするプラグインを拒否します。問題がなければパッケージを %LOCALAPPDATA%\AgentX\Plugins\&lt;プラグイン ID&gt; に展開し、プラグインを無効の状態で登録します。この時点では何も読み込まれません。マニフェストに記載された権限は情報提供のためだけのもので、承認を求められることも、強制されることもありません。</value></data>
   <data name="UserGuide_Plugins_Manager2.Text" xml:space="preserve"><value>有効化：スイッチでプラグインをオンにします。Agent-X はプラグインを、そのフォルダー内のプライベートな依存関係とともに専用の分離されたアセンブリ コンテキストに読み込み、初期化とアクティブ化をそれぞれ 30 秒以内に実行します。宣言された依存関係が有効になっていないプラグインは拒否されます。有効なプラグインは Agent-X の起動時に依存関係から順に再び開始され、開始に失敗したプラグインは実行中と表示されるのではなくオフになります。詳細パネルにはプラグインの説明、インストール パス、日時、README が表示されます。プラグインごとの設定パネルはありません。</value></data>
-  <data name="UserGuide_Plugins_Manager3.Text" xml:space="preserve"><value>無効化とアンインストール：プラグインをオフにすると、非アクティブ化されてアンロードされますが、ファイルはインストールされたまま残ります。アンインストール (ごみ箱ボタン、または「危険ゾーン」の [プラグインをアンインストール]) では、まずプラグイン名を示して確認があり、その後プラグインのフォルダー (プラグインがそこに保存したデータを含む) と登録情報が削除されます。選択した複数のプラグインをアンインストールする場合も、件数を示して同じ確認があります。既定の選択は [キャンセル] です。Windows がまだ一部のファイルを使用している場合は、Agent-X の再起動後に削除するフォルダーがプラグイン マネージャーに表示されます。</value></data>
+  <data name="UserGuide_Plugins_Manager3.Text" xml:space="preserve"><value>無効化とアンインストール：プラグインをオフにすると、非アクティブ化されてアンロードされますが、ファイルはインストールされたまま残ります。アンインストール (プラグインの [アンインストール]、または「危険ゾーン」の [プラグインをアンインストール]) では、まずプラグイン名を示して確認があり、その後プラグインのフォルダー (プラグインがそこに保存したデータを含む) と登録情報が削除されます。選択した複数のプラグインをアンインストールする場合も、件数を示して同じ確認があります。既定の選択は [キャンセル] です。Windows がまだ一部のファイルを使用している場合は、Agent-X の再起動後に削除するフォルダーがプラグイン マネージャーに表示されます。</value></data>
   <data name="UserGuide_Plugins_Capabilities_Title.Text" xml:space="preserve"><value>プラグインができること</value></data>
   <data name="UserGuide_Plugins_Capability1.Text" xml:space="preserve"><value>ドキュメント プロセッサー：プラグインは、組み込みのプロセッサーが扱わないファイル形式を読み込めます。プラグインが有効な間、Knowledge Vault は組み込みのプロセッサーが扱わないすべてのファイルをそのプラグインに渡します。そのため、プラグインは形式を追加できますが、PDF、Word、テキスト、Markdown、コード、画像、音声、Web の各ファイルの読み込み方法は変更できません。新しい形式のファイルは、[フォルダーをインポート]、監視フォルダー、空の Vault のドロップ ゾーンで取り込まれます。[ファイルをインポート] のピッカーには表示されません。</value></data>
   <data name="UserGuide_Plugins_Capability2.Text" xml:space="preserve"><value>データ コネクター：プラグインは、Agent-X から渡される受信トレイ サービスを通じて、メッセージやフィードの項目などの外部アイテムを Smart Inbox に送れます。新しいアイテムはそれぞれ、検索可能なドキュメントとして Knowledge Vault にもインポートされます。プラグインが受け取るアプリのサービスはこの受信トレイ サービスだけで、保存されている Google や Microsoft のサインイン トークンがプラグインに渡されることはありません。</value></data>
@@ -1807,11 +1807,11 @@
   <data name="Vault_ExtractedTitle.Text" xml:space="preserve"><value>抽出されたタイトル</value></data>
   <data name="Vault_AiSummary.Text" xml:space="preserve"><value>AI 要約</value></data>
   <data name="Vault_Details.Text" xml:space="preserve"><value>詳細</value></data>
-  <data name="Vault_Pages2.Text" xml:space="preserve"><value> ページ</value></data>
-  <data name="Vault_Words2.Text" xml:space="preserve"><value> 語</value></data>
-  <data name="Vault_Chunks2.Text" xml:space="preserve"><value> チャンク</value></data>
-  <data name="Vault_Size2.Text" xml:space="preserve"><value> サイズ</value></data>
-  <data name="Vault_DateImported.Text" xml:space="preserve"><value> インポート日</value></data>
+  <data name="Vault_Pages2.Text" xml:space="preserve"><value>ページ</value></data>
+  <data name="Vault_Words2.Text" xml:space="preserve"><value>語</value></data>
+  <data name="Vault_Chunks2.Text" xml:space="preserve"><value>チャンク</value></data>
+  <data name="Vault_Size2.Text" xml:space="preserve"><value>サイズ</value></data>
+  <data name="Vault_DateImported.Text" xml:space="preserve"><value>インポート日</value></data>
   <data name="Vault_Tags2.Text" xml:space="preserve"><value>タグ</value></data>
   <data name="Vault_GenerateAnAiPoweredTip.ToolTipService.ToolTip" xml:space="preserve"><value>このドキュメントの AI タイトルを生成</value></data>
   <data name="Vault_GenerateTitle.Text" xml:space="preserve"><value>タイトルを生成</value></data>
@@ -3718,4 +3718,80 @@
   <data name="Annot_ColorRed" xml:space="preserve"><value>赤</value></data>
   <data name="Annot_ColorPurple" xml:space="preserve"><value>紫</value></data>
   <data name="WebImport_RowAlreadyInVault" xml:space="preserve"><value>既に Knowledge Vault に「{0}」としてあります</value></data>
+  <data name="Notification_Dismiss.Content" xml:space="preserve"><value>閉じる</value></data>
+  <data name="AskFiles_SendBtn.Content" xml:space="preserve"><value>送信</value></data>
+  <data name="AskFiles_OpenSourceBtn.Content" xml:space="preserve"><value>開く</value></data>
+  <data name="Chat_MergeToMainTip.Content" xml:space="preserve"><value>マージ</value></data>
+  <data name="Chat_DeleteBranchTip.Content" xml:space="preserve"><value>削除</value></data>
+  <data name="Chat_ExportAllTip.Content" xml:space="preserve"><value>すべてエクスポート</value></data>
+  <data name="Chat_ToggleSidebarBtn.Content" xml:space="preserve"><value>会話</value></data>
+  <data name="Chat_CompareBranchesBtn.Content" xml:space="preserve"><value>比較</value></data>
+  <data name="Chat_RefreshConnBtn.Content" xml:space="preserve"><value>再接続</value></data>
+  <data name="Chat_ExportConvBtn.Content" xml:space="preserve"><value>エクスポート</value></data>
+  <data name="Chat_EditMessageTip.Content" xml:space="preserve"><value>編集</value></data>
+  <data name="Chat_CopyUserMsgTip.Content" xml:space="preserve"><value>コピー</value></data>
+  <data name="Chat_BranchFromHereTip.Content" xml:space="preserve"><value>分岐</value></data>
+  <data name="Chat_DeleteUserMsgTip.Content" xml:space="preserve"><value>削除</value></data>
+  <data name="Chat_GoodResponseTip.Content" xml:space="preserve"><value>良い</value></data>
+  <data name="Chat_PoorResponseTip.Content" xml:space="preserve"><value>悪い</value></data>
+  <data name="Chat_CopyAiMsgTip.Content" xml:space="preserve"><value>コピー</value></data>
+  <data name="Chat_RegenerateTip.Content" xml:space="preserve"><value>再生成</value></data>
+  <data name="Chat_DeleteAiMsgTip.Content" xml:space="preserve"><value>削除</value></data>
+  <data name="Chat_DeleteMemoryTip.Content" xml:space="preserve"><value>削除</value></data>
+  <data name="Chat_VoiceInputTip.Content" xml:space="preserve"><value>音声</value></data>
+  <data name="Chat_ResearchModeToggle.Content" xml:space="preserve"><value>リサーチ</value></data>
+  <data name="Chat_InspectAssembledTip.Content" xml:space="preserve"><value>コンテキスト</value></data>
+  <data name="Chat_SendBtn.Content" xml:space="preserve"><value>送信</value></data>
+  <data name="Chat_StopGenBtn.Content" xml:space="preserve"><value>停止</value></data>
+  <data name="CollMgr_MultiSelectTip.Content" xml:space="preserve"><value>選択</value></data>
+  <data name="CollMgr_RefreshCollectionsTip.Content" xml:space="preserve"><value>更新</value></data>
+  <data name="CollMgr_RenameCollectionTip.Content" xml:space="preserve"><value>名前変更</value></data>
+  <data name="CollMgr_ExportCollectionTip.Content" xml:space="preserve"><value>エクスポート</value></data>
+  <data name="CollMgr_DeleteCollectionTip.Content" xml:space="preserve"><value>削除</value></data>
+  <data name="CollMgr_DeleteCollectionTip2.Content" xml:space="preserve"><value>削除</value></data>
+  <data name="CollMgr_RemoveFromCollectionTip.Content" xml:space="preserve"><value>外す</value></data>
+  <data name="Graph_ZoomOutTip.Content" xml:space="preserve"><value>縮小</value></data>
+  <data name="Graph_ZoomInTip.Content" xml:space="preserve"><value>拡大</value></data>
+  <data name="Graph_ResetZoomTip.Content" xml:space="preserve"><value>リセット</value></data>
+  <data name="Graph_ClearClusterHighlightTip.Content" xml:space="preserve"><value>クリア</value></data>
+  <data name="Graph_CloseDetailsPanelTip.Content" xml:space="preserve"><value>閉じる</value></data>
+  <data name="Vault_RefreshDocumentsTip.Content" xml:space="preserve"><value>更新</value></data>
+  <data name="Vault_DismissDuplicateWarning.Content" xml:space="preserve"><value>閉じる</value></data>
+  <data name="Vault_ReIndexDocumentTip.Content" xml:space="preserve"><value>再インデックス</value></data>
+  <data name="Vault_OpenFileLocationTip.Content" xml:space="preserve"><value>フォルダーで表示</value></data>
+  <data name="Vault_DeleteDocumentTip.Content" xml:space="preserve"><value>削除</value></data>
+  <data name="Vault_ClosePreviewTip.Content" xml:space="preserve"><value>閉じる</value></data>
+  <data name="Vault_PreviousPassageTip.Content" xml:space="preserve"><value>前へ</value></data>
+  <data name="Vault_NextPassageTip.Content" xml:space="preserve"><value>次へ</value></data>
+  <data name="Vault_DeleteAnnotationTip.Content" xml:space="preserve"><value>削除</value></data>
+  <data name="ModelMgr_CopyModelNameTip.Content" xml:space="preserve"><value>コピー</value></data>
+  <data name="ModelMgr_DeleteModelTip.Content" xml:space="preserve"><value>削除</value></data>
+  <data name="Plugin_Install.Content" xml:space="preserve"><value>インストール</value></data>
+  <data name="Plugin_MultiSelectTip.Content" xml:space="preserve"><value>選択</value></data>
+  <data name="Plugin_Refresh.Content" xml:space="preserve"><value>更新</value></data>
+  <data name="Plugin_Uninstall.Content" xml:space="preserve"><value>アンインストール</value></data>
+  <data name="Search_ClearBtn.Content" xml:space="preserve"><value>クリア</value></data>
+  <data name="Search_ApplyFilterBtn.Content" xml:space="preserve"><value>適用</value></data>
+  <data name="Search_RemoveFilterBtn.Content" xml:space="preserve"><value>外す</value></data>
+  <data name="Sync_RefreshStatusBtn.Content" xml:space="preserve"><value>更新</value></data>
+  <data name="Workspace_RefreshProfilesTip.Content" xml:space="preserve"><value>更新</value></data>
+  <data name="Chat_PinnedTag.Text" xml:space="preserve"><value>固定</value></data>
+  <data name="Chat_FavoriteTag.Text" xml:space="preserve"><value>お気に入り</value></data>
+  <data name="WebImport_RowImportedTag.Text" xml:space="preserve"><value>取り込み済み</value></data>
+  <data name="WebImport_RowFailedTag.Text" xml:space="preserve"><value>失敗</value></data>
+  <data name="Main_RailToggle.ToolTipService.ToolTip" xml:space="preserve"><value>ナビゲーション レールの表示/非表示</value></data>
+  <data name="Main_RailToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>ナビゲーション レールの表示/非表示</value></data>
+  <data name="Annot_EditAnnotationTip.Content" xml:space="preserve"><value>編集</value></data>
+  <data name="Annot_DeleteAnnotationTip.Content" xml:space="preserve"><value>削除</value></data>
+  <data name="Backup_RecalculateTip.Content" xml:space="preserve"><value>再計算</value></data>
+  <data name="Backup_RestoreThisBackupTip.Content" xml:space="preserve"><value>復元</value></data>
+  <data name="Backup_DeleteBackupTip.Content" xml:space="preserve"><value>削除</value></data>
+  <data name="Dash_AcknowledgeConflictTip.Content" xml:space="preserve"><value>確認</value></data>
+  <data name="Inbox_AcceptBtn.Content" xml:space="preserve"><value>承認</value></data>
+  <data name="Inbox_DeferBtn.Content" xml:space="preserve"><value>保留</value></data>
+  <data name="Inbox_RejectBtn.Content" xml:space="preserve"><value>却下</value></data>
+  <data name="Settings_RemoveWatchFolder.Content" xml:space="preserve"><value>外す</value></data>
+  <data name="WfBuilder_MoveUpTip.Content" xml:space="preserve"><value>上へ</value></data>
+  <data name="WfBuilder_MoveDownTip.Content" xml:space="preserve"><value>下へ</value></data>
+  <data name="WfBuilder_RemoveStepTip.Content" xml:space="preserve"><value>削除</value></data>
 </root>

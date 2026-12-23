@@ -29,14 +29,6 @@ public partial class NotificationItem : ObservableObject
     [ObservableProperty] private bool _isVisible = true;
     [ObservableProperty] private double _opacity = 1.0;
 
-    public string GlyphIcon => Severity switch
-    {
-        NotificationSeverity.Success => "\uE73E",   // Checkmark
-        NotificationSeverity.Warning => "\uE7BA",   // Warning
-        NotificationSeverity.Error => "\uEA39",     // Error badge
-        _ => "\uE946"                                // Info
-    };
-
     public string SeverityColorKey => Severity switch
     {
         NotificationSeverity.Success => "LedGoLampBrush",
