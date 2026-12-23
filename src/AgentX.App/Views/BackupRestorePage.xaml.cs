@@ -1,3 +1,4 @@
+using AgentX.App.Helpers;
 using AgentX.App.ViewModels;
 using AgentX.Core.Services.Localization;
 using Microsoft.UI.Xaml;
@@ -39,6 +40,7 @@ public sealed partial class BackupRestorePage : Page
         var localization = App.GetService<ILocalizationService>();
         var box = new PasswordBox
         {
+            MinWidth = 400,
             Header = localization.GetString("Backup_PasswordPromptHeader"),
             PlaceholderText = localization.GetString("Backup_PasswordPromptPlaceholder")
         };
@@ -49,11 +51,10 @@ public sealed partial class BackupRestorePage : Page
             Content = box,
             PrimaryButtonText = localization.GetString("Backup_RestoreButton"),
             CloseButtonText = localization.GetString("Backup_CancelButton"),
-            DefaultButton = ContentDialogButton.Primary,
-            XamlRoot = this.XamlRoot
+            DefaultButton = ContentDialogButton.Primary
         };
 
-        return await dialog.ShowAsync() == ContentDialogResult.Primary ? box.Password : null;
+        return await dialog.ShowOverAsync(XamlRoot) == ContentDialogResult.Primary ? box.Password : null;
     }
 
     private async void BrowseBackupDestination(object sender, RoutedEventArgs e)
@@ -140,17 +141,11 @@ public sealed partial class BackupRestorePage : Page
     private async Task<bool> ConfirmRestoreAsync()
     {
         var localization = App.GetService<ILocalizationService>();
-        var dialog = new ContentDialog
-        {
-            Title = localization.GetString("Backup_RestoreConfirmTitle"),
-            Content = localization.GetString("Backup_RestoreConfirmMessage"),
-            PrimaryButtonText = localization.GetString("Backup_RestoreButton"),
-            CloseButtonText = localization.GetString("Backup_CancelButton"),
-            DefaultButton = ContentDialogButton.Close,
-            XamlRoot = this.XamlRoot
-        };
-
-        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+        return await ConfirmationDialog.ShowAsync(XamlRoot, new ConfirmationRequest(
+            localization.GetString("Backup_RestoreConfirmTitle"),
+            localization.GetString("Backup_RestoreConfirmMessage"),
+            localization.GetString("Backup_RestoreButton"),
+            localization.GetString("Backup_CancelButton")));
     }
 
     /// <summary>
@@ -165,17 +160,11 @@ public sealed partial class BackupRestorePage : Page
         }
 
         var localization = App.GetService<ILocalizationService>();
-        var dialog = new ContentDialog
-        {
-            Title = localization.GetString("Backup_DeleteConfirmTitle"),
-            Content = localization.GetString("Backup_DeleteConfirmMessage"),
-            PrimaryButtonText = localization.GetString("Backup_DeleteButton"),
-            CloseButtonText = localization.GetString("Backup_CancelButton"),
-            DefaultButton = ContentDialogButton.Close,
-            XamlRoot = this.XamlRoot
-        };
-
-        if (await dialog.ShowAsync() == ContentDialogResult.Primary)
+        if (await ConfirmationDialog.ShowAsync(XamlRoot, new ConfirmationRequest(
+                localization.GetString("Backup_DeleteConfirmTitle"),
+                localization.GetString("Backup_DeleteConfirmMessage"),
+                localization.GetString("Backup_DeleteButton"),
+                localization.GetString("Backup_CancelButton"))))
         {
             await ViewModel.DeleteBackupCommand.ExecuteAsync(backupId);
         }

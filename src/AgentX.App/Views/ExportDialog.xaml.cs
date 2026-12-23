@@ -1,3 +1,4 @@
+using AgentX.App.Helpers;
 using AgentX.App.ViewModels;
 using AgentX.Core.Services.Export.Models;
 using AgentX.Core.Services.Localization;
@@ -7,173 +8,103 @@ using Microsoft.UI.Xaml.Controls;
 namespace AgentX.App.Views;
 
 /// <summary>
-/// ContentDialog for configuring and executing conversation exports.
-/// Supports all 8 export formats and, for Markdown, 3 built-in templates.
+/// Saves a conversation to a file, or copies it. "Include branches" is not offered: no exporter
+/// includes branch conversations, so the switch would change nothing.
 /// </summary>
-/// <remarks>
-/// "Include citations" lists the web sources saved with each answer, and "Include model info"
-/// names the model that wrote it. "Include branches" is not offered: no exporter includes
-/// branch conversations, so the switch would change nothing.
-/// </remarks>
 public sealed partial class ExportDialog : ContentDialog
 {
-    private readonly ExportViewModel _viewModel;
-    private long _conversationId;
+    private readonly ILocalizationService _localization;
+    private readonly long _conversationId;
 
-    public ExportDialog(ExportViewModel viewModel)
+    public ExportDialog(ExportViewModel viewModel, ILocalizationService localization, long conversationId, string title)
     {
-        _viewModel = viewModel;
+        ViewModel = viewModel;
+        _localization = localization;
+        _conversationId = conversationId;
         InitializeComponent();
 
-        // The combos showed the enum member names ("PlainText", "ResearchReport") and an
-        // English "(None)"; each choice now carries its localized name and file extension.
-        var localization = App.GetService<ILocalizationService>();
+        ConversationTitle.Text = title;
+        TemplateCombo.ItemsSource = Enum.GetValues<ExportTemplateId>()
+            .Select(template => new Choice<ExportTemplateId?>(template, TemplateLabel(template)))
+            .Prepend(new Choice<ExportTemplateId?>(null, localization.GetString("ExportDlg_TemplateNone")))
+            .ToList();
+        TemplateCombo.SelectedIndex = 0;
         FormatCombo.ItemsSource = Enum.GetValues<ExportFormat>()
-            .Select(format => new Choice<ExportFormat>(format, FormatLabel(localization, format)))
+            .Select(format => new Choice<ExportFormat>(format, FormatLabel(format)))
             .ToList();
         FormatCombo.SelectedIndex = 0;
-
-        var templates = new List<Choice<ExportTemplateId?>>
-        {
-            new(null, localization.GetString("ExportDlg_TemplateNone"))
-        };
-        templates.AddRange(Enum.GetValues<ExportTemplateId>()
-            .Select(template => new Choice<ExportTemplateId?>(template, TemplateLabel(localization, template))));
-        TemplateCombo.ItemsSource = templates;
-        TemplateCombo.SelectedIndex = 0;
-
-        // Templates produce Markdown, so they apply to Markdown exports only (the export
-        // service rejects a template with any other format rather than ignoring it).
-        FormatCombo.SelectionChanged += (s, e) =>
-        {
-            var fmt = SelectedFormat;
-            TemplateCombo.IsEnabled = fmt is ExportFormat.Markdown;
-            if (!TemplateCombo.IsEnabled)
-            {
-                TemplateCombo.SelectedIndex = 0;
-            }
-        };
     }
+
+    public ExportViewModel ViewModel { get; }
+
+    private void OnFormatChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (FormatCombo.SelectedItem is Choice<ExportFormat> choice)
+        {
+            ViewModel.SelectedFormat = choice.Value;
+            TemplateCombo.Visibility = choice.Value is ExportFormat.Markdown ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
+
+    private async void OnExportClick(ContentDialog sender, ContentDialogButtonClickEventArgs args)
+    {
+        ViewModel.SelectedTemplate = (TemplateCombo.SelectedItem as Choice<ExportTemplateId?>)?.Value;
+        await StayOpenAsync(args, () => ViewModel.ExportConversationAsync(_conversationId));
+    }
+
+    private async void OnCopyClick(ContentDialog sender, ContentDialogButtonClickEventArgs args) =>
+        await StayOpenAsync(args, () => ViewModel.CopyConversationAsync(_conversationId));
 
     /// <summary>
-    /// Sets the conversation to export and updates the dialog title.
+    /// The dialog stays open so that what came of it can be read, and a failure tried again.
     /// </summary>
-    public void SetConversation(long conversationId, string title)
+    private async Task StayOpenAsync(ContentDialogButtonClickEventArgs args, Func<Task> work)
     {
-        _conversationId = conversationId;
-        Title = string.Format(
-            System.Globalization.CultureInfo.CurrentCulture,
-            App.GetService<ILocalizationService>().GetString("ExportDlg_TitleFormat"),
-            title);
-    }
-
-    private ExportFormat SelectedFormat =>
-        FormatCombo.SelectedItem is Choice<ExportFormat> choice ? choice.Value : ExportFormat.Markdown;
-
-    private ExportTemplateId? SelectedTemplate =>
-        TemplateCombo.SelectedItem is Choice<ExportTemplateId?> choice ? choice.Value : null;
-
-    private static string FormatLabel(ILocalizationService localization, ExportFormat format) => format switch
-    {
-        ExportFormat.Markdown => localization.GetString("ExportDlg_FormatMarkdown"),
-        ExportFormat.Html => localization.GetString("ExportDlg_FormatHtml"),
-        ExportFormat.Pdf => localization.GetString("ExportDlg_FormatPdf"),
-        ExportFormat.Json => localization.GetString("ExportDlg_FormatJson"),
-        ExportFormat.PlainText => localization.GetString("ExportDlg_FormatPlainText"),
-        ExportFormat.Csv => localization.GetString("ExportDlg_FormatCsv"),
-        ExportFormat.Docx => localization.GetString("ExportDlg_FormatDocx"),
-        ExportFormat.Pptx => localization.GetString("ExportDlg_FormatPptx"),
-        _ => format.ToString()
-    };
-
-    private static string TemplateLabel(ILocalizationService localization, ExportTemplateId template) => template switch
-    {
-        ExportTemplateId.ResearchReport => localization.GetString("ExportDlg_TemplateResearchReport"),
-        ExportTemplateId.ExecutiveSummary => localization.GetString("ExportDlg_TemplateExecutiveSummary"),
-        ExportTemplateId.AnnotatedBibliography => localization.GetString("ExportDlg_TemplateAnnotatedBibliography"),
-        _ => template.ToString()
-    };
-
-    /// <summary>A combo entry: the value it stands for and the name shown for it.</summary>
-    private sealed record Choice<T>(T Value, string Label)
-    {
-        public override string ToString() => Label;
-    }
-
-    /// <summary>
-    /// Copies the conversation to the clipboard as Markdown. This is the only export
-    /// route that produces no file, so it runs from its own button rather than through
-    /// the format-and-save flow.
-    /// </summary>
-    private async void OnCopyAsMarkdownClick(object sender, RoutedEventArgs e)
-    {
-        await _viewModel.CopyConversationAsMarkdownCommand.ExecuteAsync(_conversationId);
-
-        // The outcome comes from the view model's state: the message is translated, so its
-        // wording cannot tell a failure from a success.
-        StatusInfoBar.Message = _viewModel.StatusMessage;
-        StatusInfoBar.Severity = _viewModel.LastExportSucceeded
-            ? InfoBarSeverity.Success
-            : InfoBarSeverity.Error;
-        StatusInfoBar.IsOpen = true;
-    }
-
-    private async void OnPrimaryButtonClick(ContentDialog sender, ContentDialogButtonClickEventArgs args)
-    {
-        // The dialog stays open: the export's result is shown in the InfoBar, which the dialog
-        // used to close over as soon as the export returned. The operator closes it after
-        // reading the result (and can retry a failed export in place).
         args.Cancel = true;
         var deferral = args.GetDeferral();
-        IsPrimaryButtonEnabled = false;
+        IsPrimaryButtonEnabled = IsSecondaryButtonEnabled = false;
         try
         {
-            var format = SelectedFormat;
-            var template = SelectedTemplate;
-
-            var options = new ExportOptions
+            await work();
+            if (ViewModel.ErrorMessage.Length == 0)
             {
-                Format = format,
-                IncludeCitations = IncludeCitationsToggle.IsOn,
-                IncludeModelInfo = IncludeModelInfoToggle.IsOn,
-                IncludeMetadata = IncludeMetadataToggle.IsOn,
-                IncludeTimestamps = IncludeTimestampsToggle.IsOn,
-                TemplateId = template
-            };
-
-            var request = new ExportConversationRequest(_conversationId, options);
-
-            await _viewModel.ExportConversationCommand.ExecuteAsync(request);
-
-            // Show result in InfoBar
-            if (!string.IsNullOrEmpty(_viewModel.StatusMessage))
-            {
-                StatusInfoBar.Message = _viewModel.StatusMessage;
-                StatusInfoBar.IsOpen = true;
-
-                if (_viewModel.IsExporting)
-                {
-                    StatusInfoBar.Severity = InfoBarSeverity.Informational;
-                }
-                else
-                {
-                    var failed = !_viewModel.LastExportSucceeded;
-                    StatusInfoBar.Severity = failed
-                        ? InfoBarSeverity.Error
-                        : InfoBarSeverity.Success;
-
-                    if (!failed)
-                    {
-                        // Nothing is left to cancel once the file is written.
-                        CloseButtonText = App.GetService<ILocalizationService>().GetString("ExportDlg_Close");
-                    }
-                }
+                // Nothing is left to cancel
+                CloseButtonText = _localization.GetString("ExportDlg_Close");
             }
         }
         finally
         {
-            IsPrimaryButtonEnabled = true;
+            IsPrimaryButtonEnabled = IsSecondaryButtonEnabled = true;
             deferral.Complete();
         }
+    }
+
+    private void OnShowInFolderClick(object sender, RoutedEventArgs e) => FileExplorer.Show(ViewModel.LastExportPath);
+
+    private string FormatLabel(ExportFormat format) => format switch
+    {
+        ExportFormat.Markdown => _localization.GetString("ExportDlg_FormatMarkdown"),
+        ExportFormat.Html => _localization.GetString("ExportDlg_FormatHtml"),
+        ExportFormat.Pdf => _localization.GetString("ExportDlg_FormatPdf"),
+        ExportFormat.Json => _localization.GetString("ExportDlg_FormatJson"),
+        ExportFormat.PlainText => _localization.GetString("ExportDlg_FormatPlainText"),
+        ExportFormat.Csv => _localization.GetString("ExportDlg_FormatCsv"),
+        ExportFormat.Docx => _localization.GetString("ExportDlg_FormatDocx"),
+        ExportFormat.Pptx => _localization.GetString("ExportDlg_FormatPptx"),
+        _ => format.ToString()
+    };
+
+    private string TemplateLabel(ExportTemplateId template) => template switch
+    {
+        ExportTemplateId.ResearchReport => _localization.GetString("ExportDlg_TemplateResearchReport"),
+        ExportTemplateId.ExecutiveSummary => _localization.GetString("ExportDlg_TemplateExecutiveSummary"),
+        ExportTemplateId.AnnotatedBibliography => _localization.GetString("ExportDlg_TemplateAnnotatedBibliography"),
+        _ => template.ToString()
+    };
+
+    /// <summary>A drop-down entry: the value it stands for and the name shown for it.</summary>
+    private sealed record Choice<T>(T Value, string Label)
+    {
+        public override string ToString() => Label;
     }
 }

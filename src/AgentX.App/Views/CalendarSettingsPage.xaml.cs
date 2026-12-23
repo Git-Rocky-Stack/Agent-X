@@ -1,3 +1,4 @@
+using AgentX.App.Helpers;
 using AgentX.App.ViewModels;
 using AgentX.Core.Services.Localization;
 using Microsoft.UI.Xaml;
@@ -46,19 +47,13 @@ public sealed partial class CalendarSettingsPage : Page
     /// Confirms before disconnecting a calendar account so synced credentials
     /// and state aren't removed on an accidental click.
     /// </summary>
-    private async System.Threading.Tasks.Task<bool> ConfirmDisconnectAsync(string accountName)
+    private async Task<bool> ConfirmDisconnectAsync(string accountName)
     {
         var localization = App.GetService<ILocalizationService>();
-        var dialog = new ContentDialog
-        {
-            Title = localization.GetString("CalSet_DisconnectConfirmTitle", accountName),
-            Content = localization.GetString("CalSet_DisconnectConfirmMessage", accountName),
-            PrimaryButtonText = localization.GetString("CalSet_DisconnectConfirmButton"),
-            CloseButtonText = localization.GetString("CalSet_DisconnectCancelButton"),
-            DefaultButton = ContentDialogButton.Close,
-            XamlRoot = this.XamlRoot
-        };
-
-        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+        return await ConfirmationDialog.ShowAsync(XamlRoot, new ConfirmationRequest(
+            localization.GetString("CalSet_DisconnectConfirmTitle", accountName),
+            localization.GetString("CalSet_DisconnectConfirmMessage", accountName),
+            localization.GetString("CalSet_DisconnectConfirmButton"),
+            localization.GetString("CalSet_DisconnectCancelButton")));
     }
 }

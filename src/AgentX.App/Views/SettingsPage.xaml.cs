@@ -135,17 +135,11 @@ public sealed partial class SettingsPage : Page
     private async void OnResetToDefaultsClick(object sender, RoutedEventArgs e)
     {
         var localization = App.GetService<ILocalizationService>();
-        var dialog = new ContentDialog
-        {
-            Title = localization.GetString("Settings_ResetConfirmTitle"),
-            Content = localization.GetString("Settings_ResetConfirmMessage"),
-            PrimaryButtonText = localization.GetString("Settings_ResetConfirmButton"),
-            CloseButtonText = localization.GetString("Settings_ResetCancelButton"),
-            DefaultButton = ContentDialogButton.Close,
-            XamlRoot = this.XamlRoot
-        };
-
-        if (await dialog.ShowAsync() == ContentDialogResult.Primary)
+        if (await ConfirmationDialog.ShowAsync(XamlRoot, new ConfirmationRequest(
+                localization.GetString("Settings_ResetConfirmTitle"),
+                localization.GetString("Settings_ResetConfirmMessage"),
+                localization.GetString("Settings_ResetConfirmButton"),
+                localization.GetString("Settings_ResetCancelButton"))))
         {
             await ViewModel.ResetToDefaultsCommand.ExecuteAsync(null);
         }

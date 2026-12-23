@@ -2028,13 +2028,14 @@
                                         <Setter Target="BackgroundElement.TabFocusNavigation" Value="Cycle" />
                                     </VisualState.Setters>
                                 </VisualState>
+                                <!-- The usual state: the dialog then puts its smoke layer behind the whole window
+                                     itself, so the layer must not be hidden here -->
                                 <VisualState x:Name="DialogShowingWithoutSmokeLayer">
                                     <VisualState.Setters>
                                         <Setter Target="PrimaryButton.IsTabStop" Value="True" />
                                         <Setter Target="SecondaryButton.IsTabStop" Value="True" />
                                         <Setter Target="CloseButton.IsTabStop" Value="True" />
                                         <Setter Target="LayoutRoot.Visibility" Value="Visible" />
-                                        <Setter Target="SmokeLayerBackground.Visibility" Value="Collapsed" />
                                     </VisualState.Setters>
                                 </VisualState>
                             </VisualStateGroup>
@@ -2114,13 +2115,14 @@
                                     HorizontalAlignment="Center"
                                     VerticalAlignment="Center">
                                 <controls:Faceplate>
-                                    <Grid x:Name="DialogSpace" Padding="32,28,32,28" RowSpacing="24">
+                                    <Grid x:Name="DialogSpace" Padding="32,20,32,12" RowSpacing="24">
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="*" />
                                             <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
-                                        <ScrollViewer x:Name="ContentScrollViewer" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled" ZoomMode="Disabled" IsTabStop="False">
-                                            <Grid>
+                                        <!-- It clips at its edges: the margin leaves room for a lamp's glow and a list's scroll bar -->
+                                        <ScrollViewer x:Name="ContentScrollViewer" Margin="-16,0,-16,0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled" ZoomMode="Disabled" IsTabStop="False">
+                                            <Grid Margin="16,0,16,0">
                                                 <Grid.RowDefinitions>
                                                     <RowDefinition Height="Auto" />
                                                     <RowDefinition Height="*" />

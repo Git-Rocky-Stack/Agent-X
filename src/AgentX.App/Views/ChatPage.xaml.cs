@@ -428,22 +428,12 @@ public sealed partial class ChatPage : Page
         }
 
         var exportViewModel = App.GetService<ExportViewModel>();
-        await exportViewModel.ExportConversationsCommand.ExecuteAsync(
-            new ExportBatchRequest(conversationIds, Title: "All Conversations"));
+        var savedPath = await exportViewModel.ExportConversationsAsync(conversationIds);
 
-        Log.Information(
-            "Batch export of {Count} conversations finished: {Status}",
-            conversationIds.Count,
-            exportViewModel.StatusMessage);
-
-        // The outcome used to reach only the log: tell the user where the file went, or why
-        // there is none. The success text is one sentence in the resources, so each language
-        // words the count and the path together.
         var notifications = App.GetService<AgentX.App.Services.INotificationService>();
         var localization = App.GetService<ILocalizationService>();
-        if (exportViewModel.LastExportSucceeded)
+        if (savedPath is not null)
         {
-            var savedPath = exportViewModel.LastExportPath ?? string.Empty;
             notifications.ShowSuccess(
                 localization.GetString("Export_CompleteTitle"),
                 localization.GetString("Export_ConversationsSaved", conversationIds.Count, savedPath),
@@ -451,7 +441,7 @@ public sealed partial class ChatPage : Page
         }
         else
         {
-            notifications.ShowError(localization.GetString("Export_FailedTitle"), exportViewModel.StatusMessage);
+            notifications.ShowError(localization.GetString("Export_FailedTitle"), exportViewModel.ErrorMessage);
         }
     }
 
@@ -459,15 +449,13 @@ public sealed partial class ChatPage : Page
     {
         if (ViewModel.ActiveConversationId is null) return;
 
-        var exportVm = App.GetService<ExportViewModel>();
         var localization = App.GetService<ILocalizationService>();
-        var dialog = new ExportDialog(exportVm);
-        dialog.SetConversation(
+        var dialog = new ExportDialog(
+            App.GetService<ExportViewModel>(),
+            localization,
             ViewModel.ActiveConversationId.Value,
             ViewModel.ActiveConversationTitle ?? localization.GetString("Chat_ExportUntitledConversation"));
-        dialog.XamlRoot = this.XamlRoot;
-
-        await dialog.ShowAsync();
+        await dialog.ShowOverAsync(XamlRoot);
     }
 
     /// <summary>

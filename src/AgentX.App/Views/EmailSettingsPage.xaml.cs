@@ -1,3 +1,4 @@
+using AgentX.App.Helpers;
 using AgentX.App.ViewModels;
 using AgentX.Core.Services.Localization;
 using Microsoft.UI.Xaml;
@@ -45,19 +46,13 @@ public sealed partial class EmailSettingsPage : Page
     /// Confirms before disconnecting an email account so synced credentials and
     /// state aren't removed on an accidental click.
     /// </summary>
-    private async System.Threading.Tasks.Task<bool> ConfirmDisconnectAsync(string accountName)
+    private async Task<bool> ConfirmDisconnectAsync(string accountName)
     {
         var localization = App.GetService<ILocalizationService>();
-        var dialog = new ContentDialog
-        {
-            Title = localization.GetString("EmailSet_DisconnectConfirmTitle", accountName),
-            Content = localization.GetString("EmailSet_DisconnectConfirmMessage", accountName),
-            PrimaryButtonText = localization.GetString("EmailSet_DisconnectConfirmButton"),
-            CloseButtonText = localization.GetString("EmailSet_DisconnectCancelButton"),
-            DefaultButton = ContentDialogButton.Close,
-            XamlRoot = this.XamlRoot
-        };
-
-        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+        return await ConfirmationDialog.ShowAsync(XamlRoot, new ConfirmationRequest(
+            localization.GetString("EmailSet_DisconnectConfirmTitle", accountName),
+            localization.GetString("EmailSet_DisconnectConfirmMessage", accountName),
+            localization.GetString("EmailSet_DisconnectConfirmButton"),
+            localization.GetString("EmailSet_DisconnectCancelButton")));
     }
 }

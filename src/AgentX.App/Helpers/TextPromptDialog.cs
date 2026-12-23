@@ -32,13 +32,9 @@ public static class TextPromptDialog
             },
             PrimaryButtonText = confirm,
             CloseButtonText = cancel,
-            DefaultButton = ContentDialogButton.Primary,
-            XamlRoot = xamlRoot,
-
-            // The popup layer is outside the tree the shift is set on (see ConfirmationDialog)
-            RequestedTheme = (xamlRoot.Content as FrameworkElement)?.RequestedTheme ?? ElementTheme.Default
+            DefaultButton = ContentDialogButton.Primary
         };
 
-        return await dialog.ShowAsync() == ContentDialogResult.Primary ? field.Text.Trim() : null;
+        return await dialog.ShowOverAsync(xamlRoot) == ContentDialogResult.Primary ? field.Text.Trim() : null;
     }
 }

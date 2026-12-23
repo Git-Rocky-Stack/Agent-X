@@ -670,7 +670,6 @@
   <data name="Ops_ActionSyncTimedOut" xml:space="preserve"><value>同步在 10 分钟后停止。请确认可以访问同步文件夹，然后重试。</value></data>
   <data name="Ops_ActionSyncFailed" xml:space="preserve"><value>同步失败。请确认可以访问同步文件夹，然后重试。</value></data>
   <data name="Main_WindowTitle" xml:space="preserve"><value>Agent-X</value></data>
-  <data name="Shortcut_CategoryNavigation" xml:space="preserve"><value>导航</value></data>
   <data name="Shortcut_CommandPalette" xml:space="preserve"><value>命令面板</value></data>
   <data name="Shortcut_SemanticSearch" xml:space="preserve"><value>语义搜索</value></data>
   <data name="Shortcut_NewConversation" xml:space="preserve"><value>新建对话</value></data>
@@ -678,19 +677,14 @@
   <data name="Shortcut_Settings" xml:space="preserve"><value>设置</value></data>
   <data name="Shortcut_Analytics" xml:space="preserve"><value>Analytics(分析)</value></data>
   <data name="Shortcut_Operations" xml:space="preserve"><value>Operations(运行状况)</value></data>
-  <data name="Shortcut_CategoryQuickAccess" xml:space="preserve"><value>快速访问</value></data>
-  <data name="Shortcut_QuickAccessPage" xml:space="preserve"><value>{0} (Ctrl+{1})</value></data>
   <data name="Shortcut_PageChat" xml:space="preserve"><value>AI Chat</value></data>
   <data name="Shortcut_PageAskFiles" xml:space="preserve"><value>向您的文件提问</value></data>
   <data name="Shortcut_PageCollections" xml:space="preserve"><value>合集</value></data>
   <data name="Shortcut_PageModelManager" xml:space="preserve"><value>模型管理器</value></data>
-  <data name="Shortcut_CategoryActions" xml:space="preserve"><value>操作</value></data>
   <data name="Shortcut_Workflows" xml:space="preserve"><value>工作流</value></data>
   <data name="Shortcut_WebImport" xml:space="preserve"><value>网页导入</value></data>
   <data name="Shortcut_Dashboard" xml:space="preserve"><value>仪表板</value></data>
   <data name="Shortcut_KnowledgeGraph" xml:space="preserve"><value>知识图谱</value></data>
-  <data name="Shortcut_CategoryHelp" xml:space="preserve"><value>帮助</value></data>
-  <data name="Shortcut_ShowKeyboardShortcuts" xml:space="preserve"><value>显示键盘快捷键</value></data>
   <data name="Shortcut_KeyboardShortcuts" xml:space="preserve"><value>键盘快捷键</value></data>
   <data name="Shortcut_JumpTo" xml:space="preserve"><value>跳转</value></data>
   <data name="Inbox_TargetCollectionOverline.Text" xml:space="preserve"><value>目标合集</value></data>
@@ -1411,14 +1405,11 @@
   <data name="WfBuilder_Run.Content" xml:space="preserve"><value>运行</value></data>
   <data name="WfBuilder_Cancel2.Content" xml:space="preserve"><value>取消</value></data>
   <data name="WfBuilder_Running.Text" xml:space="preserve"><value>正在运行:</value></data>
-  <data name="Export_ExportingConversation" xml:space="preserve"><value>正在导出会话...</value></data>
   <data name="Export_ExportedTo" xml:space="preserve"><value>已导出到 {0}</value></data>
-  <data name="Export_Failed" xml:space="preserve"><value>导出失败：{0}</value></data>
-  <data name="Export_ExportingCollection" xml:space="preserve"><value>正在导出合集...</value></data>
-  <data name="Export_CollectionExportedTo" xml:space="preserve"><value>合集已导出到 {0}</value></data>
-  <data name="Export_CopyFailedNotFound" xml:space="preserve"><value>复制失败：找不到该会话</value></data>
-  <data name="Export_CopiedAsMarkdown" xml:space="preserve"><value>已将会话以 Markdown 格式复制到剪贴板</value></data>
-  <data name="Export_CopyFailed" xml:space="preserve"><value>复制失败：{0}</value></data>
+  <data name="Export_Failed" xml:space="preserve"><value>未保存任何内容。请重试；原因见日志。</value></data>
+  <data name="Export_CopyFailedNotFound" xml:space="preserve"><value>未复制任何内容：此会话已不存在。</value></data>
+  <data name="Export_CopiedAsMarkdown" xml:space="preserve"><value>已以 Markdown 格式复制到剪贴板</value></data>
+  <data name="Export_CopyFailed" xml:space="preserve"><value>未复制任何内容。请重试；原因见日志。</value></data>
   <data name="WebImport_EnterValidUrl" xml:space="preserve"><value>请输入有效的 URL</value></data>
   <data name="WebImport_PreviewLoaded" xml:space="preserve"><value>预览已加载</value></data>
   <data name="WebImport_ExtractFailed" xml:space="preserve"><value>提取失败：{0}</value></data>
@@ -1915,7 +1906,7 @@
   <data name="ExportDlg_IncludeModelInfo.Header" xml:space="preserve"><value>包含模型信息</value></data>
   <data name="ExportDlg_IncludeMetadata.Header" xml:space="preserve"><value>包含元数据</value></data>
   <data name="ExportDlg_IncludeTimestamps.Header" xml:space="preserve"><value>包含时间戳</value></data>
-  <data name="JumpTo_JumpToPageDocumentPh.PlaceholderText" xml:space="preserve"><value>跳转到页面、文档或会话</value></data>
+  <data name="JumpTo_JumpToPageDocumentPh.PlaceholderText" xml:space="preserve"><value>输入页面、文档或会话的名称</value></data>
   <data name="Privacy_PrivacyPolicy.Text" xml:space="preserve"><value>隐私政策</value></data>
   <data name="Privacy_EffectiveDateFebruary26.Text" xml:space="preserve"><value>生效日期:2026 年 2 月 26 日</value></data>
   <data name="Privacy_StrategiaXWeUs.Text" xml:space="preserve"><value>Strategia-X(以下称“我们”)运营 Agent-X。本隐私政策说明您使用我们的桌面应用程序时,我们如何处理您的信息。</value></data>
@@ -2091,9 +2082,9 @@
   <data name="Backup_RestoreButton" xml:space="preserve"><value>还原</value></data>
   <data name="Backup_CancelButton" xml:space="preserve"><value>取消</value></data>
   <data name="Backup_RestoreConfirmTitle" xml:space="preserve"><value>从备份还原？</value></data>
-  <data name="Backup_RestoreConfirmMessage" xml:space="preserve"><value>还原将覆盖您当前的知识库：文档、会话和工作流将被替换为备份中的内容。此操作无法撤消，之后必须重启 Agent-X。是否继续？</value></data>
+  <data name="Backup_RestoreConfirmMessage" xml:space="preserve"><value>还原将覆盖您当前的知识库：文档、会话和工作流将被替换为备份中的内容。此操作无法撤消，之后必须重启 Agent-X。</value></data>
   <data name="Backup_DeleteConfirmTitle" xml:space="preserve"><value>删除备份？</value></data>
-  <data name="Backup_DeleteConfirmMessage" xml:space="preserve"><value>这将永久删除所选的备份文件。此操作无法撤消。是否继续？</value></data>
+  <data name="Backup_DeleteConfirmMessage" xml:space="preserve"><value>这将永久删除所选的备份文件。此操作无法撤消。</value></data>
   <data name="Backup_DeleteButton" xml:space="preserve"><value>删除</value></data>
   <data name="Backup_TypeManual" xml:space="preserve"><value>手动</value></data>
   <data name="Backup_TypeScheduled" xml:space="preserve"><value>计划</value></data>
@@ -2106,7 +2097,7 @@
   <data name="WfBuilder_DialogCancel" xml:space="preserve"><value>取消</value></data>
   <data name="WfBuilder_ExportResultTitle" xml:space="preserve"><value>导出工作流结果</value></data>
   <data name="WfBuilder_ExportStoredRunTitle" xml:space="preserve"><value>导出已保存的运行（{0}）</value></data>
-  <data name="WfBuilder_ExportDialogInstructions" xml:space="preserve"><value>将此工作流结果导出到 Agent-X 的默认导出目录。</value></data>
+  <data name="WfBuilder_ExportDialogInstructions" xml:space="preserve"><value>将此结果以文件形式保存到数据文件夹的 Exports 文件夹中。</value></data>
   <data name="WfBuilder_ExportDialogFormat" xml:space="preserve"><value>格式</value></data>
   <data name="WfBuilder_ExportDialogIncludeMetadata" xml:space="preserve"><value>包含元数据</value></data>
   <data name="WfBuilder_ExportDialogExport" xml:space="preserve"><value>导出</value></data>
@@ -2118,16 +2109,16 @@
   <data name="Settings_ShortcutSaveSettings" xml:space="preserve"><value>保存设置</value></data>
   <data name="Settings_ShortcutCategory" xml:space="preserve"><value>设置</value></data>
   <data name="Settings_ResetConfirmTitle" xml:space="preserve"><value>恢复默认值？</value></data>
-  <data name="Settings_ResetConfirmMessage" xml:space="preserve"><value>这将把此页面上的设置恢复为默认值，并清除您输入的 API 密钥和实例 URL。主题、语言、监视文件夹、本地 API 令牌和数据库加密将保持不变。是否继续？</value></data>
+  <data name="Settings_ResetConfirmMessage" xml:space="preserve"><value>这将把此页面上的设置恢复为默认值，并清除您输入的 API 密钥和实例 URL。主题、语言、监视文件夹、本地 API 令牌和数据库加密将保持不变。</value></data>
   <data name="Settings_ResetConfirmButton" xml:space="preserve"><value>重置</value></data>
   <data name="Settings_ResetCancelButton" xml:space="preserve"><value>取消</value></data>
   <data name="EmailSet_DisconnectConfirmTitle" xml:space="preserve"><value>断开 {0} 的连接？</value></data>
-  <data name="EmailSet_DisconnectConfirmMessage" xml:space="preserve"><value>这将移除与 {0} 的连接并停止同步。若要再次使用，需要重新连接并重新授权。是否继续？</value></data>
+  <data name="EmailSet_DisconnectConfirmMessage" xml:space="preserve"><value>这将移除与 {0} 的连接并停止同步。若要再次使用，需要重新连接并重新授权。</value></data>
   <data name="EmailSet_DisconnectConfirmButton" xml:space="preserve"><value>断开连接</value></data>
   <data name="EmailSet_DisconnectCancelButton" xml:space="preserve"><value>取消</value></data>
   <data name="EmailSet_AccountOutlook" xml:space="preserve"><value>Outlook 邮件</value></data>
   <data name="CalSet_DisconnectConfirmTitle" xml:space="preserve"><value>断开 {0} 的连接？</value></data>
-  <data name="CalSet_DisconnectConfirmMessage" xml:space="preserve"><value>这将移除与 {0} 的连接并停止同步。若要再次使用，需要重新连接并重新授权。是否继续？</value></data>
+  <data name="CalSet_DisconnectConfirmMessage" xml:space="preserve"><value>这将移除与 {0} 的连接并停止同步。若要再次使用，需要重新连接并重新授权。</value></data>
   <data name="CalSet_DisconnectConfirmButton" xml:space="preserve"><value>断开连接</value></data>
   <data name="CalSet_DisconnectCancelButton" xml:space="preserve"><value>取消</value></data>
   <data name="CalSet_AccountGoogle" xml:space="preserve"><value>Google 日历</value></data>
@@ -2218,7 +2209,6 @@
   <data name="CollMgr_AddDocumentsCounts" xml:space="preserve"><value>已添加：{0} 个。已在此合集中：{1} 个。失败：{2} 个。</value></data>
   <data name="Dash_AcknowledgeConflictTip.ToolTipService.ToolTip" xml:space="preserve"><value>确认冲突</value></data>
   <data name="Dash_AcknowledgeConflictTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>确认冲突</value></data>
-  <data name="ExportDlg_CopyAsMarkdown.Content" xml:space="preserve"><value>复制为 Markdown</value></data>
   <data name="Plugin_MultiSelectTip.ToolTipService.ToolTip" xml:space="preserve"><value>选择多个插件</value></data>
   <data name="Plugin_MultiSelectTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>选择多个插件</value></data>
   <data name="Plugin_SelectedRun.Text" xml:space="preserve"><value>已选：</value></data>
@@ -2229,8 +2219,6 @@
   <data name="Plugin_SelectPluginBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>选择插件</value></data>
   <data name="Chat_ResearchModeToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>研究模式</value></data>
   <data name="Vault_DismissDuplicateWarning.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>取消导入</value></data>
-  <data name="Notification_Dismiss.ToolTipService.ToolTip" xml:space="preserve"><value>关闭</value></data>
-  <data name="Notification_Dismiss.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>关闭</value></data>
   <data name="Chat_MergeToMainTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>合并到主线</value></data>
   <data name="Chat_DeleteBranchTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>删除分支</value></data>
   <data name="Chat_EditMessageTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>编辑消息</value></data>
@@ -2452,11 +2440,10 @@
   <data name="ExportDlg_FormatCsv" xml:space="preserve"><value>CSV 电子表格 (.csv)</value></data>
   <data name="ExportDlg_FormatDocx" xml:space="preserve"><value>Word 文档 (.docx)</value></data>
   <data name="ExportDlg_FormatPptx" xml:space="preserve"><value>PowerPoint 演示文稿 (.pptx)</value></data>
-  <data name="ExportDlg_TemplateNone" xml:space="preserve"><value>(无)</value></data>
+  <data name="ExportDlg_TemplateNone" xml:space="preserve"><value>无</value></data>
   <data name="ExportDlg_TemplateResearchReport" xml:space="preserve"><value>研究报告</value></data>
   <data name="ExportDlg_TemplateExecutiveSummary" xml:space="preserve"><value>执行摘要</value></data>
   <data name="ExportDlg_TemplateAnnotatedBibliography" xml:space="preserve"><value>注释书目</value></data>
-  <data name="ExportDlg_TitleFormat" xml:space="preserve"><value>导出：{0}</value></data>
   <data name="Startup_PassphrasePlaceholder" xml:space="preserve"><value>输入数据库密码短语</value></data>
   <data name="Startup_UnlockTitle" xml:space="preserve"><value>解锁 Agent-X 数据库</value></data>
   <data name="Startup_UnlockButton" xml:space="preserve"><value>解锁</value></data>
@@ -2955,8 +2942,6 @@
   <data name="Dash_BeliefAcknowledgeFailed" xml:space="preserve"><value>无法保存。请重试。</value></data>
   <data name="Annot_Exported" xml:space="preserve"><value>已导出到 {1} 的注释：{0}</value></data>
   <data name="Chat_MessageTokens" xml:space="preserve"><value>Token：{0}</value></data>
-  <data name="Export_ExportingConversations" xml:space="preserve"><value>正在导出会话：{0}</value></data>
-  <data name="Export_ExportedConversations" xml:space="preserve"><value>已导出的会话：{0}</value></data>
   <data name="Export_ConversationsSaved" xml:space="preserve"><value>已导出的会话：{0}。已保存到 {1}</value></data>
   <data name="Inbox_AcceptedCount" xml:space="preserve"><value>已接受的项：{0}</value></data>
   <data name="Inbox_AcceptedWithFailures" xml:space="preserve"><value>{0}，未接受且仍在等待：{1}</value></data>
@@ -3083,4 +3068,12 @@
   <data name="Chat_BranchOrigin" xml:space="preserve"><value>来自：{0}</value></data>
   <data name="Chat_BranchesAtMessage" xml:space="preserve"><value>分支：{0}</value></data>
   <data name="Chat_CreateBranchName" xml:space="preserve"><value>名称</value></data>
+  <data name="Shortcut_CategoryCommands" xml:space="preserve"><value>命令</value></data>
+  <data name="Shortcut_CategoryPages" xml:space="preserve"><value>页面</value></data>
+  <data name="JumpTo_Title.CloseButtonText" xml:space="preserve"><value>取消</value></data>
+  <data name="Cheatsheet_Dialog.CloseButtonText" xml:space="preserve"><value>关闭</value></data>
+  <data name="JumpTo_NoMatch.Text" xml:space="preserve"><value>没有叫此名称的页面、文档或会话。</value></data>
+  <data name="ExportDlg_ExportConversation.SecondaryButtonText" xml:space="preserve"><value>复制为 Markdown</value></data>
+  <data name="ExportDlg_ShowInFolder.Content" xml:space="preserve"><value>在文件夹中显示</value></data>
+  <data name="Export_AllConversationsTitle" xml:space="preserve"><value>所有会话</value></data>
 </root>

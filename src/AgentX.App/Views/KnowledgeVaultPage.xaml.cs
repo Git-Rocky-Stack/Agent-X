@@ -356,17 +356,11 @@ public sealed partial class KnowledgeVaultPage : Page
             : (localization.GetString("Vault_DeleteDocumentsTitle"),
                localization.GetString("Vault_DeleteDocumentsBody", request.Count));
 
-        var dialog = new ContentDialog
-        {
-            Title = title,
-            Content = body,
-            PrimaryButtonText = localization.GetString("Vault_DeleteConfirm"),
-            CloseButtonText = localization.GetString("Vault_DeleteCancel"),
-            DefaultButton = ContentDialogButton.Close,
-            XamlRoot = this.XamlRoot
-        };
-
-        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+        return await ConfirmationDialog.ShowAsync(XamlRoot, new ConfirmationRequest(
+            title,
+            body,
+            localization.GetString("Vault_DeleteConfirm"),
+            localization.GetString("Vault_DeleteCancel")));
     }
 
     // Preview annotations

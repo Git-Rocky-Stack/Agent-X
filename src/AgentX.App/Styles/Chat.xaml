@@ -81,7 +81,70 @@
         <Setter Property="Background" Value="Transparent" />
     </Style>
 
-    <!-- The same row where it holds keys of its own: this is the plate, and the texts and keys lie
+    <!-- The container of a row in a list on a display: the chosen one is lit solid and its lettering
+         goes dark, as in the rail -->
+    <Style x:Key="DisplayListItemStyle" TargetType="ListViewItem">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Foreground" Value="{ThemeResource LcdPhosphorBrush}" />
+        <Setter Property="Padding" Value="12,0,12,0" />
+        <!-- The scroll bar stands beside the rows, not on them -->
+        <Setter Property="Margin" Value="0,0,12,0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
+        <Setter Property="FocusVisualMargin" Value="1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ListViewItem">
+                    <Grid Background="Transparent">
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="Lit.Opacity" Value="0.16" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="Lit.Opacity" Value="0.28" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Selected">
+                                    <VisualState.Setters>
+                                        <Setter Target="Lit.Opacity" Value="1" />
+                                        <Setter Target="Row.Foreground" Value="{ThemeResource VoidBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PointerOverSelected">
+                                    <VisualState.Setters>
+                                        <Setter Target="Lit.Opacity" Value="1" />
+                                        <Setter Target="Row.Foreground" Value="{ThemeResource VoidBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="PressedSelected">
+                                    <VisualState.Setters>
+                                        <Setter Target="Lit.Opacity" Value="1" />
+                                        <Setter Target="Row.Foreground" Value="{ThemeResource VoidBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Border x:Name="Lit" Background="{ThemeResource LcdPhosphorBrush}" Opacity="0" />
+                        <ContentPresenter x:Name="Row"
+                                          Padding="{TemplateBinding Padding}"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalContentAlignment="Center" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- A row on a side plate that holds keys of its own: this is the plate, and the texts and keys lie
          on it (the texts are not hit-testable, so a press anywhere else opens the row). -->
     <Style x:Key="PlateRowStyle" TargetType="RadioButton">
         <Setter Property="HorizontalAlignment" Value="Stretch" />

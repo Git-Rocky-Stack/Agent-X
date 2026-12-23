@@ -55,7 +55,6 @@
             <SolidColorBrush x:Key="CardHoverBrush" Color="#1FFFFFFF" />
 
             <!-- Milled lines -->
-            <SolidColorBrush x:Key="HairlineBrush" Color="#1FFFFFFF" />
 
             <!-- Lettering on the plate -->
             <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFDFE3E8" />
@@ -83,7 +82,6 @@
 
             <!-- Displays. Dark glass with lit lettering in both modes: cyan is what the machine reports, amber is what you set. -->
             <SolidColorBrush x:Key="WellBrush" Color="#FF072029" />
-            <SolidColorBrush x:Key="WellBorderBrush" Color="#FF000000" />
             <SolidColorBrush x:Key="WellTextBrush" Color="#FF8AE8FF" />
             <SolidColorBrush x:Key="WellTextSecondaryBrush" Color="#FF55B3D2" />
             <SolidColorBrush x:Key="VoidBrush" Color="#FF04090C" />
@@ -222,7 +220,6 @@
             <SolidColorBrush x:Key="CardHoverBrush" Color="#66FFFFFF" />
 
             <!-- Milled lines -->
-            <SolidColorBrush x:Key="HairlineBrush" Color="#33000000" />
 
             <!-- Lettering on the plate -->
             <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FF121417" />
@@ -250,7 +247,6 @@
 
             <!-- Displays. Dark glass with lit lettering in both modes: cyan is what the machine reports, amber is what you set. -->
             <SolidColorBrush x:Key="WellBrush" Color="#FF072029" />
-            <SolidColorBrush x:Key="WellBorderBrush" Color="#FF000000" />
             <SolidColorBrush x:Key="WellTextBrush" Color="#FF8AE8FF" />
             <SolidColorBrush x:Key="WellTextSecondaryBrush" Color="#FF55B3D2" />
             <SolidColorBrush x:Key="VoidBrush" Color="#FF04090C" />
@@ -401,11 +397,9 @@
 
             <!-- Console hardware brushes -->
             <SolidColorBrush x:Key="RingBrush" Color="{ThemeResource SystemColorHighlightColor}" />
-            <SolidColorBrush x:Key="HairlineBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
 
             <!-- Recessed wells (HC: flat window surfaces) -->
             <SolidColorBrush x:Key="WellBrush" Color="{ThemeResource SystemColorWindowColor}" />
-            <SolidColorBrush x:Key="WellBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="WellTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="WellTextSecondaryBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
             <SolidColorBrush x:Key="VoidBrush" Color="{ThemeResource SystemColorWindowColor}" />

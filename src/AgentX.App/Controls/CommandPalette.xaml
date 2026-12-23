@@ -21,10 +21,8 @@
                 Tapped="BackdropLayer_Tapped" />
 
         <!-- =======================================================
-             FLOATING COMMAND PALETTE CARD
-             A small plate with one field and one display. Rows are built in
-             code-behind from the pages
-             the navigation rail registers, so the two can never drift.
+             A small plate with one field and one display. Rows are built in code-behind from the
+             pages the navigation rail registers, so the two can never drift.
              ======================================================= -->
         <controls:Faceplate x:Name="PaletteCard"
                             Width="560"

@@ -342,7 +342,7 @@ AI Chat does not search the Knowledge Vault. Ask about your documents in [Ask Yo
 - Right-click a conversation to pin, unpin, or delete it (deletion asks first). The folder button in the top bar moves the open conversation to Work, Research, Personal, Archive, or a named folder. Conversations cannot be renamed, and there is no clear-all command.
 - `Ctrl+N` (anywhere) or `Ctrl+Shift+N` (on the chat page) starts a new conversation; `Ctrl+B` shows or hides the conversation list.
 - Each conversation keeps its own history. When a conversation no longer fits in the Context Window set in Settings, Agent-X keeps the latest messages and the earlier ones that best match the new question, and may add a summary of the rest.
-- **Export conversation** (top bar) saves the open conversation as Markdown, HTML, PDF, JSON, plain text, CSV, Word (.docx), or PowerPoint (.pptx), with switches for **Include citations**, **Include model info**, **Include metadata**, and **Include timestamps**; a Markdown export can follow a template (Research Report, Executive Summary, or Annotated Bibliography). **Copy as Markdown** in the same dialog puts the conversation on the clipboard instead. **Export all conversations** (bottom of the conversation list) saves every listed conversation in one Markdown file. Files go to the Exports folder under the Agent-X data folder, and Agent-X says where.
+- **Export conversation** (top bar) saves the open conversation as Markdown, HTML, PDF, JSON, plain text, CSV, Word (.docx), or PowerPoint (.pptx), with switches for **Include citations**, **Include model info**, **Include metadata**, and **Include timestamps**; a Markdown export can follow a template (Research Report, Executive Summary, or Annotated Bibliography). **Copy as Markdown** in the same dialog puts the conversation on the clipboard instead, and **Show in Folder** opens the folder of the file just saved. **Export all conversations** (bottom of the conversation list) saves every listed conversation in one Markdown file. Files go to the Exports folder under the Agent-X data folder, and Agent-X says where.
 - Every answer is saved with the name of the model that wrote it, and a Research Mode answer with the web pages it was given. In the export dialog, **Include citations** lists each answer's sources under it (numbered as its [n] markers) and **Include model info** names its model.
 
 ### Prompt and context tools
@@ -1001,7 +1001,7 @@ Open the command palette with `Ctrl+K` or `Ctrl+Shift+P`. Type to filter the pag
 
 ### Jump To
 
-Open Jump To with `Ctrl+P` to open a page, a document, or a conversation by name. It lists every page, including **Onboarding**, the 50 most recently imported documents, and 50 conversations (pinned first, then the most recently updated); open older items from the Knowledge Vault or AI Chat.
+Open Jump To with `Ctrl+P` to open a page, a document, or a conversation by name. It lists every page, including **Onboarding**, then your documents and conversations. The list shows up to 100 rows; every document and conversation can be found by typing its name.
 
 ### Keyboard Shortcuts list
 

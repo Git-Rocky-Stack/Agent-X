@@ -250,6 +250,23 @@
         <Setter Property="TextWrapping" Value="Wrap" />
     </Style>
 
+    <!-- A row in a list on a display. The ink comes from the row, which goes dark when it is lit. -->
+    <Style x:Key="DisplayRowStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource FontMono}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="LineHeight" Value="18" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- What stands at the end of such a row -->
+    <Style x:Key="DisplayRowNoteStyle" TargetType="TextBlock" BasedOn="{StaticResource DisplayRowStyle}">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Opacity" Value="0.8" />
+    </Style>
+
     <!-- The label beside a lit value -->
     <Style x:Key="StreamDimStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource FontMono}" />

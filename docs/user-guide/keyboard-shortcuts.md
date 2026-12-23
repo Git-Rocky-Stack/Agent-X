@@ -57,11 +57,11 @@ The palette lists the rail's pages under their rail names and groups, then three
 | `Enter` | Open the selected item |
 | `Esc` | Close Jump To |
 
-Jump To lists every page (including Onboarding, which is how you reopen the first-run wizard), up to 50 documents and up to 50 conversations. Pages appear under their internal names in English, which differ from the rail in places: for example "Chat" (AI Chat), "Search" (Semantic Search), "Digest" (Weekly Digest), "Inbox" (Smart Inbox) and "Sync Settings" (Collaborative Sync).
+Jump To lists every page under the name the rail gives it (plus Onboarding, which is how you reopen the first-run wizard), then your documents and conversations. The list shows up to 100 rows; every document and conversation can be found by typing its name.
 
 ### The Keyboard Shortcuts dialog
 
-`F1` (or `Ctrl+Shift+/`) lists the global shortcuts grouped as Navigation, Quick Access, Actions and Help, and adds the group of the page you are on, marked "Current page". It is a read-only list; there is no search box.
+`F1` (or `Ctrl+Shift+/`) lists the shortcuts of the page you are on first, marked "Current page", then the ones that work everywhere, grouped as Commands and Pages. Chords that do the same thing stand in one row. It is a read-only list; there is no search box.
 
 ---
 

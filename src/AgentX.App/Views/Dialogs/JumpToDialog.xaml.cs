@@ -6,41 +6,39 @@ using Windows.System;
 
 namespace AgentX.App.Views.Dialogs;
 
+/// <summary>Opens a page, a document or a conversation by name.</summary>
 public sealed partial class JumpToDialog : ContentDialog
 {
     public JumpToDialog(JumpToViewModel viewModel)
     {
         ViewModel = viewModel;
         InitializeComponent();
-        Loaded += JumpToDialog_Loaded;
+        Loaded += OnLoaded;
     }
 
     public JumpToViewModel ViewModel { get; }
 
-    private async void JumpToDialog_Loaded(object sender, RoutedEventArgs e)
+    private async void OnLoaded(object sender, RoutedEventArgs e)
     {
-        await ViewModel.LoadAsync();
-        if (ViewModel.Results.Count > 0)
-        {
-            ResultsList.SelectedIndex = 0;
-        }
-
         SearchBox.Focus(FocusState.Programmatic);
+        await ViewModel.LoadAsync();
+        SelectFirst();
     }
 
     private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
     {
         ViewModel.Query = SearchBox.Text;
-        ResultsList.SelectedIndex = ViewModel.Results.Count > 0 ? 0 : -1;
+        SelectFirst();
     }
 
+    /// <summary>The field keeps the focus: the arrows move the lit row and Enter opens it.</summary>
     private async void SearchBox_KeyDown(object sender, KeyRoutedEventArgs e)
     {
         switch (e.Key)
         {
             case VirtualKey.Enter:
                 e.Handled = true;
-                await ExecuteSelectedAsync();
+                await OpenAsync(ResultsList.SelectedItem as JumpToItem);
                 break;
             case VirtualKey.Down:
                 e.Handled = true;
@@ -53,44 +51,25 @@ public sealed partial class JumpToDialog : ContentDialog
         }
     }
 
-    private async void ResultsList_KeyDown(object sender, KeyRoutedEventArgs e)
-    {
-        if (e.Key != VirtualKey.Enter) return;
+    private async void OnResultClick(object sender, ItemClickEventArgs e) =>
+        await OpenAsync(e.ClickedItem as JumpToItem);
 
-        e.Handled = true;
-        await ExecuteSelectedAsync();
+    private void SelectFirst() => ResultsList.SelectedIndex = ViewModel.Results.Count > 0 ? 0 : -1;
+
+    private void MoveSelection(int step)
+    {
+        var count = ViewModel.Results.Count;
+        if (count == 0) return;
+
+        ResultsList.SelectedIndex = (ResultsList.SelectedIndex + step + count) % count;
+        ResultsList.ScrollIntoView(ResultsList.SelectedItem);
     }
 
-    private async void ResultsList_DoubleTapped(object sender, DoubleTappedRoutedEventArgs e)
-        => await ExecuteSelectedAsync();
-
-    private void MoveSelection(int delta)
+    private async Task OpenAsync(JumpToItem? item)
     {
-        if (ViewModel.Results.Count == 0)
-        {
-            ResultsList.SelectedIndex = -1;
-            return;
-        }
+        if (item is null) return;
 
-        var next = ResultsList.SelectedIndex + delta;
-        if (next < 0)
-        {
-            next = ViewModel.Results.Count - 1;
-        }
-        else if (next >= ViewModel.Results.Count)
-        {
-            next = 0;
-        }
-
-        ResultsList.SelectedIndex = next;
-        ResultsList.ScrollIntoView(ViewModel.Results[next]);
-    }
-
-    private async Task ExecuteSelectedAsync()
-    {
-        if (ResultsList.SelectedItem is not JumpToItem item) return;
-
-        await ViewModel.ExecuteAsync(item);
         Hide();
+        await ViewModel.ExecuteAsync(item);
     }
 }

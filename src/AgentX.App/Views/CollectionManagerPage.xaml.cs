@@ -81,20 +81,12 @@ public sealed partial class CollectionManagerPage : Page
         }
 
         var exportViewModel = App.GetService<ExportViewModel>();
-        await exportViewModel.ExportCollectionCommand.ExecuteAsync(
-            new ExportCollectionRequest(collectionId));
+        var savedPath = await exportViewModel.ExportCollectionAsync(collectionId);
 
-        Log.Information("Collection {CollectionId} export finished: {Status}",
-            collectionId, exportViewModel.StatusMessage);
-
-        // The outcome used to reach only the log: tell the user where the file went, or why
-        // there is none. The success text is one sentence in the resources, so each language
-        // words the file name and the path together.
         var notifications = App.GetService<AgentX.App.Services.INotificationService>();
         var localization = App.GetService<ILocalizationService>();
-        if (exportViewModel.LastExportSucceeded)
+        if (savedPath is not null)
         {
-            var savedPath = exportViewModel.LastExportPath ?? string.Empty;
             notifications.ShowSuccess(
                 localization.GetString("Export_CompleteTitle"),
                 localization.GetString("Export_CollectionSaved", Path.GetFileName(savedPath), savedPath),
@@ -102,7 +94,7 @@ public sealed partial class CollectionManagerPage : Page
         }
         else
         {
-            notifications.ShowError(localization.GetString("Export_FailedTitle"), exportViewModel.StatusMessage);
+            notifications.ShowError(localization.GetString("Export_FailedTitle"), exportViewModel.ErrorMessage);
         }
     }
 

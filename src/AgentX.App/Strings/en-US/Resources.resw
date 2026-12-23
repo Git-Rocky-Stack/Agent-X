@@ -919,7 +919,6 @@
   <data name="Ops_ActionSyncTimedOut" xml:space="preserve"><value>Sync was stopped after 10 minutes. Check that the sync folder can be reached, then try again.</value></data>
   <data name="Ops_ActionSyncFailed" xml:space="preserve"><value>Sync failed. Check that the sync folder can be reached, then try again.</value></data>
   <data name="Main_WindowTitle" xml:space="preserve"><value>Agent-X</value></data>
-  <data name="Shortcut_CategoryNavigation" xml:space="preserve"><value>Navigation</value></data>
   <data name="Shortcut_CommandPalette" xml:space="preserve"><value>Command Palette</value></data>
   <data name="Shortcut_SemanticSearch" xml:space="preserve"><value>Semantic Search</value></data>
   <data name="Shortcut_NewConversation" xml:space="preserve"><value>New Conversation</value></data>
@@ -927,19 +926,14 @@
   <data name="Shortcut_Settings" xml:space="preserve"><value>Settings</value></data>
   <data name="Shortcut_Analytics" xml:space="preserve"><value>Analytics</value></data>
   <data name="Shortcut_Operations" xml:space="preserve"><value>Operations</value></data>
-  <data name="Shortcut_CategoryQuickAccess" xml:space="preserve"><value>Quick Access</value></data>
-  <data name="Shortcut_QuickAccessPage" xml:space="preserve"><value>{0} (Ctrl+{1})</value></data>
   <data name="Shortcut_PageChat" xml:space="preserve"><value>AI Chat</value></data>
   <data name="Shortcut_PageAskFiles" xml:space="preserve"><value>Ask Your Files</value></data>
   <data name="Shortcut_PageCollections" xml:space="preserve"><value>Collections</value></data>
   <data name="Shortcut_PageModelManager" xml:space="preserve"><value>Model Manager</value></data>
-  <data name="Shortcut_CategoryActions" xml:space="preserve"><value>Actions</value></data>
   <data name="Shortcut_Workflows" xml:space="preserve"><value>Workflows</value></data>
   <data name="Shortcut_WebImport" xml:space="preserve"><value>Web Import</value></data>
   <data name="Shortcut_Dashboard" xml:space="preserve"><value>Dashboard</value></data>
   <data name="Shortcut_KnowledgeGraph" xml:space="preserve"><value>Knowledge Graph</value></data>
-  <data name="Shortcut_CategoryHelp" xml:space="preserve"><value>Help</value></data>
-  <data name="Shortcut_ShowKeyboardShortcuts" xml:space="preserve"><value>Show Keyboard Shortcuts</value></data>
   <data name="Shortcut_KeyboardShortcuts" xml:space="preserve"><value>Keyboard Shortcuts</value></data>
   <data name="Shortcut_JumpTo" xml:space="preserve"><value>Jump To</value></data>
   <data name="Inbox_TargetCollectionOverline.Text" xml:space="preserve"><value>Target collection</value></data>
@@ -1660,14 +1654,11 @@
   <data name="WfBuilder_Run.Content" xml:space="preserve"><value>Run</value></data>
   <data name="WfBuilder_Cancel2.Content" xml:space="preserve"><value>Cancel</value></data>
   <data name="WfBuilder_Running.Text" xml:space="preserve"><value>Running:</value></data>
-  <data name="Export_ExportingConversation" xml:space="preserve"><value>Exporting conversation...</value></data>
   <data name="Export_ExportedTo" xml:space="preserve"><value>Exported to {0}</value></data>
-  <data name="Export_Failed" xml:space="preserve"><value>Export failed: {0}</value></data>
-  <data name="Export_ExportingCollection" xml:space="preserve"><value>Exporting collection...</value></data>
-  <data name="Export_CollectionExportedTo" xml:space="preserve"><value>Collection exported to {0}</value></data>
-  <data name="Export_CopyFailedNotFound" xml:space="preserve"><value>Copy failed: the conversation could not be found</value></data>
-  <data name="Export_CopiedAsMarkdown" xml:space="preserve"><value>Conversation copied to clipboard as Markdown</value></data>
-  <data name="Export_CopyFailed" xml:space="preserve"><value>Copy failed: {0}</value></data>
+  <data name="Export_Failed" xml:space="preserve"><value>Nothing was saved. Try again; the log has the reason.</value></data>
+  <data name="Export_CopyFailedNotFound" xml:space="preserve"><value>Nothing was copied: this conversation no longer exists.</value></data>
+  <data name="Export_CopiedAsMarkdown" xml:space="preserve"><value>Copied to the clipboard as Markdown</value></data>
+  <data name="Export_CopyFailed" xml:space="preserve"><value>Nothing was copied. Try again; the log has the reason.</value></data>
   <data name="WebImport_EnterValidUrl" xml:space="preserve"><value>Please enter a valid URL</value></data>
   <data name="WebImport_PreviewLoaded" xml:space="preserve"><value>Preview loaded</value></data>
   <data name="WebImport_ExtractFailed" xml:space="preserve"><value>Failed to extract: {0}</value></data>
@@ -2164,7 +2155,7 @@
   <data name="ExportDlg_IncludeModelInfo.Header" xml:space="preserve"><value>Include model info</value></data>
   <data name="ExportDlg_IncludeMetadata.Header" xml:space="preserve"><value>Include metadata</value></data>
   <data name="ExportDlg_IncludeTimestamps.Header" xml:space="preserve"><value>Include timestamps</value></data>
-  <data name="JumpTo_JumpToPageDocumentPh.PlaceholderText" xml:space="preserve"><value>Jump to page, document, or conversation</value></data>
+  <data name="JumpTo_JumpToPageDocumentPh.PlaceholderText" xml:space="preserve"><value>Type the name of a page, document or conversation</value></data>
   <data name="Privacy_PrivacyPolicy.Text" xml:space="preserve"><value>Privacy Policy</value></data>
   <data name="Privacy_EffectiveDateFebruary26.Text" xml:space="preserve"><value>Effective Date: February 26, 2026</value></data>
   <data name="Privacy_StrategiaXWeUs.Text" xml:space="preserve"><value>Strategia-X ('we', 'us', 'our') operates Agent-X. This Privacy Policy explains how we handle your information when you use our desktop application.</value></data>
@@ -2340,9 +2331,9 @@
   <data name="Backup_RestoreButton" xml:space="preserve"><value>Restore</value></data>
   <data name="Backup_CancelButton" xml:space="preserve"><value>Cancel</value></data>
   <data name="Backup_RestoreConfirmTitle" xml:space="preserve"><value>Restore from Backup?</value></data>
-  <data name="Backup_RestoreConfirmMessage" xml:space="preserve"><value>Restoring will overwrite your current knowledge base: documents, conversations, and workflows will be replaced with the backup's contents. This cannot be undone, and Agent-X must be restarted afterwards. Continue?</value></data>
+  <data name="Backup_RestoreConfirmMessage" xml:space="preserve"><value>Restoring will overwrite your current knowledge base: documents, conversations, and workflows will be replaced with the backup's contents. This cannot be undone, and Agent-X must be restarted afterwards.</value></data>
   <data name="Backup_DeleteConfirmTitle" xml:space="preserve"><value>Delete Backup?</value></data>
-  <data name="Backup_DeleteConfirmMessage" xml:space="preserve"><value>This permanently deletes the selected backup file. This cannot be undone. Continue?</value></data>
+  <data name="Backup_DeleteConfirmMessage" xml:space="preserve"><value>This permanently deletes the selected backup file. This cannot be undone.</value></data>
   <data name="Backup_DeleteButton" xml:space="preserve"><value>Delete</value></data>
   <data name="Backup_TypeManual" xml:space="preserve"><value>Manual</value></data>
   <data name="Backup_TypeScheduled" xml:space="preserve"><value>Scheduled</value></data>
@@ -2355,7 +2346,7 @@
   <data name="WfBuilder_DialogCancel" xml:space="preserve"><value>Cancel</value></data>
   <data name="WfBuilder_ExportResultTitle" xml:space="preserve"><value>Export Workflow Result</value></data>
   <data name="WfBuilder_ExportStoredRunTitle" xml:space="preserve"><value>Export Stored Run ({0})</value></data>
-  <data name="WfBuilder_ExportDialogInstructions" xml:space="preserve"><value>Export this workflow result to the default Agent-X export directory.</value></data>
+  <data name="WfBuilder_ExportDialogInstructions" xml:space="preserve"><value>Saves this result as a file in the Exports folder of the data folder.</value></data>
   <data name="WfBuilder_ExportDialogFormat" xml:space="preserve"><value>Format</value></data>
   <data name="WfBuilder_ExportDialogIncludeMetadata" xml:space="preserve"><value>Include metadata</value></data>
   <data name="WfBuilder_ExportDialogExport" xml:space="preserve"><value>Export</value></data>
@@ -2367,16 +2358,16 @@
   <data name="Settings_ShortcutSaveSettings" xml:space="preserve"><value>Save settings</value></data>
   <data name="Settings_ShortcutCategory" xml:space="preserve"><value>Settings</value></data>
   <data name="Settings_ResetConfirmTitle" xml:space="preserve"><value>Reset to Defaults?</value></data>
-  <data name="Settings_ResetConfirmMessage" xml:space="preserve"><value>This restores the settings on this page to their defaults and clears the API keys and instance URL you entered. Your theme, language, watch folders, Local API token and database encryption stay as they are. Continue?</value></data>
+  <data name="Settings_ResetConfirmMessage" xml:space="preserve"><value>This restores the settings on this page to their defaults and clears the API keys and instance URL you entered. Your theme, language, watch folders, Local API token and database encryption stay as they are.</value></data>
   <data name="Settings_ResetConfirmButton" xml:space="preserve"><value>Reset</value></data>
   <data name="Settings_ResetCancelButton" xml:space="preserve"><value>Cancel</value></data>
   <data name="EmailSet_DisconnectConfirmTitle" xml:space="preserve"><value>Disconnect {0}?</value></data>
-  <data name="EmailSet_DisconnectConfirmMessage" xml:space="preserve"><value>This removes the {0} connection and stops syncing. You'll need to reconnect and re-authorize to use it again. Continue?</value></data>
+  <data name="EmailSet_DisconnectConfirmMessage" xml:space="preserve"><value>This removes the {0} connection and stops syncing. You'll need to reconnect and re-authorize to use it again.</value></data>
   <data name="EmailSet_DisconnectConfirmButton" xml:space="preserve"><value>Disconnect</value></data>
   <data name="EmailSet_DisconnectCancelButton" xml:space="preserve"><value>Cancel</value></data>
   <data name="EmailSet_AccountOutlook" xml:space="preserve"><value>Outlook Email</value></data>
   <data name="CalSet_DisconnectConfirmTitle" xml:space="preserve"><value>Disconnect {0}?</value></data>
-  <data name="CalSet_DisconnectConfirmMessage" xml:space="preserve"><value>This removes the {0} connection and stops syncing. You'll need to reconnect and re-authorize to use it again. Continue?</value></data>
+  <data name="CalSet_DisconnectConfirmMessage" xml:space="preserve"><value>This removes the {0} connection and stops syncing. You'll need to reconnect and re-authorize to use it again.</value></data>
   <data name="CalSet_DisconnectConfirmButton" xml:space="preserve"><value>Disconnect</value></data>
   <data name="CalSet_DisconnectCancelButton" xml:space="preserve"><value>Cancel</value></data>
   <data name="CalSet_AccountGoogle" xml:space="preserve"><value>Google Calendar</value></data>
@@ -2467,7 +2458,6 @@
   <data name="CollMgr_AddDocumentsCounts" xml:space="preserve"><value>Added: {0}. Already in this collection: {1}. Failed: {2}.</value></data>
   <data name="Dash_AcknowledgeConflictTip.ToolTipService.ToolTip" xml:space="preserve"><value>Acknowledge conflict</value></data>
   <data name="Dash_AcknowledgeConflictTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Acknowledge conflict</value></data>
-  <data name="ExportDlg_CopyAsMarkdown.Content" xml:space="preserve"><value>Copy as Markdown</value></data>
   <data name="Plugin_MultiSelectTip.ToolTipService.ToolTip" xml:space="preserve"><value>Select multiple plugins</value></data>
   <data name="Plugin_MultiSelectTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Select multiple plugins</value></data>
   <data name="Plugin_SelectedRun.Text" xml:space="preserve"><value>Selected:</value></data>
@@ -2478,8 +2468,6 @@
   <data name="Plugin_SelectPluginBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Select plugin</value></data>
   <data name="Chat_ResearchModeToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Research mode</value></data>
   <data name="Vault_DismissDuplicateWarning.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Cancel the import</value></data>
-  <data name="Notification_Dismiss.ToolTipService.ToolTip" xml:space="preserve"><value>Dismiss</value></data>
-  <data name="Notification_Dismiss.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Dismiss</value></data>
   <data name="Chat_MergeToMainTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Merge to main</value></data>
   <data name="Chat_DeleteBranchTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Delete branch</value></data>
   <data name="Chat_EditMessageTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Edit message</value></data>
@@ -2562,11 +2550,10 @@
   <data name="ExportDlg_FormatCsv" xml:space="preserve"><value>CSV spreadsheet (.csv)</value></data>
   <data name="ExportDlg_FormatDocx" xml:space="preserve"><value>Word document (.docx)</value></data>
   <data name="ExportDlg_FormatPptx" xml:space="preserve"><value>PowerPoint presentation (.pptx)</value></data>
-  <data name="ExportDlg_TemplateNone" xml:space="preserve"><value>(None)</value></data>
+  <data name="ExportDlg_TemplateNone" xml:space="preserve"><value>None</value></data>
   <data name="ExportDlg_TemplateResearchReport" xml:space="preserve"><value>Research report</value></data>
   <data name="ExportDlg_TemplateExecutiveSummary" xml:space="preserve"><value>Executive summary</value></data>
   <data name="ExportDlg_TemplateAnnotatedBibliography" xml:space="preserve"><value>Annotated bibliography</value></data>
-  <data name="ExportDlg_TitleFormat" xml:space="preserve"><value>Export: {0}</value></data>
   <data name="Startup_PassphrasePlaceholder" xml:space="preserve"><value>Enter your database passphrase</value></data>
   <data name="Startup_UnlockTitle" xml:space="preserve"><value>Unlock your Agent-X database</value></data>
   <data name="Startup_UnlockButton" xml:space="preserve"><value>Unlock</value></data>
@@ -3065,8 +3052,6 @@
   <data name="Dash_BeliefAcknowledgeFailed" xml:space="preserve"><value>This could not be saved. Try again.</value></data>
   <data name="Annot_Exported" xml:space="preserve"><value>Annotations exported to {1}: {0}</value></data>
   <data name="Chat_MessageTokens" xml:space="preserve"><value>Tokens: {0}</value></data>
-  <data name="Export_ExportingConversations" xml:space="preserve"><value>Exporting conversations: {0}</value></data>
-  <data name="Export_ExportedConversations" xml:space="preserve"><value>Conversations exported: {0}</value></data>
   <data name="Export_ConversationsSaved" xml:space="preserve"><value>Conversations exported: {0}. Saved to {1}</value></data>
   <data name="Inbox_AcceptedCount" xml:space="preserve"><value>Items accepted: {0}</value></data>
   <data name="Inbox_AcceptedWithFailures" xml:space="preserve"><value>{0}, not accepted and still waiting: {1}</value></data>
@@ -3193,4 +3178,12 @@
   <data name="Chat_BranchOrigin" xml:space="preserve"><value>From: {0}</value></data>
   <data name="Chat_BranchesAtMessage" xml:space="preserve"><value>Branches: {0}</value></data>
   <data name="Chat_CreateBranchName" xml:space="preserve"><value>Name</value></data>
+  <data name="Shortcut_CategoryCommands" xml:space="preserve"><value>Commands</value></data>
+  <data name="Shortcut_CategoryPages" xml:space="preserve"><value>Pages</value></data>
+  <data name="JumpTo_Title.CloseButtonText" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Cheatsheet_Dialog.CloseButtonText" xml:space="preserve"><value>Close</value></data>
+  <data name="JumpTo_NoMatch.Text" xml:space="preserve"><value>No page, document or conversation has that name.</value></data>
+  <data name="ExportDlg_ExportConversation.SecondaryButtonText" xml:space="preserve"><value>Copy as Markdown</value></data>
+  <data name="ExportDlg_ShowInFolder.Content" xml:space="preserve"><value>Show in Folder</value></data>
+  <data name="Export_AllConversationsTitle" xml:space="preserve"><value>All conversations</value></data>
 </root>

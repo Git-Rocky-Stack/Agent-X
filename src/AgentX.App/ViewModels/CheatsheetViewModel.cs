@@ -1,23 +1,22 @@
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Linq;
 using AgentX.Core.Services.Localization;
 using AgentX.Core.Services.Shortcuts;
-using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AgentX.App.ViewModels;
 
-public sealed class CheatsheetGroup
-{
-    public required string Header { get; init; }
-    public required IReadOnlyList<ShortcutDescriptor> Items { get; init; }
-    public bool IsCurrentScope { get; init; }
+/// <summary>What a shortcut does, and every chord that does it.</summary>
+public sealed record CheatsheetRow(string Label, IReadOnlyList<string> Chords);
 
-    /// <summary>The "Current page" marker, in the user's language, on the group of the page in view.</summary>
-    public string CurrentScopeLabel { get; init; } = string.Empty;
-}
+/// <summary>Shortcuts that belong together.</summary>
+/// <param name="Header">What the group is called.</param>
+/// <param name="Rows">Its shortcuts, in the order they were registered.</param>
+/// <param name="CurrentScopeLabel">"Current page" on the group of the page in view, otherwise empty.</param>
+public sealed record CheatsheetGroup(string Header, IReadOnlyList<CheatsheetRow> Rows, string CurrentScopeLabel);
 
-public partial class CheatsheetViewModel : ObservableObject
+/// <summary>
+/// The shortcuts that work right now: those of the page in view first, then the ones that work
+/// everywhere. Chords that do the same thing share one row.
+/// </summary>
+public sealed class CheatsheetViewModel
 {
     public CheatsheetViewModel(
         IShortcutRegistry registry,
@@ -27,26 +26,19 @@ public partial class CheatsheetViewModel : ObservableObject
         var available = string.IsNullOrWhiteSpace(activeScopeName)
             ? registry.All().Where(d => d.Scope.IsGlobal)
             : registry.ForScope(activeScopeName);
-
         var currentPage = localization.GetString("Cheatsheet_CurrentPage");
 
-        Groups = new ObservableCollection<CheatsheetGroup>(
-            available
-                .GroupBy(d => d.Category ?? (d.Scope.IsGlobal ? ShortcutScope.Global.Name : d.Scope.Name))
-                .OrderBy(g => g.Key)
-                .Select(g =>
-                {
-                    var isCurrentScope = !string.IsNullOrWhiteSpace(activeScopeName)
-                        && g.Any(d => !d.Scope.IsGlobal && d.Scope.Name == activeScopeName);
-                    return new CheatsheetGroup
-                    {
-                        Header = g.Key,
-                        Items = g.OrderBy(d => d.Label).ToArray(),
-                        IsCurrentScope = isCurrentScope,
-                        CurrentScopeLabel = isCurrentScope ? currentPage : string.Empty,
-                    };
-                }));
+        Groups = available
+            .GroupBy(d => d.Category ?? d.Scope.Name)
+            .OrderBy(group => group.All(d => d.Scope.IsGlobal))
+            .Select(group => new CheatsheetGroup(
+                group.Key,
+                group.GroupBy(d => d.Label)
+                    .Select(row => new CheatsheetRow(row.Key, row.Select(d => d.DisplayChord).ToList()))
+                    .ToList(),
+                group.All(d => d.Scope.IsGlobal) ? string.Empty : currentPage))
+            .ToList();
     }
 
-    public ObservableCollection<CheatsheetGroup> Groups { get; }
+    public IReadOnlyList<CheatsheetGroup> Groups { get; }
 }

@@ -670,7 +670,6 @@
   <data name="Ops_ActionSyncTimedOut" xml:space="preserve"><value>La sincronización se detuvo tras 10 minutos. Compruebe que se puede acceder a la carpeta de sincronización y vuelva a intentarlo.</value></data>
   <data name="Ops_ActionSyncFailed" xml:space="preserve"><value>La sincronización falló. Compruebe que se puede acceder a la carpeta de sincronización y vuelva a intentarlo.</value></data>
   <data name="Main_WindowTitle" xml:space="preserve"><value>Agent-X</value></data>
-  <data name="Shortcut_CategoryNavigation" xml:space="preserve"><value>Navegación</value></data>
   <data name="Shortcut_CommandPalette" xml:space="preserve"><value>Paleta de comandos</value></data>
   <data name="Shortcut_SemanticSearch" xml:space="preserve"><value>Búsqueda semántica</value></data>
   <data name="Shortcut_NewConversation" xml:space="preserve"><value>Nueva conversación</value></data>
@@ -678,19 +677,14 @@
   <data name="Shortcut_Settings" xml:space="preserve"><value>Configuración</value></data>
   <data name="Shortcut_Analytics" xml:space="preserve"><value>Analytics</value></data>
   <data name="Shortcut_Operations" xml:space="preserve"><value>Operations</value></data>
-  <data name="Shortcut_CategoryQuickAccess" xml:space="preserve"><value>Acceso rápido</value></data>
-  <data name="Shortcut_QuickAccessPage" xml:space="preserve"><value>{0} (Ctrl+{1})</value></data>
   <data name="Shortcut_PageChat" xml:space="preserve"><value>AI Chat</value></data>
   <data name="Shortcut_PageAskFiles" xml:space="preserve"><value>Pregunta a tus archivos</value></data>
   <data name="Shortcut_PageCollections" xml:space="preserve"><value>Colecciones</value></data>
   <data name="Shortcut_PageModelManager" xml:space="preserve"><value>Gestor de modelos</value></data>
-  <data name="Shortcut_CategoryActions" xml:space="preserve"><value>Acciones</value></data>
   <data name="Shortcut_Workflows" xml:space="preserve"><value>Workflows</value></data>
   <data name="Shortcut_WebImport" xml:space="preserve"><value>Importación web</value></data>
   <data name="Shortcut_Dashboard" xml:space="preserve"><value>Panel</value></data>
   <data name="Shortcut_KnowledgeGraph" xml:space="preserve"><value>Grafo de conocimiento</value></data>
-  <data name="Shortcut_CategoryHelp" xml:space="preserve"><value>Ayuda</value></data>
-  <data name="Shortcut_ShowKeyboardShortcuts" xml:space="preserve"><value>Mostrar atajos de teclado</value></data>
   <data name="Shortcut_KeyboardShortcuts" xml:space="preserve"><value>Atajos de teclado</value></data>
   <data name="Shortcut_JumpTo" xml:space="preserve"><value>Ir a</value></data>
   <data name="Inbox_TargetCollectionOverline.Text" xml:space="preserve"><value>Colección de destino</value></data>
@@ -1411,14 +1405,11 @@
   <data name="WfBuilder_Run.Content" xml:space="preserve"><value>Ejecutar</value></data>
   <data name="WfBuilder_Cancel2.Content" xml:space="preserve"><value>Cancelar</value></data>
   <data name="WfBuilder_Running.Text" xml:space="preserve"><value>Ejecutando:</value></data>
-  <data name="Export_ExportingConversation" xml:space="preserve"><value>Exportando conversación...</value></data>
   <data name="Export_ExportedTo" xml:space="preserve"><value>Exportado a {0}</value></data>
-  <data name="Export_Failed" xml:space="preserve"><value>Error al exportar: {0}</value></data>
-  <data name="Export_ExportingCollection" xml:space="preserve"><value>Exportando colección...</value></data>
-  <data name="Export_CollectionExportedTo" xml:space="preserve"><value>Colección exportada a {0}</value></data>
-  <data name="Export_CopyFailedNotFound" xml:space="preserve"><value>Error al copiar: no se encontró la conversación</value></data>
-  <data name="Export_CopiedAsMarkdown" xml:space="preserve"><value>Conversación copiada al portapapeles como Markdown</value></data>
-  <data name="Export_CopyFailed" xml:space="preserve"><value>Error al copiar: {0}</value></data>
+  <data name="Export_Failed" xml:space="preserve"><value>No se guardó nada. Vuelva a intentarlo; el motivo está en el registro.</value></data>
+  <data name="Export_CopyFailedNotFound" xml:space="preserve"><value>No se copió nada: esta conversación ya no existe.</value></data>
+  <data name="Export_CopiedAsMarkdown" xml:space="preserve"><value>Copiada al portapapeles como Markdown</value></data>
+  <data name="Export_CopyFailed" xml:space="preserve"><value>No se copió nada. Vuelva a intentarlo; el motivo está en el registro.</value></data>
   <data name="WebImport_EnterValidUrl" xml:space="preserve"><value>Introduzca una URL válida</value></data>
   <data name="WebImport_PreviewLoaded" xml:space="preserve"><value>Vista previa cargada</value></data>
   <data name="WebImport_ExtractFailed" xml:space="preserve"><value>No se pudo extraer: {0}</value></data>
@@ -1915,7 +1906,7 @@
   <data name="ExportDlg_IncludeModelInfo.Header" xml:space="preserve"><value>Incluir información del modelo</value></data>
   <data name="ExportDlg_IncludeMetadata.Header" xml:space="preserve"><value>Incluir metadatos</value></data>
   <data name="ExportDlg_IncludeTimestamps.Header" xml:space="preserve"><value>Incluir marcas de tiempo</value></data>
-  <data name="JumpTo_JumpToPageDocumentPh.PlaceholderText" xml:space="preserve"><value>Ir a una página, documento o conversación</value></data>
+  <data name="JumpTo_JumpToPageDocumentPh.PlaceholderText" xml:space="preserve"><value>Nombre de una página, documento o conversación</value></data>
   <data name="Privacy_PrivacyPolicy.Text" xml:space="preserve"><value>Política de privacidad</value></data>
   <data name="Privacy_EffectiveDateFebruary26.Text" xml:space="preserve"><value>Fecha de entrada en vigor: 26 de febrero de 2026</value></data>
   <data name="Privacy_StrategiaXWeUs.Text" xml:space="preserve"><value>Strategia-X ('nosotros', 'nos', 'nuestro') opera Agent-X. Esta Política de privacidad explica cómo tratamos su información cuando utiliza nuestra aplicación de escritorio.</value></data>
@@ -2091,9 +2082,9 @@
   <data name="Backup_RestoreButton" xml:space="preserve"><value>Restaurar</value></data>
   <data name="Backup_CancelButton" xml:space="preserve"><value>Cancelar</value></data>
   <data name="Backup_RestoreConfirmTitle" xml:space="preserve"><value>¿Restaurar desde la copia de seguridad?</value></data>
-  <data name="Backup_RestoreConfirmMessage" xml:space="preserve"><value>La restauración sobrescribirá su base de conocimiento actual: los documentos, las conversaciones y los workflows se reemplazarán por el contenido de la copia de seguridad. Esta acción no se puede deshacer y después habrá que reiniciar Agent-X. ¿Desea continuar?</value></data>
+  <data name="Backup_RestoreConfirmMessage" xml:space="preserve"><value>La restauración sobrescribirá su base de conocimiento actual: los documentos, las conversaciones y los workflows se reemplazarán por el contenido de la copia de seguridad. Esta acción no se puede deshacer y después habrá que reiniciar Agent-X.</value></data>
   <data name="Backup_DeleteConfirmTitle" xml:space="preserve"><value>¿Eliminar la copia de seguridad?</value></data>
-  <data name="Backup_DeleteConfirmMessage" xml:space="preserve"><value>Se eliminará de forma permanente el archivo de copia de seguridad seleccionado. Esta acción no se puede deshacer. ¿Desea continuar?</value></data>
+  <data name="Backup_DeleteConfirmMessage" xml:space="preserve"><value>Se eliminará de forma permanente el archivo de copia de seguridad seleccionado. Esta acción no se puede deshacer.</value></data>
   <data name="Backup_DeleteButton" xml:space="preserve"><value>Eliminar</value></data>
   <data name="Backup_TypeManual" xml:space="preserve"><value>Manual</value></data>
   <data name="Backup_TypeScheduled" xml:space="preserve"><value>Programada</value></data>
@@ -2106,7 +2097,7 @@
   <data name="WfBuilder_DialogCancel" xml:space="preserve"><value>Cancelar</value></data>
   <data name="WfBuilder_ExportResultTitle" xml:space="preserve"><value>Exportar resultado del flujo de trabajo</value></data>
   <data name="WfBuilder_ExportStoredRunTitle" xml:space="preserve"><value>Exportar ejecución guardada ({0})</value></data>
-  <data name="WfBuilder_ExportDialogInstructions" xml:space="preserve"><value>Exporte este resultado del flujo de trabajo al directorio de exportación predeterminado de Agent-X.</value></data>
+  <data name="WfBuilder_ExportDialogInstructions" xml:space="preserve"><value>Guarda este resultado como archivo en la carpeta Exports de la carpeta de datos.</value></data>
   <data name="WfBuilder_ExportDialogFormat" xml:space="preserve"><value>Formato</value></data>
   <data name="WfBuilder_ExportDialogIncludeMetadata" xml:space="preserve"><value>Incluir metadatos</value></data>
   <data name="WfBuilder_ExportDialogExport" xml:space="preserve"><value>Exportar</value></data>
@@ -2118,16 +2109,16 @@
   <data name="Settings_ShortcutSaveSettings" xml:space="preserve"><value>Guardar configuración</value></data>
   <data name="Settings_ShortcutCategory" xml:space="preserve"><value>Configuración</value></data>
   <data name="Settings_ResetConfirmTitle" xml:space="preserve"><value>¿Restablecer valores predeterminados?</value></data>
-  <data name="Settings_ResetConfirmMessage" xml:space="preserve"><value>Esto restablece los ajustes de esta página a sus valores predeterminados y borra las claves de API y la URL de la instancia que haya introducido. El tema, el idioma, las carpetas vigiladas, el token de la API local y el cifrado de la base de datos se mantienen como están. ¿Desea continuar?</value></data>
+  <data name="Settings_ResetConfirmMessage" xml:space="preserve"><value>Esto restablece los ajustes de esta página a sus valores predeterminados y borra las claves de API y la URL de la instancia que haya introducido. El tema, el idioma, las carpetas vigiladas, el token de la API local y el cifrado de la base de datos se mantienen como están.</value></data>
   <data name="Settings_ResetConfirmButton" xml:space="preserve"><value>Restablecer</value></data>
   <data name="Settings_ResetCancelButton" xml:space="preserve"><value>Cancelar</value></data>
   <data name="EmailSet_DisconnectConfirmTitle" xml:space="preserve"><value>¿Desconectar {0}?</value></data>
-  <data name="EmailSet_DisconnectConfirmMessage" xml:space="preserve"><value>Esto quita la conexión con {0} y detiene la sincronización. Para volver a usarla, tendrá que conectarse y autorizarla de nuevo. ¿Desea continuar?</value></data>
+  <data name="EmailSet_DisconnectConfirmMessage" xml:space="preserve"><value>Esto quita la conexión con {0} y detiene la sincronización. Para volver a usarla, tendrá que conectarse y autorizarla de nuevo.</value></data>
   <data name="EmailSet_DisconnectConfirmButton" xml:space="preserve"><value>Desconectar</value></data>
   <data name="EmailSet_DisconnectCancelButton" xml:space="preserve"><value>Cancelar</value></data>
   <data name="EmailSet_AccountOutlook" xml:space="preserve"><value>Correo de Outlook</value></data>
   <data name="CalSet_DisconnectConfirmTitle" xml:space="preserve"><value>¿Desconectar {0}?</value></data>
-  <data name="CalSet_DisconnectConfirmMessage" xml:space="preserve"><value>Esto quita la conexión con {0} y detiene la sincronización. Para volver a usarla, tendrá que conectarse y autorizarla de nuevo. ¿Desea continuar?</value></data>
+  <data name="CalSet_DisconnectConfirmMessage" xml:space="preserve"><value>Esto quita la conexión con {0} y detiene la sincronización. Para volver a usarla, tendrá que conectarse y autorizarla de nuevo.</value></data>
   <data name="CalSet_DisconnectConfirmButton" xml:space="preserve"><value>Desconectar</value></data>
   <data name="CalSet_DisconnectCancelButton" xml:space="preserve"><value>Cancelar</value></data>
   <data name="CalSet_AccountGoogle" xml:space="preserve"><value>Google Calendar</value></data>
@@ -2218,7 +2209,6 @@
   <data name="CollMgr_AddDocumentsCounts" xml:space="preserve"><value>Añadidos: {0}. Ya estaban en esta colección: {1}. Con error: {2}.</value></data>
   <data name="Dash_AcknowledgeConflictTip.ToolTipService.ToolTip" xml:space="preserve"><value>Confirmar conflicto</value></data>
   <data name="Dash_AcknowledgeConflictTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Confirmar conflicto</value></data>
-  <data name="ExportDlg_CopyAsMarkdown.Content" xml:space="preserve"><value>Copiar como Markdown</value></data>
   <data name="Plugin_MultiSelectTip.ToolTipService.ToolTip" xml:space="preserve"><value>Seleccionar varios plugins</value></data>
   <data name="Plugin_MultiSelectTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Seleccionar varios plugins</value></data>
   <data name="Plugin_SelectedRun.Text" xml:space="preserve"><value>Selección:</value></data>
@@ -2229,8 +2219,6 @@
   <data name="Plugin_SelectPluginBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Seleccionar plugin</value></data>
   <data name="Chat_ResearchModeToggle.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Modo investigación</value></data>
   <data name="Vault_DismissDuplicateWarning.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Cancelar la importación</value></data>
-  <data name="Notification_Dismiss.ToolTipService.ToolTip" xml:space="preserve"><value>Descartar</value></data>
-  <data name="Notification_Dismiss.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Descartar</value></data>
   <data name="Chat_MergeToMainTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Fusionar con la principal</value></data>
   <data name="Chat_DeleteBranchTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Eliminar rama</value></data>
   <data name="Chat_EditMessageTip.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Editar mensaje</value></data>
@@ -2452,11 +2440,10 @@
   <data name="ExportDlg_FormatCsv" xml:space="preserve"><value>Hoja de cálculo CSV (.csv)</value></data>
   <data name="ExportDlg_FormatDocx" xml:space="preserve"><value>Documento de Word (.docx)</value></data>
   <data name="ExportDlg_FormatPptx" xml:space="preserve"><value>Presentación de PowerPoint (.pptx)</value></data>
-  <data name="ExportDlg_TemplateNone" xml:space="preserve"><value>(Ninguna)</value></data>
+  <data name="ExportDlg_TemplateNone" xml:space="preserve"><value>Ninguna</value></data>
   <data name="ExportDlg_TemplateResearchReport" xml:space="preserve"><value>Informe de investigación</value></data>
   <data name="ExportDlg_TemplateExecutiveSummary" xml:space="preserve"><value>Resumen ejecutivo</value></data>
   <data name="ExportDlg_TemplateAnnotatedBibliography" xml:space="preserve"><value>Bibliografía comentada</value></data>
-  <data name="ExportDlg_TitleFormat" xml:space="preserve"><value>Exportar: {0}</value></data>
   <data name="Startup_PassphrasePlaceholder" xml:space="preserve"><value>Introduzca la frase de contraseña de la base de datos</value></data>
   <data name="Startup_UnlockTitle" xml:space="preserve"><value>Desbloquear la base de datos de Agent-X</value></data>
   <data name="Startup_UnlockButton" xml:space="preserve"><value>Desbloquear</value></data>
@@ -2955,8 +2942,6 @@
   <data name="Dash_BeliefAcknowledgeFailed" xml:space="preserve"><value>No se pudo guardar. Inténtelo de nuevo.</value></data>
   <data name="Annot_Exported" xml:space="preserve"><value>Anotaciones exportadas a {1}: {0}</value></data>
   <data name="Chat_MessageTokens" xml:space="preserve"><value>Tokens: {0}</value></data>
-  <data name="Export_ExportingConversations" xml:space="preserve"><value>Exportando conversaciones: {0}</value></data>
-  <data name="Export_ExportedConversations" xml:space="preserve"><value>Conversaciones exportadas: {0}</value></data>
   <data name="Export_ConversationsSaved" xml:space="preserve"><value>Conversaciones exportadas: {0}. Guardadas en {1}</value></data>
   <data name="Inbox_AcceptedCount" xml:space="preserve"><value>Elementos aceptados: {0}</value></data>
   <data name="Inbox_AcceptedWithFailures" xml:space="preserve"><value>{0}, no aceptados y aún en espera: {1}</value></data>
@@ -3083,4 +3068,12 @@
   <data name="Chat_BranchOrigin" xml:space="preserve"><value>De: {0}</value></data>
   <data name="Chat_BranchesAtMessage" xml:space="preserve"><value>Ramas: {0}</value></data>
   <data name="Chat_CreateBranchName" xml:space="preserve"><value>Nombre</value></data>
+  <data name="Shortcut_CategoryCommands" xml:space="preserve"><value>Comandos</value></data>
+  <data name="Shortcut_CategoryPages" xml:space="preserve"><value>Páginas</value></data>
+  <data name="JumpTo_Title.CloseButtonText" xml:space="preserve"><value>Cancelar</value></data>
+  <data name="Cheatsheet_Dialog.CloseButtonText" xml:space="preserve"><value>Cerrar</value></data>
+  <data name="JumpTo_NoMatch.Text" xml:space="preserve"><value>Ninguna página, documento o conversación tiene ese nombre.</value></data>
+  <data name="ExportDlg_ExportConversation.SecondaryButtonText" xml:space="preserve"><value>Copiar como Markdown</value></data>
+  <data name="ExportDlg_ShowInFolder.Content" xml:space="preserve"><value>Mostrar en carpeta</value></data>
+  <data name="Export_AllConversationsTitle" xml:space="preserve"><value>Todas las conversaciones</value></data>
 </root>

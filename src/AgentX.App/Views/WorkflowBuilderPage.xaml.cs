@@ -99,7 +99,6 @@ public sealed partial class WorkflowBuilderPage : Page
             CloseButtonText = localization.GetString("WfBuilder_DialogCancel"),
             DefaultButton = ContentDialogButton.Primary,
             IsPrimaryButtonEnabled = !string.IsNullOrWhiteSpace(importBox.Text),
-            XamlRoot = this.XamlRoot,
             Content = new StackPanel
             {
                 Spacing = 16,
@@ -121,7 +120,7 @@ public sealed partial class WorkflowBuilderPage : Page
             dialog.IsPrimaryButtonEnabled = !string.IsNullOrWhiteSpace(importBox.Text);
         };
 
-        if (await dialog.ShowAsync() == ContentDialogResult.Primary)
+        if (await dialog.ShowOverAsync(XamlRoot) == ContentDialogResult.Primary)
         {
             await ViewModel.ImportWorkflowCommand.ExecuteAsync(importBox.Text);
         }
@@ -177,11 +176,10 @@ public sealed partial class WorkflowBuilderPage : Page
             PrimaryButtonText = localization.GetString("WfBuilder_ExportDialogExport"),
             CloseButtonText = localization.GetString("WfBuilder_DialogCancel"),
             DefaultButton = ContentDialogButton.Primary,
-            XamlRoot = this.XamlRoot,
             Content = new StackPanel
             {
                 Spacing = 20,
-                MinWidth = 420,
+                MinWidth = 400,
                 Children =
                 {
                     new TextBlock
@@ -195,7 +193,7 @@ public sealed partial class WorkflowBuilderPage : Page
             }
         };
 
-        if (await dialog.ShowAsync() == ContentDialogResult.Primary)
+        if (await dialog.ShowOverAsync(XamlRoot) == ContentDialogResult.Primary)
         {
             var options = new ExportOptions
             {

@@ -201,19 +201,20 @@ public class ShortcutCatalogTests
     [Fact]
     public void Labels_and_categories_are_the_ones_the_keyboard_shortcuts_dialog_should_show()
     {
-        // The Ctrl+number shortcuts showed the pages' internal tags ("AskFiles (Ctrl+3)").
+        // The Ctrl+number shortcuts showed the pages' internal tags ("AskFiles").
         var registry = new ShortcutRegistry();
         new ShortcutCatalog(registry, ReswLocalization.For()).SeedDefaults(NoopActions());
 
         var byId = registry.All().ToDictionary(s => s.Id);
-        byId["nav.page3"].Label.Should().Be("Ask Your Files (Ctrl+3)");
-        byId["nav.page8"].Label.Should().Be("Model Manager (Ctrl+8)");
-        byId["nav.page3"].Category.Should().Be("Quick Access");
+        byId["nav.page3"].Label.Should().Be("Ask Your Files");
+        byId["nav.page8"].Label.Should().Be("Model Manager");
+        byId["nav.page3"].Category.Should().Be("Pages");
         byId["cmd.palette"].Label.Should().Be("Command Palette");
-        byId["cmd.palette"].Category.Should().Be("Navigation");
+        byId["cmd.palette"].Category.Should().Be("Commands");
         byId["help.cheatsheet"].Label.Should().Be("Keyboard Shortcuts");
-        byId["help.cheatsheet"].Category.Should().Be("Help");
-        byId["nav.graph"].Category.Should().Be("Actions");
+        byId["help.cheatsheet"].Category.Should().Be("Commands");
+        byId["help.shortcuts"].Label.Should().Be("Keyboard Shortcuts", "it opens the same list as F1");
+        byId["nav.graph"].Category.Should().Be("Pages");
     }
 
     [Fact]
@@ -229,7 +230,7 @@ public class ShortcutCatalogTests
 
         registry.All().Should().OnlyContain(s => s.Label.StartsWith("<Shortcut_") && s.Category!.StartsWith("<Shortcut_"));
         registry.All().Single(s => s.Id == "nav.page2").Label
-            .Should().Be("<Shortcut_QuickAccessPage:<Shortcut_PageChat>|2>");
+            .Should().Be("<Shortcut_PageChat>");
     }
 
     private static ShortcutCatalogActions NoopActions(

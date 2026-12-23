@@ -282,12 +282,8 @@ public sealed partial class MainWindow : Window
 
     private async Task ShowJumpToDialogAsync()
     {
-        var dialog = new JumpToDialog(new JumpToViewModel(LoadJumpToCandidatesAsync))
-        {
-            XamlRoot = Content.XamlRoot,
-            RequestedTheme = GetDialogTheme()
-        };
-        await dialog.ShowAsync();
+        var dialog = new JumpToDialog(new JumpToViewModel(LoadJumpToCandidatesAsync));
+        await dialog.ShowOverAsync(Content.XamlRoot);
     }
 
     private async Task ShowCheatsheetDialogAsync()
@@ -295,12 +291,8 @@ public sealed partial class MainWindow : Window
         var dialog = new CheatsheetDialog(new CheatsheetViewModel(
             _shortcutRegistry,
             ContentFrame.CurrentSourcePageType?.Name,
-            App.GetService<AgentX.Core.Services.Localization.ILocalizationService>()))
-        {
-            XamlRoot = Content.XamlRoot,
-            RequestedTheme = GetDialogTheme()
-        };
-        await dialog.ShowAsync();
+            App.GetService<AgentX.Core.Services.Localization.ILocalizationService>()));
+        await dialog.ShowOverAsync(Content.XamlRoot);
     }
 
     private Dictionary<string, NavigationViewItem> BuildNavItemMap() => new()

@@ -1,3 +1,4 @@
+using AgentX.App.Helpers;
 using AgentX.App.Services;
 using AgentX.Core.AI;
 using AgentX.Core.AI.Agents;
@@ -929,6 +930,7 @@ public partial class App : Application
         var localization = GetService<ILocalizationService>();
         var box = new Microsoft.UI.Xaml.Controls.PasswordBox
         {
+            MinWidth = 400,
             PlaceholderText = localization.GetString("Startup_PassphrasePlaceholder")
         };
         var dialog = new Microsoft.UI.Xaml.Controls.ContentDialog
@@ -937,10 +939,9 @@ public partial class App : Application
             Content = box,
             PrimaryButtonText = localization.GetString("Startup_UnlockButton"),
             CloseButtonText = localization.GetString("Startup_ExitAppButton"),
-            DefaultButton = Microsoft.UI.Xaml.Controls.ContentDialogButton.Primary,
-            XamlRoot = MainWindow.Content.XamlRoot,
+            DefaultButton = Microsoft.UI.Xaml.Controls.ContentDialogButton.Primary
         };
-        var result = await dialog.ShowAsync();
+        var result = await dialog.ShowOverAsync(MainWindow.Content.XamlRoot);
         return result == Microsoft.UI.Xaml.Controls.ContentDialogResult.Primary ? box.Password : null;
     }
 
@@ -951,10 +952,9 @@ public partial class App : Application
         {
             Title = localization.GetString("Startup_WrongPassphraseTitle"),
             Content = localization.GetString("Startup_WrongPassphraseMessage"),
-            CloseButtonText = localization.GetString("Startup_OkButton"),
-            XamlRoot = MainWindow.Content.XamlRoot,
+            CloseButtonText = localization.GetString("Startup_OkButton")
         };
-        await dialog.ShowAsync();
+        await dialog.ShowOverAsync(MainWindow.Content.XamlRoot);
     }
 
     /// <summary>
@@ -1002,10 +1002,9 @@ public partial class App : Application
                         details
                         + "\n\n" + localization.GetString("Startup_FailedHelp")
                         + "\n\n" + localization.GetString("Startup_FailedManualRestore"),
-                    CloseButtonText = localization.GetString("Startup_ExitButton"),
-                    XamlRoot = window.Content.XamlRoot,
+                    CloseButtonText = localization.GetString("Startup_ExitButton")
                 };
-                await dialog.ShowAsync();
+                await dialog.ShowOverAsync(window.Content.XamlRoot);
             }
             catch (Exception ex)
             {

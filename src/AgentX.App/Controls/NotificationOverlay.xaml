@@ -14,19 +14,13 @@
             <StackLayout Spacing="8" />
         </ItemsRepeater.Layout>
         <ItemsRepeater.ItemTemplate>
-            <!-- Annunciator alert row (DESIGN.md): a dark module in both
-                 shifts with an LED dot carrying the severity tone -->
+            <!-- What the machine reports, so it is a display: the LED carries how serious it is -->
             <DataTemplate x:DataType="services:NotificationItem">
-                <Border Background="{ThemeResource WellBrush}"
-                        BorderBrush="{ThemeResource HairlineBrush}"
-                        BorderThickness="1"
-                        CornerRadius="{StaticResource RControl}"
-                        Padding="16,12,12,12"
-                        MinWidth="300"
-                        MaxWidth="420"
-                        Opacity="{x:Bind Opacity, Mode=OneWay}"
-                        HorizontalAlignment="Right">
-                    <Grid ColumnSpacing="8">
+                <controls:Display Width="400"
+                                  HorizontalAlignment="Right"
+                                  Padding="16,12,12,12"
+                                  Opacity="{x:Bind Opacity, Mode=OneWay}">
+                    <Grid ColumnSpacing="12">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
@@ -34,34 +28,25 @@
                         </Grid.ColumnDefinitions>
 
                         <controls:Led State="{x:Bind Lamp}"
-                                      VerticalAlignment="Top"
-                                      Margin="0,1,0,0" />
+                                      VerticalAlignment="Top" />
 
-                        <!-- Text content -->
-                        <StackPanel Grid.Column="1" Spacing="2">
+                        <StackPanel Grid.Column="1" Spacing="4">
                             <TextBlock Text="{x:Bind Title}"
-                                       Style="{StaticResource BodyStrongStyle}"
-                                       Foreground="{ThemeResource WellTextBrush}"
-                                       TextTrimming="CharacterEllipsis"
-                                       MaxLines="1" />
+                                       Style="{StaticResource LcdStyle}"
+                                       TextWrapping="Wrap" />
                             <TextBlock Text="{x:Bind Message}"
-                                       Style="{StaticResource CaptionStyle}"
-                                       Foreground="{ThemeResource WellTextSecondaryBrush}"
-                                       TextWrapping="Wrap"
-                                       MaxLines="3" />
+                                       Style="{StaticResource StreamDimStyle}"
+                                       AutomationProperties.LiveSetting="Polite" />
                         </StackPanel>
 
-                        <!-- Dismiss button -->
                         <Button Grid.Column="2"
-                                Style="{StaticResource MessageActionButtonStyle}"
+                                x:Uid="Notification_Dismiss" Content="Dismiss"
+                                Style="{StaticResource CompactButtonStyle}"
                                 Click="OnDismissClick"
                                 Tag="{x:Bind Id}"
-                                x:Uid="Notification_Dismiss" Content="Dismiss"
-                                AutomationProperties.Name="Dismiss"
-                                ToolTipService.ToolTip="Dismiss"
                                 VerticalAlignment="Top" />
                     </Grid>
-                </Border>
+                </controls:Display>
             </DataTemplate>
         </ItemsRepeater.ItemTemplate>
     </ItemsRepeater>
