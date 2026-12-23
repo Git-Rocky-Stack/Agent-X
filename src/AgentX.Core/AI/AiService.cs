@@ -490,19 +490,11 @@ public sealed class AiService : IAiService
         _logger.Debug("Chat request with {Count} messages (system prompt: {HasSystem})",
             preparedMessages.Count, !string.IsNullOrEmpty(systemPrompt));
 
-        try
-        {
-            var result = await provider.ChatAsync(preparedMessages, effectiveOptions, ct)
-                .ConfigureAwait(false);
+        var result = await provider.ChatAsync(preparedMessages, effectiveOptions, ct)
+            .ConfigureAwait(false);
 
-            _logger.Debug("Chat completed, response length: {Length}", result.Length);
-            return result;
-        }
-        catch (Exception ex)
-        {
-            _logger.Error(ex, "Chat request failed");
-            throw;
-        }
+        _logger.Debug("Chat completed, response length: {Length}", result.Length);
+        return result;
     }
 
     /// <inheritdoc />

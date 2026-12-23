@@ -22,6 +22,7 @@ namespace AgentX.Core.AI.Providers;
 public sealed class OllamaProvider : IAiProvider
 {
     private readonly OllamaApiClient _client;
+    private readonly HttpClient? _ownHttpClient;
     private readonly ILogger _logger;
     private readonly ICostTracker? _costTracker;
     private readonly ProviderLifetime _lifetime = new(nameof(OllamaProvider));
@@ -43,7 +44,7 @@ public sealed class OllamaProvider : IAiProvider
     /// <param name="logger">Serilog logger for diagnostics.</param>
     /// <param name="costTracker">Optional usage recorder; Ollama's prompt/eval token counts are recorded (at no cost).</param>
     public OllamaProvider(Uri endpoint, ILogger logger, ICostTracker? costTracker = null)
-        : this(new OllamaApiClient(endpoint), logger, costTracker)
+        : this(new HttpClient(LocalServerHttpHandler.Create()) { BaseAddress = endpoint }, logger, costTracker)
     {
         _logger.Information("OllamaProvider created targeting {Endpoint}", endpoint);
     }
@@ -55,6 +56,12 @@ public sealed class OllamaProvider : IAiProvider
     public OllamaProvider(ILogger logger)
         : this(new Uri("http://localhost:11434"), logger)
     {
+    }
+
+    private OllamaProvider(HttpClient httpClient, ILogger logger, ICostTracker? costTracker)
+        : this(new OllamaApiClient(httpClient), logger, costTracker)
+    {
+        _ownHttpClient = httpClient;
     }
 
     /// <summary>Test seam: wraps an existing client (for example one over a stub HTTP handler).</summary>
@@ -121,7 +128,7 @@ public sealed class OllamaProvider : IAiProvider
             _logger.Information("Found {Count} local Ollama models", models.Count);
             return models.AsReadOnly();
         }
-        catch (Exception ex)
+        catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             _logger.Error(ex, "Failed to list Ollama models");
             throw;
@@ -180,7 +187,7 @@ public sealed class OllamaProvider : IAiProvider
             _logger.Information("Model pull cancelled: {ModelName}", modelName);
             throw;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             _logger.Error(ex, "Failed to pull model: {ModelName}", modelName);
             throw;
@@ -204,7 +211,7 @@ public sealed class OllamaProvider : IAiProvider
             await _client.DeleteModelAsync(modelName, ct).ConfigureAwait(false);
             _logger.Information("Successfully deleted model: {ModelName}", modelName);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             _logger.Error(ex, "Failed to delete model: {ModelName}", modelName);
             throw;
@@ -238,7 +245,7 @@ public sealed class OllamaProvider : IAiProvider
             {
                 responseStream = _client.ChatAsync(chatRequest, ct);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (!ct.IsCancellationRequested)
             {
                 _logger.Error(ex, "Failed to initiate streaming chat");
                 throw;
@@ -337,7 +344,7 @@ public sealed class OllamaProvider : IAiProvider
             _logger.Debug("Chat completed, response length: {Length} characters", result.Length);
             return result;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             _logger.Error(ex, "Chat request failed");
             throw;
@@ -386,7 +393,7 @@ public sealed class OllamaProvider : IAiProvider
             _logger.Debug("Generated embedding with {Dimensions} dimensions", embedding.Length);
             return embedding;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             _logger.Error(ex, "Failed to generate embedding with model {Model}", modelName);
             throw;
@@ -439,7 +446,7 @@ public sealed class OllamaProvider : IAiProvider
 
             return result.AsReadOnly();
         }
-        catch (Exception ex)
+        catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             _logger.Error(ex, "Failed to generate batch embeddings with model {Model}", modelName);
             throw;
@@ -453,9 +460,13 @@ public sealed class OllamaProvider : IAiProvider
     /// <inheritdoc />
     public void Dispose()
     {
-        // The client owns an HttpClient: dispose it (a new provider is created on every AI
-        // re-initialization and every connection test), deferred while a call still runs.
-        if (!_lifetime.RequestDispose(() => ((IDisposable)_client).Dispose()))
+        // A new provider is created on every AI re-initialization and every connection test, so
+        // each closes its own connections, deferred while a call still runs.
+        if (!_lifetime.RequestDispose(() =>
+            {
+                ((IDisposable)_client).Dispose();
+                _ownHttpClient?.Dispose();
+            }))
             return;
 
         _isAvailable = false;
