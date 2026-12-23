@@ -589,69 +589,89 @@ public sealed class DocumentService : IDocumentService
             return;
         }
 
-        // Only the ids and embedding state are needed to clean up the vector store, so the
-        // chunk text is never loaded just to be deleted.
-        var embeddedChunkIds = await _db.DocumentChunks
-            .AsNoTracking()
-            .Where(c => c.DocumentId == documentId && c.IsEmbedded && c.VectorRowId.HasValue)
-            .Select(c => c.Id)
-            .ToListAsync();
-
-        // Delete vector embeddings for all chunks if VectorStore is available
-        if (_vectorStore is not null && embeddedChunkIds.Count > 0)
+        // One gate from reading the chunk ids to deleting the rows: the indexer writes a
+        // document's chunks and keyword rows in the background, and whatever it added in
+        // between would survive the document.
+        List<long> chunkIds;
+        using (_db.EnterDatabaseGate())
         {
-            try
-            {
-                await _vectorStore.DeleteEmbeddingsForDocumentAsync(documentId, embeddedChunkIds);
-                _logger.Debug("Deleted {Count} vector embeddings for document {DocumentId}", embeddedChunkIds.Count, documentId);
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex, "Failed to delete vector embeddings for document {DocumentId}", documentId);
-                // Continue with entity deletion even if vector cleanup fails
-            }
-        }
+            chunkIds = await GetChunkIdsAsync(documentId);
 
-        // Keyword hits carry their indexed text straight into search results and RAG
-        // prompts, so FTS rows left behind would keep serving the deleted document's text.
-        await RemoveFromKeywordIndexAsync(documentId, "delete");
+            // Keyword hits carry their indexed text straight into search results and RAG
+            // prompts, so FTS rows left behind would keep serving the deleted document's text.
+            await RemoveFromKeywordIndexAsync(documentId, "delete");
 
-        // Keep the denormalized document count of every collection it belonged to in step.
-        var collectionIds = await _db.DocumentCollections
-            .AsNoTracking()
-            .Where(dc => dc.DocumentId == documentId)
-            .Select(dc => dc.CollectionId)
-            .ToListAsync();
-
-        if (collectionIds.Count > 0)
-        {
-            var collections = await _db.Collections
-                .Where(c => collectionIds.Contains(c.Id))
+            // Keep the denormalized document count of every collection it belonged to in step.
+            var collectionIds = await _db.DocumentCollections
+                .AsNoTracking()
+                .Where(dc => dc.DocumentId == documentId)
+                .Select(dc => dc.CollectionId)
                 .ToListAsync();
 
-            foreach (var collection in collections)
+            if (collectionIds.Count > 0)
             {
-                collection.DocumentCount = Math.Max(0, collection.DocumentCount - 1);
-                collection.UpdatedAt = DateTime.UtcNow;
+                var collections = await _db.Collections
+                    .Where(c => collectionIds.Contains(c.Id))
+                    .ToListAsync();
+
+                foreach (var collection in collections)
+                {
+                    collection.DocumentCount = Math.Max(0, collection.DocumentCount - 1);
+                    collection.UpdatedAt = DateTime.UtcNow;
+                }
             }
+
+            // Tracked dependents are removed by EF, the rest by the database cascade.
+            _db.Documents.Remove(document);
+            await _db.SaveChangesAsync();
+
+            // The cascade only runs when the connection enforces foreign keys, so sweep up any
+            // rows that survived. Tracked instances were already removed by SaveChanges above,
+            // so these set-based deletes cannot conflict with the change tracker.
+            await _db.DocumentChunks.Where(c => c.DocumentId == documentId).ExecuteDeleteAsync();
+            await _db.DocumentCollections.Where(dc => dc.DocumentId == documentId).ExecuteDeleteAsync();
+            await _db.DocumentTags.Where(dt => dt.DocumentId == documentId).ExecuteDeleteAsync();
+            await _db.Annotations.Where(a => a.DocumentId == documentId).ExecuteDeleteAsync();
         }
 
-        // Tracked dependents are removed by EF, the rest by the database cascade.
-        _db.Documents.Remove(document);
-        await _db.SaveChangesAsync();
-
-        // The cascade only runs when the connection enforces foreign keys, so sweep up any
-        // rows that survived. Tracked instances were already removed by SaveChanges above,
-        // so these set-based deletes cannot conflict with the change tracker.
-        await _db.DocumentChunks.Where(c => c.DocumentId == documentId).ExecuteDeleteAsync();
-        await _db.DocumentCollections.Where(dc => dc.DocumentId == documentId).ExecuteDeleteAsync();
-        await _db.DocumentTags.Where(dt => dt.DocumentId == documentId).ExecuteDeleteAsync();
-        await _db.Annotations.Where(a => a.DocumentId == documentId).ExecuteDeleteAsync();
+        await RemoveVectorsAsync(documentId, chunkIds, "delete");
 
         // Cached result sets may still reference the deleted document.
         _searchCacheService?.InvalidateForDocument(documentId);
 
         _logger.Information("Deleted document: {FileName} (ID {DocumentId})", document.FileName, documentId);
+    }
+
+    private Task<List<long>> GetChunkIdsAsync(long documentId, CancellationToken ct = default) =>
+        _db.DocumentChunks
+            .AsNoTracking()
+            .Where(c => c.DocumentId == documentId)
+            .Select(c => c.Id)
+            .ToListAsync(ct);
+
+    /// <summary>
+    /// Removes the vectors of chunks whose rows are already gone. The order matters: the indexer
+    /// stores a vector first and then marks its chunk, and takes the vector back when the chunk
+    /// no longer exists. With the rows deleted first, every vector is removed either here or
+    /// there. That is also why all chunks count, not only those marked as embedded. Non-fatal:
+    /// the caller's primary operation has succeeded.
+    /// </summary>
+    private async Task RemoveVectorsAsync(
+        long documentId, IReadOnlyList<long> chunkIds, string operation, CancellationToken ct = default)
+    {
+        if (_vectorStore is null || chunkIds.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            await _vectorStore.DeleteEmbeddingsForDocumentAsync(documentId, chunkIds, ct);
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            _logger.Error(ex, "Failed to delete the vectors of document {DocumentId} during {Operation}", documentId, operation);
+        }
     }
 
     /// <summary>
@@ -739,49 +759,40 @@ public sealed class DocumentService : IDocumentService
             throw;
         }
 
-        // Extraction succeeded: remove the previous version's index data.
-        var existingChunks = await _db.DocumentChunks
-            .Where(c => c.DocumentId == documentId)
-            .ToListAsync(ct);
-
-        var embeddedChunkIds = existingChunks
-            .Where(c => c.IsEmbedded && c.VectorRowId.HasValue)
-            .Select(c => c.Id)
-            .ToList();
-
-        if (_vectorStore is not null && embeddedChunkIds.Count > 0)
-        {
-            try
-            {
-                await _vectorStore.DeleteEmbeddingsForDocumentAsync(documentId, embeddedChunkIds, ct);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                _logger.Error(ex, "Failed to delete vector embeddings during re-index for document {DocumentId}", documentId);
-            }
-        }
-
-        await RemoveFromKeywordIndexAsync(documentId, "re-index", ct);
-
-        _db.DocumentChunks.RemoveRange(existingChunks);
-
         var fileInfo = new FileInfo(document.FilePath);
 
-        // Update document metadata
-        document.ContentHash = newHash;
-        document.FileSizeBytes = fileInfo.Length;
-        document.FileModifiedAt = fileInfo.LastWriteTimeUtc;
-        document.PageCount = processed.PageCount;
-        document.WordCount = processed.WordCount;
-        document.ExtractedTitle = processed.ExtractedTitle;
-        document.Language = processed.Language;
-        document.MetadataJson = SerializeMetadata(processed.Metadata);
-        document.ChunkCount = 0;
-        document.IndexingStatus = "pending";
-        document.IndexingError = null;
-        document.LastIndexedAt = null;
+        // Extraction succeeded: remove the previous version's index data and hand the document
+        // back to the queue in one step, so a failure keeps the previous version searchable and
+        // the indexer, which may be working on this document, sees either all of it or nothing.
+        List<long> chunkIds;
+        using (_db.EnterDatabaseGate())
+        {
+            await using var transaction = await _db.Database.BeginTransactionAsync(ct);
 
-        await _db.SaveChangesAsync(ct);
+            chunkIds = await GetChunkIdsAsync(documentId, ct);
+            await RemoveFromKeywordIndexAsync(documentId, "re-index", ct);
+            await _db.DocumentChunks.Where(c => c.DocumentId == documentId).ExecuteDeleteAsync(ct);
+
+            // Update document metadata
+            document.ContentHash = newHash;
+            document.FileSizeBytes = fileInfo.Length;
+            document.FileModifiedAt = fileInfo.LastWriteTimeUtc;
+            document.PageCount = processed.PageCount;
+            document.WordCount = processed.WordCount;
+            document.ExtractedTitle = processed.ExtractedTitle;
+            document.Language = processed.Language;
+            document.MetadataJson = SerializeMetadata(processed.Metadata);
+            document.ChunkCount = 0;
+            document.IndexingStatus = "pending";
+            document.IndexingError = null;
+            document.LastIndexedAt = null;
+
+            await _db.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
+        }
+
+        // Not cancellable: the rows that name these vectors are gone.
+        await RemoveVectorsAsync(documentId, chunkIds, "re-index");
 
         _searchCacheService?.InvalidateForDocument(documentId);
 

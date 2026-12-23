@@ -1451,6 +1451,9 @@ On an error the document and job are marked `failed` with the message and `Docum
 is raised. When the queue has been empty for 30 seconds the loop picks up documents left `pending`
 by other paths, and re-embeds documents embedded before model versions were recorded.
 
+When the document is deleted or re-indexed while the loop works on it, the run ends quietly: it
+removes the vectors it stored for chunks that no longer exist and returns its job to the queue.
+
 ### 8.7 Chunking Algorithm
 
 `ChunkingService` splits recursively:

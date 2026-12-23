@@ -1,12 +1,15 @@
 using System.Data;
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Documents;
 using AgentX.Core.Search;
 using AgentX.Core.Search.Models;
+using AgentX.Core.Services.Settings;
 using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore; // UseSqlite extension for the closed-connection test
+using Moq;
 using Serilog;
 using Xunit;
 
@@ -272,6 +275,25 @@ public sealed class KeywordSearchServiceTests : IDisposable
 
         await FluentActions.Awaiting(() => _service.IndexDocumentChunksAsync(doc.Id))
             .Should().ThrowAsync<SqliteException>();
+    }
+
+    [Fact]
+    public async Task IndexDocumentChunksAsync_while_the_document_is_deleted_leaves_no_rows()
+    {
+        // Rows of a deleted document would keep serving its text in searches and answers.
+        await _service.InitializeFtsAsync();
+        var documents = new DocumentService(_db, [], Mock.Of<ISettingsService>(), _logger, keywordSearchService: _service);
+
+        for (var round = 0; round < 40; round++)
+        {
+            var doc = SeedDocument($"race{round}.txt", chunkContents: ["short lived text"]);
+
+            await Task.WhenAll(
+                Task.Run(() => _service.IndexDocumentChunksAsync(doc.Id)),
+                Task.Run(() => documents.DeleteDocumentAsync(doc.Id))).WaitAsync(TimeSpan.FromSeconds(30));
+        }
+
+        (await CountFtsRowsAsync()).Should().Be(0);
     }
 
     // --- RemoveDocumentFromFtsAsync ----------------------------------------------

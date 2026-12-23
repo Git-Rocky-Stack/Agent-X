@@ -67,6 +67,10 @@ public sealed class KeywordSearchService : IKeywordSearchService
     {
         _logger.Debug("Indexing document {DocumentId} chunks into FTS5", documentId);
 
+        // The gate covers the read as well: a document deleted between the read and the insert
+        // would leave keyword rows that keep serving its text.
+        using var gate = EnterRawSqlSection();
+
         // Load the document with its chunks
         var document = await _db.Documents
             .AsNoTracking()
@@ -79,7 +83,6 @@ public sealed class KeywordSearchService : IKeywordSearchService
             return;
         }
 
-        using var gate = EnterRawSqlSection();
         var connection = _db.Database.GetDbConnection();
         await EnsureConnectionOpenAsync(connection, ct).ConfigureAwait(false);
 

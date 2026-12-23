@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using AgentX.Core.AI;
 using AgentX.Core.Data;
@@ -49,6 +50,9 @@ public sealed class IndexingServiceTests : IDisposable
     private readonly CountingTextProcessor _processor = new();
     private long _nextVectorRowId;
 
+    /// <summary>What the vector store mock holds, by chunk id.</summary>
+    private readonly ConcurrentDictionary<long, float[]> _storedVectors = new();
+
     public IndexingServiceTests()
     {
         _tempDir = Path.Combine(Path.GetTempPath(), "agentx-indexing-" + Guid.NewGuid().ToString("N"));
@@ -71,7 +75,21 @@ public sealed class IndexingServiceTests : IDisposable
 
         _vectorStore
             .Setup(v => v.InsertEmbeddingAsync(It.IsAny<long>(), It.IsAny<float[]>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(() => Interlocked.Increment(ref _nextVectorRowId));
+            .ReturnsAsync((long chunkId, float[] vector, CancellationToken _) => StoreVector(chunkId, vector));
+        _vectorStore
+            .Setup(v => v.DeleteEmbeddingAsync(It.IsAny<long>(), It.IsAny<CancellationToken>()))
+            .Callback((long chunkId, CancellationToken ct) => _storedVectors.TryRemove(chunkId, out _))
+            .Returns(Task.CompletedTask);
+        _vectorStore
+            .Setup(v => v.DeleteEmbeddingsForDocumentAsync(It.IsAny<long>(), It.IsAny<IReadOnlyList<long>>(), It.IsAny<CancellationToken>()))
+            .Callback((long _, IReadOnlyList<long> chunkIds, CancellationToken _) =>
+            {
+                foreach (var chunkId in chunkIds)
+                {
+                    _storedVectors.TryRemove(chunkId, out _);
+                }
+            })
+            .Returns(Task.CompletedTask);
 
         _settings.Setup(s => s.GetSettingsAsync())
             .ReturnsAsync(new AppSettings { ChunkSize = 512, ChunkOverlap = 50 });
@@ -378,6 +396,49 @@ public sealed class IndexingServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task IndexedChunks_AreStampedWithTheVersionKnownAfterTheFirstEmbedding()
+    {
+        // The version carries the vector size, which a provider only reveals with its first
+        // answer. A version read before that never matches the one a search compares with.
+        var embedded = false;
+        _embedding.SetupGet(e => e.ModelVersion).Returns(() => embedded ? "test:model:3" : "test:model:768");
+        _embedding
+            .Setup(e => e.EmbedBatchAsync(It.IsAny<IEnumerable<string>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((IEnumerable<string> texts, CancellationToken _) =>
+            {
+                embedded = true;
+                return (IReadOnlyList<float[]>)texts.Select(_ => new[] { 0.1f, 0.2f, 0.3f }).ToList();
+            });
+        var id = SeedDocument("first.txt", WriteFile("first.txt", "the first text of the session"), status: "pending");
+        var service = NewService();
+        var indexed = WhenIndexed(service);
+        await service.InitializeAsync();
+        await indexed.WaitAsync(WaitLimit);
+        await StopAsync(service);
+
+        using var db = NewContext();
+        (await db.DocumentChunks.Where(c => c.DocumentId == id).Select(c => c.EmbeddingModelVersion).Distinct().ToListAsync())
+            .Should().Equal("test:model:3");
+    }
+
+    [Fact]
+    public async Task IndexedChunks_AreNotKeptInTheSharedContext()
+    {
+        // One context serves the whole session: every chunk left in it keeps its text in memory
+        // and is compared again by each later save, on whichever thread that runs.
+        SeedDocument("again.txt", WriteFile("again.txt", "text of the new version"), status: "pending", "text of the old version");
+        var service = NewService();
+        var context = _disposables.OfType<AgentXDbContext>().First();
+        var indexed = WhenIndexed(service);
+        await service.InitializeAsync();
+        await indexed.WaitAsync(WaitLimit);
+        await StopAsync(service);
+
+        context.ChangeTracker.Entries<DocumentChunkEntity>().Should().BeEmpty();
+        context.ChangeTracker.Entries<DocumentEntity>().Should().OnlyContain(e => e.Entity.Chunks.Count == 0);
+    }
+
+    [Fact]
     public async Task IndexedDocument_InvalidatesEveryCachedSearch()
     {
         // Cached result sets computed before the document existed are stale too, not only
@@ -456,6 +517,66 @@ public sealed class IndexingServiceTests : IDisposable
         var document = await db.Documents.SingleAsync(d => d.Id == id);
         document.IndexingStatus.Should().Be("completed");
         document.IndexingError.Should().BeNull();
+    }
+
+    // Documents that change hands while they are being indexed. As in the app, the document
+    // service and the indexer work on one shared context here.
+
+    [Fact]
+    public async Task DocumentDeletedWhileItsVectorsAreStored_LeavesNoVectorBehind()
+    {
+        // A vector without a chunk is never cleaned up again and takes a place in every
+        // later search.
+        _settings.Setup(s => s.GetSettingsAsync()).ReturnsAsync(new AppSettings { ChunkSize = 128, ChunkOverlap = 0 });
+        var words = string.Join(' ', Enumerable.Range(0, 600).Select(i => $"word{i}"));
+        var id = SeedDocument("gone.txt", WriteFile("gone.txt", words), status: "pending");
+        var shared = NewContext();
+        var documentService = NewDocumentService(shared);
+        AfterFirstVector(() => documentService.DeleteDocumentAsync(id));
+
+        var service = NewService(documentService: documentService, sharedContext: shared);
+        var failures = new ConcurrentQueue<string>();
+        service.DocumentIndexingFailed += (_, e) => failures.Enqueue(e.Error);
+        service.DocumentIndexed += (_, _) => failures.Enqueue("reported as indexed");
+        await service.InitializeAsync();
+        await StopAsync(service);
+
+        _storedVectors.Should().BeEmpty();
+        failures.Should().BeEmpty("the user deleted the document; that is not an indexing failure");
+        using var db = NewContext();
+        (await db.Documents.CountAsync()).Should().Be(0);
+        (await db.DocumentChunks.CountAsync()).Should().Be(0);
+    }
+
+    [Fact]
+    public async Task DocumentReindexedWhileItsVectorsAreStored_EndsWithTheVectorsOfTheNewVersionOnly()
+    {
+        _settings.Setup(s => s.GetSettingsAsync()).ReturnsAsync(new AppSettings { ChunkSize = 128, ChunkOverlap = 0 });
+        var words = string.Join(' ', Enumerable.Range(0, 600).Select(i => $"word{i}"));
+        var path = WriteFile("changed.txt", words);
+        var id = SeedDocument("changed.txt", path, status: "pending");
+        var shared = NewContext();
+        var documentService = NewDocumentService(shared);
+        AfterFirstVector(async () =>
+        {
+            File.WriteAllText(path, "a much shorter second version");
+            await documentService.ReindexDocumentAsync(id);
+        });
+
+        var service = NewService(documentService: documentService, sharedContext: shared);
+        var failures = new ConcurrentQueue<string>();
+        service.DocumentIndexingFailed += (_, e) => failures.Enqueue(e.Error);
+        await service.InitializeAsync();
+        await StopAsync(service);
+
+        failures.Should().BeEmpty();
+        using var db = NewContext();
+        var chunks = await db.DocumentChunks.Where(c => c.DocumentId == id).ToListAsync();
+        chunks.Select(c => c.Content).Should().Equal("a much shorter second version");
+        _storedVectors.Keys.Should().BeEquivalentTo(chunks.Select(c => c.Id));
+        (await db.Documents.SingleAsync(d => d.Id == id)).IndexingStatus.Should().Be("completed");
+        (await db.IndexingJobs.Where(j => j.DocumentId == id).Select(j => j.Status).ToListAsync())
+            .Should().Equal("completed");
     }
 
     // Chunks embedded before embedding model versions were recorded
@@ -572,9 +693,10 @@ public sealed class IndexingServiceTests : IDisposable
 
     private IndexingService NewService(
         IDocumentService? documentService = null,
-        IPluginDocumentProcessorSource? pluginProcessors = null)
+        IPluginDocumentProcessorSource? pluginProcessors = null,
+        AgentXDbContext? sharedContext = null)
     {
-        var context = NewContext();
+        var context = sharedContext ?? NewContext();
         var service = new IndexingService(
             context,
             new IDocumentProcessor[] { _processor },
@@ -596,11 +718,35 @@ public sealed class IndexingServiceTests : IDisposable
         return service;
     }
 
-    private DocumentService NewDocumentService()
+    private DocumentService NewDocumentService(AgentXDbContext? sharedContext = null)
     {
-        var context = NewContext();
+        var context = sharedContext ?? NewContext();
         _disposables.Add(context);
-        return new DocumentService(context, new IDocumentProcessor[] { _processor }, _settings.Object, Silent);
+        return new DocumentService(context, new IDocumentProcessor[] { _processor }, _settings.Object, Silent, _vectorStore.Object);
+    }
+
+    private long StoreVector(long chunkId, float[] vector)
+    {
+        _storedVectors[chunkId] = vector;
+        return Interlocked.Increment(ref _nextVectorRowId);
+    }
+
+    /// <summary>Runs <paramref name="action"/> right after the first vector of the session is stored.</summary>
+    private void AfterFirstVector(Func<Task> action)
+    {
+        var stored = 0;
+        _vectorStore
+            .Setup(v => v.InsertEmbeddingAsync(It.IsAny<long>(), It.IsAny<float[]>(), It.IsAny<CancellationToken>()))
+            .Returns(async (long chunkId, float[] vector, CancellationToken _) =>
+            {
+                var rowId = StoreVector(chunkId, vector);
+                if (Interlocked.Increment(ref stored) == 1)
+                {
+                    await action();
+                }
+
+                return rowId;
+            });
     }
 
     private static Task<long> WhenIndexed(IndexingService service)

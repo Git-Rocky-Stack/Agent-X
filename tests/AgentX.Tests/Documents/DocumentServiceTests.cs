@@ -1350,25 +1350,30 @@ public sealed class DocumentServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task DeleteDocumentAsync_ChunksNotEmbedded_NoVectorCall()
+    public async Task DeleteDocumentAsync_RemovesTheVectorsOfEveryChunk_AlsoOfThoseNotStampedYet()
     {
+        // The indexer stores a chunk's vector before it marks the chunk as embedded, so the
+        // mark cannot decide which vectors exist.
         var h = NewHarness();
-        long id = 0;
+        long id = 0, chunkId = 0;
         h.Seed(ctx =>
         {
             var d = NewDoc();
             ctx.Documents.Add(d);
             ctx.SaveChanges();
             id = d.Id;
-            ctx.DocumentChunks.Add(new DocumentChunkEntity { DocumentId = id, ChunkIndex = 0, Content = "c0", IsEmbedded = false });
+            var chunk = new DocumentChunkEntity { DocumentId = id, ChunkIndex = 0, Content = "c0", IsEmbedded = false };
+            ctx.DocumentChunks.Add(chunk);
             ctx.SaveChanges();
+            chunkId = chunk.Id;
         });
 
         await h.Service.DeleteDocumentAsync(id);
 
         h.VectorStore.Verify(
-            v => v.DeleteEmbeddingsForDocumentAsync(It.IsAny<long>(), It.IsAny<IReadOnlyList<long>>(), It.IsAny<CancellationToken>()),
-            Times.Never);
+            v => v.DeleteEmbeddingsForDocumentAsync(
+                id, It.Is<IReadOnlyList<long>>(ids => ids.SequenceEqual(new[] { chunkId })), It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
     [Fact]

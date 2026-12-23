@@ -794,6 +794,14 @@ At startup (`InitializeAsync`) the service initializes the vector store, sets do
 `processing` back to `pending` and jobs back to `queued`, enqueues every pending document, and
 starts the loop. A shutdown in the middle of a document hands it back to the queue.
 
+A document can be deleted or re-indexed while the loop works on it. `DocumentService` deletes the
+chunk rows first and their vectors afterwards; the loop stores a vector first and marks its chunk
+afterwards. When the chunk is gone the loop takes the vector back and ends the run without
+reporting a failure, so no vector outlives its chunk. The embedding version is read after each
+batch, because the vector size in it is only known once the provider has answered. The loop writes
+chunk and job rows through a short-lived context on the shared connection, so the shared context
+does not keep them for the session.
+
 Step 2 reuses the text extracted at import while the file is unchanged. When it has to extract
 again (a re-index, a changed file, or a document still queued after a restart), it picks the
 processor the way the import does: the built-in processors first, then the processors of active
