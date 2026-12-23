@@ -46,7 +46,8 @@ download is accepted when it is complete (its size matches the one the server an
 announces one) and plausible: a built-in model file must be at least 1.7 GB (3B) or 700 MB (1B), and a Whisper file
 must start with the GGML header that whisper.cpp needs. No SHA-256 is pinned, so a file replaced
 upstream would be accepted. `scripts/download-model.ps1`, which fetches the model for the
-OFFLINE installer, prints the SHA-256 of what it downloaded but checks none.
+OFFLINE installer, makes the same checks and prints the SHA-256 of what it downloaded, but
+compares it with none.
 
 ### Speech-to-text uses one model, on the CPU
 Audio import and voice input always use the Whisper base model, and the bundled Whisper runtime

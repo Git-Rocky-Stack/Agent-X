@@ -10,8 +10,12 @@
 
     The file name and URL are read from the app's own constants
     (DefaultModelFileName / DefaultDownloadUrl in src/AgentX.Core/AI/BuiltInModelBootstrap.cs),
-    so the OFFLINE installer bundles the same build the app downloads on first run. The script
-    used to fetch a different (bartowski) quantization under the same file name.
+    so the OFFLINE installer bundles the same build the app downloads on first run.
+
+    A download goes to a file ending in .partial and gets its real name only when it is complete:
+    as long as the server announced, a GGUF file, and not below the size the app accepts for the
+    model (MinimumValidBytes in BuiltInModelCatalog.cs). A run that fails or is stopped leaves no
+    file that the installer would bundle or the app would load.
 
     Known gap: neither this script nor the app pins the download to a repository revision or
     verifies a SHA-256 (the URL follows the mutable "main" branch). The hash of the downloaded
@@ -47,6 +51,71 @@ function Get-BootstrapConstant([string]$Name) {
 if ([string]::IsNullOrWhiteSpace($ModelFileName)) { $ModelFileName = Get-BootstrapConstant 'DefaultModelFileName' }
 if ([string]::IsNullOrWhiteSpace($ModelUrl)) { $ModelUrl = Get-BootstrapConstant 'DefaultDownloadUrl' }
 
+# The smallest size the app accepts for a model; 0 for a file its catalog does not know.
+function Get-MinimumBytes([string]$FileName) {
+    $text = [IO.File]::ReadAllText((Join-Path $projectRoot "src\AgentX.Core\AI\BuiltInModelCatalog.cs"))
+    $entry = [regex]::Match($text, "FileName: ""$([regex]::Escape($FileName))""[\s\S]*?MinimumValidBytes: ([\d_]+)L")
+    if (-not $entry.Success) { return [long]0 }
+    return [long]($entry.Groups[1].Value -replace '_', '')
+}
+$minimumBytes = Get-MinimumBytes $ModelFileName
+
+# Says what is wrong with a model file, or nothing when it can be used.
+function Get-ModelFault([string]$Path) {
+    $stream = [IO.File]::OpenRead($Path)
+    try {
+        $magic = New-Object byte[] 4
+        [void]$stream.Read($magic, 0, 4)
+        if ([Text.Encoding]::ASCII.GetString($magic) -ne 'GGUF') { return "it is not a GGUF model" }
+        if ($stream.Length -lt $minimumBytes) { return "it has $($stream.Length) bytes and the app expects at least $minimumBytes" }
+    }
+    finally { $stream.Dispose() }
+}
+
+# Downloads to $Path, which must be a name nothing else reads. Reading in pieces keeps Ctrl+C working.
+function Save-Url([string]$Url, [string]$Path) {
+    Add-Type -AssemblyName System.Net.Http
+    $client = New-Object System.Net.Http.HttpClient
+    try {
+        $response = $client.GetAsync($Url, [System.Net.Http.HttpCompletionOption]::ResponseHeadersRead).GetAwaiter().GetResult()
+        [void]$response.EnsureSuccessStatusCode()
+        $announced = $response.Content.Headers.ContentLength
+        $source = $response.Content.ReadAsStreamAsync().GetAwaiter().GetResult()
+        $target = [IO.File]::Create($Path)
+        try {
+            $buffer = New-Object byte[] 1MB
+            $received = [long]0
+            $shown = -1
+            while (($count = $source.Read($buffer, 0, $buffer.Length)) -gt 0) {
+                $target.Write($buffer, 0, $count)
+                $received += $count
+                $percent = if ($announced) { [int][math]::Floor(100 * $received / $announced) } else { 0 }
+                if ($percent -ne $shown) {
+                    Write-Progress -Activity "Downloading $ModelFileName" -Status "$([math]::Round($received / 1MB)) MB" -PercentComplete $percent
+                    $shown = $percent
+                }
+            }
+        }
+        finally { $target.Dispose() }
+        Write-Progress -Activity "Downloading $ModelFileName" -Completed
+
+        # Windows PowerShell reports a connection that closed early as a normal end of the file.
+        if ($announced -and $received -ne $announced) { throw "The connection ended after $received of $announced bytes." }
+    }
+    finally { $client.Dispose() }
+}
+
+# Copies a checked model to where the app loads it from, under its real name only once it is whole.
+function Copy-ModelToApp {
+    New-Item -ItemType Directory -Path $localModelsDir -Force | Out-Null
+    try {
+        Copy-Item -LiteralPath $buildDestPath -Destination "$localDestPath.partial" -Force
+        Move-Item -LiteralPath "$localDestPath.partial" -Destination $localDestPath -Force
+    }
+    finally { Remove-Item -LiteralPath "$localDestPath.partial" -Force -ErrorAction SilentlyContinue }
+    Write-Host "  Copied to: $localDestPath"
+}
+
 # Primary destination: project models/ directory (for installer bundling)
 $buildModelsDir = Join-Path $projectRoot "models"
 $buildDestPath = Join-Path $buildModelsDir $ModelFileName
@@ -55,27 +124,24 @@ $buildDestPath = Join-Path $buildModelsDir $ModelFileName
 $localModelsDir = Join-Path $env:LOCALAPPDATA "AgentX\Models"
 $localDestPath = Join-Path $localModelsDir $ModelFileName
 
-# Check if model already exists in build directory
-if (Test-Path $buildDestPath) {
-    $fileSize = (Get-Item $buildDestPath).Length
-    $fileSizeMB = [math]::Round($fileSize / 1MB, 1)
-    Write-Host "Model already exists at: $buildDestPath ($fileSizeMB MB)"
-    $response = Read-Host "Re-download? (y/N)"
-    if ($response -ne "y") {
-        # Still copy to local if needed
-        if (-not $SkipLocal -and -not (Test-Path $localDestPath)) {
-            New-Item -ItemType Directory -Path $localModelsDir -Force | Out-Null
-            Copy-Item $buildDestPath $localDestPath
-            Write-Host "Copied to local: $localDestPath"
+# A usable model is only fetched again when asked for; a damaged one always is.
+if (Test-Path -LiteralPath $buildDestPath) {
+    $fault = Get-ModelFault $buildDestPath
+    if ($fault) {
+        Write-Host "The model at $buildDestPath cannot be used: $fault. Downloading it again."
+        Remove-Item -LiteralPath $buildDestPath -Force
+    } else {
+        $fileSizeMB = [math]::Round((Get-Item -LiteralPath $buildDestPath).Length / 1MB, 1)
+        Write-Host "Model already exists at: $buildDestPath ($fileSizeMB MB)"
+        $response = Read-Host "Re-download? (y/N)"
+        if ($response -ne "y") {
+            if (-not $SkipLocal -and -not (Test-Path -LiteralPath $localDestPath)) { Copy-ModelToApp }
+            exit 0
         }
-        exit 0
     }
 }
 
-# Ensure build models directory exists
-if (-not (Test-Path $buildModelsDir)) {
-    New-Item -ItemType Directory -Path $buildModelsDir -Force | Out-Null
-}
+New-Item -ItemType Directory -Path $buildModelsDir -Force | Out-Null
 
 Write-Host ""
 Write-Host "Agent-X Local LLM Model Download"
@@ -90,45 +156,29 @@ Write-Host ""
 Write-Host "This will download approximately 2 GB. Ensure you have sufficient disk space."
 Write-Host ""
 
-# Download
 Write-Host "Downloading..."
 $stopwatch = [System.Diagnostics.Stopwatch]::StartNew()
-
+$partialPath = "$buildDestPath.partial"
 try {
-    $ProgressPreference = 'SilentlyContinue'
-    Invoke-WebRequest -Uri $ModelUrl -OutFile $buildDestPath -UseBasicParsing
-    $ProgressPreference = 'Continue'
+    Save-Url $ModelUrl $partialPath
+    $fault = Get-ModelFault $partialPath
+    if ($fault) { throw "The downloaded file cannot be used: $fault." }
+    Move-Item -LiteralPath $partialPath -Destination $buildDestPath -Force
 }
-catch {
-    Write-Error "Download failed: $_"
-    if (Test-Path $buildDestPath) {
-        Remove-Item $buildDestPath -Force
-    }
-    exit 1
-}
-
+finally { Remove-Item -LiteralPath $partialPath -Force -ErrorAction SilentlyContinue }
 $stopwatch.Stop()
-$fileSize = (Get-Item $buildDestPath).Length
-$fileSizeMB = [math]::Round($fileSize / 1MB, 1)
-$elapsed = $stopwatch.Elapsed.ToString("mm\:ss")
 
-$sha256 = (Get-FileHash $buildDestPath -Algorithm SHA256).Hash.ToLower()
+$fileSizeMB = [math]::Round((Get-Item -LiteralPath $buildDestPath).Length / 1MB, 1)
+$sha256 = (Get-FileHash -LiteralPath $buildDestPath -Algorithm SHA256).Hash.ToLower()
 
 Write-Host ""
 Write-Host "Download complete!"
 Write-Host "  File:     $buildDestPath"
 Write-Host "  Size:     $fileSizeMB MB"
 Write-Host "  SHA-256:  $sha256"
-Write-Host "  Time:     $elapsed"
+Write-Host "  Time:     $($stopwatch.Elapsed.ToString('mm\:ss'))"
 
-# Copy to local app data for development
-if (-not $SkipLocal) {
-    if (-not (Test-Path $localModelsDir)) {
-        New-Item -ItemType Directory -Path $localModelsDir -Force | Out-Null
-    }
-    Copy-Item $buildDestPath $localDestPath -Force
-    Write-Host "  Copied to: $localDestPath"
-}
+if (-not $SkipLocal) { Copy-ModelToApp }
 
 Write-Host ""
 Write-Host "The model is ready for installer bundling and local development."

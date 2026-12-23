@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using AgentX.Core.AI;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Xunit;
 
@@ -12,8 +13,9 @@ namespace AgentX.Tests.CodeQuality;
 /// name the Inno Setup script ships), so every signed build failed on a missing file.
 /// download-model.ps1 fetched a different model build than the app downloads, under the same file
 /// name, so the OFFLINE installer bundled a model the app itself never uses. Neither mistake is
-/// visible to the compiler, and the scripts cannot run in CI without the signing certificate and a
-/// 2 GB download, so the contract is checked structurally here.
+/// visible to the compiler. A full run needs the signing certificate and a 2 GB download, and
+/// security software may forbid a test process to start PowerShell at all, so the contract is
+/// checked structurally here.
 /// </para>
 /// </summary>
 public sealed class ReleaseScriptsMatchTheAppTests
@@ -21,9 +23,8 @@ public sealed class ReleaseScriptsMatchTheAppTests
     [Fact]
     public void BuildInstallers_SignsTheExecutableTheInstallerShips()
     {
-        var root = ResolveRepoRoot();
-        var iss = File.ReadAllText(Path.Combine(root, "installer", "AgentX-Setup.iss"));
-        var script = File.ReadAllText(Path.Combine(root, "scripts", "build-installers.ps1"));
+        var iss = Read("installer", "AgentX-Setup.iss");
+        var script = Read("scripts", "build-installers.ps1");
 
         var exeName = Regex.Match(iss, @"#define\s+MyAppExeName\s+""([^""]+)""").Groups[1].Value;
 
@@ -35,9 +36,8 @@ public sealed class ReleaseScriptsMatchTheAppTests
     [Fact]
     public void DownloadModel_ReadsTheModelTheAppDownloads()
     {
-        var root = ResolveRepoRoot();
-        var script = File.ReadAllText(Path.Combine(root, "scripts", "download-model.ps1"));
-        var source = File.ReadAllText(Path.Combine(root, "src", "AgentX.Core", "AI", "BuiltInModelBootstrap.cs"));
+        var script = Read("scripts", "download-model.ps1");
+        var source = Read("src", "AgentX.Core", "AI", "BuiltInModelBootstrap.cs");
 
         script.Should().Contain(@"src\AgentX.Core\AI\BuiltInModelBootstrap.cs",
             "the script reads its defaults from the app's constants");
@@ -50,11 +50,47 @@ public sealed class ReleaseScriptsMatchTheAppTests
         ReadConstant(source, "DefaultModelFileName").Should().Be(BuiltInModelBootstrap.DefaultModelFileName);
     }
 
+    /// <summary>
+    /// Windows PowerShell takes a connection that closed early for the end of the file. A model cut
+    /// off that way stood under its real name, was bundled into the OFFLINE installer and loaded by
+    /// the app, so a download may get that name only after it was checked.
+    /// </summary>
+    [Fact]
+    public void DownloadModel_NamesAFileOnlyAfterCheckingIt()
+    {
+        var script = Read("scripts", "download-model.ps1");
+
+        script.Should().NotContain("-OutFile", "Invoke-WebRequest does not notice a download that was cut off");
+        Regex.Matches(script, @"^\s*Save-Url .*$", RegexOptions.Multiline).Select(call => call.Value.Trim())
+            .Should().Equal("Save-Url $ModelUrl $partialPath");
+
+        var check = script.IndexOf("$fault = Get-ModelFault $partialPath", StringComparison.Ordinal);
+        var rename = script.IndexOf("Move-Item -LiteralPath $partialPath -Destination $buildDestPath", StringComparison.Ordinal);
+        check.Should().BePositive();
+        rename.Should().BeGreaterThan(check);
+    }
+
+    /// <summary>The script reads the size below which the app refuses a model from the app's catalog.</summary>
+    [Fact]
+    public void DownloadModel_FindsTheSmallestSizeInTheCatalog()
+    {
+        var catalog = Read("src", "AgentX.Core", "AI", "BuiltInModelCatalog.cs");
+        Read("scripts", "download-model.ps1").Should().Contain(
+            @"[regex]::Match($text, ""FileName: """"$([regex]::Escape($FileName))""""[\s\S]*?MinimumValidBytes: ([\d_]+)L"")");
+
+        foreach (var model in BuiltInModelCatalog.All)
+        {
+            var entry = Regex.Match(catalog, $@"FileName: ""{Regex.Escape(model.FileName)}""[\s\S]*?MinimumValidBytes: ([\d_]+)L");
+
+            long.Parse(entry.Groups[1].Value.Replace("_", "", StringComparison.Ordinal))
+                .Should().Be(model.MinimumValidBytes, model.FileName);
+        }
+    }
+
     [Fact]
     public void OfflineInstaller_BundlesTheModelFileTheAppLoads()
     {
-        var root = ResolveRepoRoot();
-        var iss = File.ReadAllText(Path.Combine(root, "installer", "AgentX-Setup.iss"));
+        var iss = Read("installer", "AgentX-Setup.iss");
 
         Regex.Match(iss, @"#define\s+BuiltInModelFile\s+""([^""]+)""").Groups[1].Value
             .Should().Be(BuiltInModelBootstrap.DefaultModelFileName);
@@ -67,21 +103,5 @@ public sealed class ReleaseScriptsMatchTheAppTests
         return match.Groups[1].Value;
     }
 
-    private static string ResolveRepoRoot()
-    {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
-        {
-            if (Directory.Exists(Path.Combine(directory.FullName, "scripts")) &&
-                Directory.Exists(Path.Combine(directory.FullName, "installer")) &&
-                Directory.Exists(Path.Combine(directory.FullName, "src", "AgentX.Core")))
-            {
-                return directory.FullName;
-            }
-
-            directory = directory.Parent;
-        }
-
-        throw new DirectoryNotFoundException("Could not locate the repository root from " + AppContext.BaseDirectory);
-    }
+    private static string Read(params string[] path) => File.ReadAllText(Path.Combine([RepositoryFiles.Root, .. path]));
 }
