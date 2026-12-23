@@ -9,7 +9,6 @@ namespace AgentX.App.ViewModels;
 public class ConversationListItem : ObservableObject
 {
     private bool _isPinned;
-    private string _lastMessage = string.Empty;
     private string? _folderName;
     private DateTime _updatedAt;
     private int _messageCount;
@@ -19,12 +18,6 @@ public class ConversationListItem : ObservableObject
 
     /// <summary>The instructions the model follows in this conversation, or null for none.</summary>
     public string? SystemPrompt { get; set; }
-
-    public string LastMessage
-    {
-        get => _lastMessage;
-        set => SetProperty(ref _lastMessage, value);
-    }
 
     public DateTime UpdatedAt
     {

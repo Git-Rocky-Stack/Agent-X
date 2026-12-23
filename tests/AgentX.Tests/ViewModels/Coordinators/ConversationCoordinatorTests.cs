@@ -24,73 +24,6 @@ public class ConversationCoordinatorTests
             _feedbackService.Object);
     }
 
-    // -- CreateConversationAsync ------------------------------------
-
-    [Fact]
-    public async Task CreateConversationAsync_ReturnsSummary_OnSuccess()
-    {
-        // Arrange
-        var convEntity = new ConversationEntity
-        {
-            Id = 42,
-            Title = "Test Conv",
-            CreatedAt = DateTime.UtcNow,
-            UpdatedAt = DateTime.UtcNow
-        };
-        _conversationService
-            .Setup(s => s.CreateConversationAsync("Test Conv", null, null))
-            .ReturnsAsync(convEntity);
-
-        // Act
-        var result = await _coordinator.CreateConversationAsync("Test Conv", null, null);
-
-        // Assert
-        result.Should().NotBeNull();
-        result!.Id.Should().Be(42);
-        result.Title.Should().Be("Test Conv");
-    }
-
-    [Fact]
-    public async Task CreateConversationAsync_ReturnsNull_OnFailure()
-    {
-        // Arrange
-        _conversationService
-            .Setup(s => s.CreateConversationAsync(It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>()))
-            .ThrowsAsync(new Exception("DB error"));
-
-        // Act
-        var result = await _coordinator.CreateConversationAsync("Fail", null, null);
-
-        // Assert
-        result.Should().BeNull();
-    }
-
-    // -- DeleteConversationAsync ------------------------------------
-
-    [Fact]
-    public async Task DeleteConversationAsync_CallsService_And_RaisesEvent()
-    {
-        // Arrange
-        EventHandler? handler = null;
-        var eventRaised = false;
-        handler = (s, e) => eventRaised = true;
-        _coordinator.ConversationsChanged += handler;
-
-        try
-        {
-            // Act
-            await _coordinator.DeleteConversationAsync(99);
-
-            // Assert
-            _conversationService.Verify(s => s.DeleteConversationAsync(99), Times.Once);
-            eventRaised.Should().BeTrue();
-        }
-        finally
-        {
-            _coordinator.ConversationsChanged -= handler;
-        }
-    }
-
     // -- LoadConversationsAsync -------------------------------------
 
     [Fact]
@@ -134,106 +67,53 @@ public class ConversationCoordinatorTests
     }
 
     [Fact]
-    public async Task LoadConversationsAsync_ReturnsEmpty_OnFailure()
+    public async Task LoadConversationsAsync_SearchesWhenThereIsSomethingToFind()
     {
-        // Arrange
         _conversationService
-            .Setup(s => s.GetAllConversationsAsync(false))
-            .ThrowsAsync(new Exception("DB error"));
+            .Setup(s => s.SearchConversationsAsync("weld"))
+            .ReturnsAsync([new ConversationEntity { Id = 10, Title = "Weld seam" }]);
 
-        // Act
-        var result = await _coordinator.LoadConversationsAsync();
+        var result = await _coordinator.LoadConversationsAsync(" weld ");
 
-        // Assert
-        result.Should().BeEmpty();
+        result.Should().ContainSingle().Which.Title.Should().Be("Weld seam");
     }
-
-    // -- TogglePinAsync ---------------------------------------------
 
     [Fact]
-    public async Task TogglePinAsync_CallsService_And_RaisesEvent()
+    public async Task WhatCannotBeRead_IsNotReportedAsEmpty()
     {
-        // Arrange
-        var eventRaised = false;
-        EventHandler? handler = null;
-        handler = (s, e) => eventRaised = true;
-        _coordinator.ConversationsChanged += handler;
+        _conversationService.Setup(s => s.GetAllConversationsAsync(false)).ThrowsAsync(new Exception("DB error"));
+        _conversationService.Setup(s => s.GetMessagesAsync(1)).ThrowsAsync(new Exception("DB error"));
 
-        try
-        {
-            // Act
-            await _coordinator.TogglePinAsync(10);
-
-            // Assert
-            _conversationService.Verify(s => s.TogglePinAsync(10), Times.Once);
-            eventRaised.Should().BeTrue();
-        }
-        finally
-        {
-            _coordinator.ConversationsChanged -= handler;
-        }
+        (await _coordinator.LoadConversationsAsync()).Should().BeNull();
+        (await _coordinator.LoadMessagesAsync(1)).Should().BeNull();
     }
 
-    // -- SetConversationFolderAsync ---------------------------------
+    // -- Changes ----------------------------------------------------
 
-    [Fact]
-    public async Task SetConversationFolderAsync_CallsService_And_RaisesBothEvents()
+    public static TheoryData<string> Changes => ["pin", "folder", "prompt", "delete"];
+
+    [Theory]
+    [MemberData(nameof(Changes))]
+    public async Task AChange_SaysWhetherItWasMade(string change)
     {
-        // Arrange
-        var conversationsChanged = false;
-        var folderNamesChanged = false;
-        EventHandler? handler1 = null;
-        EventHandler? handler2 = null;
-        handler1 = (s, e) => conversationsChanged = true;
-        handler2 = (s, e) => folderNamesChanged = true;
-        _coordinator.ConversationsChanged += handler1;
-        _coordinator.FolderNamesChanged += handler2;
+        (await MakeAsync(change)).Should().BeTrue();
+        _conversationService.Invocations.Should().ContainSingle();
 
-        try
-        {
-            // Act
-            await _coordinator.SetConversationFolderAsync(5, "Research");
+        _conversationService.Setup(s => s.TogglePinAsync(5)).ThrowsAsync(new Exception("DB error"));
+        _conversationService.Setup(s => s.SetConversationFolderAsync(5, "Research")).ThrowsAsync(new Exception("DB error"));
+        _conversationService.Setup(s => s.SetSystemPromptAsync(5, "Be brief.")).ThrowsAsync(new Exception("DB error"));
+        _conversationService.Setup(s => s.DeleteConversationAsync(5)).ThrowsAsync(new Exception("DB error"));
 
-            // Assert
-            _conversationService.Verify(
-                s => s.SetConversationFolderAsync(5, "Research"), Times.Once);
-            conversationsChanged.Should().BeTrue();
-            folderNamesChanged.Should().BeTrue();
-        }
-        finally
-        {
-            _coordinator.ConversationsChanged -= handler1;
-            _coordinator.FolderNamesChanged -= handler2;
-        }
+        (await MakeAsync(change)).Should().BeFalse();
     }
 
-    // -- LoadConversationsByFolderAsync -----------------------------
-
-    [Fact]
-    public async Task LoadConversationsByFolderAsync_ReturnsFiltered()
+    private Task<bool> MakeAsync(string change) => change switch
     {
-        // Arrange
-        var conversations = new List<ConversationEntity>
-        {
-            new()
-            {
-                Id = 3,
-                Title = "Work Conv",
-                UpdatedAt = DateTime.UtcNow,
-                FolderName = "Work"
-            }
-        };
-        _conversationService
-            .Setup(s => s.GetConversationsByFolderAsync("Work"))
-            .ReturnsAsync(conversations);
-
-        // Act
-        var result = await _coordinator.LoadConversationsByFolderAsync("Work");
-
-        // Assert
-        result.Should().HaveCount(1);
-        result[0].FolderName.Should().Be("Work");
-    }
+        "pin" => _coordinator.TogglePinAsync(5),
+        "folder" => _coordinator.SetConversationFolderAsync(5, "Research"),
+        "prompt" => _coordinator.SetSystemPromptAsync(5, "Be brief."),
+        _ => _coordinator.DeleteConversationAsync(5)
+    };
 
     // -- LoadFolderNamesAsync ---------------------------------------
 
@@ -267,33 +147,6 @@ public class ConversationCoordinatorTests
 
         // Assert
         result.Should().BeEmpty();
-    }
-
-    // -- SearchConversationsAsync -----------------------------------
-
-    [Fact]
-    public async Task SearchConversationsAsync_ReturnsMatching()
-    {
-        // Arrange
-        var conversations = new List<ConversationEntity>
-        {
-            new()
-            {
-                Id = 10,
-                Title = "Agent-X Discussion",
-                UpdatedAt = DateTime.UtcNow
-            }
-        };
-        _conversationService
-            .Setup(s => s.SearchConversationsAsync("Agent"))
-            .ReturnsAsync(conversations);
-
-        // Act
-        var result = await _coordinator.SearchConversationsAsync("Agent");
-
-        // Assert
-        result.Should().HaveCount(1);
-        result[0].Title.Should().Be("Agent-X Discussion");
     }
 
     // -- LoadMessagesAsync ------------------------------------------
@@ -401,53 +254,5 @@ public class ConversationCoordinatorTests
         // Assert
         result.Should().HaveCount(1);
         result[0].FeedbackRating.Should().Be("positive");
-    }
-
-    // -- Event helpers ----------------------------------------------
-
-    [Fact]
-    public void RaiseConversationsChanged_RaisesEvent()
-    {
-        // Arrange
-        var eventRaised = false;
-        EventHandler? handler = null;
-        handler = (s, e) => eventRaised = true;
-        _coordinator.ConversationsChanged += handler;
-
-        try
-        {
-            // Act
-            _coordinator.RaiseConversationsChanged();
-
-            // Assert
-            eventRaised.Should().BeTrue();
-        }
-        finally
-        {
-            _coordinator.ConversationsChanged -= handler;
-        }
-    }
-
-    [Fact]
-    public void RaiseFolderNamesChanged_RaisesEvent()
-    {
-        // Arrange
-        var eventRaised = false;
-        EventHandler? handler = null;
-        handler = (s, e) => eventRaised = true;
-        _coordinator.FolderNamesChanged += handler;
-
-        try
-        {
-            // Act
-            _coordinator.RaiseFolderNamesChanged();
-
-            // Assert
-            eventRaised.Should().BeTrue();
-        }
-        finally
-        {
-            _coordinator.FolderNamesChanged -= handler;
-        }
     }
 }

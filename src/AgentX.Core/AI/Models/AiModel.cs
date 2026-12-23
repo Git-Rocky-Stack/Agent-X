@@ -31,6 +31,18 @@ public class AiModel
         string.Equals(id, name, StringComparison.OrdinalIgnoreCase)
         || (!string.IsNullOrEmpty(name) && string.Equals(id, name + ":latest", StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>
+    /// The model turns text into vectors for search and cannot answer a message. Read from its
+    /// name; Ollama does not say.
+    /// </summary>
+    public bool IsForEmbeddings => IsEmbeddingName(Name);
+
+    /// <inheritdoc cref="IsForEmbeddings"/>
+    public static bool IsEmbeddingName(string name) =>
+        Array.Exists(EmbeddingNameParts, part => name.Contains(part, StringComparison.OrdinalIgnoreCase));
+
+    private static readonly string[] EmbeddingNameParts = ["embed", "minilm", "nomic", "bge"];
+
     /// <summary>What a list shows and a screen reader says for this model.</summary>
     public override string ToString() => Name;
 }

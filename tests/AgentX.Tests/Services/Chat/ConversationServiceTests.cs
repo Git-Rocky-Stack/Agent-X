@@ -363,6 +363,41 @@ public sealed class ConversationServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task SearchConversationsAsync_ListsPinnedFirstThenTheLatest()
+    {
+        var h = NewHarness();
+        var t0 = new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Utc);
+        h.Seed(ctx =>
+        {
+            ctx.Conversations.Add(NewConv(title: "budget, old", updatedAt: t0));
+            ctx.Conversations.Add(NewConv(title: "budget, new", updatedAt: t0.AddDays(3)));
+            ctx.Conversations.Add(NewConv(title: "budget, pinned", isPinned: true, updatedAt: t0.AddDays(1)));
+        });
+
+        var result = await h.Service.SearchConversationsAsync("budget");
+
+        result.Select(c => c.Title).Should().Equal("budget, pinned", "budget, new", "budget, old");
+    }
+
+    [Theory]
+    [InlineData("50%", "Up 50% since May")]
+    [InlineData("q_3", "Report q_3")]
+    [InlineData(@"C:\Plans", @"In C:\Plans")]
+    public async Task SearchConversationsAsync_TakesTheWordsAsTyped(string query, string title)
+    {
+        var h = NewHarness();
+        h.Seed(ctx =>
+        {
+            ctx.Conversations.Add(NewConv(title: title));
+            ctx.Conversations.Add(NewConv(title: "Up 501 since q13"));
+        });
+
+        var result = await h.Service.SearchConversationsAsync(query);
+
+        result.Should().ContainSingle().Which.Title.Should().Be(title);
+    }
+
+    [Fact]
     public async Task SearchConversationsAsync_ExcludesArchivedAndNoMatch()
     {
         var h = NewHarness();
@@ -1022,26 +1057,6 @@ public sealed class ConversationServiceTests : IDisposable
         folders.Should().Equal("Alpha", "Zeta");
     }
 
-    [Fact]
-    public async Task GetConversationsByFolderAsync_ReturnsFolderMembersPinnedFirst()
-    {
-        var h = NewHarness();
-        var t0 = new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Utc);
-        h.Seed(ctx =>
-        {
-            ctx.Conversations.Add(NewConv(title: "pinned", folderName: "Work", isPinned: true, updatedAt: t0));
-            ctx.Conversations.Add(NewConv(title: "recent", folderName: "Work", updatedAt: t0.AddDays(3)));
-            ctx.Conversations.Add(NewConv(title: "archived", folderName: "Work", isArchived: true, updatedAt: t0.AddDays(9)));
-            ctx.Conversations.Add(NewConv(title: "other", folderName: "Home", updatedAt: t0.AddDays(5)));
-        });
-
-        var result = await h.Service.GetConversationsByFolderAsync("Work");
-
-        result.Should().HaveCount(2); // excludes archived + other folder
-        result[0].Title.Should().Be("pinned");
-        result[1].Title.Should().Be("recent");
-    }
-
     // ===========================================================================
     //  Tags
     // ===========================================================================
@@ -1157,7 +1172,6 @@ public sealed class ConversationServiceTests : IDisposable
             () => h.Service.GetAllFolderNamesAsync(),
             () => h.Service.AddTagToConversationAsync(1, 1),
             () => h.Service.RemoveTagFromConversationAsync(1, 1),
-            () => h.Service.GetConversationsByFolderAsync("f"),
         };
 
         foreach (var call in calls)

@@ -103,12 +103,12 @@
   <data name="UserGuide_AiChat_Step2.Text" xml:space="preserve"><value>Escriba su mensaje: Escriba en el cuadro de la parte inferior. Intro envía el mensaje y Mayús+Intro empieza una línea nueva. El botón del micrófono graba su voz y coloca la transcripción en el cuadro para que pueda revisarla antes de enviarla; necesita el modelo de voz a texto de la página Gestor de modelos (consulte Transcripción de audio).</value></data>
   <data name="UserGuide_AiChat_Step3.Text" xml:space="preserve"><value>Siga la respuesta: La respuesta aparece a medida que se genera; Detener generación la termina antes y conserva lo escrito hasta ese momento. Cada respuesta tiene botones para valorarla, copiarla o eliminarla, la respuesta más reciente también se puede regenerar, y sus propios mensajes se pueden copiar, editar (Guardar y reenviar envía el texto nuevo) o eliminar.</value></data>
   <data name="UserGuide_AiChat_Conversation_Title.Text" xml:space="preserve"><value>Gestión de conversaciones</value></data>
-  <data name="UserGuide_AiChat_Conversation1.Text" xml:space="preserve"><value>Las conversaciones se guardan automáticamente en la base de datos SQLite local (cifrada solo si activó el cifrado de la base de datos en Configuración). La barra lateral muestra primero las conversaciones ancladas y después las más recientes. El cuadro de búsqueda encuentra palabras en los títulos y en el texto de los mensajes, y los botones de carpeta (Todas y cada carpeta en uso) filtran la lista.</value></data>
+  <data name="UserGuide_AiChat_Conversation1.Text" xml:space="preserve"><value>Las conversaciones se guardan automáticamente en la base de datos SQLite local (cifrada solo si activó el cifrado de la base de datos en Configuración). La barra lateral muestra primero las conversaciones ancladas y después las más recientes. El cuadro de búsqueda encuentra palabras en los títulos y en el texto de los mensajes, y la lista desplegable de debajo la limita a una carpeta; ambos actúan a la vez.</value></data>
   <data name="UserGuide_AiChat_Conversation2.Text" xml:space="preserve"><value>Pulse Ctrl+N en cualquier lugar, o Ctrl+Mayús+N en la página del chat, para empezar una conversación nueva, y Ctrl+B para mostrar u ocultar la lista de conversaciones. Cada conversación conserva su propio historial, de modo que el modelo puede remitirse a lo dicho antes en ella.</value></data>
-  <data name="UserGuide_AiChat_Conversation3.Text" xml:space="preserve"><value>Haga clic derecho en una conversación de la lista para anclarla, desanclarla o eliminarla; Agent-X pide confirmación antes de eliminar. El botón de carpeta de la barra superior mueve la conversación abierta a Trabajo, Investigación, Personal, Archivo o a una carpeta con el nombre que usted elija. Exportar conversación, en la barra superior, y Exportar todas las conversaciones, en la barra lateral, guardan conversaciones en un archivo (consulte Exporte y portabilidad de datos). Las conversaciones no se pueden renombrar y no hay ningún comando que borre todo el historial.</value></data>
+  <data name="UserGuide_AiChat_Conversation3.Text" xml:space="preserve"><value>Haga clic derecho en una conversación de la lista para anclarla, desanclarla o eliminarla; Agent-X pide confirmación antes de eliminar. La tecla Carpeta, encima de la conversación, muestra en qué carpeta está y mueve la conversación abierta a Trabajo, Investigación, Personal, Archivo o a una carpeta con el nombre que usted elija. Exportar conversación, en la barra superior, y Exportar todas las conversaciones, en la barra lateral, guardan conversaciones en un archivo (consulte Exporte y portabilidad de datos). Las conversaciones no se pueden renombrar y no hay ningún comando que borre todo el historial.</value></data>
   <data name="UserGuide_AiChat_Advanced_Title.Text" xml:space="preserve"><value>Funciones avanzadas de conversación</value></data>
   <data name="UserGuide_AiChat_Advanced1.Text" xml:space="preserve"><value>Ramificación de conversaciones: Elija Crear rama desde aquí en uno de sus propios mensajes para continuar desde ese punto en una rama aparte, que se abre de inmediato; la conversación original se queda como estaba. Cuando una conversación tiene ramas, aparece una lista Ramas debajo de la lista de conversaciones, con la conversación principal en primer lugar. Seleccione una fila para abrirla. Con una rama abierta, las teclas bajo la lista permiten compararla con la conversación de la que procede (una ventana muestra el último mensaje en común y lo que dice cada una después), combinarla con la conversación principal o eliminarla. Agent-X pregunta antes de combinar o eliminar.</value></data>
-  <data name="UserGuide_AiChat_Advanced2.Text" xml:space="preserve"><value>Prompts del sistema y bloques de código: El botón de prompt de la barra superior aplica uno de los diez prompts del sistema integrados, como Code Helper, Summarizer o Socratic Teacher, a los mensajes que envíe; una conversación nueva empieza sin ninguno y todavía no puede añadir sus propios prompts. Los bloques de código de las respuestas muestran su lenguaje, resaltado de sintaxis y un botón Copy.</value></data>
+  <data name="UserGuide_AiChat_Advanced2.Text" xml:space="preserve"><value>Prompts del sistema y bloques de código: Con la tecla Prompt, debajo del campo de mensaje, la conversación abierta sigue desde la próxima respuesta uno de los diez prompts del sistema integrados, como Code Helper, Summarizer o Socratic Teacher; una conversación nueva empieza sin ninguno y todavía no puede añadir sus propios prompts. Los bloques de código de las respuestas muestran su lenguaje, resaltado de sintaxis y un botón Copy.</value></data>
   <data name="UserGuide_AiChat_Advanced3.Text" xml:space="preserve"><value>Memoria y contexto: Después de cada respuesta, Agent-X pide al modelo en segundo plano que anote los datos que merece la pena conservar (preferencias, detalles de proyectos, instrucciones) y los guarda en su equipo. Cuando envía un mensaje, hasta ocho datos guardados que se ajustan mucho a él se añaden al contexto del modelo, sea cual sea la conversación de la que provengan. Con un proveedor en la nube, esto supone una llamada facturada más por respuesta. Inspeccionar contexto muestra lo que se reunió para una respuesta, incluido el Resumen duradero de la conversación (que puede actualizar allí) y los mensajes recuperados de conversaciones anteriores. Su tarjeta Memorias muestra todos los datos anotados y cuántos hay guardados: el botón de eliminar borra uno definitivamente, y Borrar todo pide confirmación y luego los elimina todos. Sus conversaciones se conservan, así que pueden volver a anotarse datos a partir de mensajes nuevos.</value></data>
   <data name="UserGuide_AiChat_Advanced4.Text" xml:space="preserve"><value>Preguntas de seguimiento y recuento de tokens: Tras cada respuesta, Agent-X pide al modelo hasta tres preguntas de seguimiento y las muestra como chips; al hacer clic en una, se coloca en el cuadro de mensaje. Es una llamada adicional al modelo, que los proveedores en la nube cobran como cualquier otra. Un contador en el encabezado del chat suma los tokens de las respuestas que genera, y la tarjeta Seguimiento de costes de Configuración estima el gasto de OpenAI y Anthropic (total y de hoy) con la tabla de precios integrada de la aplicación y lo conserva entre reinicios; los modelos locales no cuestan nada.</value></data>
   <data name="UserGuide_AskYourFiles_Title.Text" xml:space="preserve"><value>Pregunta a tus archivos (RAG)</value></data>
@@ -1025,7 +1025,6 @@
   <data name="Chat_ConversationsTitle.Text" xml:space="preserve"><value>AI Chat</value></data>
   <data name="Chat_NewConversationTip.ToolTipService.ToolTip" xml:space="preserve"><value>Nueva conversación</value></data>
   <data name="Chat_SearchConvBox.PlaceholderText" xml:space="preserve"><value>Buscar conversaciones</value></data>
-  <data name="Chat_AllFilterBtn.Content" xml:space="preserve"><value>Todas</value></data>
   <data name="Chat_MergeToMainTip.ToolTipService.ToolTip" xml:space="preserve"><value>Fusionar con la principal</value></data>
   <data name="Chat_DeleteBranchTip.ToolTipService.ToolTip" xml:space="preserve"><value>Eliminar rama</value></data>
   <data name="Chat_ToggleSidebarBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Alternar barra lateral</value></data>
@@ -1033,22 +1032,15 @@
   <data name="Chat_SelectModelBox.PlaceholderText" xml:space="preserve"><value>Seleccionar modelo</value></data>
   <data name="Chat_SystemPromptTip.ToolTipService.ToolTip" xml:space="preserve"><value>Prompt del sistema</value></data>
   <data name="Chat_SystemPromptTitle.Text" xml:space="preserve"><value>Prompt del sistema</value></data>
-  <data name="Chat_SystemPromptHint.Text" xml:space="preserve"><value>Defina el comportamiento y la personalidad de la IA para esta conversación.</value></data>
-  <data name="Chat_AssignFolderTip.ToolTipService.ToolTip" xml:space="preserve"><value>Asignar carpeta</value></data>
-  <data name="Chat_MoveToFolderTitle.Text" xml:space="preserve"><value>Mover a carpeta</value></data>
-  <data name="Chat_NoFolderItem.Content" xml:space="preserve"><value>Ninguna (quitar carpeta)</value></data>
-  <data name="Chat_FolderWork.Content" xml:space="preserve"><value>Trabajo</value></data>
-  <data name="Chat_FolderResearch.Content" xml:space="preserve"><value>Investigación</value></data>
-  <data name="Chat_FolderPersonal.Content" xml:space="preserve"><value>Personal</value></data>
-  <data name="Chat_FolderArchive.Content" xml:space="preserve"><value>Archivo</value></data>
-  <data name="Chat_CustomFolderBox.PlaceholderText" xml:space="preserve"><value>Nombre de carpeta personalizado</value></data>
+  <data name="Chat_SystemPromptHint.Text" xml:space="preserve"><value>Instrucciones que el modelo sigue en esta conversación.</value></data>
+  <data name="Chat_AssignFolderTip.ToolTipService.ToolTip" xml:space="preserve"><value>Mover esta conversación a una carpeta</value></data>
   <data name="Chat_CompareBranchesBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Comparar ramas</value></data>
   <data name="Chat_CompareBranchesBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Comparar ramas</value></data>
   <data name="Chat_RefreshConnBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Actualizar conexión</value></data>
   <data name="Chat_RefreshConnBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Actualizar conexión</value></data>
   <data name="Chat_ExportConvBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Exportar conversación</value></data>
   <data name="Chat_ExportConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Exportar conversación</value></data>
-  <data name="Chat_EmptyTitle.Text" xml:space="preserve"><value>Inicie una conversación</value></data>
+  <data name="Chat_EmptyTitle.Text" xml:space="preserve"><value>Iniciar una conversación</value></data>
   <data name="Chat_CancelEditBtn.Content" xml:space="preserve"><value>Cancelar</value></data>
   <data name="Chat_SaveResendBtn.Content" xml:space="preserve"><value>Guardar y reenviar</value></data>
   <data name="Chat_EditMessageTip.ToolTipService.ToolTip" xml:space="preserve"><value>Editar mensaje</value></data>
@@ -2520,7 +2512,6 @@
   <data name="Search_RemoveFilterBtn.Content" xml:space="preserve"><value>Quitar</value></data>
   <data name="Sync_RefreshStatusBtn.Content" xml:space="preserve"><value>Actualizar</value></data>
   <data name="Chat_PinnedTag.Text" xml:space="preserve"><value>Fijada</value></data>
-  <data name="Chat_FavoriteTag.Text" xml:space="preserve"><value>Favorito</value></data>
   <data name="WebImport_RowImportedTag.Text" xml:space="preserve"><value>Importado</value></data>
   <data name="WebImport_RowFailedTag.Text" xml:space="preserve"><value>Error</value></data>
   <data name="Main_RailToggle.ToolTipService.ToolTip" xml:space="preserve"><value>Mostrar u ocultar la barra de navegación</value></data>
@@ -2620,7 +2611,6 @@
   <data name="Inbox_AiPreviewReadout.Label" xml:space="preserve"><value>Vista previa de IA</value></data>
   <data name="AskFiles_ClearConvBtn.Content" xml:space="preserve"><value>Borrar</value></data>
   <data name="Chat_NewConversationTip.Content" xml:space="preserve"><value>Nueva conversación</value></data>
-  <data name="Chat_NoSystemPrompt.Content" xml:space="preserve"><value>Sin prompt del sistema</value></data>
   <data name="CollMgr_CreateCollection.Content" xml:space="preserve"><value>Crear colección</value></data>
   <data name="CollMgr_MoveInto.Content" xml:space="preserve"><value>Mover</value></data>
   <data name="CollMgr_AddDocuments.Content" xml:space="preserve"><value>Añadir documentos</value></data>
@@ -3079,4 +3069,22 @@
   <data name="Chat_PromptUnnamed" xml:space="preserve"><value>Prompt propio</value></data>
   <data name="Chat_PromptFailedTitle" xml:space="preserve"><value>No se cambió el prompt</value></data>
   <data name="Chat_PromptFailedBody" xml:space="preserve"><value>La conversación conserva el prompt que tenía. Vuelva a intentarlo; el motivo está en el registro.</value></data>
+  <data name="Chat_AllConversations" xml:space="preserve"><value>Todas las conversaciones</value></data>
+  <data name="Chat_FolderFilter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Carpeta</value></data>
+  <data name="Chat_NoMatchingConversation.Text" xml:space="preserve"><value>Ninguna conversación coincide.</value></data>
+  <data name="Chat_FolderTitle.Text" xml:space="preserve"><value>Carpeta</value></data>
+  <data name="Chat_NoFolder" xml:space="preserve"><value>Ninguna</value></data>
+  <data name="Chat_NewFolder.Text" xml:space="preserve"><value>Carpeta nueva</value></data>
+  <data name="Chat_NewFolderBtn.Content" xml:space="preserve"><value>Mover</value></data>
+  <data name="Chat_NoPrompt" xml:space="preserve"><value>Ninguno</value></data>
+  <data name="Chat_ListFailedTitle" xml:space="preserve"><value>No se cargaron las conversaciones</value></data>
+  <data name="Chat_ListFailedBody" xml:space="preserve"><value>La lista sigue mostrando lo anterior. Vuelva a intentarlo; el motivo está en el registro.</value></data>
+  <data name="Chat_OpenFailedTitle" xml:space="preserve"><value>No se cargaron los mensajes</value></data>
+  <data name="Chat_OpenFailedBody" xml:space="preserve"><value>No se pudieron leer los mensajes de esta conversación. Vuelva a abrirla; el motivo está en el registro.</value></data>
+  <data name="Chat_FolderFailedTitle" xml:space="preserve"><value>No se movió la conversación</value></data>
+  <data name="Chat_FolderFailedBody" xml:space="preserve"><value>Sigue en la carpeta en la que estaba. Vuelva a intentarlo; el motivo está en el registro.</value></data>
+  <data name="Chat_FolderWork" xml:space="preserve"><value>Trabajo</value></data>
+  <data name="Chat_FolderResearch" xml:space="preserve"><value>Investigación</value></data>
+  <data name="Chat_FolderPersonal" xml:space="preserve"><value>Personal</value></data>
+  <data name="Chat_FolderArchive" xml:space="preserve"><value>Archivo</value></data>
 </root>

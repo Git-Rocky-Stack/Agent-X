@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Text;
@@ -60,7 +61,9 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     // -- Active Conversation ------------------------------------
     [ObservableProperty] private long? _activeConversationId;
     [ObservableProperty] private string _activeConversationTitle = string.Empty;
-    [ObservableProperty] private string? _activeSystemPrompt;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PromptChoices))]
+    private string? _activeSystemPrompt;
     [ObservableProperty] private string? _activeSystemPromptName;
 
     // -- Panel State --------------------------------------------
@@ -199,12 +202,59 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         }
     }
 
-    public ObservableCollection<SystemPromptItem> SystemPrompts { get; } = new();
     public ObservableCollection<string> SuggestedQuestions { get; } = new();
-    public ObservableCollection<string> FolderNames { get; } = new();
 
-    // -- Folder Filter ------------------------------------------
-    [ObservableProperty] private string? _activeFolderFilter;
+    // -- The list of conversations --------------------------------
+
+    /// <summary>How long typing has to pause before the list is searched.</summary>
+    internal TimeSpan ConversationSearchDelay { get; set; } = TimeSpan.FromMilliseconds(250);
+
+    private int _conversationListRequest;
+    private string? _listedFolder;
+
+    /// <summary>Which folder the list is narrowed to.</summary>
+    public FilterPicker<string> FolderFilter { get; }
+
+    /// <summary>There is a folder to narrow the list to.</summary>
+    [ObservableProperty] private bool _hasFolders;
+
+    /// <summary>The search or the chosen folder leaves no conversation to list.</summary>
+    [ObservableProperty] private bool _hasNoMatchingConversation;
+
+    /// <summary>The list's row of the open conversation; null while the list does not show it.</summary>
+    public ConversationListItem? OpenConversationRow =>
+        Conversations.FirstOrDefault(conversation => conversation.Id == ActiveConversationId);
+
+    // -- The open conversation's folder ---------------------------
+
+    private IReadOnlyList<string> _folders = ConversationFolders.Offered([]);
+
+    public bool HasOpenConversation => ActiveConversationId is not null;
+
+    /// <summary>The folder the open conversation is in, or null for none.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FolderChoices))]
+    private string? _openFolder;
+
+    /// <summary>Where the open conversation can go, and where it is.</summary>
+    public IReadOnlyList<FolderChoice> FolderChoices =>
+    [
+        new FolderChoice(null, _localization.GetString("Chat_NoFolder"), OpenFolder is null),
+        .. _folders.Select(folder => new FolderChoice(
+            folder, ConversationFolders.NameOf(folder, _localization), folder == OpenFolder))
+    ];
+
+    // -- The open conversation's system prompt --------------------
+
+    private IReadOnlyList<SystemPromptItem> _systemPrompts = [];
+
+    /// <summary>What the open conversation, or the one about to begin, can follow, and what it does follow.</summary>
+    public IReadOnlyList<PromptChoice> PromptChoices =>
+    [
+        new PromptChoice(null, _localization.GetString("Chat_NoPrompt"), string.IsNullOrEmpty(ActiveSystemPrompt)),
+        .. _systemPrompts.Select(prompt => new PromptChoice(
+            prompt, prompt.Name, prompt.Content == ActiveSystemPrompt))
+    ];
 
     // -- Branching -----------------------------------------------
     private ConversationBranchTree? _branchTree;
@@ -230,7 +280,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     private bool _isBranchOpen;
 
     // -- Computed Properties ------------------------------------
-    public bool HasNoConversations => Conversations.Count == 0;
     public bool HasNoMessages => Messages.Count == 0;
     public bool CanSend => !string.IsNullOrWhiteSpace(UserInput) && !IsGenerating;
     public bool IsVoiceActive => IsRecording || IsTranscribing;
@@ -381,6 +430,9 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         _temporalIdentity = temporalIdentity;
         _privacyStatusService = privacyStatusService;
         _localization = localization;
+
+        FolderFilter = new FilterPicker<string>(_localization.GetString("Chat_AllConversations"));
+        FolderFilter.PropertyChanged += OnFolderFilterChanged;
         _conversationEngagement = new EngagementTracker(
             temporalIdentity, EngagementTargetType.Conversation, () => UtcNow());
 
@@ -518,7 +570,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             await LoadAvailableModelsAsync();
             await LoadSystemPromptsAsync();
             await UpdateMemoryCountAsync();
-            await RefreshFolderNamesAsync();
+            await RefreshFoldersAsync();
         }
         catch (Exception ex)
         {
@@ -527,13 +579,49 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         Log.Information("ChatViewModel initialized");
     }
 
+    /// <summary>
+    /// Lists the conversations that hold what is searched for and are in the chosen folder.
+    /// </summary>
     private async Task LoadConversationsAsync()
     {
-        var summaries = await _conversationCoordinator.LoadConversationsAsync();
+        var request = ++_conversationListRequest;
+        var search = ConversationSearchQuery;
+        var folder = _listedFolder = FolderFilter.Selected?.Value;
+
+        var found = await _conversationCoordinator.LoadConversationsAsync(search);
+        if (request != _conversationListRequest)
+        {
+            // Another search or folder was asked for while this one was read
+            return;
+        }
+
+        if (found is null)
+        {
+            _notificationService.ShowError(
+                _localization.GetString("Chat_ListFailedTitle"),
+                _localization.GetString("Chat_ListFailedBody"));
+            return;
+        }
+
         Conversations.Clear();
-        foreach (var s in summaries)
-            Conversations.Add(MapToConversationListItem(s));
-        OnPropertyChanged(nameof(HasNoConversations));
+        foreach (var summary in found.Where(summary => folder is null || summary.FolderName == folder))
+        {
+            Conversations.Add(MapToConversationListItem(summary));
+        }
+
+        HasNoMatchingConversation = Conversations.Count == 0 && (folder is not null || !string.IsNullOrWhiteSpace(search));
+        OnPropertyChanged(nameof(OpenConversationRow));
+    }
+
+    /// <summary>Searches once typing pauses, not at every letter.</summary>
+    private async Task SearchConversationsSoonAsync()
+    {
+        var request = ++_conversationListRequest;
+        await Task.Delay(ConversationSearchDelay);
+        if (request == _conversationListRequest)
+        {
+            await LoadConversationsAsync();
+        }
     }
 
     private async Task CheckConnectionStatusAsync()
@@ -570,7 +658,12 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         try
         {
             var models = await _modelManager.GetInstalledModelsAsync();
-            foreach (var model in models) AvailableModels.Add(model);
+            // A model for embeddings cannot answer, unless it is what was set to
+            foreach (var model in models.Where(model => !model.IsForEmbeddings || model.IsNamed(_aiService.ActiveModelId)))
+            {
+                AvailableModels.Add(model);
+            }
+
             SelectedModel = AvailableModels.FirstOrDefault(model => model.IsNamed(_aiService.ActiveModelId));
         }
         catch (Exception ex) { Log.Warning(ex, "Failed to load available models"); }
@@ -578,21 +671,12 @@ public partial class ChatViewModel : ObservableObject, IDisposable
 
     private async Task LoadSystemPromptsAsync()
     {
-        SystemPrompts.Clear();
         try
         {
             await _systemPromptService.SeedBuiltInPromptsAsync();
             var prompts = await _systemPromptService.GetAllPromptsAsync();
-            foreach (var p in prompts)
-                SystemPrompts.Add(new SystemPromptItem
-                {
-                    Id = p.Id,
-                    Name = p.Name,
-                    Content = p.Content,
-                    Category = p.Category,
-                    IsBuiltIn = p.IsBuiltIn,
-                    IsFavorite = p.IsFavorite
-                });
+            _systemPrompts = prompts.Select(prompt => new SystemPromptItem(prompt.Id, prompt.Name, prompt.Content)).ToList();
+            OnPropertyChanged(nameof(PromptChoices));
         }
         catch (Exception ex) { Log.Warning(ex, "Failed to load system prompts"); }
 
@@ -609,7 +693,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         ActiveSystemPrompt = content;
         ActiveSystemPromptName = string.IsNullOrEmpty(content)
             ? null
-            : SystemPrompts.FirstOrDefault(prompt => prompt.Content == content)?.Name
+            : _systemPrompts.FirstOrDefault(prompt => prompt.Content == content)?.Name
               ?? _localization.GetString("Chat_PromptUnnamed");
     }
 
@@ -759,11 +843,29 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         };
     }
 
-    private async Task RefreshFolderNamesAsync()
+    /// <summary>Reads which folders are in use, for the list's filter and the open conversation's choices.</summary>
+    private async Task RefreshFoldersAsync()
     {
-        var names = await _conversationCoordinator.LoadFolderNamesAsync();
-        FolderNames.Clear();
-        foreach (var f in names) FolderNames.Add(f);
+        var inUse = await _conversationCoordinator.LoadFolderNamesAsync();
+        _folders = ConversationFolders.Offered(inUse);
+        OnPropertyChanged(nameof(FolderChoices));
+
+        FolderFilter.Offer(inUse.Select(folder => new FilterOption<string>(
+            folder, ConversationFolders.NameOf(folder, _localization))));
+        HasFolders = inUse.Count > 0;
+    }
+
+    /// <summary>
+    /// Narrows the list to the folder picked. The drop-down lets go of its choice and takes it back
+    /// while its entries are replaced; neither is a choice.
+    /// </summary>
+    private void OnFolderFilterChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(FolderFilter.Selected)
+            && FolderFilter.Selected is { } picked && picked.Value != _listedFolder)
+        {
+            _ = LoadConversationsAsync();
+        }
     }
 
     private async Task InitializePostSendAsync()
@@ -812,6 +914,8 @@ public partial class ChatViewModel : ObservableObject, IDisposable
 
     partial void OnActiveConversationIdChanged(long? value)
     {
+        OnPropertyChanged(nameof(HasOpenConversation));
+        OnPropertyChanged(nameof(OpenConversationRow));
         ConversationSummaryRefreshError = string.Empty;
         NotifySummaryStateChanged();
         NotifyConversationSummaryRefreshStateChanged();
@@ -867,7 +971,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     }
 
     partial void OnConversationSearchQueryChanged(string value)
-        => _ = FilterConversationsAsync(value);
+        => _ = SearchConversationsSoonAsync();
 
     // ===============================================================
     // COMMANDS - Messaging
@@ -1028,8 +1132,8 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             // a failure; stamping it lets edit, branch and delete act on the saved row. A send
             // that created its conversation keeps that conversation rather than orphaning it.
             StampPersistedIdentity(generation.UserMessage, result.UserMessageId, result.UserMessageSortOrder, result.ConversationId);
-            AdoptConversation(result.ConversationId, result.ConversationTitle, lastMessage: null);
-            UpdateConversationRow(lastMessage: null);
+            AdoptConversation(result.ConversationId, result.ConversationTitle);
+            UpdateConversationRow();
 
             if (result.ContextInspection is not null)
             {
@@ -1108,9 +1212,9 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             completion.UserMessageSortOrder,
             completion.ConversationId);
 
-        AdoptConversation(completion.ConversationId, completion.ConversationTitle, completion.ResponseContent);
+        AdoptConversation(completion.ConversationId, completion.ConversationTitle);
 
-        UpdateConversationRow(completion.ResponseContent);
+        UpdateConversationRow();
 
         // Temporal Identity learns from each prompt once. A regeneration answers a prompt it
         // has already learned from; learning again would count the same message twice.
@@ -1131,7 +1235,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     /// Takes over the conversation a send created when the screen had none yet, and lists it
     /// in the sidebar unless it is already there.
     /// </summary>
-    private void AdoptConversation(long? conversationId, string? conversationTitle, string? lastMessage)
+    private void AdoptConversation(long? conversationId, string? conversationTitle)
     {
         if (conversationId is not long id || ActiveConversationId == id)
         {
@@ -1140,41 +1244,30 @@ public partial class ChatViewModel : ObservableObject, IDisposable
 
         ActiveConversationTitle = conversationTitle ?? ActiveConversationTitle;
 
-        // Listed before it becomes the open one, so the list finds the row to mark as open.
+        // Listed whatever the list is narrowed to, because it is the one on screen, and before it
+        // becomes the open one, so the list finds the row to mark as open.
         if (Conversations.All(c => c.Id != id))
         {
             Conversations.Insert(0, new ConversationListItem
             {
                 Id = id,
                 Title = ActiveConversationTitle,
-                LastMessage = PreviewOf(lastMessage),
                 UpdatedAt = DateTime.UtcNow,
                 IsPinned = false,
                 SystemPrompt = ActiveSystemPrompt
             });
-            OnPropertyChanged(nameof(HasNoConversations));
         }
 
         ActiveConversationId = id;
     }
 
-    /// <summary>
-    /// Brings the open conversation's row up to date: its saved messages, when it last changed, and
-    /// the latest answer when there is a new one.
-    /// </summary>
-    private void UpdateConversationRow(string? lastMessage)
+    /// <summary>Brings the open conversation's row up to date: its saved messages, and when it last changed.</summary>
+    private void UpdateConversationRow()
     {
-        var row = Conversations.FirstOrDefault(c => c.Id == ActiveConversationId);
-        if (row is null)
+        if (OpenConversationRow is { } row)
         {
-            return;
-        }
-
-        row.MessageCount = Messages.Count(message => message.MessageId > 0);
-        row.UpdatedAt = DateTime.UtcNow;
-        if (!string.IsNullOrEmpty(lastMessage))
-        {
-            row.LastMessage = PreviewOf(lastMessage);
+            row.MessageCount = Messages.Count(message => message.MessageId > 0);
+            row.UpdatedAt = DateTime.UtcNow;
         }
     }
 
@@ -1214,11 +1307,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         var marker = _localization.GetString("Chat_GenerationStopped");
         return string.IsNullOrEmpty(content) ? marker : content + "\n\n" + marker;
     }
-
-    private static string PreviewOf(string? content) =>
-        string.IsNullOrEmpty(content)
-            ? string.Empty
-            : content.Length > 80 ? content[..80] + "..." : content;
 
     /// <summary>
     /// Temporal Identity learns from the prompt: the beliefs it states (Past Self and the
@@ -1295,6 +1383,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
 
         ActiveConversationId = null;
         ActiveConversationTitle = _localization.GetString("Chat_NewConversationTitle");
+        OpenFolder = null;
         ShowSystemPrompt(null);
         Messages.Clear();
         SuggestedQuestions.Clear();
@@ -1326,7 +1415,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         if (item is not null)
         {
             Conversations.Remove(item);
-            OnPropertyChanged(nameof(HasNoConversations));
         }
 
         if (isOpen)
@@ -1372,6 +1460,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
 
         ActiveConversationId = conversationId;
         ActiveConversationTitle = conversation.Title;
+        OpenFolder = conversation.FolderName;
         ShowSystemPrompt(conversation.SystemPrompt);
         Messages.Clear();
         ConversationSummaryRefreshError = string.Empty;
@@ -1383,7 +1472,14 @@ public partial class ChatViewModel : ObservableObject, IDisposable
             return;
         }
 
-        foreach (var ms in messageSummaries)
+        if (messageSummaries is null)
+        {
+            _notificationService.ShowError(
+                _localization.GetString("Chat_OpenFailedTitle"),
+                _localization.GetString("Chat_OpenFailedBody"));
+        }
+
+        foreach (var ms in messageSummaries ?? [])
         {
             var messageItem = MapToChatMessageItem(ms);
             ReapplyInlineContextNote(messageItem);
@@ -1420,36 +1516,40 @@ public partial class ChatViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>Moves the open conversation to a folder, or out of the one it is in.</summary>
     [RelayCommand]
-    private async Task SetConversationFolderAsync(string? folderName)
+    private async Task MoveToFolderAsync(string? folder)
     {
-        if (ActiveConversationId is null) return;
-        await _conversationCoordinator.SetConversationFolderAsync(ActiveConversationId.Value, folderName);
-        var item = Conversations.FirstOrDefault(c => c.Id == ActiveConversationId);
-        if (item is not null) item.FolderName = folderName;
-        await RefreshFolderNamesAsync();
-    }
+        if (ActiveConversationId is not long conversationId) return;
 
-    [RelayCommand]
-    private async Task FilterByFolderAsync(string? folderName)
-    {
-        ActiveFolderFilter = folderName;
-        if (string.IsNullOrEmpty(folderName)) { await LoadConversationsAsync(); return; }
+        folder = string.IsNullOrWhiteSpace(folder) ? null : ConversationFolders.Named(folder, _folders, _localization);
+        if (!await _conversationCoordinator.SetConversationFolderAsync(conversationId, folder))
+        {
+            _notificationService.ShowError(
+                _localization.GetString("Chat_FolderFailedTitle"),
+                _localization.GetString("Chat_FolderFailedBody"));
 
-        var summaries = await _conversationCoordinator.LoadConversationsByFolderAsync(folderName);
-        Conversations.Clear();
-        foreach (var s in summaries) Conversations.Add(MapToConversationListItem(s));
-        OnPropertyChanged(nameof(HasNoConversations));
-    }
+            // The key that was pushed took the mark with it
+            OnPropertyChanged(nameof(FolderChoices));
+            return;
+        }
 
-    private async Task FilterConversationsAsync(string query)
-    {
-        if (string.IsNullOrWhiteSpace(query)) { await LoadConversationsAsync(); return; }
+        if (ActiveConversationId == conversationId)
+        {
+            OpenFolder = folder;
+        }
 
-        var results = await _conversationCoordinator.SearchConversationsAsync(query);
-        Conversations.Clear();
-        foreach (var s in results) Conversations.Add(MapToConversationListItem(s));
-        OnPropertyChanged(nameof(HasNoConversations));
+        if (Conversations.FirstOrDefault(c => c.Id == conversationId) is { } row)
+        {
+            row.FolderName = folder;
+        }
+
+        await RefreshFoldersAsync();
+        if (FolderFilter.Selected?.Value is { } shown && shown != folder)
+        {
+            // It is no longer in the folder the list shows
+            await LoadConversationsAsync();
+        }
     }
 
     // ===============================================================
@@ -1503,6 +1603,9 @@ public partial class ChatViewModel : ObservableObject, IDisposable
                 _notificationService.ShowError(
                     _localization.GetString("Chat_PromptFailedTitle"),
                     _localization.GetString("Chat_PromptFailedBody"));
+
+                // The key that was pushed took the mark with it
+                OnPropertyChanged(nameof(PromptChoices));
                 return;
             }
 
@@ -1562,7 +1665,7 @@ public partial class ChatViewModel : ObservableObject, IDisposable
 
         _assistantMessageContextSnapshots.Remove(message.MessageId);
         Messages.Remove(message);
-        UpdateConversationRow(lastMessage: null);
+        UpdateConversationRow();
         OnPropertyChanged(nameof(HasNoMessages));
         _notificationService.ShowInfo(
             _localization.GetString("Chat_MessageDeletedTitle"),
@@ -2100,7 +2203,6 @@ public partial class ChatViewModel : ObservableObject, IDisposable
     {
         Id = s.Id,
         Title = s.Title,
-        LastMessage = s.LastMessage,
         UpdatedAt = s.UpdatedAt,
         IsPinned = s.IsPinned,
         MessageCount = s.MessageCount,

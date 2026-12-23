@@ -37,7 +37,8 @@ public interface IConversationService
         CancellationToken ct = default);
 
     /// <summary>
-    /// Searches conversations by title or message content matching the query.
+    /// Finds the conversations with these words in the title or a message, pinned ones first and
+    /// then the latest.
     /// </summary>
     Task<IReadOnlyList<ConversationEntity>> SearchConversationsAsync(string query);
 
@@ -144,9 +145,4 @@ public interface IConversationService
     /// Removes a tag assignment from a conversation.
     /// </summary>
     Task RemoveTagFromConversationAsync(long conversationId, long tagId);
-
-    /// <summary>
-    /// Returns all conversations that belong to the specified folder.
-    /// </summary>
-    Task<IReadOnlyList<ConversationEntity>> GetConversationsByFolderAsync(string folderName);
 }

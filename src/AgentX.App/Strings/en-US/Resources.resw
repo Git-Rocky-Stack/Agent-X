@@ -255,12 +255,12 @@
   <data name="UserGuide_AiChat_Step2.Text" xml:space="preserve"><value>Type your message: Write in the box at the bottom. Enter sends the message and Shift+Enter starts a new line. The microphone button records speech and puts the transcript in the box so you can check it before sending; it needs the speech-to-text model from the Model Manager page (see Audio Transcription).</value></data>
   <data name="UserGuide_AiChat_Step3.Text" xml:space="preserve"><value>Watch the response stream: The reply appears as it is generated; Stop generation ends it early and keeps what was written so far. Each reply has buttons to rate, copy or delete it, the latest reply can also be regenerated, and your own messages can be copied, edited (Save &amp; Resend sends the new text) or deleted.</value></data>
   <data name="UserGuide_AiChat_Conversation_Title.Text" xml:space="preserve"><value>Conversation Management</value></data>
-  <data name="UserGuide_AiChat_Conversation1.Text" xml:space="preserve"><value>Conversations are saved automatically in the local SQLite database (encrypted only if you turned on database encryption in Settings). The sidebar lists pinned conversations first, then the most recent. The search box finds words in titles and message text, and the folder buttons (All plus each folder in use) filter the list.</value></data>
+  <data name="UserGuide_AiChat_Conversation1.Text" xml:space="preserve"><value>Conversations are saved automatically in the local SQLite database (encrypted only if you turned on database encryption in Settings). The sidebar lists pinned conversations first, then the most recent. The search box finds words in titles and message text, and the drop-down below it narrows the list to one folder; both work together.</value></data>
   <data name="UserGuide_AiChat_Conversation2.Text" xml:space="preserve"><value>Press Ctrl+N anywhere, or Ctrl+Shift+N on the chat page, to start a new conversation, and Ctrl+B to show or hide the conversation list. Each conversation keeps its own history, so the model can refer back to what was said earlier in it.</value></data>
-  <data name="UserGuide_AiChat_Conversation3.Text" xml:space="preserve"><value>Right-click a conversation in the list to pin, unpin or delete it; Agent-X asks before deleting. The folder button in the top bar moves the open conversation to Work, Research, Personal, Archive or a folder you name. Export conversation in the top bar and Export all conversations in the sidebar save conversations to a file (see Export &amp; Data Portability). Conversations cannot be renamed, and there is no command that clears the whole history.</value></data>
+  <data name="UserGuide_AiChat_Conversation3.Text" xml:space="preserve"><value>Right-click a conversation in the list to pin, unpin or delete it; Agent-X asks before deleting. The Folder key above the conversation shows which folder it is in and moves the open conversation to Work, Research, Personal, Archive or a folder you name. Export conversation in the top bar and Export all conversations in the sidebar save conversations to a file (see Export &amp; Data Portability). Conversations cannot be renamed, and there is no command that clears the whole history.</value></data>
   <data name="UserGuide_AiChat_Advanced_Title.Text" xml:space="preserve"><value>Advanced Chat Features</value></data>
   <data name="UserGuide_AiChat_Advanced1.Text" xml:space="preserve"><value>Conversation Branching: Choose Branch from here on one of your own messages to continue from that point in a separate branch, which opens at once; the original conversation stays as it was. When a conversation has branches, a Branches list appears below the conversation list, with the main conversation first. Select a row to open it. While a branch is open, the keys below the list compare it with the conversation it came from (a window shows the last message both share and what each says after it), merge it into the main conversation, or delete it. Agent-X asks before it merges or deletes.</value></data>
-  <data name="UserGuide_AiChat_Advanced2.Text" xml:space="preserve"><value>System Prompts and Code Blocks: The prompt button in the top bar applies one of ten built-in system prompts, such as Code Helper, Summarizer or Socratic Teacher, to the messages you send; a new conversation starts without one, and you cannot add your own prompts yet. Code blocks in replies show their language, syntax highlighting and a Copy button.</value></data>
+  <data name="UserGuide_AiChat_Advanced2.Text" xml:space="preserve"><value>System Prompts and Code Blocks: The Prompt key below the message field has the open conversation follow one of ten built-in system prompts, such as Code Helper, Summarizer or Socratic Teacher, from the next answer on; a new conversation starts without one, and you cannot add your own prompts yet. Code blocks in replies show their language, syntax highlighting and a Copy button.</value></data>
   <data name="UserGuide_AiChat_Advanced3.Text" xml:space="preserve"><value>Memory and Context: After each reply, Agent-X asks the model in the background to note facts worth keeping (preferences, project details, instructions) and stores them on your computer. When you send a message, up to eight stored facts that closely match it are added to the model's context, whichever conversation they came from. With a cloud provider, this is one more billed call per reply. Inspect Context shows what was assembled for a reply, including the conversation's Durable Summary (which you can refresh there) and messages recalled from earlier conversations. Its Memories card lists every noted fact and how many are stored: the delete button removes one for good, and Clear all asks first, then deletes them all. Your conversations are kept, so facts can be noted again from new messages.</value></data>
   <data name="UserGuide_AiChat_Advanced4.Text" xml:space="preserve"><value>Suggested Follow-Ups and Token Counts: After each reply, Agent-X asks the model for up to three follow-up questions and shows them as chips; clicking one puts it in the message box. That is an extra model call, which cloud providers bill like any other. A counter in the chat header adds up the tokens of the replies you generate, and the Cost Tracking card in Settings estimates OpenAI and Anthropic spend (total and today) from the app's built-in price table and keeps it across restarts; local models cost nothing.</value></data>
 
@@ -1274,32 +1274,24 @@
   <data name="Chat_ConversationsTitle.Text" xml:space="preserve"><value>AI Chat</value></data>
   <data name="Chat_NewConversationTip.ToolTipService.ToolTip" xml:space="preserve"><value>New conversation</value></data>
   <data name="Chat_SearchConvBox.PlaceholderText" xml:space="preserve"><value>Search conversations</value></data>
-  <data name="Chat_AllFilterBtn.Content" xml:space="preserve"><value>All</value></data>
   <data name="Chat_MergeToMainTip.ToolTipService.ToolTip" xml:space="preserve"><value>Merge to main</value></data>
   <data name="Chat_DeleteBranchTip.ToolTipService.ToolTip" xml:space="preserve"><value>Delete branch</value></data>
   <data name="Chat_ToggleSidebarBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Toggle sidebar</value></data>
   <data name="Chat_ToggleSidebarBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Toggle sidebar</value></data>
   <data name="Chat_SelectModelBox.PlaceholderText" xml:space="preserve"><value>Select model</value></data>
   <data name="Chat_SystemPromptTip.ToolTipService.ToolTip" xml:space="preserve"><value>System prompt</value></data>
-  <data name="Chat_SystemPromptTitle.Text" xml:space="preserve"><value>System Prompt</value></data>
-  <data name="Chat_SystemPromptHint.Text" xml:space="preserve"><value>Set the AI's behavior and personality for this conversation.</value></data>
-  <data name="Chat_AssignFolderTip.ToolTipService.ToolTip" xml:space="preserve"><value>Assign folder</value></data>
-  <data name="Chat_MoveToFolderTitle.Text" xml:space="preserve"><value>Move to Folder</value></data>
-  <data name="Chat_NoFolderItem.Content" xml:space="preserve"><value>None (remove folder)</value></data>
-  <data name="Chat_FolderWork.Content" xml:space="preserve"><value>Work</value></data>
-  <data name="Chat_FolderResearch.Content" xml:space="preserve"><value>Research</value></data>
-  <data name="Chat_FolderPersonal.Content" xml:space="preserve"><value>Personal</value></data>
-  <data name="Chat_FolderArchive.Content" xml:space="preserve"><value>Archive</value></data>
-  <data name="Chat_CustomFolderBox.PlaceholderText" xml:space="preserve"><value>Custom folder name</value></data>
+  <data name="Chat_SystemPromptTitle.Text" xml:space="preserve"><value>System prompt</value></data>
+  <data name="Chat_SystemPromptHint.Text" xml:space="preserve"><value>Instructions the model follows in this conversation.</value></data>
+  <data name="Chat_AssignFolderTip.ToolTipService.ToolTip" xml:space="preserve"><value>Move this conversation to a folder</value></data>
   <data name="Chat_CompareBranchesBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Compare branches</value></data>
   <data name="Chat_CompareBranchesBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Compare branches</value></data>
   <data name="Chat_RefreshConnBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Refresh connection</value></data>
   <data name="Chat_RefreshConnBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Refresh connection</value></data>
   <data name="Chat_ExportConvBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Export conversation</value></data>
   <data name="Chat_ExportConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Export conversation</value></data>
-  <data name="Chat_EmptyTitle.Text" xml:space="preserve"><value>Start a Conversation</value></data>
+  <data name="Chat_EmptyTitle.Text" xml:space="preserve"><value>Start a conversation</value></data>
   <data name="Chat_CancelEditBtn.Content" xml:space="preserve"><value>Cancel</value></data>
-  <data name="Chat_SaveResendBtn.Content" xml:space="preserve"><value>Save &amp; Resend</value></data>
+  <data name="Chat_SaveResendBtn.Content" xml:space="preserve"><value>Save and resend</value></data>
   <data name="Chat_EditMessageTip.ToolTipService.ToolTip" xml:space="preserve"><value>Edit message</value></data>
   <data name="Chat_CopyUserMsgTip.ToolTipService.ToolTip" xml:space="preserve"><value>Copy to clipboard</value></data>
   <data name="Chat_BranchFromHereTip.ToolTipService.ToolTip" xml:space="preserve"><value>Branch from here</value></data>
@@ -2630,7 +2622,6 @@
   <data name="Search_RemoveFilterBtn.Content" xml:space="preserve"><value>Remove</value></data>
   <data name="Sync_RefreshStatusBtn.Content" xml:space="preserve"><value>Refresh</value></data>
   <data name="Chat_PinnedTag.Text" xml:space="preserve"><value>Pinned</value></data>
-  <data name="Chat_FavoriteTag.Text" xml:space="preserve"><value>Favorite</value></data>
   <data name="WebImport_RowImportedTag.Text" xml:space="preserve"><value>Imported</value></data>
   <data name="WebImport_RowFailedTag.Text" xml:space="preserve"><value>Failed</value></data>
   <data name="Main_RailToggle.ToolTipService.ToolTip" xml:space="preserve"><value>Show or hide the navigation rail</value></data>
@@ -2730,7 +2721,6 @@
   <data name="Inbox_AiPreviewReadout.Label" xml:space="preserve"><value>AI Preview</value></data>
   <data name="AskFiles_ClearConvBtn.Content" xml:space="preserve"><value>Clear</value></data>
   <data name="Chat_NewConversationTip.Content" xml:space="preserve"><value>New conversation</value></data>
-  <data name="Chat_NoSystemPrompt.Content" xml:space="preserve"><value>No system prompt</value></data>
   <data name="CollMgr_CreateCollection.Content" xml:space="preserve"><value>Create Collection</value></data>
   <data name="CollMgr_MoveInto.Content" xml:space="preserve"><value>Move</value></data>
   <data name="CollMgr_AddDocuments.Content" xml:space="preserve"><value>Add Documents</value></data>
@@ -3189,4 +3179,22 @@
   <data name="Chat_PromptUnnamed" xml:space="preserve"><value>Own prompt</value></data>
   <data name="Chat_PromptFailedTitle" xml:space="preserve"><value>Prompt not changed</value></data>
   <data name="Chat_PromptFailedBody" xml:space="preserve"><value>The conversation keeps the prompt it had. Try again; the log has the reason.</value></data>
+  <data name="Chat_AllConversations" xml:space="preserve"><value>All conversations</value></data>
+  <data name="Chat_FolderFilter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Folder</value></data>
+  <data name="Chat_NoMatchingConversation.Text" xml:space="preserve"><value>No conversation matches.</value></data>
+  <data name="Chat_FolderTitle.Text" xml:space="preserve"><value>Folder</value></data>
+  <data name="Chat_NoFolder" xml:space="preserve"><value>None</value></data>
+  <data name="Chat_NewFolder.Text" xml:space="preserve"><value>New folder</value></data>
+  <data name="Chat_NewFolderBtn.Content" xml:space="preserve"><value>Move</value></data>
+  <data name="Chat_NoPrompt" xml:space="preserve"><value>None</value></data>
+  <data name="Chat_ListFailedTitle" xml:space="preserve"><value>Conversations not loaded</value></data>
+  <data name="Chat_ListFailedBody" xml:space="preserve"><value>The list still shows what it showed before. Try again; the log has the reason.</value></data>
+  <data name="Chat_OpenFailedTitle" xml:space="preserve"><value>Messages not loaded</value></data>
+  <data name="Chat_OpenFailedBody" xml:space="preserve"><value>The messages of this conversation could not be read. Open it again; the log has the reason.</value></data>
+  <data name="Chat_FolderFailedTitle" xml:space="preserve"><value>Conversation not moved</value></data>
+  <data name="Chat_FolderFailedBody" xml:space="preserve"><value>It stays in the folder it was in. Try again; the log has the reason.</value></data>
+  <data name="Chat_FolderWork" xml:space="preserve"><value>Work</value></data>
+  <data name="Chat_FolderResearch" xml:space="preserve"><value>Research</value></data>
+  <data name="Chat_FolderPersonal" xml:space="preserve"><value>Personal</value></data>
+  <data name="Chat_FolderArchive" xml:space="preserve"><value>Archive</value></data>
 </root>

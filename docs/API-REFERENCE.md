@@ -1605,6 +1605,7 @@ Stores conversations and messages with EF Core.
 | `Task<IReadOnlyList<ConversationEntity>> GetRecentConversationsAsync(int limit = 5, bool includeArchived = false, CancellationToken ct = default)` | The most recently updated conversations. |
 | `Task<IReadOnlyList<ConversationEntity>> SearchConversationsAsync(string query)` | Conversations that are not archived whose title or any message contains the text (SQL `LIKE`), most recently updated first. A blank query returns all conversations that are not archived. |
 | `Task UpdateConversationTitleAsync(long conversationId, string title)` | Renames a conversation. |
+| `Task SetSystemPromptAsync(long conversationId, string? systemPrompt)` | Sets the instructions the model follows from the next answer on. Null or blank removes them. |
 | `Task TogglePinAsync(long conversationId)` | Toggles `IsPinned`. |
 | `Task ArchiveConversationAsync(long conversationId)` | Archives a conversation (hidden from the default list). |
 | `Task DeleteConversationAsync(long conversationId)` | Deletes a conversation and its messages. Branches made from it are kept and promoted in the same save. |
@@ -1629,7 +1630,6 @@ Stores conversations and messages with EF Core.
 | `Task<IReadOnlyList<string>> GetAllFolderNamesAsync()` | Folder names in use. |
 | `Task AddTagToConversationAsync(long conversationId, long tagId)` | Tags a conversation. |
 | `Task RemoveTagFromConversationAsync(long conversationId, long tagId)` | Removes a tag from a conversation. |
-| `Task<IReadOnlyList<ConversationEntity>> GetConversationsByFolderAsync(string folderName)` | Conversations in a folder. |
 
 ---
 

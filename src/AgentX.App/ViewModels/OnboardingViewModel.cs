@@ -517,7 +517,7 @@ public partial class OnboardingViewModel : ObservableObject
 /// <summary>A model on the Ollama server. What it is for is read from its name; Ollama does not say.</summary>
 public sealed record OnboardingModelItem(string ModelId, string DisplayName)
 {
-    public bool IsForEmbeddings => NameHasAny("embed", "minilm", "nomic", "bge");
+    public bool IsForEmbeddings => AiModel.IsEmbeddingName(DisplayName);
     public bool IsRecommendedForChat => NameHasAny("llama3", "mistral", "phi");
 
     private bool NameHasAny(params string[] parts) =>

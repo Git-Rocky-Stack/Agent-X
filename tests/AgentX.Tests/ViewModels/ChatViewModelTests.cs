@@ -755,7 +755,7 @@ public sealed class ChatViewModelTests
         // The key kept showing the prompt of the conversation opened before
         _systemPromptService.Setup(service => service.GetAllPromptsAsync(It.IsAny<string?>())).ReturnsAsync(
             [new SystemPromptEntity { Id = 3, Name = "Code Helper", Content = "Write code." }]);
-        _conversationCoordinator.Setup(service => service.LoadConversationsAsync()).ReturnsAsync(
+        _conversationCoordinator.Setup(service => service.LoadConversationsAsync(It.IsAny<string?>())).ReturnsAsync(
         [
             new ConversationSummary { Id = 1, Title = "Coded", SystemPrompt = "Write code." },
             new ConversationSummary { Id = 2, Title = "Plain" },
@@ -783,18 +783,191 @@ public sealed class ChatViewModelTests
     public async Task ChoosingAPrompt_InAnOpenConversation_IsStoredWithIt(bool stored, string? shown)
     {
         _conversationCoordinator.Setup(service => service.SetSystemPromptAsync(42, "Write code.")).ReturnsAsync(stored);
+        _systemPromptService.Setup(service => service.GetAllPromptsAsync(It.IsAny<string?>())).ReturnsAsync(
+            [new SystemPromptEntity { Id = 3, Name = "Code Helper", Content = "Write code." }]);
         var viewModel = CreateViewModel();
-        var prompt = new SystemPromptItem { Id = 3, Name = "Code Helper", Content = "Write code." };
-        viewModel.SystemPrompts.Add(prompt);
+        await viewModel.InitializeAsync();
         viewModel.ActiveConversationId = 42;
 
-        await viewModel.SelectSystemPromptCommand.ExecuteAsync(prompt);
+        await viewModel.SelectSystemPromptCommand.ExecuteAsync(viewModel.PromptChoices[1].Prompt);
 
         _conversationCoordinator.Verify(service => service.SetSystemPromptAsync(42, "Write code."), Times.Once);
         viewModel.ActiveSystemPromptName.Should().Be(shown);
+        viewModel.PromptChoices.Select(choice => choice.IsChosen).Should().Equal(!stored, stored);
         _notificationService.Verify(
             service => service.ShowError("Prompt not changed", It.IsAny<string>(), It.IsAny<int>()),
             stored ? Times.Never() : Times.Once());
+    }
+
+    // -- Folders and the search over the list ---------------------------------
+
+    [Fact]
+    public async Task TheList_HoldsWhatIsSearchedForInTheChosenFolder()
+    {
+        SetupListedConversations();
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+
+        viewModel.FolderFilter.Options.Select(option => option.Name).Should().Equal("All conversations", "Home", "Work");
+        viewModel.Conversations.Select(row => row.Id).Should().Equal(1, 2, 3);
+
+        viewModel.FolderFilter.Selected = viewModel.FolderFilter.Options[2];
+        viewModel.Conversations.Select(row => row.Id).Should().Equal(1, 2);
+
+        // Neither lets go of the other
+        await SearchAsync(viewModel, "weld");
+        viewModel.Conversations.Select(row => row.Id).Should().Equal(2);
+
+        await SearchAsync(viewModel, "nothing");
+        viewModel.HasNoMatchingConversation.Should().BeTrue();
+
+        await SearchAsync(viewModel, "");
+        viewModel.Conversations.Select(row => row.Id).Should().Equal(1, 2);
+        viewModel.HasNoMatchingConversation.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Typing_SearchesOnceItPauses()
+    {
+        SetupListedConversations();
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+
+        viewModel.ConversationSearchDelay = TimeSpan.FromMilliseconds(50);
+        viewModel.ConversationSearchQuery = "w";
+        viewModel.ConversationSearchQuery = "we";
+        await SearchAsync(viewModel, "weld");
+
+        _conversationCoordinator.Verify(service => service.LoadConversationsAsync("weld"), Times.Once);
+        _conversationCoordinator.Verify(service => service.LoadConversationsAsync("w"), Times.Never);
+        _conversationCoordinator.Verify(service => service.LoadConversationsAsync("we"), Times.Never);
+    }
+
+    [Fact]
+    public async Task AListThatCannotBeRead_StaysAsItWas()
+    {
+        SetupListedConversations();
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        _conversationCoordinator.Setup(service => service.LoadConversationsAsync("weld"))
+            .ReturnsAsync((IReadOnlyList<ConversationSummary>?)null);
+
+        await SearchAsync(viewModel, "weld");
+
+        viewModel.Conversations.Should().HaveCount(3);
+        _notificationService.Verify(service => service.ShowError("Conversations not loaded", It.IsAny<string>(), It.IsAny<int>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task TheFolderChoices_MarkTheFolderOfTheOpenConversation()
+    {
+        SetupListedConversations();
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+
+        viewModel.HasOpenConversation.Should().BeFalse();
+        await viewModel.SelectConversationCommand.ExecuteAsync(3L);
+
+        viewModel.HasOpenConversation.Should().BeTrue();
+        viewModel.FolderChoices.Select(choice => choice.Name)
+            .Should().Equal("None", "Work", "Research", "Personal", "Archive", "Home");
+        viewModel.FolderChoices.Should().ContainSingle(choice => choice.IsChosen).Which.Folder.Should().Be("Home");
+    }
+
+    [Theory]
+    [InlineData("work", "Work")]
+    [InlineData(" Suppliers ", "Suppliers")]
+    [InlineData("", null)]
+    public async Task MovingTheOpenConversation_FilesItAndMarksItsFolder(string typed, string? stored)
+    {
+        SetupListedConversations();
+        _conversationCoordinator.Setup(service => service.SetConversationFolderAsync(3, stored)).ReturnsAsync(true);
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        await viewModel.SelectConversationCommand.ExecuteAsync(3L);
+
+        await viewModel.MoveToFolderCommand.ExecuteAsync(typed);
+
+        viewModel.OpenFolder.Should().Be(stored);
+        viewModel.Conversations.Single(row => row.Id == 3).FolderName.Should().Be(stored);
+    }
+
+    [Fact]
+    public async Task AConversationMovedOutOfTheFolderListed_LeavesTheList()
+    {
+        var listed = SetupListedConversations();
+        _conversationCoordinator.Setup(service => service.SetConversationFolderAsync(1, "Home"))
+            .Callback(() => listed[0] = new ConversationSummary { Id = 1, Title = "Plans", FolderName = "Home" })
+            .ReturnsAsync(true);
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        viewModel.FolderFilter.Selected = viewModel.FolderFilter.Options[2];
+        await viewModel.SelectConversationCommand.ExecuteAsync(1L);
+        viewModel.OpenConversationRow.Should().NotBeNull();
+
+        await viewModel.MoveToFolderCommand.ExecuteAsync("Home");
+
+        viewModel.Conversations.Select(row => row.Id).Should().Equal(2);
+        viewModel.OpenConversationRow.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task AMoveThatFails_IsReportedAndChangesNothing()
+    {
+        SetupListedConversations();
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+        await viewModel.SelectConversationCommand.ExecuteAsync(1L);
+
+        await viewModel.MoveToFolderCommand.ExecuteAsync("Home");
+
+        viewModel.OpenFolder.Should().Be("Work");
+        _notificationService.Verify(service => service.ShowError("Conversation not moved", It.IsAny<string>(), It.IsAny<int>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task TheModelPicker_LeavesOutModelsThatCannotAnswer()
+    {
+        _modelManager.Setup(service => service.GetInstalledModelsAsync(It.IsAny<CancellationToken>())).ReturnsAsync(
+        [
+            new AiModel { Id = "all-minilm:latest", Name = "all-minilm:latest" },
+            new AiModel { Id = "llama3.2:latest", Name = "llama3.2:latest" }
+        ]);
+        var viewModel = CreateViewModel();
+
+        await viewModel.InitializeAsync();
+
+        viewModel.AvailableModels.Should().ContainSingle().Which.Id.Should().Be("llama3.2:latest");
+    }
+
+    /// <summary>Two conversations in Work and one in Home; "weld" finds the second and third.</summary>
+    private List<ConversationSummary> SetupListedConversations()
+    {
+        List<ConversationSummary> listed =
+        [
+            new() { Id = 1, Title = "Plans", FolderName = "Work" },
+            new() { Id = 2, Title = "Weld seam", FolderName = "Work" },
+            new() { Id = 3, Title = "Weld a gate", FolderName = "Home" }
+        ];
+        _conversationCoordinator.Setup(service => service.LoadConversationsAsync(It.IsAny<string?>()))
+            .ReturnsAsync((string? search) => listed
+                .Where(summary => string.IsNullOrEmpty(search) || summary.Title.Contains(search, StringComparison.OrdinalIgnoreCase))
+                .ToList());
+        _conversationCoordinator.Setup(service => service.LoadFolderNamesAsync()).ReturnsAsync(["Home", "Work"]);
+        _conversationCoordinator.Setup(service => service.LoadMessagesAsync(It.IsAny<long>())).ReturnsAsync([]);
+        return listed;
+    }
+
+    /// <summary>Types into the search box and waits until the list has followed.</summary>
+    private static async Task SearchAsync(ChatViewModel viewModel, string search)
+    {
+        if (viewModel.ConversationSearchDelay > TimeSpan.FromMilliseconds(50))
+        {
+            viewModel.ConversationSearchDelay = TimeSpan.FromMilliseconds(1);
+        }
+
+        viewModel.ConversationSearchQuery = search;
+        await Task.Delay(viewModel.ConversationSearchDelay + TimeSpan.FromMilliseconds(150));
     }
 
     // -- The conversation's row in the list -----------------------------------
@@ -820,9 +993,8 @@ public sealed class ChatViewModelTests
         await viewModel.SendMessageCommand.ExecuteAsync(null);
 
         row.MessageCount.Should().Be(2);
-        row.LastMessage.Should().Be("The answer");
         row.UpdatedAt.Should().BeCloseTo(DateTime.UtcNow, TimeSpan.FromMinutes(1));
-        changed.Should().Contain([nameof(row.MessageCount), nameof(row.LastMessage), nameof(row.FormattedTime)]);
+        changed.Should().Contain([nameof(row.MessageCount), nameof(row.FormattedTime)]);
     }
 
     [Fact]

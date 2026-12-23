@@ -166,20 +166,15 @@ public class ConversationService : IConversationService
                 return await GetAllConversationsAsync();
             }
 
-            var searchPattern = $"%{query.Trim()}%";
+            // The words are searched for as typed: % and _ are wildcards only to SQLite
+            var pattern = $"%{query.Trim().Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_")}%";
 
-            // Search by conversation title or message content
-            var conversationIds = await _db.Messages
-                .Where(m => EF.Functions.Like(m.Content, searchPattern))
-                .Select(m => m.ConversationId)
-                .Distinct()
-                .ToListAsync();
-
-            var conversations = await _db.Conversations
-                .Where(c => EF.Functions.Like(c.Title, searchPattern)
-                             || conversationIds.Contains(c.Id))
+            var conversations = await _db.Conversations.AsNoTracking()
                 .Where(c => !c.IsArchived)
-                .OrderByDescending(c => c.UpdatedAt)
+                .Where(c => EF.Functions.Like(c.Title, pattern, @"\")
+                            || _db.Messages.Any(m => m.ConversationId == c.Id && EF.Functions.Like(m.Content, pattern, @"\")))
+                .OrderByDescending(c => c.IsPinned)
+                .ThenByDescending(c => c.UpdatedAt)
                 .ToListAsync();
 
             _log.Debug(
@@ -707,30 +702,6 @@ public class ConversationService : IConversationService
         {
             _log.Error(ex, "Failed to remove tag {TagId} from conversation {ConversationId}",
                 tagId, conversationId);
-            throw;
-        }
-    }
-
-    /// <inheritdoc />
-    public async Task<IReadOnlyList<ConversationEntity>> GetConversationsByFolderAsync(string folderName)
-    {
-        try
-        {
-            var conversations = await _db.Conversations
-                .Where(c => c.FolderName == folderName && !c.IsArchived)
-                .OrderByDescending(c => c.IsPinned)
-                .ThenByDescending(c => c.UpdatedAt)
-                .ToListAsync();
-
-            _log.Debug(
-                "Retrieved {Count} conversations in folder '{FolderName}'",
-                conversations.Count, folderName);
-
-            return conversations;
-        }
-        catch (Exception ex)
-        {
-            _log.Error(ex, "Failed to get conversations for folder '{FolderName}'", folderName);
             throw;
         }
     }

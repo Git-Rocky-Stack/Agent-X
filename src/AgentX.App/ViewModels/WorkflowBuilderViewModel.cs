@@ -404,7 +404,7 @@ public partial class WorkflowBuilderViewModel : ObservableObject, IDisposable
         {
             var models = await _modelManager.GetAvailableModelsAsync();
             AvailableModels.Clear();
-            foreach (var model in models)
+            foreach (var model in models.Where(model => !model.IsForEmbeddings))
             {
                 AvailableModels.Add(model);
             }

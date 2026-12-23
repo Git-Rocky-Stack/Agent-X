@@ -4,6 +4,7 @@ using AgentX.App.ViewModels.Coordinators;
 using AgentX.Core.Services.Chat.Models;
 using AgentX.Core.Services.Localization;
 using AgentX.Core.Services.Shortcuts;
+using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -11,13 +12,13 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Navigation;
 using Serilog;
 using Windows.System;
+using Windows.UI.Core;
 
 namespace AgentX.App.Views;
 
 /// <summary>
-/// Premium AI Chat page with conversation sidebar, streaming message display,
-/// and intelligent input handling. Integrates with ChatViewModel for all
-/// data binding and command execution.
+/// The AI Chat page: the conversations at the left, the open one in the middle, and what an answer
+/// was built from at the right when asked for.
 /// </summary>
 public sealed partial class ChatPage : Page
 {
@@ -105,7 +106,6 @@ public sealed partial class ChatPage : Page
 
         // Initialize the ViewModel
         await ViewModel.InitializeAsync();
-        SyncConversationSelection();
 
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;
 
@@ -128,9 +128,11 @@ public sealed partial class ChatPage : Page
 
     private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(ChatViewModel.ActiveConversationId))
+        if (e.PropertyName == nameof(ChatViewModel.OpenConversationRow) &&
+            ViewModel.OpenConversationRow is { } row)
         {
-            SyncConversationSelection();
+            // A new conversation goes on top of the list, which may be scrolled down
+            ConversationListView.ScrollIntoView(row);
         }
         else if (e.PropertyName == nameof(ChatViewModel.IsContextInspectorOpen) &&
                  ViewModel.IsContextInspectorOpen && ActualWidth < ThreePlateWidth)
@@ -140,9 +142,13 @@ public sealed partial class ChatPage : Page
         }
     }
 
-    /// <summary>The folder being shown, or the word for the choice while none is.</summary>
+    /// <summary>What a folder is called in the user's language; empty for no folder.</summary>
+    public static string FolderText(string? folder) =>
+        string.IsNullOrEmpty(folder) ? string.Empty : ConversationFolders.NameOf(folder, App.GetService<ILocalizationService>());
+
+    /// <summary>The folder the open conversation is in, or the word for the choice while it is in none.</summary>
     private string FolderKeyText(string? folder) =>
-        string.IsNullOrEmpty(folder) ? App.GetService<ILocalizationService>().GetString("Chat_FolderKey") : folder;
+        string.IsNullOrEmpty(folder) ? App.GetService<ILocalizationService>().GetString("Chat_FolderKey") : FolderText(folder);
 
     /// <summary>Amber while there is no model to talk to, the same as the model lamp on the status strip.</summary>
     private string ConnectionToken(ChatConnectionState state) =>
@@ -164,32 +170,22 @@ public sealed partial class ChatPage : Page
     // KEYBOARD INPUT HANDLING
     // ===============================================================
 
-    /// <summary>
-    /// Handles keyboard shortcuts in the chat input box.
-    /// Enter: Send message (when not Shift+Enter).
-    /// Shift+Enter: Insert a new line.
-    /// </summary>
+    /// <summary>Enter sends the message; Shift+Enter begins a new line.</summary>
     private void ChatInputBox_KeyDown(object sender, KeyRoutedEventArgs e)
     {
-        if (e.Key == VirtualKey.Enter)
+        if (IsSendKey(e))
         {
-            var shiftState = Microsoft.UI.Input.InputKeyboardSource
-                .GetKeyStateForCurrentThread(VirtualKey.Shift);
-            var shiftPressed = (shiftState & Windows.UI.Core.CoreVirtualKeyStates.Down) != 0;
-
-            if (!shiftPressed)
+            e.Handled = true;
+            if (ViewModel.SendMessageCommand.CanExecute(null))
             {
-                // Enter without Shift: send the message
-                e.Handled = true;
-
-                if (ViewModel.SendMessageCommand.CanExecute(null))
-                {
-                    ViewModel.SendMessageCommand.Execute(null);
-                }
+                ViewModel.SendMessageCommand.Execute(null);
             }
-            // Shift+Enter: let the TextBox handle the newline insertion naturally
         }
     }
+
+    private static bool IsSendKey(KeyRoutedEventArgs e) =>
+        e.Key == VirtualKey.Enter
+        && (InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Shift) & CoreVirtualKeyStates.Down) == 0;
 
     /// <summary>
     /// Send and Stop replace each other, and a key that disappears takes the keyboard with it.
@@ -307,18 +303,51 @@ public sealed partial class ChatPage : Page
         }
     }
 
-    private void OnCancelEditClick(object sender, RoutedEventArgs e)
+    /// <summary>The field appears because the message is to be edited, so typing goes on at its end.</summary>
+    private void OnMessageEditorLoaded(object sender, RoutedEventArgs e)
     {
-        if (sender is Button btn && btn.Tag is ChatMessageItem message)
+        if (sender is TextBox editor)
         {
-            ViewModel.CancelEditMessageCommand.Execute(message);
+            editor.Focus(FocusState.Programmatic);
+            editor.SelectionStart = editor.Text.Length;
         }
     }
 
-    private void OnSaveEditClick(object sender, RoutedEventArgs e)
+    /// <summary>Enter sends the edited message like a new one, and Esc gives the edit up.</summary>
+    private void OnMessageEditorKeyDown(object sender, KeyRoutedEventArgs e)
     {
-        if (sender is Button btn && btn.Tag is ChatMessageItem message)
+        var message = (sender as FrameworkElement)?.Tag as ChatMessageItem;
+        if (IsSendKey(e))
         {
+            e.Handled = true;
+            ResendEdited(message);
+        }
+        else if (e.Key == VirtualKey.Escape)
+        {
+            e.Handled = true;
+            StopEditing(message);
+        }
+    }
+
+    private void OnCancelEditClick(object sender, RoutedEventArgs e) =>
+        StopEditing((sender as FrameworkElement)?.Tag as ChatMessageItem);
+
+    private void OnSaveEditClick(object sender, RoutedEventArgs e) =>
+        ResendEdited((sender as FrameworkElement)?.Tag as ChatMessageItem);
+
+    // The editor takes the keyboard with it when it goes, so the message field gets it first.
+
+    private void StopEditing(ChatMessageItem? message)
+    {
+        ChatInputBox.Focus(FocusState.Programmatic);
+        ViewModel.CancelEditMessageCommand.Execute(message);
+    }
+
+    private void ResendEdited(ChatMessageItem? message)
+    {
+        if (!string.IsNullOrWhiteSpace(message?.EditContent))
+        {
+            ChatInputBox.Focus(FocusState.Programmatic);
             ViewModel.SaveEditMessageCommand.Execute(message);
         }
     }
@@ -341,36 +370,36 @@ public sealed partial class ChatPage : Page
     // FOLDER ORGANIZATION
     // ===============================================================
 
-    private void OnFolderFilterClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is Button btn)
-        {
-            var folder = btn.Tag as string;
-            ViewModel.FilterByFolderCommand.Execute(string.IsNullOrEmpty(folder) ? null : folder);
-        }
-    }
+    private void OnFolderChosen(object sender, RoutedEventArgs e) =>
+        MoveToFolder((sender as RadioButton)?.Tag as string);
 
-    private void OnSetFolderClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is Button btn)
-        {
-            var folder = btn.Tag as string;
-            ViewModel.SetConversationFolderCommand.Execute(string.IsNullOrEmpty(folder) ? null : folder);
-        }
-    }
+    private void OnNewFolderClick(object sender, RoutedEventArgs e) => MoveToNewFolder();
 
-    private void OnCustomFolderKeyDown(object sender, KeyRoutedEventArgs e)
+    private void OnNewFolderKeyDown(object sender, KeyRoutedEventArgs e)
     {
-        if (e.Key == VirtualKey.Enter && sender is TextBox textBox)
+        if (e.Key == VirtualKey.Enter)
         {
-            var folder = textBox.Text?.Trim();
-            if (!string.IsNullOrEmpty(folder))
-            {
-                ViewModel.SetConversationFolderCommand.Execute(folder);
-                textBox.Text = string.Empty;
-            }
             e.Handled = true;
+            MoveToNewFolder();
         }
+    }
+
+    private void MoveToNewFolder()
+    {
+        if (string.IsNullOrWhiteSpace(NewFolderBox.Text))
+        {
+            NewFolderBox.Focus(FocusState.Programmatic);
+            return;
+        }
+
+        MoveToFolder(NewFolderBox.Text);
+        NewFolderBox.Text = string.Empty;
+    }
+
+    private void MoveToFolder(string? folder)
+    {
+        FolderFlyout.Hide();
+        ViewModel.MoveToFolderCommand.Execute(folder);
     }
 
     // ===============================================================
@@ -458,16 +487,11 @@ public sealed partial class ChatPage : Page
         await dialog.ShowOverAsync(XamlRoot);
     }
 
-    /// <summary>
-    /// Applies the prompt picked in the system prompt flyout and closes the flyout.
-    /// </summary>
-    private void OnSystemPromptItemClick(object sender, ItemClickEventArgs e)
+    /// <summary>Has the conversation follow the prompt pushed.</summary>
+    private void OnPromptChosen(object sender, RoutedEventArgs e)
     {
-        if (e.ClickedItem is SystemPromptItem prompt)
-        {
-            ViewModel.SelectSystemPromptCommand.Execute(prompt);
-            SystemPromptFlyout.Hide();
-        }
+        SystemPromptFlyout.Hide();
+        ViewModel.SelectSystemPromptCommand.Execute((sender as RadioButton)?.Tag as SystemPromptItem);
     }
 
     // ===============================================================
@@ -485,18 +509,6 @@ public sealed partial class ChatPage : Page
         {
             ViewModel.SelectConversationCommand.Execute(item.Id);
         }
-    }
-
-    /// <summary>
-    /// Keeps the highlighted sidebar row on the open conversation, however it was opened
-    /// (sidebar, Jump-To, branch switch) or closed (New conversation, delete).
-    /// </summary>
-    private void SyncConversationSelection()
-    {
-        var active = ViewModel.ActiveConversationId;
-        ConversationListView.SelectedItem = active is null
-            ? null
-            : ViewModel.Conversations.FirstOrDefault(conversation => conversation.Id == active);
     }
 
     /// <summary>

@@ -444,6 +444,9 @@
     <CornerRadius x:Key="RPad">6</CornerRadius>
     <CornerRadius x:Key="ROverlay">8</CornerRadius>
 
+    <!-- Fluent rounds menus, flyouts and open lists by this one: cut like a control here -->
+    <CornerRadius x:Key="OverlayCornerRadius">4</CornerRadius>
+
     <Thickness x:Key="PaddingCard">20</Thickness>
     <Thickness x:Key="PaddingPage">36,12,36,8</Thickness>
 

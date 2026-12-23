@@ -194,6 +194,4 @@
         </Setter>
     </Style>
 
-    <Style x:Key="PromptPickerItemStyle" TargetType="Border" BasedOn="{StaticResource ConversationItemStyle}" />
-
 </ResourceDictionary>

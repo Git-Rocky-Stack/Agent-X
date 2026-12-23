@@ -103,12 +103,12 @@
   <data name="UserGuide_AiChat_Step2.Text" xml:space="preserve"><value>输入消息：在底部的输入框中书写。按 Enter 发送消息，按 Shift+Enter 换行。麦克风按钮可录制语音，并将转录文字放入输入框，方便您在发送前检查；此功能需要“模型管理器”页面上的语音转文字模型（参见“音频转录”）。</value></data>
   <data name="UserGuide_AiChat_Step3.Text" xml:space="preserve"><value>查看流式回复：回复会在生成的同时显示；“停止生成”可提前结束，并保留已生成的内容。每条回复都有评价、复制和删除按钮，最新的回复还可以重新生成；您自己的消息可以复制、编辑（“保存并重新发送”会发送新文本）或删除。</value></data>
   <data name="UserGuide_AiChat_Conversation_Title.Text" xml:space="preserve"><value>对话管理</value></data>
-  <data name="UserGuide_AiChat_Conversation1.Text" xml:space="preserve"><value>对话会自动保存到本地 SQLite 数据库中（只有在“设置”中开启了数据库加密时才会加密）。侧边栏先列出已固定的对话，然后按时间从新到旧列出其他对话。搜索框可在标题和消息正文中查找字词，文件夹按钮（“全部”以及每个正在使用的文件夹）可筛选列表。</value></data>
+  <data name="UserGuide_AiChat_Conversation1.Text" xml:space="preserve"><value>对话会自动保存到本地 SQLite 数据库中（只有在“设置”中开启了数据库加密时才会加密）。侧边栏先列出已固定的对话，然后按时间从新到旧列出其他对话。搜索框可在标题和消息正文中查找字词，其下方的下拉列表可将列表限定为某个文件夹；两者可同时使用。</value></data>
   <data name="UserGuide_AiChat_Conversation2.Text" xml:space="preserve"><value>在任意位置按 Ctrl+N，或在聊天页面按 Ctrl+Shift+N，即可开始新对话；按 Ctrl+B 可显示或隐藏对话列表。每个对话都保留自己的历史记录，因此模型可以引用该对话中之前说过的内容。</value></data>
-  <data name="UserGuide_AiChat_Conversation3.Text" xml:space="preserve"><value>在列表中右键点击对话，可将其固定、取消固定或删除；删除前 Agent-X 会先确认。顶部栏的文件夹按钮可将当前对话移到“工作”“研究”“个人”“归档”或您命名的文件夹。顶部栏的“导出会话”和侧边栏的“导出所有对话”可将对话保存为文件（参见“导出与数据可携性”）。对话无法重命名，也没有清除全部历史记录的命令。</value></data>
+  <data name="UserGuide_AiChat_Conversation3.Text" xml:space="preserve"><value>在列表中右键点击对话，可将其固定、取消固定或删除；删除前 Agent-X 会先确认。对话上方的“文件夹”按键显示其所在的文件夹，并可将当前对话移到“工作”“研究”“个人”“归档”或您命名的文件夹。顶部栏的“导出会话”和侧边栏的“导出所有对话”可将对话保存为文件（参见“导出与数据可携性”）。对话无法重命名，也没有清除全部历史记录的命令。</value></data>
   <data name="UserGuide_AiChat_Advanced_Title.Text" xml:space="preserve"><value>进阶对话功能</value></data>
   <data name="UserGuide_AiChat_Advanced1.Text" xml:space="preserve"><value>对话分支：在您自己的某条消息上选择“从此处创建分支”，即可从该处在单独的分支中继续，新分支会立即打开；原对话保持不变。当对话有分支时，对话列表下方会出现“分支”列表，主对话排在第一位。选择某一行即可打开。打开分支后，可用列表下方的按键将其与原对话对比（窗口会显示两者最后一条共同消息以及各自之后的内容）、合并到主对话或删除。合并和删除前 Agent-X 会先确认。</value></data>
-  <data name="UserGuide_AiChat_Advanced2.Text" xml:space="preserve"><value>系统提示词与代码块：顶部栏的提示词按钮可将十个内置系统提示词之一（例如 Code Helper、Summarizer 或 Socratic Teacher）应用于您发送的消息；新对话开始时不使用任何提示词，目前也无法添加您自己的提示词。回复中的代码块会显示语言名称、语法高亮和“Copy”按钮。</value></data>
+  <data name="UserGuide_AiChat_Advanced2.Text" xml:space="preserve"><value>系统提示词与代码块：使用消息框下方的“提示词”按键，可让当前对话从下一次回答起遵循十个内置系统提示词之一（例如 Code Helper、Summarizer 或 Socratic Teacher）；新对话开始时不使用任何提示词，目前也无法添加您自己的提示词。回复中的代码块会显示语言名称、语法高亮和“Copy”按钮。</value></data>
   <data name="UserGuide_AiChat_Advanced3.Text" xml:space="preserve"><value>记忆与上下文：每次回复后，Agent-X 都会在后台让模型记下值得保留的事实（偏好、项目细节、指示），并将其保存在您的电脑上。当您发送消息时，最多八条与之高度相关的已保存事实会被加入模型的上下文，无论它们来自哪个对话。使用云提供商时，这意味着每次回复多一次计费调用。“检查上下文”会显示为某条回复组装的内容，包括该对话的“持久摘要”（可在此处刷新）以及从之前的对话中召回的消息。其中的“记忆”卡片列出所有已记下的事实及其数量：删除按钮会永久删除一条，“全部清除”会先确认，然后全部删除。您的对话会保留，因此之后仍可能从新消息中重新记下事实。</value></data>
   <data name="UserGuide_AiChat_Advanced4.Text" xml:space="preserve"><value>建议的追问与 Token 计数：每次回复后，Agent-X 会让模型生成最多三个追问，并以标签形式显示；单击其中一个即可将其放入消息框。这是一次额外的模型调用，云提供商会像其他调用一样计费。聊天标题栏中的计数器会累计您生成的回复所用的 Token，“设置”中的“成本跟踪”卡片会根据应用内置的价格表估算 OpenAI 和 Anthropic 的花费（总计和今日），并在重启后保留；本地模型不产生费用。</value></data>
   <data name="UserGuide_AskYourFiles_Title.Text" xml:space="preserve"><value>向您的文件提问（RAG）</value></data>
@@ -1025,7 +1025,6 @@
   <data name="Chat_ConversationsTitle.Text" xml:space="preserve"><value>AI Chat</value></data>
   <data name="Chat_NewConversationTip.ToolTipService.ToolTip" xml:space="preserve"><value>新建会话</value></data>
   <data name="Chat_SearchConvBox.PlaceholderText" xml:space="preserve"><value>搜索会话</value></data>
-  <data name="Chat_AllFilterBtn.Content" xml:space="preserve"><value>全部</value></data>
   <data name="Chat_MergeToMainTip.ToolTipService.ToolTip" xml:space="preserve"><value>合并到主线</value></data>
   <data name="Chat_DeleteBranchTip.ToolTipService.ToolTip" xml:space="preserve"><value>删除分支</value></data>
   <data name="Chat_ToggleSidebarBtn.ToolTipService.ToolTip" xml:space="preserve"><value>切换侧边栏</value></data>
@@ -1033,22 +1032,15 @@
   <data name="Chat_SelectModelBox.PlaceholderText" xml:space="preserve"><value>选择模型</value></data>
   <data name="Chat_SystemPromptTip.ToolTipService.ToolTip" xml:space="preserve"><value>系统提示词</value></data>
   <data name="Chat_SystemPromptTitle.Text" xml:space="preserve"><value>系统提示词</value></data>
-  <data name="Chat_SystemPromptHint.Text" xml:space="preserve"><value>为此会话设置 AI 的行为与个性。</value></data>
-  <data name="Chat_AssignFolderTip.ToolTipService.ToolTip" xml:space="preserve"><value>分配文件夹</value></data>
-  <data name="Chat_MoveToFolderTitle.Text" xml:space="preserve"><value>移动到文件夹</value></data>
-  <data name="Chat_NoFolderItem.Content" xml:space="preserve"><value>无(移除文件夹)</value></data>
-  <data name="Chat_FolderWork.Content" xml:space="preserve"><value>工作</value></data>
-  <data name="Chat_FolderResearch.Content" xml:space="preserve"><value>研究</value></data>
-  <data name="Chat_FolderPersonal.Content" xml:space="preserve"><value>个人</value></data>
-  <data name="Chat_FolderArchive.Content" xml:space="preserve"><value>归档</value></data>
-  <data name="Chat_CustomFolderBox.PlaceholderText" xml:space="preserve"><value>自定义文件夹名称</value></data>
+  <data name="Chat_SystemPromptHint.Text" xml:space="preserve"><value>模型在此对话中遵循的指示。</value></data>
+  <data name="Chat_AssignFolderTip.ToolTipService.ToolTip" xml:space="preserve"><value>将此对话移到文件夹</value></data>
   <data name="Chat_CompareBranchesBtn.ToolTipService.ToolTip" xml:space="preserve"><value>对比分支</value></data>
   <data name="Chat_CompareBranchesBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>对比分支</value></data>
   <data name="Chat_RefreshConnBtn.ToolTipService.ToolTip" xml:space="preserve"><value>刷新连接</value></data>
   <data name="Chat_RefreshConnBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>刷新连接</value></data>
   <data name="Chat_ExportConvBtn.ToolTipService.ToolTip" xml:space="preserve"><value>导出会话</value></data>
   <data name="Chat_ExportConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>导出会话</value></data>
-  <data name="Chat_EmptyTitle.Text" xml:space="preserve"><value>开始会话</value></data>
+  <data name="Chat_EmptyTitle.Text" xml:space="preserve"><value>开始对话</value></data>
   <data name="Chat_CancelEditBtn.Content" xml:space="preserve"><value>取消</value></data>
   <data name="Chat_SaveResendBtn.Content" xml:space="preserve"><value>保存并重新发送</value></data>
   <data name="Chat_EditMessageTip.ToolTipService.ToolTip" xml:space="preserve"><value>编辑消息</value></data>
@@ -2520,7 +2512,6 @@
   <data name="Search_RemoveFilterBtn.Content" xml:space="preserve"><value>移除</value></data>
   <data name="Sync_RefreshStatusBtn.Content" xml:space="preserve"><value>刷新</value></data>
   <data name="Chat_PinnedTag.Text" xml:space="preserve"><value>已固定</value></data>
-  <data name="Chat_FavoriteTag.Text" xml:space="preserve"><value>收藏</value></data>
   <data name="WebImport_RowImportedTag.Text" xml:space="preserve"><value>已导入</value></data>
   <data name="WebImport_RowFailedTag.Text" xml:space="preserve"><value>失败</value></data>
   <data name="Main_RailToggle.ToolTipService.ToolTip" xml:space="preserve"><value>显示或隐藏导航栏</value></data>
@@ -2620,7 +2611,6 @@
   <data name="Inbox_AiPreviewReadout.Label" xml:space="preserve"><value>AI 预览</value></data>
   <data name="AskFiles_ClearConvBtn.Content" xml:space="preserve"><value>清空</value></data>
   <data name="Chat_NewConversationTip.Content" xml:space="preserve"><value>新建会话</value></data>
-  <data name="Chat_NoSystemPrompt.Content" xml:space="preserve"><value>无系统提示词</value></data>
   <data name="CollMgr_CreateCollection.Content" xml:space="preserve"><value>创建合集</value></data>
   <data name="CollMgr_MoveInto.Content" xml:space="preserve"><value>移动</value></data>
   <data name="CollMgr_AddDocuments.Content" xml:space="preserve"><value>添加文档</value></data>
@@ -3079,4 +3069,22 @@
   <data name="Chat_PromptUnnamed" xml:space="preserve"><value>自有提示词</value></data>
   <data name="Chat_PromptFailedTitle" xml:space="preserve"><value>提示词未更改</value></data>
   <data name="Chat_PromptFailedBody" xml:space="preserve"><value>对话保留原来的提示词。请重试；原因见日志。</value></data>
+  <data name="Chat_AllConversations" xml:space="preserve"><value>所有对话</value></data>
+  <data name="Chat_FolderFilter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>文件夹</value></data>
+  <data name="Chat_NoMatchingConversation.Text" xml:space="preserve"><value>没有匹配的对话。</value></data>
+  <data name="Chat_FolderTitle.Text" xml:space="preserve"><value>文件夹</value></data>
+  <data name="Chat_NoFolder" xml:space="preserve"><value>无</value></data>
+  <data name="Chat_NewFolder.Text" xml:space="preserve"><value>新文件夹</value></data>
+  <data name="Chat_NewFolderBtn.Content" xml:space="preserve"><value>移动</value></data>
+  <data name="Chat_NoPrompt" xml:space="preserve"><value>无</value></data>
+  <data name="Chat_ListFailedTitle" xml:space="preserve"><value>对话未加载</value></data>
+  <data name="Chat_ListFailedBody" xml:space="preserve"><value>列表仍显示之前的内容。请重试；原因见日志。</value></data>
+  <data name="Chat_OpenFailedTitle" xml:space="preserve"><value>消息未加载</value></data>
+  <data name="Chat_OpenFailedBody" xml:space="preserve"><value>无法读取此对话的消息。请重新打开；原因见日志。</value></data>
+  <data name="Chat_FolderFailedTitle" xml:space="preserve"><value>对话未移动</value></data>
+  <data name="Chat_FolderFailedBody" xml:space="preserve"><value>它仍在原来的文件夹中。请重试；原因见日志。</value></data>
+  <data name="Chat_FolderWork" xml:space="preserve"><value>工作</value></data>
+  <data name="Chat_FolderResearch" xml:space="preserve"><value>研究</value></data>
+  <data name="Chat_FolderPersonal" xml:space="preserve"><value>个人</value></data>
+  <data name="Chat_FolderArchive" xml:space="preserve"><value>归档</value></data>
 </root>

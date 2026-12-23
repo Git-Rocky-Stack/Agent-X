@@ -103,12 +103,12 @@
   <data name="UserGuide_AiChat_Step2.Text" xml:space="preserve"><value>Nachricht eingeben: Schreiben Sie in das Feld unten. Die Eingabetaste sendet die Nachricht, Umschalt+Eingabe beginnt eine neue Zeile. Die Mikrofon-Schaltfläche nimmt Sprache auf und setzt die Transkription in das Feld, sodass Sie sie vor dem Senden prüfen können; dafür wird das Sprache-zu-Text-Modell von der Seite „Modellverwaltung“ benötigt (siehe Audio-Transkription).</value></data>
   <data name="UserGuide_AiChat_Step3.Text" xml:space="preserve"><value>Antwort verfolgen: Die Antwort erscheint, während sie generiert wird; „Generierung stoppen“ beendet sie vorzeitig und behält den bisherigen Text. Jede Antwort hat Schaltflächen zum Bewerten, Kopieren und Löschen, die neueste Antwort lässt sich außerdem neu generieren, und Ihre eigenen Nachrichten können Sie kopieren, bearbeiten („Speichern &amp; erneut senden“ sendet den neuen Text) oder löschen.</value></data>
   <data name="UserGuide_AiChat_Conversation_Title.Text" xml:space="preserve"><value>Konversationsverwaltung</value></data>
-  <data name="UserGuide_AiChat_Conversation1.Text" xml:space="preserve"><value>Unterhaltungen werden automatisch in der lokalen SQLite-Datenbank gespeichert (verschlüsselt nur, wenn Sie die Datenbankverschlüsselung in den Einstellungen aktiviert haben). Die Seitenleiste zeigt zuerst angeheftete Unterhaltungen, dann die neuesten. Das Suchfeld findet Wörter in Titeln und Nachrichtentexten, und die Ordner-Schaltflächen („Alle“ und jeder verwendete Ordner) filtern die Liste.</value></data>
+  <data name="UserGuide_AiChat_Conversation1.Text" xml:space="preserve"><value>Unterhaltungen werden automatisch in der lokalen SQLite-Datenbank gespeichert (verschlüsselt nur, wenn Sie die Datenbankverschlüsselung in den Einstellungen aktiviert haben). Die Seitenleiste zeigt zuerst angeheftete Unterhaltungen, dann die neuesten. Das Suchfeld findet Wörter in Titeln und Nachrichtentexten, und die Auswahl darunter grenzt die Liste auf einen Ordner ein; beides wirkt zusammen.</value></data>
   <data name="UserGuide_AiChat_Conversation2.Text" xml:space="preserve"><value>Drücken Sie Strg+N an beliebiger Stelle oder Strg+Umschalt+N auf der Chatseite, um eine neue Unterhaltung zu beginnen, und Strg+B, um die Unterhaltungsliste ein- oder auszublenden. Jede Unterhaltung hat ihren eigenen Verlauf, sodass sich das Modell auf früher darin Gesagtes beziehen kann.</value></data>
-  <data name="UserGuide_AiChat_Conversation3.Text" xml:space="preserve"><value>Klicken Sie mit der rechten Maustaste auf eine Unterhaltung in der Liste, um sie anzuheften, loszulösen oder zu löschen; vor dem Löschen fragt Agent-X nach. Die Ordner-Schaltfläche in der oberen Leiste verschiebt die geöffnete Unterhaltung nach „Arbeit“, „Forschung“, „Privat“, „Archiv“ oder in einen selbst benannten Ordner. „Konversation exportieren“ in der oberen Leiste und „Alle Unterhaltungen exportieren“ in der Seitenleiste speichern Unterhaltungen in einer Datei (siehe Export &amp; Datenportabilität). Unterhaltungen lassen sich nicht umbenennen, und es gibt keinen Befehl, der den gesamten Verlauf löscht.</value></data>
+  <data name="UserGuide_AiChat_Conversation3.Text" xml:space="preserve"><value>Klicken Sie mit der rechten Maustaste auf eine Unterhaltung in der Liste, um sie anzuheften, loszulösen oder zu löschen; vor dem Löschen fragt Agent-X nach. Die Taste „Ordner“ über der Unterhaltung zeigt, in welchem Ordner sie liegt, und verschiebt die geöffnete Unterhaltung nach „Arbeit“, „Forschung“, „Privat“, „Archiv“ oder in einen selbst benannten Ordner. „Konversation exportieren“ in der oberen Leiste und „Alle Unterhaltungen exportieren“ in der Seitenleiste speichern Unterhaltungen in einer Datei (siehe Export &amp; Datenportabilität). Unterhaltungen lassen sich nicht umbenennen, und es gibt keinen Befehl, der den gesamten Verlauf löscht.</value></data>
   <data name="UserGuide_AiChat_Advanced_Title.Text" xml:space="preserve"><value>Erweiterte Chat-Funktionen</value></data>
   <data name="UserGuide_AiChat_Advanced1.Text" xml:space="preserve"><value>Verzweigen von Unterhaltungen: Wählen Sie bei einer Ihrer eigenen Nachrichten „Ab hier verzweigen“, um an dieser Stelle in einem eigenen Zweig weiterzumachen, der sofort geöffnet wird; die ursprüngliche Unterhaltung bleibt unverändert. Hat eine Unterhaltung Zweige, erscheint unter der Unterhaltungsliste die Liste „Zweige“ mit der Hauptunterhaltung an erster Stelle. Wählen Sie eine Zeile aus, um sie zu öffnen. Ist ein Zweig geöffnet, können Sie ihn mit den Tasten unter der Liste mit der ursprünglichen Unterhaltung vergleichen (ein Fenster zeigt die letzte gemeinsame Nachricht und was jede danach sagt), in die Hauptunterhaltung zusammenführen oder löschen. Vor dem Zusammenführen und Löschen fragt Agent-X nach.</value></data>
-  <data name="UserGuide_AiChat_Advanced2.Text" xml:space="preserve"><value>Systemprompts und Codeblöcke: Die Prompt-Schaltfläche in der oberen Leiste wendet einen von zehn integrierten Systemprompts, etwa „Code Helper“, „Summarizer“ oder „Socratic Teacher“, auf die Nachrichten an, die Sie senden; eine neue Unterhaltung beginnt ohne Systemprompt, und eigene Prompts können Sie noch nicht hinzufügen. Codeblöcke in Antworten zeigen ihre Sprache, Syntaxhervorhebung und eine Schaltfläche „Copy“.</value></data>
+  <data name="UserGuide_AiChat_Advanced2.Text" xml:space="preserve"><value>Systemprompts und Codeblöcke: Mit der Taste „Prompt“ unter dem Nachrichtenfeld folgt die geöffnete Unterhaltung ab der nächsten Antwort einem von zehn integrierten Systemprompts, etwa „Code Helper“, „Summarizer“ oder „Socratic Teacher“; eine neue Unterhaltung beginnt ohne Systemprompt, und eigene Prompts können Sie noch nicht hinzufügen. Codeblöcke in Antworten zeigen ihre Sprache, Syntaxhervorhebung und eine Schaltfläche „Copy“.</value></data>
   <data name="UserGuide_AiChat_Advanced3.Text" xml:space="preserve"><value>Gedächtnis und Kontext: Nach jeder Antwort bittet Agent-X das Modell im Hintergrund, festhaltenswerte Fakten (Vorlieben, Projektdetails, Anweisungen) zu notieren, und speichert sie auf Ihrem Computer. Wenn Sie eine Nachricht senden, werden bis zu acht gespeicherte Fakten, die eng zu ihr passen, dem Kontext des Modells hinzugefügt, egal aus welcher Unterhaltung sie stammen. Bei einem Cloud-Anbieter ist das ein zusätzlicher kostenpflichtiger Aufruf pro Antwort. „Kontext einsehen“ zeigt, was für eine Antwort zusammengestellt wurde, darunter die „Dauerhafte Zusammenfassung“ der Unterhaltung (die Sie dort aktualisieren können) und aus früheren Unterhaltungen abgerufene Nachrichten. Die Karte „Erinnerungen“ listet dort alle notierten Fakten und ihre Anzahl auf: Die Schaltfläche zum Löschen entfernt einen endgültig, und „Alle löschen“ fragt zuerst nach und löscht dann alle. Ihre Unterhaltungen bleiben erhalten, sodass aus neuen Nachrichten wieder Fakten notiert werden können.</value></data>
   <data name="UserGuide_AiChat_Advanced4.Text" xml:space="preserve"><value>Vorgeschlagene Folgefragen und Token-Zähler: Nach jeder Antwort bittet Agent-X das Modell um bis zu drei Folgefragen und zeigt sie als Chips an; ein Klick setzt eine davon ins Nachrichtenfeld. Das ist ein zusätzlicher Modellaufruf, den Cloud-Anbieter wie jeden anderen abrechnen. Ein Zähler in der Kopfzeile des Chats summiert die Tokens der erzeugten Antworten, und die Karte „Kostenverfolgung“ in den Einstellungen schätzt die Ausgaben für OpenAI und Anthropic (gesamt und heute) anhand der integrierten Preistabelle der App und behält sie über Neustarts hinweg; lokale Modelle kosten nichts.</value></data>
   <data name="UserGuide_AskYourFiles_Title.Text" xml:space="preserve"><value>Fragen Sie Ihre Dateien (RAG)</value></data>
@@ -1025,7 +1025,6 @@
   <data name="Chat_ConversationsTitle.Text" xml:space="preserve"><value>AI Chat</value></data>
   <data name="Chat_NewConversationTip.ToolTipService.ToolTip" xml:space="preserve"><value>Neue Konversation</value></data>
   <data name="Chat_SearchConvBox.PlaceholderText" xml:space="preserve"><value>Konversationen durchsuchen</value></data>
-  <data name="Chat_AllFilterBtn.Content" xml:space="preserve"><value>Alle</value></data>
   <data name="Chat_MergeToMainTip.ToolTipService.ToolTip" xml:space="preserve"><value>In Hauptzweig zusammenführen</value></data>
   <data name="Chat_DeleteBranchTip.ToolTipService.ToolTip" xml:space="preserve"><value>Zweig löschen</value></data>
   <data name="Chat_ToggleSidebarBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Seitenleiste umschalten</value></data>
@@ -1033,24 +1032,17 @@
   <data name="Chat_SelectModelBox.PlaceholderText" xml:space="preserve"><value>Modell auswählen</value></data>
   <data name="Chat_SystemPromptTip.ToolTipService.ToolTip" xml:space="preserve"><value>Systemprompt</value></data>
   <data name="Chat_SystemPromptTitle.Text" xml:space="preserve"><value>Systemprompt</value></data>
-  <data name="Chat_SystemPromptHint.Text" xml:space="preserve"><value>Legen Sie Verhalten und Persönlichkeit der KI für diese Konversation fest.</value></data>
-  <data name="Chat_AssignFolderTip.ToolTipService.ToolTip" xml:space="preserve"><value>Ordner zuweisen</value></data>
-  <data name="Chat_MoveToFolderTitle.Text" xml:space="preserve"><value>In Ordner verschieben</value></data>
-  <data name="Chat_NoFolderItem.Content" xml:space="preserve"><value>Keiner (Ordner entfernen)</value></data>
-  <data name="Chat_FolderWork.Content" xml:space="preserve"><value>Arbeit</value></data>
-  <data name="Chat_FolderResearch.Content" xml:space="preserve"><value>Forschung</value></data>
-  <data name="Chat_FolderPersonal.Content" xml:space="preserve"><value>Privat</value></data>
-  <data name="Chat_FolderArchive.Content" xml:space="preserve"><value>Archiv</value></data>
-  <data name="Chat_CustomFolderBox.PlaceholderText" xml:space="preserve"><value>Eigener Ordnername</value></data>
+  <data name="Chat_SystemPromptHint.Text" xml:space="preserve"><value>Anweisungen, denen das Modell in dieser Unterhaltung folgt.</value></data>
+  <data name="Chat_AssignFolderTip.ToolTipService.ToolTip" xml:space="preserve"><value>Diese Unterhaltung in einen Ordner verschieben</value></data>
   <data name="Chat_CompareBranchesBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Zweige vergleichen</value></data>
   <data name="Chat_CompareBranchesBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Zweige vergleichen</value></data>
   <data name="Chat_RefreshConnBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Verbindung aktualisieren</value></data>
   <data name="Chat_RefreshConnBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Verbindung aktualisieren</value></data>
   <data name="Chat_ExportConvBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Konversation exportieren</value></data>
   <data name="Chat_ExportConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Konversation exportieren</value></data>
-  <data name="Chat_EmptyTitle.Text" xml:space="preserve"><value>Konversation starten</value></data>
+  <data name="Chat_EmptyTitle.Text" xml:space="preserve"><value>Unterhaltung beginnen</value></data>
   <data name="Chat_CancelEditBtn.Content" xml:space="preserve"><value>Abbrechen</value></data>
-  <data name="Chat_SaveResendBtn.Content" xml:space="preserve"><value>Speichern &amp; erneut senden</value></data>
+  <data name="Chat_SaveResendBtn.Content" xml:space="preserve"><value>Speichern und erneut senden</value></data>
   <data name="Chat_EditMessageTip.ToolTipService.ToolTip" xml:space="preserve"><value>Nachricht bearbeiten</value></data>
   <data name="Chat_CopyUserMsgTip.ToolTipService.ToolTip" xml:space="preserve"><value>In Zwischenablage kopieren</value></data>
   <data name="Chat_BranchFromHereTip.ToolTipService.ToolTip" xml:space="preserve"><value>Ab hier verzweigen</value></data>
@@ -2520,7 +2512,6 @@
   <data name="Search_RemoveFilterBtn.Content" xml:space="preserve"><value>Entfernen</value></data>
   <data name="Sync_RefreshStatusBtn.Content" xml:space="preserve"><value>Aktualisieren</value></data>
   <data name="Chat_PinnedTag.Text" xml:space="preserve"><value>Angeheftet</value></data>
-  <data name="Chat_FavoriteTag.Text" xml:space="preserve"><value>Favorit</value></data>
   <data name="WebImport_RowImportedTag.Text" xml:space="preserve"><value>Importiert</value></data>
   <data name="WebImport_RowFailedTag.Text" xml:space="preserve"><value>Fehlgeschlagen</value></data>
   <data name="Main_RailToggle.ToolTipService.ToolTip" xml:space="preserve"><value>Navigationsleiste ein- oder ausblenden</value></data>
@@ -2620,7 +2611,6 @@
   <data name="Inbox_AiPreviewReadout.Label" xml:space="preserve"><value>KI-Vorschau</value></data>
   <data name="AskFiles_ClearConvBtn.Content" xml:space="preserve"><value>Leeren</value></data>
   <data name="Chat_NewConversationTip.Content" xml:space="preserve"><value>Neue Konversation</value></data>
-  <data name="Chat_NoSystemPrompt.Content" xml:space="preserve"><value>Kein Systemprompt</value></data>
   <data name="CollMgr_CreateCollection.Content" xml:space="preserve"><value>Sammlung erstellen</value></data>
   <data name="CollMgr_MoveInto.Content" xml:space="preserve"><value>Verschieben</value></data>
   <data name="CollMgr_AddDocuments.Content" xml:space="preserve"><value>Dokumente hinzufügen</value></data>
@@ -3079,4 +3069,22 @@
   <data name="Chat_PromptUnnamed" xml:space="preserve"><value>Eigener Prompt</value></data>
   <data name="Chat_PromptFailedTitle" xml:space="preserve"><value>Prompt nicht geändert</value></data>
   <data name="Chat_PromptFailedBody" xml:space="preserve"><value>Die Konversation behält ihren bisherigen Prompt. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
+  <data name="Chat_AllConversations" xml:space="preserve"><value>Alle Unterhaltungen</value></data>
+  <data name="Chat_FolderFilter.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Ordner</value></data>
+  <data name="Chat_NoMatchingConversation.Text" xml:space="preserve"><value>Keine Unterhaltung passt dazu.</value></data>
+  <data name="Chat_FolderTitle.Text" xml:space="preserve"><value>Ordner</value></data>
+  <data name="Chat_NoFolder" xml:space="preserve"><value>Keiner</value></data>
+  <data name="Chat_NewFolder.Text" xml:space="preserve"><value>Neuer Ordner</value></data>
+  <data name="Chat_NewFolderBtn.Content" xml:space="preserve"><value>Verschieben</value></data>
+  <data name="Chat_NoPrompt" xml:space="preserve"><value>Keiner</value></data>
+  <data name="Chat_ListFailedTitle" xml:space="preserve"><value>Unterhaltungen nicht geladen</value></data>
+  <data name="Chat_ListFailedBody" xml:space="preserve"><value>Die Liste zeigt noch den vorherigen Stand. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
+  <data name="Chat_OpenFailedTitle" xml:space="preserve"><value>Nachrichten nicht geladen</value></data>
+  <data name="Chat_OpenFailedBody" xml:space="preserve"><value>Die Nachrichten dieser Unterhaltung konnten nicht gelesen werden. Öffnen Sie sie erneut; der Grund steht im Protokoll.</value></data>
+  <data name="Chat_FolderFailedTitle" xml:space="preserve"><value>Unterhaltung nicht verschoben</value></data>
+  <data name="Chat_FolderFailedBody" xml:space="preserve"><value>Sie bleibt im bisherigen Ordner. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
+  <data name="Chat_FolderWork" xml:space="preserve"><value>Arbeit</value></data>
+  <data name="Chat_FolderResearch" xml:space="preserve"><value>Forschung</value></data>
+  <data name="Chat_FolderPersonal" xml:space="preserve"><value>Privat</value></data>
+  <data name="Chat_FolderArchive" xml:space="preserve"><value>Archiv</value></data>
 </root>
