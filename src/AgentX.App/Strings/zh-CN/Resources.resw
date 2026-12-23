@@ -3407,4 +3407,5 @@
   <data name="Onb_SaveFailed" xml:space="preserve"><value>请检查磁盘是否有可用空间，然后再次选择“完成设置”。</value></data>
   <data name="Onb_Next" xml:space="preserve"><value>下一步</value></data>
   <data name="Onb_Finish" xml:space="preserve"><value>完成设置</value></data>
+  <data name="Terms_MitLicense.Text" xml:space="preserve"><value>Agent-X 是依据 MIT 许可证发布的免费开源软件。您被授予永久、全球范围、免版税的权利，可以使用、复制、修改、合并、发布、分发、再许可，乃至销售本软件的副本，仅需遵守 MIT 许可证的条款。完整的源代码和 MIT 许可证可在 https://github.com/Git-Rocky-Stack/Agent-X 获取。</value></data>
 </root>

@@ -3407,4 +3407,5 @@
   <data name="Onb_SaveFailed" xml:space="preserve"><value>ディスクの空き容量を確認して、もう一度 [初期設定を完了] を選んでください。</value></data>
   <data name="Onb_Next" xml:space="preserve"><value>次へ</value></data>
   <data name="Onb_Finish" xml:space="preserve"><value>初期設定を完了</value></data>
+  <data name="Terms_MitLicense.Text" xml:space="preserve"><value>Agent-X は MIT ライセンスで公開されている無料のオープンソース ソフトウェアです。MIT ライセンスの条件に従うことのみを条件として、本ソフトウェアの使用、複製、変更、結合、公開、配布、サブライセンス、および複製物の販売を行う、永続的かつ全世界的で無償の権利が付与されます。完全なソースコードと MIT ライセンスは https://github.com/Git-Rocky-Stack/Agent-X で入手できます。</value></data>
 </root>

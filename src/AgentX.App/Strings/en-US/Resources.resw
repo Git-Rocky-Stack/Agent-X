@@ -3517,4 +3517,5 @@
   <data name="Onb_SaveFailed" xml:space="preserve"><value>Check that the disk has free space, then choose Finish Setup again.</value></data>
   <data name="Onb_Next" xml:space="preserve"><value>Next</value></data>
   <data name="Onb_Finish" xml:space="preserve"><value>Finish Setup</value></data>
+  <data name="Terms_MitLicense.Text" xml:space="preserve"><value>Agent-X is free and open-source software released under the MIT License. You are granted a perpetual, worldwide, royalty-free right to use, copy, modify, merge, publish, distribute, sublicense, and even sell copies of the software, subject only to the terms of the MIT License. The complete source code and MIT License are available at https://github.com/Git-Rocky-Stack/Agent-X.</value></data>
 </root>

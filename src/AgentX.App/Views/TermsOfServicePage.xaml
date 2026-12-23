@@ -21,444 +21,311 @@
         <ScrollViewer x:Name="PageScroller" VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled"
                       Padding="0">
-
             <StackPanel Padding="{StaticResource PaddingPage}"
-                  Spacing="36"
-                  MaxWidth="760"
-                  HorizontalAlignment="Left"
-                        MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 760), Mode=OneWay}">
-
-
-                <!-- ==========================================================
-                     ROW 0: PAGE HEADER
-                     ========================================================== -->
+                        Spacing="36"
+                        MaxWidth="760"
+                        MinWidth="{x:Bind helpers:ContentColumn.Fill(PageScroller.ViewportWidth, 760), Mode=OneWay}"
+                        HorizontalAlignment="Left">
                 <StackPanel>
                     <controls:EngravedLabel x:Uid="Terms_TermsOfService" Text="TERMS OF SERVICE"
-                               Style="{StaticResource PageTitleStyle}"
-                               AutomationProperties.HeadingLevel="Level1" />
+                                            Style="{StaticResource PageTitleStyle}" />
                     <TextBlock x:Uid="Terms_EffectiveDateFebruary26" Text="Effective Date: February 26, 2026"
-                               Style="{StaticResource BodySecondaryStyle}" />
-                    <TextBlock Style="{StaticResource BodyStyle}"
-                               Margin="0,12,0,0"
-                               x:Uid="Terms_PleaseReadTheseTerms" Text="Please read these Terms of Service ('Terms') carefully before using Agent-X, a desktop application developed by Strategia-X ('Company', 'we', 'us', 'our'). By installing or using Agent-X, you agree to be bound by these Terms." />
+                               Style="{StaticResource CaptionStyle}" />
+                    <TextBlock x:Uid="Terms_PleaseReadTheseTerms" Text="Please read these Terms of Service ('Terms') carefully before using Agent-X, a desktop application developed by Strategia-X ('Company', 'we', 'us', 'our'). By installing or using Agent-X, you agree to be bound by these Terms."
+                               Style="{StaticResource BodyStyle}" Margin="0,16,0,0" />
                 </StackPanel>
 
-
-                <!-- ==========================================================
-                     ROW 1: ACCEPTANCE OF TERMS
-                     ========================================================== -->
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="16">
                     <controls:EngravedLabel x:Uid="Terms_1AcceptanceOfTerms" Text="1. Acceptance of Terms"
-                               Style="{StaticResource SectionTitleStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
-                    <TextBlock Style="{StaticResource BodyStyle}"
-                               x:Uid="Terms_ByDownloadingInstallingOr" Text="By downloading, installing, or using Agent-X, you acknowledge that you have read, understood, and agree to be bound by these Terms. If you do not agree to these Terms, you must not use Agent-X. Your continued use of the application constitutes your ongoing acceptance of any updated Terms." />
+                                            Style="{StaticResource SectionTitleStyle}" />
+                    <TextBlock x:Uid="Terms_ByDownloadingInstallingOr" Text="By downloading, installing, or using Agent-X, you acknowledge that you have read, understood, and agree to be bound by these Terms. If you do not agree to these Terms, you must not use Agent-X. Your continued use of the application constitutes your ongoing acceptance of any updated Terms."
+                               Style="{StaticResource BodyStyle}" />
                 </StackPanel>
 
-
-                <!-- ==========================================================
-                     ROW 2: DESCRIPTION OF SERVICE
-                     ========================================================== -->
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="16">
                     <controls:EngravedLabel x:Uid="Terms_2DescriptionOfService" Text="2. Description of Service"
-                               Style="{StaticResource SectionTitleStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
-                    <TextBlock Style="{StaticResource BodyStyle}"
-                               x:Uid="Terms_AgentXIsA" Text="Agent-X is a local-first AI personal intelligence hub for Windows. It provides the following capabilities:" />
-
-                    <!-- Feature list -->
-                    <StackPanel Spacing="8" Margin="8,0,0,0">
+                                            Style="{StaticResource SectionTitleStyle}" />
+                    <TextBlock x:Uid="Terms_AgentXIsA" Text="Agent-X is a local-first AI personal intelligence hub for Windows. It provides the following capabilities:"
+                               Style="{StaticResource BodyStyle}" />
+                    <StackPanel Spacing="8">
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="Terms_LocalAiChatVia" Text="Local AI chat via Ollama integration" />
+                            <TextBlock x:Uid="Terms_LocalAiChatVia" Text="Local AI chat via Ollama integration"
+                                       Style="{StaticResource BodyStyle}" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="Terms_DocumentManagementAndIndexing" Text="Document management and indexing" />
+                            <TextBlock x:Uid="Terms_DocumentManagementAndIndexing" Text="Document management and indexing"
+                                       Style="{StaticResource BodyStyle}" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="Terms_RetrievalAugmentedGenerationRa" Text="Retrieval-augmented generation (RAG)" />
+                            <TextBlock x:Uid="Terms_RetrievalAugmentedGenerationRa" Text="Retrieval-augmented generation (RAG)"
+                                       Style="{StaticResource BodyStyle}" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="Terms_SemanticSearchAcrossYour" Text="Semantic search across your documents" />
+                            <TextBlock x:Uid="Terms_SemanticSearchAcrossYour" Text="Semantic search across your documents"
+                                       Style="{StaticResource BodyStyle}" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="Terms_ModelManagement" Text="Model management" />
+                            <TextBlock x:Uid="Terms_ModelManagement" Text="Model management"
+                                       Style="{StaticResource BodyStyle}" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="Terms_HardwareCapabilityAnalysis" Text="Hardware capability analysis" />
+                            <TextBlock x:Uid="Terms_HardwareCapabilityAnalysis" Text="Hardware capability analysis"
+                                       Style="{StaticResource BodyStyle}" />
                         </Border>
                     </StackPanel>
-
-                    <TextBlock Style="{StaticResource BodySecondaryStyle}"
-                               Margin="0,4,0,0"
-                               x:Uid="Terms_AllProcessingOccursLocally" Text="All processing occurs locally on your device. Agent-X does not transmit your data to external servers for AI inference." />
+                    <TextBlock x:Uid="Terms_AllProcessingOccursLocally" Text="All processing occurs locally on your device. Agent-X does not transmit your data to external servers for AI inference."
+                               Style="{StaticResource BodyStyle}" />
                 </StackPanel>
 
-
-                <!-- ==========================================================
-                     ROW 3: LICENSE GRANT
-                     ========================================================== -->
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="16">
                     <controls:EngravedLabel x:Uid="Terms_3LicenseGrant" Text="3. License Grant"
-                               Style="{StaticResource SectionTitleStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
-                    <TextBlock Style="{StaticResource BodyStyle}"
-                               Text="Agent-X is free and open-source software released under the MIT License. You are granted a perpetual, worldwide, royalty-free right to use, copy, modify, merge, publish, distribute, sublicense, and even sell copies of the software, subject only to the terms of the MIT License. The complete source code and MIT License are available at https://github.com/Git-Rocky-Stack/Agent-X." />
-
-                    <controls:EngravedLabel Style="{StaticResource SectionTitleStyle}"
-                               x:Uid="Terms_UnderTheMitLicense" Text="Under the MIT License you may freely:"
-                               Margin="0,4,0,0" />
-
-                    <StackPanel Spacing="8" Margin="8,0,0,0">
+                                            Style="{StaticResource SectionTitleStyle}" />
+                    <TextBlock x:Uid="Terms_MitLicense" Text="Agent-X is free and open-source software released under the MIT License. You are granted a perpetual, worldwide, royalty-free right to use, copy, modify, merge, publish, distribute, sublicense, and even sell copies of the software, subject only to the terms of the MIT License. The complete source code and MIT License are available at https://github.com/Git-Rocky-Stack/Agent-X."
+                               Style="{StaticResource BodyStyle}" />
+                    <TextBlock x:Uid="Terms_UnderTheMitLicense" Text="Under the MIT License you may freely:"
+                               Style="{StaticResource BodyStyle}" />
+                    <StackPanel Spacing="8">
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="Terms_UseAgentXFor" Text="Use Agent-X for any purpose: personal, commercial, or otherwise" />
+                            <TextBlock x:Uid="Terms_UseAgentXFor" Text="Use Agent-X for any purpose: personal, commercial, or otherwise"
+                                       Style="{StaticResource BodyStyle}" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="Terms_StudyModifyAndBuild" Text="Study, modify, and build upon the source code" />
+                            <TextBlock x:Uid="Terms_StudyModifyAndBuild" Text="Study, modify, and build upon the source code"
+                                       Style="{StaticResource BodyStyle}" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="Terms_DistributeAndSublicenseCopies" Text="Distribute and sublicense copies, with or without modification" />
+                            <TextBlock x:Uid="Terms_DistributeAndSublicenseCopies" Text="Distribute and sublicense copies, with or without modification"
+                                       Style="{StaticResource BodyStyle}" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="Terms_IncludeAgentXIn" Text="Include Agent-X in your own projects, free of charge" />
+                            <TextBlock x:Uid="Terms_IncludeAgentXIn" Text="Include Agent-X in your own projects, free of charge"
+                                       Style="{StaticResource BodyStyle}" />
                         </Border>
                     </StackPanel>
-
-                    <TextBlock Style="{StaticResource BodySecondaryStyle}"
-                               Margin="0,4,0,0"
-                               x:Uid="Terms_TheOnlyConditionIs" Text="The only condition is that the MIT copyright notice and permission notice be included in all copies or substantial portions of the software." />
+                    <TextBlock x:Uid="Terms_TheOnlyConditionIs" Text="The only condition is that the MIT copyright notice and permission notice be included in all copies or substantial portions of the software."
+                               Style="{StaticResource BodyStyle}" />
                 </StackPanel>
 
-
-                <!-- ==========================================================
-                     ROW 4: USER RESPONSIBILITIES
-                     ========================================================== -->
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="16">
                     <controls:EngravedLabel x:Uid="Terms_4UserResponsibilities" Text="4. User Responsibilities"
-                               Style="{StaticResource SectionTitleStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
-                    <TextBlock Style="{StaticResource BodyStyle}"
-                               x:Uid="Terms_YouAreResponsibleFor" Text="You are responsible for:" />
-
-                    <StackPanel Spacing="8" Margin="8,0,0,0">
+                                            Style="{StaticResource SectionTitleStyle}" />
+                    <TextBlock x:Uid="Terms_YouAreResponsibleFor" Text="You are responsible for:"
+                               Style="{StaticResource BodyStyle}" />
+                    <StackPanel Spacing="8">
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="Terms_EnsuringYourSystemMeets" Text="Ensuring your system meets the minimum hardware and software requirements for Agent-X" />
+                            <TextBlock x:Uid="Terms_EnsuringYourSystemMeets" Text="Ensuring your system meets the minimum hardware and software requirements for Agent-X"
+                                       Style="{StaticResource BodyStyle}" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="Terms_InstallingAndMaintainingOllama" Text="Installing and maintaining Ollama separately, as it is not bundled with Agent-X" />
+                            <TextBlock x:Uid="Terms_InstallingAndMaintainingOllama" Text="Installing and maintaining Ollama separately, as it is not bundled with Agent-X"
+                                       Style="{StaticResource BodyStyle}" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="Terms_TheContentOfAny" Text="The content of any documents you import into or process through Agent-X" />
+                            <TextBlock x:Uid="Terms_TheContentOfAny" Text="The content of any documents you import into or process through Agent-X"
+                                       Style="{StaticResource BodyStyle}" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="Terms_ComplianceWithAllApplicable" Text="Compliance with all applicable laws and regulations regarding your use of the application" />
+                            <TextBlock x:Uid="Terms_ComplianceWithAllApplicable" Text="Compliance with all applicable laws and regulations regarding your use of the application"
+                                       Style="{StaticResource BodyStyle}" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="Terms_MaintainingTheSecurityOf" Text="Maintaining the security of your device and any credentials stored locally" />
+                            <TextBlock x:Uid="Terms_MaintainingTheSecurityOf" Text="Maintaining the security of your device and any credentials stored locally"
+                                       Style="{StaticResource BodyStyle}" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="Terms_BackingUpYourData" Text="Backing up your data regularly, as Strategia-X is not responsible for data loss" />
+                            <TextBlock x:Uid="Terms_BackingUpYourData" Text="Backing up your data regularly, as Strategia-X is not responsible for data loss"
+                                       Style="{StaticResource BodyStyle}" />
                         </Border>
                     </StackPanel>
                 </StackPanel>
 
-
-                <!-- ==========================================================
-                     ROW 5: INTELLECTUAL PROPERTY
-                     ========================================================== -->
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="16">
                     <controls:EngravedLabel x:Uid="Terms_5IntellectualProperty" Text="5. Intellectual Property"
-                               Style="{StaticResource SectionTitleStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
-                    <TextBlock Style="{StaticResource BodyStyle}"
-                               x:Uid="Terms_AgentXIsOpen" Text="Agent-X is open-source software. The source code, documentation, and other materials are made available under the MIT License, and copyright is retained by the original authors and contributors as noted in that license. You are free to use and build upon these materials in accordance with the MIT License terms." />
-                    <TextBlock Style="{StaticResource BodyStyle}"
-                               x:Uid="Terms_YourDocumentsAndData" Text="Your documents and data remain your property at all times. We claim no ownership of content you process through Agent-X. You retain all rights to your intellectual property." />
+                                            Style="{StaticResource SectionTitleStyle}" />
+                    <TextBlock x:Uid="Terms_AgentXIsOpen" Text="Agent-X is open-source software. The source code, documentation, and other materials are made available under the MIT License, and copyright is retained by the original authors and contributors as noted in that license. You are free to use and build upon these materials in accordance with the MIT License terms."
+                               Style="{StaticResource BodyStyle}" />
+                    <TextBlock x:Uid="Terms_YourDocumentsAndData" Text="Your documents and data remain your property at all times. We claim no ownership of content you process through Agent-X. You retain all rights to your intellectual property."
+                               Style="{StaticResource BodyStyle}" />
                 </StackPanel>
 
-
-                <!-- ==========================================================
-                     ROW 6: THIRD-PARTY SOFTWARE
-                     ========================================================== -->
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="16">
                     <controls:EngravedLabel x:Uid="Terms_6ThirdPartySoftware" Text="6. Third-Party Software"
-                               Style="{StaticResource SectionTitleStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
-                    <TextBlock Style="{StaticResource BodyStyle}"
-                               x:Uid="Terms_AgentXIntegratesWith" Text="Agent-X integrates with Ollama, an open-source project developed by Ollama, Inc. Ollama is subject to its own license terms and conditions, which are separate from these Terms. You are responsible for reviewing and complying with Ollama's terms of service." />
-                    <TextBlock Style="{StaticResource BodyStyle}"
-                               x:Uid="Terms_AgentXAlsoUses" Text="Agent-X also uses various open-source libraries, each governed by their respective licenses. These licenses are included in the application distribution. Your use of Agent-X constitutes acceptance of these third-party license terms." />
+                                            Style="{StaticResource SectionTitleStyle}" />
+                    <TextBlock x:Uid="Terms_AgentXIntegratesWith" Text="Agent-X integrates with Ollama, an open-source project developed by Ollama, Inc. Ollama is subject to its own license terms and conditions, which are separate from these Terms. You are responsible for reviewing and complying with Ollama's terms of service."
+                               Style="{StaticResource BodyStyle}" />
+                    <TextBlock x:Uid="Terms_AgentXAlsoUses" Text="Agent-X also uses various open-source libraries, each governed by their respective licenses. These licenses are included in the application distribution. Your use of Agent-X constitutes acceptance of these third-party license terms."
+                               Style="{StaticResource BodyStyle}" />
                 </StackPanel>
 
-
-                <!-- ==========================================================
-                     ROW 7: PRIVACY
-                     ========================================================== -->
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="16">
                     <controls:EngravedLabel x:Uid="Terms_7Privacy" Text="7. Privacy"
-                               Style="{StaticResource SectionTitleStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
-                    <TextBlock Style="{StaticResource BodyStyle}"
-                               x:Uid="Terms_YourUseOfAgent" Text="Your use of Agent-X is also governed by our Privacy Policy, which is accessible within the application. The Privacy Policy describes how we handle data, what information (if any) is collected, and your rights regarding your personal data." />
-                    <TextBlock Style="{StaticResource BodyStyle}"
-                               x:Uid="Terms_ByUsingAgentX" Text="By using Agent-X, you acknowledge and agree to our data practices as described in the Privacy Policy. The Privacy Policy is incorporated into these Terms by reference." />
+                                            Style="{StaticResource SectionTitleStyle}" />
+                    <TextBlock x:Uid="Terms_YourUseOfAgent" Text="Your use of Agent-X is also governed by our Privacy Policy, which is accessible within the application. The Privacy Policy describes how we handle data, what information (if any) is collected, and your rights regarding your personal data."
+                               Style="{StaticResource BodyStyle}" />
+                    <TextBlock x:Uid="Terms_ByUsingAgentX" Text="By using Agent-X, you acknowledge and agree to our data practices as described in the Privacy Policy. The Privacy Policy is incorporated into these Terms by reference."
+                               Style="{StaticResource BodyStyle}" />
                 </StackPanel>
 
-
-                <!-- ==========================================================
-                     ROW 8: DISCLAIMER OF WARRANTIES (Warning-style card)
-                     ========================================================== -->
-                <Border Style="{StaticResource CardInsetStyle}" >
-
-                    <StackPanel Spacing="12">
-                        <controls:EngravedLabel x:Uid="Terms_8DisclaimerOfWarranties" Text="8. Disclaimer of Warranties"
-                                   Style="{StaticResource SectionTitleStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" />
-
-                        <!-- Uppercase legal disclaimer block -->
-                        <TextBlock Style="{StaticResource BodyStrongStyle}"
-                                   Foreground="{ThemeResource TextSecondaryBrush}"
-                                   x:Uid="Terms_AgentXIsProvided" Text="AGENT-X IS PROVIDED &quot;AS IS&quot; AND &quot;AS AVAILABLE&quot; WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED. TO THE FULLEST EXTENT PERMITTED BY LAW, STRATEGIA-X DISCLAIMS ALL WARRANTIES INCLUDING, BUT NOT LIMITED TO, IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT." />
-
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="Terms_WeDoNotWarrant" Text="We do not warrant that:" />
-
-                        <StackPanel Spacing="8" Margin="8,0,0,0">
-                            <Border Style="{StaticResource SpecRowStyle}">
-                                <TextBlock Style="{StaticResource BodyStyle}"
-                                           x:Uid="Terms_TheApplicationWillBe" Text="The application will be error-free or uninterrupted" />
-                            </Border>
-                            <Border Style="{StaticResource SpecRowStyle}">
-                                <TextBlock Style="{StaticResource BodyStyle}"
-                                           x:Uid="Terms_AiGeneratedResponsesWill" Text="AI-generated responses will be accurate, complete, or reliable" />
-                            </Border>
-                            <Border Style="{StaticResource SpecRowStyle}">
-                                <TextBlock Style="{StaticResource BodyStyle}"
-                                           x:Uid="Terms_TheApplicationWillMeet" Text="The application will meet your specific requirements" />
-                            </Border>
-                            <Border Style="{StaticResource SpecRowStyle}">
-                                <TextBlock Style="{StaticResource BodyStyle}"
-                                           x:Uid="Terms_DefectsInTheApplication" Text="Defects in the application will be corrected in a timely manner" />
-                            </Border>
-                        </StackPanel>
+                <StackPanel Spacing="16">
+                    <controls:EngravedLabel x:Uid="Terms_8DisclaimerOfWarranties" Text="8. Disclaimer of Warranties"
+                                            Style="{StaticResource SectionTitleStyle}" />
+                    <TextBlock x:Uid="Terms_AgentXIsProvided" Text="AGENT-X IS PROVIDED &quot;AS IS&quot; AND &quot;AS AVAILABLE&quot; WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED. TO THE FULLEST EXTENT PERMITTED BY LAW, STRATEGIA-X DISCLAIMS ALL WARRANTIES INCLUDING, BUT NOT LIMITED TO, IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT."
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="Terms_WeDoNotWarrant" Text="We do not warrant that:"
+                               Style="{StaticResource BodyStyle}" />
+                    <StackPanel Spacing="8">
+                        <Border Style="{StaticResource SpecRowStyle}">
+                            <TextBlock x:Uid="Terms_TheApplicationWillBe" Text="The application will be error-free or uninterrupted"
+                                       Style="{StaticResource BodyStyle}" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
+                            <TextBlock x:Uid="Terms_AiGeneratedResponsesWill" Text="AI-generated responses will be accurate, complete, or reliable"
+                                       Style="{StaticResource BodyStyle}" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
+                            <TextBlock x:Uid="Terms_TheApplicationWillMeet" Text="The application will meet your specific requirements"
+                                       Style="{StaticResource BodyStyle}" />
+                        </Border>
+                        <Border Style="{StaticResource SpecRowStyle}">
+                            <TextBlock x:Uid="Terms_DefectsInTheApplication" Text="Defects in the application will be corrected in a timely manner"
+                                       Style="{StaticResource BodyStyle}" />
+                        </Border>
                     </StackPanel>
-                </Border>
+                </StackPanel>
 
+                <StackPanel Spacing="16">
+                    <controls:EngravedLabel x:Uid="Terms_9LimitationOfLiability" Text="9. Limitation of Liability"
+                                            Style="{StaticResource SectionTitleStyle}" />
+                    <TextBlock x:Uid="Terms_ToTheMaximumExtent" Text="TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, STRATEGIA-X SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING BUT NOT LIMITED TO LOSS OF DATA OR DOCUMENTS, LOSS OF PROFITS OR REVENUE, DAMAGE TO HARDWARE OR SOFTWARE, BUSINESS INTERRUPTION, OR ANY OTHER INTANGIBLE LOSSES ARISING FROM YOUR USE OF OR INABILITY TO USE AGENT-X."
+                               Style="{StaticResource BodyStrongStyle}" />
+                    <TextBlock x:Uid="Terms_ThisLimitationAppliesRegardles" Text="This limitation applies regardless of the legal theory on which the claim is based, whether we have been advised of the possibility of such damages, and even if a remedy fails of its essential purpose."
+                               Style="{StaticResource BodyStyle}" />
+                    <TextBlock x:Uid="Terms_AgentXIsProvided2" Text="Agent-X is provided to you free of charge under the MIT License. To the fullest extent permitted by law, the authors and copyright holders shall have no liability to you for any claims arising from or relating to Agent-X."
+                               Style="{StaticResource BodyStyle}" />
+                </StackPanel>
 
-                <!-- ==========================================================
-                     ROW 9: LIMITATION OF LIABILITY (Warning-style card)
-                     ========================================================== -->
-                <Border Style="{StaticResource CardInsetStyle}" >
-
-                    <StackPanel Spacing="12">
-                        <controls:EngravedLabel x:Uid="Terms_9LimitationOfLiability" Text="9. Limitation of Liability"
-                                   Style="{StaticResource SectionTitleStyle}"
-                                   AutomationProperties.HeadingLevel="Level2" />
-
-                        <!-- Uppercase legal disclaimer block -->
-                        <TextBlock Style="{StaticResource BodyStrongStyle}"
-                                   Foreground="{ThemeResource TextSecondaryBrush}"
-                                   x:Uid="Terms_ToTheMaximumExtent" Text="TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, STRATEGIA-X SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, INCLUDING BUT NOT LIMITED TO LOSS OF DATA OR DOCUMENTS, LOSS OF PROFITS OR REVENUE, DAMAGE TO HARDWARE OR SOFTWARE, BUSINESS INTERRUPTION, OR ANY OTHER INTANGIBLE LOSSES ARISING FROM YOUR USE OF OR INABILITY TO USE AGENT-X." />
-
-                        <TextBlock Style="{StaticResource BodyStyle}"
-                                   x:Uid="Terms_ThisLimitationAppliesRegardles" Text="This limitation applies regardless of the legal theory on which the claim is based, whether we have been advised of the possibility of such damages, and even if a remedy fails of its essential purpose." />
-
-                        <TextBlock Style="{StaticResource BodyStrongStyle}"
-                                   x:Uid="Terms_AgentXIsProvided2" Text="Agent-X is provided to you free of charge under the MIT License. To the fullest extent permitted by law, the authors and copyright holders shall have no liability to you for any claims arising from or relating to Agent-X." />
-                    </StackPanel>
-                </Border>
-
-
-                <!-- ==========================================================
-                     ROW 10: AI-GENERATED CONTENT DISCLAIMER
-                     ========================================================== -->
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="16">
                     <controls:EngravedLabel x:Uid="Terms_10AiGeneratedContent" Text="10. AI-Generated Content Disclaimer"
-                               Style="{StaticResource SectionTitleStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
-                    <TextBlock Style="{StaticResource BodyStyle}"
-                               x:Uid="Terms_AgentXUsesLocally" Text="Agent-X uses locally-running AI models to generate responses and perform analysis. It is important that you understand the following:" />
-
-                    <StackPanel Spacing="8" Margin="8,0,0,0">
+                                            Style="{StaticResource SectionTitleStyle}" />
+                    <TextBlock x:Uid="Terms_AgentXUsesLocally" Text="Agent-X uses locally-running AI models to generate responses and perform analysis. It is important that you understand the following:"
+                               Style="{StaticResource BodyStyle}" />
+                    <StackPanel Spacing="8">
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="Terms_AiOutputMayContain" Text="AI output may contain inaccuracies, errors, or biases inherent in the underlying models" />
+                            <TextBlock x:Uid="Terms_AiOutputMayContain" Text="AI output may contain inaccuracies, errors, or biases inherent in the underlying models"
+                                       Style="{StaticResource BodyStyle}" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="Terms_YouShouldIndependentlyVerify" Text="You should independently verify any important information generated by AI before relying on it" />
+                            <TextBlock x:Uid="Terms_YouShouldIndependentlyVerify" Text="You should independently verify any important information generated by AI before relying on it"
+                                       Style="{StaticResource BodyStyle}" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="Terms_StrategiaXIsNot" Text="Strategia-X is not responsible for any decisions made based on AI-generated content" />
+                            <TextBlock x:Uid="Terms_StrategiaXIsNot" Text="Strategia-X is not responsible for any decisions made based on AI-generated content"
+                                       Style="{StaticResource BodyStyle}" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="Terms_AiResponsesDoNot" Text="AI responses do not constitute professional advice of any kind, including but not limited to legal, medical, financial, or engineering advice" />
+                            <TextBlock x:Uid="Terms_AiResponsesDoNot" Text="AI responses do not constitute professional advice of any kind, including but not limited to legal, medical, financial, or engineering advice"
+                                       Style="{StaticResource BodyStyle}" />
                         </Border>
                     </StackPanel>
                 </StackPanel>
 
-
-                <!-- ==========================================================
-                     ROW 11: INDEMNIFICATION
-                     ========================================================== -->
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="16">
                     <controls:EngravedLabel x:Uid="Terms_11Indemnification" Text="11. Indemnification"
-                               Style="{StaticResource SectionTitleStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
-                    <TextBlock Style="{StaticResource BodyStyle}"
-                               x:Uid="Terms_YouAgreeToIndemnify" Text="You agree to indemnify, defend, and hold harmless Strategia-X, its officers, directors, employees, agents, and affiliates from and against any and all claims, damages, obligations, losses, liabilities, costs, or expenses (including reasonable attorneys' fees) arising from:" />
-
-                    <StackPanel Spacing="8" Margin="8,0,0,0">
+                                            Style="{StaticResource SectionTitleStyle}" />
+                    <TextBlock x:Uid="Terms_YouAgreeToIndemnify" Text="You agree to indemnify, defend, and hold harmless Strategia-X, its officers, directors, employees, agents, and affiliates from and against any and all claims, damages, obligations, losses, liabilities, costs, or expenses (including reasonable attorneys' fees) arising from:"
+                               Style="{StaticResource BodyStyle}" />
+                    <StackPanel Spacing="8">
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="Terms_YourUseOrMisuse" Text="Your use or misuse of the application" />
+                            <TextBlock x:Uid="Terms_YourUseOrMisuse" Text="Your use or misuse of the application"
+                                       Style="{StaticResource BodyStyle}" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="Terms_YourViolationOfThese" Text="Your violation of these Terms" />
+                            <TextBlock x:Uid="Terms_YourViolationOfThese" Text="Your violation of these Terms"
+                                       Style="{StaticResource BodyStyle}" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="Terms_YourViolationOfAny" Text="Your violation of any third-party rights, including intellectual property rights" />
+                            <TextBlock x:Uid="Terms_YourViolationOfAny" Text="Your violation of any third-party rights, including intellectual property rights"
+                                       Style="{StaticResource BodyStyle}" />
                         </Border>
                         <Border Style="{StaticResource SpecRowStyle}">
-                            <TextBlock Style="{StaticResource BodyStyle}"
-                                       x:Uid="Terms_ContentYouProcessImport" Text="Content you process, import, or generate through the application" />
+                            <TextBlock x:Uid="Terms_ContentYouProcessImport" Text="Content you process, import, or generate through the application"
+                                       Style="{StaticResource BodyStyle}" />
                         </Border>
                     </StackPanel>
                 </StackPanel>
 
-
-                <!-- ==========================================================
-                     ROW 12: TERMINATION
-                     ========================================================== -->
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="16">
                     <controls:EngravedLabel x:Uid="Terms_12Termination" Text="12. Termination"
-                               Style="{StaticResource SectionTitleStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
-                    <TextBlock Style="{StaticResource BodyStyle}"
-                               x:Uid="Terms_TheRightsGrantedTo" Text="The rights granted to you under the MIT License are perpetual and irrevocable, and are not affected by these Terms. The MIT License governs your use of the Agent-X source code and software regardless of any other provision here." />
-                    <TextBlock Style="{StaticResource BodyStyle}"
-                               x:Uid="Terms_YouMayStopUsing" Text="You may stop using Agent-X at any time by uninstalling the application and deleting all associated data from your device." />
-                    <TextBlock Style="{StaticResource BodyStyle}"
-                               x:Uid="Terms_TheDisclaimerOfWarranties" Text="The Disclaimer of Warranties and Limitation of Liability sections reflect the standard MIT 'AS IS' terms and continue to apply for as long as you use Agent-X." />
+                                            Style="{StaticResource SectionTitleStyle}" />
+                    <TextBlock x:Uid="Terms_TheRightsGrantedTo" Text="The rights granted to you under the MIT License are perpetual and irrevocable, and are not affected by these Terms. The MIT License governs your use of the Agent-X source code and software regardless of any other provision here."
+                               Style="{StaticResource BodyStyle}" />
+                    <TextBlock x:Uid="Terms_YouMayStopUsing" Text="You may stop using Agent-X at any time by uninstalling the application and deleting all associated data from your device."
+                               Style="{StaticResource BodyStyle}" />
+                    <TextBlock x:Uid="Terms_TheDisclaimerOfWarranties" Text="The Disclaimer of Warranties and Limitation of Liability sections reflect the standard MIT 'AS IS' terms and continue to apply for as long as you use Agent-X."
+                               Style="{StaticResource BodyStyle}" />
                 </StackPanel>
 
-
-                <!-- ==========================================================
-                     ROW 13: MODIFICATIONS TO TERMS
-                     ========================================================== -->
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="16">
                     <controls:EngravedLabel x:Uid="Terms_13ModificationsToTerms" Text="13. Modifications to Terms"
-                               Style="{StaticResource SectionTitleStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
-                    <TextBlock Style="{StaticResource BodyStyle}"
-                               x:Uid="Terms_WeReserveTheRight" Text="We reserve the right to modify these Terms at any time at our sole discretion. When we make material changes, we will notify you through the application or by other appropriate means." />
-                    <TextBlock Style="{StaticResource BodyStyle}"
-                               x:Uid="Terms_YourContinuedUseOf" Text="Your continued use of Agent-X after any such modifications constitutes your acceptance of the revised Terms. If you do not agree to the modified Terms, you must discontinue use of the application." />
+                                            Style="{StaticResource SectionTitleStyle}" />
+                    <TextBlock x:Uid="Terms_WeReserveTheRight" Text="We reserve the right to modify these Terms at any time at our sole discretion. When we make material changes, we will notify you through the application or by other appropriate means."
+                               Style="{StaticResource BodyStyle}" />
+                    <TextBlock x:Uid="Terms_YourContinuedUseOf" Text="Your continued use of Agent-X after any such modifications constitutes your acceptance of the revised Terms. If you do not agree to the modified Terms, you must discontinue use of the application."
+                               Style="{StaticResource BodyStyle}" />
                 </StackPanel>
 
-
-                <!-- ==========================================================
-                     ROW 14: GOVERNING LAW
-                     ========================================================== -->
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="16">
                     <controls:EngravedLabel x:Uid="Terms_14GoverningLaw" Text="14. Governing Law"
-                               Style="{StaticResource SectionTitleStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
-                    <TextBlock Style="{StaticResource BodyStyle}"
-                               x:Uid="Terms_TheseTermsShallBe" Text="These Terms shall be governed by and construed in accordance with the laws of the State of California, United States, without regard to its conflict of law provisions." />
-                    <TextBlock Style="{StaticResource BodyStyle}"
-                               x:Uid="Terms_AnyDisputesArisingOut" Text="Any disputes arising out of or relating to these Terms or your use of Agent-X shall be resolved exclusively in the state or federal courts located in California. You consent to the personal jurisdiction of such courts and waive any objection to venue." />
+                                            Style="{StaticResource SectionTitleStyle}" />
+                    <TextBlock x:Uid="Terms_TheseTermsShallBe" Text="These Terms shall be governed by and construed in accordance with the laws of the State of California, United States, without regard to its conflict of law provisions."
+                               Style="{StaticResource BodyStyle}" />
+                    <TextBlock x:Uid="Terms_AnyDisputesArisingOut" Text="Any disputes arising out of or relating to these Terms or your use of Agent-X shall be resolved exclusively in the state or federal courts located in California. You consent to the personal jurisdiction of such courts and waive any objection to venue."
+                               Style="{StaticResource BodyStyle}" />
                 </StackPanel>
 
-
-                <!-- ==========================================================
-                     ROW 15: SEVERABILITY
-                     ========================================================== -->
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="16">
                     <controls:EngravedLabel x:Uid="Terms_15Severability" Text="15. Severability"
-                               Style="{StaticResource SectionTitleStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
-                    <TextBlock Style="{StaticResource BodyStyle}"
-                               x:Uid="Terms_IfAnyProvisionOf" Text="If any provision of these Terms is found to be invalid, illegal, or unenforceable by a court of competent jurisdiction, the remaining provisions of these Terms shall remain in full force and effect. The invalid provision shall be modified to the minimum extent necessary to make it valid and enforceable while preserving the original intent." />
+                                            Style="{StaticResource SectionTitleStyle}" />
+                    <TextBlock x:Uid="Terms_IfAnyProvisionOf" Text="If any provision of these Terms is found to be invalid, illegal, or unenforceable by a court of competent jurisdiction, the remaining provisions of these Terms shall remain in full force and effect. The invalid provision shall be modified to the minimum extent necessary to make it valid and enforceable while preserving the original intent."
+                               Style="{StaticResource BodyStyle}" />
                 </StackPanel>
 
-
-                <!-- ==========================================================
-                     ROW 16: ENTIRE AGREEMENT
-                     ========================================================== -->
-                <StackPanel Spacing="12">
+                <StackPanel Spacing="16">
                     <controls:EngravedLabel x:Uid="Terms_16EntireAgreement" Text="16. Entire Agreement"
-                               Style="{StaticResource SectionTitleStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
-                    <TextBlock Style="{StaticResource BodyStyle}"
-                               x:Uid="Terms_TheseTermsTogetherWith" Text="These Terms, together with the Privacy Policy and any additional terms referenced herein, constitute the entire agreement between you and Strategia-X regarding your use of Agent-X. These Terms supersede all prior agreements, understandings, representations, and warranties, both written and oral, regarding the subject matter." />
+                                            Style="{StaticResource SectionTitleStyle}" />
+                    <TextBlock x:Uid="Terms_TheseTermsTogetherWith" Text="These Terms, together with the Privacy Policy and any additional terms referenced herein, constitute the entire agreement between you and Strategia-X regarding your use of Agent-X. These Terms supersede all prior agreements, understandings, representations, and warranties, both written and oral, regarding the subject matter."
+                               Style="{StaticResource BodyStyle}" />
                 </StackPanel>
 
-
-                <!-- ==========================================================
-                     ROW 17: CONTACT INFORMATION
-                     ========================================================== -->
                 <StackPanel Spacing="16">
                     <controls:EngravedLabel x:Uid="Terms_17ContactInformation" Text="17. Contact Information"
-                               Style="{StaticResource SectionTitleStyle}"
-                               AutomationProperties.HeadingLevel="Level2" />
-                    <TextBlock Style="{StaticResource BodyStyle}"
-                               x:Uid="Terms_IfYouHaveAny" Text="If you have any questions, concerns, or requests regarding these Terms of Service, please contact us:" />
+                                            Style="{StaticResource SectionTitleStyle}" />
+                    <TextBlock x:Uid="Terms_IfYouHaveAny" Text="If you have any questions, concerns, or requests regarding these Terms of Service, please contact us:"
+                               Style="{StaticResource BodyStyle}" />
 
-                    <!-- Contact details card -->
-                    <Border Style="{StaticResource CardInsetStyle}" >
-                        <StackPanel Spacing="12">
-                            <StackPanel Spacing="2">
-                                <controls:EngravedLabel x:Uid="Terms_Email" Text="Email"
-                                           Style="{StaticResource PlateLabelStyle}" />
-                                <TextBlock Text="support@strategia-x.com"
-                                           Style="{StaticResource BodyStrongStyle}" />
-                            </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock x:Uid="Terms_Email" Text="Email"
+                                   Style="{StaticResource HeadingSmallStyle}"
+                                   AutomationProperties.HeadingLevel="Level3" />
+                        <TextBlock Style="{StaticResource BodyStyle}">
+                            <Hyperlink NavigateUri="mailto:support@strategia-x.com" Foreground="{ThemeResource TextLinkBrush}">support@strategia-x.com</Hyperlink>
+                        </TextBlock>
+                    </StackPanel>
 
-                            <Border Style="{StaticResource SeparatorStyle}" />
-
-                            <StackPanel Spacing="2">
-                                <controls:EngravedLabel x:Uid="Terms_Company" Text="Company"
-                                           Style="{StaticResource PlateLabelStyle}" />
-                                <TextBlock Text="Strategia-X"
-                                           Style="{StaticResource BodyStyle}" />
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
+                    <StackPanel Spacing="8">
+                        <TextBlock x:Uid="Terms_Company" Text="Company"
+                                   Style="{StaticResource HeadingSmallStyle}"
+                                   AutomationProperties.HeadingLevel="Level3" />
+                        <TextBlock Text="Strategia-X" Style="{StaticResource BodyStyle}" />
+                    </StackPanel>
                 </StackPanel>
 
-
-                <!-- ==========================================================
-                     ROW 18: FOOTER
-                     ========================================================== -->
-                <StackPanel Spacing="4"
-                            HorizontalAlignment="Left">
-                    <TextBlock Style="{StaticResource CaptionStyle}"
-                               x:Uid="Terms_AgentXByStrategia" Text="Agent-X by Strategia-X" />
-                    <TextBlock Style="{StaticResource CaptionStyle}"
-                               Foreground="{ThemeResource TextTertiaryBrush}"
-                               x:Uid="Terms_TheseTermsOfService" Text="These Terms of Service were last updated on February 26, 2026." />
+                <StackPanel Spacing="4">
+                    <TextBlock x:Uid="Terms_AgentXByStrategia" Text="Agent-X by Strategia-X"
+                               Style="{StaticResource CaptionStyle}" />
+                    <TextBlock x:Uid="Terms_TheseTermsOfService" Text="These Terms of Service were last updated on February 26, 2026."
+                               Style="{StaticResource CaptionStyle}" />
                 </StackPanel>
-
             </StackPanel>
         </ScrollViewer>
     </controls:Faceplate>

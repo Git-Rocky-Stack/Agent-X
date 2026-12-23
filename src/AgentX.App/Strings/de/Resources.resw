@@ -3407,4 +3407,5 @@
   <data name="Onb_SaveFailed" xml:space="preserve"><value>Prüfen Sie, ob auf dem Datenträger noch Platz frei ist, und wählen Sie erneut „Einrichtung abschließen“.</value></data>
   <data name="Onb_Next" xml:space="preserve"><value>Weiter</value></data>
   <data name="Onb_Finish" xml:space="preserve"><value>Einrichtung abschließen</value></data>
+  <data name="Terms_MitLicense.Text" xml:space="preserve"><value>Agent-X ist freie Open-Source-Software unter der MIT-Lizenz. Sie erhalten das zeitlich unbegrenzte, weltweite und gebührenfreie Recht, die Software zu nutzen, zu kopieren, zu ändern, zusammenzuführen, zu veröffentlichen, zu verbreiten, unterzulizenzieren und auch zu verkaufen, einzig unter den Bedingungen der MIT-Lizenz. Der vollständige Quellcode und die MIT-Lizenz sind unter https://github.com/Git-Rocky-Stack/Agent-X verfügbar.</value></data>
 </root>
