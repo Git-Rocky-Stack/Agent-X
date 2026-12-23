@@ -50,6 +50,17 @@ public sealed class ListItemsHaveASpokenNameTests
         offenders.Should().BeEmpty("a list row is announced by its item's ToString()");
     }
 
+    [Fact]
+    public void No_drop_down_names_its_rows_through_DisplayMemberPath()
+    {
+        // The path is shown but not spoken: an item without a ToString() of its own is then
+        // announced by its class name, and nothing on screen gives that away.
+        Directory.EnumerateFiles(Path.Combine(RepoRoot(), "src", "AgentX.App"), "*.xaml", SearchOption.AllDirectories)
+            .Where(path => !IsBuildOutput(path) && File.ReadAllText(path).Contains("DisplayMemberPath=", StringComparison.Ordinal))
+            .Select(Path.GetFileName)
+            .Should().BeEmpty("a row shows and says its item's ToString()");
+    }
+
     private static IEnumerable<string> ItemTypes(XDocument page)
     {
         XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";

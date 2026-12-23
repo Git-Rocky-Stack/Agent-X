@@ -700,7 +700,6 @@
   <data name="Shortcut_KeyboardShortcuts" xml:space="preserve"><value>Atajos de teclado</value></data>
   <data name="Shortcut_JumpTo" xml:space="preserve"><value>Ir a</value></data>
   <data name="Inbox_TargetCollectionOverline.Text" xml:space="preserve"><value>Colección de destino</value></data>
-  <data name="Inbox_AutoSuggestPlaceholder.PlaceholderText" xml:space="preserve"><value>Sugerencia automática</value></data>
   <data name="Inbox_ActionsOverline.Text" xml:space="preserve"><value>Acciones</value></data>
   <data name="Inbox_AcceptAllBtn.Content" xml:space="preserve"><value>Aceptar todos los pendientes</value></data>
   <data name="Inbox_GeneratePreviewsBtn.Content" xml:space="preserve"><value>Generar vistas previas con IA</value></data>
@@ -1095,7 +1094,6 @@
   <data name="Chat_StopGenBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Detener generación</value></data>
   <data name="Chat_StopGenBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Detener generación</value></data>
   <data name="AskFiles_Title.Text" xml:space="preserve"><value>Pregunta a tus archivos</value></data>
-  <data name="AskFiles_AllCollectionsBox.PlaceholderText" xml:space="preserve"><value>Todas las colecciones</value></data>
   <data name="AskFiles_ClearConvBtn.ToolTipService.ToolTip" xml:space="preserve"><value>Borrar conversación</value></data>
   <data name="AskFiles_ClearConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Borrar conversación</value></data>
   <data name="AskFiles_EmptyTitle.Text" xml:space="preserve"><value>Haga preguntas sobre sus documentos</value></data>
@@ -1253,7 +1251,6 @@
   <data name="WebImport_EnterUrls.Text" xml:space="preserve"><value>Introducir URL</value></data>
   <data name="WebImport_OneUrlPerLine.Text" xml:space="preserve"><value>Una URL por línea. Admite artículos web y vídeos de YouTube.</value></data>
   <data name="WebImport_AddToCollectionOptional.Text" xml:space="preserve"><value>Añadir a colección (opcional)</value></data>
-  <data name="WebImport_NoCollectionPh.PlaceholderText" xml:space="preserve"><value>Sin colección</value></data>
   <data name="WebImport_PreviewFirstUrl.Content" xml:space="preserve"><value>Vista previa de la primera URL</value></data>
   <data name="WebImport_ImportAll.Content" xml:space="preserve"><value>Importar todo</value></data>
   <data name="WebImport_Cancel.Content" xml:space="preserve"><value>Cancelar</value></data>
@@ -1481,7 +1478,6 @@
   <data name="Search_WorkflowInputNoExcerpt" xml:space="preserve"><value>No hay ningún extracto disponible.</value></data>
   <data name="Search_WorkflowSourceLabel" xml:space="preserve"><value>Se cargó el contexto de búsqueda de "{0}"</value></data>
   <data name="Search_HistoryJustNow" xml:space="preserve"><value>justo ahora</value></data>
-  <data name="Search_AllCollections" xml:space="preserve"><value>Todas las colecciones</value></data>
   <data name="Comp_DetailLevelSummary" xml:space="preserve"><value>Resumen</value></data>
   <data name="Comp_DetailLevelDetailed" xml:space="preserve"><value>Detallado</value></data>
   <data name="Comp_LoadDocumentsFailed" xml:space="preserve"><value>No se pudieron cargar los documentos</value></data>
@@ -1499,7 +1495,6 @@
   <data name="AskFiles_GenerationStoppedMarker" xml:space="preserve"><value>[Generación detenida]</value></data>
   <data name="AskFiles_GenerationStopped" xml:space="preserve"><value>Se detuvo la generación.</value></data>
   <data name="AskFiles_AnswerFailed" xml:space="preserve"><value>Se produjo un error al buscar en sus documentos. Inténtelo de nuevo o compruebe que sus documentos se hayan indexado.</value></data>
-  <data name="AskFiles_AllCollections" xml:space="preserve"><value>Todas las colecciones</value></data>
   <data name="AskFiles_DocumentsBeingIndexed" xml:space="preserve"><value>Se están indexando los documentos...</value></data>
   <data name="AskFiles_ImportToGetStarted" xml:space="preserve"><value>Importe documentos para empezar</value></data>
   <data name="AskFiles_StatusUnavailable" xml:space="preserve"><value>Estado no disponible</value></data>
@@ -2792,7 +2787,6 @@
   <data name="WfBuilder_CopyNameNumbered" xml:space="preserve"><value>{0} Copia {1}</value></data>
   <data name="WfBuilder_CopyOfTemplate" xml:space="preserve"><value>Esta es tu copia de "{0}". Guárdala para conservarla.</value></data>
   <data name="Chat_EditMessageBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Editar tu mensaje</value></data>
-  <data name="AskFiles_AllCollectionsBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Colección a consultar</value></data>
   <data name="Comp_FocusBox.Header" xml:space="preserve"><value>Tema de enfoque</value></data>
   <data name="Comp_FocusBox.PlaceholderText" xml:space="preserve"><value>Opcional</value></data>
   <data name="UserGuide_AdvancedQueries_Technique1_Title.Text" xml:space="preserve"><value>Acotar a una colección</value></data>
@@ -2891,7 +2885,6 @@
   <data name="QuickAct_SuggestBtn.Content" xml:space="preserve"><value>Sugerir colecciones y etiquetas</value></data>
   <data name="QuickAct_Confidence" xml:space="preserve"><value>Confianza: {0}</value></data>
   <data name="QuickAct_JobFailed" xml:space="preserve"><value>No se pudo completar. Compruebe que haya un modelo de IA conectado. El registro contiene los detalles.</value></data>
-  <data name="Vault_AllCollections" xml:space="preserve"><value>Todas las colecciones</value></data>
   <data name="Vault_AllTags" xml:space="preserve"><value>Todas las etiquetas</value></data>
   <data name="Vault_All.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Todos los tipos de archivo</value></data>
   <data name="Vault_All2.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Cualquier estado</value></data>
@@ -3102,4 +3095,8 @@
   <data name="Workspace_ConfirmCancelButton" xml:space="preserve"><value>Cancelar</value></data>
   <data name="Digest_NothingAddedToCollections.Text" xml:space="preserve"><value>No se añadieron documentos a ninguna colección en este período</value></data>
   <data name="Digest_SearchesHead.Text" xml:space="preserve"><value>Búsquedas</value></data>
+  <data name="Collections_All" xml:space="preserve"><value>Todas las colecciones</value></data>
+  <data name="Inbox_AsSuggested" xml:space="preserve"><value>La sugerida</value></data>
+  <data name="WebImport_NoCollection" xml:space="preserve"><value>Sin colección</value></data>
+  <data name="AskFiles_ScopeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>Colección a consultar</value></data>
 </root>

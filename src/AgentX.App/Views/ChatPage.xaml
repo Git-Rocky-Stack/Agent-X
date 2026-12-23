@@ -321,7 +321,6 @@
                                   x:Name="ModelSelector"
                                   ItemsSource="{x:Bind ViewModel.AvailableModels, Mode=OneWay}"
                                   SelectedItem="{x:Bind ViewModel.SelectedModel, Mode=TwoWay}"
-                                  DisplayMemberPath="Name"
                                   x:Uid="Chat_SelectModelBox" PlaceholderText="Select model"
                                   MinWidth="220"
                                   VerticalAlignment="Center" />

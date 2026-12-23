@@ -139,13 +139,11 @@ public partial class WorkspaceProfileViewModel : ObservableObject
         try
         {
             var entities = await _collectionService.GetAllCollectionsAsync();
-            var byId = entities.ToDictionary(collection => collection.Id);
 
             Collections.Clear();
-            foreach (var choice in entities
-                         .Select(collection => new ProfileCollectionChoice(collection.Id, NameOf(collection, byId)))
-                         .OrderBy(choice => choice.Name, StringComparer.CurrentCultureIgnoreCase))
+            foreach (var (collection, name) in CollectionPicker.Named(entities))
             {
+                var choice = new ProfileCollectionChoice(collection.Id, name);
                 choice.PropertyChanged += (_, _) => MarkEdited();
                 Collections.Add(choice);
             }
@@ -158,22 +156,6 @@ public partial class WorkspaceProfileViewModel : ObservableObject
             Collections.Clear();
             CollectionsNote = _localization.GetString("Workspace_CollectionsFailed");
         }
-    }
-
-    /// <summary>A collection's name after the names of the collections it is in.</summary>
-    private static string NameOf(CollectionEntity collection, Dictionary<long, CollectionEntity> byId)
-    {
-        var names = new List<string> { collection.Name };
-        var seen = new HashSet<long> { collection.Id };
-        while (collection.ParentCollectionId is { } parentId
-               && seen.Add(parentId)
-               && byId.TryGetValue(parentId, out var parent))
-        {
-            names.Insert(0, parent.Name);
-            collection = parent;
-        }
-
-        return string.Join(": ", names);
     }
 
     // --- Editing ---------------------------------------------------------------------

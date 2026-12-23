@@ -700,7 +700,6 @@
   <data name="Shortcut_KeyboardShortcuts" xml:space="preserve"><value>キーボードショートカット</value></data>
   <data name="Shortcut_JumpTo" xml:space="preserve"><value>ジャンプ</value></data>
   <data name="Inbox_TargetCollectionOverline.Text" xml:space="preserve"><value>対象コレクション</value></data>
-  <data name="Inbox_AutoSuggestPlaceholder.PlaceholderText" xml:space="preserve"><value>自動提案</value></data>
   <data name="Inbox_ActionsOverline.Text" xml:space="preserve"><value>操作</value></data>
   <data name="Inbox_AcceptAllBtn.Content" xml:space="preserve"><value>保留中をすべて承認</value></data>
   <data name="Inbox_GeneratePreviewsBtn.Content" xml:space="preserve"><value>AI プレビューを生成</value></data>
@@ -1095,7 +1094,6 @@
   <data name="Chat_StopGenBtn.ToolTipService.ToolTip" xml:space="preserve"><value>生成を停止</value></data>
   <data name="Chat_StopGenBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>生成を停止</value></data>
   <data name="AskFiles_Title.Text" xml:space="preserve"><value>ファイルに質問する</value></data>
-  <data name="AskFiles_AllCollectionsBox.PlaceholderText" xml:space="preserve"><value>すべてのコレクション</value></data>
   <data name="AskFiles_ClearConvBtn.ToolTipService.ToolTip" xml:space="preserve"><value>会話をクリア</value></data>
   <data name="AskFiles_ClearConvBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>会話をクリア</value></data>
   <data name="AskFiles_EmptyTitle.Text" xml:space="preserve"><value>ドキュメントについて質問しましょう</value></data>
@@ -1253,7 +1251,6 @@
   <data name="WebImport_EnterUrls.Text" xml:space="preserve"><value>URL を入力</value></data>
   <data name="WebImport_OneUrlPerLine.Text" xml:space="preserve"><value>1 行につき 1 つの URL。Web 記事と YouTube 動画に対応しています。</value></data>
   <data name="WebImport_AddToCollectionOptional.Text" xml:space="preserve"><value>コレクションに追加 (省略可)</value></data>
-  <data name="WebImport_NoCollectionPh.PlaceholderText" xml:space="preserve"><value>コレクションなし</value></data>
   <data name="WebImport_PreviewFirstUrl.Content" xml:space="preserve"><value>最初の URL をプレビュー</value></data>
   <data name="WebImport_ImportAll.Content" xml:space="preserve"><value>すべてインポート</value></data>
   <data name="WebImport_Cancel.Content" xml:space="preserve"><value>キャンセル</value></data>
@@ -1481,7 +1478,6 @@
   <data name="Search_WorkflowInputNoExcerpt" xml:space="preserve"><value>抜粋はありません。</value></data>
   <data name="Search_WorkflowSourceLabel" xml:space="preserve"><value>「{0}」から検索コンテキストを読み込みました</value></data>
   <data name="Search_HistoryJustNow" xml:space="preserve"><value>たった今</value></data>
-  <data name="Search_AllCollections" xml:space="preserve"><value>すべてのコレクション</value></data>
   <data name="Comp_DetailLevelSummary" xml:space="preserve"><value>要約</value></data>
   <data name="Comp_DetailLevelDetailed" xml:space="preserve"><value>詳細</value></data>
   <data name="Comp_LoadDocumentsFailed" xml:space="preserve"><value>ドキュメントを読み込めませんでした</value></data>
@@ -1499,7 +1495,6 @@
   <data name="AskFiles_GenerationStoppedMarker" xml:space="preserve"><value>[生成を停止しました]</value></data>
   <data name="AskFiles_GenerationStopped" xml:space="preserve"><value>生成を停止しました。</value></data>
   <data name="AskFiles_AnswerFailed" xml:space="preserve"><value>ドキュメントの検索中にエラーが発生しました。もう一度お試しいただくか、ドキュメントのインデックスが作成されているか確認してください。</value></data>
-  <data name="AskFiles_AllCollections" xml:space="preserve"><value>すべてのコレクション</value></data>
   <data name="AskFiles_DocumentsBeingIndexed" xml:space="preserve"><value>ドキュメントのインデックスを作成しています...</value></data>
   <data name="AskFiles_ImportToGetStarted" xml:space="preserve"><value>ドキュメントをインポートして始めましょう</value></data>
   <data name="AskFiles_StatusUnavailable" xml:space="preserve"><value>状態を取得できません</value></data>
@@ -2792,7 +2787,6 @@
   <data name="WfBuilder_CopyNameNumbered" xml:space="preserve"><value>{0} コピー {1}</value></data>
   <data name="WfBuilder_CopyOfTemplate" xml:space="preserve"><value>「{0}」のコピーです。残すには保存してください。</value></data>
   <data name="Chat_EditMessageBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>メッセージを編集</value></data>
-  <data name="AskFiles_AllCollectionsBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>質問するコレクション</value></data>
   <data name="Comp_FocusBox.Header" xml:space="preserve"><value>重点トピック</value></data>
   <data name="Comp_FocusBox.PlaceholderText" xml:space="preserve"><value>任意</value></data>
   <data name="UserGuide_AdvancedQueries_Technique1_Title.Text" xml:space="preserve"><value>コレクションを絞る</value></data>
@@ -2891,7 +2885,6 @@
   <data name="QuickAct_SuggestBtn.Content" xml:space="preserve"><value>コレクションとタグを提案</value></data>
   <data name="QuickAct_Confidence" xml:space="preserve"><value>信頼度：{0}</value></data>
   <data name="QuickAct_JobFailed" xml:space="preserve"><value>完了できませんでした。AI モデルが接続されているか確認してください。詳細はログを参照してください。</value></data>
-  <data name="Vault_AllCollections" xml:space="preserve"><value>すべてのコレクション</value></data>
   <data name="Vault_AllTags" xml:space="preserve"><value>すべてのタグ</value></data>
   <data name="Vault_All.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>すべてのファイルの種類</value></data>
   <data name="Vault_All2.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>すべての状態</value></data>
@@ -3102,4 +3095,8 @@
   <data name="Workspace_ConfirmCancelButton" xml:space="preserve"><value>キャンセル</value></data>
   <data name="Digest_NothingAddedToCollections.Text" xml:space="preserve"><value>この期間にコレクションへ追加されたドキュメントはありません</value></data>
   <data name="Digest_SearchesHead.Text" xml:space="preserve"><value>検索</value></data>
+  <data name="Collections_All" xml:space="preserve"><value>すべてのコレクション</value></data>
+  <data name="Inbox_AsSuggested" xml:space="preserve"><value>提案どおり</value></data>
+  <data name="WebImport_NoCollection" xml:space="preserve"><value>コレクションなし</value></data>
+  <data name="AskFiles_ScopeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>質問するコレクション</value></data>
 </root>

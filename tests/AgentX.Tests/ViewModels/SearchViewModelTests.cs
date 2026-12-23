@@ -110,7 +110,7 @@ public sealed class SearchViewModelTests
         await viewModel.ApplySavedFilterCommand.ExecuteAsync(filter);
 
         viewModel.SearchMode.Should().Be(SearchMode.Hybrid);
-        viewModel.CollectionOptions.First().Name.Should().Be("All Collections");
+        viewModel.CollectionOptions.First().Name.Should().Be("All collections");
     }
 
     // -- Filters --------------------------------------------------------------

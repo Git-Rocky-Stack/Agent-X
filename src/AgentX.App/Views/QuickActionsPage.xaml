@@ -88,7 +88,6 @@
                                 <ComboBox x:Uid="QuickAct_ChooseDocument" PlaceholderText="Choose a document"
                                           ItemsSource="{x:Bind ViewModel.AvailableDocuments, Mode=OneWay}"
                                           SelectedItem="{x:Bind ViewModel.SelectedDocument, Mode=TwoWay}"
-                                          DisplayMemberPath="DisplayLabel"
                                           IsEnabled="{x:Bind ViewModel.IsProcessing, Mode=OneWay, Converter={StaticResource InverseBool}}"
                                           HorizontalAlignment="Stretch"
                                           AutomationProperties.LabeledBy="{x:Bind DocumentLabel}" />
@@ -135,7 +134,6 @@
                             <StackPanel Orientation="Horizontal" Spacing="12">
                                 <ComboBox ItemsSource="{x:Bind ViewModel.AvailableLanguages}"
                                           SelectedItem="{x:Bind ViewModel.SelectedLanguage, Mode=TwoWay}"
-                                          DisplayMemberPath="DisplayName"
                                           Width="280"
                                           AutomationProperties.LabeledBy="{x:Bind TargetLanguageLabel}" />
                                 <Button x:Uid="QuickAct_Translate" Content="Translate"

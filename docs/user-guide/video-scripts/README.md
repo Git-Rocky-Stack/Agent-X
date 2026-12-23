@@ -179,7 +179,7 @@ Thanks for watching."
 
 **[3:30-5:30] Scoping with collections**
 - Create a collection on the **Collections** page and add documents with **Add Documents**
-- Pick it in the collection list at the top of Ask Your Files; **All Collections** searches
+- Pick it in the collection list at the top of Ask Your Files; **All collections** searches
   everything
 - Show the same question with and without a scope
 

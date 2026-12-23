@@ -92,7 +92,7 @@ public sealed class SyncSettingsViewModelTests
 
         savedConfig.Should().NotBeNull();
         savedConfig!.SyncScope.Should().Be(SyncScope.SelectedCollections);
-        savedConfig.SelectedCollectionIds.Should().Be("10,21");
+        savedConfig.SelectedCollectionIds!.Split(',').Should().BeEquivalentTo("10", "21");
         viewModel.HasError.Should().BeFalse();
     }
 

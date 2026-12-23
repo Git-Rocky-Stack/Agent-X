@@ -14,7 +14,6 @@ public partial class InboxViewModel : ObservableObject
 {
     private readonly IOperationsDrillInService? _operationsDrillInService;
     private readonly IInboxService _inboxService;
-    private readonly ICollectionService _collectionService;
     private readonly ILocalizationService _localization;
 
     // -- Page State -------------------------------------------
@@ -30,9 +29,8 @@ public partial class InboxViewModel : ObservableObject
     [ObservableProperty] private long _focusedInboxItemId;
     [ObservableProperty] private string _focusedInboxSourceLabel = string.Empty;
 
-    // -- Collection Selection ---------------------------------
-    public ObservableCollection<CollectionEntity> Collections { get; } = new();
-    [ObservableProperty] private CollectionEntity? _selectedCollection;
+    /// <summary>The collection that accepted items go into.</summary>
+    public CollectionPicker TargetCollection { get; }
 
     // -- Filter Options ---------------------------------------
     /// <summary>
@@ -50,8 +48,8 @@ public partial class InboxViewModel : ObservableObject
         IOperationsDrillInService? operationsDrillInService = null)
     {
         _inboxService = inboxService;
-        _collectionService = collectionService;
         _localization = localization ?? throw new ArgumentNullException(nameof(localization));
+        TargetCollection = new CollectionPicker(collectionService, localization.GetString("Inbox_AsSuggested"));
         _operationsDrillInService = operationsDrillInService;
 
         StatusFilters = new[] { "pending", "accepted", "rejected", "deferred", "all" }
@@ -65,7 +63,7 @@ public partial class InboxViewModel : ObservableObject
         IsLoading = true;
         try
         {
-            await LoadCollectionsAsync();
+            await TargetCollection.LoadAsync();
             await LoadInboxItemsAsync();
             PendingCount = await _inboxService.GetPendingCountAsync();
             await ApplyPendingOperationsRequestAsync();
@@ -78,21 +76,6 @@ public partial class InboxViewModel : ObservableObject
         finally
         {
             IsLoading = false;
-        }
-    }
-
-    private async Task LoadCollectionsAsync()
-    {
-        try
-        {
-            var collections = await _collectionService.GetAllCollectionsAsync();
-            Collections.Clear();
-            foreach (var c in collections)
-                Collections.Add(c);
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to load collections");
         }
     }
 
@@ -227,7 +210,7 @@ public partial class InboxViewModel : ObservableObject
     {
         try
         {
-            var result = await _inboxService.AcceptItemAsync(itemId, SelectedCollection?.Id);
+            var result = await _inboxService.AcceptItemAsync(itemId, TargetCollection.SelectedId);
             if (itemId == FocusedInboxItemId)
             {
                 ClearFocusedInboxLanding();

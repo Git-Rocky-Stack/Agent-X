@@ -151,7 +151,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     public ObservableCollection<FilterOption<string>> TagOptions { get; } = new();
 
     /// <summary>The collections to filter by, after the entry that shows every document.</summary>
-    public ObservableCollection<FilterOption<long?>> CollectionOptions { get; } = new();
+    public ObservableCollection<FilterOption<long?>> CollectionOptions { get; }
 
     /// <summary>
     /// The entry <see cref="TagFilter"/> stands on. A drop-down sets null while its entries are
@@ -245,6 +245,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         _autoTagService = autoTagService;
         _collectionService = collectionService;
         _localization = localization ?? throw new ArgumentNullException(nameof(localization));
+        CollectionOptions = new(CollectionPicker.List(_localization.GetString("Collections_All"), []));
         _workflowLaunchService = workflowLaunchService;
         _operationsDrillInService = operationsDrillInService;
         _documentEngagement = temporalIdentity is null
@@ -497,13 +498,12 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         try
         {
             var collections = await _collectionService.GetAllCollectionsAsync();
+            var options = CollectionPicker.List(_localization.GetString("Collections_All"), collections, withCounts: true);
 
             CollectionOptions.Clear();
-            CollectionOptions.Add(new FilterOption<long?>(null, _localization.GetString("Vault_AllCollections")));
-            foreach (var collection in collections)
+            foreach (var option in options)
             {
-                CollectionOptions.Add(new FilterOption<long?>(
-                    collection.Id, collection.Name, collection.DocumentCount));
+                CollectionOptions.Add(option);
             }
 
             if (SelectedCollectionOption is null)

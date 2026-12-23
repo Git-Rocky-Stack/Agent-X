@@ -24,7 +24,6 @@ public partial class AskFilesViewModel : ObservableObject
 {
     private readonly IRagPipeline _ragPipeline;
     private readonly IDocumentService _documentService;
-    private readonly ICollectionService _collectionService;
     private readonly ILogger _logger;
     private readonly ILocalizationService _localization;
 
@@ -36,10 +35,6 @@ public partial class AskFilesViewModel : ObservableObject
     [ObservableProperty] private bool _hasCitations;
     [ObservableProperty] private bool _showEmptyState = true;
 
-    // -- Collection Scope -----------------------------------------
-    [ObservableProperty] private long? _selectedCollectionId;
-    [ObservableProperty] private string? _selectedCollectionName;
-
     // -- Index Status ---------------------------------------------
     [ObservableProperty] private long _indexedChunkCount;
     [ObservableProperty] private string _indexStatusMessage = string.Empty;
@@ -47,7 +42,9 @@ public partial class AskFilesViewModel : ObservableObject
     // -- Collections ----------------------------------------------
     public ObservableCollection<AskFilesMessage> Messages { get; } = new();
     public ObservableCollection<CitationItem> ActiveCitations { get; } = new();
-    public ObservableCollection<CollectionOption> AvailableCollections { get; } = new();
+
+    /// <summary>The collection the questions are about.</summary>
+    public CollectionPicker Scope { get; }
 
     public AskFilesViewModel(
         IRagPipeline ragPipeline,
@@ -58,9 +55,9 @@ public partial class AskFilesViewModel : ObservableObject
     {
         _ragPipeline = ragPipeline;
         _documentService = documentService;
-        _collectionService = collectionService;
         _logger = logger;
         _localization = localization;
+        Scope = new CollectionPicker(collectionService, localization.GetString("Collections_All"));
         IndexStatusMessage = _localization.GetString("AskFiles_IndexStatusLoading");
         _logger.Debug("AskFilesViewModel created with services");
     }
@@ -75,8 +72,7 @@ public partial class AskFilesViewModel : ObservableObject
 
         try
         {
-            // Load available collections for the scope dropdown
-            await LoadCollectionsAsync();
+            await Scope.LoadAsync();
 
             // Load chunk count for the status badge
             await LoadIndexStatusAsync();
@@ -147,7 +143,7 @@ public partial class AskFilesViewModel : ObservableObject
             // This returns the complete RagResponse with citations after streaming finishes.
             var ragResponse = await _ragPipeline.AskAsync(
                 questionCopy,
-                collectionId: SelectedCollectionId,
+                collectionId: Scope.SelectedId,
                 onToken: token => AppendToken(assistantMessage, token, uiContext),
                 ct: _generationCts.Token);
 
@@ -221,26 +217,6 @@ public partial class AskFilesViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Sets the collection scope for RAG queries.
-    /// Null means search across all collections.
-    /// </summary>
-    [RelayCommand]
-    private void SelectCollection(long? collectionId)
-    {
-        SelectedCollectionId = collectionId;
-
-        if (collectionId is null)
-        {
-            SelectedCollectionName = null;
-        }
-        else
-        {
-            var option = AvailableCollections.FirstOrDefault(c => c.Id == collectionId);
-            SelectedCollectionName = option?.Name;
-        }
-    }
-
-    /// <summary>
     /// Opens a citation's source document in Windows Explorer.
     /// </summary>
     [RelayCommand]
@@ -292,36 +268,6 @@ public partial class AskFilesViewModel : ObservableObject
         }
 
         uiContext.Post(_ => message.Content += token, null);
-    }
-
-    private async Task LoadCollectionsAsync()
-    {
-        try
-        {
-            var collections = await _collectionService.GetAllCollectionsAsync();
-
-            AvailableCollections.Clear();
-
-            // Add "All Collections" option
-            AvailableCollections.Add(new CollectionOption
-            {
-                Id = null,
-                Name = _localization.GetString("AskFiles_AllCollections")
-            });
-
-            foreach (var c in collections)
-            {
-                AvailableCollections.Add(new CollectionOption
-                {
-                    Id = c.Id,
-                    Name = c.Name
-                });
-            }
-        }
-        catch (Exception ex)
-        {
-            _logger.Warning(ex, "Failed to load collections for scope selector");
-        }
     }
 
     private async Task LoadIndexStatusAsync()
@@ -449,17 +395,4 @@ public class CitationItem
     /// view model in the UI language.
     /// </summary>
     public string Label { get; init; } = string.Empty;
-}
-
-// =============================================================================
-// COLLECTION OPTION - Dropdown item for collection scope selector
-// =============================================================================
-
-public class CollectionOption
-{
-    public long? Id { get; init; }
-    public string Name { get; init; } = string.Empty;
-
-    /// <summary>What a screen reader says for this choice.</summary>
-    public override string ToString() => Name;
 }

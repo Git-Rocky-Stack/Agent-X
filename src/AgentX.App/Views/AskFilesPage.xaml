@@ -99,13 +99,12 @@
 
                     <!-- Which files to ask, and starting over -->
                     <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" Margin="16,0,0,0" VerticalAlignment="Top">
-                        <ComboBox x:Name="CollectionScopeCombo"
-                                  ItemsSource="{x:Bind ViewModel.AvailableCollections, Mode=OneWay}"
-                                  DisplayMemberPath="Name"
-                                  x:Uid="AskFiles_AllCollectionsBox" PlaceholderText="All Collections"
+                        <ComboBox ItemsSource="{x:Bind ViewModel.Scope.Options}"
+                                  SelectedItem="{x:Bind ViewModel.Scope.Selected, Mode=TwoWay}"
+                                  x:Uid="AskFiles_ScopeBox"
+                                  AutomationProperties.Name="Collection to ask"
                                   MinWidth="200"
-                                  VerticalAlignment="Center"
-                                  SelectionChanged="OnCollectionSelectionChanged" />
+                                  VerticalAlignment="Center" />
                         <Button Content="Clear"
                                 Style="{StaticResource GhostButtonStyle}"
                                 Command="{x:Bind ViewModel.ClearConversationCommand}"

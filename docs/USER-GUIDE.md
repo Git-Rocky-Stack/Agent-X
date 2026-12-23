@@ -379,7 +379,7 @@ Ask Your Files is Agent-X's retrieval-augmented question answering. It searches 
 
 ### How it works
 
-1. Pick a collection in the list at the top, or leave it on **All Collections**. Single documents cannot be selected.
+1. Pick a collection in the list at the top, or leave it on **All collections**. Single documents cannot be selected.
 2. Type a question and press Enter.
 3. Agent-X asks the model for a few rephrasings of the question and, for questions of 80 characters or more, drafts a hypothetical answer (HyDE); each version is searched with semantic and keyword retrieval, merged with Reciprocal Rank Fusion.
 4. The passages are deduplicated, reranked (a pass that spreads results across documents, then a model-based pass), widened with neighboring text, and compressed, keeping as many as **Top-K Results** in Settings allows (5 by default).

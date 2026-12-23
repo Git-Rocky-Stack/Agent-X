@@ -335,12 +335,12 @@ public partial class SyncSettingsViewModel : ObservableObject, IDisposable
             var selectedIds = ParseSelectedCollectionIds(SelectedCollectionIds);
 
             AvailableCollections.Clear();
-            foreach (var collection in collections.OrderBy(collection => collection.SortOrder).ThenBy(collection => collection.Name))
+            foreach (var (collection, name) in CollectionPicker.Named(collections))
             {
                 var detailLabel = _localization.GetString("Dash_CollectionDocs", collection.DocumentCount);
                 AvailableCollections.Add(new SyncCollectionSelectionItem(
                     collection.Id,
-                    collection.Name,
+                    name,
                     collection.DocumentCount,
                     detailLabel,
                     selectedIds.Contains(collection.Id),

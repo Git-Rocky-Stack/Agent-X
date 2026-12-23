@@ -247,7 +247,6 @@
                                                   SelectedValue="{x:Bind ViewModel.SelectedChatModel, Mode=TwoWay}"
                                                   AutomationProperties.LabeledBy="{x:Bind ChatModelLabel}"
                                                   SelectedValuePath="ModelId"
-                                                  DisplayMemberPath="DisplayName"
                                                   HorizontalAlignment="Stretch" />
                                         <TextBlock x:Uid="Onb_ChatModelDesc" Text="Writes answers, summaries and drafts."
                                                    Style="{StaticResource CaptionStyle}" />
@@ -260,7 +259,6 @@
                                                   SelectedValue="{x:Bind ViewModel.SelectedEmbeddingModel, Mode=TwoWay}"
                                                   AutomationProperties.LabeledBy="{x:Bind EmbeddingModelLabel}"
                                                   SelectedValuePath="ModelId"
-                                                  DisplayMemberPath="DisplayName"
                                                   HorizontalAlignment="Stretch" />
                                         <TextBlock x:Uid="Onb_EmbModelDesc" Text="Indexes your documents and searches them."
                                                    Style="{StaticResource CaptionStyle}" />

@@ -18,7 +18,6 @@ public partial class WebImportViewModel : ObservableObject
     // -- Services ---------------------------------------------
     private readonly IWebImportService _webImportService;
     private readonly IWebScraperService _webScraperService;
-    private readonly ICollectionService _collectionService;
     private readonly ILocalizationService _localization;
 
     // -- Input State ------------------------------------------
@@ -37,9 +36,8 @@ public partial class WebImportViewModel : ObservableObject
     [ObservableProperty] private long _previewWordCount;
     [ObservableProperty] private bool _hasPreview;
 
-    // -- Collection Selection ---------------------------------
-    public ObservableCollection<CollectionEntity> Collections { get; } = new();
-    [ObservableProperty] private CollectionEntity? _selectedCollection;
+    /// <summary>The collection that imported pages go into.</summary>
+    public CollectionPicker TargetCollection { get; }
 
     // -- Results ----------------------------------------------
     public ObservableCollection<WebImportResultItem> ImportResults { get; } = new();
@@ -63,26 +61,11 @@ public partial class WebImportViewModel : ObservableObject
     {
         _webImportService = webImportService;
         _webScraperService = webScraperService;
-        _collectionService = collectionService;
         _localization = localization;
+        TargetCollection = new CollectionPicker(collectionService, localization.GetString("WebImport_NoCollection"));
     }
 
-    public async Task InitializeAsync()
-    {
-        try
-        {
-            var collections = await _collectionService.GetAllCollectionsAsync();
-            Collections.Clear();
-            foreach (var c in collections)
-            {
-                Collections.Add(c);
-            }
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to load collections for web import");
-        }
-    }
+    public Task InitializeAsync() => TargetCollection.LoadAsync();
 
     [RelayCommand]
     private async Task PreviewUrlAsync()
@@ -162,7 +145,7 @@ public partial class WebImportViewModel : ObservableObject
                 ImportProgress = completed;
             });
 
-            long? collectionId = SelectedCollection?.Id;
+            long? collectionId = TargetCollection.SelectedId;
 
             var results = await _webImportService.ImportFromUrlsAsync(
                 urls, collectionId, progress, _importCts.Token);
@@ -244,7 +227,7 @@ public partial class WebImportViewModel : ObservableObject
                         StatusMessage = _localization.GetString("WebImport_ImportingProgress", completed, urls.Count);
                     });
 
-                    long? collectionId = SelectedCollection?.Id;
+                    long? collectionId = TargetCollection.SelectedId;
 
                     // Feed item links are remote content, held to the feed's own network zone
                     var results = await _webImportService.ImportDiscoveredUrlsAsync(
@@ -313,7 +296,7 @@ public partial class WebImportViewModel : ObservableObject
                     StatusMessage = _localization.GetString("WebImport_ImportingProgress", completed, urlsToImport.Count);
                 });
 
-                long? collectionId = SelectedCollection?.Id;
+                long? collectionId = TargetCollection.SelectedId;
 
                 // Sitemap entries are remote content, held to the sitemap's own network zone
                 var results = await _webImportService.ImportDiscoveredUrlsAsync(

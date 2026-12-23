@@ -163,24 +163,6 @@ public sealed partial class AskFilesPage : Page
     }
 
     // =================================================================
-    // COLLECTION SCOPE SELECTION
-    // =================================================================
-
-    /// <summary>
-    /// Handles collection scope ComboBox selection changes.
-    /// </summary>
-    private void OnCollectionSelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (CollectionScopeCombo.SelectedItem is CollectionOption option)
-        {
-            if (ViewModel.SelectCollectionCommand.CanExecute(option.Id))
-            {
-                ViewModel.SelectCollectionCommand.Execute(option.Id);
-            }
-        }
-    }
-
-    // =================================================================
     // EXAMPLE QUESTION CLICK
     // =================================================================
 

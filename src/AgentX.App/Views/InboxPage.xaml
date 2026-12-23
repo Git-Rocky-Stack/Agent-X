@@ -93,10 +93,8 @@
                     <StackPanel Spacing="8">
                         <controls:EngravedLabel x:Name="TargetCollectionLabel" x:Uid="Inbox_TargetCollectionOverline" Text="Target collection"
                                    Style="{StaticResource PlateLabelStyle}" />
-                        <ComboBox AutomationProperties.LabeledBy="{x:Bind TargetCollectionLabel}" ItemsSource="{x:Bind ViewModel.Collections}"
-                                  SelectedItem="{x:Bind ViewModel.SelectedCollection, Mode=TwoWay}"
-                                  DisplayMemberPath="Name"
-                                  x:Uid="Inbox_AutoSuggestPlaceholder" PlaceholderText="Auto-suggest"
+                        <ComboBox AutomationProperties.LabeledBy="{x:Bind TargetCollectionLabel}" ItemsSource="{x:Bind ViewModel.TargetCollection.Options}"
+                                  SelectedItem="{x:Bind ViewModel.TargetCollection.Selected, Mode=TwoWay}"
                                   HorizontalAlignment="Stretch" />
                     </StackPanel>
 

@@ -51,10 +51,8 @@
                     <!-- Collection Selector -->
                     <StackPanel Spacing="8">
                         <controls:EngravedLabel x:Name="AddToCollectionOptionalLabel" x:Uid="WebImport_AddToCollectionOptional" Text="Add to Collection (optional)" Style="{StaticResource PlateLabelStyle}" />
-                        <ComboBox AutomationProperties.LabeledBy="{x:Bind AddToCollectionOptionalLabel}" ItemsSource="{x:Bind ViewModel.Collections}"
-                                  SelectedItem="{x:Bind ViewModel.SelectedCollection, Mode=TwoWay}"
-                                  DisplayMemberPath="Name"
-                                  x:Uid="WebImport_NoCollectionPh" PlaceholderText="No collection"
+                        <ComboBox AutomationProperties.LabeledBy="{x:Bind AddToCollectionOptionalLabel}" ItemsSource="{x:Bind ViewModel.TargetCollection.Options}"
+                                  SelectedItem="{x:Bind ViewModel.TargetCollection.Selected, Mode=TwoWay}"
                                   HorizontalAlignment="Stretch" />
                     </StackPanel>
 

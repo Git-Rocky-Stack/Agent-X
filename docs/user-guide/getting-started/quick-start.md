@@ -230,7 +230,7 @@ Dashboard.
 
 1. A badge at the top shows how many knowledge chunks are available, or "Documents are being
    indexed..." or "Import documents to get started".
-2. To narrow the search, pick a collection in the list next to it; **All Collections**
+2. To narrow the search, pick a collection in the list next to it; **All collections**
    searches the whole vault.
 3. Type a question in **Ask a question about your documents...** and press Enter. Clicking
    one of the examples under **TRY ASKING** puts it in the box.

@@ -329,7 +329,7 @@ public sealed class AskFilesViewModelTests
         await viewModel.InitializeAsync();
 
         viewModel.IndexStatusMessage.Should().Be("Passages ready to search: 42");
-        viewModel.AvailableCollections.Should().ContainSingle().Which.Name.Should().Be("All Collections");
+        viewModel.Scope.Options.Should().ContainSingle().Which.Name.Should().Be("All collections");
     }
 
     private AskFilesViewModel CreateViewModel() =>

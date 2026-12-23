@@ -74,7 +74,7 @@ public partial class SearchViewModel : ObservableObject
     public ObservableCollection<SavedFilterItem> SavedFilters { get; } = new();
 
     /// <summary>The collections to search in, after the entry that searches everything.</summary>
-    public ObservableCollection<FilterOption<long?>> CollectionOptions { get; } = new();
+    public ObservableCollection<FilterOption<long?>> CollectionOptions { get; }
 
     /// <summary>
     /// The entry <see cref="SelectedCollectionId"/> stands on. Choosing another one searches
@@ -127,6 +127,7 @@ public partial class SearchViewModel : ObservableObject
         _collectionService = collectionService;
         _logger = logger;
         _localization = localization;
+        CollectionOptions = new(CollectionPicker.List(_localization.GetString("Collections_All"), []));
         _workflowLaunchService = workflowLaunchService;
         StatusMessage = string.Empty;
         _logger.Debug("SearchViewModel created with services");
@@ -873,12 +874,12 @@ public partial class SearchViewModel : ObservableObject
         try
         {
             var collections = await _collectionService.GetAllCollectionsAsync();
+            var options = CollectionPicker.List(_localization.GetString("Collections_All"), collections, withCounts: true);
 
             CollectionOptions.Clear();
-            CollectionOptions.Add(new FilterOption<long?>(null, _localization.GetString("Search_AllCollections")));
-            foreach (var collection in collections.OrderBy(c => c.Name))
+            foreach (var option in options)
             {
-                CollectionOptions.Add(new FilterOption<long?>(collection.Id, collection.Name, collection.DocumentCount));
+                CollectionOptions.Add(option);
             }
 
             if (SelectedCollectionOption is null)
