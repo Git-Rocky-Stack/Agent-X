@@ -212,7 +212,7 @@ Thanks for watching."
 **Target Audience:** Users who want to see how their documents relate
 
 **Learning Objectives:**
-- Read the circles and lines of the graph
+- Read the marks and lines of the graph
 - Pick an item and follow its connections
 - Filter, search and zoom
 - Use the graph to spot structure and gaps
@@ -224,15 +224,15 @@ Thanks for watching."
 - It is built from collections and tags, not from how similar document contents are
 
 **[1:00-3:00] What it shows**
-- Documents, collections and tags are circles, each kind in the color shown under the graph
+- Documents are circles, collections squares and tags diamonds, each kind in the color shown under the graph
 - Documents are larger the more text they hold
 - Lines join a document to its collections and tags, and two documents that share a
   collection or tag (thicker when they share more)
 - The list at the right starts with the most connected items and the ones not connected at all
 
 **[3:00-5:00] Following connections**
-- Rest the pointer on a circle for its full name and number of connections
-- Click a circle or a row: it lights up with everything it is connected to, and the list names
+- Rest the pointer on an item for its full name and number of connections
+- Click an item or its row: it lights up with everything it is connected to, and the list names
   those items by kind; **Close** goes back
 - **Open in Vault** opens a picked document
 - Type in the search field to light and list the matches; Enter picks the first one

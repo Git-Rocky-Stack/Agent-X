@@ -123,7 +123,7 @@ Names in **bold** inside a definition are the labels the app shows.
 |------|------------|
 | **KB** | Knowledge Base: the collection of indexed documents. |
 | **Keyword Search** | FTS5 full-text search for exact words, names and codes. |
-| **Knowledge Graph** | The page that draws documents, Collections and tags as circles, with lines for membership and for documents that share a Collection or tag. |
+| **Knowledge Graph** | The page that draws documents as circles, Collections as squares and tags as diamonds, with lines for membership and for documents that share a Collection or tag. |
 | **Knowledge Vault** | The page that lists and manages imported documents. |
 
 ## L

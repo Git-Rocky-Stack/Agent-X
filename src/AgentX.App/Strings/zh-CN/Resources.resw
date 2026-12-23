@@ -160,14 +160,14 @@
   <data name="UserGuide_Collections_Working3.Text" xml:space="preserve"><value>限定检索范围：在语义搜索和“向您的文件提问”中选择一个合集，即可只搜索其中的文档；在 Knowledge Vault 中，合集筛选器只显示该合集的成员。一次只能选择一个合集，无法用 AND 或 OR 组合多个合集。</value></data>
   <data name="UserGuide_Collections_Working4.Text" xml:space="preserve"><value>管理：可以重命名合集、导出合集，或从中移除单个文档。所选合集标题栏中的“移动”会打开“移动合集”，其“目标位置”列表提供“顶层”（针对子合集）和其他顶层合集；点击“移动”即可应用。自身含有子合集的合集只能留在顶层。合集的删除按钮会先确认并说明合集名称：其中的文档保留在 Vault 中，其子合集上移一级。多选模式下的“删除所选”会对多个合集进行同样的确认。默认选中“取消”。</value></data>
   <data name="UserGuide_KnowledgeGraph_Title.Text" xml:space="preserve"><value>知识图谱</value></data>
-  <data name="UserGuide_KnowledgeGraph_Description.Text" xml:space="preserve"><value>知识图谱将您的 Knowledge Vault 绘制成一张网络。每个文档、合集和标签都是一个圆；线条将文档与其合集和标签相连，也将至少共享其中一项的两个文档相连。可从导航栏或按 Ctrl+G 打开，查看哪些文档彼此相关，哪些文档独立存在。</value></data>
+  <data name="UserGuide_KnowledgeGraph_Description.Text" xml:space="preserve"><value>知识图谱将您的 Knowledge Vault 绘制成一张网络。文档是圆，合集是正方形，标签是菱形；线条将文档与其合集和标签相连，也将至少共享其中一项的两个文档相连。可从导航栏或按 Ctrl+G 打开，查看哪些文档彼此相关，哪些文档独立存在。</value></data>
   <data name="UserGuide_KnowledgeGraph_Elements_Title.Text" xml:space="preserve"><value>图谱元素</value></data>
   <data name="UserGuide_KnowledgeGraph_Element1.Text" xml:space="preserve"><value>文档：颜色与“文档”旁所示一致的圆，文本越多圆越大。将指针停在圆上可查看完整名称和连接数；单击后，右侧会列出与其相连的项目。</value></data>
-  <data name="UserGuide_KnowledgeGraph_Element2.Text" xml:space="preserve"><value>合集：大小一致的圆，各自与合集中的文档相连。</value></data>
-  <data name="UserGuide_KnowledgeGraph_Element3.Text" xml:space="preserve"><value>标签：每个标签一个小圆，与带有该标签的文档相连。具有共同标签的文档彼此也相连，因此会靠得很近。</value></data>
+  <data name="UserGuide_KnowledgeGraph_Element2.Text" xml:space="preserve"><value>合集：大小一致的正方形，各自与合集中的文档相连。</value></data>
+  <data name="UserGuide_KnowledgeGraph_Element3.Text" xml:space="preserve"><value>标签：每个标签一个小菱形，与带有该标签的文档相连。具有共同标签的文档彼此也相连，因此会靠得很近。</value></data>
   <data name="UserGuide_KnowledgeGraph_Element4.Text" xml:space="preserve"><value>线条：通往合集或标签的线条采用其颜色。两个文档之间的线条为中性色，共享的合集和标签越多，线条越粗。图谱显示的是合集和标签，而不是两个文档内容的相似程度。</value></data>
   <data name="UserGuide_KnowledgeGraph_Interaction_Title.Text" xml:space="preserve"><value>交互</value></data>
-  <data name="UserGuide_KnowledgeGraph_Interaction1.Text" xml:space="preserve"><value>选择项目：单击圆，或单击右侧列表中的一行。该项目及与其相连的所有内容会一同亮起，列表按类型显示这些项目。“在 Knowledge Vault 中打开”可打开所选文档。单击空白处或选择“关闭”，即可返回连接最多的项目和完全没有连接的项目。</value></data>
+  <data name="UserGuide_KnowledgeGraph_Interaction1.Text" xml:space="preserve"><value>选择项目：在图中单击它，或单击它在右侧列表中的行。该项目及与其相连的所有内容会一同亮起，列表按类型显示这些项目。“在 Knowledge Vault 中打开”可打开所选文档。单击空白处或选择“关闭”，即可返回连接最多的项目和完全没有连接的项目。</value></data>
   <data name="UserGuide_KnowledgeGraph_Interaction2.Text" xml:space="preserve"><value>缩放、筛选和查找：使用鼠标滚轮或按键缩放，最大 400%，并可拖动图谱来移动。图谱下方的复选框可隐藏或显示文档、合集和标签。在搜索框中输入内容，匹配项会亮起并列出；按 Enter 选择第一个。</value></data>
   <data name="UserGuide_KnowledgeGraph_Interaction3.Text" xml:space="preserve"><value>布局：每次绘制图谱时，相连的项目相互靠近，其他项目相互推开，共 100 步。之后各项目保持不动，直到您选择“刷新”重新读取 Knowledge Vault。</value></data>
   <data name="UserGuide_WeeklyDigest_Title.Text" xml:space="preserve"><value>每周摘要</value></data>

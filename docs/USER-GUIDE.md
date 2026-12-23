@@ -544,14 +544,14 @@ Knowledge Graph (`Ctrl+G`) draws how documents are connected through their colle
 
 ### What it shows
 
-- A circle for each document, larger the more text it holds, and one of a fixed size for each collection and tag, in the color shown under the graph.
+- A circle for each document, larger the more text it holds, a square for each collection and a small diamond for each tag, in the color shown under the graph.
 - A line from each document to its collections and tags, and between two documents that share a collection or tag (thicker when they share more). The lines say nothing about how alike the contents are.
 - At the right, the most connected items and the ones that are not connected at all.
 - The number of documents, collections, tags, and connections.
 
 ### Controls
 
-- Click a circle, or a row of the list, to pick it: it lights up with everything it is connected to, and the list shows those items by kind. **Open in Vault** opens a picked document. **Close**, or a click on empty space, goes back.
+- Click an item in the graph, or its row in the list, to pick it: it lights up with everything it is connected to, and the list shows those items by kind. **Open in Vault** opens a picked document. **Close**, or a click on empty space, goes back.
 - Type in the search field to light the matches and list them; Enter picks the first one.
 - Zoom with the mouse wheel or the keys, up to 400%, and drag the graph to move it. **Reset** shows the whole graph again.
 - The boxes under the graph hide or show documents, collections, and tags.

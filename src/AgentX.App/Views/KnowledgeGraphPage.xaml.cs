@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using AgentX.App.Controls;
 using AgentX.App.Helpers;
 using AgentX.App.ViewModels;
 using AgentX.Core.Services.Intelligence.Models;
@@ -25,7 +26,7 @@ public sealed partial class KnowledgeGraphPage : Page
 
     private const double LabelWidth = 128;
     private const double Dimmed = 0.12;
-    private const double PickedRingGap = 6;
+    private const double PickedGap = 6;
 
     /// <summary>How far the pointer moves before a press on the glass is a drag and not a click.</summary>
     private const double DragDistance = 4;
@@ -219,7 +220,7 @@ public sealed partial class KnowledgeGraphPage : Page
 
     private void OnNodePressed(object sender, PointerRoutedEventArgs e)
     {
-        if (sender is Ellipse { Tag: GraphNode node })
+        if (sender is Shape { Tag: GraphNode node })
         {
             HideTooltip();
             ViewModel.SelectNodeCommand.Execute(node);
@@ -229,7 +230,7 @@ public sealed partial class KnowledgeGraphPage : Page
 
     private void OnNodeEntered(object sender, PointerRoutedEventArgs e)
     {
-        if (sender is Ellipse { Tag: GraphNode node })
+        if (sender is Shape { Tag: GraphNode node })
         {
             TooltipName.Text = node.Label;
             TooltipDetail.Text = ViewModel.CaptionOf(node);
@@ -282,7 +283,7 @@ public sealed partial class KnowledgeGraphPage : Page
 
         var places = PlacesOf(nodes);
         DrawLines(nodes.ToDictionary(node => node.Id), places);
-        DrawCircles(nodes, places);
+        DrawMarks(nodes, places);
         DrawNames(nodes, places);
     }
 
@@ -334,48 +335,43 @@ public sealed partial class KnowledgeGraphPage : Page
         return ViewModel.LitNodeIds is { } lit ? lit.Contains(edge.SourceId) && lit.Contains(edge.TargetId) : null;
     }
 
-    /// <summary>Circles grow more slowly than the distances between them, so a closer view has more room.</summary>
+    /// <summary>Marks grow more slowly than the distances between them, so a closer view has more room.</summary>
     private double SizeOf(GraphNode node) => node.Size * Math.Sqrt(ViewModel.ZoomLevel);
 
     private bool IsPicked(GraphNode node) => node.Id == ViewModel.SelectedNode?.Id;
 
     private bool IsLit(GraphNode node) => ViewModel.LitNodeIds?.Contains(node.Id) ?? true;
 
-    private void DrawCircles(IReadOnlyList<GraphNode> nodes, GraphPlaces places)
+    private void DrawMarks(IReadOnlyList<GraphNode> nodes, GraphPlaces places)
     {
         foreach (var node in nodes)
         {
             var (x, y) = places.Place(node, ViewModel.ZoomLevel);
-            var circle = new Ellipse
-            {
-                Fill = BrushFor(node.NodeType),
-                Opacity = IsLit(node) ? 1 : Dimmed,
-                Tag = node,
-            };
-            circle.PointerPressed += OnNodePressed;
-            circle.PointerEntered += OnNodeEntered;
-            circle.PointerExited += OnNodeExited;
-            AddCentered(circle, x, y, SizeOf(node));
+            var mark = GraphMark.FormOf(node.NodeType, SizeOf(node));
+            mark.Fill = GraphMark.LightOf(node.NodeType);
+            mark.Opacity = IsLit(node) ? 1 : Dimmed;
+            mark.Tag = node;
+            mark.PointerPressed += OnNodePressed;
+            mark.PointerEntered += OnNodeEntered;
+            mark.PointerExited += OnNodeExited;
+            AddCentered(mark, x, y);
 
             if (IsPicked(node))
             {
-                var ring = new Ellipse
-                {
-                    Stroke = ThemeResources.Brush("WellTextBrush"),
-                    StrokeThickness = 2,
-                    IsHitTestVisible = false,
-                };
-                AddCentered(ring, x, y, SizeOf(node) + (PickedRingGap * 2));
+                var outline = GraphMark.FormOf(node.NodeType, SizeOf(node) + (PickedGap * 2));
+                outline.Stroke = ThemeResources.Brush("WellTextBrush");
+                outline.StrokeThickness = 2;
+                outline.IsHitTestVisible = false;
+                AddCentered(outline, x, y);
             }
         }
     }
 
-    private void AddCentered(Ellipse circle, double x, double y, double size)
+    private void AddCentered(Shape mark, double x, double y)
     {
-        (circle.Width, circle.Height) = (size, size);
-        Canvas.SetLeft(circle, x - (size / 2));
-        Canvas.SetTop(circle, y - (size / 2));
-        GraphCanvas.Children.Add(circle);
+        Canvas.SetLeft(mark, x - (mark.Width / 2));
+        Canvas.SetTop(mark, y - (mark.Height / 2));
+        GraphCanvas.Children.Add(mark);
     }
 
     /// <summary>
@@ -417,26 +413,13 @@ public sealed partial class KnowledgeGraphPage : Page
             }
         }
 
-        double RadiusOf(GraphNode node) => (SizeOf(node) / 2) + (IsPicked(node) ? PickedRingGap : 0);
+        double RadiusOf(GraphNode node) => (SizeOf(node) / 2) + (IsPicked(node) ? PickedGap : 0);
     }
 
-    // -- Tones -----------------------------------------------------------
-
-    /// <summary>
-    /// The tone of a kind of item, as the keys under the graph show it. The glass is dark in both
-    /// modes, so these are display tones; HighContrast gets its system colors.
-    /// </summary>
-    public static Brush? BrushFor(GraphNodeType type) => ThemeResources.Brush(type switch
-    {
-        GraphNodeType.Document => "LcdPhosphorBrush",
-        GraphNodeType.Collection => "GraphCollectionBrush",
-        _ => "LcdAmberBrush",
-    });
-
-    /// <summary>A line to a collection or tag has its tone; one between documents is plain.</summary>
+    /// <summary>A line to a collection or tag has its light; one between documents is plain.</summary>
     private static Brush? LineBrush(GraphNode target) => target.NodeType == GraphNodeType.Document
         ? ThemeResources.Brush("WellTextSecondaryBrush")
-        : BrushFor(target.NodeType);
+        : GraphMark.LightOf(target.NodeType);
 
     public static string FormatZoom(double zoomLevel) => Figures.Percent(zoomLevel * 100);
 }

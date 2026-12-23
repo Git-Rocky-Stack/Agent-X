@@ -185,7 +185,7 @@
                         </Grid>
                     </controls:Display>
 
-                    <!-- What the circles stand for, and which of them to show -->
+                    <!-- What the marks stand for, and which of them to show -->
                     <Grid Grid.Row="2" MinHeight="36" ColumnSpacing="16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -196,9 +196,7 @@
                                       IsChecked="{x:Bind ViewModel.ShowDocuments, Mode=TwoWay}"
                                       MinWidth="0">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Ellipse Width="10" Height="10" Fill="{ThemeResource LcdPhosphorBrush}"
-                                             Stroke="{ThemeResource MilledLineLowBrush}" StrokeThickness="1"
-                                             VerticalAlignment="Center" />
+                                    <controls:GraphMark Kind="Document" HasEdge="True" Width="12" />
                                     <TextBlock x:Uid="Graph_DocumentsText" Text="Documents" Style="{StaticResource BodySmallStyle}"
                                                Foreground="{ThemeResource TextPrimaryBrush}" VerticalAlignment="Center" />
                                     <TextBlock Text="{x:Bind ViewModel.GraphData.DocumentCount, Mode=OneWay}" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center" />
@@ -208,9 +206,7 @@
                                       IsChecked="{x:Bind ViewModel.ShowCollections, Mode=TwoWay}"
                                       MinWidth="0">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Ellipse Width="10" Height="10" Fill="{ThemeResource GraphCollectionBrush}"
-                                             Stroke="{ThemeResource MilledLineLowBrush}" StrokeThickness="1"
-                                             VerticalAlignment="Center" />
+                                    <controls:GraphMark Kind="Collection" HasEdge="True" Width="12" />
                                     <TextBlock x:Uid="Graph_Collections2Text" Text="Collections" Style="{StaticResource BodySmallStyle}"
                                                Foreground="{ThemeResource TextPrimaryBrush}" VerticalAlignment="Center" />
                                     <TextBlock Text="{x:Bind ViewModel.GraphData.CollectionCount, Mode=OneWay}" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center" />
@@ -220,9 +216,7 @@
                                       IsChecked="{x:Bind ViewModel.ShowTags, Mode=TwoWay}"
                                       MinWidth="0">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
-                                    <Ellipse Width="10" Height="10" Fill="{ThemeResource LcdAmberBrush}"
-                                             Stroke="{ThemeResource MilledLineLowBrush}" StrokeThickness="1"
-                                             VerticalAlignment="Center" />
+                                    <controls:GraphMark Kind="Tag" HasEdge="True" Width="12" />
                                     <TextBlock x:Uid="Graph_Tags2Text" Text="Tags" Style="{StaticResource BodySmallStyle}"
                                                Foreground="{ThemeResource TextPrimaryBrush}" VerticalAlignment="Center" />
                                     <TextBlock Text="{x:Bind ViewModel.GraphData.TagCount, Mode=OneWay}" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center" />
@@ -330,10 +324,8 @@
                                                                 <ColumnDefinition Width="Auto" />
                                                                 <ColumnDefinition Width="*" />
                                                             </Grid.ColumnDefinitions>
-                                                            <Ellipse Width="10" Height="10" Margin="0,4,0,0"
-                                                                     Fill="{x:Bind local:KnowledgeGraphPage.BrushFor(Node.NodeType)}"
-                                                                     Stroke="{ThemeResource MilledLineLowBrush}" StrokeThickness="1"
-                                                                     VerticalAlignment="Top" />
+                                                            <controls:GraphMark Kind="{x:Bind Node.NodeType}" HasEdge="True"
+                                                                                Width="12" Height="20" VerticalAlignment="Top" />
                                                             <StackPanel Grid.Column="1" Spacing="2">
                                                                 <TextBlock Text="{x:Bind Name}"
                                                                            Style="{StaticResource BodySmallStyle}"
