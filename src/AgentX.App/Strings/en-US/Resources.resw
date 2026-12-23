@@ -252,9 +252,9 @@
   <data name="UserGuide_Dashboard_Description.Text" xml:space="preserve"><value>The Dashboard is the page Agent-X opens on at startup, and Ctrl+D brings you back to it. On one scrolling page it shows the state of your AI provider, your Knowledge Vault and your recent work, with buttons to the pages behind each figure.</value></data>
   <data name="UserGuide_Dashboard_Features_Title.Text" xml:space="preserve"><value>What you will find on the Dashboard:</value></data>
   <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>AI Status and Quick Search: The top card names the active AI provider (the built-in model by default), whether it is reachable, and the current model; when the provider cannot be reached, it says what to check for that provider. Setup AI opens Settings. Type in the search box below it and press Enter to open Semantic Search with your query.</value></data>
-  <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Vault and System Figures: One display counts your documents and Collections, the storage your documents use and the share of them already indexed, your conversations and the tokens used, and your GPU, RAM and video memory. File Type Distribution and Top Collections break the vault down further. The last lines of the page say whether any service is set to send data off your computer, and which ones.</value></data>
+  <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Vault and System Figures: One display counts your documents and Collections, the storage your documents use and the share of them already indexed, your conversations and the tokens used, and your GPU, RAM and video memory. Document Types and Top Collections break the vault down further. The last lines of the page say whether any service is set to send data off your computer, and which ones.</value></data>
   <data name="UserGuide_Dashboard_Feature3.Text" xml:space="preserve"><value>Recent Work and Operations: Recent Documents and Recent Conversations list your latest imports and chats; click one to open it, or click View All to open the Knowledge Vault or AI Chat. The Operations Overview has one lamp each for conversation summaries, the Smart Inbox, sync, workflows, and connectors and plugins; Open Operations shows the details.</value></data>
-  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>Next Steps and Belief Evolution: The list suggests what to do next, such as indexing waiting documents, sorting the Smart Inbox or creating a workflow. Your Belief Evolution appears once a recorded stance has changed. It lists up to five topics with the earlier and the current stance and the size of the change; acknowledge one to dismiss it for good, or open Past Self.</value></data>
+  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>Next Steps and Belief Evolution: The list suggests what to do next, such as indexing waiting documents, sorting the Smart Inbox or creating a workflow. Your Belief Evolution appears once a recorded stance has changed. It lists up to five topics with the earlier and the current stance; acknowledge one to dismiss it for good, or open Past Self.</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Title.Text" xml:space="preserve"><value>The Lit Button</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Description.Text" xml:space="preserve"><value>The lit button beside the AI status is the next thing to do. It has one of two names:</value></data>
   <data name="UserGuide_Dashboard_QuickAction1_Title.Text" xml:space="preserve"><value>Setup AI</value></data>
@@ -500,7 +500,7 @@
   <data name="UserGuide_TemporalIdentity_BeliefEvolution_Title.Text" xml:space="preserve"><value>Belief Evolution</value></data>
   <data name="UserGuide_TemporalIdentity_BeliefEvolution_Description.Text" xml:space="preserve"><value>There is no timeline view. On the Past Self page, type a topic as it was recorded (capitals do not matter) and click Show Belief Evolution: it says since which month the belief has been tracked and whether it has changed, and shows the current stance with its confidence. The earlier stance is shown on the Dashboard's belief card, not here. Get Active Topics lists the topics recorded in the last 30 days.</value></data>
   <data name="UserGuide_TemporalIdentity_Conflicts_Title.Text" xml:space="preserve"><value>Conflict Detection</value></data>
-  <data name="UserGuide_TemporalIdentity_Conflicts_Description.Text" xml:space="preserve"><value>Each recorded change is a belief conflict. The Dashboard's Your Belief Evolution card lists up to five unacknowledged conflicts, largest change first, with the topic, the earlier and the current stance and the size of the change. Acknowledge a conflict to hide it for good. There are no resolution choices and no confidence setting, and acknowledging teaches the detector nothing.</value></data>
+  <data name="UserGuide_TemporalIdentity_Conflicts_Description.Text" xml:space="preserve"><value>Each recorded change is a belief conflict. The Dashboard's Your Belief Evolution card lists up to five unacknowledged conflicts, largest change first, with the topic and the earlier and the current stance. Acknowledge a conflict to hide it for good. There are no resolution choices and no confidence setting, and acknowledging teaches the detector nothing.</value></data>
   <data name="UserGuide_TemporalIdentity_Conflicts1.Text" xml:space="preserve"><value>Read a conflict as a prompt for reflection, not a verdict. The stances are sentences you wrote, and the change is measured only with the word-list score, so a reworded sentence can look like a change of mind while a real reversal may go unnoticed.</value></data>
   <data name="UserGuide_TemporalIdentity_Conflicts2.Text" xml:space="preserve"><value>A conflict card shows the topic, both stances and the size of the change (between 0.5 and 2). It does not link to the source conversations, show the time between the two stances or add any AI analysis, and it cannot be annotated.</value></data>
 
@@ -1306,17 +1306,6 @@
   <data name="Chat_GenerationFailedHint" xml:space="preserve"><value>An error occurred while generating a response. {0}</value></data>
   <data name="Chat_OfflineProviderUnavailable" xml:space="preserve"><value>Unable to generate a response: {0} is not available.</value></data>
   <data name="Chat_OfflineNoProvider" xml:space="preserve"><value>Unable to generate a response: the AI provider is not available.</value></data>
-  <data name="Dash_BeliefEvolvedStatus" xml:space="preserve"><value>Belief evolution detected</value></data>
-  <data name="Dash_BeliefEvolvedDetailOne" xml:space="preserve"><value>Your view on 1 topic has evolved over time.</value></data>
-  <data name="Dash_BeliefEvolvedDetailMany" xml:space="preserve"><value>Your views on {0} topics have evolved over time.</value></data>
-  <data name="Dash_BeliefNoneStatus" xml:space="preserve"><value>No beliefs to compare yet</value></data>
-  <data name="Dash_BeliefNoneDetail" xml:space="preserve"><value>Agent-X has not recorded your views on any topic more than once, so there is nothing to compare yet.</value></data>
-  <data name="Dash_BeliefConsistentStatus" xml:space="preserve"><value>Your beliefs are consistent</value></data>
-  <data name="Dash_BeliefConsistentDetail" xml:space="preserve"><value>No detected contradictions between your past and current views.</value></data>
-  <data name="Dash_BeliefAcknowledgedStatus" xml:space="preserve"><value>No open conflicts</value></data>
-  <data name="Dash_BeliefAcknowledgedDetail" xml:space="preserve"><value>All belief conflicts have been acknowledged.</value></data>
-  <data name="Dash_BeliefUnavailableStatus" xml:space="preserve"><value>Belief status unavailable</value></data>
-  <data name="Dash_BeliefUnavailableDetail" xml:space="preserve"><value>Agent-X could not load your belief history.</value></data>
   <data name="Chat_CodeCopy" xml:space="preserve"><value>Copy</value></data>
   <data name="Chat_CodeCopied" xml:space="preserve"><value>Copied!</value></data>
   <data name="Chat_MemoriesTitle.Text" xml:space="preserve"><value>Memories</value></data>
@@ -1370,7 +1359,6 @@
   <data name="Main_Settings2.Text" xml:space="preserve"><value>Settings</value></data>
   <data name="Main_Exit.Text" xml:space="preserve"><value>Exit</value></data>
   <data name="Dash_Title.Text" xml:space="preserve"><value>DASHBOARD</value></data>
-  <data name="Dash_Subtitle.Text" xml:space="preserve"><value>Your documents and conversations stay on this computer unless you choose a cloud AI provider or set up web search.</value></data>
   <data name="Dash_RefreshBtn.Content" xml:space="preserve"><value>Refresh</value></data>
   <data name="Dash_SetupAiBtn.Content" xml:space="preserve"><value>Setup AI</value></data>
   <data name="Dash_SearchBox.PlaceholderText" xml:space="preserve"><value>Search your knowledge vault</value></data>
@@ -1384,12 +1372,8 @@
   <data name="Dash_ViewAllConvBtn.Content" xml:space="preserve"><value>View All</value></data>
   <data name="Dash_NoConvTitle.Text" xml:space="preserve"><value>No conversations yet</value></data>
   <data name="Dash_NoConvHint.Text" xml:space="preserve"><value>Start a chat to see your conversations here</value></data>
-  <data name="Dash_FileTypesTitle.Text" xml:space="preserve"><value>File Type Distribution</value></data>
-  <data name="Dash_NoDataYet.Text" xml:space="preserve"><value>No data yet</value></data>
   <data name="Dash_TopCollectionsTitle.Text" xml:space="preserve"><value>Top Collections</value></data>
-  <data name="Dash_NoCollectionsYet.Text" xml:space="preserve"><value>No collections yet</value></data>
   <data name="Dash_BeliefTitle.Text" xml:space="preserve"><value>Your Belief Evolution</value></data>
-  <data name="Dash_MagnitudeRun.Text" xml:space="preserve"><value>Magnitude: </value></data>
   <data name="Dash_PreviouslyRun.Text" xml:space="preserve"><value>Previously: </value></data>
   <data name="Dash_CurrentlyRun.Text" xml:space="preserve"><value>Currently: </value></data>
   <data name="Dash_ExplorePastSelfBtn.Content" xml:space="preserve"><value>Explore Past Self</value></data>
@@ -2126,18 +2110,16 @@
   <data name="Dash_TotalRam" xml:space="preserve"><value>{0} RAM</value></data>
   <data name="Dash_GpuVram" xml:space="preserve"><value>{0} VRAM</value></data>
   <data name="Dash_IntegratedGpu" xml:space="preserve"><value>Integrated GPU</value></data>
-  <data name="Dash_PrivacyLocalTitle" xml:space="preserve"><value>100% Private</value></data>
-  <data name="Dash_PrivacyLocalSummary" xml:space="preserve"><value>All AI processing runs locally on your hardware. Your data never leaves this machine.</value></data>
-  <data name="Dash_PrivacyCloudTitle" xml:space="preserve"><value>Cloud services active</value></data>
-  <data name="Dash_PrivacyCloudSummary" xml:space="preserve"><value>Some features you've enabled send data off this machine:</value></data>
-  <data name="Dash_PrivacyUnavailableTitle" xml:space="preserve"><value>Privacy status unavailable</value></data>
-  <data name="Dash_PrivacyUnavailableSummary" xml:space="preserve"><value>Agent-X couldn't confirm which services are active. Open Settings to review.</value></data>
+  <data name="Dash_PrivacyLocalTitle" xml:space="preserve"><value>No cloud service is switched on</value></data>
+  <data name="Dash_PrivacyLocalSummary" xml:space="preserve"><value>AI and search run on this computer.</value></data>
+  <data name="Dash_PrivacyCloudTitle" xml:space="preserve"><value>Cloud services are in use</value></data>
+  <data name="Dash_PrivacyCloudSummary" xml:space="preserve"><value>These features send data off this computer:</value></data>
+  <data name="Dash_PrivacyUnavailableTitle" xml:space="preserve"><value>Cloud services could not be checked</value></data>
+  <data name="Dash_PrivacyUnavailableSummary" xml:space="preserve"><value>Open Settings to see which ones are switched on.</value></data>
   <data name="Dash_SetupRequired" xml:space="preserve"><value>Setup required</value></data>
   <data name="Dash_AiStarting" xml:space="preserve"><value>AI service starting...</value></data>
   <data name="Dash_Initializing" xml:space="preserve"><value>Initializing...</value></data>
   <data name="Dash_UntitledConversation" xml:space="preserve"><value>Untitled Conversation</value></data>
-  <data name="Dash_ConversationMessagesOne" xml:space="preserve"><value>1 message</value></data>
-  <data name="Dash_ConversationMessagesMany" xml:space="preserve"><value>{0} messages</value></data>
   <data name="Dash_ActionOpenAnalytics" xml:space="preserve"><value>Open Analytics</value></data>
   <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>Finish indexing</value></data>
   <data name="Dash_ActionReviewDocument" xml:space="preserve"><value>Review Document</value></data>
@@ -3349,4 +3331,7 @@
   <data name="Ops_DrillIn" xml:space="preserve"><value>Opened from Operations: {0}</value></data>
   <data name="Dash_ActionIndexingDetail" xml:space="preserve"><value>Documents that cannot be searched yet: {0}</value></data>
   <data name="Ops_NoPluginsEnabled" xml:space="preserve"><value>No plugin is switched on</value></data>
+  <data name="Dash_ConversationMessages" xml:space="preserve"><value>Messages: {0}</value></data>
+  <data name="Dash_BeliefTopicsChanged" xml:space="preserve"><value>Topics on which your view changed: {0}</value></data>
+  <data name="Dash_BeliefAcknowledgeFailed" xml:space="preserve"><value>This could not be saved. Try again.</value></data>
 </root>

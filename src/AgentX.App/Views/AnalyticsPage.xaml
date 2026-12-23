@@ -15,33 +15,9 @@
         <converters:NullToVisibilityConverter x:Key="NullToVis" />
         <converters:StringToVisibilityConverter x:Key="StringToVis" />
 
-        <!-- A share of the whole: its name, what it is made of, and a bar -->
-        <DataTemplate x:Key="ShareTemplate" x:DataType="vm:AnalyticsShareItem">
-            <StackPanel Spacing="4">
-                <Grid ColumnSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="44" />
-                    </Grid.ColumnDefinitions>
-
-                    <TextBlock Text="{x:Bind Name}"
-                               Style="{StaticResource BodyStyle}"
-                               MaxLines="1"
-                               TextTrimming="CharacterEllipsis" />
-                    <TextBlock Grid.Column="1"
-                               Text="{x:Bind Detail}"
-                               Style="{StaticResource CaptionStyle}"
-                               VerticalAlignment="Center" />
-                    <TextBlock Grid.Column="2"
-                               Text="{x:Bind PercentageLabel}"
-                               Style="{StaticResource CaptionStrongStyle}"
-                               HorizontalAlignment="Right"
-                               VerticalAlignment="Center" />
-                </Grid>
-                <ProgressBar Value="{x:Bind Percentage}" Maximum="100"
-                             AutomationProperties.Name="{x:Bind Name}" />
-            </StackPanel>
+        <DataTemplate x:Key="ShareTemplate" x:DataType="vm:ShareRow">
+            <controls:ShareBar Label="{x:Bind Name}" Detail="{x:Bind Detail}"
+                               Figure="{x:Bind PercentageLabel}" Value="{x:Bind Percentage}" />
         </DataTemplate>
 
         <DataTemplate x:Key="WorkflowUseTemplate" x:DataType="vm:AnalyticsWorkflowTopItem">

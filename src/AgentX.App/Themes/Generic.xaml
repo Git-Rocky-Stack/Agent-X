@@ -211,6 +211,36 @@
         </Setter>
     </Style>
 
+    <!-- One part of a whole: name, what it is made of, percentage, and the bar under them -->
+    <Style TargetType="controls:ShareBar">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="controls:ShareBar">
+                    <StackPanel Spacing="4">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="44" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{TemplateBinding Label}"
+                                       Style="{ThemeResource BodyStyle}" MaxLines="1"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="1" Text="{TemplateBinding Detail}"
+                                       Style="{ThemeResource CaptionStyle}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Text="{TemplateBinding Figure}"
+                                       Style="{ThemeResource CaptionStrongStyle}"
+                                       HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                        <ProgressBar Value="{TemplateBinding Value}" Maximum="100"
+                                     AutomationProperties.Name="{TemplateBinding Label}" />
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- LED: the pictures are four times the lens, to leave room for the bloom -->
     <Style TargetType="controls:Led">
         <Setter Property="Width" Value="16" />

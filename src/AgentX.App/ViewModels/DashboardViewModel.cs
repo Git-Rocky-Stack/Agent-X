@@ -118,28 +118,21 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
     // -- Visibility Helpers ----------------------------------
     [ObservableProperty] private bool _hasRecentDocuments;
     [ObservableProperty] private bool _hasRecentConversations;
-    [ObservableProperty] private bool _hasFileTypeData;
-    [ObservableProperty] private bool _hasCollectionData;
     public bool HasNextSteps => NextSteps.Count > 0;
 
     // -- Knowledge Insights ----------------------------------
-    [ObservableProperty] private ObservableCollection<DashboardFileTypeBreakdownItem> _fileTypeBreakdown = new();
-    [ObservableProperty] private ObservableCollection<DashboardTopCollectionItem> _topCollections = new();
+    [ObservableProperty] private IReadOnlyList<ShareRow> _fileTypes = [];
+    [ObservableProperty] private IReadOnlyList<ShareRow> _topCollections = [];
 
-    // -- Temporal Identity: Belief Conflicts --------------------
-    // Empty until the beliefs have been read: "consistent" is claimed only when beliefs exist and
-    // none of them conflicts (LoadBeliefConflictsAsync).
-    [ObservableProperty] private ObservableCollection<BeliefConflictDisplayItem> _beliefConflicts = new();
-    [ObservableProperty] private bool _hasBeliefConflicts;
-    [ObservableProperty] private string _beliefConflictsHeadline = string.Empty;
-    [ObservableProperty] private string _beliefConflictsStatus = string.Empty;
-    [ObservableProperty] private string _beliefConflictsDetail = string.Empty;
+    // -- Views that changed over time ---------------------------
+    // Shown only when a recorded view has changed; the page says nothing otherwise.
+    [ObservableProperty] private IReadOnlyList<BeliefConflictDisplayItem> _beliefConflicts = [];
+    [ObservableProperty] private string _beliefConflictsCount = string.Empty;
+    [ObservableProperty] private string _beliefConflictsError = string.Empty;
 
-    // -- Privacy Posture (AX-QA-008) ----------------------------
-    // State-aware replacement for the former unconditional "no cloud, no exceptions" claim. Driven by
-    // IPrivacyStatusService over the user's actual settings; the footer shows the strong local-only
-    // assurance only when nothing is configured to leave the machine.
-    [ObservableProperty] private bool _isFullyPrivate = true;
+    // -- What leaves this computer (AX-QA-008) ------------------
+    // Read from the user's actual settings. Empty until then: the page promises nothing it has not read.
+    [ObservableProperty] private bool _isFullyPrivate;
     [ObservableProperty] private string _privacyTitle = string.Empty;
     [ObservableProperty] private string _privacySummary = string.Empty;
     [ObservableProperty] private ObservableCollection<DashboardPrivacyDisclosureItem> _privacyDisclosures = new();
@@ -189,7 +182,6 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
         GpuName = detecting;
         AvailableRam = detecting;
 
-        ShowFullyLocalPrivacy();
     }
 
     public async Task InitializeAsync()
@@ -228,13 +220,6 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
         Log.Information("Dashboard initialized");
     }
 
-    private void ShowFullyLocalPrivacy()
-    {
-        IsFullyPrivate = true;
-        PrivacyTitle = _localization.GetString("Dash_PrivacyLocalTitle");
-        PrivacySummary = _localization.GetString("Dash_PrivacyLocalSummary");
-    }
-
     private async Task LoadPrivacyStatusAsync()
     {
         try
@@ -244,7 +229,9 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
             PrivacyDisclosures.Clear();
             if (status.IsFullyLocal)
             {
-                ShowFullyLocalPrivacy();
+                IsFullyPrivate = true;
+                PrivacyTitle = _localization.GetString("Dash_PrivacyLocalTitle");
+                PrivacySummary = _localization.GetString("Dash_PrivacyLocalSummary");
             }
             else
             {
@@ -263,8 +250,7 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            // Never silently fall back to the strong "100% private" claim on error - that is exactly
-            // the false assurance AX-QA-008 is about. Show an honest, neutral state instead.
+            // An error must not read as "no cloud service is switched on" (AX-QA-008).
             Log.Warning(ex, "Failed to evaluate dashboard privacy status");
             IsFullyPrivate = false;
             PrivacyTitle = _localization.GetString("Dash_PrivacyUnavailableTitle");
@@ -424,7 +410,7 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
             {
                 Id = d.Id,
                 FileName = d.FileName,
-                FileType = d.FileType,
+                FileType = d.FileType.ToUpperInvariant(),
                 ImportedAgo = FormatHelper.TimeAgoWithMonths(d.ImportedAt),
                 FileSize = FormatHelper.FormatBytes(d.FileSizeBytes)
             });
@@ -438,11 +424,8 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
             {
                 Id = c.Id,
                 Title = string.IsNullOrWhiteSpace(c.Title) ? untitled : c.Title,
-                Preview = c.MessageCount == 1
-                    ? _localization.GetString("Dash_ConversationMessagesOne")
-                    : _localization.GetString("Dash_ConversationMessagesMany", c.MessageCount),
-                TimeAgo = FormatHelper.TimeAgoWithMonths(c.UpdatedAt),
-                MessageCount = c.MessageCount
+                Detail = _localization.GetString("Dash_ConversationMessages", c.MessageCount),
+                TimeAgo = FormatHelper.TimeAgoWithMonths(c.UpdatedAt)
             });
 
             RecentConversations = new ObservableCollection<DashboardRecentConversationItem>(recentConvos);
@@ -462,55 +445,29 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
     {
         try
         {
-            // File type distribution
             var distribution = await _documentService.GetFileTypeDistributionAsync();
             var total = distribution.Values.Sum();
+            var otherName = _localization.GetString("Ana_OtherShares");
+            string Describe(Share share) => _localization.GetString("Dash_CollectionDocs", share.Count);
 
-            // Color palette for file types
-            var colors = new[] { "#AA2024", "#58C4BC", "#41E25E", "#FFB000", "#E6E6E6", "#E0252B", "#B3B3B3", "#7F171A" };
-            var colorIndex = 0;
+            FileTypes = ShareRow.List(
+                distribution.OrderByDescending(type => type.Value)
+                    .Select(type => new Share(type.Key.ToUpperInvariant(), type.Value)).ToList(),
+                total, otherName, Describe);
 
-            var breakdown = distribution
-                .OrderByDescending(kvp => kvp.Value)
-                .Select(kvp => new DashboardFileTypeBreakdownItem
-                {
-                    FileType = kvp.Key.ToUpperInvariant(),
-                    Count = kvp.Value,
-                    Percentage = total > 0 ? Math.Round(kvp.Value * 100.0 / total, 1) : 0,
-                    Color = colors[colorIndex++ % colors.Length]
-                });
-
-            FileTypeBreakdown = new ObservableCollection<DashboardFileTypeBreakdownItem>(breakdown);
-            HasFileTypeData = FileTypeBreakdown.Count > 0;
-
-            // Top collections by document count
-            var allCollections = await _collectionService.GetAllCollectionsAsync();
-            var topCols = allCollections
-                .OrderByDescending(c => c.DocumentCount)
-                .Take(5)
-                .ToList();
-
-            var maxDocCount = topCols.FirstOrDefault()?.DocumentCount ?? 1;
-            if (maxDocCount == 0) maxDocCount = 1;
-
-            var topColItems = topCols.Select(c => new DashboardTopCollectionItem
-            {
-                Name = c.Name,
-                DocumentCount = c.DocumentCount,
-                BarWidthPercent = c.DocumentCount * 100.0 / maxDocCount,
-                CountLabel = _localization.GetString("Dash_CollectionDocs", c.DocumentCount)
-            });
-
-            TopCollections = new ObservableCollection<DashboardTopCollectionItem>(topColItems);
-            HasCollectionData = TopCollections.Count > 0;
+            // The largest five; a document can be in several collections, so the rest is not added up.
+            var collections = await _collectionService.GetAllCollectionsAsync();
+            TopCollections = ShareRow.List(
+                collections.Where(collection => collection.DocumentCount > 0)
+                    .OrderByDescending(collection => collection.DocumentCount).Take(5)
+                    .Select(collection => new Share(collection.Name, collection.DocumentCount)).ToList(),
+                total, otherName, Describe);
         }
         catch (Exception ex)
         {
-            Log.Warning(ex, "Failed to load insights for dashboard");
-            FileTypeBreakdown = new ObservableCollection<DashboardFileTypeBreakdownItem>();
-            TopCollections = new ObservableCollection<DashboardTopCollectionItem>();
-            HasFileTypeData = false;
-            HasCollectionData = false;
+            Log.Warning(ex, "Failed to load the document types and collections for the dashboard");
+            FileTypes = [];
+            TopCollections = [];
         }
     }
 
@@ -669,75 +626,30 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
         NavigateRequested?.Invoke("Search", query);
     }
 
-    // -- Temporal Identity: Belief Conflicts ------------------------
-
-    /// <summary>
-    /// Days back <see cref="ITemporalIdentityService.GetActiveTopicDetailsAsync"/> looks for beliefs when
-    /// the card asks whether any were recorded at all.
-    /// </summary>
-    private const int AllRecordedBeliefsDays = 36_500;
+    // -- Views that changed over time -------------------------------
 
     private async Task LoadBeliefConflictsAsync()
     {
         try
         {
             var conflicts = await _temporalIdentity.GetBeliefConflictsAsync();
-
-            if (conflicts.Any())
-            {
-                var unknownTopic = _localization.GetString("Dash_UnknownTopic");
-                BeliefConflicts = new ObservableCollection<BeliefConflictDisplayItem>(
-                    conflicts.Take(5).Select(c => new BeliefConflictDisplayItem
-                    {
-                        Topic = c.Belief?.Topic ?? unknownTopic,
-                        PreviousStance = c.PreviousStance,
-                        CurrentStance = c.CurrentStance,
-                        ConflictMagnitude = c.ConflictMagnitude,
-                        DetectedAt = c.DetectedAt,
-                        HasBeenAcknowledged = c.HasBeenAcknowledged,
-                        OriginalConflict = c
-                    }));
-                HasBeliefConflicts = true;
-                BeliefConflictsHeadline = conflicts.Count.ToString(CultureInfo.CurrentCulture);
-                BeliefConflictsStatus = _localization.GetString("Dash_BeliefEvolvedStatus");
-                BeliefConflictsDetail = conflicts.Count == 1
-                    ? _localization.GetString("Dash_BeliefEvolvedDetailOne")
-                    : _localization.GetString("Dash_BeliefEvolvedDetailMany", conflicts.Count);
-                return;
-            }
-
-            BeliefConflicts = new ObservableCollection<BeliefConflictDisplayItem>();
-            HasBeliefConflicts = false;
-            BeliefConflictsHeadline = "0";
-
-            // "Consistent" needs something compared: a view recorded at least twice. With no belief,
-            // or only views recorded once, nothing was checked, which the card used to report as
-            // "Your beliefs are consistent". The lookup returns the most confident recent topics,
-            // so a view seen twice outside them makes the card say too little, never too much.
-            var recordedTopics = await _temporalIdentity.GetActiveTopicDetailsAsync(days: AllRecordedBeliefsDays);
-            var anyViewComparedOverTime = recordedTopics?.Any(topic => topic.LastRecordedAt > topic.FirstRecordedAt) == true;
-            if (!anyViewComparedOverTime)
-            {
-                BeliefConflictsStatus = _localization.GetString("Dash_BeliefNoneStatus");
-                BeliefConflictsDetail = _localization.GetString("Dash_BeliefNoneDetail");
-                return;
-            }
-
-            BeliefConflictsStatus = _localization.GetString("Dash_BeliefConsistentStatus");
-            BeliefConflictsDetail = _localization.GetString("Dash_BeliefConsistentDetail");
+            BeliefConflicts = conflicts.Take(5)
+                .Select(conflict => new BeliefConflictDisplayItem(
+                    conflict.Id,
+                    conflict.Belief?.Topic ?? _localization.GetString("Dash_UnknownTopic"),
+                    conflict.PreviousStance,
+                    conflict.CurrentStance))
+                .ToList();
+            BeliefConflictsCount = _localization.GetString("Dash_BeliefTopicsChanged", conflicts.Count);
         }
         catch (Exception ex)
         {
-            // Unknown is not consistent: say the history could not be read.
             Log.Warning(ex, "Failed to load belief conflicts for dashboard");
-            BeliefConflicts = new ObservableCollection<BeliefConflictDisplayItem>();
-            HasBeliefConflicts = false;
-            BeliefConflictsHeadline = string.Empty;
-            BeliefConflictsStatus = _localization.GetString("Dash_BeliefUnavailableStatus");
-            BeliefConflictsDetail = _localization.GetString("Dash_BeliefUnavailableDetail");
+            BeliefConflicts = [];
         }
     }
 
+    /// <summary>Hides a changed view for good and shows the next one.</summary>
     [RelayCommand]
     private async Task AcknowledgeConflictAsync(BeliefConflictDisplayItem? conflict)
     {
@@ -745,34 +657,17 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
 
         try
         {
-            // Persist the acknowledgement. GetBeliefConflictsAsync filters out acknowledged
-            // conflicts at the database level, so without this the dismissed conflict would
-            // reappear on the next app launch (KNOWN-ISSUE #8).
-            if (conflict.OriginalConflict is not null)
-            {
-                await _temporalIdentity.AcknowledgeConflictAsync(conflict.OriginalConflict.Id);
-                conflict.OriginalConflict.HasBeenAcknowledged = true;
-                conflict.OriginalConflict.AcknowledgedAt = DateTime.UtcNow;
-            }
-
-            // Remove it from the display
-            BeliefConflicts.Remove(conflict);
-
-            if (!BeliefConflicts.Any())
-            {
-                // Acknowledged is not consistent: the views did change.
-                HasBeliefConflicts = false;
-                BeliefConflictsHeadline = "0";
-                BeliefConflictsStatus = _localization.GetString("Dash_BeliefAcknowledgedStatus");
-                BeliefConflictsDetail = _localization.GetString("Dash_BeliefAcknowledgedDetail");
-            }
-
-            Log.Information("Acknowledged belief conflict for topic: {Topic}", conflict.Topic);
+            await _temporalIdentity.AcknowledgeConflictAsync(conflict.Id);
+            BeliefConflictsError = string.Empty;
         }
         catch (Exception ex)
         {
-            Log.Warning(ex, "Failed to acknowledge belief conflict");
+            Log.Warning(ex, "Failed to acknowledge belief conflict {Id}", conflict.Id);
+            BeliefConflictsError = _localization.GetString("Dash_BeliefAcknowledgeFailed");
+            return;
         }
+
+        await LoadBeliefConflictsAsync();
     }
 
     /// <summary>Opens the vault on the document of a recent row.</summary>
@@ -812,18 +707,11 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
 //  TEMPORAL IDENTITY DISPLAY ITEMS
 // ===================================================================
 
-/// <summary>
-/// Display wrapper for BeliefConflictEntity that includes the Topic from the related Belief.
-/// </summary>
-public class BeliefConflictDisplayItem
+/// <summary>A view that changed: the topic, what was said first and what is said now.</summary>
+public sealed record BeliefConflictDisplayItem(long Id, string Topic, string PreviousStance, string CurrentStance)
 {
-    public string Topic { get; set; } = string.Empty;
-    public string PreviousStance { get; set; } = string.Empty;
-    public string CurrentStance { get; set; } = string.Empty;
-    public double ConflictMagnitude { get; set; }
-    public DateTime DetectedAt { get; set; }
-    public bool HasBeenAcknowledged { get; set; }
-    public BeliefConflictEntity? OriginalConflict { get; set; }
+    /// <summary>What a screen reader calls the row.</summary>
+    public override string ToString() => Topic;
 }
 
 // ===================================================================
@@ -862,36 +750,9 @@ public class DashboardRecentConversationItem
 {
     public long Id { get; init; }
     public string Title { get; init; } = string.Empty;
-    public string Preview { get; init; } = string.Empty;
+    public string Detail { get; init; } = string.Empty;
     public string TimeAgo { get; init; } = string.Empty;
-    public int MessageCount { get; init; }
 
     /// <summary>What a screen reader calls the row.</summary>
     public override string ToString() => Title;
-}
-
-/// <summary>
-/// Represents a file type with its count and percentage for the distribution chart.
-/// </summary>
-public class DashboardFileTypeBreakdownItem
-{
-    public string FileType { get; init; } = string.Empty;
-    public int Count { get; init; }
-    public double Percentage { get; init; }
-    public string Color { get; init; } = "#666666";
-    public string PercentageLabel => Figures.Percent(Percentage);
-    public string CountLabel => $"({Count})";
-}
-
-/// <summary>
-/// Represents a top collection for the bar chart on the dashboard.
-/// </summary>
-public class DashboardTopCollectionItem
-{
-    public string Name { get; init; } = string.Empty;
-    public int DocumentCount { get; init; }
-    public double BarWidthPercent { get; init; } // 0-100 relative to largest
-
-    /// <summary>The document count in words, set by the view model in the user's language.</summary>
-    public string CountLabel { get; init; } = string.Empty;
 }

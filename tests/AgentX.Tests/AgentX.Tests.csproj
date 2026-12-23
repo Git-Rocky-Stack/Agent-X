@@ -79,6 +79,7 @@
     <Compile Include="..\..\src\AgentX.App\ViewModels\NavigateHandler.cs" Link="ViewModels\NavigateHandler.cs" />
     <Compile Include="..\..\src\AgentX.App\Services\NavigationIntents.cs" Link="Services\NavigationIntents.cs" />
     <Compile Include="..\..\src\AgentX.App\ViewModels\DashboardViewModel.cs" Link="ViewModels\DashboardViewModel.cs" />
+    <Compile Include="..\..\src\AgentX.App\ViewModels\ShareRow.cs" Link="ViewModels\ShareRow.cs" />
     <Compile Include="..\..\src\AgentX.App\ViewModels\OperationsViewModel.cs" Link="ViewModels\OperationsViewModel.cs" />
     <Compile Include="..\..\src\AgentX.App\ViewModels\QuickActionsViewModel.cs" Link="ViewModels\QuickActionsViewModel.cs" />
     <!-- InboxViewModel is pure inbox orchestration/state logic. -->

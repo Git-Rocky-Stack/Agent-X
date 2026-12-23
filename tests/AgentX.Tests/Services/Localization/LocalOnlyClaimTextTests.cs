@@ -43,15 +43,14 @@ public sealed class LocalOnlyClaimTextTests
     }
 
     [Fact]
-    public void The_dashboard_subtitle_names_what_can_take_data_off_the_computer()
+    public void The_dashboard_claims_only_what_the_settings_can_tell()
     {
-        var subtitle = ReswLocalization.For("en-US").GetString("Dash_Subtitle.Text");
+        // It used to read "100% Private. Your data never leaves this machine.", which a synced folder
+        // or a plugin can make untrue without any cloud service being switched on.
+        var english = ReswLocalization.For("en-US");
+        var claim = english.GetString("Dash_PrivacyLocalTitle") + " " + english.GetString("Dash_PrivacyLocalSummary");
 
-        subtitle.Should().NotContainEquivalentOf("everything runs")
-            .And.Contain("cloud AI provider")
-            .And.Contain("web search");
-        ReadView("DashboardPage.xaml").Should().Contain(
-            $"x:Uid=\"Dash_Subtitle\" Text=\"{subtitle}\"", "the XAML fallback is the en-US text");
+        claim.Should().NotContain("100%").And.NotContainEquivalentOf("never").And.Contain("cloud service");
     }
 
     private static string ReadView(string fileName) =>

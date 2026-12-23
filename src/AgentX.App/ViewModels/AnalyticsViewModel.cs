@@ -23,9 +23,6 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
 {
     private const int ActivityDays = 30;
 
-    /// <summary>How many models or document types are listed; the last row adds up the rest.</summary>
-    private const int ShareRows = 6;
-
     /// <summary>How many conversations one visit brings up to date.</summary>
     private const int RefreshLimit = 4;
 
@@ -100,8 +97,8 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
 
     // -- Models and document types --------------------------------------------
 
-    [ObservableProperty] private IReadOnlyList<AnalyticsShareItem> _modelUsage = [];
-    [ObservableProperty] private IReadOnlyList<AnalyticsShareItem> _fileTypes = [];
+    [ObservableProperty] private IReadOnlyList<ShareRow> _modelUsage = [];
+    [ObservableProperty] private IReadOnlyList<ShareRow> _fileTypes = [];
 
     // -- Conversation summaries -----------------------------------------------
 
@@ -350,12 +347,13 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
     {
         var metrics = await _analyticsService.GetModelUsageAsync(ct);
 
-        ModelUsage = BuildShares(
+        ModelUsage = ShareRow.List(
             metrics.Select(model => new Share(
                 string.IsNullOrEmpty(model.ModelId) ? _localization.GetString("Ana_UnknownModel") : model.ModelId,
                 model.ConversationCount,
-                model.TotalTokens,
-                model.Percentage)).ToList(),
+                model.TotalTokens)).ToList(),
+            metrics.Sum(model => model.ConversationCount),
+            _localization.GetString("Ana_OtherShares"),
             share => _localization.GetString("Ana_ModelDetail", FormatNumber(share.Count), FormatNumber(share.Amount)));
         return true;
     }
@@ -364,40 +362,14 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
     {
         var metrics = await _analyticsService.GetFileTypeDistributionAsync(ct);
 
-        FileTypes = BuildShares(
+        FileTypes = ShareRow.List(
             metrics.Select(type => new Share(
-                type.FileType.ToUpperInvariant(), type.Count, type.TotalSizeBytes, type.Percentage)).ToList(),
+                type.FileType.ToUpperInvariant(), type.Count, type.TotalSizeBytes)).ToList(),
+            metrics.Sum(type => type.Count),
+            _localization.GetString("Ana_OtherShares"),
             share => _localization.GetString(
                 "Ana_FileTypeDetail", FormatNumber(share.Count), FormatHelper.FormatBytes(share.Amount)));
         return true;
-    }
-
-    /// <summary>One part of a whole before it is worded: how many, and how much (tokens or bytes).</summary>
-    private sealed record Share(string Name, long Count, long Amount, double Percentage);
-
-    /// <summary>The largest parts first, with the many small ones added up in a last row.</summary>
-    private List<AnalyticsShareItem> BuildShares(List<Share> shares, Func<Share, string> describe)
-    {
-        if (shares.Count > ShareRows)
-        {
-            var rest = shares.Skip(ShareRows - 1).ToList();
-            shares =
-            [
-                .. shares.Take(ShareRows - 1),
-                new Share(
-                    _localization.GetString("Ana_OtherShares"),
-                    rest.Sum(share => share.Count),
-                    rest.Sum(share => share.Amount),
-                    rest.Sum(share => share.Percentage))
-            ];
-        }
-
-        return shares.Select(share => new AnalyticsShareItem
-        {
-            Name = share.Name,
-            Detail = describe(share),
-            Percentage = share.Percentage
-        }).ToList();
     }
 
     private async Task<bool> LoadConversationSummariesAsync(CancellationToken ct)
@@ -652,15 +624,6 @@ public partial class AnalyticsViewModel : ObservableObject, IDisposable
 /// <param name="Summary">The whole strip in one sentence, for screen readers.</param>
 /// <param name="Days">The days, oldest first.</param>
 public sealed record ActivityStrip(string Name, string Total, string Peak, string Summary, IReadOnlyList<DayCount> Days);
-
-/// <summary>One part of a whole: a model's share of the conversations, or a file type's of the documents.</summary>
-public sealed class AnalyticsShareItem
-{
-    public string Name { get; init; } = string.Empty;
-    public string Detail { get; init; } = string.Empty;
-    public double Percentage { get; init; }
-    public string PercentageLabel => Figures.Percent(Percentage);
-}
 
 /// <summary>A workflow and how often it ran.</summary>
 public sealed class AnalyticsWorkflowTopItem

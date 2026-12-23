@@ -87,9 +87,9 @@
   <data name="UserGuide_Dashboard_Description.Text" xml:space="preserve"><value>ダッシュボードは Agent-X の起動時に最初に表示されるページで、Ctrl+D でいつでも戻れます。1 つのスクロール ページに、AI プロバイダー、Knowledge Vault、最近の作業の状態がまとめて表示され、各項目の詳細ページへ移動するボタンもあります。</value></data>
   <data name="UserGuide_Dashboard_Features_Title.Text" xml:space="preserve"><value>ダッシュボードで確認できること:</value></data>
   <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>AI の状態とクイック検索：上部のカードには、有効な AI プロバイダー (既定は内蔵モデル)、接続できるかどうか、現在のモデルが表示されます。プロバイダーに接続できない場合は、そのプロバイダーについて確認すべき点が示されます。[AI をセットアップ] で設定が開きます。その下の検索ボックスに入力して Enter を押すと、そのクエリでセマンティック検索が開きます。</value></data>
-  <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Vault とシステムの数値：1 つの表示部に、ドキュメントとコレクションの数、ドキュメントが使うストレージとインデックス済みの割合、会話数と使用トークン数、GPU、RAM、ビデオ メモリが表示されます。「ファイル タイプの分布」と「上位コレクション」で Vault の内訳を確認できます。ページの最後の行には、PC の外にデータを送るサービスの有無と、そのサービス名が表示されます。</value></data>
+  <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Vault とシステムの数値：1 つの表示部に、ドキュメントとコレクションの数、ドキュメントが使うストレージとインデックス済みの割合、会話数と使用トークン数、GPU、RAM、ビデオ メモリが表示されます。「ドキュメントの種類」と「上位コレクション」で Vault の内訳を確認できます。ページの最後の行には、PC の外にデータを送るサービスの有無と、そのサービス名が表示されます。</value></data>
   <data name="UserGuide_Dashboard_Feature3.Text" xml:space="preserve"><value>最近の作業と運用状況：「最近のドキュメント」と「最近の会話」に最新のインポートとチャットが表示されます。項目をクリックすると開き、[すべて表示] をクリックすると Knowledge Vault または AI Chat が開きます。「Operations の概要」には、会話の要約、Smart Inbox、同期、ワークフロー、コネクタとプラグインのランプが 1 つずつあり、[Operations を開く] で詳細を確認できます。</value></data>
-  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>次のステップと信念の変化：一覧は、待機中のドキュメントのインデックス作成、Smart Inbox の整理、ワークフローの作成など、次に行うことを提案します。「信念の変化」は、記録された立場が変わると表示されます。最大 5 件のトピックについて、以前の立場、現在の立場、変化の大きさを確認できます。確認済みにすると以後表示されなくなります。Past Self を開いて詳しく見ることもできます。</value></data>
+  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>次のステップと信念の変化：一覧は、待機中のドキュメントのインデックス作成、Smart Inbox の整理、ワークフローの作成など、次に行うことを提案します。「信念の変化」は、記録された立場が変わると表示されます。最大 5 件のトピックについて、以前の立場と現在の立場を確認できます。確認済みにすると以後表示されなくなります。Past Self を開いて詳しく見ることもできます。</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Title.Text" xml:space="preserve"><value>点灯しているボタン</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Description.Text" xml:space="preserve"><value>AI の状態の横で点灯しているボタンが、次に行う操作です。ボタンの名前は次のどちらかです：</value></data>
   <data name="UserGuide_Dashboard_QuickAction1_Title.Text" xml:space="preserve"><value>AI のセットアップ</value></data>
@@ -290,7 +290,7 @@
   <data name="UserGuide_TemporalIdentity_BeliefEvolution_Title.Text" xml:space="preserve"><value>信念の変化</value></data>
   <data name="UserGuide_TemporalIdentity_BeliefEvolution_Description.Text" xml:space="preserve"><value>タイムライン表示はありません。Past Self ページで、記録されたときの表記でトピックを入力し (大文字と小文字は区別されません)、[考えの変遷を表示] をクリックすると、その信念を何月から追跡しているか、変化したかどうかが表示され、現在の立場が確信度とともに示されます。以前の立場はここではなく、ダッシュボードの信念カードに表示されます。[アクティブなトピックを取得] では、過去 30 日間に記録されたトピックが一覧表示されます。</value></data>
   <data name="UserGuide_TemporalIdentity_Conflicts_Title.Text" xml:space="preserve"><value>矛盾の検出</value></data>
-  <data name="UserGuide_TemporalIdentity_Conflicts_Description.Text" xml:space="preserve"><value>記録された変化はそれぞれ信念の矛盾として扱われます。ダッシュボードの「信念の変化」カードには、未確認の矛盾が変化の大きい順に最大 5 件、トピック、以前と現在の立場、変化の大きさとともに表示されます。矛盾を確認済みにすると、以後表示されなくなります。解決方法の選択肢や確信度の設定はなく、確認済みにしても検出の精度は変わりません。</value></data>
+  <data name="UserGuide_TemporalIdentity_Conflicts_Description.Text" xml:space="preserve"><value>記録された変化はそれぞれ信念の矛盾として扱われます。ダッシュボードの「信念の変化」カードには、未確認の矛盾が変化の大きい順に最大 5 件、トピック、以前と現在の立場とともに表示されます。矛盾を確認済みにすると、以後表示されなくなります。解決方法の選択肢や確信度の設定はなく、確認済みにしても検出の精度は変わりません。</value></data>
   <data name="UserGuide_TemporalIdentity_Conflicts1.Text" xml:space="preserve"><value>矛盾は判定ではなく、振り返りのきっかけとして捉えてください。立場はあなたが書いた文そのもので、変化は単語リストのスコアだけで測られます。そのため、言い回しを変えただけの文が考えの変化に見えることもあれば、本当の方針転換が見逃されることもあります。</value></data>
   <data name="UserGuide_TemporalIdentity_Conflicts2.Text" xml:space="preserve"><value>矛盾カードには、トピック、2 つの立場、変化の大きさ (0.5～2) が表示されます。元の会話へのリンク、2 つの立場の間の経過時間、AI による分析はなく、注釈を付けることもできません。</value></data>
   <data name="UserGuide_PastSelf_Title.Text" xml:space="preserve"><value>Past Self</value></data>
@@ -1042,17 +1042,6 @@
   <data name="Chat_GenerationFailedHint" xml:space="preserve"><value>応答の生成中にエラーが発生しました。{0}</value></data>
   <data name="Chat_OfflineProviderUnavailable" xml:space="preserve"><value>応答を生成できません。{0} を利用できません。</value></data>
   <data name="Chat_OfflineNoProvider" xml:space="preserve"><value>応答を生成できません。AI プロバイダーを利用できません。</value></data>
-  <data name="Dash_BeliefEvolvedStatus" xml:space="preserve"><value>信念の変化を検出しました</value></data>
-  <data name="Dash_BeliefEvolvedDetailOne" xml:space="preserve"><value>1 件のトピックについて、見方が時間とともに変化しました。</value></data>
-  <data name="Dash_BeliefEvolvedDetailMany" xml:space="preserve"><value>{0} 件のトピックについて、見方が時間とともに変化しました。</value></data>
-  <data name="Dash_BeliefNoneStatus" xml:space="preserve"><value>比較できる信念はまだありません</value></data>
-  <data name="Dash_BeliefNoneDetail" xml:space="preserve"><value>Agent-X は、どのトピックについてもあなたの見方を 2 回以上記録していないため、まだ比較するものがありません。</value></data>
-  <data name="Dash_BeliefConsistentStatus" xml:space="preserve"><value>信念に矛盾はありません</value></data>
-  <data name="Dash_BeliefConsistentDetail" xml:space="preserve"><value>過去と現在の見方の間に矛盾は検出されていません。</value></data>
-  <data name="Dash_BeliefAcknowledgedStatus" xml:space="preserve"><value>未確認の矛盾はありません</value></data>
-  <data name="Dash_BeliefAcknowledgedDetail" xml:space="preserve"><value>信念の矛盾はすべて確認済みです。</value></data>
-  <data name="Dash_BeliefUnavailableStatus" xml:space="preserve"><value>信念の状態を取得できません</value></data>
-  <data name="Dash_BeliefUnavailableDetail" xml:space="preserve"><value>Agent-X は信念の履歴を読み込めませんでした。</value></data>
   <data name="Chat_CodeCopy" xml:space="preserve"><value>コピー</value></data>
   <data name="Chat_CodeCopied" xml:space="preserve"><value>コピーしました</value></data>
   <data name="Chat_MemoriesTitle.Text" xml:space="preserve"><value>記憶</value></data>
@@ -1106,7 +1095,6 @@
   <data name="Main_Settings2.Text" xml:space="preserve"><value>設定</value></data>
   <data name="Main_Exit.Text" xml:space="preserve"><value>終了</value></data>
   <data name="Dash_Title.Text" xml:space="preserve"><value>ダッシュボード</value></data>
-  <data name="Dash_Subtitle.Text" xml:space="preserve"><value>クラウドの AI プロバイダーを選ぶか Web 検索を設定するかしない限り、ドキュメントと会話がこの PC の外に出ることはありません。</value></data>
   <data name="Dash_RefreshBtn.Content" xml:space="preserve"><value>更新</value></data>
   <data name="Dash_SetupAiBtn.Content" xml:space="preserve"><value>AI をセットアップ</value></data>
   <data name="Dash_SearchBox.PlaceholderText" xml:space="preserve"><value>Knowledge Vault を検索</value></data>
@@ -1120,12 +1108,8 @@
   <data name="Dash_ViewAllConvBtn.Content" xml:space="preserve"><value>すべて表示</value></data>
   <data name="Dash_NoConvTitle.Text" xml:space="preserve"><value>会話はまだありません</value></data>
   <data name="Dash_NoConvHint.Text" xml:space="preserve"><value>チャットを開始すると、ここに会話が表示されます</value></data>
-  <data name="Dash_FileTypesTitle.Text" xml:space="preserve"><value>ファイル タイプの分布</value></data>
-  <data name="Dash_NoDataYet.Text" xml:space="preserve"><value>データはまだありません</value></data>
   <data name="Dash_TopCollectionsTitle.Text" xml:space="preserve"><value>上位コレクション</value></data>
-  <data name="Dash_NoCollectionsYet.Text" xml:space="preserve"><value>コレクションはまだありません</value></data>
   <data name="Dash_BeliefTitle.Text" xml:space="preserve"><value>信念の変化</value></data>
-  <data name="Dash_MagnitudeRun.Text" xml:space="preserve"><value>変化の大きさ: </value></data>
   <data name="Dash_PreviouslyRun.Text" xml:space="preserve"><value>以前: </value></data>
   <data name="Dash_CurrentlyRun.Text" xml:space="preserve"><value>現在: </value></data>
   <data name="Dash_ExplorePastSelfBtn.Content" xml:space="preserve"><value>Past Self を見る</value></data>
@@ -1862,18 +1846,16 @@
   <data name="Dash_TotalRam" xml:space="preserve"><value>RAM {0}</value></data>
   <data name="Dash_GpuVram" xml:space="preserve"><value>VRAM {0}</value></data>
   <data name="Dash_IntegratedGpu" xml:space="preserve"><value>内蔵 GPU</value></data>
-  <data name="Dash_PrivacyLocalTitle" xml:space="preserve"><value>100% プライベート</value></data>
-  <data name="Dash_PrivacyLocalSummary" xml:space="preserve"><value>AI の処理はすべてお使いのハードウェア上でローカルに実行されます。データがこのマシンの外に出ることはありません。</value></data>
-  <data name="Dash_PrivacyCloudTitle" xml:space="preserve"><value>クラウド サービスが有効です</value></data>
-  <data name="Dash_PrivacyCloudSummary" xml:space="preserve"><value>有効にした一部の機能は、このマシンの外にデータを送信します:</value></data>
-  <data name="Dash_PrivacyUnavailableTitle" xml:space="preserve"><value>プライバシーの状態を取得できません</value></data>
-  <data name="Dash_PrivacyUnavailableSummary" xml:space="preserve"><value>Agent-X は有効なサービスを確認できませんでした。設定を開いて確認してください。</value></data>
+  <data name="Dash_PrivacyLocalTitle" xml:space="preserve"><value>オンになっているクラウド サービスはありません</value></data>
+  <data name="Dash_PrivacyLocalSummary" xml:space="preserve"><value>AI と検索はこの PC 上で動作します。</value></data>
+  <data name="Dash_PrivacyCloudTitle" xml:space="preserve"><value>クラウド サービスを使用しています</value></data>
+  <data name="Dash_PrivacyCloudSummary" xml:space="preserve"><value>次の機能は、この PC の外にデータを送信します：</value></data>
+  <data name="Dash_PrivacyUnavailableTitle" xml:space="preserve"><value>クラウド サービスを確認できませんでした</value></data>
+  <data name="Dash_PrivacyUnavailableSummary" xml:space="preserve"><value>どれがオンになっているかは、設定で確認できます。</value></data>
   <data name="Dash_SetupRequired" xml:space="preserve"><value>セットアップが必要です</value></data>
   <data name="Dash_AiStarting" xml:space="preserve"><value>AI サービスを起動しています...</value></data>
   <data name="Dash_Initializing" xml:space="preserve"><value>初期化しています...</value></data>
   <data name="Dash_UntitledConversation" xml:space="preserve"><value>無題の会話</value></data>
-  <data name="Dash_ConversationMessagesOne" xml:space="preserve"><value>1 件のメッセージ</value></data>
-  <data name="Dash_ConversationMessagesMany" xml:space="preserve"><value>{0} 件のメッセージ</value></data>
   <data name="Dash_ActionOpenAnalytics" xml:space="preserve"><value>Analytics を開く</value></data>
   <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>インデックス作成を完了</value></data>
   <data name="Dash_ActionReviewDocument" xml:space="preserve"><value>ドキュメントを確認</value></data>
@@ -3239,4 +3221,7 @@
   <data name="Ops_DrillIn" xml:space="preserve"><value>Operations から開きました：{0}</value></data>
   <data name="Dash_ActionIndexingDetail" xml:space="preserve"><value>まだ検索できないドキュメント: {0}</value></data>
   <data name="Ops_NoPluginsEnabled" xml:space="preserve"><value>オンになっているプラグインはありません</value></data>
+  <data name="Dash_ConversationMessages" xml:space="preserve"><value>メッセージ: {0}</value></data>
+  <data name="Dash_BeliefTopicsChanged" xml:space="preserve"><value>見方が変わったトピック: {0}</value></data>
+  <data name="Dash_BeliefAcknowledgeFailed" xml:space="preserve"><value>保存できませんでした。もう一度お試しください。</value></data>
 </root>

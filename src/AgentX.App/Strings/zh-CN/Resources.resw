@@ -87,9 +87,9 @@
   <data name="UserGuide_Dashboard_Description.Text" xml:space="preserve"><value>仪表板是 Agent-X 启动时打开的页面，按 Ctrl+D 可随时返回。它在一个可滚动的页面上显示 AI 提供商、Knowledge Vault 以及近期工作的状态，并提供按钮跳转到各项数据对应的页面。</value></data>
   <data name="UserGuide_Dashboard_Features_Title.Text" xml:space="preserve"><value>您将在仪表板上看到：</value></data>
   <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>AI 状态与快速搜索：顶部卡片显示当前的 AI 提供商（默认为内置模型）、是否可以连接以及当前模型；无法连接提供商时，卡片会说明针对该提供商需要检查什么。“设置 AI”会打开设置。在其下方的搜索框中输入内容并按 Enter，即可用该查询打开语义搜索。</value></data>
-  <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Vault 与系统数据：一个显示屏列出文档和合集的数量、文档占用的存储空间及已索引的比例、对话数和已用 Token 数，以及 GPU、内存和显存。“文件类型分布”和“热门合集”进一步细分 Vault。页面最后几行说明是否有服务会将数据发送到您的电脑之外，以及是哪些服务。</value></data>
+  <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Vault 与系统数据：一个显示屏列出文档和合集的数量、文档占用的存储空间及已索引的比例、对话数和已用 Token 数，以及 GPU、内存和显存。“文档类型”和“热门合集”进一步细分 Vault。页面最后几行说明是否有服务会将数据发送到您的电脑之外，以及是哪些服务。</value></data>
   <data name="UserGuide_Dashboard_Feature3.Text" xml:space="preserve"><value>近期工作与运行状况：“最近的文档”和“最近的会话”列出您最新的导入和聊天；单击某一项即可打开，单击“查看全部”会打开 Knowledge Vault 或 AI Chat。“运行状况概览”为对话摘要、Smart Inbox、同步、工作流以及连接器与插件各设一个指示灯；“打开 Operations”会显示详细信息。</value></data>
-  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>后续步骤与观点演变：列表会提示接下来要做的事，例如为等待中的文档建立索引、整理 Smart Inbox 或创建工作流。当记录的立场发生变化时，会出现“您的观点演变”。它列出最多五个主题，并显示之前和当前的立场以及变化幅度；确认某一项即可将其永久隐藏，也可以打开“过往的自己”。</value></data>
+  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>后续步骤与观点演变：列表会提示接下来要做的事，例如为等待中的文档建立索引、整理 Smart Inbox 或创建工作流。当记录的立场发生变化时，会出现“您的观点演变”。它列出最多五个主题，并显示之前和当前的立场；确认某一项即可将其永久隐藏，也可以打开“过往的自己”。</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Title.Text" xml:space="preserve"><value>亮起的按钮</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Description.Text" xml:space="preserve"><value>AI 状态旁边亮起的按钮就是接下来要做的事。它的名称是以下两者之一：</value></data>
   <data name="UserGuide_Dashboard_QuickAction1_Title.Text" xml:space="preserve"><value>设置 AI</value></data>
@@ -290,7 +290,7 @@
   <data name="UserGuide_TemporalIdentity_BeliefEvolution_Title.Text" xml:space="preserve"><value>观点演变</value></data>
   <data name="UserGuide_TemporalIdentity_BeliefEvolution_Description.Text" xml:space="preserve"><value>没有时间线视图。在“过往的自己”页面中，按记录时的措辞输入主题（不区分大小写），然后点击“显示观点演变”：页面会说明该观点从哪个月开始被追踪、是否发生过变化，并显示当前立场及其置信度。之前的立场显示在仪表板的观点卡片上，而不是这里。“获取活跃主题”会列出过去 30 天内记录的主题。</value></data>
   <data name="UserGuide_TemporalIdentity_Conflicts_Title.Text" xml:space="preserve"><value>冲突检测</value></data>
-  <data name="UserGuide_TemporalIdentity_Conflicts_Description.Text" xml:space="preserve"><value>每一次记录下来的变化都是一个观点冲突。仪表板上的“您的观点演变”卡片按变化幅度从大到小列出最多五个未确认的冲突，并显示主题、之前和当前的立场以及变化幅度。确认某个冲突即可将其永久隐藏。没有可选择的处理方式，也没有置信度设置，确认操作也不会让检测变得更准确。</value></data>
+  <data name="UserGuide_TemporalIdentity_Conflicts_Description.Text" xml:space="preserve"><value>每一次记录下来的变化都是一个观点冲突。仪表板上的“您的观点演变”卡片按变化幅度从大到小列出最多五个未确认的冲突，并显示主题、之前和当前的立场。确认某个冲突即可将其永久隐藏。没有可选择的处理方式，也没有置信度设置，确认操作也不会让检测变得更准确。</value></data>
   <data name="UserGuide_TemporalIdentity_Conflicts1.Text" xml:space="preserve"><value>请把冲突当作反思的提示，而不是结论。立场就是您写下的句子，变化只通过词表分数来衡量，因此换一种说法的句子可能看起来像改变了主意，而真正的转变却可能被忽略。</value></data>
   <data name="UserGuide_TemporalIdentity_Conflicts2.Text" xml:space="preserve"><value>冲突卡片显示主题、两种立场以及变化幅度（0.5 到 2 之间）。它不会链接到来源对话，不显示两种立场之间相隔的时间，也没有 AI 分析，并且无法添加注释。</value></data>
   <data name="UserGuide_PastSelf_Title.Text" xml:space="preserve"><value>过往的自己</value></data>
@@ -1042,17 +1042,6 @@
   <data name="Chat_GenerationFailedHint" xml:space="preserve"><value>生成回复时出错。{0}</value></data>
   <data name="Chat_OfflineProviderUnavailable" xml:space="preserve"><value>无法生成回复：{0} 不可用。</value></data>
   <data name="Chat_OfflineNoProvider" xml:space="preserve"><value>无法生成回复：AI 提供商不可用。</value></data>
-  <data name="Dash_BeliefEvolvedStatus" xml:space="preserve"><value>检测到观点演变</value></data>
-  <data name="Dash_BeliefEvolvedDetailOne" xml:space="preserve"><value>您对 1 个主题的看法随时间发生了变化。</value></data>
-  <data name="Dash_BeliefEvolvedDetailMany" xml:space="preserve"><value>您对 {0} 个主题的看法随时间发生了变化。</value></data>
-  <data name="Dash_BeliefNoneStatus" xml:space="preserve"><value>尚无可比较的观点</value></data>
-  <data name="Dash_BeliefNoneDetail" xml:space="preserve"><value>Agent-X 尚未对任何主题多次记录您的看法，因此暂时没有可比较的内容。</value></data>
-  <data name="Dash_BeliefConsistentStatus" xml:space="preserve"><value>您的观点保持一致</value></data>
-  <data name="Dash_BeliefConsistentDetail" xml:space="preserve"><value>未检测到您过去与当前看法之间的矛盾。</value></data>
-  <data name="Dash_BeliefAcknowledgedStatus" xml:space="preserve"><value>没有未处理的冲突</value></data>
-  <data name="Dash_BeliefAcknowledgedDetail" xml:space="preserve"><value>所有观点冲突均已确认。</value></data>
-  <data name="Dash_BeliefUnavailableStatus" xml:space="preserve"><value>观点状态不可用</value></data>
-  <data name="Dash_BeliefUnavailableDetail" xml:space="preserve"><value>Agent-X 无法加载您的观点历史记录。</value></data>
   <data name="Chat_CodeCopy" xml:space="preserve"><value>复制</value></data>
   <data name="Chat_CodeCopied" xml:space="preserve"><value>已复制</value></data>
   <data name="Chat_MemoriesTitle.Text" xml:space="preserve"><value>记忆</value></data>
@@ -1106,7 +1095,6 @@
   <data name="Main_Settings2.Text" xml:space="preserve"><value>设置</value></data>
   <data name="Main_Exit.Text" xml:space="preserve"><value>退出</value></data>
   <data name="Dash_Title.Text" xml:space="preserve"><value>仪表板</value></data>
-  <data name="Dash_Subtitle.Text" xml:space="preserve"><value>除非您选择云端 AI 提供商或设置网页搜索，否则您的文档和对话都会保留在这台电脑上。</value></data>
   <data name="Dash_RefreshBtn.Content" xml:space="preserve"><value>刷新</value></data>
   <data name="Dash_SetupAiBtn.Content" xml:space="preserve"><value>设置 AI</value></data>
   <data name="Dash_SearchBox.PlaceholderText" xml:space="preserve"><value>搜索 Knowledge Vault</value></data>
@@ -1120,12 +1108,8 @@
   <data name="Dash_ViewAllConvBtn.Content" xml:space="preserve"><value>查看全部</value></data>
   <data name="Dash_NoConvTitle.Text" xml:space="preserve"><value>暂无会话</value></data>
   <data name="Dash_NoConvHint.Text" xml:space="preserve"><value>开始聊天后,您的会话将显示在此处</value></data>
-  <data name="Dash_FileTypesTitle.Text" xml:space="preserve"><value>文件类型分布</value></data>
-  <data name="Dash_NoDataYet.Text" xml:space="preserve"><value>暂无数据</value></data>
   <data name="Dash_TopCollectionsTitle.Text" xml:space="preserve"><value>热门合集</value></data>
-  <data name="Dash_NoCollectionsYet.Text" xml:space="preserve"><value>暂无合集</value></data>
   <data name="Dash_BeliefTitle.Text" xml:space="preserve"><value>您的观点演变</value></data>
-  <data name="Dash_MagnitudeRun.Text" xml:space="preserve"><value>变化幅度: </value></data>
   <data name="Dash_PreviouslyRun.Text" xml:space="preserve"><value>以前: </value></data>
   <data name="Dash_CurrentlyRun.Text" xml:space="preserve"><value>现在: </value></data>
   <data name="Dash_ExplorePastSelfBtn.Content" xml:space="preserve"><value>探索过往的自己</value></data>
@@ -1862,18 +1846,16 @@
   <data name="Dash_TotalRam" xml:space="preserve"><value>{0} 内存</value></data>
   <data name="Dash_GpuVram" xml:space="preserve"><value>显存 {0}</value></data>
   <data name="Dash_IntegratedGpu" xml:space="preserve"><value>集成显卡</value></data>
-  <data name="Dash_PrivacyLocalTitle" xml:space="preserve"><value>100% 私密</value></data>
-  <data name="Dash_PrivacyLocalSummary" xml:space="preserve"><value>所有 AI 处理都在您的硬件上本地运行。您的数据永远不会离开这台电脑。</value></data>
-  <data name="Dash_PrivacyCloudTitle" xml:space="preserve"><value>云服务已启用</value></data>
-  <data name="Dash_PrivacyCloudSummary" xml:space="preserve"><value>您启用的部分功能会将数据发送到这台电脑之外：</value></data>
-  <data name="Dash_PrivacyUnavailableTitle" xml:space="preserve"><value>隐私状态不可用</value></data>
-  <data name="Dash_PrivacyUnavailableSummary" xml:space="preserve"><value>Agent-X 无法确认哪些服务处于启用状态。请打开“设置”进行检查。</value></data>
+  <data name="Dash_PrivacyLocalTitle" xml:space="preserve"><value>没有已启用的云服务</value></data>
+  <data name="Dash_PrivacyLocalSummary" xml:space="preserve"><value>AI 和搜索均在此电脑上运行。</value></data>
+  <data name="Dash_PrivacyCloudTitle" xml:space="preserve"><value>正在使用云服务</value></data>
+  <data name="Dash_PrivacyCloudSummary" xml:space="preserve"><value>以下功能会将数据发送到此电脑之外：</value></data>
+  <data name="Dash_PrivacyUnavailableTitle" xml:space="preserve"><value>无法检查云服务</value></data>
+  <data name="Dash_PrivacyUnavailableSummary" xml:space="preserve"><value>请打开“设置”查看哪些已启用。</value></data>
   <data name="Dash_SetupRequired" xml:space="preserve"><value>需要设置</value></data>
   <data name="Dash_AiStarting" xml:space="preserve"><value>AI 服务正在启动...</value></data>
   <data name="Dash_Initializing" xml:space="preserve"><value>正在初始化...</value></data>
   <data name="Dash_UntitledConversation" xml:space="preserve"><value>未命名会话</value></data>
-  <data name="Dash_ConversationMessagesOne" xml:space="preserve"><value>1 条消息</value></data>
-  <data name="Dash_ConversationMessagesMany" xml:space="preserve"><value>{0} 条消息</value></data>
   <data name="Dash_ActionOpenAnalytics" xml:space="preserve"><value>打开 Analytics</value></data>
   <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>完成索引</value></data>
   <data name="Dash_ActionReviewDocument" xml:space="preserve"><value>查看文档</value></data>
@@ -3239,4 +3221,7 @@
   <data name="Ops_DrillIn" xml:space="preserve"><value>从 Operations 打开：{0}</value></data>
   <data name="Dash_ActionIndexingDetail" xml:space="preserve"><value>尚无法搜索的文档：{0}</value></data>
   <data name="Ops_NoPluginsEnabled" xml:space="preserve"><value>没有已启用的插件</value></data>
+  <data name="Dash_ConversationMessages" xml:space="preserve"><value>消息: {0}</value></data>
+  <data name="Dash_BeliefTopicsChanged" xml:space="preserve"><value>看法发生变化的主题: {0}</value></data>
+  <data name="Dash_BeliefAcknowledgeFailed" xml:space="preserve"><value>无法保存。请重试。</value></data>
 </root>

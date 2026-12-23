@@ -405,139 +405,57 @@ public sealed class DashboardViewModelTests
         navigations.Should().Equal(("Chat", (object?)null));
     }
 
-    // --- Belief card ---
-    // The card said "Your beliefs are consistent" / "No detected contradictions" when no belief
-    // had been recorded at all, so there was nothing to compare.
+    // --- Changed views ---
 
     [Fact]
-    public async Task InitializeAsync_with_no_recorded_beliefs_does_not_claim_they_are_consistent()
+    public async Task InitializeAsync_lists_the_five_largest_changes_and_counts_them_all()
     {
-        _temporalIdentity.Setup(service => service.GetActiveTopicDetailsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new List<ActiveTopic>());
-
+        SetConflicts(7);
         var viewModel = CreateViewModel();
 
         await viewModel.InitializeAsync();
 
-        viewModel.HasBeliefConflicts.Should().BeFalse();
-        viewModel.BeliefConflictsStatus.Should().Be("No beliefs to compare yet");
-        viewModel.BeliefConflictsDetail.Should().Be(
-            "Agent-X has not recorded your views on any topic more than once, so there is nothing to compare yet.");
-        viewModel.BeliefConflictsDetail.Should().NotContain("contradictions");
+        viewModel.BeliefConflicts.Select(conflict => conflict.Id).Should().Equal(1, 2, 3, 4, 5);
+        viewModel.BeliefConflictsCount.Should().Be("Topics on which your view changed: 7");
     }
 
     [Fact]
-    public async Task InitializeAsync_with_recorded_beliefs_and_no_conflict_says_they_are_consistent()
+    public async Task Acknowledging_a_change_shows_the_next_one()
     {
-        // A view recorded twice was compared with itself over time.
-        _temporalIdentity.Setup(service => service.GetActiveTopicDetailsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new List<ActiveTopic>
-            {
-                new("Microservices", new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc), new DateTime(2026, 9, 1, 0, 0, 0, DateTimeKind.Utc))
-            });
-
+        SetConflicts(6);
+        _temporalIdentity.Setup(service => service.AcknowledgeConflictAsync(1, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true)
+            .Callback(() => SetConflicts(5, firstId: 2));
         var viewModel = CreateViewModel();
-
         await viewModel.InitializeAsync();
 
-        viewModel.HasBeliefConflicts.Should().BeFalse();
-        viewModel.BeliefConflictsStatus.Should().Be("Your beliefs are consistent");
-        viewModel.BeliefConflictsDetail.Should().Be("No detected contradictions between your past and current views.");
+        await viewModel.AcknowledgeConflictCommand.ExecuteAsync(viewModel.BeliefConflicts[0]);
+
+        viewModel.BeliefConflicts.Select(conflict => conflict.Id).Should().Equal(2, 3, 4, 5, 6);
+        viewModel.BeliefConflictsCount.Should().Be("Topics on which your view changed: 5");
+        viewModel.BeliefConflictsError.Should().BeEmpty();
     }
 
     [Fact]
-    public async Task InitializeAsync_with_views_recorded_only_once_says_there_is_nothing_to_compare()
+    public async Task An_acknowledgement_that_was_not_saved_keeps_the_change_and_says_so()
     {
-        var once = new DateTime(2026, 9, 1, 0, 0, 0, DateTimeKind.Utc);
-        _temporalIdentity.Setup(service => service.GetActiveTopicDetailsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new List<ActiveTopic> { new("Microservices", once, once) });
-
+        SetConflicts(1);
+        _temporalIdentity.Setup(service => service.AcknowledgeConflictAsync(1, It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("database is locked"));
         var viewModel = CreateViewModel();
-
         await viewModel.InitializeAsync();
 
-        viewModel.BeliefConflictsStatus.Should().Be("No beliefs to compare yet");
+        await viewModel.AcknowledgeConflictCommand.ExecuteAsync(viewModel.BeliefConflicts[0]);
+
+        viewModel.BeliefConflicts.Should().ContainSingle();
+        viewModel.BeliefConflictsError.Should().Be("This could not be saved. Try again.");
     }
 
-    [Fact]
-    public async Task InitializeAsync_asks_for_every_recorded_belief_not_only_recent_ones()
-    {
-        // A belief recorded a year ago still makes "consistent" a claim about something.
-        var viewModel = CreateViewModel();
-
-        await viewModel.InitializeAsync();
-
-        _temporalIdentity.Verify(
-            service => service.GetActiveTopicDetailsAsync(It.Is<int>(days => days >= 36_500), It.IsAny<CancellationToken>()),
-            Times.Once);
-    }
-
-    [Theory]
-    [InlineData(1, "Your view on 1 topic has evolved over time.")]
-    [InlineData(3, "Your views on 3 topics have evolved over time.")]
-    public async Task InitializeAsync_with_conflicts_lists_them(int count, string expectedDetail)
-    {
-        var conflicts = Enumerable.Range(1, count)
-            .Select(i => new BeliefConflictEntity { Id = i, PreviousStance = "before", CurrentStance = "after" })
-            .ToList();
+    private void SetConflicts(int count, int firstId = 1) =>
         _temporalIdentity.Setup(service => service.GetBeliefConflictsAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(conflicts);
-
-        var viewModel = CreateViewModel();
-
-        await viewModel.InitializeAsync();
-
-        viewModel.HasBeliefConflicts.Should().BeTrue();
-        viewModel.BeliefConflictsHeadline.Should().Be(count.ToString());
-        viewModel.BeliefConflictsStatus.Should().Be("Belief evolution detected");
-        viewModel.BeliefConflictsDetail.Should().Be(expectedDetail);
-    }
-
-    [Fact]
-    public async Task AcknowledgingTheLastConflict_says_so_rather_than_claiming_consistency()
-    {
-        var conflict = new BeliefConflictEntity { Id = 7, PreviousStance = "before", CurrentStance = "after" };
-        _temporalIdentity.Setup(service => service.GetBeliefConflictsAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new List<BeliefConflictEntity> { conflict });
-        _temporalIdentity.Setup(service => service.AcknowledgeConflictAsync(7, It.IsAny<CancellationToken>()))
-            .ReturnsAsync(true);
-        var viewModel = CreateViewModel();
-        await viewModel.InitializeAsync();
-
-        await viewModel.AcknowledgeConflictCommand.ExecuteAsync(viewModel.BeliefConflicts.Single());
-
-        viewModel.HasBeliefConflicts.Should().BeFalse();
-        viewModel.BeliefConflictsStatus.Should().Be("No open conflicts");
-        viewModel.BeliefConflictsDetail.Should().Be("All belief conflicts have been acknowledged.");
-    }
-
-    [Fact]
-    public async Task InitializeAsync_when_the_belief_history_cannot_be_read_says_so()
-    {
-        _temporalIdentity.Setup(service => service.GetBeliefConflictsAsync(It.IsAny<CancellationToken>()))
-            .ThrowsAsync(new InvalidOperationException("database unavailable"));
-
-        var viewModel = CreateViewModel();
-
-        await viewModel.InitializeAsync();
-
-        viewModel.HasBeliefConflicts.Should().BeFalse();
-        viewModel.BeliefConflictsStatus.Should().Be("Belief status unavailable");
-        viewModel.BeliefConflictsDetail.Should().Be("Agent-X could not load your belief history.");
-    }
-
-    [Fact]
-    public async Task The_belief_card_is_read_from_the_users_language()
-    {
-        _temporalIdentity.Setup(service => service.GetActiveTopicDetailsAsync(It.IsAny<int>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new List<ActiveTopic>());
-
-        var viewModel = CreateViewModel(localization: ReswLocalization.For("fr"));
-
-        await viewModel.InitializeAsync();
-
-        viewModel.BeliefConflictsStatus.Should().Be("Aucune conviction à comparer pour le moment");
-    }
+            .ReturnsAsync(Enumerable.Range(firstId, count)
+                .Select(id => new BeliefConflictEntity { Id = id, PreviousStance = "before", CurrentStance = "after" })
+                .ToList());
 
     [Fact]
     public async Task InitializeAsync_prefers_exact_targets_when_operations_snapshot_includes_preview_ids()
@@ -760,7 +678,7 @@ public sealed class DashboardViewModelTests
         await viewModel.InitializeAsync();
 
         viewModel.IsFullyPrivate.Should().BeTrue();
-        viewModel.PrivacyTitle.Should().Be("100% Private");
+        viewModel.PrivacyTitle.Should().Be("No cloud service is switched on");
         viewModel.PrivacyDisclosures.Should().BeEmpty();
     }
 
@@ -781,7 +699,7 @@ public sealed class DashboardViewModelTests
         await viewModel.InitializeAsync();
 
         viewModel.IsFullyPrivate.Should().BeFalse();
-        viewModel.PrivacyTitle.Should().Be("Cloud services active");
+        viewModel.PrivacyTitle.Should().Be("Cloud services are in use");
         viewModel.PrivacyDisclosures.Select(item => item.Surface)
             .Should().BeEquivalentTo(new[] { "AI model", "Web search" });
         viewModel.PrivacyDisclosures.Should().Contain(item => item.Detail.Contains("OpenAI"));
@@ -910,7 +828,7 @@ public sealed class DashboardViewModelTests
 
         viewModel.ConnectionStatus.Should().Be("接続を確認しています...");
         viewModel.GpuName.Should().Be("検出しています...");
-        viewModel.PrivacyTitle.Should().Be("100% プライベート");
+        viewModel.PrivacyTitle.Should().BeEmpty("the settings have not been read");
         viewModel.HasOperations.Should().BeFalse("nothing has been read yet");
     }
 
@@ -945,19 +863,34 @@ public sealed class DashboardViewModelTests
     }
 
     [Fact]
-    public async Task InitializeAsync_CountsCollectionDocumentsInTheSingularForOne()
+    public async Task InitializeAsync_lists_document_types_and_collections_as_shares_of_the_vault()
     {
         _collectionService.Setup(service => service.GetAllCollectionsAsync())
             .ReturnsAsync(new[]
             {
                 new CollectionEntity { Id = 1, Name = "Research", DocumentCount = 3 },
-                new CollectionEntity { Id = 2, Name = "Receipts", DocumentCount = 1 }
+                new CollectionEntity { Id = 2, Name = "Receipts", DocumentCount = 1 },
+                new CollectionEntity { Id = 3, Name = "Empty", DocumentCount = 0 }
+            });
+        _documentService.Setup(service => service.GetFileTypeDistributionAsync())
+            .ReturnsAsync(new Dictionary<string, int>
+            {
+                ["pdf"] = 4,
+                ["md"] = 3,
+                ["txt"] = 1,
+                ["docx"] = 1,
+                ["png"] = 1,
+                ["cs"] = 1,
+                ["html"] = 1
             });
         var viewModel = CreateViewModel();
 
         await viewModel.InitializeAsync();
 
-        viewModel.TopCollections.Select(item => item.CountLabel).Should().Equal("Documents: 3", "Documents: 1");
+        viewModel.TopCollections.Select(row => row.Detail).Should().Equal("Documents: 3", "Documents: 1");
+        viewModel.TopCollections[0].Percentage.Should().Be(25, "3 of the 12 documents are in it");
+        viewModel.FileTypes.Select(row => row.Name).Should().Equal("PDF", "MD", "TXT", "DOCX", "PNG", "Other");
+        viewModel.FileTypes[^1].Detail.Should().Be("Documents: 2");
     }
 
     [Fact]

@@ -87,9 +87,9 @@
   <data name="UserGuide_Dashboard_Description.Text" xml:space="preserve"><value>Le tableau de bord est la page sur laquelle Agent-X s'ouvre au démarrage, et Ctrl+D vous y ramène. Sur une seule page que l'on fait défiler, il présente l'état de votre fournisseur d'IA, de votre Coffre-fort de Connaissances et de votre travail récent, avec des boutons vers les pages correspondant à chaque indicateur.</value></data>
   <data name="UserGuide_Dashboard_Features_Title.Text" xml:space="preserve"><value>Ce que vous trouverez sur le Tableau de bord :</value></data>
   <data name="UserGuide_Dashboard_Feature1.Text" xml:space="preserve"><value>État de l'IA et recherche rapide : La carte du haut indique le fournisseur d'IA actif (le modèle intégré par défaut), s'il est joignable et le modèle en cours ; si le fournisseur est injoignable, elle indique ce qu'il faut vérifier pour ce fournisseur. Configurer l'IA ouvre les Paramètres. Tapez dans la zone de recherche située en dessous et appuyez sur Entrée pour ouvrir la Recherche sémantique avec votre requête.</value></data>
-  <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Chiffres du coffre-fort et du système : Un afficheur indique le nombre de documents et de collections, l'espace occupé par vos documents et la part déjà indexée, vos conversations et les jetons utilisés, ainsi que votre GPU, votre RAM et votre mémoire vidéo. Répartition par type de fichier et Collections principales détaillent le coffre-fort. Les dernières lignes de la page disent si un service envoie des données hors de votre ordinateur, et lesquels.</value></data>
+  <data name="UserGuide_Dashboard_Feature2.Text" xml:space="preserve"><value>Chiffres du coffre-fort et du système : Un afficheur indique le nombre de documents et de collections, l'espace occupé par vos documents et la part déjà indexée, vos conversations et les jetons utilisés, ainsi que votre GPU, votre RAM et votre mémoire vidéo. Types de documents et Collections principales détaillent le coffre-fort. Les dernières lignes de la page disent si un service envoie des données hors de votre ordinateur, et lesquels.</value></data>
   <data name="UserGuide_Dashboard_Feature3.Text" xml:space="preserve"><value>Travail récent et opérations : Documents récents et Conversations récentes listent vos derniers imports et conversations ; cliquez sur un élément pour l'ouvrir, ou sur Tout afficher pour ouvrir le Coffre-fort de Connaissances ou AI Chat. L'Aperçu des opérations a un voyant pour les résumés des conversations, la Smart Inbox, la synchronisation, les workflows, et les connecteurs et plugins ; Ouvrir Operations montre les détails.</value></data>
-  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>Prochaines étapes et évolution des convictions : La liste propose la suite, par exemple indexer des documents en attente, trier la Smart Inbox ou créer un workflow. L'évolution de vos convictions apparaît dès qu'une position enregistrée a changé. Elle liste jusqu'à cinq sujets avec la position antérieure, la position actuelle et l'ampleur du changement ; validez-en un pour l'écarter définitivement, ou ouvrez Moi d'avant.</value></data>
+  <data name="UserGuide_Dashboard_Feature4.Text" xml:space="preserve"><value>Prochaines étapes et évolution des convictions : La liste propose la suite, par exemple indexer des documents en attente, trier la Smart Inbox ou créer un workflow. L'évolution de vos convictions apparaît dès qu'une position enregistrée a changé. Elle liste jusqu'à cinq sujets avec la position antérieure et la position actuelle ; validez-en un pour l'écarter définitivement, ou ouvrez Moi d'avant.</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Title.Text" xml:space="preserve"><value>Le bouton éclairé</value></data>
   <data name="UserGuide_Dashboard_QuickActions_Description.Text" xml:space="preserve"><value>Le bouton éclairé à côté de l'état de l'IA est la prochaine chose à faire. Il porte l'un de ces deux noms :</value></data>
   <data name="UserGuide_Dashboard_QuickAction1_Title.Text" xml:space="preserve"><value>Configurer l'IA</value></data>
@@ -290,7 +290,7 @@
   <data name="UserGuide_TemporalIdentity_BeliefEvolution_Title.Text" xml:space="preserve"><value>Évolution des convictions</value></data>
   <data name="UserGuide_TemporalIdentity_BeliefEvolution_Description.Text" xml:space="preserve"><value>Il n'y a pas de vue chronologique. Sur la page Moi d'avant, saisissez un sujet tel qu'il a été enregistré (les majuscules n'importent pas) et cliquez sur Afficher l'évolution des convictions : la page indique depuis quel mois la conviction est suivie et si elle a changé, et affiche la position actuelle avec son niveau de confiance. L'ancienne position figure sur la carte des convictions du tableau de bord, pas ici. Obtenir les sujets actifs liste les sujets enregistrés au cours des 30 derniers jours.</value></data>
   <data name="UserGuide_TemporalIdentity_Conflicts_Title.Text" xml:space="preserve"><value>Détection des conflits</value></data>
-  <data name="UserGuide_TemporalIdentity_Conflicts_Description.Text" xml:space="preserve"><value>Chaque changement enregistré est un conflit de convictions. La carte L'évolution de vos convictions du tableau de bord liste jusqu'à cinq conflits non traités, le plus grand changement d'abord, avec le sujet, l'ancienne et l'actuelle position et l'ampleur du changement. Accusez réception d'un conflit pour le masquer définitivement. Il n'y a ni choix de résolution ni réglage de confiance, et accuser réception n'apprend rien au détecteur.</value></data>
+  <data name="UserGuide_TemporalIdentity_Conflicts_Description.Text" xml:space="preserve"><value>Chaque changement enregistré est un conflit de convictions. La carte L'évolution de vos convictions du tableau de bord liste jusqu'à cinq conflits non traités, le plus grand changement d'abord, avec le sujet, l'ancienne et l'actuelle position. Accusez réception d'un conflit pour le masquer définitivement. Il n'y a ni choix de résolution ni réglage de confiance, et accuser réception n'apprend rien au détecteur.</value></data>
   <data name="UserGuide_TemporalIdentity_Conflicts1.Text" xml:space="preserve"><value>Voyez un conflit comme une invitation à réfléchir, pas comme un verdict. Les positions sont des phrases que vous avez écrites et le changement n'est mesuré qu'avec le score des listes de mots : une phrase reformulée peut ressembler à un changement d'avis, tandis qu'un vrai revirement peut passer inaperçu.</value></data>
   <data name="UserGuide_TemporalIdentity_Conflicts2.Text" xml:space="preserve"><value>Une carte de conflit affiche le sujet, les deux positions et l'ampleur du changement (entre 0,5 et 2). Elle ne renvoie pas aux conversations d'origine, n'indique pas le temps écoulé entre les deux positions, n'ajoute aucune analyse d'IA et ne peut pas être annotée.</value></data>
   <data name="UserGuide_PastSelf_Title.Text" xml:space="preserve"><value>Moi d'avant</value></data>
@@ -1042,17 +1042,6 @@
   <data name="Chat_GenerationFailedHint" xml:space="preserve"><value>Une erreur s'est produite lors de la génération d'une réponse. {0}</value></data>
   <data name="Chat_OfflineProviderUnavailable" xml:space="preserve"><value>Impossible de générer une réponse : {0} n'est pas disponible.</value></data>
   <data name="Chat_OfflineNoProvider" xml:space="preserve"><value>Impossible de générer une réponse : le fournisseur d'IA n'est pas disponible.</value></data>
-  <data name="Dash_BeliefEvolvedStatus" xml:space="preserve"><value>Évolution des convictions détectée</value></data>
-  <data name="Dash_BeliefEvolvedDetailOne" xml:space="preserve"><value>Votre point de vue sur 1 sujet a évolué au fil du temps.</value></data>
-  <data name="Dash_BeliefEvolvedDetailMany" xml:space="preserve"><value>Vos points de vue sur {0} sujets ont évolué au fil du temps.</value></data>
-  <data name="Dash_BeliefNoneStatus" xml:space="preserve"><value>Aucune conviction à comparer pour le moment</value></data>
-  <data name="Dash_BeliefNoneDetail" xml:space="preserve"><value>Agent-X n'a enregistré vos points de vue sur aucun sujet plus d'une fois, il n'y a donc encore rien à comparer.</value></data>
-  <data name="Dash_BeliefConsistentStatus" xml:space="preserve"><value>Vos convictions sont cohérentes</value></data>
-  <data name="Dash_BeliefConsistentDetail" xml:space="preserve"><value>Aucune contradiction détectée entre vos points de vue passés et actuels.</value></data>
-  <data name="Dash_BeliefAcknowledgedStatus" xml:space="preserve"><value>Aucun conflit en attente</value></data>
-  <data name="Dash_BeliefAcknowledgedDetail" xml:space="preserve"><value>Tous les conflits de convictions ont été pris en compte.</value></data>
-  <data name="Dash_BeliefUnavailableStatus" xml:space="preserve"><value>État des convictions indisponible</value></data>
-  <data name="Dash_BeliefUnavailableDetail" xml:space="preserve"><value>Agent-X n'a pas pu charger l'historique de vos convictions.</value></data>
   <data name="Chat_CodeCopy" xml:space="preserve"><value>Copier</value></data>
   <data name="Chat_CodeCopied" xml:space="preserve"><value>Copié !</value></data>
   <data name="Chat_MemoriesTitle.Text" xml:space="preserve"><value>Mémoires</value></data>
@@ -1106,7 +1095,6 @@
   <data name="Main_Settings2.Text" xml:space="preserve"><value>Paramètres</value></data>
   <data name="Main_Exit.Text" xml:space="preserve"><value>Quitter</value></data>
   <data name="Dash_Title.Text" xml:space="preserve"><value>TABLEAU DE BORD</value></data>
-  <data name="Dash_Subtitle.Text" xml:space="preserve"><value>Vos documents et conversations restent sur cet ordinateur, sauf si vous choisissez un fournisseur d'IA dans le cloud ou configurez la recherche web.</value></data>
   <data name="Dash_RefreshBtn.Content" xml:space="preserve"><value>Actualiser</value></data>
   <data name="Dash_SetupAiBtn.Content" xml:space="preserve"><value>Configurer l'IA</value></data>
   <data name="Dash_SearchBox.PlaceholderText" xml:space="preserve"><value>Rechercher dans votre coffre-fort</value></data>
@@ -1120,12 +1108,8 @@
   <data name="Dash_ViewAllConvBtn.Content" xml:space="preserve"><value>Tout afficher</value></data>
   <data name="Dash_NoConvTitle.Text" xml:space="preserve"><value>Pas encore de conversations</value></data>
   <data name="Dash_NoConvHint.Text" xml:space="preserve"><value>Démarrez une discussion pour voir vos conversations ici</value></data>
-  <data name="Dash_FileTypesTitle.Text" xml:space="preserve"><value>Répartition par type de fichier</value></data>
-  <data name="Dash_NoDataYet.Text" xml:space="preserve"><value>Pas encore de données</value></data>
   <data name="Dash_TopCollectionsTitle.Text" xml:space="preserve"><value>Collections principales</value></data>
-  <data name="Dash_NoCollectionsYet.Text" xml:space="preserve"><value>Pas encore de collections</value></data>
   <data name="Dash_BeliefTitle.Text" xml:space="preserve"><value>L'évolution de vos convictions</value></data>
-  <data name="Dash_MagnitudeRun.Text" xml:space="preserve"><value>Ampleur : </value></data>
   <data name="Dash_PreviouslyRun.Text" xml:space="preserve"><value>Auparavant : </value></data>
   <data name="Dash_CurrentlyRun.Text" xml:space="preserve"><value>Actuellement : </value></data>
   <data name="Dash_ExplorePastSelfBtn.Content" xml:space="preserve"><value>Explorer votre moi d'avant</value></data>
@@ -1862,18 +1846,16 @@
   <data name="Dash_TotalRam" xml:space="preserve"><value>{0} de RAM</value></data>
   <data name="Dash_GpuVram" xml:space="preserve"><value>{0} de VRAM</value></data>
   <data name="Dash_IntegratedGpu" xml:space="preserve"><value>GPU intégré</value></data>
-  <data name="Dash_PrivacyLocalTitle" xml:space="preserve"><value>100 % privé</value></data>
-  <data name="Dash_PrivacyLocalSummary" xml:space="preserve"><value>Tout le traitement IA s'exécute localement sur votre matériel. Vos données ne quittent jamais cette machine.</value></data>
-  <data name="Dash_PrivacyCloudTitle" xml:space="preserve"><value>Services cloud actifs</value></data>
-  <data name="Dash_PrivacyCloudSummary" xml:space="preserve"><value>Certaines fonctionnalités que vous avez activées envoient des données hors de cette machine :</value></data>
-  <data name="Dash_PrivacyUnavailableTitle" xml:space="preserve"><value>État de confidentialité indisponible</value></data>
-  <data name="Dash_PrivacyUnavailableSummary" xml:space="preserve"><value>Agent-X n'a pas pu confirmer quels services sont actifs. Ouvrez les Paramètres pour vérifier.</value></data>
+  <data name="Dash_PrivacyLocalTitle" xml:space="preserve"><value>Aucun service cloud n'est activé</value></data>
+  <data name="Dash_PrivacyLocalSummary" xml:space="preserve"><value>L'IA et la recherche s'exécutent sur cet ordinateur.</value></data>
+  <data name="Dash_PrivacyCloudTitle" xml:space="preserve"><value>Des services cloud sont utilisés</value></data>
+  <data name="Dash_PrivacyCloudSummary" xml:space="preserve"><value>Ces fonctionnalités envoient des données hors de cet ordinateur :</value></data>
+  <data name="Dash_PrivacyUnavailableTitle" xml:space="preserve"><value>Impossible de vérifier les services cloud</value></data>
+  <data name="Dash_PrivacyUnavailableSummary" xml:space="preserve"><value>Ouvrez les Paramètres pour voir lesquels sont activés.</value></data>
   <data name="Dash_SetupRequired" xml:space="preserve"><value>Configuration requise</value></data>
   <data name="Dash_AiStarting" xml:space="preserve"><value>Démarrage du service IA...</value></data>
   <data name="Dash_Initializing" xml:space="preserve"><value>Initialisation...</value></data>
   <data name="Dash_UntitledConversation" xml:space="preserve"><value>Conversation sans titre</value></data>
-  <data name="Dash_ConversationMessagesOne" xml:space="preserve"><value>1 message</value></data>
-  <data name="Dash_ConversationMessagesMany" xml:space="preserve"><value>{0} messages</value></data>
   <data name="Dash_ActionOpenAnalytics" xml:space="preserve"><value>Ouvrir Analytics</value></data>
   <data name="Dash_ActionIndexingTitle" xml:space="preserve"><value>Terminer l'indexation</value></data>
   <data name="Dash_ActionReviewDocument" xml:space="preserve"><value>Examiner le document</value></data>
@@ -3239,4 +3221,7 @@
   <data name="Ops_DrillIn" xml:space="preserve"><value>Ouvert depuis Operations : {0}</value></data>
   <data name="Dash_ActionIndexingDetail" xml:space="preserve"><value>Documents pas encore consultables par la recherche : {0}</value></data>
   <data name="Ops_NoPluginsEnabled" xml:space="preserve"><value>Aucun plugin n'est activé</value></data>
+  <data name="Dash_ConversationMessages" xml:space="preserve"><value>Messages : {0}</value></data>
+  <data name="Dash_BeliefTopicsChanged" xml:space="preserve"><value>Sujets sur lesquels votre avis a changé : {0}</value></data>
+  <data name="Dash_BeliefAcknowledgeFailed" xml:space="preserve"><value>Enregistrement impossible. Réessayez.</value></data>
 </root>
