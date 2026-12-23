@@ -5,6 +5,9 @@
  * NEVER uses innerHTML, eval(), or Function() constructor.
  */
 
+import { ALL_SITES } from '../all-sites';
+import { describeTabResults, TabClipResult } from '../tab-results';
+
 // -- Elements -----------------------------------------------------------------
 
 const connectionLed = byId('connectionLed', HTMLElement);
@@ -165,12 +168,9 @@ async function clipPage(mode: ClipMode): Promise<void> {
   });
 }
 
-/** Hosts "All Tabs" needs to read tabs other than the one the toolbar button was clicked on. */
-const ALL_SITES = { origins: ['http://*/*', 'https://*/*'] };
-
 /**
  * Asks for the optional all-sites host permission. It is the first await in the click handler so
- * it still runs inside the user gesture the browser requires; a permission that is already granted
+ * it still runs inside the user gesture the browser requires; one that the user granted before
  * resolves without a prompt. If the user declines, only tabs the extension may already read are
  * clipped and the rest are reported as skipped.
  */
@@ -192,16 +192,8 @@ async function clipAllTabs(): Promise<void> {
       return;
     }
 
-    const results = response.data as { status: string }[];
-    const count = (status: string): number => results.filter((result) => result.status === status).length;
-    const sent = count('clipped');
-    const skipped = count('skipped');
-    const failed = count('error');
-
-    const parts = [`Tabs in the Smart Inbox: ${sent} of ${results.length}.`];
-    if (skipped > 0) parts.push(`Without text or access: ${skipped}.`);
-    if (failed > 0) parts.push(`Not sent: ${failed}.`);
-    show(clipResult, sent === 0 ? 'fault' : sent < results.length ? 'hold' : 'go', parts.join(' '));
+    const { tone, text } = describeTabResults(response.data as TabClipResult[]);
+    show(clipResult, tone, text);
   });
 }
 

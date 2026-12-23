@@ -645,7 +645,7 @@ Synced events and messages are accepted into the vault automatically as document
 
 ### Browser Extension
 
-`browser-extension/` holds the Agent-X Web Clipper, a Manifest V3 extension written in TypeScript. Paste the API Token from Settings > Connections into its popup and choose **Pair**; it then sends pages to `POST /api/inbox/clip`, and they wait in the Smart Inbox. The popup reads "Connected" when paired, "Not paired" without an accepted token and "Not running" when Agent-X or its local API is off.
+`browser-extension/` holds the Agent-X Web Clipper, a Manifest V3 extension written in TypeScript. Paste the API Token from Settings > Connections into its popup and choose **Pair**; it then sends pages to `POST /api/inbox/clip`, and they wait in the Smart Inbox. **All Tabs** asks the browser for access to all sites, reads the tabs of the window and gives the access back. The popup reads "Connected" when paired, "Not paired" without an accepted token and "Not running" when Agent-X or its local API is off.
 
 ### Android Companion
 

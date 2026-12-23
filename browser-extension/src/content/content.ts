@@ -2,7 +2,7 @@
  * Content Script - runs in the extension's isolated world of the page being clipped.
  *
  * Not declared in manifest.json: the background service worker injects this file on demand with
- * chrome.scripting.executeScript (under activeTab, or an optional host permission for "Clip All
+ * chrome.scripting.executeScript (under activeTab, or an optional host permission for "All
  * Tabs"), so it also works in tabs that were already open when the extension was installed or
  * updated. Injecting it defines one extraction entry point; the worker then calls
  * globalThis.__agentxClipper.extract(mode) and receives the result as the injection result.
@@ -28,7 +28,8 @@ function extract(mode: string): ExtractedPage | { error: string } {
         return extractSelection();
     }
   } catch (err) {
-    return { error: err instanceof Error ? err.message : 'Unknown extraction error' };
+    console.warn('Agent-X Web Clipper: the page could not be read', err);
+    return { error: 'The page could not be read.' };
   }
 }
 

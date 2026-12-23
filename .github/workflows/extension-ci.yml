@@ -1,7 +1,7 @@
 name: Extension CI
 
-# AX-QA-006: the browser extension previously had no CI gate. This lints, type-checks, and builds the
-# extension and audits its whole dependency tree on every change under browser-extension/.
+# AX-QA-006: the browser extension previously had no CI gate. This lints, type-checks, tests and builds
+# the extension and audits its whole dependency tree on every change under browser-extension/.
 
 on:
   push:
@@ -26,7 +26,7 @@ defaults:
 
 jobs:
   build:
-    name: Lint, typecheck, build, audit
+    name: Lint, typecheck, test, build, audit
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -47,6 +47,9 @@ jobs:
 
       - name: Typecheck
         run: npm run typecheck
+
+      - name: Test
+        run: npm test
 
       - name: Build (production)
         run: npm run build

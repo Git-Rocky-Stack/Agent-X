@@ -82,6 +82,7 @@ publish/
 ## Node.js (browser extension)
 node_modules/
 browser-extension/dist/
+browser-extension/test-out/
 
 ## Claude / Loki development tooling
 ## verify-ignore is the exception: it is the disposition record for the repository

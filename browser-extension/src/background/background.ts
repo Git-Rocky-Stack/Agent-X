@@ -2,12 +2,14 @@
  * Background Service Worker
  *
  * Orchestrates clipping: receives commands from the popup, injects the extractor into the target
- * tab on demand (chrome.scripting), then posts results to the AgentX API. It is the only context
+ * tab on demand (chrome.scripting), then posts results to the Agent-X API. It is the only context
  * that uses the API token.
  */
 
+import { ALL_SITES } from '../all-sites';
 import { AgentXApi, AgentXError, ClipRequest } from '../api/agentx-api';
 import { ExtractedPage } from '../content/extractors';
+import { TabClipResult } from '../tab-results';
 
 const api = new AgentXApi();
 
@@ -28,8 +30,7 @@ async function loadApiToken(): Promise<void> {
 }
 
 // MV3 workers are started on demand, often by the very message that needs the token, so every
-// handler awaits this before calling the API (it used to be fire-and-forget, and the first clip
-// after a wake-up could go out without a token and fail with 401).
+// handler awaits this before calling the API.
 const tokenReady = loadApiToken();
 
 /**
@@ -118,7 +119,7 @@ class NoAccessError extends Error {}
 /**
  * Injects the extractor into a tab and runs it. Works under the activeTab grant for the tab the
  * user clicked the toolbar button on, and in other tabs only with the optional host permission
- * requested by "Clip All Tabs". Browser pages (chrome://, the Web Store, the PDF viewer) never
+ * requested by "All Tabs". Browser pages (chrome://, the Web Store, the PDF viewer) never
  * allow injection.
  */
 async function extractFromTab(tabId: number, mode: string): Promise<ExtractPageResponse | undefined> {
@@ -179,6 +180,22 @@ chrome.runtime.onMessage.addListener(
     }
   }
 );
+
+// -- Access to all sites -----------------------------------------------------
+
+let isReadingTabs = false;
+
+/**
+ * Gives back the access to all sites that the popup asked for. The browser grants it again without
+ * a question the next time, because the user agreed to it once.
+ */
+async function releaseAllSites(): Promise<void> {
+  try {
+    await chrome.permissions.remove(ALL_SITES);
+  } catch (err) {
+    console.warn('Agent-X Web Clipper: the access to all sites was not given back', err);
+  }
+}
 
 // -- Handlers ---------------------------------------------------------------
 
@@ -249,10 +266,14 @@ async function handleClipPage(mode: string, sendResponse: (r: unknown) => void):
 }
 
 /**
- * Reports whether AgentX is reachable (public probe) and whether the stored token is accepted
+ * Reports whether Agent-X is reachable (public probe) and whether the stored token is accepted
  * (authenticated probe), so the popup never shows "connected" for an unpaired or revoked token.
+ *
+ * The popup asks this whenever it opens. The browser's question about the access to all sites can
+ * close the popup before the tabs are read, so access left from that is given back here.
  */
 async function handleCheckConnection(sendResponse: (r: unknown) => void): Promise<void> {
+  if (!isReadingTabs) await releaseAllSites();
   await tokenReady;
 
   const health = await api.checkHealth().catch(() => null);
@@ -267,8 +288,8 @@ async function handleCheckConnection(sendResponse: (r: unknown) => void): Promis
 }
 
 /**
- * Validates a pasted token against AgentX before storing it. A token AgentX rejects is not
- * stored; one that cannot be checked because AgentX is not running is stored and reported as
+ * Validates a pasted token against Agent-X before storing it. A token Agent-X rejects is not
+ * stored; one that cannot be checked because Agent-X is not running is stored and reported as
  * unverified. An empty token unpairs.
  */
 async function handlePair(rawToken: string, sendResponse: (r: unknown) => void): Promise<void> {
@@ -305,73 +326,76 @@ async function handlePair(rawToken: string, sendResponse: (r: unknown) => void):
   }
 }
 
-interface TabClipResult {
-  title: string;
-  url: string;
-  status: 'clipped' | 'skipped' | 'error';
-  error?: string;
-}
-
 /**
  * Clips every tab in the current window in reader mode and reports every tab: clipped, skipped
  * (the browser does not let the extension read it, or it has no text) or error. The source URL is
  * the one the page itself reports (location.href): without the "tabs" permission, tab.url is
- * hidden for every tab except the active one, which made the old loop skip all other tabs and
- * report "Clipped 1/1".
+ * hidden for every tab except the active one.
  */
 async function handleClipAllTabs(sendResponse: (r: unknown) => void): Promise<void> {
+  isReadingTabs = true;
+  let response: unknown;
   try {
-    await tokenReady;
+    response = { success: true, data: await clipAllTabs() };
+  } catch (err) {
+    response = { success: false, error: describe(err, 'The tabs were not sent. Try again.') };
+  } finally {
+    await releaseAllSites();
+    isReadingTabs = false;
+  }
 
-    const tabs = await chrome.tabs.query({ currentWindow: true });
-    const results: TabClipResult[] = [];
+  sendResponse(response);
+}
 
-    for (const tab of tabs) {
-      const title = tab.title ?? 'Untitled';
-      const url = tab.url ?? '';
+async function clipAllTabs(): Promise<TabClipResult[]> {
+  await tokenReady;
 
-      if (tab.id === undefined) {
-        results.push({ title, url, status: 'skipped', error: 'Tab has no id.' });
-        continue;
-      }
+  const tabs = await chrome.tabs.query({ currentWindow: true });
+  const results: TabClipResult[] = [];
 
-      if (tab.discarded) {
-        results.push({ title, url, status: 'skipped', error: 'Tab is unloaded. Open it, then clip again.' });
-        continue;
-      }
+  for (const tab of tabs) {
+    const title = tab.title ?? 'Untitled';
+    const url = tab.url ?? '';
 
-      try {
-        const extraction = await extractFromTab(tab.id, 'reader');
-
-        if (!extraction || isExtractionErrorResponse(extraction) || !extraction.content.trim()) {
-          const skippedError = isExtractionErrorResponse(extraction)
-            ? extraction.error
-            : 'No text to clip.';
-
-          results.push({ title, url, status: 'skipped', error: skippedError });
-          continue;
-        }
-
-        const page = extraction;
-        const result = await api.clipToInbox(toClipRequest(page, 'reader'));
-
-        await addRecentClip({
-          title: page.title,
-          url: page.url,
-          mode: 'reader',
-          timestamp: Date.now(),
-          inboxItemId: result.inboxItemId,
-        });
-
-        results.push({ title: page.title, url: page.url, status: 'clipped' });
-      } catch (err) {
-        const status = err instanceof NoAccessError ? 'skipped' : 'error';
-        results.push({ title, url, status, error: describe(err, 'The tab was not sent.') });
-      }
+    if (tab.id === undefined) {
+      results.push({ title, url, status: 'skipped', error: 'Tab has no id.' });
+      continue;
     }
 
-    sendResponse({ success: true, data: results });
-  } catch (err) {
-    sendResponse({ success: false, error: describe(err, 'The tabs were not sent. Try again.') });
+    if (tab.discarded) {
+      results.push({ title, url, status: 'skipped', error: 'Tab is unloaded. Open it, then clip again.' });
+      continue;
+    }
+
+    try {
+      const extraction = await extractFromTab(tab.id, 'reader');
+
+      if (!extraction || isExtractionErrorResponse(extraction) || !extraction.content.trim()) {
+        const skippedError = isExtractionErrorResponse(extraction)
+          ? extraction.error
+          : 'No text to clip.';
+
+        results.push({ title, url, status: 'skipped', error: skippedError });
+        continue;
+      }
+
+      const page = extraction;
+      const result = await api.clipToInbox(toClipRequest(page, 'reader'));
+
+      await addRecentClip({
+        title: page.title,
+        url: page.url,
+        mode: 'reader',
+        timestamp: Date.now(),
+        inboxItemId: result.inboxItemId,
+      });
+
+      results.push({ title: page.title, url: page.url, status: 'clipped' });
+    } catch (err) {
+      const status = err instanceof NoAccessError ? 'skipped' : 'error';
+      results.push({ title, url, status, error: describe(err, 'Try again.') });
+    }
   }
+
+  return results;
 }

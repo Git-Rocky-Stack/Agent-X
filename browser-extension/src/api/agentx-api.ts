@@ -1,7 +1,7 @@
 /**
- * AgentX API Client
+ * Agent-X API Client
  *
- * Communicates with the AgentX desktop app's local REST API.
+ * Communicates with the Agent-X desktop app's local REST API.
  * All requests go to localhost:9846 only.
  */
 
@@ -36,7 +36,7 @@ export interface ExtensionHealthResponse {
 /** Outcome of validating a token against the authenticated GET /api/auth/check route. */
 export type AuthCheckResult = 'valid' | 'rejected';
 
-/** Generic API envelope matching AgentX's ApiResponse<T> */
+/** Generic API envelope matching Agent-X's ApiResponse<T> */
 interface ApiResponse<T> {
   success: boolean;
   data?: T;
@@ -116,7 +116,7 @@ export class AgentXApi {
 
   /**
    * Validates a token (the current one by default) against GET /api/auth/check, which, unlike the
-   * public health probe, rejects a missing or wrong token with 401. Throws when AgentX cannot be
+   * public health probe, rejects a missing or wrong token with 401. Throws when Agent-X cannot be
    * reached or answers with anything other than success or 401.
    */
   async checkAuth(token: string | null = this.token): Promise<AuthCheckResult> {
@@ -134,7 +134,7 @@ export class AgentXApi {
     return 'valid';
   }
 
-  /** Check if AgentX is running and the inbox is available. */
+  /** Check if Agent-X is running and the inbox is available. */
   async checkHealth(): Promise<ExtensionHealthResponse> {
     const response = await fetch(`${this.baseUrl}/api/extension/health`);
     if (!response.ok) {
@@ -153,7 +153,7 @@ export class AgentXApi {
     return envelope.data;
   }
 
-  /** Clip content to the AgentX Smart Inbox. */
+  /** Clip content to the Agent-X Smart Inbox. */
   async clipToInbox(clip: ClipRequest): Promise<ClipResponse> {
     let response: Response;
     try {
