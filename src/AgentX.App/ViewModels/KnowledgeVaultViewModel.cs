@@ -640,7 +640,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
 
         // The preview's passage and annotations follow the previewed document. The load
         // handles its own failures.
-        _ = Notes.ShowDocumentAsync(value?.Id);
+        _ = Notes.ShowDocumentAsync(value?.Id, value?.FileName);
 
         if (value is null)
         {

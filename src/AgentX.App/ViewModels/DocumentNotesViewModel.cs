@@ -33,6 +33,7 @@ public partial class DocumentNotesViewModel : ObservableObject
     private int _documentGeneration;
     private int _passageGeneration;
     private long? _documentId;
+    private string? _documentName;
     private AnnotationPassage? _passage;
     private AnnotationRange? _draftRange;
 
@@ -41,6 +42,12 @@ public partial class DocumentNotesViewModel : ObservableObject
         _annotations = annotations;
         _localization = localization;
     }
+
+    /// <summary>
+    /// Asks the user before an annotation is deleted. The page attaches it; without a handler
+    /// nothing is deleted.
+    /// </summary>
+    public Func<ConfirmationRequest, Task<bool>>? ConfirmDestructiveActionAsync { get; set; }
 
     // Passage
 
@@ -111,8 +118,9 @@ public partial class DocumentNotesViewModel : ObservableObject
     /// <summary>
     /// Shows <paramref name="documentId"/>: its first passage and its annotations. Null clears
     /// the panel. Showing the document already shown keeps the passage and the draft.
+    /// <paramref name="documentName"/> is the name used when the user is asked about it.
     /// </summary>
-    public async Task ShowDocumentAsync(long? documentId)
+    public async Task ShowDocumentAsync(long? documentId, string? documentName = null)
     {
         if (documentId == _documentId)
         {
@@ -122,6 +130,7 @@ public partial class DocumentNotesViewModel : ObservableObject
         var documentGeneration = ++_documentGeneration;
         var passageGeneration = ++_passageGeneration;
         _documentId = documentId;
+        _documentName = documentName;
         ApplyPassage(null);
         ClearDraft();
         StatusMessage = string.Empty;
@@ -308,11 +317,28 @@ public partial class DocumentNotesViewModel : ObservableObject
         StatusMessage = string.Empty;
     }
 
+    /// <summary>
+    /// Deletes an annotation, its highlight and note, once the user confirms. The document it
+    /// belongs to is not changed.
+    /// </summary>
     [RelayCommand]
     private async Task DeleteAnnotationAsync(long annotationId)
     {
         if (_annotations is null)
         {
+            return;
+        }
+
+        var question = new ConfirmationRequest(
+            _localization.GetString("Annot_DeleteConfirmTitle"),
+            _localization.GetString(
+                "Annot_DeleteConfirmMessage",
+                _documentName ?? _localization.GetString("Annot_UnknownDocument")),
+            _localization.GetString("Annot_DeleteConfirmButton"),
+            _localization.GetString("Annot_ConfirmCancelButton"));
+        if (!await question.IsConfirmedByAsync(ConfirmDestructiveActionAsync))
+        {
+            Log.Information("Delete of annotation {AnnotationId} was not confirmed", annotationId);
             return;
         }
 

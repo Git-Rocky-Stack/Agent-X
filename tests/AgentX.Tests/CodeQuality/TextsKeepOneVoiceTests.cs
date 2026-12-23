@@ -20,8 +20,39 @@ public sealed class TextsKeepOneVoiceTests
 
     [Theory]
     [InlineData("de", "Konversation")]
+    [InlineData("de", "[Ii]ndizier")]
+    [InlineData("fr", "[\u00c9\u00e9]tiquette(?! (de locuteur|Coffre-fort))")]
     public void One_thing_has_one_name(string locale, string otherName) =>
         TextsWith(locale, otherName).Should().BeEmpty();
+
+    /// <summary>
+    /// Each language sets its own quotation marks. The workflow step settings are JSON, which
+    /// knows only the straight one.
+    /// </summary>
+    [Theory]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
+    [InlineData("ja")]
+    [InlineData("zh-CN")]
+    public void Quotations_use_the_marks_of_the_language(string locale) =>
+        TextsWith(locale, "\"")
+            .Where(text => !text.StartsWith("WfBuilder_StepSettings", StringComparison.Ordinal))
+            .Should().BeEmpty();
+
+    /// <summary>
+    /// Two facts are kept apart by a comma, a colon or a new line, never by a bar, a dot or a
+    /// dash, and work in progress is shown by its lamp, not by trailing dots.
+    /// </summary>
+    [Theory]
+    [InlineData("en-US")]
+    [InlineData("de")]
+    [InlineData("es")]
+    [InlineData("fr")]
+    [InlineData("ja")]
+    [InlineData("zh-CN")]
+    public void Texts_hold_no_ornament(string locale) =>
+        TextsWith(locale, @" [|\u00b7\u2022-] |[\u2013\u2014\u2026]|\.\.\.$").Should().BeEmpty();
 
     [Theory]
     [InlineData("de")]

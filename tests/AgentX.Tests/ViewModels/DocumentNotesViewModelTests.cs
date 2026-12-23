@@ -254,15 +254,44 @@ public sealed class DocumentNotesViewModelTests
         _annotations.Setup(service => service.GetAnnotationsForDocumentAsync(7))
             .ReturnsAsync([Annotation(1, "Latency", createdMinutesAgo: 3), Annotation(2, "heroics", createdMinutesAgo: 1)]);
         var viewModel = CreateViewModel();
-        await viewModel.ShowDocumentAsync(7);
+        var questions = new List<ConfirmationRequest>();
+        viewModel.ConfirmDestructiveActionAsync = request =>
+        {
+            questions.Add(request);
+            return Task.FromResult(true);
+        };
+        await viewModel.ShowDocumentAsync(7, "budgets.md");
 
         await viewModel.DeleteAnnotationCommand.ExecuteAsync(2L);
+
+        questions.Should().ContainSingle();
+        questions[0].Title.Should().Be("Delete annotation?");
+        questions[0].Message.Should().Contain("\"budgets.md\"");
 
         _annotations.Verify(service => service.DeleteAnnotationAsync(2), Times.Once);
         viewModel.Annotations.Select(a => a.Id).Should().Equal(1L);
 
         await viewModel.DeleteAnnotationCommand.ExecuteAsync(1L);
         viewModel.HasAnnotations.Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task DeleteAnnotation_WithoutAYes_DeletesNothing(bool isAsked)
+    {
+        SetupPassages(7, PassageText);
+        _annotations.Setup(service => service.GetAnnotationsForDocumentAsync(7))
+            .ReturnsAsync([Annotation(1, "Latency", createdMinutesAgo: 3)]);
+        var viewModel = CreateViewModel();
+        viewModel.ConfirmDestructiveActionAsync = isAsked ? _ => Task.FromResult(false) : null;
+        await viewModel.ShowDocumentAsync(7);
+
+        await viewModel.DeleteAnnotationCommand.ExecuteAsync(1L);
+
+        _annotations.Verify(service => service.DeleteAnnotationAsync(It.IsAny<long>()), Times.Never);
+        viewModel.Annotations.Should().ContainSingle();
+        viewModel.StatusMessage.Should().BeEmpty();
     }
 
     [Fact]
@@ -274,6 +303,7 @@ public sealed class DocumentNotesViewModelTests
         _annotations.Setup(service => service.DeleteAnnotationAsync(1))
             .ThrowsAsync(new InvalidOperationException("database is locked"));
         var viewModel = CreateViewModel();
+        viewModel.ConfirmDestructiveActionAsync = _ => Task.FromResult(true);
         await viewModel.ShowDocumentAsync(7);
 
         await viewModel.DeleteAnnotationCommand.ExecuteAsync(1L);

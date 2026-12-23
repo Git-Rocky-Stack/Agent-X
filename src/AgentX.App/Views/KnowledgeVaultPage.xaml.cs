@@ -39,6 +39,7 @@ public sealed partial class KnowledgeVaultPage : Page
         Interlocked.Exchange(ref s_liveViewModel, ViewModel)?.Dispose();
         ViewModel.NavigateRequested = NavigateToPage;
         ViewModel.ConfirmDeleteAsync = ConfirmDeleteAsync;
+        Notes.ConfirmDestructiveActionAsync = request => ConfirmationDialog.ShowAsync(XamlRoot, request);
         _shortcutRegistry = App.GetService<IShortcutRegistry>();
         InitializeComponent();
         Loaded += async (_, _) => await ViewModel.InitializeAsync();

@@ -96,20 +96,20 @@
   <data name="UserGuide_Dashboard_QuickAction3_Title.Text" xml:space="preserve"><value>新建对话</value></data>
   <data name="UserGuide_Dashboard_QuickAction3_Description.Text" xml:space="preserve"><value>在 AI Chat 中开始新对话，与按 Ctrl+N 相同。</value></data>
   <data name="UserGuide_AiChat_Title.Text" xml:space="preserve"><value>AI Chat</value></data>
-  <data name="UserGuide_AiChat_Description.Text" xml:space="preserve"><value>AI Chat 是您与模型对话的地方。它使用在“设置”中选择的提供商：内置本地模型（默认）、您在 Ollama 中运行的模型，或添加 API 密钥后的 OpenAI 或 Anthropic。回复会在生成的同时逐步显示，并以基本 Markdown 呈现（标题、列表、粗体、行内代码以及带语法高亮的代码块），每个对话都保存在本地数据库中。空对话会说明您的消息发往何处：使用内置模型或本机上的 Ollama 时，会说明消息留在本设备上，并显示“100% 私密”标志；使用 OpenAI 或 Anthropic、其他电脑上的 Ollama、路由到云端密钥的模型路由或研究模式的网页搜索时，会说明消息发送到哪里，且不显示该标志。</value></data>
+  <data name="UserGuide_AiChat_Description.Text" xml:space="preserve"><value>AI Chat 是您与模型对话的地方。它使用在“设置”中选择的提供商：内置本地模型（默认）、您在 Ollama 中运行的模型，或添加 API 密钥后的 OpenAI 或 Anthropic。回复会在生成的同时逐步显示，并以基本 Markdown 呈现（标题、列表、粗体、行内代码以及带语法高亮的代码块），每个对话都保存在本地数据库中。空对话会说明您的消息发往何处：使用内置模型或本机上的 Ollama 时，会说明消息留在本设备上；使用 OpenAI 或 Anthropic、其他电脑上的 Ollama、路由到云端密钥的模型路由或研究模式的网页搜索时，会说明消息发送到哪里。</value></data>
   <data name="UserGuide_AiChat_Using_Title.Text" xml:space="preserve"><value>使用 AI Chat</value></data>
-  <data name="UserGuide_AiChat_Step1.Text" xml:space="preserve"><value>选择模型：聊天顶部的模型框按名称列出当前提供商的模型，选择一个即可切换到该模型。要使用其他提供商，请在“设置”中更改。如果之前无法连接提供商，顶部栏中的“刷新连接”按钮会重新检查并重新加载列表。</value></data>
+  <data name="UserGuide_AiChat_Step1.Text" xml:space="preserve"><value>选择模型：聊天顶部的模型框按名称列出当前提供商的模型，选择一个即可切换到该模型。要使用其他提供商，请在“设置”中更改。如果之前无法连接提供商，对话上方的“重新连接”按键会重新检查并重新加载列表。</value></data>
   <data name="UserGuide_AiChat_Step2.Text" xml:space="preserve"><value>输入消息：在底部的输入框中书写。按 Enter 发送消息，按 Shift+Enter 换行。“语音”按键可录制语音，并将转录文字放入输入框，方便您在发送前检查；此功能需要“模型管理器”页面上的语音转文字模型（参见“音频转录”）。</value></data>
-  <data name="UserGuide_AiChat_Step3.Text" xml:space="preserve"><value>查看流式回复：回复会在生成的同时显示；“停止生成”可提前结束，并保留已生成的内容。每条回复都有评价、复制和删除按钮，最新的回复还可以重新生成；您自己的消息可以复制、编辑（“保存并重新发送”会发送新文本）或删除。</value></data>
+  <data name="UserGuide_AiChat_Step3.Text" xml:space="preserve"><value>查看流式回复：回复会在生成的同时显示；“停止”可提前结束，并保留已生成的内容。每条回复都有评价、复制和删除按钮，最新的回复还可以重新生成；您自己的消息可以复制、编辑（“保存并重新发送”会发送新文本）或删除。</value></data>
   <data name="UserGuide_AiChat_Conversation_Title.Text" xml:space="preserve"><value>对话管理</value></data>
   <data name="UserGuide_AiChat_Conversation1.Text" xml:space="preserve"><value>对话会自动保存到本地 SQLite 数据库中（只有在“设置”中开启了数据库加密时才会加密）。侧边栏先列出已固定的对话，然后按时间从新到旧列出其他对话。搜索框可在标题和消息正文中查找字词，其下方的下拉列表可将列表限定为某个文件夹；两者可同时使用。</value></data>
   <data name="UserGuide_AiChat_Conversation2.Text" xml:space="preserve"><value>在任意位置按 Ctrl+N，或在聊天页面按 Ctrl+Shift+N，即可开始新对话；按 Ctrl+B 可显示或隐藏对话列表。每个对话都保留自己的历史记录，因此模型可以引用该对话中之前说过的内容。</value></data>
-  <data name="UserGuide_AiChat_Conversation3.Text" xml:space="preserve"><value>在列表中右键点击对话，可将其固定、取消固定或删除；删除前 Agent-X 会先确认。对话上方的“文件夹”按键显示其所在的文件夹，并可将当前对话移到“工作”“研究”“个人”“归档”或您命名的文件夹。顶部栏的“导出对话”和侧边栏的“导出所有对话”可将对话保存为文件（参见“导出与数据可携性”）。对话无法重命名，也没有清除全部历史记录的命令。</value></data>
+  <data name="UserGuide_AiChat_Conversation3.Text" xml:space="preserve"><value>在列表中右键点击对话，可将其固定、取消固定或删除；删除前 Agent-X 会先确认。对话上方的“文件夹”按键显示其所在的文件夹，并可将当前对话移到“工作”“研究”“个人”“归档”或您命名的文件夹。对话上方的“导出”和列表下方的“全部导出”可将对话保存为文件（参见“导出与数据可携性”）。对话无法重命名，也没有清除全部历史记录的命令。</value></data>
   <data name="UserGuide_AiChat_Advanced_Title.Text" xml:space="preserve"><value>进阶对话功能</value></data>
   <data name="UserGuide_AiChat_Advanced1.Text" xml:space="preserve"><value>对话分支：在您自己的某条消息上选择“从此处创建分支”，即可从该处在单独的分支中继续，新分支会立即打开；原对话保持不变。当对话有分支时，对话列表下方会出现“分支”列表，主对话排在第一位。选择某一行即可打开。打开分支后，可用列表下方的按键将其与原对话对比（窗口会显示两者最后一条共同消息以及各自之后的内容）、合并到主对话或删除。合并和删除前 Agent-X 会先确认。</value></data>
   <data name="UserGuide_AiChat_Advanced2.Text" xml:space="preserve"><value>系统提示词与代码块：使用消息框下方的“提示词”按键，可让当前对话从下一次回答起遵循十个内置系统提示词之一（例如 Code Helper、Summarizer 或 Socratic Teacher）；新对话开始时不使用任何提示词，目前也无法添加您自己的提示词。回复中的代码块会显示语言名称、语法高亮和“Copy”按钮。</value></data>
-  <data name="UserGuide_AiChat_Advanced3.Text" xml:space="preserve"><value>记忆与上下文：每次回复后，Agent-X 都会在后台让模型记下值得保留的事实（偏好、项目细节、指示），并将其保存在您的电脑上。当您发送消息时，最多八条与之高度相关的已保存事实会被加入模型的上下文，无论它们来自哪个对话。使用云提供商时，这意味着每次回复多一次计费调用。“检查上下文”会显示为某条回复组装的内容，包括该对话的“持久摘要”（可在此处刷新）以及从之前的对话中召回的消息。其中的“记忆”卡片列出所有已记下的事实及其数量：删除按钮会永久删除一条，“全部清除”会先确认，然后全部删除。您的对话会保留，因此之后仍可能从新消息中重新记下事实。</value></data>
-  <data name="UserGuide_AiChat_Advanced4.Text" xml:space="preserve"><value>建议的追问与 Token 计数：每次回复后，Agent-X 会让模型生成最多三个追问，并以标签形式显示；单击其中一个即可将其放入消息框。这是一次额外的模型调用，云提供商会像其他调用一样计费。聊天标题栏中的计数器会累计您生成的回复所用的 Token，“设置”中的“成本跟踪”卡片会根据应用内置的价格表估算 OpenAI 和 Anthropic 的花费（总计和今日），并在重启后保留；本地模型不产生费用。</value></data>
+  <data name="UserGuide_AiChat_Advanced3.Text" xml:space="preserve"><value>记忆与上下文：每次回复后，Agent-X 都会在后台让模型记下值得保留的事实（偏好、项目细节、指示），并将其保存在您的电脑上。当您发送消息时，最多八条与之高度相关的已保存事实会被加入模型的上下文，无论它们来自哪个对话。使用云提供商时，这意味着每次回复多一次计费调用。“上下文”按键会显示某条回复所依据的内容，包括该对话的摘要（可在此处刷新）以及其他对话中的消息。其中的“记忆”列出所有已记下的事实：“删除”会永久删除一条，“全部清除”会先确认，然后全部删除。您的对话会保留，因此之后仍可能从新消息中重新记下事实。</value></data>
+  <data name="UserGuide_AiChat_Advanced4.Text" xml:space="preserve"><value>建议的追问与 Token 计数：每次回复后，Agent-X 会让模型生成最多三个追问，并显示在“接着问”下；单击其中一个即可将其放入消息框。这是一次额外的模型调用，云提供商会像其他调用一样计费。每条回复都会显示其 Token 数和速度，“设置”中的“成本跟踪”会根据应用内置的价格表估算 OpenAI 和 Anthropic 的花费（总计和今日），并在重启后保留；本地模型不产生费用。</value></data>
   <data name="UserGuide_AskYourFiles_Title.Text" xml:space="preserve"><value>向您的文件提问</value></data>
   <data name="UserGuide_AskYourFiles_Description.Text" xml:space="preserve"><value>“向您的文件提问”是 Agent-X 的检索增强生成（RAG）页面。用自然语言提出问题，Agent-X 会从您已编入索引的文档中检索最相关的段落，将其作为上下文提供给当前的聊天模型，并以流式方式输出带有 [1] 这类编号引用、指向来源文档的回答。模型被要求只依据这些段落作答，并在信息不足时说明；但对于重要内容，仍请核对所引用的来源。</value></data>
   <data name="UserGuide_AskYourFiles_HowItWorks_Title.Text" xml:space="preserve"><value>工作原理</value></data>
@@ -143,22 +143,22 @@
   <data name="UserGuide_KnowledgeVault_Managing_Title.Text" xml:space="preserve"><value>管理文档</value></data>
   <data name="UserGuide_KnowledgeVault_Managing_Description.Text" xml:space="preserve"><value>每张卡片显示文件名、提取或生成的标题、页数和字数、大小、导入日期、索引状态以及标签；失败的卡片还会显示索引失败的原因（将指针悬停其上可查看全文）。搜索框按文件名或标签的一部分筛选，不区分大小写；它不搜索文档内容，内容搜索由语义搜索和“向您的文件提问”完成。您还可以按文件类型、状态、标签、合集或导入日期筛选，并按名称、日期、大小或类型排序。对每个文档，您可以：</value></data>
   <data name="UserGuide_KnowledgeVault_Manage1.Text" xml:space="preserve"><value>查看详情：点击文档上的“详情”，即可打开“文档预览”面板，其中显示文件类型和索引状态、索引失败的原因、标题、页数、字数和分块数、大小、导入日期以及标签。“在文件夹中显示”会显示原始文件，“工作流”会带着该文档打开工作流页面。</value></data>
-  <data name="UserGuide_KnowledgeVault_Manage2.Text" xml:space="preserve"><value>重新索引：“重新索引”（可在行中、预览面板中或对多个所选文档使用）会删除文档的分块、嵌入和关键词条目，并从原始文件重新建立索引；原始文件必须仍位于导入时的路径。在“设置”中更改嵌入模型、分块大小或重叠后，请重新索引。</value></data>
-  <data name="UserGuide_KnowledgeVault_Manage3.Text" xml:space="preserve"><value>删除：行中的“删除文档”或对多个所选文档使用的“删除”会先请求确认，并说明文档名称或数量；默认选中“取消”。删除会将文档连同其文本、分块、嵌入、关键词条目、标签、合集归属和注释一起从 Vault 中移除，且无法撤消；磁盘上的原始文件不受影响。删除预览中显示的文档会关闭预览。要一起重新索引或删除多个文档，请开启多选模式或使用“全选”。</value></data>
+  <data name="UserGuide_KnowledgeVault_Manage2.Text" xml:space="preserve"><value>重新索引：“重新索引”（可在卡片的“更多”中、预览面板中或对多个所选文档使用）会删除文档的分块、嵌入和关键词条目，并从原始文件重新建立索引；原始文件必须仍位于导入时的路径。在“设置”中更改嵌入模型、分块大小或重叠后，请重新索引。</value></data>
+  <data name="UserGuide_KnowledgeVault_Manage3.Text" xml:space="preserve"><value>删除：卡片“更多”中的“删除”或对多个所选文档使用的“删除”会先请求确认，并说明文档名称或数量；默认选中“取消”。删除会将文档连同其文本、分块、嵌入、关键词条目、标签、合集归属和注释一起从 Vault 中移除，且无法撤消；磁盘上的原始文件不受影响。删除预览中显示的文档会关闭预览。要一起重新索引或删除多个文档，请按“选择”并勾选文档，或使用“全选”。</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced_Title.Text" xml:space="preserve"><value>进阶功能</value></data>
-  <data name="UserGuide_KnowledgeVault_Advanced1.Text" xml:space="preserve"><value>自动打标签：文档索引完成后，系统会请当前的 AI 模型给出最多五个描述该文档的标签；标签显示在文档行和预览中，“标签”筛选器和搜索框都能找到它们。每个文档因此多一次模型调用，云提供商会对此计费。标签无法手动添加或编辑。</value></data>
+  <data name="UserGuide_KnowledgeVault_Advanced1.Text" xml:space="preserve"><value>自动打标签：文档索引完成后，系统会请当前的 AI 模型给出最多五个描述该文档的标签；标签显示在文档卡片和预览中，“标签”筛选器和搜索框都能找到它们。每个文档因此多一次模型调用，云提供商会对此计费。标签无法手动添加或编辑。</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced2.Text" xml:space="preserve"><value>重复检测：导入前，内容与 Vault 中已有文档完全相同的文件会被标出，以便您跳过。导入时不会检查近似重复；可在 Quick Actions &gt;“重复项”中查找，它只会报告结果。</value></data>
-  <data name="UserGuide_KnowledgeVault_Advanced3.Text" xml:space="preserve"><value>批量操作：开启多选模式选择多个文档，或使用“全选”，然后一步完成重新索引或删除。没有批量打标签的功能；标签来自自动打标签。</value></data>
+  <data name="UserGuide_KnowledgeVault_Advanced3.Text" xml:space="preserve"><value>批量操作：按“选择”勾选多个文档，或使用“全选”，然后一步完成重新索引或删除。没有批量打标签的功能；标签来自自动打标签。</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced4.Text" xml:space="preserve"><value>筛选：可按文件类型（PDF、Word、文本、代码或图片）、状态、标签、合集和导入日期（“导入时间（起）”“导入时间（止）”）筛选，并按日期、名称、大小或类型排序；“全部清除”会重置筛选条件。</value></data>
-  <data name="UserGuide_KnowledgeVault_Advanced5.Text" xml:space="preserve"><value>文档文本与注释：在文档预览中，“文档文本”逐段显示已索引的文本（“段落 N / M”，并有“上一段”和“下一段”）。在段落中选择文本即可打开包含所选内容的“新注释”，根据需要添加备注，然后点击“保存注释”；注释以黄色保存，切换到其他段落或文档时，未保存的选择会被丢弃。“注释”按从新到旧的顺序列出该文档的注释，每条都有删除按钮，点击后不经确认直接删除。尚未索引的文档没有可供注释的文本。</value></data>
+  <data name="UserGuide_KnowledgeVault_Advanced5.Text" xml:space="preserve"><value>文档文本与注释：在文档预览中，“文档文本”逐段显示已索引的文本（“段落 N / M”，并有“上一段”和“下一段”）。在段落中选择文本即可打开包含所选内容的“新注释”，根据需要添加备注，然后点击“保存注释”；注释以黄色保存，切换到其他段落或文档时，未保存的选择会被丢弃。“注释”按从新到旧的顺序列出该文档的注释，每条都有“删除”，点击后会先确认。尚未索引的文档没有可供注释的文本。</value></data>
   <data name="UserGuide_KnowledgeVault_Advanced6.Text" xml:space="preserve"><value>AI 生成标题：文档的“更多”菜单和预览面板中的“生成标题”会让模型根据文档开头生成一个简短标题，并显示在文件名下方。文件名本身不会改变。</value></data>
   <data name="UserGuide_Collections_Title.Text" xml:space="preserve"><value>合集</value></data>
   <data name="UserGuide_Collections_Description.Text" xml:space="preserve"><value>合集用于将 Knowledge Vault 中的文档分组。一个文档可以同时属于多个合集，合集可以包含一层子合集，删除合集绝不会删除其中的文档。语义搜索和“向您的文件提问”可以限定在一个合集内，Knowledge Vault 可以按合集筛选，知识图谱则将每个合集显示为连接其文档的中心节点。</value></data>
   <data name="UserGuide_Collections_Working_Title.Text" xml:space="preserve"><value>使用合集</value></data>
   <data name="UserGuide_Collections_Working1.Text" xml:space="preserve"><value>创建：在合集页面输入名称和可选的描述，然后点击“创建合集”。Quick Actions &gt;“整理”可以为不属于任何合集的文档推荐合集，但不会替您创建。</value></data>
-  <data name="UserGuide_Collections_Working2.Text" xml:space="preserve"><value>添加文档：选择一个合集，点击“添加文档”并选择文件（PDF、Word、文本、Markdown、CSV、JSON 或 HTML）。新文件会被导入 Vault 并添加到合集；如果某个文件的内容已在 Vault 中，则会添加已有的文档，而不是副本。随后会显示摘要，说明有多少文件已添加、已在合集中或添加失败。网页导入也可以将导入的页面放入合集。</value></data>
+  <data name="UserGuide_Collections_Working2.Text" xml:space="preserve"><value>添加文档：选择一个合集，点击“添加文档”并选择 Agent-X 能读取的任意格式的文件。新文件会被导入 Vault 并添加到合集；如果某个文件的内容已在 Vault 中，则会添加已有的文档，而不是副本。随后会显示摘要，说明有多少文件已添加、已在合集中或添加失败。网页导入也可以将导入的页面放入合集。</value></data>
   <data name="UserGuide_Collections_Working3.Text" xml:space="preserve"><value>限定检索范围：在语义搜索和“向您的文件提问”中选择一个合集，即可只搜索其中的文档；在 Knowledge Vault 中，合集筛选器只显示该合集的成员。一次只能选择一个合集，无法用 AND 或 OR 组合多个合集。</value></data>
-  <data name="UserGuide_Collections_Working4.Text" xml:space="preserve"><value>管理：可以重命名合集、导出合集，或从中移除单个文档。所选合集标题栏中的“移动”会打开“移动合集”，其“目标位置”列表提供“顶层”（针对子合集）和其他顶层合集；点击“移动”即可应用。自身含有子合集的合集只能留在顶层。合集的删除按钮会先确认并说明合集名称：其中的文档保留在 Vault 中，其子合集上移一级。多选模式下的“删除所选”会对多个合集进行同样的确认。默认选中“取消”。</value></data>
+  <data name="UserGuide_Collections_Working4.Text" xml:space="preserve"><value>管理：可以重命名合集、导出合集，或从中移除单个文档。所选合集标题栏中的“移动”会打开“移动合集”，其“目标位置”列表提供“顶层”（针对子合集）和其他顶层合集；点击“移动”即可应用。自身含有子合集的合集只能留在顶层。合集“更多”中的“删除”会先确认并说明合集名称：其中的文档保留在 Vault 中，其子合集上移一级。用“选择”勾选多个合集后，“删除所选”也会进行同样的确认。默认选中“取消”。</value></data>
   <data name="UserGuide_KnowledgeGraph_Title.Text" xml:space="preserve"><value>知识图谱</value></data>
   <data name="UserGuide_KnowledgeGraph_Description.Text" xml:space="preserve"><value>知识图谱将您的 Knowledge Vault 绘制成一张网络。文档是圆，合集是正方形，标签是菱形；线条将文档与其合集和标签相连，也将至少共享其中一项的两个文档相连。可从导航栏或按 Ctrl+G 打开，查看哪些文档彼此相关，哪些文档独立存在。</value></data>
   <data name="UserGuide_KnowledgeGraph_Elements_Title.Text" xml:space="preserve"><value>图谱元素</value></data>
@@ -195,7 +195,7 @@
   <data name="UserGuide_ModelManager_Capability1.Text" xml:space="preserve"><value>查看已安装的模型：每个模型都会列出名称、系列、参数量、量化方式、上下文长度、磁盘占用、最后修改时间和简短摘要（digest），当前使用的模型会标为“当前使用”。页头显示模型数量及其总大小。</value></data>
   <data name="UserGuide_ModelManager_Capability2.Text" xml:space="preserve"><value>模型操作：“设为当前”会让当前提供商在整个应用中使用该模型（与在 AI Chat 中选择它相同），重启后仍然保留。“复制模型名称”会将名称复制到剪贴板。没有详情视图或基准测试。</value></data>
   <data name="UserGuide_ModelManager_Capability3.Text" xml:space="preserve"><value>拉取新模型：输入模型名称，或点击某个建议（llama3.2、mistral、phi3、qwen2.5、gemma2、deepseek-r1），然后点击“拉取模型”。进度条显示已下载的大小和百分比，“取消”可停止下载。“浏览模型”会在浏览器中打开 Ollama 模型库。使用内置提供商时，只能下载其目录中的两个模型（Llama 3.2 3B 和 1B，需使用 .gguf 文件名）。</value></data>
-  <data name="UserGuide_ModelManager_Capability4.Text" xml:space="preserve"><value>删除模型：删除不再使用的模型以回收磁盘空间。删除一次只针对一个模型，并且立即生效：没有确认提示，也无法撤销；如果误删了模型，请重新拉取（pull）该模型。</value></data>
+  <data name="UserGuide_ModelManager_Capability4.Text" xml:space="preserve"><value>删除模型：删除不再使用的模型以回收磁盘空间。“删除”一次只针对一个模型：会说明可释放多少空间，并先请您确认。要再次使用已删除的模型，请重新下载。</value></data>
   <data name="UserGuide_ModelManager_Capability5.Text" xml:space="preserve"><value>语音转文字模型：此区域用于安装 Whisper base 模型（whisper-base），它在本机上转录导入的音频文件和 AI Chat 中的语音输入。已安装时显示“已安装”及其磁盘占用，否则显示“未安装”；“下载”会带进度条下载模型，“取消下载”会停止且不保留任何内容，“移除”会删除模型。在您选择“下载”之前不会下载任何内容。下载完成后，因缺少模型而无法转录的音频文件会重新排队，页面会显示其数量。</value></data>
   <data name="UserGuide_HardwareAdvisor_Title.Text" xml:space="preserve"><value>硬件顾问</value></data>
   <data name="UserGuide_HardwareAdvisor_Description.Text" xml:space="preserve"><value>硬件顾问会读取您电脑的显卡、处理器、内存和神经处理器，并推荐适合的 Ollama 模型。打开页面时会自动读取，更换硬件后可点击“重新扫描”再次运行。推荐只取决于一个数值：显卡自身的内存；如果没有这样的显卡，则为空闲内存。硬件顾问不会运行基准测试。</value></data>
@@ -258,7 +258,7 @@
   <data name="UserGuide_Troubleshooting_Issue2_Title.Text" xml:space="preserve"><value>响应缓慢</value></data>
   <data name="UserGuide_Troubleshooting_Issue2_Description.Text" xml:space="preserve"><value>使用更小的模型：硬件顾问会根据您的 GPU 显存或内存推荐合适的大小，Q4_K_M 等量化版本所需内存远少于 FP16。对于简短的问题，可在“设置”的“推理”下调低“上下文窗口”或“最大 Token 数”，并关闭其他占用 GPU 的程序。只有安装了 NVIDIA CUDA 12 Toolkit 时，内置模型才会使用 NVIDIA GPU；此时“设置”中“AI 提供商”下的“自动设置 GPU 层”会决定层数，您也可以将其关闭并自行设置“GPU 层数”。Ollama 会自动使用受支持的 GPU。</value></data>
   <data name="UserGuide_Troubleshooting_Issue3_Title.Text" xml:space="preserve"><value>文档未建索引</value></data>
-  <data name="UserGuide_Troubleshooting_Issue3_Description.Text" xml:space="preserve"><value>文档在 Knowledge Vault 中的行、其文档预览（在“索引失败原因”下）以及 Operations 页面上的“最近导入的文档”列表都会显示其失败的原因。常见原因有：格式不受支持（参见“支持的文件格式”），或文件没有可读取的文本（如扫描版 PDF）；音频文件是在安装语音转文字模型之前导入的（在“模型管理器”页面安装后，该文件会重新排队）；没有可用的嵌入模型（嵌入模型设置保持默认时，必须已安装内置模型，或 Ollama 正在运行且已拉取 all-minilm）；或原始文件已被移动或删除，无法再次读取。解决原因后，使用 Operations 中的“重试索引”或 Knowledge Vault 中的“重新索引”；“设置”中没有批量重新索引。</value></data>
+  <data name="UserGuide_Troubleshooting_Issue3_Description.Text" xml:space="preserve"><value>文档在 Knowledge Vault 中的卡片、其文档预览以及 Operations 页面上的“最近导入的文档”列表都会显示其失败的原因。常见原因有：格式不受支持（参见“支持的文件格式”），或文件没有可读取的文本（如扫描版 PDF）；音频文件是在安装语音转文字模型之前导入的（在“模型管理器”页面安装后，该文件会重新排队）；没有可用的嵌入模型（嵌入模型设置保持默认时，必须已安装内置模型，或 Ollama 正在运行且已拉取 all-minilm）；或原始文件已被移动或删除，无法再次读取。解决原因后，使用 Operations 中的“重试索引”或 Knowledge Vault 中的“重新索引”；“设置”中没有批量重新索引。</value></data>
   <data name="UserGuide_Troubleshooting_Issue4_Title.Text" xml:space="preserve"><value>内存占用过高</value></data>
   <data name="UserGuide_Troubleshooting_Issue4_Description.Text" xml:space="preserve"><value>使用更小或量化程度更高的模型（参见硬件顾问），在“设置”的“推理”下调低“上下文窗口”，并关闭其他占用大量内存的程序。网页导入会为需要 JavaScript 的网页启动无头浏览器，运行期间会占用额外内存。没有限制内存中分块数量、关闭该浏览器或使用基于磁盘的向量索引的设置。</value></data>
   <data name="UserGuide_Troubleshooting_Issue5_Title.Text" xml:space="preserve"><value>搜索无结果</value></data>
@@ -300,7 +300,7 @@
   <data name="UserGuide_FirstChat_Step2_Title.Text" xml:space="preserve"><value>步骤 2:选择模型</value></data>
   <data name="UserGuide_FirstChat_Step2.Text" xml:space="preserve"><value>使用对话顶部的模型下拉列表。它列出“设置”中当前 AI 提供商的模型：内置本地模型（默认）、Ollama、OpenAI 或 Anthropic。要使用其他提供商，请先在“设置”中切换。使用 Ollama 时，llama3.2 是不错的通用本地模型。下拉列表只显示模型名称，不显示上下文长度或价格。</value></data>
   <data name="UserGuide_FirstChat_Step3_Title.Text" xml:space="preserve"><value>步骤 3:开始对话</value></data>
-  <data name="UserGuide_FirstChat_Step3.Text" xml:space="preserve"><value>在底部的框中输入消息。按 Enter 发送，按 Shift+Enter 换行。回复会边生成边显示，支持标题、列表、粗体和代码块（C#、Python、JavaScript、SQL 等语言会高亮显示）；“停止生成”按钮可提前结束回复，并保留已生成的内容。随后回复下方会出现最多三个建议的追问，点击其中一个即可将其放入消息框。</value></data>
+  <data name="UserGuide_FirstChat_Step3.Text" xml:space="preserve"><value>在底部的框中输入消息。按 Enter 发送，按 Shift+Enter 换行。回复会边生成边显示，支持标题、列表、粗体和代码块（C#、Python、JavaScript、SQL 等语言会高亮显示）；“停止”按键可提前结束回复，并保留已生成的内容。随后回复下方会出现最多三个建议的追问，点击其中一个即可将其放入消息框。</value></data>
   <data name="UserGuide_FirstChat_Tips_Title.Text" xml:space="preserve"><value>首次对话小贴士</value></data>
   <data name="UserGuide_FirstChat_Tip1.Text" xml:space="preserve"><value>要具体。“用五个要点总结这篇文章，重点放在成本上”比“总结一下”能得到更有用的回答，在较小的本地模型上尤其如此。</value></data>
   <data name="UserGuide_FirstChat_Tip2.Text" xml:space="preserve"><value>切换话题时，按 Ctrl+N（在聊天页面上也可按 Ctrl+Shift+N）开始新的对话：每个对话都有自己的历史记录。不过，Agent-X 从之前对话中记下的事实仍可能被加入模型的上下文（参见 AI Chat 下的“记忆与上下文”）。要让某个对话保持在列表顶部，请右键点击它并选择“固定对话”。</value></data>
@@ -310,7 +310,7 @@
   <data name="UserGuide_FirstDocument_Step1_Title.Text" xml:space="preserve"><value>步骤 1:导入文件</value></data>
   <data name="UserGuide_FirstDocument_Step1.Text" xml:space="preserve"><value>打开 Knowledge Vault（Ctrl+I），点击“导入文件”选择一个或多个文件，或点击“导入文件夹”导入某个文件夹及其子文件夹中的所有受支持文件。在 Vault 列表仍为空时，也可以将文件或文件夹拖到其拖放区。“导入文件”和拖放会先检查是否有与 Vault 中已有文档完全相同的文件：重复项会被列出，您可以选择“跳过重复项”或“全部导入”。网页请通过“网页导入”导入。</value></data>
   <data name="UserGuide_FirstDocument_Step2_Title.Text" xml:space="preserve"><value>步骤 2:等待建索引</value></data>
-  <data name="UserGuide_FirstDocument_Step2.Text" xml:space="preserve"><value>每个文件都会被读取、切分为分块（默认 512 个 Token，重叠 50 个 Token），由嵌入模型生成嵌入，并加入向量索引和关键词索引；之后 AI 模型会建议最多五个标签。处理期间，文档所在行显示“待处理”或“处理中”，完成后显示“已索引”；显示“失败”的行会说明原因（参见“故障排查”）。所需时间取决于文件大小和您的电脑。</value></data>
+  <data name="UserGuide_FirstDocument_Step2.Text" xml:space="preserve"><value>每个文件都会被读取、切分为分块（默认 512 个 Token，重叠 50 个 Token），由嵌入模型生成嵌入，并加入向量索引和关键词索引；之后 AI 模型会建议最多五个标签。处理期间，文档卡片显示“待处理”或“处理中”，完成后显示“已索引”；显示“失败”的卡片会说明原因（参见“故障排查”）。所需时间取决于文件大小和您的电脑。</value></data>
   <data name="UserGuide_FirstDocument_Step3_Title.Text" xml:space="preserve"><value>步骤 3:提出问题</value></data>
   <data name="UserGuide_FirstDocument_Step3.Text" xml:space="preserve"><value>打开“向您的文件提问”（Ctrl+3），将范围保留为“全部合集”或选择一个合集，然后提问，例如“主要观点是什么？”或“作者为核心论点提供了哪些证据？”。回答会用 [1] 这样的编号引用段落，“来源”面板会列出每个被引用的段落及其文档名称、页码（对于有页面的格式）和一段摘录。AI Chat 不会读取您的文档，因此请在这里提问与文档有关的问题。</value></data>
   <data name="UserGuide_FirstDocument_Supported_Title.Text" xml:space="preserve"><value>支持的文件类型</value></data>
@@ -320,7 +320,7 @@
   <data name="UserGuide_WebSearch_HowItWorks_Title.Text" xml:space="preserve"><value>网页搜索的工作方式</value></data>
   <data name="UserGuide_WebSearch_Step1.Text" xml:space="preserve"><value>设置提供商：在“设置”的“研究模式”下选择搜索提供商：Brave Search 或 Serper（粘贴其 API 密钥），或 SearXNG（输入实例 URL，例如 http://localhost:8080）。只会使用所选的提供商，失败时不会改用其他提供商。“最多搜索结果数”（1 到 20，默认 10）决定每个回答获得多少条结果。</value></data>
   <data name="UserGuide_WebSearch_Step2.Text" xml:space="preserve"><value>搜索：当“设置”中的“聊天中的网络搜索”已开启且聊天中的“研究”按键亮起时，您发送的每条消息都会原样作为查询进行搜索（搜索 15 秒后放弃）。不会打开或下载网页：只有每条结果的标题、地址和摘要会发送给模型。如果搜索失败、超时或没有结果，回答将不使用网页结果，并会显示提示说明原因。</value></data>
-  <data name="UserGuide_WebSearch_Step3.Text" xml:space="preserve"><value>回答：模型会被要求以 [1]、[2] 等形式引用所用的结果。回答下方的“网页来源”以编号标签列出这些结果；点击其中一个即可在浏览器中打开该网页（仅打开 http 和 https 地址）。来源会随消息一起保存，重新打开对话时仍会显示。</value></data>
+  <data name="UserGuide_WebSearch_Step3.Text" xml:space="preserve"><value>回答：模型会被要求以 [1]、[2] 等形式引用所用的结果。回答下方的“网页来源”按编号列出这些结果；点击其中一个即可在浏览器中打开该网页（仅打开 http 和 https 地址）。来源会随消息一起保存，重新打开对话时仍会显示。</value></data>
   <data name="UserGuide_WebSearch_Modes_Title.Text" xml:space="preserve"><value>使用研究模式</value></data>
   <data name="UserGuide_WebSearch_Mode1_Title.Text" xml:space="preserve"><value>两个开关</value></data>
   <data name="UserGuide_WebSearch_Mode1_Description.Text" xml:space="preserve"><value>研究模式需要两个开关同时打开：“设置”中的“聊天中的网络搜索”和聊天消息框旁的“研究”按键。如果“设置”中的开关关闭或未配置提供商，聊天会提示一次未进行网页搜索的原因，并在不使用网页结果的情况下回答。系统不会自动判断问题是否需要最新信息。</value></data>
@@ -329,7 +329,7 @@
   <data name="UserGuide_WebSearch_Mode3_Title.Text" xml:space="preserve"><value>Vault 与网页分开</value></data>
   <data name="UserGuide_WebSearch_Mode3_Description.Text" xml:space="preserve"><value>研究模式仅在 AI Chat 中可用，而 AI Chat 不会搜索您的 Knowledge Vault，因此回答不会混合 Vault 和网页来源，引用也不带“Vault”或“Web”标签。要就您自己的文档提问，请使用不搜索网页的“向您的文件提问”。</value></data>
   <data name="UserGuide_WebSearch_Tips_Title.Text" xml:space="preserve"><value>网页搜索小贴士</value></data>
-  <data name="UserGuide_WebSearch_Tip1.Text" xml:space="preserve"><value>打开来源：点击回答下方的编号标签，即可在默认浏览器中阅读该网页。要保留网页，请使用网页导入；引用不支持右键导入。</value></data>
+  <data name="UserGuide_WebSearch_Tip1.Text" xml:space="preserve"><value>打开来源：点击回答下方的编号来源，即可在默认浏览器中阅读该网页。要保留网页，请使用网页导入；引用不支持右键导入。</value></data>
   <data name="UserGuide_WebSearch_Tip2.Text" xml:space="preserve"><value>获取最新结果：在缓存时长（默认 60 分钟）内重复相同的查询会重用缓存的结果，因此对于变化较快的话题，请在“设置”中缩短时长。“截至今天”之类的措辞本身不会触发搜索，必须打开研究模式。</value></data>
   <data name="UserGuide_WebImport_Title.Text" xml:space="preserve"><value>网页导入</value></data>
   <data name="UserGuide_WebImport_Description.Text" xml:space="preserve"><value>除了本地文件，Agent-X 还能把网页导入 Knowledge Vault：通过 URL 导入文章及其他页面、RSS 或 Atom 订阅源中的条目、站点地图中列出的页面，以及 YouTube 视频的字幕。每个页面都会以 Markdown 文件保存在数据文件夹的 WebImports 文件夹中，然后像本地文件一样建立索引（分块、嵌入、关键词索引以及最多五个 AI 标签），供语义搜索、向您的文件提问、Quick Actions 和工作流使用。文本已在 Vault 中的页面会显示为已存在，不会再次导入。</value></data>
@@ -347,16 +347,16 @@
   <data name="UserGuide_WebImport_JsRendering_Note_Label.Text" xml:space="preserve"><value>提示</value></data>
   <data name="UserGuide_WebImport_JsRendering_Note.Text" xml:space="preserve"><value>JavaScript 渲染需要本机上有 Playwright 的 Chromium 浏览器，而 Agent-X 不会安装它。没有该浏览器或渲染失败时，Agent-X 会使用下载得到的原始页面；只通过脚本显示文本的页面此时导入后几乎没有文本，或导入失败并显示消息。渲染的页面比普通下载需要更长的导入时间。</value></data>
   <data name="UserGuide_Citations_Title.Text" xml:space="preserve"><value>引用与来源</value></data>
-  <data name="UserGuide_Citations_Description.Text" xml:space="preserve"><value>基于来源的回答会注明出处。在“向您的文件提问”中，提供给模型的段落会被编号，并要求模型以 [1]、[2] 等形式引用；与段落匹配的每个编号都会成为“来源”面板中的一张卡片，没有对应段落的编号则不会出现在其中。在 AI Chat 中，研究模式的回答会在“网页来源”下以带编号的标签列出它获得的网页结果。编号由模型自己写出，因此在采信某个说法之前，请先核对所引用的来源。</value></data>
+  <data name="UserGuide_Citations_Description.Text" xml:space="preserve"><value>基于来源的回答会注明出处。在“向您的文件提问”中，提供给模型的段落会被编号，并要求模型以 [1]、[2] 等形式引用；与段落匹配的每个编号都会成为“来源”面板中的一张卡片，没有对应段落的编号则不会出现在其中。在 AI Chat 中，研究模式的回答会在“网页来源”下按编号列出它获得的网页结果。编号由模型自己写出，因此在采信某个说法之前，请先核对所引用的来源。</value></data>
   <data name="UserGuide_Citations_Types_Title.Text" xml:space="preserve"><value>引用类型</value></data>
   <data name="UserGuide_Citations_Type1_Title.Text" xml:space="preserve"><value>文档引用</value></data>
   <data name="UserGuide_Citations_Type1_Description.Text" xml:space="preserve"><value>在“向您的文件提问”中，每张来源卡片显示其编号、文档名称、页码（对于有页面的格式）和一段简短摘录。“在文件夹中显示”会在文件资源管理器中显示该文件，但不会定位到被引用的段落；卡片没有右键菜单。</value></data>
   <data name="UserGuide_Citations_Type2_Title.Text" xml:space="preserve"><value>网页引用</value></data>
-  <data name="UserGuide_Citations_Type2_Description.Text" xml:space="preserve"><value>在 AI Chat 中，研究模式回答下方“网页来源”中的每个标签都显示其编号、页面标题和站点；将指针悬停其上可查看地址，点击即可在默认浏览器中打开该页面（只打开 http 和 https 地址）。这些标签会随消息一起保存。要保留某个页面，请用“网页导入”导入；标签没有右键菜单。</value></data>
+  <data name="UserGuide_Citations_Type2_Description.Text" xml:space="preserve"><value>在 AI Chat 中，研究模式回答下方“网页来源”中的每一项都显示其编号、页面标题和站点；将指针悬停其上可查看地址，点击即可在默认浏览器中打开该页面（只打开 http 和 https 地址）。这些来源会随消息一起保存。要保留某个页面，请用“网页导入”导入；来源没有右键菜单。</value></data>
   <data name="UserGuide_Citations_Type3_Title.Text" xml:space="preserve"><value>导出中的引用</value></data>
   <data name="UserGuide_Citations_Type3_Description.Text" xml:space="preserve"><value>在导出对话框中开启“包含引用”后，对话导出会在每个回答下方列出其网页来源，编号与回答中的 [n] 标记一致。任何回答都不会混合 Vault 和网页来源：AI Chat 不搜索 Knowledge Vault，“向您的文件提问”也不搜索网页。“向您的文件提问”的回答不会随您的对话保存，也无法导出。</value></data>
   <data name="UserGuide_Citations_Using_Title.Text" xml:space="preserve"><value>使用引用</value></data>
-  <data name="UserGuide_Citations_Using1.Text" xml:space="preserve"><value>核对说法：将句子与其来源卡片上的摘录进行比较，然后使用“打开源文档”自行在文件中查找该段落。没有连同出处一起复制段落的命令。</value></data>
+  <data name="UserGuide_Citations_Using1.Text" xml:space="preserve"><value>核对说法：将句子与其来源卡片上的摘录进行比较，然后使用“在文件夹中显示”，打开文件并自行查找该段落。没有连同出处一起复制段落的命令。</value></data>
   <data name="UserGuide_Citations_Using2.Text" xml:space="preserve"><value>正文中的编号：回答中的 [n] 标记只是普通文本，不是链接，悬停也不会显示任何内容。在“向您的文件提问”中，回答下方的各行会列出每个被引用的编号及其文档名称（和页码），“来源”面板中编号相同的卡片显示该段落；在 AI Chat 中，来源是回答下方带有该编号的一行。</value></data>
   <data name="UserGuide_Citations_Using3.Text" xml:space="preserve"><value>缩小来源范围：如果回答总是引用不相关的文档，请把相关文档放进一个合集，并在“向您的文件提问”中选择该合集作为范围。Knowledge Vault 不统计引用次数，因此无法按文档被引用的频率排序或筛选。</value></data>
   <data name="UserGuide_BrowserExtension_Title.Text" xml:space="preserve"><value>浏览器扩展</value></data>
@@ -434,7 +434,7 @@
   <data name="UserGuide_Annotations_Surface3.Text" xml:space="preserve"><value>不会用于回答：“向您的文件提问”和 AI Chat 不会提高带注释段落的权重，也不会向模型特别指出它们。</value></data>
   <data name="UserGuide_Annotations_Surface4.Text" xml:space="preserve"><value>洞见：每条新注释也会成为洞见（参见“过往的自己”）。注释不会出现在每周摘要或知识图谱中。</value></data>
   <data name="UserGuide_AudioTranscription_Title.Text" xml:space="preserve"><value>音频转录</value></data>
-  <data name="UserGuide_AudioTranscription_Description.Text" xml:space="preserve"><value>在“模型管理器”页面安装本地 Whisper 模型后，Agent-X 会在您自己的计算机上将语音转录为文本。通过“导入文件夹”、监视文件夹或空 Vault 的拖放区将音频文件（WAV、MP3、M4A、FLAC、OGG、WebM）导入 Knowledge Vault，每个文件都会作为带时间戳的转录文本导入，语义搜索、向您的文件提问、Quick Actions 和工作流都能像使用其他文档一样使用它。在 AI Chat 中，“语音”按键可将语音转换为消息框中的文字。</value></data>
+  <data name="UserGuide_AudioTranscription_Description.Text" xml:space="preserve"><value>在“模型管理器”页面安装本地 Whisper 模型后，Agent-X 会在您自己的计算机上将语音转录为文本。通过“导入文件”、“导入文件夹”、监视文件夹或空 Vault 的拖放区将音频文件（WAV、MP3、M4A、FLAC、OGG、WebM）导入 Knowledge Vault，每个文件都会作为带时间戳的转录文本导入，语义搜索、向您的文件提问、Quick Actions 和工作流都能像使用其他文档一样使用它。在 AI Chat 中，“语音”按键可将语音转换为消息框中的文字。</value></data>
   <data name="UserGuide_AudioTranscription_HowItWorks_Title.Text" xml:space="preserve"><value>转录的工作方式</value></data>
   <data name="UserGuide_AudioTranscription_Step1.Text" xml:space="preserve"><value>导入音频：通过“导入文件”选择音频文件，对包含音频文件的文件夹使用“导入文件夹”，或在“设置”的“监视文件夹”中添加该文件夹，或在 Knowledge Vault 列表为空时将音频文件拖到其拖放区。每个文件在导入时即进行转录，因此较长的录音需要一段时间才会出现。在 AI Chat 中，按“语音”开始录音，按“停止”结束；也可以右键点击“语音”选择现有的音频文件。文字会出现在消息框中，您可以在发送前检查。</value></data>
   <data name="UserGuide_AudioTranscription_Step2.Text" xml:space="preserve"><value>转换与转录：Whisper 只能读取 16 kHz 的 PCM WAV，因此其他音频会先被解码、混缩为单声道，并重采样为临时的 16 kHz WAV 文件，该文件随后会被删除。WAV 由应用自行解码；MP3、M4A、FLAC 和压缩 WAV 通过 Windows Media Foundation 解码器处理，而 OGG 和 WebM 只有在 Windows 安装了相应编解码器时才能解码。转录始终使用 Whisper base 模型，并在 CPU 上运行。语音的语言会自动检测，没有用于强制指定语言的设置。</value></data>
@@ -458,11 +458,11 @@
   <data name="UserGuide_Plugins_Title.Text" xml:space="preserve"><value>插件管理器</value></data>
   <data name="UserGuide_Plugins_Description.Text" xml:space="preserve"><value>插件为 Agent-X 增加功能。插件是一个 .agentx-plugin 包（根目录包含 manifest.json 的 ZIP 压缩包；普通 .zip 文件也可以），在插件管理器页面中安装和管理。目前应用集成了两类插件：文档处理器，让 Knowledge Vault 支持新的文件格式；数据连接器，将条目推送到 Smart Inbox。插件在 Agent-X 内部以您的 Windows 帐户权限运行，没有沙盒隔离，因此请只安装您信任的插件。内置的日历和邮件连接器有各自的页面，不在此处管理。</value></data>
   <data name="UserGuide_Plugins_Manager_Title.Text" xml:space="preserve"><value>插件管理器</value></data>
-  <data name="UserGuide_Plugins_Manager1.Text" xml:space="preserve"><value>安装：点击“安装插件”（或列表上方的“安装”），然后选择一个 .agentx-plugin 或 .zip 文件。Agent-X 会检查清单；如果插件需要更高版本的应用（minAppVersion），或其依赖项尚未安装，则拒绝安装；否则将包解压到 %LOCALAPPDATA%\AgentX\Plugins\&lt;插件 ID&gt;，并将插件登记为已禁用，此时尚未加载任何内容。清单中列出的权限仅供参考：既不会要求您批准，也不会强制执行。</value></data>
-  <data name="UserGuide_Plugins_Manager2.Text" xml:space="preserve"><value>启用：用开关打开插件。Agent-X 会将插件连同其文件夹中的私有依赖项一起加载到独立隔离的程序集上下文中，然后运行其初始化和激活，每一步限时 30 秒；如果插件声明的依赖项未启用，则会被拒绝。已启用的插件会随 Agent-X 一起重新启动（先启动依赖项），启动失败的插件会被关闭，而不会显示为正在运行。详细信息面板显示插件的说明、安装路径、日期和 README；没有针对单个插件的设置面板。</value></data>
-  <data name="UserGuide_Plugins_Manager3.Text" xml:space="preserve"><value>禁用和卸载：关闭插件会将其停用并卸下，但其文件仍保持安装。卸载（插件上的“卸载”，或“危险区域”下的“卸载插件”）会先确认并说明插件名称，然后删除插件文件夹（包括插件保存在其中的数据）及其记录；卸载多个选中的插件时会同样确认，并说明数量。默认选中“取消”。如果 Windows 仍占用某些文件，插件管理器会指出重新启动 Agent-X 后需要删除的文件夹。</value></data>
+  <data name="UserGuide_Plugins_Manager1.Text" xml:space="preserve"><value>安装：点击“安装插件”，然后选择一个 .agentx-plugin 或 .zip 文件。Agent-X 会检查清单；如果插件需要更高版本的应用（minAppVersion），或其依赖项尚未安装，则拒绝安装；否则将包解压到 %LOCALAPPDATA%\AgentX\Plugins\&lt;插件 ID&gt;，并将插件登记为已禁用，此时尚未加载任何内容。清单中列出的权限仅供参考：既不会要求您批准，也不会强制执行。</value></data>
+  <data name="UserGuide_Plugins_Manager2.Text" xml:space="preserve"><value>启用：用开关打开插件。Agent-X 会将插件连同其文件夹中的私有依赖项一起加载到独立隔离的程序集上下文中，然后运行其初始化和激活，每一步限时 30 秒；如果插件声明的依赖项未启用，则会被拒绝。已启用的插件会随 Agent-X 一起重新启动（先启动依赖项），启动失败的插件会被关闭，而不会显示为正在运行。详细信息面板显示插件的说明、文件夹、日期和 README；没有针对单个插件的设置面板。</value></data>
+  <data name="UserGuide_Plugins_Manager3.Text" xml:space="preserve"><value>禁用和卸载：关闭插件会将其停用并卸下，但其文件仍保持安装。所打开插件末尾的“卸载插件”会先确认并说明插件名称，然后删除插件文件夹（包括插件保存在其中的数据）及其记录；卸载多个选中的插件时会同样确认，并说明数量。默认选中“取消”。如果 Windows 仍占用某些文件，插件管理器会指出重新启动 Agent-X 后需要删除的文件夹。</value></data>
   <data name="UserGuide_Plugins_Capabilities_Title.Text" xml:space="preserve"><value>插件能做什么</value></data>
-  <data name="UserGuide_Plugins_Capability1.Text" xml:space="preserve"><value>文档处理器：插件可以读取任何内置处理器都不支持的文件格式。插件启用期间，Knowledge Vault 会把内置处理器不处理的每个文件交给它，因此插件可以增加格式，但不能改变 PDF、Word、文本、Markdown、代码、图像、音频或网页文件的读取方式。新格式的文件可通过“导入文件夹”、监视文件夹和空 Vault 的拖放区导入；“导入文件”选择器不会列出它们。</value></data>
+  <data name="UserGuide_Plugins_Capability1.Text" xml:space="preserve"><value>文档处理器：插件可以读取任何内置处理器都不支持的文件格式。插件启用期间，Knowledge Vault 会把内置处理器不处理的每个文件交给它，因此插件可以增加格式，但不能改变 PDF、Word、文本、Markdown、代码、图像、音频或网页文件的读取方式。新格式的文件与其他文件一样，可通过“导入文件”、“导入文件夹”、监视文件夹或空 Vault 的拖放区导入。</value></data>
   <data name="UserGuide_Plugins_Capability2.Text" xml:space="preserve"><value>数据连接器：插件可以通过 Agent-X 提供给它的收件箱服务，将消息或订阅源条目等外部条目推送到 Smart Inbox；每个新条目还会作为可搜索的文档导入 Knowledge Vault。该收件箱服务是插件获得的唯一应用服务：应用不会把您已保存的 Google 或 Microsoft 登录令牌交给插件。</value></data>
   <data name="UserGuide_Plugins_Capability3.Text" xml:space="preserve"><value>其他插件类型：清单也可以将插件标记为 AI 提供商、Quick Action、工作流步骤或主题，插件管理器也会列出它，但 Agent-X 目前还不会调用这类插件：它们不会添加模型、操作、工作流步骤或主题。</value></data>
   <data name="UserGuide_Plugins_Capability4.Text" xml:space="preserve"><value>隔离而非沙盒：每个插件都会加载到自己的可回收程序集上下文中，使其依赖项与应用的依赖项分开，并可在禁用时卸下。这分隔的是代码，而不是权限：插件可以像您运行的任何程序一样访问您的文件和网络。</value></data>
@@ -491,9 +491,9 @@
   <data name="UserGuide_Export_Title.Text" xml:space="preserve"><value>导出与数据可携性</value></data>
   <data name="UserGuide_Export_Description.Text" xml:space="preserve"><value>可以导出的内容有：对话（逐个以多种格式导出，或全部导出到一个 Markdown 文件）、合集的文档列表、Markdown 格式的注释、Markdown 格式的对比报告，以及工作流及其结果。其他数据请使用“备份与还原”，其备份包含整个数据库。无法导出整个 Vault、文档提取的文本或嵌入、您的文风画像、观点或洞见，也无法导出设置。</value></data>
   <data name="UserGuide_Export_Conversations_Title.Text" xml:space="preserve"><value>对话导出</value></data>
-  <data name="UserGuide_Export_Conversations.Text" xml:space="preserve"><value>AI Chat 顶部的“导出对话”按钮可将当前打开的对话保存为 Markdown、HTML、PDF、JSON、纯文本、CSV、Word (.docx) 或 PowerPoint (.pptx)。可以选择是否包含引用（研究模式下每个回答所用的网页来源，列在该回答处）、模型信息（写出每个回答的模型）、元数据和时间戳。JSON 保留完整结构，包括系统提示。Markdown 导出可以套用模板（Research Report、Executive Summary 或 Annotated Bibliography），“复制为 Markdown”则把对话放到剪贴板而不是文件中。对话列表底部的“导出所有对话”会把列表中的全部对话保存到一个 Markdown 文件，并告诉您保存位置。</value></data>
+  <data name="UserGuide_Export_Conversations.Text" xml:space="preserve"><value>AI Chat 中对话上方的“导出”可将当前打开的对话保存为 Markdown、HTML、PDF、JSON、纯文本、CSV、Word (.docx) 或 PowerPoint (.pptx)。可以选择是否包含引用（研究模式下每个回答所用的网页来源，列在该回答处）、模型信息（写出每个回答的模型）、元数据和时间戳。JSON 保留完整结构，包括系统提示。Markdown 导出可以套用模板（研究报告、执行摘要或注释书目），“复制为 Markdown”则把对话放到剪贴板而不是文件中。对话列表下方的“全部导出”会把列表中的全部对话保存到一个 Markdown 文件，并告诉您保存位置。</value></data>
   <data name="UserGuide_Export_Documents_Title.Text" xml:space="preserve"><value>合集导出</value></data>
-  <data name="UserGuide_Export_Documents.Text" xml:space="preserve"><value>在“合集”页面上点击某个合集的导出按钮，会在数据文件夹的 Exports 文件夹中保存一个以该合集命名的 ZIP 文件。其中包含 manifest.json（记录合集信息，以及每个文档的名称、路径、类型、大小、导入日期、页数和字数、摘要、语言、索引状态和内容哈希）和 README.txt（相同内容的可读摘要）。它不包含文件本身、文本、分块或嵌入，也无法导入。</value></data>
+  <data name="UserGuide_Export_Documents.Text" xml:space="preserve"><value>在“合集”页面上选择某个合集“更多”中的“导出”，会在数据文件夹的 Exports 文件夹中保存一个以该合集命名的 ZIP 文件。其中包含 manifest.json（记录合集信息，以及每个文档的名称、路径、类型、大小、导入日期、页数和字数、摘要、语言、索引状态和内容哈希）和 README.txt（相同内容的可读摘要）。它不包含文件本身、文本、分块或嵌入，也无法导入。</value></data>
   <data name="UserGuide_Export_Backup_Title.Text" xml:space="preserve"><value>自动备份</value></data>
   <data name="UserGuide_Export_Backup.Text" xml:space="preserve"><value>计划备份默认关闭，可在“备份与还原”页面的“计划备份”中设置。备份包含 Agent-X 数据库以及（可选）通过网页导入保存的页面；不包含设置、API 密钥和插件。在将备份存放到与云同步的文件夹之前，请使用密码保护备份。</value></data>
   <data name="UserGuide_Export_Restore_Title.Text" xml:space="preserve"><value>还原数据</value></data>
@@ -505,7 +505,7 @@
   <data name="UserGuide_Comparison_Feature1_Title.Text" xml:space="preserve"><value>结构化分析</value></data>
   <data name="UserGuide_Comparison_Feature1_Description.Text" xml:space="preserve"><value>报告由五个部分组成：顶部的“摘要”（附所用 Token 数和耗时），然后是“相同点”“差异”“矛盾”和“各文档独有要点”。“详细程度”列表（摘要或详细）在此版本中不会改变报告。</value></data>
   <data name="UserGuide_Comparison_Feature2_Title.Text" xml:space="preserve"><value>聚焦主题</value></data>
-  <data name="UserGuide_Comparison_Feature2_Description.Text" xml:space="preserve"><value>添加可选的聚焦主题(如"定价条款"、"方法论")，对比将集中在该维度上，而不是泛泛的概览。</value></data>
+  <data name="UserGuide_Comparison_Feature2_Description.Text" xml:space="preserve"><value>添加可选的聚焦主题(如“定价条款”、“方法论”)，对比将集中在该维度上，而不是泛泛的概览。</value></data>
   <data name="UserGuide_Comparison_Feature3_Title.Text" xml:space="preserve"><value>Markdown 导出</value></data>
   <data name="UserGuide_Comparison_Feature3_Description.Text" xml:space="preserve"><value>任何对比报告都可导出为 Markdown，便于分享、归档或粘贴到您自己的文档中。</value></data>
   <data name="UserGuide_Inbox_Title.Text" xml:space="preserve"><value>Smart Inbox</value></data>
@@ -539,7 +539,7 @@
   <data name="UserGuide_Sync_Feature2_Title.Text" xml:space="preserve"><value>冲突解决</value></data>
   <data name="UserGuide_Sync_Feature2_Description.Text" xml:space="preserve"><value>当同一项在两个安装上都被修改时，较新的更改胜出（后写入者胜出）；如果时间完全相同，则设备 ID 较大的安装胜出。不会进行合并，同步历史会显示每次运行的冲突数量。</value></data>
   <data name="UserGuide_Sync_Feature3_Title.Text" xml:space="preserve"><value>自动同步与历史</value></data>
-  <data name="UserGuide_Sync_Feature3_Description.Text" xml:space="preserve"><value>开启自动同步后，将按固定间隔交换更改；也可以随时点击“立即同步”。同步历史会列出每次运行及其结果，便于快速找到失败的同步。</value></data>
+  <data name="UserGuide_Sync_Feature3_Description.Text" xml:space="preserve"><value>开启“自动同步”后，将按固定间隔交换更改；也可以随时点击“立即同步”。同步历史会列出每次运行及其结果，便于快速找到失败的同步。</value></data>
 
   <!-- Page localization pass 2026-07: Smart Inbox / Comparison / Operations / Analytics / Collaborative Sync / Onboarding -->
   <data name="Inbox_Title.Text" xml:space="preserve"><value>Smart Inbox</value></data>
@@ -1096,8 +1096,8 @@
   <data name="Search_HistoryTitle.Text" xml:space="preserve"><value>搜索历史</value></data>
   <data name="Search_ClearHistoryBtn.ToolTipService.ToolTip" xml:space="preserve"><value>清空搜索历史</value></data>
   <data name="Search_SavedFiltersTitle.Text" xml:space="preserve"><value>已保存的搜索</value></data>
-  <data name="Search_ApplyFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>应用此筛选器</value></data>
-  <data name="Search_ApplyFilterBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>应用此筛选器</value></data>
+  <data name="Search_ApplyFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>再次运行此搜索</value></data>
+  <data name="Search_ApplyFilterBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>再次运行此搜索</value></data>
   <data name="Search_RemoveFilterBtn.ToolTipService.ToolTip" xml:space="preserve"><value>删除已保存的搜索</value></data>
   <data name="Search_RemoveFilterBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>删除已保存的搜索</value></data>
   <data name="Vault_ToggleMultiSelectModeTip.ToolTipService.ToolTip" xml:space="preserve"><value>选择多个文档</value></data>
@@ -1318,10 +1318,10 @@
   <data name="WebImport_ReadingFeed" xml:space="preserve"><value>正在读取订阅源</value></data>
   <data name="Search_Searching" xml:space="preserve"><value>正在搜索</value></data>
   <data name="Search_SearchFailed" xml:space="preserve"><value>搜索失败。请重试。</value></data>
-  <data name="Search_FilterSaved" xml:space="preserve"><value>筛选器已保存</value></data>
-  <data name="Search_FilterSaveFailed" xml:space="preserve"><value>筛选器未保存。请重试；原因见日志。</value></data>
-  <data name="Search_FilterRemoved" xml:space="preserve"><value>筛选器已删除</value></data>
-  <data name="Search_FilterRemoveFailed" xml:space="preserve"><value>筛选器未删除。请重试；原因见日志。</value></data>
+  <data name="Search_FilterSaved" xml:space="preserve"><value>搜索已保存</value></data>
+  <data name="Search_FilterSaveFailed" xml:space="preserve"><value>搜索未保存。请重试；原因见日志。</value></data>
+  <data name="Search_FilterRemoved" xml:space="preserve"><value>搜索已删除</value></data>
+  <data name="Search_FilterRemoveFailed" xml:space="preserve"><value>搜索未删除。请重试；原因见日志。</value></data>
   <data name="Search_WorkflowInputSource" xml:space="preserve"><value>来源：搜索结果</value></data>
   <data name="Search_WorkflowInputQuery" xml:space="preserve"><value>查询：{0}</value></data>
   <data name="Search_WorkflowInputDocument" xml:space="preserve"><value>文档：{0}</value></data>

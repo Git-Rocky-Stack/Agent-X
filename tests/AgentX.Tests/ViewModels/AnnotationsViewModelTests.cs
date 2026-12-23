@@ -141,7 +141,7 @@ public sealed class AnnotationsViewModelTests
         await vm.DeleteAnnotationCommand.ExecuteAsync(7L);
 
         asked!.Title.Should().Be("Annotation löschen?");
-        asked.Message.Should().StartWith("Die Hervorhebung und die Notiz zu \"Q3-Plan.md\" werden gelöscht.");
+        asked.Message.Should().StartWith("Die Hervorhebung und die Notiz zu „Q3-Plan.md“ werden gelöscht.");
         asked.ConfirmText.Should().Be("Löschen");
         asked.CancelText.Should().Be("Abbrechen");
     }
