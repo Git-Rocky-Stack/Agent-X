@@ -60,7 +60,7 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
             "conversation intelligence");
         var workflowTask = SafeAsync(
             () => _analyticsService.GetWorkflowIntelligenceOverviewAsync(
-                maxRecentRuns: 0,
+                maxRecentRuns: 3,
                 maxTopWorkflows: 1,
                 recentActivityDays: 30,
                 ct),

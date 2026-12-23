@@ -310,7 +310,7 @@ public sealed class OperationsOverviewServiceTests
 
         _analyticsService
             .Setup(service => service.GetWorkflowIntelligenceOverviewAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(new WorkflowIntelligenceOverview
+            .ReturnsAsync((int maxRecentRuns, int _, int _, CancellationToken _) => new WorkflowIntelligenceOverview
             {
                 TotalRuns = 7,
                 SuccessfulRuns = 6,
@@ -332,7 +332,8 @@ public sealed class OperationsOverviewServiceTests
                         LastRunAt = DateTime.UtcNow.AddHours(-3)
                     }
                 ],
-                RecentRuns =
+                // As the real service does: asked for none, it returns none.
+                RecentRuns = maxRecentRuns == 0 ? [] :
                 [
                     new WorkflowRecentRunMetric
                     {
