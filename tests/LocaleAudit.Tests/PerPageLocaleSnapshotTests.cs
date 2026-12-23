@@ -80,9 +80,13 @@ public class PerPageLocaleSnapshotTests
         {
             if (locale == "en-US") continue;
             var keys = locales[locale].Keys.ToHashSet(StringComparer.Ordinal);
-            keys.Should().BeEquivalentTo(canonical,
-                $"'{locale}' must carry the same key set as canonical en-US; " +
-                $"drift indicates a missing translation or leftover entry");
+
+            // Set differences, not BeEquivalentTo: that compares every pair, and the
+            // key set passed 3,800 entries, so this one check took over a minute.
+            canonical.Except(keys).Should().BeEmpty(
+                $"'{locale}' must carry every key canonical en-US has; these translations are missing");
+            keys.Except(canonical).Should().BeEmpty(
+                $"'{locale}' must not carry keys en-US lacks; these entries are leftovers");
         }
     }
 
