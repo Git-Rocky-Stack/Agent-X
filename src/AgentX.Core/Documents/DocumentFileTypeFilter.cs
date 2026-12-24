@@ -1,42 +1,52 @@
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Documents.Models;
+using AgentX.Core.Documents.Processors;
 
 namespace AgentX.Core.Documents;
 
 /// <summary>
 /// Turns a file type filter into the <see cref="DocumentEntity.FileType"/> values it matches.
-/// A document's file type is its extension without the dot ("cs", "png"), so a filter naming a
-/// single type matches that type, and the vault's category keys match every extension their
-/// processor reads: <see cref="Code"/> the extensions of the code processor
-/// (<see cref="SupportedFileTypes.Code"/>), <see cref="Image"/> those of the image processor
-/// (<see cref="SupportedFileTypes.Image"/>).
+/// A document's file type is its extension without the dot ("cs", "png"), or the name of what
+/// was imported when that was no file ("web", "CalendarEvent"). A filter naming one type matches
+/// that type; the constants below name families and match every type in them.
 /// </summary>
 public static class DocumentFileTypeFilter
 {
-    /// <summary>Filter value of the Code key.</summary>
+    /// <summary>Word documents.</summary>
+    public const string Word = "word";
+
+    /// <summary>Plain text, data files and Markdown.</summary>
+    public const string Text = "text";
+
+    /// <summary>Source code.</summary>
     public const string Code = "code";
 
-    /// <summary>Filter value of the Images key.</summary>
+    /// <summary>Pictures.</summary>
     public const string Image = "image";
 
-    private static readonly IReadOnlyList<string> CodeFileTypes = ToFileTypes(SupportedFileTypes.Code);
-    private static readonly IReadOnlyList<string> ImageFileTypes = ToFileTypes(SupportedFileTypes.Image);
+    /// <summary>Recordings.</summary>
+    public const string Audio = "audio";
+
+    private static readonly Dictionary<string, IReadOnlyList<string>> Families = new(StringComparer.Ordinal)
+    {
+        [Word] = ToFileTypes(SupportedFileTypes.Office),
+        [Text] = ToFileTypes(SupportedFileTypes.Text.Concat(SupportedFileTypes.Markdown)),
+        [Code] = ToFileTypes(SupportedFileTypes.Code),
+        [Image] = ToFileTypes(SupportedFileTypes.Image),
+        [Audio] = ToFileTypes(AudioProcessor.FileTypes),
+    };
 
     /// <summary>
     /// The lower-case file types <paramref name="filter"/> selects. A leading dot and letter case
-    /// are ignored.
+    /// are ignored. Compare them with the lower-case file type of a document: connectors store
+    /// theirs with capitals.
     /// </summary>
     public static IReadOnlyList<string> Resolve(string filter)
     {
         ArgumentNullException.ThrowIfNull(filter);
 
         var normalized = filter.Trim().TrimStart('.').ToLowerInvariant();
-        return normalized switch
-        {
-            Code => CodeFileTypes,
-            Image => ImageFileTypes,
-            _ => new[] { normalized },
-        };
+        return Families.TryGetValue(normalized, out var fileTypes) ? fileTypes : [normalized];
     }
 
     private static IReadOnlyList<string> ToFileTypes(IEnumerable<string> extensions) =>

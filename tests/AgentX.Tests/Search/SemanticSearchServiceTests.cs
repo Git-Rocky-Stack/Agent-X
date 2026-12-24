@@ -543,6 +543,24 @@ public sealed class SemanticSearchServiceTests : IDisposable
         results.Should().ContainSingle().Which.ChunkId.Should().Be(pdfChunk);
     }
 
+    [Theory]
+    [InlineData("code", "cs")]
+    [InlineData("audio", "mp3")]
+    [InlineData("EmailMessage", "EmailMessage")]
+    public async Task SearchAsync_FileTypeFilter_FindsAFamilyBelowTheBestMatches(string filter, string fileType)
+    {
+        var h = NewHarness();
+        var other = SeedDoc(h, fileName: "a.pdf", fileType: "pdf");
+        var wanted = SeedDoc(h, fileName: "wanted", fileType: fileType);
+        var better = Enumerable.Range(0, 3).Select(i => SeedChunk(h, other, content: $"pdf {i}", chunkIndex: i)).ToList();
+        var wantedChunk = SeedChunk(h, wanted, content: "wanted", chunkIndex: 0);
+        h.SetVector([.. better.Select(id => Vec(id, 0.95)), Vec(wantedChunk, 0.5)]);
+
+        var results = await h.Service.SearchAsync(Q("term", topK: 1, fileType: filter));
+
+        results.Should().ContainSingle().Which.ChunkId.Should().Be(wantedChunk);
+    }
+
     [Fact]
     public async Task SearchAsync_CreatedAfterFilter_ExcludesOlderDocuments()
     {

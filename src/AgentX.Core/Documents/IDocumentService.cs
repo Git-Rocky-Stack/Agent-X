@@ -119,8 +119,8 @@ public interface IDocumentService
     /// Results are ordered by ImportedAt descending (newest first).
     /// </summary>
     /// <param name="fileTypeFilter">
-    /// Optional file type to filter by (e.g., "pdf"), or a category: "code" or "image" match every
-    /// extension the code or image processor reads (see <see cref="DocumentFileTypeFilter"/>).
+    /// Optional file type to filter by (e.g., "pdf"), or a family such as "code" or "image" (see
+    /// <see cref="DocumentFileTypeFilter"/>).
     /// </param>
     /// <param name="statusFilter">
     /// Optional indexing status to filter by (e.g., "completed"), or <see cref="DocumentStatusFilter.NotIndexed"/>.

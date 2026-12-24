@@ -522,7 +522,7 @@ public sealed class DocumentService : IDocumentService
         if (!string.IsNullOrWhiteSpace(fileTypeFilter))
         {
             var fileTypes = DocumentFileTypeFilter.Resolve(fileTypeFilter).ToArray();
-            query = query.Where(d => fileTypes.Contains(d.FileType));
+            query = query.Where(d => fileTypes.Contains(d.FileType.ToLower()));
         }
 
         // Status filter

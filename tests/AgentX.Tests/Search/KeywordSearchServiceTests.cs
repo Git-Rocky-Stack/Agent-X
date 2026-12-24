@@ -562,6 +562,30 @@ public sealed class KeywordSearchServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Search_for_a_family_of_file_types_finds_every_type_in_it_below_the_global_top()
+    {
+        // "code" is no stored file type: the page used to sort the family out of the best matches
+        // by itself, and showed nothing when none of those was code.
+        await _service.InitializeFtsAsync();
+        for (var i = 0; i < 20; i++)
+        {
+            var noise = SeedDocument($"n{i}.pdf", fileType: "pdf", chunkContents: new[] { "forecast forecast forecast" });
+            await _service.IndexDocumentChunksAsync(noise.Id);
+        }
+
+        var script = SeedDocument("plan.py", fileType: "py", chunkContents: new[]
+            { "A single forecast sits in this long script about many other planning matters." });
+        var program = SeedDocument("plan.cs", fileType: "cs", chunkContents: new[]
+            { "Another forecast sits in this long program about many other planning matters." });
+        await _service.IndexDocumentChunksAsync(script.Id);
+        await _service.IndexDocumentChunksAsync(program.Id);
+
+        var results = await _service.SearchAsync(Q("forecast", topK: 2, fileType: "code"));
+
+        results.Select(result => result.DocumentId).Should().BeEquivalentTo([script.Id, program.Id]);
+    }
+
+    [Fact]
     public async Task Search_file_type_filter_is_case_insensitive()
     {
         await _service.InitializeFtsAsync();

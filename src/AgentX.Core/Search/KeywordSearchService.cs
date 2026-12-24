@@ -1,7 +1,9 @@
 using System.Data;
 using System.Data.Common;
+using System.Text.Json;
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
+using AgentX.Core.Documents;
 using AgentX.Core.Helpers;
 using AgentX.Core.Search.Models;
 using Microsoft.Data.Sqlite;
@@ -219,8 +221,9 @@ public sealed class KeywordSearchService : IKeywordSearchService
 
         if (!string.IsNullOrWhiteSpace(query.FileTypeFilter))
         {
-            sql.Append(" AND lower(file_type) = @fileType");
-            cmd.Parameters.Add(CreateParameter(cmd, "@fileType", query.FileTypeFilter.Trim().ToLowerInvariant()));
+            sql.Append(" AND lower(file_type) IN (SELECT value FROM json_each(@fileTypes))");
+            cmd.Parameters.Add(CreateParameter(
+                cmd, "@fileTypes", JsonSerializer.Serialize(DocumentFileTypeFilter.Resolve(query.FileTypeFilter))));
         }
 
         if (query.CollectionId.HasValue)

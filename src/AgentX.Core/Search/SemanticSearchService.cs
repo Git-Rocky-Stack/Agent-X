@@ -3,6 +3,7 @@ using AgentX.Core.Configuration;
 using AgentX.Core.Data;
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Data.VectorDb;
+using AgentX.Core.Documents;
 using AgentX.Core.Helpers;
 using AgentX.Core.Search.Models;
 using Microsoft.EntityFrameworkCore;
@@ -158,8 +159,8 @@ public sealed class SemanticSearchService : ISemanticSearchService
 
         if (!string.IsNullOrWhiteSpace(query.FileTypeFilter))
         {
-            string fileType = query.FileTypeFilter.Trim().ToLowerInvariant();
-            chunkQuery = chunkQuery.Where(c => c.Document.FileType.ToLower() == fileType);
+            var fileTypes = DocumentFileTypeFilter.Resolve(query.FileTypeFilter).ToArray();
+            chunkQuery = chunkQuery.Where(c => fileTypes.Contains(c.Document.FileType.ToLower()));
         }
 
         // Creation date range (using ImportedAt as the creation date)

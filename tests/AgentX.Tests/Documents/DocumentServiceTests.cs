@@ -1065,14 +1065,21 @@ public sealed class DocumentServiceTests : IDisposable
     }
 
     [Theory]
+    [InlineData("word", new[] { "letter.docx" })]
+    [InlineData("text", new[] { "notes.md", "log.txt" })]
     [InlineData("code", new[] { "Program.cs", "script.py", "page.html" })]
     [InlineData("image", new[] { "photo.jpg", "scan.png" })]
+    [InlineData("audio", new[] { "memo.mp3" })]
     [InlineData("pdf", new[] { "report.pdf" })]
-    public async Task GetAllDocumentsAsync_FileTypeFilter_MatchesTheCategoryChipsByExtension(
+    [InlineData("web", new[] { "An article" })]
+    [InlineData("CalendarEvent", new[] { "Planning meeting" })]
+    [InlineData("EmailMessage", new[] { "Re: Budget" })]
+    public async Task GetAllDocumentsAsync_FileTypeFilter_MatchesTheFamilyOfEachKey(
         string filter, string[] expected)
     {
-        // The Code and Images chips filtered on FileType "code" and "image", but FileType is
-        // the extension without the dot, so both chips always showed an empty vault.
+        // The Code and Images keys filtered on FileType "code" and "image", but FileType is
+        // the extension without the dot, so both always showed an empty vault. The connectors
+        // store their types with capitals, which the lower-case filter never matched.
         var h = NewHarness();
         h.Seed(ctx =>
         {
@@ -1083,6 +1090,12 @@ public sealed class DocumentServiceTests : IDisposable
             ctx.Documents.Add(NewDoc(fileName: "scan.png", fileType: "png"));
             ctx.Documents.Add(NewDoc(fileName: "report.pdf", fileType: "pdf"));
             ctx.Documents.Add(NewDoc(fileName: "notes.md", fileType: "md"));
+            ctx.Documents.Add(NewDoc(fileName: "log.txt", fileType: "txt"));
+            ctx.Documents.Add(NewDoc(fileName: "letter.docx", fileType: "docx"));
+            ctx.Documents.Add(NewDoc(fileName: "memo.mp3", fileType: "mp3"));
+            ctx.Documents.Add(NewDoc(fileName: "An article", fileType: "web"));
+            ctx.Documents.Add(NewDoc(fileName: "Planning meeting", fileType: "CalendarEvent"));
+            ctx.Documents.Add(NewDoc(fileName: "Re: Budget", fileType: "EmailMessage"));
             ctx.SaveChanges();
         });
 
