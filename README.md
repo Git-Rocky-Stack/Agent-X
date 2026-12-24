@@ -8,6 +8,10 @@
 [![UI](https://img.shields.io/badge/WinUI-3-blue)](https://learn.microsoft.com/windows/apps/winui/)
 [![Build and test](https://github.com/Git-Rocky-Stack/Agent-X/actions/workflows/build-test.yml/badge.svg)](docs/CI.md)
 
+[![The film: a question about a lease, the answer from the built-in model, and the clause it comes from](docs/media/agent-x-2.3.0-preview.webp)](https://github.com/Git-Rocky-Stack/Agent-X/raw/main/docs/media/agent-x-2.3.0.mp4)
+
+*The app at work, 38 seconds. With sound: [download the film](https://github.com/Git-Rocky-Stack/Agent-X/raw/main/docs/media/agent-x-2.3.0.mp4) (MP4, 7 MB). The lease is a sample; the answer is the built-in model's own, with the waiting time cut.*
+
 > **This version:** 2.3.0 "Solid State", source only. **Latest installers:** [v2.1.1](https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.1.1). They are not code-signed yet, so Windows SmartScreen shows an "unknown publisher" prompt. Installers for later versions wait for a code-signing certificate; see [`docs/RELEASE-SIGNING.md`](docs/RELEASE-SIGNING.md).
 >
 > **License:** MIT, see [LICENSE](LICENSE). Copyright (c) 2026 Rocky Elsalaymeh.
@@ -26,6 +30,7 @@ The app has a new look, and most of it has been repaired. Every change, with the
 
 **Features that now work end to end**
 
+- **PDFs from browsers and office programs are read.** Most of them used to end as Failed.
 - **Imported documents become searchable on their own.** Before this release nothing started the indexing, so new documents were never found by search or Ask Your Files.
 - **Audio transcription, watch folders, scheduled backups, plugins, annotations and Past Self** were built but never connected. They are now.
 - **Calendar and email connectors are set up in the app** with your own Google or Microsoft credentials, without editing a file or restarting.
@@ -34,6 +39,8 @@ The app has a new look, and most of it has been repaired. Every change, with the
 
 **Answers you can rely on**
 
+- **Every answer can be checked.** Agent-X compares each citation with the passages it read, so a source names the page the answer comes from and quotes the sentence behind it, also when a small model wrote the wrong number.
+- **The built-in model is faster.** It uses the fast instructions of your processor. On the test computer, indexing a short note went from 16 seconds to 1.2.
 - Search finds text in every part of a document, filters apply to the whole vault, and a search that failed says so.
 - An answer that streams in no longer freezes the window, Stop works at once, and half an answer is never presented as complete.
 - A figure that cannot be read says so instead of showing zero, and every failure gives its reason.
@@ -44,6 +51,17 @@ The app has a new look, and most of it has been repaired. Every change, with the
 - The log files no longer contain your searches, questions or document titles.
 - Exports cannot run scripts or formulas from imported content, web import cannot be steered into your local network, and a crafted backup cannot write outside its folder.
 - Personal information is redacted before any AI model sees retrieved text.
+
+## Screens
+
+| | |
+|---|---|
+| [![Ask Your Files: a question, the answer and its source](docs/media/ask-your-files.png)](docs/media/ask-your-files.png) | [![Knowledge Graph: documents and the tags they share](docs/media/knowledge-graph.png)](docs/media/knowledge-graph.png) |
+| **Ask Your Files.** The answer, and the page and sentence it comes from. | **Knowledge Graph.** How documents, collections and tags are connected. |
+| [![Knowledge Vault in the light theme](docs/media/knowledge-vault-light.png)](docs/media/knowledge-vault-light.png) | [![Semantic Search with its results](docs/media/search.png)](docs/media/search.png) |
+| **Knowledge Vault,** in the light theme. | **Semantic Search,** by meaning, by word or both. |
+
+The documents in the pictures are samples.
 
 ## Download and Install
 
@@ -65,7 +83,7 @@ Requirements: Windows 10 build 19041 or later, or Windows 11, on x64. No account
 - **Smart Inbox:** pages clipped with the browser extension wait for your review. Generate AI Previews drafts a summary, collection and tags for each item; you accept, defer or reject it. Calendar and email items are imported automatically.
 
 **Search and Ask Your Files (RAG)**
-- **Ask Your Files** answers questions from your documents, with citations.
+- **Ask Your Files** answers questions from your documents. Each source shows the document, the page and the sentence behind the answer.
 - Hybrid retrieval: vector search (an HNSW index, with an exact scan for small vaults) and SQLite FTS5 keyword search (BM25), combined with Reciprocal Rank Fusion.
 - HyDE for longer questions and LLM reranking, both on by default. Personal information is redacted before any model sees retrieved text.
 - **Knowledge Graph:** a map of your documents, collections and tags that links documents sharing a collection or tag.
