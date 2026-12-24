@@ -44,7 +44,7 @@ public sealed class OllamaProvider : IAiProvider
     /// <param name="logger">Serilog logger for diagnostics.</param>
     /// <param name="costTracker">Optional usage recorder; Ollama's prompt/eval token counts are recorded (at no cost).</param>
     public OllamaProvider(Uri endpoint, ILogger logger, ICostTracker? costTracker = null)
-        : this(new HttpClient(LocalServerHttpHandler.Create()) { BaseAddress = endpoint }, logger, costTracker)
+        : this(CreateHttpClient(endpoint), logger, costTracker)
     {
         _logger.Information("OllamaProvider created targeting {Endpoint}", endpoint);
     }
@@ -56,6 +56,14 @@ public sealed class OllamaProvider : IAiProvider
     public OllamaProvider(ILogger logger)
         : this(new Uri("http://localhost:11434"), logger)
     {
+    }
+
+    internal static HttpClient CreateHttpClient(Uri endpoint)
+    {
+        var client = ResponseTimeoutHandler.CreateClient(
+            LocalServerHttpHandler.Create(), AppConstants.LocalModelResponseTimeout);
+        client.BaseAddress = endpoint;
+        return client;
     }
 
     private OllamaProvider(HttpClient httpClient, ILogger logger, ICostTracker? costTracker)
@@ -80,8 +88,8 @@ public sealed class OllamaProvider : IAiProvider
         {
             _logger.Debug("Checking Ollama connection...");
 
-            // Use a short timeout so the app doesn't hang when Ollama isn't running.
-            // The default HttpClient timeout is ~100s which is far too long for a health check.
+            // Use a short timeout so the app doesn't hang when Ollama isn't running. The limit of
+            // the client leaves a model time to load, which is far too long for a health check.
             using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeoutCts.CancelAfter(AppConstants.OllamaCheckTimeout);
 

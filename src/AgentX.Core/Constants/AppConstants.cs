@@ -73,7 +73,16 @@ public static class AppConstants
     public static readonly TimeSpan OllamaCheckTimeout = TimeSpan.FromSeconds(3);
     public static readonly TimeSpan OpenAiCheckTimeout = TimeSpan.FromSeconds(10);
     public static readonly TimeSpan AnthropicCheckTimeout = TimeSpan.FromSeconds(10);
+
+    /// <summary>How long a cloud model may take until its answer begins.</summary>
     public static readonly TimeSpan StreamingResponseTimeout = TimeSpan.FromMinutes(5);
+
+    /// <summary>
+    /// How long a model on this computer may take until its answer begins: a large one is first
+    /// read from disk, and without a graphics card a long prompt takes minutes.
+    /// </summary>
+    public static readonly TimeSpan LocalModelResponseTimeout = TimeSpan.FromMinutes(15);
+
     public static readonly TimeSpan ModelDownloadTimeout = TimeSpan.FromHours(2);
     public const int ModelCacheDurationSeconds = 30;
 

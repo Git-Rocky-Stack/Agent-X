@@ -1671,6 +1671,7 @@ batch sizes the code uses:
 | RAG answer | max 2048 tokens, temperature 0.3 | `RagPipeline` |
 | Chat context reserve | 1,024 tokens for the answer | `AppConstants.ContextWindowTokenReserve` |
 | Ollama connection check | 3-second timeout | `AppConstants.OllamaCheckTimeout` |
+| Wait until an AI answer begins | 15 minutes for Ollama (the model may have to load first), 5 minutes for OpenAI and Anthropic; then no limit | `AppConstants.LocalModelResponseTimeout`, `AppConstants.StreamingResponseTimeout`, `ResponseTimeoutHandler` |
 | Model download | 2-hour timeout | `AppConstants.ModelDownloadTimeout` |
 | Status strip | every 30 seconds | `StatusBarService`, `AnnunciatorService` |
 | Indexing idle sweep | every 30 seconds while idle | `IndexingService` |
