@@ -38,12 +38,11 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     private readonly ICollectionService _collectionService;
     private readonly ILocalizationService _localization;
     private readonly IWorkflowLaunchService _workflowLaunchService;
-    private readonly IOperationsDrillInService? _operationsDrillInService;
+    private readonly IOperationsDrillInService _operationsDrillInService;
     private bool _suppressFilterRefresh;
 
-    // Times how long a document stays open in the preview, for Temporal Identity. Null when
-    // the service is not available.
-    private readonly EngagementTracker? _documentEngagement;
+    // Times how long a document stays open in the preview, for Temporal Identity.
+    private readonly EngagementTracker _documentEngagement;
 
     /// <summary>The clock the engagement timing reads; tests replace it.</summary>
     internal Func<DateTime> UtcNow { get; set; } = () => DateTime.UtcNow;
@@ -61,7 +60,11 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     // How much of a document's opening the model reads to name it.
     private const int TitleSourceLength = 1500;
 
-    // Whether the rows on screen came from a load that succeeded.
+    // Every document the filters let through, in their order. Documents shows those of them that
+    // match the search box, so typing in it reads nothing from the database.
+    private List<DocumentDisplayItem> _rows = new();
+
+    // Whether the rows came from a load that succeeded.
     private bool _documentsWereRead;
 
     // Monotonic load token. Every document reload claims the next value; only the most
@@ -220,9 +223,9 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         ICollectionService collectionService,
         ILocalizationService localization,
         IWorkflowLaunchService workflowLaunchService,
-        IOperationsDrillInService? operationsDrillInService = null,
-        ITemporalIdentityService? temporalIdentity = null,
-        IAnnotationService? annotationService = null)
+        IOperationsDrillInService operationsDrillInService,
+        ITemporalIdentityService temporalIdentity,
+        IAnnotationService annotationService)
     {
         _documentService = documentService;
         _indexingService = indexingService;
@@ -233,9 +236,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         CollectionOptions = new(CollectionPicker.List(_localization.GetString("Collections_All"), []));
         _workflowLaunchService = workflowLaunchService;
         _operationsDrillInService = operationsDrillInService;
-        _documentEngagement = temporalIdentity is null
-            ? null
-            : new EngagementTracker(temporalIdentity, EngagementTargetType.Document, () => UtcNow());
+        _documentEngagement = new EngagementTracker(temporalIdentity, EngagementTargetType.Document, () => UtcNow());
         Notes = new DocumentNotesViewModel(annotationService, localization);
 
         // Rows showed the status they were loaded with until the next refresh, so a document
@@ -281,94 +282,120 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
 
     private async Task LoadDocumentsAsync()
     {
-        // Claim this load's place in line. The collection is only mutated below if this is
-        // still the newest load by the time the (awaited) data has been fetched.
+        // Claim this load's place in line. The rows only change below if this is still the
+        // newest load by the time its data has been read.
         var generation = Interlocked.Increment(ref _documentLoadGeneration);
 
-        List<DocumentDisplayItem>? loaded = null;
+        IReadOnlyList<DocumentEntity> documents;
+        IReadOnlyDictionary<long, IReadOnlyList<TagEntity>> tags;
         try
         {
             // The pickers yield local calendar days while ImportedAt is stored in UTC; the
             // "before" day is inclusive, so the bound is the end of that day.
-            var docs = await _documentService.GetAllDocumentsAsync(
-                fileTypeFilter: FileTypeFilter,
-                statusFilter: StatusFilter,
-                tagFilter: TagFilter,
-                collectionId: CollectionFilter,
-                importedAfter: DateAfterFilter.HasValue ? LocalDayRange.StartUtc(DateAfterFilter.Value) : null,
-                importedBefore: DateBeforeFilter.HasValue ? LocalDayRange.EndUtc(DateBeforeFilter.Value) : null,
-                sortBy: SortBy);
+            var (fileType, status, tag, collection, sortBy) =
+                (FileTypeFilter, StatusFilter, TagFilter, CollectionFilter, SortBy);
+            DateTime? importedAfter = DateAfterFilter is { } after ? LocalDayRange.StartUtc(after) : null;
+            DateTime? importedBefore = DateBeforeFilter is { } before ? LocalDayRange.EndUtc(before) : null;
 
-            // The search box matches tag names as well as file names, so the tags of every
-            // document the filters return are loaded (in one batch) before the search applies.
-            IReadOnlyDictionary<long, IReadOnlyList<TagEntity>> tagMap = new Dictionary<long, IReadOnlyList<TagEntity>>();
-            if (docs.Count > 0)
+            // SQLite reads on the thread that asks, so the look-up leaves the UI thread.
+            (documents, tags) = await Task.Run(async () =>
             {
-                try
-                {
-                    tagMap = await _autoTagService.GetTagsForDocumentsAsync(
-                        docs.Select(doc => doc.Id).ToArray());
-                }
-                catch (Exception ex)
-                {
-                    Log.Warning(ex, "Failed to batch-load tags for visible vault documents");
-                }
-            }
-
-            loaded = new List<DocumentDisplayItem>(docs.Count);
-            foreach (var doc in docs)
-            {
-                var tags = tagMap.TryGetValue(doc.Id, out var documentTags)
-                    ? documentTags
-                    : Array.Empty<TagEntity>();
-
-                if (!MatchesSearch(doc.FileName, tags, SearchQuery))
-                {
-                    continue;
-                }
-
-                var displayItem = MapDocumentToDisplay(doc);
-                foreach (var tag in tags)
-                {
-                    displayItem.Tags.Add(tag.Name);
-                }
-
-                loaded.Add(displayItem);
-            }
+                var found = await _documentService.GetAllDocumentsAsync(
+                    fileTypeFilter: fileType,
+                    statusFilter: status,
+                    tagFilter: tag,
+                    collectionId: collection,
+                    importedAfter: importedAfter,
+                    importedBefore: importedBefore,
+                    sortBy: sortBy);
+                return (found, await ReadTagsAsync(found));
+            });
         }
         catch (Exception ex)
         {
+            // A load that failed says nothing about the vault: the rows on screen stay, and the
+            // page does not pretend that there are no documents.
             Log.Error(ex, "Failed to load documents from service");
+            if (generation == Volatile.Read(ref _documentLoadGeneration))
+            {
+                Outcome = Outcome.Failed(_localization.GetString("Vault_LoadFailed"));
+            }
+
+            return;
         }
 
-        // A newer reload started while we were fetching - discard these results instead of
-        // overwriting the newer (correct) collection state. This is what prevents the
-        // filter-triggered reload from clobbering an in-flight initialization/drill-in.
+        // A newer reload started while this one was reading: its rows are the right ones. This is
+        // what keeps a filter change from clobbering an initialization or drill-in in flight.
         if (generation != Volatile.Read(ref _documentLoadGeneration))
         {
             return;
         }
 
-        // A load that failed says nothing about the vault: the rows on screen stay, and the
-        // page does not pretend that there are no documents.
-        if (loaded is null)
+        // A document that is on the page already keeps its row, and the open one its preview.
+        var known = _rows.ToDictionary(row => row.Id);
+        if (SelectedDocument is { } open)
         {
-            Outcome = Outcome.Failed(_localization.GetString("Vault_LoadFailed"));
-            return;
+            known[open.Id] = open;
         }
 
-        // Atomic swap on the calling (UI) thread: clear once, then repopulate. No await
-        // sits between Clear and Add, so the collection is never observed half-built.
-        _documentsWereRead = true;
-        Documents.Clear();
-        foreach (var item in loaded)
+        var rows = new List<DocumentDisplayItem>(documents.Count);
+        foreach (var document in documents)
         {
-            Documents.Add(item);
+            var row = known.GetValueOrDefault(document.Id)
+                ?? new DocumentDisplayItem { Localization = _localization, Id = document.Id };
+            row.Show(document);
+            row.Tags = tags.TryGetValue(document.Id, out var documentTags)
+                ? documentTags.Select(tag => tag.Name).ToList()
+                : [];
+            rows.Add(row);
+        }
+
+        _rows = rows;
+        _documentsWereRead = true;
+        ShowMatches();
+    }
+
+    /// <summary>The tags of <paramref name="documents"/> in one read. Without them the list still stands.</summary>
+    private async Task<IReadOnlyDictionary<long, IReadOnlyList<TagEntity>>> ReadTagsAsync(
+        IReadOnlyList<DocumentEntity> documents)
+    {
+        if (documents.Count > 0)
+        {
+            try
+            {
+                return await _autoTagService.GetTagsForDocumentsAsync(documents.Select(document => document.Id).ToArray());
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "Failed to read the tags of the listed documents");
+            }
+        }
+
+        return new Dictionary<long, IReadOnlyList<TagEntity>>();
+    }
+
+    /// <summary>
+    /// Shows the rows that match the search box. The list is left alone when they are the ones it
+    /// shows already, so reading the vault again moves nothing.
+    /// </summary>
+    private void ShowMatches()
+    {
+        var matches = _rows.Where(row => MatchesSearch(row.FileName, row.Tags, SearchQuery)).ToList();
+        if (!Documents.SequenceEqual(matches))
+        {
+            Documents.Clear();
+            foreach (var row in matches)
+            {
+                Documents.Add(row);
+            }
         }
 
         SyncSelectionWithDocuments();
         NotifyDocumentsChanged();
     }
+
+    /// <summary>The row of a document, also of one the search box hides at the moment.</summary>
+    private DocumentDisplayItem? FindRow(long id) => _rows.Find(row => row.Id == id);
 
     private void NotifyDocumentsChanged()
     {
@@ -382,7 +409,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     /// in one of its tag names, ignoring case. The box does not look inside documents; Semantic
     /// Search and Ask Your Files search their content.
     /// </summary>
-    internal static bool MatchesSearch(string fileName, IEnumerable<TagEntity> tags, string? query)
+    internal static bool MatchesSearch(string fileName, IEnumerable<string> tags, string? query)
     {
         if (string.IsNullOrWhiteSpace(query))
         {
@@ -391,14 +418,12 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
 
         var term = query.Trim();
         return fileName.Contains(term, StringComparison.OrdinalIgnoreCase)
-            || tags.Any(tag => tag.Name.Contains(term, StringComparison.OrdinalIgnoreCase));
+            || tags.Any(tag => tag.Contains(term, StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>
-    /// Keeps the multi-select state in step with the rows on screen. A reload creates new
-    /// row items, so their checkboxes are re-applied from <see cref="SelectedDocumentIds"/>,
-    /// and selections whose rows are no longer shown are dropped: a bulk action must only
-    /// touch rows the user can see checked.
+    /// Keeps the multi-select state in step with the rows on screen. Selections whose rows are no
+    /// longer shown are dropped: a bulk action must only touch rows the user can see checked.
     /// </summary>
     private void SyncSelectionWithDocuments()
     {
@@ -411,9 +436,9 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
             }
         }
 
-        foreach (var document in Documents)
+        foreach (var row in _rows)
         {
-            document.IsSelected = SelectedDocumentIds.Contains(document.Id);
+            row.IsSelected = SelectedDocumentIds.Contains(row.Id);
         }
 
         SelectedCount = SelectedDocumentIds.Count;
@@ -423,8 +448,9 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     {
         try
         {
-            TotalDocuments = await _documentService.GetTotalDocumentCountAsync();
-            var storageBytes = await _documentService.GetTotalStorageBytesAsync();
+            var (count, storageBytes) = await Task.Run(async () =>
+                (await _documentService.GetTotalDocumentCountAsync(), await _documentService.GetTotalStorageBytesAsync()));
+            TotalDocuments = count;
             TotalStorageFormatted = FormatHelper.FormatBytes(storageBytes);
         }
         catch (Exception ex)
@@ -452,7 +478,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     {
         try
         {
-            var tags = await _autoTagService.GetAllTagsAsync();
+            var tags = await Task.Run(() => _autoTagService.GetAllTagsAsync());
 
             TagOptions.Clear();
             TagOptions.Add(new FilterOption<string>(null, _localization.GetString("Vault_AllTags")));
@@ -480,7 +506,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     {
         try
         {
-            var collections = await _collectionService.GetAllCollectionsAsync();
+            var collections = await Task.Run(() => _collectionService.GetAllCollectionsAsync());
             var options = CollectionPicker.List(_localization.GetString("Collections_All"), collections, withCounts: true);
 
             CollectionOptions.Clear();
@@ -544,7 +570,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
 
         try
         {
-            var item = Documents.FirstOrDefault(d => d.Id == documentId);
+            var item = FindRow(documentId);
             if (item is not null)
             {
                 DocumentEntity? entity = null;
@@ -564,7 +590,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
 
                 if (entity is not null)
                 {
-                    ApplyIndexingState(item, entity);
+                    item.Show(entity);
                 }
                 else
                 {
@@ -582,23 +608,20 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         }
     }
 
-    private static void ApplyIndexingState(DocumentDisplayItem item, DocumentEntity entity)
-    {
-        item.IndexingStatus = entity.IndexingStatus;
-        item.IndexingError = entity.IndexingError;
-        item.ChunkCount = entity.ChunkCount;
-        item.WordCount = entity.WordCount;
-        item.PageCount = entity.PageCount;
-        item.ExtractedTitle = entity.ExtractedTitle;
-    }
-
     // -- Property change hooks --
 
     partial void OnFileTypeFilterChanged(string? value) => OnFilterChanged();
 
     partial void OnStatusFilterChanged(string? value) => OnFilterChanged();
 
-    partial void OnSearchQueryChanged(string value) => OnFilterChanged();
+    partial void OnSearchQueryChanged(string value)
+    {
+        OnPropertyChanged(nameof(HasActiveFilters));
+        if (!_suppressFilterRefresh && _documentsWereRead)
+        {
+            ShowMatches();
+        }
+    }
 
     partial void OnTagFilterChanged(string? value)
     {
@@ -623,14 +646,28 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(HasActiveFilters));
         if (!_suppressFilterRefresh)
         {
-            ApplyFilters();
+            // LoadDocumentsAsync reports its own failures, and the newest of overlapping loads wins.
+            _ = LoadDocumentsAsync();
+        }
+    }
+
+    partial void OnSelectedDocumentChanged(DocumentDisplayItem? oldValue, DocumentDisplayItem? newValue)
+    {
+        if (oldValue is not null)
+        {
+            oldValue.IsOpen = false;
+        }
+
+        if (newValue is not null)
+        {
+            newValue.IsOpen = true;
         }
     }
 
     partial void OnSelectedDocumentChanged(DocumentDisplayItem? value)
     {
         // Moving off a document records the time it was open; the next one starts timing.
-        if (_isPreviewShown && _documentEngagement is not null)
+        if (_isPreviewShown)
         {
             _ = value is null
                 ? _documentEngagement.CloseAsync()
@@ -863,19 +900,10 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
             await _documentService.DeleteDocumentAsync(id);
             ForgetDeletedDocuments([id]);
 
-            var item = Documents.FirstOrDefault(d => d.Id == id);
-            if (item is not null)
-            {
-                Documents.Remove(item);
-                NotifyDocumentsChanged();
-            }
+            _rows.RemoveAll(row => row.Id == id);
+            ShowMatches();
 
-            if (SelectedDocumentIds.Remove(id))
-            {
-                SelectedCount = SelectedDocumentIds.Count;
-            }
-
-            TotalDocuments = await _documentService.GetTotalDocumentCountAsync();
+            await LoadStatsAsync();
             Log.Information("Document deleted: {DocumentId}", id);
         }
         catch (Exception ex)
@@ -893,7 +921,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
 
         try
         {
-            var item = Documents.FirstOrDefault(d => d.Id == id);
+            var item = FindRow(id);
             if (item is not null)
             {
                 item.IndexingStatus = "processing";
@@ -919,13 +947,13 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     /// </summary>
     private async Task ReadIndexingStatesAgainAsync(IReadOnlyCollection<long> ids)
     {
-        foreach (var item in Documents.Where(document => ids.Contains(document.Id)).ToList())
+        foreach (var item in _rows.Where(row => ids.Contains(row.Id)).ToList())
         {
             try
             {
                 if (await _documentService.GetDocumentAsync(item.Id) is { } entity)
                 {
-                    ApplyIndexingState(item, entity);
+                    item.Show(entity);
                 }
             }
             catch (Exception ex)
@@ -935,37 +963,32 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         }
     }
 
+    /// <summary>
+    /// Opens a document in the preview. The open document is <see cref="SelectedDocument"/> alone;
+    /// the check marks for working on several at once are a different matter and stay as they are.
+    /// </summary>
     [RelayCommand]
     private async Task SelectDocumentAsync(long id)
     {
-        Log.Debug("Select document for preview: {DocumentId}", id);
-
-        // The previewed document is tracked by SelectedDocument alone. IsSelected is the
-        // multi-select checkbox, backed by SelectedDocumentIds, and must not change here:
-        // toggling it made rows look checked (or unchecked) out of step with what a bulk
-        // delete or re-index would actually act on.
-        var item = Documents.FirstOrDefault(d => d.Id == id);
-        if (item is not null)
+        var item = FindRow(id);
+        SelectedDocument = item;
+        if (item is null)
         {
-            // Enrich with latest data from the database
-            try
-            {
-                var entity = await _documentService.GetDocumentAsync(id);
-                if (entity is not null)
-                {
-                    // The failure reason comes along with the status, so the preview never
-                    // shows a "Failed" document without its reason, or a stale reason.
-                    item.Summary = entity.Summary;
-                    ApplyIndexingState(item, entity);
-                }
-            }
-            catch (Exception ex)
-            {
-                Log.Warning(ex, "Failed to enrich document detail for {DocumentId}", id);
-            }
+            return;
         }
 
-        SelectedDocument = item;
+        // What the row was read with may be old by now, its summary above all.
+        try
+        {
+            if (await _documentService.GetDocumentAsync(id) is { } entity)
+            {
+                item.Show(entity);
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "Failed to read document {DocumentId} again for the preview", id);
+        }
     }
 
     [RelayCommand]
@@ -982,7 +1005,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task GenerateTitleAsync(long id)
     {
-        var item = Documents.FirstOrDefault(document => document.Id == id);
+        var item = FindRow(id);
         if (item is null || item.IsWritingTitle)
         {
             return;
@@ -1086,10 +1109,10 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    private void ClearFilters()
+    private async Task ClearFiltersAsync()
     {
         ResetFilters();
-        ApplyFilters();
+        await LoadDocumentsAsync();
         Log.Debug("Filters cleared");
     }
 
@@ -1106,18 +1129,17 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void ToggleDocumentSelection(long id)
     {
-        if (SelectedDocumentIds.Contains(id))
-        {
-            SelectedDocumentIds.Remove(id);
-            var doc = Documents.FirstOrDefault(d => d.Id == id);
-            if (doc != null) doc.IsSelected = false;
-        }
-        else
+        var isSelected = !SelectedDocumentIds.Remove(id);
+        if (isSelected)
         {
             SelectedDocumentIds.Add(id);
-            var doc = Documents.FirstOrDefault(d => d.Id == id);
-            if (doc != null) doc.IsSelected = true;
         }
+
+        if (FindRow(id) is { } row)
+        {
+            row.IsSelected = isSelected;
+        }
+
         SelectedCount = SelectedDocumentIds.Count;
     }
 
@@ -1188,7 +1210,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         try
         {
             // Before the call: the first document can be done before the last one is queued
-            foreach (var item in Documents.Where(document => ids.Contains(document.Id)))
+            foreach (var item in _rows.Where(row => ids.Contains(row.Id)))
             {
                 item.IndexingStatus = "pending";
                 item.IndexingError = null;
@@ -1364,8 +1386,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     /// </summary>
     private async Task<string?> GetDocumentNameAsync(long id)
     {
-        var shown = Documents.FirstOrDefault(d => d.Id == id)
-            ?? (SelectedDocument?.Id == id ? SelectedDocument : null);
+        var shown = FindRow(id) ?? (SelectedDocument?.Id == id ? SelectedDocument : null);
         if (shown is not null)
         {
             return shown.FileName;
@@ -1412,7 +1433,7 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     /// </summary>
     private void ForgetDeletedDocuments(IReadOnlyCollection<long> ids)
     {
-        if (_documentEngagement?.OpenTargetId is { } open && ids.Contains(open))
+        if (_documentEngagement.OpenTargetId is { } open && ids.Contains(open))
         {
             _documentEngagement.Discard();
         }
@@ -1423,31 +1444,10 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void ApplyFilters()
-    {
-        // Reload on the current (UI) thread context. The Documents collection is bound to the
-        // view, so it must be mutated on the UI thread - NOT on a thread-pool thread via
-        // Task.Run, which races initialization and throws RPC_E_WRONG_THREAD against a live
-        // ItemsRepeater. The generation guard in LoadDocumentsAsync coalesces overlapping
-        // reloads so the newest filter state always wins.
-        _ = ReloadForFilterChangeAsync();
-    }
-
-    private async Task ReloadForFilterChangeAsync()
-    {
-        try
-        {
-            await LoadDocumentsAsync();
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to apply filters");
-        }
-    }
 
     private async Task ApplyPendingOperationsDocumentRequestAsync()
     {
-        var request = _operationsDrillInService?.ConsumePendingDocumentRequest();
+        var request = _operationsDrillInService.ConsumePendingDocumentRequest();
         if (request is null || request.DocumentId <= 0)
         {
             return;
@@ -1553,28 +1553,6 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
         }
     }
 
-    private DocumentDisplayItem MapDocumentToDisplay(AgentX.Core.Data.Entities.DocumentEntity doc)
-    {
-        return new DocumentDisplayItem
-        {
-            Localization = _localization,
-            Id = doc.Id,
-            FileName = doc.FileName,
-            FilePath = doc.FilePath,
-            FileType = doc.FileType,
-            FileSizeFormatted = FormatHelper.FormatBytes(doc.FileSizeBytes),
-            ImportedAtFormatted = FormatHelper.TimeAgoWithMonths(doc.ImportedAt),
-            ChunkCount = doc.ChunkCount,
-            WordCount = doc.WordCount,
-            PageCount = doc.PageCount,
-            IndexingStatus = doc.IndexingStatus,
-            IndexingError = doc.IndexingError,
-            Summary = doc.Summary,
-            ExtractedTitle = doc.ExtractedTitle,
-            Tags = new System.Collections.ObjectModel.ObservableCollection<string>()
-        };
-    }
-
     /// <summary>
     /// The input the Workflows page opens with: the document's name, title, summary and preview
     /// under headings in the user's language, each heading underlined to its own length. The
@@ -1634,14 +1612,14 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
     public Task PauseDocumentEngagementAsync()
     {
         _isPreviewShown = false;
-        return _documentEngagement?.CloseAsync() ?? Task.CompletedTask;
+        return _documentEngagement.CloseAsync();
     }
 
     /// <summary>The vault page is on screen again: the previewed document counts as read from now.</summary>
     public void ResumeDocumentEngagement()
     {
         _isPreviewShown = true;
-        if (SelectedDocument is { } open && _documentEngagement is not null)
+        if (SelectedDocument is { } open)
         {
             _ = _documentEngagement.OpenAsync(open.Id);
         }
@@ -1673,186 +1651,3 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
 /// <param name="Count">How many documents would be deleted.</param>
 /// <param name="DocumentName">The file name when exactly one document would be deleted.</param>
 public sealed record DocumentDeletionRequest(int Count, string? DocumentName);
-
-// -- Document display item --
-
-/// <summary>
-/// Represents a document displayed in the Knowledge Vault UI.
-/// Contains all formatted display properties for data binding.
-/// </summary>
-public class DocumentDisplayItem : ObservableObject
-{
-    private string _indexingStatus = "pending";
-    private string? _indexingError;
-    private bool _isSelected;
-    private string _focusedSourceLabel = string.Empty;
-    private int _chunkCount;
-    private long _wordCount;
-    private int _pageCount;
-
-    /// <summary>
-    /// Words the status in the user's language. The vault sets it on every row it
-    /// builds; without it <see cref="IndexingStatusLabel"/> shows the raw status.
-    /// </summary>
-    public ILocalizationService? Localization { get; init; }
-
-    public long Id { get; set; }
-    public string FileName { get; set; } = string.Empty;
-    public string FilePath { get; set; } = string.Empty;
-    public string FileType { get; set; } = string.Empty;
-    public string FileSizeFormatted { get; set; } = string.Empty;
-    public string ImportedAtFormatted { get; set; } = string.Empty;
-
-    // Notifying, because indexing finishes after the row is shown and updates these in place.
-    public int ChunkCount
-    {
-        get => _chunkCount;
-        set => SetProperty(ref _chunkCount, value);
-    }
-
-    public long WordCount
-    {
-        get => _wordCount;
-        set
-        {
-            if (SetProperty(ref _wordCount, value))
-            {
-                OnPropertyChanged(nameof(WordCountFormatted));
-            }
-        }
-    }
-
-    public int PageCount
-    {
-        get => _pageCount;
-        set => SetProperty(ref _pageCount, value);
-    }
-
-    public string IndexingStatus
-    {
-        get => _indexingStatus;
-        set
-        {
-            if (SetProperty(ref _indexingStatus, value))
-            {
-                // The status lamp binds the derived label, not the raw status.
-                OnPropertyChanged(nameof(IndexingStatusLabel));
-                OnPropertyChanged(nameof(HasIndexingFailureReason));
-                OnPropertyChanged(nameof(IndexingFailureReason));
-            }
-        }
-    }
-
-    public string? IndexingError
-    {
-        get => _indexingError;
-        set
-        {
-            if (SetProperty(ref _indexingError, value))
-            {
-                OnPropertyChanged(nameof(HasIndexingFailureReason));
-                OnPropertyChanged(nameof(IndexingFailureReason));
-            }
-        }
-    }
-
-    /// <summary>
-    /// True while the document is marked failed and the pipeline stored why. The status lamp
-    /// only says "Failed"; the row and the preview show this reason with it.
-    /// </summary>
-    public bool HasIndexingFailureReason =>
-        IndexingStatus == "failed" && !string.IsNullOrWhiteSpace(IndexingError);
-
-    /// <summary>Why indexing failed, while <see cref="HasIndexingFailureReason"/>; empty otherwise.</summary>
-    public string IndexingFailureReason => HasIndexingFailureReason ? IndexingError!.Trim() : string.Empty;
-
-    private string? _summary;
-    private string? _extractedTitle;
-    private bool _isWritingTitle;
-
-    public string? Summary
-    {
-        get => _summary;
-        set => SetProperty(ref _summary, value);
-    }
-
-    public string? ExtractedTitle
-    {
-        get => _extractedTitle;
-        set
-        {
-            if (SetProperty(ref _extractedTitle, value))
-            {
-                OnPropertyChanged(nameof(TitleLine));
-            }
-        }
-    }
-
-    /// <summary>True while the model is writing this document's title.</summary>
-    public bool IsWritingTitle
-    {
-        get => _isWritingTitle;
-        set
-        {
-            if (SetProperty(ref _isWritingTitle, value))
-            {
-                OnPropertyChanged(nameof(TitleLine));
-            }
-        }
-    }
-
-    /// <summary>The line under the file name: the title, or that one is being written.</summary>
-    public string? TitleLine => IsWritingTitle
-        ? Localization?.GetString("Vault_WritingTitle") ?? ExtractedTitle
-        : ExtractedTitle;
-
-    public ObservableCollection<string> Tags { get; set; } = new();
-
-    /// <summary>The document's tags on one line.</summary>
-    public string TagsText => string.Join(", ", Tags);
-
-    public bool IsSelected
-    {
-        get => _isSelected;
-        set => SetProperty(ref _isSelected, value);
-    }
-
-    public string FocusedSourceLabel
-    {
-        get => _focusedSourceLabel;
-        set
-        {
-            if (SetProperty(ref _focusedSourceLabel, value))
-            {
-                OnPropertyChanged(nameof(HasFocusedSourceLabel));
-            }
-        }
-    }
-
-    public bool HasFocusedSourceLabel => !string.IsNullOrWhiteSpace(FocusedSourceLabel);
-
-    /// <summary>
-    /// Formatted word count for display (e.g. "12.8K").
-    /// </summary>
-    public string WordCountFormatted => WordCount switch
-    {
-        < 1_000 => $"{WordCount}",
-        _ => $"{WordCount / 1_000.0:F1}K"
-    };
-
-    /// <summary>
-    /// What the status lamp says.
-    /// </summary>
-    public string IndexingStatusLabel => Localization is not { } localization
-        ? IndexingStatus
-        : IndexingStatus switch
-        {
-            "completed" => localization.GetString("Vault_StatusIndexed"),
-            "processing" => localization.GetString("Vault_StatusProcessing"),
-            "pending" => localization.GetString("Vault_StatusPending"),
-            "failed" => localization.GetString("Vault_StatusFailed"),
-            _ => IndexingStatus
-        };
-
-    public string FileTypeLabel => FileTypeHelper.GetLabel(FileType);
-}

@@ -346,7 +346,6 @@
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
 
                                                 <!-- File info -->
@@ -364,22 +363,8 @@
                                                     </StackPanel>
                                                 </StackPanel>
 
-                                                <!-- Tags -->
-                                                <ItemsRepeater Grid.Column="1"
-                                                               ItemsSource="{x:Bind Tags}"
-                                                               VerticalAlignment="Center">
-                                                    <ItemsRepeater.Layout>
-                                                        <StackLayout Orientation="Horizontal" Spacing="4" />
-                                                    </ItemsRepeater.Layout>
-                                                    <ItemsRepeater.ItemTemplate>
-                                                        <DataTemplate x:DataType="x:String">
-                                                            <TextBlock VerticalAlignment="Center" Style="{StaticResource CaptionStyle}" Text="{x:Bind}" />
-                                                        </DataTemplate>
-                                                    </ItemsRepeater.ItemTemplate>
-                                                </ItemsRepeater>
-
                                                 <!-- Remove button -->
-                                                <Button Grid.Column="2"
+                                                <Button Grid.Column="1"
                                                         Style="{StaticResource ToolbarButtonStyle}"
                                                         Tag="{x:Bind Id}"
                                                         Click="OnRemoveDocumentFromCollectionClick"

@@ -565,8 +565,7 @@
                         </StackPanel>
 
                         <!-- The indexed text, one passage at a time. Selecting text in it starts an annotation. -->
-                        <StackPanel Spacing="8"
-                                    Visibility="{x:Bind ViewModel.Notes.IsAvailable, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Spacing="8">
                             <Grid ColumnSpacing="16">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />

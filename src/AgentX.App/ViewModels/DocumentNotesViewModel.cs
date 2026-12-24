@@ -24,7 +24,7 @@ public partial class DocumentNotesViewModel : ObservableObject
     /// <summary>The ink a new annotation gets. The Annotations page can change it.</summary>
     public const string DefaultColor = "yellow";
 
-    private readonly IAnnotationService? _annotations;
+    private readonly IAnnotationService _annotations;
     private readonly ILocalizationService _localization;
 
     // A document switch claims the next document generation and every passage load the next
@@ -37,7 +37,7 @@ public partial class DocumentNotesViewModel : ObservableObject
     private AnnotationPassage? _passage;
     private AnnotationRange? _draftRange;
 
-    public DocumentNotesViewModel(IAnnotationService? annotations, ILocalizationService localization)
+    public DocumentNotesViewModel(IAnnotationService annotations, ILocalizationService localization)
     {
         _annotations = annotations;
         _localization = localization;
@@ -101,9 +101,6 @@ public partial class DocumentNotesViewModel : ObservableObject
     /// <summary>The previewed document's annotations, newest first.</summary>
     public ObservableCollection<AnnotationDisplayItem> Annotations { get; } = new();
 
-    /// <summary>False when the app runs without the annotation service.</summary>
-    public bool IsAvailable => _annotations is not null;
-
     public bool HasStatusMessage => !string.IsNullOrEmpty(StatusMessage);
 
     /// <summary>
@@ -137,7 +134,7 @@ public partial class DocumentNotesViewModel : ObservableObject
         Annotations.Clear();
         HasAnnotations = false;
 
-        if (documentId is not { } id || _annotations is null)
+        if (documentId is not { } id)
         {
             IsLoading = false;
             return;
@@ -231,7 +228,7 @@ public partial class DocumentNotesViewModel : ObservableObject
     /// </summary>
     private async Task ShowPassageAsync(int position)
     {
-        if (_annotations is null || _documentId is not { } id || position < 0)
+        if (_documentId is not { } id || position < 0)
         {
             return;
         }
@@ -268,8 +265,7 @@ public partial class DocumentNotesViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanSaveAnnotation))]
     private async Task SaveAnnotationAsync()
     {
-        if (_annotations is null
-            || _documentId is not { } id
+        if (_documentId is not { } id
             || _passage is not { } passage
             || _draftRange is not { } range)
         {
@@ -324,11 +320,6 @@ public partial class DocumentNotesViewModel : ObservableObject
     [RelayCommand]
     private async Task DeleteAnnotationAsync(long annotationId)
     {
-        if (_annotations is null)
-        {
-            return;
-        }
-
         var question = new ConfirmationRequest(
             _localization.GetString("Annot_DeleteConfirmTitle"),
             _localization.GetString(

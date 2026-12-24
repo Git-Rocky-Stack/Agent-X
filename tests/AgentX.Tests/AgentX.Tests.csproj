@@ -105,6 +105,7 @@
     <Compile Include="..\..\src\AgentX.App\ViewModels\ConversationFolders.cs" Link="ViewModels\ConversationFolders.cs" />
     <Compile Include="..\..\src\AgentX.App\ViewModels\ChatChoices.cs" Link="ViewModels\ChatChoices.cs" />
     <Compile Include="..\..\src\AgentX.App\ViewModels\CollectionPicker.cs" Link="ViewModels\CollectionPicker.cs" />
+    <Compile Include="..\..\src\AgentX.App\ViewModels\DocumentDisplayItem.cs" Link="ViewModels\DocumentDisplayItem.cs" />
     <!-- DocumentNotesViewModel is the vault preview's passage and annotation state. -->
     <Compile Include="..\..\src\AgentX.App\ViewModels\DocumentNotesViewModel.cs" Link="ViewModels\DocumentNotesViewModel.cs" />
     <!-- SearchViewModel is pure search orchestration/state logic. -->

@@ -365,19 +365,6 @@ public sealed class DocumentNotesViewModelTests
         viewModel.ShowNoTextHint.Should().BeFalse("the text may exist; it only could not be read");
     }
 
-    [Fact]
-    public async Task WithoutTheAnnotationService_ThePanelIsUnavailable()
-    {
-        var viewModel = new DocumentNotesViewModel(annotations: null, ReswLocalization.For());
-
-        await viewModel.ShowDocumentAsync(7);
-        viewModel.CaptureSelection("anything", positionHint: 0);
-
-        viewModel.IsAvailable.Should().BeFalse();
-        viewModel.HasPassage.Should().BeFalse();
-        viewModel.HasDraft.Should().BeFalse();
-    }
-
     private DocumentNotesViewModel CreateViewModel() => new(_annotations.Object, ReswLocalization.For());
 
     /// <summary>

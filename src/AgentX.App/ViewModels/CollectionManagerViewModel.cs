@@ -758,20 +758,9 @@ public partial class CollectionManagerViewModel : ObservableObject
         SelectedCollectionDocuments.Clear();
         foreach (var document in documents)
         {
-            SelectedCollectionDocuments.Add(new DocumentDisplayItem
-            {
-                Id = document.Id,
-                FileName = document.FileName,
-                FilePath = document.FilePath,
-                FileType = document.FileType,
-                FileSizeFormatted = FormatHelper.FormatBytes(document.FileSizeBytes),
-                ImportedAtFormatted = FormatHelper.TimeAgoWithMonths(document.ImportedAt),
-                ChunkCount = document.ChunkCount,
-                WordCount = document.WordCount,
-                PageCount = document.PageCount,
-                IndexingStatus = document.IndexingStatus,
-                Tags = new ObservableCollection<string>()
-            });
+            var row = new DocumentDisplayItem { Localization = _localization, Id = document.Id };
+            row.Show(document);
+            SelectedCollectionDocuments.Add(row);
         }
 
         IsOpenCollectionEmpty = documents.Count == 0;
