@@ -50,7 +50,7 @@ public sealed class DigestService : IDigestService
 
         // -- Total searches in period ----------------------------
         var totalSearches = await _db.SearchHistory
-            .CountAsync(s => s.SearchedAt >= start && s.SearchedAt <= end, ct);
+            .CountAsync(s => !s.IsSaved && s.SearchedAt >= start && s.SearchedAt <= end, ct);
 
         // -- Tokens used in period (from messages) ---------------
         var tokensUsed = await _db.Messages

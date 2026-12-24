@@ -645,6 +645,12 @@ public sealed class MigrationRunner : IMigrationRunner
             await StampMigrationAsync(dropLicensesMigration, adopted, cancellationToken);
         }
 
+        if (await AllColumnsExistAsync("search_history", ["FileTypeFilter"], cancellationToken)
+            && FindMigration(allMigrations, "_AddSearchFileTypeFilter") is { } searchFileTypeMigration)
+        {
+            await StampMigrationAsync(searchFileTypeMigration, adopted, cancellationToken);
+        }
+
         return adopted;
     }
 

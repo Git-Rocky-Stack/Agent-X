@@ -262,21 +262,83 @@ public sealed class SearchViewModelTests
     // Saved filters
 
     [Fact]
-    public async Task SaveCurrentFilterAsync_RemembersTheSearchMode()
+    public async Task ASavedSearch_ComesBackWithTheFiltersItWasSavedWith()
     {
-        // Every saved filter was stored as "semantic", so keyword and hybrid filters came
-        // back in the wrong mode.
-        _searchService.Setup(service => service.GetSearchHistoryAsync(It.IsAny<int>()))
-            .ReturnsAsync(Array.Empty<SearchHistoryEntry>());
+        // The file type and the collection were left out, though the key promises to keep the filters.
+        SearchHistoryEntry? stored = null;
+        _searchService.Setup(service => service.SaveSearchHistoryAsync(It.IsAny<SearchHistoryEntry>()))
+            .Callback((SearchHistoryEntry entry) => stored = entry.IsSaved ? entry : stored)
+            .Returns(Task.CompletedTask);
+        _searchService.Setup(service => service.GetSavedFiltersAsync())
+            .ReturnsAsync(() => stored is null ? [] : [stored]);
+        _searchService.Setup(service => service.GetSearchHistoryAsync(It.IsAny<int>())).ReturnsAsync([]);
+        _collectionService.Setup(service => service.GetAllCollectionsAsync())
+            .ReturnsAsync([new CollectionEntity { Id = 7, Name = "Research" }]);
+        var queries = new List<SearchQuery>();
+        _hybridSearch
+            .Setup(service => service.SearchAsync(It.IsAny<SearchQuery>(), It.IsAny<CancellationToken>()))
+            .Callback((SearchQuery query, CancellationToken _) => queries.Add(query))
+            .ReturnsAsync(Array.Empty<SearchResult>());
         var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
         viewModel.QueryText = "invoice 2231";
         viewModel.SearchMode = SearchMode.Keyword;
+        viewModel.SelectedFileTypeFilter = "image";
+        viewModel.SelectedCollectionId = 7;
+        viewModel.TopKFilter = 5;
+        viewModel.CreatedAfterDate = new DateTimeOffset(new DateTime(2026, 3, 1));
 
         await viewModel.SaveCurrentFilterCommand.ExecuteAsync(null);
 
-        _searchService.Verify(service => service.SaveSearchHistoryAsync(
-            "invoice 2231", It.IsAny<int>(), It.IsAny<double?>(), It.IsAny<int?>(),
-            It.IsAny<DateTime?>(), It.IsAny<DateTime?>(), It.IsAny<string?>(), "keyword"), Times.Once);
+        viewModel.StatusMessage.Should().Be("Search saved");
+        var saved = viewModel.SavedFilters.Should().ContainSingle().Subject;
+        saved.FileTypeName.Should().Be("Images");
+        saved.CollectionName.Should().Be("Research");
+
+        await viewModel.ClearFiltersCommand.ExecuteAsync(null);
+        viewModel.SearchMode = SearchMode.Semantic;
+        queries.Clear();
+        await viewModel.ApplySavedFilterCommand.ExecuteAsync(saved);
+
+        var asked = queries.Should().ContainSingle().Subject;
+        asked.QueryText.Should().Be("invoice 2231");
+        asked.Mode.Should().Be(SearchMode.Keyword);
+        asked.FileTypeFilter.Should().Be("image");
+        asked.CollectionId.Should().Be(7);
+        asked.TopK.Should().Be(5);
+        viewModel.CreatedAfterDate!.Value.Date.Should().Be(new DateTime(2026, 3, 1));
+        viewModel.IsAdvancedFiltersOpen.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task ASavedSearchInADeletedCollection_SearchesAllOfThem()
+    {
+        SearchQuery? asked = null;
+        _hybridSearch
+            .Setup(service => service.SearchAsync(It.IsAny<SearchQuery>(), It.IsAny<CancellationToken>()))
+            .Callback((SearchQuery query, CancellationToken _) => asked = query)
+            .ReturnsAsync(Array.Empty<SearchResult>());
+        var viewModel = CreateViewModel();
+
+        await viewModel.ApplySavedFilterCommand.ExecuteAsync(new SavedFilterItem { QueryText = "plan", CollectionId = 7 });
+
+        asked!.CollectionId.Should().BeNull();
+        viewModel.SelectedCollectionOption.Should().Be(viewModel.CollectionOptions[0]);
+        viewModel.IsAdvancedFiltersOpen.Should().BeFalse("nothing behind the Advanced key was changed");
+    }
+
+    [Fact]
+    public async Task ASearchThatCouldNotBeSaved_IsNotReportedAsSaved()
+    {
+        _searchService.Setup(service => service.SaveSearchHistoryAsync(It.IsAny<SearchHistoryEntry>()))
+            .ThrowsAsync(new IOException("locked"));
+        var viewModel = CreateViewModel();
+        viewModel.QueryText = "plan";
+
+        await viewModel.SaveCurrentFilterCommand.ExecuteAsync(null);
+
+        viewModel.SavedFilters.Should().BeEmpty();
+        viewModel.StatusMessage.Should().StartWith("The search was not saved.");
     }
 
     // Overlapping searches

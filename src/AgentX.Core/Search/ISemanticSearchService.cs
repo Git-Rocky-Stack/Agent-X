@@ -21,47 +21,36 @@ public interface ISemanticSearchService
     Task<IReadOnlyList<SearchResult>> SearchAsync(SearchQuery query, CancellationToken ct = default);
 
     /// <summary>
-    /// Saves a search query to the search history for later re-use.
-    /// Accepts optional advanced filter settings for full filter persistence.
+    /// Stores a search: in the history, or among the saved searches when
+    /// <see cref="SearchHistoryEntry.IsSaved"/> is set. The id and the time are assigned here, and an
+    /// entry without a query is ignored. Throws when it cannot be stored.
     /// </summary>
-    /// <param name="searchType">
-    /// The search mode the query ran in ("semantic", "keyword" or "hybrid"), so a saved
-    /// filter restores the same mode. Defaults to "semantic" when not given.
-    /// </param>
-    Task SaveSearchHistoryAsync(string queryText, int resultCount,
-        double? minScore = null, int? maxResults = null,
-        DateTime? dateAfter = null, DateTime? dateBefore = null,
-        string? sortOrder = null, string? searchType = null);
+    Task SaveSearchHistoryAsync(SearchHistoryEntry entry);
 
     /// <summary>
-    /// Retrieves recent search history entries.
+    /// Retrieves the most recent searches, newest first. Saved searches are not among them.
     /// </summary>
     /// <param name="limit">Maximum number of entries to return.</param>
     Task<IReadOnlyList<SearchHistoryEntry>> GetSearchHistoryAsync(int limit = 20);
 
     /// <summary>
-    /// Clears all search history.
+    /// Clears the search history. The searches the user saved stay.
     /// </summary>
     Task ClearSearchHistoryAsync();
 
     /// <summary>
-    /// Marks a search history entry as a saved filter for quick re-use.
-    /// </summary>
-    Task SaveSearchFilterAsync(long historyId);
-
-    /// <summary>
-    /// Removes the saved-filter flag from a search history entry.
-    /// </summary>
-    Task UnsaveSearchFilterAsync(long historyId);
-
-    /// <summary>
-    /// Retrieves all search history entries that have been saved as filters.
+    /// Retrieves the searches the user saved, newest first.
     /// </summary>
     Task<IReadOnlyList<SearchHistoryEntry>> GetSavedFiltersAsync();
+
+    /// <summary>
+    /// Deletes a saved search. Does nothing when there is none with this id.
+    /// </summary>
+    Task DeleteSavedFilterAsync(long id);
 }
 
 /// <summary>
-/// Represents a saved search history entry.
+/// A past search or a saved one, with everything needed to run it again.
 /// </summary>
 public class SearchHistoryEntry
 {
@@ -69,9 +58,18 @@ public class SearchHistoryEntry
     public string QueryText { get; init; } = string.Empty;
     public int ResultCount { get; init; }
     public DateTime SearchedAt { get; init; }
+
+    /// <summary>True for a search the user saved, false for one that was only run.</summary>
     public bool IsSaved { get; init; }
+
+    /// <summary>The mode the search ran in: "semantic", "keyword" or "hybrid".</summary>
     public string SearchType { get; init; } = "semantic";
-    public string? CollectionFilter { get; init; }
+
+    /// <summary>The collection the search was narrowed to; null for all of them.</summary>
+    public long? CollectionId { get; init; }
+
+    /// <summary>The kind of document the search was narrowed to; null for every kind.</summary>
+    public string? FileType { get; init; }
 
     // -- Advanced filter settings ---------------------------------
     public double? MinScore { get; init; }

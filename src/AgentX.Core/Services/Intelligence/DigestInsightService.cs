@@ -25,14 +25,14 @@ public sealed class DigestInsightService : IDigestInsightService
         var (previousStart, previousEnd) = GetPreviousPeriod(periodStart, periodEnd);
 
         var current = await _db.SearchHistory
-            .Where(s => s.SearchedAt >= periodStart && s.SearchedAt <= periodEnd)
+            .Where(s => !s.IsSaved && s.SearchedAt >= periodStart && s.SearchedAt <= periodEnd)
             .GroupBy(s => s.Query)
             .Select(g => new { Key = g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.Key, x => x.Count, ct)
             .ConfigureAwait(false);
 
         var previous = await _db.SearchHistory
-            .Where(s => s.SearchedAt >= previousStart && s.SearchedAt < previousEnd)
+            .Where(s => !s.IsSaved && s.SearchedAt >= previousStart && s.SearchedAt < previousEnd)
             .GroupBy(s => s.Query)
             .Select(g => new { Key = g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.Key, x => x.Count, ct)

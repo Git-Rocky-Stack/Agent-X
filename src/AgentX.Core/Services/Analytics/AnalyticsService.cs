@@ -43,7 +43,7 @@ public sealed class AnalyticsService : IAnalyticsService
         var messageCount = await _db.Messages.AsNoTracking().CountAsync(ct);
         var totalTokens = await _db.Conversations.AsNoTracking().SumAsync(c => c.TokensUsed, ct);
         var documentCount = await _db.Documents.AsNoTracking().CountAsync(ct);
-        var searchCount = await _db.SearchHistory.AsNoTracking().CountAsync(ct);
+        var searchCount = await _db.SearchHistory.AsNoTracking().CountAsync(search => !search.IsSaved, ct);
         var workflowRunCount = await _db.WorkflowRuns.AsNoTracking().CountAsync(ct);
 
         var indexedCount = await _db.Documents.AsNoTracking()
@@ -102,7 +102,7 @@ public sealed class AnalyticsService : IAnalyticsService
         int days = 30, CancellationToken ct = default)
     {
         return await CountPerDayAsync(
-            _db.SearchHistory.AsNoTracking().Select(s => s.SearchedAt), days, ct);
+            _db.SearchHistory.AsNoTracking().Where(s => !s.IsSaved).Select(s => s.SearchedAt), days, ct);
     }
 
     // -- Model Usage ----------------------------------------------------------

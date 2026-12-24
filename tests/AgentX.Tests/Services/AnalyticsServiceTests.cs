@@ -70,6 +70,7 @@ public sealed class AnalyticsServiceTests : IDisposable
                 FileModifiedAt = time
             });
             db.SearchHistory.Add(new SearchHistoryEntity { Query = "a", SearchedAt = time });
+            db.SearchHistory.Add(new SearchHistoryEntity { Query = "a", SearchedAt = time, IsSaved = true }); // kept, not run
             db.WorkflowRuns.Add(new WorkflowRunEntity { Workflow = workflow, Status = "completed", StartedAt = time });
         }
 

@@ -160,8 +160,8 @@ public partial class SearchViewModel : ObservableObject
         try
         {
             await LoadSearchHistoryAsync();
+            await LoadCollectionFiltersAsync(); // a saved search is shown with its collection's name
             await LoadSavedFiltersAsync();
-            await LoadCollectionFiltersAsync();
             StatusMessage = string.Empty;
         }
         catch (Exception ex)
@@ -456,9 +456,7 @@ public partial class SearchViewModel : ObservableObject
 
     // -- Saved filter commands --
 
-    /// <summary>
-    /// Saves the current query and search mode as a reusable saved filter.
-    /// </summary>
+    /// <summary>Saves the question with the mode, every filter and the order it is asked in.</summary>
     [RelayCommand]
     private async Task SaveCurrentFilterAsync()
     {
@@ -468,36 +466,29 @@ public partial class SearchViewModel : ObservableObject
 
         try
         {
-            // Map the current sort index to a persistable string identifier
-            string? sortOrder = SelectedSortIndex switch
+            await _searchService.SaveSearchHistoryAsync(new SearchHistoryEntry
             {
-                1 => "newest",
-                2 => "oldest",
-                3 => "name",
-                _ => "relevance"
-            };
+                QueryText = query,
+                ResultCount = TotalResults,
+                IsSaved = true,
+                SearchType = SearchTypeName(SearchMode),
+                CollectionId = SelectedCollectionId,
+                FileType = SelectedFileTypeFilter,
+                MinScore = MinScoreFilter,
+                MaxResults = TopKFilter,
+                DateAfter = CreatedAfterDate?.DateTime,
+                DateBefore = CreatedBeforeDate?.DateTime,
+                SortOrder = SelectedSortIndex switch
+                {
+                    1 => "newest",
+                    2 => "oldest",
+                    3 => "name",
+                    _ => "relevance"
+                }
+            });
 
-            await _searchService.SaveSearchHistoryAsync(
-                query,
-                TotalResults,
-                minScore: MinScoreFilter,
-                maxResults: TopKFilter,
-                dateAfter: CreatedAfterDate?.DateTime,
-                dateBefore: CreatedBeforeDate?.DateTime,
-                sortOrder: sortOrder,
-                searchType: SearchTypeName(SearchMode));
-
-            var history = await _searchService.GetSearchHistoryAsync(50);
-            var entry = history.FirstOrDefault(h =>
-                h.QueryText.Equals(query, StringComparison.OrdinalIgnoreCase));
-
-            if (entry is not null)
-            {
-                await _searchService.SaveSearchFilterAsync(entry.Id);
-                await LoadSavedFiltersAsync();
-                StatusMessage = _localization.GetString("Search_FilterSaved");
-                _logger.Information("Search filter saved: Query={Query}", query);
-            }
+            await LoadSavedFiltersAsync();
+            StatusMessage = _localization.GetString("Search_FilterSaved");
         }
         catch (Exception ex)
         {
@@ -506,15 +497,13 @@ public partial class SearchViewModel : ObservableObject
         }
     }
 
-    /// <summary>
-    /// Removes a saved filter by unsaving the underlying search history entry.
-    /// </summary>
+    /// <summary>Deletes a saved search.</summary>
     [RelayCommand]
     private async Task RemoveSavedFilterAsync(long filterId)
     {
         try
         {
-            await _searchService.UnsaveSearchFilterAsync(filterId);
+            await _searchService.DeleteSavedFilterAsync(filterId);
             await LoadSavedFiltersAsync();
             StatusMessage = _localization.GetString("Search_FilterRemoved");
         }
@@ -525,30 +514,27 @@ public partial class SearchViewModel : ObservableObject
         }
     }
 
-    /// <summary>
-    /// Restores the query text and search mode from a saved filter and executes the search.
-    /// </summary>
+    /// <summary>Puts everything a saved search was asked with back on the page and asks it again.</summary>
     [RelayCommand]
     private async Task ApplySavedFilterAsync(SavedFilterItem? filter)
     {
         if (filter is null)
             return;
 
-        // Restore query text and search mode
         QueryText = filter.QueryText;
         SearchMode = filter.Mode;
+        SelectedFileTypeFilter = filter.FileType;
 
-        // Restore advanced filter settings
+        // A collection deleted since then can hold nothing; the drop-down then shows that every one is searched
+        SelectedCollectionId = CollectionOptions.Any(option => option.Value == filter.CollectionId)
+            ? filter.CollectionId
+            : null;
+
         MinScoreFilter = filter.MinScore ?? DefaultMinScore;
         TopKFilter = filter.MaxResults ?? DefaultMaxResults;
-        CreatedAfterDate = filter.DateAfter.HasValue
-            ? new DateTimeOffset(filter.DateAfter.Value)
-            : null;
-        CreatedBeforeDate = filter.DateBefore.HasValue
-            ? new DateTimeOffset(filter.DateBefore.Value)
-            : null;
+        CreatedAfterDate = filter.DateAfter is { } after ? new DateTimeOffset(after) : null;
+        CreatedBeforeDate = filter.DateBefore is { } before ? new DateTimeOffset(before) : null;
 
-        // Restore sort order
         SelectedSortIndex = filter.SortOrder?.ToLowerInvariant() switch
         {
             "newest" => 1,
@@ -557,9 +543,8 @@ public partial class SearchViewModel : ObservableObject
             _ => 0 // "relevance" or null
         };
 
-        // Open the advanced filters panel so the user can see the restored settings
-        if (filter.MinScore.HasValue || filter.MaxResults.HasValue ||
-            filter.DateAfter.HasValue || filter.DateBefore.HasValue)
+        // The finer settings are out of sight behind the Advanced key; show the ones that came back
+        if (AdvancedFilterCount > 0)
         {
             IsAdvancedFiltersOpen = true;
         }
@@ -700,6 +685,21 @@ public partial class SearchViewModel : ObservableObject
         _ => _localization.GetString("Search_SavedFilterModeSemantic")
     };
 
+    /// <summary>The word on the file type key a saved search lights; empty when it lights none.</summary>
+    private string FileTypeName(string? fileType) => fileType switch
+    {
+        "pdf" => "PDF",
+        "word" => "Word",
+        "text" => _localization.GetString("FileTypeKeys_Text/Content"),
+        "code" => _localization.GetString("FileTypeKeys_Code/Content"),
+        "image" => _localization.GetString("FileTypeKeys_Images/Content"),
+        "audio" => _localization.GetString("FileTypeKeys_Audio/Content"),
+        "web" => _localization.GetString("FileTypeKeys_WebPages/Content"),
+        "CalendarEvent" => _localization.GetString("FileTypeKeys_Calendar/Content"),
+        "EmailMessage" => _localization.GetString("FileTypeKeys_Email/Content"),
+        _ => string.Empty
+    };
+
     private static string ExtractFileType(string fileName)
     {
         var ext = Path.GetExtension(fileName);
@@ -732,7 +732,12 @@ public partial class SearchViewModel : ObservableObject
         {
             try
             {
-                await _searchService.SaveSearchHistoryAsync(query, resultCount, searchType: searchType);
+                await _searchService.SaveSearchHistoryAsync(new SearchHistoryEntry
+                {
+                    QueryText = query,
+                    ResultCount = resultCount,
+                    SearchType = searchType
+                });
             }
             catch (Exception ex)
             {
@@ -764,6 +769,12 @@ public partial class SearchViewModel : ObservableObject
                     QueryText = entry.QueryText,
                     Mode = mode,
                     SearchType = SearchModeLabel(mode),
+                    CollectionId = entry.CollectionId,
+                    CollectionName = entry.CollectionId is { } collectionId
+                        ? CollectionOptions.FirstOrDefault(option => option.Value == collectionId)?.Name ?? string.Empty
+                        : string.Empty,
+                    FileType = entry.FileType,
+                    FileTypeName = FileTypeName(entry.FileType),
                     SavedAt = FormatHelper.TimeAgoWithMonths(entry.SearchedAt),
                     MinScore = entry.MinScore,
                     MaxResults = entry.MaxResults,
@@ -849,6 +860,14 @@ public class SavedFilterItem
     public string SearchType { get; init; } = string.Empty;
 
     public string SavedAt { get; init; } = string.Empty;
+
+    /// <summary>The collection the search is narrowed to, and its name; null and empty for all of them.</summary>
+    public long? CollectionId { get; init; }
+    public string CollectionName { get; init; } = string.Empty;
+
+    /// <summary>The kind of document the search is narrowed to, and the word on its key.</summary>
+    public string? FileType { get; init; }
+    public string FileTypeName { get; init; } = string.Empty;
 
     // -- Advanced filter settings ---------------------------------
     public double? MinScore { get; init; }

@@ -1060,8 +1060,8 @@ The full table reference is in [DATABASE_SCHEMA.md](../DATABASE_SCHEMA.md).
 
 #### 7.1.1 Migrations
 
-Schema changes ship as EF Core migrations in `src/AgentX.Core/Data/Migrations/` (eleven, from
-`20260417011607_InitialBaseline` to `20260528120000_DropLicensesTable`). `StartupOrchestrator`
+Schema changes ship as EF Core migrations in `src/AgentX.Core/Data/Migrations/` (twelve, from
+`20260417011607_InitialBaseline` to `20261223120000_AddSearchFileTypeFilter`). `StartupOrchestrator`
 awaits `IMigrationRunner.RunAsync()` before anything data-backed starts.
 
 `MigrationRunner` (`src/AgentX.Core/Data/MigrationRunner/MigrationRunner.cs`):

@@ -404,10 +404,16 @@
                                                        Style="{StaticResource BodyStrongStyle}"
                                                        MaxLines="1"
                                                        TextTrimming="CharacterEllipsis" />
-                                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                            <controls:FlowPanel ColumnSpacing="12" RowSpacing="4">
                                                 <TextBlock Text="{x:Bind SearchType}" Style="{StaticResource CaptionStyle}" />
+                                                <TextBlock Text="{x:Bind FileTypeName}"
+                                                           Style="{StaticResource CaptionStyle}"
+                                                           Visibility="{x:Bind FileTypeName, Converter={StaticResource StringToVis}}" />
+                                                <TextBlock Text="{x:Bind CollectionName}"
+                                                           Style="{StaticResource CaptionStyle}"
+                                                           Visibility="{x:Bind CollectionName, Converter={StaticResource StringToVis}}" />
                                                 <TextBlock Text="{x:Bind SavedAt}" Style="{StaticResource CaptionStyle}" />
-                                            </StackPanel>
+                                            </controls:FlowPanel>
                                         </StackPanel>
                                         <StackPanel Orientation="Horizontal" Spacing="8">
                                             <Button x:Uid="Search_ApplyFilterBtn" Content="Apply"

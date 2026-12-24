@@ -1144,6 +1144,7 @@ the recovery state described in [4.7](#47-error-handling-strategy).
 | `20260430000000_AddTemporalIdentity` | The five Temporal Identity tables |
 | `20260503000000_AddEmbeddingModelVersioning` | Embedding model version, dimensions and time on chunks and memories |
 | `20260528120000_DropLicensesTable` | Drops `licenses` (there are no license tiers) |
+| `20261223120000_AddSearchFileTypeFilter` | Adds `FileTypeFilter` to `search_history` |
 
 **Adding a migration.** Restore the pinned tool first (`dotnet tool restore`), then from the
 repository root:

@@ -1,3 +1,4 @@
+using System.Globalization;
 using AgentX.Core.AI;
 using AgentX.Core.Configuration;
 using AgentX.Core.Data;
@@ -76,7 +77,7 @@ public sealed class SemanticSearchService : ISemanticSearchService
 
         _logger.Information(
             "Semantic search started: Query={QueryText}, TopK={TopK}, MinScore={MinScore}, CollectionId={CollectionId}, FileType={FileType}",
-            QueryText.ForLog(query.QueryText), query.TopK, query.MinScore, query.CollectionId, query.FileTypeFilter);
+            query.QueryText, query.TopK, query.MinScore, query.CollectionId, query.FileTypeFilter);
 
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
@@ -121,7 +122,7 @@ public sealed class SemanticSearchService : ISemanticSearchService
 
                 _logger.Information(
                     "Semantic search completed: {ResultCount} results returned in {ElapsedMs}ms for query \"{Query}\"",
-                    finalResults.Count, stopwatch.ElapsedMilliseconds, QueryText.ForLog(query.QueryText));
+                    finalResults.Count, stopwatch.ElapsedMilliseconds, query.QueryText);
 
                 return finalResults;
             }
@@ -322,45 +323,36 @@ public sealed class SemanticSearchService : ISemanticSearchService
     }
 
     /// <inheritdoc />
-    public async Task SaveSearchHistoryAsync(string queryText, int resultCount,
-        double? minScore = null, int? maxResults = null,
-        DateTime? dateAfter = null, DateTime? dateBefore = null,
-        string? sortOrder = null, string? searchType = null)
+    public async Task SaveSearchHistoryAsync(SearchHistoryEntry entry)
     {
-        if (string.IsNullOrWhiteSpace(queryText))
+        ArgumentNullException.ThrowIfNull(entry);
+
+        if (string.IsNullOrWhiteSpace(entry.QueryText))
         {
             return;
         }
 
-        try
+        _db.SearchHistory.Add(new SearchHistoryEntity
         {
-            var entity = new SearchHistoryEntity
-            {
-                Query = queryText.Trim(),
-                SearchType = string.IsNullOrWhiteSpace(searchType)
-                    ? "semantic"
-                    : searchType.Trim().ToLowerInvariant(),
-                ResultCount = resultCount,
-                SearchedAt = DateTime.UtcNow,
-                IsSaved = false,
-                MinScore = minScore,
-                MaxResults = maxResults,
-                DateAfter = dateAfter,
-                DateBefore = dateBefore,
-                SortOrder = sortOrder
-            };
+            Query = entry.QueryText.Trim(),
+            SearchType = string.IsNullOrWhiteSpace(entry.SearchType)
+                ? "semantic"
+                : entry.SearchType.Trim().ToLowerInvariant(),
+            ResultCount = entry.ResultCount,
+            SearchedAt = DateTime.UtcNow,
+            IsSaved = entry.IsSaved,
+            CollectionFilter = entry.CollectionId?.ToString(CultureInfo.InvariantCulture),
+            FileTypeFilter = string.IsNullOrWhiteSpace(entry.FileType) ? null : entry.FileType,
+            MinScore = entry.MinScore,
+            MaxResults = entry.MaxResults,
+            DateAfter = entry.DateAfter,
+            DateBefore = entry.DateBefore,
+            SortOrder = entry.SortOrder
+        });
+        await _db.SaveChangesAsync().ConfigureAwait(false);
 
-            _db.SearchHistory.Add(entity);
-            await _db.SaveChangesAsync().ConfigureAwait(false);
-
-            _logger.Debug("Search history saved: Query={Query}, ResultCount={ResultCount}",
-                QueryText.ForLog(queryText), resultCount);
-        }
-        catch (Exception ex)
-        {
-            // Search history is non-critical; log but do not throw.
-            _logger.Warning(ex, "Failed to save search history entry");
-        }
+        _logger.Debug("Search stored: Query={Query}, ResultCount={ResultCount}, Saved={IsSaved}",
+            entry.QueryText, entry.ResultCount, entry.IsSaved);
     }
 
     /// <inheritdoc />
@@ -373,29 +365,15 @@ public sealed class SemanticSearchService : ISemanticSearchService
 
         try
         {
-            var entries = await _db.SearchHistory
+            var stored = await _db.SearchHistory
                 .AsNoTracking()
+                .Where(h => !h.IsSaved)
                 .OrderByDescending(h => h.SearchedAt)
                 .Take(limit)
-                .Select(h => new SearchHistoryEntry
-                {
-                    Id = h.Id,
-                    QueryText = h.Query,
-                    ResultCount = h.ResultCount,
-                    SearchedAt = h.SearchedAt,
-                    IsSaved = h.IsSaved,
-                    SearchType = h.SearchType,
-                    CollectionFilter = h.CollectionFilter,
-                    MinScore = h.MinScore,
-                    MaxResults = h.MaxResults,
-                    DateAfter = h.DateAfter,
-                    DateBefore = h.DateBefore,
-                    SortOrder = h.SortOrder
-                })
                 .ToListAsync()
                 .ConfigureAwait(false);
 
-            return entries;
+            return stored.ConvertAll(ToEntry);
         }
         catch (Exception ex)
         {
@@ -409,7 +387,7 @@ public sealed class SemanticSearchService : ISemanticSearchService
     {
         try
         {
-            await _db.SearchHistory.ExecuteDeleteAsync().ConfigureAwait(false);
+            await _db.SearchHistory.Where(h => !h.IsSaved).ExecuteDeleteAsync().ConfigureAwait(false);
             _logger.Information("Search history cleared");
         }
         catch (Exception ex)
@@ -420,55 +398,18 @@ public sealed class SemanticSearchService : ISemanticSearchService
     }
 
     /// <inheritdoc />
-    public async Task SaveSearchFilterAsync(long historyId)
-    {
-        var entry = await _db.SearchHistory.FindAsync(historyId).ConfigureAwait(false);
-        if (entry is not null)
-        {
-            entry.IsSaved = true;
-            await _db.SaveChangesAsync().ConfigureAwait(false);
-            _logger.Debug("Search filter saved: ID={Id}", historyId);
-        }
-    }
-
-    /// <inheritdoc />
-    public async Task UnsaveSearchFilterAsync(long historyId)
-    {
-        var entry = await _db.SearchHistory.FindAsync(historyId).ConfigureAwait(false);
-        if (entry is not null)
-        {
-            entry.IsSaved = false;
-            await _db.SaveChangesAsync().ConfigureAwait(false);
-            _logger.Debug("Search filter unsaved: ID={Id}", historyId);
-        }
-    }
-
-    /// <inheritdoc />
     public async Task<IReadOnlyList<SearchHistoryEntry>> GetSavedFiltersAsync()
     {
         try
         {
-            return await _db.SearchHistory
+            var stored = await _db.SearchHistory
                 .AsNoTracking()
                 .Where(h => h.IsSaved)
                 .OrderByDescending(h => h.SearchedAt)
-                .Select(h => new SearchHistoryEntry
-                {
-                    Id = h.Id,
-                    QueryText = h.Query,
-                    ResultCount = h.ResultCount,
-                    SearchedAt = h.SearchedAt,
-                    IsSaved = h.IsSaved,
-                    SearchType = h.SearchType,
-                    CollectionFilter = h.CollectionFilter,
-                    MinScore = h.MinScore,
-                    MaxResults = h.MaxResults,
-                    DateAfter = h.DateAfter,
-                    DateBefore = h.DateBefore,
-                    SortOrder = h.SortOrder
-                })
                 .ToListAsync()
                 .ConfigureAwait(false);
+
+            return stored.ConvertAll(ToEntry);
         }
         catch (Exception ex)
         {
@@ -476,4 +417,33 @@ public sealed class SemanticSearchService : ISemanticSearchService
             return Array.Empty<SearchHistoryEntry>();
         }
     }
+
+    /// <inheritdoc />
+    public async Task DeleteSavedFilterAsync(long id)
+    {
+        await _db.SearchHistory
+            .Where(h => h.Id == id && h.IsSaved)
+            .ExecuteDeleteAsync()
+            .ConfigureAwait(false);
+        _logger.Debug("Saved search deleted: ID={Id}", id);
+    }
+
+    private static SearchHistoryEntry ToEntry(SearchHistoryEntity stored) => new()
+    {
+        Id = stored.Id,
+        QueryText = stored.Query,
+        ResultCount = stored.ResultCount,
+        SearchedAt = stored.SearchedAt,
+        IsSaved = stored.IsSaved,
+        SearchType = stored.SearchType,
+        CollectionId = long.TryParse(stored.CollectionFilter, NumberStyles.None, CultureInfo.InvariantCulture, out var id)
+            ? id
+            : null,
+        FileType = stored.FileTypeFilter,
+        MinScore = stored.MinScore,
+        MaxResults = stored.MaxResults,
+        DateAfter = stored.DateAfter,
+        DateBefore = stored.DateBefore,
+        SortOrder = stored.SortOrder
+    };
 }

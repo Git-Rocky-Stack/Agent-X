@@ -1194,24 +1194,20 @@ metadata, highest score first, at most `TopK`.
 #### Search history
 
 ```csharp
-Task SaveSearchHistoryAsync(string queryText, int resultCount,
-    double? minScore = null, int? maxResults = null,
-    DateTime? dateAfter = null, DateTime? dateBefore = null,
-    string? sortOrder = null, string? searchType = null);
+Task SaveSearchHistoryAsync(SearchHistoryEntry entry);
 Task<IReadOnlyList<SearchHistoryEntry>> GetSearchHistoryAsync(int limit = 20);
 Task ClearSearchHistoryAsync();
-Task SaveSearchFilterAsync(long historyId);
-Task UnsaveSearchFilterAsync(long historyId);
 Task<IReadOnlyList<SearchHistoryEntry>> GetSavedFiltersAsync();
+Task DeleteSavedFilterAsync(long id);
 ```
 
 | Method | Description |
 |--------|-------------|
-| `SaveSearchHistoryAsync` | Saves a search with its optional filter settings. `searchType` is the mode it ran in (`"semantic"`, `"keyword"` or `"hybrid"`); `"semantic"` when not given. |
-| `GetSearchHistoryAsync` | Most recent entries first; an empty list when `limit` is 0 or less. |
-| `ClearSearchHistoryAsync` | Deletes every history entry, saved filters included. |
-| `SaveSearchFilterAsync` / `UnsaveSearchFilterAsync` | Sets or clears `IsSaved` on an entry. |
-| `GetSavedFiltersAsync` | Entries saved as filters. |
+| `SaveSearchHistoryAsync` | Stores a search with its settings: in the history, or among the saved searches when `IsSaved` is set. The id and the time are assigned here; an entry without a query is ignored. Throws when it cannot be stored. |
+| `GetSearchHistoryAsync` | The most recent searches first, without the saved ones; an empty list when `limit` is 0 or less. |
+| `ClearSearchHistoryAsync` | Deletes the history. Saved searches stay. |
+| `GetSavedFiltersAsync` | The saved searches, newest first. |
+| `DeleteSavedFilterAsync` | Deletes a saved search. |
 
 #### SearchHistoryEntry
 
@@ -1223,7 +1219,7 @@ public class SearchHistoryEntry
 
 All properties are init-only: `Id` (`long`), `QueryText` (`string`), `ResultCount` (`int`),
 `SearchedAt` (`DateTime`), `IsSaved` (`bool`), `SearchType` (`string`, default `"semantic"`),
-`CollectionFilter` (`string?`), and the saved filter settings `MinScore` (`double?`),
+`CollectionId` (`long?`), `FileType` (`string?`), and the finer settings `MinScore` (`double?`),
 `MaxResults` (`int?`), `DateAfter` (`DateTime?`), `DateBefore` (`DateTime?`) and `SortOrder`
 (`string?`).
 
@@ -2243,7 +2239,8 @@ A search from the Search page, and saved filters.
 | `ResultCount` | `int` | `0` | Number of results. |
 | `SearchedAt` | `DateTime` | *(set on create)* | Search time. |
 | `IsSaved` | `bool` | `false` | Saved as a filter. |
-| `CollectionFilter` | `string?` | `null` | Comma-separated collection ids. |
+| `CollectionFilter` | `string?` | `null` | Id of the collection the search was narrowed to. |
+| `FileTypeFilter` | `string?` | `null` | Kind of document the search was narrowed to. |
 | `MinScore` | `double?` | `null` | Saved minimum score. |
 | `MaxResults` | `int?` | `null` | Saved result limit. |
 | `DateAfter` | `DateTime?` | `null` | Saved lower date bound. |

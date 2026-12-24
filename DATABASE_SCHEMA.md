@@ -530,7 +530,8 @@ in `processing` back to `queued`.
 
 ### SearchHistoryEntity
 **Table:** `search_history`
-**Purpose:** Past searches and saved searches.
+**Purpose:** Past searches and saved searches. A saved search is a row of its own: it is not part of
+the history, is not counted as a search, and stays when the history is cleared.
 
 | Column | Type | Null | Default | Notes |
 |--------|------|------|---------|-------|
@@ -540,7 +541,8 @@ in `processing` back to `queued`.
 | `ResultCount` | INTEGER | req | | Results returned |
 | `SearchedAt` | TEXT | req | | Search time |
 | `IsSaved` | INTEGER | req | | Saved search |
-| `CollectionFilter` | TEXT | null | | Comma-separated collection ids |
+| `CollectionFilter` | TEXT | null | | Id of the collection the search was narrowed to |
+| `FileTypeFilter` | TEXT | null | | Kind of document the search was narrowed to (`pdf`, `word`, `text`, `code`, `image`, `audio`, `web`, `CalendarEvent`, `EmailMessage`) |
 | `MinScore` | REAL | null | | Saved minimum score |
 | `MaxResults` | INTEGER | null | | Saved result limit |
 | `DateAfter` | TEXT | null | | Saved date filter |
@@ -1009,6 +1011,7 @@ The migrations live in `src/AgentX.Core/Data/Migrations/`; the model snapshot is
 | `20260430000000_AddTemporalIdentity` | Creates `temporal_beliefs`, `insight_moments`, `engagement_metrics`, `belief_conflicts` and `voice_profiles` |
 | `20260503000000_AddEmbeddingModelVersioning` | Adds `EmbeddingModelVersion`, `EmbeddingDimensions` and `EmbeddedAt` to `document_chunks` and `memories`, and `EmbeddingDimensions` to `messages` |
 | `20260528120000_DropLicensesTable` | Drops `licenses`: Agent-X has no license tiers |
+| `20261223120000_AddSearchFileTypeFilter` | Adds `FileTypeFilter` to `search_history` |
 
 Only the first three migrations have `.Designer.cs` files; the later ones carry their
 `[DbContext]` and `[Migration]` attributes in the migration file itself.

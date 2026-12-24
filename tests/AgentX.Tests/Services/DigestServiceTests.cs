@@ -206,6 +206,14 @@ public sealed class DigestServiceTests : IDisposable
                 Query = "new feature",
                 ResultCount = 3,
                 SearchedAt = currentMid
+            },
+            new SearchHistoryEntity
+            {
+                // Kept by the user, not another search
+                Query = "new feature",
+                ResultCount = 3,
+                SearchedAt = currentMid,
+                IsSaved = true
             });
 
         var conversation = new ConversationEntity

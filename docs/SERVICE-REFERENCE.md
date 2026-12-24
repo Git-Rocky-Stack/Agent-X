@@ -709,11 +709,11 @@ Vector search over indexed chunks, plus the search history of the Semantic Searc
 | Member | Description |
 |--------|-------------|
 | `Task<IReadOnlyList<SearchResult>> SearchAsync(SearchQuery query, CancellationToken ct = default)` | Results, most similar first; `Score` is the cosine similarity and `MinScore` is applied to it. Throws when the embedding model or the vector store fails. `CreatedAfter` and `CreatedBefore` filter on the document's import time (UTC). |
-| `Task SaveSearchHistoryAsync(string queryText, int resultCount, double? minScore = null, int? maxResults = null, DateTime? dateAfter = null, DateTime? dateBefore = null, string? sortOrder = null, string? searchType = null)` | Records a search with its filter settings; `searchType` is `semantic` (default), `keyword` or `hybrid`, so a saved filter restores the same mode. |
-| `Task<IReadOnlyList<SearchHistoryEntry>> GetSearchHistoryAsync(int limit = 20)` | Recent searches. |
-| `Task ClearSearchHistoryAsync()` | Deletes the history. |
-| `Task SaveSearchFilterAsync(long historyId)` / `Task UnsaveSearchFilterAsync(long historyId)` | Marks or unmarks a history entry as a saved filter. |
-| `Task<IReadOnlyList<SearchHistoryEntry>> GetSavedFiltersAsync()` | Saved filters. |
+| `Task SaveSearchHistoryAsync(SearchHistoryEntry entry)` | Stores a search with its mode, filters and order: in the history, or among the saved searches when `IsSaved` is set. Throws when it cannot be stored. |
+| `Task<IReadOnlyList<SearchHistoryEntry>> GetSearchHistoryAsync(int limit = 20)` | The most recent searches, without the saved ones. |
+| `Task ClearSearchHistoryAsync()` | Deletes the history. Saved searches stay. |
+| `Task<IReadOnlyList<SearchHistoryEntry>> GetSavedFiltersAsync()` | The saved searches. |
+| `Task DeleteSavedFilterAsync(long id)` | Deletes a saved search. |
 
 ---
 
