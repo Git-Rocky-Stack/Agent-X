@@ -120,6 +120,12 @@ public interface IBackupService
     bool LastScheduledBackupFailed { get; }
 
     /// <summary>
+    /// Raised when a backup was made or deleted, and when <see cref="LastScheduledBackupFailed"/>
+    /// was set anew. May be raised on any thread.
+    /// </summary>
+    event EventHandler? BackupsChanged;
+
+    /// <summary>
     /// Signals the currently running scheduled-backup loop to stop after the current cycle completes.
     /// Safe to call when no scheduled loop is active.
     /// </summary>

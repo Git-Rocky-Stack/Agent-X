@@ -18,7 +18,8 @@ namespace AgentX.App.Services;
 /// their readings into an <see cref="AnnunciatorState"/>.
 /// Cheap sources (inbox pending count, sync status) run every cycle;
 /// heavier sources (backup history, workflow run intelligence) run every
-/// fourth cycle and hold their last reading in between.
+/// fourth cycle and hold their last reading in between. A backup that was made or
+/// deleted starts a full cycle at once, so the lamp agrees with the page that did it.
 /// </summary>
 public sealed class AnnunciatorService : IAnnunciatorService
 {
@@ -28,6 +29,8 @@ public sealed class AnnunciatorService : IAnnunciatorService
     private bool _disposed;
     private CancellationTokenSource? _pollingCts;
     private int _cycle;
+    private readonly SemaphoreSlim _wake = new(0);
+    private IBackupService? _backups;
 
     // Last known readings (fail-soft carriers)
     private int _inboxPending;
@@ -55,16 +58,24 @@ public sealed class AnnunciatorService : IAnnunciatorService
 
         StopPolling();
         _pollingCts = new CancellationTokenSource();
+        _backups = _serviceProvider.GetService<IBackupService>();
+        if (_backups is not null)
+            _backups.BackupsChanged += OnBackupsChanged;
         _ = RunPollingLoopAsync(intervalMs, _pollingCts.Token);
     }
 
     /// <inheritdoc />
     public void StopPolling()
     {
+        if (_backups is not null)
+            _backups.BackupsChanged -= OnBackupsChanged;
+        _backups = null;
         _pollingCts?.Cancel();
         _pollingCts?.Dispose();
         _pollingCts = null;
     }
+
+    private void OnBackupsChanged(object? sender, EventArgs e) => _wake.Release();
 
     private async Task RunPollingLoopAsync(int intervalMs, CancellationToken ct)
     {
@@ -73,7 +84,12 @@ public sealed class AnnunciatorService : IAnnunciatorService
             while (!ct.IsCancellationRequested)
             {
                 await PollOnceAsync(ct).ConfigureAwait(false);
-                await Task.Delay(intervalMs, ct).ConfigureAwait(false);
+                if (await _wake.WaitAsync(intervalMs, ct).ConfigureAwait(false))
+                {
+                    // Several changes in a row are one reading, and it includes the history.
+                    while (_wake.Wait(0, ct)) { }
+                    _cycle = 0;
+                }
             }
         }
         catch (OperationCanceledException)

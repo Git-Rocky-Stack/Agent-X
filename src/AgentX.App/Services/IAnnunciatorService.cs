@@ -29,7 +29,8 @@ public sealed record AnnunciatorState(
 /// <summary>
 /// Aggregates the instrument-strip annunciator sources (Inbox, Sync,
 /// Workflows, Backup) on a polling cadence: cheap queries every cycle,
-/// heavier history queries every fourth cycle. Each source fails soft -
+/// heavier history queries every fourth cycle and as soon as a backup was made
+/// or deleted. Each source fails soft -
 /// a failing subsystem keeps its previous reading instead of taking the
 /// cluster down.
 /// </summary>

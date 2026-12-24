@@ -1,4 +1,6 @@
+using System.Threading.Channels;
 using AgentX.App.Services;
+using AgentX.Core.Data.Entities;
 using AgentX.Core.Services.Analytics;
 using AgentX.Core.Services.Analytics.Models;
 using AgentX.Core.Services.Backup;
@@ -41,6 +43,36 @@ public sealed class AnnunciatorServiceTests
         (await PollOnceAsync()).JobsLastRunFailed.Should().BeNull();
     }
 
+    [Fact]
+    public async Task A_new_backup_reaches_the_lamp_without_waiting_for_the_next_cycle()
+    {
+        var file = Path.GetTempFileName();
+        try
+        {
+            var history = new List<BackupEntity>();
+            var backups = new Mock<IBackupService>();
+            backups.Setup(service => service.GetBackupHistoryAsync()).ReturnsAsync(() => history.ToList());
+            await using var services = CreateServices(backups.Object);
+            using var annunciator = new AnnunciatorService(services);
+            var states = Channel.CreateUnbounded<AnnunciatorState>();
+            annunciator.StateChanged += (_, state) => states.Writer.TryWrite(state);
+
+            annunciator.StartPolling(intervalMs: 600_000);
+            var before = await states.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(30));
+            var made = new DateTime(2026, 12, 24, 8, 0, 0, DateTimeKind.Utc);
+            history.Add(new BackupEntity { FileName = "a", FilePath = file, BackupType = "manual", CreatedAt = made });
+            backups.Raise(service => service.BackupsChanged += null, EventArgs.Empty);
+            var after = await states.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(30));
+
+            before.LastBackupUtc.Should().BeNull();
+            after.LastBackupUtc.Should().Be(made);
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
     private void SetupLatestRun(string status, string? error) => _analytics
         .Setup(service => service.GetWorkflowIntelligenceOverviewAsync(
             It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
@@ -53,15 +85,17 @@ public sealed class AnnunciatorServiceTests
             ]
         });
 
+    private ServiceProvider CreateServices(IBackupService backups) => new ServiceCollection()
+        .AddSingleton(Mock.Of<IInboxService>())
+        .AddSingleton(Mock.Of<ISyncService>())
+        .AddSingleton(backups)
+        .AddSingleton(_analytics.Object)
+        .BuildServiceProvider();
+
     /// <summary>The first snapshot the service raises.</summary>
     private async Task<AnnunciatorState> PollOnceAsync()
     {
-        await using var services = new ServiceCollection()
-            .AddSingleton(Mock.Of<IInboxService>())
-            .AddSingleton(Mock.Of<ISyncService>())
-            .AddSingleton(Mock.Of<IBackupService>())
-            .AddSingleton(_analytics.Object)
-            .BuildServiceProvider();
+        await using var services = CreateServices(Mock.Of<IBackupService>());
         using var annunciator = new AnnunciatorService(services);
         var snapshot = new TaskCompletionSource<AnnunciatorState>(TaskCreationOptions.RunContinuationsAsynchronously);
         annunciator.StateChanged += (_, state) => snapshot.TrySetResult(state);
