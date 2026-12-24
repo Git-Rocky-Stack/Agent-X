@@ -47,7 +47,10 @@
   is in front (this has produced a PNG of File Explorer before).
 
   The shift is set by writing "theme" into %LOCALAPPDATA%\AgentX\settings.json,
-  which ThemeService reads at startup; the file is backed up and restored.
+  which ThemeService reads at startup. The user's own file waits beside it as
+  settings.json.nav-smoke-backup and is put back when the app has ended, or by the
+  next run if this one is killed. Close Agent-X before starting: the running copy
+  would keep the new one from opening and write its settings over these.
 
 .PARAMETER Theme
   Dark, Light, or Both (default Both).
@@ -107,6 +110,14 @@ $repo = Resolve-Path (Join-Path $PSScriptRoot '..')
 $Exe = [System.IO.Path]::GetFullPath($Exe)
 if (-not (Test-Path $Exe)) { throw "exe not found: $Exe (build with dotnet build -p:Platform=x64)" }
 $settingsPath = Join-Path $env:LOCALAPPDATA 'AgentX\settings.json'
+$settingsCopy = "$settingsPath.nav-smoke-backup"
+
+function Restore-Settings {
+    if (Test-Path -LiteralPath $settingsCopy) { Move-Item -LiteralPath $settingsCopy -Destination $settingsPath -Force }
+}
+
+if (Get-Process -Name 'AgentX.App' -ErrorAction SilentlyContinue) { throw 'Agent-X is running. Close it, also in the notification area, then start this again.' }
+Restore-Settings
 if ($CaptureDir) { New-Item -ItemType Directory -Force -Path $CaptureDir | Out-Null }
 
 # ---------------------------------------------------------------- rail + anchors
@@ -285,18 +296,17 @@ function Find-ById($root, [string]$id) {
 function Invoke-Shift([string]$shift) {
     Write-Host "`n=== $shift ===" -ForegroundColor Cyan
     $results = @()
-    $backup = $null
-    if (Test-Path $settingsPath) {
-        $backup = Get-Content $settingsPath -Raw
-        $json = $backup | ConvertFrom-Json
-        $json.theme = $shift
-        ($json | ConvertTo-Json -Depth 20) | Set-Content $settingsPath -Encoding UTF8
-    } else {
-        Write-Warning "settings.json not found; the app will start in its default shift"
-    }
-
     $proc = $null
     try {
+        if (Test-Path -LiteralPath $settingsPath) {
+            Copy-Item -LiteralPath $settingsPath -Destination $settingsCopy
+            $json = Get-Content -LiteralPath $settingsPath -Raw -Encoding UTF8 | ConvertFrom-Json
+            $json.theme = $shift
+            ($json | ConvertTo-Json -Depth 20) | Set-Content -LiteralPath $settingsPath -Encoding UTF8
+        } else {
+            Write-Warning "settings.json not found; the app will start in its default shift"
+        }
+
         $proc = Start-Process -FilePath $Exe -PassThru
         $hwnd = Wait-ForWindow $proc 90
         Start-Sleep -Seconds 8
@@ -523,12 +533,16 @@ function Invoke-Shift([string]$shift) {
         }
     }
     finally {
-        if ($proc -and -not $proc.HasExited) {
-            $proc.CloseMainWindow() | Out-Null
-            Start-Sleep -Seconds 3
-            if (-not $proc.HasExited) { $proc.Kill() }
+        try {
+            if ($proc -and -not $proc.HasExited) {
+                $proc.CloseMainWindow() | Out-Null
+                Start-Sleep -Seconds 3
+                if (-not $proc.HasExited) { $proc.Kill() }
+                # The app may still save its settings while it ends.
+                $proc.WaitForExit(10000) | Out-Null
+            }
         }
-        if ($backup -ne $null) { Set-Content $settingsPath $backup -Encoding UTF8 -NoNewline }
+        finally { Restore-Settings }
     }
     return $results
 }
