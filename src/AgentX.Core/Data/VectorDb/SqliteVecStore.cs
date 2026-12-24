@@ -1,4 +1,4 @@
-using System.Buffers;
+using System.Text.Json;
 using AgentX.Core.Services.Settings;
 using Microsoft.Data.Sqlite;
 using Serilog;
@@ -23,6 +23,8 @@ namespace AgentX.Core.Data.VectorDb;
 /// - Insert: O(1) per embedding
 /// - Search: O(N) where N is the total embedding count (full scan with C# dot product)
 /// - Suitable for collections up to ~100K embeddings on modern hardware
+///
+/// Thread safety: one operation runs at a time (<see cref="VectorStoreSuspension"/>).
 /// </summary>
 public sealed class SqliteVecStore : IVectorStore
 {
@@ -31,10 +33,14 @@ public sealed class SqliteVecStore : IVectorStore
     private readonly ILogger _logger;
     private readonly VectorStoreSuspension _suspension = new();
 
+    // How long disposal waits for the running operation. The app gives its whole shutdown
+    // 20 seconds.
+    private static readonly TimeSpan DisposalTimeout = TimeSpan.FromSeconds(10);
+
     private SqliteConnection? _connection;
     private string? _databasePath;
     private bool _reopenOnResume;
-    private bool _disposed;
+    private volatile bool _disposed;
 
     /// <summary>
     /// Creates a new SqliteVecStore.
@@ -81,6 +87,10 @@ public sealed class SqliteVecStore : IVectorStore
                 _logger.Debug("Created storage directory: {Path}", storagePath);
             }
 
+            // This store changes the vectors without the HNSW index. Index files left from the
+            // time HNSW was on would be loaded when it is switched on again.
+            HnswVectorStore.DeleteIndexFiles(storagePath, "the HNSW index is switched off", _logger);
+
             _databasePath = Path.Combine(storagePath, "agentx.db");
             await OpenAndPrepareAsync(ct).ConfigureAwait(false);
 
@@ -97,10 +107,7 @@ public sealed class SqliteVecStore : IVectorStore
     /// <inheritdoc />
     public async Task<long> InsertEmbeddingAsync(long chunkId, float[] embedding, CancellationToken ct = default)
     {
-        ThrowIfDisposed();
-        using var operation = await _suspension.EnterAsync(ct).ConfigureAwait(false);
-        ThrowIfDisposed();
-        EnsureConnection();
+        using var operation = await EnterAsync(ct).ConfigureAwait(false);
         ArgumentNullException.ThrowIfNull(embedding);
 
         if (embedding.Length == 0)
@@ -135,10 +142,7 @@ public sealed class SqliteVecStore : IVectorStore
         double minSimilarity = 0.3,
         CancellationToken ct = default)
     {
-        ThrowIfDisposed();
-        using var operation = await _suspension.EnterAsync(ct).ConfigureAwait(false);
-        ThrowIfDisposed();
-        EnsureConnection();
+        using var operation = await EnterAsync(ct).ConfigureAwait(false);
         ArgumentNullException.ThrowIfNull(queryEmbedding);
 
         if (queryEmbedding.Length == 0)
@@ -226,17 +230,9 @@ public sealed class SqliteVecStore : IVectorStore
     /// <inheritdoc />
     public async Task DeleteEmbeddingAsync(long chunkId, CancellationToken ct = default)
     {
-        ThrowIfDisposed();
-        using var operation = await _suspension.EnterAsync(ct).ConfigureAwait(false);
-        ThrowIfDisposed();
-        EnsureConnection();
+        using var operation = await EnterAsync(ct).ConfigureAwait(false);
 
-        const string sql = "DELETE FROM vec_embeddings WHERE chunk_id = @chunkId;";
-
-        await using var cmd = _connection!.CreateCommand();
-        cmd.CommandText = sql;
-        cmd.Parameters.AddWithValue("@chunkId", chunkId);
-
+        await using var cmd = CreateDeleteCommand(_connection!, [chunkId]);
         var deleted = await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
 
         _logger.Debug("Deleted embedding for chunk {ChunkId} (rows affected: {Deleted})", chunkId, deleted);
@@ -248,10 +244,7 @@ public sealed class SqliteVecStore : IVectorStore
         IReadOnlyList<long> chunkIds,
         CancellationToken ct = default)
     {
-        ThrowIfDisposed();
-        using var operation = await _suspension.EnterAsync(ct).ConfigureAwait(false);
-        ThrowIfDisposed();
-        EnsureConnection();
+        using var operation = await EnterAsync(ct).ConfigureAwait(false);
         ArgumentNullException.ThrowIfNull(chunkIds);
 
         if (chunkIds.Count == 0)
@@ -260,25 +253,7 @@ public sealed class SqliteVecStore : IVectorStore
             return;
         }
 
-        _logger.Information("Deleting {Count} embeddings for document {DocumentId}", chunkIds.Count, documentId);
-
-        // Build a parameterized IN clause to prevent SQL injection.
-        var paramNames = new string[chunkIds.Count];
-        for (var i = 0; i < chunkIds.Count; i++)
-        {
-            paramNames[i] = $"@id{i}";
-        }
-
-        var sql = $"DELETE FROM vec_embeddings WHERE chunk_id IN ({string.Join(", ", paramNames)});";
-
-        await using var cmd = _connection!.CreateCommand();
-        cmd.CommandText = sql;
-
-        for (var i = 0; i < chunkIds.Count; i++)
-        {
-            cmd.Parameters.AddWithValue(paramNames[i], chunkIds[i]);
-        }
-
+        await using var cmd = CreateDeleteCommand(_connection!, chunkIds);
         var deleted = await cmd.ExecuteNonQueryAsync(ct).ConfigureAwait(false);
 
         _logger.Information(
@@ -289,27 +264,9 @@ public sealed class SqliteVecStore : IVectorStore
     /// <inheritdoc />
     public async Task<long> GetEmbeddingCountAsync(CancellationToken ct = default)
     {
-        ThrowIfDisposed();
-        using var operation = await _suspension.EnterAsync(ct).ConfigureAwait(false);
-        ThrowIfDisposed();
-        EnsureConnection();
+        using var operation = await EnterAsync(ct).ConfigureAwait(false);
 
         return await CountEmbeddingsAsync(ct).ConfigureAwait(false);
-    }
-
-    /// <inheritdoc />
-    public async Task OptimizeAsync(CancellationToken ct = default)
-    {
-        ThrowIfDisposed();
-        using var operation = await _suspension.EnterAsync(ct).ConfigureAwait(false);
-        ThrowIfDisposed();
-        EnsureConnection();
-
-        _logger.Information("Optimizing vector store (VACUUM)...");
-
-        await ExecuteNonQueryAsync("VACUUM;", ct).ConfigureAwait(false);
-
-        _logger.Information("Vector store optimization complete");
     }
 
     /// <inheritdoc />
@@ -317,7 +274,7 @@ public sealed class SqliteVecStore : IVectorStore
     {
         ThrowIfDisposed();
 
-        // The close runs once no operation is running; new ones wait for the last resume.
+        // The close runs once the running operation has left; later ones wait for the last resume.
         return _suspension.SuspendAsync(
             () =>
             {
@@ -351,25 +308,9 @@ public sealed class SqliteVecStore : IVectorStore
 
         _disposed = true;
 
-        // Operations waiting on a suspension wake up and report the disposal.
-        _suspension.Abandon();
-
-        if (_connection is not null)
-        {
-            _logger.Debug("Closing SqliteVecStore connection...");
-
-            try
-            {
-                await _connection.CloseAsync().ConfigureAwait(false);
-                await _connection.DisposeAsync().ConfigureAwait(false);
-            }
-            catch (Exception ex)
-            {
-                _logger.Warning(ex, "Error closing SQLite connection during disposal");
-            }
-
-            _connection = null;
-        }
+        // Operations still waiting get their turn afterwards and report the disposal.
+        using var last = await _suspension.EnterForDisposalAsync(DisposalTimeout).ConfigureAwait(false);
+        CloseConnection();
 
         _logger.Information("SqliteVecStore disposed");
     }
@@ -533,6 +474,36 @@ public sealed class SqliteVecStore : IVectorStore
         catch (Exception ex)
         {
             _logger.Warning(ex, "Error closing the SqliteVecStore connection");
+        }
+    }
+
+    /// <summary>
+    /// A command that deletes the vectors of the given chunks. The ids go in as one JSON
+    /// parameter, because SQLite limits the number of parameters and a long book has more chunks.
+    /// </summary>
+    internal static SqliteCommand CreateDeleteCommand(SqliteConnection connection, IReadOnlyList<long> chunkIds)
+    {
+        var cmd = connection.CreateCommand();
+        cmd.CommandText = "DELETE FROM vec_embeddings WHERE chunk_id IN (SELECT value FROM json_each(@chunkIds));";
+        cmd.Parameters.AddWithValue("@chunkIds", JsonSerializer.Serialize(chunkIds));
+        return cmd;
+    }
+
+    /// <summary>Waits for this operation's turn and checks that the store can serve it.</summary>
+    private async ValueTask<IDisposable> EnterAsync(CancellationToken ct)
+    {
+        ThrowIfDisposed();
+        var turn = await _suspension.EnterAsync(ct).ConfigureAwait(false);
+        try
+        {
+            ThrowIfDisposed();
+            EnsureConnection();
+            return turn;
+        }
+        catch
+        {
+            turn.Dispose();
+            throw;
         }
     }
 

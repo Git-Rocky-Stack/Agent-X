@@ -310,7 +310,7 @@ public interface IVectorStore
     Task<long> InsertEmbeddingAsync(long chunkId, float[] embedding, CancellationToken ct = default);
     Task<IReadOnlyList<VectorSearchResult>> SearchAsync(
         float[] queryEmbedding, int topK = 5, double minSimilarity = 0.3, CancellationToken ct = default);
-    // ... delete, count, optimize, and SuspendAsync / ResumeAsync, which close and reopen its own
+    // ... delete, count, and SuspendAsync / ResumeAsync, which close and reopen its own
     // connection around a restore or an encryption change
 }
 ```

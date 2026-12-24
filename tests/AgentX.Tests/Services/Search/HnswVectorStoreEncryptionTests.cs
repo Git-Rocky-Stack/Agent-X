@@ -58,7 +58,6 @@ public sealed class HnswVectorStoreEncryptionTests : IDisposable
         await store.InsertEmbeddingAsync(1, Vector1);
         await store.InsertEmbeddingAsync(2, Vector2);
 
-        await store.OptimizeAsync();
         await store.DisposeAsync();
 
         HnswVectorStore.IsDatabaseFileEncrypted(Path.Combine(_tempPath, "agentx.db")).Should().BeTrue();
@@ -96,7 +95,7 @@ public sealed class HnswVectorStoreEncryptionTests : IDisposable
     {
         // Turning encryption on suspends the store, encrypts its database file and sets the key.
         var keys = new DatabaseKeyProvider();
-        var store = new HnswVectorStore(
+        HnswVectorStore NewPlainStore() => new(
             _settings.Object,
             Log.Logger,
             m: 4,
@@ -106,11 +105,16 @@ public sealed class HnswVectorStoreEncryptionTests : IDisposable
             connectionFactory: new EncryptedConnectionFactory(keys));
         var dbPath = Path.Combine(_tempPath, "agentx.db");
 
+        await using (var earlier = NewPlainStore())
+        {
+            await earlier.InitializeAsync();
+            await earlier.InsertEmbeddingAsync(1, Vector1);
+        }
+
+        var store = NewPlainStore();
         await using (store)
         {
             await store.InitializeAsync();
-            await store.InsertEmbeddingAsync(1, Vector1);
-            await store.OptimizeAsync();
             File.Exists(IndexFile).Should().BeTrue("the database is still plaintext");
 
             await store.SuspendAsync();

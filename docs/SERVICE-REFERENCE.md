@@ -857,7 +857,6 @@ Stores one embedding per chunk in the `vec_embeddings` table of `agentx.db` in t
 | `Task DeleteEmbeddingAsync(long chunkId, CancellationToken ct = default)` | Removes one vector. |
 | `Task DeleteEmbeddingsForDocumentAsync(long documentId, IReadOnlyList<long> chunkIds, CancellationToken ct = default)` | Removes the vectors of the given chunks. |
 | `Task<long> GetEmbeddingCountAsync(CancellationToken ct = default)` | Number of stored vectors. |
-| `Task OptimizeAsync(CancellationToken ct = default)` | Rebuilds or compacts the index where the implementation supports it. |
 | `Task SuspendAsync(CancellationToken ct = default)` | Waits for running operations, then closes the store's connection so the database file can be replaced (restore) or re-encrypted; later operations wait. Suspensions nest. |
 | `Task ResumeAsync(bool reloadFromDatabase, CancellationToken ct = default)` | Ends one suspension; the last one reopens the connection with the current key, and `reloadFromDatabase` drops the index derived from the old file and loads again (after a restore). |
 

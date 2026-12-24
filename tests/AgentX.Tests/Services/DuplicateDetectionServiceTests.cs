@@ -213,8 +213,6 @@ public sealed class DuplicateDetectionServiceTests : IDisposable
 
         public Task<long> GetEmbeddingCountAsync(CancellationToken ct = default) => Task.FromResult(0L);
 
-        public Task OptimizeAsync(CancellationToken ct = default) => Task.CompletedTask;
-
         public Task SuspendAsync(CancellationToken ct = default) => Task.CompletedTask;
 
         public Task ResumeAsync(bool reloadFromDatabase, CancellationToken ct = default) => Task.CompletedTask;

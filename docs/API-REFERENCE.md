@@ -1487,8 +1487,9 @@ Stores embedding vectors and finds the nearest ones.
 vectors in `agentx.db` under `AppSettings.StoragePath` and open it through
 `IEncryptedConnectionFactory`, so an encrypted database works. The HNSW index follows the vector
 size of the current embedding model (vectors of other sizes are searched by linear scan). Its
-index files are saved next to the database only while the database is not encrypted; with an
-encrypted database the index is kept in memory and rebuilt at start.
+index files are saved next to the database at shutdown, only while the database is not encrypted;
+with an encrypted database, or after a crash, the index is rebuilt at start. Members are safe to
+call from several threads: each store runs one operation at a time.
 
 #### Methods
 
@@ -1500,7 +1501,6 @@ encrypted database the index is kept in memory and rebuilt at start.
 | `Task DeleteEmbeddingAsync(long chunkId, CancellationToken ct = default)` | Deletes one chunk's vector. |
 | `Task DeleteEmbeddingsForDocumentAsync(long documentId, IReadOnlyList<long> chunkIds, CancellationToken ct = default)` | Deletes the vectors of the given chunks (`documentId` is for logging). |
 | `Task<long> GetEmbeddingCountAsync(CancellationToken ct = default)` | Number of stored vectors. |
-| `Task OptimizeAsync(CancellationToken ct = default)` | Optimizes the index; may do nothing. |
 | `Task SuspendAsync(CancellationToken ct = default)` | Waits for running operations, then closes the store's connection to the database file so it can be replaced (restore) or re-encrypted; on Windows an open handle makes that fail. Operations called while suspended wait. Suspensions nest. If `ct` is cancelled while waiting, the store stays in service and the suspension does not count. |
 | `Task ResumeAsync(bool reloadFromDatabase, CancellationToken ct = default)` | Ends one suspension; the last one reopens the connection with the current database key and releases waiting operations (they fail if reopening fails). With `reloadFromDatabase`, the store drops what it derived from the previous file (the in-memory index and index files) and loads again, as after a restore. Does nothing when the store is not suspended. |
 

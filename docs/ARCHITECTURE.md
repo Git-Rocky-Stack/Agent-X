@@ -1208,8 +1208,16 @@ CREATE INDEX IF NOT EXISTS idx_vec_chunk ON vec_embeddings(chunk_id);
   new size rebuilds it, rows of other sizes stay searchable by the linear scan, and sizes above
   HnswLite's limit of 4096 always use the scan. The index is saved to `hnsw-index.bin`,
   `hnsw-index.json` and `hnsw-stale-ids.json` next to the database, except when the database is
-  encrypted: then it is kept in memory only and rebuilt from the database at start.
-- **`SqliteVecStore`**: linear cosine-similarity scan in C# over the same table.
+  encrypted: then it is kept in memory only and rebuilt from the database at start. It is written
+  when the store is disposed at shutdown. The first change of a session removes the files, so after
+  a crash the index is rebuilt instead of a stale one being loaded.
+- **`SqliteVecStore`**: linear cosine-similarity scan in C# over the same table. It removes index
+  files left from the time HNSW was on, because it changes the vectors without them.
+
+Each store runs one operation at a time on its single connection (`VectorStoreSuspension`); an
+insert by the indexer and a search by the user wait for each other. A search that arrives while
+the HNSW index is still being built at start fails at once, and hybrid search answers with its
+keyword results.
 
 **Search algorithm (linear scan):**
 

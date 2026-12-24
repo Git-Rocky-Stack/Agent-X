@@ -36,6 +36,21 @@ public sealed class VectorStoreSuspensionTests : IDisposable
     // --- The gate itself ---
 
     [Fact]
+    public async Task Operations_run_one_at_a_time()
+    {
+        // Every operation of a store uses the same connection, which only one thread may use.
+        var suspension = new VectorStoreSuspension();
+        var first = await suspension.EnterAsync(CancellationToken.None);
+
+        var second = suspension.EnterAsync(CancellationToken.None).AsTask();
+        await Task.Delay(100);
+        second.IsCompleted.Should().BeFalse();
+
+        first.Dispose();
+        (await second.WaitAsync(TimeSpan.FromSeconds(5))).Dispose();
+    }
+
+    [Fact]
     public async Task Suspend_waits_for_the_running_operation_and_then_closes()
     {
         var suspension = new VectorStoreSuspension();
@@ -86,8 +101,8 @@ public sealed class VectorStoreSuspensionTests : IDisposable
 
         await act.Should().ThrowAsync<OperationCanceledException>();
         suspension.IsSuspended.Should().BeFalse();
-        (await suspension.EnterAsync(CancellationToken.None).AsTask().WaitAsync(TimeSpan.FromSeconds(5))).Dispose();
         running.Dispose();
+        (await suspension.EnterAsync(CancellationToken.None).AsTask().WaitAsync(TimeSpan.FromSeconds(5))).Dispose();
     }
 
     [Fact]
@@ -103,7 +118,121 @@ public sealed class VectorStoreSuspensionTests : IDisposable
         (await waiting.WaitAsync(TimeSpan.FromSeconds(5))).Dispose();
     }
 
+    // --- Both stores ---
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Overlapping_operations_all_succeed_and_leave_the_store_consistent(bool hnsw)
+    {
+        // The indexer inserts and deletes while the user searches.
+        var live = NewStorage("live");
+        await using var store = NewStore(live, hnsw);
+        await store.InitializeAsync();
+
+        const int workers = 8;
+        const int rounds = 30;
+        await Task.WhenAll(Enumerable.Range(0, workers).Select(worker => Task.Run(async () =>
+        {
+            for (var round = 0; round < rounds; round++)
+            {
+                var id = worker * 1_000 + round + 1;
+                await store.InsertEmbeddingAsync(id, VectorA);
+                (await store.SearchAsync(VectorA, topK: 3, minSimilarity: 0.5)).Should().NotBeEmpty();
+                await store.GetEmbeddingCountAsync();
+                if (round % 2 == 0)
+                {
+                    await store.DeleteEmbeddingAsync(id);
+                }
+                else if (round % 3 == 0)
+                {
+                    await store.DeleteEmbeddingsForDocumentAsync(worker, [id]);
+                }
+            }
+        }))).WaitAsync(TimeSpan.FromSeconds(60));
+
+        var kept = (
+            from worker in Enumerable.Range(0, workers)
+            from round in Enumerable.Range(0, rounds)
+            where round % 2 != 0 && round % 3 != 0
+            select worker * 1_000L + round + 1).ToList();
+        (await store.GetEmbeddingCountAsync()).Should().Be(kept.Count);
+
+        // The HNSW index is approximate, so it may miss some of these equal vectors, but it must
+        // not return one that was deleted.
+        var found = (await store.SearchAsync(VectorA, topK: 1_000, minSimilarity: 0.5)).Select(r => r.ChunkId).ToList();
+        found.Should().NotBeEmpty().And.BeSubsetOf(kept);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Disposal_waits_for_the_running_operation(bool hnsw)
+    {
+        // Closing the app during a search must not pull the connection away from under it.
+        var live = NewStorage("live");
+        await SeedAsync(NewStore(live, hnsw), chunkId: 1, VectorA);
+
+        for (var round = 0; round < 20; round++)
+        {
+            var store = NewStore(live, hnsw);
+            await store.InitializeAsync();
+            var operations = Enumerable.Range(0, 8).Select(_ => Task.Run(async () =>
+            {
+                try
+                {
+                    await store.SearchAsync(VectorA, topK: 1, minSimilarity: 0.5);
+                }
+                catch (ObjectDisposedException)
+                {
+                    // Arrived after the disposal: the one failure an operation may report here.
+                }
+            })).ToArray();
+
+            await Task.Yield();
+            await store.DisposeAsync();
+
+            await Task.WhenAll(operations).WaitAsync(TimeSpan.FromSeconds(10));
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Deleting_the_vectors_of_a_huge_document_is_not_limited_by_the_number_of_chunks(bool hnsw)
+    {
+        // SQLite takes at most 32766 parameters in one statement.
+        var live = NewStorage("live");
+        await using var store = NewStore(live, hnsw);
+        await store.InitializeAsync();
+        await store.InsertEmbeddingAsync(1, VectorA);
+        await store.InsertEmbeddingAsync(40_000, VectorB);
+        await store.InsertEmbeddingAsync(50_000, VectorB);
+
+        await store.DeleteEmbeddingsForDocumentAsync(5, Enumerable.Range(1, 40_000).Select(i => (long)i).ToList());
+
+        (await store.SearchAsync(VectorB, topK: 5, minSimilarity: 0.5)).Select(r => r.ChunkId).Should().Equal(50_000L);
+        (await store.GetEmbeddingCountAsync()).Should().Be(1);
+    }
+
     // --- SqliteVecStore ---
+
+    [Fact]
+    public async Task SqliteVecStore_removes_the_index_files_of_the_HNSW_store()
+    {
+        // This store changes the vectors without the index, so an index kept for the day HNSW is
+        // switched on again would describe vectors that are no longer there.
+        var live = NewStorage("live");
+        await SeedAsync(Hnsw(live), chunkId: 1, VectorA);
+        File.Exists(Path.Combine(live, "hnsw-index.json")).Should().BeTrue();
+
+        await SeedAsync(new SqliteVecStore(Settings(live), PlainFactory()), chunkId: 1, VectorB);
+
+        Directory.GetFiles(live, "hnsw-*").Should().BeEmpty();
+        await using var store = Hnsw(live);
+        await store.InitializeAsync();
+        (await store.SearchAsync(VectorB, topK: 5, minSimilarity: 0.5)).Select(r => r.ChunkId).Should().Equal(1L);
+    }
 
     [Fact]
     public async Task SqliteVecStore_suspend_releases_the_file_and_resume_reads_the_replacement()
@@ -174,13 +303,13 @@ public sealed class VectorStoreSuspensionTests : IDisposable
         var live = NewStorage("live");
         var replacement = NewStorage("replacement");
         await SeedAsync(Hnsw(replacement), chunkId: 7, VectorB);
+        await SeedAsync(Hnsw(live), chunkId: 1, VectorA);
+        File.Exists(Path.Combine(live, "hnsw-index.json")).Should().BeTrue();
 
         var store = Hnsw(live);
         await using (store)
         {
-            await store.InitializeAsync();
-            await store.InsertEmbeddingAsync(1, VectorA);
-            await store.OptimizeAsync(); // persists index files describing chunk 1
+            await store.InitializeAsync(); // loads the index files, which describe chunk 1
 
             await store.SuspendAsync();
             FileHandleProbe.IsOpenByThisProcess(Database(live)).Should().BeFalse();
@@ -194,6 +323,19 @@ public sealed class VectorStoreSuspensionTests : IDisposable
                 .Should().Equal(new long[] { 7 });
             (await store.SearchAsync(VectorA, topK: 5, minSimilarity: 0.5)).Should().BeEmpty();
         }
+    }
+
+    [Fact]
+    public async Task HnswVectorStore_reload_drops_old_index_files_also_when_the_store_was_never_initialized()
+    {
+        var live = NewStorage("live");
+        await SeedAsync(Hnsw(live), chunkId: 1, VectorA);
+
+        await using var store = Hnsw(live);
+        await store.SuspendAsync();
+        await store.ResumeAsync(reloadFromDatabase: true);
+
+        Directory.GetFiles(live, "hnsw-*").Should().BeEmpty("they describe the database that was replaced");
     }
 
     [Fact]
@@ -236,6 +378,9 @@ public sealed class VectorStoreSuspensionTests : IDisposable
     }
 
     private static IEncryptedConnectionFactory PlainFactory() => new EncryptedConnectionFactory(new DatabaseKeyProvider());
+
+    private static IVectorStore NewStore(string storage, bool hnsw) =>
+        hnsw ? Hnsw(storage) : new SqliteVecStore(Settings(storage), PlainFactory());
 
     private static HnswVectorStore Hnsw(string storage) => new(
         Settings(storage),

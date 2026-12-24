@@ -8,6 +8,8 @@ using FluentAssertions;
 using Microsoft.Data.Sqlite;
 using Moq;
 using Serilog;
+using Serilog.Core;
+using Serilog.Events;
 using Xunit;
 
 namespace AgentX.Tests.Services.Search;
@@ -268,36 +270,6 @@ public sealed class HnswVectorStoreTests : IAsyncLifetime
         (await store.GetEmbeddingCountAsync()).Should().Be(3);
     }
 
-    // -- 8. OptimizeAsync_PersistsIndexToDisk -----------------------------
-
-    [Fact]
-    public async Task OptimizeAsync_PersistsIndexToDisk()
-    {
-        // Arrange
-        await using var store = CreateStore();
-        await store.InitializeAsync();
-
-        await store.InsertEmbeddingAsync(1, Vector1);
-        await store.InsertEmbeddingAsync(2, Vector2);
-
-        // Act
-        await store.OptimizeAsync();
-
-        // Assert - index files should exist on disk after optimize.
-        var metadataPath = Path.Combine(_tempPath, "hnsw-index.json");
-        var indexPath = Path.Combine(_tempPath, "hnsw-index.bin");
-
-        File.Exists(metadataPath).Should().BeTrue("OptimizeAsync should persist the HNSW index metadata");
-        File.Exists(indexPath).Should().BeTrue("OptimizeAsync should persist the HNSW index binary");
-
-        // Metadata should be valid JSON with the expected count.
-        var metadataJson = await File.ReadAllTextAsync(metadataPath);
-        var metadata = JsonSerializer.Deserialize<HnswIndexMetadata>(metadataJson);
-        metadata.Should().NotBeNull();
-        metadata!.Count.Should().Be(2);
-        metadata.Version.Should().Be(HnswIndexMetadata.CurrentVersion);
-    }
-
     // -- 9. InitializeAsync_LoadsExistingIndex ----------------------------
 
     [Fact]
@@ -309,8 +281,7 @@ public sealed class HnswVectorStoreTests : IAsyncLifetime
             await store.InitializeAsync();
             await store.InsertEmbeddingAsync(1, Vector1);
             await store.InsertEmbeddingAsync(2, Vector2);
-            await store.OptimizeAsync(); // Persist index to disk.
-        }
+        } // Disposal writes the index to disk.
 
         // Phase 2: Create a new store instance pointing to the same temp directory.
         {
@@ -338,8 +309,7 @@ public sealed class HnswVectorStoreTests : IAsyncLifetime
             await store.InitializeAsync();
             await store.InsertEmbeddingAsync(1, Vector1);
             await store.InsertEmbeddingAsync(2, Vector2);
-            await store.OptimizeAsync(); // Persist index with count=2.
-        }
+        } // Disposal writes the index with count=2.
 
         // Phase 2: Add a row directly to SQLite (bypassing HNSW), making count mismatch.
         {
@@ -543,9 +513,7 @@ public sealed class HnswVectorStoreTests : IAsyncLifetime
         await store.InitializeAsync();
         await store.InsertEmbeddingAsync(1, Vector1);
 
-        // Act - call OptimizeAsync first to ensure the index is persisted,
-        // then dispose (DisposeAsync also persists if dirty, but after Optimize it's clean).
-        await store.OptimizeAsync();
+        // Act
         await store.DisposeAsync();
 
         // Assert - index files should exist on disk.
@@ -560,6 +528,82 @@ public sealed class HnswVectorStoreTests : IAsyncLifetime
         var metadata = JsonSerializer.Deserialize<HnswIndexMetadata>(metadataJson);
         metadata.Should().NotBeNull();
         metadata!.Count.Should().Be(1);
+        metadata.Version.Should().Be(HnswIndexMetadata.CurrentVersion);
+    }
+
+    [Fact]
+    public async Task Index_files_that_miss_later_changes_are_not_loaded_after_a_crash()
+    {
+        {
+            await using var first = CreateStore();
+            await first.InitializeAsync();
+            await first.InsertEmbeddingAsync(1, Vector1);
+            await first.InsertEmbeddingAsync(2, Vector2);
+        }
+
+        // This session replaces a vector and ends without a disposal. The database holds as many
+        // vectors as the index files say, but not the same ones.
+        var crashed = CreateStore();
+        await crashed.InitializeAsync();
+        await crashed.DeleteEmbeddingAsync(2);
+        await crashed.InsertEmbeddingAsync(3, Vector3);
+
+        await using (var next = CreateStore())
+        {
+            await next.InitializeAsync();
+
+            (await next.SearchAsync(Vector3, topK: 1, minSimilarity: 0.99)).Select(r => r.ChunkId).Should().Equal(3L);
+            (await next.SearchAsync(Vector2, topK: 1, minSimilarity: 0.99)).Should().BeEmpty();
+        }
+
+        await crashed.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task A_rebuild_cancelled_by_a_search_leaves_the_index_complete()
+    {
+        {
+            await using var first = CreateStore();
+            await first.InitializeAsync();
+            await first.InsertEmbeddingAsync(1, Vector1);
+            await first.InsertEmbeddingAsync(2, Vector2);
+        }
+
+        // More than 5 percent stale entries make the next search rebuild the index first.
+        await File.WriteAllTextAsync(Path.Combine(_tempPath, "hnsw-stale-ids.json"), "[999]");
+
+        using var typing = new CancellationTokenSource();
+        await using var store = new HnswVectorStore(
+            _mockSettings.Object,
+            new LoggerConfiguration().WriteTo.Sink(new CancelWhenRebuilding(typing)).CreateLogger(),
+            m: 4,
+            efConstruction: 20,
+            dimensions: 3,
+            fallbackThreshold: 0,
+            connectionFactory: CreatePlainFactory());
+        await store.InitializeAsync();
+
+        // The user typed on: the search is cancelled in the middle of the rebuild.
+        var cancelled = () => store.SearchAsync(Vector1, topK: 1, minSimilarity: 0.99, typing.Token);
+        await cancelled.Should().ThrowAsync<OperationCanceledException>();
+
+        // The indexer goes on. An index that lost its entries would hold this vector alone.
+        await store.InsertEmbeddingAsync(3, Vector3);
+
+        (await store.SearchAsync(Vector1, topK: 1, minSimilarity: 0.99)).Select(r => r.ChunkId).Should().Equal(1L);
+        (await store.SearchAsync(Vector2, topK: 1, minSimilarity: 0.99)).Select(r => r.ChunkId).Should().Equal(2L);
+    }
+
+    /// <summary>Cancels the search at the moment the store announces the rebuild.</summary>
+    private sealed class CancelWhenRebuilding(CancellationTokenSource search) : ILogEventSink
+    {
+        public void Emit(LogEvent logEvent)
+        {
+            if (logEvent.MessageTemplate.Text.StartsWith("Stale entries", StringComparison.Ordinal))
+            {
+                search.Cancel();
+            }
+        }
     }
 
     [Fact]
@@ -595,9 +639,6 @@ public sealed class HnswVectorStoreTests : IAsyncLifetime
 
         var deleteAct = () => store.DeleteEmbeddingAsync(1);
         await deleteAct.Should().ThrowAsync<InvalidOperationException>();
-
-        var optimizeAct = () => store.OptimizeAsync();
-        await optimizeAct.Should().ThrowAsync<InvalidOperationException>();
 
         var batchDeleteAct = () => store.DeleteEmbeddingsForDocumentAsync(1, new List<long> { 1 });
         await batchDeleteAct.Should().ThrowAsync<InvalidOperationException>();
@@ -701,8 +742,7 @@ public sealed class HnswVectorStoreTests : IAsyncLifetime
             await using var store = CreateStore(dimensions: 3);
             await store.InitializeAsync();
             await store.InsertEmbeddingAsync(1, Vector1);
-            await store.OptimizeAsync(); // persist a 3-dimension index
-        }
+        } // disposal writes a 3-dimension index
 
         await InsertRawRowAsync(2, Wide1);
         SqliteConnection.ClearAllPools();
