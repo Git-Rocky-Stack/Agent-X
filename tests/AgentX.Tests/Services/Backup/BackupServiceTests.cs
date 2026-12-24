@@ -95,7 +95,8 @@ public sealed class BackupServiceTests : IDisposable
                     return conn;
                 });
 
-            Service = new BackupService(Db, Settings.Object, ConnFactory.Object);
+            // The context is in memory; without the path the service would measure the real database.
+            Service = new BackupService(Db, Settings.Object, ConnFactory.Object, vectorStore: null, SourceDbPath);
         }
 
         /// <summary>Applies a seed action against a fresh context that shares the in-memory database.</summary>
@@ -596,6 +597,7 @@ public sealed class BackupServiceTests : IDisposable
 
         var estimate = await h.Service.EstimateBackupSizeAsync();
 
+        estimate.DatabaseSizeMB.Should().Be(Math.Round(new FileInfo(h.SourceDbPath).Length / (1024.0 * 1024.0), 3));
         // 3072 bytes of web-imported documents; nothing else in the storage folder is archived.
         estimate.DocumentsSizeMB.Should().BeApproximately(3072 / (1024.0 * 1024.0), 0.0001);
         estimate.TotalEstimatedMB.Should().BeApproximately(estimate.DatabaseSizeMB + estimate.DocumentsSizeMB, 0.0001);

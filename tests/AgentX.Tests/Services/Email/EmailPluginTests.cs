@@ -194,16 +194,21 @@ public sealed class EmailPluginTests : IDisposable
     }
 
     [Fact]
-    public async Task DeactivateAsync_StopsSync()
+    public async Task DeactivateAsync_LeavesASyncByHandPossible()
     {
-        _oauthService.Setup(o => o.GetCredentialAsync("google")).ReturnsAsync((OAuthCredential?)null);
-        _oauthService.Setup(o => o.GetCredentialAsync("microsoft")).ReturnsAsync((OAuthCredential?)null);
-
+        // Deactivation cancels the syncs that run; one started afterwards has to get to the account.
+        // No inbox is registered here, so this is also the sync that only looks at the folders.
+        _oauthService.Setup(o => o.GetCredentialAsync("google"))
+            .ReturnsAsync(new OAuthCredential { AccessToken = "g-token", TokenExpiry = DateTime.UtcNow.AddHours(1) });
+        _oauthService.Setup(o => o.GetAccessTokenAsync("google")).ThrowsAsync(new InvalidOperationException("signed out"));
         await _plugin.InitializeAsync(_mockContext.Object);
         await _plugin.ActivateAsync();
         await _plugin.DeactivateAsync();
 
-        // No exception = success
+        var result = await _plugin.TriggerSyncAsync();
+
+        result.ItemsFailed.Should().Be(1);
+        _oauthService.Verify(o => o.GetAccessTokenAsync("google"), Times.Once);
     }
 
     [Fact]

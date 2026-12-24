@@ -21,7 +21,6 @@ namespace AgentX.Tests.Services.Email;
 public sealed class EmailIntegrationTests : IDisposable
 {
     private readonly Mock<IInboxService> _inboxService;
-    private readonly Mock<IOAuthService> _oauthService;
     private readonly Mock<IEmailProvider> _gmailProvider;
     private readonly Mock<IEmailProvider> _outlookProvider;
     private readonly EmailTriageProcessor _processor;
@@ -32,7 +31,6 @@ public sealed class EmailIntegrationTests : IDisposable
     public EmailIntegrationTests()
     {
         _inboxService = new Mock<IInboxService>(MockBehavior.Strict);
-        _oauthService = new Mock<IOAuthService>(MockBehavior.Loose);
         _gmailProvider = new Mock<IEmailProvider>(MockBehavior.Strict);
         _outlookProvider = new Mock<IEmailProvider>(MockBehavior.Strict);
         _logger = new LoggerConfiguration().CreateLogger();
@@ -439,31 +437,6 @@ public sealed class EmailIntegrationTests : IDisposable
     }
 
     // -- EmailPlugin integration tests ------------------------------------------
-
-    [Fact]
-    public async Task EmailPlugin_WithInboxService_ActivatesWithoutError()
-    {
-        var plugin = new EmailPlugin();
-        var mockInbox = new Mock<IInboxService>(MockBehavior.Loose);
-
-        var services = new ServiceCollection();
-        services.AddSingleton(_oauthService.Object);
-        services.AddSingleton(mockInbox.Object);
-
-        var context = new Mock<IPluginContext>();
-        context.SetupGet(c => c.Services).Returns(services.BuildServiceProvider());
-        context.SetupGet(c => c.PluginDataPath).Returns(_tempDir);
-        context.SetupGet(c => c.Logger).Returns(_logger);
-
-        _oauthService.Setup(o => o.GetCredentialAsync("google")).ReturnsAsync((OAuthCredential?)null);
-        _oauthService.Setup(o => o.GetCredentialAsync("microsoft")).ReturnsAsync((OAuthCredential?)null);
-
-        await plugin.InitializeAsync(context.Object);
-        await plugin.ActivateAsync();
-
-        await plugin.DeactivateAsync();
-        plugin.Dispose();
-    }
 
     [Fact]
     public async Task EmailPlugin_WithoutAnInbox_StartsAndSyncsNothing()

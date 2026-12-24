@@ -1,5 +1,7 @@
+using System.Net;
 using AgentX.Core.Services.Audio;
 using AgentX.Core.Services.Audio.Models;
+using AgentX.Tests.Helpers;
 using FluentAssertions;
 using Serilog;
 using Xunit;
@@ -7,36 +9,30 @@ using Xunit;
 namespace AgentX.Tests.Services;
 
 /// <summary>
-/// Unit tests for <see cref="TranscriptionService"/>.
-/// Tests focus on validation, error handling, and configuration since
-/// actual Whisper model operations require downloaded model binaries.
+/// What <see cref="TranscriptionService"/> accepts, and the defaults of its options and results. The
+/// models are in a temporary folder and a request to the network fails the test. Downloading and
+/// removing models is covered by <see cref="Audio.TranscriptionServiceModelFileTests"/>.
 /// </summary>
 public sealed class TranscriptionServiceTests : IDisposable
 {
-    private readonly ILogger _logger;
+    private readonly string _modelDirectory =
+        Path.Combine(Path.GetTempPath(), "agentx-whisper-" + Guid.NewGuid().ToString("N"));
+
+    private readonly StubHttpMessageHandler _network =
+        new(_ => throw new InvalidOperationException("no request expected"));
+
     private readonly TranscriptionService _sut;
 
     public TranscriptionServiceTests()
     {
-        _logger = Log.ForContext<TranscriptionService>();
-        _sut = new TranscriptionService(_logger);
+        Directory.CreateDirectory(_modelDirectory);
+        _sut = new TranscriptionService(Log.Logger, _modelDirectory, _network);
     }
 
     public void Dispose()
     {
-        // TranscriptionService has no disposable resources
-    }
-
-    // -- Constructor --
-
-    [Fact]
-    public void Constructor_CreatesInstanceSuccessfully()
-    {
-        // Act
-        var service = new TranscriptionService(_logger);
-
-        // Assert
-        service.Should().NotBeNull();
+        _network.Dispose();
+        Directory.Delete(_modelDirectory, recursive: true);
     }
 
     // -- SupportedFormats --
@@ -57,23 +53,13 @@ public sealed class TranscriptionServiceTests : IDisposable
     // -- IsModelAvailableAsync --
 
     [Fact]
-    public async Task IsModelAvailableAsync_ExecutesWithoutThrowing()
+    public async Task IsModelAvailableAsync_LooksForTheFileOfThatSize()
     {
-        // Act - model may or may not exist depending on environment
-        var result = await _sut.IsModelAvailableAsync("tiny");
+        File.WriteAllBytes(Path.Combine(_modelDirectory, "ggml-base.bin"), [1]);
 
-        // Assert - just verify it returns without throwing
-        Assert.True(result || !result); // Always true for bool, proves no exception
-    }
-
-    [Fact]
-    public async Task IsModelAvailableAsync_DefaultModelSize_ExecutesWithoutThrowing()
-    {
-        // Act - default model size is "base"
-        var result = await _sut.IsModelAvailableAsync();
-
-        // Assert - just verify it returns without throwing
-        Assert.True(result || !result);
+        (await _sut.IsModelAvailableAsync()).Should().BeTrue("base is the default size");
+        (await _sut.IsModelAvailableAsync("BASE")).Should().BeTrue();
+        (await _sut.IsModelAvailableAsync("tiny")).Should().BeFalse();
     }
 
     // -- DownloadModelAsync: Validation --
@@ -94,35 +80,18 @@ public sealed class TranscriptionServiceTests : IDisposable
     [Theory]
     [InlineData("tiny")]
     [InlineData("base")]
-    [InlineData("BASE")]   // case-insensitive validation
+    [InlineData("BASE")]
     [InlineData("small")]
     [InlineData("medium")]
     [InlineData("large")]
-    public async Task DownloadModelAsync_WithValidSize_AcceptsSize(string modelSize)
+    public async Task DownloadModelAsync_WithValidSize_AsksForTheModelOfThatSize(string modelSize)
     {
-        // Act - we don't actually download, but we verify the size is accepted
-        // by checking that it doesn't throw ArgumentException.
-        // We cancel immediately to avoid actual network calls.
-        var cts = new CancellationTokenSource();
-        cts.CancelAfter(1); // Cancel quickly
+        using var network = new StubHttpMessageHandler(_ => new HttpResponseMessage(HttpStatusCode.NotFound));
+        var sut = new TranscriptionService(Log.Logger, _modelDirectory, network);
 
-        try
-        {
-            await _sut.DownloadModelAsync(modelSize, ct: cts.Token);
-        }
-        catch (OperationCanceledException)
-        {
-            // Expected - we cancelled to avoid downloading
-        }
-        catch (ArgumentException)
-        {
-            // This should NOT happen for valid sizes
-            throw;
-        }
-        finally
-        {
-            cts.Dispose();
-        }
+        await sut.Invoking(s => s.DownloadModelAsync(modelSize)).Should().ThrowAsync<HttpRequestException>();
+
+        Path.GetFileName(network.Requests.Should().ContainSingle().Subject.Uri.AbsolutePath).Should().StartWith($"ggml-{modelSize.ToLowerInvariant()}");
     }
 
     // -- TranscribeFileAsync: Input Validation --
@@ -201,7 +170,6 @@ public sealed class TranscriptionServiceTests : IDisposable
 
         try
         {
-            // Use the "large" model which is ~3GB and unlikely to exist in test environments
             var options = new TranscriptionOptions { ModelSize = "large" };
 
             // Act

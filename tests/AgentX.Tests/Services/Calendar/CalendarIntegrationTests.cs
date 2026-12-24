@@ -381,49 +381,35 @@ public sealed class CalendarIntegrationTests : IDisposable
     // -- CalendarPlugin integration tests -----------------------------------------
 
     [Fact]
-    public async Task CalendarPlugin_SyncCycle_WithInboxService_ProcessesEvents()
+    public async Task CalendarPlugin_WithAnInbox_SendsTheEventsToIt()
     {
-        // Arrange
-        var plugin = new CalendarPlugin();
-
-        var mockInbox = new Mock<IInboxService>(MockBehavior.Loose);
-        mockInbox
+        SetupGoogleProvider(CreateEvent());
+        _inboxService
             .Setup(i => i.UpsertExternalAsync(
                 It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(),
                 It.IsAny<string?>(), It.IsAny<string>(), It.IsAny<string?>(),
-                It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string>()))
-            .ReturnsAsync(Created(new InboxItemEntity
-            {
-                Id = 1,
-                FilePath = @"C:\Temp\test.txt",
-                Status = "accepted",
-                AddedAt = DateTime.UtcNow,
-                ProcessedAt = DateTime.UtcNow,
-            }));
+                "google:cal-primary:evt-1", It.IsAny<string?>(), It.IsAny<string>()))
+            .ReturnsAsync(Created(CreateInboxItem()));
 
-        var services = new ServiceCollection();
-        services.AddSingleton(_oauthService.Object);
-        services.AddSingleton(mockInbox.Object);
-
+        using var services = new ServiceCollection()
+            .AddSingleton(_oauthService.Object)
+            .AddSingleton(_inboxService.Object)
+            .BuildServiceProvider();
         var context = new Mock<IPluginContext>();
-        context.SetupGet(c => c.Services).Returns(services.BuildServiceProvider());
+        context.SetupGet(c => c.Services).Returns(services);
         context.SetupGet(c => c.PluginDataPath).Returns(_tempDir);
         context.SetupGet(c => c.Logger).Returns(_logger);
 
-        _oauthService
-            .Setup(o => o.GetCredentialAsync("google"))
-            .ReturnsAsync((OAuthCredential?)null);
-        _oauthService
-            .Setup(o => o.GetCredentialAsync("microsoft"))
-            .ReturnsAsync((OAuthCredential?)null);
-
-        // Act - should not throw
+        using var plugin = new CalendarPlugin();
         await plugin.InitializeAsync(context.Object);
-        await plugin.ActivateAsync();
+        plugin.AddProvider(_googleProvider.Object);
+        await plugin.UpdateSettingsAsync(DefaultSettings("cal-primary"));
 
-        // Cleanup
-        await plugin.DeactivateAsync();
-        plugin.Dispose();
+        var result = await plugin.TriggerSyncAsync();
+
+        result!.ItemsAdded.Should().Be(1);
+        result.ItemsFailed.Should().Be(0);
+        _inboxService.VerifyAll();
     }
 
     [Fact]
