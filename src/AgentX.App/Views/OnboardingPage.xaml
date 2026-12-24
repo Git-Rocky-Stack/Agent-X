@@ -255,7 +255,7 @@
                                     <StackPanel Grid.Column="1" Spacing="8">
                                         <controls:EngravedLabel x:Name="EmbeddingModelLabel" x:Uid="Onb_EmbModelOverline" Text="Embedding model"
                                                    Style="{StaticResource PlateLabelStyle}" />
-                                        <ComboBox ItemsSource="{x:Bind ViewModel.AvailableModels, Mode=OneWay}"
+                                        <ComboBox ItemsSource="{x:Bind ViewModel.EmbeddingModels, Mode=OneWay}"
                                                   SelectedValue="{x:Bind ViewModel.SelectedEmbeddingModel, Mode=TwoWay}"
                                                   AutomationProperties.LabeledBy="{x:Bind EmbeddingModelLabel}"
                                                   SelectedValuePath="ModelId"
@@ -342,7 +342,7 @@
                                                 <TextBlock Text="{x:Bind ViewModel.SelectedChatModel, Mode=OneWay}" Style="{StaticResource StreamStyle}" />
                                             </controls:Readout>
                                             <controls:Readout Grid.Column="1" x:Uid="Onb_SumEmbModel" Label="Embedding model">
-                                                <TextBlock Text="{x:Bind ViewModel.SelectedEmbeddingModel, Mode=OneWay}" Style="{StaticResource StreamStyle}" />
+                                                <TextBlock Text="{x:Bind ViewModel.SummaryEmbeddingModel, Mode=OneWay}" Style="{StaticResource StreamStyle}" />
                                             </controls:Readout>
                                         </Grid>
                                         <controls:Readout x:Uid="Onb_SumData" Label="Data folder">

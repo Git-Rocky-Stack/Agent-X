@@ -111,6 +111,9 @@ public partial class OnboardingViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasModels), nameof(HasNoModels))]
     private IReadOnlyList<OnboardingModelItem> _availableModels = [];
 
+    /// <summary>The same models for the index, after the built-in one when it is installed.</summary>
+    [ObservableProperty] private IReadOnlyList<OnboardingModelItem> _embeddingModels = [];
+
     [ObservableProperty] private string? _selectedChatModel;
     [ObservableProperty] private string? _selectedEmbeddingModel;
     [ObservableProperty] private string _suitableModels = string.Empty;
@@ -129,6 +132,7 @@ public partial class OnboardingViewModel : ObservableObject
     [ObservableProperty] private string _summaryLocalModel = string.Empty;
     [ObservableProperty] private string _summaryOllama = string.Empty;
     [ObservableProperty] private string _summaryCloudKeys = string.Empty;
+    [ObservableProperty] private string _summaryEmbeddingModel = string.Empty;
 
     /// <summary>Why nothing can answer yet; empty when something can.</summary>
     [ObservableProperty] private string _noModelText = string.Empty;
@@ -335,7 +339,7 @@ public partial class OnboardingViewModel : ObservableObject
     partial void OnOllamaEndpointChanged(string value)
     {
         IsOllamaConnected = false;
-        AvailableModels = [];
+        AvailableModels = EmbeddingModels = [];
         ShowConnection(string.Empty, string.Empty);
     }
 
@@ -399,11 +403,34 @@ public partial class OnboardingViewModel : ObservableObject
         SelectedChatModel = Installed(chat)
             ?? AvailableModels.FirstOrDefault(model => model is { IsRecommendedForChat: true, IsForEmbeddings: false })?.ModelId
             ?? AvailableModels.FirstOrDefault(model => !model.IsForEmbeddings)?.ModelId;
-        SelectedEmbeddingModel = Installed(embedding)
-            ?? AvailableModels.FirstOrDefault(model => model.IsForEmbeddings)?.ModelId;
+        OfferEmbeddingModels(embedding);
 
         string? Installed(string? name) =>
             AvailableModels.FirstOrDefault(model => AiModel.IsSameName(model.ModelId, name))?.ModelId;
+    }
+
+    /// <summary>
+    /// The setting that a fresh install has stands for the built-in model as soon as it is installed
+    /// (<see cref="EmbeddingTargetResolver"/>), so that is what the list calls it. Naming Ollama's model
+    /// instead would move the index to Ollama without a word.
+    /// </summary>
+    private void OfferEmbeddingModels(string? wanted)
+    {
+        EmbeddingModels = IsLocalModelAvailable && AvailableModels.Count > 0
+            ? [new(EmbeddingTargetResolver.DefaultEmbeddingModelSetting, _localization.GetString("Onb_ProviderBuiltIn")), .. AvailableModels]
+            : AvailableModels;
+
+        SelectedEmbeddingModel =
+            (EmbeddingModels.FirstOrDefault(model => AiModel.IsSameName(model.ModelId, wanted))
+                ?? EmbeddingModels.FirstOrDefault(model => model.IsForEmbeddings))?.ModelId;
+    }
+
+    /// <summary>A download can end after Ollama has answered, whose model stood in until then.</summary>
+    partial void OnIsLocalModelAvailableChanged(bool value)
+    {
+        var picked = SelectedEmbeddingModel;
+        OfferEmbeddingModels(
+            picked is null || AiModel.IsSameName(picked, _savedEmbeddingModel) ? _savedEmbeddingModel : picked);
     }
 
     private bool IsOllamaAddressUsable()
@@ -429,6 +456,8 @@ public partial class OnboardingViewModel : ObservableObject
             : IsDownloadingLocalModel ? _localization.GetString("Onb_SummaryDownloading")
             : _localization.GetString("Onb_LocalModelNotInstalled");
         SummaryOllama = IsOllamaConnected ? OllamaEndpoint.Trim() : _localization.GetString("Onb_SummaryNotConnected");
+        SummaryEmbeddingModel =
+            EmbeddingModels.FirstOrDefault(model => model.ModelId == SelectedEmbeddingModel)?.DisplayName ?? string.Empty;
         SummaryCloudKeys = cloudKeys.Count > 0
             ? string.Join(", ", cloudKeys)
             : _localization.GetString("Onb_SummaryNone");
