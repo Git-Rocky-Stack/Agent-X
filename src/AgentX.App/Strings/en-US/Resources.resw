@@ -2544,8 +2544,6 @@
   <data name="WfBuilder_Tok.Text" xml:space="preserve"><value>Tokens: </value></data>
   <data name="WfBuilder_Tokens.Text" xml:space="preserve"><value>Tokens: </value></data>
   <data name="Comp_TokensRun.Text" xml:space="preserve"><value>Tokens: </value></data>
-  <data name="Dash_CollectionsRun.Text" xml:space="preserve"><value>Collections: </value></data>
-  <data name="Dash_TokensUsedRun.Text" xml:space="preserve"><value>Tokens in conversations: </value></data>
   <data name="Digest_Docs.Text" xml:space="preserve"><value>Documents</value></data>
   <data name="Digest_Files.Text" xml:space="preserve"><value>Files</value></data>
   <data name="Docs_IndexedOf" xml:space="preserve"><value>Indexed: {0} of {1}</value></data>
@@ -3126,4 +3124,6 @@
   <data name="Connector_StatusNotSetUp" xml:space="preserve"><value>Credentials missing</value></data>
   <data name="Connector_StatusSigningIn" xml:space="preserve"><value>Waiting for the sign-in in your browser</value></data>
   <data name="EmailSet_FoldersFailed" xml:space="preserve"><value>The folders could not be read. Check the internet connection, then choose Refresh folders; the log has the reason.</value></data>
+  <data name="Dash_Collections" xml:space="preserve"><value>Collections: {0}</value></data>
+  <data name="Dash_TokensUsed" xml:space="preserve"><value>Tokens in conversations: {0}</value></data>
 </root>

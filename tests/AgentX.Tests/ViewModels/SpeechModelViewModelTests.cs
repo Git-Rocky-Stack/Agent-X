@@ -272,7 +272,7 @@ public sealed class SpeechModelViewModelTests
         var aiService = new Mock<IAiService>();
         aiService.SetupGet(a => a.ActiveProvider).Throws(new InvalidOperationException("not initialized"));
         var page = new ModelManagerViewModel(
-            modelManager.Object, aiService.Object, _transcription.Object, _documents.Object, _localization.Object);
+            modelManager.Object, aiService.Object, _transcription.Object, _documents.Object, _localization.Object, _notifications.Object);
 
         await page.InitializeAsync();
 

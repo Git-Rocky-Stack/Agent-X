@@ -20,7 +20,7 @@ namespace AgentX.App.ViewModels;
 /// and the user is told how many.
 /// </para>
 /// </summary>
-public sealed partial class SpeechModelViewModel : ObservableObject, IDisposable
+public sealed partial class SpeechModelViewModel : ObservableObject
 {
     /// <summary>
     /// The model size the audio importer and voice input transcribe with (the default of
@@ -31,7 +31,7 @@ public sealed partial class SpeechModelViewModel : ObservableObject, IDisposable
     private readonly ITranscriptionService _transcription;
     private readonly IDocumentService _documents;
     private readonly ILocalizationService _localization;
-    private readonly INotificationService? _notifications;
+    private readonly INotificationService _notifications;
 
     private CancellationTokenSource? _downloadCts;
 
@@ -67,7 +67,7 @@ public sealed partial class SpeechModelViewModel : ObservableObject, IDisposable
         ITranscriptionService transcription,
         IDocumentService documents,
         ILocalizationService localization,
-        INotificationService? notifications = null)
+        INotificationService notifications)
     {
         _transcription = transcription ?? throw new ArgumentNullException(nameof(transcription));
         _documents = documents ?? throw new ArgumentNullException(nameof(documents));
@@ -224,14 +224,14 @@ public sealed partial class SpeechModelViewModel : ObservableObject, IDisposable
             ? _localization.GetString("ModelMgr_SttQueued", queued)
             : _localization.GetString("ModelMgr_SttReady");
         Outcome = Outcome.Done(title, detail);
-        _notifications?.ShowSuccess(title, detail, durationMs: 6000);
+        _notifications.ShowSuccess(title, detail, durationMs: 6000);
     }
 
     /// <summary>Says why it did not work, on the page and as a notification.</summary>
     private void Fail(string title, string text)
     {
         Outcome = Outcome.Failed(text);
-        _notifications?.ShowError(title, text);
+        _notifications.ShowError(title, text);
     }
 
     private void OnDownloadProgress(double fraction)
@@ -256,7 +256,4 @@ public sealed partial class SpeechModelViewModel : ObservableObject, IDisposable
         _shownPercent = percent;
         StatusText = _localization.GetString("ModelMgr_SttDownloading", percent);
     }
-
-    /// <summary>Cancels a running download; the service removes its partial file.</summary>
-    public void Dispose() => _downloadCts?.Cancel();
 }

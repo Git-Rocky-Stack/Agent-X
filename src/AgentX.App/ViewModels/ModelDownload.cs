@@ -12,7 +12,7 @@ namespace AgentX.App.ViewModels;
 /// The download of a model through the active provider: how far it is, the way to stop it and how
 /// it ended. <c>ModelDownloadPanel</c> shows it, below a field or in a row of a list.
 /// </summary>
-public sealed partial class ModelDownload : ObservableObject, IDisposable
+public sealed partial class ModelDownload : ObservableObject
 {
     private readonly IModelManager _modelManager;
     private readonly ILocalizationService _localization;
@@ -92,6 +92,4 @@ public sealed partial class ModelDownload : ObservableObject, IDisposable
 
         Percent = progress.PercentComplete;
     }
-
-    public void Dispose() => _stop?.Cancel();
 }

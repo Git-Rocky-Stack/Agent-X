@@ -14,7 +14,7 @@ using Serilog;
 
 namespace AgentX.App.ViewModels;
 
-public partial class ModelManagerViewModel : ObservableObject, IDisposable
+public partial class ModelManagerViewModel : ObservableObject
 {
     // -- Services ----------------------------------------------
     private readonly IModelManager _modelManager;
@@ -59,7 +59,7 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
         ITranscriptionService transcriptionService,
         IDocumentService documentService,
         ILocalizationService localization,
-        INotificationService? notifications = null)
+        INotificationService notifications)
     {
         _modelManager = modelManager;
         _aiService = aiService;
@@ -263,13 +263,6 @@ public partial class ModelManagerViewModel : ObservableObject, IDisposable
             Log.Warning(ex, "Failed to open Ollama library URL");
         }
     }
-
-    public void Dispose()
-    {
-        Download.Dispose();
-        SpeechModel.Dispose();
-        Log.Debug("ModelManagerViewModel disposed");
-    }
 }
 
 // -- Display Item -----------------------------------------------
@@ -303,5 +296,4 @@ public sealed partial class ModelDisplayItem(AiModel model, bool isActive) : Obs
     public string Quantization { get; } = model.QuantizationLevel ?? string.Empty;
 
     /// <summary>The first 12 characters, enough to tell two builds of a model apart.</summary>
-    public string Digest { get; } = model.Digest is { Length: > 12 } digest ? digest[..12] : model.Digest ?? string.Empty;
 }

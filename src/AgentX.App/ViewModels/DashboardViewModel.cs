@@ -6,7 +6,6 @@ using AgentX.Core.AI;
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Documents;
 using AgentX.Core.Helpers;
-using AgentX.Core.Search;
 using AgentX.Core.Services.Chat;
 using AgentX.Core.Services.Collections;
 using AgentX.Core.Services.Indexing;
@@ -24,7 +23,7 @@ namespace AgentX.App.ViewModels;
 /// The Dashboard. Every text it builds comes from the localized resources; without a localization
 /// service (unit tests), or for a missing resource, the English text is used.
 /// </summary>
-public partial class DashboardViewModel : ObservableObject, IDisposable
+public partial class DashboardViewModel : ObservableObject
 {
     // -- Services ---------------------------------------------
     private readonly IAiService _aiService;
@@ -33,7 +32,6 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
     private readonly IHardwareDetector _hardwareDetector;
     private readonly ICollectionService _collectionService;
     private readonly IIndexingService _indexingService;
-    private readonly IRagPipeline _ragPipeline;
     private readonly IOperationsOverviewService _operationsOverviewService;
     private readonly IOperationsDrillInService _operationsDrillInService;
     private readonly ITemporalIdentityService _temporalIdentity;
@@ -69,21 +67,38 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
     public bool HasProviderAttentionHint => !string.IsNullOrEmpty(ProviderAttentionHint);
 
     // -- Knowledge Vault Stats -------------------------------
+    // Null until they have been read: a figure nobody has read is not shown as zero.
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IndexedLabel))]
-    private int _totalDocuments;
+    [NotifyPropertyChangedFor(nameof(DocumentsFigure), nameof(StorageFigure), nameof(CollectionsLabel), nameof(IndexedLabel))]
+    private VaultFigures? _vault;
 
-    [ObservableProperty] private int _totalChunks;
-    [ObservableProperty] private int _totalCollections;
-    [ObservableProperty] private string _totalStorageSize = "0 MB";
+    public string DocumentsFigure => Vault is { } vault ? Figures.Grouped(vault.Documents) : string.Empty;
+
+    public string StorageFigure => Vault is { } vault ? FormatHelper.FormatBytes(vault.StorageBytes) : string.Empty;
+
+    public string CollectionsLabel => Vault is { } vault
+        ? _localization.GetString("Dash_Collections", Figures.Grouped(vault.Collections))
+        : string.Empty;
+
+    /// <summary>Says so when the documents could not be counted, otherwise empty.</summary>
+    [ObservableProperty] private string _vaultProblem = string.Empty;
 
     // -- Chat Stats ------------------------------------------
-    [ObservableProperty] private int _totalConversations;
-    [ObservableProperty] private long _totalTokensUsed;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ConversationsFigure), nameof(TokensLabel))]
+    private ConversationFigures? _conversations;
+
+    public string ConversationsFigure => Conversations is { } chats ? Figures.Grouped(chats.Count) : string.Empty;
+
+    public string TokensLabel => Conversations is { } chats
+        ? _localization.GetString("Dash_TokensUsed", Figures.Grouped(chats.Tokens))
+        : string.Empty;
+
+    /// <summary>Says so when the conversations could not be counted, otherwise empty.</summary>
+    [ObservableProperty] private string _conversationsProblem = string.Empty;
 
     // -- System ----------------------------------------------
     [ObservableProperty] private string _gpuName = string.Empty;
-    [ObservableProperty] private string _appVersion = "1.1.0";
     [ObservableProperty] private string _totalRamInfo = string.Empty;
     [ObservableProperty] private string _gpuVramInfo = string.Empty;
 
@@ -108,8 +123,8 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
     private int? _indexedDocuments;
 
     /// <summary>"Indexed: 9 of 12", or empty while the count is not known.</summary>
-    public string IndexedLabel => IndexedDocuments is { } indexed
-        ? _localization.GetString("Docs_IndexedOf", indexed, TotalDocuments)
+    public string IndexedLabel => IndexedDocuments is { } indexed && Vault is { } vault
+        ? _localization.GetString("Docs_IndexedOf", indexed, vault.Documents)
         : string.Empty;
 
     // -- Quick Actions ---------------------------------------
@@ -152,7 +167,6 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
         IHardwareDetector hardwareDetector,
         ICollectionService collectionService,
         IIndexingService indexingService,
-        IRagPipeline ragPipeline,
         IOperationsOverviewService operationsOverviewService,
         ITemporalIdentityService temporalIdentity,
         IStartupGate startupGate,
@@ -166,7 +180,6 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
         _hardwareDetector = hardwareDetector;
         _collectionService = collectionService;
         _indexingService = indexingService;
-        _ragPipeline = ragPipeline;
         _operationsOverviewService = operationsOverviewService;
         _temporalIdentity = temporalIdentity;
         _startupGate = startupGate;
@@ -321,25 +334,17 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
     {
         try
         {
-            var docCount = await _documentService.GetTotalDocumentCountAsync();
-            TotalDocuments = (int)docCount;
-
-            var storageBytes = await _documentService.GetTotalStorageBytesAsync();
-            TotalStorageSize = FormatHelper.FormatBytes(storageBytes);
-
-            var collectionCount = await _collectionService.GetCollectionCountAsync();
-            TotalCollections = collectionCount;
-
-            var chunkCount = await _ragPipeline.GetIndexedChunkCountAsync();
-            TotalChunks = (int)chunkCount;
+            Vault = new VaultFigures(
+                await _documentService.GetTotalDocumentCountAsync(),
+                await _documentService.GetTotalStorageBytesAsync(),
+                await _collectionService.GetCollectionCountAsync());
+            VaultProblem = string.Empty;
         }
         catch (Exception ex)
         {
             Log.Warning(ex, "Failed to load vault stats for dashboard");
-            TotalDocuments = 0;
-            TotalChunks = 0;
-            TotalCollections = 0;
-            TotalStorageSize = "0 MB";
+            Vault = null;
+            VaultProblem = _localization.GetString("Ops_NotRead");
         }
     }
 
@@ -347,14 +352,16 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
     {
         try
         {
-            TotalConversations = await _conversationService.GetConversationCountAsync();
-            TotalTokensUsed = await _conversationService.GetTotalTokensUsedAsync();
+            Conversations = new ConversationFigures(
+                await _conversationService.GetConversationCountAsync(),
+                await _conversationService.GetTotalTokensUsedAsync());
+            ConversationsProblem = string.Empty;
         }
         catch (Exception ex)
         {
             Log.Warning(ex, "Failed to load chat stats for dashboard");
-            TotalConversations = 0;
-            TotalTokensUsed = 0;
+            Conversations = null;
+            ConversationsProblem = _localization.GetString("Ops_NotRead");
         }
     }
 
@@ -646,11 +653,13 @@ public partial class DashboardViewModel : ObservableObject, IDisposable
         NavigateRequested?.Invoke("PastSelf");
     }
 
-    public void Dispose()
-    {
-        Log.Debug("DashboardViewModel disposed");
-    }
 }
+
+/// <summary>What the Knowledge Vault holds.</summary>
+public sealed record VaultFigures(long Documents, long StorageBytes, int Collections);
+
+/// <summary>How many conversations there are, and the tokens in them.</summary>
+public sealed record ConversationFigures(int Count, long Tokens);
 
 // -- Temporal identity display items --
 

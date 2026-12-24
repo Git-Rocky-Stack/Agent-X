@@ -1,3 +1,4 @@
+using AgentX.App.Services;
 using AgentX.App.ViewModels;
 using AgentX.Core.AI;
 using AgentX.Core.AI.Models;
@@ -35,7 +36,7 @@ public sealed class ModelManagerViewModelTests
 
     private ModelManagerViewModel CreateSut(ILocalizationService? localization = null) =>
         new(_modelManager.Object, _aiService.Object, _transcription.Object, _documents.Object,
-            localization ?? ReswLocalization.For());
+            localization ?? ReswLocalization.For(), Mock.Of<INotificationService>());
 
     [Fact]
     public void A_new_page_says_it_is_checking_the_connection()
@@ -64,16 +65,16 @@ public sealed class ModelManagerViewModelTests
             .ReturnsAsync(
             [
                 new AiModel { Id = "bare" },
-                new AiModel { Id = "full", ParameterCount = 7000, ContextLength = 128_000, QuantizationLevel = "Q4_K_M", Digest = "0123456789abcdef" },
+                new AiModel { Id = "full", ParameterCount = 7000, ContextLength = 128_000, QuantizationLevel = "Q4_K_M" },
             ]);
         var sut = CreateSut();
 
         await sut.InitializeAsync();
 
         var (bare, full) = (sut.InstalledModels[0], sut.InstalledModels[1]);
-        new[] { bare.Parameters, bare.Context, bare.Quantization, bare.Digest }.Should().AllBe(string.Empty);
-        new[] { full.Parameters, full.Context, full.Quantization, full.Digest }
-            .Should().Equal("7B", "128K", "Q4_K_M", "0123456789ab");
+        new[] { bare.Parameters, bare.Context, bare.Quantization }.Should().AllBe(string.Empty);
+        new[] { full.Parameters, full.Context, full.Quantization }
+            .Should().Equal("7B", "128K", "Q4_K_M");
     }
 
     [Theory]

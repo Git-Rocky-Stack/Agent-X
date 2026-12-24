@@ -4,7 +4,7 @@ using AgentX.Core.AI;
 using AgentX.Core.AI.Models;
 using AgentX.Core.Data.Entities;
 using AgentX.Core.Documents;
-using AgentX.Core.Search;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.Chat;
 using AgentX.Core.Services.Collections;
 using AgentX.Core.Services.Indexing;
@@ -28,7 +28,6 @@ public sealed class DashboardViewModelTests
     private readonly Mock<IHardwareDetector> _hardwareDetector = new();
     private readonly Mock<ICollectionService> _collectionService = new();
     private readonly Mock<IIndexingService> _indexingService = new();
-    private readonly Mock<IRagPipeline> _ragPipeline = new();
     private readonly Mock<IOperationsOverviewService> _operationsOverviewService = new();
     private readonly Mock<ITemporalIdentityService> _temporalIdentity = new();
     private readonly Mock<IOperationsDrillInService> _operationsDrillInService = new();
@@ -71,9 +70,6 @@ public sealed class DashboardViewModelTests
             .ReturnsAsync(Array.Empty<CollectionEntity>());
 
         _indexingService.Setup(service => service.GetIndexedDocumentCountAsync()).ReturnsAsync(10);
-
-        _ragPipeline.Setup(pipeline => pipeline.GetIndexedChunkCountAsync(It.IsAny<CancellationToken>()))
-            .ReturnsAsync(120L);
 
         _temporalIdentity.Setup(service => service.GetBeliefConflictsAsync(It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<BeliefConflictEntity>());
@@ -199,6 +195,41 @@ public sealed class DashboardViewModelTests
         viewModel.Operations!.WorkflowActivity.Detail.Should().Contain("Vault or Search");
         viewModel.NextSteps.Select(action => action.Route)
             .Should().Equal("KnowledgeVault", "PluginManager", "SyncSettings");
+    }
+
+    [Fact]
+    public async Task The_display_shows_what_the_vault_and_the_conversations_hold()
+    {
+        _conversationService.Setup(service => service.GetTotalTokensUsedAsync()).ReturnsAsync(13_870L);
+        var viewModel = CreateViewModel();
+        new[] { viewModel.DocumentsFigure, viewModel.StorageFigure, viewModel.ConversationsFigure }
+            .Should().AllBe(string.Empty, "nothing has been read yet");
+
+        await viewModel.InitializeAsync();
+
+        viewModel.DocumentsFigure.Should().Be("12");
+        viewModel.IndexedLabel.Should().Be("Indexed: 10 of 12");
+        viewModel.CollectionsLabel.Should().Be("Collections: 3");
+        viewModel.StorageFigure.Should().Be(FormatHelper.FormatBytes(2_048));
+        viewModel.ConversationsFigure.Should().Be("4");
+        viewModel.TokensLabel.Should().Be($"Tokens in conversations: {13_870:N0}");
+        new[] { viewModel.VaultProblem, viewModel.ConversationsProblem }.Should().AllBe(string.Empty);
+    }
+
+    [Fact]
+    public async Task Figures_that_could_not_be_read_say_so_instead_of_zero()
+    {
+        _collectionService.Setup(service => service.GetCollectionCountAsync())
+            .ThrowsAsync(new InvalidOperationException("database is locked"));
+        _conversationService.Setup(service => service.GetConversationCountAsync())
+            .ThrowsAsync(new InvalidOperationException("database is locked"));
+        var viewModel = CreateViewModel();
+
+        await viewModel.InitializeAsync();
+
+        new[] { viewModel.DocumentsFigure, viewModel.StorageFigure, viewModel.CollectionsLabel, viewModel.IndexedLabel, viewModel.ConversationsFigure, viewModel.TokensLabel }
+            .Should().AllBe(string.Empty);
+        new[] { viewModel.VaultProblem, viewModel.ConversationsProblem }.Should().AllBe("Could not be read");
     }
 
     [Fact]
@@ -945,7 +976,6 @@ public sealed class DashboardViewModelTests
             _hardwareDetector.Object,
             _collectionService.Object,
             _indexingService.Object,
-            _ragPipeline.Object,
             _operationsOverviewService.Object,
             _temporalIdentity.Object,
             gate,

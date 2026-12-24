@@ -117,25 +117,37 @@
                         </Grid.ColumnDefinitions>
 
                         <controls:Readout Grid.Column="0" x:Uid="Dash_DocsOverline" Label="Documents"
-                                          Value="{x:Bind ViewModel.TotalDocuments, Mode=OneWay}">
+                                          Value="{x:Bind ViewModel.DocumentsFigure, Mode=OneWay}">
                             <StackPanel Spacing="2">
                                 <TextBlock Text="{x:Bind ViewModel.IndexedLabel, Mode=OneWay}"
                                            Style="{StaticResource StreamDimStyle}"
                                            Visibility="{x:Bind ViewModel.IndexedLabel, Mode=OneWay, Converter={StaticResource StringToVis}}" />
-                                <TextBlock Style="{StaticResource StreamDimStyle}">
-                                    <Run x:Uid="Dash_CollectionsRun" Text="Collections: " /><Run Text="{x:Bind ViewModel.TotalCollections, Mode=OneWay}" />
-                                </TextBlock>
+                                <TextBlock Text="{x:Bind ViewModel.CollectionsLabel, Mode=OneWay}"
+                                           Style="{StaticResource StreamDimStyle}"
+                                           Visibility="{x:Bind ViewModel.CollectionsLabel, Mode=OneWay, Converter={StaticResource StringToVis}}" />
+                                <TextBlock Text="{x:Bind ViewModel.VaultProblem, Mode=OneWay}"
+                                           Style="{StaticResource StreamDimStyle}"
+                                           Visibility="{x:Bind ViewModel.VaultProblem, Mode=OneWay, Converter={StaticResource StringToVis}}" />
                             </StackPanel>
                         </controls:Readout>
 
                         <controls:Readout Grid.Column="1" x:Uid="Dash_StorageOverline" Label="Storage"
-                                          Value="{x:Bind ViewModel.TotalStorageSize, Mode=OneWay}" />
+                                          Value="{x:Bind ViewModel.StorageFigure, Mode=OneWay}">
+                            <TextBlock Text="{x:Bind ViewModel.VaultProblem, Mode=OneWay}"
+                                       Style="{StaticResource StreamDimStyle}"
+                                       Visibility="{x:Bind ViewModel.VaultProblem, Mode=OneWay, Converter={StaticResource StringToVis}}" />
+                        </controls:Readout>
 
                         <controls:Readout Grid.Column="2" x:Uid="Dash_AiSessionsOverline" Label="Conversations"
-                                          Value="{x:Bind ViewModel.TotalConversations, Mode=OneWay}">
-                            <TextBlock Style="{StaticResource StreamDimStyle}">
-                                <Run x:Uid="Dash_TokensUsedRun" Text="Tokens in conversations: " /><Run Text="{x:Bind helpers:Figures.Grouped(ViewModel.TotalTokensUsed), Mode=OneWay}" />
-                            </TextBlock>
+                                          Value="{x:Bind ViewModel.ConversationsFigure, Mode=OneWay}">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{x:Bind ViewModel.TokensLabel, Mode=OneWay}"
+                                           Style="{StaticResource StreamDimStyle}"
+                                           Visibility="{x:Bind ViewModel.TokensLabel, Mode=OneWay, Converter={StaticResource StringToVis}}" />
+                                <TextBlock Text="{x:Bind ViewModel.ConversationsProblem, Mode=OneWay}"
+                                           Style="{StaticResource StreamDimStyle}"
+                                           Visibility="{x:Bind ViewModel.ConversationsProblem, Mode=OneWay, Converter={StaticResource StringToVis}}" />
+                            </StackPanel>
                         </controls:Readout>
 
                         <controls:Readout Grid.Column="3" x:Uid="Dash_SystemOverline" Label="System">

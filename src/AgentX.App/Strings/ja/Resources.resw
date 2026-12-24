@@ -2434,8 +2434,6 @@
   <data name="WfBuilder_Tok.Text" xml:space="preserve"><value>トークン: </value></data>
   <data name="WfBuilder_Tokens.Text" xml:space="preserve"><value>トークン: </value></data>
   <data name="Comp_TokensRun.Text" xml:space="preserve"><value>トークン: </value></data>
-  <data name="Dash_CollectionsRun.Text" xml:space="preserve"><value>コレクション: </value></data>
-  <data name="Dash_TokensUsedRun.Text" xml:space="preserve"><value>会話のトークン: </value></data>
   <data name="Digest_Docs.Text" xml:space="preserve"><value>ドキュメント</value></data>
   <data name="Digest_Files.Text" xml:space="preserve"><value>ファイル</value></data>
   <data name="Docs_IndexedOf" xml:space="preserve"><value>インデックス済み: {0} / {1}</value></data>
@@ -3016,4 +3014,6 @@
   <data name="Connector_StatusNotSetUp" xml:space="preserve"><value>資格情報がありません</value></data>
   <data name="Connector_StatusSigningIn" xml:space="preserve"><value>ブラウザーでのサインインを待っています</value></data>
   <data name="EmailSet_FoldersFailed" xml:space="preserve"><value>フォルダーを読み取れませんでした。インターネット接続を確認してから「フォルダーを更新」を選んでください。理由はログに記録されています。</value></data>
+  <data name="Dash_Collections" xml:space="preserve"><value>コレクション: {0}</value></data>
+  <data name="Dash_TokensUsed" xml:space="preserve"><value>会話のトークン: {0}</value></data>
 </root>
