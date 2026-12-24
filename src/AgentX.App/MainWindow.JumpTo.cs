@@ -35,7 +35,8 @@ public sealed partial class MainWindow
 
         try
         {
-            var docs = await App.GetService<IDocumentService>().GetAllDocumentsAsync(ct: ct);
+            // SQLite reads on the thread that asks; the dialog is already open and has to stay usable
+            var docs = await Task.Run(() => App.GetService<IDocumentService>().GetAllDocumentsAsync(ct: ct), ct);
             foreach (var document in docs)
             {
                 var label = string.IsNullOrWhiteSpace(document.ExtractedTitle)
@@ -62,7 +63,7 @@ public sealed partial class MainWindow
 
         try
         {
-            var conversations = await App.GetService<IConversationService>().GetAllConversationsAsync();
+            var conversations = await Task.Run(() => App.GetService<IConversationService>().GetAllConversationsAsync(), ct);
             foreach (var conversation in conversations)
             {
                 items.Add(new JumpToItem(

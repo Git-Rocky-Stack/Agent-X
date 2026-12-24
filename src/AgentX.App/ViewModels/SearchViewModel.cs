@@ -94,7 +94,6 @@ public partial class SearchViewModel : ObservableObject
 
     // -- Internal history storage ---------------------------------
     private readonly List<SearchHistoryItem> _historyStore = new();
-    private long _historyIdCounter;
 
     // Concurrent searches
     // Each search claims the next generation; only the newest may update the results.
@@ -169,14 +168,11 @@ public partial class SearchViewModel : ObservableObject
         {
             var entries = await _searchService.GetSearchHistoryAsync(20);
             _historyStore.Clear();
-            _historyIdCounter = 0;
 
             foreach (var entry in entries)
             {
-                _historyIdCounter++;
                 _historyStore.Add(new SearchHistoryItem
                 {
-                    Id = entry.Id,
                     QueryText = entry.QueryText,
                     ResultCount = entry.ResultCount,
                     SearchedAgo = FormatHelper.TimeAgoWithMonths(entry.SearchedAt)
@@ -238,9 +234,6 @@ public partial class SearchViewModel : ObservableObject
 
         try
         {
-            var stopwatch = Stopwatch.StartNew();
-
-            // Execute search via the hybrid orchestrator (handles Semantic, Keyword, and Hybrid modes)
             // The date pickers yield local calendar days while ImportedAt is stored in UTC;
             // the "before" day is inclusive, so its bound is the end of that day.
             var searchQuery = new SearchQuery
@@ -254,65 +247,18 @@ public partial class SearchViewModel : ObservableObject
                 CreatedBefore = CreatedBeforeDate.HasValue ? LocalDayRange.EndUtc(CreatedBeforeDate.Value.DateTime) : null,
                 Mode = SearchMode
             };
-            var rawResults = await _hybridSearchOrchestrator.SearchAsync(searchQuery, cts.Token);
+            var fileTypeFilter = SelectedFileTypeFilter;
 
-            stopwatch.Stop();
-
-            // Map raw results to display items, applying file type filter
-            var displayResults = new List<SearchResultItem>();
-            foreach (var r in rawResults)
-            {
-                // Prefer the stored type: connector items (calendar events, email) carry a
-                // display name rather than a file name with an extension.
-                var fileType = !string.IsNullOrWhiteSpace(r.FileType)
-                    ? r.FileType.Trim().ToLowerInvariant()
-                    : ExtractFileType(r.FileName);
-
-                // Apply file type filter if active
-                if (!string.IsNullOrEmpty(SelectedFileTypeFilter) &&
-                    !MatchesFileTypeFilter(fileType, SelectedFileTypeFilter))
-                {
-                    continue;
-                }
-
-                // Look up document for collection names
-                var collectionNames = new List<string>();
-                try
-                {
-                    var doc = await _documentService.GetDocumentAsync(r.DocumentId);
-                    if (doc?.DocumentCollections is not null)
-                    {
-                        foreach (var dc in doc.DocumentCollections)
-                        {
-                            if (dc.Collection is not null)
-                                collectionNames.Add(dc.Collection.Name);
-                        }
-                    }
-                }
-                catch
-                {
-                    // Non-critical: collection names are supplementary
-                }
-
-                displayResults.Add(new SearchResultItem
-                {
-                    DocumentId = r.DocumentId,
-                    FileName = r.FileName,
-                    FilePath = r.FilePath,
-                    FileType = fileType,
-                    Excerpt = !string.IsNullOrEmpty(r.Excerpt) ? r.Excerpt : Excerpt.Cut(Excerpt.OnOneLine(r.MatchedText), 300),
-                    RelevancePercent = r.RelevancePercent,
-                    PageNumber = r.PageNumber,
-                    CollectionNames = collectionNames
-                });
-            }
+            // SQLite reads on the thread that asks, so the whole look-up leaves the UI thread
+            var (displayResults, latencyMs) = await Task.Run(
+                () => FindAsync(searchQuery, fileTypeFilter, cts.Token), cts.Token);
 
             if (generation != Volatile.Read(ref _searchGeneration))
             {
                 return; // superseded while the results were being prepared
             }
 
-            SearchLatencyMs = stopwatch.Elapsed.TotalMilliseconds;
+            SearchLatencyMs = latencyMs;
 
             // Update observable collection, in the sort order the user picked
             Results.Clear();
@@ -351,6 +297,64 @@ public partial class SearchViewModel : ObservableObject
 
             Interlocked.CompareExchange(ref _searchCts, null, cts);
             cts.Dispose();
+        }
+    }
+
+    /// <summary>Runs the search and names the collections of each document it found.</summary>
+    private async Task<(List<SearchResultItem> Items, double LatencyMs)> FindAsync(
+        SearchQuery query, string? fileTypeFilter, CancellationToken ct)
+    {
+        var stopwatch = Stopwatch.StartNew();
+        var rawResults = await _hybridSearchOrchestrator.SearchAsync(query, ct).ConfigureAwait(false);
+        stopwatch.Stop();
+
+        var items = new List<SearchResultItem>();
+        foreach (var r in rawResults)
+        {
+            ct.ThrowIfCancellationRequested();
+
+            // Prefer the stored type: connector items (calendar events, email) carry a
+            // display name rather than a file name with an extension.
+            var fileType = !string.IsNullOrWhiteSpace(r.FileType)
+                ? r.FileType.Trim().ToLowerInvariant()
+                : ExtractFileType(r.FileName);
+
+            if (!string.IsNullOrEmpty(fileTypeFilter) && !MatchesFileTypeFilter(fileType, fileTypeFilter))
+            {
+                continue;
+            }
+
+            items.Add(new SearchResultItem
+            {
+                DocumentId = r.DocumentId,
+                FileName = r.FileName,
+                FilePath = r.FilePath,
+                FileType = fileType,
+                Excerpt = !string.IsNullOrEmpty(r.Excerpt) ? r.Excerpt : Excerpt.Cut(Excerpt.OnOneLine(r.MatchedText), 300),
+                RelevancePercent = r.RelevancePercent,
+                PageNumber = r.PageNumber,
+                CollectionNames = await CollectionNamesOfAsync(r.DocumentId).ConfigureAwait(false)
+            });
+        }
+
+        return (items, stopwatch.Elapsed.TotalMilliseconds);
+    }
+
+    /// <summary>The collections a document is in; none when they cannot be read, the result still counts.</summary>
+    private async Task<List<string>> CollectionNamesOfAsync(long documentId)
+    {
+        try
+        {
+            var document = await _documentService.GetDocumentAsync(documentId).ConfigureAwait(false);
+            return document?.DocumentCollections?
+                .Where(link => link.Collection is not null)
+                .Select(link => link.Collection.Name)
+                .ToList() ?? [];
+        }
+        catch (Exception ex)
+        {
+            _logger.Debug(ex, "Could not read the collections of document {DocumentId}", documentId);
+            return [];
         }
     }
 
@@ -405,9 +409,6 @@ public partial class SearchViewModel : ObservableObject
     [RelayCommand]
     private async Task ClearHistoryAsync()
     {
-        _historyStore.Clear();
-        SearchHistory.Clear();
-
         try
         {
             await _searchService.ClearSearchHistoryAsync();
@@ -415,7 +416,12 @@ public partial class SearchViewModel : ObservableObject
         catch (Exception ex)
         {
             _logger.Warning(ex, "Failed to clear search history from database");
+            StatusMessage = _localization.GetString("Search_HistoryNotCleared");
+            return;
         }
+
+        _historyStore.Clear();
+        SearchHistory.Clear();
     }
 
     /// <summary>
@@ -737,10 +743,8 @@ public partial class SearchViewModel : ObservableObject
         _historyStore.RemoveAll(h =>
             h.QueryText.Equals(query, StringComparison.OrdinalIgnoreCase));
 
-        _historyIdCounter++;
         _historyStore.Insert(0, new SearchHistoryItem
         {
-            Id = _historyIdCounter,
             QueryText = query,
             ResultCount = resultCount,
             SearchedAgo = _localization.GetString("Search_HistoryJustNow")
@@ -852,7 +856,6 @@ public partial class SearchResultItem : ObservableObject
 
 public class SearchHistoryItem
 {
-    public long Id { get; init; }
     public string QueryText { get; init; } = string.Empty;
     public int ResultCount { get; init; }
     public string SearchedAgo { get; init; } = string.Empty;

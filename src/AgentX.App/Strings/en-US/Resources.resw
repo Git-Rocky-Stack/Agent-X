@@ -1494,6 +1494,7 @@
   <data name="Search_FilterSaveFailed" xml:space="preserve"><value>The search was not saved. Try again; the log has the reason.</value></data>
   <data name="Search_FilterRemoved" xml:space="preserve"><value>Search removed</value></data>
   <data name="Search_FilterRemoveFailed" xml:space="preserve"><value>The search was not deleted. Try again; the log has the reason.</value></data>
+  <data name="Search_HistoryNotCleared" xml:space="preserve"><value>The search history was not cleared. Try again; the log has the reason.</value></data>
   <data name="Search_WorkflowInputSource" xml:space="preserve"><value>Source: Search result</value></data>
   <data name="Search_WorkflowInputQuery" xml:space="preserve"><value>Query: {0}</value></data>
   <data name="Search_WorkflowInputDocument" xml:space="preserve"><value>Document: {0}</value></data>

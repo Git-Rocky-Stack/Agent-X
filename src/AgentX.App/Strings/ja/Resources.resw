@@ -1308,6 +1308,7 @@
   <data name="Search_FilterSaveFailed" xml:space="preserve"><value>検索は保存されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Search_FilterRemoved" xml:space="preserve"><value>検索を削除しました</value></data>
   <data name="Search_FilterRemoveFailed" xml:space="preserve"><value>検索は削除されませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
+  <data name="Search_HistoryNotCleared" xml:space="preserve"><value>検索履歴はクリアされませんでした。もう一度お試しください。理由はログに記録されています。</value></data>
   <data name="Search_WorkflowInputSource" xml:space="preserve"><value>ソース: 検索結果</value></data>
   <data name="Search_WorkflowInputQuery" xml:space="preserve"><value>クエリ: {0}</value></data>
   <data name="Search_WorkflowInputDocument" xml:space="preserve"><value>ドキュメント: {0}</value></data>

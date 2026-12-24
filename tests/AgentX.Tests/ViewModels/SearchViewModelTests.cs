@@ -143,9 +143,14 @@ public sealed class SearchViewModelTests
         // Only the file type used to be cleared: a collection or a date set behind Advanced kept
         // hiding results, and the drop-down kept showing the collection.
         var queries = new List<SearchQuery>();
+        var searched = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _hybridSearch
             .Setup(service => service.SearchAsync(It.IsAny<SearchQuery>(), It.IsAny<CancellationToken>()))
-            .Callback((SearchQuery query, CancellationToken _) => queries.Add(query))
+            .Callback((SearchQuery query, CancellationToken _) =>
+            {
+                queries.Add(query);
+                searched.TrySetResult();
+            })
             .ReturnsAsync(Array.Empty<SearchResult>());
         _collectionService.Setup(service => service.GetAllCollectionsAsync())
             .ReturnsAsync([new CollectionEntity { Id = 7, Name = "Research", DocumentCount = 3 }]);
@@ -156,6 +161,7 @@ public sealed class SearchViewModelTests
         viewModel.QueryText = "plan";
         viewModel.SelectedFileTypeFilter = "pdf";
         viewModel.SelectedCollectionOption = viewModel.CollectionOptions[1];
+        await searched.Task.WaitAsync(TimeSpan.FromSeconds(10));
         queries.Should().ContainSingle().Which.CollectionId.Should().Be(7);
         queries.Clear();
         viewModel.HasFilters.Should().BeTrue();
@@ -249,12 +255,14 @@ public sealed class SearchViewModelTests
         // A history click or filter change while a search was running started a second
         // search; whichever finished last won, so stale results could replace newer ones.
         var slow = new TaskCompletionSource<IReadOnlyList<SearchResult>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         CancellationToken slowToken = default;
         _hybridSearch
             .Setup(service => service.SearchAsync(It.Is<SearchQuery>(q => q.QueryText == "old"), It.IsAny<CancellationToken>()))
             .Returns((SearchQuery _, CancellationToken token) =>
             {
                 slowToken = token;
+                started.TrySetResult();
                 return slow.Task;
             });
         _hybridSearch
@@ -264,6 +272,7 @@ public sealed class SearchViewModelTests
 
         viewModel.QueryText = "old";
         var first = viewModel.SearchCommand.ExecuteAsync(null);
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(10));
         await viewModel.SelectHistoryItemCommand.ExecuteAsync("new");
 
         slowToken.IsCancellationRequested.Should().BeTrue();
@@ -279,12 +288,15 @@ public sealed class SearchViewModelTests
     {
         // Its results arrived on the page that had just been cleared.
         var slow = new TaskCompletionSource<IReadOnlyList<SearchResult>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _hybridSearch
             .Setup(service => service.SearchAsync(It.IsAny<SearchQuery>(), It.IsAny<CancellationToken>()))
+            .Callback(() => started.TrySetResult())
             .Returns(slow.Task);
         var viewModel = CreateViewModel();
         viewModel.QueryText = "plan";
         var search = viewModel.SearchCommand.ExecuteAsync(null);
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(10));
 
         viewModel.ClearSearchCommand.Execute(null);
         viewModel.IsSearching.Should().BeFalse();
@@ -364,6 +376,42 @@ public sealed class SearchViewModelTests
         await viewModel.FilterByFileTypeCommand.ExecuteAsync("CalendarEvent");
 
         viewModel.Results.Should().ContainSingle().Which.FileType.Should().Be("calendarevent");
+    }
+
+    [Fact]
+    public async Task Searching_and_looking_up_the_collections_leaves_the_ui_thread_free()
+    {
+        using var ui = new SingleThreadSynchronizationContext();
+        var readOn = new List<int>();
+        void Note() => readOn.Add(Environment.CurrentManagedThreadId);
+        _hybridSearch
+            .Setup(service => service.SearchAsync(It.IsAny<SearchQuery>(), It.IsAny<CancellationToken>()))
+            .Callback(Note)
+            .ReturnsAsync([Result(1, "plan.md", 0.9f)]);
+        _documentService.Setup(service => service.GetDocumentAsync(1)).Callback(Note)
+            .ReturnsAsync((DocumentEntity?)null);
+        var viewModel = CreateViewModel();
+        viewModel.QueryText = "plan";
+
+        await ui.RunAsync(() => viewModel.SearchCommand.ExecuteAsync(null));
+
+        readOn.Should().HaveCount(2).And.NotContain(ui.ThreadId);
+        viewModel.Results.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task A_history_that_could_not_be_cleared_stays_on_the_page()
+    {
+        _searchService.Setup(service => service.GetSearchHistoryAsync(It.IsAny<int>()))
+            .ReturnsAsync([new SearchHistoryEntry { Id = 1, QueryText = "salary" }]);
+        _searchService.Setup(service => service.ClearSearchHistoryAsync()).ThrowsAsync(new IOException("locked"));
+        var viewModel = CreateViewModel();
+        await viewModel.InitializeAsync();
+
+        await viewModel.ClearHistoryCommand.ExecuteAsync(null);
+
+        viewModel.SearchHistory.Select(item => item.QueryText).Should().Equal("salary");
+        viewModel.StatusMessage.Should().Be("The search history was not cleared. Try again; the log has the reason.");
     }
 
     private static SearchResult Result(long documentId, string fileName, float score, string fileType = "md") =>

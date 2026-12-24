@@ -61,7 +61,11 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
                ?? throw new ArgumentNullException(nameof(logger));
     }
 
-    public async Task<OperationsOverviewSnapshot> GetSnapshotAsync(CancellationToken ct = default)
+    /// <remarks>SQLite reads on the thread that asks, so the reading leaves the UI thread.</remarks>
+    public Task<OperationsOverviewSnapshot> GetSnapshotAsync(CancellationToken ct = default) =>
+        Task.Run(() => ReadSnapshotAsync(ct), ct);
+
+    private async Task<OperationsOverviewSnapshot> ReadSnapshotAsync(CancellationToken ct)
     {
         var conversationTask = ReadAsync(
             () => _analyticsService.GetConversationIntelligenceAsync(maxRecent: ListedItems, ct),

@@ -1308,6 +1308,7 @@
   <data name="Search_FilterSaveFailed" xml:space="preserve"><value>搜索未保存。请重试；原因见日志。</value></data>
   <data name="Search_FilterRemoved" xml:space="preserve"><value>搜索已删除</value></data>
   <data name="Search_FilterRemoveFailed" xml:space="preserve"><value>搜索未删除。请重试；原因见日志。</value></data>
+  <data name="Search_HistoryNotCleared" xml:space="preserve"><value>搜索历史未清空。请重试；原因见日志。</value></data>
   <data name="Search_WorkflowInputSource" xml:space="preserve"><value>来源：搜索结果</value></data>
   <data name="Search_WorkflowInputQuery" xml:space="preserve"><value>查询：{0}</value></data>
   <data name="Search_WorkflowInputDocument" xml:space="preserve"><value>文档：{0}</value></data>

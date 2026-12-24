@@ -1308,6 +1308,7 @@
   <data name="Search_FilterSaveFailed" xml:space="preserve"><value>Die Suche wurde nicht gespeichert. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
   <data name="Search_FilterRemoved" xml:space="preserve"><value>Suche entfernt</value></data>
   <data name="Search_FilterRemoveFailed" xml:space="preserve"><value>Die Suche wurde nicht gelöscht. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
+  <data name="Search_HistoryNotCleared" xml:space="preserve"><value>Der Suchverlauf wurde nicht gelöscht. Versuchen Sie es erneut; der Grund steht im Protokoll.</value></data>
   <data name="Search_WorkflowInputSource" xml:space="preserve"><value>Quelle: Suchergebnis</value></data>
   <data name="Search_WorkflowInputQuery" xml:space="preserve"><value>Suchanfrage: {0}</value></data>
   <data name="Search_WorkflowInputDocument" xml:space="preserve"><value>Dokument: {0}</value></data>

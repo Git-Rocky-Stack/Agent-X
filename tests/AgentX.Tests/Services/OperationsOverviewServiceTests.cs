@@ -319,6 +319,21 @@ public sealed class OperationsOverviewServiceTests
             .ReturnsAsync(Array.Empty<WorkflowEntity>());
     }
 
+    [Fact]
+    public async Task Reading_the_snapshot_leaves_the_ui_thread_free()
+    {
+        ArrangeBusyWorkspace();
+        using var ui = new SingleThreadSynchronizationContext();
+        var readOn = new List<int>();
+        _inboxService.Setup(service => service.GetPendingCountAsync())
+            .Callback(() => readOn.Add(Environment.CurrentManagedThreadId))
+            .ReturnsAsync(4);
+
+        await ui.RunAsync(() => CreateSut().GetSnapshotAsync());
+
+        readOn.Should().ContainSingle().Which.Should().NotBe(ui.ThreadId);
+    }
+
     private OperationsOverviewService CreateSut(ILocalizationService? localization = null) =>
         new(
             _analyticsService.Object,
