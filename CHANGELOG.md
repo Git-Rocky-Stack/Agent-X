@@ -993,7 +993,7 @@ before being rewritten.
   only GitHub asset is `AgentX-Setup-2.1.1-x64.exe` at 238,817,423 bytes (SLIM); the OFFLINE build
   is live at `downloads.strategia-x.com` at 2,225,422,354 bytes and is linked from the release
   notes. `docs/README.md:198` had told users to download 2.1.2 files from the releases page, where
-  no 2.1.2 release exists.
+  no 2.1.2 release existed at the time (it was published on 2026-09-13, as source only).
 - **"One-time purchase, perpetual use"** in the FAQ comparison table contradicted the same file's
   own "100% free and open-source, nothing to buy" answer four lines later.
 - Stale unit-test counts (2,835) updated to the measured 2,996 in `README.md` and `docs/README.md`.
