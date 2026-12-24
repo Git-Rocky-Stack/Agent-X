@@ -719,7 +719,7 @@
   <data name="UserGuide_Operations_Feature3_Title.Text" xml:space="preserve"><value>Refresh and Related Pages</value></data>
   <data name="UserGuide_Operations_Feature3_Description.Text" xml:space="preserve"><value>The page does not update by itself: click Refresh to read the status again, for example while a large import or a re-index runs. The buttons in each area open the page behind it. An item you open from here is marked there, and a note at the top of that page says where you came from.</value></data>
   <data name="UserGuide_Sync_Title.Text" xml:space="preserve"><value>Collaborative Sync</value></data>
-  <data name="UserGuide_Sync_Description.Text" xml:space="preserve"><value>Collaborative Sync exchanges records between Agent-X installations through a folder they can all reach, such as a network share or a OneDrive or Dropbox folder, with no server and no account. Each installation writes its changes there as encrypted packages (.axs files, AES-256, with a key derived from the Encryption Key passphrase, which must be the same on every installation) and reads the others'. It syncs records, not files: documents (their details, not the original files or their index), collections, tags, conversations (without their messages), annotations and system prompts. A synced document whose file is not on the other computer is marked failed there. Settings are not synced. With Sync Scope set to selected collections, only those collections, their documents and the documents' annotations are exchanged; tags, conversations and system prompts are left out.</value></data>
+  <data name="UserGuide_Sync_Description.Text" xml:space="preserve"><value>Collaborative Sync exchanges records between Agent-X installations through a folder they can all reach, such as a network share or a OneDrive or Dropbox folder, with no server and no account. Each installation writes its changes there as encrypted packages (.axs files, AES-256, with a key derived from the Encryption Key passphrase, which must be the same on every installation) and reads the others'. It syncs records, not files: documents (their details, not the original files or their index), collections, tags, conversations (without their messages), annotations and system prompts. A synced document whose file is not on the other computer is marked failed there. Settings are not synced, and neither are deletions or which documents a collection holds: an item you delete here stays on the other computers. With Sync Scope set to selected collections, only those collections, their documents and the documents' annotations are exchanged; tags, conversations and system prompts are left out.</value></data>
   <data name="UserGuide_Sync_Feature1_Title.Text" xml:space="preserve"><value>Shared-Folder Transport</value></data>
   <data name="UserGuide_Sync_Feature1_Description.Text" xml:space="preserve"><value>Any folder every installation can reach works: enter it under Sync Folder (or use Browse), enter the Encryption Key, and click Save Configuration. The folder holds only encrypted packages; without the passphrase they cannot be read.</value></data>
   <data name="UserGuide_Sync_Feature2_Title.Text" xml:space="preserve"><value>Conflict Resolution</value></data>
@@ -796,14 +796,13 @@
   <data name="Ops_SummaryCurrent" xml:space="preserve"><value>Up to date</value></data>
   <data name="Ops_SummaryUntitled" xml:space="preserve"><value>Untitled conversation</value></data>
   <data name="Ops_SyncOff" xml:space="preserve"><value>Collaborative sync is off</value></data>
-  <data name="Ops_SyncSetupHint" xml:space="preserve"><value>Set up a shared folder to keep Agent-X the same on several computers.</value></data>
+  <data name="Ops_SyncSetupHint" xml:space="preserve"><value>Set up a shared folder to exchange records between several computers.</value></data>
   <data name="Ops_SyncStatusRunning" xml:space="preserve"><value>Syncing now</value></data>
-  <data name="Ops_SyncStatusConflict" xml:space="preserve"><value>The last sync met a conflict</value></data>
   <data name="Ops_SyncStatusError" xml:space="preserve"><value>The last sync failed</value></data>
   <data name="Ops_SyncChangesPending" xml:space="preserve"><value>Changes to send: {0}</value></data>
   <data name="Ops_SyncStandingBy" xml:space="preserve"><value>No changes to send</value></data>
   <data name="Ops_SyncScopeSelected" xml:space="preserve"><value>Selected collections are synced.</value></data>
-  <data name="Ops_SyncScopeFull" xml:space="preserve"><value>Everything is synced.</value></data>
+  <data name="Ops_SyncScopeFull" xml:space="preserve"><value>Every collection is synced.</value></data>
   <data name="Ops_BacklogClear" xml:space="preserve"><value>Nothing is waiting</value></data>
   <data name="Ops_InboxUntitled" xml:space="preserve"><value>Untitled inbox item</value></data>
   <data name="Ops_ImportedUntitled" xml:space="preserve"><value>Imported document</value></data>
@@ -941,7 +940,7 @@
   <data name="Sync_Title.Text" xml:space="preserve"><value>Collaborative Sync</value></data>
   <data name="Sync_Subtitle.Text" xml:space="preserve"><value>Configure encrypted sync between Agent-X installations.</value></data>
   <data name="Sync_NotConfiguredTitle.Text" xml:space="preserve"><value>Sync not configured</value></data>
-  <data name="Sync_NotConfiguredHint.Text" xml:space="preserve"><value>Set up a shared sync folder and encryption key to sync your document list, collections, tags, annotations, conversations and system prompts between Agent-X installations. Document files, chat messages and settings are not synced.</value></data>
+  <data name="Sync_NotConfiguredHint.Text" xml:space="preserve"><value>Set up a shared sync folder and encryption key to sync your document list, collections, tags, annotations, conversations and system prompts between Agent-X installations. Document files, chat messages, settings and deletions are not synced.</value></data>
   <data name="Sync_E2ENote.Text" xml:space="preserve"><value>All sync data is encrypted end-to-end with your key.</value></data>
   <data name="Sync_ConfigTitle.Text" xml:space="preserve"><value>Configuration</value></data>
   <data name="Sync_ConfigSubtitle.Text" xml:space="preserve"><value>Set the shared folder path and encryption key used to sync data between devices.</value></data>

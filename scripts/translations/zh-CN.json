@@ -324,7 +324,6 @@
   "Ops_SyncOff": "Collaborative Sync 已关闭",
   "Ops_SyncSetupHint": "设置共享文件夹，让多台电脑上的 Agent-X 保持一致。",
   "Ops_SyncStatusRunning": "正在同步",
-  "Ops_SyncStatusConflict": "上次同步遇到冲突",
   "Ops_SyncStatusError": "上次同步失败",
   "Ops_SyncChangesPending": "待发送的更改：{0}",
   "Ops_SyncStandingBy": "没有待发送的更改",

@@ -1,13 +1,9 @@
-using AgentX.Core.Services.Sync.Models;
 using Serilog;
 
 namespace AgentX.Core.Services.Sync.Transport;
 
 /// <summary>
 /// File-system implementation of <see cref="ISyncTransport"/>.
-/// Manages .axs file I/O in the shared sync folder, including writing
-/// outgoing sync files, scanning for peer files, and renaming processed
-/// files to prevent re-import.
 /// </summary>
 public sealed class SyncTransport : ISyncTransport
 {
@@ -15,6 +11,7 @@ public sealed class SyncTransport : ISyncTransport
 
     private const string SyncFileExtension = ".axs";
     private const string SyncFilePrefix = "agentx-sync-";
+    private const string UnfinishedExtension = ".tmp";
 
     // -- Fields ----------------------------------------------------------------
 
@@ -51,7 +48,19 @@ public sealed class SyncTransport : ISyncTransport
         var fileName = BuildSyncFileName(deviceId, exportedAt);
         var filePath = Path.Combine(syncFolderPath, fileName);
 
-        await File.WriteAllBytesAsync(filePath, data, ct).ConfigureAwait(false);
+        // Written under another name first: a computer that scans the folder meanwhile, or a cloud
+        // client that uploads it, must not meet half a package
+        var unfinishedPath = filePath + UnfinishedExtension;
+        try
+        {
+            await File.WriteAllBytesAsync(unfinishedPath, data, ct).ConfigureAwait(false);
+            File.Move(unfinishedPath, filePath);
+        }
+        catch
+        {
+            DeleteQuietly(unfinishedPath);
+            throw;
+        }
 
         _log.Debug(
             "SyncTransport.WriteSyncFileAsync: wrote {FileName} ({Bytes} bytes)",
@@ -60,91 +69,31 @@ public sealed class SyncTransport : ISyncTransport
         return filePath;
     }
 
-    // -- ISyncTransport: ReadPeerFilesAsync ------------------------------------
+    // -- ISyncTransport: ListPeerFiles, ReadSyncFileAsync ----------------------
 
     /// <inheritdoc />
-    public async Task<IReadOnlyList<SyncFilePayload>> ReadPeerFilesAsync(
-        string syncFolderPath,
-        string localDeviceId,
-        CancellationToken ct)
+    public IReadOnlyList<string> ListPeerFiles(string syncFolderPath, string localDeviceId)
     {
         if (!Directory.Exists(syncFolderPath))
         {
             _log.Warning(
-                "SyncTransport.ReadPeerFilesAsync: sync folder does not exist - skipping. Path={Path}",
+                "SyncTransport.ListPeerFiles: sync folder does not exist. Path={Path}",
                 syncFolderPath);
             return [];
         }
 
-        var files = Directory
+        return Directory
             .EnumerateFiles(syncFolderPath, $"{SyncFilePrefix}*{SyncFileExtension}")
-            .OrderBy(f => f) // oldest first via lexical ordering on timestamp
+            .Select(path => Path.GetFileName(path))
+            .Where(name => !name.Contains(localDeviceId, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(name => name[(name.LastIndexOf('-') + 1)..], StringComparer.Ordinal) // the time it was written
+            .ThenBy(name => name, StringComparer.OrdinalIgnoreCase)
             .ToList();
-
-        _log.Debug(
-            "SyncTransport.ReadPeerFilesAsync: found {Count} .axs file(s)",
-            files.Count);
-
-        var peerFiles = new List<SyncFilePayload>();
-
-        foreach (var filePath in files)
-        {
-            ct.ThrowIfCancellationRequested();
-
-            var fileName = Path.GetFileNameWithoutExtension(filePath);
-
-            // Skip files this device produced.
-            if (fileName.Contains(localDeviceId, StringComparison.OrdinalIgnoreCase))
-            {
-                _log.Debug(
-                    "SyncTransport.ReadPeerFilesAsync: skipping own file {FileName}",
-                    fileName);
-                continue;
-            }
-
-            try
-            {
-                var data = await File.ReadAllBytesAsync(filePath, ct).ConfigureAwait(false);
-
-                peerFiles.Add(new SyncFilePayload
-                {
-                    FilePath = filePath,
-                    Data = data,
-                    FileName = fileName,
-                });
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                _log.Warning(ex,
-                    "SyncTransport.ReadPeerFilesAsync: failed to read {FileName} - skipping",
-                    fileName);
-            }
-        }
-
-        _log.Debug(
-            "SyncTransport.ReadPeerFilesAsync: returning {Count} peer file(s)",
-            peerFiles.Count);
-
-        return peerFiles;
     }
-
-    // -- ISyncTransport: MarkFileImportedAsync ---------------------------------
 
     /// <inheritdoc />
-    public Task MarkFileImportedAsync(string filePath)
-    {
-        if (string.IsNullOrWhiteSpace(filePath))
-            throw new ArgumentException("File path must not be empty.", nameof(filePath));
-
-        var processedPath = filePath + ".imported";
-        File.Move(filePath, processedPath, overwrite: true);
-
-        _log.Debug(
-            "SyncTransport.MarkFileImportedAsync: {File} renamed to .imported",
-            Path.GetFileName(filePath));
-
-        return Task.CompletedTask;
-    }
+    public Task<byte[]> ReadSyncFileAsync(string syncFolderPath, string fileName, CancellationToken ct) =>
+        File.ReadAllBytesAsync(Path.Combine(syncFolderPath, fileName), ct);
 
     // -- ISyncTransport: EnsureFolderExists ------------------------------------
 
@@ -159,6 +108,18 @@ public sealed class SyncTransport : ISyncTransport
         {
             throw new InvalidOperationException(
                 $"Cannot create or access the sync folder at '{syncFolderPath}'.", ex);
+        }
+    }
+
+    private void DeleteQuietly(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (Exception ex)
+        {
+            _log.Warning(ex, "SyncTransport: could not delete the unfinished {File}", Path.GetFileName(path));
         }
     }
 

@@ -324,7 +324,6 @@
   "Ops_SyncOff": "Collaborative Sync está desactivado",
   "Ops_SyncSetupHint": "Configure una carpeta compartida para que Agent-X sea igual en varios equipos.",
   "Ops_SyncStatusRunning": "Sincronizando",
-  "Ops_SyncStatusConflict": "La última sincronización encontró un conflicto",
   "Ops_SyncStatusError": "La última sincronización falló",
   "Ops_SyncChangesPending": "Cambios por enviar: {0}",
   "Ops_SyncStandingBy": "No hay cambios por enviar",

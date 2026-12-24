@@ -205,7 +205,6 @@ public sealed class OperationsOverviewService : IOperationsOverviewService
         var (syncStatus, statusKind) = status.SyncState switch
         {
             SyncState.Syncing => (_localization.GetString("Ops_SyncStatusRunning"), OperationsStatusKind.SyncRunning),
-            SyncState.Conflict => (_localization.GetString("Ops_SyncStatusConflict"), OperationsStatusKind.SyncConflict),
             SyncState.Error => (_localization.GetString("Ops_SyncStatusError"), OperationsStatusKind.SyncError),
             _ when status.PendingChanges > 0 => (
                 _localization.GetString("Ops_SyncChangesPending", status.PendingChanges),

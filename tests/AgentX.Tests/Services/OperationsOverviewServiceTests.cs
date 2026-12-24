@@ -130,7 +130,6 @@ public sealed class OperationsOverviewServiceTests
     [InlineData(OperationsStatusKind.SyncNotConfigured, StatusTone.Neutral)]
     [InlineData(OperationsStatusKind.SyncRunning, StatusTone.Info)]
     [InlineData(OperationsStatusKind.SyncError, StatusTone.Danger)]
-    [InlineData(OperationsStatusKind.SyncConflict, StatusTone.Warning)]
     [InlineData(OperationsStatusKind.SyncStandingBy, StatusTone.Success)]
     [InlineData(OperationsStatusKind.BacklogClear, StatusTone.Success)]
     [InlineData(OperationsStatusKind.WorkflowRunsToReview, StatusTone.Warning)]

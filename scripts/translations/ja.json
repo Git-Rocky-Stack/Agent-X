@@ -324,7 +324,6 @@
   "Ops_SyncOff": "Collaborative Sync はオフです",
   "Ops_SyncSetupHint": "共有フォルダーを設定すると、複数のコンピューターで Agent-X を同じ状態に保てます。",
   "Ops_SyncStatusRunning": "同期中",
-  "Ops_SyncStatusConflict": "前回の同期で競合が見つかりました",
   "Ops_SyncStatusError": "前回の同期に失敗しました",
   "Ops_SyncChangesPending": "送信待ちの変更：{0}",
   "Ops_SyncStandingBy": "送信する変更はありません",

@@ -77,7 +77,7 @@ public sealed class SyncServiceTests
             Codec = new Mock<ISyncPackageCodec>();
             Resolver = new Mock<ISyncConflictResolver>();
 
-            ISyncConflictResolver resolver = mockResolver ? Resolver.Object : new SyncConflictResolver(Logger);
+            ISyncConflictResolver resolver = mockResolver ? Resolver.Object : new SyncConflictResolver();
             Service = new SyncService(Db, Logger, Transport.Object, Codec.Object, resolver);
         }
 
@@ -97,23 +97,27 @@ public sealed class SyncServiceTests
                     It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTime>(),
                     It.IsAny<byte[]>(), It.IsAny<CancellationToken>()))
                 .ReturnsAsync(@"C:\sync-test\agentx-sync-x.axs");
-            Transport
-                .Setup(t => t.ReadPeerFilesAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
-                .ReturnsAsync((IReadOnlyList<SyncFilePayload>)Array.Empty<SyncFilePayload>());
+            Transport.Setup(t => t.ListPeerFiles(It.IsAny<string>(), It.IsAny<string>())).Returns([]);
             return exported;
         }
 
-        /// <summary>Makes the peer scan return one readable file that decodes to <paramref name="changeSet"/>.</summary>
-        public SyncFilePayload SetupPeerFile(string name, SyncChangeSet changeSet)
+        /// <summary>Puts one readable package in the sync folder that decodes to <paramref name="changeSet"/>.</summary>
+        public byte[] SetupPeerFile(string name, SyncChangeSet changeSet)
         {
-            var payload = new SyncFilePayload { FilePath = $@"C:\sync-test\{name}.axs", FileName = name, Data = new byte[] { 9 } };
-            Transport.Setup(t => t.ReadPeerFilesAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
-                     .ReturnsAsync((IReadOnlyList<SyncFilePayload>)new[] { payload });
-            Codec.Setup(c => c.IsValidHeader(payload.Data)).Returns(true);
-            Codec.Setup(c => c.Decrypt(payload.Data, It.IsAny<string>())).Returns(new byte[] { 10 });
+            var data = SetupPeerData(name);
+            Codec.Setup(c => c.IsValidHeader(data)).Returns(true);
+            Codec.Setup(c => c.Decrypt(data, It.IsAny<string>())).Returns(new byte[] { 10 });
             Codec.Setup(c => c.Deserialise(It.IsAny<byte[]>())).Returns(changeSet);
-            Transport.Setup(t => t.MarkFileImportedAsync(payload.FilePath)).Returns(Task.CompletedTask);
-            return payload;
+            return data;
+        }
+
+        /// <summary>Puts one package in the sync folder and returns its content.</summary>
+        public byte[] SetupPeerData(string name)
+        {
+            var data = new byte[] { 9 };
+            Transport.Setup(t => t.ListPeerFiles(It.IsAny<string>(), It.IsAny<string>())).Returns([$"{name}.axs"]);
+            Transport.Setup(t => t.ReadSyncFileAsync(It.IsAny<string>(), $"{name}.axs", It.IsAny<CancellationToken>())).ReturnsAsync(data);
+            return data;
         }
 
         /// <summary>Wires the codec + transport so an export reaches WriteSyncFileAsync.</summary>
@@ -496,7 +500,7 @@ public sealed class SyncServiceTests
 
         var hint = ReswLocalization.For("en-US").GetString("Sync_NotConfiguredHint.Text");
         hint.Should().Contain("document list, collections, tags, annotations, conversations and system prompts")
-            .And.EndWith("Document files, chat messages and settings are not synced.");
+            .And.EndWith("Document files, chat messages, settings and deletions are not synced.");
     }
 
     [Fact]
@@ -1478,192 +1482,6 @@ public sealed class SyncServiceTests
         h.Service.Status.PendingChanges.Should().Be(1);
     }
 
-    // ---- DetectConflictsAsync (public) ----
-
-    [Fact]
-    public async Task DetectConflictsAsync_NullIncoming_Throws()
-    {
-        using var h = new SyncHarness();
-        Func<Task> act = () => h.Service.DetectConflictsAsync(null!);
-        await act.Should().ThrowAsync<ArgumentNullException>().WithParameterName("incoming");
-    }
-
-    [Fact]
-    public async Task DetectConflictsAsync_DelegatesToResolverWithLocalDeviceId()
-    {
-        using var h = new SyncHarness(mockResolver: true);
-        var incoming = ChangeSet(PromptCreate(1));
-        var conflict = new SyncConflict { EntityType = nameof(SystemPromptEntity), EntityId = 1 };
-        h.Resolver
-            .Setup(r => r.DetectConflictsAsync(
-                incoming, It.IsAny<string>(), It.IsAny<Func<SyncChange, Task<SyncLocalVersion?>>>()))
-            .ReturnsAsync((IReadOnlyList<SyncConflict>)new List<SyncConflict> { conflict });
-
-        var result = await h.Service.DetectConflictsAsync(incoming);
-
-        result.Should().ContainSingle().Which.Should().BeSameAs(conflict);
-        h.Resolver.Verify(r => r.DetectConflictsAsync(
-            incoming,
-            It.Is<string>(s => !string.IsNullOrWhiteSpace(s)),
-            It.IsAny<Func<SyncChange, Task<SyncLocalVersion?>>>()), Times.Once);
-    }
-
-    [Fact]
-    public async Task DetectConflictsAsync_ReportsIncomingChangesOlderThanTheLocalCopy()
-    {
-        using var h = new SyncHarness();
-        var localEdit = DateTime.UtcNow;
-        h.Seed(ctx => ctx.SystemPrompts.Add(new SystemPromptEntity { Id = 3, Name = "shared", Content = "c", Category = "General", CreatedAt = localEdit, UpdatedAt = localEdit }));
-
-        var older = new SystemPromptEntity { Id = 50, Name = "shared", Content = "old", Category = "General", CreatedAt = localEdit, UpdatedAt = localEdit.AddHours(-1) };
-        var change = Change(nameof(SystemPromptEntity), 50, SyncChangeType.Updated, Json(older));
-        change.Timestamp = older.UpdatedAt;
-
-        var conflicts = await h.Service.DetectConflictsAsync(ChangeSet(change, PromptCreate(51, "brand new")));
-
-        conflicts.Should().ContainSingle();
-        conflicts[0].EntityId.Should().Be(3, "the conflict names the local row");
-        conflicts[0].Resolution.Should().Be(SyncResolution.KeepLocal);
-    }
-
-    [Fact]
-    public async Task DetectConflictsAsync_LocalVersionCallback_MatchesEveryEntityTypeByNaturalKey()
-    {
-        using var h = new SyncHarness(mockResolver: true);
-        var now = DateTime.UtcNow;
-        var colTime = now.AddMinutes(-2);
-        var convCreated = now.AddDays(-1);
-        var convTime = now.AddMinutes(-4);
-        var annTime = now.AddMinutes(-5);
-        var promptTime = now.AddMinutes(-6);
-
-        h.Seed(ctx =>
-        {
-            ctx.Documents.Add(Doc(11, "doc-hash"));
-            ctx.Collections.Add(new CollectionEntity { Id = 12, Name = "c", CreatedAt = now, UpdatedAt = colTime });
-            ctx.Tags.Add(new TagEntity { Id = 13, Name = "t", CreatedAt = now });
-            ctx.Conversations.Add(new ConversationEntity { Id = 14, Title = "chat", ModelId = "m", CreatedAt = convCreated, UpdatedAt = convTime });
-            ctx.Annotations.Add(new AnnotationEntity
-            {
-                Id = 15,
-                DocumentId = 11,
-                StartOffset = 0,
-                EndOffset = 1,
-                HighlightedText = "x",
-                Color = "yellow",
-                CreatedAt = now,
-                UpdatedAt = annTime,
-            });
-            ctx.SystemPrompts.Add(new SystemPromptEntity { Id = 16, Name = "p", Content = "c", Category = "General", CreatedAt = now, UpdatedAt = promptTime });
-        });
-
-        SyncChange Keyed(string type, string key)
-        {
-            var change = Change(type, 999, SyncChangeType.Updated, null);
-            change.NaturalKey = key;
-            return change;
-        }
-
-        var captured = new Dictionary<string, SyncLocalVersion?>();
-        h.Resolver
-            .Setup(r => r.DetectConflictsAsync(
-                It.IsAny<SyncChangeSet>(), It.IsAny<string>(), It.IsAny<Func<SyncChange, Task<SyncLocalVersion?>>>()))
-            .Returns(async (SyncChangeSet _, string __, Func<SyncChange, Task<SyncLocalVersion?>> getLocal) =>
-            {
-                captured[nameof(DocumentEntity)] = await getLocal(Keyed(nameof(DocumentEntity), "sha:doc-hash"));
-                captured[nameof(CollectionEntity)] = await getLocal(Keyed(nameof(CollectionEntity), "c"));
-                captured[nameof(TagEntity)] = await getLocal(Keyed(nameof(TagEntity), "t"));
-                captured[nameof(ConversationEntity)] = await getLocal(Keyed(nameof(ConversationEntity), SyncNaturalKeys.ForConversation(convCreated, "chat")));
-                captured[nameof(AnnotationEntity)] = await getLocal(Keyed(nameof(AnnotationEntity), SyncNaturalKeys.ForAnnotation("sha:doc-hash", 0, 1, "x")));
-                captured[nameof(SystemPromptEntity)] = await getLocal(Keyed(nameof(SystemPromptEntity), "p"));
-                captured["Unknown"] = await getLocal(Keyed("MysteryEntity", "x"));
-                captured["NoMatch"] = await getLocal(Keyed(nameof(SystemPromptEntity), "not here"));
-                return (IReadOnlyList<SyncConflict>)Array.Empty<SyncConflict>();
-            });
-
-        await h.Service.DetectConflictsAsync(ChangeSet(PromptCreate(1)));
-
-        captured[nameof(DocumentEntity)].Should().BeEquivalentTo(new SyncLocalVersion(11, null));
-        captured[nameof(CollectionEntity)]!.EntityId.Should().Be(12);
-        captured[nameof(CollectionEntity)]!.ModifiedAt.Should().BeCloseTo(colTime, TimeSpan.FromSeconds(1));
-        captured[nameof(TagEntity)].Should().BeEquivalentTo(new SyncLocalVersion(13, null));
-        captured[nameof(ConversationEntity)]!.EntityId.Should().Be(14);
-        captured[nameof(ConversationEntity)]!.ModifiedAt.Should().BeCloseTo(convTime, TimeSpan.FromSeconds(1));
-        captured[nameof(AnnotationEntity)]!.EntityId.Should().Be(15);
-        captured[nameof(AnnotationEntity)]!.ModifiedAt.Should().BeCloseTo(annTime, TimeSpan.FromSeconds(1));
-        captured[nameof(SystemPromptEntity)]!.EntityId.Should().Be(16);
-        captured[nameof(SystemPromptEntity)]!.ModifiedAt.Should().BeCloseTo(promptTime, TimeSpan.FromSeconds(1));
-        captured["Unknown"].Should().BeNull();
-        captured["NoMatch"].Should().BeNull();
-    }
-
-    // ---- ResolveConflictAsync ----
-
-    [Fact]
-    public async Task ResolveConflictAsync_NullConflict_Throws()
-    {
-        using var h = new SyncHarness();
-        Func<Task> act = () => h.Service.ResolveConflictAsync(null!, SyncResolution.KeepLocal);
-        await act.Should().ThrowAsync<ArgumentNullException>().WithParameterName("conflict");
-    }
-
-    [Fact]
-    public async Task ResolveConflictAsync_PendingResolution_Throws()
-    {
-        using var h = new SyncHarness();
-        var conflict = new SyncConflict { EntityType = nameof(SystemPromptEntity), EntityId = 1 };
-        Func<Task> act = () => h.Service.ResolveConflictAsync(conflict, SyncResolution.Pending);
-        await act.Should().ThrowAsync<ArgumentException>().WithParameterName("resolution");
-    }
-
-    [Fact]
-    public async Task ResolveConflictAsync_ResolverReturnsChange_AppliesIt()
-    {
-        using var h = new SyncHarness(mockResolver: true);
-        var conflict = new SyncConflict { EntityType = nameof(SystemPromptEntity), EntityId = 11 };
-        h.Resolver.Setup(r => r.ResolveConflict(conflict, SyncResolution.KeepRemote))
-                  .Returns(PromptCreate(11, "resolved"));
-
-        await h.Service.ResolveConflictAsync(conflict, SyncResolution.KeepRemote);
-
-        using var ctx = h.Fresh();
-        (await ctx.SystemPrompts.SingleAsync()).Name.Should().Be("resolved");
-    }
-
-    [Fact]
-    public async Task ResolveConflictAsync_ResolverReturnsNull_AppliesNothing()
-    {
-        using var h = new SyncHarness(mockResolver: true);
-        var conflict = new SyncConflict { EntityType = nameof(SystemPromptEntity), EntityId = 12 };
-        h.Resolver.Setup(r => r.ResolveConflict(conflict, SyncResolution.KeepLocal))
-                  .Returns((SyncChange?)null);
-
-        await h.Service.ResolveConflictAsync(conflict, SyncResolution.KeepLocal);
-
-        using var ctx = h.Fresh();
-        (await ctx.SystemPrompts.CountAsync()).Should().Be(0);
-    }
-
-    [Fact]
-    public async Task ResolveConflictAsync_KeepRemote_OverridesANewerLocalCopy()
-    {
-        using var h = new SyncHarness();
-        var localEdit = DateTime.UtcNow;
-        h.Seed(ctx => ctx.SystemPrompts.Add(new SystemPromptEntity { Id = 20, Name = "shared", Content = "local", Category = "General", CreatedAt = localEdit, UpdatedAt = localEdit }));
-
-        var older = new SystemPromptEntity { Id = 3, Name = "shared", Content = "remote wins by choice", Category = "General", CreatedAt = localEdit, UpdatedAt = localEdit.AddHours(-1) };
-        var remoteChange = Change(nameof(SystemPromptEntity), 3, SyncChangeType.Updated, Json(older));
-        remoteChange.Timestamp = older.UpdatedAt;
-
-        var conflicts = await h.Service.DetectConflictsAsync(ChangeSet(remoteChange));
-        await h.Service.ResolveConflictAsync(conflicts.Single(), SyncResolution.KeepRemote);
-
-        using var ctx = h.Fresh();
-        var row = await ctx.SystemPrompts.SingleAsync();
-        row.Id.Should().Be(20);
-        row.Content.Should().Be("remote wins by choice");
-    }
-
     // ---- GetSyncHistoryAsync ----
 
     [Fact]
@@ -1807,7 +1625,7 @@ public sealed class SyncServiceTests
 
         // Simulate an application restart: a new service instance over the same database.
         using var db = h.Factory.CreateContext();
-        var restarted = new SyncService(db, h.Logger, h.Transport.Object, h.Codec.Object, new SyncConflictResolver(h.Logger));
+        var restarted = new SyncService(db, h.Logger, h.Transport.Object, h.Codec.Object, new SyncConflictResolver());
         await restarted.GetConfigurationAsync();
         restarted.Status.LastSyncAt.Should().NotBeNull("the last sync time survives a restart");
 
@@ -1837,7 +1655,7 @@ public sealed class SyncServiceTests
         // (during the import phase). The old code moved the export watermark to the END of the
         // import, so this edit was never exported.
         h.Transport
-            .Setup(t => t.ReadPeerFilesAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .Setup(t => t.ListPeerFiles(It.IsAny<string>(), It.IsAny<string>()))
             .Callback(() => h.Seed(ctx => ctx.SystemPrompts.Add(new SystemPromptEntity
             {
                 Name = "edited during pass",
@@ -1846,15 +1664,63 @@ public sealed class SyncServiceTests
                 CreatedAt = DateTime.UtcNow,
                 UpdatedAt = DateTime.UtcNow,
             })))
-            .ReturnsAsync((IReadOnlyList<SyncFilePayload>)Array.Empty<SyncFilePayload>());
+            .Returns([]);
 
         await h.Service.SyncNowAsync();
-        h.Transport
-            .Setup(t => t.ReadPeerFilesAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync((IReadOnlyList<SyncFilePayload>)Array.Empty<SyncFilePayload>());
+        h.Transport.Setup(t => t.ListPeerFiles(It.IsAny<string>(), It.IsAny<string>())).Returns([]);
         await h.Service.SyncNowAsync();
 
         exported.SelectMany(cs => cs.Changes).Should().Contain(c => c.NaturalKey == "edited during pass");
+    }
+
+    [Theory]
+    [InlineData("folder")]
+    [InlineData("key")]
+    [InlineData("scope")]
+    public async Task SyncNowAsync_AfterTheFolderTheKeyOrTheScopeChanged_ExportsEverythingAgain(string changed)
+    {
+        // Nobody reads the new folder, or could read the old packages with the new key; still only
+        // the changes made since the last export went out.
+        using var h = new SyncHarness();
+        await h.Service.ConfigureAsync(ValidConfig());
+        var exported = h.CaptureExports();
+        h.Seed(ctx => ctx.Collections.Add(new CollectionEntity { Id = 1, Name = "Research", CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow }));
+        await h.Service.SyncNowAsync();
+        await h.Service.ConfigureAsync(ValidConfig(interval: 60));
+        (await h.Service.SyncNowAsync()).ExportedChanges.Should().Be(0, "the interval changes nothing about what the others have");
+
+        await h.Service.ConfigureAsync(changed switch
+        {
+            "folder" => ValidConfig(folder: @"D:\new"),
+            "key" => ValidConfig(key: "another passphrase"),
+            _ => ValidConfig(scope: SyncScope.SelectedCollections, selectedIds: "1")
+        });
+        await h.Service.SyncNowAsync();
+
+        exported.Should().HaveCount(2);
+        exported[^1].Changes.Should().ContainSingle().Which.NaturalKey.Should().Be("Research");
+        (await h.Service.SyncNowAsync()).ExportedChanges.Should().Be(0);
+    }
+
+    [Fact]
+    public async Task SyncNowAsync_ADocumentFiledInAChosenCollectionLater_IsExported()
+    {
+        using var h = new SyncHarness();
+        await h.Service.ConfigureAsync(ValidConfig(scope: SyncScope.SelectedCollections, selectedIds: "1"));
+        var exported = h.CaptureExports();
+        var past = DateTime.UtcNow.AddDays(-30);
+        h.Seed(ctx =>
+        {
+            ctx.Collections.Add(new CollectionEntity { Id = 1, Name = "Research", CreatedAt = past, UpdatedAt = past });
+            ctx.Documents.Add(new DocumentEntity { Id = 5, FileName = "old.pdf", FilePath = @"C:\old.pdf", FileType = "pdf", ContentHash = "abc", ImportedAt = past, FileModifiedAt = past });
+        });
+        await h.Service.SyncNowAsync();
+        exported.Single().Changes.Should().NotContain(change => change.EntityType == nameof(DocumentEntity));
+
+        h.Seed(ctx => ctx.DocumentCollections.Add(new DocumentCollectionEntity { DocumentId = 5, CollectionId = 1, AddedAt = DateTime.UtcNow }));
+        await h.Service.SyncNowAsync();
+
+        exported[^1].Changes.Should().ContainSingle(change => change.EntityType == nameof(DocumentEntity));
     }
 
     [Fact]
@@ -1881,7 +1747,7 @@ public sealed class SyncServiceTests
         await h.Service.ConfigureAsync(ValidConfig());
         h.CaptureExports();
         h.Seed(ctx => ctx.SystemPrompts.Add(new SystemPromptEntity { Name = "local", Content = "c", Category = "General", CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow }));
-        var payload = h.SetupPeerFile("peer", ChangeSet(PromptCreate(321, "from-peer")));
+        h.SetupPeerFile("peer", ChangeSet(PromptCreate(321, "from-peer")));
 
         var result = await h.Service.SyncNowAsync();
 
@@ -1890,23 +1756,23 @@ public sealed class SyncServiceTests
         result.PeerFilesImported.Should().Be(1);
         result.ChangesApplied.Should().Be(1);
         result.HasProblems.Should().BeFalse();
-        h.Transport.Verify(t => t.MarkFileImportedAsync(payload.FilePath), Times.Once);
+        (await h.Service.SyncNowAsync()).PeerFilesFound.Should().Be(0, "a package is read once");
     }
 
     [Fact]
-    public async Task ImportNowAsync_ValidFile_DecryptsImportsAndMarksImported()
+    public async Task ImportNowAsync_ValidFile_DecryptsAndImportsItOnce()
     {
         using var h = new SyncHarness();
         await h.Service.ConfigureAsync(ValidConfig());
-        var payload = h.SetupPeerFile("peer", ChangeSet(PromptCreate(321, "from-peer")));
+        var data = h.SetupPeerFile("peer", ChangeSet(PromptCreate(321, "from-peer")));
 
         var result = await h.Service.ImportNowAsync();
+        await h.Service.ImportNowAsync();
 
         result.PeerFilesImported.Should().Be(1);
         using var ctx = h.Fresh();
         (await ctx.SystemPrompts.SingleAsync()).Name.Should().Be("from-peer");
-        h.Codec.Verify(c => c.Decrypt(payload.Data, It.IsAny<string>()), Times.Once);
-        h.Transport.Verify(t => t.MarkFileImportedAsync(payload.FilePath), Times.Once);
+        h.Codec.Verify(c => c.Decrypt(data, It.IsAny<string>()), Times.Once);
         h.Transport.Verify(t => t.WriteSyncFileAsync(
             It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTime>(),
             It.IsAny<byte[]>(), It.IsAny<CancellationToken>()), Times.Never, "an import-only pass does not export");
@@ -1921,7 +1787,7 @@ public sealed class SyncServiceTests
         var broken = Change(
             nameof(ConversationEntity), 9, SyncChangeType.Created,
             "{\"title\":null,\"modelId\":\"m\",\"createdAt\":\"2026-01-01T00:00:00\",\"updatedAt\":\"2026-01-01T00:00:00\"}");
-        var payload = h.SetupPeerFile("peer", ChangeSet(broken, PromptCreate(2, "good")));
+        h.SetupPeerFile("peer", ChangeSet(broken, PromptCreate(2, "good")));
 
         var first = await h.Service.ImportNowAsync();
 
@@ -1929,8 +1795,6 @@ public sealed class SyncServiceTests
         first.PeerFilesImported.Should().Be(0);
         first.ChangesFailed.Should().Be(1);
         first.HasProblems.Should().BeTrue();
-        h.Transport.Verify(t => t.MarkFileImportedAsync(It.IsAny<string>()), Times.Never,
-            "a file with a failed change is retried, never renamed to .imported");
 
         // Next cycle: the change now applies (for example after a transient database error).
         var fixedPayload = ChangeSet(PromptCreate(2, "good"));
@@ -1938,18 +1802,18 @@ public sealed class SyncServiceTests
 
         var second = await h.Service.ImportNowAsync();
 
-        second.PeerFilesImported.Should().Be(1);
-        h.Transport.Verify(t => t.MarkFileImportedAsync(payload.FilePath), Times.Once);
+        second.PeerFilesImported.Should().Be(1, "a package with a failed change is read again");
+        (await h.Service.ImportNowAsync()).PeerFilesFound.Should().Be(0);
         using var ctx = h.Fresh();
         (await ctx.SystemPrompts.CountAsync(p => p.Name == "good")).Should().Be(1, "the retried change is recognised, not duplicated");
     }
 
     [Fact]
-    public async Task ImportNowAsync_FileWithOnlyUnapplicableChanges_IsMarkedImported_AndReported()
+    public async Task ImportNowAsync_FileWithOnlyUnapplicableChanges_IsNotReadAgain_AndReported()
     {
         using var h = new SyncHarness();
         await h.Service.ConfigureAsync(ValidConfig());
-        var payload = h.SetupPeerFile("peer", ChangeSet(Change("MysteryEntity", 1, SyncChangeType.Created, "{}")));
+        h.SetupPeerFile("peer", ChangeSet(Change("MysteryEntity", 1, SyncChangeType.Created, "{}")));
 
         var result = await h.Service.ImportNowAsync();
 
@@ -1957,7 +1821,7 @@ public sealed class SyncServiceTests
         result.PeerFilesImported.Should().Be(1, "retrying a change that can never apply would not help");
         result.HasProblems.Should().BeTrue();
         result.Errors.Should().ContainSingle().Which.Should().Contain("unrecognised entity type");
-        h.Transport.Verify(t => t.MarkFileImportedAsync(payload.FilePath), Times.Once);
+        (await h.Service.ImportNowAsync()).PeerFilesFound.Should().Be(0);
     }
 
     [Fact]
@@ -1966,16 +1830,14 @@ public sealed class SyncServiceTests
         using var h = new SyncHarness();
         await h.Service.ConfigureAsync(ValidConfig());
 
-        var payload = new SyncFilePayload { FilePath = @"C:\sync-test\bad.axs", FileName = "bad", Data = new byte[] { 1 } };
-        h.Transport.Setup(t => t.ReadPeerFilesAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
-                   .ReturnsAsync((IReadOnlyList<SyncFilePayload>)new[] { payload });
-        h.Codec.Setup(c => c.IsValidHeader(payload.Data)).Returns(false);
+        var data = h.SetupPeerData("bad");
+        h.Codec.Setup(c => c.IsValidHeader(data)).Returns(false);
 
         var result = await h.Service.ImportNowAsync();
 
         result.PeerFilesUnreadable.Should().Be(1);
         h.Codec.Verify(c => c.Decrypt(It.IsAny<byte[]>(), It.IsAny<string>()), Times.Never);
-        h.Transport.Verify(t => t.MarkFileImportedAsync(It.IsAny<string>()), Times.Never);
+        (await h.Service.ImportNowAsync()).PeerFilesFound.Should().Be(1, "it is tried again");
     }
 
     [Fact]
@@ -1984,17 +1846,15 @@ public sealed class SyncServiceTests
         using var h = new SyncHarness();
         await h.Service.ConfigureAsync(ValidConfig());
 
-        var payload = new SyncFilePayload { FilePath = @"C:\sync-test\enc.axs", FileName = "enc", Data = new byte[] { 1 } };
-        h.Transport.Setup(t => t.ReadPeerFilesAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
-                   .ReturnsAsync((IReadOnlyList<SyncFilePayload>)new[] { payload });
-        h.Codec.Setup(c => c.IsValidHeader(payload.Data)).Returns(true);
-        h.Codec.Setup(c => c.Decrypt(payload.Data, It.IsAny<string>())).Throws(new CryptographicException("wrong passphrase"));
+        var data = h.SetupPeerData("enc");
+        h.Codec.Setup(c => c.IsValidHeader(data)).Returns(true);
+        h.Codec.Setup(c => c.Decrypt(data, It.IsAny<string>())).Throws(new CryptographicException("wrong passphrase"));
 
         var result = await h.Service.ImportNowAsync();
 
         result.PeerFilesUnreadable.Should().Be(1);
         result.Errors.Should().ContainSingle().Which.Should().Contain("passphrase");
-        h.Transport.Verify(t => t.MarkFileImportedAsync(It.IsAny<string>()), Times.Never);
+        (await h.Service.ImportNowAsync()).PeerFilesFound.Should().Be(1, "it is tried again");
     }
 
     [Fact]
@@ -2003,16 +1863,81 @@ public sealed class SyncServiceTests
         using var h = new SyncHarness();
         await h.Service.ConfigureAsync(ValidConfig());
 
-        var payload = new SyncFilePayload { FilePath = @"C:\sync-test\err.axs", FileName = "err", Data = new byte[] { 1 } };
-        h.Transport.Setup(t => t.ReadPeerFilesAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
-                   .ReturnsAsync((IReadOnlyList<SyncFilePayload>)new[] { payload });
-        h.Codec.Setup(c => c.IsValidHeader(payload.Data)).Returns(true);
-        h.Codec.Setup(c => c.Decrypt(payload.Data, It.IsAny<string>())).Throws(new InvalidOperationException("boom"));
+        var data = h.SetupPeerData("err");
+        h.Codec.Setup(c => c.IsValidHeader(data)).Returns(true);
+        h.Codec.Setup(c => c.Decrypt(data, It.IsAny<string>())).Throws(new InvalidOperationException("boom"));
 
         var result = await h.Service.ImportNowAsync();
 
         result.PeerFilesUnreadable.Should().Be(1);
-        h.Transport.Verify(t => t.MarkFileImportedAsync(It.IsAny<string>()), Times.Never);
+        (await h.Service.ImportNowAsync()).PeerFilesFound.Should().Be(1, "it is tried again");
+    }
+
+    [Fact]
+    public async Task ImportNowAsync_AFileStillBeingCopied_IsReadByALaterPass()
+    {
+        using var h = new SyncHarness();
+        await h.Service.ConfigureAsync(ValidConfig());
+        h.SetupPeerFile("peer", ChangeSet(PromptCreate(1, "late")));
+        h.Transport.SetupSequence(t => t.ReadSyncFileAsync(It.IsAny<string>(), "peer.axs", It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new IOException("in use"))
+            .ReturnsAsync(new byte[] { 9 });
+        h.Codec.Setup(c => c.IsValidHeader(It.IsAny<byte[]>())).Returns(true);
+
+        var first = await h.Service.ImportNowAsync();
+        var second = await h.Service.ImportNowAsync();
+
+        first.PeerFilesImported.Should().Be(0);
+        first.HasProblems.Should().BeFalse();
+        second.PeerFilesImported.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task SyncNowAsync_WithThreeComputers_ReachesEveryOne()
+    {
+        // The first computer to read a package renamed it, so the third never saw it.
+        var folder = Path.Combine(Path.GetTempPath(), $"agentx-sync-three-{Guid.NewGuid():N}");
+        try
+        {
+            using var log = new LoggerConfiguration().CreateLogger();
+            using var first = new TestDbContextFactory();
+            using var second = new TestDbContextFactory();
+            using var third = new TestDbContextFactory();
+            async Task<(SyncService Service, AgentXDbContext Db)> ComputerAsync(TestDbContextFactory store)
+            {
+                var db = store.CreateContext();
+                var service = new SyncService(db, log, new SyncTransport(log), new SyncPackageCodec(log), new SyncConflictResolver());
+                await service.ConfigureAsync(ValidConfig(folder: folder));
+                return (service, db);
+            }
+
+            var a = await ComputerAsync(first);
+            var b = await ComputerAsync(second);
+            var c = await ComputerAsync(third);
+            a.Db.SystemPrompts.Add(new SystemPromptEntity { Name = "from the first", Content = "c", Category = "General", CreatedAt = DateTime.UtcNow, UpdatedAt = DateTime.UtcNow });
+            await a.Db.SaveChangesAsync();
+
+            await a.Service.SyncNowAsync();
+            var read = await b.Service.SyncNowAsync();
+            var readLater = await c.Service.SyncNowAsync();
+
+            read.PeerFilesImported.Should().Be(1);
+            readLater.PeerFilesImported.Should().BeGreaterThanOrEqualTo(1);
+            foreach (var store in new[] { second, third })
+            {
+                using var stored = store.CreateContext();
+                (await stored.SystemPrompts.Select(prompt => prompt.Name).ToListAsync()).Should().Equal("from the first");
+            }
+
+            foreach (var computer in new[] { a, b, c })
+            {
+                computer.Db.Dispose();
+            }
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
     }
 
     [Fact]

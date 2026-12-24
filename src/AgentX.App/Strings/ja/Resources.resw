@@ -533,7 +533,7 @@
   <data name="UserGuide_Operations_Feature3_Title.Text" xml:space="preserve"><value>更新と関連ページ</value></data>
   <data name="UserGuide_Operations_Feature3_Description.Text" xml:space="preserve"><value>ページは自動では更新されません。大量のインポートや再インデックスの実行中などは、[更新] をクリックして状態を読み込み直します。各領域のボタンは対応するページを開きます。ここから開いた項目には移動先で印が付き、ページの上部にどこから開いたかが表示されます。</value></data>
   <data name="UserGuide_Sync_Title.Text" xml:space="preserve"><value>Collaborative Sync</value></data>
-  <data name="UserGuide_Sync_Description.Text" xml:space="preserve"><value>Collaborative Sync は、ネットワーク共有や OneDrive、Dropbox のフォルダーなど、すべてのインストールからアクセスできるフォルダーを介して、Agent-X のインストール間でレコードをやり取りします。サーバーやアカウントは不要です。各インストールは変更を暗号化パッケージ (.axs ファイル、AES-256。鍵は [暗号化キー] のパスフレーズから生成され、パスフレーズはすべてのインストールで同じにする必要があります) としてそこに書き込み、ほかのインストールのパッケージを読み込みます。同期されるのはファイルではなくレコードです。ドキュメント (情報のみで、元のファイルやインデックスは含まない)、コレクション、タグ、会話 (メッセージは含まない)、注釈、システム プロンプトが対象です。同期されたドキュメントのファイルが相手の PC にない場合、そのドキュメントは相手側で失敗として扱われます。設定は同期されません。[同期範囲] で選択したコレクションだけに限定すると、それらのコレクション、そのドキュメント、ドキュメントの注釈だけがやり取りされ、タグ、会話、システム プロンプトは対象外になります。</value></data>
+  <data name="UserGuide_Sync_Description.Text" xml:space="preserve"><value>Collaborative Sync は、ネットワーク共有や OneDrive、Dropbox のフォルダーなど、すべてのインストールからアクセスできるフォルダーを介して、Agent-X のインストール間でレコードをやり取りします。サーバーやアカウントは不要です。各インストールは変更を暗号化パッケージ (.axs ファイル、AES-256。鍵は [暗号化キー] のパスフレーズから生成され、パスフレーズはすべてのインストールで同じにする必要があります) としてそこに書き込み、ほかのインストールのパッケージを読み込みます。同期されるのはファイルではなくレコードです。ドキュメント (情報のみで、元のファイルやインデックスは含まない)、コレクション、タグ、会話 (メッセージは含まない)、注釈、システム プロンプトが対象です。同期されたドキュメントのファイルが相手の PC にない場合、そのドキュメントは相手側で失敗として扱われます。設定、削除、およびどのドキュメントがどのコレクションに入っているかは同期されません。ここで削除した項目は、ほかのコンピューターには残ります。[同期範囲] で選択したコレクションだけに限定すると、それらのコレクション、そのドキュメント、ドキュメントの注釈だけがやり取りされ、タグ、会話、システム プロンプトは対象外になります。</value></data>
   <data name="UserGuide_Sync_Feature1_Title.Text" xml:space="preserve"><value>共有フォルダートランスポート</value></data>
   <data name="UserGuide_Sync_Feature1_Description.Text" xml:space="preserve"><value>すべてのインストールからアクセスできるフォルダーであれば使えます。[同期フォルダー] に入力し (または [参照] を使い)、[暗号化キー] を入力して [構成を保存] をクリックします。フォルダーに置かれるのは暗号化されたパッケージだけで、パスフレーズがなければ読めません。</value></data>
   <data name="UserGuide_Sync_Feature2_Title.Text" xml:space="preserve"><value>競合解決</value></data>
@@ -610,14 +610,13 @@
   <data name="Ops_SummaryCurrent" xml:space="preserve"><value>最新</value></data>
   <data name="Ops_SummaryUntitled" xml:space="preserve"><value>無題の会話</value></data>
   <data name="Ops_SyncOff" xml:space="preserve"><value>Collaborative Sync はオフです</value></data>
-  <data name="Ops_SyncSetupHint" xml:space="preserve"><value>共有フォルダーを設定すると、複数のコンピューターで Agent-X を同じ状態に保てます。</value></data>
+  <data name="Ops_SyncSetupHint" xml:space="preserve"><value>共有フォルダーを設定すると、複数のコンピューター間でレコードをやり取りできます。</value></data>
   <data name="Ops_SyncStatusRunning" xml:space="preserve"><value>同期中</value></data>
-  <data name="Ops_SyncStatusConflict" xml:space="preserve"><value>前回の同期で競合が見つかりました</value></data>
   <data name="Ops_SyncStatusError" xml:space="preserve"><value>前回の同期に失敗しました</value></data>
   <data name="Ops_SyncChangesPending" xml:space="preserve"><value>送信待ちの変更：{0}</value></data>
   <data name="Ops_SyncStandingBy" xml:space="preserve"><value>送信する変更はありません</value></data>
   <data name="Ops_SyncScopeSelected" xml:space="preserve"><value>選択したコレクションを同期します。</value></data>
-  <data name="Ops_SyncScopeFull" xml:space="preserve"><value>すべてを同期します。</value></data>
+  <data name="Ops_SyncScopeFull" xml:space="preserve"><value>すべてのコレクションを同期します。</value></data>
   <data name="Ops_BacklogClear" xml:space="preserve"><value>待機中のアイテムはありません</value></data>
   <data name="Ops_InboxUntitled" xml:space="preserve"><value>無題のアイテム</value></data>
   <data name="Ops_ImportedUntitled" xml:space="preserve"><value>インポートされたドキュメント</value></data>
@@ -755,7 +754,7 @@
   <data name="Sync_Title.Text" xml:space="preserve"><value>Collaborative Sync</value></data>
   <data name="Sync_Subtitle.Text" xml:space="preserve"><value>Agent-X インストール間の暗号化同期を設定します。</value></data>
   <data name="Sync_NotConfiguredTitle.Text" xml:space="preserve"><value>同期は未設定です</value></data>
-  <data name="Sync_NotConfiguredHint.Text" xml:space="preserve"><value>共有同期フォルダーと暗号化キーを設定すると、Agent-X インストール間でドキュメントの一覧、コレクション、タグ、注釈、会話、システム プロンプトを同期できます。ドキュメントのファイル、チャットのメッセージ、設定は同期されません。</value></data>
+  <data name="Sync_NotConfiguredHint.Text" xml:space="preserve"><value>共有同期フォルダーと暗号化キーを設定すると、Agent-X インストール間でドキュメントの一覧、コレクション、タグ、注釈、会話、システム プロンプトを同期できます。ドキュメントのファイル、チャットのメッセージ、設定、削除は同期されません。</value></data>
   <data name="Sync_E2ENote.Text" xml:space="preserve"><value>すべての同期データは、お客様のキーでエンドツーエンド暗号化されます。</value></data>
   <data name="Sync_ConfigTitle.Text" xml:space="preserve"><value>構成</value></data>
   <data name="Sync_ConfigSubtitle.Text" xml:space="preserve"><value>デバイス間のデータ同期に使用する共有フォルダーのパスと暗号化キーを設定します。</value></data>

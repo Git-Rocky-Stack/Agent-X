@@ -43,7 +43,7 @@
                 <StackPanel Spacing="8" MaxWidth="640" HorizontalAlignment="Left"
                             Visibility="{x:Bind IsNotSetUp(ViewModel.IsReady, ViewModel.IsConfigured), Mode=OneWay}">
                     <controls:StatusLamp Status="idle" x:Uid="Sync_NotConfiguredTitle" Text="Sync not configured" />
-                    <TextBlock x:Uid="Sync_NotConfiguredHint" Text="Set up a shared sync folder and encryption key to sync your document list, collections, tags, annotations, conversations and system prompts between Agent-X installations. Document files, chat messages and settings are not synced."
+                    <TextBlock x:Uid="Sync_NotConfiguredHint" Text="Set up a shared sync folder and encryption key to sync your document list, collections, tags, annotations, conversations and system prompts between Agent-X installations. Document files, chat messages, settings and deletions are not synced."
                                Style="{StaticResource BodySecondaryStyle}"
                                TextWrapping="Wrap" />
                     <TextBlock x:Uid="Sync_E2ENote" Text="All sync data is encrypted end-to-end with your key."

@@ -34,9 +34,8 @@ public sealed record OperationsOverviewSnapshot
     /// <summary>Conversations have no summary, or one that is out of date.</summary>
     public bool SummariesNeedAttention => ConversationIntelligence.StatusKind == OperationsStatusKind.SummariesWaiting;
 
-    /// <summary>Sync is set up and its last pass failed or met a conflict. Not having set it up is no fault.</summary>
-    public bool SyncNeedsAttention =>
-        SyncHealth.StatusKind is OperationsStatusKind.SyncConflict or OperationsStatusKind.SyncError;
+    /// <summary>Sync is set up and its last pass failed. Not having set it up is no fault.</summary>
+    public bool SyncNeedsAttention => SyncHealth.StatusKind == OperationsStatusKind.SyncError;
 
     public bool SyncIsOff => SyncHealth.StatusKind == OperationsStatusKind.SyncNotConfigured;
 
@@ -83,7 +82,6 @@ public enum OperationsStatusKind
     // Sync: the area, then one pass of its history
     SyncNotConfigured,
     SyncRunning,
-    SyncConflict,
     SyncError,
     SyncChangesPending,
     SyncStandingBy,
@@ -146,7 +144,6 @@ public static class OperationsStatusTones
             or OperationsStatusKind.SummaryStale
             or OperationsStatusKind.SummaryPending
             or OperationsStatusKind.BacklogWaiting
-            or OperationsStatusKind.SyncConflict
             or OperationsStatusKind.SyncChangesPending
             or OperationsStatusKind.SyncPassConflicts
             or OperationsStatusKind.WorkflowRunsToReview

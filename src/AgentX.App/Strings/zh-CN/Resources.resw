@@ -533,7 +533,7 @@
   <data name="UserGuide_Operations_Feature3_Title.Text" xml:space="preserve"><value>刷新与相关页面</value></data>
   <data name="UserGuide_Operations_Feature3_Description.Text" xml:space="preserve"><value>页面不会自动更新：点击“刷新”可重新读取状态，例如在大量导入或重新索引进行期间。每个区域的按钮会打开对应的页面。从这里打开的项目会在该页面上标出，页面顶部的提示会说明您从哪里来。</value></data>
   <data name="UserGuide_Sync_Title.Text" xml:space="preserve"><value>Collaborative Sync</value></data>
-  <data name="UserGuide_Sync_Description.Text" xml:space="preserve"><value>Collaborative Sync 通过一个所有安装都能访问的文件夹（例如网络共享或 OneDrive、Dropbox 文件夹）在 Agent-X 安装之间交换记录，无需服务器，也无需账户。每个安装都会把自己的更改以加密包（.axs 文件，AES-256，密钥由“加密密钥”中的密码短语派生，所有安装上的密码短语必须相同）写入该文件夹，并读取其他安装的更改。同步的是记录而不是文件：文档（仅其信息，不含原始文件或索引）、合集、标签、对话（不含消息）、注释和系统提示词。已同步的文档如果在另一台电脑上没有对应文件，会在那里被标记为失败。设置不会同步。如果在“同步范围”中只选择部分合集，则只交换这些合集、其中的文档以及这些文档的注释；标签、对话和系统提示词不包括在内。</value></data>
+  <data name="UserGuide_Sync_Description.Text" xml:space="preserve"><value>Collaborative Sync 通过一个所有安装都能访问的文件夹（例如网络共享或 OneDrive、Dropbox 文件夹）在 Agent-X 安装之间交换记录，无需服务器，也无需账户。每个安装都会把自己的更改以加密包（.axs 文件，AES-256，密钥由“加密密钥”中的密码短语派生，所有安装上的密码短语必须相同）写入该文件夹，并读取其他安装的更改。同步的是记录而不是文件：文档（仅其信息，不含原始文件或索引）、合集、标签、对话（不含消息）、注释和系统提示词。已同步的文档如果在另一台电脑上没有对应文件，会在那里被标记为失败。设置不会同步，删除操作以及合集包含哪些文档也不会同步：在此处删除的内容仍会保留在其他电脑上。如果在“同步范围”中只选择部分合集，则只交换这些合集、其中的文档以及这些文档的注释；标签、对话和系统提示词不包括在内。</value></data>
   <data name="UserGuide_Sync_Feature1_Title.Text" xml:space="preserve"><value>共享文件夹传输</value></data>
   <data name="UserGuide_Sync_Feature1_Description.Text" xml:space="preserve"><value>任何所有安装都能访问的文件夹都可以使用：在“同步文件夹”中输入该文件夹（或使用“浏览”），填写“加密密钥”，然后点击“保存配置”。该文件夹中只有加密包，没有密码短语就无法读取。</value></data>
   <data name="UserGuide_Sync_Feature2_Title.Text" xml:space="preserve"><value>冲突解决</value></data>
@@ -610,14 +610,13 @@
   <data name="Ops_SummaryCurrent" xml:space="preserve"><value>最新</value></data>
   <data name="Ops_SummaryUntitled" xml:space="preserve"><value>未命名对话</value></data>
   <data name="Ops_SyncOff" xml:space="preserve"><value>Collaborative Sync 已关闭</value></data>
-  <data name="Ops_SyncSetupHint" xml:space="preserve"><value>设置共享文件夹，让多台电脑上的 Agent-X 保持一致。</value></data>
+  <data name="Ops_SyncSetupHint" xml:space="preserve"><value>设置共享文件夹，即可在多台电脑之间交换记录。</value></data>
   <data name="Ops_SyncStatusRunning" xml:space="preserve"><value>正在同步</value></data>
-  <data name="Ops_SyncStatusConflict" xml:space="preserve"><value>上次同步遇到冲突</value></data>
   <data name="Ops_SyncStatusError" xml:space="preserve"><value>上次同步失败</value></data>
   <data name="Ops_SyncChangesPending" xml:space="preserve"><value>待发送的更改：{0}</value></data>
   <data name="Ops_SyncStandingBy" xml:space="preserve"><value>没有待发送的更改</value></data>
-  <data name="Ops_SyncScopeSelected" xml:space="preserve"><value>同步所选集合。</value></data>
-  <data name="Ops_SyncScopeFull" xml:space="preserve"><value>同步全部内容。</value></data>
+  <data name="Ops_SyncScopeSelected" xml:space="preserve"><value>同步所选合集。</value></data>
+  <data name="Ops_SyncScopeFull" xml:space="preserve"><value>同步所有合集。</value></data>
   <data name="Ops_BacklogClear" xml:space="preserve"><value>没有等待整理的项目</value></data>
   <data name="Ops_InboxUntitled" xml:space="preserve"><value>未命名项</value></data>
   <data name="Ops_ImportedUntitled" xml:space="preserve"><value>已导入的文档</value></data>
@@ -755,7 +754,7 @@
   <data name="Sync_Title.Text" xml:space="preserve"><value>Collaborative Sync</value></data>
   <data name="Sync_Subtitle.Text" xml:space="preserve"><value>配置 Agent-X 安装实例之间的加密同步。</value></data>
   <data name="Sync_NotConfiguredTitle.Text" xml:space="preserve"><value>尚未配置同步</value></data>
-  <data name="Sync_NotConfiguredHint.Text" xml:space="preserve"><value>设置共享同步文件夹和加密密钥，即可在 Agent-X 安装实例之间同步文档列表、合集、标签、注释、对话和系统提示词。文档文件、聊天消息和设置不会同步。</value></data>
+  <data name="Sync_NotConfiguredHint.Text" xml:space="preserve"><value>设置共享同步文件夹和加密密钥，即可在 Agent-X 安装实例之间同步文档列表、合集、标签、注释、对话和系统提示词。文档文件、聊天消息、设置和删除操作不会同步。</value></data>
   <data name="Sync_E2ENote.Text" xml:space="preserve"><value>所有同步数据均使用您的密钥进行端到端加密。</value></data>
   <data name="Sync_ConfigTitle.Text" xml:space="preserve"><value>配置</value></data>
   <data name="Sync_ConfigSubtitle.Text" xml:space="preserve"><value>设置用于在设备间同步数据的共享文件夹路径和加密密钥。</value></data>
@@ -2227,7 +2226,7 @@
   <data name="CollMgr_MenuExport.Text" xml:space="preserve"><value>导出</value></data>
   <data name="CollMgr_MenuDelete.Text" xml:space="preserve"><value>删除</value></data>
   <data name="CollMgr_MoreActionsBtn.Content" xml:space="preserve"><value>更多</value></data>
-  <data name="CollMgr_MoreActionsBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>更多集合操作</value></data>
+  <data name="CollMgr_MoreActionsBtn.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>更多合集操作</value></data>
   <data name="Main_LampModel.Code" xml:space="preserve"><value>模型</value></data>
   <data name="Main_LampInbox.Code" xml:space="preserve"><value>收件箱</value></data>
   <data name="Main_LampSync.Code" xml:space="preserve"><value>同步</value></data>
@@ -2649,7 +2648,7 @@
   <data name="Collections_All" xml:space="preserve"><value>全部合集</value></data>
   <data name="Inbox_AsSuggested" xml:space="preserve"><value>按建议</value></data>
   <data name="WebImport_NoCollection" xml:space="preserve"><value>无合集</value></data>
-  <data name="AskFiles_ScopeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>要提问的集合</value></data>
+  <data name="AskFiles_ScopeBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve"><value>要提问的合集</value></data>
   <data name="OpenVaultBtn.Content" xml:space="preserve"><value>打开 Knowledge Vault</value></data>
   <data name="ShowInFolderBtn.Content" xml:space="preserve"><value>在文件夹中显示</value></data>
   <data name="ShowInFolderBtn.ToolTipService.ToolTip" xml:space="preserve"><value>在文件资源管理器中显示原始文件</value></data>

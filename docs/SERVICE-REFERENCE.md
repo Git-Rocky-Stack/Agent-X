@@ -1634,10 +1634,8 @@ Collaborative Sync between Agent-X installations through a shared folder (a netw
 | `Task<SyncConfiguration?> GetConfigurationAsync()` | The saved configuration, or null before setup. |
 | `Task<SyncChangeSet> ExportChangesAsync(DateTime? since = null, CancellationToken ct = default)` | Collects changes since `since` (all when null), encrypts them and writes the file. |
 | `Task<int> ImportChangesAsync(SyncChangeSet changeSet, CancellationToken ct = default)` | Applies a peer's change set; each change is saved on its own, so one bad change does not affect the others. Returns the number applied. |
-| `Task<SyncRunResult> SyncNowAsync(CancellationToken ct = default)` | "Sync Now": exports changes since the saved export watermark, then imports every peer file. Waits for a pass already running. |
-| `Task<SyncRunResult> ImportNowAsync(CancellationToken ct = default)` | Imports peer files without exporting. A file is renamed to `.imported` only when all its changes were applied or deliberately discarded; otherwise it is retried next time. |
-| `Task<IReadOnlyList<SyncConflict>> DetectConflictsAsync(SyncChangeSet incoming)` | The incoming changes an import would discard because the local copy is newer (each resolved `KeepLocal`). |
-| `Task ResolveConflictAsync(SyncConflict conflict, SyncResolution resolution)` | `KeepRemote` overwrites the newer local copy. |
+| `Task<SyncRunResult> SyncNowAsync(CancellationToken ct = default)` | "Sync Now": exports changes since the saved export watermark, then imports the peer files not read here before. After a change of the folder, the key or the scope the export starts from the beginning. Waits for a pass already running. |
+| `Task<SyncRunResult> ImportNowAsync(CancellationToken ct = default)` | Imports the peer files not read here before, without exporting. A file counts as read only when all its changes were applied or deliberately discarded; otherwise it is retried next time. The files stay in the folder, because every other computer has to read them. |
 | `Task<IReadOnlyList<SyncLogEntity>> GetSyncHistoryAsync(int limit = 20)` | Sync log, newest first. |
 | `Task StartAutoSyncAsync(CancellationToken ct = default)` | Starts (or replaces) the auto-sync loop; does nothing when sync is not configured or auto-sync is off. |
 | `Task ResumeAutoSyncAsync(CancellationToken ct = default)` | Startup: restores the last sync time and starts auto-sync (soon after launch) when it is on. |
@@ -1650,9 +1648,9 @@ Supporting interfaces (namespaces `AgentX.Core.Services.Sync.Transport`, `.Codec
 
 | Interface | Members |
 |-----------|---------|
-| `ISyncTransport` (`SyncTransport`) | `WriteSyncFileAsync(string syncFolderPath, string deviceId, DateTime exportedAt, byte[] data, CancellationToken ct)`, `ReadPeerFilesAsync(string syncFolderPath, string localDeviceId, CancellationToken ct)` (the `.axs` files of other devices as `SyncFilePayload`: `FilePath`, `Data`, `FileName`), `MarkFileImportedAsync(string filePath)`, `EnsureFolderExists(string syncFolderPath)`. |
+| `ISyncTransport` (`SyncTransport`) | `WriteSyncFileAsync(string syncFolderPath, string deviceId, DateTime exportedAt, byte[] data, CancellationToken ct)`, `ListPeerFiles(string syncFolderPath, string localDeviceId)` (the names of the `.axs` files of other devices, oldest first), `ReadSyncFileAsync(string syncFolderPath, string fileName, CancellationToken ct)`, `EnsureFolderExists(string syncFolderPath)`. |
 | `ISyncPackageCodec` (`SyncPackageCodec`) | `Serialise(SyncChangeSet)` and `Deserialise(byte[])` (UTF-8 JSON), `Encrypt(byte[] plaintext, string passphrase)` and `Decrypt(byte[] cipherData, string passphrase)` (AES-256-GCM, key from PBKDF2 with 100,000 iterations; `Decrypt` throws `CryptographicException` for a wrong passphrase or damaged data), `IsValidHeader(byte[] data)`. |
-| `ISyncConflictResolver` (`SyncConflictResolver`) | `Decide(SyncChange remoteChange, string remoteDeviceId, DateTime? localModifiedAt, string localDeviceId)`, `DetectConflictsAsync(SyncChangeSet incoming, string localDeviceId, Func<SyncChange, Task<SyncLocalVersion?>> getLocalVersion)`, `ResolveConflict(SyncConflict conflict, SyncResolution resolution)`. |
+| `ISyncConflictResolver` (`SyncConflictResolver`) | `Decide(SyncChange remoteChange, string remoteDeviceId, DateTime? localModifiedAt, string localDeviceId)`: last writer wins; on an exact tie the greater device id. |
 
 ---
 
