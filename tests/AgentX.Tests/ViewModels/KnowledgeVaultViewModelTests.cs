@@ -607,7 +607,7 @@ public sealed class KnowledgeVaultViewModelTests
     {
         SetupVault(CreateDocument(1, "alpha.md"));
         _documentService.Setup(service => service.GetDocumentAsync(1)).ReturnsAsync(CreateDocument(1, "alpha.md"));
-        _indexingService.Setup(service => service.IndexDocumentAsync(1, It.IsAny<CancellationToken>()))
+        _documentService.Setup(service => service.ReindexDocumentAsync(1, It.IsAny<CancellationToken>()))
             .ThrowsAsync(new FileNotFoundException());
         var viewModel = CreateViewModel();
         await viewModel.InitializeAsync();

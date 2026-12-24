@@ -898,7 +898,7 @@ Returns documents with optional filters. The documents are not tracked by the da
 |--------|-------------|
 | `Task<IReadOnlyList<DocumentEntity>> GetRecentDocumentsAsync(int limit = 5, CancellationToken ct = default)` | The most recently imported documents, newest first (at least 1). |
 | `Task DeleteDocumentAsync(long documentId)` | Deletes the document with its chunks, vectors and keyword index rows, and lowers the document count of every collection it belonged to. A missing id is logged and ignored. |
-| `Task ReindexDocumentAsync(long documentId, CancellationToken ct = default)` | Extracts the text again first. On success it removes the old chunks, vectors and keyword rows, resets the status to `"pending"` and raises `DocumentPendingIndexing`. When the source file is missing or extraction fails, the document is marked `"failed"` and its current index data is kept. |
+| `Task ReindexDocumentAsync(long documentId, CancellationToken ct = default)` | Extracts the text again first. On success it removes the old chunks, vectors and keyword rows, resets the status to `"pending"` and raises `DocumentPendingIndexing`. A title the document has, and metadata that records its source address, are kept. When the source file is missing or extraction fails, the document is marked `"failed"` and its current index data is kept. |
 | `Task<DocumentEntity?> GetDocumentByHashAsync(string contentHash)` | Finds a document by its SHA-256 content hash. |
 | `Task<long> GetTotalDocumentCountAsync()` | Number of documents. |
 | `Task<long> GetTotalStorageBytesAsync()` | Sum of `FileSizeBytes`. |
@@ -1782,10 +1782,8 @@ chunks, stores the vectors and writes the keyword (FTS5) rows.
 | Method | Description |
 |--------|-------------|
 | `Task InitializeAsync(CancellationToken ct = default)` | Initializes the vector store, recovers interrupted work and starts the background loop. |
-| `Task IndexDocumentAsync(long documentId, CancellationToken ct = default)` | Queues one document for the background loop. `InvalidOperationException` when the document does not exist. |
-| `Task ReindexAllAsync(IProgress<(int Processed, int Total)>? progress = null, CancellationToken ct = default)` | Removes the chunks, vectors and keyword rows of every completed or failed document, resets it to `"pending"` and queues it. |
 | `Task<int> GetQueueLengthAsync()` | Documents waiting in the in-memory queue plus the one being processed. |
-| `Task<int> GetProcessedCountAsync()` | Number of completed jobs in the indexing job history (`IndexingJobEntity`). |
+| `Task<int> GetIndexedDocumentCountAsync()` | Number of documents that are indexed and can be searched. |
 
 ---
 

@@ -921,14 +921,15 @@ public partial class KnowledgeVaultViewModel : ObservableObject, IDisposable
 
         try
         {
+            // Before the call: the document can be indexed before it returns
             var item = FindRow(id);
             if (item is not null)
             {
-                item.IndexingStatus = "processing";
+                item.IndexingStatus = "pending";
                 item.IndexingError = null;
             }
 
-            await _indexingService.IndexDocumentAsync(id);
+            await _documentService.ReindexDocumentAsync(id);
             await CheckIndexingStatusAsync();
 
             Log.Information("Document queued for re-indexing: {DocumentId}", id);

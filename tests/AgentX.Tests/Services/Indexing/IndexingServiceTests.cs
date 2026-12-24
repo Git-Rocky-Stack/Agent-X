@@ -6,6 +6,7 @@ using AgentX.Core.Data.Entities;
 using AgentX.Core.Data.VectorDb;
 using AgentX.Core.Documents;
 using AgentX.Core.Documents.Models;
+using AgentX.Core.Helpers;
 using AgentX.Core.Search;
 using AgentX.Core.Services.Indexing;
 using AgentX.Core.Services.Plugins;
@@ -274,6 +275,29 @@ public sealed class IndexingServiceTests : IDisposable
         document.ExtractedTitle.Should().Be("Title recorded at import");
     }
 
+    [Fact]
+    public async Task DocumentExtractedByTheIndexer_IsRecordedWithTheHashAndSizeOfTheFileItRead()
+    {
+        // The file changed between its import and its turn in the queue. With the old hash the
+        // vault would take the indexed version for a new file, and the watcher for a changed one.
+        var path = WriteFile("late.txt", "the version that was imported");
+        var id = SeedDocument("late.txt", path, status: "pending");
+        File.WriteAllText(path, "the version that is indexed, which is longer");
+
+        var service = NewService();
+        var indexed = WhenIndexed(service);
+        await service.InitializeAsync();
+        await indexed.WaitAsync(WaitLimit);
+        await StopAsync(service);
+
+        using var db = NewContext();
+        var document = await db.Documents.SingleAsync(d => d.Id == id);
+        var file = new FileInfo(path);
+        document.ContentHash.Should().Be(await HashHelper.ComputeFileHashAsync(path));
+        document.FileSizeBytes.Should().Be(file.Length);
+        document.FileModifiedAt.Ticks.Should().Be(file.LastWriteTimeUtc.Ticks);
+    }
+
     // Recovery and queue state
 
     [Fact]
@@ -355,20 +379,13 @@ public sealed class IndexingServiceTests : IDisposable
     public async Task GetQueueLengthAsync_CountsTheInMemoryBacklog()
     {
         // It used to count indexing_jobs rows, which reads 0 or 1 whatever the backlog.
-        var ids = new[]
-        {
-            SeedDocument("a.txt", WriteFile("a.txt", "a"), status: "completed"),
-            SeedDocument("b.txt", WriteFile("b.txt", "b"), status: "completed"),
-            SeedDocument("c.txt", WriteFile("c.txt", "c"), status: "completed"),
-        };
+        var documents = new Mock<IDocumentService>();
+        var service = NewService(documentService: documents.Object); // not initialized: nothing drains the queue
 
-        var service = NewService(); // not initialized: nothing drains the queue
-        foreach (var id in ids)
+        foreach (var id in new[] { 1L, 2L, 3L, 1L }) // the last is already queued: not counted twice
         {
-            await service.IndexDocumentAsync(id);
+            documents.Raise(d => d.DocumentPendingIndexing += null, new DocumentPendingIndexingEventArgs(id, null));
         }
-
-        await service.IndexDocumentAsync(ids[0]); // already queued: not counted twice
 
         (await service.GetQueueLengthAsync()).Should().Be(3);
     }

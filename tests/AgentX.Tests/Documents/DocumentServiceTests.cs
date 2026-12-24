@@ -4,6 +4,7 @@ using AgentX.Core.Data.Entities;
 using AgentX.Core.Data.VectorDb;
 using AgentX.Core.Documents;
 using AgentX.Core.Documents.Models;
+using AgentX.Core.Documents.Processors;
 using AgentX.Core.Helpers;
 using AgentX.Core.Search;
 using AgentX.Core.Services.Plugins;
@@ -1581,6 +1582,113 @@ public sealed class DocumentServiceTests : IDisposable
         doc.ChunkCount.Should().Be(0);
         (await fresh.DocumentChunks.CountAsync()).Should().Be(0);
         h.Processor.ProcessedPaths.Should().Contain(path);
+    }
+
+    [Fact]
+    public async Task ReindexDocumentAsync_KeepsTheNameAndSourceTheImportRecorded()
+    {
+        // An email is stored as a text file with a hashed name. Its subject and address exist
+        // only on the document, so the file cannot give them back.
+        var h = NewHarness();
+        var path = h.WriteFile("3f9a.txt", "first version");
+        var imported = await h.Service.ImportExternalContentAsync(
+            path, "EmailMessage", "Quarterly numbers", sourceUrl: "https://mail.example.com/42");
+        var originalHash = imported.ContentHash;
+        File.WriteAllText(path, "second version, a little longer");
+
+        await h.Service.ReindexDocumentAsync(imported.Id);
+
+        using var fresh = h.Fresh();
+        var doc = await fresh.Documents.SingleAsync();
+        doc.ExtractedTitle.Should().Be("Quarterly numbers");
+        doc.MetadataJson.Should().Contain("https://mail.example.com/42");
+        doc.ContentHash.Should().NotBe(originalHash, "the hash describes the file, which changed");
+        doc.FileSizeBytes.Should().Be(new FileInfo(path).Length);
+    }
+
+    [Fact]
+    public async Task ReindexDocumentAsync_KeepsATitleTheUserSet()
+    {
+        var h = NewHarness();
+        var imported = await h.Service.ImportFileAsync(h.WriteFile("titled.txt"));
+        await h.Service.SetExtractedTitleAsync(imported.Id, "The title I chose");
+
+        await h.Service.ReindexDocumentAsync(imported.Id);
+
+        using var fresh = h.Fresh();
+        (await fresh.Documents.SingleAsync()).ExtractedTitle.Should().Be("The title I chose");
+    }
+
+    [Fact]
+    public async Task ReindexDocumentAsync_FillsATitleThatWasMissing()
+    {
+        var h = NewHarness();
+        var path = h.WriteFile("untitled.txt");
+        long id = 0;
+        h.Seed(ctx =>
+        {
+            var d = NewDoc(fileName: "untitled.txt", filePath: path, status: "failed");
+            d.ExtractedTitle = null;
+            ctx.Documents.Add(d);
+            ctx.SaveChanges();
+            id = d.Id;
+        });
+
+        await h.Service.ReindexDocumentAsync(id);
+
+        using var fresh = h.Fresh();
+        (await fresh.Documents.SingleAsync()).ExtractedTitle.Should().Be("Stub Title");
+    }
+
+    [Fact]
+    public async Task FileSavedWhileItsTextIsRead_IsRecordedWithTheSizeThatWasRead()
+    {
+        // With the size of the newer version on the document, the folder watcher would take the
+        // file for unchanged and the newer text would never be indexed.
+        var growWhileReading = false;
+        var processor = new StubProcessor([".txt"], path =>
+        {
+            if (growWhileReading)
+            {
+                File.AppendAllText(path, " and more");
+            }
+
+            return new ProcessedDocument { FilePath = path, ExtractedText = "text" };
+        });
+        var h = NewHarness(processor);
+
+        var path = h.WriteFile("growing.txt", "12345");
+        growWhileReading = true;
+        var imported = await h.Service.ImportFileAsync(path);
+        imported.FileSizeBytes.Should().Be(5);
+
+        var sizeBefore = new FileInfo(path).Length;
+        await h.Service.ReindexDocumentAsync(imported.Id);
+
+        using var fresh = h.Fresh();
+        (await fresh.Documents.SingleAsync()).FileSizeBytes.Should().Be(sizeBefore);
+    }
+
+    [Fact]
+    public async Task ReindexDocumentAsync_DropsTheTranscriptionErrorOfAnEarlierVersion()
+    {
+        // Left in place, the error would select the recording again after every model download.
+        var h = NewHarness();
+        var path = h.WriteFile("talk.txt");
+        long id = 0;
+        h.Seed(ctx =>
+        {
+            var d = NewDoc(fileName: "talk.txt", filePath: path);
+            d.MetadataJson = "{\"custom\":{" + AudioProcessor.LegacyTranscriptionErrorMarker + "\"ModelMissing\"}}";
+            ctx.Documents.Add(d);
+            ctx.SaveChanges();
+            id = d.Id;
+        });
+
+        await h.Service.ReindexDocumentAsync(id);
+
+        using var fresh = h.Fresh();
+        ((await fresh.Documents.SingleAsync()).MetadataJson ?? "").Should().NotContain(AudioProcessor.LegacyTranscriptionErrorMarker);
     }
 
     [Fact]

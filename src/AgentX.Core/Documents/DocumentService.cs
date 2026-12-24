@@ -21,6 +21,12 @@ namespace AgentX.Core.Documents;
 /// </summary>
 public sealed class DocumentService : IDocumentService
 {
+    /// <summary>
+    /// The metadata key under which an import records where the content came from. The web
+    /// import uses the same key.
+    /// </summary>
+    private const string SourceUrlKey = "sourceUrl";
+
     private readonly AgentXDbContext _db;
     private readonly IReadOnlyList<IDocumentProcessor> _processors;
     private readonly IPluginDocumentProcessorSource? _pluginProcessors;
@@ -103,10 +109,10 @@ public sealed class DocumentService : IDocumentService
 
         // 2. Compute file hash for duplicate detection
         _logger.Debug("Computing hash for file: {FilePath}", filePath);
-        var contentHash = await HashHelper.ComputeFileHashAsync(filePath, ct);
+        var file = await FileFingerprint.ReadAsync(filePath, ct);
 
         // 3. Check for duplicate by content hash
-        var existingDoc = await GetDocumentByHashAsync(contentHash);
+        var existingDoc = await GetDocumentByHashAsync(file.ContentHash);
         if (existingDoc is not null)
         {
             if (!allowDuplicate)
@@ -136,28 +142,24 @@ public sealed class DocumentService : IDocumentService
         _logger.Debug("Processing file with {Processor}: {FilePath}", processor.GetType().Name, filePath);
         var (processed, extractionError) = await TryExtractAsync(processor, filePath, ct);
 
-        // 6. Gather file system metadata
-        var fileInfo = new FileInfo(filePath);
-        var metadataJson = processed is null ? null : SerializeMetadata(processed.Metadata);
-
-        // 7. Create DocumentEntity
+        // 6. Create DocumentEntity
         var entity = new DocumentEntity
         {
             FileName = Path.GetFileName(filePath),
             FilePath = Path.GetFullPath(filePath),
             FileType = extension.TrimStart('.').ToLowerInvariant(),
             MimeType = GetMimeType(extension),
-            FileSizeBytes = fileInfo.Length,
-            ContentHash = contentHash,
+            FileSizeBytes = file.SizeBytes,
+            ContentHash = file.ContentHash,
             ImportedAt = DateTime.UtcNow,
-            FileModifiedAt = fileInfo.LastWriteTimeUtc,
+            FileModifiedAt = file.ModifiedAtUtc,
             IndexingStatus = extractionError is null ? "pending" : "failed",
             IndexingError = extractionError,
             PageCount = processed?.PageCount ?? 0,
             WordCount = processed?.WordCount ?? 0,
             ExtractedTitle = processed?.ExtractedTitle,
             Language = processed?.Language,
-            MetadataJson = metadataJson
+            MetadataJson = SerializeMetadata(processed?.Metadata)
         };
 
         _db.Documents.Add(entity);
@@ -176,7 +178,7 @@ public sealed class DocumentService : IDocumentService
                 entity.FileName, entity.Id, extractionError);
         }
 
-        // 8. Associate with collection if specified
+        // 7. Associate with collection if specified
         if (collectionId.HasValue)
         {
             if (!await AddToCollectionAsync(entity.Id, collectionId.Value, ct))
@@ -225,16 +227,14 @@ public sealed class DocumentService : IDocumentService
                 $"No processor found for file '{filePath}'. Supported types: {string.Join(", ", GetSupportedExtensions())}");
         }
 
+        var file = await FileFingerprint.ReadAsync(filePath, ct);
         var (processed, extractionError) = await TryExtractAsync(processor, filePath, ct);
-
-        var fileInfo = new FileInfo(filePath);
-        var contentHash = await HashHelper.ComputeFileHashAsync(filePath, ct);
 
         // Store the source URL in metadata if provided
         var metadata = processed?.Metadata ?? new DocumentMetadata();
         if (!string.IsNullOrWhiteSpace(sourceUrl))
         {
-            metadata.Custom["sourceUrl"] = sourceUrl;
+            metadata.Custom[SourceUrlKey] = sourceUrl;
         }
 
         var metadataJson = SerializeMetadata(metadata);
@@ -245,10 +245,10 @@ public sealed class DocumentService : IDocumentService
             FilePath = Path.GetFullPath(filePath),
             FileType = fileTypeOverride, // Preserve semantic type (CalendarEvent, EmailMessage, etc.)
             MimeType = "text/plain",
-            FileSizeBytes = fileInfo.Length,
-            ContentHash = contentHash,
+            FileSizeBytes = file.SizeBytes,
+            ContentHash = file.ContentHash,
             ImportedAt = DateTime.UtcNow,
-            FileModifiedAt = fileInfo.LastWriteTimeUtc,
+            FileModifiedAt = file.ModifiedAtUtc,
             IndexingStatus = extractionError is null ? "pending" : "failed",
             IndexingError = extractionError,
             PageCount = processed?.PageCount ?? 0,
@@ -745,11 +745,11 @@ public sealed class DocumentService : IDocumentService
         // Hash and extract BEFORE touching the existing index data. If either throws, the
         // document keeps its current chunks and vectors, and no half-finished deletes are
         // left pending in the shared change tracker for some later SaveChanges to flush.
-        string newHash;
+        FileFingerprint file;
         ProcessedDocument processed;
         try
         {
-            newHash = await HashHelper.ComputeFileHashAsync(document.FilePath, ct);
+            file = await FileFingerprint.ReadAsync(document.FilePath, ct);
             processed = await processor.ProcessAsync(document.FilePath, ct);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
@@ -758,8 +758,6 @@ public sealed class DocumentService : IDocumentService
             await MarkFailedAsync(document, DescribeExtractionFailure(ex));
             throw;
         }
-
-        var fileInfo = new FileInfo(document.FilePath);
 
         // Extraction succeeded: remove the previous version's index data and hand the document
         // back to the queue in one step, so a failure keeps the previous version searchable and
@@ -773,15 +771,26 @@ public sealed class DocumentService : IDocumentService
             await RemoveFromKeywordIndexAsync(documentId, "re-index", ct);
             await _db.DocumentChunks.Where(c => c.DocumentId == documentId).ExecuteDeleteAsync(ct);
 
-            // Update document metadata
-            document.ContentHash = newHash;
-            document.FileSizeBytes = fileInfo.Length;
-            document.FileModifiedAt = fileInfo.LastWriteTimeUtc;
+            document.ContentHash = file.ContentHash;
+            document.FileSizeBytes = file.SizeBytes;
+            document.FileModifiedAt = file.ModifiedAtUtc;
             document.PageCount = processed.PageCount;
             document.WordCount = processed.WordCount;
-            document.ExtractedTitle = processed.ExtractedTitle;
             document.Language = processed.Language;
-            document.MetadataJson = SerializeMetadata(processed.Metadata);
+
+            // The title can be the subject of an email, the name of a web page or one the user
+            // chose, and the file cannot give those back. The same goes for the address of
+            // the source in the metadata.
+            if (string.IsNullOrWhiteSpace(document.ExtractedTitle))
+            {
+                document.ExtractedTitle = processed.ExtractedTitle;
+            }
+
+            if (document.MetadataJson?.Contains(SourceUrlKey, StringComparison.Ordinal) != true)
+            {
+                document.MetadataJson = SerializeMetadata(processed.Metadata);
+            }
+
             document.ChunkCount = 0;
             document.IndexingStatus = "pending";
             document.IndexingError = null;

@@ -13,21 +13,6 @@ public interface IIndexingService : IDisposable
     Task InitializeAsync(CancellationToken ct = default);
 
     /// <summary>
-    /// Indexes a single document: re-processes the file, chunks the text,
-    /// generates embeddings, and stores them in the vector database.
-    /// </summary>
-    /// <param name="documentId">The ID of the document to index.</param>
-    /// <param name="ct">Cancellation token.</param>
-    Task IndexDocumentAsync(long documentId, CancellationToken ct = default);
-
-    /// <summary>
-    /// Re-indexes all completed documents. Useful after changing chunking or embedding settings.
-    /// </summary>
-    /// <param name="progress">Optional progress reporter with (processed, total) counts.</param>
-    /// <param name="ct">Cancellation token.</param>
-    Task ReindexAllAsync(IProgress<(int Processed, int Total)>? progress = null, CancellationToken ct = default);
-
-    /// <summary>
     /// Returns the number of documents currently waiting in the indexing queue.
     /// </summary>
     Task<int> GetQueueLengthAsync();
