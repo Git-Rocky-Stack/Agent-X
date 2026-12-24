@@ -18,7 +18,6 @@ public sealed class CachedEmbeddingServiceTests
     {
         // Setup default configuration
         _configuration.Setup(c => c.EmbeddingCacheExpirationMinutes).Returns(60);
-        _configuration.Setup(c => c.DefaultEmbeddingModel).Returns("test-model");
 
         // Setup inner service
         _innerService.Setup(s => s.Dimensions).Returns(384);

@@ -15,7 +15,6 @@ public sealed class EmbeddingServiceTests
     {
         _configuration.Setup(c => c.EmbeddingBatchSize).Returns(2);
         _configuration.Setup(c => c.DefaultEmbeddingDimensions).Returns(384);
-        _configuration.Setup(c => c.DefaultEmbeddingModel).Returns("all-minilm");
     }
 
     private EmbeddingService CreateService() => new(_aiService.Object, _configuration.Object);

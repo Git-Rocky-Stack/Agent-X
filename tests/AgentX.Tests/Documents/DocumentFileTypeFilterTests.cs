@@ -25,6 +25,14 @@ public sealed class DocumentFileTypeFilterTests
         DocumentFileTypeFilter.Resolve(DocumentFileTypeFilter.Image).Should().BeEquivalentTo(expected);
     }
 
+    [Fact]
+    public void Resolve_Word_IsEveryExtensionTheWordProcessorReads()
+    {
+        var expected = new DocxProcessor().SupportedExtensions.Select(e => e.TrimStart('.').ToLowerInvariant());
+
+        DocumentFileTypeFilter.Resolve(DocumentFileTypeFilter.Word).Should().BeEquivalentTo(expected);
+    }
+
     [Theory]
     [InlineData("pdf", "pdf")]
     [InlineData(".PDF", "pdf")]
@@ -38,6 +46,7 @@ public sealed class DocumentFileTypeFilterTests
     [InlineData(DocumentFileTypeFilter.Word, "docx")]
     [InlineData(DocumentFileTypeFilter.Text, "txt")]
     [InlineData(DocumentFileTypeFilter.Text, "md")]
+    [InlineData(DocumentFileTypeFilter.Text, "mdx")]
     [InlineData(DocumentFileTypeFilter.Audio, "mp3")]
     public void Resolve_AFamily_HoldsItsTypes(string filter, string expected)
     {

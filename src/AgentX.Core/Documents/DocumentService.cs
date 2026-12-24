@@ -516,9 +516,7 @@ public sealed class DocumentService : IDocumentService
     {
         IQueryable<DocumentEntity> query = _db.Documents.AsNoTracking();
 
-        // File type filter: one type, or a category ("code", "image") that covers every
-        // extension its processor reads. FileType holds the extension without the dot, so the
-        // categories never matched anything when compared as a type.
+        // File type filter: one type, or a family of them (DocumentFileTypeFilter).
         if (!string.IsNullOrWhiteSpace(fileTypeFilter))
         {
             var fileTypes = DocumentFileTypeFilter.Resolve(fileTypeFilter).ToArray();
@@ -1156,13 +1154,12 @@ public sealed class DocumentService : IDocumentService
         {
             ".pdf" => "application/pdf",
             ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-            ".doc" => "application/msword",
             ".txt" => "text/plain",
             ".csv" => "text/csv",
             ".log" => "text/plain",
             ".xml" => "application/xml",
             ".json" => "application/json",
-            ".md" or ".markdown" => "text/markdown",
+            ".md" or ".mdx" or ".markdown" => "text/markdown",
             ".html" => "text/html",
             ".css" => "text/css",
             ".js" => "application/javascript",

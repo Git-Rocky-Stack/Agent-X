@@ -36,9 +36,6 @@ public interface IRagConfiguration
     /// <summary>Default target chunk size in tokens (approximate words).</summary>
     int DefaultChunkSize { get; }
 
-    /// <summary>Default token overlap between consecutive chunks.</summary>
-    int DefaultChunkOverlap { get; }
-
     /// <summary>Maximum allowed chunk size (hard limit for safety).</summary>
     int MaxChunkSize { get; }
 
@@ -46,9 +43,6 @@ public interface IRagConfiguration
     int MinChunkSize { get; }
 
     // -- Embedding Configuration --
-
-    /// <summary>Default embedding model name (e.g., "all-minilm", "nomic-embed-text").</summary>
-    string DefaultEmbeddingModel { get; }
 
     /// <summary>Expected embedding dimensions for the default model.</summary>
     int DefaultEmbeddingDimensions { get; }
@@ -73,9 +67,6 @@ public interface IRagConfiguration
     /// <summary>Weight for recency in context selection (0.0-1.0).</summary>
     double RecencyWeight { get; }
 
-    /// <summary>Minimum tokens required for recall augmentation.</summary>
-    int MinRecallBudgetTokens { get; }
-
     // -- Semantic Memory Configuration --
 
     /// <summary>Default temporal decay rate for memories (0.0 = no decay, higher = faster fade).</summary>
@@ -83,12 +74,6 @@ public interface IRagConfiguration
 
     /// <summary>Days before full decay is applied to memory importance.</summary>
     int MemoryDaysBeforeFullDecay { get; }
-
-    /// <summary>Minimum semantic similarity to create associative memory links (0.0-1.0).</summary>
-    float AssociativeLinkThreshold { get; }
-
-    /// <summary>Maximum number of memories to retrieve for a query.</summary>
-    int MaxMemoriesPerQuery { get; }
 
     // -- Reranking Configuration --
 
@@ -163,14 +148,6 @@ public interface IRagConfiguration
     /// The mask string used when redacting PII (default "***").
     /// </summary>
     string PiiRedactionMask { get; }
-
-    // -- Research Mode Configuration --
-
-    /// <summary>Whether web search integration is enabled for Research Mode.</summary>
-    bool EnableResearchMode { get; }
-
-    /// <summary>Maximum number of web search results to retrieve in Research Mode.</summary>
-    int ResearchMaxWebResults { get; }
 
     // -- Validation --
 

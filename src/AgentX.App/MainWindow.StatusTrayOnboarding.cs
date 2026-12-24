@@ -95,8 +95,7 @@ public sealed partial class MainWindow
         QueueDigits.Value = state.IsIndexing ? state.IndexingQueueLength : 0;
         VaultDigits.Value = (int)Math.Min(state.DocumentCount, int.MaxValue);
 
-        // LOCAL/NET privacy lamp: re-evaluated on every poll so the posture
-        // is always one glance away (AX-QA-008 state-aware disclosure).
+        // The Local/Network lamp follows the settings: it is worked out anew on every poll.
         _ = UpdatePrivacyLampAsync();
 
         _systemTrayService.UpdateTooltip(ProviderStatusText.TrayTooltip(

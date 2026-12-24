@@ -30,9 +30,6 @@ public sealed class RagConfigurationOptions
     /// <summary>Default target chunk size in tokens.</summary>
     public int DefaultChunkSize { get; set; } = 512;
 
-    /// <summary>Default token overlap between chunks.</summary>
-    public int DefaultChunkOverlap { get; set; } = 50;
-
     /// <summary>Maximum allowed chunk size.</summary>
     public int MaxChunkSize { get; set; } = 768;
 
@@ -40,9 +37,6 @@ public sealed class RagConfigurationOptions
     public int MinChunkSize { get; set; } = 128;
 
     // -- Embedding Configuration --
-
-    /// <summary>Default embedding model name.</summary>
-    public string DefaultEmbeddingModel { get; set; } = "all-minilm";
 
     /// <summary>Expected embedding dimensions.</summary>
     public int DefaultEmbeddingDimensions { get; set; } = 384;
@@ -64,9 +58,6 @@ public sealed class RagConfigurationOptions
     /// <summary>Weight for recency (0.0-1.0).</summary>
     public double RecencyWeight { get; set; } = 0.10;
 
-    /// <summary>Minimum tokens for recall augmentation.</summary>
-    public int MinRecallBudgetTokens { get; set; } = 48;
-
     // -- Semantic Memory Configuration --
 
     /// <summary>Default temporal decay rate.</summary>
@@ -74,12 +65,6 @@ public sealed class RagConfigurationOptions
 
     /// <summary>Days before full decay.</summary>
     public int MemoryDaysBeforeFullDecay { get; set; } = 90;
-
-    /// <summary>Threshold for associative memory links.</summary>
-    public float AssociativeLinkThreshold { get; set; } = 0.85f;
-
-    /// <summary>Maximum memories per query.</summary>
-    public int MaxMemoriesPerQuery { get; set; } = 10;
 
     // -- Reranking Configuration --
 
@@ -123,14 +108,6 @@ public sealed class RagConfigurationOptions
 
     /// <summary>Mask string used when redacting PII.</summary>
     public string PiiRedactionMask { get; set; } = "***";
-
-    // -- Research Mode Configuration --
-
-    /// <summary>Enable web search research mode.</summary>
-    public bool EnableResearchMode { get; set; } = false;
-
-    /// <summary>Max web search results.</summary>
-    public int ResearchMaxWebResults { get; set; } = 10;
 }
 
 /// <summary>
@@ -160,11 +137,9 @@ public sealed class RagConfiguration : IRagConfiguration
     public int RetrievalCap => _options.RetrievalCap;
 
     public int DefaultChunkSize => _options.DefaultChunkSize;
-    public int DefaultChunkOverlap => _options.DefaultChunkOverlap;
     public int MaxChunkSize => _options.MaxChunkSize;
     public int MinChunkSize => _options.MinChunkSize;
 
-    public string DefaultEmbeddingModel => _options.DefaultEmbeddingModel;
     public int DefaultEmbeddingDimensions => _options.DefaultEmbeddingDimensions;
     public int EmbeddingCacheExpirationMinutes => _options.EmbeddingCacheExpirationMinutes;
     public int EmbeddingBatchSize => _options.EmbeddingBatchSize;
@@ -172,12 +147,9 @@ public sealed class RagConfiguration : IRagConfiguration
     public double SemanticWeight => _options.SemanticWeight;
     public double LexicalWeight => _options.LexicalWeight;
     public double RecencyWeight => _options.RecencyWeight;
-    public int MinRecallBudgetTokens => _options.MinRecallBudgetTokens;
 
     public double MemoryDecayRate => _options.MemoryDecayRate;
     public int MemoryDaysBeforeFullDecay => _options.MemoryDaysBeforeFullDecay;
-    public float AssociativeLinkThreshold => _options.AssociativeLinkThreshold;
-    public int MaxMemoriesPerQuery => _options.MaxMemoriesPerQuery;
 
     public bool EnableLlmReranking => _options.EnableLlmReranking;
     public int RerankerMaxTokens => _options.RerankerMaxTokens;
@@ -194,9 +166,6 @@ public sealed class RagConfiguration : IRagConfiguration
 
     public bool EnablePiiRedaction => _options.EnablePiiRedaction;
     public string PiiRedactionMask => _options.PiiRedactionMask;
-
-    public bool EnableResearchMode => _options.EnableResearchMode;
-    public int ResearchMaxWebResults => _options.ResearchMaxWebResults;
 
     // -- Validation --
 
@@ -225,12 +194,8 @@ public sealed class RagConfiguration : IRagConfiguration
             errors.Add($"MaxChunkSize ({MaxChunkSize}) must be >= MinChunkSize ({MinChunkSize}).");
         if (DefaultChunkSize < MinChunkSize || DefaultChunkSize > MaxChunkSize)
             errors.Add($"DefaultChunkSize ({DefaultChunkSize}) must be between MinChunkSize and MaxChunkSize.");
-        if (DefaultChunkOverlap >= DefaultChunkSize)
-            errors.Add("DefaultChunkOverlap must be less than DefaultChunkSize.");
 
         // Validate embedding parameters
-        if (string.IsNullOrWhiteSpace(DefaultEmbeddingModel))
-            errors.Add("DefaultEmbeddingModel cannot be empty.");
         if (DefaultEmbeddingDimensions <= 0)
             errors.Add("DefaultEmbeddingDimensions must be positive.");
         if (EmbeddingCacheExpirationMinutes < 0)
@@ -254,10 +219,6 @@ public sealed class RagConfiguration : IRagConfiguration
             errors.Add("MemoryDecayRate must be between 0 and 1.");
         if (MemoryDaysBeforeFullDecay <= 0)
             errors.Add("MemoryDaysBeforeFullDecay must be positive.");
-        if (AssociativeLinkThreshold < 0 || AssociativeLinkThreshold > 1)
-            errors.Add("AssociativeLinkThreshold must be between 0 and 1.");
-        if (MaxMemoriesPerQuery <= 0)
-            errors.Add("MaxMemoriesPerQuery must be positive.");
 
         // Validate reranking parameters
         if (RerankerMaxTokens <= 0)
@@ -288,10 +249,6 @@ public sealed class RagConfiguration : IRagConfiguration
         // Validate PII parameters
         if (EnablePiiRedaction && string.IsNullOrEmpty(PiiRedactionMask))
             errors.Add("PiiRedactionMask cannot be empty when EnablePiiRedaction is true.");
-
-        // Validate research mode parameters
-        if (ResearchMaxWebResults <= 0)
-            errors.Add("ResearchMaxWebResults must be positive.");
 
         if (errors.Count > 0)
         {

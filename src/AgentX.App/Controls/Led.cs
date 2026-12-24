@@ -8,8 +8,7 @@ namespace AgentX.App.Controls;
 
 /// <summary>
 /// A domed LED in a chrome collar. It strikes with three quick flashes as it comes on, then holds
-/// steady; only work in progress, when <see cref="IsBusy"/> is set, keeps blinking. With animations
-/// turned off in Windows it simply changes.
+/// steady. With animations turned off in Windows it simply changes.
 /// </summary>
 public sealed partial class Led : Control
 {
@@ -18,8 +17,6 @@ public sealed partial class Led : Control
     /// <summary>The strike: brightness over time in milliseconds.</summary>
     private static readonly (int At, double Level)[] StrikeKeys =
         [(0, 0.1), (66, 1), (154, 0.15), (264, 1), (352, 0.2), (462, 1)];
-
-    private static readonly (int At, double Level)[] BlinkKeys = [(0, 1), (667, 1), (678, 0.18), (1150, 0.18)];
 
     private Image? _lit;
     private FrameworkElement? _flatDisc;
@@ -42,17 +39,6 @@ public sealed partial class Led : Control
     {
         get => (LampState)GetValue(StateProperty);
         set => SetValue(StateProperty, value);
-    }
-
-    public static readonly DependencyProperty IsBusyProperty = DependencyProperty.Register(
-        nameof(IsBusy), typeof(bool), typeof(Led),
-        new PropertyMetadata(false, static (d, _) => ((Led)d).Show(strike: true)));
-
-    /// <summary>Blinks for as long as work is going on.</summary>
-    public bool IsBusy
-    {
-        get => (bool)GetValue(IsBusyProperty);
-        set => SetValue(IsBusyProperty, value);
     }
 
     private static bool AnimationsEnabled
@@ -96,19 +82,16 @@ public sealed partial class Led : Control
         if (colour is null) return;
 
         _lit.Source = Art.Get($"led-{colour}");
-        if (!AnimationsEnabled) return;
-
-        if (IsBusy) Play(flat, BlinkKeys, RepeatBehavior.Forever);
-        else if (strike && IsLoaded) Play(flat, StrikeKeys, new RepeatBehavior(1));
+        if (strike && IsLoaded && AnimationsEnabled) Strike(flat);
     }
 
-    private void Play(FrameworkElement flat, (int At, double Level)[] keys, RepeatBehavior repeat)
+    private void Strike(FrameworkElement flat)
     {
-        _motion = new Storyboard { RepeatBehavior = repeat };
+        _motion = new Storyboard();
         foreach (var target in new DependencyObject[] { _lit!, flat })
         {
-            var brightness = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromMilliseconds(keys[^1].At) };
-            foreach (var (at, level) in keys)
+            var brightness = new DoubleAnimationUsingKeyFrames { Duration = TimeSpan.FromMilliseconds(StrikeKeys[^1].At) };
+            foreach (var (at, level) in StrikeKeys)
             {
                 brightness.KeyFrames.Add(new LinearDoubleKeyFrame { KeyTime = TimeSpan.FromMilliseconds(at), Value = level });
             }

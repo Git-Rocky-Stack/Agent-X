@@ -21,10 +21,7 @@ public partial class MarkdownProcessor : IDocumentProcessor
 {
     private static readonly ILogger Log = Serilog.Log.ForContext<MarkdownProcessor>();
 
-    private static readonly HashSet<string> Extensions = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ".md", ".mdx", ".markdown"
-    };
+    private static readonly HashSet<string> Extensions = SupportedFileTypes.Markdown;
 
     /// <summary>
     /// Markdig pipeline configuration used for parsing. Includes common extensions for

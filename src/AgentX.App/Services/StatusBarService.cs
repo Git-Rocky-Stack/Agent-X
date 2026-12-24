@@ -72,8 +72,7 @@ public sealed class StatusBarService : IStatusBarService
 
     /// <summary>
     /// Performs a single poll cycle and raises <see cref="StateChanged"/>.
-    /// Called by the delayed initial check. Subsequent cycles are driven by
-    /// the MainWindow's DispatcherTimer (which calls this method via Tick).
+    /// Called by the delayed initial check, and after that by the main window's timer.
     /// </summary>
     public async Task PollAsync()
     {

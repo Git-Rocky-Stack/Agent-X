@@ -602,9 +602,7 @@ public class ChatService : IChatService
     }
 
     /// <summary>
-    /// Reads current settings and constructs <see cref="ChatOptions"/>.
-    /// Because ChatOptions is being created by a parallel agent, this method
-    /// builds it from the AppSettings values.
+    /// The <see cref="ChatOptions"/> the current settings ask for.
     /// </summary>
     private async Task<ChatOptions?> BuildChatOptionsAsync()
     {
