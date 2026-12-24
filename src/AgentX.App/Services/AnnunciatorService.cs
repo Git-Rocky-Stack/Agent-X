@@ -145,10 +145,10 @@ public sealed class AnnunciatorService : IAnnunciatorService
                 var latest = overview.RecentRuns
                     .OrderByDescending(r => r.StartedAt)
                     .FirstOrDefault();
+                // A run the user stopped is no fault
                 _jobsLastRunFailed = latest is not null &&
                     (latest.HasErrorPreview ||
-                     latest.Status.Contains("fail", StringComparison.OrdinalIgnoreCase) ||
-                     latest.Status.Contains("cancel", StringComparison.OrdinalIgnoreCase));
+                     latest.Status.Contains("fail", StringComparison.OrdinalIgnoreCase));
             }
             catch (Exception ex)
             {
