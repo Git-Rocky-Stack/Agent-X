@@ -10,6 +10,55 @@ The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.
 
 Nothing yet.
 
+## [2.4.0] - 2026-12-23 - "Preset"
+
+Workspace Profiles do what their name says, and Agent-X moves to a supported .NET.
+
+**Before you upgrade**
+
+- A profile you marked as default starts to work: Agent-X uses it from the next start. The strip at
+  the bottom of the window names it, and **Stop Using** on the Profiles page ends it.
+- There is no database migration. Databases written by 2.3.0 open unchanged.
+- Building from source needs the .NET 10 SDK, 10.0.405 or later. The Android companion also needs
+  JDK 21.
+
+### Added
+
+- **Use Profile** on the Profiles page. While a profile is in use, its model answers in every place
+  that uses the chat model, and Ask Your Files and Semantic Search start with its collections. The
+  model in Settings is not changed, and **Stop Using** returns to it.
+- **Use this profile when Agent-X starts** replaces the default mark that did nothing.
+- The strip names the profile in use beside the model, and the Model lamp says it.
+- **One entry for several collections**: the collection lists of Ask Your Files and Semantic Search
+  offer the collections of the profile in use as one choice.
+- **`THIRD-PARTY-NOTICES.txt`**: every package, native library, font and AI model Agent-X is built
+  with, with version, copyright and license text. It is installed with the app, and
+  **Open Third-Party Notices** in the Terms of Service opens it.
+
+### Changed
+
+- The app, its tools and its tests run on .NET 10 (supported until November 2028), with C# 14 and
+  EF Core 10. Support for .NET 8 ended on November 10, 2026. An installed Agent-X brings its own
+  runtime, so there is nothing to install.
+- The Android companion is built with .NET MAUI 10.
+- The model of a profile is picked from the installed ones, where it was typed. A model the provider
+  does not have is pointed out, and the model from Settings answers.
+- The published app is about 460 MB smaller. It carried the browser driver for macOS and Linux.
+
+### Fixed
+
+- A start that was ended while the database was being upgraded cannot make the next start wait
+  without end.
+- The Notes field of a profile says that they are for you and not part of what the model is told.
+
+### For developers
+
+- A search takes a `CollectionSet` where it took one collection ID, so it can look in several
+  (`SearchQuery.Collections`, `SearchHistoryEntry.Collections`, `IRagPipeline`).
+  `RagResponse.CollectionScope`, which nothing read, is gone.
+- `IActiveProfileService` holds the profile in use, and `IAiService.UseProfileModelAsync` applies its
+  model without writing it to the settings.
+
 ## [2.3.0] - 2026-12-23 - "Solid State"
 
 A redesign and a repair release. Every surface of the app is rebuilt as one piece of hardware:
@@ -1572,7 +1621,8 @@ Added: Workspace Profiles, Smart Inbox, Comparative Analysis, Voice Input, Plugi
 
 ---
 
-[Unreleased]: https://github.com/Git-Rocky-Stack/Agent-X/compare/v2.3.0...HEAD
+[Unreleased]: https://github.com/Git-Rocky-Stack/Agent-X/compare/v2.4.0...HEAD
+[2.4.0]: https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.4.0
 [2.3.0]: https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.3.0
 [2.2.0]: https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.2.0
 [2.1.2]: https://github.com/Git-Rocky-Stack/Agent-X/releases/tag/v2.1.2
