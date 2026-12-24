@@ -28,7 +28,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <controls:EngravedLabel x:Uid="Onb_SetupTitle" Text="Setup"
-                               Style="{StaticResource SectionTitleStyle}" />
+                               Style="{StaticResource SidePlateTitleStyle}" />
                     <TextBlock Grid.Column="1" Text="{x:Bind ViewModel.StepCountText, Mode=OneWay}"
                                Style="{StaticResource CaptionStyle}" VerticalAlignment="Center" />
                 </Grid>

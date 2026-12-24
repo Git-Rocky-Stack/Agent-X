@@ -113,7 +113,7 @@ Two faces, both part of Windows, so nothing is bundled.
 - **Two halves of a row** stand 36 apart. Number fields share a row instead of filling the column.
 - **Every column starts at the plate's left margin.** Nothing is centered on the page.
 - **Column widths:** 1640 for consoles and lists, 880 for forms, 760 for reading.
-- **Every page title stands on the same line.** The page's own keys stand beside it, at the top right of the column. Side plate titles share its baseline.
+- **Every page title stands on the same line.** The page's own keys stand beside it, at the top right of the column. The first title of a side plate stands there too (`SidePlateTitleStyle`), so the milled lines run on from plate to plate.
 - **List and detail:** the list plate is 260 wide, 300 from 960 and 320 from 1280. Side plates follow the same steps. The width is set on the column, never on the plate.
 - **Narrow windows:** the main window is never smaller than 960 by 600 (`WindowPlacement`), and every page works at that size. Below 1222 the rail folds away and the Menu key opens it for one choice (`RailFold`). The strip leaves out its counts, a page's keys go below a title they do not fit beside (`PageHead`), and rows of keys wrap (`FlowPanel`). Nothing is cut that has room somewhere else.
 - **Long forms** keep their save key in a footer that does not scroll.

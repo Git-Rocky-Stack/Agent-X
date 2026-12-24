@@ -377,7 +377,7 @@
         </controls:Faceplate>
 
         <!-- One document, opened from its row or from another page -->
-        <controls:Faceplate Grid.Column="1" Width="360" Style="{StaticResource DetailPlateStyle}"
+        <controls:Faceplate Grid.Column="1" Width="360" Style="{StaticResource RightPlateStyle}"
                             Visibility="{x:Bind ViewModel.IsPreviewOpen, Mode=OneWay, Converter={StaticResource BoolToVis}}">
             <Grid RowSpacing="20">
                 <Grid.RowDefinitions>
@@ -391,8 +391,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <controls:EngravedLabel x:Uid="Vault_DocumentPreview" Text="Document Preview"
-                                            Style="{StaticResource SectionTitleStyle}"
-                                            VerticalAlignment="Center" />
+                                            Style="{StaticResource SidePlateTitleStyle}" />
                     <Button Grid.Column="1" x:Uid="Vault_ClosePreviewTip" Content="Close"
                             Style="{StaticResource ToolbarButtonStyle}"
                             Command="{x:Bind ViewModel.ClosePreviewCommand}"

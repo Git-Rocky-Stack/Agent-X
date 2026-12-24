@@ -223,7 +223,7 @@
 
         <!-- The passages the last answer cites -->
         <controls:Faceplate Grid.Column="1" Style="{StaticResource RightPlateStyle}">
-            <Grid RowSpacing="20">
+            <Grid RowSpacing="12">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
@@ -235,7 +235,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <controls:EngravedLabel x:Uid="AskFiles_SourcesTitle" Text="Sources"
-                                            Style="{StaticResource SectionTitleStyle}" />
+                                            Style="{StaticResource SidePlateTitleStyle}" />
                     <TextBlock Grid.Column="1"
                                Text="{x:Bind ViewModel.ActiveCitations.Count, Mode=OneWay}"
                                Style="{StaticResource CaptionStyle}"

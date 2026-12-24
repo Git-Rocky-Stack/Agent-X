@@ -55,11 +55,8 @@
         <controls:Faceplate Grid.Column="0" Style="{StaticResource LeftPlateStyle}">
             <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="-8,0,-16,0">
                 <StackPanel Padding="8,0,16,0" Spacing="12">
-                    <!-- As tall as the page's title, so that both stand on one line -->
-                    <Grid MinHeight="44">
-                        <controls:EngravedLabel x:Uid="Annot_FilterByColor" Text="Filter by color"
-                                   Style="{StaticResource SectionTitleStyle}" />
-                    </Grid>
+                    <controls:EngravedLabel x:Uid="Annot_FilterByColor" Text="Filter by color"
+                                            Style="{StaticResource SidePlateTitleStyle}" />
                     <ItemsRepeater ItemsSource="{x:Bind ViewModel.ColorOptions}">
                         <ItemsRepeater.Layout>
                             <StackLayout Spacing="0" />

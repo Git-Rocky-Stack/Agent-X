@@ -54,11 +54,8 @@
             <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="-8,0,-16,0">
                 <StackPanel Padding="8,0,16,0" Spacing="28">
                     <StackPanel Spacing="12">
-                        <!-- As tall as the page's title, so that both stand on one line -->
-                        <Grid MinHeight="44">
-                            <controls:EngravedLabel x:Uid="Inbox_StatusOverline" Text="Status"
-                                       Style="{StaticResource SectionTitleStyle}" />
-                        </Grid>
+                        <controls:EngravedLabel x:Uid="Inbox_StatusOverline" Text="Status"
+                                                Style="{StaticResource SidePlateTitleStyle}" />
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.StatusFilters}">
                             <ItemsRepeater.Layout>
                                 <StackLayout Spacing="0" />

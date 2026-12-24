@@ -228,21 +228,20 @@
 
         <!-- The same items as a list: the most connected ones, the matches of a search, or what the
              picked one is connected to -->
-        <controls:Faceplate Grid.Column="1" Style="{StaticResource DetailPlateStyle}">
+        <controls:Faceplate Grid.Column="1" Style="{StaticResource RightPlateStyle}">
             <Grid RowSpacing="12">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <Grid ColumnSpacing="16" MinHeight="36">
+                <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <controls:EngravedLabel Text="{x:Bind ViewModel.PlateTitle, Mode=OneWay}"
-                                            Style="{StaticResource SectionTitleStyle}"
-                                            VerticalAlignment="Center" />
+                                            Style="{StaticResource SidePlateTitleStyle}" />
                     <TextBlock Grid.Column="1"
                                Text="{x:Bind ViewModel.MatchCount, Mode=OneWay}"
                                Style="{StaticResource CaptionStyle}"

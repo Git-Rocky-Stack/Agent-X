@@ -790,7 +790,7 @@
         </controls:Faceplate>
 
         <!-- Column 2: what an answer was built from -->
-        <controls:Faceplate Grid.Column="2" Width="340" Style="{StaticResource DetailPlateStyle}"
+        <controls:Faceplate Grid.Column="2" Width="340" Style="{StaticResource RightPlateStyle}"
                             Visibility="{x:Bind ViewModel.IsContextInspectorOpen, Mode=OneWay, Converter={StaticResource BoolToVisibility}}">
             <Grid RowSpacing="20">
                 <Grid.RowDefinitions>
@@ -804,8 +804,7 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <controls:EngravedLabel x:Uid="Chat_ContextInspectionTitle" Text="Context"
-                                            Style="{StaticResource SectionTitleStyle}"
-                                            VerticalAlignment="Center" />
+                                            Style="{StaticResource SidePlateTitleStyle}" />
                     <Button Grid.Column="1" x:Uid="Chat_CloseContext" Content="Close"
                             Style="{StaticResource ToolbarButtonStyle}"
                             Command="{x:Bind ViewModel.ToggleContextInspectorCommand}" />

@@ -63,6 +63,12 @@
         <Setter Property="HasRule" Value="True" />
     </Style>
 
+    <!-- The first title of a side plate: on the line of the page's title, so that the milled lines
+         run on from plate to plate -->
+    <Style x:Key="SidePlateTitleStyle" TargetType="controls:EngravedLabel" BasedOn="{StaticResource SectionTitleStyle}">
+        <Setter Property="MinHeight" Value="44" />
+    </Style>
+
     <!-- What a control, field or readout is -->
     <Style x:Key="PlateLabelStyle" TargetType="controls:EngravedLabel">
         <Setter Property="FontSize" Value="11" />

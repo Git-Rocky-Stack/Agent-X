@@ -386,12 +386,12 @@
         <controls:Faceplate Grid.Column="1" Style="{StaticResource RightPlateStyle}">
             <!-- The plate's edge is 12 further out than its text, so a row can light up past its words -->
             <ScrollViewer Margin="-12,0,-16,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <StackPanel Spacing="36" Margin="12,0,16,0">
+                <StackPanel Spacing="32" Margin="12,0,16,0">
                     <!-- Kept on purpose, so above what merely happened -->
-                    <StackPanel Spacing="16"
+                    <StackPanel Spacing="8"
                                 Visibility="{x:Bind ViewModel.HasSavedFilters, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                         <controls:EngravedLabel x:Uid="Search_SavedFiltersTitle" Text="Saved Searches"
-                                                Style="{StaticResource SectionTitleStyle}" />
+                                                Style="{StaticResource SidePlateTitleStyle}" />
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.SavedFilters, Mode=OneWay}">
                             <ItemsRepeater.Layout>
                                 <StackLayout Spacing="20" />
@@ -431,7 +431,7 @@
                         </ItemsRepeater>
                     </StackPanel>
 
-                    <StackPanel Spacing="12"
+                    <StackPanel Spacing="8"
                                 Visibility="{x:Bind ViewModel.SearchHistory.Count, Mode=OneWay, Converter={StaticResource CountToVis}}">
                         <Grid ColumnSpacing="16">
                             <Grid.ColumnDefinitions>
@@ -439,8 +439,7 @@
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <controls:EngravedLabel x:Uid="Search_HistoryTitle" Text="Search History"
-                                                    Style="{StaticResource SectionTitleStyle}"
-                                                    VerticalAlignment="Center" />
+                                                    Style="{StaticResource SidePlateTitleStyle}" />
                             <Button Grid.Column="1"
                                     x:Uid="Search_ClearHistoryBtn" Content="Clear"
                                     ToolTipService.ToolTip="Clear search history"

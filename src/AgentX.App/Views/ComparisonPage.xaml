@@ -64,14 +64,13 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <!-- As tall as the page's title, so that both stand on one line -->
-                <Grid ColumnSpacing="12" MinHeight="44">
+                <Grid ColumnSpacing="12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <controls:EngravedLabel x:Uid="Comp_SelectTitle" Text="Select Documents"
-                               Style="{StaticResource SectionTitleStyle}" />
+                               Style="{StaticResource SidePlateTitleStyle}" />
                     <TextBlock Grid.Column="1" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center">
                         <Run x:Uid="Comp_SelectedRun" Text="Selected:" />
                         <Run Text="{x:Bind ViewModel.SelectedDocuments.Count, Mode=OneWay}" />

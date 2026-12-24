@@ -253,14 +253,14 @@
         <Grid x:Name="HistoryColumn" Grid.Column="1" Width="320"
               Visibility="{x:Bind ViewModel.HasReport, Mode=OneWay, Converter={StaticResource BoolToVis}}">
             <controls:Faceplate Style="{StaticResource RightPlateStyle}">
-                <Grid RowSpacing="12">
+                <Grid RowSpacing="4">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
                     <controls:EngravedLabel x:Name="ReportHistoryTitle" x:Uid="Digest_ReportHistory" Text="Report History"
-                                            Style="{StaticResource SectionTitleStyle}" />
+                                            Style="{StaticResource SidePlateTitleStyle}" />
 
                     <ListView x:Name="ReportHistoryList" Grid.Row="1"
                               Margin="-12,0,-12,0"
