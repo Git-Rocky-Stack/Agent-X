@@ -74,6 +74,16 @@ public class AgentXDbContext : DbContext
         _connectionFactory = connectionFactory ?? throw new ArgumentNullException(nameof(connectionFactory));
     }
 
+    /// <summary>
+    /// Does EF's setup of the context now instead of on first use. That setup throws when a second
+    /// thread uses the context meanwhile, so a context that several threads receive has it behind it.
+    /// </summary>
+    public AgentXDbContext PrepareForSharing()
+    {
+        _ = this.GetService<IConcurrencyDetector>();
+        return this;
+    }
+
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
         if (!optionsBuilder.IsConfigured)

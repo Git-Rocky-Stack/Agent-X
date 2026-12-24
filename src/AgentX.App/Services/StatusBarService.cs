@@ -45,19 +45,17 @@ public sealed class StatusBarService : IStatusBarService
     public event EventHandler<StatusBarState>? StateChanged;
 
     /// <inheritdoc />
-    public void StartPolling(int intervalMs = 30_000, int initialDelayMs = 5_000)
+    public void StartPolling(int intervalMs = 30_000)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentOutOfRangeException.ThrowIfNegative(intervalMs);
-        ArgumentOutOfRangeException.ThrowIfNegative(initialDelayMs);
 
         StopPolling();
 
         _pollingCts = new CancellationTokenSource();
-        _ = RunPollingLoopAsync(intervalMs, initialDelayMs, _pollingCts.Token);
+        _ = RunPollingLoopAsync(intervalMs, _pollingCts.Token);
 
-        Log.Debug("StatusBarService polling started (interval={IntervalMs}ms, initialDelay={DelayMs}ms)",
-            intervalMs, initialDelayMs);
+        Log.Debug("StatusBarService polling started (interval={IntervalMs}ms)", intervalMs);
     }
 
     /// <inheritdoc />
@@ -72,7 +70,7 @@ public sealed class StatusBarService : IStatusBarService
 
     /// <summary>
     /// Performs a single poll cycle and raises <see cref="StateChanged"/>.
-    /// Called by the delayed initial check, and after that by the main window's timer.
+    /// Called by the polling loop.
     /// </summary>
     public async Task PollAsync()
     {
@@ -156,15 +154,10 @@ public sealed class StatusBarService : IStatusBarService
 
     // -- Private --------------------------------------------------
 
-    private async Task RunPollingLoopAsync(int intervalMs, int initialDelayMs, CancellationToken ct)
+    private async Task RunPollingLoopAsync(int intervalMs, CancellationToken ct)
     {
         try
         {
-            if (initialDelayMs > 0)
-            {
-                await Task.Delay(initialDelayMs, ct);
-            }
-
             do
             {
                 await PollAsync();

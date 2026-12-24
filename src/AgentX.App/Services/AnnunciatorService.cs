@@ -48,15 +48,14 @@ public sealed class AnnunciatorService : IAnnunciatorService
     public event EventHandler<AnnunciatorState>? StateChanged;
 
     /// <inheritdoc />
-    public void StartPolling(int intervalMs = 30_000, int initialDelayMs = 6_000)
+    public void StartPolling(int intervalMs = 30_000)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentOutOfRangeException.ThrowIfNegative(intervalMs);
-        ArgumentOutOfRangeException.ThrowIfNegative(initialDelayMs);
 
         StopPolling();
         _pollingCts = new CancellationTokenSource();
-        _ = RunPollingLoopAsync(intervalMs, initialDelayMs, _pollingCts.Token);
+        _ = RunPollingLoopAsync(intervalMs, _pollingCts.Token);
     }
 
     /// <inheritdoc />
@@ -67,11 +66,10 @@ public sealed class AnnunciatorService : IAnnunciatorService
         _pollingCts = null;
     }
 
-    private async Task RunPollingLoopAsync(int intervalMs, int initialDelayMs, CancellationToken ct)
+    private async Task RunPollingLoopAsync(int intervalMs, CancellationToken ct)
     {
         try
         {
-            await Task.Delay(initialDelayMs, ct).ConfigureAwait(false);
             while (!ct.IsCancellationRequested)
             {
                 await PollOnceAsync(ct).ConfigureAwait(false);

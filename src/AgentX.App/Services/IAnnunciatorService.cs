@@ -38,8 +38,10 @@ public interface IAnnunciatorService : IDisposable
     /// <summary>Raised on each poll cycle with the merged snapshot.</summary>
     event EventHandler<AnnunciatorState>? StateChanged;
 
-    /// <summary>Starts periodic polling; the first cycle is delayed so the UI can render.</summary>
-    void StartPolling(int intervalMs = 30_000, int initialDelayMs = 6_000);
+    /// <summary>
+    /// Reads the lamps now and then at the given interval. Startup calls it once the database is ready.
+    /// </summary>
+    void StartPolling(int intervalMs = 30_000);
 
     /// <summary>Stops polling and releases the timer.</summary>
     void StopPolling();

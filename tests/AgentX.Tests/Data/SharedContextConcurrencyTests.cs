@@ -31,15 +31,34 @@ public sealed class SharedContextConcurrencyTests : IDisposable
     }
 
     [Fact]
+    public async Task FirstUseFromSeveralThreadsAtOnce_IsSafe()
+    {
+        // EF sets a context up on its first use and throws when a second thread arrives meanwhile.
+        // On a slow start the status strip did, and the app reported a failed database upgrade.
+        for (var round = 0; round < 40; round++)
+        {
+            using var db = _factory.CreateContext().PrepareForSharing();
+            using var start = new Barrier(4);
+
+            var act = () => Task.WhenAll(Enumerable.Range(0, start.ParticipantCount).Select(_ => Task.Run(() =>
+            {
+                start.SignalAndWait();
+                db.EnterDatabaseGate().Dispose();
+            })));
+
+            await act.Should().NotThrowAsync();
+        }
+    }
+
+    [Fact]
     public async Task OverlappingQueriesRawSqlAndSaves_OnOneContext_AllSucceed()
     {
         using var db = _factory.CreateContext();
         const int workerCount = 16;
         const int rounds = 25;
 
-        // The app initializes its shared context on one thread at startup (EnsureKeyApplied and
-        // the migration run) before anything else touches it; EF's lazy first-use setup is not
-        // thread-safe and is not what these tests are about.
+        // The migration run is the first to query the app's shared context; building the model from
+        // several threads is not what this test is about.
         _ = await db.Collections.CountAsync();
 
         var workers = Enumerable.Range(0, workerCount).Select(worker => Task.Run(async () =>

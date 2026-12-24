@@ -325,6 +325,12 @@ public partial class App : Application
             Log.Warning(ex, "AI service initialization failed - Ollama may not be running");
         }
 
+        // 2b. The strip along the bottom of the window reads the database and the AI provider, so it
+        //     starts here: before the migration it would read an old schema or a locked database, and
+        //     while the model loads it would report the provider as not available.
+        GetService<IStatusBarService>().StartPolling();
+        GetService<IAnnunciatorService>().StartPolling();
+
         // 3. Initialize feature flags
         try
         {
@@ -425,7 +431,7 @@ public partial class App : Application
         {
             var options = new Microsoft.EntityFrameworkCore.DbContextOptionsBuilder<AgentXDbContext>().Options;
             var factory = sp.GetRequiredService<AgentX.Core.Data.IEncryptedConnectionFactory>();
-            return new AgentXDbContext(options, factory);
+            return new AgentXDbContext(options, factory).PrepareForSharing();
         });
         services.AddSingleton<AgentX.Core.Data.MigrationRunner.IMigrationRunner,
                              AgentX.Core.Data.MigrationRunner.MigrationRunner>();

@@ -66,7 +66,7 @@ public sealed class AnnunciatorServiceTests
         var snapshot = new TaskCompletionSource<AnnunciatorState>(TaskCreationOptions.RunContinuationsAsynchronously);
         annunciator.StateChanged += (_, state) => snapshot.TrySetResult(state);
 
-        annunciator.StartPolling(intervalMs: 60_000, initialDelayMs: 0);
+        annunciator.StartPolling(intervalMs: 60_000);
 
         return await snapshot.Task.WaitAsync(TimeSpan.FromSeconds(30));
     }

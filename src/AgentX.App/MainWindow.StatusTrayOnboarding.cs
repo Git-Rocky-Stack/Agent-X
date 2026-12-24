@@ -23,11 +23,9 @@ public sealed partial class MainWindow
         OpensPage(JobsLamp, "Operations");
         OpensPage(BakLamp, "BackupRestore");
 
+        // App starts both once the database and the AI provider are ready
         _statusBarService.StateChanged += OnStatusBarStateChanged;
-        _statusBarService.StartPolling();
-
         _annunciatorService.StateChanged += OnAnnunciatorStateChanged;
-        _annunciatorService.StartPolling();
     }
 
     /// <summary>

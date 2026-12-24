@@ -306,7 +306,7 @@ public class StatusBarServiceTests
             }
         };
 
-        service.StartPolling(intervalMs: 25, initialDelayMs: 0);
+        service.StartPolling(intervalMs: 25);
 
         // Generous ceiling: under full-suite + coverage-instrumentation load a CI
         // runner can starve the pool long enough that two 25ms poll cycles take
