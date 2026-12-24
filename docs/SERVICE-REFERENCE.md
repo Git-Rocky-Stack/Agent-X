@@ -969,7 +969,7 @@ Finds duplicate documents for Quick Actions. The `intelligence.duplicate_detecti
 | Member | Description |
 |--------|-------------|
 | `Task<IReadOnlyList<DuplicateGroup>> FindDuplicatesAsync(CancellationToken ct = default)` | Groups documents with the same SHA-256 content hash. No model call. |
-| `Task<IReadOnlyList<DuplicateGroup>> FindNearDuplicatesAsync(float similarityThreshold = 0.9f, CancellationToken ct = default)` | Groups documents whose chunk embeddings are at least `similarityThreshold` similar (cosine), using the vector store; the scan covers at most 500 documents. |
+| `Task<IReadOnlyList<DuplicateGroup>> FindNearDuplicatesAsync(float similarityThreshold = 0.9f, CancellationToken ct = default)` | Groups documents that say nearly the same thing: at least half of the longer one's chunks have a chunk in the other whose embedding is at least `similarityThreshold` similar (cosine). Up to five chunks spread over each document are looked up in the vector store. The scan covers at most 500 documents, the oldest first. |
 
 `IDuplicateEvidenceService.BuildEvidence(IReadOnlyList<VectorSearchResult> searchResults, IReadOnlyDictionary<long, long> chunkToDocument)` aggregates chunk-level vector matches into per-document evidence for the near-duplicate scan.
 

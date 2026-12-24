@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using AgentX.Core.AI;
 using AgentX.Core.AI.Models;
 using AgentX.Core.Documents;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.Intelligence.Models;
 using AgentX.Core.Services.Settings;
 using Serilog;
@@ -65,7 +66,7 @@ public sealed class HierarchicalSummaryService : IHierarchicalSummaryService
             return new HierarchicalSummaryResult { DocumentTitle = documentTitle };
         }
 
-        var sections = SpreadEvenly(allSections, MaxSections);
+        var sections = Sampling.SpreadEvenly(allSections, MaxSections);
         if (sections.Count < allSections.Count)
         {
             _logger.Warning(
@@ -110,14 +111,6 @@ public sealed class HierarchicalSummaryService : IHierarchicalSummaryService
             SectionsIncluded = sections.Count
         };
     }
-
-    /// <summary>
-    /// All items, or <paramref name="max"/> of them at even distances from the first to the last.
-    /// </summary>
-    private static List<string> SpreadEvenly(List<string> items, int max) =>
-        items.Count <= max
-            ? items
-            : Enumerable.Range(0, max).Select(i => items[(int)((long)i * (items.Count - 1) / (max - 1))]).ToList();
 
     /// <summary>
     /// Neighbouring texts in groups that each fit in <paramref name="maxTokens"/>. A group has at

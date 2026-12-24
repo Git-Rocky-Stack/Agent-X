@@ -1974,7 +1974,7 @@ public interface IDuplicateDetectionService
 | Member | Description |
 |--------|-------------|
 | `Task<IReadOnlyList<DuplicateGroup>> FindDuplicatesAsync(CancellationToken ct = default)` | Groups documents with the same SHA-256 content hash (no AI). Each group has at least two documents; an empty list when there are none. |
-| `Task<IReadOnlyList<DuplicateGroup>> FindNearDuplicatesAsync(float similarityThreshold = 0.9f, CancellationToken ct = default)` | Groups documents whose chunk embeddings reach `similarityThreshold` (cosine similarity), with the evidence per match. The scan covers at most 500 documents. |
+| `Task<IReadOnlyList<DuplicateGroup>> FindNearDuplicatesAsync(float similarityThreshold = 0.9f, CancellationToken ct = default)` | Groups documents of which at least half of the longer one is similar to the other, chunk by chunk (`similarityThreshold`, cosine similarity), with the evidence per match. The scan covers at most 500 documents. |
 
 ---
 

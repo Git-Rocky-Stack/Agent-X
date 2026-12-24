@@ -115,6 +115,56 @@ public sealed class DuplicateDetectionServiceTests : IDisposable
         revisedResult.Evidence.Confidence.Should().BeApproximately(0.955, 0.0001);
     }
 
+    // Each number stands for a passage of text: equal numbers are equal passages, and different
+    // ones have nothing in common.
+
+    [Theory]
+    [InlineData(new[] { 1, 2, 3, 4 }, new[] { 1, 5, 6, 7 }, false, "only the cover page is the same")]
+    [InlineData(new[] { 1, 2, 3, 4 }, new[] { 9, 2, 3, 4 }, true, "only the cover page is new")]
+    [InlineData(new[] { 1, 2 }, new[] { 5, 6, 1, 2, 7, 8, 9, 10 }, false, "one is a small part of the other")]
+    [InlineData(new[] { 5, 6, 1, 2, 7, 8, 9, 10 }, new[] { 1, 2 }, false, "one is a small part of the other")]
+    [InlineData(new[] { 1 }, new[] { 1, 2 }, true, "one has a paragraph more")]
+    [InlineData(new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 }, new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 20 }, true, "only the end differs")]
+    public async Task FindNearDuplicatesAsync_compares_whole_documents(int[] first, int[] second, bool duplicates, string because)
+    {
+        using var db = _dbFactory.CreateContext();
+        var vectors = new Dictionary<long, float[]>();
+        await SeedPassagesAsync(db, vectors, "first.md", first);
+        await SeedPassagesAsync(db, vectors, "second.md", second);
+        await using var vectorStore = new StubVectorStore(vectors);
+
+        var groups = await new DuplicateDetectionService(db, vectorStore, _logger).FindNearDuplicatesAsync();
+
+        groups.Should().HaveCount(duplicates ? 1 : 0, because);
+    }
+
+    private static async Task SeedPassagesAsync(
+        AgentXDbContext db, Dictionary<long, float[]> vectors, string fileName, int[] passages)
+    {
+        var document = CreateDocument(fileName, "hash-" + fileName, DateTime.UtcNow);
+        foreach (var (passage, index) in passages.Select((passage, index) => (passage, index)))
+        {
+            document.Chunks.Add(new DocumentChunkEntity
+            {
+                ChunkIndex = index,
+                Content = $"Passage {passage}",
+                IsEmbedded = true,
+                VectorRowId = 1
+            });
+        }
+
+        db.Documents.Add(document);
+        await db.SaveChangesAsync();
+
+        foreach (var chunk in document.Chunks)
+        {
+            var vector = new float[32];
+            vector[passages[chunk.ChunkIndex]] = 1f;
+            vectors[chunk.Id] = vector;
+            await InsertEmbeddingAsync(db, chunk.Id, vector);
+        }
+    }
+
     private static DocumentEntity CreateDocument(string fileName, string contentHash, DateTime importedAt)
     {
         return new DocumentEntity
@@ -181,10 +231,18 @@ public sealed class DuplicateDetectionServiceTests : IDisposable
     private sealed class StubVectorStore : IVectorStore
     {
         private readonly IReadOnlyList<VectorSearchResult> _results;
+        private readonly IReadOnlyDictionary<long, float[]>? _vectors;
 
         public StubVectorStore(IReadOnlyList<VectorSearchResult>? results = null)
         {
             _results = results ?? Array.Empty<VectorSearchResult>();
+        }
+
+        /// <summary>A store that compares the query with these unit vectors.</summary>
+        public StubVectorStore(IReadOnlyDictionary<long, float[]> vectors)
+            : this()
+        {
+            _vectors = vectors;
         }
 
         public Task InitializeAsync(CancellationToken ct = default) => Task.CompletedTask;
@@ -198,7 +256,13 @@ public sealed class DuplicateDetectionServiceTests : IDisposable
             double minSimilarity = 0.3,
             CancellationToken ct = default)
         {
-            var filtered = _results
+            var results = _vectors?.Select(entry => new VectorSearchResult
+            {
+                ChunkId = entry.Key,
+                Distance = 1 - entry.Value.Zip(queryEmbedding, (a, b) => a * b).Sum()
+            }) ?? _results;
+
+            var filtered = results
                 .Where(result => result.Similarity >= minSimilarity)
                 .Take(topK)
                 .ToList();

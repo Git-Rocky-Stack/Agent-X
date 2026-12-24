@@ -1,5 +1,6 @@
 using AgentX.Core.Data;
 using AgentX.Core.Data.VectorDb;
+using AgentX.Core.Helpers;
 using AgentX.Core.Services.FeatureFlags;
 using AgentX.Core.Services.Intelligence.Models;
 using Microsoft.EntityFrameworkCore;
@@ -25,6 +26,18 @@ public class DuplicateDetectionService : IDuplicateDetectionService
     /// Limits the O(N^2) pairwise comparison to avoid excessive computation.
     /// </summary>
     private const int MaxNearDuplicateScanDocuments = 500;
+
+    /// <summary>
+    /// How many chunks of a document are looked up. Each costs a vector search, so they are a
+    /// sample spread over the whole document.
+    /// </summary>
+    private const int SampledChunks = 5;
+
+    /// <summary>
+    /// The share of the longer document that has to be similar. A document that is a small part
+    /// of another is not a copy of it: whoever deletes the other one loses the rest.
+    /// </summary>
+    private const double MinSharedContent = 0.5;
 
     public DuplicateDetectionService(
         AgentXDbContext db,
@@ -141,12 +154,25 @@ public class DuplicateDetectionService : IDuplicateDetectionService
 
         try
         {
-            // Load documents with their embedded chunks (limited to MaxNearDuplicateScanDocuments)
+            // Load documents with the ids of their embedded chunks, but not the text
             var documents = await _db.Documents
                 .AsNoTracking()
-                .Include(d => d.Chunks.Where(c => c.IsEmbedded && c.VectorRowId != null))
                 .OrderBy(d => d.ImportedAt)
                 .Take(MaxNearDuplicateScanDocuments)
+                .Select(d => new
+                {
+                    d.Id,
+                    d.FileName,
+                    d.FilePath,
+                    d.FileSizeBytes,
+                    d.ContentHash,
+                    d.ImportedAt,
+                    ChunkIds = d.Chunks
+                        .Where(c => c.IsEmbedded && c.VectorRowId != null)
+                        .OrderBy(c => c.ChunkIndex)
+                        .Select(c => c.Id)
+                        .ToList(),
+                })
                 .ToListAsync(ct)
                 .ConfigureAwait(false);
 
@@ -158,7 +184,7 @@ public class DuplicateDetectionService : IDuplicateDetectionService
 
             // Filter to documents that have at least one embedded chunk
             var documentsWithEmbeddings = documents
-                .Where(d => d.Chunks.Any())
+                .Where(d => d.ChunkIds.Count > 0)
                 .ToList();
 
             if (documentsWithEmbeddings.Count == 0)
@@ -172,17 +198,10 @@ public class DuplicateDetectionService : IDuplicateDetectionService
                 documentsWithEmbeddings.Count, MaxNearDuplicateScanDocuments);
 
             // Build a lookup: chunkId -> documentId for quick reverse mapping
-            var chunkToDocument = new Dictionary<long, long>();
-            foreach (var doc in documentsWithEmbeddings)
-            {
-                foreach (var chunk in doc.Chunks)
-                {
-                    if (chunk.VectorRowId.HasValue)
-                    {
-                        chunkToDocument[chunk.Id] = doc.Id;
-                    }
-                }
-            }
+            var chunkToDocument = documentsWithEmbeddings
+                .SelectMany(d => d.ChunkIds, (d, chunkId) => (chunkId, d.Id))
+                .ToDictionary(pair => pair.chunkId, pair => pair.Id);
+            var chunkCounts = documentsWithEmbeddings.ToDictionary(d => d.Id, d => d.ChunkIds.Count);
 
             var nearDuplicateGroups = new List<DuplicateGroup>();
             var assigned = new HashSet<long>();
@@ -198,32 +217,14 @@ public class DuplicateDetectionService : IDuplicateDetectionService
                     continue;
                 }
 
-                // Use the first embedded chunk as the representative embedding for this document
-                var representativeChunk = doc.Chunks
-                    .OrderBy(c => c.ChunkIndex)
-                    .First();
-
-                // Load the actual embedding bytes from the vec_embeddings table
-                var embeddingBytes = await LoadEmbeddingBytesAsync(representativeChunk.Id, ct)
-                    .ConfigureAwait(false);
-
-                if (embeddingBytes is null || embeddingBytes.Length == 0)
-                {
-                    processedCount++;
-                    continue;
-                }
-
-                var embedding = DeserializeEmbedding(embeddingBytes);
-
-                // Search for similar embeddings across the entire vector store
-                var results = await _vectorStore
-                    .SearchAsync(embedding, topK: 100, minSimilarity: similarityThreshold, ct: ct)
+                var results = await FindSimilarChunksAsync(
+                        doc.Id, doc.ChunkIds, chunkToDocument, chunkCounts, similarityThreshold, ct)
                     .ConfigureAwait(false);
 
                 // Map matching chunk IDs back to document IDs and deduplicate
                 var evidence = _duplicateEvidenceService
                     .BuildEvidence(results, chunkToDocument)
-                    .Where(item => item.DocumentId != doc.Id && !assigned.Contains(item.DocumentId))
+                    .Where(item => !assigned.Contains(item.DocumentId))
                     .ToList();
 
                 var matchedDocIds = evidence
@@ -308,6 +309,68 @@ public class DuplicateDetectionService : IDuplicateDetectionService
     // -- Private helpers --------------------------------------------------
 
     /// <summary>
+    /// Finds the chunks that are similar to a document's own, of those other documents that
+    /// share enough of their content with it (<see cref="MinSharedContent"/>).
+    /// </summary>
+    private async Task<IReadOnlyList<VectorSearchResult>> FindSimilarChunksAsync(
+        long documentId,
+        IReadOnlyList<long> chunkIds,
+        IReadOnlyDictionary<long, long> chunkToDocument,
+        IReadOnlyDictionary<long, int> chunkCounts,
+        float similarityThreshold,
+        CancellationToken ct)
+    {
+        var samples = Sampling.SpreadEvenly(chunkIds, SampledChunks);
+        var similarChunks = new Dictionary<long, VectorSearchResult>();
+        var matchingSamples = new Dictionary<long, int>();
+
+        for (var i = 0; i < samples.Count; i++)
+        {
+            // Most documents are unique: stop once the samples left cannot make up the share
+            var bestSoFar = matchingSamples.Values.DefaultIfEmpty(0).Max();
+            if (bestSoFar + samples.Count - i < samples.Count * MinSharedContent)
+            {
+                return [];
+            }
+
+            var blob = await LoadEmbeddingBytesAsync(samples[i], ct).ConfigureAwait(false);
+            if (blob is null || blob.Length == 0)
+            {
+                continue;
+            }
+
+            var results = await _vectorStore
+                .SearchAsync(SqliteVecStore.DeserializeEmbedding(blob), topK: 100, minSimilarity: similarityThreshold, ct: ct)
+                .ConfigureAwait(false);
+
+            var others = results
+                .Where(r => chunkToDocument.TryGetValue(r.ChunkId, out var owner) && owner != documentId)
+                .ToList();
+
+            foreach (var result in others)
+            {
+                if (!similarChunks.TryGetValue(result.ChunkId, out var known) || result.Similarity > known.Similarity)
+                {
+                    similarChunks[result.ChunkId] = result;
+                }
+            }
+
+            foreach (var other in others.Select(r => chunkToDocument[r.ChunkId]).Distinct())
+            {
+                matchingSamples[other] = matchingSamples.GetValueOrDefault(other) + 1;
+            }
+        }
+
+        bool SharesEnough(long other)
+        {
+            var similarShare = (double)matchingSamples[other] / samples.Count;
+            return similarShare * chunkIds.Count / Math.Max(chunkIds.Count, chunkCounts[other]) >= MinSharedContent;
+        }
+
+        return similarChunks.Values.Where(r => SharesEnough(chunkToDocument[r.ChunkId])).ToList();
+    }
+
+    /// <summary>
     /// Loads the raw embedding bytes for a chunk directly from the vec_embeddings table.
     /// This bypasses the IVectorStore interface to retrieve stored embeddings for comparison,
     /// since IVectorStore only supports search-by-vector, not retrieval-by-chunk-id.
@@ -339,27 +402,10 @@ public class DuplicateDetectionService : IDuplicateDetectionService
             var result = await command.ExecuteScalarAsync(ct).ConfigureAwait(false);
             return result as byte[];
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _log.Warning(ex, "Failed to load embedding bytes for chunk {ChunkId}", chunkId);
             return null;
         }
-    }
-
-    /// <summary>
-    /// Deserializes a byte array into a float array using direct memory copy.
-    /// Mirrors the serialization format used by <see cref="SqliteVecStore"/>.
-    /// </summary>
-    private static float[] DeserializeEmbedding(byte[] blob)
-    {
-        if (blob.Length % sizeof(float) != 0)
-        {
-            throw new InvalidDataException(
-                $"Embedding blob size ({blob.Length} bytes) is not a multiple of {sizeof(float)} bytes.");
-        }
-
-        var floats = new float[blob.Length / sizeof(float)];
-        Buffer.BlockCopy(blob, 0, floats, 0, blob.Length);
-        return floats;
     }
 }
