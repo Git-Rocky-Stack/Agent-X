@@ -424,6 +424,36 @@ public sealed class ComparisonServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task CompareDocumentsAsync_reads_the_chunks_of_the_documents_when_the_search_fails()
+    {
+        // The comparison needs the chat model only: it works without the embedding model.
+        using var factory = new AgentX.Tests.Helpers.TestDbContextFactory();
+        using var db = factory.CreateContext();
+        foreach (var id in new long[] { 1, 2 })
+        {
+            db.Documents.Add(new DocumentEntity
+            {
+                Id = id,
+                FileName = $"{id}.txt",
+                FilePath = $"/docs/{id}.txt",
+                FileType = "txt",
+                ContentHash = $"hash-{id}",
+                Chunks = { new DocumentChunkEntity { Content = $"text {id}" } }
+            });
+        }
+
+        await db.SaveChangesAsync();
+
+        var h = NewHarness().WithDocument(1, "a.txt").WithDocument(2, "b.txt");
+        h.Search.Setup(s => s.SearchAsync(It.IsAny<SearchQuery>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("no embedding model"));
+
+        await h.BuildWithDb(db).CompareDocumentsAsync(new long[] { 1, 2 });
+
+        h.LastSynthesisRequest!.ContentByDocument.Values.Should().Equal("text 1", "text 2");
+    }
+
+    [Fact]
     public async Task CompareDocumentsAsync_keeps_documents_with_the_same_file_name_apart()
     {
         var h = NewHarness()

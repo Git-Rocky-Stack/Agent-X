@@ -12,7 +12,8 @@ public interface ISemanticSearchService
     /// <summary>
     /// Performs a semantic search using the given query.
     /// The query text is embedded, matched against the vector store,
-    /// and results are enriched with document metadata.
+    /// and results are enriched with document metadata. Throws when the embedding model or the
+    /// vector store fails, so that a failure is not taken for "nothing found".
     /// </summary>
     /// <param name="query">The search query with optional filters.</param>
     /// <param name="ct">Cancellation token.</param>

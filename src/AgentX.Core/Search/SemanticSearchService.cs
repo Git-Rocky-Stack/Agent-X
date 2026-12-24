@@ -80,20 +80,7 @@ public sealed class SemanticSearchService : ISemanticSearchService
         var stopwatch = System.Diagnostics.Stopwatch.StartNew();
 
         // -- Step 1: Generate embedding for the query text ---------------
-        float[] queryEmbedding;
-        try
-        {
-            queryEmbedding = await _embeddingService.EmbedAsync(query.QueryText, ct).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            _logger.Error(ex, "Failed to generate embedding for search query");
-            return Array.Empty<SearchResult>();
-        }
+        var queryEmbedding = await _embeddingService.EmbedAsync(query.QueryText, ct).ConfigureAwait(false);
 
         _logger.Debug("Embedding generated in {ElapsedMs}ms (dimensions={Dimensions})",
             stopwatch.ElapsedMilliseconds, queryEmbedding.Length);
@@ -122,9 +109,9 @@ public sealed class SemanticSearchService : ISemanticSearchService
                 .ConfigureAwait(false);
 
             bool storeExhausted = candidateCount < vectorTopK;
-            if (results is null || results.Count >= query.TopK || storeExhausted || vectorTopK >= maxCandidates)
+            if (results.Count >= query.TopK || storeExhausted || vectorTopK >= maxCandidates)
             {
-                var finalResults = (results ?? new List<SearchResult>())
+                var finalResults = results
                     .OrderByDescending(r => r.Score)
                     .Take(query.TopK)
                     .ToList();
@@ -193,33 +180,20 @@ public sealed class SemanticSearchService : ISemanticSearchService
 
     /// <summary>
     /// Runs one vector search for <paramref name="vectorTopK"/> candidates and turns the
-    /// in-scope, version-compatible ones into results. Returns null results when a backend
-    /// failed (logged), and the number of candidates the store returned.
+    /// in-scope, version-compatible ones into results. Returns them with the number of
+    /// candidates the store returned.
     /// </summary>
-    private async Task<(List<SearchResult>? Results, int CandidateCount)> SearchCandidatesAsync(
+    private async Task<(List<SearchResult> Results, int CandidateCount)> SearchCandidatesAsync(
         SearchQuery query,
         float[] queryEmbedding,
         int vectorTopK,
         CancellationToken ct)
     {
-        IReadOnlyList<VectorSearchResult> vectorResults;
-        try
-        {
-            vectorResults = await _vectorStore.SearchAsync(
-                queryEmbedding,
-                topK: vectorTopK,
-                minSimilarity: query.MinScore,
-                ct: ct).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            _logger.Error(ex, "Vector store search failed");
-            return (null, 0);
-        }
+        var vectorResults = await _vectorStore.SearchAsync(
+            queryEmbedding,
+            topK: vectorTopK,
+            minSimilarity: query.MinScore,
+            ct: ct).ConfigureAwait(false);
 
         if (vectorResults.Count == 0)
         {
@@ -237,22 +211,9 @@ public sealed class SemanticSearchService : ISemanticSearchService
 
         // Load chunks with their parent documents in a single query. The collection, file-type
         // and date filters are part of that query, so only in-scope chunks are loaded.
-        List<DocumentChunkEntity> chunks;
-        try
-        {
-            chunks = await BuildChunkQuery(query, chunkIds)
-                .ToListAsync(ct)
-                .ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            _logger.Error(ex, "Failed to load document chunks from database");
-            return (null, vectorResults.Count);
-        }
+        var chunks = await BuildChunkQuery(query, chunkIds)
+            .ToListAsync(ct)
+            .ConfigureAwait(false);
 
         _logger.Debug("After metadata filtering: {FilteredCount} of {TotalCount} candidates remain",
             chunks.Count, chunkIds.Count);

@@ -708,7 +708,7 @@ Vector search over indexed chunks, plus the search history of the Semantic Searc
 
 | Member | Description |
 |--------|-------------|
-| `Task<IReadOnlyList<SearchResult>> SearchAsync(SearchQuery query, CancellationToken ct = default)` | Results, most similar first; `Score` is the cosine similarity and `MinScore` is applied to it. `CreatedAfter` and `CreatedBefore` filter on the document's import time (UTC). |
+| `Task<IReadOnlyList<SearchResult>> SearchAsync(SearchQuery query, CancellationToken ct = default)` | Results, most similar first; `Score` is the cosine similarity and `MinScore` is applied to it. Throws when the embedding model or the vector store fails. `CreatedAfter` and `CreatedBefore` filter on the document's import time (UTC). |
 | `Task SaveSearchHistoryAsync(string queryText, int resultCount, double? minScore = null, int? maxResults = null, DateTime? dateAfter = null, DateTime? dateBefore = null, string? sortOrder = null, string? searchType = null)` | Records a search with its filter settings; `searchType` is `semantic` (default), `keyword` or `hybrid`, so a saved filter restores the same mode. |
 | `Task<IReadOnlyList<SearchHistoryEntry>> GetSearchHistoryAsync(int limit = 20)` | Recent searches. |
 | `Task ClearSearchHistoryAsync()` | Deletes the history. |
@@ -740,7 +740,7 @@ Runs a search in the query's `SearchMode` and caches the results ([ISearchCacheS
 
 | Member | Description |
 |--------|-------------|
-| `Task<IReadOnlyList<SearchResult>> SearchAsync(SearchQuery query, CancellationToken ct = default)` | `Semantic` and `Keyword` delegate to one backend. `Hybrid` runs both in parallel with `TopK x RetrievalMultiplier` candidates each (each backend applies `MinScore` on its own scale) and merges them with Reciprocal Rank Fusion (k = 60); the fused score is normalized to 0 to 1. When one backend fails, the other's results are returned. |
+| `Task<IReadOnlyList<SearchResult>> SearchAsync(SearchQuery query, CancellationToken ct = default)` | `Semantic` and `Keyword` delegate to one backend. `Hybrid` runs both in parallel with `TopK x RetrievalMultiplier` candidates each (each backend applies `MinScore` on its own scale) and merges them with Reciprocal Rank Fusion (k = 60); the fused score is normalized to 0 to 1. When one backend fails, the other's results are returned and not cached. A search that no backend could run throws. |
 
 ---
 

@@ -186,15 +186,24 @@ public sealed class ComparisonService : IComparisonService
 
         // One vault-wide search; its hits are then split per document. Asking for many
         // candidates keeps a document from being crowded out by the rest of the vault.
-        var hits = await _searchService.SearchAsync(
-            new SearchQuery
-            {
-                QueryText = searchQuery,
-                TopK = Math.Min(MaxSemanticCandidates, chunksPerDoc * resolvedDocs.Count * SemanticCandidatesPerChunk),
-                MinScore = MinChunkSimilarity,
-                Mode = SearchMode.Semantic,
-            },
-            ct).ConfigureAwait(false);
+        IReadOnlyList<SearchResult> hits;
+        try
+        {
+            hits = await _searchService.SearchAsync(
+                new SearchQuery
+                {
+                    QueryText = searchQuery,
+                    TopK = Math.Min(MaxSemanticCandidates, chunksPerDoc * resolvedDocs.Count * SemanticCandidatesPerChunk),
+                    MinScore = MinChunkSimilarity,
+                    Mode = SearchMode.Semantic,
+                },
+                ct).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            _log.Warning(ex, "The search for passages to compare failed; using chunks spread over each document");
+            hits = [];
+        }
 
         var hitsByDoc = hits
             .GroupBy(h => h.DocumentId)

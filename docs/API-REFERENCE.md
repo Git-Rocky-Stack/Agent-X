@@ -1188,8 +1188,8 @@ metadata, highest score first, at most `TopK`.
 - The collection, file type and date filters (`CreatedAfter` and `CreatedBefore` compare with
   `ImportedAt`) are applied to the candidates. For a filtered search the candidate pool is widened
   step by step, up to a bounded ceiling, until `TopK` results are found or no candidates are left.
-- An empty query, a failed embedding or a failed vector search returns an empty list (logged)
-  instead of throwing. Cancellation propagates.
+- An empty query returns an empty list. A failed embedding or vector search throws, so that it is
+  not taken for a search without matches. Cancellation propagates.
 
 #### Search history
 
@@ -1263,7 +1263,8 @@ public interface IHybridSearchOrchestrator
 
 Runs a search in the mode `SearchQuery.Mode` names: `Semantic` uses `ISemanticSearchService`,
 `Keyword` uses `IKeywordSearchService`, and `Hybrid` runs both and merges them with Reciprocal Rank
-Fusion.
+Fusion. When one of the two fails, `Hybrid` returns the results of the other and does not cache
+them; it throws when both fail.
 
 **Implementation:** `HybridSearchOrchestrator`
 

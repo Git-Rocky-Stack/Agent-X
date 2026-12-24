@@ -304,15 +304,16 @@ public sealed class SemanticSearchServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task SearchAsync_EmbeddingThrowsGeneric_ReturnsEmpty()
+    public async Task SearchAsync_EmbeddingFails_Throws()
     {
         var h = NewHarness();
         h.Embed.Setup(e => e.EmbedAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("embed boom"));
 
-        var results = await h.Service.SearchAsync(Q("hello world"));
+        // An empty list would tell the user that nothing matches, although nothing was searched.
+        var act = () => h.Service.SearchAsync(Q("hello world"));
 
-        results.Should().BeEmpty();
+        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("embed boom");
     }
 
     [Fact]
@@ -329,16 +330,16 @@ public sealed class SemanticSearchServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task SearchAsync_VectorStoreThrowsGeneric_ReturnsEmpty()
+    public async Task SearchAsync_VectorStoreFails_Throws()
     {
         var h = NewHarness();
         h.Vector.Setup(v => v.SearchAsync(
                 It.IsAny<float[]>(), It.IsAny<int>(), It.IsAny<double>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(new InvalidOperationException("vector boom"));
 
-        var results = await h.Service.SearchAsync(Q("hello world"));
+        var act = () => h.Service.SearchAsync(Q("hello world"));
 
-        results.Should().BeEmpty();
+        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("vector boom");
     }
 
     [Fact]
@@ -363,15 +364,15 @@ public sealed class SemanticSearchServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task SearchAsync_ChunkLoadThrows_ReturnsEmpty()
+    public async Task SearchAsync_ChunkLoadFails_Throws()
     {
         var h = NewHarness();
         h.SetVector(Vec(1, 0.9));
-        h.Db.Dispose(); // the chunk-load query will throw ObjectDisposedException (generic catch -> empty)
+        h.Db.Dispose();
 
-        var results = await h.Service.SearchAsync(Q("hello world"));
+        var act = () => h.Service.SearchAsync(Q("hello world"));
 
-        results.Should().BeEmpty();
+        await act.Should().ThrowAsync<ObjectDisposedException>();
     }
 
     // -- SearchAsync: embedding-model version compatibility gate --
